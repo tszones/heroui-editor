@@ -1,0 +1,151 @@
+import {
+  $getNodeByKey,
+  $getRoot,
+  $isElementNode,
+  $isTabNode,
+  $isTextNode,
+  HISTORY_PUSH_TAG,
+  type LexicalEditor,
+  type LexicalNode,
+  type NodeKey,
+  SKIP_DOM_SELECTION_TAG,
+  type TextNode,
+} from 'lexical';
+
+export interface SearchQuery {
+  text: string;
+  matchCase: boolean;
+}
+
+interface Span {
+  key: NodeKey;
+  from: number;
+  to: number;
+}
+
+export interface TextMatch {
+  start: number;
+  parts: Span[];
+}
+
+// Map the offsets in one line of text back to its formatted Lexical leaves.
+// The scan is monotone even when the same leaf contains a lot of matches.
+function matchLine(
+  line: string,
+  spans: Span[],
+  pattern: RegExp,
+  offset: number
+) {
+  const matches: TextMatch[] = [];
+  let index = 0;
+  for (const hit of line.matchAll(pattern)) {
+    const start = hit.index;
+    const end = start + hit[0].length;
+    const parts: Span[] = [];
+    while (spans[index].to <= start) index++;
+    for (let i = index; i < spans.length && spans[i].from < end; i++) {
+      const span = spans[i];
+      parts.push({
+        key: span.key,
+        from: Math.max(span.from, start) - span.from,
+        to: Math.min(span.to, end) - span.from,
+      });
+    }
+    matches.push({ start: offset + start, parts });
+  }
+  return matches;
+}
+
+/** Search across inline marks and links, stopping at structural boundaries. */
+export function $findText({ text, matchCase }: SearchQuery): TextMatch[] {
+  if (!text || /[\r\n\t]/.test(text)) return [];
+  const literal = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(literal, matchCase ? 'gu' : 'giu');
+  return $matchText(pattern);
+}
+
+/** Scan formatted runs with a global, nonempty pattern. */
+export function $matchText(
+  pattern: RegExp,
+  include?: (node: TextNode) => boolean
+) {
+  const results: TextMatch[] = [];
+  let offset = 0;
+  let line = '';
+  let spans: Span[] = [];
+  const flush = () => {
+    if (!line) return;
+    for (const match of matchLine(line, spans, pattern, offset))
+      results.push(match);
+    offset += line.length + 1;
+    line = '';
+    spans = [];
+  };
+  const visit = (node: LexicalNode) => {
+    if ($isElementNode(node)) {
+      if (!node.isInline()) flush();
+      for (const child of node.getChildren()) visit(child);
+      if (!node.isInline()) flush();
+    } else if (
+      $isTextNode(node) &&
+      !$isTabNode(node) &&
+      !node.isTextEntity() &&
+      !node.isToken() &&
+      !node.isSegmented() &&
+      (!include || include(node))
+    ) {
+      const from = line.length;
+      line += node.getTextContent();
+      spans.push({ key: node.getKey(), from, to: line.length });
+    } else {
+      flush();
+    }
+  };
+  visit($getRoot());
+  return results;
+}
+
+export function matchIndex(matches: TextMatch[], offset: number) {
+  const index = matches.findIndex((match) => match.start >= offset);
+  return index < 0 ? 0 : index;
+}
+
+// Right-to-left edits keep every earlier offset valid. Insert only once, in
+// the first leaf, so links and formatting around the match survive intact.
+function $replaceMatch(match: TextMatch, replacement: string) {
+  for (let i = match.parts.length - 1; i >= 0; i--) {
+    const { key, from, to } = match.parts[i];
+    const node = $getNodeByKey(key);
+    if (!$isTextNode(node)) continue;
+    const insert = i === 0 ? replacement : '';
+    if (!insert && from === 0 && to === node.getTextContentSize()) {
+      node.remove();
+    } else {
+      node.spliceText(from, to - from, insert);
+    }
+  }
+}
+
+/** One undo step. Re-read the document inside the update before editing. */
+export function replaceText(
+  editor: LexicalEditor,
+  query: SearchQuery,
+  replacement: string,
+  offset: number | 'all'
+) {
+  if (!editor.isEditable() || /[\n\r\t]/.test(replacement)) return;
+  editor.update(
+    () => {
+      const matches = $findText(query);
+      if (!matches.length) return;
+      if (offset !== 'all') {
+        $replaceMatch(matches[matchIndex(matches, offset)], replacement);
+        return;
+      }
+      for (let i = matches.length - 1; i >= 0; i--) {
+        $replaceMatch(matches[i], replacement);
+      }
+    },
+    { tag: [HISTORY_PUSH_TAG, SKIP_DOM_SELECTION_TAG] }
+  );
+}

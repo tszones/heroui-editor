@@ -1,0 +1,145 @@
+## Try the conversion
+
+Select a word in the editor and paste `**important**` as plain text. The word changes to
+**important** in bold. Undo restores the original word. You can also export the document,
+edit its Markdown source and import it back.
+
+<Preview example="markdown" />
+
+## Paste Markdown
+
+Paste Markdown directly into the editor to insert it at the cursor or replace a selection.
+Inline formatting stays in the paragraph. Headings, lists, quotes, tables and fenced code
+keep their own blocks. Undo reverses the entire paste in one step.
+
+The editor reads `text/markdown` or recognizes Markdown in plain text. When the clipboard
+contains HTML and plain text, the editor keeps the HTML formatting. Use **Paste as plain
+text** to apply Markdown rules to the source instead. Code blocks and inline code keep
+the markers literal. Files and content copied inside the editor keep their normal paste
+behavior.
+
+## Input shortcuts
+
+<Preview example="keyboard-shortcuts" />
+
+The root extension registers Markdown shortcuts automatically. Block triggers start at
+the beginning of a paragraph; inline delimiters wrap text within a paragraph.
+
+| Type | Result |
+| --- | --- |
+| `# `, `## `, `### ` | Heading 1, 2, or 3 |
+| `- ` | Bulleted list |
+| `1. ` | Numbered list |
+| `[] ` or `- [ ] ` | Checklist |
+| `> ` | Quote |
+| Three backticks followed by a space | Code block |
+| `---` followed by Enter | Divider |
+| `**text**` | Bold |
+| `*text*` | Italic |
+| `~~text~~` | Strikethrough |
+| `==text==` | Highlight |
+| Backticks around text | Inline code |
+| `[text](https://example.com)` | Link |
+
+See [blocks and formatting](/docs/blocks) for programmatic block creation, and
+[keyboard shortcuts](/docs/keyboard-shortcuts) for formatting keys.
+
+## Export Markdown
+
+The package wraps the conversion so callers do not have to pass transformers around:
+
+```ts
+import { exportMarkdown } from 'heroui-editor';
+
+const source = exportMarkdown(editor);
+```
+
+If you need the converter directly, read from the live Lexical state and pass the
+package’s `markdownTransformers`. This includes the checklist and divider transformers.
+
+```ts
+import { $convertToMarkdownString } from '@lexical/markdown';
+import { markdownTransformers } from 'heroui-editor';
+import type { LexicalEditor } from 'lexical';
+
+export function exportMarkdown(editor: LexicalEditor): string {
+  return editor.getEditorState().read(() =>
+    $convertToMarkdownString(markdownTransformers),
+  );
+}
+```
+
+The live example above uses this helper for its Markdown output.
+
+## Import Markdown
+
+`importMarkdown` converts inside an editor update and replaces the root content. Use it
+when opening a document or responding to an explicit import action:
+
+```ts
+import { importMarkdown } from 'heroui-editor';
+
+importMarkdown(editor, '## Release notes\n\n- [x] Shipped\n- [ ] Planned');
+```
+
+To do it by hand, convert inside an editor update with the same transformers.
+
+```ts
+import { $convertFromMarkdownString } from '@lexical/markdown';
+import { markdownTransformers } from 'heroui-editor';
+import type { LexicalEditor } from 'lexical';
+
+export function importMarkdown(editor: LexicalEditor, source: string): void {
+  editor.update(() => {
+    $convertFromMarkdownString(source, markdownTransformers);
+  });
+}
+```
+
+`Editor` does not have a `markdown` prop. Use `onEditorReady` to access the instance when
+initializing from Markdown.
+
+## Tables and images
+
+Import pipe tables with a header separator and the same number of cells on every line.
+Put images on their own lines. The following source works in the live example above.
+
+```md
+| Task | Owner |
+| --- | --- |
+| **Review** | Mina |
+
+![Document icon](/icon-192.png)
+```
+
+Markdown uses the first row as the header. It cannot represent merged cells, other
+header layouts, images inside cells or column widths. Use JSON to preserve the full
+table structure.
+
+## Equations and media
+
+Write an inline expression between `\(` and `\)`, or wrap a single display line in double
+dollar signs. The explicit delimiters leave currency amounts alone. Use a standalone
+link with the provider label shown below to import an embed. Ordinary links stay links.
+
+```md
+The radius is \(r\).
+
+$$A = \pi r^2$$
+
+[Embed YouTube](https://www.youtube.com/watch?v=M7lc1UVf-VE)
+```
+
+Markdown writes regions as consecutive blocks, ruby as base text, polls as checklists,
+and reviews as text with a rating. Exported HTML preserves these nodes using semantic
+markup or data attributes. HTML exports a link for media and LaTeX for math, so importing
+that HTML does not execute a provider's markup.
+
+## Format limits
+
+Highlight uses the `==text==` convention. Underline, subscript and superscript export
+as plain text. Arbitrary node attributes or application metadata can also be lost. Use [Lexical JSON](/docs/content-state) for saved editor state.
+
+Typing shortcuts, paste and full-document conversion share the same transformers. Order
+matters when you build your own array: `CHECK_LIST` goes before `ELEMENT_TRANSFORMERS`,
+or the bullet-list transformer claims `- [ ] item` first.

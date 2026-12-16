@@ -1,0 +1,226 @@
+import { HistoryExtension } from '@lexical/history';
+import { LinkExtension } from '@lexical/link';
+import { CheckListExtension, ListExtension } from '@lexical/list';
+import { registerMarkdownShortcuts } from '@lexical/markdown';
+import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
+import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
+import { HorizontalRuleNode } from '@lexical/react/LexicalHorizontalRuleNode';
+import { RichTextExtension } from '@lexical/rich-text';
+import { TableExtension } from '@lexical/table';
+import { mergeRegister } from '@lexical/utils';
+import { defineExtension } from 'lexical';
+import { useEffect, useMemo, useState } from 'react';
+import { I18nProvider } from 'react-aria-components';
+
+import { FeedbackNode, RubyNode } from './annotation-nodes.tsx';
+import { registerAutoLink } from './auto-link.ts';
+import { registerCheckListShortcut } from './check-list-shortcut.ts';
+import {
+  codeFrameExtension,
+  codeHighlightExtension,
+} from './code-highlight.ts';
+import { type EditorProps, hostSuppliesImage } from './editor-config.ts';
+import { EditorFrame } from './editor-frame.tsx';
+import { useEditorLifecycle } from './editor-lifecycle.ts';
+import {
+  EditorMessagesProvider,
+  useEditorMessages,
+} from './editor-messages.tsx';
+import { EditorPlaceholder } from './editor-placeholder.tsx';
+import { EmbedNode } from './embed-node.tsx';
+import { EquationNode } from './equation-node.tsx';
+import { registerFindShortcut } from './find-command.ts';
+import { registerFormatShortcuts } from './format-shortcuts.ts';
+import { registerHorizontalRule } from './horizontal-rule.ts';
+import { ImageUploadContext } from './image-dialog.tsx';
+import {
+  BuiltInImageContext,
+  registerImageFiles,
+  useImageInsertion,
+} from './image-insert.tsx';
+import { ImageNode, registerImageSelection } from './image-node.tsx';
+import { InsertOptions } from './insert-options.ts';
+import { registerLinkPaste } from './link-paste.ts';
+import { registerMarkdownPaste } from './markdown-paste.ts';
+import { markdownTransformers } from './markdown-transformers.ts';
+import { PullQuoteNode } from './pull-quote-node.ts';
+import { SplitBlockNode, SplitLaneNode } from './split-block.ts';
+import { registerSplitBlock } from './split-block-keys.ts';
+import { registerTabIndentation } from './tab-indentation.ts';
+import { editorTheme } from './theme.ts';
+
+export type { EditorProps } from './editor-config.ts';
+export { markdownTransformers } from './markdown-transformers.ts';
+
+/**
+ * The editor's root extension. Markdown input rules live here so every consumer
+ * gets `# `, `- `, `> `, and `` ` `` shortcuts without wiring them again.
+ */
+export const baseEditorExtension = defineExtension({
+  name: '@heroui-editor/base',
+  namespace: 'heroui-editor/base',
+  dependencies: [
+    RichTextExtension,
+    HistoryExtension,
+    ListExtension,
+    CheckListExtension,
+    codeHighlightExtension,
+    codeFrameExtension,
+    LinkExtension,
+    TableExtension,
+  ],
+  nodes: [HorizontalRuleNode, ImageNode],
+  theme: editorTheme,
+  register: (editor) => {
+    const rules = markdownTransformers.filter(
+      (rule) => !('dependencies' in rule) || editor.hasNodes(rule.dependencies)
+    );
+    return mergeRegister(
+      registerMarkdownShortcuts(editor, rules),
+      registerAutoLink(editor),
+      registerFormatShortcuts(editor),
+      registerFindShortcut(editor),
+      registerCheckListShortcut(editor),
+      registerTabIndentation(editor),
+      registerHorizontalRule(editor),
+      registerImageSelection(editor),
+      registerLinkPaste(editor),
+      registerMarkdownPaste(editor, rules)
+    );
+  },
+});
+
+export const herouiEditorExtension = defineExtension({
+  name: '@heroui-editor/core',
+  namespace: 'heroui-editor',
+  dependencies: [baseEditorExtension],
+  nodes: [
+    EmbedNode,
+    EquationNode,
+    PullQuoteNode,
+    SplitBlockNode,
+    SplitLaneNode,
+    RubyNode,
+    FeedbackNode,
+  ],
+  register: registerSplitBlock,
+});
+
+export function Editor({
+  nodes,
+  messages,
+  uploadImage,
+  extendedNodes = true,
+  locale,
+  dictation = false,
+  embeds = false,
+  emoji = true,
+  equations = !nodes?.some(
+    (node) =>
+      (typeof node === 'function' ? node : node.replace).getType() === 'formula'
+  ),
+  ...props
+}: EditorProps) {
+  const insertOptions = useMemo(
+    () => ({
+      embeds: extendedNodes && embeds,
+      emoji,
+      dictation,
+      equations: extendedNodes && equations,
+    }),
+    [extendedNodes, embeds, emoji, equations, dictation]
+  );
+  const extension = useMemo(() => {
+    const base = extendedNodes ? herouiEditorExtension : baseEditorExtension;
+    if (!nodes || nodes.length === 0) return base;
+    return defineExtension({
+      name: '@heroui-editor/host',
+      dependencies: [base],
+      nodes: [...nodes],
+    });
+  }, [extendedNodes, nodes]);
+  const builtInImage = !hostSuppliesImage(nodes);
+
+  const content = (
+    <EditorMessagesProvider messages={messages}>
+      <BuiltInImageContext.Provider value={builtInImage}>
+        <ImageUploadContext.Provider value={uploadImage}>
+          <InsertOptions.Provider value={insertOptions}>
+            <LexicalExtensionComposer
+              extension={extension}
+              contentEditable={null}
+            >
+              {uploadImage && !props.readOnly ? <ImageFiles /> : null}
+              <EditorShell {...props} />
+            </LexicalExtensionComposer>
+          </InsertOptions.Provider>
+        </ImageUploadContext.Provider>
+      </BuiltInImageContext.Provider>
+    </EditorMessagesProvider>
+  );
+  return locale ? (
+    <I18nProvider locale={locale}>{content}</I18nProvider>
+  ) : (
+    content
+  );
+}
+
+function ImageFiles() {
+  const [editor] = useLexicalComposerContext();
+  const { openImage, imageDialog } = useImageInsertion(editor);
+  useEffect(() => registerImageFiles(editor, openImage), [editor, openImage]);
+  return imageDialog;
+}
+
+function EditorShell({
+  toolbar = true,
+  slashMenu = true,
+  floatingToolbar = true,
+  statusBar = false,
+  blockHandle = false,
+  readOnly = false,
+  placeholder = 'Write something. Type "/" to insert a block.',
+  ariaLabel = 'Document',
+  seed,
+  initialState,
+  onChange,
+  onEditorReady,
+  children,
+  ...frame
+}: EditorProps) {
+  const messages = useEditorMessages();
+  const [loadError, setLoadError] = useState<string | null>(null);
+  useEditorLifecycle({
+    hasInitialState: initialState != null && initialState !== '',
+    initialState,
+    loadError,
+    loadErrorMessage: messages.commands.loadError,
+    onChange,
+    onEditorReady,
+    readOnly,
+    seed,
+    setLoadError,
+  });
+
+  return (
+    <EditorFrame
+      {...frame}
+      ariaLabel={ariaLabel}
+      blockHandle={blockHandle}
+      floatingToolbar={floatingToolbar}
+      loadError={loadError ? messages.commands.loadError : null}
+      placeholder={
+        <EditorPlaceholder
+          text={placeholder}
+          className={blockHandle ? 'ps-14' : undefined}
+        />
+      }
+      readOnly={readOnly}
+      slashMenu={slashMenu}
+      statusBar={statusBar}
+      toolbar={toolbar}
+    >
+      {children}
+    </EditorFrame>
+  );
+}

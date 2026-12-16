@@ -1,0 +1,361 @@
+<Preview example="seeded-editor" />
+
+Blocks are Lexical nodes with entries in the theme map. Text blocks can be created with
+Markdown triggers, the toolbar’s block selector, or the slash menu. Dividers have their
+own toolbar action. Programmatic creation runs inside a Lexical editor update.
+
+For complete editor layouts with reusable source, see the [Blocks gallery](/blocks).
+
+## Block examples
+
+Each preview is editable and uses the editor’s HeroUI theme. The line under a preview
+is the node factory or helper. Call node factories inside a Lexical editor update.
+
+<BlockGallery />
+
+## What exists today
+
+| Block | Type as | Programmatic call |
+| --- | --- | --- |
+| Paragraph | — | `$createParagraphNode()` |
+| Heading 1–3 | `# `, `## `, `### ` | `$createHeadingNode('h2')` |
+| Bulleted list | `- ` | `$createListNode('bullet')` |
+| Numbered list | `1. ` | `$createListNode('number')` |
+| Checklist | `[] ` or `- [ ] ` | `$createListNode('check')` |
+| Quote | `> ` | `$createQuoteNode()` |
+| Pull quote | `/pull quote` or the block selector | `$createPullQuoteNode()` |
+| Code block | triple backtick + space | `$createCodeNode()` |
+| Divider | `---` + Enter | `insertHorizontalRule(editor)` |
+| Table | `/table` | `insertTable(editor, 3, 3)` |
+| Image | `/image` | `insertImage(editor, { src, altText })` |
+| Two lanes | `/two lanes` | `$createSplitBlockNode()` |
+| Three columns | `/columns` | `$createSplitBlockNode('columns')` |
+| Card | `/card` | `$createSplitBlockNode('card')` |
+| Collapsible section | `/collapsible` | `$createSplitBlockNode('collapsible')` |
+| Media preview | `/embed` with `embeds` | `$createEmbedNode(url)` |
+| Equation | `/equation` | `$createEquationNode(latex, inline)` |
+| Ruby annotation | `/ruby` | `$createRubyNode(text, reading)` |
+| Poll or review | `/poll` or `/review` | `$createFeedbackNode(data)` |
+
+## Two lanes
+
+Type `/two lanes` or pick **Two lanes** in the slash menu. The block renders two editable
+regions side by side (stacked on narrow screens). Both lanes stay in one document: the same
+undo history, the same clipboard, and one JSON payload. Tab moves the caret to the next
+lane, Shift + Tab back, and Backspace at the start of a lane moves into the previous one
+instead of merging the block away.
+
+The block selector is disabled while the caret is inside a lane: converting the text block
+there would replace the whole two-lane block. Inline formats still apply.
+
+Markdown has no two-lane syntax, so export writes the lanes as consecutive blocks. The
+block is created through the block registry (`$createSplitBlockNode`), which is also where
+the editor declares that this block owns editable regions rather than plain text.
+
+## Cards, columns and collapsible sections
+
+These layouts share the two-lane keyboard model. Use `$splitLanes(block)` to visit all
+regions, including the third column. A card has an editable title and body. In a collapsible
+section, click the disclosure arrow to close the body. Tab from the summary reopens it.
+JSON and HTML preserve the layout and expanded state. Markdown writes the contents in order.
+
+<Preview example="regions" />
+
+## Media previews
+
+Enable `embeds` to insert a supported HTTPS URL from **Insert → Embed** or paste it into
+an empty top-level paragraph. In prose or over selected text the normal link behavior applies.
+The node stores a canonical link. The editor creates a third-party frame only after the
+reader chooses **Load preview**. Playback depends on the provider and the host's frame policy.
+
+<Preview example="embeds" />
+
+## Equations and readings
+
+Use **Insert → Equation** for a display formula or check **Inline equation** to insert it
+in a sentence. Click the formula to edit its LaTeX or remove it. The preview loads KaTeX
+on demand and renders MathML. If rendering fails, the source remains visible.
+
+<Preview example="equations" />
+
+Select text and choose **Insert → Ruby annotation** to add a reading. Click an annotation
+to change it. **Remove reading** restores the base text.
+
+<Preview example="annotations" />
+
+## Polls and reviews
+
+Enter a question and two to twelve distinct choices, one per line. Toggle any choices to
+record a response in this document. Editing an option clears the selection for its old label.
+Reviews pair text with a rating from one to five. Click the selected star to clear it.
+Both actions support undo. The editor does not collect votes across users.
+
+<Preview example="feedback" />
+
+## Tables
+
+Type `/table` on a new line for a three-by-three table with a header row. To choose a
+size, use **Insert table** next to the block selector. Start with 1–100 rows and 1–20 columns.
+
+<Preview example="tables" />
+
+Click a cell to turn the table button into **Table actions**. Insert rows above or below,
+add columns on either side, toggle the current row’s header styling, or delete rows,
+columns or the table. Tab and Shift + Tab move between cells. Wide tables scroll inside
+the document. The editor does not create nested tables.
+
+## Images
+
+Type `/image` or choose **Insert image**. Enter an image URL and describe the image in
+**Alt text**. Try `/icon-192.png` on this site. Hover over the image or focus its controls
+to edit the URL and description or remove the block. Click the image to select it,
+then use Backspace or Delete to remove it.
+
+<Preview example="images" />
+
+This example reads small files locally and stores the image data in the document.
+In a production app, pass `uploadImage(file, signal)` to [Editor](/docs/editor) and return
+a durable URL. With the hook installed, you can also drop a single image or paste an image
+file into the document. Confirm the dialog to start the upload. Cancel aborts the signal.
+
+## Editing controls
+
+The [toolbar](/docs/toolbar), [slash menu](/docs/slash-menu), and
+[floating toolbar](/docs/floating-toolbar) provide entry points for these block and format
+commands. Each control has its own page describing its behavior and configuration.
+
+## Inserting and reordering blocks
+
+With `blockHandle` enabled, hovering a block shows two controls in the gutter. `+` inserts
+a block after the hovered one, and the grip moves the block: drag it, or focus it and press
+Arrow Up or Arrow Down. Both operate on top-level blocks.
+
+<Preview example="block-gutter" />
+
+The gutter offers text blocks, editable regions, tables and images. To insert or move a text block from code,
+use the same helpers the gutter calls.
+
+```ts
+import { insertBlockAfter, moveBlock } from 'heroui-editor';
+
+insertBlockAfter(editor, blockKey, 'h2');
+moveBlock(editor, blockKey, targetKey, 'before');
+```
+
+## Creating blocks
+
+Inside an update, append what you need:
+
+```ts
+import { $createHeadingNode, $createQuoteNode } from '@lexical/rich-text';
+import { $createListNode, $createListItemNode } from '@lexical/list';
+import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
+
+function seed() {
+  const root = $getRoot();
+
+  root.append(
+    $createHeadingNode('h2').append($createTextNode('Release notes')),
+    $createParagraphNode().append(
+      $createTextNode('Shipped: '),
+      $createTextNode('block transforms').toggleFormat('bold'),
+    ),
+    $createListNode('bullet').append(
+      $createListItemNode().append($createTextNode('Faster paste')),
+      $createListItemNode().append($createTextNode('Better list nesting')),
+    ),
+    $createQuoteNode().append($createTextNode('Nothing here has its own palette.')),
+  );
+}
+
+<Editor seed={seed} />;
+```
+
+`seed` runs once, only when the document is empty, inside an editor update. Do not call it
+outside an update: the `$`-prefixed factories throw there.
+
+## Transforming the selection
+
+The toolbar does not insert blocks by pasting HTML. It replaces the selected blocks, which is
+what keeps marks and nesting intact:
+
+```ts
+import { $setBlocksType } from '@lexical/selection';
+import { $createHeadingNode } from '@lexical/rich-text';
+import { $createParagraphNode, $getSelection, $isRangeSelection } from 'lexical';
+
+editor.update(() => {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection)) return;
+  $setBlocksType(selection, () => $createHeadingNode('h2'));
+});
+
+// back to a paragraph
+editor.update(() => {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection)) return;
+  $setBlocksType(selection, () => $createParagraphNode());
+});
+```
+
+Lists go through commands instead, so nesting and indentation keep working:
+
+```ts
+editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined);
+editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined);
+```
+
+## Code blocks
+
+Type three backticks and a space, or choose **Code block**, then pick a language from the
+toolbar. The editor tokenizes the block with Prism as you type, so keywords, strings and
+comments keep their colors. **Plain text** turns tokenizing off. **Copy** in the block
+header copies the source without the language label, preserving blank lines and
+indentation.
+
+<Preview example="code-block" />
+
+The language is a document property: it lives on the code node, survives JSON, and is
+written into the Markdown fence. A block created without a language, including a bare
+Markdown fence, stays plain text unless you choose a language.
+
+Syntax colors come from `editorTheme.codeHighlight`, which maps Prism token names to
+HeroUI token classes. Prism loads its grammars synchronously, which keeps the language
+definitions in the bundle; a consumer that does not render code blocks still pays that cost
+once.
+
+## Mermaid diagrams
+
+Choose **Mermaid** as the language of a code block, or import a ` ```mermaid ` fence from
+Markdown. The source stays editable and the diagram renders underneath it from the same
+text, so a change to the diagram is always a change to the document rather than to a
+separate object. Copy and the Markdown export still see the fence.
+
+<Preview example="mermaid" />
+
+- Rendering settles 350 ms after you stop typing, so Mermaid never runs per keystroke.
+- Mermaid itself is imported on demand: a document without a diagram downloads none of it.
+- An invalid diagram leaves the source alone and prints the parse error under it.
+- Colors come from Mermaid's own light and dark palettes and follow the document theme; the
+  block only passes the font through, so the editor keeps a single token set.
+- The diagram is a non-editable sibling of the code text, so it never enters the document
+  JSON, the Markdown fence, the HTML export or find and replace.
+
+## Alignment and indentation
+
+<Preview example="block-formatting" />
+
+Alignment and indent are element properties, not text formats. They live on the block node
+(`format` and `indent` in Lexical JSON), so they survive a save and reload, and they apply
+to a heading or a list item the same way they apply to a paragraph.
+
+```ts
+import { indentBlock, outdentBlock, setBlockAlignment } from 'heroui-editor';
+
+setBlockAlignment(editor, 'center'); // 'start' | 'center' | 'end' | 'justify'
+setBlockAlignment(editor, null); // back to the default start alignment
+indentBlock(editor);
+outdentBlock(editor);
+```
+
+The toolbar's alignment menu and indent buttons dispatch the same commands, and
+`useSelectionState()` exposes the current block's `alignment` and `indent` for custom
+controls. Lexical writes alignment as a `text-align` style and indent as
+`padding-inline-start` on the element, so neither needs a theme class.
+
+## Reading the current block
+
+Toolbar controls need to know what the caret is inside. The hook exposes that as plain React
+state, which is also what the block dropdown renders:
+
+```ts
+const { selection, canUndo, canRedo } = useSelectionState();
+selection.block; // 'paragraph' | 'h1' | 'h2' | 'h3' | 'quote' | 'pullQuote' | 'code' | 'bullet' | 'number' | 'check'
+selection.bold; // boolean, plus italic, underline, strikethrough, code, highlight, subscript, superscript
+selection.alignment; // 'start' | 'center' | 'end' | 'justify' | null
+selection.codeLanguage; // string | null, inside a code block
+```
+
+## Links
+
+Select words and paste a single HTTP or HTTPS URL to keep the words as the link label.
+At a plain caret, pasting the URL inserts a link with the address as its label. A sentence
+containing a URL follows the usual paste behavior. Code blocks keep pasted addresses as text.
+
+<Preview example="link-paste" />
+
+```ts
+import { TOGGLE_LINK_COMMAND } from '@lexical/link';
+
+editor.dispatchCommand(TOGGLE_LINK_COMMAND, 'https://heroui.com');
+editor.dispatchCommand(TOGGLE_LINK_COMMAND, null); // remove
+```
+
+Type or paste `[text](https://example.com)` as plain text to insert a link.
+[Paste Markdown](/docs/markdown#paste-markdown) also handles formatted text and blocks.
+
+The package exports `applyLink` and `normalizeUrl` for callers that need the same
+normalization as the UI; see [commands and helpers](/docs/commands).
+
+## Inline formats
+
+<Preview example="inline-formats" />
+
+| Format | Shortcut or control | Node state |
+| --- | --- | --- |
+| Bold | Ctrl/⌘ B | `text.format & IS_BOLD` |
+| Italic | Ctrl/⌘ I | `text.format & IS_ITALIC` |
+| Underline | Ctrl/⌘ U | `text.format & IS_UNDERLINE` |
+| Strikethrough | Ctrl/⌘ ⇧ S | `text.format & IS_STRIKETHROUGH` |
+| Inline code | Ctrl/⌘ E | `text.format & IS_CODE` |
+| Highlight | More formatting or selection toolbar | `text.format & IS_HIGHLIGHT` |
+| Subscript | More formatting | `text.format & IS_SUBSCRIPT` |
+| Superscript | More formatting | `text.format & IS_SUPERSCRIPT` |
+
+Choose **More formatting** next to inline code to highlight text or format a subscript
+or superscript. **Clear formatting** resets the selected text styles and keeps the links
+and block structure. With no selection, it resets the styles for what you type next.
+
+Each toggle dispatches the same command with a different format.
+
+```ts
+editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold');
+```
+
+<Callout>
+  Formats are text-node flags. Lexical JSON preserves those flags; Markdown conversion
+  supports the formats described in the [Markdown guide](/docs/markdown).
+</Callout>
+
+## Theme classes per block
+
+Block appearance is a class string in `editorTheme`, resolved by your Tailwind build:
+
+```ts
+export const editorTheme: EditorThemeClasses = {
+  heading: {
+    h1: 'relative mb-3 mt-6 text-[1.75rem] font-semibold leading-9 tracking-tight',
+    h2: 'relative mb-2.5 mt-6 text-[1.375rem] font-semibold leading-8 tracking-tight',
+  },
+  quote: 'relative my-4 border-s-2 border-separator ps-4 text-muted',
+  code: 'relative my-4 block rounded-lg border border-separator bg-surface-secondary px-4 py-3',
+};
+```
+
+A custom composer can depend on `herouiEditorExtension` and override its theme map. The
+ready-made `Editor` accepts HeroUI variables and class-name props for styling; it has no
+custom-extension prop. See [theming](/docs/theming).
+
+## Adding a block
+
+Three steps, and the third one is the one people skip:
+
+1. node class (a `TextNode` or element subclass, or a decorator node for React content);
+2. registration, through the extension that owns the block;
+3. an entry point: markdown trigger, toolbar item, or slash command — plus a markdown
+   transformer if the block should round-trip.
+
+A block without an entry point is dead weight in the bundle, so it does not get merged.
+
+See [extensions](/docs/extensions) for the extension model. The block examples above
+and the component pages show each supported control in use.

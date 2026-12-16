@@ -1,0 +1,38 @@
+import {
+  HISTORY_MERGE_TAG,
+  type LexicalEditor,
+  type SerializedEditorState,
+} from 'lexical';
+import { $isEmptyDocument } from './empty-document.ts';
+
+export const SEED_TAG = 'heroui-editor:seed';
+
+/**
+ * Initial document content is the baseline for undo, not an edit to undo.
+ * Lexical's history plugin merges updates carrying this tag into the current
+ * history entry instead of pushing the previous state onto the undo stack.
+ */
+export const INITIAL_STATE_TAG = HISTORY_MERGE_TAG;
+
+export function isInitializationUpdate(tags: ReadonlySet<string>): boolean {
+  return tags.has(HISTORY_MERGE_TAG) || tags.has(SEED_TAG);
+}
+
+export function applyInitialState(
+  editor: LexicalEditor,
+  initialState: SerializedEditorState | string
+): void {
+  const json =
+    typeof initialState === 'string'
+      ? initialState
+      : JSON.stringify(initialState);
+  editor.setEditorState(editor.parseEditorState(json), {
+    tag: INITIAL_STATE_TAG,
+  });
+}
+
+export function applySeed(editor: LexicalEditor, seed: () => void): void {
+  editor.update(() => $isEmptyDocument() && seed(), {
+    tag: [SEED_TAG, INITIAL_STATE_TAG],
+  });
+}

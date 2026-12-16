@@ -1,0 +1,38 @@
+## Install the core package
+
+Use a React 19 project with HeroUI v3 (`@heroui/react` and `@heroui/styles`) and Tailwind CSS v4 configured.
+
+Install the MIT-licensed editor package from npm:
+
+<PmTabs packageName="heroui-editor" />
+
+The package includes compiled ESM, TypeScript declarations, its MIT-licensed `src/` source and a Tailwind entry. It uses the app’s React and HeroUI dependencies. For strict projects with an explicit TypeScript `lib` list, include `ES2023.Intl` and `ESNext.Disposable` alongside your existing DOM and ECMAScript libraries.
+
+## Load the styles
+
+Add these imports to the stylesheet processed by Tailwind, in this order. If your app
+already imports Tailwind and HeroUI, add just the final line.
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+The last import tells Tailwind to scan the compiled editor. If headings look like
+plain text, check that all three imports reach the page. See [theming](/docs/theming)
+for dark mode and token overrides.
+
+## Type your first line
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export function Note() {
+  return <Editor ariaLabel="Note" className="h-56" />;
+}
+```
+
+Type `#` and a space to create a heading. Select a word, apply bold and undo it.
+Continue with the [quick start](/docs/quick-start) to save a document, or
+[add the toolbar source](/docs/source-registry) to change its buttons.

@@ -1,0 +1,47 @@
+## Basic editor
+
+Try formatting a word, then open **Toolbar** to see the source.
+[Install the `heroui-editor` package and styles](/docs/installation) before running the command.
+
+<RegistryDemo />
+
+Run the command from your app directory. The [shadcn CLI](https://ui.shadcn.com/docs/cli) uses your existing `components.json`
+and TypeScript aliases. It adds `lucide-react` for icons. To skip the CLI, copy both
+files into the same folder and run `bun add lucide-react`.
+
+## Render the files
+
+The CLI creates an `editor` directory under your configured `aliases.components`.
+If that alias is `@/components`, use the following import. Adjust it for your app.
+
+```tsx
+import { BasicEditor } from '@/components/editor/basic-editor';
+
+export function Note() {
+  return <BasicEditor ariaLabel="Note" />;
+}
+```
+
+`BasicEditor` accepts [Editor props](/docs/editor). It turns off the floating toolbar
+by default. For an existing `Editor`, install just `format-toolbar` and pass
+`toolbar={<FormatToolbar />}`. Each toolbar reads the selection of its own editor.
+
+## Make your first change
+
+Open `format-toolbar.tsx` and remove the `['underline', Underline]` entry from `formats`.
+Remove the unused icon import too. The button disappears, while the keyboard shortcut
+and existing underlined text still work. Reorder the array to change button order.
+
+The toolbar reads translated labels with `useEditorMessages()` and pressed states
+with `useSelectionState()`. Keep command imports on `heroui-editor/runtime` so they
+use the editor’s Lexical instance. [Toolbar](/docs/toolbar) covers custom controls.
+
+## Update without losing edits
+
+Commit your files before updating. Installing a newer core package version leaves the TSX in
+your project alone. To review template changes, append `--diff` to the install command
+above. Use `--dry-run` to preview target paths and dependencies. Merge the changes you
+want into your copy and check selection, undo, redo and read-only mode.
+
+[Browse the registry index](/r/registry.json) or try the [free blocks](/blocks).
+The registry contains MIT files. Blocks Pro previews have no install command.

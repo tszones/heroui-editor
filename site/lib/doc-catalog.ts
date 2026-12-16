@@ -1,0 +1,142 @@
+export const docGroups = [
+  'Getting started',
+  'Guides',
+  'Components',
+  'Reference',
+  'Project',
+] as const;
+
+export type DocGroup = (typeof docGroups)[number];
+
+/** Shared by the browser, the Markdown build and the offline CLI. */
+export const docCatalog = [
+  {
+    slug: 'introduction',
+    group: 'Getting started',
+    title: 'Introduction',
+    description: 'A block editor built with Lexical, React Aria, and HeroUI.',
+  },
+  {
+    slug: 'installation',
+    group: 'Getting started',
+    title: 'Installation',
+    description:
+      'Install the core package in a React app and load the editor styles.',
+  },
+  {
+    slug: 'quick-start',
+    group: 'Getting started',
+    title: 'Quick start',
+    description:
+      'Render an editor, add initial content, and listen for changes.',
+  },
+  {
+    slug: 'source-registry',
+    group: 'Getting started',
+    title: 'Source registry',
+    description:
+      'Copy a working editor and toolbar into your project. Keep your changes when you update the core.',
+  },
+  {
+    slug: 'ai-tools',
+    group: 'Getting started',
+    title: 'AI tools',
+    description:
+      'Give your coding assistant the editor documentation, a skill and working examples.',
+  },
+  {
+    slug: 'blocks',
+    group: 'Guides',
+    title: 'Blocks and formatting',
+    description:
+      'Headings, lists, quotes, code, tables, images, dividers, links and inline formats.',
+  },
+  {
+    slug: 'content-state',
+    group: 'Guides',
+    title: 'Content and state',
+    description:
+      'Seed a document, save Lexical JSON, and restore a saved state.',
+  },
+  {
+    slug: 'markdown',
+    group: 'Guides',
+    title: 'Markdown',
+    description:
+      'Input shortcuts and Markdown conversion with the editor’s transformers.',
+  },
+  {
+    slug: 'theming',
+    group: 'Guides',
+    title: 'Theming',
+    description:
+      'Use HeroUI tokens for colors, dark mode, and document styling.',
+  },
+  {
+    slug: 'extensions',
+    group: 'Guides',
+    title: 'Extensions',
+    description:
+      'Understand the root extension and compose a custom Lexical editor.',
+  },
+  {
+    slug: 'editor',
+    group: 'Components',
+    title: 'Editor',
+    description:
+      'The editor component, its props, callbacks, and composition boundary.',
+  },
+  {
+    slug: 'toolbar',
+    group: 'Components',
+    title: 'Toolbar',
+    description:
+      'Block selection, tables, images, inline formats, history, links and dividers.',
+  },
+  {
+    slug: 'slash-menu',
+    group: 'Components',
+    title: 'Slash menu',
+    description: 'Insert a block by typing / at the start of a paragraph.',
+  },
+  {
+    slug: 'floating-toolbar',
+    group: 'Components',
+    title: 'Floating toolbar',
+    description:
+      'Format selected text and apply links from the selection toolbar.',
+  },
+  {
+    slug: 'status-bar',
+    group: 'Components',
+    title: 'Status bar',
+    description:
+      'Live word and character counts for the editor and custom composers.',
+  },
+  {
+    slug: 'commands',
+    group: 'Reference',
+    title: 'Commands and helpers',
+    description:
+      'Format blocks and text, insert tables, images and dividers, and manage links.',
+  },
+  {
+    slug: 'keyboard-shortcuts',
+    group: 'Reference',
+    title: 'Keyboard shortcuts',
+    description:
+      'Inline formatting keys, insert-menu controls, and Markdown triggers.',
+  },
+  {
+    slug: 'roadmap',
+    group: 'Project',
+    title: 'Roadmap',
+    description:
+      'Current capabilities, planned blocks, and the project’s scope.',
+  },
+] as const satisfies readonly {
+  slug: string;
+  title: string;
+  description: string;
+  group: DocGroup;
+}[];

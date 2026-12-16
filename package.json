@@ -1,0 +1,95 @@
+{
+  "name": "heroui-editor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "A block editor for HeroUI: Lexical extensions, React Aria interactions, HeroUI tokens.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tszones/heroui-editor.git"
+  },
+  "homepage": "https://heroui-editor.tszones.com",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./runtime": {
+      "types": "./src/runtime.ts",
+      "import": "./src/runtime.ts"
+    },
+    "./table": {
+      "types": "./src/table.ts",
+      "import": "./src/table.ts"
+    }
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "dev": "vite --config vite.config.ts --port 5273 --strictPort",
+    "build": "vite build --config vite.config.ts",
+    "preview": "vite preview --config vite.config.ts --port 5273 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "pack:core": "bun scripts/pack-core.ts",
+    "publish:core": "bun scripts/publish-core.ts",
+    "test": "bun test ./tests",
+    "test:install": "bun scripts/check-install.ts",
+    "deploy": "wrangler deploy",
+    "deploy:dry-run": "wrangler deploy --dry-run"
+  },
+  "dependencies": {
+    "@heroui/react": "^3.2.9",
+    "@heroui/styles": "^3.2.9",
+    "@internationalized/date": "^3.12.4",
+    "@lexical/code": "^0.54.0",
+    "@lexical/code-prism": "0.54.0",
+    "@lexical/history": "^0.54.0",
+    "@lexical/html": "0.54.0",
+    "@lexical/link": "^0.54.0",
+    "@lexical/list": "^0.54.0",
+    "@lexical/markdown": "^0.54.0",
+    "@lexical/react": "^0.54.0",
+    "@lexical/rich-text": "^0.54.0",
+    "@lexical/selection": "^0.54.0",
+    "@lexical/table": "0.54.0",
+    "@lexical/utils": "^0.54.0",
+    "katex": "^0.17.0",
+    "lexical": "^0.54.0",
+    "lucide-react": "^0.561.0",
+    "mermaid": "^11.16.1",
+    "prismjs": "1.30.0",
+    "react-aria": "^3.53.1",
+    "react-aria-components": "^1.22.1"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": ">=4.0.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "5.3.1",
+    "@fontsource/geist-mono": "5.3.1",
+    "@mdx-js/rollup": "^3.1.1",
+    "@shikijs/rehype": "^4.6.1",
+    "@tailwindcss/vite": "4.3.3",
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^22.10.2",
+    "@types/react": "~19.2.0",
+    "@types/react-dom": "~19.2.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "rehype-slug": "^6.0.0",
+    "remark-gfm": "^4.0.1",
+    "shiki": "^4.6.1",
+    "tailwindcss": "^4.1.18",
+    "typescript": "^5.7.2",
+    "vite": "7.3.6",
+    "wouter": "^3.13.0",
+    "wrangler": "4.152.0"
+  }
+}

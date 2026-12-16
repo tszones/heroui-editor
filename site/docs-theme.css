@@ -1,0 +1,73 @@
+/*! @license HeroUI documentation portions: Copyright 2025 NextUI Inc.
+ * Apache-2.0; modified for HeroUI Editor.
+ * Source, changes and license: ../THIRD_PARTY_NOTICES.md.
+ */
+:root {
+  --docs-sidebar-width: 264px;
+  --docs-main-width: 892px;
+  --docs-toc-width: 228px;
+  --docs-frame-radius: 20px;
+  --docs-stage-radius: 14px;
+  --docs-panel-radius: 16px;
+  --docs-fg: color-mix(in oklab, var(--foreground) 90%, var(--background));
+  --docs-fg-muted: var(--muted);
+  --docs-fg-subtle: color-mix(in oklab, var(--muted) 82%, var(--background));
+  --docs-item-hover: color-mix(
+    in oklab,
+    var(--foreground) 3%,
+    var(--background)
+  );
+  --docs-item-active: color-mix(
+    in oklab,
+    var(--foreground) 5%,
+    var(--background)
+  );
+  --docs-code-inline: color-mix(in oklab, var(--foreground) 5%, transparent);
+  --docs-control: var(--default);
+  --docs-control-hover: var(--default-hover);
+  --docs-divider: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --docs-popover: var(--overlay);
+  --docs-search-footer: color-mix(
+    in oklab,
+    var(--foreground) 2.5%,
+    var(--overlay)
+  );
+  --docs-card: color-mix(in oklab, var(--foreground) 3%, var(--background));
+  --docs-demo: var(--docs-card);
+  --docs-code: color-mix(in oklab, var(--foreground) 1.5%, var(--background));
+  --docs-line-number: color-mix(
+    in oklab,
+    var(--foreground) 24%,
+    var(--background)
+  );
+  --docs-code-block: var(--docs-demo);
+  --docs-example-frame: var(--docs-demo);
+}
+
+.dark,
+[data-theme="dark"] {
+  --docs-item-hover: color-mix(
+    in oklab,
+    var(--foreground) 6%,
+    var(--background)
+  );
+  --docs-item-active: color-mix(
+    in oklab,
+    var(--foreground) 11%,
+    var(--background)
+  );
+  --docs-code-inline: color-mix(in oklab, var(--foreground) 9%, transparent);
+  --docs-card: color-mix(in oklab, var(--foreground) 6.5%, var(--background));
+  --docs-demo: color-mix(in oklab, var(--foreground) 10%, var(--background));
+  --docs-popover: color-mix(in oklab, var(--foreground) 8%, var(--background));
+  --docs-search-footer: color-mix(
+    in oklab,
+    var(--foreground) 5%,
+    var(--background)
+  );
+  --docs-line-number: color-mix(
+    in oklab,
+    var(--foreground) 22%,
+    var(--background)
+  );
+}

@@ -1,0 +1,120 @@
+import {
+  $createRangeSelection,
+  $getSelection,
+  $isRangeSelection,
+  $isTextNode,
+  $setSelection,
+  type BaseSelection,
+  type LexicalEditor,
+} from 'lexical';
+import { ImagePlus, Minus, Table2 } from 'lucide-react';
+
+import { applyBlockType } from './block-commands.ts';
+import { $insertDocumentBlock } from './block-insert.ts';
+import { type BlockSpec, blockSpecs } from './block-registry.ts';
+import { insertHorizontalRule } from './horizontal-rule.ts';
+import { insertTable } from './table.ts';
+
+type OpenImage = (selection: BaseSelection) => void;
+
+export interface SlashItem {
+  id: string;
+  label: string;
+  hint: string;
+  icon: BlockSpec['icon'];
+  run: (
+    editor: LexicalEditor,
+    openImage: OpenImage,
+    selection: BaseSelection
+  ) => void;
+}
+
+/**
+ * Text blocks replace the current block; insert-only blocks are appended at the
+ * caret. The registry decides which, so a new block needs no entry here.
+ */
+function blockItem(spec: BlockSpec): SlashItem {
+  return {
+    id: spec.id,
+    label: spec.label,
+    hint: spec.hint ?? '',
+    icon: spec.icon,
+    run: (editor) => {
+      if (spec.transform || spec.command) {
+        applyBlockType(editor, spec.id);
+        return;
+      }
+      // The slash menu already runs inside an update, so insert synchronously.
+      const node = spec.create();
+      $insertDocumentBlock(node);
+      node.selectStart();
+    },
+  };
+}
+
+export const slashItems: SlashItem[] = [
+  ...blockSpecs.map(blockItem),
+  {
+    id: 'table',
+    label: 'Table',
+    hint: '3 × 3',
+    icon: Table2,
+    run: (editor) => insertTable(editor),
+  },
+  {
+    id: 'image',
+    label: 'Image',
+    hint: '',
+    icon: ImagePlus,
+    run: (_, openImage, selection) => openImage(selection),
+  },
+  {
+    id: 'divider',
+    label: 'Divider',
+    hint: '---',
+    icon: Minus,
+    run: insertHorizontalRule,
+  },
+];
+
+export function filterSlashItems(
+  query: string,
+  items: readonly SlashItem[] = slashItems
+): SlashItem[] {
+  const normalized = query.trim().toLowerCase();
+  if (normalized.length === 0) return [...items];
+  return items.filter((item) => {
+    const haystack = `${item.label} ${item.hint} ${item.id}`.toLowerCase();
+    return haystack.includes(normalized);
+  });
+}
+
+/**
+ * Clears the `/query` text, puts a fresh element selection on the block, and
+ * runs the item. The old caret offset points into a removed text node, so it
+ * must be replaced before `$setBlocksType` reads it.
+ */
+export function runSlashItem(
+  editor: LexicalEditor,
+  item: SlashItem,
+  openImage: OpenImage
+): void {
+  editor.update(
+    () => {
+      const selection = $getSelection();
+      if (!$isRangeSelection(selection)) return;
+
+      const node = selection.anchor.getNode();
+      if (!$isTextNode(node)) return;
+
+      const block = node.getTopLevelElementOrThrow();
+      block.clear();
+      const next = $createRangeSelection();
+      next.anchor.set(block.getKey(), 0, 'element');
+      next.focus.set(block.getKey(), 0, 'element');
+      $setSelection(next);
+      item.run(editor, openImage, next.clone());
+    },
+    { tag: 'heroui-editor:slash-menu' }
+  );
+}

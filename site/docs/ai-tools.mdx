@@ -1,0 +1,37 @@
+## Choose what to share
+
+- [Documentation index](/llms.txt) for individual guides and API references
+- [Source registry](/r/registry.json) for editable files and their dependencies
+- [Free examples](/examples.md) for complete React components
+- [Full text](/llms-full.txt) for offline use
+
+Install the MIT-licensed `heroui-editor` package from npm. Copy editable files from the
+source registry or free examples into your app.
+
+## Install the skill
+
+1. Review the [HeroUI Editor skill](/skills/heroui-editor/SKILL.md).
+2. Save it to `.agents/skills/heroui-editor/SKILL.md` in a project that supports this directory.
+3. If you keep a checkout of the editor, you can add its `skills/heroui-editor` folder with the skills CLI instead.
+
+## Copy a prompt
+
+<AgentPrompts />
+
+## Look up code offline
+
+Run these read-only commands from a checkout of the editor with Bun. They print to stdout
+and never install dependencies, edit your app, or upload documents. Without a checkout,
+use the public Markdown resources above.
+
+```bash
+bun scripts/agent.ts list --json
+bun scripts/agent.ts docs editor
+bun scripts/agent.ts example sheet-editor
+bun scripts/agent.ts registry basic-editor
+bun scripts/agent.ts prompt persist
+bun scripts/agent.ts skill
+```
+
+Free examples include complete TSX. [Blocks Pro](/pricing) entries describe the previews
+and planned features. The CLI has no access to paid source packs.

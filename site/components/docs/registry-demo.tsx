@@ -1,0 +1,99 @@
+import {
+  $createParagraphNode,
+  $createTextNode,
+  $getRoot,
+} from 'heroui-editor/runtime';
+import {
+  installCommand,
+  registryItems,
+  registryPath,
+} from '../../lib/registry-catalog.ts';
+import { BasicEditor } from '../../registry/basic-editor.tsx';
+import editorSource from '../../registry/basic-editor.tsx?registry-source';
+import toolbarSource from '../../registry/format-toolbar.tsx?registry-source';
+import { CommandLine } from '../command-line.tsx';
+import { CodeTabs } from './code-tabs.tsx';
+import { ExampleCode } from './example-code.tsx';
+
+const sources = {
+  'basic-editor': editorSource,
+  'format-toolbar': toolbarSource,
+};
+
+function seedNote() {
+  $getRoot()
+    .clear()
+    .append(
+      $createParagraphNode().append(
+        $createTextNode('Reading group').toggleFormat('bold')
+      ),
+      $createParagraphNode().append(
+        $createTextNode('Bring a favorite passage to share on Thursday.')
+      )
+    );
+}
+
+const [editor, ...others] = registryItems;
+
+function RegistryTabs() {
+  return (
+    <CodeTabs
+      label="Basic editor files"
+      defaultTab="install"
+      tabs={[
+        {
+          id: 'install',
+          label: 'Install',
+          content: (
+            <CommandLine
+              command={installCommand(editor.name, window.location.origin)}
+            />
+          ),
+        },
+        ...editor.files.map((id) => ({
+          id,
+          label: id === 'basic-editor' ? 'Editor' : 'Toolbar',
+          content: <ExampleCode source={sources[id]} fileName={id + '.tsx'} />,
+        })),
+      ]}
+    />
+  );
+}
+
+export function RegistryDemo() {
+  return (
+    <div className="not-prose my-6 min-w-0">
+      <div className="docs-example docs-document-example">
+        <div className="docs-example-stage">
+          <div className="docs-example-demo">
+            <BasicEditor
+              ariaLabel="Try the basic editor"
+              seed={seedNote}
+              className="h-52 sm:h-44"
+            />
+          </div>
+        </div>
+        <RegistryTabs />
+      </div>
+      <details className="mt-5 text-sm">
+        <summary className="cursor-pointer font-medium">
+          Install a toolbar or block separately
+        </summary>
+        {others.map(({ name, title, description }) => (
+          <div key={name} className="mt-5 space-y-2">
+            <a
+              href={registryPath(name)}
+              className="font-medium underline underline-offset-4"
+            >
+              {title}
+            </a>
+            <p className="leading-6 text-muted">{description}</p>
+            <CommandLine
+              command={installCommand(name, window.location.origin)}
+            />
+          </div>
+        ))}
+      </details>
+    </div>
+  );
+}

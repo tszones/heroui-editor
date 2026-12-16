@@ -1,0 +1,94 @@
+import { readFileSync, realpathSync } from 'node:fs';
+import { basename, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { freeBlocks } from './block-catalog.ts';
+import { publicExamplePath } from './public-examples.ts';
+import {
+  editorFiles,
+  registryItems,
+  registryPath,
+} from './registry-catalog.ts';
+
+const site = fileURLToPath(new URL('../', import.meta.url));
+const license = join(site, '../LICENSE');
+
+/** Keep site/registry separate from the single-file examples in the gallery. */
+export function registrySourcePath(file: string) {
+  const path = resolve(file);
+  if (
+    !editorFiles.some((id) => path === join(site, 'registry', id + '.tsx')) ||
+    realpathSync(path) !== path
+  )
+    throw new Error('Unregistered registry file: ' + basename(path));
+  return path;
+}
+
+export function licensedSource(code: string) {
+  return (
+    code.trimEnd() +
+    '\n\n/*\n' +
+    readFileSync(license, 'utf8').trimEnd() +
+    '\n*/\n'
+  );
+}
+
+function registryFile(id: string) {
+  const filename = id + '.tsx';
+  const file = freeBlocks.some((block) => block.id === id)
+    ? publicExamplePath(join(site, 'examples', filename))
+    : registrySourcePath(join(site, 'registry', filename));
+  return {
+    path: 'editor/' + filename,
+    type: 'registry:component',
+    target: '@components/editor/' + filename,
+    content: licensedSource(readFileSync(file, 'utf8')),
+  };
+}
+
+function registryJson(data: object) {
+  return JSON.stringify(data, null, 2) + '\n';
+}
+
+export function registryFiles(origin: string) {
+  const resources = new Map<string, string>();
+  const items = registryItems.map(({ files, ...entry }) => {
+    // The host installs HeroUI and the heroui-editor package itself. Never ask
+    // a package manager to resolve the registry files' imports as dependencies.
+    const item = {
+      ...entry,
+      dependencies: files.some((file) => file === 'format-toolbar')
+        ? ['lucide-react']
+        : [],
+      docs:
+        'Requires the heroui-editor package. See ' +
+        origin +
+        '/docs/installation',
+      files: files.map(registryFile),
+    };
+    resources.set(
+      registryPath(entry.name),
+      registryJson({
+        $schema: 'https://ui.shadcn.com/schema/registry-item.json',
+        ...item,
+      })
+    );
+    return {
+      ...item,
+      files: item.files.map(({ path, type, target }) => ({
+        path,
+        type,
+        target,
+      })),
+    };
+  });
+  resources.set(
+    '/r/registry.json',
+    registryJson({
+      $schema: 'https://ui.shadcn.com/schema/registry.json',
+      name: 'heroui-editor',
+      homepage: origin,
+      items,
+    })
+  );
+  return resources;
+}

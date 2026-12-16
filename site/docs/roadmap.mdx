@@ -1,0 +1,67 @@
+## Where the project actually is
+
+This is an early build. The editor on this site is the real component, and it does the
+things listed below. Planned features are marked separately.
+
+| Status     | Feature                                                        |
+| ---------- | -------------------------------------------------------------- |
+| Works      | Editor core package on npm and [editable toolbar and editor source](/docs/source-registry) |
+| Works      | Headings H1–H3, paragraphs, bulleted, numbered, and check lists |
+| Works      | Quotes, dividers and code blocks with Prism highlighting and copy |
+| Works      | Mermaid diagrams rendered under a `mermaid` code block        |
+| Works      | Bold, italic, underline, strikethrough, inline code             |
+| Works      | Highlight, subscript, superscript and clearing text styles      |
+| Works      | Link editor, URL normalization, paste a URL onto selected words |
+| Works      | Block alignment (start, center, end, justify) and indentation   |
+| Works      | Slash insert menu, formatting toolbar, selection toolbar        |
+| Works      | Markdown shortcuts and paste, Markdown and HTML import/export  |
+| Works      | Word and character counts in an optional status bar             |
+| Works      | Find and replace across inline formats, tables and code         |
+| Works      | Undo and redo, read-only mode, seeded documents                 |
+| Works      | HeroUI tokens for the whole document body                       |
+| Works      | Image blocks with alt text, URL input and an optional upload hook |
+| Works      | Tables, header rows, row and column editing, Tab navigation      |
+| Works      | Font family, size, text and highlight colors, and a document outline |
+| Works      | Dates, emoji, mentions, phrase completion, text patterns and character limits |
+| Works      | Block context menu, multi-column layouts, cards and collapsible sections |
+| Works      | Equations, ruby annotations, document polls and star reviews |
+| Works      | On-demand YouTube, Figma and X previews |
+| Works      | Locale-aware direction and optional browser dictation |
+| Later      | Document version comparison                                    |
+| Later      | Comments with anchored ranges |
+| Later      | Collaborative editing (Yjs)                                     |
+| Not planned | A built-in theme that ignores your HeroUI tokens               |
+| Not planned | Dependency on license-gated packages                            |
+
+## Pricing and access
+
+The [Blocks gallery](/blocks) includes free React source and simplified demos of planned
+workflows. The [pricing page](/pricing) lists the one-time price for the optional source pack. There is no
+checkout or license check in this build.
+
+## Planned scope
+
+The [blocks guide](/docs/blocks) covers current document controls. Shared editing and
+comments still need a collaboration service.
+
+These are planning categories, not release dates or APIs available in the current build.
+Current control behavior is documented under [Editor](/docs/editor),
+[toolbar](/docs/toolbar), [slash menu](/docs/slash-menu), and
+[floating toolbar](/docs/floating-toolbar).
+
+## How work is verified
+
+Run the package checks and try the live examples in both themes.
+
+```bash
+bun run typecheck
+bun run test
+bun run build
+bun run dev
+```
+
+## Contributing
+
+The MIT editor ships as the `heroui-editor` npm package with its source included.
+The editable layout, toolbar and examples are served through the source registry.
+Keep changes focused and run the package checks before sharing a patch.

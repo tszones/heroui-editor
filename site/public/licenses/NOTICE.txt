@@ -1,0 +1,30 @@
+HeroUI v3 documentation adaptations
+
+Copyright 2025 NextUI Inc.
+Licensed under the Apache License, Version 2.0.
+Full license: heroui-APACHE-2.0.txt (in this directory).
+
+Upstream source:
+https://github.com/heroui-inc/heroui/tree/6c75c9c64d93325548f2c2affa98aa404bceba37/apps/docs/src
+Revision: 6c75c9c64d93325548f2c2affa98aa404bceba37
+
+Modified for HeroUI Editor:
+- Adapted the responsive shell, typography, theme tokens, navigation, demo frames,
+  code panels, and documentation controls to a Vite/MDX site.
+- Replaced upstream routing, search, examples, and page actions with the local
+  editor documentation implementation and HeroUI controls.
+
+The adapted portions remain subject to Apache-2.0. Original HeroUI Editor code is
+MIT-licensed; its full license is heroui-editor-MIT.txt in this directory. The MIT
+license does not replace the Apache-2.0 terms for the adapted documentation.
+Bundled dependency licenses are included in dependencies.md in this directory.
+The bundled Inter and Geist Mono fonts use the SIL Open Font License 1.1.
+Their complete copyright and license texts are Inter-OFL-1.1.txt and
+GeistMono-OFL-1.1.txt in this directory. Third-party licenses remain applicable.
+
+HeroUI Editor is an independent project and is not affiliated with or endorsed by
+HeroUI Inc. No HeroUI trademark rights are granted by these licenses.
+
+This is a HeroUI Editor attribution notice. The upstream revision listed above
+does not contain a separate NOTICE file. Detailed file mapping is recorded in
+THIRD_PARTY_NOTICES.md in the source distribution.

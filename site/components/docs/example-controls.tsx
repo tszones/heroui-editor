@@ -1,0 +1,149 @@
+/*! @license HeroUI documentation portions: Copyright 2025 NextUI Inc.
+ * Apache-2.0; modified for HeroUI Editor. See ../../../THIRD_PARTY_NOTICES.md.
+ */
+import { Button, Switch } from '@heroui/react';
+import { RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { useRef } from 'react';
+import type { PreviewOptions } from '../../lib/example-options.ts';
+
+export function ExampleActions({
+  id,
+  open,
+  onToggle,
+  onReset,
+}: {
+  id?: string;
+  open: boolean;
+  onToggle: () => void;
+  onReset: () => void;
+}) {
+  return (
+    <div className="docs-example-actions">
+      <Button
+        isIconOnly
+        size="sm"
+        variant="ghost"
+        aria-label="Reset example"
+        onPress={onReset}
+      >
+        <RotateCcw className="size-3.5" />
+      </Button>
+      {id ? (
+        <Button
+          isIconOnly
+          size="sm"
+          variant="ghost"
+          className="docs-example-controls-toggle"
+          aria-label={open ? 'Hide properties' : 'Show properties'}
+          aria-expanded={open}
+          aria-controls={id}
+          onPress={onToggle}
+        >
+          <SlidersHorizontal className="size-4" />
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+function ResetControls({
+  dirty,
+  onReset,
+}: {
+  dirty: boolean;
+  onReset: () => void;
+}) {
+  return (
+    <div className="flex h-8 items-center">
+      <Button
+        size="sm"
+        variant="ghost"
+        className="docs-example-reset"
+        isDisabled={!dirty}
+        onPress={onReset}
+      >
+        <RotateCcw className="size-3.5" /> Reset controls
+      </Button>
+    </div>
+  );
+}
+
+function BooleanControl({
+  name,
+  value,
+  onChange,
+}: {
+  name: string;
+  value: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <Switch className="w-full" isSelected={value} onChange={onChange}>
+      <Switch.Content className="h-6 w-full justify-between">
+        <span className="font-mono text-xs leading-4 font-normal text-[var(--docs-fg-muted)]">
+          {name}
+        </span>
+        <Switch.Control>
+          <Switch.Thumb />
+        </Switch.Control>
+      </Switch.Content>
+    </Switch>
+  );
+}
+
+function focusFirstControl(panel: HTMLElement | null) {
+  requestAnimationFrame(() =>
+    panel
+      ?.querySelector<HTMLElement>(
+        "button:not(:disabled), input, [tabindex='0']"
+      )
+      ?.focus()
+  );
+}
+
+export function ExampleControls({
+  id,
+  open,
+  defaults,
+  values,
+  onChange,
+}: {
+  id: string;
+  open: boolean;
+  defaults: PreviewOptions;
+  values: PreviewOptions;
+  onChange: (values: PreviewOptions) => void;
+}) {
+  const panelRef = useRef<HTMLFieldSetElement>(null);
+  const dirty = Object.keys(defaults).some(
+    (key) => values[key] !== defaults[key]
+  );
+  const reset = () => {
+    const hadFocus = document.activeElement instanceof HTMLButtonElement;
+    onChange({ ...defaults });
+    if (hadFocus) focusFirstControl(panelRef.current);
+  };
+
+  return (
+    <fieldset
+      id={id}
+      ref={panelRef}
+      aria-label="Example properties"
+      className="docs-example-panel"
+      data-open={open || undefined}
+      inert={!open}
+    >
+      <ResetControls dirty={dirty} onReset={reset} />
+      <div className="flex flex-col gap-3">
+        {Object.keys(defaults).map((name) => (
+          <BooleanControl
+            key={name}
+            name={name}
+            value={values[name] ?? false}
+            onChange={(value) => onChange({ ...values, [name]: value })}
+          />
+        ))}
+      </div>
+    </fieldset>
+  );
+}

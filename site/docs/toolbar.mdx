@@ -1,0 +1,115 @@
+## Default toolbar
+
+`Editor` renders `EditorToolbar` above the document by default. The toolbar contains the
+block selector, table and image controls, eight inline formats, alignment, indentation,
+undo and redo, a link editor, a divider action, and document search.
+Pressed states follow the Lexical selection. Groups wrap together when space is limited.
+The link editor opens below the toolbar. **Insert** restores the saved caret after a dialog
+closes. It offers dates, emoji, equations, readings, polls and reviews. The host can also
+turn on media previews and browser dictation.
+
+**Font family**, **Font size**, **Text color** and **Highlight color** write inline styles on the selected
+characters. Sizes are rem-based and colors are HeroUI semantic tokens, so both follow the
+host theme; choosing the empty option removes the declaration again.
+
+Use **More formatting** next to inline code for highlight, subscript, superscript or
+**Clear formatting**. Select a few characters below and try switching between subscript
+and superscript. Applying one removes the other.
+
+<Preview example="inline-formats" />
+
+## Tables and images
+
+**Insert table** lets you set the number of rows and columns. Inside a table the same
+button opens **Table actions**. **Insert image** opens the source and alt text dialog.
+Try [tables](/docs/blocks#tables) and [images](/docs/blocks#images) in the blocks guide.
+
+## Alignment and indentation
+
+Place the caret in a paragraph or list item, then use the alignment and indent controls.
+Outdent is disabled at indent 0.
+
+<Preview example="block-formatting" />
+
+### Outline
+
+The outline button lists the top-level headings with their level. Choosing one moves the
+caret to that heading and brings it into view. It stays disabled while the document has no
+headings.
+
+### Find and replace
+
+The search button, Command F (macOS) or Control F (Windows and Linux) opens the find bar
+above the document. Expand it to replace the current match or every match. Replacements
+are a single undo step and keep links and formatting around the changed words.
+Matches are painted with the CSS Custom Highlight API. Browsers without it still find,
+count and navigate matches; only the painted marks are missing.
+
+<Preview example="find-replace" />
+
+### Code controls
+
+Inside a code block the toolbar swaps the block selector for a language menu. Every code
+block also gets a header with its language and a copy button.
+
+| Control | Command | Notes |
+| --- | --- | --- |
+| Alignment menu | `FORMAT_ELEMENT_COMMAND` | Start, center, end, justify, or clear |
+| Outdent / Indent | `OUTDENT_CONTENT_COMMAND` / `INDENT_CONTENT_COMMAND` | Outdent is disabled at indent 0 |
+| Code language | `CodeNode.setLanguage` | Only appears while the caret is inside a code block |
+| Find and replace | `openFind(editor, replace?)` | Matches stay within one block or line |
+
+## Code language
+
+Click inside the code block to reveal the language menu. Choosing a grammar tokenizes the
+block immediately; **Plain text** removes highlighting and the `data-language` attribute.
+See [code blocks](/docs/blocks#code-blocks) for the header and copy behavior.
+
+<Preview example="code-block" />
+
+See [commands and helpers](/docs/commands) for programmatic controls and
+[blocks](/docs/blocks) for the document model.
+
+## Hide the toolbar
+
+Use `toolbar={false}` for a compact input or a document reading view. The slash menu and
+floating toolbar are separate controls.
+
+<Preview example="compact-editor" />
+
+## Replace the toolbar
+
+Use the [source registry](/docs/source-registry) to add `format-toolbar.tsx` to your
+project. Keep the existing composer and pass the toolbar as an element.
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { FormatToolbar } from './format-toolbar';
+
+export function Note() {
+  return <Editor ariaLabel="Note" toolbar={<FormatToolbar />} />;
+}
+```
+
+The editor still handles keyboard search and hides custom controls in read-only mode.
+Use `useEditorMessages()` inside the toolbar to read the host’s labels.
+
+## Use a custom layout
+
+`EditorToolbar` is exported for use inside your own Lexical composer. It takes no props
+and reads the editor from context. A sibling placed outside `Editor` cannot access the
+composer that `Editor` creates internally.
+
+<Preview example="custom-composition" />
+
+This example owns its frame and editing controls. Add your own placeholder, change
+listener, and read-only behavior as needed; these are supplied by `Editor` in the default
+composition.
+
+## Build your own controls
+
+`useSelectionState()` returns `{ selection, canUndo, canRedo }` within a composer.
+`selection` contains the current block, inline-format booleans, `linkUrl` and `tableCellKey`.
+
+Pair this state with [commands and helpers](/docs/commands) to create application-specific
+controls. Keep each control inside the same composer as the document it edits.

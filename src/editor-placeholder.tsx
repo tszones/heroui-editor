@@ -1,0 +1,46 @@
+import { useLexicalSubscription } from '@lexical/react/useLexicalSubscription';
+import { $getRoot, $isParagraphNode, type LexicalEditor } from 'lexical';
+
+import { cn } from './cn.ts';
+
+function $isEmptyDocument() {
+  const root = $getRoot();
+  const first = root.getFirstChild();
+  return (
+    !first ||
+    (root.getChildrenSize() === 1 && $isParagraphNode(first) && first.isEmpty())
+  );
+}
+
+function emptyDocument(editor: LexicalEditor) {
+  return {
+    initialValueFn: () => editor.getEditorState().read($isEmptyDocument),
+    subscribe: (notify: (empty: boolean) => void) =>
+      editor.registerUpdateListener(({ editorState }) => {
+        notify(editorState.read($isEmptyDocument));
+      }),
+  };
+}
+
+export function EditorPlaceholder({
+  text,
+  className,
+}: {
+  text: string;
+  className?: string;
+}) {
+  const isEmpty = useLexicalSubscription(emptyDocument);
+  if (!isEmpty) return null;
+
+  return (
+    <p
+      data-editor-placeholder
+      className={cn(
+        'pointer-events-none absolute inset-x-0 top-0 px-4 py-4 text-[0.9375rem] leading-7 text-muted sm:px-5',
+        className
+      )}
+    >
+      {text}
+    </p>
+  );
+}

@@ -1,0 +1,45 @@
+## Render an editor
+
+Once the [installation setup](/docs/installation) is in place, import `Editor` and give it
+a height. The component creates its own Lexical instance and includes the formatting
+toolbar, slash menu, and floating toolbar.
+
+<Preview example="basic-editor" />
+
+Use `onChange` to receive serialized Lexical JSON. Your application decides when and
+where to save it; the editor does not make network requests. See
+[content and state](/docs/content-state) for a working save and restore example.
+
+## Add initial content
+
+Use `seed` to create the starting document. It runs inside a Lexical update when the
+editor is empty, so node factories can be called directly in the callback.
+
+<Preview example="seeded-editor" />
+
+For saved documents, see [content and state](/docs/content-state). `Editor` has no
+controlled `value` prop.
+
+## Choose the editing controls
+
+To change individual buttons, [add the toolbar source](/docs/source-registry) and
+edit the `formats` list in your app. You can keep the same `onChange` and `initialState`.
+
+Each control can be switched off independently. Markdown shortcuts remain available
+when a toolbar is hidden.
+
+<Preview example="plain-editor" />
+
+## Render a read-only document
+
+Use `readOnly` to disable document editing. The formatting toolbar, slash menu, and
+floating toolbar are hidden automatically, so a reading view needs no extra props.
+
+<Preview example="read-only-editor" />
+
+## Continue building
+
+- [Content and state](/docs/content-state) covers saving and restoring JSON.
+- [Blocks and formatting](/docs/blocks) covers the supported document content.
+- [Theming](/docs/theming) covers HeroUI tokens and dark mode.
+- [Editor reference](/docs/editor) lists every prop and callback.

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" class="light" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HeroUI Editor — React block editor for HeroUI</title>
+    <link rel="canonical" href="https://heroui-editor.tszones.com/" />
+    <link rel="describedby" title="Documentation index" href="/llms.txt" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" href="/icon.png" sizes="256x256" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta
+      name="description"
+      content="A React block editor for HeroUI v3 and Lexical. Read the quick start, try live examples, and edit the toolbar source in your project."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="HeroUI Editor" />
+    <meta property="og:title" content="HeroUI Editor — React block editor for HeroUI" />
+    <meta
+      property="og:description"
+      content="A React block editor for HeroUI v3 and Lexical. Read the quick start, try live examples, and edit the toolbar source in your project."
+    />
+    <meta property="og:url" content="https://heroui-editor.tszones.com/" />
+    <meta property="og:image" content="https://heroui-editor.tszones.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="HeroUI Editor landing page with a live block editor demo"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="HeroUI Editor — React block editor for HeroUI" />
+    <meta
+      name="twitter:description"
+      content="A React block editor for HeroUI v3 and Lexical. Read the quick start, try live examples, and edit the toolbar source in your project."
+    />
+    <meta name="twitter:image" content="https://heroui-editor.tszones.com/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="HeroUI Editor landing page with a live block editor demo"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://heroui-editor.tszones.com/#website",
+            "url": "https://heroui-editor.tszones.com/",
+            "name": "HeroUI Editor",
+            "description": "A React block editor for HeroUI v3 and Lexical.",
+            "inLanguage": "en",
+            "isAccessibleForFree": true
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://heroui-editor.tszones.com/#software",
+            "name": "HeroUI Editor",
+            "url": "https://heroui-editor.tszones.com/",
+            "description": "A React block editor for HeroUI v3 and Lexical with an editable toolbar source, Markdown and HTML import/export, tables, code blocks and Mermaid diagrams.",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Web",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/license/mit",
+            "featureList": [
+              "React block editor for HeroUI v3",
+              "Lexical document model",
+              "Editable toolbar source",
+              "Tables, checklists, code blocks and Mermaid diagrams",
+              "Markdown and HTML import/export",
+              "Light and dark HeroUI themes"
+            ]
+          }
+        ]
+      }
+    </script>
+    <script>
+      (() => {
+        try {
+          const stored = localStorage.getItem('heroui-editor-theme');
+          const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+          const theme = stored || (prefersDark ? 'dark' : 'light');
+          document.documentElement.classList.remove('light', 'dark');
+          document.documentElement.classList.add(theme);
+          document.documentElement.dataset.theme = theme;
+        } catch {
+          /* keep the default light theme */
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-background font-sans text-foreground antialiased">
+    <div id="root"></div>
+    <script type="module" src="/main.tsx"></script>
+  </body>
+</html>

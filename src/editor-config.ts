@@ -1,0 +1,85 @@
+import type {
+  Klass,
+  LexicalEditor,
+  LexicalNode,
+  LexicalNodeReplacement,
+  SerializedEditorState,
+} from 'lexical';
+import type { ReactElement, ReactNode } from 'react';
+
+import type { EditorMessagesOverride } from './editor-messages.tsx';
+import type { ImageUploader } from './image-source.ts';
+
+/** True when the host passed its own image node instead of the built-in one. */
+export function hostSuppliesImage(
+  nodes: ReadonlyArray<Klass<LexicalNode> | LexicalNodeReplacement> | undefined
+): boolean {
+  if (!nodes) return false;
+  return nodes.some((entry) => {
+    const klass = typeof entry === 'function' ? entry : entry.replace;
+    return klass.getType() === 'image';
+  });
+}
+
+export interface EditorProps {
+  className?: string;
+  contentClassName?: string;
+  /** Use the default toolbar, hide it, or render your controls inside the composer. */
+  toolbar?: boolean | ReactElement;
+  slashMenu?: boolean;
+  floatingToolbar?: boolean;
+  /** Optional BCP 47 language tag for React Aria, text direction and dictation. */
+  locale?: string;
+  /** Offer browser speech recognition. Starts only after a separate user action. */
+  dictation?: boolean;
+  /** Word and character counts below the document. */
+  statusBar?: boolean;
+  /** Show a soft character limit without truncating the document. */
+  maxLength?: number;
+  /** Highlight #topics and [placeholders] while retaining their literal text. */
+  textPatterns?: boolean;
+  /** Right-click commands for the targeted top-level block. */
+  contextMenu?: boolean;
+  /** Local suggestions for @mentions and word completion. */
+  mentions?: readonly { id: string; name: string }[];
+  completions?: readonly string[];
+  /** Enable :shortcode suggestions and the emoji picker. */
+  emoji?: boolean;
+  /** Set false for hosts that can only persist the standard blocks and their own nodes. */
+  extendedNodes?: boolean;
+  /** Allow click-to-load media blocks and URL paste into an empty paragraph. */
+  embeds?: boolean;
+  /** Hide equation insertion when the host supplies its own math workflow. */
+  equations?: boolean;
+  /** Gutter controls for inserting and reordering the hovered block. */
+  blockHandle?: boolean;
+  readOnly?: boolean;
+  /** Enable file selection, paste and drop with application-owned storage. */
+  uploadImage?: ImageUploader;
+  placeholder?: string;
+  /** Accessible name for the editable surface. */
+  ariaLabel?: string;
+  /** Runs inside an editor update when the document is empty and no initial state was given. */
+  seed?: () => void;
+  /**
+   * Document to show on mount. A string is parsed as serialized editor state.
+   * When this is set, `seed` does not run.
+   */
+  initialState?: SerializedEditorState | string | null;
+  /**
+   * Extra nodes from this package's Lexical copy. Pass a stable array:
+   * a new array on each render recreates the editor. A host image node
+   * replaces the built-in one.
+   */
+  nodes?: ReadonlyArray<Klass<LexicalNode> | LexicalNodeReplacement>;
+  /** Replaces visible control copy. Omitted groups keep the English defaults. */
+  messages?: EditorMessagesOverride;
+  /**
+   * Plugins rendered inside the composer. They can call
+   * `useLexicalComposerContext`; the editor does not.
+   */
+  children?: ReactNode;
+  onChange?: (state: SerializedEditorState) => void;
+  /** Receives the Lexical editor instance once it exists. */
+  onEditorReady?: (editor: LexicalEditor) => void;
+}

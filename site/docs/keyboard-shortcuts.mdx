@@ -1,0 +1,92 @@
+## Try the shortcuts
+
+Type in the editor below to try the shortcuts on this page.
+
+<Preview example="keyboard-shortcuts" />
+
+## Inline formatting
+
+Use Command on macOS and Control on Windows or Linux. These shortcuts dispatch the same
+formatting command as the toolbar buttons.
+
+| Action | macOS | Windows / Linux |
+| --- | --- | --- |
+| Bold | Command B | Control B |
+| Italic | Command I | Control I |
+| Underline | Command U | Control U |
+| Strikethrough | Command Shift S | Control Shift S |
+| Inline code | Command E | Control E |
+
+The selection toolbar also has **Highlight**. A collapsed caret applies the format to
+subsequently typed text. See [More formatting](/docs/blocks#inline-formats) for
+subscript, superscript and clearing styles.
+
+## Lists
+
+| Action | Keys |
+| --- | --- |
+| Nest the list item | Tab |
+| Unnest the list item | Shift + Tab |
+
+## Tables
+
+Use Tab to move to the next cell and Shift + Tab to return to the previous one. Outside
+lists and tables, Tab moves focus out of the editor.
+
+## Search and replace
+
+Command F or Control F opens document search. Control H (Windows and Linux) or
+Command Option F (macOS) opens it with the replace row. Search matches across bold, links
+and other inline formats, and inside tables and code blocks; it does not match across
+paragraphs or line breaks.
+
+| Key | Action |
+| --- | --- |
+| Enter / Shift + Enter | Next / previous match |
+| Escape | Close the find bar and return to the document |
+| Command F while the bar is open | Select the current search text |
+
+<Preview example="find-replace" />
+
+## Images and links
+
+Click an image and press Backspace or Delete to remove it. Escape closes the image
+dialog and cancels an upload in progress. To add a link, select words and paste a
+single HTTP or HTTPS URL with Command V or Control V.
+
+## Slash menu
+
+Type `/` at the start of a paragraph to open the insert menu. Type a block name to filter.
+
+| Key | Action |
+| --- | --- |
+| Arrow down / Arrow up | Move through the results |
+| Enter | Choose the highlighted block |
+| Escape | Close the menu |
+
+See [slash menu](/docs/slash-menu) for available items and configuration.
+
+## Markdown triggers
+
+Type these at the start of a paragraph. The trailing space activates the shortcut,
+except for a divider, which uses Enter.
+
+| Trigger | Block |
+| --- | --- |
+| `# ` | Heading 1 |
+| `## ` | Heading 2 |
+| `### ` | Heading 3 |
+| `- ` | Bulleted list |
+| `1. ` | Numbered list |
+| `[] `, `[x] `, or `- [ ] ` | Checklist |
+| `> ` | Quote |
+| Three backticks + Space | Code block |
+| `---` + Enter | Divider |
+
+Inline delimiters and import/export examples are covered in [Markdown](/docs/markdown).
+
+## Toolbar access
+
+Toolbar controls have accessible names. Undo and redo are also available as
+buttons, with availability driven by Lexical history. Custom controls can dispatch the
+same [commands](/docs/commands).

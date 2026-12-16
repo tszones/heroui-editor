@@ -1,0 +1,89 @@
+## The editor has no palette
+
+Every color, radius, and type detail in the document body resolves to a HeroUI variable.
+There is no `editor.css` with hardcoded greys. That means the two things you usually have
+to override — dark mode and accent color — already work:
+
+```css
+/* src/styles.css */
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+:root {
+  --accent: oklch(0.62 0.19 254);
+  --radius: 0.625rem;
+}
+```
+
+Changing `--accent` recolors links and accent-driven controls. The editor reads HeroUI’s
+semantic variables directly; the exact classes are defined in `editorTheme`.
+
+## Dark mode
+
+<Preview example="custom-theme" />
+
+HeroUI switches on a class and a data attribute. Both are required by the theme layer:
+
+```html
+<html class="dark" data-theme="dark">
+```
+
+Switch themes in the example above to see the editor inherit HeroUI colors without
+changing its content. The site’s theme control applies the same change to the whole page.
+
+## Tokens the editor uses
+
+| Token        | Where it appears                                      |
+| ------------ | ----------------------------------------------------- |
+| `--accent`   | Links and accent-driven controls                       |
+| `--foreground` | Body text                                            |
+| `--muted`    | Quotes, placeholders, secondary text                   |
+| `--surface`  | Editor frame and code blocks                           |
+| `--default`  | Inline code background, pressed toolbar buttons        |
+| `--separator` | Block boundaries, toolbar divider, horizontal rules   |
+| `--radius`   | Frame, code blocks, inline code                        |
+
+## The theme map
+
+Lexical applies classes through a theme object. The default map lives in the package and
+is plain Tailwind plus HeroUI tokens:
+
+```ts
+export const editorTheme: EditorThemeClasses = {
+  paragraph: 'relative m-0 mb-2 last:mb-0',
+  heading: {
+    h1: 'relative mb-3 mt-6 text-[1.75rem] font-semibold leading-9 tracking-tight',
+    h2: 'relative mb-2.5 mt-6 text-[1.375rem] font-semibold leading-8 tracking-tight',
+  },
+  quote: 'relative my-4 border-s-2 border-separator ps-4 text-muted',
+  code: 'relative my-4 block rounded-lg border border-separator bg-surface-secondary px-4 py-3',
+};
+```
+
+For a custom composer, define an extension that depends on `herouiEditorExtension` and
+provide a modified theme map. The ready-made `Editor` does not accept a theme or extension
+prop; use HeroUI variables and its class-name props for that component.
+
+```ts
+import { editorTheme, herouiEditorExtension } from 'heroui-editor';
+import { defineExtension } from 'lexical';
+
+export const brandEditor = defineExtension({
+  name: 'acme/editor',
+  dependencies: [herouiEditorExtension],
+  theme: {
+    ...editorTheme,
+    paragraph: 'relative m-0 mb-3 last:mb-0',
+  },
+});
+```
+
+Pass `brandEditor` to your own `LexicalExtensionComposer`. See
+[extensions](/docs/extensions) for the composition boundary.
+
+## What not to do
+
+Do not wrap the editor in a second design system to style it. If a control is missing or
+wrong, the fix belongs in the editor's own components — otherwise the seam this project
+exists to remove comes straight back.

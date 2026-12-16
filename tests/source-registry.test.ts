@@ -1,0 +1,109 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { agentCommand } from '../scripts/agent.ts';
+import { agentFiles, siteOrigin } from '../site/lib/agent-content.ts';
+import { freeBlocks, proPreviews } from '../site/lib/block-catalog.ts';
+import { registryFiles, registrySourcePath } from '../site/lib/registry.ts';
+import {
+  installCommand,
+  registryItems,
+  registryPath,
+} from '../site/lib/registry-catalog.ts';
+
+const root = join(import.meta.dir, '..');
+const origin = siteOrigin();
+const files = agentFiles(origin);
+const names = [
+  'basic-editor',
+  'format-toolbar',
+  ...freeBlocks.map(({ id }) => id),
+];
+
+describe('Source registry', () => {
+  test('the index, CLI and guide expose exactly the free items', () => {
+    const index = JSON.parse(files.get('/r/registry.json') ?? '');
+    expect(index.homepage).toBe(origin);
+    expect(index.items.map((item: { name: string }) => item.name)).toEqual(
+      names
+    );
+    expect(JSON.parse(agentCommand(['list', '--json']) ?? '').registry).toEqual(
+      names
+    );
+    expect(files.get('/llms.txt')).toContain(origin + '/r/registry.json');
+    for (const { name } of registryItems) {
+      const json = files.get(registryPath(name));
+      expect(json).toBeDefined();
+      expect(agentCommand(['registry', name])).toBe(json);
+      expect(files.get('/docs/source-registry.md')).toContain(
+        installCommand(name, origin)
+      );
+    }
+    for (const id of [
+      ...proPreviews.map(({ id }) => id),
+      '../index',
+      'unlisted',
+    ]) {
+      expect(files.has('/r/' + id + '.json')).toBe(false);
+      expect(agentCommand(['registry', id])).toBeUndefined();
+    }
+  });
+});
+
+describe('Registry files', () => {
+  test('the live TSX is installed with the MIT notice under the host components alias', () => {
+    const license = readFileSync(join(root, 'LICENSE'), 'utf8').trim();
+    for (const entry of registryItems) {
+      const item = JSON.parse(files.get(registryPath(entry.name)) ?? '');
+      expect(item.name).toBe(entry.name);
+      expect(item.type).toBe(entry.type);
+      expect(item.dependencies).toEqual(
+        entry.files.some((file) => file === 'format-toolbar')
+          ? ['lucide-react']
+          : []
+      );
+      expect(item.files).toHaveLength(entry.files.length);
+      for (const [index, file] of entry.files.entries()) {
+        const folder = freeBlocks.some(({ id }) => file === id)
+          ? 'examples'
+          : 'registry';
+        const source = readFileSync(
+          join(root, 'site', folder, file + '.tsx'),
+          'utf8'
+        );
+        const actual = item.files[index];
+        expect(actual.target).toBe('@components/editor/' + file + '.tsx');
+        expect(actual.content).toStartWith(source.trimEnd());
+        expect(actual.content).toContain(license);
+        expect(actual.content).not.toMatch(
+          /from ['"](?:lexical|@lexical\/|\.\.\/)|FlashcardPreview|WorkspacePreview/
+        );
+      }
+    }
+  });
+});
+
+describe('Source boundaries', () => {
+  test('basic editor includes its sibling and needs no remote registry resolution', () => {
+    const local = registryFiles('http://localhost:5273');
+    const item = JSON.parse(local.get('/r/basic-editor.json') ?? '');
+    const toolbar = JSON.parse(local.get('/r/format-toolbar.json') ?? '');
+    expect(item.files[0].content).toContain("from './format-toolbar'");
+    expect(item.files[1]).toEqual(toolbar.files[0]);
+    expect(item.registryDependencies).toBeUndefined();
+    expect(item.docs).toContain('http://localhost:5273/docs/installation');
+    expect(JSON.stringify(item)).not.toContain(origin);
+  });
+
+  test('the registry source loader rejects gallery, unlisted and Pro files', () => {
+    for (const file of [
+      'examples/basic-editor.tsx',
+      'registry/unknown.tsx',
+      'components/blocks/workspace-preview.tsx',
+    ]) {
+      expect(() => registrySourcePath(join(root, 'site', file))).toThrow(
+        'Unregistered'
+      );
+    }
+  });
+});

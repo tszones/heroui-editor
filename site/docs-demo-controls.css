@@ -1,0 +1,97 @@
+/*! @license HeroUI documentation portions: Copyright 2025 NextUI Inc.
+ * Apache-2.0; modified for HeroUI Editor.
+ * Source, changes and license: ../THIRD_PARTY_NOTICES.md.
+ */
+.docs-example-stage[data-has-controls] {
+  container-type: inline-size;
+}
+.docs-demo-layout {
+  display: grid;
+  width: 100%;
+  min-height: inherit;
+}
+.docs-example-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.docs-example-controls-toggle {
+  min-width: 0;
+  border-radius: 9999px;
+  color: var(--docs-fg-subtle);
+}
+.docs-example-controls-toggle:hover,
+.docs-example-controls-toggle[aria-expanded="true"] {
+  background: var(--docs-control);
+  color: var(--docs-fg);
+}
+.docs-example-stage[data-has-controls] .docs-example-demo {
+  padding-top: 48px;
+}
+.docs-example-panel {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  flex-direction: column;
+  gap: 20px;
+  padding: 12px 16px 24px;
+}
+.docs-example-panel:not([data-open]) {
+  display: none;
+}
+.docs-example-panel .switch {
+  width: 100%;
+}
+.docs-example-reset {
+  height: 28px;
+  gap: 6px;
+  margin-inline-start: -10px;
+  border-radius: 9999px;
+  padding-inline: 10px;
+  font-size: 12px;
+  color: var(--docs-fg-muted);
+}
+
+/* A full editor needs more width than a button demo. Keep the official side panel
+ * on wide stages; stack it below the editor on phones and narrow tablet articles. */
+@container (min-width: 640px) {
+  .docs-demo-layout {
+    grid-template-areas: "stage";
+  }
+  .docs-demo-layout > * {
+    grid-area: stage;
+  }
+  .docs-example-demo {
+    transition: padding-inline-end 250ms var(--ease-smooth);
+  }
+  .docs-demo-layout[data-controls-open] .docs-example-demo {
+    padding-inline-end: 240px;
+  }
+  .docs-example-panel {
+    display: flex;
+    justify-self: end;
+    align-self: start;
+    width: 240px;
+    transition:
+      opacity 200ms var(--ease-smooth),
+      transform 250ms var(--ease-smooth),
+      visibility 0s linear 0s;
+  }
+  .docs-example-panel:not([data-open]) {
+    display: flex;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(8px);
+    transition:
+      opacity 150ms ease-out,
+      transform 150ms ease-out,
+      visibility 0s linear 150ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .docs-example-demo,
+  .docs-example-panel {
+    transition: none;
+  }
+}

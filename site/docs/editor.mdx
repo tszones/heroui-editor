@@ -1,0 +1,135 @@
+## Usage
+
+`Editor` creates a Lexical composer, an editable document surface, and the default editing
+controls. It reads colors and spacing from the host app’s HeroUI setup.
+
+<Preview example="basic-editor" />
+
+## Props
+
+| Prop | Type | Default | Purpose |
+| --- | --- | --- | --- |
+| `className` | `string` | — | Classes on the outer frame |
+| `contentClassName` | `string` | — | Classes on the editable surface |
+| `toolbar` | `boolean \| ReactElement` | `true` | Show the default toolbar, hide it or pass a custom element |
+| `slashMenu` | `boolean` | `true` | Enable the slash insert menu |
+| `floatingToolbar` | `boolean` | `true` | Show formatting controls for selected text |
+| `blockHandle` | `boolean` | `false` | Gutter controls to insert below and reorder the hovered block |
+| `statusBar` | `boolean` | `false` | Word and character counts below the document |
+| `maxLength` | nonnegative integer | — | Show a counter and highlight excess text without truncation |
+| `mentions` | `readonly { id: string, name: string }[]` | — | People to suggest after `@` |
+| `completions` | `readonly string[]` | — | Suggest saved phrases after two letters |
+| `emoji` | `boolean` | `true` | Search the offline picker or type a colon and a name |
+| `textPatterns` | `boolean` | `false` | Highlight topics and bracketed placeholders |
+| `contextMenu` | `boolean` | `false` | Right-click for block actions and link removal |
+| `embeds` | `boolean` | `false` | Insert media, recognize pasted URLs and offer on-demand previews |
+| `equations` | `boolean` | automatic | Offer LaTeX insertion unless the host registers a `formula` node |
+| `extendedNodes` | `boolean` | `true` | Register the additional document nodes described below |
+| `dictation` | `boolean` | `false` | Offer browser speech recognition in the insert menu |
+| `locale` | BCP 47 language tag | inherited | Set React Aria locale, writing direction and speech language |
+| `readOnly` | `boolean` | `false` | Disable document editing |
+| `uploadImage` | `(file: File, signal: AbortSignal) => Promise<string>` | — | Return the image URL for a selected, pasted or dropped file |
+| `placeholder` | `string` | Built-in prompt | Text displayed when the document has no text |
+| `ariaLabel` | `string` | `Document` | Accessible name of the editable surface |
+| `seed` | `() => void` | — | Initialize an empty document inside an editor update |
+| `initialState` | `SerializedEditorState \| string \| null` | — | Document shown on mount. Skips `seed` |
+| `nodes` | stable node array | — | Extra nodes from this package's Lexical copy |
+| `messages` | partial copy map | English | Replaces visible control text |
+| `children` | `ReactNode` | — | Plugins inside the composer |
+| `onChange` | `(state: SerializedEditorState) => void` | — | Serialized state after a content change |
+| `onEditorReady` | `(editor: LexicalEditor) => void` | — | Receive the editor instance after it mounts |
+
+`EditorProps` is exported from `heroui-editor`. `LexicalEditor` and
+`SerializedEditorState` are also available from `heroui-editor/runtime`.
+
+## Writing tools
+
+Type `@` to find a person, `:wave` to find an emoji or `rel` for saved phrases in this example.
+Use the arrow keys and Enter to accept a suggestion. Mentions keep a stable ID in JSON,
+accessible with `$getMentionId(textNode)`. The visible name remains in plain text exports.
+Right-click a block to insert below, duplicate or delete it. Shift + right-click keeps the browser menu.
+
+<Preview example="writing-tools" />
+
+With `dictation` enabled, choose **Insert → Dictation** and start recognition explicitly.
+The browser may send audio to its speech service. Stop to review and edit the transcript
+before inserting it. Closing the dialog discards the transcript and stops recognition.
+Browsers without speech recognition display an availability message.
+
+Set `locale` for direction and provide translated labels in `messages`. Unspecified editor
+labels stay in English. The example below sets the Arabic locale and translates the counts.
+
+<Preview example="right-to-left" />
+
+## Storage compatibility
+
+Set `extendedNodes={false}` at mount when a host can only store standard document blocks
+and its own nodes. This excludes pull quotes, regions, equations, ruby, polls, reviews and
+media from registration, including their HTML paste rules. Text, dates, emoji, tables and
+host-supplied nodes remain available. Use this setting consistently when reopening a document.
+The `equations` and `embeds` switches alone control insertion and previews. They keep the
+node types registered so saved content can still be opened.
+
+## Image storage
+
+URL insertion works without configuration. Use an HTTP or HTTPS URL without credentials,
+or a site path starting with a single slash. For local files, pass an `ImageUploader` that
+validates the file, saves it in your application and resolves to a URL the reader can access.
+Forward the abort signal to your request. The editor stores the returned source and alt
+text in the document. Removing a block does not delete the file from storage.
+
+The [image example](/docs/blocks#images) keeps small raster images as data URLs in memory.
+This makes the document larger. The demo has a 2 MB file limit.
+
+## Change and ready callbacks
+
+Use `onChange` for serialized content and `onEditorReady` when you need commands or
+Lexical’s state APIs. Selection-only updates do not call `onChange`. The mount that
+applies `initialState` does not call it either. Debounce network writes in the host.
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor
+  onChange={(state) => console.log(state.root)}
+  onEditorReady={(editor) => editor.focus()}
+/>;
+```
+
+See [content and state](/docs/content-state) for restoration and
+[commands and helpers](/docs/commands) for document operations.
+
+## Composition boundary
+
+`Editor` owns its composer. It does not accept a custom extension or a controlled
+`value`. `children` render inside the composer, so a plugin can call
+`useLexicalComposerContext` from `heroui-editor/runtime`. Pass `toolbar={false}` to
+hide the toolbar or `toolbar={<FormatToolbar />}` to render your own controls inside
+the composer. Both built-in and custom controls hide in read-only mode and on load
+errors. See the [source registry](/docs/source-registry) for a working toolbar.
+
+To arrange the exported [toolbar](/docs/toolbar), [slash menu](/docs/slash-menu), and
+[floating toolbar](/docs/floating-toolbar) yourself, build a composer with
+`herouiEditorExtension`. See [extensions](/docs/extensions).
+
+## Block gutter
+
+`blockHandle` adds a gutter beside the hovered block: `+` inserts a block below it,
+and the grip reorders by drag or with Arrow Up and Arrow Down while it has focus. The
+gutter is off by default because it reserves space for both controls.
+
+<Preview example="block-gutter" />
+
+The gutter only acts on top-level blocks. Nested content moves with its parent block.
+It is hidden in read-only mode. See [status bar](/docs/status-bar) for live document counts.
+
+## Read-only views
+
+`readOnly` disables editing and hides the toolbars, slash menu, block gutter and image
+actions. Tables and images stay visible. The editing surface takes focus with Tab, so
+document search still works: focus the view and press Command F or Control F.
+
+<Preview example="read-only-editor" />
+
+Use `seed` or a saved state to provide the document shown in a read-only view; see
+[content and state](/docs/content-state).

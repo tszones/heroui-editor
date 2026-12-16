@@ -1,0 +1,124 @@
+type SearchPage = { slug: string; title: string; description: string };
+type Section = { title: string; id: string; text: string; aliases: string };
+export type DocSearchEntry<T extends SearchPage> = {
+  page: T;
+  sections: Section[];
+};
+export type DocSearchResult<T extends SearchPage> = T & {
+  href: string;
+  sectionTitle?: string;
+};
+
+// Feature names whose guide uses a broader heading.
+const sectionAliases: Record<string, string> = {
+  'commands#history': 'undo redo',
+  'editor#writing-tools': 'mention mentions completion completions',
+  'blocks#media-previews': 'embed embeds',
+};
+
+function normalize(text: string) {
+  return text.toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+function plainText(text: string) {
+  return text
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*`_]/g, '');
+}
+
+function sectionsFromSource(slug: string, source: string): Section[] {
+  const sections: Section[] = [];
+  const ids = new Set<string>();
+  let current: Section = { title: '', id: '', text: '', aliases: '' };
+  sections.push(current);
+  let fence = '';
+  for (const line of source.split('\n')) {
+    const marker = line.match(/^\s*(`{3,}|~{3,})/)?.[1];
+    if (marker) {
+      if (!fence) fence = marker;
+      else if (marker[0] === fence[0] && marker.length >= fence.length)
+        fence = '';
+      continue;
+    }
+    const heading = !fence && line.match(/^#{2,3}\s+(.+?)\s*#*$/);
+    if (heading) {
+      const title = plainText(heading[1]).trim();
+      const base = title
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}_ -]/gu, '')
+        .replace(/ /g, '-');
+      let id = base;
+      for (let suffix = 1; ids.has(id); suffix++) id = `${base}-${suffix}`;
+      ids.add(id);
+      current = {
+        title,
+        id,
+        text: '',
+        aliases: sectionAliases[`${slug}#${id}`] ?? '',
+      };
+      sections.push(current);
+    } else {
+      current.text += ' ' + plainText(line);
+    }
+  }
+  return sections;
+}
+
+/** Index the same MDX sources that render the documentation. */
+export function createDocSearchIndex<T extends SearchPage>(
+  pages: readonly T[],
+  sources: Record<string, string>
+): DocSearchEntry<T>[] {
+  return pages.map((page) => {
+    const source = sources[`../docs/${page.slug}.mdx`];
+    if (source === undefined)
+      throw new Error(`Missing search source: ${page.slug}`);
+    return { page, sections: sectionsFromSource(page.slug, source) };
+  });
+}
+
+function matchScore(text: string, query: string, weight: number) {
+  return normalize(text).includes(query) ? weight : 0;
+}
+
+export function searchDocs<T extends SearchPage>(
+  index: readonly DocSearchEntry<T>[],
+  input: string
+): DocSearchResult<T>[] {
+  const query = normalize(input);
+  return index
+    .flatMap(({ page, sections }) => {
+      const metadataScore = query
+        ? Math.max(
+            matchScore(page.title, query, 10),
+            matchScore(page.description, query, 4)
+          )
+        : 1;
+      const best = query
+        ? sections
+            .map((section) => ({
+              section,
+              score: Math.max(
+                matchScore(section.title, query, 8),
+                matchScore(section.aliases, query, 7),
+                matchScore(section.text, query, 1)
+              ),
+            }))
+            .sort((a, b) => b.score - a.score)[0]
+        : undefined;
+      const score = Math.max(metadataScore, best?.score ?? 0);
+      if (!score) return [];
+      const section =
+        best && best.score > metadataScore ? best.section : undefined;
+      return [
+        {
+          ...page,
+          href: `/docs/${page.slug}${section?.id ? '#' + section.id : ''}`,
+          sectionTitle: section?.title || undefined,
+          score,
+        },
+      ];
+    })
+    .sort((a, b) => b.score - a.score);
+}

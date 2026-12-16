@@ -1,0 +1,178 @@
+/*! @license HeroUI documentation portions: Copyright 2025 NextUI Inc.
+ * Apache-2.0; modified for HeroUI Editor. See ../THIRD_PARTY_NOTICES.md.
+ */
+@import "tailwindcss";
+@import "@heroui/styles/base/base.css" layer(base);
+@import "@heroui/styles/base/scrollbar.css" layer(base);
+@import "@heroui/styles/themes/shared/theme.css";
+@import "@heroui/styles/themes/default/variables.css" layer(theme);
+@import "@heroui/styles/utilities";
+@import "@heroui/styles/variants";
+
+/* Only the HeroUI components this site renders. Shared primitives first. */
+@import "@heroui/styles/components/close-button.css" layer(components);
+@import "@heroui/styles/components/description.css" layer(components);
+@import "@heroui/styles/components/error-message.css" layer(components);
+@import "@heroui/styles/components/field-error.css" layer(components);
+@import "@heroui/styles/components/label.css" layer(components);
+@import "@heroui/styles/components/disclosure.css" layer(components);
+@import "@heroui/styles/components/link.css" layer(components);
+@import "@heroui/styles/components/tabs.css" layer(components);
+@import "@heroui/styles/components/button.css" layer(components);
+@import "@heroui/styles/components/toggle-button.css" layer(components);
+@import "@heroui/styles/components/toolbar.css" layer(components);
+@import "@heroui/styles/components/dropdown.css" layer(components);
+@import "@heroui/styles/components/list-box-item.css" layer(components);
+@import "@heroui/styles/components/list-box-section.css" layer(components);
+@import "@heroui/styles/components/list-box.css" layer(components);
+@import "@heroui/styles/components/menu-item.css" layer(components);
+@import "@heroui/styles/components/menu-section.css" layer(components);
+@import "@heroui/styles/components/menu.css" layer(components);
+@import "@heroui/styles/components/input.css" layer(components);
+@import "@heroui/styles/components/textfield.css" layer(components);
+@import "@heroui/styles/components/textarea.css" layer(components);
+@import "@heroui/styles/components/search-field.css" layer(components);
+@import "@heroui/styles/components/fieldset.css" layer(components);
+@import "@heroui/styles/components/checkbox.css" layer(components);
+@import "@heroui/styles/components/switch.css" layer(components);
+@import "@heroui/styles/components/number-field.css" layer(components);
+@import "@heroui/styles/components/popover.css" layer(components);
+@import "@heroui/styles/components/modal.css" layer(components);
+@import "@heroui/styles/components/drawer.css" layer(components);
+@import "@heroui/styles/components/surface.css" layer(components);
+@import "@heroui/styles/components/separator.css" layer(components);
+@import "@heroui/styles/components/scroll-shadow.css" layer(components);
+@import "@heroui/styles/components/tooltip.css" layer(components);
+@import "@heroui/styles/components/kbd.css" layer(components);
+@import "@fontsource-variable/inter";
+@import "@fontsource/geist-mono/400.css";
+@import "@fontsource/geist-mono/500.css";
+@import "./docs-theme.css";
+@import "./docs.css";
+@import "./docs-controls.css";
+@import "./docs-overlays.css";
+@import "./docs-code.css";
+@import "./docs-prose.css";
+@import "./docs-examples.css";
+@import "./docs-demo-controls.css";
+
+@source "./pages";
+@source "./components";
+@source "./docs";
+@source "./registry";
+/* The package source carries the editor theme classes; scan it too. */
+@source "../src";
+
+/*
+ * Type and layout follow the HeroUI documentation site: Inter for UI text,
+ * Geist Mono for code. The docs layout itself lives in docs.css and
+ * docs-prose.css so each file stays reviewable.
+ */
+:root {
+  --font-sans:
+    "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --font-mono:
+    "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+}
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+    scroll-padding-top: 6rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar) transparent;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 26%, transparent);
+  }
+}
+
+/*
+ * Rounded pill thumbs instead of the platform bar. Panels stay clear until the
+ * pointer or keyboard is inside them, matching the HeroUI docs sidebar. This is
+ * not set on every element: a universal scrollbar rule breaks overlay backdrops.
+ */
+:is(
+    .docs-sidebar-viewport,
+    .docs-toc,
+    .docs-toc-popover,
+    .docs-search-results,
+    .docs-example-code,
+    [data-editor-scroll],
+    [data-lexical-editor] > div:has(> table)
+  ) {
+  --docs-scrollbar-thumb: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--docs-scrollbar-thumb) transparent;
+
+  &:is(:hover, :focus-within) {
+    --docs-scrollbar-thumb: var(--scrollbar);
+  }
+}
+
+@supports selector(::-webkit-scrollbar) {
+  html,
+  :is(
+      .docs-sidebar-viewport,
+      .docs-toc,
+      .docs-toc-popover,
+      .docs-search-results,
+      .docs-example-code,
+      [data-editor-scroll],
+      [data-lexical-editor] > div:has(> table)
+    ) {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+
+    &::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+    &::-webkit-scrollbar-track,
+    &::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    &::-webkit-scrollbar-thumb {
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background-color: var(--docs-scrollbar-thumb, var(--scrollbar));
+      background-clip: padding-box;
+    }
+    &::-webkit-scrollbar-button {
+      width: 0;
+      height: 0;
+    }
+  }
+  html::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklab, var(--foreground) 36%, transparent);
+  }
+}
+
+@layer components {
+  .site-container {
+    @apply mx-auto w-full max-w-[1280px] px-5 sm:px-6 lg:px-10;
+  }
+}
+
+/* Shiki runs at build time and emits --shiki-light / --shiki-dark per token. */
+.shiki {
+  background: transparent !important;
+  margin: 0;
+}
+
+.shiki,
+.shiki span {
+  color: var(--shiki-light);
+}
+
+html.dark .shiki,
+html.dark .shiki span {
+  color: var(--shiki-dark);
+}

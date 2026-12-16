@@ -1,0 +1,60 @@
+## Open the menu
+
+Try `/heading` or `/list` to filter the available blocks.
+
+The menu is enabled by default in `Editor` and is omitted in read-only mode.
+
+<Preview example="slash-menu" />
+
+## Available blocks
+
+| Menu item | Result |
+| --- | --- |
+| Text | Paragraph |
+| Heading 1, Heading 2, Heading 3 | Heading at the selected level |
+| Bulleted list | Unordered list |
+| Numbered list | Ordered list |
+| Checklist | Check list item with a checkbox |
+| Quote | Quote block |
+| Code block | Fenced code block |
+| Table | Three rows and three columns with a header row |
+| Image | Open the image dialog |
+| Divider | Horizontal rule |
+| Pull quote | Display quote |
+| Two lanes, Three columns, Card, Collapsible section | Editable regions with shared history |
+| Date and time, Emoji | Plain text at the saved caret |
+| Equation, Ruby annotation | A LaTeX expression or a reading above text |
+| Poll, Review | Document choices or a star rating with a review |
+| Embed | A YouTube, Figma or X link when `embeds` is on |
+| Dictation | Review a transcript when `dictation` is on |
+
+Choosing an item removes the `/query` text. Filtering matches the name, hint or ID. For instance, type `/date`, `/columns` or `/ruby`.
+Start a new paragraph outside a table to use `/table` or `/image`. See the
+[blocks guide](/docs/blocks#tables) for row, column and image controls.
+
+## Keyboard interaction
+
+| Key | Action |
+| --- | --- |
+| Arrow down | Move to the next result |
+| Arrow up | Move to the previous result |
+| Enter | Insert the highlighted result |
+| Escape | Dismiss the menu |
+
+Clicking a result also inserts it. Typing `/` in the middle of an existing paragraph
+does not open the menu.
+
+## Disable the menu
+
+<Preview example="slash-menu-disabled" />
+
+This leaves the default toolbar, floating toolbar, and Markdown shortcuts available.
+
+## Custom composition
+
+The exported `SlashMenu` takes no props and must be rendered inside a Lexical composer
+configured with `herouiEditorExtension`. The current API uses a fixed block list;
+consumer-defined items and trigger characters are not exposed as props.
+
+See [extensions](/docs/extensions) for the composer boundary and
+[commands and helpers](/docs/commands) for the underlying block actions.

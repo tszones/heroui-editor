@@ -1,0 +1,63 @@
+Start with a block editor for React and HeroUI. Use the built-in controls or copy the
+toolbar into your project and edit it there. The core keeps the document model,
+keyboard shortcuts and undo history together in [Lexical](https://lexical.dev).
+
+<Preview example="seeded-editor" />
+
+## Find your starting point
+
+| Goal | Read |
+| --- | --- |
+| Work with a coding assistant | [AI tools](/docs/ai-tools) |
+| Run the source and render your first editor | [Installation](/docs/installation), then [quick start](/docs/quick-start) |
+| Edit the toolbar in your project | [Source registry](/docs/source-registry) |
+| Save or restore documents | [Content and state](/docs/content-state) |
+| Work with blocks, links, and inline formats | [Blocks and formatting](/docs/blocks) |
+| Import or export Markdown | [Markdown](/docs/markdown) |
+| Match your app’s appearance | [Theming](/docs/theming) |
+| Choose or compose editing controls | [Editor](/docs/editor), [toolbar](/docs/toolbar), [slash menu](/docs/slash-menu), [floating toolbar](/docs/floating-toolbar), [status bar](/docs/status-bar) |
+| Add custom document behavior | [Extensions](/docs/extensions), [commands and helpers](/docs/commands) |
+
+Try each component in its documentation page. [Blocks and formatting](/docs/blocks)
+includes every supported block, and [content and state](/docs/content-state) shows live
+JSON, Markdown, and HTML output.
+
+## Design constraints
+
+- **Open source dependencies only.** `@heroui/react` and `@heroui/styles` are Apache-2.0.
+  Nothing in this editor may depend on a license-gated package, so it can be installed by
+  anyone without a token.
+- **No private UI kit.** Components come from HeroUI, not from an internal library with a
+  similar look. If a control is missing, it gets built here and shown in the docs.
+- **Extensions for document behavior.** Nodes, input rules, and keyboard behavior live in
+  `herouiEditorExtension`. React components supply the editing controls.
+- **Visible state only.** The docs describe what works today. Planned work lives on the
+  [roadmap](/docs/roadmap) and is labelled as such.
+
+## What ships today
+
+Use headings, lists, quotes, code blocks with syntax highlighting, dividers,
+[tables](/docs/blocks#tables) and [images](/docs/blocks#images). Type `/` to insert
+blocks or select text to format it. Command or Control F searches and replaces without
+leaving the document. The editor supports history, word and character counts, Markdown
+shortcuts, and Markdown and HTML import and export.
+
+<Callout>
+  Try the [writing tools](/docs/editor#writing-tools) for mentions and completions, or
+  enable [media previews](/docs/blocks#media-previews) for supported links.
+  See the [roadmap](/docs/roadmap) for comments and collaborative editing.
+</Callout>
+
+## How it is put together
+
+| Layer | Responsibility |
+| --- | --- |
+| `herouiEditorExtension` | Document nodes, history, input shortcuts, and the theme map |
+| `Editor` | Composer, editable surface, initialization, and change callbacks |
+| `BasicEditor`, `FormatToolbar` | Optional TSX files you edit in your app |
+| `EditorToolbar`, `SlashMenu`, `FloatingToolbar` | Editing controls that read from the composer |
+
+See [extensions](/docs/extensions) for the root configuration and custom composition.
+
+Next: [installation](/docs/installation) if you want to run it, or
+[extensions](/docs/extensions) if you want to know how blocks are added.

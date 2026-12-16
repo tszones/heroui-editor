@@ -1,0 +1,117 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { docCatalog } from '../site/lib/doc-catalog.ts';
+import { createDocSearchIndex, searchDocs } from '../site/lib/doc-search.ts';
+import { navigateToDocSearchResult } from '../site/lib/search-navigation.ts';
+
+const sources = Object.fromEntries(
+  docCatalog.map(({ slug }) => [
+    `../docs/${slug}.mdx`,
+    readFileSync(new URL(`../site/docs/${slug}.mdx`, import.meta.url), 'utf8'),
+  ])
+);
+const index = createDocSearchIndex(docCatalog, sources);
+
+describe('documentation search', () => {
+  test.each([
+    ['mermaid', '/docs/blocks#mermaid-diagrams', 'Mermaid diagrams'],
+    ['undo', '/docs/commands#history', 'History'],
+    ['Find and replace', '/docs/toolbar#find-and-replace', 'Find and replace'],
+    ['mention', '/docs/editor#writing-tools', 'Writing tools'],
+    ['embed', '/docs/blocks#media-previews', 'Media previews'],
+  ])('%s prioritizes its feature guide and section', (query, href, sectionTitle) => {
+    expect(searchDocs(index, query)[0]).toMatchObject({ href, sectionTitle });
+  });
+
+  test('keeps installation and table queries, returning each page once', () => {
+    expect(searchDocs(index, 'installation')[0].href).toBe(
+      '/docs/installation'
+    );
+    const tables = searchDocs(index, 'table');
+    for (const slug of ['blocks', 'toolbar', 'commands']) {
+      expect(tables.some((page) => page.slug === slug)).toBe(true);
+    }
+    expect(tables.length).toBe(new Set(tables.map((page) => page.slug)).size);
+  });
+
+  test('normalizes case and whitespace, and preserves catalog order when cleared', () => {
+    expect(searchDocs(index, '  FIND   AND\nreplace  ')).toEqual(
+      searchDocs(index, 'Find and replace')
+    );
+    expect(searchDocs(index, '   ').map(({ slug }) => slug)).toEqual(
+      docCatalog.map(({ slug }) => slug)
+    );
+    expect(searchDocs(index, 'no-such-feature-23851')).toEqual([]);
+  });
+});
+
+describe('documentation source indexing', () => {
+  test('indexes prose as well as headings, including future documentation edits', () => {
+    const pages = [
+      { slug: 'guide', title: 'Guide', description: 'An example' },
+    ];
+    const entries = createDocSearchIndex(pages, {
+      '../docs/guide.mdx':
+        '## New feature\n\nSearchable **fresh text** across\nlines.\n\n### More details\n\nAdditional prose.',
+    });
+    expect(searchDocs(entries, 'fresh text across lines')[0].href).toBe(
+      '/docs/guide#new-feature'
+    );
+    expect(searchDocs(entries, 'more details')[0].href).toBe(
+      '/docs/guide#more-details'
+    );
+    expect(searchDocs(entries, 'fresh text across lines')[0].sectionTitle).toBe(
+      'New feature'
+    );
+  });
+
+  test('keeps rendered heading IDs unique and ignores headings inside code fences', () => {
+    const entries = createDocSearchIndex(
+      [{ slug: 'guide', title: 'Guide', description: '' }],
+      {
+        '../docs/guide.mdx':
+          '## Links, images and `code`\nFirst.\n\n```md\n## Fake heading\n```\n\n## Links, images and `code`\nSecond occurrence.',
+      }
+    );
+    expect(searchDocs(entries, 'fake heading')[0].href).toBe(
+      '/docs/guide#links-images-and-code'
+    );
+    expect(searchDocs(entries, 'second occurrence')[0].href).toBe(
+      '/docs/guide#links-images-and-code-1'
+    );
+  });
+
+  test('fails visibly when a catalog page has no indexed source', () => {
+    expect(() => createDocSearchIndex(docCatalog, {})).toThrow(
+      'Missing search source'
+    );
+  });
+});
+
+test('opening a result navigates first, then scrolls to its rendered section', () => {
+  const originalFrame = globalThis.requestAnimationFrame;
+  const originalDocument = globalThis.document;
+  const actions: string[] = [];
+  const frames: FrameRequestCallback[] = [];
+  globalThis.requestAnimationFrame = (callback) => frames.push(callback);
+  globalThis.document = {
+    getElementById: (id: string) => ({
+      scrollIntoView: () => actions.push(`scroll:${id}`),
+    }),
+  } as Document;
+  try {
+    const href = searchDocs(index, 'mermaid')[0].href;
+    navigateToDocSearchResult(href, (url) => actions.push(`navigate:${url}`));
+    expect(actions).toEqual(['navigate:/docs/blocks#mermaid-diagrams']);
+    frames[0](0);
+    expect(actions[1]).toBe('scroll:mermaid-diagrams');
+    navigateToDocSearchResult('/docs/installation', (url) =>
+      actions.push(`navigate:${url}`)
+    );
+    expect(frames).toHaveLength(1);
+    expect(actions.at(-1)).toBe('navigate:/docs/installation');
+  } finally {
+    globalThis.requestAnimationFrame = originalFrame;
+    globalThis.document = originalDocument;
+  }
+});

@@ -1,0 +1,147 @@
+/*! @license HeroUI documentation portions: Copyright 2025 NextUI Inc.
+ * Apache-2.0; modified for HeroUI Editor.
+ * Source, changes and license: ../THIRD_PARTY_NOTICES.md.
+ */
+.docs-pill,
+.docs-section-switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 9999px;
+  background: var(--docs-control);
+  color: var(--docs-fg-muted);
+  box-shadow: none;
+}
+
+.docs-pill:hover {
+  background: var(--docs-control-hover);
+  color: var(--docs-fg);
+}
+.docs-icon-button {
+  width: 32px;
+  height: 32px;
+  min-width: 0;
+}
+.docs-icon-button svg {
+  width: 16px;
+  height: 16px;
+}
+.docs-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.docs-page-actions .docs-pill {
+  height: 32px;
+  gap: 6px;
+  padding-inline: 12px;
+  font-size: 12px;
+  color: var(--foreground);
+}
+.docs-page-actions .docs-icon-button {
+  padding: 0;
+}
+.docs-page-actions nav {
+  display: flex;
+  gap: 8px;
+}
+
+.docs-section-switch {
+  align-self: flex-start;
+  gap: 2px;
+  padding: 3px;
+}
+.docs-section-switch a {
+  display: inline-flex;
+  height: 26px;
+  align-items: center;
+  gap: 6px;
+  border-radius: inherit;
+  padding-inline: 10px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.docs-section-switch a:hover {
+  color: var(--foreground);
+}
+.docs-section-switch a[data-active="true"] {
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: var(--shadow-sm);
+}
+.docs-section-switch svg {
+  width: 12px;
+  height: 12px;
+}
+
+.docs-mobile-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  height: 56px;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 16px;
+  background: var(--background);
+}
+.docs-mobile-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+.docs-toc-bar {
+  grid-area: contents;
+  position: sticky;
+  top: calc(var(--docs-header-height) + var(--docs-actions-height));
+  z-index: 20;
+  height: 40px;
+  background: var(--background);
+  padding-inline: 8px;
+}
+.docs-toc-trigger {
+  display: flex;
+  height: 40px;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 12px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--docs-fg-muted);
+}
+.docs-toc-trigger strong {
+  color: var(--docs-fg);
+  font-weight: 500;
+}
+.docs-toc-trigger > svg:last-child {
+  margin-inline-start: auto;
+}
+.docs-toc-popover {
+  width: min(560px, calc(100vw - 40px));
+  max-height: 60dvh;
+  overflow-y: auto;
+  border: 1px solid var(--docs-divider);
+  border-radius: var(--docs-panel-radius);
+  background: var(--docs-popover);
+  padding: 20px;
+}
+
+@media (min-width: 768px) {
+  .docs-mobile-bar {
+    display: none;
+  }
+}
+@media (min-width: 1280px) {
+  .docs-toc-bar {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .docs-toc-link {
+    transition: none;
+  }
+}

@@ -1,0 +1,175 @@
+/*! @license HeroUI documentation portions: Copyright 2025 NextUI Inc.
+ * Apache-2.0; modified for HeroUI Editor.
+ * Source, changes and license: ../THIRD_PARTY_NOTICES.md.
+ */
+@layer components {
+  .docs-prose .docs-mdx-heading > .docs-heading-title {
+    min-width: 0;
+    color: inherit;
+    font-weight: inherit;
+    text-decoration: none;
+  }
+  .docs-heading-copy {
+    width: 24px;
+    height: 24px;
+    min-width: 0;
+    padding: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .docs-heading-copy {
+      opacity: 0;
+    }
+    .docs-mdx-heading:is(:hover, :focus-within) .docs-heading-copy,
+    .docs-heading-copy[aria-label="Copied to clipboard"] {
+      opacity: 1;
+    }
+  }
+  /* ---- Prose ------------------------------------------------------------ */
+
+  .docs-prose {
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--docs-fg);
+  }
+
+  @media (min-width: 768px) {
+    .docs-prose {
+      font-size: 0.9375rem;
+    }
+  }
+
+  .docs-prose :where(.not-prose):not(.not-prose *) {
+    font-size: 1rem;
+    line-height: 1.75rem;
+  }
+
+  .docs-prose > :first-child:not(.not-prose) {
+    margin-top: 0;
+  }
+
+  .docs-prose p:not(.not-prose *) {
+    margin-block: 1.25em;
+  }
+
+  .docs-prose h2:not(.not-prose *) {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 40px 0 16px;
+    font-size: 1.25em;
+    line-height: 1.4;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--foreground);
+    scroll-margin-top: 7rem;
+  }
+
+  .docs-prose h3:not(.not-prose *) {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 32px 0 8px;
+    font-size: 1.125em;
+    line-height: 1.45;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--foreground);
+    scroll-margin-top: 7rem;
+  }
+
+  .docs-prose :is(h2, h3) + *:not(.not-prose *) {
+    margin-top: 0;
+  }
+
+  .docs-prose ul:not(.not-prose *) {
+    margin-block: 1.25em;
+    padding-inline-start: 1em;
+    list-style: disc;
+  }
+
+  .docs-prose ol:not(.not-prose *) {
+    margin-block: 1.25em;
+    padding-inline-start: 1em;
+    list-style: decimal;
+  }
+
+  .docs-prose li:not(.not-prose *) {
+    margin-block: 0.5em;
+  }
+
+  .docs-prose li > p:not(.not-prose *) {
+    margin-block: 0;
+  }
+
+  .docs-prose li:not(.not-prose *)::marker {
+    color: var(--docs-fg-subtle);
+  }
+
+  .docs-prose a:not(.not-prose *) {
+    color: inherit;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in oklab, currentColor 30%, transparent);
+  }
+
+  .docs-prose a:not(.not-prose *):hover {
+    text-decoration-color: currentColor;
+  }
+
+  .docs-prose strong:not(.not-prose *) {
+    font-weight: 600;
+    color: inherit;
+  }
+
+  .docs-prose blockquote:not(.not-prose *) {
+    margin-block: 1.5em;
+    border-inline-start: 2px solid var(--docs-divider);
+    padding-inline-start: 1em;
+    color: var(--docs-fg-muted);
+  }
+
+  .docs-prose hr:not(.not-prose *) {
+    margin-block: 3em;
+    border-color: var(--docs-divider);
+  }
+
+  .docs-prose :not(pre) > code:not(.not-prose *) {
+    border-radius: 0.35em;
+    background: var(--docs-code-inline);
+    padding: 0.125em 0.3em;
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    color: var(--docs-fg);
+  }
+
+  .docs-prose table:not(.not-prose *) {
+    width: 100%;
+    min-width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: 1em;
+    line-height: 1.5;
+  }
+
+  .docs-prose th:not(.not-prose *) {
+    border-bottom: 1px solid
+      color-mix(in oklab, var(--foreground) 6%, transparent);
+    padding: 10px 16px 10px 0;
+    text-align: start;
+    font-weight: 500;
+    color: var(--foreground);
+  }
+
+  .docs-prose td:not(.not-prose *) {
+    border-bottom: 1px solid
+      color-mix(in oklab, var(--foreground) 6%, transparent);
+    padding: 12px 16px 12px 0;
+    vertical-align: top;
+  }
+
+  .docs-prose figure:not(.not-prose *) {
+    margin-block: 1.25em;
+  }
+}

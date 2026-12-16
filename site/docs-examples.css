@@ -1,0 +1,199 @@
+/*! @license HeroUI documentation portions: Copyright 2025 NextUI Inc.
+ * Apache-2.0; modified for HeroUI Editor.
+ * Source, changes and license: ../THIRD_PARTY_NOTICES.md.
+ */
+@layer components {
+  .docs-example {
+    min-width: 0;
+    border-radius: var(--docs-frame-radius);
+    background: var(--docs-demo);
+    padding: 8px;
+  }
+
+  .docs-example-stage {
+    position: relative;
+    display: flex;
+    min-height: 220px;
+    align-items: center;
+    border-radius: var(--docs-stage-radius);
+    background: var(--background);
+  }
+
+  .docs-prose > .docs-example-card:first-of-type .docs-example-stage {
+    min-height: 340px;
+  }
+
+  .docs-example-card {
+    min-width: 0;
+  }
+  .docs-example-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-bottom: 8px;
+    min-height: 32px;
+  }
+  .docs-example-card-header h3 {
+    margin-inline-end: auto;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .docs-example-card-description {
+    margin: -4px 0 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .docs-example-view-code {
+    height: 28px;
+    min-width: 0;
+    gap: 6px;
+    padding-inline: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .docs-example-view-code:hover {
+    color: var(--foreground);
+  }
+
+  .docs-code-dialog {
+    display: flex;
+    width: 100%;
+    max-width: 760px;
+    max-height: min(80dvh, 760px);
+    flex-direction: column;
+  }
+  .docs-code-dialog .modal__body,
+  .docs-code-dialog [data-slot="modal-body"] {
+    min-height: 0;
+    overflow: auto;
+  }
+  .docs-code-dialog .docs-example-source {
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--docs-demo);
+  }
+  .docs-code-dialog .docs-code-note {
+    margin-bottom: 12px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .docs-code-dialog .docs-code-note a {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .docs-example-file {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--docs-divider);
+    padding: 8px 8px 8px 16px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .docs-example-actions {
+    position: absolute;
+    top: 12px;
+    inset-inline-end: 12px;
+    z-index: 1;
+    color: var(--docs-fg-subtle);
+  }
+
+  .docs-example-demo {
+    width: 100%;
+    min-width: 0;
+    padding: 2.5rem 1rem 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .docs-example-demo {
+      padding: 2rem;
+    }
+  }
+
+  .docs-example-source {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--docs-stage-radius);
+  }
+
+  .docs-example-copy {
+    position: absolute;
+    top: 10px;
+    inset-inline-end: 8px;
+    z-index: 1;
+    color: var(--docs-fg-subtle);
+  }
+
+  .docs-example-code {
+    max-height: 480px;
+    overflow: auto;
+  }
+
+  .docs-source-code {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.75;
+    tab-size: 2;
+  }
+
+  .docs-source-code pre {
+    width: max-content;
+    min-width: 100%;
+    margin: 0;
+    padding: 16px 48px 16px 16px;
+  }
+
+  .docs-source-code code {
+    counter-reset: source-line;
+  }
+  .docs-source-code .line {
+    display: inline-block;
+    min-width: 100%;
+  }
+
+  .docs-example .docs-source-code .line::before,
+  .docs-code-dialog .docs-source-code .line::before {
+    display: inline-block;
+    width: 24px;
+    margin-inline-end: 16px;
+    color: var(--docs-line-number);
+    text-align: end;
+    content: counter(source-line);
+    counter-increment: source-line;
+    user-select: none;
+  }
+
+  .docs-example [contenteditable] {
+    scroll-margin-block: 6rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .docs-code-copy {
+    opacity: 0;
+    transition: opacity 150ms ease-out;
+  }
+  :is(.docs-code-card, .docs-example-source, .docs-code-tabs):is(
+      :hover,
+      :focus-within
+    )
+    .docs-code-copy,
+  .docs-code-copy[aria-label="Copied to clipboard"] {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-code-copy {
+    transition: none;
+  }
+}

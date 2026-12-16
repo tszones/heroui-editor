@@ -1,0 +1,113 @@
+## Get the editor instance
+
+`onEditorReady` receives the `LexicalEditor` used by `Editor`. A custom control inside a
+Lexical composer can instead use `useLexicalComposerContext()`.
+
+The helpers below operate on the current selection. Keep or restore that selection when
+moving focus to an external control.
+
+## Blocks and inline formats
+
+<Preview example="commands" />
+
+```ts
+import { applyBlockType, toggleInlineFormat } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+
+export function formatSelection(editor: LexicalEditor): void {
+  applyBlockType(editor, 'h2');
+  toggleInlineFormat(editor, 'bold');
+}
+```
+
+| Export | Signature | Behavior |
+| --- | --- | --- |
+| `applyBlockType` | `(editor, type: BlockType) => void` | Transform selected blocks; use list commands for lists |
+| `toggleInlineFormat` | `(editor, format: InlineFormat) => void` | Dispatch `FORMAT_TEXT_COMMAND` |
+| `clearInlineFormatting` | `(editor) => void` | Reset inline styles in a text range or at the caret, keeping links |
+| `insertTable` | `(editor, rows = 3, columns = 3)` | Insert a table with a header row and focus the first cell |
+| `insertImage` | `(editor, { src, altText })` | Insert an image from a trusted source |
+| `applyTextStyle` | `(editor, patch)` | Set font family, size, color or background on a range |
+| `$getMentionId` | `(textNode)` | Read a mention ID or `null` in an editor read or update |
+| `parseEmbed` | `(url)` | Validate a provider URL and return a canonical source or `null` |
+| `insertHorizontalRule` | `(editor) => void` | Dispatch the divider insertion command |
+| `setBlockAlignment` | `(editor, alignment \| null) => void` | Align the selected blocks; `null` clears it |
+| `indentBlock` / `outdentBlock` | `(editor) => void` | Change the selected blocks' indent level |
+| `setCodeLanguage` | `(editor, language \| null) => void` | Write the language on the code block around the caret; it also re-tokenizes the block |
+| `openFind` | `(editor, replace = false) => void` | Open document search, optionally with the replace row |
+| `closeFind` | `(editor) => void` | Close it and return focus to the document |
+| `importMarkdown` / `exportMarkdown` | `(editor, source)` / `(editor)` | Convert the whole document |
+| `importHtml` / `exportHtml` | `(editor, source)` / `(editor)` | Parse or serialize HTML |
+| `useDocumentStats` | `() => { words, characters }` | Live counts inside a composer |
+
+The block registry supplies `BlockType` IDs. `applyBlockType` supports `paragraph`, `h1`,
+`h2`, `h3`, `quote`, `pullQuote`, `code`, `bullet`, `number` and `check`. Use
+`insertBlockAtSelection(editor, id)` to insert `split`, `columns`, `card` or `collapsible`. `InlineFormat` is `bold`, `italic`, `underline`, `strikethrough`, `code`,
+`highlight`, `subscript` or `superscript`.
+Both types and the `blockLabels` map are exported from `heroui-editor`.
+
+`BlockAlignment` is `start`, `center`, `end`, or `justify`; `alignmentLabels` gives the
+toolbar labels. `codeLanguages` lists the languages the toolbar offers, and
+`codeLanguageLabel` resolves a stored value to its label.
+
+## Tables and images
+
+```ts
+import { insertImage, insertTable } from 'heroui-editor';
+
+// Use these from separate controls at the current caret.
+const addTable = () => insertTable(editor, 4, 2);
+const addLogo = () => insertImage(editor, { src: '/logo.png', altText: 'Company logo' });
+```
+
+`insertTable` accepts whole numbers from 1 to 100 rows and 1 to 20 columns. Invalid sizes
+throw a `RangeError`. To [seed an image](/docs/editor) inside a Lexical update, use
+`$createImageNode({ src, altText })`.
+
+## Links
+
+```ts
+import { applyLink, normalizeUrl } from 'heroui-editor';
+
+normalizeUrl('heroui.com'); // 'https://heroui.com'
+normalizeUrl('/docs'); // '/docs'
+normalizeUrl('#details'); // '#details'
+
+applyLink(editor, 'https://heroui.com');
+applyLink(editor, null); // remove the link
+```
+
+`applyLink(editor, url, selection?)` accepts a captured Lexical `BaseSelection` when a
+control needs to restore a range before applying the command. `null` or an empty URL
+removes the link. `normalizeUrl` trims and prefixes URLs; it is not a URL validation API.
+
+## History
+
+Undo and redo use Lexical’s built-in commands. Their available states are returned by
+`useSelectionState()` inside a composer.
+
+```ts
+import { REDO_COMMAND, UNDO_COMMAND } from 'heroui-editor/runtime';
+
+editor.dispatchCommand(UNDO_COMMAND, undefined);
+editor.dispatchCommand(REDO_COMMAND, undefined);
+```
+
+## Other exports
+
+| Export | Use |
+| --- | --- |
+| `herouiEditorExtension` | Root extension for custom composers |
+| `editorTheme` | Lexical theme map built from HeroUI tokens |
+| `markdownTransformers` | Shared input and conversion transformers, including checklists, dividers, tables and images |
+| `EditorStatusBar` | Word and character counts, for use below a custom composer |
+| `FindReplace` | The search bar, for a toolbar you assemble yourself |
+| `CodeBlockControls` | Language and copy headers for code blocks in a custom composer |
+| `useDocumentStats` | The same counts as a hook, without the markup |
+| `useEditorMessages` | Host labels for custom controls in the composer |
+| `useSelectionState` | Selection formats, block type, link URL, and history availability |
+| `SelectionState` | Type of the `selection` value returned by the hook |
+| `cn` | Merge the package’s class-name inputs |
+
+See [extensions](/docs/extensions), [theming](/docs/theming), and
+[Markdown](/docs/markdown) for those integration paths.

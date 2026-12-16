@@ -1,0 +1,41 @@
+## Format a selection
+
+Select text in an editable document to show the floating toolbar. It provides bold,
+italic, underline, strikethrough, inline code, highlight and a link action above the selection.
+
+<Preview example="floating-toolbar" />
+
+The preview starts with sample text. Select a few words to try the toolbar; use
+[`seed`](/docs/content-state) to supply your own initial content.
+
+The toolbar is enabled by default. It is hidden for a collapsed caret and is omitted
+when `Editor` is read-only. Moving the selection outside that editor dismisses it.
+
+## Apply a link
+
+Select text, choose the link action, and enter a URL. The input preserves the selected
+range while it has focus, then applies the link to that range. You can also
+[paste a web address](/docs/blocks#links) directly onto the selected words.
+
+Bare domains are prefixed with `https://`; relative paths and fragment URLs are retained.
+The link input also provides a remove action. The same helpers are available for custom
+controls in [commands and helpers](/docs/commands).
+
+## Disable the toolbar
+
+<Preview example="floating-toolbar-disabled" />
+
+The fixed toolbar and slash menu remain available. To hide all three controls, set
+`toolbar`, `slashMenu`, and `floatingToolbar` to `false`.
+
+## Custom composition
+
+The exported `FloatingToolbar` takes no props. Render it inside the same Lexical composer
+as the editable surface so it can read selection and dispatch formatting commands.
+
+The default `Editor` controls whether it is mounted in read-only mode. A custom composer
+must apply its own visibility rules. Positioning and available actions are internal to
+the component and are not configurable through props.
+
+See [toolbar](/docs/toolbar) for a custom composer example and
+[keyboard shortcuts](/docs/keyboard-shortcuts) for formatting without opening the panel.
