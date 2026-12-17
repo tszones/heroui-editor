@@ -145,6 +145,20 @@ export const exampleCatalog: ExampleEntry[] = [
     category: 'Blocks',
   },
   {
+    id: 'ai-diff',
+    title: 'AI suggestions (mock)',
+    description:
+      'Generate reviewable mock AI edits, accept or reject each change, then export the final draft.',
+    category: 'Document',
+  },
+  {
+    id: 'comments',
+    title: 'Comments',
+    description:
+      'Select text to start a thread, then reply, jump to its highlight or delete with confirmation.',
+    category: 'Document',
+  },
+  {
     id: 'find-replace',
     title: 'Find and replace',
     description:

@@ -1,0 +1,80 @@
+## 试试这些快捷键 \{#try-the-shortcuts}
+
+在下面的编辑器里输入内容，试用本页介绍的快捷键。
+
+<Preview example="keyboard-shortcuts" />
+
+## 行内格式 \{#inline-formatting}
+
+macOS 使用 Command，Windows 和 Linux 使用 Control。这些快捷键会派发与工具栏按钮相同的格式命令。
+
+| 操作 | macOS | Windows / Linux |
+| --- | --- | --- |
+| 加粗 | Command B | Control B |
+| 斜体 | Command I | Control I |
+| 下划线 | Command U | Control U |
+| 删除线 | Command Shift S | Control Shift S |
+| 行内代码 | Command E | Control E |
+
+选区工具栏也提供**高亮**。光标折叠时应用格式，会影响接下来输入的文字。下标、上标和清除样式见[更多格式](/docs/blocks#inline-formats)。
+
+## 列表 \{#lists}
+
+| 操作 | 按键 |
+| --- | --- |
+| 增加列表项嵌套 | Tab |
+| 减少列表项嵌套 | Shift + Tab |
+
+## 表格 \{#tables}
+
+按 Tab 移到下一个单元格，按 Shift + Tab 返回上一个。在列表和表格之外，Tab 会让焦点移出编辑器。
+
+## 查找与替换 \{#search-and-replace}
+
+按 Command F 或 Control F 打开文档内查找。按 Control H（Windows/Linux）或 Command Option F（macOS）打开时会同时显示替换行。查找可以跨加粗、链接和其他行内格式匹配，也能搜索表格和代码块中的内容；不会跨段落或换行匹配。
+
+| 按键 | 操作 |
+| --- | --- |
+| Enter / Shift + Enter | 下一个 / 上一个匹配项 |
+| Escape | 关闭查找栏并回到文档 |
+| 查找栏打开时按 Command F | 选中当前查找文本 |
+
+<Preview example="find-replace" />
+
+## 图片与链接 \{#images-and-links}
+
+点击图片后按 Backspace 或 Delete 可以移除。Escape 会关闭图片对话框并取消正在进行的上传。要添加链接，请选中文字，然后用 Command V 或 Control V 粘贴单个 HTTP/HTTPS URL。
+
+## 斜杠菜单 \{#slash-menu}
+
+在段落开头输入 `/` 打开插入菜单，继续输入块名称即可筛选。
+
+| 按键 | 操作 |
+| --- | --- |
+| 方向键下 / 方向键上 | 在结果中移动 |
+| Enter | 选择高亮的块 |
+| Escape | 关闭菜单 |
+
+可用项目和配置见[斜杠菜单](/docs/slash-menu)。
+
+## Markdown 触发符 \{#markdown-triggers}
+
+在段落开头输入下列内容。除分隔线使用 Enter 外，其余触发符都需要在末尾输入空格才会生效。
+
+| 触发符 | 块 |
+| --- | --- |
+| `# ` | 一级标题 |
+| `## ` | 二级标题 |
+| `### ` | 三级标题 |
+| `- ` | 无序列表 |
+| `1. ` | 有序列表 |
+| `[] `、`[x] ` 或 `- [ ] ` | 清单 |
+| `> ` | 引用 |
+| 三个反引号 + 空格 | 代码块 |
+| `---` + Enter | 分隔线 |
+
+行内分隔符和导入导出示例见 [Markdown](/docs/markdown)。
+
+## 工具栏入口 \{#toolbar-access}
+
+工具栏控件都有无障碍名称。撤销和重做也提供按钮，是否可用由 Lexical 历史状态决定。自定义控件可以派发相同的[命令](/docs/commands)。

@@ -1,0 +1,98 @@
+@layer components {
+  /* Live landing preview frame and its responsive reserved space. */
+  .landing-demo,
+  .landing-demo-placeholder {
+    width: 100%;
+    min-height: 696px;
+    max-width: 64rem;
+    margin: 3.5rem auto 0;
+    border: 1px solid var(--separator);
+    border-radius: calc(var(--radius) * 1.5);
+    background: var(--surface-secondary);
+    padding: 1.5rem 2rem;
+    box-shadow: none;
+  }
+
+  .landing-demo-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .landing-demo-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .landing-demo-title {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .landing-demo-reset {
+    min-height: 2.75rem;
+    flex-shrink: 0;
+    padding: 0.5rem;
+    white-space: nowrap;
+    color: var(--muted);
+    font-size: 0.75rem;
+    text-underline-offset: 0.25rem;
+  }
+
+  .landing-demo-reset:hover {
+    color: var(--foreground);
+    text-decoration: underline;
+  }
+
+  .landing-demo-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .landing-demo-preset {
+    min-height: 2.75rem;
+    border-bottom: 2px solid var(--separator);
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .landing-demo-preset[aria-pressed="true"] {
+    border-color: var(--accent);
+    color: var(--foreground);
+    font-weight: 500;
+  }
+
+  .landing-demo-editor {
+    height: 470px;
+    background: var(--surface);
+  }
+
+  .landing-demo-caption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    margin-top: 1rem;
+  }
+
+  @media (max-width: 767px) {
+    .landing-demo,
+    .landing-demo-placeholder {
+      min-height: 686px;
+      margin-top: 2.5rem;
+      padding: 0.75rem;
+    }
+    .landing-demo-header {
+      margin-bottom: 0.5rem;
+    }
+    .landing-demo-editor {
+      height: 430px;
+    }
+  }
+}

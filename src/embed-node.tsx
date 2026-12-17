@@ -125,7 +125,7 @@ function MediaPreview({
           sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
         />
       )}
-      <div className="flex flex-wrap items-center gap-2 p-2">
+      <div className="flex flex-col gap-2 p-2 sm:flex-row sm:items-center">
         <a
           className="flex min-w-0 flex-1 items-center gap-2 px-1 text-sm text-accent hover:underline"
           href={source.url}
@@ -133,24 +133,32 @@ function MediaPreview({
           rel="noopener noreferrer"
         >
           <ExternalLink className="size-4 shrink-0" />
-          <span className="truncate">{source.url}</span>
+          <span className="min-w-0 break-all sm:truncate">{source.url}</span>
         </a>
-        {embeds && !loaded && (
-          <Button size="sm" variant="secondary" onPress={() => setLoaded(true)}>
-            {writing.load} ({source.provider})
-          </Button>
-        )}
-        {editable && (
-          <Button
-            isIconOnly
-            size="sm"
-            variant="ghost"
-            aria-label={writing.remove + ' ' + source.provider}
-            onPress={remove}
-          >
-            <Trash2 className="size-4" />
-          </Button>
-        )}
+        {embeds || editable ? (
+          <div className="flex shrink-0 items-center justify-end gap-2">
+            {embeds && !loaded && (
+              <Button
+                size="sm"
+                variant="secondary"
+                onPress={() => setLoaded(true)}
+              >
+                {writing.load} ({source.provider})
+              </Button>
+            )}
+            {editable && (
+              <Button
+                isIconOnly
+                size="sm"
+                variant="ghost"
+                aria-label={writing.remove + ' ' + source.provider}
+                onPress={remove}
+              >
+                <Trash2 className="size-4" />
+              </Button>
+            )}
+          </div>
+        ) : null}
       </div>
     </div>
   );

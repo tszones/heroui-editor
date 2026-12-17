@@ -2,11 +2,9 @@
 
 Use a React 19 project with HeroUI v3 (`@heroui/react` and `@heroui/styles`) and Tailwind CSS v4 configured.
 
-Install the MIT-licensed editor package from npm:
+The `heroui-editor` npm package is **not published yet**; the core is still in private development. There is no public package installation command today. The [Playground](/playground?preset=full) shows the public props and integration shape, and the [source registry](/docs/source-registry) provides editable MIT toolbar, layout and free template files. See [pricing and availability](/pricing) for the latest status.
 
-<PmTabs packageName="heroui-editor" />
-
-The package includes compiled ESM, TypeScript declarations, its MIT-licensed `src/` source and a Tailwind entry. It uses the app’s React and HeroUI dependencies. For strict projects with an explicit TypeScript `lib` list, include `ES2023.Intl` and `ESNext.Disposable` alongside your existing DOM and ECMAScript libraries.
+The planned package includes compiled ESM, TypeScript declarations, its MIT-licensed `src/` source and a Tailwind entry. It uses the app’s React and HeroUI dependencies. For strict projects with an explicit TypeScript `lib` list, include `ES2023.Intl` and `ESNext.Disposable` alongside your existing DOM and ECMAScript libraries.
 
 ## Load the styles
 
@@ -16,12 +14,16 @@ already imports Tailwind and HeroUI, add just the final line.
 ```css
 @import "tailwindcss";
 @import "@heroui/styles";
+/* Optional: only when using HeroUI Pro components or themes */
+/* @import "@heroui-pro/react/css"; */
+/* Official Design System / Pro theme export CSS goes here (optional) */
 @import "heroui-editor/styles.css";
 ```
 
-The last import tells Tailwind to scan the compiled editor. If headings look like
-plain text, check that all three imports reach the page. See [theming](/docs/theming)
-for dark mode and token overrides.
+Load Tailwind and `@heroui/styles` in that official order. Add `@heroui-pro/react/css` only when using HeroUI Pro components or Pro themes, then any exported Design System CSS, and finally the package scan entry. The editor core itself only requires the open source HeroUI packages. The last import
+tells Tailwind to scan the compiled editor. If headings look like plain text, check that
+the imports reach the page in this order. See [theming](/docs/theming) for the export
+slot, arbitrary theme activation, dark mode, and token overrides.
 
 ## Type your first line
 

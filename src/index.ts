@@ -22,6 +22,7 @@ export {
 export { insertBlockAfter, insertBlockAtSelection } from './block-insert.ts';
 export { type DropEdge, moveBlock, moveBlockBy } from './block-move.ts';
 export { type BlockType, blockLabels, type InlineFormat } from './blocks.ts';
+export { ChecklistCheckboxLayer } from './checklist-checkboxes.tsx';
 export { cn } from './cn.ts';
 export {
   type CodeLanguage,
@@ -31,8 +32,32 @@ export {
 } from './code-block.ts';
 export { CodeBlockControls } from './code-controls.tsx';
 export {
+  type CommentInput,
+  type CreateCommentInput,
+  createCommentThread,
+  deleteComment,
+  deleteCommentThread,
+  readCommentThreads,
+  replyToComment,
+} from './comment-commands.ts';
+export {
+  $createCommentMarkNode,
+  $isCommentMarkNode,
+  CommentMarkNode,
+  type SerializedCommentMarkNode,
+} from './comment-node.tsx';
+export { CommentsPanel } from './comment-panel.tsx';
+export type { CommentEntry, CommentThread } from './comment-types.ts';
+export {
+  focusCommentThread,
+  getActiveComment,
+  setActiveComment,
+} from './comment-ui.ts';
+export {
+  type ExportOptions,
   exportHtml,
   exportMarkdown,
+  exportText,
   importHtml,
   importMarkdown,
 } from './document-io.ts';
@@ -46,11 +71,15 @@ export {
   herouiEditorExtension,
   markdownTransformers,
 } from './editor.tsx';
+export { EditorLabelProvider } from './editor-label.tsx';
 export type {
   EditorMessages,
   EditorMessagesOverride,
 } from './editor-messages.tsx';
-export { useEditorMessages } from './editor-messages.tsx';
+export {
+  EditorMessagesProvider,
+  useEditorMessages,
+} from './editor-messages.tsx';
 export { EditorStatusBar } from './editor-status-bar.tsx';
 export { $createEmbedNode, EmbedNode } from './embed-node.tsx';
 export { type MediaSource, parseEmbed } from './embed-url.ts';
@@ -86,6 +115,44 @@ export {
   $moveBetweenLanes,
   registerSplitBlock,
 } from './split-block-keys.ts';
+export {
+  $createSuggestionBlockNode,
+  $createSuggestionMarkNode,
+  $isSuggestionBlockNode,
+  $isSuggestionMarkNode,
+  type SerializedSuggestionBlockNode,
+  type SerializedSuggestionMarkNode,
+  type SuggestionBlockData,
+  SuggestionBlockNode,
+  type SuggestionMarkData,
+  SuggestionMarkNode,
+} from './suggestion-nodes.tsx';
+export {
+  SuggestionsPanel,
+  SuggestionsPanel as DiffReviewPanel,
+} from './suggestion-panel.tsx';
+export { proposeDiff, proposeEdits } from './suggestion-propose.ts';
+export {
+  $readPendingSuggestions,
+  acceptAll,
+  acceptAllSuggestions,
+  acceptSuggestion,
+  getPendingSuggestions,
+  rejectAll,
+  rejectAllSuggestions,
+  rejectSuggestion,
+} from './suggestion-resolve.ts';
+export type {
+  DiffBlockType,
+  DiffEdit,
+  DiffInput,
+  EditsDiffInput,
+  SuggestionChange,
+  SuggestionScope,
+  SuggestionStatus,
+  SuggestionSummary,
+  TextDiffInput,
+} from './suggestion-types.ts';
 export { $getMentionId } from './suggestions.ts';
 export { insertTable } from './table.ts';
 export {

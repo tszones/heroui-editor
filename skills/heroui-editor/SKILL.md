@@ -8,9 +8,9 @@ license: MIT
 
 ## Locate the source
 
-Check the project's manifest and existing imports for `heroui-editor`. Install the MIT-licensed package with the project's package manager (`bun add heroui-editor`, `npm install heroui-editor`, `pnpm add heroui-editor` or `yarn add heroui-editor`) when it is missing. Check React 19, HeroUI v3, Tailwind CSS v4 and compatible Lexical 0.54 packages.
+Check the project's manifest and existing imports for `heroui-editor`. The npm package is not published yet; do not claim it can be installed from npm. Use the live Playground, source registry and documentation to inspect the public API, and only run package commands when the host project already provides the package. Check React 19, HeroUI v3, Tailwind CSS v4 and compatible Lexical 0.54 packages.
 
-The published guides start at [the Markdown index](https://heroui-editor.tszones.com/llms.txt). In a checkout of the editor, `bun scripts/agent.ts list --json` lists guides, free source examples, registry items and prompts. Read a guide with `bun scripts/agent.ts docs editor` or print raw TSX with `bun scripts/agent.ts example sheet-editor`. Check the response is Markdown before using it. Use local guides when offline. For strict TypeScript projects with explicit libraries, include `ES2023.Intl` and `ESNext.Disposable`.
+The public guides start at [the Markdown index](https://heroui-editor.tszones.com/llms.txt). In a checkout of the editor, `bun scripts/agent.ts list --json` lists guides, free source examples, registry items and prompts. Read a guide with `bun scripts/agent.ts docs editor` or print raw TSX with `bun scripts/agent.ts example sheet-editor`. Check the response is Markdown before using it. Use local guides when offline. For strict TypeScript projects with explicit libraries, include `ES2023.Intl` and `ESNext.Disposable`.
 
 ## Customize the UI
 
@@ -20,7 +20,7 @@ For an existing editor, add just `format-toolbar` and pass `toolbar={<FormatTool
 
 ## Integrate
 
-1. Check React 19, HeroUI v3, Tailwind v4 and compatible Lexical 0.54 packages. Preserve the host's dependency manager and design tokens. Import `tailwindcss`, `@heroui/styles` and `heroui-editor/styles.css` in order.
+1. Check React 19, HeroUI v3, Tailwind v4 and compatible Lexical 0.54 packages. Preserve the host's dependency manager and design tokens. Import `tailwindcss`, `@heroui/styles`, then `heroui-editor/styles.css`. Add `@heroui-pro/react/css` only for HeroUI Pro components/themes, followed by any official Design System export CSS; activate themes on `<html>` with `<name>-light` or `.dark` + `<name>-dark`.
 2. Use the public `Editor` export with a height and an accessible `ariaLabel`. For a focused editor try `toolbar={false}`. For a custom composer read the `extensions` guide first.
 3. Restore serialized Lexical JSON through `initialState` on mount. Use `seed` only for new documents. There is no controlled `value` prop. When switching documents, finish pending writes and remount with a document key.
 4. Accept serialized state in `onChange`. Debounce network writes in the host, preserve unsaved changes on errors and keep stable custom nodes registered when restoring. Use Markdown and HTML for interchange. Two-lane layout requires JSON for a lossless round trip.

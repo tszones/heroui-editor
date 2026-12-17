@@ -32,6 +32,7 @@ export function registerHorizontalRule(editor: LexicalEditor): () => void {
   return editor.registerCommand(
     INSERT_HORIZONTAL_RULE_COMMAND,
     () => {
+      if (!editor.isEditable()) return true;
       $insertNodeToNearestRoot($createHorizontalRuleNode());
       return true;
     },
@@ -40,5 +41,6 @@ export function registerHorizontalRule(editor: LexicalEditor): () => void {
 }
 
 export function insertHorizontalRule(editor: LexicalEditor): void {
+  if (!editor.isEditable()) return;
   editor.dispatchCommand(INSERT_HORIZONTAL_RULE_COMMAND, undefined);
 }

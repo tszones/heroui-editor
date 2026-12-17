@@ -11,7 +11,7 @@ import { mergeRegister } from '@lexical/utils';
 import { defineExtension } from 'lexical';
 import { useEffect, useMemo, useState } from 'react';
 import { I18nProvider } from 'react-aria-components';
-
+import { registerAccessibleLists } from './accessible-lists.ts';
 import { FeedbackNode, RubyNode } from './annotation-nodes.tsx';
 import { registerAutoLink } from './auto-link.ts';
 import { registerCheckListShortcut } from './check-list-shortcut.ts';
@@ -19,8 +19,10 @@ import {
   codeFrameExtension,
   codeHighlightExtension,
 } from './code-highlight.ts';
+import { CommentMarkNode } from './comment-node.tsx';
 import { type EditorProps, hostSuppliesImage } from './editor-config.ts';
 import { EditorFrame } from './editor-frame.tsx';
+import { useEditorLabelContext } from './editor-label.tsx';
 import { useEditorLifecycle } from './editor-lifecycle.ts';
 import {
   EditorMessagesProvider,
@@ -46,6 +48,10 @@ import { markdownTransformers } from './markdown-transformers.ts';
 import { PullQuoteNode } from './pull-quote-node.ts';
 import { SplitBlockNode, SplitLaneNode } from './split-block.ts';
 import { registerSplitBlock } from './split-block-keys.ts';
+import {
+  SuggestionBlockNode,
+  SuggestionMarkNode,
+} from './suggestion-nodes.tsx';
 import { registerTabIndentation } from './tab-indentation.ts';
 import { editorTheme } from './theme.ts';
 
@@ -85,7 +91,8 @@ export const baseEditorExtension = defineExtension({
       registerHorizontalRule(editor),
       registerImageSelection(editor),
       registerLinkPaste(editor),
-      registerMarkdownPaste(editor, rules)
+      registerMarkdownPaste(editor, rules),
+      registerAccessibleLists(editor)
     );
   },
 });
@@ -102,6 +109,9 @@ export const herouiEditorExtension = defineExtension({
     SplitLaneNode,
     RubyNode,
     FeedbackNode,
+    CommentMarkNode,
+    SuggestionMarkNode,
+    SuggestionBlockNode,
   ],
   register: registerSplitBlock,
 });
@@ -141,22 +151,25 @@ export function Editor({
   }, [extendedNodes, nodes]);
   const builtInImage = !hostSuppliesImage(nodes);
 
-  const content = (
-    <EditorMessagesProvider messages={messages}>
-      <BuiltInImageContext.Provider value={builtInImage}>
-        <ImageUploadContext.Provider value={uploadImage}>
-          <InsertOptions.Provider value={insertOptions}>
-            <LexicalExtensionComposer
-              extension={extension}
-              contentEditable={null}
-            >
-              {uploadImage && !props.readOnly ? <ImageFiles /> : null}
-              <EditorShell {...props} />
-            </LexicalExtensionComposer>
-          </InsertOptions.Provider>
-        </ImageUploadContext.Provider>
-      </BuiltInImageContext.Provider>
-    </EditorMessagesProvider>
+  const inner = (
+    <BuiltInImageContext.Provider value={builtInImage}>
+      <ImageUploadContext.Provider value={uploadImage}>
+        <InsertOptions.Provider value={insertOptions}>
+          <LexicalExtensionComposer
+            extension={extension}
+            contentEditable={null}
+          >
+            {uploadImage && !props.readOnly ? <ImageFiles /> : null}
+            <EditorShell {...props} />
+          </LexicalExtensionComposer>
+        </InsertOptions.Provider>
+      </ImageUploadContext.Provider>
+    </BuiltInImageContext.Provider>
+  );
+  const content = messages ? (
+    <EditorMessagesProvider messages={messages}>{inner}</EditorMessagesProvider>
+  ) : (
+    inner
   );
   return locale ? (
     <I18nProvider locale={locale}>{content}</I18nProvider>
@@ -178,9 +191,11 @@ function EditorShell({
   floatingToolbar = true,
   statusBar = false,
   blockHandle = false,
+  tableHoverActions = true,
+  codeBlockWrap = true,
   readOnly = false,
   placeholder = 'Write something. Type "/" to insert a block.',
-  ariaLabel = 'Document',
+  ariaLabel,
   seed,
   initialState,
   onChange,
@@ -190,6 +205,7 @@ function EditorShell({
 }: EditorProps) {
   const messages = useEditorMessages();
   const [loadError, setLoadError] = useState<string | null>(null);
+  const contextLabel = useEditorLabelContext();
   useEditorLifecycle({
     hasInitialState: initialState != null && initialState !== '',
     initialState,
@@ -205,16 +221,13 @@ function EditorShell({
   return (
     <EditorFrame
       {...frame}
-      ariaLabel={ariaLabel}
+      ariaLabel={ariaLabel ?? contextLabel ?? 'Document'}
       blockHandle={blockHandle}
+      tableHoverActions={tableHoverActions}
+      codeBlockWrap={codeBlockWrap}
       floatingToolbar={floatingToolbar}
       loadError={loadError ? messages.commands.loadError : null}
-      placeholder={
-        <EditorPlaceholder
-          text={placeholder}
-          className={blockHandle ? 'ps-14' : undefined}
-        />
-      }
+      placeholder={<EditorPlaceholder text={placeholder} />}
       readOnly={readOnly}
       slashMenu={slashMenu}
       statusBar={statusBar}

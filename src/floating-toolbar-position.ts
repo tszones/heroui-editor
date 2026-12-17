@@ -4,6 +4,8 @@ export interface FloatingAnchor {
   bottom: number;
   left: number;
   width: number;
+  /** Editor surface bounds. When present, horizontal placement stays centered on it. */
+  frame?: { left: number; width: number };
 }
 
 export interface FloatingPanelSize {
@@ -54,10 +56,27 @@ export function placeFloatingPanel(
     return null;
   }
 
-  const centered = anchor.left + anchor.width / 2 - panel.width / 2;
-  const maxLeft = viewport.width - panel.width - MARGIN;
+  const center = anchor.frame
+    ? anchor.frame.left + anchor.frame.width / 2
+    : anchor.left + anchor.width / 2;
+  const preferred = center - panel.width / 2;
+  const viewportMin = MARGIN;
+  const viewportMax = viewport.width - panel.width - MARGIN;
+  let minLeft = viewportMin;
+  let maxLeft = viewportMax;
+  if (anchor.frame) {
+    minLeft = Math.max(viewportMin, anchor.frame.left);
+    maxLeft = Math.min(
+      viewportMax,
+      anchor.frame.left + anchor.frame.width - panel.width
+    );
+  }
   const left =
-    maxLeft <= MARGIN ? MARGIN : Math.min(Math.max(centered, MARGIN), maxLeft);
+    maxLeft <= minLeft
+      ? viewportMax <= viewportMin
+        ? MARGIN
+        : Math.min(Math.max(preferred, viewportMin), viewportMax)
+      : Math.min(Math.max(preferred, minLeft), maxLeft);
 
   return { top, left };
 }

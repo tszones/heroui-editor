@@ -3,114 +3,64 @@
  */
 import { Button, Modal } from '@heroui/react';
 import { Search } from 'lucide-react';
-import { useState } from 'react';
-import { Link, useLocation } from 'wouter';
+import { lazy, Suspense, useState } from 'react';
+import { useI18n } from '../../i18n/provider.tsx';
+import { LoadingIcon } from '../loading-icon.tsx';
 
-import type { DocPage } from '../../lib/doc-pages.ts';
-import { type DocSearchResult, searchDocs } from '../../lib/doc-search.ts';
-import { docSearchIndex } from '../../lib/search-index.ts';
-import { navigateToDocSearchResult } from '../../lib/search-navigation.ts';
-import { DocsSearchInput } from './search-field.tsx';
+const DocsSearchDialog = lazy(() =>
+  import('./search-dialog.tsx').then((module) => ({
+    default: module.DocsSearchDialog,
+  }))
+);
+
+export function DocsSearchFallback() {
+  const { t } = useI18n();
+  return (
+    <div className="flex min-h-24 items-center justify-center p-4">
+      <LoadingIcon size="md" label={t.loading} />
+    </div>
+  );
+}
 
 export function DocsSearch() {
+  const { t } = useI18n();
   const [isOpen, setOpen] = useState(false);
+  const [activated, setActivated] = useState(false);
   const [query, setQuery] = useState('');
-  const [, navigate] = useLocation();
-  const matches = searchDocs(docSearchIndex, query);
-  const openResult = (href: string) => {
-    navigateToDocSearchResult(href, navigate);
-    setOpen(false);
-    setQuery('');
+  const changeOpen = (open: boolean) => {
+    setOpen(open);
+    if (open) setActivated(true);
+    else setQuery('');
   };
-
   return (
-    <Modal
-      isOpen={isOpen}
-      onOpenChange={(open) => {
-        setOpen(open);
-        if (!open) setQuery('');
-      }}
-    >
-      <SearchTrigger />
+    <Modal isOpen={isOpen} onOpenChange={changeOpen}>
+      <Button
+        isIconOnly
+        size="sm"
+        variant="ghost"
+        aria-label={t.search.trigger}
+        className="docs-pill docs-icon-button"
+      >
+        <Search aria-hidden="true" />
+      </Button>
       <Modal.Backdrop className="docs-search-backdrop">
         <Modal.Container placement="top" className="docs-search-container">
           <Modal.Dialog
-            aria-label="Search documentation"
+            aria-label={t.search.dialog}
             className="docs-search-dialog"
           >
-            <DocsSearchInput
-              query={query}
-              onChange={setQuery}
-              onSubmit={() => {
-                if (!matches[0]) return;
-                openResult(matches[0].href);
-              }}
-            />
-            <SearchResults
-              matches={matches}
-              query={query}
-              onNavigate={openResult}
-            />
+            {activated ? (
+              <Suspense fallback={<DocsSearchFallback />}>
+                <DocsSearchDialog
+                  query={query}
+                  onQueryChange={setQuery}
+                  onClose={() => changeOpen(false)}
+                />
+              </Suspense>
+            ) : null}
           </Modal.Dialog>
         </Modal.Container>
       </Modal.Backdrop>
     </Modal>
-  );
-}
-
-function SearchTrigger() {
-  return (
-    <Button
-      isIconOnly
-      size="sm"
-      variant="ghost"
-      aria-label="Search documentation"
-      className="docs-pill docs-icon-button"
-    >
-      <Search aria-hidden="true" />
-    </Button>
-  );
-}
-
-function SearchResults({
-  matches,
-  query,
-  onNavigate,
-}: {
-  matches: DocSearchResult<DocPage>[];
-  query: string;
-  onNavigate: (href: string) => void;
-}) {
-  return (
-    <>
-      <nav aria-label="Search results" className="docs-search-results">
-        {matches.map((page) => (
-          <Link
-            key={page.slug}
-            href={page.href}
-            className="docs-search-result"
-            onClick={(event) => {
-              event.preventDefault();
-              onNavigate(page.href);
-            }}
-          >
-            <page.icon className="size-4" aria-hidden="true" />
-            <div>
-              <strong>{page.title}</strong>
-              <p>{page.sectionTitle ?? page.description}</p>
-            </div>
-          </Link>
-        ))}
-        {matches.length === 0 ? (
-          <p className="docs-search-empty">No pages found for “{query}”.</p>
-        ) : null}
-      </nav>
-      <footer className="docs-search-footer">
-        <span>
-          {matches.length} {matches.length === 1 ? 'page' : 'pages'}
-        </span>
-        <span>Esc to close</span>
-      </footer>
-    </>
   );
 }

@@ -39,7 +39,7 @@ for runnable examples.
 | YouTube, Twitter, Figma, Auto Embed, Auto Link | Optional click-to-load previews for supported HTTPS links in empty paragraphs. Web links work in prose and over selected text. |
 | Pull Quote, Table of Contents | A distinct pull quote block and a toolbar outline of top-level headings. The outline stays outside the document. |
 | Review, Poll | A five-star review and multiple-choice answers saved in the document. No user accounts or server tally. |
-| AI (Core), AI (Vercel AI SDK), AI (TanStack AI), Chat, Comments | Outside this release. The package does not include a model connection, chat sessions, a comment store or a shared editing backend. |
+| AI (Core), AI (Vercel AI SDK), AI (TanStack AI), Chat, Comments | Anchored comment threads and reviewable suggestion markers work locally in the document JSON, with a deterministic mock AI demo. Provider-backed AI connections, chat sessions and a shared editing backend remain outside this build. |
 
 ## Implementation history
 
@@ -47,8 +47,8 @@ The notes below describe earlier milestones. The table above records the current
 
 Wave 1, all verified in a browser against the dev server:
 
-- Check lists: `[] ` or `- [ ] ` input rule, toolbar and slash entries, click and Space to
-  toggle, `CHECK_LIST` Markdown round-trip.
+- Check lists: `[] ` or `- [ ] ` input rule, toolbar and slash entries, HeroUI Checkbox
+  markers, click and Space to toggle, `CHECK_LIST` Markdown round-trip.
 - Block alignment and indentation: toolbar menu plus indent/outdent, stored on the element,
   and Tab/Shift+Tab inside list items only, so Tab keeps moving focus elsewhere.
 - Code block language: `CodeNode.setLanguage` exposed through a toolbar menu.

@@ -82,8 +82,8 @@ export function EquationFields({
           isRequired
           maxLength={4096}
         >
-          <Label>LaTeX</Label>
-          <Input className="font-mono" placeholder="x^2 + y^2 = r^2" />
+          <Label>{writing.latex}</Label>
+          <Input className="font-mono" placeholder={writing.latexPlaceholder} />
         </TextField>
         {initial ? null : (
           <Checkbox isSelected={inline} onChange={setInline}>
@@ -97,7 +97,7 @@ export function EquationFields({
           </Checkbox>
         )}
         {latex && (
-          <div className="overflow-x-auto rounded-lg bg-surface-secondary p-3">
+          <div className="overflow-x-auto rounded-lg border border-separator bg-surface-secondary p-3">
             <EquationPreview latex={latex} inline={inline} />
           </div>
         )}

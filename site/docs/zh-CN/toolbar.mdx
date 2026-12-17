@@ -1,0 +1,83 @@
+## 默认工具栏 \{#default-toolbar}
+
+`Editor` 默认在文档上方渲染 `EditorToolbar`。工具栏包含块选择器、表格与图片控件、八种行内格式、对齐、缩进、撤销、重做、链接编辑器、分隔线操作和文档搜索。按下状态跟随 Lexical 选区。工具栏始终保持一行，并支持横向滚动；鼠标纵向滚轮可以让这一行横向滚动，按 Tab 或左右方向键可以在控件间移动焦点，并把当前焦点保持在可见区域内。链接编辑器在工具栏下方展开。关闭对话框后，**插入**会恢复到之前保存的光标位置，提供日期、表情、公式、注音、投票和评分。宿主还可以开启媒体预览和浏览器语音输入。
+
+**字体**、**字号**、**文字颜色**和**高亮颜色**会把行内样式写到选中的字符上。字号使用 rem，颜色使用 HeroUI 语义 token，因此都会跟随宿主主题；选择空选项即可移除对应声明。
+
+点击行内代码旁边的**更多格式**可以设置高亮、下标、上标或**清除格式**。选中下面几个字符，试着切换下标和上标；应用其中一个会移除另一个。
+
+<Preview example="inline-formats" />
+
+## 表格与图片 \{#tables-and-images}
+
+**插入表格**可以设置行列数量。光标在表格内时，同一个按钮会变成**表格操作**。**插入图片**会打开图片来源和替代文本对话框。可以在块指南中试用[表格](/docs/blocks#tables)和[图片](/docs/blocks#images)。
+
+## 对齐与缩进 \{#alignment-and-indentation}
+
+把光标放在段落或列表项中，然后使用对齐和缩进控件。缩进为 0 时减少缩进按钮会禁用。
+
+<Preview example="block-formatting" />
+
+### 大纲 \{#outline}
+
+大纲按钮会列出顶层标题及其级别。选择标题会把光标移到该标题并滚动到可见位置。文档没有标题时按钮禁用。
+
+### 查找与替换 \{#find-and-replace}
+
+点击搜索按钮、按 Command F（macOS）或 Control F（Windows/Linux）可以在文档上方打开查找栏。展开后会显示替换当前匹配项或全部匹配项的操作。替换是一次可撤销的操作，并会保留修改文字周围的链接和格式。匹配项使用 CSS Custom Highlight API 绘制。不支持该 API 的浏览器仍可查找、计数和跳转，只是不会显示绘制高亮。
+
+<Preview example="find-replace" />
+
+### 代码控件 \{#code-controls}
+
+光标位于代码块内时，工具栏会用语言菜单替换块选择器。每个代码块还有独立头部，包含它自己的语言菜单和复制按钮，因此即使光标在别处也能修改语言。
+
+| 控件 | 命令 | 说明 |
+| --- | --- | --- |
+| 对齐菜单 | `FORMAT_ELEMENT_COMMAND` | 起始、居中、末尾、两端对齐或清除 |
+| 减少 / 增加缩进 | `OUTDENT_CONTENT_COMMAND` / `INDENT_CONTENT_COMMAND` | 缩进为 0 时减少缩进禁用 |
+| 代码语言 | `CodeNode.setLanguage` | 可在代码块工具栏和每个代码块头部使用 |
+| 查找与替换 | `openFind(editor, replace?)` | 匹配范围不跨块或换行 |
+
+## 代码语言 \{#code-language}
+
+点击代码块内部会显示工具栏语言菜单，也可以直接打开块头部语言菜单。选择语法后会立即对代码块分词；**纯文本**会移除高亮和 `data-language` 属性。头部与复制行为见[代码块](/docs/blocks#code-blocks)。
+
+<Preview example="code-block" />
+
+编程控制方式见[命令与辅助函数](/docs/commands)，文档模型见[块](/docs/blocks)。
+
+## 隐藏工具栏 \{#hide-the-toolbar}
+
+紧凑输入框或文档阅读视图可以使用 `toolbar={false}`。斜杠菜单和浮动工具栏是独立控件。
+
+<Preview example="compact-editor" />
+
+## 替换工具栏 \{#replace-the-toolbar}
+
+通过[源码注册表](/docs/source-registry)把 `format-toolbar.tsx` 添加到项目，保留现有组合器并把工具栏作为元素传入。
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { FormatToolbar } from './format-toolbar';
+
+export function Note() {
+  return <Editor ariaLabel="Note" toolbar={<FormatToolbar />} />;
+}
+```
+
+编辑器仍会处理键盘搜索，并在只读模式下隐藏自定义控件。在工具栏内使用 `useEditorMessages()` 可以读取宿主传入的标签。
+
+## 使用自定义布局 \{#use-a-custom-layout}
+
+`EditorToolbar` 也可以导出，在自己的 Lexical 组合器中使用。它不接受属性，会从上下文中读取编辑器。放在 `Editor` 外部的兄弟节点无法访问 `Editor` 内部创建的组合器。
+
+<Preview example="custom-composition" />
+
+这个示例自己管理外框和编辑控件，可以按需添加占位文案、变更监听和只读行为；默认组合中这些由 `Editor` 提供。
+
+## 构建自己的控件 \{#build-your-own-controls}
+
+在组合器内，`useSelectionState()` 返回 `{ selection, canUndo, canRedo }`。`selection` 包含当前块、行内格式布尔值、`linkUrl` 和 `tableCellKey`。
+
+将这个状态与[命令与辅助函数](/docs/commands)结合，可以创建应用专用控件。每个控件都应放在它要编辑的文档所在组合器内。

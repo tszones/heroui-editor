@@ -20,7 +20,7 @@ import {
   type NodeKey,
 } from 'lexical';
 
-import { $selectedCell } from './table-insert.ts';
+import { $selectedCell, maxColumns, maxRows } from './table-insert.ts';
 
 export const tableActions = {
   above: 'Insert row above',
@@ -58,6 +58,7 @@ export function editTable(
       switch (action) {
         case 'above':
         case 'below': {
+          if (table.getChildrenSize() >= maxRows) return;
           const column = $getTableColumnIndexFromTableCellNode(cell);
           const row = $insertTableRowAtSelection(action === 'below');
           const target = row?.getChildAtIndex(column);
@@ -67,6 +68,7 @@ export function editTable(
         }
         case 'left':
         case 'right':
+          if (table.getColumnCount() >= maxColumns) return;
           $insertColumn(cell, action === 'right');
           break;
         case 'header':
@@ -80,6 +82,7 @@ export function editTable(
           $deleteTableRowAtSelection();
           break;
         case 'deleteColumn':
+          if (table.getColumnCount() <= 1) break;
           $deleteTableColumnAtSelection();
           break;
         case 'deleteTable':

@@ -3,11 +3,9 @@ import {
   $createTextNode,
   $getRoot,
 } from 'heroui-editor/runtime';
-import {
-  installCommand,
-  registryItems,
-  registryPath,
-} from '../../lib/registry-catalog.ts';
+import { localizedRegistryItems } from '../../i18n/localized-catalog.ts';
+import { useI18n } from '../../i18n/provider.tsx';
+import { installCommand, registryPath } from '../../lib/registry-catalog.ts';
 import { BasicEditor } from '../../registry/basic-editor.tsx';
 import editorSource from '../../registry/basic-editor.tsx?registry-source';
 import toolbarSource from '../../registry/format-toolbar.tsx?registry-source';
@@ -20,64 +18,53 @@ const sources = {
   'format-toolbar': toolbarSource,
 };
 
-function seedNote() {
+function seedNote(title: string, body: string) {
   $getRoot()
     .clear()
     .append(
       $createParagraphNode().append(
-        $createTextNode('Reading group').toggleFormat('bold')
+        $createTextNode(title).toggleFormat('bold')
       ),
-      $createParagraphNode().append(
-        $createTextNode('Bring a favorite passage to share on Thursday.')
-      )
+      $createParagraphNode().append($createTextNode(body))
     );
 }
 
-const [editor, ...others] = registryItems;
-
-function RegistryTabs() {
+function RegistryTabs({ locale }: { locale: 'en' | 'zh-CN' }) {
+  const t = useI18n().t;
+  const [editor, ...others] = localizedRegistryItems(locale);
   return (
-    <CodeTabs
-      label="Basic editor files"
-      defaultTab="install"
-      tabs={[
-        {
-          id: 'install',
-          label: 'Install',
-          content: (
-            <CommandLine
-              command={installCommand(editor.name, window.location.origin)}
-            />
-          ),
-        },
-        ...editor.files.map((id) => ({
-          id,
-          label: id === 'basic-editor' ? 'Editor' : 'Toolbar',
-          content: <ExampleCode source={sources[id]} fileName={id + '.tsx'} />,
-        })),
-      ]}
-    />
-  );
-}
-
-export function RegistryDemo() {
-  return (
-    <div className="not-prose my-6 min-w-0">
-      <div className="docs-example docs-document-example">
-        <div className="docs-example-stage">
-          <div className="docs-example-demo">
-            <BasicEditor
-              ariaLabel="Try the basic editor"
-              seed={seedNote}
-              className="h-52 sm:h-44"
-            />
-          </div>
-        </div>
-        <RegistryTabs />
-      </div>
+    <>
+      <CodeTabs
+        label={t.registryDemo.filesLabel}
+        defaultTab="install"
+        tabs={[
+          {
+            id: 'install',
+            label: t.registryDemo.install,
+            content: (
+              <CommandLine
+                command={installCommand(editor.name, window.location.origin)}
+              />
+            ),
+          },
+          ...editor.files.map((id: string) => ({
+            id,
+            label:
+              id === 'basic-editor'
+                ? t.registryDemo.editor
+                : t.registryDemo.toolbar,
+            content: (
+              <ExampleCode
+                source={sources[id as keyof typeof sources]}
+                fileName={id + '.tsx'}
+              />
+            ),
+          })),
+        ]}
+      />
       <details className="mt-5 text-sm">
         <summary className="cursor-pointer font-medium">
-          Install a toolbar or block separately
+          {t.registryDemo.moreToggle}
         </summary>
         {others.map(({ name, title, description }) => (
           <div key={name} className="mt-5 space-y-2">
@@ -94,6 +81,28 @@ export function RegistryDemo() {
           </div>
         ))}
       </details>
+    </>
+  );
+}
+
+export function RegistryDemo() {
+  const { locale, t } = useI18n();
+  return (
+    <div className="not-prose my-6 min-w-0">
+      <div className="docs-example docs-document-example">
+        <div className="docs-example-stage">
+          <div className="docs-example-demo">
+            <BasicEditor
+              ariaLabel={t.registryDemo.basicEditorAria}
+              seed={() =>
+                seedNote(t.registryDemo.seedTitle, t.registryDemo.seedBody)
+              }
+              className="h-52 sm:h-44"
+            />
+          </div>
+        </div>
+        <RegistryTabs locale={locale} />
+      </div>
     </div>
   );
 }

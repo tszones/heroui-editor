@@ -3,12 +3,14 @@ import { ContentEditable } from '@lexical/react/LexicalContentEditable';
 import { type ReactNode, useCallback, useContext } from 'react';
 import { useLocale } from 'react-aria-components';
 import { useBlockContextMenu } from './block-context-menu.tsx';
+import { ChecklistCheckboxLayer } from './checklist-checkboxes.tsx';
 import { cn } from './cn.ts';
 import { CodeBlockControls } from './code-controls.tsx';
 import { CodeBlockPreviews } from './code-previews.tsx';
 import { characterLimit } from './document-stats.ts';
 import type { EditorProps } from './editor-config.ts';
 import { EditorContent } from './editor-content.tsx';
+import { useEditorMessages } from './editor-messages.tsx';
 import { EditorStatusBar } from './editor-status-bar.tsx';
 import { FindReplace } from './find-replace.tsx';
 import { FloatingToolbar } from './floating-toolbar.tsx';
@@ -28,6 +30,10 @@ type EditorFrameProps = Pick<
   | 'textPatterns'
   | 'mentions'
   | 'completions'
+  | 'comments'
+  | 'commentAuthor'
+  | 'tableHoverActions'
+  | 'codeBlockWrap'
 > & {
   ariaLabel: string;
   blockHandle: boolean;
@@ -54,6 +60,7 @@ function useWritingSurface(patterns: boolean, limit: number | undefined) {
 function DocumentSurface(props: EditorFrameProps) {
   const {
     blockHandle,
+    tableHoverActions,
     mentions,
     completions,
     readOnly,
@@ -66,9 +73,13 @@ function DocumentSurface(props: EditorFrameProps) {
     characterLimit(maxLength)
   );
   const context = useBlockContextMenu();
+  const { table } = useEditorMessages();
   const showMenu = props.contextMenu && !readOnly;
   return (
-    <EditorContent blockHandle={blockHandle && !readOnly}>
+    <EditorContent
+      blockHandle={blockHandle && !readOnly}
+      tableHoverActions={Boolean(tableHoverActions) && !readOnly}
+    >
       <div
         ref={bind}
         className="relative mx-auto min-h-full w-full max-w-[var(--editor-column,100%)]"
@@ -76,13 +87,14 @@ function DocumentSurface(props: EditorFrameProps) {
         <ContentEditable
           onContextMenu={showMenu ? context.onContextMenu : undefined}
           aria-label={props.ariaLabel}
+          data-table-label={table.label}
           className={cn(
-            'min-h-full px-4 py-4 text-[0.9375rem] leading-7 outline-none sm:px-5',
-            blockHandle && 'ps-14',
+            'min-h-full py-4 ps-8 pe-4 text-base leading-7 outline-none sm:pe-5',
             props.contentClassName
           )}
         />
         {props.placeholder}
+        <ChecklistCheckboxLayer />
         <CodeBlockControls />
         <CodeBlockPreviews />
       </div>
@@ -96,7 +108,12 @@ function DocumentSurface(props: EditorFrameProps) {
               completions={completions}
             />
           ) : null}
-          {props.floatingToolbar ? <FloatingToolbar /> : null}
+          {props.floatingToolbar ? (
+            <FloatingToolbar
+              comments={props.comments}
+              commentAuthor={props.commentAuthor}
+            />
+          ) : null}
           {props.slashMenu ? <SlashMenu /> : null}
         </>
       )}
@@ -107,15 +124,20 @@ function DocumentSurface(props: EditorFrameProps) {
 export function EditorFrame(props: EditorFrameProps) {
   const { toolbar, readOnly, loadError, statusBar, maxLength } = props;
   const limit = characterLimit(maxLength);
+  const codeBlockWrap = props.codeBlockWrap ?? true;
   const { locale, direction } = useLocale();
   return (
     <div
       lang={locale}
       dir={direction}
       className={cn(
-        'flex flex-col overflow-hidden rounded-xl border border-separator bg-surface',
+        'flex flex-col overflow-hidden rounded-xl border border-separator bg-surface text-surface-foreground shadow-surface',
+        !codeBlockWrap &&
+          '[&_.heroui-code-block]:whitespace-pre! [&_.heroui-code-block]:[overflow-wrap:normal]!',
         props.className
       )}
+      data-editor-frame=""
+      data-code-block-wrap={codeBlockWrap ? 'true' : 'false'}
       data-readonly={readOnly || loadError ? 'true' : undefined}
     >
       {!loadError && <EditorControls toolbar={toolbar} readOnly={readOnly} />}

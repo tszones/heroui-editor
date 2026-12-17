@@ -1,10 +1,11 @@
+
 <Preview example="seeded-editor" />
 
 Blocks are Lexical nodes with entries in the theme map. Text blocks can be created with
 Markdown triggers, the toolbar’s block selector, or the slash menu. Dividers have their
 own toolbar action. Programmatic creation runs inside a Lexical editor update.
 
-For complete editor layouts with reusable source, see the [Blocks gallery](/blocks).
+For complete editor layouts with reusable source, see [Templates](/blocks). Open [Examples](/examples) for the full gallery of live demos with copyable source.
 
 ## Block examples
 
@@ -14,6 +15,8 @@ is the node factory or helper. Call node factories inside a Lexical editor updat
 <BlockGallery />
 
 ## What exists today
+
+<div className="docs-block-reference" role="region" aria-label="Block reference" tabIndex={0}>
 
 | Block | Type as | Programmatic call |
 | --- | --- | --- |
@@ -36,6 +39,8 @@ is the node factory or helper. Call node factories inside a Lexical editor updat
 | Equation | `/equation` | `$createEquationNode(latex, inline)` |
 | Ruby annotation | `/ruby` | `$createRubyNode(text, reading)` |
 | Poll or review | `/poll` or `/review` | `$createFeedbackNode(data)` |
+
+</div>
 
 ## Two lanes
 
@@ -101,8 +106,14 @@ size, use **Insert table** next to the block selector. Start with 1–100 rows a
 
 Click a cell to turn the table button into **Table actions**. Insert rows above or below,
 add columns on either side, toggle the current row’s header styling, or delete rows,
-columns or the table. Tab and Shift + Tab move between cells. Wide tables scroll inside
-the document. The editor does not create nested tables.
+columns or the table. Hover or focus a cell for compact controls at the table edge: the
+row buttons insert a row below or delete the current row, and the column buttons insert
+a column to the right or delete the current column. Deleting a column opens an
+AlertDialog for confirmation before the change is applied, and the delete-column control
+is disabled when only one column remains. Set `tableHoverActions={false}` to hide these
+edge controls while keeping Table actions available; they are also hidden in read-only
+views. Tab and Shift + Tab move between cells. Wide tables scroll inside
+the document, preserving a readable minimum cell width rather than squeezing words into narrow columns. Long URLs wrap inside their cell. These editable tables are separate from the static reference tables in this guide. Column resizing and merged cells are not exposed by the editor UI; the editor does not create nested tables.
 
 ## Images
 
@@ -126,9 +137,14 @@ commands. Each control has its own page describing its behavior and configuratio
 
 ## Inserting and reordering blocks
 
-With `blockHandle` enabled, hovering a block shows two controls in the gutter. `+` inserts
-a block after the hovered one, and the grip moves the block: drag it, or focus it and press
-Arrow Up or Arrow Down. Both operate on top-level blocks.
+With `blockHandle` enabled, hover or tap a block to show its grip in the gutter. Open it
+to choose **Move up** / **Move down** or pick a block to insert below from the
+**Insert below** group. Every action carries its block icon, and the menu scrolls inside
+the viewport on short screens. You can also drag the grip or focus it and press Arrow Up
+or Arrow Down. From the document, press Alt + Shift + B to focus the grip, then Enter to
+open the menu. These actions operate on top-level blocks.
+The document and placeholder keep the same starting position and width when handles are
+toggled; list and paragraph indentation remain part of the document.
 
 <Preview example="block-gutter" />
 
@@ -208,16 +224,20 @@ editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined);
 ## Code blocks
 
 Type three backticks and a space, or choose **Code block**, then pick a language from the
-toolbar. The editor tokenizes the block with Prism as you type, so keywords, strings and
-comments keep their colors. **Plain text** turns tokenizing off. **Copy** in the block
-header copies the source without the language label, preserving blank lines and
-indentation.
+toolbar or the language menu in the block header. The editor tokenizes the block with
+Prism as you type, so keywords, strings and comments keep their colors. **Plain text**
+turns tokenizing off. **Copy** in the block header copies the source without the language
+label, preserving blank lines and indentation.
 
 <Preview example="code-block" />
 
 The language is a document property: it lives on the code node, survives JSON, and is
 written into the Markdown fence. A block created without a language, including a bare
 Markdown fence, stays plain text unless you choose a language.
+
+Code blocks wrap long lines by default. Set `codeBlockWrap={false}` to keep each line on
+one line with horizontal scrolling; both modes keep the language menu, Prism highlighting
+and copy button working, and the setting can change live without remounting the editor.
 
 Syntax colors come from `editorTheme.codeHighlight`, which maps Prism token names to
 HeroUI token classes. Prism loads its grammars synchronously, which keeps the language
@@ -237,7 +257,8 @@ separate object. Copy and the Markdown export still see the fence.
 - Mermaid itself is imported on demand: a document without a diagram downloads none of it.
 - An invalid diagram leaves the source alone and prints the parse error under it.
 - Colors come from Mermaid's own light and dark palettes and follow the document theme; the
-  block only passes the font through, so the editor keeps a single token set.
+  block passes the font and resolves the host edge-label surface to a real color, so the
+  editor keeps a single token set.
 - The diagram is a non-editable sibling of the code text, so it never enters the document
   JSON, the Markdown fence, the HTML export or find and replace.
 

@@ -5,7 +5,9 @@ import { Editor, exportHtml, exportMarkdown } from 'heroui-editor';
 import type { LexicalEditor, SerializedEditorState } from 'lexical';
 import { useState } from 'react';
 import { compactSeed } from '../../document-seeds.ts';
+import { useMessages } from '../../i18n/provider.tsx';
 import { CodeBlock } from '../code-block.tsx';
+import { LoadingIcon } from '../loading-icon.tsx';
 import { CodeTabs } from './code-tabs.tsx';
 
 type Format = 'json' | 'markdown' | 'html';
@@ -15,7 +17,17 @@ const formats: { id: Format; label: string }[] = [
   { id: 'html', label: 'HTML' },
 ];
 
+export function DocumentExampleLoading() {
+  const t = useMessages();
+  return (
+    <span className="flex min-h-24 items-center justify-center">
+      <LoadingIcon size="sm" label={t.documentExample.preparing} />
+    </span>
+  );
+}
+
 export function DocumentExample({ format = 'json' }: { format?: Format }) {
+  const t = useMessages();
   const [editor, setEditor] = useState<LexicalEditor | null>(null);
   const [state, setState] = useState<SerializedEditorState | null>(null);
   const output = {
@@ -23,6 +35,7 @@ export function DocumentExample({ format = 'json' }: { format?: Format }) {
     markdown: editor ? exportMarkdown(editor) : '',
     html: editor ? exportHtml(editor) : '',
   };
+  const ready = editor !== null && state !== null;
   return (
     <div
       className="not-prose docs-example docs-document-example my-6"
@@ -34,19 +47,26 @@ export function DocumentExample({ format = 'json' }: { format?: Format }) {
             seed={compactSeed}
             className="h-[240px]"
             statusBar
-            onEditorReady={setEditor}
             onChange={setState}
+            onEditorReady={(instance) => {
+              setEditor(instance);
+              requestAnimationFrame(() =>
+                setState(instance.getEditorState().toJSON())
+              );
+            }}
           />
         </div>
       </div>
       <CodeTabs
-        label="Document output format"
+        label={t.documentExample.formatLabel}
         defaultTab={format}
         tabs={formats.map((item) => ({
           ...item,
           content: (
             <CodeBlock>
-              <code>{output[item.id]}</code>
+              <code>
+                {ready ? output[item.id] : <DocumentExampleLoading />}
+              </code>
             </CodeBlock>
           ),
         }))}

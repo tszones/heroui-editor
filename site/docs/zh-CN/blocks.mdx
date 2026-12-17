@@ -1,0 +1,298 @@
+
+<Preview example="seeded-editor" />
+
+块是带有主题映射条目的 Lexical 节点。文本块可以通过 Markdown 触发符、工具栏的块选择器或斜杠菜单创建；分隔线有独立的工具栏操作。通过代码创建块时，需要在 Lexical 编辑器的 update 中执行。
+
+需要带可复用源码的完整编辑器布局时，请查看[模板](/blocks)。[示例](/examples)页面提供全部可交互演示和可复制源码。
+
+## 块示例 \{#block-examples}
+
+每个预览都可以直接编辑，并使用编辑器的 HeroUI 主题。预览下方的代码是创建该块的节点工厂或辅助函数。请在 Lexical 编辑器 update 中调用节点工厂。
+
+<BlockGallery />
+
+## 当前支持的块 \{#what-exists-today}
+
+<div className="docs-block-reference" role="region" aria-label="块参考表" tabIndex={0}>
+
+| 块 | 输入方式 | 编程创建 |
+| --- | --- | --- |
+| 段落 | — | `$createParagraphNode()` |
+| 一至三级标题 | `# `、`## `、`### ` | `$createHeadingNode('h2')` |
+| 无序列表 | `- ` | `$createListNode('bullet')` |
+| 有序列表 | `1. ` | `$createListNode('number')` |
+| 清单 | `[] ` 或 `- [ ] ` | `$createListNode('check')` |
+| 引用 | `> ` | `$createQuoteNode()` |
+| 突出引用 | `/pull quote` 或块选择器 | `$createPullQuoteNode()` |
+| 代码块 | 三个反引号 + 空格 | `$createCodeNode()` |
+| 分隔线 | `---` + Enter | `insertHorizontalRule(editor)` |
+| 表格 | `/table` | `insertTable(editor, 3, 3)` |
+| 图片 | `/image` | `insertImage(editor, { src, altText })` |
+| 双栏 | `/two lanes` | `$createSplitBlockNode()` |
+| 三栏 | `/columns` | `$createSplitBlockNode('columns')` |
+| 卡片 | `/card` | `$createSplitBlockNode('card')` |
+| 折叠区 | `/collapsible` | `$createSplitBlockNode('collapsible')` |
+| 媒体预览 | 启用 `embeds` 后输入 `/embed` | `$createEmbedNode(url)` |
+| 公式 | `/equation` | `$createEquationNode(latex, inline)` |
+| 注音标注 | `/ruby` | `$createRubyNode(text, reading)` |
+| 投票或评分 | `/poll` 或 `/review` | `$createFeedbackNode(data)` |
+
+</div>
+
+## 双栏 \{#two-lanes}
+
+输入 `/two lanes`，或在斜杠菜单中选择**双栏**。这个块会并排渲染两个可编辑区域（窄屏下上下堆叠）。两栏仍属于同一份文档：共享撤销历史、剪贴板和一份 JSON 数据。按 Tab 将光标移到下一栏，按 Shift+Tab 返回；在栏首按 Backspace 会把光标移入前一栏，而不会把块合并删除。
+
+当光标位于栏内时，块选择器会被禁用：此时转换文本块会替换整个双栏块。行内格式仍然可以应用。
+
+Markdown 没有双栏语法，因此导出时会把两栏写成连续的块。该块通过块注册表（`$createSplitBlockNode`）创建，编辑器也在这里声明它拥有多个可编辑区域，而不是纯文本。
+
+## 卡片、分栏与折叠区 \{#cards-columns-and-collapsible-sections}
+
+这些布局共用双栏的键盘模型。使用 `$splitLanes(block)` 可以访问全部区域，包括第三栏。卡片包含可编辑的标题和正文。在折叠区中，点击展开箭头可以收起正文；在摘要上按 Tab 可以重新展开。JSON 和 HTML 会保留布局和展开状态，Markdown 按顺序写入其中内容。
+
+<Preview example="regions" />
+
+## 媒体预览 \{#media-previews}
+
+启用 `embeds` 后，可以通过**插入 → 嵌入媒体**插入受支持的 HTTPS 链接，或把它粘贴到空的顶层段落中。在正文中或选中文字上粘贴时，仍按普通链接处理。节点只保存规范化后的链接；只有读者选择**加载预览**后，编辑器才会创建第三方 iframe。能否播放取决于服务提供方和宿主页面的 frame 策略。
+
+<Preview example="embeds" />
+
+## 公式与读音 \{#equations-and-readings}
+
+使用**插入 → 公式**添加独立公式，或勾选**行内公式**把它插入句子中。点击公式可以编辑 LaTeX 或移除公式。预览会按需加载 KaTeX 并渲染 MathML；如果渲染失败，源码仍然可见。
+
+<Preview example="equations" />
+
+选中文字后选择**插入 → 注音标注**即可添加读音。点击标注可以修改，选择**移除读音**会恢复正文。
+
+<Preview example="annotations" />
+
+## 投票与评分 \{#polls-and-reviews}
+
+输入问题和 2 到 12 个互不相同的选项，每行一个。切换选项即可在当前文档中记录回答。修改选项文字会清除旧选项对应的选择。评分为文字加上 1 到 5 星评分。点击已选中的星星可以清除评分。两种操作都支持撤销。编辑器不会跨用户收集投票。
+
+<Preview example="feedback" />
+
+## 表格 \{#tables}
+
+在新行输入 `/table` 可创建带表头的三行三列表格。要选择尺寸，请点击块选择器旁边的**插入表格**，行列范围分别为 1–100 行和 1–20 列。
+
+<Preview example="tables" />
+
+点击单元格后，表格按钮会变成**表格操作**。可以在上方或下方插入行，在左右两侧插入列，切换当前行的表头样式，或者删除行、列和整张表格。悬停或聚焦单元格时，表格边缘会出现紧凑控件：行按钮在下方插入行或删除当前行，列按钮在右侧插入列或删除当前列。删除列会先打开 AlertDialog 确认，再应用修改；仅剩一列时删除列控件会禁用。设置 `tableHoverActions={false}` 可隐藏这些边缘控件，同时保留表格操作入口；只读视图中也会隐藏。Tab 和 Shift+Tab 在单元格间移动。宽表格会在文档内横向滚动，保留可读的单元格最小宽度，避免把单词挤进过窄的列；长网址会在单元格内换行。编辑器中的可编辑表格与本指南的静态参考表格相互独立。编辑界面暂不提供列宽拖动或合并单元格，也不支持嵌套表格。
+
+## 图片 \{#images}
+
+输入 `/image` 或选择**插入图片**。填写图片 URL 和**替代文本**。可以在本站试试 `/icon-192.png`。将鼠标悬停在图片上，或聚焦其控件，即可修改 URL、描述或移除图片块。点击图片选中后，按 Backspace 或 Delete 删除。
+
+<Preview example="images" />
+
+这个示例在本地读取小文件，并把图片数据保存在文档中。正式应用应向 [Editor](/docs/editor) 传入 `uploadImage(file, signal)` 并返回可长期访问的 URL。接入该钩子后，还可以拖入单张图片或把图片文件粘贴进文档。在对话框中确认后开始上传，取消会中止对应的 signal。
+
+## 编辑控件 \{#editing-controls}
+
+[工具栏](/docs/toolbar)、[斜杠菜单](/docs/slash-menu)和[浮动工具栏](/docs/floating-toolbar)为这些块与格式命令提供了入口。每个控件都有独立页面说明其行为和配置方式。
+
+## 插入与调整块顺序 \{#inserting-and-reordering-blocks}
+
+启用 `blockHandle` 后，悬停或轻点块即可显示边栏把手。打开把手菜单可选择 **Move up** / **Move down** 调整顺序，或从 **Insert below** 分组中选择要插入到下方的块。每个操作都带有对应的块图标，短视口下菜单会在视口内滚动。也可以拖动把手，或聚焦后按方向键上/下。在正文中按 Alt+Shift+B 可聚焦把手，再按 Enter 打开菜单。这些操作只作用于顶层块。开关把手时，正文与占位文字的起点及有效宽度保持一致；列表和段落自身的缩进仍保留在文档里。
+
+<Preview example="block-gutter" />
+
+边栏菜单提供文本块、可编辑区域、表格和图片。如果需要在代码中插入或移动文本块，可以调用与边栏相同的辅助函数。
+
+```ts
+import { insertBlockAfter, moveBlock } from 'heroui-editor';
+
+insertBlockAfter(editor, blockKey, 'h2');
+moveBlock(editor, blockKey, targetKey, 'before');
+```
+
+## 创建块 \{#creating-blocks}
+
+在 update 中按需追加节点：
+
+```ts
+import { $createHeadingNode, $createQuoteNode } from '@lexical/rich-text';
+import { $createListNode, $createListItemNode } from '@lexical/list';
+import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
+
+function seed() {
+  const root = $getRoot();
+
+  root.append(
+    $createHeadingNode('h2').append($createTextNode('Release notes')),
+    $createParagraphNode().append(
+      $createTextNode('Shipped: '),
+      $createTextNode('block transforms').toggleFormat('bold'),
+    ),
+    $createListNode('bullet').append(
+      $createListItemNode().append($createTextNode('Faster paste')),
+      $createListItemNode().append($createTextNode('Better list nesting')),
+    ),
+    $createQuoteNode().append($createTextNode('Nothing here has its own palette.')),
+  );
+}
+
+<Editor seed={seed} />;
+```
+
+`seed` 只会在文档为空时运行一次，并且处于编辑器 update 内。不要在 update 之外调用，否则以 `$` 开头的工厂函数会抛错。
+
+## 转换选区 \{#transforming-the-selection}
+
+工具栏不会通过粘贴 HTML 来插入块，而是替换选中的块，这样才能保留格式标记和嵌套结构：
+
+```ts
+import { $setBlocksType } from '@lexical/selection';
+import { $createHeadingNode } from '@lexical/rich-text';
+import { $createParagraphNode, $getSelection, $isRangeSelection } from 'lexical';
+
+editor.update(() => {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection)) return;
+  $setBlocksType(selection, () => $createHeadingNode('h2'));
+});
+
+// back to a paragraph
+editor.update(() => {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection)) return;
+  $setBlocksType(selection, () => $createParagraphNode());
+});
+```
+
+列表通过命令处理，以便嵌套和缩进继续正常工作：
+
+```ts
+editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined);
+editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined);
+```
+
+## 代码块 \{#code-blocks}
+
+输入三个反引号和空格，或选择**代码块**，然后从工具栏或块头部的语言菜单中选择语言。编辑器会在输入时用 Prism 对代码分词，关键字、字符串和注释会保持对应颜色。选择**纯文本**会关闭分词。块头部的**复制**会复制源码，不包含语言标签，并保留空行与缩进。
+
+<Preview example="code-block" />
+
+语言是文档属性：保存在代码节点上，随 JSON 持久化，并写入 Markdown 代码围栏。未指定语言创建的块（包括只有裸 Markdown 围栏的导入内容）会保持纯文本，直到你选择语言。
+
+代码块默认自动换行长行。设置 `codeBlockWrap={false}` 可保持单行并横向滚动；两种模式下列语言菜单、Prism 高亮与复制按钮都保持可用，且该设置可实时切换，无需重新挂载编辑器。
+
+语法颜色来自 `editorTheme.codeHighlight`，它把 Prism 的 token 名称映射到 HeroUI token 类。Prism 会同步加载语法定义，因此这些定义会进入打包产物；即使应用不渲染代码块，也只会承担一次这部分体积。
+
+## Mermaid 图表 \{#mermaid-diagrams}
+
+把代码块的语言选为 **Mermaid**，或从 Markdown 导入 ` ```mermaid ` 围栏。源码保持可编辑，图表会根据同一份文本在下方渲染，因此修改图表就是修改文档，而不是操作另一个独立对象。复制和 Markdown 导出仍然读取原始围栏内容。
+
+<Preview example="mermaid" />
+
+- 停止输入 350 ms 后才会重新渲染，因此 Mermaid 不会在每次按键时运行。
+- Mermaid 本身按需导入：没有图表的文档不会下载它。
+- 图表无效时不会修改源码，而是在下方显示解析错误。
+- 颜色来自 Mermaid 自带的浅色和深色配色，并跟随文档主题；块传递字体，并把宿主的连线标签背景 token 解析成真实颜色，编辑器仍然只维护一套 token。
+- 图表是代码文本旁边的不可编辑兄弟节点，因此不会进入文档 JSON、Markdown 围栏、HTML 导出或查找替换。
+
+## 对齐与缩进 \{#alignment-and-indentation}
+
+<Preview example="block-formatting" />
+
+对齐和缩进是元素属性，不属于文本格式。它们保存在块节点上（Lexical JSON 中的 `format` 和 `indent`），因此保存并重新加载后仍然有效，对标题或列表项与对段落的作用方式相同。
+
+```ts
+import { indentBlock, outdentBlock, setBlockAlignment } from 'heroui-editor';
+
+setBlockAlignment(editor, 'center'); // 'start' | 'center' | 'end' | 'justify'
+setBlockAlignment(editor, null); // back to the default start alignment
+indentBlock(editor);
+outdentBlock(editor);
+```
+
+工具栏的对齐菜单和缩进按钮会派发同样的命令，`useSelectionState()` 也会向自定义控件暴露当前块的 `alignment` 和 `indent`。Lexical 会把对齐写成 `text-align` 样式，把缩进写成元素上的 `padding-inline-start`，两者都不需要额外的主题类。
+
+## 读取当前块 \{#reading-the-current-block}
+
+工具栏控件需要知道光标所在的块。这个 hook 会把相关信息暴露为普通 React 状态，块下拉菜单也读取同一份数据：
+
+```ts
+const { selection, canUndo, canRedo } = useSelectionState();
+selection.block; // 'paragraph' | 'h1' | 'h2' | 'h3' | 'quote' | 'pullQuote' | 'code' | 'bullet' | 'number' | 'check'
+selection.bold; // boolean, plus italic, underline, strikethrough, code, highlight, subscript, superscript
+selection.alignment; // 'start' | 'center' | 'end' | 'justify' | null
+selection.codeLanguage; // string | null, inside a code block
+```
+
+## 链接 \{#links}
+
+选中文字并粘贴一个 HTTP 或 HTTPS URL，即可把这些文字保留为链接标签。光标处于普通位置时粘贴 URL，会插入一个以地址为标签的链接。包含 URL 的句子仍按普通粘贴处理。代码块中的地址保持为文本。
+
+<Preview example="link-paste" />
+
+```ts
+import { TOGGLE_LINK_COMMAND } from '@lexical/link';
+
+editor.dispatchCommand(TOGGLE_LINK_COMMAND, 'https://heroui.com');
+editor.dispatchCommand(TOGGLE_LINK_COMMAND, null); // remove
+```
+
+以纯文本形式输入或粘贴 `[text](https://example.com)` 可以插入链接。[粘贴 Markdown](/docs/markdown#paste-markdown) 还支持带格式的文本和块。
+
+包内导出了 `applyLink` 和 `normalizeUrl`，供需要与界面保持一致规范化逻辑的调用方使用，详见[命令与辅助函数](/docs/commands)。
+
+## 行内格式 \{#inline-formats}
+
+<Preview example="inline-formats" />
+
+| 格式 | 快捷键或控件 | 节点状态 |
+| --- | --- | --- |
+| 加粗 | Ctrl/⌘ B | `text.format & IS_BOLD` |
+| 斜体 | Ctrl/⌘ I | `text.format & IS_ITALIC` |
+| 下划线 | Ctrl/⌘ U | `text.format & IS_UNDERLINE` |
+| 删除线 | Ctrl/⌘ ⇧ S | `text.format & IS_STRIKETHROUGH` |
+| 行内代码 | Ctrl/⌘ E | `text.format & IS_CODE` |
+| 高亮 | 更多格式或选区工具栏 | `text.format & IS_HIGHLIGHT` |
+| 下标 | 更多格式 | `text.format & IS_SUBSCRIPT` |
+| 上标 | 更多格式 | `text.format & IS_SUPERSCRIPT` |
+
+点击行内代码旁边的**更多格式**可以高亮文字，或设置下标、上标。**清除格式**会重置选中文本的样式，但保留链接和块结构。没有选区时，它会重置接下来输入文字的样式。
+
+每个开关都会用不同格式参数派发同一个命令：
+
+```ts
+editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold');
+```
+
+<Callout>
+  格式是文本节点的标记位。Lexical JSON 会保留这些标记；Markdown 转换支持[Markdown 指南](/docs/markdown)中列出的格式。
+</Callout>
+
+## 每个块的主题类 \{#theme-classes-per-block}
+
+块的外观是 `editorTheme` 中的类名字符串，由 Tailwind 构建解析：
+
+```ts
+export const editorTheme: EditorThemeClasses = {
+  heading: {
+    h1: 'relative mb-3 mt-6 text-[1.75rem] font-semibold leading-9 tracking-tight',
+    h2: 'relative mb-2.5 mt-6 text-[1.375rem] font-semibold leading-8 tracking-tight',
+  },
+  quote: 'relative my-4 border-s-2 border-separator ps-4 text-muted',
+  code: 'relative my-4 block rounded-lg border border-separator bg-surface-secondary px-4 py-3',
+};
+```
+
+自定义组合器可以依赖 `herouiEditorExtension` 并覆盖主题映射。现成的 `Editor` 通过 HeroUI 变量和类名属性设置样式，没有 custom-extension 属性。详见[主题](/docs/theming)。
+
+## 添加新块 \{#adding-a-block}
+
+分三步，第三步最容易被忽略：
+
+1. 创建节点类（`TextNode`、元素子类，或用于 React 内容的装饰节点）；
+2. 通过负责该块的扩展完成注册；
+3. 添加入口：Markdown 触发符、工具栏项或斜杠命令；如果需要往返转换，还要加一个 Markdown transformer。
+
+没有入口的块只会增加打包体积，因此不会被合并进来。
+
+扩展模型见[扩展](/docs/extensions)。上面的块示例以及各组件页面展示了每个受支持控件的实际用法。

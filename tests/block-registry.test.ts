@@ -6,6 +6,9 @@ import {
   $createParagraphNode,
   $createTextNode,
   $getRoot,
+  $isElementNode,
+  $isParagraphNode,
+  $isTextNode,
   createEditor,
   type LexicalEditor,
 } from 'lexical';
@@ -125,9 +128,12 @@ describe('block type inside composite blocks', () => {
     editor.update(
       () => {
         const block = blockSpec('split')?.create();
+        if (!block || !$isElementNode(block))
+          throw new Error('Missing split block');
         $getRoot().append(block);
-        const paragraph = block?.getFirstChild()?.getFirstChild();
-        if (paragraph && 'selectStart' in paragraph) paragraph.selectStart();
+        const lane = block.getFirstChild();
+        const paragraph = $isElementNode(lane) ? lane.getFirstChild() : null;
+        if ($isParagraphNode(paragraph)) paragraph.selectStart();
         expect(readBlockType()).toBe('split');
       },
       { discrete: true }
@@ -139,9 +145,10 @@ describe('block type inside composite blocks', () => {
     editor.update(
       () => {
         $getRoot().append($createSplitBlockNode());
-        const lane = $getRoot().getLastChild()?.getFirstChild();
-        const paragraph = lane?.getFirstChild();
-        if (paragraph && 'selectStart' in paragraph) paragraph.selectStart();
+        const block = $getRoot().getLastChild();
+        const lane = $isElementNode(block) ? block.getFirstChild() : null;
+        const paragraph = $isElementNode(lane) ? lane.getFirstChild() : null;
+        if ($isParagraphNode(paragraph)) paragraph.selectStart();
       },
       { discrete: true }
     );
@@ -150,8 +157,9 @@ describe('block type inside composite blocks', () => {
 
     editor.update(
       () => {
-        expect($getRoot().getLastChild()?.getType()).toBe('split');
-        expect($getRoot().getLastChild()?.getChildren().length).toBe(2);
+        const block = $getRoot().getLastChild();
+        expect(block?.getType()).toBe('split');
+        expect($isElementNode(block) ? block.getChildren().length : 0).toBe(2);
       },
       { discrete: true }
     );
@@ -167,8 +175,9 @@ describe('block type inside composite blocks', () => {
 function selectText(editor: LexicalEditor) {
   editor.update(
     () => {
-      const text = $getRoot().getFirstChild()?.getFirstChild();
-      if (text && 'select' in text) text.select(0, 3);
+      const block = $getRoot().getFirstChild();
+      const text = $isElementNode(block) ? block.getFirstChild() : null;
+      if ($isTextNode(text)) text.select(0, 3);
     },
     { discrete: true }
   );

@@ -1,32 +1,49 @@
-import { type CSSProperties, Fragment } from 'react';
+import type { ComponentPropsWithoutRef, CSSProperties } from 'react';
+import { Fragment } from 'react';
+import { cn } from '../../lib/cn.ts';
 
 import type { ExampleSource } from '../../lib/example-types.ts';
 
-/** React text nodes keep highlighted example source escaped by construction. */
-export function HighlightedCode({ lines }: Pick<ExampleSource, 'lines'>) {
+/** Token spans keep build-time highlighted source escaped by construction. */
+export function HighlightedCodeContent({
+  lines,
+}: Pick<ExampleSource, 'lines'>) {
   return (
-    <pre className="shiki">
+    <>
+      {lines.map((line) => (
+        <Fragment key={line.number}>
+          <span className="line">
+            {line.tokens.map((token) => (
+              <span
+                key={token.offset}
+                style={
+                  {
+                    '--shiki-light': token.light,
+                    '--shiki-dark': token.dark,
+                  } as CSSProperties
+                }
+              >
+                {token.content}
+              </span>
+            ))}
+          </span>
+          {'\n'}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+export function HighlightedCode({
+  lines,
+  className,
+  ...props
+}: Pick<ExampleSource, 'lines'> &
+  Omit<ComponentPropsWithoutRef<'pre'>, 'children'>) {
+  return (
+    <pre className={cn('shiki', className)} {...props}>
       <code>
-        {lines.map((line) => (
-          <Fragment key={line.number}>
-            <span className="line">
-              {line.tokens.map((token) => (
-                <span
-                  key={token.offset}
-                  style={
-                    {
-                      '--shiki-light': token.light,
-                      '--shiki-dark': token.dark,
-                    } as CSSProperties
-                  }
-                >
-                  {token.content}
-                </span>
-              ))}
-            </span>
-            {'\n'}
-          </Fragment>
-        ))}
+        <HighlightedCodeContent lines={lines} />
       </code>
     </pre>
   );

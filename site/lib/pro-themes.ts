@@ -1,0 +1,57 @@
+/**
+ * Official HeroUI Pro themes are loaded on demand. Importing all of them
+ * globally would leak unscoped component rules (for example Brutalism's global
+ * heading transform) into the default theme, and keeping a previous theme's
+ * chunk mounted would leak its global rules after switching back.
+ */
+const loaders: Record<string, () => Promise<{ default: string }>> = {
+  glass: () => import('@heroui-pro/react/themes/glass?inline'),
+  brutalism: () => import('@heroui-pro/react/themes/brutalism?inline'),
+  mouve: () => import('@heroui-pro/react/themes/mouve?inline'),
+};
+
+export function isBundledProTheme(name: string): boolean {
+  return Object.hasOwn(loaders, name.trim());
+}
+
+const cache = new Map<string, string>();
+let styleElement: HTMLStyleElement | null = null;
+let requestId = 0;
+
+function clearThemeStyle(): void {
+  styleElement?.remove();
+  styleElement = null;
+}
+
+export async function loadDesignSystemCss(
+  designSystem: string | null | undefined
+): Promise<void> {
+  const name = designSystem?.trim();
+  const loader = name ? loaders[name] : undefined;
+  if (!name || !loader) {
+    requestId += 1;
+    clearThemeStyle();
+    return;
+  }
+  const currentRequest = ++requestId;
+  let css = cache.get(name);
+  if (css === undefined) {
+    const loaded = await loader();
+    css = loaded.default;
+    cache.set(name, css);
+  }
+  if (currentRequest !== requestId || typeof document === 'undefined') return;
+  if (!css) {
+    clearThemeStyle();
+    return;
+  }
+  if (!styleElement) {
+    styleElement = document.createElement('style');
+    styleElement.dataset.herouiProTheme = '';
+    document.head.append(styleElement);
+  }
+  if (styleElement.dataset.theme !== name) {
+    styleElement.textContent = css;
+    styleElement.dataset.theme = name;
+  }
+}

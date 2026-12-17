@@ -1,0 +1,48 @@
+从一个面向 React 和 HeroUI 的块编辑器开始。你可以直接使用内置控件，也可以把工具栏复制到项目里自由修改。核心包通过 [Lexical](https://lexical.dev) 统一管理文档模型、键盘快捷键和撤销历史。
+
+<Preview example="seeded-editor" />
+
+## 找到你的起点 \{#find-your-starting-point}
+
+| 目标 | 阅读 |
+| --- | --- |
+| 配合编码助手开发 | [AI 工具](/docs/ai-tools) |
+| 运行源码并渲染第一个编辑器 | [安装](/docs/installation)，然后看[快速开始](/docs/quick-start) |
+| 在项目里修改工具栏 | [源码注册表](/docs/source-registry) |
+| 保存或恢复文档 | [内容与状态](/docs/content-state) |
+| 使用块、链接和行内格式 | [块与格式](/docs/blocks) |
+| 导入或导出 Markdown | [Markdown](/docs/markdown) |
+| 匹配应用的视觉外观 | [主题](/docs/theming) |
+| 实时配置所有能力 | [Playground](/playground?preset=full) |
+| 选择或组合编辑控件 | [Editor 组件](/docs/editor)、[工具栏](/docs/toolbar)、[斜杠菜单](/docs/slash-menu)、[浮动工具栏](/docs/floating-toolbar)、[状态栏](/docs/status-bar) |
+| 添加自定义文档行为 | [扩展](/docs/extensions)、[命令与辅助函数](/docs/commands) |
+
+每个组件都可以在对应文档页里试用。[块与格式](/docs/blocks) 展示了全部支持的块，[内容与状态](/docs/content-state) 会实时显示 JSON、Markdown 和 HTML 输出。
+
+## 设计约束 \{#design-constraints}
+
+- **只依赖开源软件。** `@heroui/react` 和 `@heroui/styles` 采用 Apache-2.0 许可。编辑器不会依赖需要授权码的包，任何人都可以直接安装使用。
+- **没有私有 UI 套件。** 组件来自 HeroUI，而不是某个外观相似但来源不明的内部库。缺少控件时就在本项目里实现，并展示在文档中。
+- **用扩展承载文档行为。** 节点、输入规则和键盘行为都放在 `herouiEditorExtension` 中，React 组件只负责提供编辑控件。
+- **只记录可见状态。** 文档描述的是当前已经可用的功能。计划中的工作放在[路线图](/docs/roadmap)里，并明确标注为计划。
+
+## 当前已具备的能力 \{#what-ships-today}
+
+支持标题、列表、引用、带语法高亮的代码块、分隔线、[表格](/docs/blocks#tables)和[图片](/docs/blocks#images)。输入 `/` 可以插入块，选中文字即可设置格式。按 Command/Control+F 可以在不离开文档的情况下查找和替换。编辑器还支持历史记录、字数与字符统计、Markdown 快捷输入，以及 Markdown 和 HTML 的导入导出。
+
+<Callout>
+  试试[写作工具](/docs/editor#writing-tools)里的提及与补全，或者启用[媒体预览](/docs/blocks#media-previews)来预览受支持的链接。评论与协作编辑请见[路线图](/docs/roadmap)。
+</Callout>
+
+## 整体结构 \{#how-it-is-put-together}
+
+| 层级 | 职责 |
+| --- | --- |
+| `herouiEditorExtension` | 文档节点、历史、输入快捷键和主题映射 |
+| `Editor` | 组合器、可编辑区域、初始化与内容变更回调 |
+| `BasicEditor`、`FormatToolbar` | 你可以在应用中修改的可选 TSX 文件 |
+| `EditorToolbar`、`SlashMenu`、`FloatingToolbar` | 从组合器读取状态的编辑控件 |
+
+根扩展配置和自定义组合方式见[扩展](/docs/extensions)。
+
+下一步：如果你想马上运行，请看[安装](/docs/installation)；如果你想知道如何添加块，请看[扩展](/docs/extensions)。

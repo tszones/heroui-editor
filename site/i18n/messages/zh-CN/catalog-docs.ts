@@ -1,0 +1,84 @@
+export const docMeta = {
+  introduction: {
+    title: '简介',
+    description: '用 Lexical、React Aria 和 HeroUI 构建的块编辑器。',
+  },
+  installation: {
+    title: '安装',
+    description: '在 React 应用中安装核心包，并引入编辑器样式。',
+  },
+  'quick-start': {
+    title: '快速开始',
+    description: '渲染编辑器、添加初始内容，并监听内容变化。',
+  },
+  'source-registry': {
+    title: '源码注册表',
+    description:
+      '把可用的编辑器和工具栏复制到项目中。升级核心包时保留你的修改。',
+  },
+  'ai-tools': {
+    title: 'AI 工具',
+    description: '把编辑器文档、技能和可运行示例交给你的编码助手。',
+  },
+  blocks: {
+    title: '块与格式',
+    description: '标题、列表、引用、代码、表格、图片、分隔线、链接和行内格式。',
+  },
+  'content-state': {
+    title: '内容与状态',
+    description: '初始化文档、保存 Lexical JSON，并恢复已保存的状态。',
+  },
+  markdown: {
+    title: 'Markdown',
+    description: '使用编辑器的转换器输入快捷写法并导入导出 Markdown。',
+  },
+  theming: {
+    title: '主题',
+    description:
+      '使用 HeroUI token、浅色与深色模式，以及站点内置的四套主题预设。',
+  },
+  extensions: {
+    title: '扩展',
+    description: '理解根扩展，并组合自定义的 Lexical 编辑器。',
+  },
+  editor: {
+    title: 'Editor 组件',
+    description: '编辑器组件、属性、回调与组合边界。',
+  },
+  toolbar: {
+    title: '工具栏',
+    description: '块选择、表格、图片、行内格式、历史、链接和分隔线。',
+  },
+  'slash-menu': {
+    title: '斜杠菜单',
+    description: '在段落开头输入 / 插入块。',
+  },
+  'floating-toolbar': {
+    title: '浮动工具栏',
+    description: '在选区工具栏中格式化选中文字并添加链接。',
+  },
+  'status-bar': {
+    title: '状态栏',
+    description: '为编辑器和自定义组合提供实时字数和字符统计。',
+  },
+  'ai-diff': {
+    title: 'AI 差异建议',
+    description: '审阅待处理的插入、删除和替换建议，支持接受、拒绝和撤销。',
+  },
+  comments: {
+    title: '评论',
+    description: '把评论线程锚定到选中文字，并在可折叠面板中审阅。',
+  },
+  commands: {
+    title: '命令与辅助函数',
+    description: '格式化块与文本，插入表格、图片和分隔线，并管理链接。',
+  },
+  'keyboard-shortcuts': {
+    title: '键盘快捷键',
+    description: '行内格式快捷键、插入菜单控制键和 Markdown 触发符。',
+  },
+  roadmap: {
+    title: '路线图',
+    description: '当前能力、计划中的块，以及项目边界。',
+  },
+};

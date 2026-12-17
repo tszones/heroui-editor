@@ -6,6 +6,7 @@ import {
   $createTextNode,
   $getRoot,
   $getSelection,
+  $isElementNode,
   $isRangeSelection,
   createEditor,
   type LexicalEditor,
@@ -38,8 +39,7 @@ function type(editor: LexicalEditor, text: string) {
 function outline(editor: LexicalEditor) {
   return editor.read(() => {
     const paragraph = $getRoot().getFirstChild();
-    const children =
-      paragraph && 'getChildren' in paragraph ? paragraph.getChildren() : [];
+    const children = $isElementNode(paragraph) ? paragraph.getChildren() : [];
     return children.map((node) => ({
       type: node.getType(),
       text: node.getTextContent(),

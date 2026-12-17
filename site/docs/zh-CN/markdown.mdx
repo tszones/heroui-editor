@@ -1,0 +1,121 @@
+## 试试转换 \{#try-the-conversion}
+
+在编辑器里选中一个词，然后把 `**important**` 作为纯文本粘贴进去，这个词会变成加粗的 **important**。撤销可以恢复原来的词。你也可以导出文档，编辑它的 Markdown 源码后再导入。
+
+<Preview example="markdown" />
+
+## 粘贴 Markdown \{#paste-markdown}
+
+直接把 Markdown 粘贴到编辑器里，会在光标处插入内容或替换选区。行内格式会保留在段落中；标题、列表、引用、表格和围栏代码块会保持各自独立的块结构。一次撤销可以还原整次粘贴。
+
+编辑器会读取 `text/markdown`，或从纯文本中识别 Markdown。如果剪贴板同时包含 HTML 和纯文本，会优先保留 HTML 格式。使用**以纯文本粘贴**则改为对纯文本应用 Markdown 规则。代码块和行内代码中的标记会保持字面形式。编辑器内部复制的文件和内容仍按普通粘贴行为处理。
+
+## 输入快捷写法 \{#input-shortcuts}
+
+<Preview example="keyboard-shortcuts" />
+
+根扩展会自动注册 Markdown 快捷输入。块级触发符从段落开头开始生效；行内分隔符用于包裹段落内的文字。
+
+| 输入 | 结果 |
+| --- | --- |
+| `# `、`## `、`### ` | 一、二、三级标题 |
+| `- ` | 无序列表 |
+| `1. ` | 有序列表 |
+| `[] ` 或 `- [ ] ` | 清单 |
+| `> ` | 引用 |
+| 三个反引号后接空格 | 代码块 |
+| `---` 后按 Enter | 分隔线 |
+| `**文本**` | 加粗 |
+| `*文本*` | 斜体 |
+| `~~文本~~` | 删除线 |
+| `==文本==` | 高亮 |
+| 用反引号包裹文字 | 行内代码 |
+| `[文本](https://example.com)` | 链接 |
+
+编程创建块的方式见[块与格式](/docs/blocks)，格式快捷键见[键盘快捷键](/docs/keyboard-shortcuts)。
+
+## 导出 Markdown \{#export-markdown}
+
+包内封装了转换逻辑，调用方不需要自行传入 transformer：
+
+```ts
+import { exportMarkdown } from 'heroui-editor';
+
+const source = exportMarkdown(editor);
+```
+
+如果需要直接使用转换器，请从实时 Lexical 状态读取，并传入包内的 `markdownTransformers`，其中包含清单和分隔线的 transformer。
+
+```ts
+import { $convertToMarkdownString } from '@lexical/markdown';
+import { markdownTransformers } from 'heroui-editor';
+import type { LexicalEditor } from 'lexical';
+
+export function exportMarkdown(editor: LexicalEditor): string {
+  return editor.getEditorState().read(() =>
+    $convertToMarkdownString(markdownTransformers),
+  );
+}
+```
+
+上面的实时示例就是用这个辅助函数生成 Markdown 输出。
+
+## 导入 Markdown \{#import-markdown}
+
+`importMarkdown` 会在编辑器 update 中转换内容并替换根节点。适合在打开文档或响应明确的导入操作时使用：
+
+```ts
+import { importMarkdown } from 'heroui-editor';
+
+importMarkdown(editor, '## Release notes\n\n- [x] Shipped\n- [ ] Planned');
+```
+
+也可以手动在编辑器 update 中用同一组 transformer 转换：
+
+```ts
+import { $convertFromMarkdownString } from '@lexical/markdown';
+import { markdownTransformers } from 'heroui-editor';
+import type { LexicalEditor } from 'lexical';
+
+export function importMarkdown(editor: LexicalEditor, source: string): void {
+  editor.update(() => {
+    $convertFromMarkdownString(source, markdownTransformers);
+  });
+}
+```
+
+`Editor` 没有 `markdown` 属性。需要从 Markdown 初始化时，请通过 `onEditorReady` 获取实例并处理。
+
+## 表格与图片 \{#tables-and-images}
+
+支持带表头分隔行、每行单元格数量一致的管道表格。图片需要单独占一行。下面的源码可以直接在上面的实时示例中运行。
+
+```md
+| Task | Owner |
+| --- | --- |
+| **Review** | Mina |
+
+![Document icon](/icon-192.png)
+```
+
+Markdown 会把第一行当作表头，无法表示合并单元格、其他表头布局、单元格内的图片或列宽。需要完整保留表格结构时请使用 JSON。
+
+## 公式与媒体 \{#equations-and-media}
+
+把行内表达式写在 `\(` 和 `\)` 之间，或把单行独立公式包在双美元符号中。显式分隔符不会误伤货币金额。使用包含服务商标签的独立链接可以导入嵌入内容，普通链接仍然是链接。
+
+```md
+The radius is \(r\).
+
+$$A = \pi r^2$$
+
+[Embed YouTube](https://www.youtube.com/watch?v=M7lc1UVf-VE)
+```
+
+Markdown 会把区域写成连续的块，把注音写成正文文字，把投票写成清单，把评分写成带评分的文字。导出的 HTML 使用语义标记或 data 属性保留这些节点。媒体在 HTML 中导出为链接，公式导出为 LaTeX，因此重新导入该 HTML 时不会执行服务方的标记。
+
+## 格式限制 \{#format-limits}
+
+高亮使用 `==text==` 写法。下划线、下标和上标会按普通文本导出。任意节点属性或应用自定义元数据也可能丢失。保存编辑器状态请使用 [Lexical JSON](/docs/content-state)。
+
+快捷输入、粘贴和整文档转换共用同一组 transformer。自己组装数组时顺序很重要：`CHECK_LIST` 要放在 `ELEMENT_TRANSFORMERS` 前面，否则无序列表 transformer 会先抢走 `- [ ] item`。

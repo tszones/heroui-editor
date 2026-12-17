@@ -4,3 +4,5 @@ dist
 *.local
 # Copybara renders the export into a temporary folder, never into the repository.
 /heroui-editor-copybara.*
+.dev.vars
+.wrangler

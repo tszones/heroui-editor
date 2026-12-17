@@ -30,7 +30,7 @@ function FeedbackView({
   const editable = useLexicalEditable();
   const { writing } = useEditorMessages();
   return (
-    <div className="my-3 flex flex-col gap-2 rounded-lg border border-separator p-3">
+    <div className="my-3 flex flex-col gap-2 rounded-lg border border-separator bg-surface-secondary/40 p-3">
       <div className="flex items-start justify-between gap-2">
         <span className="whitespace-pre-wrap font-medium wrap-anywhere">
           {item.text}
@@ -134,13 +134,15 @@ export function AnnotationView({
     <>
       {item.kind === 'ruby' ? (
         editable ? (
-          <button
+          <Button
             type="button"
-            onClick={edit}
-            className="rounded-sm hover:bg-default focus-visible:outline-focus"
+            size="sm"
+            variant="ghost"
+            onPress={edit}
+            className="inline-block h-auto min-w-0 whitespace-normal rounded-md px-0 py-0 align-baseline font-normal text-inherit hover:bg-default focus-visible:outline-focus [font-size:inherit] [font-weight:inherit] [line-height:inherit]"
           >
             {ruby}
-          </button>
+          </Button>
         ) : (
           ruby
         )

@@ -1,0 +1,155 @@
+export const exampleCategories = {
+  Writing: 'Writing',
+  Formatting: 'Formatting',
+  Blocks: 'Blocks',
+  Document: 'Document',
+};
+
+export const exampleMeta = {
+  'basic-editor': {
+    title: 'Editor',
+    description: 'The default writing surface, with the formatting toolbar.',
+  },
+  'seeded-editor': {
+    title: 'Seeded document',
+    description:
+      'Start from headings, a list, and a quote instead of an empty page.',
+  },
+  'writing-tools': {
+    title: 'Mentions and suggestions',
+    description:
+      'Use @ for people, : for emoji and rel for saved phrases. Right-click a block for actions.',
+  },
+  'character-limit': {
+    title: 'Character limit',
+    description: 'Edit the highlighted overflow to fit a short description.',
+  },
+  regions: {
+    title: 'Cards, columns and collapsible sections',
+    description:
+      'Tab between regions or use the disclosure arrow to hide the answer.',
+  },
+  embeds: {
+    title: 'Media embeds',
+    description:
+      'Paste a YouTube, Figma or X link on an empty line. Load each preview on demand.',
+  },
+  equations: {
+    title: 'Equations',
+    description:
+      'Open a formula to edit its LaTeX, or insert an inline or display equation.',
+  },
+  annotations: {
+    title: 'Ruby annotations',
+    description:
+      'Select a word, then choose Insert and Ruby annotation. Click a reading to edit it.',
+  },
+  feedback: {
+    title: 'Polls and reviews',
+    description:
+      'Choose answers or rate a draft. The choices stay in this document.',
+  },
+  'right-to-left': {
+    title: 'Right-to-left writing',
+    description:
+      'Use an Arabic locale and supply translated labels for the controls you show.',
+  },
+  tables: {
+    title: 'Tables',
+    description:
+      'Edit cells, change headers and insert or remove rows and columns.',
+  },
+  images: {
+    title: 'Images',
+    description:
+      'Insert by URL or choose a local image. Files stay in this browser.',
+  },
+  'plain-editor': {
+    title: 'Plain editor',
+    description:
+      'No toolbar, slash menu, or floating toolbar. Markdown shortcuts still work.',
+  },
+  'compact-editor': {
+    title: 'Compact editor',
+    description: 'A short note field. Select text to format it, or type /.',
+  },
+  'inline-formats': {
+    title: 'Inline formats',
+    description:
+      'Highlight text, use superscript or subscript, and clear formatting.',
+  },
+  'link-paste': {
+    title: 'Paste a link',
+    description: 'Paste a URL on its own or over words you want to keep.',
+  },
+  'block-formatting': {
+    title: 'Alignment and lists',
+    description:
+      'Center a paragraph, then indent a list from the toolbar or with Tab.',
+  },
+  'code-block': {
+    title: 'Code block',
+    description: 'A fenced code block with a language attribute.',
+  },
+  mermaid: {
+    title: 'Mermaid diagram',
+    description:
+      'A mermaid code block renders the diagram under the source as you type.',
+  },
+  'ai-diff': {
+    title: 'AI suggestions (mock)',
+    description:
+      'Generate reviewable mock AI edits, accept or reject each change, then export the final draft.',
+  },
+  comments: {
+    title: 'Comments',
+    description:
+      'Select text to start a thread, then reply, jump to its highlight or delete with confirmation.',
+  },
+  'find-replace': {
+    title: 'Find and replace',
+    description:
+      'Search across formats, tables and code, then replace one match or all of them.',
+  },
+  'slash-menu': {
+    title: 'Slash menu',
+    description: 'Type / to insert a block, or keep typing to filter the list.',
+  },
+  'block-gutter': {
+    title: 'Block gutter',
+    description: 'Insert below a block, or drag the grip to reorder it.',
+  },
+  'floating-toolbar': {
+    title: 'Floating toolbar',
+    description:
+      'Select text and format it in place, without the fixed toolbar.',
+  },
+  markdown: {
+    title: 'Markdown',
+    description:
+      'Import a Markdown string and export the live document back out.',
+  },
+  'content-state': {
+    title: 'Content state',
+    description: 'Save a JSON snapshot, keep editing, then restore it.',
+  },
+  'read-only-editor': {
+    title: 'Read only',
+    description:
+      'Formatting stays visible. Editing is off, and text can still be copied.',
+  },
+  'keyboard-shortcuts': {
+    title: 'Keyboard shortcuts',
+    description:
+      'Markdown triggers and the usual formatting shortcuts, with no toolbar.',
+  },
+  commands: {
+    title: 'Commands',
+    description: 'Drive block type and inline format from your own buttons.',
+  },
+  'custom-composition': {
+    title: 'Custom composition',
+    description:
+      'Assemble the toolbar, slash menu, and floating toolbar yourself.',
+  },
+};

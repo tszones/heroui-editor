@@ -1,0 +1,68 @@
+@layer components {
+  /* Restrained surface treatment for the public site.
+ * Loaded after site-polish.css so it can flatten decorative shadows, pills and
+ * gradients without touching theme presets or shared docs controls. */
+
+  .site-nav-link {
+    border-radius: 0;
+    padding-inline: 0.35rem;
+  }
+  .site-nav-link:hover {
+    background: transparent;
+    color: var(--foreground);
+  }
+  .site-nav-link[aria-current="page"] {
+    background: transparent;
+    color: var(--foreground);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  /* Examples category filters read as plain text tabs, not a row of pills. */
+  :where(.examples-filter.button) {
+    height: calc(var(--spacing) * 7);
+    min-width: 0;
+    border-radius: calc(var(--radius) * 0.75);
+    background: transparent;
+    padding-inline: calc(var(--spacing) * 2);
+    color: var(--muted);
+    font-weight: 500;
+  }
+  :where(.examples-filter.button:hover) {
+    background: var(--default);
+    color: var(--foreground);
+  }
+  :where(.examples-filter.button[aria-pressed="true"]) {
+    background: var(--default);
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  .docs-example-view-code {
+    border-radius: calc(var(--radius) * 0.75);
+  }
+
+  .docs-table-scroll:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .landing-steps {
+    box-shadow: none;
+  }
+
+  /* Keep one frame around live previews instead of stacking an outer border and
+ * an inset outline; code blocks stay flat inside the frame as well. */
+  .docs-example-stage {
+    box-shadow: none;
+  }
+  .docs-code-card {
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .examples-filter.button,
+    .site-nav-link {
+      transition: none;
+    }
+  }
+}

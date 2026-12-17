@@ -6,11 +6,13 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useEditorMessages } from './editor-messages.tsx';
 import {
   type EditorImage,
   type ImageUploader,
   imageSource,
 } from './image-source.ts';
+import { ImageSubmitButton } from './image-submit-button.tsx';
 
 export const ImageUploadContext = createContext<ImageUploader | undefined>(
   undefined
@@ -37,17 +39,19 @@ function ImageSourceField({
 }: ImageFieldsProps) {
   const embedded = initial?.src === src && src.startsWith('data:');
   const upload = useContext(ImageUploadContext);
+  const { image } = useEditorMessages();
+  const fileInput = useRef<HTMLInputElement>(null);
   if (file || embedded) {
     return (
       <div className="flex items-center justify-between gap-2 text-sm">
-        <span className="truncate">{file?.name ?? 'Embedded image'}</span>
+        <span className="truncate">{file?.name ?? image.embedded}</span>
         <Button
           size="sm"
           variant="ghost"
           isDisabled={busy}
           onPress={() => onChange({ src: '' })}
         >
-          Change
+          {image.change}
         </Button>
       </div>
     );
@@ -60,21 +64,35 @@ function ImageSourceField({
         onChange={(value) => onChange({ src: value })}
         fullWidth
       >
-        <Label>Image URL</Label>
-        <Input placeholder="https://…" autoFocus />
+        <Label>{image.urlLabel}</Label>
+        <Input placeholder={image.urlPlaceholder} autoFocus />
       </TextField>
       {upload ? (
-        <label className="flex flex-col gap-1 text-sm">
-          Or choose a file
+        <>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            className="w-fit rounded-md"
+            isDisabled={busy}
+            onPress={() => fileInput.current?.click()}
+          >
+            {image.chooseFile}
+          </Button>
           <input
+            ref={fileInput}
             type="file"
             accept="image/*"
-            className="w-full text-muted file:rounded-md file:bg-default file:px-3 file:py-1.5 file:text-foreground"
-            onChange={(event) =>
-              onChange({ src, file: event.target.files?.[0] })
-            }
+            aria-hidden="true"
+            tabIndex={-1}
+            className="sr-only"
+            onChange={(event) => {
+              const next = event.target.files?.[0];
+              event.target.value = '';
+              if (next) onChange({ src, file: next });
+            }}
           />
-        </label>
+        </>
       ) : null}
     </>
   );
@@ -82,6 +100,7 @@ function ImageSourceField({
 
 function useImageSubmit({ onApply, onClose }: ImageDialogProps) {
   const upload = useContext(ImageUploadContext);
+  const { image } = useEditorMessages();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const request = useRef<AbortController | null>(null);
@@ -108,8 +127,7 @@ function useImageSubmit({ onApply, onClose }: ImageDialogProps) {
         value = await upload(file, controller.signal);
         if (controller.signal.aborted) return;
       } catch {
-        if (!controller.signal.aborted)
-          setError('Upload failed. Try again or use an image URL.');
+        if (!controller.signal.aborted) setError(image.uploadFailed);
         return;
       } finally {
         request.current = null;
@@ -118,7 +136,7 @@ function useImageSubmit({ onApply, onClose }: ImageDialogProps) {
     }
     const url = imageSource(value);
     if (!url) {
-      setError('Use an HTTP or HTTPS image URL or a path starting with /.');
+      setError(image.invalidUrl);
       return;
     }
     onApply({ src: url, altText: altText.trim() });
@@ -136,7 +154,8 @@ interface ImageDialogProps {
 }
 
 export function ImageDialog(props: ImageDialogProps) {
-  const title = props.initial ? 'Edit image' : 'Insert image';
+  const { image } = useEditorMessages();
+  const title = props.initial ? image.editTitle : image.insertTitle;
   return (
     <Modal
       isOpen
@@ -159,7 +178,8 @@ export function ImageDialog(props: ImageDialogProps) {
   );
 }
 
-function ImageFields(props: ImageFieldsProps) {
+export function ImageFields(props: ImageFieldsProps) {
+  const { image } = useEditorMessages();
   const { initial, busy, error } = props;
   return (
     <Modal.Body className="flex flex-col gap-4">
@@ -170,8 +190,8 @@ function ImageFields(props: ImageFieldsProps) {
         isReadOnly={busy}
         fullWidth
       >
-        <Label>Alt text</Label>
-        <Input placeholder="Describe the image" />
+        <Label>{image.altLabel}</Label>
+        <Input placeholder={image.altPlaceholder} />
       </TextField>
       {error ? (
         <p role="alert" className="text-sm text-danger">
@@ -182,7 +202,8 @@ function ImageFields(props: ImageFieldsProps) {
   );
 }
 
-function ImageForm(props: ImageDialogProps) {
+export function ImageForm(props: ImageDialogProps) {
+  const { image } = useEditorMessages();
   const { initial, initialFile } = props;
   const [source, setSource] = useState<ImageSource>({
     src: initial?.src ?? '',
@@ -213,15 +234,13 @@ function ImageForm(props: ImageDialogProps) {
       />
       <Modal.Footer>
         <Button variant="ghost" onPress={cancel}>
-          Cancel
+          {image.cancel}
         </Button>
-        <Button
-          type="submit"
-          isPending={busy}
-          isDisabled={!source.file && !source.src.trim()}
-        >
-          {busy ? 'Uploading…' : initial ? 'Save' : 'Insert'}
-        </Button>
+        <ImageSubmitButton
+          busy={busy}
+          disabled={!source.file && !source.src.trim()}
+          initial={initial}
+        />
       </Modal.Footer>
     </form>
   );

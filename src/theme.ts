@@ -21,17 +21,17 @@ export const editorTheme: EditorThemeClasses = {
   root: 'relative min-h-full outline-none [&_mark]:bg-transparent [&_mark]:text-inherit [&_:is(sub,sup)]:static [&_:is(sub,sup)]:text-[1em] [&_*::highlight(heroui-topic)]:text-accent [&_*::highlight(heroui-placeholder)]:bg-accent-soft [&_*::highlight(heroui-overflow)]:bg-danger/20 [&_*::highlight(heroui-find)]:bg-warning/40 [&_*::highlight(heroui-current)]:bg-accent [&_*::highlight(heroui-current)]:text-accent-foreground',
   paragraph: 'relative m-0 mb-2 last:mb-0',
   heading: {
-    h1: 'relative mb-3 mt-6 scroll-m-20 text-[1.75rem] font-semibold leading-9 tracking-tight first:mt-0 last:mb-0',
-    h2: 'relative mb-2.5 mt-6 scroll-m-20 text-[1.375rem] font-semibold leading-8 tracking-tight first:mt-0 last:mb-0',
-    h3: 'relative mb-2 mt-5 scroll-m-20 text-[1.125rem] font-semibold leading-7 tracking-tight first:mt-0 last:mb-0',
-    h4: 'relative mb-2 mt-4 text-base font-semibold first:mt-0 last:mb-0',
-    h5: 'relative mb-2 mt-3 text-sm font-semibold first:mt-0 last:mb-0',
-    h6: 'relative mb-2 mt-3 text-sm font-semibold first:mt-0 last:mb-0',
+    h1: 'relative mb-3 mt-6 scroll-m-20 text-3xl font-semibold leading-9 tracking-tight first:mt-0 last:mb-0',
+    h2: 'relative mb-2.5 mt-6 scroll-m-20 text-2xl font-semibold leading-8 tracking-tight first:mt-0 last:mb-0',
+    h3: 'relative mb-2 mt-5 scroll-m-20 text-lg font-semibold leading-7 tracking-tight first:mt-0 last:mb-0',
+    h4: 'relative mb-2 mt-4 text-base font-semibold [font-family:var(--font-heading,var(--font-sans))] first:mt-0 last:mb-0',
+    h5: 'relative mb-2 mt-3 text-sm font-semibold [font-family:var(--font-heading,var(--font-sans))] first:mt-0 last:mb-0',
+    h6: 'relative mb-2 mt-3 text-sm font-semibold [font-family:var(--font-heading,var(--font-sans))] first:mt-0 last:mb-0',
   },
   quote:
     'relative my-4 border-s-2 border-separator ps-4 text-muted first:mt-0 last:mb-0',
   pullQuote:
-    'relative my-5 border-s-4 border-accent ps-5 text-[1.0625rem] font-medium leading-8 first:mt-0 last:mb-0',
+    'relative my-5 border-s-4 border-accent ps-5 text-lg font-medium leading-8 first:mt-0 last:mb-0',
   split:
     'relative my-4 grid grid-cols-1 gap-1 rounded-lg border border-separator bg-surface-secondary/40 sm:grid-cols-2 sm:divide-x sm:divide-separator first:mt-0 last:mb-0',
   columns:
@@ -48,9 +48,9 @@ export const editorTheme: EditorThemeClasses = {
       listitem: 'list-none',
     },
     listitemChecked:
-      'relative list-none ps-6 text-muted line-through before:absolute before:start-0 before:top-1.5 before:size-3.5 before:rounded-[3px] before:border before:border-accent before:bg-accent after:absolute after:start-[4px] after:top-[7px] after:h-[8px] after:w-[5px] after:rotate-45 after:border-e-2 after:border-b-2 after:border-accent-foreground',
+      'relative list-none ps-7 text-muted line-through decoration-muted/80 before:absolute before:start-0 before:top-[5px] before:size-[18px] before:rounded-md before:border before:border-accent before:bg-accent before:shadow-field before:transition-[background-color,border-color,box-shadow] before:duration-150 before:content-[""] hover:before:brightness-105 after:absolute after:start-[6px] after:top-[6px] after:h-[8px] after:w-[4px] after:rotate-45 after:rounded-xs after:border-e-2 after:border-b-2 after:border-accent-foreground after:content-[""] focus-visible:outline-none focus-visible:before:outline-2 focus-visible:before:outline-offset-2 focus-visible:before:outline-focus data-[editor-checklist-overlay=true]:before:invisible data-[editor-checklist-overlay=true]:after:invisible',
     listitemUnchecked:
-      'relative list-none ps-6 before:absolute before:start-0 before:top-1.5 before:size-3.5 before:rounded-[3px] before:border before:border-border before:bg-field',
+      'relative list-none ps-7 before:absolute before:start-0 before:top-[5px] before:size-[18px] before:rounded-md before:border before:border-border before:bg-field before:shadow-field before:transition-[background-color,border-color,box-shadow] before:duration-150 before:content-[""] hover:before:border-accent/70 hover:before:bg-surface focus-visible:outline-none focus-visible:before:outline-2 focus-visible:before:outline-offset-2 focus-visible:before:outline-focus data-[editor-checklist-overlay=true]:before:invisible',
   },
   text: {
     bold: 'font-semibold',
@@ -63,7 +63,7 @@ export const editorTheme: EditorThemeClasses = {
     superscript: 'align-super text-[0.8em]',
     highlight: 'rounded-sm bg-warning/30 px-0.5',
   },
-  code: 'relative my-4 block overflow-x-auto rounded-lg border border-separator bg-surface-secondary px-4 py-3 font-mono text-[0.8125rem] leading-6 whitespace-pre-wrap first:mt-0 last:mb-0',
+  code: 'heroui-code-block relative my-4 block overflow-x-auto rounded-lg border border-separator bg-surface-secondary px-4 py-3 font-mono text-sm leading-6 text-foreground whitespace-pre-wrap wrap-anywhere [scrollbar-width:thin] first:mt-0 last:mb-0',
   codeHighlight: {
     'attr-name': 'text-accent',
     'attr-value': 'text-success-soft-foreground',
@@ -87,12 +87,12 @@ export const editorTheme: EditorThemeClasses = {
     variable: 'text-accent',
   },
   tableScrollableWrapper:
-    'my-3 max-w-full overflow-x-auto [scrollbar-width:thin] first:mt-0 last:mb-0',
-  table: 'w-full border-collapse text-sm leading-6',
+    'my-4 min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-lg border border-separator bg-surface [scrollbar-width:thin] [&_tr:last-child_td]:border-b-0 [&_tr:last-child_th]:border-b-0 first:mt-0 last:mb-0 pointer-fine:mt-7! pointer-coarse:mt-14!',
+  table: 'w-full border-separate border-spacing-0 text-sm leading-6',
   tableCell:
-    'relative min-w-20 max-w-96 border border-separator px-2 py-1.5 text-start align-top wrap-anywhere sm:min-w-24 sm:px-3',
-  tableCellHeader: 'bg-surface-secondary font-semibold',
-  tableCellSelected: 'bg-accent/15!',
+    'relative min-w-32 max-w-96 border-b border-e border-separator px-3 py-3 text-start align-top [overflow-wrap:anywhere] last:border-e-0',
+  tableCellHeader: 'bg-surface-secondary/75 font-semibold text-foreground',
+  tableCellSelected: 'bg-accent/10! shadow-[inset_0_0_0_2px_var(--accent)]',
   tableSelection: 'selection:bg-transparent',
   link: 'cursor-pointer text-accent underline underline-offset-2',
   hashtag: 'text-accent',

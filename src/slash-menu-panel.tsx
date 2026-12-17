@@ -44,7 +44,8 @@ export function SlashMenuPanel({
       role="listbox"
       data-editor-scroll
       aria-label={messages.commands.insertBlock}
-      className="fixed z-50 w-[264px] overflow-y-auto overscroll-contain [scrollbar-width:thin] rounded-lg border border-separator bg-overlay p-1 shadow-overlay"
+      data-editor-slash-menu=""
+      className="fixed z-50 w-[264px] overflow-y-auto overscroll-contain [scrollbar-width:thin] rounded-xl border border-separator bg-overlay p-1 text-overlay-foreground shadow-overlay [backdrop-filter:blur(var(--glass-blur,0px))]"
       style={position}
     >
       {items.map((item, index) => {
@@ -58,13 +59,13 @@ export function SlashMenuPanel({
             onMouseDown={(event) => event.preventDefault()}
             onMouseEnter={() => onHover(index)}
             onClick={() => onSelect(item)}
-            className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-start text-[0.8125rem] ${
+            className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-start text-sm ${
               index === activeIndex
-                ? 'bg-default text-default-foreground'
-                : 'text-foreground hover:bg-default/60'
+                ? 'bg-default text-default-foreground ring-1 ring-inset ring-accent/25'
+                : 'text-overlay-foreground hover:bg-default/70'
             }`}
           >
-            <Icon className="size-4 text-muted" />
+            <Icon className="size-4 shrink-0 text-muted" />
             <span className="flex-1">{item.label}</span>
             <span className="font-mono text-xs text-muted">{item.hint}</span>
           </button>

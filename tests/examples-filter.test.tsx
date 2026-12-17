@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from 'bun:test';
 import type { ReactElement } from 'react';
+import { en } from '../site/i18n/messages/en/index.ts';
 import {
   exampleCatalog,
   exampleCategories,
@@ -18,6 +19,7 @@ const hooks = `
     cursor = 0;
     return render();
   }
+  export function useMemo(factory) { return factory(); }
   export function useState(initial) {
     const values = state, index = cursor++;
     if (!(index in values)) values[index] = typeof initial === 'function' ? initial() : initial;
@@ -46,22 +48,42 @@ const built = await Bun.build({
         build.onResolve(
           {
             filter:
-              /example-code\.tsx$|example-controls\.tsx$|^@heroui\/react$/,
+              /example-code\.tsx$|example-controls\.tsx$|^@heroui\/react$|^heroui-editor$/,
           },
           () => ({
             path: 'components',
             namespace: 'gallery-test',
           })
         );
+        build.onResolve({ filter: /^wouter$/ }, () => ({
+          path: 'wouter',
+          namespace: 'gallery-test',
+        }));
+        build.onResolve({ filter: /i18n\/provider\.tsx$/ }, () => ({
+          path: 'provider',
+          namespace: 'gallery-test',
+        }));
         build.onLoad(
           { filter: /.*/, namespace: 'gallery-test' },
           ({ path }) => ({
             contents:
               path === 'entry'
-                ? `export { ExamplesPage } from ${JSON.stringify(import.meta.dir + '/../site/pages/examples.tsx')}; export { ExamplePreview } from ${JSON.stringify(import.meta.dir + '/../site/components/docs/example-preview.tsx')}; export { resetFilter, renderWithHooks } from 'gallery-test-hooks';`
+                ? `export { ExamplesPage } from ${JSON.stringify(import.meta.dir + '/../site/pages/examples.tsx')}; export { ExamplePreview } from ${JSON.stringify(import.meta.dir + '/../site/components/docs/example-preview.tsx')}; export { resetFilter, renderWithHooks } from 'gallery-test-hooks'; export { resetSearch } from 'wouter';`
                 : path === 'hooks'
                   ? hooks
-                  : 'export function Button() {} export function Modal() {} export function ExampleCode() {} export function ExampleActions() {} export function ExampleControls() {}',
+                  : path === 'provider'
+                    ? `const t = ${JSON.stringify(en)};
+ export function useI18n() { return { locale: 'en', t, path: '/' }; }
+ export function useMessages() { return t; }
+ export function formatMessage(template, values) { return template.replace(/\\{(\\w+)\\}/g, (match, key) => key in values ? String(values[key]) : match); }
+ export function SiteI18nProvider({ children }) { return children; }`
+                    : path === 'wouter'
+                      ? `let params = new URLSearchParams();
+ export function resetSearch() { params = new URLSearchParams(); }
+ export function useSearchParams() { return [params, (init) => { params = typeof init === 'function' ? init(new URLSearchParams(params)) : new URLSearchParams(init); }]; }
+ export function Link({ children }) { return children; }`
+                      : `export function Button() {} export function Modal() {} export function ExampleCode() {} export function ExampleActions() {} export function ExampleControls() {} export function EditorLabelProvider({children}) { return children; }
+ export function SearchField() {} SearchField.Group = function() {}; SearchField.SearchIcon = function() {}; SearchField.Input = function() {}; SearchField.ClearButton = function() {};`,
             loader: 'js',
           })
         );
@@ -106,6 +128,7 @@ const page = (await import(
   }) => ReactElement;
   renderWithHooks: <T>(id: string, render: () => T) => T;
   resetFilter: () => void;
+  resetSearch: () => void;
 };
 
 type Element = ReactElement<{
@@ -140,14 +163,19 @@ function select(filter: string) {
   const button = render().find((element) => {
     const children = element.props.children;
     return (
-      element.props.onPress && Array.isArray(children) && children[0] === filter
+      element.props.onPress &&
+      Array.isArray(children) &&
+      (children[0] as unknown) === filter
     );
   });
   expect(button).toBeDefined();
   button?.props.onPress?.();
 }
 
-beforeEach(() => page.resetFilter());
+beforeEach(() => {
+  page.resetFilter();
+  page.resetSearch();
+});
 
 for (const sequence of [
   ['Writing', 'Formatting', 'All'],
@@ -218,7 +246,7 @@ test('each category hides other cards and keeps the selected button pressed', ()
     );
     const pressed = elements.filter((element) => element.props['aria-pressed']);
     expect(pressed).toHaveLength(1);
-    expect(pressed[0].props.children).toEqual([
+    expect(pressed[0].props.children as unknown).toEqual([
       filter,
       ' ',
       exampleCatalog.filter((entry) => entry.category === filter).length,

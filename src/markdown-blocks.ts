@@ -25,6 +25,7 @@ import {
   SplitBlockNode,
   SplitLaneNode,
 } from './split-block.ts';
+import { maxColumns, maxRows } from './table-insert.ts';
 
 const inline = [...TEXT_FORMAT_TRANSFORMERS, ...TEXT_MATCH_TRANSFORMERS];
 
@@ -63,14 +64,18 @@ export const tableTransformer: MultilineElementTransformer = {
       !divider.every((value) => /^:?-+:?$/.test(value))
     )
       return null;
+    if (headings.length > maxColumns) return null;
     const rows = [headings];
     let end = start + 1;
+    let oversized = false;
     while (end + 1 < lines.length) {
       const row = cells(lines[end + 1]);
       if (row.length !== headings.length) break;
       rows.push(row);
       end++;
+      if (rows.length > maxRows) oversized = true;
     }
+    if (oversized) return null;
     const table = $createTableNodeWithDimensions(rows.length, headings.length, {
       rows: true,
       columns: false,

@@ -3,21 +3,24 @@
  */
 import { Link } from 'wouter';
 
-import { docGroups, docPages } from '../../lib/doc-pages.ts';
+import { useI18n } from '../../i18n/provider.tsx';
+import { docGroups, docPagesForLocale } from '../../lib/doc-pages.ts';
 
 export function DocsNavList({
   currentSlug,
   onNavigate,
 }: {
-  currentSlug: string;
+  currentSlug?: string;
   onNavigate?: () => void;
 }) {
+  const { locale, t } = useI18n();
+  const pages = docPagesForLocale(locale);
   return (
     <>
       {docGroups.map((group) => (
         <div key={group} className="docs-nav-section">
-          <p className="docs-nav-group">{group}</p>
-          {docPages
+          <p className="docs-nav-group">{t.docGroups[group]}</p>
+          {pages
             .filter((page) => page.group === group)
             .map((page) => (
               <Link

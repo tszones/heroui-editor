@@ -33,7 +33,7 @@ export function FormatToolbar() {
   return (
     <Toolbar
       aria-label={labels.commands.formatting}
-      className="flex w-full shrink-0 flex-wrap items-center gap-0.5 border-b border-separator px-1 py-1.5 sm:gap-1 sm:p-2 [&>button]:w-8 [&>button]:min-w-8"
+      className="flex w-full shrink-0 flex-wrap items-center gap-0.5 border-b border-separator px-1 py-1.5 sm:gap-1 sm:p-2 [&>button]:w-8 [&>button]:min-w-8 [&>button]:rounded-md"
     >
       {formats.map(([format, Icon]) => (
         <Tooltip key={format} delay={500}>

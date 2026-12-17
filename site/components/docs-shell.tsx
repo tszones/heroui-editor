@@ -2,6 +2,7 @@
  * Apache-2.0; modified for HeroUI Editor. See ../../THIRD_PARTY_NOTICES.md.
  */
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { useMessages } from '../i18n/provider.tsx';
 import { resolveDocScroll } from '../lib/doc-anchor.ts';
 import type { DocPage } from '../lib/doc-pages.ts';
 import { DocsControls } from './docs/controls.tsx';
@@ -9,6 +10,7 @@ import { DocsMobileBar } from './docs/mobile-bar.tsx';
 import { DocsPageHeader } from './docs/page-header.tsx';
 import { DocsPager } from './docs/pager.tsx';
 import { DocsSidebar } from './docs/sidebar.tsx';
+import { TEMPLATE_INDEX } from './docs/template-nav.tsx';
 import { DocsToc, type Heading } from './docs/toc.tsx';
 import { DocsTocBar } from './docs/toc-bar.tsx';
 import { useDocHash } from './docs/use-doc-hash.ts';
@@ -22,16 +24,21 @@ function useArticleHeadings(slug: string) {
     const container = articleRef.current;
     if (!container) return;
 
-    const collected: Heading[] = Array.from(
-      container.querySelectorAll<HTMLHeadingElement>('h2[id], h3[id]')
-    ).map((heading) => ({
-      id: heading.id,
-      text: heading.textContent?.replace(/#$/, '').trim() ?? '',
-      level: heading.tagName === 'H2' ? 2 : 3,
-    }));
-
-    setHeadings(collected);
-    setActiveId(collected[0]?.id ?? '');
+    const collect = () => {
+      const collected: Heading[] = Array.from(
+        container.querySelectorAll<HTMLHeadingElement>('h2[id], h3[id]')
+      ).map((heading) => ({
+        id: heading.id,
+        text: heading.textContent?.replace(/#$/, '').trim() ?? '',
+        level: heading.tagName === 'H2' ? 2 : 3,
+      }));
+      setHeadings(collected);
+      setActiveId(collected[0]?.id ?? '');
+    };
+    collect();
+    const observer = new MutationObserver(collect);
+    observer.observe(container, { childList: true });
+    return () => observer.disconnect();
   }, [slug]);
 
   useEffect(() => {
@@ -91,10 +98,12 @@ function useDocScroll(
     // up with the programmatic scroll.
     setActiveId(target.id);
 
-    // Wait a frame so the heading's scroll-margin and any preceding layout
-    // settle before aligning to it.
-    const frame = requestAnimationFrame(() => {
-      document.getElementById(target.id)?.scrollIntoView({ block: 'start' });
+    // Give mounted editor previews their first layout before aligning a
+    // deferred article's fragment with the heading's scroll margin.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        document.getElementById(target.id)?.scrollIntoView({ block: 'start' });
+      });
     });
 
     return () => cancelAnimationFrame(frame);
@@ -103,36 +112,61 @@ function useDocScroll(
 
 export function DocsShell({
   page,
+  template = false,
+  templateIndex = false,
   children,
 }: {
-  page: DocPage;
+  page: { slug: string; title: string; description: string };
+  template?: boolean;
+  templateIndex?: boolean;
   children: ReactNode;
 }) {
+  const t = useMessages();
   const hash = useDocHash();
   const { articleRef, headings, activeId, setActiveId } = useArticleHeadings(
     page.slug
   );
-  useDocScroll(articleRef, page.slug, hash, setActiveId);
+  useDocScroll(
+    articleRef,
+    `${page.slug}:${headings.length}`,
+    hash,
+    setActiveId
+  );
+  const currentTemplate = template
+    ? templateIndex
+      ? TEMPLATE_INDEX
+      : page.slug
+    : undefined;
   return (
     <div className="docs-shell">
-      <DocsMobileBar currentSlug={page.slug} />
+      <DocsMobileBar
+        currentSlug={template ? undefined : page.slug}
+        currentTemplate={currentTemplate}
+      />
 
       <aside className="docs-sidebar">
-        <DocsSidebar currentSlug={page.slug} />
+        <DocsSidebar
+          currentSlug={template ? undefined : page.slug}
+          currentTemplate={currentTemplate}
+        />
       </aside>
 
       <DocsControls />
       <DocsTocBar title={page.title} headings={headings} activeId={activeId} />
 
       <article className="docs-main docs-article">
-        <DocsPageHeader page={page} />
+        <DocsPageHeader
+          page={page}
+          template={template}
+          templateIndex={templateIndex}
+        />
         <div ref={articleRef} className="docs-prose">
           {children}
         </div>
-        <DocsPager slug={page.slug} />
+        <DocsPager slug={page.slug} template={template} />
         <footer className="text-xs text-muted">
           <a href="/licenses/NOTICE.txt" className="hover:text-foreground">
-            Licenses & notices
+            {t.shell.licenses}
           </a>
         </footer>
       </article>

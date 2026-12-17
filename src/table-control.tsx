@@ -2,6 +2,7 @@ import { Button, Dropdown, Label, NumberField, Popover } from '@heroui/react';
 import type { BaseSelection, LexicalEditor, NodeKey } from 'lexical';
 import { ChevronDown, Table2 } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { useEditorMessages } from './editor-messages.tsx';
 import { captureSelection } from './link-url.ts';
 import {
   editTable,
@@ -16,6 +17,7 @@ function TableSize({
 }: {
   onInsert: (rows: number, columns: number) => void;
 }) {
+  const { table } = useEditorMessages();
   const [rows, setRows] = useState(3);
   const [columns, setColumns] = useState(3);
   return (
@@ -30,8 +32,8 @@ function TableSize({
       <div className="flex gap-3">
         {(
           [
-            ['Rows', rows, maxRows, setRows],
-            ['Columns', columns, maxColumns, setColumns],
+            [table.rows, rows, maxRows, setRows],
+            [table.columns, columns, maxColumns, setColumns],
           ] as const
         ).map(([name, value, max, setValue]) => (
           <NumberField
@@ -51,8 +53,13 @@ function TableSize({
           </NumberField>
         ))}
       </div>
-      <Button size="sm" type="submit" isDisabled={!rows || !columns}>
-        Insert table
+      <Button
+        size="sm"
+        type="submit"
+        isDisabled={!rows || !columns}
+        className="rounded-md"
+      >
+        {table.insert}
       </Button>
     </form>
   );
@@ -65,32 +72,34 @@ function TableActions({
   editor: LexicalEditor;
   cellKey: NodeKey;
 }) {
+  const { table } = useEditorMessages();
   return (
     <Dropdown>
       <Button
         size="sm"
         variant="secondary"
-        aria-label="Table actions"
-        className="gap-1 px-2"
+        aria-label={table.actions}
+        className="gap-1 rounded-md px-2"
       >
-        <Table2 className="size-4" />
-        <ChevronDown className="size-3" />
+        <Table2 className="size-4 shrink-0" />
+        <span>{table.actions}</span>
+        <ChevronDown className="size-3 shrink-0" />
       </Button>
       <Dropdown.Popover>
         <Dropdown.Menu
-          aria-label="Table actions"
+          aria-label={table.actions}
           onAction={(key) =>
             editTable(editor, cellKey, key as keyof typeof tableActions)
           }
         >
-          {Object.entries(tableActions).map(([id, label]) => (
+          {Object.keys(tableActions).map((id) => (
             <Dropdown.Item
               key={id}
               id={id}
-              textValue={label}
+              textValue={table[id as keyof typeof tableActions]}
               variant={id === 'deleteTable' ? 'danger' : 'default'}
             >
-              <Label>{label}</Label>
+              <Label>{table[id as keyof typeof tableActions]}</Label>
             </Dropdown.Item>
           ))}
         </Dropdown.Menu>
@@ -106,6 +115,7 @@ export function TableControl({
   editor: LexicalEditor;
   cellKey: NodeKey | null;
 }) {
+  const { table } = useEditorMessages();
   const selection = useRef<BaseSelection | null>(null);
   const [open, setOpen] = useState(false);
   if (cellKey) return <TableActions editor={editor} cellKey={cellKey} />;
@@ -117,11 +127,17 @@ export function TableControl({
         setOpen(next);
       }}
     >
-      <Button isIconOnly size="sm" variant="ghost" aria-label="Insert table">
+      <Button
+        isIconOnly
+        size="sm"
+        variant="ghost"
+        aria-label={table.insert}
+        className="rounded-md"
+      >
         <Table2 className="size-4" />
       </Button>
       <Popover.Content placement="bottom start">
-        <Popover.Dialog aria-label="Insert table">
+        <Popover.Dialog aria-label={table.insert}>
           <TableSize
             onInsert={(rows, columns) => {
               setOpen(false);

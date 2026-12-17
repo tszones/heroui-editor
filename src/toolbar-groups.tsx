@@ -1,0 +1,195 @@
+import { ToggleButton, Tooltip } from '@heroui/react';
+import type { BaseSelection, LexicalEditor } from 'lexical';
+import {
+  Bold,
+  Code,
+  ImagePlus,
+  Italic,
+  Link2,
+  type LucideIcon,
+  Minus,
+  Search,
+  Strikethrough,
+  Underline,
+} from 'lucide-react';
+import type { ReactNode, RefObject } from 'react';
+import { toggleInlineFormat } from './block-commands.ts';
+import type { InlineFormat } from './blocks.ts';
+import { useEditorMessages } from './editor-messages.tsx';
+import { FindReplace } from './find-replace.tsx';
+import { insertHorizontalRule } from './horizontal-rule.ts';
+import { LinkEditor } from './link-editor.tsx';
+import { captureSelection } from './link-url.ts';
+import { HistoryButtons, IconButton } from './toolbar-controls.tsx';
+import type { SelectionState } from './use-selection-state.ts';
+
+const iconClassName = 'size-4';
+
+const inlineFormats: Array<{
+  format: InlineFormat;
+  icon: LucideIcon;
+  shortcut: string;
+}> = [
+  { format: 'bold', icon: Bold, shortcut: '⌘/Ctrl B' },
+  { format: 'italic', icon: Italic, shortcut: '⌘/Ctrl I' },
+  { format: 'underline', icon: Underline, shortcut: '⌘/Ctrl U' },
+  {
+    format: 'strikethrough',
+    icon: Strikethrough,
+    shortcut: '⌘/Ctrl ⇧ S',
+  },
+  { format: 'code', icon: Code, shortcut: '⌘/Ctrl E' },
+];
+
+export function FormatButtons({
+  editor,
+  selection,
+}: {
+  editor: LexicalEditor;
+  selection: SelectionState;
+}) {
+  const { formats } = useEditorMessages();
+
+  return (
+    <>
+      {inlineFormats.map(({ format, icon: Icon, shortcut }) => (
+        <Tooltip key={format} delay={600}>
+          <ToggleButton
+            isIconOnly
+            size="sm"
+            variant="ghost"
+            aria-label={formats[format]}
+            isSelected={selection[format]}
+            className="size-8 min-w-8 rounded-md"
+            onPress={() => toggleInlineFormat(editor, format)}
+          >
+            <Icon className={iconClassName} />
+          </ToggleButton>
+          <Tooltip.Content>
+            {formats[format]} <span className="text-muted">{shortcut}</span>
+          </Tooltip.Content>
+        </Tooltip>
+      ))}
+    </>
+  );
+}
+
+function DocumentActions({
+  editor,
+  commands,
+  linkOpen,
+  linkSelection,
+  setLinkOpen,
+}: {
+  editor: LexicalEditor;
+  commands: ReturnType<typeof useEditorMessages>['commands'];
+  linkOpen: boolean;
+  linkSelection: RefObject<BaseSelection | null>;
+  setLinkOpen: (update: (open: boolean) => boolean) => void;
+}) {
+  return (
+    <>
+      <IconButton
+        label={commands.link}
+        icon={Link2}
+        onPress={() => {
+          if (!linkOpen) linkSelection.current = captureSelection(editor);
+          setLinkOpen((open) => !open);
+        }}
+      />
+      <IconButton
+        label={commands.divider}
+        icon={Minus}
+        onPress={() => insertHorizontalRule(editor)}
+      />
+    </>
+  );
+}
+
+export function ToolbarDivider() {
+  return <span aria-hidden="true" className="h-5 w-px shrink-0 bg-separator" />;
+}
+
+export function HistoryControls({
+  editor,
+  commands,
+  canUndo,
+  canRedo,
+  linkOpen,
+  linkSelection,
+  setLinkOpen,
+}: {
+  editor: LexicalEditor;
+  commands: ReturnType<typeof useEditorMessages>['commands'];
+  canUndo: boolean;
+  canRedo: boolean;
+  linkOpen: boolean;
+  linkSelection: RefObject<BaseSelection | null>;
+  setLinkOpen: (update: (open: boolean) => boolean) => void;
+}) {
+  return (
+    <div className="flex items-center gap-0.5">
+      <HistoryButtons editor={editor} canUndo={canUndo} canRedo={canRedo} />
+      <DocumentActions
+        editor={editor}
+        commands={commands}
+        linkOpen={linkOpen}
+        linkSelection={linkSelection}
+        setLinkOpen={setLinkOpen}
+      />
+    </div>
+  );
+}
+
+export function ToolbarOverlays({
+  editor,
+  builtInImage,
+  imageDialog,
+  linkOpen,
+  linkSelection,
+  linkUrl,
+  setLinkOpen,
+}: {
+  editor: LexicalEditor;
+  builtInImage: boolean;
+  imageDialog: ReactNode;
+  linkOpen: boolean;
+  linkSelection: RefObject<BaseSelection | null>;
+  linkUrl: string | null;
+  setLinkOpen: (open: boolean) => void;
+}) {
+  return (
+    <>
+      {builtInImage ? imageDialog : null}
+      <FindReplace />
+      {linkOpen ? (
+        <LinkEditor
+          editor={editor}
+          url={linkUrl}
+          selection={linkSelection.current}
+          onClose={() => setLinkOpen(false)}
+        />
+      ) : null}
+    </>
+  );
+}
+
+export function ToolbarImageButton({
+  label,
+  onPress,
+}: {
+  label: string;
+  onPress: () => void;
+}) {
+  return <IconButton label={label} icon={ImagePlus} onPress={onPress} />;
+}
+
+export function ToolbarSearchButton({
+  label,
+  onPress,
+}: {
+  label: string;
+  onPress: () => void;
+}) {
+  return <IconButton label={label} icon={Search} onPress={onPress} />;
+}

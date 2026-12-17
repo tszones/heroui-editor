@@ -1,7 +1,8 @@
-import { Button } from '@heroui/react';
+import { Button, Input, TextField } from '@heroui/react';
 import { useState } from 'react';
 
 import { useEditorMessages } from './editor-messages.tsx';
+import { isComposingKey } from './ime.ts';
 
 /**
  * Inline URL editor used by the toolbar and the floating toolbar. It never
@@ -25,30 +26,31 @@ export function LinkInput({
 
   return (
     <div className="flex w-full flex-wrap items-center gap-1.5">
-      <input
-        // biome-ignore lint/a11y/noAutofocus: opening the editor is an explicit request to type a URL
-        autoFocus
-        type="url"
-        value={value}
-        placeholder={link.placeholder}
-        aria-label={link.label}
-        onChange={(event) => setValue(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') {
-            event.preventDefault();
-            if (canApply) onApply(value);
-          }
-          if (event.key === 'Escape') {
-            event.preventDefault();
-            onCancel();
-          }
-        }}
-        className="min-w-0 flex-1 rounded-md border border-separator bg-field px-2 py-1 text-[0.8125rem] text-foreground placeholder:text-muted focus:border-focus focus:outline-none"
-      />
+      <TextField value={value} onChange={setValue} className="min-w-0 flex-1">
+        <Input
+          autoFocus
+          type="url"
+          placeholder={link.placeholder}
+          aria-label={link.label}
+          className="w-full"
+          onKeyDown={(event) => {
+            if (isComposingKey(event)) return;
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              if (canApply) onApply(value);
+            }
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              onCancel();
+            }
+          }}
+        />
+      </TextField>
       <Button
         type="button"
         size="sm"
         variant="primary"
+        className="h-8 rounded-md"
         isDisabled={!canApply}
         onPress={() => {
           if (canApply) onApply(value);
@@ -57,11 +59,23 @@ export function LinkInput({
         {link.apply}
       </Button>
       {initialUrl ? (
-        <Button type="button" size="sm" variant="ghost" onPress={onRemove}>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className="h-8 rounded-md"
+          onPress={onRemove}
+        >
           {link.remove}
         </Button>
       ) : null}
-      <Button type="button" size="sm" variant="ghost" onPress={onCancel}>
+      <Button
+        type="button"
+        size="sm"
+        variant="ghost"
+        className="h-8 rounded-md"
+        onPress={onCancel}
+      >
         {link.cancel}
       </Button>
     </div>

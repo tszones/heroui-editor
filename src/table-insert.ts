@@ -27,6 +27,39 @@ export function $selectedCell() {
 export const maxRows = 100;
 export const maxColumns = 20;
 
+export interface ImportedTableCell {
+  colSpan?: number;
+}
+export interface ImportedTableRow {
+  cells: ArrayLike<ImportedTableCell>;
+}
+export interface ImportedTable {
+  rows: ArrayLike<ImportedTableRow>;
+  remove(): void;
+}
+export interface TableImportDocument {
+  querySelectorAll(selector: 'table'): ArrayLike<ImportedTable>;
+}
+
+/** Drops HTML tables that exceed the same bounds as the interactive table tool. */
+export function removeOversizedTables(dom: TableImportDocument): void {
+  for (const table of Array.from(dom.querySelectorAll('table'))) {
+    const rows = Array.from(table.rows);
+    const columns = rows.reduce(
+      (widest, row) =>
+        Math.max(
+          widest,
+          Array.from(row.cells).reduce(
+            (total, cell) => total + Math.max(1, cell.colSpan || 1),
+            0
+          )
+        ),
+      0
+    );
+    if (rows.length > maxRows || columns > maxColumns) table.remove();
+  }
+}
+
 /** Inserts a table at the caret, or after the block when the caret is gone. */
 export function insertTable(
   editor: LexicalEditor,

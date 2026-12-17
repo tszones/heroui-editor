@@ -21,10 +21,14 @@ import {
   type SerializedLexicalNode,
   type SerializedPartial,
 } from 'lexical';
-import { ImageOff, Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { type JSX, useState } from 'react';
+import { useEditorMessages } from './editor-messages.tsx';
 import { ImageDialog } from './image-dialog.tsx';
 import { type EditorImage, imageSource } from './image-source.ts';
+import { ImageUnavailable } from './image-unavailable.tsx';
+
+export { ImageUnavailable } from './image-unavailable.tsx';
 
 export type SerializedImageNode = SerializedLexicalNode & EditorImage;
 
@@ -141,17 +145,18 @@ function ImageActions({
   remove: () => void;
   alwaysVisible?: boolean;
 }) {
+  const { image } = useEditorMessages();
   const hidden =
     'pointer-fine:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 group-data-selected:opacity-100';
   return (
     <div
-      className={`absolute end-1 top-1 flex rounded-lg border border-separator bg-overlay p-0.5 shadow-overlay ${alwaysVisible ? 'opacity-100' : hidden}`}
+      className={`absolute end-1 top-1 flex rounded-lg border border-separator bg-overlay p-0.5 text-overlay-foreground shadow-overlay ${alwaysVisible ? 'opacity-100' : hidden}`}
     >
       <Button
         size="sm"
         variant="ghost"
         isIconOnly
-        aria-label="Edit image"
+        aria-label={image.edit}
         onPress={edit}
       >
         <Pencil className="size-4" />
@@ -160,33 +165,11 @@ function ImageActions({
         size="sm"
         variant="ghost"
         isIconOnly
-        aria-label="Remove image"
+        aria-label={image.remove}
         onPress={remove}
       >
         <Trash2 className="size-4" />
       </Button>
-    </div>
-  );
-}
-
-/** Shown when the image failed to load: explains why and keeps the alt text. */
-export function ImageUnavailable({ image }: { image: EditorImage }) {
-  return (
-    <div
-      role="img"
-      aria-label={
-        image.altText
-          ? `${image.altText} — image could not be loaded`
-          : 'Image could not be loaded'
-      }
-      className="flex min-h-16 flex-col justify-center gap-1 rounded-lg bg-default px-4 py-3 pe-24 text-sm wrap-anywhere"
-    >
-      <span className="flex items-center gap-2 font-medium text-foreground">
-        <ImageOff className="size-4 shrink-0 text-muted" />
-        Image could not be loaded
-      </span>
-      {image.altText ? <span>{image.altText}</span> : null}
-      <span className="text-xs text-muted break-all">{image.src}</span>
     </div>
   );
 }
@@ -208,7 +191,7 @@ export function ImageContent({
       alt={image.altText}
       draggable={false}
       referrerPolicy="no-referrer"
-      className="block h-auto max-w-full rounded-lg"
+      className="block h-auto max-w-full rounded-lg border border-separator"
       onError={onFailed}
     />
   );

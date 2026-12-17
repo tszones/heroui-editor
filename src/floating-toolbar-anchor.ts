@@ -53,6 +53,7 @@ export function readSelectionAnchor(
   }
   const rect = range.getBoundingClientRect();
   if (rect.width === 0 && rect.height === 0) return null;
+  const frame = root.getBoundingClientRect();
 
   return {
     anchor: {
@@ -60,6 +61,7 @@ export function readSelectionAnchor(
       bottom: rect.bottom,
       left: rect.left,
       width: rect.width,
+      frame: { left: frame.left, width: frame.width },
     },
     topInset: editorToolbarBottom(root, panel),
   };

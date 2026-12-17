@@ -1,6 +1,7 @@
 /*! @license HeroUI documentation portions: Copyright 2025 NextUI Inc.
  * Apache-2.0; modified for HeroUI Editor. See ../../THIRD_PARTY_NOTICES.md.
  */
+import { useMessages } from '../i18n/provider.tsx';
 import { cn } from '../lib/cn.ts';
 import { CopyButton } from './copy-button.tsx';
 
@@ -11,6 +12,7 @@ export function CommandLine({
   command: string;
   className?: string;
 }) {
+  const t = useMessages();
   return (
     <div
       className={cn(
@@ -18,10 +20,10 @@ export function CommandLine({
         className
       )}
     >
-      <code className="min-w-0 wrap-anywhere font-mono text-sm whitespace-pre-wrap text-[var(--docs-fg)]">
+      <code className="min-w-0 wrap-anywhere font-mono text-sm whitespace-pre-wrap text-foreground">
         {command}
       </code>
-      <CopyButton value={command} label="Copy code" isIconOnly />
+      <CopyButton value={command} label={t.actions.copyCode} isIconOnly />
     </div>
   );
 }

@@ -1,14 +1,16 @@
 import { buttonVariants } from '@heroui/react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'wouter';
+import { ProOfferDetails } from '../components/blocks/pro-offer.tsx';
 import {
-  type BlockEntry,
-  freeBlocks,
-  proPreviews,
-  proPrice,
-} from '../lib/block-catalog.ts';
+  type LocalizedBlockEntry,
+  localizedBlocks,
+} from '../i18n/localized-catalog.ts';
+import { useI18n } from '../i18n/provider.tsx';
+import { Seo } from '../i18n/seo.tsx';
+import { proPrice } from '../lib/block-catalog.ts';
 
-function BlockList({ entries }: { entries: readonly BlockEntry[] }) {
+function BlockList({ entries }: { entries: readonly LocalizedBlockEntry[] }) {
   return (
     <ul className="divide-y divide-separator text-sm">
       {entries.map((entry) => (
@@ -29,21 +31,24 @@ function BlockList({ entries }: { entries: readonly BlockEntry[] }) {
 }
 
 function CorePlan() {
+  const { locale, t } = useI18n();
+  const freeBlocks = localizedBlocks(locale).filter(
+    (entry) => entry.access === 'free'
+  );
   return (
-    <section className="flex min-w-0 flex-col gap-4">
-      <h2 className="text-lg font-semibold">Editor core</h2>
-      <p className="text-4xl font-semibold tracking-tight">Free</p>
-      <p className="text-sm leading-6 text-muted">
-        Use the editor, conversions and editable toolbar in commercial apps
-        under MIT. The core is published on npm.
+    <section className="flex min-w-0 flex-col gap-4 border-t border-separator pt-5">
+      <h2 className="text-lg font-semibold">{t.pricing.core.name}</h2>
+      <p className="text-4xl font-semibold tracking-tight">
+        {t.pricing.core.price}
       </p>
+      <p className="text-sm leading-6 text-muted">{t.pricing.core.body}</p>
       <BlockList entries={freeBlocks} />
-      <div className="mt-auto">
+      <div className="mt-2">
         <Link
           href="/docs/source-registry"
           className={buttonVariants({ variant: 'secondary' })}
         >
-          Explore the free source
+          {t.pricing.core.cta}
         </Link>
       </div>
     </section>
@@ -51,28 +56,27 @@ function CorePlan() {
 }
 
 function ProPlan() {
+  const { locale, t } = useI18n();
+  const proPreviews = localizedBlocks(locale).filter(
+    (entry) => entry.access === 'preview'
+  );
   return (
-    <section className="flex min-w-0 flex-col gap-4">
-      <h2 className="text-lg font-semibold">Blocks Pro</h2>
+    <section className="flex min-w-0 flex-col gap-4 border-t border-separator pt-5">
+      <h2 className="text-lg font-semibold">{t.pricing.pro.name}</h2>
       <p className="flex flex-wrap items-baseline gap-x-2">
         <span className="text-4xl font-semibold tracking-tight">
           {proPrice}
-        </span>{' '}
-        <span className="text-sm text-muted">
-          one-time payment per developer
         </span>
+        <span className="text-sm text-muted">{t.pricing.pro.priceNote}</span>
       </p>
-      <p className="text-sm leading-6 text-muted">
-        Source code, integration guides and tests for both workflows, with 12
-        months of updates. Preview only. Sales haven’t opened yet.
-      </p>
+      <p className="text-sm leading-6 text-muted">{t.pricing.pro.body}</p>
       <BlockList entries={proPreviews} />
-      <div className="mt-auto">
+      <div className="mt-2">
         <Link
           href={'/blocks/' + proPreviews[0].id}
           className={buttonVariants({})}
         >
-          Try a Pro preview
+          {t.pricing.pro.cta}
         </Link>
       </div>
     </section>
@@ -80,40 +84,44 @@ function ProPlan() {
 }
 
 export function PricingPage() {
+  const { locale, t } = useI18n();
+  const proPreviews = localizedBlocks(locale).filter(
+    (entry) => entry.access === 'preview'
+  );
   return (
-    <div className="site-container py-10 sm:py-14">
-      <title>Pricing | HeroUI Editor</title>
+    <div className="pricing-page site-container py-10 sm:py-14">
+      <Seo
+        title={t.pricing.pageTitle}
+        description={t.pricing.metaDescription}
+      />
       <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-        Pricing
+        {t.pricing.title}
       </h1>
-      <p className="mt-3 text-muted">
-        Start with the free editor. Blocks Pro adds complete workflows you can
-        adapt to your app.
-      </p>
-      <div className="my-10 grid gap-12 border-y border-separator py-9 md:grid-cols-2 lg:gap-24">
+      <p className="mt-3 text-muted">{t.pricing.description}</p>
+      <div className="my-10 grid items-start gap-x-8 gap-y-10 md:grid-cols-2">
         <CorePlan />
         <ProPlan />
       </div>
+      <div className="mb-10 max-w-3xl">
+        <ProOfferDetails entry={proPreviews[0]} />
+      </div>
       <section className="max-w-3xl space-y-3 text-sm leading-6 text-muted">
         <h2 className="text-lg font-semibold text-foreground">
-          Proposed license for Blocks Pro
+          {t.pricing.license.title}
         </h2>
         <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[8rem_1fr]">
-          <dt className="font-medium text-foreground">Who pays</dt>
-          <dd>
-            One license per developer with source access. No fees per document
-            or end user.
-          </dd>
-          <dt className="font-medium text-foreground">Commercial use</dt>
-          <dd>
-            Ship multiple apps. You can’t resell or redistribute the source as a
-            template.
-          </dd>
-          <dt className="font-medium text-foreground">Updates</dt>
-          <dd>
-            Includes 12 months of updates. Keep those versions indefinitely. No
-            automatic renewal.
-          </dd>
+          <dt className="font-medium text-foreground">
+            {t.pricing.license.whoPays}
+          </dt>
+          <dd>{t.pricing.license.whoPaysBody}</dd>
+          <dt className="font-medium text-foreground">
+            {t.pricing.license.commercialUse}
+          </dt>
+          <dd>{t.pricing.license.commercialUseBody}</dd>
+          <dt className="font-medium text-foreground">
+            {t.pricing.license.updates}
+          </dt>
+          <dd>{t.pricing.license.updatesBody}</dd>
         </dl>
       </section>
     </div>

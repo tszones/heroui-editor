@@ -1,4 +1,4 @@
-import { Modal } from '@heroui/react';
+import { Button, Modal } from '@heroui/react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import {
@@ -119,7 +119,7 @@ function EquationView({
   };
   const style = equation.inline
     ? 'inline-block align-middle px-1'
-    : 'my-2 block w-full overflow-x-auto py-2 text-center';
+    : 'my-2 block w-full overflow-x-auto px-0 py-2 text-center';
   if (!editable)
     return (
       <span className={style}>
@@ -128,16 +128,16 @@ function EquationView({
     );
   return (
     <>
-      <button
+      <Button
         type="button"
-        className={
-          style + ' rounded-md hover:bg-default focus-visible:outline-focus'
-        }
+        size="sm"
+        variant="ghost"
+        className={`${style} h-auto min-w-0 whitespace-normal rounded-md font-normal text-inherit hover:bg-default focus-visible:outline-focus [font-size:inherit] [line-height:inherit]`}
         aria-label={writing.equation + ': ' + equation.latex}
-        onClick={() => setOpen(true)}
+        onPress={() => setOpen(true)}
       >
         <EquationPreview {...equation} />
-      </button>
+      </Button>
       {open && (
         <Modal isOpen onOpenChange={setOpen}>
           <Modal.Backdrop>

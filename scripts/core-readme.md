@@ -1,12 +1,9 @@
 # HeroUI Editor
 
-A React 19 block editor for HeroUI v3, Tailwind CSS v4 and Lexical 0.54. Install the
-package with Bun, npm, pnpm or yarn, then load the following imports in order in the
-stylesheet processed by Tailwind.
-
-```bash
-bun add heroui-editor
-```
+A React 19 block editor for HeroUI v3, Tailwind CSS v4 and Lexical 0.54. The
+`heroui-editor` npm package is not published yet; this README describes the planned
+package shape. Load the following imports in order in the stylesheet processed by
+Tailwind.
 
 ```css
 @import "tailwindcss";
@@ -29,7 +26,7 @@ files alone. Import Lexical context and commands from `heroui-editor/runtime` to
 the editor's Lexical instance. Strict TypeScript projects with explicit libraries
 should include `ES2023.Intl` and `ESNext.Disposable`.
 
-The npm package includes the compiled ESM, TypeScript declarations, the MIT-licensed
-`src/` source and the Tailwind entry. Source and issues:
+The planned npm package includes compiled ESM, TypeScript declarations, the
+MIT-licensed `src/` source and the Tailwind entry. Source and issues:
 <https://github.com/tszones/heroui-editor>. This independent project is unaffiliated
 with HeroUI Inc.

@@ -33,13 +33,14 @@
     "dev": "vite --config vite.config.ts --port 5273 --strictPort",
     "build": "vite build --config vite.config.ts",
     "preview": "vite preview --config vite.config.ts --port 5273 --strictPort",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
     "pack:core": "bun scripts/pack-core.ts",
     "publish:core": "bun scripts/publish-core.ts",
-    "test": "bun test ./tests",
+    "test": "bun test ./tests ./site",
+    "test:e2e": "node tests/e2e/verify-comments-diff.mjs",
     "test:install": "bun scripts/check-install.ts",
-    "deploy": "wrangler deploy",
-    "deploy:dry-run": "wrangler deploy --dry-run"
+    "verify:design-system": "bun scripts/verify-design-system.ts",
+    "verify:themes": "bun scripts/verify-themes-editor.ts"
   },
   "dependencies": {
     "@heroui/react": "^3.2.9",
@@ -76,11 +77,13 @@
     "@mdx-js/rollup": "^3.1.1",
     "@shikijs/rehype": "^4.6.1",
     "@tailwindcss/vite": "4.3.3",
+    "@types/bun": "1.4.3",
     "@types/mdx": "^2.0.14",
     "@types/node": "^22.10.2",
     "@types/react": "~19.2.0",
     "@types/react-dom": "~19.2.0",
     "@vitejs/plugin-react": "5.2.0",
+    "playwright": "^1.62.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "rehype-slug": "^6.0.0",
@@ -89,7 +92,6 @@
     "tailwindcss": "^4.1.18",
     "typescript": "^5.7.2",
     "vite": "7.3.6",
-    "wouter": "^3.13.0",
-    "wrangler": "4.152.0"
+    "wouter": "^3.13.0"
   }
 }

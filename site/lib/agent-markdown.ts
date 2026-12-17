@@ -1,0 +1,102 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { Locale } from '../i18n/config.ts';
+import { localizePath } from '../i18n/config.ts';
+import {
+  localizedAgentPrompts,
+  localizedRegistryItems,
+} from '../i18n/localized-catalog.ts';
+import { messages } from '../i18n/messages/index.ts';
+import { publicExampleIds } from './public-examples.ts';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+
+export function formatAgent(
+  template: string,
+  values: Record<string, string>
+): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
+    key in values ? values[key] : match
+  );
+}
+
+function localizeLink(path: string, locale: Locale) {
+  const localizable =
+    /^(?:docs\/|blocks\/|blocks$|pricing$|examples$|playground$)/.test(path);
+  return localizable ? localizePath(locale, '/' + path) : '/' + path;
+}
+
+export function markdownLine(line: string, origin: string, locale: Locale) {
+  const copy = messages[locale].agentContent;
+  const example = line.match(/^<Preview example="([\w-]+)" \/>$/)?.[1];
+  if (example) {
+    if (!publicExampleIds.includes(example))
+      throw new Error('Unknown example ' + example);
+    const path = localizePath(locale, `/examples/${example}.md`);
+    return `[${formatAgent(copy.exampleSource, { example })}](${origin}${path})`;
+  }
+  if (line === '<RegistryDemo />') {
+    return localizedRegistryItems(locale)
+      .map(({ name, title }) =>
+        [
+          `[${title}](${origin}/r/${name}.json)`,
+          '',
+          '```bash',
+          `bunx --bun shadcn@4.21.4 add ${origin}/r/${name}.json`,
+          '```',
+        ].join('\n')
+      )
+      .join('\n\n');
+  }
+  if (line === '<AgentPrompts />') {
+    return localizedAgentPrompts(locale)
+      .map(({ title, text }) => `### ${title}\n\n${text}`)
+      .join('\n\n');
+  }
+  if (line === '<DocumentExample />') {
+    const path = localizePath(locale, '/examples/content-state.md');
+    return `[${copy.documentExampleLink}](${origin}${path})`;
+  }
+  if (line === '<BlockGallery />') {
+    const path = localizePath(locale, '/docs/blocks') + '#block-examples';
+    return `[${copy.blockGalleryLink}](${origin}${path})`;
+  }
+  const install = line.match(/^<PmTabs packageName="([\w.:/-]+)" \/>$/)?.[1];
+  if (install) return ['```bash', 'bun add ' + install, '```'].join('\n');
+  if (line === '</Callout>') return '';
+  if (line.startsWith('<Callout'))
+    return line.includes('warning') ? copy.warning : copy.note;
+  if (/^\s*<\/?[A-Z]/.test(line))
+    throw new Error('Missing Markdown rendering for ' + line);
+  return line.replace(
+    /\]\(\/(?!\/)([^)#\s]+)(#[^)]+)?\)/g,
+    (_, path: string, hash: string | undefined) => {
+      const queryAt = path.indexOf('?');
+      const base = queryAt === -1 ? path : path.slice(0, queryAt);
+      const query = queryAt === -1 ? '' : path.slice(queryAt);
+      const suffix =
+        !query &&
+        /^(docs\/[^/]+|pricing|blocks|examples|playground)$/.test(base)
+          ? '.md'
+          : '';
+      return `](${origin}${localizeLink(base, locale)}${suffix}${query}${hash ?? ''})`;
+    }
+  );
+}
+
+export function guide(
+  entry: { slug: string; title: string; description: string },
+  origin: string,
+  locale: Locale
+) {
+  const folder = locale === 'en' ? 'site/docs' : `site/docs/${locale}`;
+  const input = readFileSync(join(root, folder, entry.slug + '.mdx'), 'utf8');
+  let fenced = false;
+  const lines = input.split('\n').map((line) => {
+    if (line.startsWith('```')) fenced = !fenced;
+    return fenced ? line : markdownLine(line, origin, locale);
+  });
+  if (fenced) throw new Error('Unclosed example in ' + entry.slug);
+  return `# ${entry.title}\n\n${entry.description}\n\n${lines.join('\n').trim()}\n`;
+}

@@ -3,6 +3,8 @@ import {
   $createParagraphNode,
   $createTextNode,
   $getRoot,
+  $isElementNode,
+  $isTextNode,
   createEditor,
 } from 'lexical';
 
@@ -30,7 +32,10 @@ function editorWith(text = 'styled text') {
 function selectAll(editor: TestEditor) {
   editor.update(
     () => {
-      const text = $getRoot().getFirstChildOrThrow().getFirstChildOrThrow();
+      const paragraph = $getRoot().getFirstChildOrThrow();
+      if (!$isElementNode(paragraph)) throw new Error('Missing paragraph');
+      const text = paragraph.getFirstChildOrThrow();
+      if (!$isTextNode(text)) throw new Error('Missing text');
       text.select(0, text.getTextContentSize());
     },
     { discrete: true }
@@ -41,9 +46,13 @@ function selectAll(editor: TestEditor) {
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 function styleOf(editor: TestEditor) {
-  return editor.read(() =>
-    $getRoot().getFirstChildOrThrow().getFirstChildOrThrow().getStyle()
-  );
+  return editor.read(() => {
+    const paragraph = $getRoot().getFirstChildOrThrow();
+    if (!$isElementNode(paragraph)) throw new Error('Missing paragraph');
+    const text = paragraph.getFirstChildOrThrow();
+    if (!$isTextNode(text)) throw new Error('Missing text');
+    return text.getStyle();
+  });
 }
 
 describe('inline text style', () => {

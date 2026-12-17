@@ -1,4 +1,4 @@
-import { Button, ToggleButton } from '@heroui/react';
+import { Button, Input, TextField, ToggleButton } from '@heroui/react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { useLexicalSubscription } from '@lexical/react/useLexicalSubscription';
@@ -11,14 +11,14 @@ import {
 } from 'lucide-react';
 import { type KeyboardEvent, type RefObject, useRef, useState } from 'react';
 
-import { cn } from './cn.ts';
+import { useEditorMessages } from './editor-messages.tsx';
 import { closeFind, findSession } from './find-command.ts';
+import { FindField } from './find-field.tsx';
+import { isComposingKey } from './ime.ts';
 import { type FindMatches, useFindMatches } from './use-find-matches.ts';
 
-const inputClass =
-  'min-w-0 flex-1 rounded-md border border-separator bg-field px-2 py-1 text-[0.8125rem] text-foreground placeholder:text-muted focus:border-focus focus:outline-none';
-
 function Results({ find }: { find: FindMatches }) {
+  const { find: labels } = useEditorMessages();
   const { count, index } = find;
   return (
     <>
@@ -26,13 +26,19 @@ function Results({ find }: { find: FindMatches }) {
         className="px-1 text-xs tabular-nums text-muted"
         aria-live="polite"
       >
-        {find.text ? (count ? `${index + 1} of ${count}` : 'No matches') : null}
+        {find.text
+          ? count
+            ? labels.matchCount
+                .replace('{index}', String(index + 1))
+                .replace('{count}', String(count))
+            : labels.noMatches
+          : null}
       </output>
       <ToggleButton
         size="sm"
         variant="ghost"
         isIconOnly
-        aria-label="Match case"
+        aria-label={labels.matchCase}
         isSelected={find.matchCase}
         onChange={find.toggle}
       >
@@ -43,7 +49,7 @@ function Results({ find }: { find: FindMatches }) {
         size="sm"
         variant="ghost"
         isIconOnly
-        aria-label="Previous match"
+        aria-label={labels.previousMatch}
         aria-disabled={!count}
         className={count ? '' : 'opacity-50'}
         onPress={() => find.move(-1)}
@@ -54,7 +60,7 @@ function Results({ find }: { find: FindMatches }) {
         size="sm"
         variant="ghost"
         isIconOnly
-        aria-label="Next match"
+        aria-label={labels.nextMatch}
         aria-disabled={!count}
         className={count ? '' : 'opacity-50'}
         onPress={() => find.move(1)}
@@ -66,21 +72,26 @@ function Results({ find }: { find: FindMatches }) {
 }
 
 function ReplaceRow({ find }: { find: FindMatches }) {
+  const { find: labels } = useEditorMessages();
   const [replacement, setReplacement] = useState('');
   return (
-    <div className="mt-1 flex items-center gap-1 @md:ps-9">
-      <input
-        aria-label="Replace with"
-        placeholder="Replace with"
-        className={inputClass}
+    <div className="mt-1 flex items-center gap-1 @md:ps-9 [&_button]:h-8 [&_button]:rounded-md">
+      <TextField
         value={replacement}
-        onChange={(event) => setReplacement(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
-          event.preventDefault();
-          find.replace(replacement, false);
-        }}
-      />
+        onChange={setReplacement}
+        className="min-w-0 flex-1"
+      >
+        <Input
+          aria-label={labels.replaceWith}
+          placeholder={labels.replaceWith}
+          className="w-full"
+          onKeyDown={(event) => {
+            if (isComposingKey(event) || event.key !== 'Enter') return;
+            event.preventDefault();
+            find.replace(replacement, false);
+          }}
+        />
+      </TextField>
       <Button
         size="sm"
         variant="secondary"
@@ -88,7 +99,7 @@ function ReplaceRow({ find }: { find: FindMatches }) {
         className={find.count ? '' : 'opacity-50'}
         onPress={() => find.replace(replacement, false)}
       >
-        Replace
+        {labels.replace}
       </Button>
       <Button
         size="sm"
@@ -97,7 +108,7 @@ function ReplaceRow({ find }: { find: FindMatches }) {
         className={find.count ? '' : 'opacity-50'}
         onPress={() => find.replace(replacement, true)}
       >
-        Replace all
+        {labels.replaceAll}
       </Button>
     </div>
   );
@@ -110,13 +121,15 @@ function ReplaceToggle({
   expanded: boolean;
   onToggle: (next: boolean) => void;
 }) {
+  const { find: labels } = useEditorMessages();
   return (
     <Button
       size="sm"
       variant="ghost"
       isIconOnly
-      aria-label="Toggle replace"
+      aria-label={labels.toggleReplace}
       aria-expanded={expanded}
+      className="size-8 min-w-8 rounded-md"
       onPress={() => onToggle(!expanded)}
     >
       {expanded ? (
@@ -128,39 +141,12 @@ function ReplaceToggle({
   );
 }
 
-function FindField({
-  find,
-  input,
-}: {
-  find: FindMatches;
-  input: RefObject<HTMLInputElement | null>;
-}) {
-  return (
-    <input
-      ref={input}
-      // biome-ignore lint/a11y/noAutofocus: the user explicitly requested document search
-      autoFocus
-      aria-label="Find"
-      placeholder="Find"
-      className={cn(inputClass, 'basis-24')}
-      value={find.text}
-      onFocus={(event) => event.target.select()}
-      onChange={(event) => find.search(event.target.value)}
-      onKeyDown={(event) => {
-        if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
-        event.preventDefault();
-        find.move(event.shiftKey ? -1 : 1);
-      }}
-    />
-  );
-}
-
 function onPanelKeyDown(
   event: KeyboardEvent,
   close: () => void,
   input: RefObject<HTMLInputElement | null>
 ) {
-  if (event.nativeEvent.isComposing) return;
+  if (isComposingKey(event)) return;
   if (event.key === 'Escape') {
     event.preventDefault();
     event.stopPropagation();
@@ -174,7 +160,7 @@ function onPanelKeyDown(
   }
 }
 
-function SearchPanel({
+export function FindPanel({
   text,
   replace,
   focus,
@@ -184,6 +170,7 @@ function SearchPanel({
   focus: number;
 }) {
   const [editor] = useLexicalComposerContext();
+  const { find: labels } = useEditorMessages();
   const editable = useLexicalEditable();
   const find = useFindMatches(editor, text);
   const [expanded, setExpanded] = useState(replace);
@@ -192,7 +179,7 @@ function SearchPanel({
   return (
     <search
       ref={find.mark}
-      aria-label="Find in document"
+      aria-label={labels.inDocument}
       onKeyDown={(event) => onPanelKeyDown(event, close, input)}
       className="@container block shrink-0 border-b border-separator px-2 py-1.5"
     >
@@ -203,13 +190,13 @@ function SearchPanel({
         {/* A new focus token remounts the field, restoring focus and selection. */}
         <FindField key={focus} find={find} input={input} />
         {/* Keeps the count and buttons together when the row wraps. */}
-        <div className="ms-auto flex shrink-0 items-center gap-0.5">
+        <div className="ms-auto flex shrink-0 items-center gap-0.5 [&_button]:size-8 [&_button]:min-w-8 [&_button]:rounded-md">
           <Results find={find} />
           <Button
             size="sm"
             variant="ghost"
             isIconOnly
-            aria-label="Close find"
+            aria-label={labels.close}
             onPress={close}
           >
             <X className="size-4" />
@@ -224,7 +211,7 @@ function SearchPanel({
 export function FindReplace() {
   const session = useLexicalSubscription(findSession);
   return session ? (
-    <SearchPanel
+    <FindPanel
       key={session.id}
       text={session.text}
       replace={session.replace}

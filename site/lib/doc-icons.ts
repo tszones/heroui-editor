@@ -1,0 +1,47 @@
+import {
+  Blocks as BlocksIcon,
+  BookOpen,
+  Command,
+  Diff,
+  FileCode,
+  FileJson,
+  Keyboard,
+  ListPlus,
+  type LucideIcon,
+  MessageSquare,
+  Palette,
+  PanelBottom,
+  PanelTop,
+  Puzzle,
+  Rocket,
+  Route,
+  SquarePen,
+  Terminal,
+  TextSelect,
+} from 'lucide-react';
+import type { docCatalog } from './doc-catalog.ts';
+
+export type DocSlug = (typeof docCatalog)[number]['slug'];
+
+export const docIcons: Record<DocSlug, LucideIcon> = {
+  introduction: BookOpen,
+  installation: Terminal,
+  'quick-start': Rocket,
+  'source-registry': FileCode,
+  'ai-tools': Terminal,
+  blocks: BlocksIcon,
+  'content-state': FileJson,
+  markdown: FileCode,
+  theming: Palette,
+  extensions: Puzzle,
+  editor: SquarePen,
+  toolbar: PanelTop,
+  'slash-menu': ListPlus,
+  'floating-toolbar': TextSelect,
+  'status-bar': PanelBottom,
+  'ai-diff': Diff,
+  comments: MessageSquare,
+  commands: Command,
+  'keyboard-shortcuts': Keyboard,
+  roadmap: Route,
+};

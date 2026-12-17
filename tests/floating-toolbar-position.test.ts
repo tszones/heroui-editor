@@ -103,3 +103,33 @@ describe('movedBeyondThreshold', () => {
     ).toBe(true);
   });
 });
+
+describe('stable horizontal anchor', () => {
+  const frame = { left: 100, width: 600 };
+
+  test('keeps the panel centered on the editor frame across selections', () => {
+    const narrow = placeFloatingPanel(
+      { ...anchor, left: 120, width: 40, frame },
+      panel,
+      viewport
+    );
+    const wide = placeFloatingPanel(
+      { ...anchor, left: 250, width: 360, frame },
+      panel,
+      viewport
+    );
+    expect(narrow?.left).toBe(280);
+    expect(wide?.left).toBe(280);
+  });
+
+  test('keeps the frame-centered panel inside the frame and viewport', () => {
+    const placement = placeFloatingPanel(
+      { ...anchor, left: 110, width: 20, frame: { left: 20, width: 400 } },
+      panel,
+      viewport
+    );
+    expect(placement?.left).toBe(100);
+    expect(placement?.left).toBeGreaterThanOrEqual(20);
+    expect((placement?.left ?? 0) + panel.width).toBeLessThanOrEqual(420);
+  });
+});

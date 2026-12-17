@@ -1,10 +1,24 @@
 import { lazy, Suspense } from 'react';
-import { Redirect, Route, Switch, useLocation } from 'wouter';
+import { I18nProvider } from 'react-aria-components';
+import { Redirect, Route, Router, Switch, useLocation } from 'wouter';
+// The site's locale context must not evaluate the editor barrel before a demo
+// or document needs it. The provider itself only depends on React.
+import { EditorMessagesProvider } from '../src/editor-messages.tsx';
 
+import { LoadingIcon } from './components/loading-icon.tsx';
 import { SiteFooter } from './components/site-footer.tsx';
 import { SiteHeader } from './components/site-header.tsx';
-import { docCatalog } from './lib/doc-catalog.ts';
+import {
+  defaultLocale,
+  localeBase,
+  localizePath,
+  readStoredLocale,
+  stripLocale,
+} from './i18n/config.ts';
+import { editorMessagesFor } from './i18n/editor-messages.ts';
+import { SiteI18nProvider, useI18n } from './i18n/provider.tsx';
 import { pageMarkdown } from './lib/markdown-routes.ts';
+import { DocsPage } from './pages/docs.tsx';
 import { LandingPage } from './pages/landing.tsx';
 
 const BlocksPage = lazy(() =>
@@ -12,12 +26,14 @@ const BlocksPage = lazy(() =>
     default: module.BlocksPage,
   }))
 );
-const DocsPage = lazy(() =>
-  import('./pages/docs.tsx').then((module) => ({ default: module.DocsPage }))
-);
 const ExamplesPage = lazy(() =>
   import('./pages/examples.tsx').then((module) => ({
     default: module.ExamplesPage,
+  }))
+);
+const PlaygroundPage = lazy(() =>
+  import('./pages/playground.tsx').then((module) => ({
+    default: module.PlaygroundPage,
   }))
 );
 const NotFoundPage = lazy(() =>
@@ -30,6 +46,26 @@ const PricingPage = lazy(() =>
     default: module.PricingPage,
   }))
 );
+const LoginPage = lazy(() =>
+  import('./pages/login.tsx').then((module) => ({
+    default: module.LoginPage,
+  }))
+);
+const RegisterPage = lazy(() =>
+  import('./pages/register.tsx').then((module) => ({
+    default: module.RegisterPage,
+  }))
+);
+const PurchasesPage = lazy(() =>
+  import('./pages/purchases.tsx').then((module) => ({
+    default: module.PurchasesPage,
+  }))
+);
+const ThemesPage = lazy(() =>
+  import('./pages/themes.tsx').then((module) => ({
+    default: module.ThemesPage,
+  }))
+);
 
 // A visitor opening a preview from the bottom of Pricing should see its title.
 function startPage(main: HTMLElement | null) {
@@ -37,59 +73,24 @@ function startPage(main: HTMLElement | null) {
     window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
-const homeTitle = 'HeroUI Editor — React block editor for HeroUI';
-const homeDescription =
-  'A React block editor for HeroUI v3 and Lexical. Read the quick start, try live examples, and edit the toolbar source in your project.';
-
-function routeMeta(location: string) {
-  if (location === '/')
-    return { title: homeTitle, description: homeDescription };
-  if (location.startsWith('/docs')) {
-    const slug = location.split('/')[2] ?? 'introduction';
-    const page = docCatalog.find((entry) => entry.slug === slug);
-    return {
-      title: `${page?.title ?? 'Documentation'} | HeroUI Editor`,
-      description:
-        page?.description ??
-        'Documentation for HeroUI Editor, a React block editor for HeroUI v3 and Lexical.',
-    };
-  }
-  if (location === '/examples')
-    return {
-      title: 'Examples | HeroUI Editor',
-      description:
-        'Try live HeroUI Editor examples and copy their React source: tables, code blocks, Mermaid diagrams, embeds and more.',
-    };
-  if (location === '/pricing')
-    return {
-      title: 'Pricing | HeroUI Editor',
-      description:
-        'The MIT editor core is free. Blocks Pro is $29 one-time per developer and preview only; sales have not opened.',
-    };
-  if (location.startsWith('/blocks'))
-    return {
-      title: 'Blocks | HeroUI Editor',
-      description:
-        'Free editor layouts and previews of planned Blocks Pro workflows.',
-    };
-  return {
-    title: homeTitle,
-    description: homeDescription,
-  };
+export function RouteLoading() {
+  const { t } = useI18n();
+  return (
+    <div className="site-container flex min-h-[50svh] items-center justify-center py-20">
+      <LoadingIcon size="lg" label={t.loading} />
+    </div>
+  );
 }
 
-export function App() {
+function AppShell() {
   const [location] = useLocation();
-  const meta = routeMeta(location);
   const markdown = pageMarkdown(location);
   // Docs pages own the whole viewport: sidebar, article, and table of contents
   // are the chrome, the same way the HeroUI documentation site is built.
-  const isDocs = location.startsWith('/docs');
+  const isDocs = location.startsWith('/docs') || location.startsWith('/blocks');
 
   return (
     <div className="flex min-h-svh flex-col">
-      <title>{meta.title}</title>
-      <meta name="description" content={meta.description} />
       {markdown && (
         <link rel="alternate" type="text/markdown" href={markdown} />
       )}
@@ -99,19 +100,16 @@ export function App() {
         ref={isDocs ? undefined : startPage}
         className="flex-1"
       >
-        <Suspense
-          fallback={
-            <div className="site-container py-20 text-sm text-muted">
-              Loading…
-            </div>
-          }
-        >
+        <Suspense fallback={<RouteLoading />}>
           <Switch>
             <Route path="/" component={LandingPage} />
             <Route path="/blocks/:slug?">
               {(params) => <BlocksPage slug={params.slug} />}
             </Route>
             <Route path="/pricing" component={PricingPage} />
+            <Route path="/login" component={LoginPage} />
+            <Route path="/register" component={RegisterPage} />
+            <Route path="/purchases" component={PurchasesPage} />
             <Route path="/examples" component={ExamplesPage} />
             <Route path="/docs">
               <Redirect to="/docs/introduction" />
@@ -122,14 +120,37 @@ export function App() {
             <Route path="/components">
               <Redirect to="/docs/blocks" />
             </Route>
-            <Route path="/playground">
-              <Redirect to="/docs/content-state" />
-            </Route>
+            <Route path="/playground" component={PlaygroundPage} />
+            <Route path="/themes" component={ThemesPage} />
             <Route component={NotFoundPage} />
           </Switch>
         </Suspense>
       </main>
       {isDocs ? null : <SiteFooter />}
     </div>
+  );
+}
+
+export function App() {
+  const [rawLocation] = useLocation();
+  const { locale, path } = stripLocale(rawLocation);
+  const stored = typeof window === 'undefined' ? null : readStoredLocale();
+  if (locale === defaultLocale && stored && stored !== defaultLocale) {
+    const suffix =
+      typeof window === 'undefined'
+        ? ''
+        : window.location.search + window.location.hash;
+    return <Redirect to={localizePath(stored, path) + suffix} replace />;
+  }
+  return (
+    <I18nProvider locale={locale}>
+      <SiteI18nProvider locale={locale} path={path}>
+        <EditorMessagesProvider messages={editorMessagesFor(locale)}>
+          <Router base={localeBase(locale)}>
+            <AppShell />
+          </Router>
+        </EditorMessagesProvider>
+      </SiteI18nProvider>
+    </I18nProvider>
   );
 }

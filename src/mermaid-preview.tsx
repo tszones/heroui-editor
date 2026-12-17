@@ -15,7 +15,7 @@ import { DiagramSvg } from './diagram-svg.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
 import {
   type DiagramRender,
-  diagramTheme,
+  diagramThemeSnapshot,
   renderDiagram,
   subscribeDiagramTheme,
 } from './mermaid-diagram.ts';
@@ -53,10 +53,10 @@ export function MermaidPreview({ blockKey }: { blockKey: NodeKey }) {
       [blockKey]
     )
   );
-  const theme = useSyncExternalStore(
+  const themeKey = useSyncExternalStore(
     subscribeDiagramTheme,
-    diagramTheme,
-    () => 'light' as const
+    diagramThemeSnapshot,
+    () => 'light'
   );
   const [result, setResult] = useState<DiagramRender>({ status: 'empty' });
   const host = useRef<HTMLSpanElement>(null);
@@ -80,7 +80,7 @@ export function MermaidPreview({ blockKey }: { blockKey: NodeKey }) {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [source, theme]);
+  }, [source, themeKey]);
 
   return (
     <span ref={host} className={frameClass(result)}>
@@ -94,7 +94,7 @@ function frameClass(result: DiagramRender): string {
     'whitespace-normal select-none font-sans',
     result.status === 'empty'
       ? 'hidden'
-      : 'mt-3 block border-t border-separator pt-3 text-[0.8125rem] leading-5'
+      : 'mt-3 block border-t border-separator pt-3 text-sm leading-5'
   );
 }
 

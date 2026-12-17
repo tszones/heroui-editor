@@ -28,3 +28,9 @@ HeroUI Inc. No HeroUI trademark rights are granted by these licenses.
 This is a HeroUI Editor attribution notice. The upstream revision listed above
 does not contain a separate NOTICE file. Detailed file mapping is recorded in
 THIRD_PARTY_NOTICES.md in the source distribution.
+
+Brand icon: derived from the Thiings icon "Panda" (panda.png), cropped to its alpha
+bounds and composited into the site icon assets (icon.png, icon-192.png,
+apple-touch-icon.png, favicon.ico, and the mark in og-image.png).
+Used under the project owner's Thiings license; the source library is not redistributed.
+The mark is not a HeroUI trademark asset.

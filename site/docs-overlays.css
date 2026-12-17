@@ -2,105 +2,139 @@
  * Apache-2.0; modified for HeroUI Editor.
  * Source, changes and license: ../THIRD_PARTY_NOTICES.md.
  */
-.docs-drawer-backdrop,
-.docs-search-backdrop {
-  background: color-mix(in oklab, var(--background) 40%, transparent);
-  backdrop-filter: blur(4px);
-}
-.docs-drawer {
-  display: flex;
-  width: min(85vw, 320px);
-  height: 100dvh;
-  max-height: 100dvh;
-  flex-direction: column;
-  gap: 16px;
-  border-radius: 0;
-  background: var(--background);
-  padding: 20px 12px 0;
-}
-.docs-drawer-close {
-  position: absolute;
-  top: 20px;
-  inset-inline-end: 12px;
-}
-.docs-drawer-footer {
-  display: flex;
-  gap: 8px;
-  padding: 0 4px 20px;
-}
+@layer components {
+  .docs-drawer-backdrop,
+  .docs-search-backdrop {
+    background: var(--backdrop);
+    backdrop-filter: blur(var(--glass-blur, 4px));
+  }
+  .docs-drawer {
+    display: flex;
+    width: min(85vw, 320px);
+    height: 100dvh;
+    max-height: 100dvh;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 4);
+    border-radius: 0;
+    background: var(--background);
+    padding: calc(var(--spacing) * 5) calc(var(--spacing) * 3) 0;
+  }
+  .docs-drawer-close {
+    position: absolute;
+    top: calc(var(--spacing) * 5);
+    inset-inline-end: calc(var(--spacing) * 3);
+  }
+  .docs-drawer-footer {
+    display: flex;
+    gap: calc(var(--spacing) * 2);
+    padding: 0 calc(var(--spacing) * 1) calc(var(--spacing) * 5);
+  }
 
-.docs-search-container {
-  /*
+  .docs-search-container {
+    /*
    * The modal container is a column flex box, so `align-items` is the
    * horizontal axis: keeping it centered is what centers the dialog. The top
    * offset comes from `placement="top"` plus this padding, not from flex-start.
    */
-  align-items: center;
-  padding-top: min(15dvh, 140px);
-}
-.docs-search-dialog {
-  display: flex;
-  width: min(640px, calc(100vw - 32px));
-  max-width: 640px;
-  max-height: 70dvh;
-  flex-direction: column;
-  gap: 0;
-  overflow: hidden;
-  border: 1px solid var(--docs-divider);
-  border-radius: 24px;
-  background: var(--docs-popover);
-  padding: 0;
-}
-.docs-search-field {
-  padding: 12px;
-}
-.docs-search-field .search-field__group {
-  background: transparent;
-  box-shadow: none;
-}
-.docs-search-results {
-  min-height: 100px;
-  overflow-y: auto;
-  padding: 8px;
-}
-.docs-search-result {
-  display: flex;
-  width: 100%;
-  align-items: flex-start;
-  gap: 12px;
-  border-radius: 12px;
-  padding: 12px;
-  text-align: start;
-}
-.docs-search-result:hover,
-.docs-search-result:focus-visible {
-  background: var(--docs-item-active);
-}
-.docs-search-result svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-.docs-search-result strong {
-  display: block;
-  font-size: 14px;
-  font-weight: 500;
-}
-.docs-search-result p,
-.docs-search-empty {
-  margin-top: 4px;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--docs-fg-muted);
-}
-.docs-search-empty {
-  padding: 16px;
-}
-.docs-search-footer {
-  display: flex;
-  justify-content: space-between;
-  border-top: 1px solid var(--docs-divider);
-  background: var(--docs-search-footer);
-  padding: 12px 20px;
-  font-size: 12px;
-  color: var(--docs-fg-muted);
+    align-items: center;
+    padding-top: min(15dvh, 140px);
+  }
+  .docs-search-dialog {
+    display: flex;
+    width: min(640px, calc(100vw - calc(var(--spacing) * 8)));
+    max-width: 640px;
+    max-height: 70dvh;
+    flex-direction: column;
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid var(--separator);
+    border-radius: calc(var(--radius) * 3);
+    background: var(--overlay);
+    color: var(--overlay-foreground);
+    box-shadow: var(--overlay-shadow);
+    padding: 0;
+  }
+  .docs-search-field {
+    padding: calc(var(--spacing) * 3);
+  }
+  :where(.docs-search-field) .search-field__group {
+    background: transparent;
+    box-shadow: none;
+  }
+  .docs-search-results {
+    min-height: calc(var(--spacing) * 25);
+    overflow-y: auto;
+    padding: calc(var(--spacing) * 2);
+  }
+  .docs-search-result {
+    display: flex;
+    width: 100%;
+    align-items: flex-start;
+    gap: calc(var(--spacing) * 3);
+    border-radius: calc(var(--radius) * 1.5);
+    padding: calc(var(--spacing) * 3);
+    text-align: start;
+  }
+  .docs-search-result:hover,
+  .docs-search-result:focus-visible {
+    background: var(--default);
+  }
+  .docs-search-result svg {
+    flex-shrink: 0;
+    margin-top: calc(var(--spacing) * 0.5);
+  }
+  .docs-search-result strong {
+    display: block;
+    font-size: var(--text-sm, 0.875rem);
+    font-weight: 500;
+  }
+  .docs-search-result p,
+  .docs-search-empty {
+    margin-top: calc(var(--spacing) * 1);
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.45;
+    color: var(--docs-fg-muted);
+  }
+  .docs-search-empty {
+    padding: calc(var(--spacing) * 4);
+  }
+  .docs-search-footer {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid var(--separator);
+    background: var(--surface-secondary);
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 5);
+    font-size: var(--text-xs, 0.75rem);
+    color: var(--docs-fg-muted);
+  }
+
+  .docs-search-input-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 8px 8px 4px;
+  }
+  .docs-search-input-row .docs-search-field {
+    min-width: 0;
+    flex: 1;
+    padding: 0 0 0 8px;
+  }
+  .docs-search-clear {
+    width: 28px;
+    height: 28px;
+    min-width: 0;
+    border-radius: calc(var(--radius) * 4);
+  }
+  .docs-search-close {
+    flex-shrink: 0;
+    height: 32px;
+    border-radius: calc(var(--radius) * 4);
+    padding-inline: 12px;
+    font-size: 13px;
+    color: var(--docs-fg-muted);
+  }
+  .docs-search-close:hover {
+    background: var(--docs-control);
+    color: var(--docs-fg);
+  }
 }

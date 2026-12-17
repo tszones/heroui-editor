@@ -22,7 +22,13 @@ import { exportMarkdown, importMarkdown } from '../src/document-io.ts';
 import { insertImage } from '../src/image-insert.tsx';
 import { ImageNode } from '../src/image-node.tsx';
 import { imageSource } from '../src/image-source.ts';
-import { $selectedCell, editTable, insertTable } from '../src/table.ts';
+import {
+  $selectedCell,
+  editTable,
+  insertTable,
+  maxColumns,
+  maxRows,
+} from '../src/table.ts';
 
 function documentEditor() {
   const editor = createEditor({
@@ -105,6 +111,39 @@ describe('table editing', () => {
     });
     edit('deleteTable');
     expect(blocks(editor)).toEqual(['paragraph']);
+  });
+
+  test('quick controls respect table limits and remove the table at the last row or column', () => {
+    const tall = documentEditor();
+    insertTable(tall, maxRows, 1);
+    const tallCell = activeCell(tall).key;
+    editTable(tall, tallCell, 'above');
+    editTable(tall, tallCell, 'below');
+    tall.read(() => {
+      const table = $getRoot().getFirstChild();
+      expect($isTableNode(table) && table.getChildrenSize()).toBe(maxRows);
+    });
+    const wide = documentEditor();
+    insertTable(wide, 1, maxColumns);
+    const wideCell = activeCell(wide).key;
+    editTable(wide, wideCell, 'left');
+    editTable(wide, wideCell, 'right');
+    wide.read(() => {
+      const table = $getRoot().getFirstChild();
+      expect($isTableNode(table) && table.getColumnCount()).toBe(maxColumns);
+    });
+    const singleRow = documentEditor();
+    insertTable(singleRow, 1, 1);
+    editTable(singleRow, activeCell(singleRow).key, 'deleteRow');
+    expect(blocks(singleRow)).toEqual(['paragraph']);
+    const singleColumn = documentEditor();
+    insertTable(singleColumn, 1, 1);
+    editTable(singleColumn, activeCell(singleColumn).key, 'deleteColumn');
+    expect(blocks(singleColumn)).toEqual(['table', 'paragraph']);
+    singleColumn.read(() => {
+      const table = $getRoot().getFirstChild();
+      expect($isTableNode(table) && table.getColumnCount()).toBe(1);
+    });
   });
 });
 

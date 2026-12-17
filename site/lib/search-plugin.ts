@@ -1,18 +1,28 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
+import { locales } from '../i18n/config.ts';
+import { localizedDocCatalog } from '../i18n/localized-catalog.ts';
 import { docCatalog } from './doc-catalog.ts';
 import { createDocSearchIndex } from './doc-search.ts';
 
 const virtualId = 'virtual:editor-doc-search';
 const resolvedId = '\0' + virtualId;
 
+function sourcePath(locale: string, slug: string) {
+  const folder = locale === 'en' ? '../docs/' : `../docs/${locale}/`;
+  return fileURLToPath(new URL(`${folder}${slug}.mdx`, import.meta.url));
+}
+
 /** Read MDX before its component loader runs; ship only searchable sections. */
 export function searchPlugin(): Plugin {
-  const files = docCatalog.map(({ slug }) => ({
-    key: `../docs/${slug}.mdx`,
-    path: fileURLToPath(new URL(`../docs/${slug}.mdx`, import.meta.url)),
-  }));
+  const files = locales.flatMap((locale) =>
+    docCatalog.map(({ slug }) => ({
+      locale,
+      key: `../docs/${slug}.mdx`,
+      path: sourcePath(locale, slug),
+    }))
+  );
   const watched = new Set(files.map(({ path }) => path));
   return {
     name: 'editor-doc-search',
@@ -21,20 +31,26 @@ export function searchPlugin(): Plugin {
     },
     async load(id) {
       if (id !== resolvedId) return;
-      const sources = Object.fromEntries(
-        await Promise.all(
-          files.map(async ({ key, path }) => {
-            this.addWatchFile(path);
-            return [key, await readFile(path, 'utf8')];
-          })
-        )
-      );
-      const sections = Object.fromEntries(
-        createDocSearchIndex(docCatalog, sources).map(({ page, sections }) => [
-          page.slug,
-          sections,
-        ])
-      );
+      const sections: Record<
+        string,
+        Record<string, import('./doc-search.ts').Section[]>
+      > = {};
+      for (const locale of locales) {
+        const localeFiles = files.filter((file) => file.locale === locale);
+        const sources = Object.fromEntries(
+          await Promise.all(
+            localeFiles.map(async ({ key, path }) => {
+              this.addWatchFile(path);
+              return [key, await readFile(path, 'utf8')];
+            })
+          )
+        );
+        sections[locale] = Object.fromEntries(
+          createDocSearchIndex(localizedDocCatalog(locale), sources).map(
+            ({ page, sections: pageSections }) => [page.slug, pageSections]
+          )
+        );
+      }
       return `export default ${JSON.stringify(sections)};`;
     },
     handleHotUpdate({ file, modules, server }) {

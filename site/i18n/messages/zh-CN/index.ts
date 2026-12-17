@@ -1,0 +1,33 @@
+import { agentContent } from './agent.ts';
+import { blockPreviews } from './block-previews.ts';
+import {
+  agentPromptsMeta,
+  blockDemoLabels,
+  blockMeta,
+  registryMeta,
+} from './catalog-blocks.ts';
+import { docMeta } from './catalog-docs.ts';
+import { exampleCategories, exampleMeta } from './catalog-examples.ts';
+import { common } from './common.ts';
+import { docGroups, docs } from './docs.ts';
+import { home } from './home.ts';
+import { pages } from './pages.ts';
+import { themes } from './themes.ts';
+
+export const zhCN = {
+  ...common,
+  agentContent,
+  ...docs,
+  ...home,
+  ...pages,
+  ...themes,
+  docMeta,
+  exampleCategories,
+  exampleMeta,
+  blockMeta,
+  registryMeta,
+  agentPromptsMeta,
+  blockDemoLabels,
+  blockPreviews,
+  docGroups,
+};

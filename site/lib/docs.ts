@@ -1,14 +1,22 @@
-import { type DocPage, docPages } from './doc-pages.ts';
+import type { Locale } from '../i18n/config.ts';
+import { type DocPage, docPages, docPagesForLocale } from './doc-pages.ts';
 
-export function getDocPage(slug: string | undefined): DocPage | undefined {
-  return docPages.find((page) => page.slug === slug);
+export function getDocPage(
+  slug: string | undefined,
+  locale: Locale = 'en'
+): DocPage | undefined {
+  return docPagesForLocale(locale).find((page) => page.slug === slug);
 }
 
-export function getDocNeighbours(slug: string): {
+export function getDocNeighbours(
+  slug: string,
+  locale: Locale = 'en'
+): {
   previous?: DocPage;
   next?: DocPage;
 } {
-  const index = docPages.findIndex((page) => page.slug === slug);
+  const pages = locale === 'en' ? docPages : docPagesForLocale(locale);
+  const index = pages.findIndex((page) => page.slug === slug);
   if (index === -1) return {};
-  return { previous: docPages[index - 1], next: docPages[index + 1] };
+  return { previous: pages[index - 1], next: pages[index + 1] };
 }

@@ -13,7 +13,7 @@ export function EditorStatusBar({ maxLength }: { maxLength?: number } = {}) {
   const over = limit !== undefined && characters > limit;
 
   return (
-    <div className="flex shrink-0 items-center justify-end border-t border-separator px-4 py-1.5 font-mono text-xs text-muted sm:px-5">
+    <div className="flex shrink-0 items-center justify-end border-t border-separator bg-surface-secondary/30 px-4 py-1.5 font-mono text-xs text-muted sm:px-5">
       <span className="flex flex-wrap items-center justify-end gap-x-3">
         <span>{pluralize(words, writing.word, writing.words)}</span>
         <span className={over ? 'font-medium text-danger' : undefined}>

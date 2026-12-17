@@ -1,0 +1,13 @@
+/*
+ * Official HeroUI Design System export slot.
+ *
+ * Paste the CSS from HeroUI Pro Design System → Export → Web CSS here, or add
+ * an official Pro theme import, for example:
+ *
+ *   @import "@heroui-pro/react/themes/glass";
+ *
+ * `site/styles.css` imports this file after Tailwind, `@heroui/styles`, and
+ * `@heroui-pro/react/css`, so its variables and `@layer components` overrides
+ * win over the site defaults and component styles. Leave this file empty to
+ * keep the official HeroUI default theme.
+ */

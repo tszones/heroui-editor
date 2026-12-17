@@ -16,8 +16,20 @@ import { runBun } from './run-bun.ts';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const require = createRequire(import.meta.url);
 
+// The npm core package is editor-only; Worker auth, database and billing stay in the site.
+const serverOnlyDependencies = new Set([
+  '@tszones/auth',
+  'better-auth',
+  'drizzle-orm',
+  'stripe',
+]);
+
 export function coreManifest(release = false) {
-  const dependencies: Record<string, string> = { ...manifest.dependencies };
+  const dependencies: Record<string, string> = Object.fromEntries(
+    Object.entries(manifest.dependencies).filter(
+      ([name]) => !serverOnlyDependencies.has(name)
+    )
+  );
   const peerDependencies: Record<string, string> = {
     ...manifest.peerDependencies,
   };

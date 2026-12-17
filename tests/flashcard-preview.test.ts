@@ -9,14 +9,14 @@ import {
 } from 'lexical';
 import { validateFlashcard } from '../site/lib/flashcard.ts';
 
-function write(editor: LexicalEditor, text: string, discrete = true) {
+function write(editor: LexicalEditor, text: string, discrete: boolean = true) {
   editor.update(
     () => {
       const paragraph = $createParagraphNode();
       if (text) paragraph.append($createTextNode(text));
       $getRoot().clear().append(paragraph);
     },
-    { discrete }
+    { discrete: discrete ? true : undefined }
   );
 }
 

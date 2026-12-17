@@ -1,6 +1,7 @@
 /*! @license HeroUI documentation portions: Copyright 2025 NextUI Inc.
  * Apache-2.0; modified for HeroUI Editor. See ../../../THIRD_PARTY_NOTICES.md.
  */
+import { useMessages } from '../../i18n/provider.tsx';
 import { CommandLine } from '../command-line.tsx';
 import { CodeTabs } from './code-tabs.tsx';
 
@@ -12,9 +13,10 @@ const managers = [
 ];
 
 export function PmTabs({ packageName }: { packageName: string }) {
+  const t = useMessages();
   return (
     <CodeTabs
-      label="Package manager"
+      label={t.pmTabs.label}
       defaultTab="bun"
       className="docs-install"
       tabs={managers.map((manager) => ({

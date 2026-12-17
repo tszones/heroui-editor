@@ -1,0 +1,34 @@
+## 安装核心包 \{#install-the-core-package}
+
+请使用已配置好 HeroUI v3（`@heroui/react` 和 `@heroui/styles`）以及 Tailwind CSS v4 的 React 19 项目。
+
+`heroui-editor` npm 包**尚未发布**，核心仍在私有开发中，目前没有公开的包安装命令。[Playground](/playground?preset=full) 展示了公开属性和集成方式，[源码注册表](/docs/source-registry)提供可编辑的 MIT 工具栏、布局和免费模板源码。最新状态见[定价与开放情况](/pricing)。
+
+计划中的安装包包含编译后的 ESM、TypeScript 类型声明、MIT 许可的 `src/` 源码和 Tailwind 入口。它会复用应用已有的 React 和 HeroUI 依赖。如果项目在 TypeScript 中显式列出了 `lib`，请同时加入 `ES2023.Intl` 和 `ESNext.Disposable`。
+
+## 引入样式 \{#load-the-styles}
+
+在 Tailwind 处理的样式表中按以下顺序加入导入。如果应用已经导入 Tailwind 和 HeroUI，只需追加最后一行。
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+/* Optional: only when using HeroUI Pro components or themes */
+/* @import "@heroui-pro/react/css"; */
+/* Official Design System / Pro theme export CSS goes here (optional) */
+@import "heroui-editor/styles.css";
+```
+
+按官方顺序加载 Tailwind 和 `@heroui/styles`。只有使用 HeroUI Pro 组件或 Pro 主题时才需要加入 `@heroui-pro/react/css`，然后再放导出的 Design System CSS，最后导入包扫描入口。编辑器核心本身只要求开源 HeroUI 包。最后一行会告诉 Tailwind 扫描编译后的编辑器。如果标题看起来像普通文本，请检查这些导入是否按顺序进入页面。导出槽位、任意主题激活、深色模式和 token 覆盖见[主题](/docs/theming)。
+
+## 写出第一行 \{#type-your-first-line}
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export function Note() {
+  return <Editor ariaLabel="Note" className="h-56" />;
+}
+```
+
+输入 `#` 和空格即可创建标题。选中一个词，设置为加粗，再撤销。接下来可以阅读[快速开始](/docs/quick-start)保存文档，或者[添加工具栏源码](/docs/source-registry)修改按钮。

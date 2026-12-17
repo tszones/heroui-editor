@@ -1,0 +1,84 @@
+import type { PlaygroundConfig } from './playground-types.ts';
+
+export const writingConfig: PlaygroundConfig = {
+  toolbar: true,
+  slashMenu: true,
+  floatingToolbar: true,
+  comments: false,
+  blockHandle: true,
+  tableHoverActions: true,
+  codeBlockWrap: true,
+  statusBar: true,
+  readOnly: false,
+  emoji: true,
+  textPatterns: true,
+  contextMenu: true,
+  extendedNodes: true,
+  embeds: true,
+  equations: true,
+  dictation: false,
+  mentions: true,
+  completions: true,
+  uploadImage: true,
+  suggestionsPanel: false,
+  maxLength: null,
+  placeholder: '',
+  locale: 'inherit',
+};
+
+export const playgroundPresets = [
+  { id: 'writing', config: writingConfig },
+  {
+    id: 'full',
+    config: {
+      ...writingConfig,
+      comments: true,
+      suggestionsPanel: true,
+      dictation: true,
+    },
+  },
+  {
+    id: 'minimal',
+    config: {
+      ...writingConfig,
+      toolbar: false,
+      slashMenu: false,
+      floatingToolbar: false,
+      blockHandle: false,
+      tableHoverActions: false,
+      statusBar: false,
+      emoji: false,
+      textPatterns: false,
+      contextMenu: false,
+      extendedNodes: false,
+      embeds: false,
+      equations: false,
+      mentions: false,
+      completions: false,
+      uploadImage: false,
+      comments: false,
+      suggestionsPanel: false,
+    },
+  },
+  {
+    id: 'comments',
+    config: { ...writingConfig, comments: true },
+  },
+  {
+    id: 'readonly',
+    config: { ...writingConfig, readOnly: true },
+  },
+] as const satisfies readonly {
+  id: string;
+  config: PlaygroundConfig;
+}[];
+export type PlaygroundPresetId = (typeof playgroundPresets)[number]['id'];
+export type PlaygroundPreset = (typeof playgroundPresets)[number];
+
+export const defaultPlaygroundConfig = writingConfig;
+
+export function findPreset(
+  id: string | null | undefined
+): PlaygroundPreset | undefined {
+  return playgroundPresets.find((preset) => preset.id === id);
+}

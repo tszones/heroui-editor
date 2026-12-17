@@ -11,12 +11,12 @@ function $seed() {
       ),
       $createParagraphNode().append(
         $createTextNode(
-          'Hover over this paragraph. Use + to insert a block below it.'
+          'Hover or tap this paragraph. Open the grip to insert a block below it.'
         )
       ),
       $createParagraphNode().append(
         $createTextNode(
-          'Drag the grip to reorder, or focus it and use the arrow keys.'
+          'Drag to reorder. For keyboard access, press Alt + Shift + B, then Enter or the arrow keys.'
         )
       )
     );

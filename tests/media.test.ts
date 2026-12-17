@@ -5,7 +5,9 @@ import {
   $createTextNode,
   $getRoot,
   $getSelection,
+  $isElementNode,
   $isRangeSelection,
+  $isTextNode,
   createEditor,
 } from 'lexical';
 import { exportMarkdown, importMarkdown } from '../src/document-io.ts';
@@ -86,7 +88,8 @@ test('only takes over a paste at a standalone empty paragraph', () => {
       const selection = $getSelection();
       if ($isRangeSelection(selection)) selection.insertText('linked');
       expect($pasteEmbed(editor, video)).toBe(false);
-      $getRoot().getLastDescendant()?.select(0, 5);
+      const last = $getRoot().getLastDescendant();
+      if ($isTextNode(last)) last.select(0, 5);
       expect($pasteEmbed(editor, video)).toBe(false);
     },
     { discrete: true }
@@ -156,9 +159,15 @@ test('exports marked links and equations and restores only explicit media syntax
     const nodes = $getRoot().getChildren();
     expect(nodes[0]).toBeInstanceOf(EmbedNode);
     expect(nodes[1]).toBeInstanceOf(EquationNode);
-    expect(nodes[2].getChildren()[1]).toBeInstanceOf(EquationNode);
-    expect(nodes[2].getChildren()[1].getTextContent()).toBe('\\pi r^2');
-    expect(nodes.at(-1)?.getFirstChild()).toBeInstanceOf(LinkNode);
+    const third = nodes[2];
+    if (!$isElementNode(third)) throw new Error('Missing equation block');
+    const children = third.getChildren();
+    expect(children[1]).toBeInstanceOf(EquationNode);
+    expect(children[1].getTextContent()).toBe('\\pi r^2');
+    const last = nodes.at(-1);
+    expect($isElementNode(last) ? last.getFirstChild() : null).toBeInstanceOf(
+      LinkNode
+    );
   });
 });
 

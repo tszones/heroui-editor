@@ -1,0 +1,14 @@
+/*
+ * Site defaults for the open source HeroUI theme. These declarations are
+ * intentionally unlayered and imported before the official HeroUI/Pro CSS and
+ * before `./design-system.css`, so any official export or theme overrides them.
+ */
+:root {
+  --font-sans:
+    "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  --font-mono:
+    "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+  --font-heading: var(--font-sans);
+}

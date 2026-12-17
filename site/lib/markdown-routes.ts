@@ -1,3 +1,4 @@
+import { locales, localizePath } from '../i18n/config.ts';
 import { blockCatalog } from './block-catalog.ts';
 import { docCatalog } from './doc-catalog.ts';
 
@@ -5,6 +6,7 @@ export const pageRoutes = [
   '/',
   '/pricing',
   '/examples',
+  '/playground',
   '/blocks',
   ...blockCatalog.map((block) => '/blocks/' + block.id),
   ...docCatalog.map((page) => '/docs/' + page.slug),
@@ -13,15 +15,36 @@ export const pageRoutes = [
 const aliases = new Map([
   ['/docs', '/docs/introduction'],
   ['/components', '/docs/blocks'],
-  ['/playground', '/docs/content-state'],
 ]);
 
-export const browserRoutes = [...pageRoutes, ...aliases.keys()];
+export const browserRoutes = [
+  ...pageRoutes,
+  ...aliases.keys(),
+  ...locales.flatMap((locale) =>
+    locale === 'en'
+      ? []
+      : [...pageRoutes, ...aliases.keys()].map((route) =>
+          localizePath(locale, route)
+        )
+  ),
+];
+
+export function localizedPageRoutes(locale: (typeof locales)[number]) {
+  return pageRoutes.map((route) => localizePath(locale, route));
+}
 
 export function pageMarkdown(route: string) {
-  const path = aliases.get(route) ?? route;
+  const localePrefix = locales
+    .filter((locale) => locale !== 'en')
+    .find(
+      (locale) => route === '/' + locale || route.startsWith('/' + locale + '/')
+    );
+  const prefix = localePrefix ? '/' + localePrefix : '';
+  const unprefixed = prefix ? route.slice(prefix.length) || '/' : route;
+  const path = aliases.get(unprefixed) ?? unprefixed;
   if (!pageRoutes.includes(path)) return;
-  return path === '/' ? '/index.md' : path + '.md';
+  const markdown = path === '/' ? '/index.md' : path + '.md';
+  return prefix + markdown;
 }
 
 export function discoveryLinks(route: string) {
@@ -34,16 +57,39 @@ export function discoveryLinks(route: string) {
   );
 }
 
+/** Cloudflare Workers Static Assets allows at most 100 top-level rules. */
+export const maxHeaderRules = 100;
+
+const contentTypeByExtension = [
+  ['md', 'text/markdown'],
+  ['txt', 'text/plain'],
+  ['json', 'application/json'],
+  ['xml', 'application/xml'],
+] as const;
+
 export function staticHeaders(paths: Iterable<string>) {
   const links = browserRoutes.map(
     (path) => path + '\n  Link: ' + discoveryLinks(path)
   );
-  const headers = [...paths]
-    .filter((path) => path.endsWith('.md'))
+  const extensions = new Set(
+    [...paths].flatMap((path) => {
+      const extension = path.match(/\.([a-z0-9]+)$/i)?.[1]?.toLowerCase();
+      return extension ? [extension] : [];
+    })
+  );
+  // A single splat pattern handles every resource with the same extension.
+  // Never use a path-prefix wildcard like `/docs/*` here: it would also match
+  // HTML routes and turn them into Markdown responses.
+  const content = contentTypeByExtension
+    .filter(([extension]) => extensions.has(extension))
     .map(
-      (path) =>
-        path +
-        '\n  Content-Type: text/markdown; charset=utf-8\n  X-Content-Type-Options: nosniff'
+      ([extension, type]) =>
+        `/*.${extension}\n  Content-Type: ${type}; charset=utf-8\n  X-Content-Type-Options: nosniff`
     );
-  return [...links, ...headers].join('\n') + '\n';
+  const rules = [...links, ...content];
+  if (rules.length > maxHeaderRules)
+    throw new Error(
+      `Generated ${rules.length} _headers rules, exceeding Cloudflare's limit of ${maxHeaderRules}`
+    );
+  return rules.join('\n') + '\n';
 }

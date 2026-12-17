@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { fileURLToPath } from 'node:url';
 import mdx from '@mdx-js/rollup';
 import { build, type Plugin } from 'vite';
+import { locales } from '../site/i18n/config.ts';
 import { docCatalog } from '../site/lib/doc-catalog.ts';
 import type { DocPage } from '../site/lib/doc-pages.ts';
 import { type DocSearchEntry, searchDocs } from '../site/lib/doc-search.ts';
@@ -97,8 +98,14 @@ function hook<T>(value: T | { handler: T }): T {
 
 test('watches every indexed source and leaves unrelated modules alone', async () => {
   const plugin = searchPlugin();
-  const resolve = hook(plugin.resolveId);
-  const load = hook(plugin.load);
+  type LooseHook = (
+    this: { addWatchFile: (file: string) => void },
+    value: string
+  ) => unknown;
+  const rawResolve: unknown = hook(plugin.resolveId);
+  const rawLoad: unknown = hook(plugin.load);
+  const resolve = rawResolve as LooseHook;
+  const load = rawLoad as LooseHook;
   if (!resolve || !load) throw new Error('Missing search plugin hooks');
   const files: string[] = [];
   const context = { addWatchFile: (file: string) => files.push(file) };
@@ -109,15 +116,25 @@ test('watches every indexed source and leaves unrelated modules alone', async ()
   expect(typeof source).toBe('string');
   expect(new Set(files)).toEqual(
     new Set(
-      docCatalog.map(({ slug }) =>
-        fileURLToPath(new URL(`../site/docs/${slug}.mdx`, import.meta.url))
+      locales.flatMap((locale) =>
+        docCatalog.map(({ slug }) =>
+          fileURLToPath(
+            new URL(
+              locale === 'en'
+                ? `../site/docs/${slug}.mdx`
+                : `../site/docs/${locale}/${slug}.mdx`,
+              import.meta.url
+            )
+          )
+        )
       )
     )
   );
 });
 
 test('invalidates the virtual index when documentation changes', () => {
-  const update = hook(searchPlugin().handleHotUpdate);
+  const rawUpdate: unknown = hook(searchPlugin().handleHotUpdate);
+  const update = rawUpdate as (context: unknown) => unknown;
   if (!update) throw new Error('Missing search update hook');
   const indexModule = { id: resolvedId };
   const docModule = { id: 'rendered-doc' };
@@ -128,7 +145,9 @@ test('invalidates the virtual index when documentation changes', () => {
     invalidateModule: (module: unknown) => invalidated.push(module),
   };
   const context = {
-    file: fileURLToPath(new URL('../site/docs/blocks.mdx', import.meta.url)),
+    file: fileURLToPath(
+      new URL('../site/docs/zh-CN/blocks.mdx', import.meta.url)
+    ),
     modules: [docModule],
     server: { moduleGraph },
   };

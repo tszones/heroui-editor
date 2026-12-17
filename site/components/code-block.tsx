@@ -3,6 +3,7 @@
  */
 
 import { type ComponentPropsWithoutRef, useRef } from 'react';
+import { useMessages } from '../i18n/provider.tsx';
 import { cn } from '../lib/cn.ts';
 
 import { CopyButton } from './copy-button.tsx';
@@ -14,12 +15,13 @@ export function CodeBlock({
   ...props
 }: ComponentPropsWithoutRef<'pre'>) {
   const ref = useRef<HTMLPreElement>(null);
+  const t = useMessages();
 
   return (
     <figure className="not-prose docs-source-code docs-code-card">
       <CopyButton
         value={() => ref.current?.textContent ?? ''}
-        label="Copy code"
+        label={t.actions.copyCode}
         isIconOnly
         className="docs-code-copy"
       />
@@ -29,7 +31,7 @@ export function CodeBlock({
         // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to focus this scroll region to reach long lines.
         tabIndex={0}
         role="region"
-        aria-label="Code example"
+        aria-label={t.actions.codeExample}
         className={cn('max-h-[600px] overflow-auto', className)}
         {...props}
       >

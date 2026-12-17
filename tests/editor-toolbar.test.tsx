@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { BasicEditor } from '../site/registry/basic-editor.tsx';
 import { EditorFrame } from '../src/editor-frame.tsx';
-import { Editor } from '../src/index.ts';
+import { Editor, EditorLabelProvider } from '../src/index.ts';
 
 test('the original toolbar renders on the server and can still be disabled', () => {
   const html = renderToStaticMarkup(<Editor />);
@@ -46,6 +46,38 @@ test('the default toolbar keeps a single row and scrolls instead of wrapping', (
   expect(toolbar).toContain('flex-nowrap');
   expect(toolbar).not.toContain('flex-wrap');
   expect(toolbar).toContain('overflow-x-auto');
+});
+
+test('the default toolbar renders no arrow scroll buttons or overflow placeholders', () => {
+  const html = renderToStaticMarkup(<Editor />);
+  expect(html).not.toContain('Scroll toolbar left');
+  expect(html).not.toContain('Scroll toolbar right');
+  expect(html).not.toMatch(/aria-label="Scroll[^"]*"/);
+  expect(html).not.toMatch(/title="Scroll[^"]*"/);
+});
+
+test('the label provider names editors that do not pass ariaLabel', () => {
+  const html = renderToStaticMarkup(
+    <EditorLabelProvider label="Media embeds example">
+      <Editor />
+    </EditorLabelProvider>
+  );
+  expect(html).toContain('aria-label="Media embeds example"');
+  const explicit = renderToStaticMarkup(
+    <EditorLabelProvider label="Ignored">
+      <Editor ariaLabel="Explicit name" />
+    </EditorLabelProvider>
+  );
+  expect(explicit).toContain('aria-label="Explicit name"');
+});
+
+test('table hover actions prop is accepted in both states', () => {
+  const defaults = renderToStaticMarkup(<Editor />);
+  expect(defaults).toContain('data-table-label="Table"');
+  const hidden = renderToStaticMarkup(<Editor tableHoverActions={false} />);
+  expect(hidden).toContain('data-table-label="Table"');
+  const shown = renderToStaticMarkup(<Editor tableHoverActions />);
+  expect(shown).toContain('data-table-label="Table"');
 });
 
 test('a load failure prevents custom controls from mounting', () => {

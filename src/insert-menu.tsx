@@ -133,7 +133,7 @@ export function InsertMenu({ editor }: { editor: LexicalEditor }) {
         <Button
           size="sm"
           variant="ghost"
-          className="gap-1 rounded-md px-1.5 text-[0.8125rem]"
+          className="h-8 gap-1 rounded-md px-1.5 text-sm"
         >
           <Plus className="size-4" />
           {writing.insert}
@@ -148,7 +148,12 @@ export function InsertMenu({ editor }: { editor: LexicalEditor }) {
             }}
           >
             {items.map(({ id, icon: Icon, label }) => (
-              <Dropdown.Item key={id} id={id} textValue={label}>
+              <Dropdown.Item
+                key={id}
+                id={id}
+                textValue={label}
+                className="rounded-md"
+              >
                 <Icon className="size-4 text-muted" />
                 <Label>{label}</Label>
               </Dropdown.Item>

@@ -1,0 +1,14 @@
+@layer components {
+  .theme-trigger-swatch {
+    width: calc(var(--spacing) * 4.5);
+    height: calc(var(--spacing) * 4.5);
+    border-radius: calc(var(--radius) * 4);
+  }
+  .theme-trigger-chevron {
+    width: calc(var(--spacing) * 2.5);
+    height: calc(var(--spacing) * 2.5);
+  }
+  .theme-trigger[aria-expanded="true"] .theme-trigger-chevron {
+    transform: rotate(180deg);
+  }
+}

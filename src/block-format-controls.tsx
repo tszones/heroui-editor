@@ -47,7 +47,13 @@ export function AlignmentMenu({
 
   return (
     <Dropdown>
-      <Button size="sm" variant="ghost" isIconOnly aria-label={activeLabel}>
+      <Button
+        size="sm"
+        variant="ghost"
+        isIconOnly
+        aria-label={activeLabel}
+        className="size-8 min-w-8 rounded-md"
+      >
         <ActiveIcon className={iconClassName} />
       </Button>
       <Dropdown.Popover>
@@ -66,6 +72,7 @@ export function AlignmentMenu({
                 key={value}
                 id={value}
                 textValue={alignments[value]}
+                className="rounded-md"
               >
                 <Icon className="size-4 text-muted" />
                 <Label>{alignments[value]}</Label>
@@ -79,6 +86,7 @@ export function AlignmentMenu({
             key="reset"
             id="reset"
             textValue={commands.defaultAlignment}
+            className="rounded-md"
           >
             <RemoveFormatting className="size-4 text-muted" />
             <Label>{commands.defaultAlignment}</Label>
@@ -110,6 +118,7 @@ export function IndentButtons({
           variant="ghost"
           aria-label={commands.outdent}
           isDisabled={indent === 0}
+          className="size-8 min-w-8 rounded-md"
           onPress={() => outdentBlock(editor)}
         >
           <IndentDecrease className={iconClassName} />
@@ -122,6 +131,7 @@ export function IndentButtons({
           size="sm"
           variant="ghost"
           aria-label={commands.indent}
+          className="size-8 min-w-8 rounded-md"
           onPress={() => indentBlock(editor)}
         >
           <IndentIncrease className={iconClassName} />

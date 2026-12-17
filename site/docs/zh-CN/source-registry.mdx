@@ -1,0 +1,33 @@
+## 基础编辑器 \{#basic-editor}
+
+试着格式化一个词，然后打开“工具栏”查看源码。运行命令前请先[安装 `heroui-editor` 包和样式](/docs/installation)。
+
+<RegistryDemo />
+
+在应用目录中运行该命令。[shadcn CLI](https://ui.shadcn.com/docs/cli) 会使用你已有的 `components.json` 和 TypeScript 路径别名，并额外添加图标库 `lucide-react`。如果不想使用 CLI，可以手动把两个文件复制到同一目录，再执行 `bun add lucide-react`。
+
+## 渲染这些文件 \{#render-the-files}
+
+CLI 会在你配置的 `aliases.components` 下创建 `editor` 目录。如果该别名是 `@/components`，可以这样导入；其他别名请按项目实际路径调整。
+
+```tsx
+import { BasicEditor } from '@/components/editor/basic-editor';
+
+export function Note() {
+  return <BasicEditor ariaLabel="Note" />;
+}
+```
+
+`BasicEditor` 接受全部 [Editor 属性](/docs/editor)，默认关闭浮动工具栏。如果项目中已经有 `Editor`，只需要安装 `format-toolbar`，然后传入 `toolbar={<FormatToolbar />}`。每个工具栏都会读取各自编辑器的选区状态。
+
+## 做第一次修改 \{#make-your-first-change}
+
+打开 `format-toolbar.tsx`，从 `formats` 中移除 `['underline', Underline]` 条目，并删掉不再使用的图标导入。按钮会消失，但对应快捷键和已有的下划线文本仍然有效。调整数组顺序即可改变按钮顺序。
+
+工具栏通过 `useEditorMessages()` 读取翻译后的标签，通过 `useSelectionState()` 读取按下状态。请继续从 `heroui-editor/runtime` 导入命令，这样它们才能使用编辑器的 Lexical 实例。自定义控件见[工具栏](/docs/toolbar)。
+
+## 升级时不丢失修改 \{#update-without-losing-edits}
+
+更新前先提交你的文件。安装更新版本的核心包不会改动项目里的 TSX 文件。如果想审阅模板改动，可以在上面的安装命令后追加 `--diff`；使用 `--dry-run` 可以预览目标路径和依赖。确认合并需要的修改后，检查选区、撤销、重做和只读模式。
+
+[浏览注册表索引](/r/registry.json)，试用[免费模板](/blocks)，或在[示例](/examples)中打开实时演示。注册表中都是 MIT 许可文件，Blocks Pro 预览没有安装命令。

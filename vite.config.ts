@@ -1,5 +1,6 @@
-import { realpathSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, realpathSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import mdx from '@mdx-js/rollup';
@@ -12,10 +13,49 @@ import { defineConfig } from 'vite';
 
 import { agentAssets } from './site/lib/agent-assets.ts';
 import { exampleSource } from './site/lib/example-source.ts';
+import { i18nCheckPlugin } from './site/lib/i18n-check.ts';
+import { landingCodePlugin } from './site/lib/landing-code-plugin.ts';
+import { rehypeExplicitHeadingIds } from './site/lib/rehype-heading-ids.ts';
 import { searchPlugin } from './site/lib/search-plugin.ts';
+import { themeHtmlPlugin } from './site/lib/theme-html-plugin.ts';
 
 function packageRoot(): string {
   return fileURLToPath(new URL('.', import.meta.url));
+}
+
+const PRO_THEMES = ['glass', 'brutalism', 'mouve'] as const;
+
+/**
+ * `@heroui-pro/react` is an optional, license-gated site enhancement. Its npm
+ * shell installs without the CSS bundle unless a token fetched it, so require
+ * the real stylesheet entries before treating Pro themes as available.
+ */
+function heroUIProAvailable(): boolean {
+  try {
+    const require = createRequire(join(packageRoot(), 'package.json'));
+    const root = dirname(require.resolve('@heroui-pro/react/package.json'));
+    return [
+      'dist/css/index.css',
+      ...PRO_THEMES.map((theme) => `dist/css/themes/${theme}/index.css`),
+    ].every((relative) => existsSync(join(root, relative)));
+  } catch {
+    return false;
+  }
+}
+
+function optionalProAliases() {
+  if (heroUIProAvailable()) return [];
+  const root = packageRoot();
+  return [
+    {
+      find: /^@heroui-pro\/react\/css$/,
+      replacement: join(root, 'site/pro-optional.css'),
+    },
+    {
+      find: /^@heroui-pro\/react\/themes\/(?:glass|brutalism|mouve)\?inline$/,
+      replacement: join(root, 'site/lib/pro-themes-absent.ts'),
+    },
+  ];
 }
 
 /** Real `node_modules` root behind the workspace symlinks, or the local one. */
@@ -39,19 +79,26 @@ function sharedNodeModulesRoot(): string {
 export default defineConfig({
   root: 'site',
   plugins: [
+    i18nCheckPlugin(),
     agentAssets(),
     exampleSource(),
+    landingCodePlugin(),
     searchPlugin(),
+    themeHtmlPlugin(),
     {
       enforce: 'pre',
       ...mdx({
         remarkPlugins: [remarkGfm],
         rehypePlugins: [
           rehypeSlug,
+          rehypeExplicitHeadingIds,
           [
             rehypeShiki,
             {
-              themes: { light: 'github-light', dark: 'github-dark-default' },
+              themes: {
+                light: 'github-light-high-contrast',
+                dark: 'github-dark-high-contrast',
+              },
               defaultColor: false,
             },
           ],
@@ -79,6 +126,7 @@ export default defineConfig({
         find: /^heroui-editor\/(runtime|table)$/,
         replacement: join(packageRoot(), 'src/$1.ts'),
       },
+      ...optionalProAliases(),
     ],
   },
   esbuild: {

@@ -46,7 +46,7 @@ function StyleMenu({
           aria-label={color ? label : label + ': ' + value}
           size="sm"
           variant={selected ? 'secondary' : 'ghost'}
-          className="size-6 min-w-6 rounded-md"
+          className="size-8 min-w-8 rounded-md"
         >
           <Icon className="size-4" />
         </Button>
@@ -66,6 +66,7 @@ function StyleMenu({
               key={option.id || 'default'}
               id={option.id || 'default'}
               textValue={option.label}
+              className="rounded-md"
             >
               {color ? (
                 <span

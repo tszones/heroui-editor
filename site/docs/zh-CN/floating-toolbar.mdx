@@ -1,0 +1,29 @@
+## 格式化选区 \{#format-a-selection}
+
+在可编辑文档中选中文字，选区的上方会显示浮动工具栏，提供加粗、斜体、下划线、删除线、行内代码、高亮和链接操作。
+
+<Preview example="floating-toolbar" />
+
+预览自带示例文字。选中几个词即可试用浮动工具栏；使用 [`seed`](/docs/content-state) 可以提供自己的初始内容。
+
+浮动工具栏默认启用。光标折叠时不会显示，`Editor` 只读时也会隐藏。选区移出该编辑器后，工具栏会自动消失。
+
+## 添加链接 \{#apply-a-link}
+
+选中文字，点击链接操作并输入 URL。输入框聚焦期间会保留选中的范围，确认后把链接应用到该范围。你也可以直接把网址[粘贴](/docs/blocks#links)到选中的文字上。
+
+裸域名会自动补上 `https://`；相对路径和片段 URL 保持原样。链接输入框还提供移除操作。自定义控件可以使用[命令与辅助函数](/docs/commands)里的同一组辅助函数。
+
+## 关闭浮动工具栏 \{#disable-the-toolbar}
+
+<Preview example="floating-toolbar-disabled" />
+
+固定工具栏和斜杠菜单仍然可用。要同时隐藏这三个控件，请把 `toolbar`、`slashMenu` 和 `floatingToolbar` 都设为 `false`。
+
+## 自定义组合 \{#custom-composition}
+
+导出的 `FloatingToolbar` 不接受属性。请把它渲染在可编辑区域所在的同一个 Lexical 组合器内，这样它才能读取选区并派发格式命令。
+
+默认的 `Editor` 负责控制只读模式下是否挂载它；自定义组合器需要自行处理显示规则。定位方式和可用操作由组件内部决定，不能通过属性配置。
+
+自定义组合示例见[工具栏](/docs/toolbar)，不打开面板使用格式快捷键的方式见[键盘快捷键](/docs/keyboard-shortcuts)。

@@ -1,3 +1,4 @@
+import { Button, Separator, ToggleButton } from '@heroui/react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { FORMAT_TEXT_COMMAND } from 'lexical';
 import {
@@ -6,6 +7,7 @@ import {
   Highlighter,
   Italic,
   Link2,
+  MessageSquare,
   Strikethrough,
   Underline,
 } from 'lucide-react';
@@ -26,7 +28,13 @@ const formats: Array<{
   { format: 'highlight', Icon: Highlighter },
 ];
 
-export function FloatingToolbarPanel({ onLink }: { onLink: () => void }) {
+export function FloatingToolbarPanel({
+  onLink,
+  onComment,
+}: {
+  onLink: () => void;
+  onComment?: () => void;
+}) {
   const [editor] = useLexicalComposerContext();
   const { selection } = useSelectionState();
   const messages = useEditorMessages();
@@ -34,26 +42,46 @@ export function FloatingToolbarPanel({ onLink }: { onLink: () => void }) {
   return (
     <div className="flex items-center gap-0.5">
       {formats.map(({ format, Icon }) => (
-        <button
+        <ToggleButton
           key={format}
-          type="button"
+          size="sm"
+          variant="ghost"
+          isIconOnly
           aria-label={messages.formats[format]}
-          aria-pressed={selection[format]}
-          onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, format)}
-          className="inline-flex size-7 items-center justify-center rounded-md text-foreground hover:bg-default aria-pressed:bg-default"
+          isSelected={selection[format]}
+          className="size-8 min-w-8 rounded-md"
+          onPress={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, format)}
         >
-          <Icon className="size-3.5" />
-        </button>
+          <Icon className="size-4" aria-hidden="true" />
+        </ToggleButton>
       ))}
-      <span aria-hidden className="mx-1 h-4 w-px bg-separator" />
-      <button
-        type="button"
+      <Separator
+        orientation="vertical"
+        isDecorative
+        className="mx-1 h-4 self-center"
+      />
+      <Button
+        size="sm"
+        variant="ghost"
+        isIconOnly
         aria-label={messages.commands.link}
-        onClick={onLink}
-        className="inline-flex size-7 items-center justify-center rounded-md text-foreground hover:bg-default"
+        className="size-8 min-w-8 rounded-md"
+        onPress={onLink}
       >
-        <Link2 className="size-3.5" />
-      </button>
+        <Link2 className="size-4" aria-hidden="true" />
+      </Button>
+      {onComment ? (
+        <Button
+          size="sm"
+          variant="ghost"
+          isIconOnly
+          aria-label={messages.comments.add}
+          className="size-8 min-w-8 rounded-md"
+          onPress={onComment}
+        >
+          <MessageSquare className="size-4" aria-hidden="true" />
+        </Button>
+      ) : null}
     </div>
   );
 }

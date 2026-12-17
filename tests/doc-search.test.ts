@@ -90,15 +90,21 @@ describe('documentation source indexing', () => {
 
 test('opening a result navigates first, then scrolls to its rendered section', () => {
   const originalFrame = globalThis.requestAnimationFrame;
-  const originalDocument = globalThis.document;
+  const originalDocumentDescriptor = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'document'
+  );
   const actions: string[] = [];
   const frames: FrameRequestCallback[] = [];
   globalThis.requestAnimationFrame = (callback) => frames.push(callback);
-  globalThis.document = {
-    getElementById: (id: string) => ({
-      scrollIntoView: () => actions.push(`scroll:${id}`),
-    }),
-  } as Document;
+  Object.defineProperty(globalThis, 'document', {
+    configurable: true,
+    value: {
+      getElementById: (id: string) => ({
+        scrollIntoView: () => actions.push(`scroll:${id}`),
+      }),
+    },
+  });
   try {
     const href = searchDocs(index, 'mermaid')[0].href;
     navigateToDocSearchResult(href, (url) => actions.push(`navigate:${url}`));
@@ -112,6 +118,10 @@ test('opening a result navigates first, then scrolls to its rendered section', (
     expect(actions.at(-1)).toBe('navigate:/docs/installation');
   } finally {
     globalThis.requestAnimationFrame = originalFrame;
-    globalThis.document = originalDocument;
+    if (originalDocumentDescriptor) {
+      Object.defineProperty(globalThis, 'document', originalDocumentDescriptor);
+    } else {
+      Reflect.deleteProperty(globalThis, 'document');
+    }
   }
 });

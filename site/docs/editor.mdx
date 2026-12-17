@@ -3,6 +3,8 @@
 `Editor` creates a Lexical composer, an editable document surface, and the default editing
 controls. It reads colors and spacing from the host app’s HeroUI setup.
 
+Open the [Playground](/playground?preset=full) to toggle the real props live and copy the matching config JSON or minimal TSX.
+
 <Preview example="basic-editor" />
 
 ## Props
@@ -14,7 +16,11 @@ controls. It reads colors and spacing from the host app’s HeroUI setup.
 | `toolbar` | `boolean \| ReactElement` | `true` | Show the default toolbar, hide it or pass a custom element |
 | `slashMenu` | `boolean` | `true` | Enable the slash insert menu |
 | `floatingToolbar` | `boolean` | `true` | Show formatting controls for selected text |
+| `comments` | `boolean` | `false` | Offer a Comment action on the selection toolbar |
+| `commentAuthor` | `string` | `You` | Author stored on new comments |
 | `blockHandle` | `boolean` | `false` | Gutter controls to insert below and reorder the hovered block |
+| `tableHoverActions` | `boolean` | `true` | Show insert/delete row and column controls on hovered or focused editable tables |
+| `codeBlockWrap` | `boolean` | `true` | Wrap long lines inside code blocks; set `false` for single lines with horizontal scrolling |
 | `statusBar` | `boolean` | `false` | Word and character counts below the document |
 | `maxLength` | nonnegative integer | — | Show a counter and highlight excess text without truncation |
 | `mentions` | `readonly { id: string, name: string }[]` | — | People to suggest after `@` |
@@ -41,6 +47,10 @@ controls. It reads colors and spacing from the host app’s HeroUI setup.
 
 `EditorProps` is exported from `heroui-editor`. `LexicalEditor` and
 `SerializedEditorState` are also available from `heroui-editor/runtime`.
+
+When several editors appear on one page, wrap each one in `EditorLabelProvider` or pass
+`ariaLabel` so screen readers can tell the editing surfaces apart. Explicit `ariaLabel`
+props take precedence over the provider.
 
 ## Writing tools
 

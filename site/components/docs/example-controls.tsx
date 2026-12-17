@@ -4,26 +4,30 @@
 import { Button, Switch } from '@heroui/react';
 import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { useRef } from 'react';
+import { formatMessage, useMessages } from '../../i18n/provider.tsx';
 import type { PreviewOptions } from '../../lib/example-options.ts';
 
 export function ExampleActions({
   id,
+  label,
   open,
   onToggle,
   onReset,
 }: {
   id?: string;
+  label: string;
   open: boolean;
   onToggle: () => void;
   onReset: () => void;
 }) {
+  const t = useMessages();
   return (
     <div className="docs-example-actions">
       <Button
         isIconOnly
         size="sm"
         variant="ghost"
-        aria-label="Reset example"
+        aria-label={formatMessage(t.examplesUi.resetExample, { label })}
         onPress={onReset}
       >
         <RotateCcw className="size-3.5" />
@@ -34,7 +38,9 @@ export function ExampleActions({
           size="sm"
           variant="ghost"
           className="docs-example-controls-toggle"
-          aria-label={open ? 'Hide properties' : 'Show properties'}
+          aria-label={
+            open ? t.examplesUi.hideProperties : t.examplesUi.showProperties
+          }
           aria-expanded={open}
           aria-controls={id}
           onPress={onToggle}
@@ -53,6 +59,7 @@ function ResetControls({
   dirty: boolean;
   onReset: () => void;
 }) {
+  const t = useMessages();
   return (
     <div className="flex h-8 items-center">
       <Button
@@ -62,7 +69,7 @@ function ResetControls({
         isDisabled={!dirty}
         onPress={onReset}
       >
-        <RotateCcw className="size-3.5" /> Reset controls
+        <RotateCcw className="size-3.5" /> {t.examplesUi.resetControls}
       </Button>
     </div>
   );
@@ -80,7 +87,7 @@ function BooleanControl({
   return (
     <Switch className="w-full" isSelected={value} onChange={onChange}>
       <Switch.Content className="h-6 w-full justify-between">
-        <span className="font-mono text-xs leading-4 font-normal text-[var(--docs-fg-muted)]">
+        <span className="font-mono text-xs leading-4 font-normal text-muted">
           {name}
         </span>
         <Switch.Control>
@@ -114,6 +121,7 @@ export function ExampleControls({
   values: PreviewOptions;
   onChange: (values: PreviewOptions) => void;
 }) {
+  const t = useMessages();
   const panelRef = useRef<HTMLFieldSetElement>(null);
   const dirty = Object.keys(defaults).some(
     (key) => values[key] !== defaults[key]
@@ -128,7 +136,7 @@ export function ExampleControls({
     <fieldset
       id={id}
       ref={panelRef}
-      aria-label="Example properties"
+      aria-label={t.examplesUi.propertiesLabel}
       className="docs-example-panel"
       data-open={open || undefined}
       inert={!open}

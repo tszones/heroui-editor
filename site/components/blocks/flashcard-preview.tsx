@@ -2,17 +2,16 @@ import { Button } from '@heroui/react';
 import { Editor } from 'heroui-editor';
 import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
 import { useRef, useState } from 'react';
+import { useMessages } from '../../i18n/provider.tsx';
 import {
   type FlashcardEditors,
   validateFlashcard,
 } from '../../lib/flashcard.ts';
 
-const sides = [
-  { name: 'Front', text: 'What does “komorebi” mean in Japanese?' },
-  { name: 'Back', text: 'Sunlight filtering through the leaves of trees.' },
-] as const;
+const sideKeys = ['Front', 'Back'] as const;
 
 export function FlashcardPreview() {
+  const copy = useMessages().blockPreviews.flashcard;
   const [mode, setMode] = useState<'edit' | 'question' | 'answer'>('edit');
   const [missingSide, setMissingSide] = useState<string | null>(null);
   const editors = useRef<FlashcardEditors>({ Front: null, Back: null });
@@ -25,54 +24,55 @@ export function FlashcardPreview() {
   return (
     <div className="space-y-5">
       <div className={editing ? 'grid gap-4 lg:grid-cols-2' : 'space-y-3'}>
-        {sides.map(({ name, text }) => (
-          <div
-            className="min-w-0"
-            key={name}
-            hidden={mode === 'question' && name === 'Back'}
-          >
-            <p className="mb-2 text-sm font-medium">{name}</p>
-            <Editor
-              ariaLabel={name}
-              toolbar={false}
-              className="h-36"
-              placeholder={
-                name === 'Front' ? 'Write a question' : 'Write the answer'
-              }
-              readOnly={!editing}
-              onEditorReady={(editor) => {
-                editors.current[name] = editor;
-              }}
-              onChange={() => setMissingSide(null)}
-              seed={() => {
-                $getRoot()
-                  .clear()
-                  .append($createParagraphNode().append($createTextNode(text)));
-              }}
-            />
-          </div>
-        ))}
+        {sideKeys.map((key) => {
+          const side = copy.sides[key];
+          return (
+            <div
+              className="min-w-0"
+              key={key}
+              hidden={mode === 'question' && key === 'Back'}
+            >
+              <p className="mb-2 text-sm font-medium">{side.label}</p>
+              <Editor
+                ariaLabel={side.label}
+                toolbar={false}
+                className="h-36"
+                placeholder={side.placeholder}
+                readOnly={!editing}
+                onEditorReady={(editor) => {
+                  editors.current[key] = editor;
+                }}
+                onChange={() => setMissingSide(null)}
+                seed={() => {
+                  $getRoot()
+                    .clear()
+                    .append(
+                      $createParagraphNode().append($createTextNode(side.text))
+                    );
+                }}
+              />
+            </div>
+          );
+        })}
       </div>
       {missingSide ? (
         <p role="alert" className="text-sm text-danger">
-          {missingSide === 'Front'
-            ? 'Write a question before testing the card.'
-            : 'Write an answer before testing the card.'}
+          {missingSide === 'Front' ? copy.missingFront : copy.missingBack}
         </p>
       ) : null}
       <div className="flex flex-wrap justify-end gap-2">
         {editing ? (
           <Button size="sm" onPress={testCard}>
-            Test card
+            {copy.testCard}
           </Button>
         ) : (
           <Button size="sm" variant="secondary" onPress={() => setMode('edit')}>
-            Edit card
+            {copy.editCard}
           </Button>
         )}
         {mode === 'question' ? (
           <Button size="sm" onPress={() => setMode('answer')}>
-            Show answer
+            {copy.showAnswer}
           </Button>
         ) : null}
       </div>

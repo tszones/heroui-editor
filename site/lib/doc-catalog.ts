@@ -70,7 +70,7 @@ export const docCatalog = [
     group: 'Guides',
     title: 'Theming',
     description:
-      'Use HeroUI tokens for colors, dark mode, and document styling.',
+      'Use HeroUI tokens, light and dark modes, and the four site theme presets.',
   },
   {
     slug: 'extensions',
@@ -112,6 +112,20 @@ export const docCatalog = [
     title: 'Status bar',
     description:
       'Live word and character counts for the editor and custom composers.',
+  },
+  {
+    slug: 'ai-diff',
+    group: 'Components',
+    title: 'AI diff suggestions',
+    description:
+      'Review pending insert, delete and replace suggestions with Accept, Reject and Undo.',
+  },
+  {
+    slug: 'comments',
+    group: 'Components',
+    title: 'Comments',
+    description:
+      'Anchor comment threads to selected text and review them in a collapsible panel.',
   },
   {
     slug: 'commands',

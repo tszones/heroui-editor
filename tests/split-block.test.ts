@@ -4,6 +4,7 @@ import {
   $createTextNode,
   $getRoot,
   $getSelection,
+  $isElementNode,
   $isRangeSelection,
   $isTextNode,
   createEditor,
@@ -57,7 +58,7 @@ function seeded(editor: LexicalEditor, front = 'front', back = 'back') {
       const text = [front, back];
       lanes.forEach((lane, index) => {
         const paragraph = lane.getFirstChild();
-        if (paragraph && 'append' in paragraph) {
+        if ($isElementNode(paragraph)) {
           paragraph.append($createTextNode(text[index] ?? ''));
         }
       });
@@ -104,13 +105,14 @@ describe('split block structure', () => {
       { discrete: true }
     );
     expect(
-      editor.read(() =>
-        $getRoot()
-          .getFirstChild()
-          ?.getChildren()
+      editor.read(() => {
+        const block = $getRoot().getFirstChild();
+        if (!$isElementNode(block)) return undefined;
+        return block
+          .getChildren()
           .filter($isSplitLaneNode)[0]
-          ?.getChildrenSize()
-      )
+          ?.getChildrenSize();
+      })
     ).toBe(1);
   });
 });
@@ -148,7 +150,9 @@ describe('region layouts', () => {
             if (layout === 'collapsible') block.setOpen(false);
             $getRoot().append(block);
             for (const lane of $splitLanes(block)) {
-              lane.getFirstChild()?.append($createTextNode(lane.__lane));
+              const paragraph = lane.getFirstChild();
+              if ($isElementNode(paragraph))
+                paragraph.append($createTextNode(lane.__lane));
             }
           },
           { discrete: true }
@@ -207,8 +211,11 @@ describe('split block keyboard', () => {
         const block = $getRoot().getFirstChild();
         if (!$isSplitBlockNode(block)) return;
         const first = block.getChildren().filter($isSplitLaneNode)[0];
-        const text = first?.getFirstChild()?.getFirstChild();
-        if (text) {
+        const paragraph = first?.getFirstChild();
+        const text = $isElementNode(paragraph)
+          ? paragraph.getFirstChild()
+          : null;
+        if ($isTextNode(text)) {
           text.select(text.getTextContentSize(), text.getTextContentSize());
         }
         expect($moveBetweenLanes('next')).toBe(true);
@@ -227,8 +234,11 @@ describe('split block keyboard', () => {
         const block = $getRoot().getFirstChild();
         if (!$isSplitBlockNode(block)) return;
         const second = block.getChildren().filter($isSplitLaneNode)[1];
-        const text = second?.getFirstChild()?.getFirstChild();
-        text?.select(0, 0);
+        const paragraph = second?.getFirstChild();
+        const text = $isElementNode(paragraph)
+          ? paragraph.getFirstChild()
+          : null;
+        if ($isTextNode(text)) text.select(0, 0);
         expect($escapeLaneStart()).toBe(true);
       },
       { discrete: true }

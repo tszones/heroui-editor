@@ -1,0 +1,47 @@
+## 用法 \{#usage}
+
+通过 `statusBar` 在文档下方显示实时的字数和字符统计。计数会随输入更新，在只读文档中也能正常工作。
+
+<Preview example="seeded-editor" />
+
+## 字符上限 \{#character-limit}
+
+传入 `maxLength={48}` 后，即使关闭 `statusBar` 也会显示计数器。超出上限的文本仍然可以编辑。支持 CSS Custom Highlight API 的浏览器会绘制超出部分；应用可以用 `useDocumentStats` 判断是否接受提交。
+
+<Preview example="character-limit" />
+
+计数器不统计换行符，会统计空格，并在可用时通过 `Intl.Segmenter` 按字素计数；不可用时回退为 Unicode 码点。装饰节点会以文本表示计入统计。只有文本叶子节点能被绘制高亮。
+
+## 自定义组合 \{#custom-composition}
+
+`EditorStatusBar` 也可以导出给自定义 Lexical 组合器使用。它接受 `maxLength`，并且必须和文档所在的组合器共享实例。
+
+```tsx
+import { ContentEditable } from '@lexical/react/LexicalContentEditable';
+import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
+import { EditorStatusBar, herouiEditorExtension } from 'heroui-editor';
+
+export function CustomEditor() {
+  return (
+    <LexicalExtensionComposer extension={herouiEditorExtension} contentEditable={null}>
+      <ContentEditable aria-label="Document" className="min-h-48 p-4 outline-none" />
+      <EditorStatusBar />
+    </LexicalExtensionComposer>
+  );
+}
+```
+
+## 在自己的界面中读取计数 \{#read-the-counts-in-your-own-ui}
+
+如果计数要显示在界面其他位置，可以在组合器内使用 `useDocumentStats()`：
+
+```tsx
+import { useDocumentStats } from 'heroui-editor';
+
+export function WordCount() {
+  const { words, characters } = useDocumentStats();
+  return <span>{words} words, {characters} characters</span>;
+}
+```
+
+完整的自定义组合边界见[扩展](/docs/extensions)。

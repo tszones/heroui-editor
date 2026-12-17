@@ -5,25 +5,38 @@ import { Button, Drawer } from '@heroui/react';
 import { Menu } from 'lucide-react';
 import { useState } from 'react';
 
+import { useMessages } from '../../i18n/provider.tsx';
+import { HeaderLinks } from '../header-links.tsx';
+import { LanguageSwitcher } from '../language-switcher.tsx';
 import { SiteBrand } from '../site-brand.tsx';
-import { ThemeToggle } from '../theme-toggle.tsx';
+import { ThemeModeButton } from '../theme-mode-button.tsx';
+import { ThemeSwitcher } from '../theme-toggle.tsx';
 import { DocsSearch } from './search.tsx';
 import { DocsSidebar } from './sidebar.tsx';
 
-export function DocsMobileBar({ currentSlug }: { currentSlug: string }) {
+export function DocsMobileBar({
+  currentSlug,
+  currentTemplate,
+}: {
+  currentSlug?: string;
+  currentTemplate?: string;
+}) {
   const [isOpen, setOpen] = useState(false);
+  const t = useMessages();
 
   return (
     <header className="docs-mobile-bar">
       <SiteBrand />
       <div className="docs-mobile-actions">
         <DocsSearch />
+        <HeaderLinks mobile />
+
         <Drawer isOpen={isOpen} onOpenChange={setOpen}>
           <Button
             isIconOnly
             size="sm"
             variant="ghost"
-            aria-label="Open documentation menu"
+            aria-label={t.mobileBar.openMenu}
             className="docs-pill docs-icon-button"
           >
             <Menu aria-hidden="true" />
@@ -31,19 +44,23 @@ export function DocsMobileBar({ currentSlug }: { currentSlug: string }) {
           <Drawer.Backdrop className="docs-drawer-backdrop">
             <Drawer.Content placement="right">
               <Drawer.Dialog
-                aria-label="Documentation menu"
+                aria-label={t.mobileBar.menu}
                 className="docs-drawer"
               >
                 <Drawer.CloseTrigger
-                  aria-label="Close documentation menu"
+                  aria-label={t.mobileBar.closeMenu}
                   className="docs-pill docs-icon-button docs-drawer-close"
                 />
                 <DocsSidebar
                   currentSlug={currentSlug}
+                  currentTemplate={currentTemplate}
                   onNavigate={() => setOpen(false)}
                 />
                 <div className="docs-drawer-footer">
-                  <ThemeToggle className="docs-pill docs-icon-button" />
+                  <HeaderLinks mobile />
+                  <LanguageSwitcher />
+                  <ThemeModeButton />
+                  <ThemeSwitcher className="docs-drawer-theme-trigger" />
                 </div>
               </Drawer.Dialog>
             </Drawer.Content>

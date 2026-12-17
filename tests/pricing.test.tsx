@@ -29,10 +29,15 @@ test('Core stays free and Blocks Pro costs $29 once per developer', () => {
   const [core, pro] = html.split('Blocks Pro</h2>');
   expect(core).toContain('Free');
   expect(core).toContain('href="/docs/source-registry"');
+  expect(core).toContain('The npm package is not published yet');
+  expect(core).not.toContain('published on npm');
+  expect(html).not.toContain('bun add heroui-editor');
   expect(pro).toContain('12 months of updates');
   expect(pro.match(/\$\d+/g)).toEqual(['$29']);
   expect(pro).toContain('one-time payment per developer');
   expect(html).toContain('No automatic renewal');
+  expect(html).toContain('Complete result example');
+  expect(html).toContain('Sales have not opened yet');
 });
 
 test('previews have no purchase or download action', () => {
@@ -44,5 +49,7 @@ test('previews have no purchase or download action', () => {
     (match) => match[1]
   );
   for (const href of destinations)
-    expect(href).toMatch(/^\/(docs\/source-registry$|blocks\/)/);
+    expect(href).toMatch(
+      /^(?:\/(?:docs\/source-registry$|blocks\/)|https:\/\/github\.com\/tszones\/heroui-editor\/(?:issues|releases))/
+    );
 });

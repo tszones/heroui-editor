@@ -10,13 +10,31 @@
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
     "baseUrl": ".",
-    "types": ["vite/client", "node", "mdx"],
+    "types": [
+      "vite/client",
+      "node",
+      "mdx"
+    ],
     "paths": {
-      "heroui-editor": ["./src/index.ts"],
-      "heroui-editor/runtime": ["./src/runtime.ts"],
-      "heroui-editor/table": ["./src/table.ts"]
+      "heroui-editor": [
+        "./src/index.ts"
+      ],
+      "heroui-editor/runtime": [
+        "./src/runtime.ts"
+      ],
+      "heroui-editor/table": [
+        "./src/table.ts"
+      ]
     }
   },
-  "include": ["src", "site", "scripts", "vite.config.ts"],
-  "exclude": ["**/*.test.ts", "**/*.test.tsx"]
+  "include": [
+    "src",
+    "site",
+    "scripts",
+    "vite.config.ts"
+  ],
+  "exclude": [
+    "**/*.test.ts",
+    "**/*.test.tsx"
+  ]
 }

@@ -8,6 +8,7 @@ const publicFiles = new Set([
   ...exampleCatalog.map(({ id }) => id + '.tsx'),
   ...freeBlocks.map(({ id }) => id + '.tsx'),
   // Docs-only examples that don't have a gallery entry.
+  'bare-composition.tsx',
   'custom-theme.tsx',
   'floating-toolbar-disabled.tsx',
   'slash-menu-disabled.tsx',

@@ -1,24 +1,38 @@
-import { Button, Dropdown, Label, Tooltip } from '@heroui/react';
+import {
+  Button,
+  Dropdown,
+  Header,
+  Label,
+  Popover,
+  Separator,
+  Tooltip,
+} from '@heroui/react';
 import {
   $getNodeByKey,
   $isRootNode,
   type BaseSelection,
   type LexicalEditor,
 } from 'lexical';
-import { GripVertical, Plus } from 'lucide-react';
+import { GripVertical } from 'lucide-react';
+import { useState } from 'react';
+
+import {
+  type BlockActionItem,
+  blockActionGroups,
+  itemIconClassName,
+} from './block-actions.ts';
 import { insertBlockAfter } from './block-insert.ts';
 import { moveBlockBy } from './block-move.ts';
-import { supportsBlock } from './block-registry.ts';
-import { type BlockType, blockLabels } from './blocks.ts';
+import type { BlockType } from './blocks.ts';
+import { useEditorMessages } from './editor-messages.tsx';
 import { useBuiltInImage } from './image-insert.tsx';
 import { insertTable } from './table.ts';
-
-const insertableBlocks = { ...blockLabels, table: 'Table', image: 'Image' };
 
 export interface HoveredBlock {
   key: string;
   top: number;
   height: number;
+  start: number;
 }
 
 function insert(
@@ -42,51 +56,6 @@ function insert(
   });
 }
 
-function MoveHandle({
-  editor,
-  blockKey,
-  onDragStart,
-  onDragEnd,
-}: {
-  editor: LexicalEditor;
-  blockKey: string;
-  onDragStart: (key: string) => void;
-  onDragEnd: () => void;
-}) {
-  return (
-    <Tooltip delay={600}>
-      <button
-        type="button"
-        draggable
-        aria-label="Move block: drag, or press Arrow Up and Arrow Down"
-        className="inline-flex size-6 items-center justify-center rounded-md text-muted transition-colors hover:bg-default hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
-        onDragStart={(event) => {
-          event.dataTransfer.effectAllowed = 'move';
-          event.dataTransfer.setData(
-            'application/x-heroui-editor-block',
-            blockKey
-          );
-          event.dataTransfer.setData('text/plain', '');
-          onDragStart(blockKey);
-        }}
-        onDragEnd={onDragEnd}
-        onKeyDown={(event) => {
-          if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-          event.preventDefault();
-          moveBlockBy(
-            editor,
-            blockKey,
-            event.key === 'ArrowUp' ? 'up' : 'down'
-          );
-        }}
-      >
-        <GripVertical className="size-3.5" />
-      </button>
-      <Tooltip.Content>Move block</Tooltip.Content>
-    </Tooltip>
-  );
-}
-
 interface BlockGutterProps {
   editor: LexicalEditor;
   hover: HoveredBlock;
@@ -96,10 +65,68 @@ interface BlockGutterProps {
   onDragEnd: () => void;
 }
 
-/**
- * The gutter controls for one block: insert below and reorder. It is positioned
- * by the editor, which owns pointer tracking, so this component stays presentational.
- */
+function BlockActionMenuItem({ item }: { item: BlockActionItem }) {
+  const Icon = item.icon;
+  return (
+    <Dropdown.Item
+      id={item.id}
+      textValue={item.accessibleLabel}
+      aria-label={item.accessibleLabel}
+      className="px-2.5"
+    >
+      <Icon className={itemIconClassName} />
+      <Label>{item.label}</Label>
+    </Dropdown.Item>
+  );
+}
+
+function BlockActionsMenu({
+  editor,
+  hover,
+  onImage,
+  onClose,
+}: Pick<BlockGutterProps, 'editor' | 'hover' | 'onImage'> & {
+  onClose: () => void;
+}) {
+  const builtInImage = useBuiltInImage();
+  const messages = useEditorMessages();
+  const { writing } = messages;
+  const groups = blockActionGroups(builtInImage, messages);
+  return (
+    <Dropdown.Menu
+      aria-label={writing.blockActions}
+      autoFocus="first"
+      className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-1 [scrollbar-width:thin]"
+      onAction={(key) => {
+        onClose();
+        const action = String(key);
+        if (action === 'moveUp' || action === 'moveDown') {
+          moveBlockBy(editor, hover.key, action === 'moveUp' ? 'up' : 'down');
+        } else insert(editor, hover.key, action, onImage);
+      }}
+    >
+      <Dropdown.Section>
+        <Header className="px-2 pb-1 pt-1.5 text-xs font-medium text-muted">
+          {writing.move}
+        </Header>
+        {groups.move.map((item) => (
+          <BlockActionMenuItem key={item.id} item={item} />
+        ))}
+      </Dropdown.Section>
+      <Separator />
+      <Dropdown.Section>
+        <Header className="px-2 pb-1 pt-1.5 text-xs font-medium text-muted">
+          {writing.insertBelow}
+        </Header>
+        {groups.insert.map((item) => (
+          <BlockActionMenuItem key={item.id} item={item} />
+        ))}
+      </Dropdown.Section>
+    </Dropdown.Menu>
+  );
+}
+
+/** One compact overlay, shared by pointer, keyboard and touch interactions. */
 export function BlockGutter({
   editor,
   hover,
@@ -108,45 +135,67 @@ export function BlockGutter({
   onDragStart,
   onDragEnd,
 }: BlockGutterProps) {
-  const builtInImage = useBuiltInImage();
-  const blocks = Object.entries(insertableBlocks).filter(
-    ([id]) => (builtInImage || id !== 'image') && supportsBlock(editor, id)
-  );
+  const [open, setOpen] = useState(false);
+  const { writing } = useEditorMessages();
+  const changeOpen = (next: boolean) => {
+    setOpen(next);
+    onMenuOpenChange(next);
+  };
   return (
-    <div className="pointer-events-auto absolute inset-y-0 start-0 flex w-13 items-start justify-end gap-0.5 pt-1">
-      <Dropdown onOpenChange={onMenuOpenChange}>
+    <div
+      className="pointer-events-auto absolute top-0 flex w-8 justify-center"
+      style={{ insetInlineStart: hover.start }}
+      draggable
+      onDragStart={(event) => {
+        changeOpen(false);
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData(
+          'application/x-heroui-editor-block',
+          hover.key
+        );
+        event.dataTransfer.setData('text/plain', '');
+        onDragStart(hover.key);
+      }}
+      onDragEnd={onDragEnd}
+    >
+      <Popover isOpen={open} onOpenChange={changeOpen}>
         <Tooltip delay={600}>
           <Button
             isIconOnly
             size="sm"
             variant="ghost"
-            aria-label="Insert block below"
-            className="size-6 min-w-6 rounded-md text-muted hover:text-foreground"
+            aria-label={writing.blockActionsHint}
+            className="h-7 w-7 min-w-7 rounded-md text-muted hover:bg-default hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus motion-reduce:transition-none"
+            ref={(element) => {
+              element?.setAttribute('draggable', 'true');
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+              event.preventDefault();
+              moveBlockBy(
+                editor,
+                hover.key,
+                event.key === 'ArrowUp' ? 'up' : 'down'
+              );
+            }}
           >
-            <Plus className="size-3.5" />
+            <GripVertical className="size-4" />
           </Button>
-          <Tooltip.Content>Insert block below</Tooltip.Content>
+          <Tooltip.Content>{writing.blockActionsHint}</Tooltip.Content>
         </Tooltip>
-        <Dropdown.Popover>
-          <Dropdown.Menu
-            aria-label="Insert block"
-            onAction={(key) => insert(editor, hover.key, String(key), onImage)}
-          >
-            {blocks.map(([id, label]) => (
-              <Dropdown.Item key={id} id={id} textValue={label}>
-                <Label>{label}</Label>
-              </Dropdown.Item>
-            ))}
-          </Dropdown.Menu>
-        </Dropdown.Popover>
-      </Dropdown>
-
-      <MoveHandle
-        editor={editor}
-        blockKey={hover.key}
-        onDragStart={onDragStart}
-        onDragEnd={onDragEnd}
-      />
+        <Popover.Content
+          placement="bottom start"
+          maxHeight={480}
+          className="flex w-[min(16.5rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-separator bg-overlay p-0 text-overlay-foreground shadow-overlay [backdrop-filter:blur(var(--glass-blur,0px))] motion-reduce:data-[entering=true]:animate-none motion-reduce:data-[exiting=true]:animate-none"
+        >
+          <BlockActionsMenu
+            editor={editor}
+            hover={hover}
+            onImage={onImage}
+            onClose={() => changeOpen(false)}
+          />
+        </Popover.Content>
+      </Popover>
     </div>
   );
 }

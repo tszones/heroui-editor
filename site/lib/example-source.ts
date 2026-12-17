@@ -1,8 +1,7 @@
 import { readFile } from 'node:fs/promises';
-import { codeToTokens } from 'shiki';
 import type { Plugin } from 'vite';
-import type { ExampleCode } from './example-types.ts';
 import { controlledExampleVariants } from './example-variants.ts';
+import { highlightCode } from './highlight.ts';
 
 import { publicExamplePath } from './public-examples.ts';
 import { licensedSource, registrySourcePath } from './registry.ts';
@@ -22,35 +21,17 @@ export function exampleSource(): Plugin {
       const raw = await readFile(file, 'utf8');
       const code = registry ? licensedSource(raw) : raw.trimEnd();
       const controlled = controlledExampleVariants(code);
-      const initial = await highlightExample(code);
+      const initial = await highlightCode(code, 'tsx');
       if (!controlled) return `export default ${JSON.stringify(initial)};`;
       const variants = Object.fromEntries(
         await Promise.all(
           Object.entries(controlled.variants).map(async ([key, source]) => [
             key,
-            await highlightExample(source),
+            await highlightCode(source, 'tsx'),
           ])
         )
       );
       return `export default ${JSON.stringify({ ...initial, controls: controlled.controls, variants })};`;
     },
   };
-}
-
-async function highlightExample(code: string): Promise<ExampleCode> {
-  const { tokens } = await codeToTokens(code, {
-    lang: 'tsx',
-    themes: { light: 'github-light', dark: 'github-dark-default' },
-    defaultColor: false,
-  });
-  const lines = tokens.map((line, index) => ({
-    number: index + 1,
-    tokens: line.map((token) => ({
-      offset: token.offset,
-      content: token.content,
-      light: token.htmlStyle?.['--shiki-light'],
-      dark: token.htmlStyle?.['--shiki-dark'],
-    })),
-  }));
-  return { code, lines };
 }

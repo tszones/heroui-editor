@@ -36,7 +36,8 @@ export function EditorPlaceholder({
     <p
       data-editor-placeholder
       className={cn(
-        'pointer-events-none absolute inset-x-0 top-0 px-4 py-4 text-[0.9375rem] leading-7 text-muted sm:px-5',
+        'pointer-events-none absolute inset-x-0 top-0 py-4 pe-4 text-base leading-7 text-muted sm:pe-5',
+        'ps-8',
         className
       )}
     >

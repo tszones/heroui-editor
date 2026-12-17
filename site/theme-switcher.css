@@ -1,0 +1,219 @@
+/* Header controls follow the HeroUI docs dimensions. */
+@layer base {
+  :root {
+    --header-popover-shadow: var(--overlay-shadow);
+  }
+}
+
+@layer components {
+  .theme-trigger,
+  .docs-pill.theme-trigger {
+    display: inline-flex;
+    width: 44px;
+    height: calc(var(--spacing) * 7);
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border: 0;
+    border-radius: calc(var(--radius) * 4);
+    background: var(--docs-control, var(--default));
+    padding: 0 8px;
+    color: var(--muted);
+    box-shadow: none;
+  }
+  .theme-trigger:hover,
+  .theme-trigger[aria-expanded="true"],
+  .header-mode-button:hover,
+  .header-icon-link:hover {
+    background: var(--docs-control-hover, var(--surface-tertiary));
+    color: var(--foreground);
+  }
+  .theme-popover {
+    width: min(280px, calc(100vw - calc(var(--spacing) * 6)));
+    max-width: calc(100vw - calc(var(--spacing) * 6));
+    max-height: calc(100dvh - calc(var(--spacing) * 20));
+    overflow-y: auto;
+    border: 0;
+    border-radius: calc(var(--radius) * 3);
+    background: var(--docs-popover, var(--overlay));
+    color: var(--foreground);
+    box-shadow: var(--header-popover-shadow);
+  }
+  .theme-popover .theme-dialog {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 4);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: calc(var(--spacing) * 5) calc(var(--spacing) * 4)
+      calc(var(--spacing) * 4);
+    color: var(--foreground);
+    outline: none;
+  }
+  .theme-fieldset {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+  .theme-divider {
+    height: 1px;
+    flex-shrink: 0;
+    background: var(--separator);
+  }
+  .theme-guide-link {
+    display: flex;
+    min-height: calc(var(--spacing) * 9);
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--spacing) * 1.5);
+    border-radius: calc(var(--radius) * 4);
+    background: var(--docs-control, var(--default));
+    color: var(--foreground);
+    font-size: var(--text-sm, 0.875rem);
+    font-weight: 500;
+  }
+  .theme-guide-link:hover {
+    background: var(--docs-control-hover, var(--surface-tertiary));
+  }
+  .theme-vibrant {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 18px;
+    cursor: pointer;
+  }
+  .theme-vibrant input {
+    appearance: none;
+    position: relative;
+    width: calc(var(--spacing) * 8);
+    height: calc(var(--spacing) * 4);
+    flex-shrink: 0;
+    border-radius: calc(var(--radius) * 4);
+    background: var(--docs-control, var(--default));
+    cursor: pointer;
+  }
+  .theme-vibrant input::after {
+    content: "";
+    position: absolute;
+    inset: 2px auto 2px 2px;
+    width: 12px;
+    border-radius: calc(var(--radius) * 4);
+    background: var(--white);
+    box-shadow: var(--field-shadow);
+  }
+  .theme-vibrant input:checked {
+    background: var(--accent);
+  }
+  .theme-vibrant input:checked::after {
+    transform: translateX(16px);
+    background: var(--white);
+  }
+  .header-mode-button,
+  .header-icon-link {
+    display: inline-flex;
+    width: 32px;
+    height: calc(var(--spacing) * 8);
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: calc(var(--radius) * 4);
+    background: var(--docs-control, var(--default));
+    color: var(--muted);
+    padding: 0;
+  }
+  .header-mode-button {
+    width: 30px;
+    height: calc(var(--spacing) * 7);
+  }
+  .header-icon-link svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+  .header-language-trigger {
+    display: inline-flex;
+    min-width: 52px;
+    height: calc(var(--spacing) * 8);
+    flex-shrink: 0;
+    justify-content: center;
+    gap: 2px;
+    border-radius: calc(var(--radius) * 4);
+    padding: 0 calc(var(--spacing) * 3);
+    background: var(--docs-control, var(--default));
+    color: var(--muted);
+    font-size: var(--text-xs, 0.75rem);
+    box-shadow: none;
+  }
+  .header-language-trigger:hover,
+  .header-language-trigger[aria-expanded="true"] {
+    background: var(--docs-control-hover, var(--surface-tertiary));
+  }
+  .header-language-popover {
+    width: min(216px, calc(100vw - calc(var(--spacing) * 6)));
+    min-width: 0;
+    border: 0;
+    border-radius: calc(var(--radius) * 3);
+    background: var(--docs-popover, var(--overlay));
+    padding: calc(var(--spacing) * 2);
+    box-shadow: var(--header-popover-shadow);
+  }
+  .header-language-popover [role="menu"] {
+    padding: 0;
+    gap: 0;
+  }
+  .header-language-popover [role^="menuitem"] {
+    min-height: calc(var(--spacing) * 9);
+    gap: calc(var(--spacing) * 1.5);
+    border-radius: calc(var(--radius) * 1.5);
+    padding: 6px 8px;
+  }
+  .header-language-popover [data-slot="label"] {
+    font-size: var(--text-sm, 0.875rem);
+    font-weight: 400;
+  }
+  .header-language-popover [data-slot="item-indicator"] {
+    display: none;
+  }
+  .theme-trigger:focus-visible,
+  .theme-guide-link:focus-visible,
+  .theme-vibrant input:focus-visible,
+  .header-mode-button:focus-visible,
+  .header-icon-link:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .docs-mobile-actions > .header-github {
+    display: none;
+  }
+  .docs-drawer-footer .header-ai-mobile {
+    display: none;
+  }
+  .docs-drawer-footer {
+    align-items: center;
+    justify-content: flex-end;
+    gap: calc(var(--spacing) * 2);
+  }
+  @media (max-width: 767px) {
+    /* Match the official mobile top-anchored popup left edge: 20.8px at 390, 12px at 360. */
+    .theme-popover[data-placement="top"] {
+      left: max(12px, calc(100vw - 369.2px)) !important;
+    }
+  }
+  @media (max-width: 639px) {
+    .site-header-actions .header-ai-mobile {
+      display: none;
+    }
+    .site-header-actions {
+      gap: 4px;
+    }
+    .site-header-actions .header-github {
+      display: none;
+    }
+  }
+}

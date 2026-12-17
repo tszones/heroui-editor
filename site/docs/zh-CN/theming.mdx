@@ -1,0 +1,199 @@
+## 编辑器自带调色板吗？没有 \{#the-editor-has-no-palette}
+
+文档正文和控件里的每种颜色、圆角、阴影、字体和字号都解析到 HeroUI 变量。这里没有写死灰色值的 `editor.css`，因此任何官方 HeroUI Design System Web CSS 导出或 Pro 主题都可以接管编辑器与站点：
+
+```css
+/* src/styles.css */
+@import "tailwindcss";
+@import "@heroui/styles";
+/* Optional: only when using HeroUI Pro components or themes */
+/* @import "@heroui-pro/react/css"; */
+/* Official Design System / Pro theme export CSS goes here (optional) */
+```
+
+修改 `--accent` 会改变链接、选区和高亮控件；`--radius`、`--field-radius`、`--spacing`、`--font-sans`、`--font-heading`、`--font-mono`、`--text-*`、阴影和表面 token 会同时作用于站点与编辑器，无需逐组件补丁。
+
+打开 `/themes`（中文 `/zh-CN/themes`），也可从主题菜单的 **编辑主题** 进入，在浏览器中编辑浅色与深色 tokens 并实时预览整站与编辑器。页面支持导入和导出官方 Web CSS、将自定义覆盖保存在 `localStorage`（`heroui-editor-custom-theme`）、重置为官方主题，以及复制 `?custom=` 分享链接。选择官方预设会清除自定义覆盖，让预设样式正常生效。
+
+## 接入官方 Design System 导出 \{#integrate-an-official-design-system-export}
+
+开源编辑器核心只要求 Tailwind 和 `@heroui/styles`。当应用使用 HeroUI Pro 组件或 Pro 主题时，再按官方顺序加入 `@heroui-pro/react/css`，然后放导出的 CSS。本站的导出槽位是 [`site/design-system.css`](../../site/design-system.css)，最后导入，因此导出的变量和 `@layer components` 覆盖优先于站点自身组件样式。槽位留空时保持官方 HeroUI 默认主题。
+
+两种官方导出形态都支持：
+
+- **默认型导出**：选择器形如 `:root`、`.light`、`.default`、`[data-theme="light"]`、`[data-theme="default"]`、`.dark`、`[data-theme="dark"]`，可包含 `--font-heading`、`--text-*`、`@font-face` 和 `@layer components` 覆盖；使用默认 `light` / `dark` 激活。
+- **Pro 型导出**：选择器形如 `html.glass-light`、`html[data-theme="glass-light"]`、`html.glass-dark`、`html[data-theme="glass-dark"]`，包含 `--radius`、`--field-radius`、`--spacing`、颜色与状态色、阴影、`--background-gradient`、`--glass-blur` 及组件 BEM 覆盖。
+
+```css
+/* site/design-system.css — paste the Web CSS export or import an official Pro theme */
+@import "@heroui-pro/react/themes/glass";
+
+html.glass-light,
+html[data-theme="glass-light"] {
+  --radius: 1rem;
+  --field-radius: 2rem;
+  --spacing: 0.234375rem;
+}
+```
+
+### 激活契约 \{#activation-contract}
+
+主题激活始终在根 `<html>` 上，这样所有传送门——`Popover`、`Dropdown`、`Modal`、`Toast` 以及编辑器的浮动工具栏和斜杠菜单——都继承同一组变量：
+
+- 浅色：`<html data-theme="<name>-light">`
+- 深色：必须同时有 `class="dark"` 与 `data-theme="<name>-dark"`；只写 data 属性不会启用 HeroUI 深色变量。
+- 默认 HeroUI 主题：`<html class="light" data-theme="light">` 或 `<html class="dark" data-theme="dark">`。
+
+本站不把激活限制在内置预设内，任意官方导出主题名都可以通过以下方式生效：
+
+1. 修改 [`site/lib/design-system-config.ts`](../../site/lib/design-system-config.ts) 的 `DEFAULT_DESIGN_SYSTEM`。
+2. 使用查询参数预览：`/?design-system=glass` 或 `/?design-system=acme-design-system&scheme=dark`；当 `?theme=` 不是 `light` / `dark` 时也按主题名处理。
+3. 调用 `site/lib/theme-store.ts` 的 `updateTheme({ preset: 'acme-design-system' })`，或使用 `site/lib/theme.ts` 中的纯激活 helper。
+
+`site/index.html` 与 `site/public/404.html` 的内联脚本会在首次绘制前应用已保存主题、旧值（如 `glass-light`、纯 `light` / `dark`）和当前查询参数。如果官方导出带 `@font-face` 或字体变量，请随导出一起加载字体；本站只在 `site/defaults.css` 中提供 Inter 与 Geist Mono 作为低优先级回退，导出 CSS 会覆盖它们。
+
+## 本站的主题预设 \{#theme-presets-on-this-site}
+
+文档站的设计主题菜单保留 HeroUI 官方文档的 11 项配色：Default、Sky、Lavender、Mint、Netflix、Uber、Spotify、Coinbase、Airbnb、Discord 和 Rabbit，每项支持浅色与深色。捕获的 token 使用低优先级 `:where(html[data-theme="<name>-light"])` 选择器限定，官方导出 CSS 仍然可以覆盖。
+
+旧版保存的玻璃、粗野、Mouve 预设改为真正的官方 Pro 主题，而不是站点自写近似样式：
+
+| 预设 | 来源 |
+| --- | --- |
+| `default` | HeroUI v3 默认 token |
+| `glass` | 官方 `@heroui-pro/react/themes/glass`，按需加载 |
+| `brutalism` | 官方 `@heroui-pro/react/themes/brutalism`，按需加载 |
+| `mouve` | 官方 `@heroui-pro/react/themes/mouve`，按需加载 |
+
+站点在 `site/lib/pro-themes.ts` 按需加载这三份官方样式，而不是全局同时导入；否则未激活主题的全局规则（例如 Brutalism 的全局标题转换）会泄漏到默认主题。编辑器核心仍不依赖 Pro 运行时，`@heroui-pro/react` 也是可选依赖，不包含在默认安装中。需要 Pro 组件或 Pro 主题时，请按 HeroUI Pro 许可单独安装；缺少该包时，构建会把可选的 Pro 导入解析为空占位，站点保持开源的 HeroUI 默认主题。
+
+使用桌面顶栏或移动端导航抽屉选择配色；独立的外观按钮按 **跟随系统 → 深色 → 浅色** 循环。鲜明配色开关采用官方的 soft 语义色前景规则。预设、模式和开关状态以 JSON 保存在 `localStorage` 的 `heroui-editor-theme` 键中，同时兼容旧的 `light` / `dark` 字符串及 `<name>-light|dark` 值。
+
+`System` 跟随 `prefers-color-scheme` 并随系统实时更新。所有编辑器界面、菜单、斜杠菜单、浮动工具栏、表格、图片、代码块和传送门对话框都继承同一套官方 token，包括 Glass 的模糊与背景渐变。
+
+## HeroUI 如何解析主题 \{#how-heroui-resolves-the-theme}
+
+HeroUI 读取解析后的颜色模式类和 data 属性。站点始终设置 `light` 或 `dark` 类，并为具名主题使用官方 `<name>-light` / `<name>-dark` 属性：
+
+```html
+<!-- Default theme, dark appearance -->
+<html class="dark" data-theme="dark">
+
+<!-- Glass Pro theme, light appearance -->
+<html class="light glass-light" data-theme="glass-light">
+
+<!-- Any exported Pro theme, dark appearance -->
+<html class="dark acme-design-system-dark" data-theme="acme-design-system-dark">
+```
+
+`data-theme-preset`、`data-theme-mode` 和 `data-theme-resolved` 属性只镜像同一份状态，供切换器和测试使用，不替代官方激活契约。由于解析后的 `light` / `dark` 类始终存在，HeroUI 组件、Shiki 代码 token 和 Mermaid 图表无需第二份样式表即可跟随当前主题。
+
+## 在应用中启用深色模式 \{#dark-mode-in-an-app}
+
+<Preview example="custom-theme" />
+
+在任何渲染编辑器的应用里都可以使用同一约定。在容器或 `html` 上同时切换类和属性：
+
+```html
+<div class="dark" data-theme="dark">
+  <!-- Editor inherits HeroUI dark tokens -->
+</div>
+```
+
+切换上面示例中的主题，可以看到编辑器直接继承 HeroUI 颜色，而不需要修改文档内容。站点的主题切换器会把同一状态应用到整个页面，包括传送到 `document.body` 的浮层。
+
+## 编辑器使用的 token \{#tokens-the-editor-uses}
+
+| Token | 使用位置 |
+| --- | --- |
+| `--accent` | 链接、选区和高亮控件 |
+| `--foreground` / `--muted` | 正文与次要文字 |
+| `--surface` / `--surface-secondary` | 编辑器框架、工具栏、代码块、表头 |
+| `--overlay` | 菜单、斜杠菜单、浮动工具栏、对话框 |
+| `--default` / `--separator` / `--border` | 行内代码、分隔线、输入框与控件轮廓 |
+| `--radius` / `--field-radius` | 框架、控件、行内代码和块 |
+| `--spacing` | 控件尺寸、间距与文档节奏 |
+| `--surface-shadow` / `--overlay-shadow` / `--field-shadow` | 卡片、浮层和输入框阴影 |
+| `--glass-blur` / `--background-gradient` | Glass 主题的模糊与页面背景 |
+| `--font-sans` / `--font-heading` / `--font-mono` | 正文、标题、代码和元信息 |
+| `--text-*` | 正文、标题和编辑器块排版 |
+
+## 定义自己的预设 \{#defining-your-own-preset}
+
+推荐通过导出槽位接入官方 Design System 导出，或在 HeroUI 导入之后的应用样式表中定义。小范围自定义预设应限定在官方 `data-theme` 契约上，并保留解析后的 `light` / `dark` 类，让 HeroUI 基础与派生 token 继续可用：
+
+```css
+/* src/styles.css */
+@import "tailwindcss";
+@import "@heroui/styles";
+
+:where(html[data-theme="citrus-light"]) {
+  --accent: oklch(0.53 0.17 62);
+  --accent-foreground: oklch(0.99 0.01 90);
+  --background: oklch(0.975 0.012 92);
+  --surface: oklch(0.995 0.005 92);
+  --radius: 0.75rem;
+  --border: oklch(0.88 0.025 92);
+}
+
+:where(html[data-theme="citrus-dark"]) {
+  --accent: oklch(0.78 0.15 72);
+  --accent-foreground: oklch(0.18 0.03 70);
+  --background: oklch(0.16 0.015 80);
+  --surface: oklch(0.21 0.02 80);
+  --radius: 0.75rem;
+}
+```
+
+浅色使用 `class="light citrus-light"` 和 `data-theme="citrus-light"`，深色使用 `class="dark citrus-dark"` 和 `data-theme="citrus-dark"`。站点可通过配置、查询参数、存储或运行时 API 接受任意主题名；切换器以 JSON 保存预设与外观到 `heroui-editor-theme`，并兼容旧的 `light` / `dark` 字符串和 `<name>-light|dark` 值。
+
+## 主题映射 \{#the-theme-map}
+
+Lexical 通过主题对象应用类名。默认映射位于包内，只使用 Tailwind 和 HeroUI token：
+
+```ts
+export const editorTheme: EditorThemeClasses = {
+  paragraph: 'relative m-0 mb-2 last:mb-0',
+  heading: {
+    h1: 'relative mb-3 mt-6 text-3xl font-semibold [font-family:var(--font-heading,var(--font-sans))]',
+    h2: 'relative mb-2.5 mt-6 text-2xl font-semibold [font-family:var(--font-heading,var(--font-sans))]',
+  },
+  quote: 'relative my-4 border-s-2 border-separator ps-4 text-muted',
+  code: 'relative my-4 block rounded-lg border border-separator bg-surface-secondary px-4 py-3',
+};
+```
+
+自定义组合器可以定义依赖 `herouiEditorExtension` 的扩展，并提供修改后的主题映射。现成的 `Editor` 不接受 theme 或 extension 属性；请通过 HeroUI 变量和类名属性调整样式：
+
+```ts
+import { editorTheme, herouiEditorExtension } from 'heroui-editor';
+import { defineExtension } from 'lexical';
+
+export const brandEditor = defineExtension({
+  name: 'acme/editor',
+  dependencies: [herouiEditorExtension],
+  theme: {
+    ...editorTheme,
+    paragraph: 'relative m-0 mb-3 last:mb-0',
+  },
+});
+```
+
+把 `brandEditor` 传给自己的 `LexicalExtensionComposer`。组合边界见[扩展](/docs/extensions)。
+
+## 验证接入 \{#verify-the-integration}
+
+接入导出后运行：
+
+```bash
+bun run typecheck
+bun run test
+bun run build
+bun run verify:design-system
+```
+
+单元测试检查官方导入顺序、选择器契约和任意主题名激活；验证脚本在 Chrome 中打开构建后的站点，覆盖默认型导出 fixture、官方 Glass / Brutalism / Mouve 主题，断言颜色、圆角、field-radius、间距、字体、阴影、玻璃模糊、编辑器控件、移动端页面和静态 404，并把截图与报告写入 `artifacts/design-system-compat/`。
+
+## 不要这样做 \{#what-not-to-do}
+
+不要为了给编辑器设置样式再包一层设计系统，也不要在组件 CSS 里写死颜色、圆角、阴影或字体栈。如果某个控件缺失或表现不对，应该修在编辑器自己的组件或导出槽位里——否则这个项目想要消除的接缝又会重新出现。

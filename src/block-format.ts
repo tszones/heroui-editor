@@ -36,6 +36,7 @@ export function setBlockAlignment(
   editor: LexicalEditor,
   alignment: BlockAlignment | null
 ): void {
+  if (!editor.isEditable()) return;
   editor.dispatchCommand(
     FORMAT_ELEMENT_COMMAND,
     (alignment ?? '') as ElementFormatType
@@ -43,10 +44,12 @@ export function setBlockAlignment(
 }
 
 export function indentBlock(editor: LexicalEditor): void {
+  if (!editor.isEditable()) return;
   editor.dispatchCommand(INDENT_CONTENT_COMMAND, undefined);
 }
 
 export function outdentBlock(editor: LexicalEditor): void {
+  if (!editor.isEditable()) return;
   editor.dispatchCommand(OUTDENT_CONTENT_COMMAND, undefined);
 }
 

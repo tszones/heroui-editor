@@ -10,8 +10,8 @@
     text-decoration: none;
   }
   .docs-heading-copy {
-    width: 24px;
-    height: 24px;
+    width: calc(var(--spacing) * 6);
+    height: calc(var(--spacing) * 6);
     min-width: 0;
     padding: 0;
   }
@@ -27,7 +27,7 @@
   /* ---- Prose ------------------------------------------------------------ */
 
   .docs-prose {
-    font-size: 1rem;
+    font-size: var(--text-base, 1rem);
     line-height: 1.75;
     color: var(--docs-fg);
   }
@@ -39,7 +39,7 @@
   }
 
   .docs-prose :where(.not-prose):not(.not-prose *) {
-    font-size: 1rem;
+    font-size: var(--text-base, 1rem);
     line-height: 1.75rem;
   }
 
@@ -55,7 +55,8 @@
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    margin: 40px 0 16px;
+    margin: calc(var(--spacing) * 10) 0 calc(var(--spacing) * 4);
+    font-family: var(--font-heading, var(--font-sans));
     font-size: 1.25em;
     line-height: 1.4;
     font-weight: 600;
@@ -68,7 +69,8 @@
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    margin: 32px 0 8px;
+    margin: calc(var(--spacing) * 8) 0 calc(var(--spacing) * 2);
+    font-family: var(--font-heading, var(--font-sans));
     font-size: 1.125em;
     line-height: 1.45;
     font-weight: 600;
@@ -106,16 +108,21 @@
   }
 
   .docs-prose a:not(.not-prose *) {
-    color: inherit;
+    color: var(--link);
     font-weight: 500;
     text-decoration: underline;
     text-underline-offset: 4px;
     text-decoration-thickness: 1px;
-    text-decoration-color: color-mix(in oklab, currentColor 30%, transparent);
+    text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+    transition:
+      color 150ms ease,
+      text-decoration-color 200ms ease,
+      text-underline-offset 200ms ease;
   }
 
-  .docs-prose a:not(.not-prose *):hover {
+  .docs-prose a:not(.not-prose *):is(:hover, :focus-visible) {
     text-decoration-color: currentColor;
+    text-underline-offset: 5px;
   }
 
   .docs-prose strong:not(.not-prose *) {
@@ -125,19 +132,19 @@
 
   .docs-prose blockquote:not(.not-prose *) {
     margin-block: 1.5em;
-    border-inline-start: 2px solid var(--docs-divider);
+    border-inline-start: 2px solid var(--separator);
     padding-inline-start: 1em;
     color: var(--docs-fg-muted);
   }
 
   .docs-prose hr:not(.not-prose *) {
     margin-block: 3em;
-    border-color: var(--docs-divider);
+    border-color: var(--separator);
   }
 
   .docs-prose :not(pre) > code:not(.not-prose *) {
-    border-radius: 0.35em;
-    background: var(--docs-code-inline);
+    border-radius: calc(var(--radius) * 0.75);
+    background: var(--default);
     padding: 0.125em 0.3em;
     font-family: var(--font-mono);
     font-size: 0.85em;
@@ -154,22 +161,28 @@
   }
 
   .docs-prose th:not(.not-prose *) {
-    border-bottom: 1px solid
-      color-mix(in oklab, var(--foreground) 6%, transparent);
-    padding: 10px 16px 10px 0;
+    border-bottom: 1px solid var(--separator);
+    padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 4)
+      calc(var(--spacing) * 2.5) 0;
     text-align: start;
     font-weight: 500;
     color: var(--foreground);
   }
 
   .docs-prose td:not(.not-prose *) {
-    border-bottom: 1px solid
-      color-mix(in oklab, var(--foreground) 6%, transparent);
-    padding: 12px 16px 12px 0;
+    border-bottom: 1px solid var(--separator);
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4)
+      calc(var(--spacing) * 3) 0;
     vertical-align: top;
   }
 
   .docs-prose figure:not(.not-prose *) {
     margin-block: 1.25em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .docs-prose a:not(.not-prose *) {
+      transition: none;
+    }
   }
 }

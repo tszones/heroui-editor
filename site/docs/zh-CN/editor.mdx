@@ -1,0 +1,108 @@
+## 用法 \{#usage}
+
+`Editor` 会创建 Lexical 组合器、可编辑文档区域和默认编辑控件。颜色与间距读取宿主应用的 HeroUI 配置。
+
+打开 [Playground](/playground?preset=full) 可以实时切换真实属性，并复制对应的配置 JSON 或最小 TSX。
+
+<Preview example="basic-editor" />
+
+## 属性 \{#props}
+
+| 属性 | 类型 | 默认值 | 用途 |
+| --- | --- | --- | --- |
+| `className` | `string` | — | 外层框架的类名 |
+| `contentClassName` | `string` | — | 可编辑区域的类名 |
+| `toolbar` | `boolean \| ReactElement` | `true` | 显示默认工具栏、隐藏，或传入自定义元素 |
+| `slashMenu` | `boolean` | `true` | 启用斜杠插入菜单 |
+| `floatingToolbar` | `boolean` | `true` | 为选中文字显示格式控件 |
+| `comments` | `boolean` | `false` | 在选区工具栏提供“评论”操作 |
+| `commentAuthor` | `string` | `You` | 新评论保存的作者 |
+| `blockHandle` | `boolean` | `false` | 边栏控件：在下方插入、调整悬停块的顺序 |
+| `tableHoverActions` | `boolean` | `true` | 在悬停或聚焦的可编辑表格上显示插入/删除行与列控件 |
+| `codeBlockWrap` | `boolean` | `true` | 在代码块内换行长行；设为 `false` 时保持单行并可横向滚动 |
+| `statusBar` | `boolean` | `false` | 在文档下方显示字数与字符统计 |
+| `maxLength` | 非负整数 | — | 显示计数器并高亮超出内容，但不截断 |
+| `mentions` | `readonly { id: string, name: string }[]` | — | 输入 `@` 后可提及的人 |
+| `completions` | `readonly string[]` | — | 输入两个字母后建议的常用语 |
+| `emoji` | `boolean` | `true` | 搜索离线表情选择器，或输入冒号加名称 |
+| `textPatterns` | `boolean` | `false` | 高亮话题和方括号占位符 |
+| `contextMenu` | `boolean` | `false` | 右键显示块操作与移除链接 |
+| `embeds` | `boolean` | `false` | 插入媒体、识别粘贴的 URL 并按需加载预览 |
+| `equations` | `boolean` | 自动 | 允许插入 LaTeX 公式，除非宿主已注册 `formula` 节点 |
+| `extendedNodes` | `boolean` | `true` | 注册下文中描述的额外文档节点 |
+| `dictation` | `boolean` | `false` | 在插入菜单提供浏览器语音识别 |
+| `locale` | BCP 47 语言标签 | 继承 | 设置 React Aria 语言、书写方向和语音识别语言 |
+| `readOnly` | `boolean` | `false` | 禁止编辑文档 |
+| `uploadImage` | `(file: File, signal: AbortSignal) => Promise<string>` | — | 为选择、粘贴或拖入的图片返回 URL |
+| `placeholder` | `string` | 内置提示 | 文档没有文字时显示的提示 |
+| `ariaLabel` | `string` | `Document` | 可编辑区域的无障碍名称 |
+| `seed` | `() => void` | — | 在编辑器 update 中初始化空文档 |
+| `initialState` | `SerializedEditorState \| string \| null` | — | 挂载时显示的文档，存在时跳过 `seed` |
+| `nodes` | 稳定的节点数组 | — | 来自同一份包副本的额外节点 |
+| `messages` | 部分文案映射 | 英文 | 替换可见控件文字 |
+| `children` | `ReactNode` | — | 组合器内的插件 |
+| `onChange` | `(state: SerializedEditorState) => void` | — | 内容变化后的序列化状态 |
+| `onEditorReady` | `(editor: LexicalEditor) => void` | — | 编辑器挂载后接收实例 |
+
+`EditorProps` 从 `heroui-editor` 导出。`LexicalEditor` 和 `SerializedEditorState` 可以从 `heroui-editor/runtime` 获取。
+
+一个页面里有多个编辑器时，请用 `EditorLabelProvider` 包裹每个编辑器，或传入 `ariaLabel`，方便读屏软件区分。显式传入的 `ariaLabel` 优先于 Provider。
+
+## 写作工具 \{#writing-tools}
+
+在这个示例中输入 `@` 查找成员，输入 `:wave` 查找表情，输入 `rel` 查找常用语。使用方向键和 Enter 接受建议。提及会在 JSON 中保留稳定的 ID，可通过 `$getMentionId(textNode)` 读取。可见名称会保留在纯文本导出中。右键点击块可以插入、复制或删除它；按住 Shift 再右键则保留浏览器原生菜单。
+
+<Preview example="writing-tools" />
+
+启用 `dictation` 后，可以通过**插入 → 语音输入**显式开始识别。浏览器可能会把音频发送给其语音服务。请在插入前停止并检查、编辑转写文本。关闭对话框会丢弃转写并停止识别。不支持语音识别的浏览器会显示不可用提示。
+
+设置 `locale` 可以控制方向，并通过 `messages` 提供翻译后的标签。未指定的编辑器标签会保持英文。下面的示例设置了阿拉伯语区域，并翻译了计数单位。
+
+<Preview example="right-to-left" />
+
+## 存储兼容性 \{#storage-compatibility}
+
+如果宿主只能保存标准文档块和自有节点，请在挂载时设置 `extendedNodes={false}`。这样会排除突出引用、区域、公式、注音、投票、评分和媒体的注册，包括它们的 HTML 粘贴规则；文本、日期、表情、表格和宿主提供的节点仍然可用。重新打开文档时请保持一致设置。`equations` 和 `embeds` 开关只控制插入入口和预览，仍会保留节点类型注册，以便打开已保存的内容。
+
+## 图片存储 \{#image-storage}
+
+URL 插入无需额外配置。请使用不带凭据的 HTTP/HTTPS URL，或以单个斜杠开头的站内路径。本地文件需要传入 `ImageUploader`，由它校验文件、保存到应用并返回读者可访问的 URL。请把中止 signal 传给请求。编辑器只把返回的来源和替代文本保存到文档中，删除块不会删除存储里的文件。
+
+[图片示例](/docs/blocks#images)会把小型位图以 data URL 保存在内存里，文档体积会变大。这个演示的文件上限是 2 MB。
+
+## 变更与就绪回调 \{#change-and-ready-callbacks}
+
+用 `onChange` 接收序列化内容，需要执行命令或访问 Lexical 状态 API 时使用 `onEditorReady`。仅选区变化不会触发 `onChange`，应用 `initialState` 的那次挂载更新也不会触发。网络写入请在宿主中做防抖。
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor
+  onChange={(state) => console.log(state.root)}
+  onEditorReady={(editor) => editor.focus()}
+/>;
+```
+
+恢复文档方式见[内容与状态](/docs/content-state)，文档操作见[命令与辅助函数](/docs/commands)。
+
+## 组合边界 \{#composition-boundary}
+
+`Editor` 自己管理组合器，不接受自定义扩展或受控 `value`。`children` 会渲染在组合器内部，因此插件可以调用 `heroui-editor/runtime` 里的 `useLexicalComposerContext`。传入 `toolbar={false}` 隐藏工具栏，或传入 `toolbar={<FormatToolbar />}` 在组合器内渲染自己的控件。内置和自定义控件都会在只读模式加载出错时隐藏。可用的工具栏实现见[源码注册表](/docs/source-registry)。
+
+如果要自己排列导出的[工具栏](/docs/toolbar)、[斜杠菜单](/docs/slash-menu)和[浮动工具栏](/docs/floating-toolbar)，请使用 `herouiEditorExtension` 构建组合器。详见[扩展](/docs/extensions)。
+
+## 块边栏 \{#block-gutter}
+
+`blockHandle` 会在悬停块旁边显示边栏：`+` 在它下方插入新块，把手可以通过拖动或聚焦后按方向键上/下调整顺序。边栏默认关闭，因为它会为两个控件预留空间。
+
+<Preview example="block-gutter" />
+
+边栏只作用于顶层块。嵌套内容会跟随父块移动。只读模式下边栏隐藏。实时文档计数见[状态栏](/docs/status-bar)。
+
+## 只读视图 \{#read-only-views}
+
+`readOnly` 会禁止编辑，并隐藏工具栏、斜杠菜单、块边栏和图片操作。表格和图片仍然可见。可编辑区域可以用 Tab 聚焦，因此文档搜索仍然可用：聚焦视图后按 Command+F 或 Control+F。
+
+<Preview example="read-only-editor" />
+
+只读视图中的文档请通过 `seed` 或已保存状态提供，详见[内容与状态](/docs/content-state)。

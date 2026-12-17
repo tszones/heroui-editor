@@ -26,7 +26,7 @@ export function IconButton({
         aria-label={label}
         isDisabled={isDisabled}
         onPress={onPress}
-        className="size-6 min-w-6 rounded-md"
+        className="size-8 min-w-8 rounded-md"
       >
         <Icon className={iconClassName} />
       </Button>

@@ -1,17 +1,25 @@
 import { Link } from 'wouter';
+import { useMessages } from '../i18n/provider.tsx';
 import { cn } from '../lib/cn.ts';
 
 export function SiteBrand({ className }: { className?: string }) {
+  const t = useMessages();
   return (
     <Link
       href="/"
-      aria-label="HeroUI Editor home"
+      aria-label={t.brand.homeLabel}
       className={cn(
-        'inline-flex shrink-0 items-center gap-2.5 rounded-md text-[15px] tracking-tight outline-offset-4',
+        'inline-flex shrink-0 items-center gap-2.5 rounded-md text-base tracking-tight outline-offset-4',
         className
       )}
     >
-      <img src="/icon.png" width="30" height="30" alt="" className="size-7" />
+      <img
+        src="/icon.png"
+        width="30"
+        height="30"
+        alt=""
+        className="size-7 rounded-md"
+      />
       <span className="font-semibold">
         HeroUI <span className="font-normal text-muted">Editor</span>
       </span>

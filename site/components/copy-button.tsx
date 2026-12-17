@@ -1,12 +1,35 @@
 import { Button } from '@heroui/react';
 import { Check, Copy } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useMessages } from '../i18n/provider.tsx';
 import { cn } from '../lib/cn.ts';
+
+export type CopyFeedback = 'idle' | 'copied' | 'failed';
+
+export function useCopyFeedback(
+  copyValue: () => Promise<void>,
+  resetDelay = 1600
+) {
+  const [feedback, setFeedback] = useState<CopyFeedback>('idle');
+  const reset = useRef<number>(undefined);
+  const copy = async () => {
+    window.clearTimeout(reset.current);
+    try {
+      await copyValue();
+      setFeedback('copied');
+    } catch {
+      setFeedback('failed');
+    } finally {
+      reset.current = window.setTimeout(() => setFeedback('idle'), resetDelay);
+    }
+  };
+  return { feedback, setFeedback, copy };
+}
 
 export function CopyButton({
   value,
   className,
-  label = 'Copy',
+  label,
   ariaLabel,
   isIconOnly = false,
 }: {
@@ -16,33 +39,29 @@ export function CopyButton({
   ariaLabel?: string;
   isIconOnly?: boolean;
 }) {
-  const [feedback, setFeedback] = useState<'copied' | 'failed' | null>(null);
+  const t = useMessages();
+  const { feedback, copy } = useCopyFeedback(async () => {
+    await navigator.clipboard.writeText(
+      typeof value === 'function' ? await value() : value
+    );
+  });
   const copied = feedback === 'copied';
+  const resolvedLabel = label ?? t.actions.copy;
   const message = copied
-    ? 'Copied'
+    ? t.actions.copied
     : feedback === 'failed'
-      ? 'Copy failed'
-      : label;
-  const accessibleName = feedback ? message : (ariaLabel ?? label);
+      ? t.actions.copyFailed
+      : resolvedLabel;
+  const accessibleName =
+    feedback === 'idle' ? (ariaLabel ?? resolvedLabel) : message;
   return (
     <Button
       size="sm"
       variant="ghost"
       isIconOnly={isIconOnly}
-      aria-label={copied ? 'Copied to clipboard' : accessibleName}
+      aria-label={copied ? t.actions.copiedClipboard : accessibleName}
       className={cn('shrink-0 text-muted', className)}
-      onPress={async () => {
-        try {
-          await navigator.clipboard.writeText(
-            typeof value === 'function' ? await value() : value
-          );
-          setFeedback('copied');
-        } catch {
-          setFeedback('failed');
-        } finally {
-          window.setTimeout(() => setFeedback(null), 1600);
-        }
-      }}
+      onPress={copy}
     >
       {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
       {isIconOnly ? null : <span aria-live="polite">{message}</span>}

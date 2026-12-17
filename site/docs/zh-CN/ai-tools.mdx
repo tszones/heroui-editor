@@ -1,0 +1,33 @@
+## 选择要分享的内容 \{#choose-what-to-share}
+
+- [文档索引](/llms.txt)：各个指南与 API 参考
+- [源码注册表](/r/registry.json)：可编辑文件及其依赖
+- [免费示例](/examples.md)：完整的 React 组件源码
+- [全文文档](/llms-full.txt)：离线查阅
+
+`heroui-editor` npm 包尚未发布。可通过 [Playground](/playground?preset=full) 查看真实属性并复制生成的配置或 TSX，再从源码注册表或免费示例中把可编辑文件复制到你的应用。
+
+## 安装技能 \{#install-the-skill}
+
+1. 阅读 [HeroUI Editor 技能](/skills/heroui-editor/SKILL.md)。
+2. 将它保存到支持该目录的项目中的 `.agents/skills/heroui-editor/SKILL.md`。
+3. 如果你保留了编辑器的代码仓库，也可以用 skills CLI 添加其中的 `skills/heroui-editor` 目录。
+
+## 复制提示词 \{#copy-a-prompt}
+
+<AgentPrompts />
+
+## 离线查阅代码 \{#look-up-code-offline}
+
+在装有 Bun 的编辑器代码仓库中运行这些只读命令。它们只把内容输出到终端，不会安装依赖、修改应用或上传文档。没有本地仓库时，请使用上面的公开 Markdown 资源。
+
+```bash
+bun scripts/agent.ts list --json
+bun scripts/agent.ts docs editor
+bun scripts/agent.ts example sheet-editor
+bun scripts/agent.ts registry basic-editor
+bun scripts/agent.ts prompt persist
+bun scripts/agent.ts skill
+```
+
+免费示例提供完整 TSX 源码。[Blocks Pro](/pricing) 条目介绍预览和计划功能。CLI 无法访问付费源码包。

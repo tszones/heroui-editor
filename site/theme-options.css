@@ -1,0 +1,115 @@
+@import "./theme-palettes/default.css";
+@import "./theme-palettes/sky.css";
+@import "./theme-palettes/lavender.css";
+@import "./theme-palettes/mint.css";
+@import "./theme-palettes/netflix.css";
+@import "./theme-palettes/uber.css";
+@import "./theme-palettes/spotify.css";
+@import "./theme-palettes/coinbase.css";
+@import "./theme-palettes/airbnb.css";
+@import "./theme-palettes/discord.css";
+@import "./theme-palettes/rabbit.css";
+/* Eleven official palette choices; legacy selections remain in persisted state. */
+@layer components {
+  .theme-preset-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 8px;
+  }
+  .theme-swatch-option {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .theme-radio {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    opacity: 0;
+  }
+  .theme-swatch {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: calc(var(--radius) * 4);
+  }
+  .theme-swatch-option[data-selected] .theme-swatch {
+    box-shadow:
+      0 0 0 2px var(--docs-popover, var(--overlay)),
+      0 0 0 4px var(--accent);
+  }
+  .theme-swatch-option:has(.theme-radio:focus-visible) .theme-swatch {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+  }
+  .theme-swatch-label {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    color: var(--muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .theme-swatch-option[data-selected] .theme-swatch-label {
+    color: var(--foreground);
+  }
+  /* Keep the existing appearance radio primitive usable by consumers outside the popup. */
+  .theme-mode-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .theme-mode-option {
+    position: relative;
+    display: inline-flex;
+    height: 30px;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border-radius: var(--radius);
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .theme-mode-option[data-selected] {
+    background: var(--default);
+    color: var(--foreground);
+  }
+  .theme-mode-option:has(.theme-radio:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  /* This is the official Vibrant palette behavior: soft semantic text tracks its hue. */
+  html[data-vibrant-palette="true"] {
+    --accent-soft-foreground: color-mix(
+      in oklab,
+      var(--accent) 92%,
+      var(--foreground) 8%
+    );
+    --danger-soft-foreground: color-mix(
+      in oklab,
+      var(--danger) 92%,
+      var(--foreground) 8%
+    );
+    --warning-soft-foreground: color-mix(
+      in oklab,
+      var(--warning) 92%,
+      var(--foreground) 8%
+    );
+    --success-soft-foreground: color-mix(
+      in oklab,
+      var(--success) 92%,
+      var(--foreground) 8%
+    );
+  }
+}

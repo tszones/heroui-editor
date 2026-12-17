@@ -1,0 +1,100 @@
+## 获取编辑器实例 \{#get-the-editor-instance}
+
+`onEditorReady` 会接收 `Editor` 使用的 `LexicalEditor`。Lexical 组合器内的自定义控件也可以改用 `useLexicalComposerContext()`。
+
+下面的辅助函数都作用于当前选区。把焦点移到外部控件时，请保存并在之后恢复选区。
+
+## 块与行内格式 \{#blocks-and-inline-formats}
+
+<Preview example="commands" />
+
+```ts
+import { applyBlockType, toggleInlineFormat } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+
+export function formatSelection(editor: LexicalEditor): void {
+  applyBlockType(editor, 'h2');
+  toggleInlineFormat(editor, 'bold');
+}
+```
+
+| 导出 | 签名 | 行为 |
+| --- | --- | --- |
+| `applyBlockType` | `(editor, type: BlockType) => void` | 转换选中的块；列表请使用列表命令 |
+| `toggleInlineFormat` | `(editor, format: InlineFormat) => void` | 派发 `FORMAT_TEXT_COMMAND` |
+| `clearInlineFormatting` | `(editor) => void` | 重置范围或光标处的行内样式，保留链接 |
+| `insertTable` | `(editor, rows = 3, columns = 3)` | 插入带表头的表格并聚焦第一个单元格 |
+| `insertImage` | `(editor, { src, altText })` | 从可信来源插入图片 |
+| `applyTextStyle` | `(editor, patch)` | 对范围设置字体、字号、颜色或背景 |
+| `$getMentionId` | `(textNode)` | 在编辑器读取或更新中读取提及 ID 或 `null` |
+| `parseEmbed` | `(url)` | 校验服务方链接并返回规范来源或 `null` |
+| `insertHorizontalRule` | `(editor) => void` | 派发插入分隔线命令 |
+| `setBlockAlignment` | `(editor, alignment \| null) => void` | 对齐选中的块；`null` 清除对齐 |
+| `indentBlock` / `outdentBlock` | `(editor) => void` | 改变选中块的缩进级别 |
+| `setCodeLanguage` | `(editor, language \| null) => void` | 为光标所在代码块写入语言并重新分词 |
+| `openFind` | `(editor, replace = false) => void` | 打开文档搜索，可选是否显示替换行 |
+| `closeFind` | `(editor) => void` | 关闭搜索并把焦点还给文档 |
+| `importMarkdown` / `exportMarkdown` | `(editor, source)` / `(editor, options?)` | 转换整份文档；`options.pending` 可选 `final`（默认）或 `baseline` 投影 |
+| `exportText` | `(editor, options?)` | 不包含审阅元数据的最终纯文本投影 |
+| `importHtml` / `exportHtml` | `(editor, source)` / `(editor, options?)` | 使用相同待处理投影选项解析或序列化 HTML |
+| `useDocumentStats` | `() => { words, characters }` | 在组合器内读取实时计数 |
+
+块注册表提供 `BlockType` ID。`applyBlockType` 支持 `paragraph`、`h1`、`h2`、`h3`、`quote`、`pullQuote`、`code`、`bullet`、`number` 和 `check`。使用 `insertBlockAtSelection(editor, id)` 可以插入 `split`、`columns`、`card` 或 `collapsible`。`InlineFormat` 包括 `bold`、`italic`、`underline`、`strikethrough`、`code`、`highlight`、`subscript` 和 `superscript`。这两个类型以及 `blockLabels` 映射都从 `heroui-editor` 导出。
+
+`BlockAlignment` 包括 `start`、`center`、`end` 和 `justify`；`alignmentLabels` 提供工具栏标签。`codeLanguages` 列出工具栏提供的语言，`codeLanguageLabel` 把保存的值解析为显示标签。
+
+## 表格与图片 \{#tables-and-images}
+
+```ts
+import { insertImage, insertTable } from 'heroui-editor';
+
+// Use these from separate controls at the current caret.
+const addTable = () => insertTable(editor, 4, 2);
+const addLogo = () => insertImage(editor, { src: '/logo.png', altText: 'Company logo' });
+```
+
+`insertTable` 接受 1 到 100 行、1 到 20 列的整数，不合法的尺寸会抛出 `RangeError`。如果要在 Lexical update 中[初始化图片](/docs/editor)，请使用 `$createImageNode({ src, altText })`。
+
+## 链接 \{#links}
+
+```ts
+import { applyLink, normalizeUrl } from 'heroui-editor';
+
+normalizeUrl('heroui.com'); // 'https://heroui.com'
+normalizeUrl('/docs'); // '/docs'
+normalizeUrl('#details'); // '#details'
+
+applyLink(editor, 'https://heroui.com');
+applyLink(editor, null); // remove the link
+```
+
+`applyLink(editor, url, selection?)` 可以接收预先保存的 Lexical `BaseSelection`，以便控件在应用链接前恢复选区。传入 `null` 会移除链接；空 URL 或非法 URL 不会修改文档。`normalizeUrl` 会去除首尾空白，为裸域名补上 `https://`，并且只允许 `http`、`https`、`mailto`、`tel`、`sms`、以单个 `/` 开头的站内相对路径以及 `#` 锚点；对于 `javascript:`、`data:`、`vbscript:`、`file:`、`blob:`、`ftp:` 等其他协议、协议相对的 `//` 地址以及控制字符混淆，均返回空字符串。导入和导出的链接也遵循同一策略。
+
+## 历史 \{#history}
+
+撤销和重做使用 Lexical 内置命令。在组合器内，`useSelectionState()` 会返回它们当前是否可用。
+
+```ts
+import { REDO_COMMAND, UNDO_COMMAND } from 'heroui-editor/runtime';
+
+editor.dispatchCommand(UNDO_COMMAND, undefined);
+editor.dispatchCommand(REDO_COMMAND, undefined);
+```
+
+## 其他导出 \{#other-exports}
+
+| 导出 | 用途 |
+| --- | --- |
+| `herouiEditorExtension` | 自定义组合器使用的根扩展 |
+| `editorTheme` | 由 HeroUI token 构建的 Lexical 主题映射 |
+| `markdownTransformers` | 共享的输入与转换 transformer，包含清单、分隔线、表格和图片 |
+| `EditorStatusBar` | 字数和字符统计，可放在自定义组合器下方 |
+| `FindReplace` | 自行组装工具栏时使用的搜索栏 |
+| `CodeBlockControls` | 自定义组合器中代码块的语言与复制头部 |
+| `useDocumentStats` | 与状态栏相同的计数 hook，不包含界面标记 |
+| `useEditorMessages` | 自定义控件读取宿主标签 |
+| `useSelectionState` | 选区格式、块类型、链接 URL 和历史可用状态 |
+| `SelectionState` | hook 返回的 `selection` 值类型 |
+| `cn` | 合并包内的类名输入 |
+
+这些集成路径详见[扩展](/docs/extensions)、[主题](/docs/theming)、[Markdown](/docs/markdown)、[评论](/docs/comments)和[AI 差异建议](/docs/ai-diff)。

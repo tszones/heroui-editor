@@ -1,3 +1,4 @@
+import './prism-global.ts';
 import { CodeNode } from '@lexical/code';
 import { CodePrismExtension, PrismTokenizer } from '@lexical/code-prism';
 import { DOMRenderExtension, domOverride } from '@lexical/html';

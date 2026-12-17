@@ -4,32 +4,56 @@
 
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link } from 'wouter';
+import { localizedBlocks } from '../../i18n/localized-catalog.ts';
+import { formatMessage, useI18n } from '../../i18n/provider.tsx';
 import { cn } from '../../lib/cn.ts';
-
-import type { DocPage } from '../../lib/doc-pages.ts';
 import { getDocNeighbours } from '../../lib/docs.ts';
+
+type PagerPage = { slug: string; title: string };
+
+function templateNeighbours(
+  slug: string,
+  locale: ReturnType<typeof useI18n>['locale']
+): { previous?: PagerPage; next?: PagerPage } {
+  const entries = localizedBlocks(locale);
+  const index = entries.findIndex((entry) => entry.id === slug);
+  if (index === -1) return {};
+  const toPage = (entry: (typeof entries)[number]): PagerPage => ({
+    slug: entry.id,
+    title: entry.title,
+  });
+  return {
+    previous: index > 0 ? toPage(entries[index - 1]) : undefined,
+    next: index < entries.length - 1 ? toPage(entries[index + 1]) : undefined,
+  };
+}
 
 export function DocsPager({
   slug,
   compact = false,
+  template = false,
 }: {
   slug: string;
   compact?: boolean;
+  template?: boolean;
 }) {
-  const { previous, next } = getDocNeighbours(slug);
+  const { locale, t } = useI18n();
+  const { previous, next } = template
+    ? templateNeighbours(slug, locale)
+    : getDocNeighbours(slug, locale);
   if (!previous && !next) return null;
 
   return (
     <nav
-      aria-label={compact ? 'Adjacent pages' : 'Page navigation'}
+      aria-label={compact ? t.pager.compactLabel : t.pager.label}
       className={
         compact
           ? 'flex items-center gap-2'
           : 'my-10 flex items-center justify-between gap-4'
       }
     >
-      <PageLink page={previous} compact={compact} />
-      <PageLink page={next} compact={compact} isNext />
+      <PageLink page={previous} compact={compact} template={template} />
+      <PageLink page={next} compact={compact} template={template} isNext />
     </nav>
   );
 }
@@ -37,12 +61,15 @@ export function DocsPager({
 function PageLink({
   page,
   compact,
+  template,
   isNext = false,
 }: {
-  page?: DocPage;
+  page?: PagerPage;
   compact: boolean;
+  template?: boolean;
   isNext?: boolean;
 }) {
+  const { t } = useI18n();
   const Arrow = isNext ? ArrowRight : ArrowLeft;
   if (!page)
     return compact ? (
@@ -56,8 +83,10 @@ function PageLink({
 
   return (
     <Link
-      href={`/docs/${page.slug}`}
-      aria-label={`${isNext ? 'Next' : 'Previous'} page: ${page.title}`}
+      href={`${template ? '/blocks' : '/docs'}/${page.slug}`}
+      aria-label={formatMessage(isNext ? t.pager.next : t.pager.previous, {
+        title: page.title,
+      })}
       className={cn(
         'docs-pill',
         compact

@@ -28,6 +28,10 @@ export interface EditorProps {
   toolbar?: boolean | ReactElement;
   slashMenu?: boolean;
   floatingToolbar?: boolean;
+  /** Offer a Comment action on the selection toolbar. */
+  comments?: boolean;
+  /** Author stored on new comment entries. Defaults to You. */
+  commentAuthor?: string;
   /** Optional BCP 47 language tag for React Aria, text direction and dictation. */
   locale?: string;
   /** Offer browser speech recognition. Starts only after a separate user action. */
@@ -53,6 +57,10 @@ export interface EditorProps {
   equations?: boolean;
   /** Gutter controls for inserting and reordering the hovered block. */
   blockHandle?: boolean;
+  /** Compact insert/delete row and column controls on hovered or focused editable tables. */
+  tableHoverActions?: boolean;
+  /** Wrap long lines inside code blocks. Set false to keep lines on one line with horizontal scrolling. */
+  codeBlockWrap?: boolean;
   readOnly?: boolean;
   /** Enable file selection, paste and drop with application-owned storage. */
   uploadImage?: ImageUploader;

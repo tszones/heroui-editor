@@ -5,7 +5,7 @@ things listed below. Planned features are marked separately.
 
 | Status     | Feature                                                        |
 | ---------- | -------------------------------------------------------------- |
-| Works      | Editor core package on npm and [editable toolbar and editor source](/docs/source-registry) |
+| Works      | Live [Playground](/playground?preset=full), editable [toolbar and editor source](/docs/source-registry), and source examples |
 | Works      | Headings H1–H3, paragraphs, bulleted, numbered, and check lists |
 | Works      | Quotes, dividers and code blocks with Prism highlighting and copy |
 | Works      | Mermaid diagrams rendered under a `mermaid` code block        |
@@ -27,22 +27,25 @@ things listed below. Planned features are marked separately.
 | Works      | Equations, ruby annotations, document polls and star reviews |
 | Works      | On-demand YouTube, Figma and X previews |
 | Works      | Locale-aware direction and optional browser dictation |
+| Works      | Anchored comments with threads, replies, jump-to-highlight and deletion |
+| Works      | Reviewable insert/delete/replace suggestions with mock AI demo and final export |
 | Later      | Document version comparison                                    |
-| Later      | Comments with anchored ranges |
 | Later      | Collaborative editing (Yjs)                                     |
 | Not planned | A built-in theme that ignores your HeroUI tokens               |
 | Not planned | Dependency on license-gated packages                            |
 
 ## Pricing and access
 
-The [Blocks gallery](/blocks) includes free React source and simplified demos of planned
-workflows. The [pricing page](/pricing) lists the one-time price for the optional source pack. There is no
+The [Templates](/blocks) gallery includes free React source and simplified demos of planned
+workflows; [Examples](/examples) collects every live editor demo. The [pricing page](/pricing) lists the one-time price for the optional source pack. There is no
 checkout or license check in this build.
 
 ## Planned scope
 
-The [blocks guide](/docs/blocks) covers current document controls. Shared editing and
-comments still need a collaboration service.
+The [blocks guide](/docs/blocks) covers current document controls. Comments and
+suggestions stay in the document JSON; real-time shared editing and provider-backed AI
+still need external services. See [comments](/docs/comments) and
+[AI diff suggestions](/docs/ai-diff).
 
 These are planning categories, not release dates or APIs available in the current build.
 Current control behavior is documented under [Editor](/docs/editor),
@@ -62,6 +65,7 @@ bun run dev
 
 ## Contributing
 
-The MIT editor ships as the `heroui-editor` npm package with its source included.
-The editable layout, toolbar and examples are served through the source registry.
+The `heroui-editor` npm package is not published yet; the core is in private development.
+The editable layout, toolbar and examples are served through the source registry, and the
+[Playground](/playground?preset=full) documents the public props and generated snippets.
 Keep changes focused and run the package checks before sharing a patch.

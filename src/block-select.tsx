@@ -17,7 +17,7 @@ export function BlockSelect({
   editor: LexicalEditor;
   block: BlockType;
 }) {
-  const { blocks: labels } = useEditorMessages();
+  const { blocks: labels, commands } = useEditorMessages();
   const active = blockSpec(block) ?? blockSpec('paragraph');
   const ActiveBlockIcon = active?.icon ?? Pilcrow;
 
@@ -26,18 +26,18 @@ export function BlockSelect({
       <Button
         size="sm"
         variant="ghost"
-        className="gap-1.5 pe-1.5"
+        className="h-8 gap-1.5 rounded-md pe-1.5"
         isDisabled={active?.surface === 'regions'}
       >
         <ActiveBlockIcon className={iconClassName} />
-        <span className="text-[0.8125rem] font-medium">
+        <span className="text-sm font-medium">
           {labels[block] ?? active?.label}
         </span>
         <ChevronDown className="size-3.5 text-muted" />
       </Button>
       <Dropdown.Popover>
         <Dropdown.Menu
-          aria-label="Block type"
+          aria-label={commands.blockType}
           onAction={(key) => applyBlockType(editor, String(key))}
         >
           {textBlockSpecs
@@ -46,7 +46,12 @@ export function BlockSelect({
               const Icon = spec.icon;
               const label = labels[spec.id] ?? spec.label;
               return (
-                <Dropdown.Item key={spec.id} id={spec.id} textValue={label}>
+                <Dropdown.Item
+                  key={spec.id}
+                  id={spec.id}
+                  textValue={label}
+                  className="rounded-md"
+                >
                   <Icon className="size-4 text-muted" />
                   <Label>{label}</Label>
                 </Dropdown.Item>

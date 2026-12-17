@@ -5,8 +5,10 @@ import { $getRoot, createEditor } from 'lexical';
 import { codeLanguageLabel, codeLanguages } from '../src/code-block.ts';
 import { exportMarkdown } from '../src/document-io.ts';
 import { markdownTransformers } from '../src/markdown-transformers.ts';
+import { isMermaidColor } from '../src/mermaid-color.ts';
 import {
   diagramErrorMessage,
+  diagramThemeVariables,
   isMermaidLanguage,
   mermaidLanguage,
 } from '../src/mermaid-diagram.ts';
@@ -76,5 +78,40 @@ describe('Mermaid diagram errors', () => {
   test('other failures stay readable and bounded', () => {
     expect(diagramErrorMessage('')).toBe('The diagram could not be rendered.');
     expect(diagramErrorMessage(new Error('x'.repeat(500))).length).toBe(160);
+  });
+});
+
+describe('Mermaid theme colors', () => {
+  test('rejects CSS variables and color spaces Mermaid cannot parse', () => {
+    expect(isMermaidColor('var(--surface-secondary)')).toBe(false);
+    expect(isMermaidColor('lab(94.47% 0.129 -0.473)')).toBe(false);
+    expect(isMermaidColor('oklch(0.95 0.01 255)')).toBe(false);
+  });
+
+  test('accepts hex, rgb and hsl colors Mermaid can parse', () => {
+    expect(isMermaidColor(['#', 'aabbcc'].join(''))).toBe(true);
+    expect(isMermaidColor(['#', 'aabbccdd'].join(''))).toBe(true);
+    expect(isMermaidColor(['rgb', '(239, 239, 240)'].join(''))).toBe(true);
+    expect(isMermaidColor(['hsl', '(220 10% 95%)'].join(''))).toBe(true);
+  });
+
+  test('omits an unparsed edge label surface instead of leaking var()', () => {
+    expect(diagramThemeVariables('Inter', null)).toEqual({
+      fontFamily: 'Inter',
+      fontSize: '13px',
+    });
+    expect(diagramThemeVariables('Inter', 'var(--surface-secondary)')).toEqual({
+      fontFamily: 'Inter',
+      fontSize: '13px',
+    });
+  });
+
+  test('passes a resolved surface color to Mermaid', () => {
+    const resolved = ['#', 'efeff0'].join('');
+    expect(diagramThemeVariables('Inter', resolved)).toEqual({
+      fontFamily: 'Inter',
+      fontSize: '13px',
+      edgeLabelBackground: resolved,
+    });
   });
 });

@@ -3,7 +3,9 @@
 `Editor` renders `EditorToolbar` above the document by default. The toolbar contains the
 block selector, table and image controls, eight inline formats, alignment, indentation,
 undo and redo, a link editor, a divider action, and document search.
-Pressed states follow the Lexical selection. Groups wrap together when space is limited.
+Pressed states follow the Lexical selection. The toolbar stays on one row and scrolls
+horizontally; a vertical mouse wheel scrolls the row sideways, and Tab or the left and
+right arrow keys move focus between controls and keep the focused control in view.
 The link editor opens below the toolbar. **Insert** restores the saved caret after a dialog
 closes. It offers dates, emoji, equations, readings, polls and reviews. The host can also
 turn on media previews and browser dictation.
@@ -50,19 +52,21 @@ count and navigate matches; only the painted marks are missing.
 ### Code controls
 
 Inside a code block the toolbar swaps the block selector for a language menu. Every code
-block also gets a header with its language and a copy button.
+block also gets a header with its own language menu and copy button, so its language can
+be changed even when the caret is elsewhere.
 
 | Control | Command | Notes |
 | --- | --- | --- |
 | Alignment menu | `FORMAT_ELEMENT_COMMAND` | Start, center, end, justify, or clear |
 | Outdent / Indent | `OUTDENT_CONTENT_COMMAND` / `INDENT_CONTENT_COMMAND` | Outdent is disabled at indent 0 |
-| Code language | `CodeNode.setLanguage` | Only appears while the caret is inside a code block |
+| Code language | `CodeNode.setLanguage` | Available in a code block toolbar and in every code block header |
 | Find and replace | `openFind(editor, replace?)` | Matches stay within one block or line |
 
 ## Code language
 
-Click inside the code block to reveal the language menu. Choosing a grammar tokenizes the
-block immediately; **Plain text** removes highlighting and the `data-language` attribute.
+Click inside the code block to reveal the toolbar language menu, or open the language menu
+in the block header directly. Choosing a grammar tokenizes the block immediately;
+**Plain text** removes highlighting and the `data-language` attribute.
 See [code blocks](/docs/blocks#code-blocks) for the header and copy behavior.
 
 <Preview example="code-block" />

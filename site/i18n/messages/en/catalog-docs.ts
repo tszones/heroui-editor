@@ -1,0 +1,100 @@
+export const docMeta = {
+  introduction: {
+    title: 'Introduction',
+    description: 'A block editor built with Lexical, React Aria, and HeroUI.',
+  },
+  installation: {
+    title: 'Installation',
+    description:
+      'Install the core package in a React app and load the editor styles.',
+  },
+  'quick-start': {
+    title: 'Quick start',
+    description:
+      'Render an editor, add initial content, and listen for changes.',
+  },
+  'source-registry': {
+    title: 'Source registry',
+    description:
+      'Copy a working editor and toolbar into your project. Keep your changes when you update the core.',
+  },
+  'ai-tools': {
+    title: 'AI tools',
+    description:
+      'Give your coding assistant the editor documentation, a skill and working examples.',
+  },
+  blocks: {
+    title: 'Blocks and formatting',
+    description:
+      'Headings, lists, quotes, code, tables, images, dividers, links and inline formats.',
+  },
+  'content-state': {
+    title: 'Content and state',
+    description:
+      'Seed a document, save Lexical JSON, and restore a saved state.',
+  },
+  markdown: {
+    title: 'Markdown',
+    description:
+      'Input shortcuts and Markdown conversion with the editor’s transformers.',
+  },
+  theming: {
+    title: 'Theming',
+    description:
+      'Use HeroUI tokens, light and dark modes, and the four site theme presets.',
+  },
+  extensions: {
+    title: 'Extensions',
+    description:
+      'Understand the root extension and compose a custom Lexical editor.',
+  },
+  editor: {
+    title: 'Editor',
+    description:
+      'The editor component, its props, callbacks, and composition boundary.',
+  },
+  toolbar: {
+    title: 'Toolbar',
+    description:
+      'Block selection, tables, images, inline formats, history, links and dividers.',
+  },
+  'slash-menu': {
+    title: 'Slash menu',
+    description: 'Insert a block by typing / at the start of a paragraph.',
+  },
+  'floating-toolbar': {
+    title: 'Floating toolbar',
+    description:
+      'Format selected text and apply links from the selection toolbar.',
+  },
+  'status-bar': {
+    title: 'Status bar',
+    description:
+      'Live word and character counts for the editor and custom composers.',
+  },
+  'ai-diff': {
+    title: 'AI diff suggestions',
+    description:
+      'Review pending insert, delete and replace suggestions with Accept, Reject and Undo.',
+  },
+  comments: {
+    title: 'Comments',
+    description:
+      'Anchor comment threads to selected text and review them in a collapsible panel.',
+  },
+  commands: {
+    title: 'Commands and helpers',
+    description:
+      'Format blocks and text, insert tables, images and dividers, and manage links.',
+  },
+  'keyboard-shortcuts': {
+    title: 'Keyboard shortcuts',
+    description:
+      'Inline formatting keys, insert-menu controls, and Markdown triggers.',
+  },
+  roadmap: {
+    title: 'Roadmap',
+    description:
+      'Current capabilities, planned blocks, and the project’s scope.',
+  },
+};

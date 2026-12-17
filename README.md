@@ -1,23 +1,25 @@
 # heroui-editor
 
-A React block editor for [HeroUI](https://heroui.com). Install the core package
-with `bun add heroui-editor`, or copy the editor layout and toolbar into your app
-and edit those files in your repo. The core handles document formats, selection,
+A React block editor for [HeroUI](https://heroui.com). The `heroui-editor` npm
+package is not published yet; the core is in private development. Copy the
+editable toolbar and layout from the source registry, or use the live Playground
+to toggle real props and copy the matching config JSON or TSX. The core handles document formats, selection,
 history and keyboard shortcuts. Source and issues live at
 [tszones/heroui-editor](https://github.com/tszones/heroui-editor).
 
-The MIT-licensed core is published on npm with its source included. The site also
-ships MIT source for the basic editor, toolbar and free blocks through a shadcn
-registry.
+The site ships MIT source for the basic editor, toolbar and free templates
+through a shadcn registry. The Playground at `/playground` (and
+`/zh-CN/playground`) documents every real public prop and marks source-level and
+unimplemented features explicitly.
 
 ## Features
 
-- Headings H1–H3, paragraphs, bulleted, numbered, and check lists, quotes, dividers
+- Headings H1–H3, paragraphs, bulleted, numbered, and check lists with real HeroUI Checkbox markers, quotes, dividers
 - Code blocks with Prism syntax highlighting, a language menu and a copy button in the
-  block header; plain text blocks stay unhighlighted
+  block header; `codeBlockWrap` (default `true`) toggles wrapped lines vs. horizontal scrolling
 - Mermaid code blocks render the diagram under the editable source, with parse errors
   reported inline and the library loaded on demand
-- Tables with editable cells, header rows, row and column actions, and Tab navigation
+- Tables with editable cells, header rows, row and column actions, Tab navigation, compact hover/focus row and column controls (`tableHoverActions`), and an AlertDialog confirmation before deleting a column
 - Image blocks with alt text, URL insertion and an optional application upload handler
 - Bold, italic, underline, strikethrough, inline code, highlight, subscript and superscript
 - Font family, size, text color and highlight color with theme defaults
@@ -32,33 +34,56 @@ registry.
 - Markdown shortcuts and paste at the cursor, plus Markdown and HTML import/export
 - Word and character counts, optional overflow highlighting and a block context menu
 - Find and replace across inline formats, tables and code, as one undo step
+- Anchored comment threads with a selection action, replies, jump-to-thread and a collapsible panel
+- Reviewable insert/delete/replace suggestions (text, paragraphs, headings, lists) with Accept/Reject, Accept all / Reject all, Undo and a mock AI demo
 - Undo and redo, read-only mode, seeded documents
 - HeroUI formatting toolbar, slash insert menu, and floating selection toolbar
-- Light and dark themes driven by HeroUI tokens
+- Light, dark, and system modes, eleven HeroUI docs palettes, a persistent Vibrant palette option, and compatibility with saved Glass, Brutalism, and Mouve themes
+- In-browser Design System editor at `/themes` (and `/zh-CN/themes`) for Light/Dark tokens, official Web CSS import/export, local persistence, reset, and `?custom=` share links
 
 For the full comparison with shadcn-editor's 60 examples, see [PARITY.md](PARITY.md).
-Shared editing, comments, AI and chat remain outside this build.
+Real-time collaboration, provider-backed AI calls and chat remain outside this build.
+
+## Site localization
+
+The public docs site supports English (default, unprefixed URLs) and Simplified
+Chinese (`/zh-CN`). UI copy lives in `site/i18n/messages/{en,zh-CN}`, guides
+have matching `site/docs/zh-CN/*.mdx` files, and the language switcher keeps the
+current path, query and hash while persisting the choice. See
+[site/i18n/README.md](site/i18n/README.md) for the architecture, key parity
+checks and the workflow for adding another locale.
 
 ## Installation
 
 Use React 19, Tailwind CSS v4 and HeroUI v3 (`@heroui/react` and `@heroui/styles`).
-Install the package in your app:
-
-```bash
-bun add heroui-editor
-```
-
-The package contains compiled ESM, TypeScript declarations, its MIT-licensed `src/`
-source and a Tailwind entry. For local development, run `bun install` and `bun run dev`
-from this directory to start the docs site.
+The `heroui-editor` npm package is **not published yet**, so there is no public
+package installation command today. See [installation status](site/docs/installation.mdx)
+and [pricing](site/pages/pricing.tsx) for the current state. The planned package
+contains compiled ESM, TypeScript declarations, its MIT-licensed `src/` source and
+a Tailwind entry. For local development, run `bun install` and `bun run dev` from
+this directory to start the docs site.
 
 Load these imports in order. The last one scans the compiled editor classes.
 
 ```css
 @import "tailwindcss";
 @import "@heroui/styles";
+/* Optional: only when using HeroUI Pro components or themes */
+/* @import "@heroui-pro/react/css"; */
+/* Official Design System / Pro theme export CSS goes here (optional) */
 @import "heroui-editor/styles.css";
 ```
+
+The editor core only requires the open source `@heroui/react` and `@heroui/styles` packages.
+`@heroui-pro/react` is an optional enhancement and is not installed by default; install it
+separately with a HeroUI Pro license only when using Pro components or Pro themes. Without
+it, `bun install`, typecheck, build and the site work with OSS dependencies alone: the Vite
+config resolves the optional Pro CSS/themes to empty placeholders and the site keeps the
+open-source HeroUI default theme. The editor follows any official HeroUI Design System Web
+CSS export. Paste the export after the official imports or into
+[`site/design-system.css`](site/design-system.css), then activate names on `<html>` with the
+resolved `light`/`dark` class and `data-theme="<name>-light|dark"`. See
+[theming](site/docs/theming.mdx).
 
 ```tsx
 import { Editor } from 'heroui-editor';
@@ -101,21 +126,69 @@ merging them. See [the source guide](site/docs/source-registry.mdx) for examples
 Try `@Mi`, `:wave`, `rel` or `/equation`. The limit highlights excess text without
 truncating it. Media previews need a separate click. Set `dictation` to offer browser
 speech recognition with a start button and transcript review. Supply `locale` for text
-direction and `messages` for translated labels.
+direction and `messages` for translated labels. Message groups cover the writing
+controls, image and table dialogs, find/replace, more formats, outline, code controls,
+comment actions, block gutter, floating toolbar and accessible table region, so both
+visible copy and aria names can be localized (omitted keys keep English defaults).
 
 Use `extendedNodes={false}` if your storage schema cannot accept the additional document
 nodes. See the [Editor props](site/docs/editor.mdx) before enabling them for existing data.
 
+## Custom composition
+
+`Editor` mounts `ChecklistCheckboxLayer` automatically. When you build your own layout with
+`LexicalExtensionComposer`, render it inside the `relative` container around
+`ContentEditable` so check lists paint real HeroUI `Checkbox` markers:
+
+```tsx
+import { ContentEditable } from '@lexical/react/LexicalContentEditable';
+import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
+import { ChecklistCheckboxLayer, herouiEditorExtension } from 'heroui-editor';
+
+export function CustomEditor() {
+  return (
+    <LexicalExtensionComposer extension={herouiEditorExtension} contentEditable={null}>
+      <div className="relative">
+        <ContentEditable aria-label="Document" className="min-h-48 p-4 outline-none" />
+        <ChecklistCheckboxLayer />
+      </div>
+    </LexicalExtensionComposer>
+  );
+}
+```
+
+If you omit the layer, check lists keep a visible tokenized CSS fallback marker with the
+same click, keyboard, touch and read-only behavior, so legacy compositions never render
+an invisible checkbox. Adding the layer marks the list items and hides that fallback, so
+both visuals never appear together. See [extensions](/docs/extensions) for the complete
+custom-composition example and the bare fallback demo.
+
+## Code blocks
+
+Code blocks wrap long lines by default and can scroll horizontally when you set
+`codeBlockWrap={false}`. The language menu, Prism highlighting and copy button work in
+both modes.
+
 ## Tables and images
 
 Type `/table` on a new line or use the toolbar to choose a table size. Inside a cell,
-**Table actions** changes the grid and header rows. Type `/image` to insert a URL and
+**Table actions** changes the grid and header rows. Hover or focus a cell for compact
+row and column buttons at the table edge; set `tableHoverActions={false}` to hide them
+while keeping Table actions available. Deleting a column from the hover controls asks for
+confirmation in an AlertDialog, and the delete-column control is disabled when only one
+column remains. Type `/image` to insert a URL and
 alt text. Applications can supply `uploadImage(file, signal)` to enable file selection,
 paste and drop for a single image. Return a durable URL and respect the abort signal.
 The landing editor and image example read small local files as data URLs for the demo.
 
 Use Lexical JSON to save a document. HTML supports tables and images, and Markdown
-handles pipe tables with a header row and standalone images. The blocks guide has
+handles pipe tables with a header row and standalone images; imported tables larger than
+the interactive 100-row by 20-column limit are rejected before nodes are built. Links
+accept only http(s), mailto, tel, sms and site-relative `/` or `#` destinations: unsafe
+schemes are rejected on input, removed from imported content and stripped on export.
+Programmatic writes such as `importMarkdown`, `importHtml`, `proposeDiff`, `proposeEdits`
+and comment CRUD commit before returning, so reading or exporting in the same tick sees
+the updated state. The blocks guide has
 [table and image demos](site/docs/blocks.mdx).
 
 ## Run the site
@@ -129,9 +202,24 @@ bun run build
 bun run test:install  # separate temporary React app, requires network access
 ```
 
-The install check builds the release package, installs it outside this repository,
-uses the shadcn CLI against a loopback registry, edits the toolbar, checks the diff
-and runs strict TypeScript and a production build. The regular tests stay offline.
+`typecheck` checks the site and server plus `tsconfig.test.json` (the `tests/` and
+`site/` test files). `test` runs both `./tests` and `./site` so moved site-library tests
+are still discovered. The install check builds the release package, installs it outside
+this repository, uses the shadcn CLI against a loopback registry, edits the toolbar,
+checks the diff and runs strict TypeScript and a production build. The regular tests
+stay offline.
+
+Release and browser gates stay explicit in the root Harness:
+
+```bash
+bun run harness:verify -- --release  # runs heroui-editor test:install (network required)
+bun run harness:verify -- --e2e      # runs heroui-editor test:e2e against a running site
+```
+
+`test:e2e` expects the local site at the URL documented in the script (`verify-comments-diff.mjs`),
+while `test:e2e:account` remains a manual Worker account flow documented below. Playwright is
+declared as a package devDependency; set `PLAYWRIGHT_MODULE` only to override it in a custom
+environment.
 
 ### Package release checks
 
@@ -149,11 +237,17 @@ Confirm the release version and package name before publishing.
 
 ## Documentation
 
-The site includes a live editor, feature examples at `/examples`, complete layouts at
-`/blocks`, pricing at `/pricing` and the documentation. The docs
+The site includes a live editor and capability Playground at `/playground`,
+feature examples at `/examples`, templates at `/blocks`, pricing at `/pricing`,
+the Design System editor at `/themes`, and the documentation. Templates share the
+documentation shell and sidebar group; Examples stays a full-width gallery. At the top
+of the docs sidebar, a compact section menu switches between Documentation and the
+full-width Examples gallery; the Browse group keeps Playground, Pricing and AI tools,
+and Templates remains a separate sidebar group. The docs
 adapt the [official HeroUI v3 docs source](https://github.com/heroui-inc/heroui/tree/v3/apps/docs/src):
 its fluid sidebar/article/contents grid, typography, theme tokens, rounded controls,
-demo frames, and code panels. Text uses Inter and code uses Geist Mono. The sidebar
+demo frames, and code panels. The site header, docs controls, and mobile drawer expose
+a persistent theme switcher (see `site/docs/theming.mdx`). Text uses Inter and code uses Geist Mono. The sidebar
 appears from tablet width; below the desktop contents breakpoint, a sticky page-contents
 bar replaces the right column. Mobile navigation uses an accessible HeroUI drawer.
 Source revision, modifications, and Apache-2.0 attribution are recorded in
@@ -165,12 +259,21 @@ The documentation starts at
 | --- | --- |
 | Getting started | Introduction, installation, quick start, source registry, AI tools |
 | Guides | Blocks and formatting, content and state, Markdown, theming, extensions |
-| Components | Editor, toolbar, slash menu, floating toolbar, status bar |
+| Components | Editor, toolbar, slash menu, floating toolbar, status bar, AI diff suggestions, comments |
 | Reference | Commands and helpers, keyboard shortcuts |
 | Project | Roadmap |
 
 [The page catalog](site/lib/doc-catalog.ts) owns metadata and reading order.
-[Page components](site/lib/doc-pages.ts) pair those entries with MDX and icons.
+[Page metadata](site/lib/doc-pages.ts) pairs those entries with icons without importing
+MDX. The documentation shell and page title render immediately;
+[the body renderer](site/components/docs/content.tsx) loads the
+[localized MDX registry](site/lib/doc-content.ts) on first entry into docs. Loading
+feedback is the shared HeroUI Spinner with a polite screen-reader label, revealed
+after 250ms without layout shift and respecting reduced motion; a failed body load
+keeps navigation available with a reload action. The search button stays available
+while its dialog, search primitives and full-text index load only when opened.
+The site imports the lightweight editor messages provider directly; editor runtime
+modules load with the demo or document that needs them, not the locale context.
 [The route helper](site/lib/docs.ts)
 provides route lookup and page neighbours. Search ranks page titles, descriptions,
 section headings, feature names and MDX text. The [search plugin](site/lib/search-plugin.ts)
@@ -178,11 +281,12 @@ reads the catalog’s MDX files at build time and provides searchable sections t
 virtual module, keeping raw MDX imports out of the browser’s search initialization.
 Documentation edits refresh that index during development. Enter opens the first result
 at the matching section when available. Escape dismisses the dialog.
-The table of contents follows rendered headings. The title row provides page copying
-and adjacent-page navigation.
+The table of contents follows rendered headings. The title row's Copy page menu copies
+the page as Markdown, opens the raw Markdown, and opens the public page in ChatGPT or
+Claude; adjacent-page navigation sits beside it.
 
 To add a page, add its metadata to the catalog, create its MDX file in `site/docs/` and register it in
-`site/lib/doc-pages.ts`. Use second-level headings for major topics and third-level headings
+`site/lib/doc-content.ts`. Use second-level headings for major topics and third-level headings
 for subsections. Functional guides and component pages include runnable examples using
 `<Preview example="slash-menu" />`; `Callout` is available for contextual notes. Keep quick
 start focused on the first integration; put prop details in the component reference and
@@ -210,19 +314,23 @@ registry-only files are separate from the single-file gallery. In particular,
 `example basic-editor` shows `<Editor />`, while `registry basic-editor` includes
 both editable files. The registry accepts explicit paths and appends the MIT notice.
 
-### Blocks and pricing
+### Templates and pricing
 
-Use [the block catalog](site/lib/block-catalog.ts) for both the gallery and pricing.
+Use [the block catalog](site/lib/block-catalog.ts) for the Templates index, sidebar and pricing.
+The `/blocks` index and `/blocks/:slug` details render inside the shared documentation shell, and the sidebar
+generates its single-column Templates group from the catalog: free items carry no badge, while Pro
+previews carry one compact `Pro` mark with preview/not-yet-on-sale copy. Template bodies and demos
+load in a deferred `block-stage` chunk so the shell and title stay stable.
 Free compositions live in `site/examples/` and include their copyable React source.
-The build embeds the source of registered examples, free blocks and explicitly listed
+The build embeds the source of registered examples, free templates and explicitly listed
 docs-only variants. Register new public examples before using them. Unlisted TSX files
 in that directory fail the build.
 
 Pro previews in `site/components/blocks/` are deliberately small public demos. Everything
 in this package, including those demos, can be exported with the repository. Keep private
 source packs and release archives outside this tree and the site's import graph.
-Both development and production builds show the one-time price. No purchases, license checks or
-Pro downloads are available. The editor API and stored documents have no plan dependency.
+Both development and production builds show the one-time price. Checkout remains disabled
+until the owner enables it. The editor API and stored documents have no plan dependency.
 
 ### AI tools
 
@@ -232,22 +340,30 @@ Use `bun scripts/agent.ts registry basic-editor` to inspect the installable JSON
 Review [the skill](skills/heroui-editor/SKILL.md) before installing it.
 
 Vite generates `/llms.txt`, `/llms-full.txt`, Markdown pages, a sitemap and skill discovery
-from the same catalogs. The page copy action reads static Markdown. Add a plain Markdown
+from the same catalogs. Copy page and View as Markdown read the static Markdown files;
+the ChatGPT and Claude links encode the public page URL. Add a plain Markdown
 representation for each new MDX component in [agent-content.ts](site/lib/agent-content.ts).
 Only registered public examples can appear in the CLI and generated documents.
 Each browser route advertises its Markdown counterpart and site index through HTTP Link
-headers. Keep [the static routes](site/lib/markdown-routes.ts) in sync with [the router](site/app.tsx)
+headers. Markdown, text, JSON and XML assets share one extension-wide rule per type
+(`/*.md`, `/*.txt`, `/*.json`, `/*.xml`) for `Content-Type` and `nosniff`; Cloudflare Workers
+Static Assets allows at most 100 top-level `_headers` rules, and the generator fails the build
+above that ceiling. Keep [the static routes](site/lib/markdown-routes.ts) in sync with [the router](site/app.tsx)
 so direct navigation works and missing documents return HTTP 404.
 
 ### Brand assets
 
 The shared brand mark and browser icons live in `site/public/`: `icon.png` (256px),
-`icon-192.png`, `apple-touch-icon.png` (full-bleed square), and `favicon.ico`
-(16–128px). All four are the same artwork scaled down, so replace the set together.
-`og-image.png` is the 1200×630 social card built from the same mark.
+`icon-192.png` (192px), `apple-touch-icon.png` (180px full-bleed square),
+`favicon.ico` (16/32/48/64/128px), and `og-image.png` (1200×630 social card).
+All of them use the same panda artwork, so replace the set together.
 
-The mark is original artwork for this project: three rounded text bars and a block
-cursor on a `#1a1b1f` rounded tile. It does not reuse a third-party icon pack.
+The mark is derived from the Thiings icon `panda.png` ("Panda", Animals). The source
+PNG is cropped to its alpha bounds and centred on a `#1a1b1f` tile with 22/256 content
+padding; the browser icons use the same rounded tile with transparent corners, while
+`apple-touch-icon.png` is a full-bleed square. Thiings icons are free for personal use;
+commercial use requires a Thiings lifetime license, which the project owner holds. The
+source library is not redistributed. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 The package API lives in [`src/index.ts`](src/index.ts); the site’s component and helper
 reference pages describe it. Check claims against source and keep planned work on the
@@ -255,8 +371,10 @@ roadmap.
 
 ## Design constraints
 
-- **Open-source dependencies only.** `@heroui/react` and `@heroui/styles` are Apache-2.0.
-  Nothing here may depend on a license-gated package.
+- **Open-source runtime dependencies.** `@heroui/react` and `@heroui/styles` are Apache-2.0.
+  The editor and default install depend only on open-source packages. HeroUI Pro is an
+  optional, license-gated integration that must never be required for install, typecheck,
+  build or tests.
 - **No second design system.** If a control is missing, it gets built here with HeroUI
   primitives, not swapped for another library's version.
 - **Extensions over plugins.** Blocks, input rules, and commands are Lexical extensions
@@ -305,6 +423,6 @@ The built site includes these notices, the MIT/Apache license texts, the Inter a
 Geist Mono font licenses, and Vite’s generated `dependencies.md` under `/licenses/`,
 linked from the landing-page and documentation footers. Build minification retains copyright and modification comments in JS/CSS.
 
-The MIT core is published on npm with its source included. Opening a public Git
-repository remains a separate decision. The project is not affiliated with or
+The `heroui-editor` npm package is not published yet. The source and issues live at
+[tszones/heroui-editor](https://github.com/tszones/heroui-editor). The project is not affiliated with or
 endorsed by HeroUI Inc.

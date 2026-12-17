@@ -1,5 +1,5 @@
+import snippets from 'virtual:landing-code';
 import {
-  ArrowUpRight,
   Blocks,
   Code2,
   Keyboard,
@@ -9,164 +9,123 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'wouter';
+import { useMessages } from '../i18n/provider.tsx';
+import { HighlightedCode } from './docs/highlighted-code.tsx';
 
 const snippetClass =
-  'overflow-x-auto whitespace-pre font-mono text-[11px] leading-5 text-muted';
+  'landing-snippet overflow-x-auto whitespace-pre font-mono text-xs leading-6 text-muted';
 
-const features: {
-  icon: typeof Blocks;
-  title: string;
-  body: string;
-  href: string;
-  preview: ReactNode;
-}[] = [
-  {
-    icon: Blocks,
-    title: 'A document made of blocks',
-    body: 'Headings, lists, checklists, quotes, code, and dividers. A home for more than plain text.',
-    href: '/docs/blocks',
-    preview: (
-      <div className="space-y-2.5">
-        <div className="grid grid-cols-[1.4fr_0.8fr] overflow-hidden rounded-lg border border-separator text-[11px]">
-          <span className="border-e border-b border-separator bg-surface px-2 py-1.5 font-medium">
-            Task
-          </span>
-          <span className="border-b border-separator bg-surface px-2 py-1.5 font-medium">
-            Owner
-          </span>
-          <span className="border-e border-separator px-2 py-1.5">
-            Mobile layout
-          </span>
-          <span className="px-2 py-1.5 text-muted">Leo</span>
-        </div>
-        <div className="flex items-center gap-2 text-[11px] text-muted">
-          <span className="grid size-3.5 place-items-center rounded border border-accent bg-accent text-[9px] text-accent-foreground">
-            ✓
-          </span>
-          Check the shortcuts
-        </div>
+type FeatureSnippet = keyof typeof snippets;
+
+function Snippet({ id }: { id: FeatureSnippet }) {
+  return (
+    <HighlightedCode
+      lines={snippets[id].lines}
+      className={snippetClass}
+      tabIndex={0}
+    />
+  );
+}
+
+const featureIcons: Record<string, typeof Blocks> = {
+  blocks: Blocks,
+  keyboard: Keyboard,
+  controls: MousePointer2,
+  theme: Palette,
+  portable: Code2,
+  extend: TextCursorInput,
+};
+
+function BlocksPreview({
+  labels,
+}: {
+  labels: ReturnType<typeof useMessages>['features']['preview'];
+}) {
+  return (
+    <div className="space-y-2.5">
+      <div className="grid grid-cols-[1.4fr_0.8fr] overflow-hidden rounded-lg border border-separator text-xs">
+        <span className="border-e border-b border-separator bg-surface px-2 py-1.5 font-medium">
+          {labels.task}
+        </span>
+        <span className="border-b border-separator bg-surface px-2 py-1.5 font-medium">
+          {labels.owner}
+        </span>
+        <span className="border-e border-separator px-2 py-1.5">
+          {labels.mobileLayout}
+        </span>
+        <span className="px-2 py-1.5 text-muted">{labels.leo}</span>
       </div>
-    ),
-  },
-  {
-    icon: Keyboard,
-    title: 'Stay on the keyboard',
-    body: 'Markdown shortcuts, slash commands, and familiar formatting keys keep ideas moving.',
-    href: '/docs/keyboard-shortcuts',
-    preview: (
-      <pre className={snippetClass}>
-        {`# Release notes
-- [x] Check the shortcuts
-/table ↵`}
-      </pre>
-    ),
-  },
-  {
-    icon: MousePointer2,
-    title: 'Controls where you need them',
-    body: 'A formatting toolbar, a selection toolbar, and a block gutter. Use the parts that fit.',
-    href: '/docs/toolbar',
-    preview: (
-      <pre className={snippetClass}>
-        {`<Editor
-  toolbar={<FormatToolbar />}
-  statusBar
-/>`}
-      </pre>
-    ),
-  },
-  {
-    icon: Palette,
-    title: 'Your theme, all the way through',
-    body: 'HeroUI components and tokens, from the first paragraph to the last menu. Light and dark included.',
-    href: '/docs/theming',
-    preview: (
-      <pre className={snippetClass}>
-        {`@import "tailwindcss";
-@import "@heroui/styles";
-@import "heroui-editor/styles.css";`}
-      </pre>
-    ),
-  },
-  {
-    icon: Code2,
-    title: 'Keep your content portable',
-    body: 'Save Lexical JSON or move documents through Markdown and HTML import and export.',
-    href: '/docs/content-state',
-    preview: (
-      <pre className={snippetClass}>
-        {`const markdown = exportMarkdown(editor);
-const json = editor.getEditorState().toJSON();
-importMarkdown(editor, markdown);`}
-      </pre>
-    ),
-  },
-  {
-    icon: TextCursorInput,
-    title: 'Room for your own ideas',
-    body: 'Start with the Editor component, then compose your own controls with Lexical extensions.',
-    href: '/docs/extensions',
-    preview: (
-      <pre className={snippetClass}>
-        {`<Editor
-  mentions={[{ id: 'mina', name: 'Mina' }]}
-  textPatterns
-  embeds
-/>`}
-      </pre>
-    ),
-  },
-];
+      <div className="flex items-center gap-2 text-xs text-muted">
+        <span className="grid size-3.5 place-items-center rounded border border-accent bg-accent text-xs text-accent-foreground">
+          {labels.checkmark}
+        </span>
+        {labels.checkShortcuts}
+      </div>
+    </div>
+  );
+}
+
+const featurePreviews: Record<string, ReactNode> = {
+  keyboard: <Snippet id="markdownShortcuts" />,
+  controls: <Snippet id="toolbar" />,
+  theme: <Snippet id="stylesPreset" />,
+  portable: <Snippet id="portable" />,
+  extend: <Snippet id="compose" />,
+};
+
+const featureHrefs: Record<string, string> = {
+  blocks: '/blocks/click-to-edit',
+  keyboard: '/docs/keyboard-shortcuts',
+  controls: '/blocks/workspace',
+  theme: '/docs/theming',
+  portable: '/docs/content-state',
+  extend: '/docs/extensions',
+};
 
 export function LandingFeatures() {
+  const t = useMessages();
   return (
     <section
-      className="border-t border-separator py-16 sm:py-24"
+      className="landing-section landing-features"
       aria-labelledby="features-title"
     >
-      <div className="max-w-2xl">
+      <div className="landing-section-heading">
         <h2
           id="features-title"
           className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl"
         >
-          Everything a writing surface should feel like.
+          {t.features.title}
         </h2>
-        <p className="mt-4 text-base leading-7 text-muted">
-          Familiar to write in. Flexible to build with. Each card links to the
-          docs; browse examples for live editors.
-        </p>
+        <p className="mt-4 text-base leading-7 text-muted">{t.features.body}</p>
       </div>
-      <div className="mt-12 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-        {features.map(({ icon: Icon, title, body, href, preview }) => (
-          <article key={title} className="flex min-w-0 flex-col">
-            <div className="mb-5 flex min-h-[132px] flex-col justify-center overflow-hidden rounded-xl border border-separator bg-surface-secondary/40 p-4">
-              {preview}
-            </div>
-            <Icon
-              aria-hidden="true"
-              className="mb-3 size-4 text-muted"
-              strokeWidth={1.5}
-            />
-            <Link
-              href={href}
-              className="group inline-flex items-start justify-between gap-2 text-base font-medium outline-offset-4"
-            >
-              {title}
-              <ArrowUpRight
-                aria-hidden="true"
-                className="mt-0.5 size-4 shrink-0 text-muted transition-colors group-hover:text-foreground"
-              />
-            </Link>
-            <p className="mt-2 text-sm leading-6 text-muted">{body}</p>
-            <Link
-              href="/examples"
-              className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline hover:underline-offset-4"
-            >
-              Try live examples
-              <ArrowUpRight aria-hidden="true" className="size-3.5" />
-            </Link>
-          </article>
-        ))}
+      <div className="landing-feature-grid">
+        {t.features.items.map(({ key, title, body }) => {
+          const Icon = featureIcons[key];
+          const href = featureHrefs[key];
+          const preview =
+            key === 'blocks' ? (
+              <BlocksPreview labels={t.features.preview} />
+            ) : (
+              featurePreviews[key]
+            );
+          return (
+            <article key={key} className="landing-feature group">
+              <div className="landing-feature-sample">{preview}</div>
+              <Link
+                href={href}
+                className="inline-flex items-center gap-2 text-base font-medium outline-offset-4 group-hover:underline group-hover:underline-offset-4"
+              >
+                <Icon
+                  aria-hidden="true"
+                  className="size-4 shrink-0 text-muted"
+                  strokeWidth={1.5}
+                />
+                {title}
+              </Link>
+              <p className="mt-2 flex-1 text-sm leading-6 text-muted">{body}</p>
+            </article>
+          );
+        })}
       </div>
     </section>
   );

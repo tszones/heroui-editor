@@ -46,7 +46,10 @@ describe('Static documentation', () => {
       /<(Callout|AgentPrompts|PmTabs|Preview|BlockGallery|DocumentExample|RegistryDemo)\b/
     );
     expect(full).toContain('```tsx');
-    expect(full).toContain('bun add heroui-editor');
+    expect(full).not.toContain('bun add heroui-editor');
+    expect(full).toMatch(/not published/i);
+    expect(files.has('/playground.md')).toBe(true);
+    expect(files.has('/zh-CN/playground.md')).toBe(true);
     expect(full).not.toContain('pack:core');
     expect(full).not.toContain('../heroui-editor.tgz');
     expect(full).toContain(proPrice);
@@ -86,6 +89,103 @@ test('every browser route advertises its own static Markdown and the site index'
   expect(pageMarkdown('/blocks/unknown')).toBeUndefined();
 });
 
+function parseHeaderRules(source: string) {
+  const rules = new Map<string, string[]>();
+  let current: string | undefined;
+  for (const line of source.split('\n')) {
+    if (!line) continue;
+    if (line.startsWith(' ')) {
+      if (!current) throw new Error('Indented header before a rule path');
+      rules.get(current)?.push(line.trim());
+      continue;
+    }
+    if (rules.has(line)) throw new Error('Duplicate _headers rule: ' + line);
+    current = line;
+    rules.set(line, []);
+  }
+  return rules;
+}
+
+function matchesHeaderRule(pattern: string, path: string) {
+  const wildcard = pattern.indexOf('*');
+  if (wildcard === -1) return pattern === path;
+  const prefix = pattern.slice(0, wildcard);
+  const suffix = pattern.slice(wildcard + 1);
+  return (
+    path.startsWith(prefix) &&
+    path.endsWith(suffix) &&
+    path.length >= prefix.length + suffix.length
+  );
+}
+
+function headersFor(path: string) {
+  const headers = new Map<string, string>();
+  const rules = [...parseHeaderRules(files.get('/_headers') ?? '')].sort(
+    ([left], [right]) => (left < right ? -1 : left > right ? 1 : 0)
+  );
+  for (const [pattern, lines] of rules) {
+    if (!matchesHeaderRule(pattern, path)) continue;
+    for (const line of lines) {
+      const separator = line.indexOf(':');
+      headers.set(
+        line.slice(0, separator).trim(),
+        line.slice(separator + 1).trim()
+      );
+    }
+  }
+  return headers;
+}
+
+test('_headers stays below the Cloudflare 100-rule limit', () => {
+  const source = files.get('/_headers') ?? '';
+  const rules = parseHeaderRules(source);
+  // Leave headroom below Cloudflare Workers Static Assets' 100-rule ceiling.
+  expect(rules.size).toBeLessThanOrEqual(90);
+  expect(rules.size).toBeLessThanOrEqual(100);
+  for (const [pattern, lines] of rules) {
+    expect(pattern).not.toMatch(/^\/docs\/\*$/);
+    for (const line of [pattern, ...lines])
+      expect(line.length).toBeLessThan(2000);
+  }
+});
+
+test('static agent resources declare exact Content-Type and nosniff', () => {
+  for (const path of [
+    '/docs/introduction.md',
+    '/zh-CN/docs/blocks.md',
+    '/examples/basic-editor.md',
+    '/blocks/click-to-edit.md',
+    '/skills/heroui-editor/SKILL.md',
+  ]) {
+    expect(headersFor(path).get('Content-Type')).toBe(
+      'text/markdown; charset=utf-8'
+    );
+    expect(headersFor(path).get('X-Content-Type-Options')).toBe('nosniff');
+  }
+  for (const path of ['/llms.txt', '/llms-full.txt', '/robots.txt']) {
+    expect(headersFor(path).get('Content-Type')).toBe(
+      'text/plain; charset=utf-8'
+    );
+    expect(headersFor(path).get('X-Content-Type-Options')).toBe('nosniff');
+  }
+  for (const path of [
+    '/r/registry.json',
+    '/.well-known/agent-skills/index.json',
+  ]) {
+    expect(headersFor(path).get('Content-Type')).toBe(
+      'application/json; charset=utf-8'
+    );
+    expect(headersFor(path).get('X-Content-Type-Options')).toBe('nosniff');
+  }
+  expect(headersFor('/sitemap.xml').get('Content-Type')).toBe(
+    'application/xml; charset=utf-8'
+  );
+  // Extension rules must not turn HTML routes into Markdown responses.
+  for (const path of ['/docs/introduction', '/zh-CN/docs/blocks', '/']) {
+    expect(headersFor(path).get('Content-Type')).toBeUndefined();
+  }
+});
+
 describe('Source boundaries', () => {
   test('embeds only allowlisted free source and summarizes public demos', () => {
     for (const id of publicExampleIds) {
@@ -101,7 +201,7 @@ describe('Source boundaries', () => {
     expect(full).not.toMatch(
       /FlashcardPreview|WorkspacePreview|\.zip\b|file:\/\/|\/home\//
     );
-    expect(full).not.toMatch(/private preview|preview archive|not published/i);
+    expect(full).not.toMatch(/private preview|preview archive/i);
     expect(full).not.toContain('authorized checkout');
   });
 });
@@ -117,7 +217,8 @@ describe('Agent entry points', () => {
     expect(entry.type).toBe('skill-md');
     expect(skill).toContain('name: heroui-editor');
     expect(skill).toContain('description: ' + entry.description);
-    expect(skill).toContain('bun add heroui-editor');
+    expect(skill).not.toContain('bun add heroui-editor');
+    expect(skill).toMatch(/not published yet/i);
     expect(skill).not.toContain('pack:core');
     expect(entry.digest).toEqual(
       'sha256:' + createHash('sha256').update(skill).digest('hex')

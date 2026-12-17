@@ -2,6 +2,7 @@
  * Apache-2.0; modified for HeroUI Editor. See ../../../THIRD_PARTY_NOTICES.md.
  */
 import type { ComponentPropsWithoutRef } from 'react';
+import { useMessages } from '../../i18n/provider.tsx';
 import { CopyButton } from '../copy-button.tsx';
 
 export function MdxHeading({
@@ -10,6 +11,7 @@ export function MdxHeading({
   children,
   ...props
 }: ComponentPropsWithoutRef<'h2'> & { level: 2 | 3 }) {
+  const t = useMessages();
   const Tag = level === 2 ? 'h2' : 'h3';
 
   return (
@@ -24,7 +26,7 @@ export function MdxHeading({
       {id ? (
         <CopyButton
           value={() => new URL(`#${id}`, window.location.href).href}
-          label="Copy section link"
+          label={t.actions.copySectionLink}
           isIconOnly
           className="docs-heading-copy"
         />

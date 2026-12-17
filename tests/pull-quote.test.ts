@@ -3,6 +3,8 @@ import {
   $createParagraphNode,
   $createTextNode,
   $getRoot,
+  $isElementNode,
+  $isTextNode,
   createEditor,
   type LexicalEditor,
 } from 'lexical';
@@ -86,7 +88,10 @@ describe('pull quote serialization', () => {
     );
     editor.update(
       () => {
-        const text = $getRoot().getFirstChildOrThrow().getFirstChildOrThrow();
+        const paragraph = $getRoot().getFirstChildOrThrow();
+        if (!$isElementNode(paragraph)) throw new Error('Missing paragraph');
+        const text = paragraph.getFirstChildOrThrow();
+        if (!$isTextNode(text)) throw new Error('Missing text');
         text.select(0, 3);
         expect(readBlockType()).toBe('paragraph');
         applyBlockType(editor, 'pullQuote');

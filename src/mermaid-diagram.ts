@@ -5,6 +5,8 @@
  * downloads it, and rendering is serialized because Mermaid draws into one
  * scratch element at a time.
  */
+import { isMermaidColor, surfaceColor } from './mermaid-color.ts';
+
 export const mermaidLanguage = 'mermaid';
 
 export function isMermaidLanguage(
@@ -35,14 +37,39 @@ function loadMermaid(): Promise<MermaidApi> {
   return mermaidLoader;
 }
 
-let configured: { theme: DiagramTheme; font: string } | null = null;
+export function diagramThemeVariables(
+  font: string,
+  edgeLabelBackground: string | null
+): Record<string, string> {
+  const variables: Record<string, string> = {
+    fontFamily: font,
+    fontSize: '13px',
+  };
+  if (edgeLabelBackground && isMermaidColor(edgeLabelBackground)) {
+    variables.edgeLabelBackground = edgeLabelBackground;
+  }
+  return variables;
+}
+
+let configured: {
+  theme: DiagramTheme;
+  font: string;
+  edgeLabelBackground: string | null;
+} | null = null;
 
 async function configuredMermaid(
   theme: DiagramTheme,
-  font: string
+  font: string,
+  edgeLabelBackground: string | null
 ): Promise<MermaidApi> {
   const mermaid = await loadMermaid();
-  if (configured?.theme === theme && configured.font === font) return mermaid;
+  if (
+    configured?.theme === theme &&
+    configured.font === font &&
+    configured.edgeLabelBackground === edgeLabelBackground
+  ) {
+    return mermaid;
+  }
   mermaid.initialize({
     startOnLoad: false,
     // Diagram source comes from the document, so labels are sandboxed.
@@ -50,11 +77,11 @@ async function configuredMermaid(
     // Mermaid would otherwise draw its own error graphic into the page.
     suppressErrorRendering: true,
     theme: theme === 'dark' ? 'dark' : 'default',
-    // Only the font travels from the host: diagram colors stay Mermaid's own
-    // palette so the editor does not grow a second token set.
-    themeVariables: { fontFamily: font, fontSize: '13px' },
+    // The font and a resolved edge-label surface travel from the host; diagram
+    // colors stay Mermaid's own palette so the editor keeps one token set.
+    themeVariables: diagramThemeVariables(font, edgeLabelBackground),
   });
-  configured = { theme, font };
+  configured = { theme, font, edgeLabelBackground };
   return mermaid;
 }
 
@@ -62,6 +89,15 @@ async function configuredMermaid(
 export function diagramTheme(): DiagramTheme {
   if (typeof document === 'undefined') return 'light';
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+}
+
+/** Snapshot key for React: changes when the mode or the surface token changes. */
+export function diagramThemeSnapshot(): string {
+  if (typeof document === 'undefined') return 'light';
+  const token = getComputedStyle(document.documentElement)
+    .getPropertyValue('--surface-secondary')
+    .trim();
+  return `${diagramTheme()}|${token}`;
 }
 
 const themeListeners = new Set<() => void>();
@@ -76,7 +112,14 @@ export function subscribeDiagramTheme(listener: () => void): () => void {
       for (const notify of themeListeners) notify();
     });
     themeObserver.observe(document.documentElement, {
-      attributeFilter: ['class', 'data-theme'],
+      attributeFilter: [
+        'class',
+        'data-theme',
+        'data-theme-preset',
+        'data-theme-resolved',
+        'data-vibrant-palette',
+        'style',
+      ],
       attributes: true,
     });
   }
@@ -130,7 +173,8 @@ export function renderDiagram(
         host.ownerDocument.defaultView?.getComputedStyle(host).fontFamily;
       const mermaid = await configuredMermaid(
         diagramTheme(),
-        font?.trim() ? font : 'inherit'
+        font?.trim() ? font : 'inherit',
+        surfaceColor(host)
       );
       renderCount += 1;
       const { svg } = await mermaid.render(

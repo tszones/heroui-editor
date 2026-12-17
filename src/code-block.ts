@@ -1,10 +1,12 @@
 import { $isCodeNode } from '@lexical/code';
 import {
+  $getNodeByKey,
   $getSelection,
   $isRangeSelection,
   type ElementNode,
   type LexicalEditor,
   type LexicalNode,
+  type NodeKey,
 } from 'lexical';
 
 /** Language values written to `CodeNode.setLanguage`. Plain text keeps `null`. */
@@ -67,12 +69,13 @@ export function $readCodeLanguage(): string | null {
 /** Changing the language also re-tokenizes the current code block. */
 export function setCodeLanguage(
   editor: LexicalEditor,
-  language: string | null
+  language: string | null,
+  blockKey?: NodeKey
 ): void {
   if (!editor.isEditable()) return;
   editor.update(
     () => {
-      const node = $activeCodeNode();
+      const node = blockKey ? $getNodeByKey(blockKey) : $activeCodeNode();
       if (node && $isCodeNode(node)) node.setLanguage(language);
     },
     { tag: 'heroui-editor:code-language' }

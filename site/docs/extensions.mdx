@@ -78,6 +78,8 @@ returns a cleanup function, which is how Lexical knows what to tear down.
 | `ImageNode` | `ImageNode` | A block image with source and alt text |
 | `HorizontalRuleNode`| `HorizontalRuleNode`              | Divider block; command registered by `registerHorizontalRule` |
 
+Check lists keep Lexical's `ListItemNode` data and editing behavior while their markers are painted by the real HeroUI `Checkbox` component. The list item stays the single accessible checkbox, so keyboard, touch, undo and read-only behavior are unchanged.
+
 ## Markdown input rules
 
 The transformers include checklists, dividers, pipe tables, standalone images, media links and math. Import
@@ -104,6 +106,35 @@ the shared context and commands whenever possible.
 Pass a stable `nodes` array to register extra nodes, and render plugins as `children`.
 For a different layout, use the exported extension with `LexicalExtensionComposer`; see
 [toolbar](/docs/toolbar) for a complete example.
+
+When you own the composer, render `ChecklistCheckboxLayer` inside the `relative` container
+around `ContentEditable` (alongside the other controls). It paints real HeroUI `Checkbox`
+markers over Lexical check list items and hides the tokenized CSS fallback so only one
+visual appears. If the layer is omitted, check lists keep a visible token-styled fallback
+marker — clicks, Space, touch and read-only behavior still work — but the real HeroUI
+overlay is not mounted:
+
+```tsx
+import { ContentEditable } from '@lexical/react/LexicalContentEditable';
+import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
+import { ChecklistCheckboxLayer, herouiEditorExtension } from 'heroui-editor';
+
+export function CustomEditor() {
+  return (
+    <LexicalExtensionComposer extension={herouiEditorExtension} contentEditable={null}>
+      <div className="relative">
+        <ContentEditable aria-label="Document" className="min-h-48 p-4 outline-none" />
+        <ChecklistCheckboxLayer />
+      </div>
+    </LexicalExtensionComposer>
+  );
+}
+```
+
+<Preview example="bare-composition" />
+
+The bare composition above omits `ChecklistCheckboxLayer` and shows the visible fallback
+markers; add the layer to switch to the HeroUI component visuals.
 
 For additional behavior or a custom theme, define an application extension that depends
 on the existing root extension:

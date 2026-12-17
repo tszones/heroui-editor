@@ -1,5 +1,10 @@
 type SearchPage = { slug: string; title: string; description: string };
-type Section = { title: string; id: string; text: string; aliases: string };
+export type Section = {
+  title: string;
+  id: string;
+  text: string;
+  aliases: string;
+};
 export type DocSearchEntry<T extends SearchPage> = {
   page: T;
   sections: Section[];
@@ -43,12 +48,16 @@ function sectionsFromSource(slug: string, source: string): Section[] {
     }
     const heading = !fence && line.match(/^#{2,3}\s+(.+?)\s*#*$/);
     if (heading) {
-      const title = plainText(heading[1]).trim();
+      const explicit = heading[1].match(/\s*\\?\{#([\w-]+)\}\s*$/);
+      const headingText = explicit
+        ? heading[1].slice(0, explicit.index).trim()
+        : heading[1];
+      const title = plainText(headingText).trim();
       const base = title
         .toLowerCase()
         .replace(/[^\p{L}\p{N}_ -]/gu, '')
         .replace(/ /g, '-');
-      let id = base;
+      let id = explicit?.[1] ?? base;
       for (let suffix = 1; ids.has(id); suffix++) id = `${base}-${suffix}`;
       ids.add(id);
       current = {

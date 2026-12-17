@@ -1,0 +1,135 @@
+export const exampleCategories = {
+  Writing: '写作',
+  Formatting: '格式',
+  Blocks: '区块',
+  Document: '文档',
+};
+
+export const exampleMeta = {
+  'basic-editor': {
+    title: '编辑器',
+    description: '默认的写作界面，带格式工具栏。',
+  },
+  'seeded-editor': {
+    title: '带初始内容的文档',
+    description: '从标题、列表和引用开始，而不是一张白纸。',
+  },
+  'writing-tools': {
+    title: '提及与补全建议',
+    description:
+      '用 @ 提及成员、用 : 插入表情、用 rel 补全常用语。右键点击块可执行操作。',
+  },
+  'character-limit': {
+    title: '字符上限',
+    description: '编辑高亮超出的部分，让内容符合简短描述的长度。',
+  },
+  regions: {
+    title: '卡片、分栏与折叠区',
+    description: '用 Tab 在不同区域间切换，或点开折叠箭头查看答案。',
+  },
+  embeds: {
+    title: '媒体嵌入',
+    description: '在空行粘贴 YouTube、Figma 或 X 链接，按需加载预览。',
+  },
+  equations: {
+    title: '公式',
+    description: '打开公式编辑 LaTeX，或插入行内公式与独立公式。',
+  },
+  annotations: {
+    title: '注音标注',
+    description: '选中词语后选择“插入 → 注音标注”，点击读音即可修改。',
+  },
+  feedback: {
+    title: '投票与评分',
+    description: '选择答案或给草稿评分，选项会保存在当前文档中。',
+  },
+  'right-to-left': {
+    title: '从右到左书写',
+    description: '使用阿拉伯语区域设置，并为显示的控件提供翻译文案。',
+  },
+  tables: {
+    title: '表格',
+    description: '编辑单元格、切换表头，以及插入或删除行列。',
+  },
+  images: {
+    title: '图片',
+    description: '通过 URL 插入或选择本地图片，文件只留在当前浏览器中。',
+  },
+  'plain-editor': {
+    title: '纯编辑器',
+    description:
+      '没有工具栏、斜杠菜单和浮动工具栏，Markdown 快捷输入仍然有效。',
+  },
+  'compact-editor': {
+    title: '紧凑编辑器',
+    description: '简短备注输入框。选中文字即可格式化，或输入 / 插入块。',
+  },
+  'inline-formats': {
+    title: '行内格式',
+    description: '高亮文字、使用上标或下标，以及清除格式。',
+  },
+  'link-paste': {
+    title: '粘贴链接',
+    description: '直接粘贴 URL，或粘贴到想保留的文字上。',
+  },
+  'block-formatting': {
+    title: '对齐与列表',
+    description: '将段落居中，再通过工具栏或 Tab 缩进列表。',
+  },
+  'code-block': {
+    title: '代码块',
+    description: '带语言标记的围栏代码块。',
+  },
+  mermaid: {
+    title: 'Mermaid 图表',
+    description: 'mermaid 代码块会在输入时于源码下方渲染图表。',
+  },
+  'ai-diff': {
+    title: 'AI 建议（模拟）',
+    description: '生成可审阅的模拟 AI 修改，逐条接受或拒绝，再导出最终稿。',
+  },
+  comments: {
+    title: '评论',
+    description: '选中文字发起线程，然后回复、跳转到高亮位置，或确认后删除。',
+  },
+  'find-replace': {
+    title: '查找与替换',
+    description: '跨格式、表格和代码搜索，然后替换单个或全部匹配项。',
+  },
+  'slash-menu': {
+    title: '斜杠菜单',
+    description: '输入 / 插入块，继续输入即可筛选列表。',
+  },
+  'block-gutter': {
+    title: '块边栏',
+    description: '在块下方插入内容，或拖动把手调整顺序。',
+  },
+  'floating-toolbar': {
+    title: '浮动工具栏',
+    description: '选中文字就地格式化，无需固定工具栏。',
+  },
+  markdown: {
+    title: 'Markdown',
+    description: '导入 Markdown 文本，并把当前文档重新导出。',
+  },
+  'content-state': {
+    title: '内容状态',
+    description: '保存 JSON 快照，继续编辑后再恢复。',
+  },
+  'read-only-editor': {
+    title: '只读模式',
+    description: '格式保持可见，禁止编辑，但文字仍可复制。',
+  },
+  'keyboard-shortcuts': {
+    title: '键盘快捷键',
+    description: '隐藏工具栏，使用 Markdown 触发符和常用格式快捷键。',
+  },
+  commands: {
+    title: '命令',
+    description: '通过自己的按钮控制块类型和行内格式。',
+  },
+  'custom-composition': {
+    title: '自定义组合',
+    description: '自行组合工具栏、斜杠菜单和浮动工具栏。',
+  },
+};

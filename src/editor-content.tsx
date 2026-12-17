@@ -1,5 +1,5 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import { $getNearestNodeFromDOMNode, type LexicalEditor } from 'lexical';
+import type { LexicalEditor } from 'lexical';
 import {
   type ReactNode,
   type RefObject,
@@ -7,125 +7,30 @@ import {
   useRef,
   useState,
 } from 'react';
-
-import { BlockGutter, type HoveredBlock } from './block-gutter.tsx';
+import { useGutterEvents } from './block-events.ts';
+import { BlockGutter } from './block-gutter.tsx';
+import {
+  blockElementAt,
+  useBlockHover,
+  useBlockKeys,
+  useMeasure,
+} from './block-hover.ts';
 import { type DropEdge, moveBlock } from './block-move.ts';
 import { useImageInsertion } from './image-insert.tsx';
-import { useLatest } from './use-latest.ts';
+import { useTableHover } from './table-hover.tsx';
+import { TableHoverActionsWithConfirm } from './table-hover-confirm.tsx';
 
 interface DropTarget {
   key: string;
   edge: DropEdge;
   top: number;
 }
-
-/** Direct child of the editable root that contains `target`. */
-function blockElementAt(
-  target: EventTarget | null,
-  root: HTMLElement | null
-): HTMLElement | null {
-  if (!root || !(target instanceof HTMLElement)) return null;
-
-  let element: HTMLElement | null = target;
-  while (element && element.parentElement !== root) {
-    if (element === root) return null;
-    element = element.parentElement;
-  }
-  return element;
-}
-
-/** Lexical key for a block element, cached per DOM node. */
-function useBlockKeys(editor: LexicalEditor) {
-  const cache = useRef(new WeakMap<HTMLElement, string>());
-
-  return (element: HTMLElement): string => {
-    const cached = cache.current.get(element);
-    if (cached) return cached;
-
-    // `$getNearestNodeFromDOMNode` needs the editor in context; without the
-    // option Lexical only sets the active state, not the active editor.
-    const key =
-      editor
-        .getEditorState()
-        .read(() => $getNearestNodeFromDOMNode(element)?.getKey(), {
-          editor,
-        }) ?? '';
-    if (key) cache.current.set(element, key);
-    return key;
-  };
-}
-
-function useMeasure(containerRef: RefObject<HTMLDivElement | null>) {
-  return (element: HTMLElement) => {
-    const container = containerRef.current;
-    if (!container) return null;
-    const rect = element.getBoundingClientRect();
-    const containerRect = container.getBoundingClientRect();
-    return {
-      top: rect.top - containerRect.top + container.scrollTop,
-      height: rect.height,
-    };
-  };
-}
-
-function useBlockHover({
-  editor,
-  containerRef,
-  enabled,
-  isBlocked,
-}: {
-  editor: LexicalEditor;
-  containerRef: RefObject<HTMLDivElement | null>;
-  enabled: boolean;
-  isBlocked: () => boolean;
-}) {
-  const [hover, setHover] = useState<HoveredBlock | null>(null);
-  const keyOf = useBlockKeys(editor);
-  const measure = useMeasure(containerRef);
-
-  const onPointerMove = (event: PointerEvent) => {
-    if (!enabled || isBlocked()) return;
-
-    const target = event.target as HTMLElement;
-    if (target.closest('[data-block-gutter]')) return;
-
-    const root = editor.getRootElement();
-    // Menus and toolbars render in portals; ignore them so hovering a menu does
-    // not drop the block the gutter belongs to.
-    if (!root || !root.contains(target)) return;
-
-    const block = blockElementAt(target, root);
-    if (!block) return;
-
-    const box = measure(block);
-    const key = keyOf(block);
-    if (!box || !key) return;
-
-    setHover((current) =>
-      current &&
-      current.key === key &&
-      current.top === box.top &&
-      current.height === box.height
-        ? current
-        : { key, ...box }
-    );
-  };
-
-  return {
-    hover,
-    onPointerMove,
-    onPointerLeave: () => {
-      if (!isBlocked()) setHover(null);
-    },
-  };
-}
-
 function useDropTarget(
   editor: LexicalEditor,
   containerRef: RefObject<HTMLDivElement | null>
 ) {
   const keyOf = useBlockKeys(editor);
-  const measure = useMeasure(containerRef);
+  const measure = useMeasure(containerRef, editor);
   return (event: DragEvent, source: string): DropTarget | null => {
     const block = blockElementAt(event.target, editor.getRootElement());
     if (!block) return null;
@@ -180,57 +85,12 @@ function useBlockDrag(
   };
 }
 
-// Decorator content renders in React portals. Native events follow the DOM
-// and reach the gutter even when the pointer is directly over an image.
-function useGutterEvents(
-  container: RefObject<HTMLDivElement | null>,
-  enabled: boolean,
-  hover: ReturnType<typeof useBlockHover>,
-  drag: ReturnType<typeof useBlockDrag>
-) {
-  const handlers = useLatest({ hover, drag });
-  return useCallback(
-    (element: HTMLDivElement | null) => {
-      container.current = element;
-      if (!element || !enabled) return;
-      const controller = new AbortController();
-      const { signal } = controller;
-      element.addEventListener(
-        'pointermove',
-        (event) => handlers.current.hover.onPointerMove(event),
-        { signal }
-      );
-      element.addEventListener(
-        'pointerleave',
-        () => handlers.current.hover.onPointerLeave(),
-        { signal }
-      );
-      // A fast drag across table cells can enter a new element on every
-      // pointer move without ever emitting dragover on the final cell.
-      const over = (event: DragEvent) =>
-        handlers.current.drag.onDragOver(event);
-      element.addEventListener('dragenter', over, { capture: true, signal });
-      element.addEventListener('dragover', over, { capture: true, signal });
-      element.addEventListener(
-        'drop',
-        (event) => handlers.current.drag.onDrop(event),
-        { capture: true, signal }
-      );
-      return () => {
-        controller.abort();
-        container.current = null;
-      };
-    },
-    [container, enabled, handlers]
-  );
-}
-
 function DropLine({ target }: { target: DropTarget | null }) {
   if (!target) return null;
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-x-4 z-20 h-0.5 rounded-full bg-accent"
+      className="pointer-events-none absolute inset-x-4 z-20 h-0.5 rounded-[calc(var(--radius)*4)] bg-accent"
       style={{ top: target.top }}
     />
   );
@@ -239,9 +99,11 @@ function DropLine({ target }: { target: DropTarget | null }) {
 /** The scrolling document area and the gutter controls that float over it. */
 export function EditorContent({
   blockHandle,
+  tableHoverActions,
   children,
 }: {
   blockHandle: boolean;
+  tableHoverActions: boolean;
   children: ReactNode;
 }) {
   const [editor] = useLexicalComposerContext();
@@ -255,17 +117,39 @@ export function EditorContent({
     enabled: blockHandle,
     isBlocked: () => menuOpen || drag.isDragging(),
   });
-
-  const bindContainer = useGutterEvents(containerRef, blockHandle, hover, drag);
+  const bindGutter = useGutterEvents(
+    editor,
+    containerRef,
+    blockHandle,
+    hover,
+    drag
+  );
+  const table = useTableHover(editor, tableHoverActions);
+  const bindContainer = useCallback(
+    (element: HTMLDivElement | null) => {
+      containerRef.current = element;
+      if (!element) return;
+      const cleanups = [bindGutter(element), table.bind(element)].filter(
+        (cleanup): cleanup is () => void => typeof cleanup === 'function'
+      );
+      return () => {
+        for (const cleanup of cleanups) cleanup();
+      };
+    },
+    [bindGutter, table.bind]
+  );
   return (
     <div
       ref={bindContainer}
       data-editor-scroll
-      className="relative min-h-0 flex-1 overflow-y-auto [scrollbar-width:thin]"
-      onScroll={hover.onPointerLeave}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to focus the scroll region to reach long documents.
+      tabIndex={0}
+      className="relative min-h-0 flex-1 overflow-y-auto outline-none [scrollbar-width:thin]"
+      onScroll={hover.refresh}
     >
       {children}
       {blockHandle ? imageDialog : null}
+      <TableHoverActionsWithConfirm editor={editor} selection={table.active} />
 
       {blockHandle && hover.hover ? (
         <div

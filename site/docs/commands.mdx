@@ -36,8 +36,9 @@ export function formatSelection(editor: LexicalEditor): void {
 | `setCodeLanguage` | `(editor, language \| null) => void` | Write the language on the code block around the caret; it also re-tokenizes the block |
 | `openFind` | `(editor, replace = false) => void` | Open document search, optionally with the replace row |
 | `closeFind` | `(editor) => void` | Close it and return focus to the document |
-| `importMarkdown` / `exportMarkdown` | `(editor, source)` / `(editor)` | Convert the whole document |
-| `importHtml` / `exportHtml` | `(editor, source)` / `(editor)` | Parse or serialize HTML |
+| `importMarkdown` / `exportMarkdown` | `(editor, source)` / `(editor, options?)` | Convert the whole document; `options.pending` chooses `final` (default) or `baseline` projection |
+| `exportText` | `(editor, options?)` | Final plain-text projection without review metadata |
+| `importHtml` / `exportHtml` | `(editor, source)` / `(editor, options?)` | Parse or serialize HTML with the same pending projection options |
 | `useDocumentStats` | `() => { words, characters }` | Live counts inside a composer |
 
 The block registry supplies `BlockType` IDs. `applyBlockType` supports `paragraph`, `h1`,
@@ -78,8 +79,13 @@ applyLink(editor, null); // remove the link
 ```
 
 `applyLink(editor, url, selection?)` accepts a captured Lexical `BaseSelection` when a
-control needs to restore a range before applying the command. `null` or an empty URL
-removes the link. `normalizeUrl` trims and prefixes URLs; it is not a URL validation API.
+control needs to restore a range before applying the command. Passing `null` removes the
+link; an empty or invalid URL leaves the document unchanged. `normalizeUrl` trims input,
+prefixes bare hosts with `https://`, and allows only `http`, `https`, `mailto`, `tel`,
+`sms`, site-relative paths starting with a single `/`, and `#` fragments. It returns an
+empty string for other schemes such as `javascript:`, `data:`, `vbscript:`, `file:`,
+`blob:` or `ftp:`, protocol-relative `//` URLs, and control-character obfuscation.
+Imported and exported links follow the same policy.
 
 ## History
 
@@ -109,5 +115,6 @@ editor.dispatchCommand(REDO_COMMAND, undefined);
 | `SelectionState` | Type of the `selection` value returned by the hook |
 | `cn` | Merge the package’s class-name inputs |
 
-See [extensions](/docs/extensions), [theming](/docs/theming), and
-[Markdown](/docs/markdown) for those integration paths.
+See [extensions](/docs/extensions), [theming](/docs/theming),
+[Markdown](/docs/markdown), [comments](/docs/comments) and
+[AI diff suggestions](/docs/ai-diff) for those integration paths.

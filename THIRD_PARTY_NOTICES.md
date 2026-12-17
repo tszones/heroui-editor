@@ -39,6 +39,16 @@ hosted services, and Pro component source are not included in this adaptation.
 The project is not affiliated with or endorsed by HeroUI Inc.; the Apache license
 does not grant trademark rights.
 
+## Live docs header palette reference (2026-12-17)
+
+The header palette swatches in `site/public/theme-swatches/` and semantic token overrides
+in `site/theme-palettes/` were taken from the public
+[HeroUI Native components docs](https://heroui.com/en/docs/native/components), checked
+on 2026-12-17, under the documentation source Apache-2.0 license above. They reproduce
+the docs design-theme control; brand names identify palette choices and do not imply
+affiliation. The theme and language components adapt the live header dimensions while
+retaining the editor site’s routing, persistence and accessible primitives.
+
 ## Fonts
 
 The site redistributes Inter (`@fontsource-variable/inter`) and Geist Mono
@@ -47,6 +57,17 @@ License 1.1. Their complete copyright and license texts are retained verbatim in
 [Inter-OFL-1.1.txt](site/public/licenses/Inter-OFL-1.1.txt) and
 [GeistMono-OFL-1.1.txt](site/public/licenses/GeistMono-OFL-1.1.txt).
 These font licenses do not change the license of the editor or its documents.
+
+## Brand icon
+
+The site icon assets (`site/public/icon.png`, `icon-192.png`, `apple-touch-icon.png`,
+`favicon.ico`, and the mark in `og-image.png`) are derived from the Thiings icon
+`panda.png` ("Panda", Animals). The source PNG was cropped to its alpha bounds, scaled
+and centred with 22/256 content padding on a `#1a1b1f` tile; browser icons use the
+rounded tile with transparent corners, while `apple-touch-icon.png` is a full-bleed
+square. Thiings icons are free for personal use; commercial use requires a Thiings
+lifetime license, which the project owner holds. The source library is not
+redistributed. The derived site mark is not a HeroUI trademark asset.
 
 ## Distributed site
 
