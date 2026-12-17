@@ -29,6 +29,11 @@ export const browserRoutes = [
   ),
 ];
 
+// Browser-only SPA routes that render app UI instead of Markdown docs. They
+// need index.html fallback rules in `_redirects`, but no Markdown alternate,
+// `_headers` Link rule or sitemap entry.
+export const appOnlyRoutes = ['/login', '/register', '/purchases', '/themes'];
+
 export function localizedPageRoutes(locale: (typeof locales)[number]) {
   return pageRoutes.map((route) => localizePath(locale, route));
 }

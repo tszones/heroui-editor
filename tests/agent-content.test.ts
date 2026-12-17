@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { agentCommand } from '../scripts/agent.ts';
+import { locales, localizePath } from '../site/i18n/config.ts';
 import {
   agentFiles,
   publicSource,
@@ -16,6 +17,7 @@ import {
 } from '../site/lib/block-catalog.ts';
 import { docCatalog } from '../site/lib/doc-catalog.ts';
 import {
+  appOnlyRoutes,
   browserRoutes,
   discoveryLinks,
   pageMarkdown,
@@ -72,6 +74,35 @@ describe('Static documentation', () => {
     expect(redirects).not.toContain('.md ');
     expect(files.get('/robots.txt')).toContain(origin + '/sitemap.xml');
   });
+});
+
+test('localized app-only SPA routes get index fallbacks without Markdown resources', () => {
+  expect(appOnlyRoutes).toEqual([
+    '/login',
+    '/register',
+    '/purchases',
+    '/themes',
+  ]);
+  for (const locale of locales) {
+    for (const route of appOnlyRoutes) {
+      const path = localizePath(locale, route);
+      expect(pageMarkdown(path)).toBeUndefined();
+      expect(redirects).toContain(`${path} / 200\n`);
+      expect(redirects).toContain(`${path}/ ${path} 301\n`);
+      expect(files.has(path + '.md')).toBe(false);
+      expect(files.get('/_headers')).not.toContain(`${path}\n  Link:`);
+      expect(files.get('/sitemap.xml')).not.toContain(`${origin}${path}<`);
+    }
+  }
+  for (const route of [
+    '/docs/introduction',
+    '/zh-CN/docs/introduction',
+    '/playground',
+    '/zh-CN/playground',
+  ]) {
+    expect(redirects).toContain(`${route} / 200\n`);
+    expect(redirects).toContain(`${route}/ ${route} 301\n`);
+  }
 });
 
 test('every browser route advertises its own static Markdown and the site index', () => {

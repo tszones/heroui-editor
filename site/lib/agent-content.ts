@@ -15,6 +15,7 @@ import { formatAgent, guide } from './agent-markdown.ts';
 import { playgroundMarkdown } from './agent-playground.ts';
 import { proPrice } from './block-catalog.ts';
 import {
+  appOnlyRoutes,
   browserRoutes,
   pageMarkdown,
   pageRoutes,
@@ -160,14 +161,12 @@ function addIndex(files: Map<string, string>, origin: string) {
   ];
   files.set('/llms.txt', links.join('\n') + '\n');
   files.set('/index.md', files.get('/llms.txt') ?? '');
-  const accountRoutes = locales.flatMap((locale) =>
-    ['/login', '/register', '/purchases'].map((route) =>
-      localizePath(locale, route)
-    )
+  const appOnlyLocalizedRoutes = locales.flatMap((locale) =>
+    appOnlyRoutes.map((route) => localizePath(locale, route))
   );
   files.set(
     '/_redirects',
-    [...browserRoutes.slice(1), ...accountRoutes]
+    [...browserRoutes.slice(1), ...appOnlyLocalizedRoutes]
       .flatMap((route) => [route + ' / 200', route + '/ ' + route + ' 301'])
       .join('\n') + '\n'
   );
