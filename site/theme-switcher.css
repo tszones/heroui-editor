@@ -81,6 +81,7 @@
   }
   .theme-vibrant {
     display: flex;
+    flex-direction: row;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
@@ -88,31 +89,37 @@
     line-height: 18px;
     cursor: pointer;
   }
-  .theme-vibrant input {
-    appearance: none;
-    position: relative;
-    width: calc(var(--spacing) * 8);
-    height: calc(var(--spacing) * 4);
-    flex-shrink: 0;
-    border-radius: calc(var(--radius) * 4);
-    background: var(--docs-control, var(--default));
+  .theme-vibrant .theme-vibrant-content {
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--foreground);
     cursor: pointer;
+    font-size: inherit;
+    font-weight: 400;
+    line-height: inherit;
   }
-  .theme-vibrant input::after {
-    content: "";
+  .theme-vibrant .theme-vibrant-content > span:first-child {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    clip: auto !important;
+    clip-path: none !important;
+    white-space: normal !important;
+  }
+  .theme-vibrant .theme-vibrant-content input[role="switch"] {
     position: absolute;
-    inset: 2px auto 2px 2px;
-    width: 12px;
-    border-radius: calc(var(--radius) * 4);
-    background: var(--white);
-    box-shadow: var(--field-shadow);
-  }
-  .theme-vibrant input:checked {
-    background: var(--accent);
-  }
-  .theme-vibrant input:checked::after {
-    transform: translateX(16px);
-    background: var(--white);
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
   }
   .header-mode-button,
   .header-icon-link {
@@ -182,7 +189,6 @@
   }
   .theme-trigger:focus-visible,
   .theme-guide-link:focus-visible,
-  .theme-vibrant input:focus-visible,
   .header-mode-button:focus-visible,
   .header-icon-link:focus-visible {
     outline: 2px solid var(--focus);

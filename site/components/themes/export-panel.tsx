@@ -1,4 +1,4 @@
-import { Button } from '@heroui/react';
+import { Button, Label, TextArea, TextField } from '@heroui/react';
 import { Download } from 'lucide-react';
 import { useId, useSyncExternalStore } from 'react';
 import { useI18n } from '../../i18n/provider.tsx';
@@ -30,11 +30,11 @@ export function ExportPanel() {
   );
   const exported = exportCustomThemeCss(custom);
   return (
-    <div className="themes-css-card">
+    <TextField className="themes-css-card" value={exported} isReadOnly>
       <div className="themes-css-head">
-        <label htmlFor={exportId} className="themes-css-label">
+        <Label htmlFor={exportId} className="themes-css-label">
           {t.themes.exportLabel}
-        </label>
+        </Label>
         <div className="themes-css-actions">
           <CopyButton
             value={exported}
@@ -51,14 +51,13 @@ export function ExportPanel() {
           </Button>
         </div>
       </div>
-      <textarea
+      <TextArea
         id={exportId}
         className="themes-textarea themes-export-textarea"
-        value={exported}
         readOnly
         spellCheck={false}
         aria-label={t.themes.exportLabel}
       />
-    </div>
+    </TextField>
   );
 }

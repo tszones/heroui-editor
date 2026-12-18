@@ -1,4 +1,4 @@
-import { Button } from '@heroui/react';
+import { Button, Label, TextArea, TextField } from '@heroui/react';
 import { useId, useRef } from 'react';
 import { useI18n } from '../../i18n/provider.tsx';
 import { useThemeImport } from './use-theme-import.ts';
@@ -16,18 +16,20 @@ export function ImportPanel() {
     uploadFile,
   } = useThemeImport();
   return (
-    <div className="themes-css-card">
-      <label htmlFor={inputId} className="themes-css-label">
+    <TextField
+      className="themes-css-card"
+      value={importText}
+      onChange={setImportText}
+    >
+      <Label htmlFor={inputId} className="themes-css-label">
         {t.themes.importLabel}
-      </label>
-      <textarea
+      </Label>
+      <TextArea
         id={inputId}
         className="themes-textarea themes-import-textarea"
-        value={importText}
         placeholder={t.themes.importPlaceholder}
         spellCheck={false}
         aria-label={t.themes.importLabel}
-        onChange={(event) => setImportText(event.target.value)}
       />
       <div className="themes-css-actions">
         <Button
@@ -65,6 +67,6 @@ export function ImportPanel() {
       {importNotice ? (
         <output className="themes-notice">{importNotice}</output>
       ) : null}
-    </div>
+    </TextField>
   );
 }

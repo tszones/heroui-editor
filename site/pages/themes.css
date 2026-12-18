@@ -158,13 +158,11 @@
   .themes-textarea {
     width: 100%;
     min-width: 0;
-    border: 1px solid var(--field-border);
     border-radius: calc(var(--field-radius) * 0.8);
-    background: var(--field-background);
-    color: var(--field-foreground);
     font-size: 0.8125rem;
     line-height: 1.35;
     padding: 0.42rem 0.55rem;
+    box-shadow: none;
   }
 
   .themes-input {
@@ -176,18 +174,6 @@
     min-height: 9rem;
     resize: vertical;
     font-family: var(--font-mono);
-  }
-
-  .themes-input::placeholder,
-  .themes-textarea::placeholder {
-    color: var(--field-placeholder);
-    opacity: 0.75;
-  }
-
-  .themes-input:focus-visible,
-  .themes-textarea:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 1px;
   }
 
   .themes-token-reset {

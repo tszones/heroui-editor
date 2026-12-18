@@ -1,5 +1,6 @@
 /*! HeroUI docs mode glyphs, Apache-2.0; adapted 2026-12-17. See ../../THIRD_PARTY_NOTICES.md. */
-import { useSyncExternalStore } from 'react';
+import { Button } from '@heroui/react';
+import { createElement, useSyncExternalStore } from 'react';
 import { formatMessage, useMessages } from '../i18n/provider.tsx';
 import { cn } from '../lib/cn.ts';
 import type { ThemeMode } from '../lib/theme.ts';
@@ -35,12 +36,16 @@ export function ThemeModeButton({ className }: { className?: string }) {
     next: t.theme.modes[next],
   });
   return (
-    <button
-      type="button"
+    <Button
+      isIconOnly
+      size="sm"
+      variant="ghost"
       className={cn('header-mode-button', className)}
       aria-label={label}
-      title={label}
-      onClick={() => updateTheme({ mode: next })}
+      render={(domProps) =>
+        createElement('button', { ...domProps, type: 'button', title: label })
+      }
+      onPress={() => updateTheme({ mode: next })}
     >
       <svg
         aria-hidden="true"
@@ -50,6 +55,6 @@ export function ThemeModeButton({ className }: { className?: string }) {
       >
         <path fillRule="evenodd" clipRule="evenodd" d={paths[state.mode]} />
       </svg>
-    </button>
+    </Button>
   );
 }

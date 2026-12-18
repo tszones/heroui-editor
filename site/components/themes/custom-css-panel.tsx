@@ -1,3 +1,4 @@
+import { Label, TextArea, TextField } from '@heroui/react';
 import { useId, useSyncExternalStore } from 'react';
 import { useI18n } from '../../i18n/provider.tsx';
 import {
@@ -16,19 +17,21 @@ export function CustomCssPanel() {
     getCustomThemeServerSnapshot
   );
   return (
-    <div className="themes-css-card themes-css-custom">
-      <label htmlFor={customId} className="themes-css-label">
+    <TextField
+      className="themes-css-card themes-css-custom"
+      value={custom.customCss}
+      onChange={setCustomThemeCss}
+    >
+      <Label htmlFor={customId} className="themes-css-label">
         {t.themes.customCssLabel}
-      </label>
-      <textarea
+      </Label>
+      <TextArea
         id={customId}
         className="themes-textarea themes-custom-textarea"
-        value={custom.customCss}
         placeholder={t.themes.customCssPlaceholder}
         spellCheck={false}
         aria-label={t.themes.customCssLabel}
-        onChange={(event) => setCustomThemeCss(event.target.value)}
       />
-    </div>
+    </TextField>
   );
 }

@@ -1,3 +1,4 @@
+import { Button, ToggleButton } from '@heroui/react';
 import { Editor, EditorLabelProvider } from 'heroui-editor';
 import { ArrowUpRight } from 'lucide-react';
 import { useState } from 'react';
@@ -21,15 +22,14 @@ function PresetPicker({
     <fieldset className="landing-demo-presets">
       <legend className="sr-only">{t.demo.legend}</legend>
       {presetIds.map((id) => (
-        <button
+        <ToggleButton
           key={id}
-          type="button"
-          aria-pressed={value === id}
-          onClick={() => onSelect(id)}
+          isSelected={value === id}
+          onPress={() => onSelect(id)}
           className="landing-demo-preset"
         >
           {t.demo.presets[id]}
-        </button>
+        </ToggleButton>
       ))}
     </fieldset>
   );
@@ -45,13 +45,14 @@ export function LandingDemo() {
     <div className="landing-demo">
       <div className="landing-demo-header">
         <p className="landing-demo-title">{t.demo.title}</p>
-        <button
-          type="button"
+        <Button
+          size="sm"
+          variant="ghost"
           className="landing-demo-reset"
-          onClick={() => setRevision((value) => value + 1)}
+          onPress={() => setRevision((value) => value + 1)}
         >
           {t.demo.reset}
-        </button>
+        </Button>
       </div>
       <PresetPicker value={presetId} onSelect={setPresetId} />
       <EditorLabelProvider label={t.demo.editorLabel}>

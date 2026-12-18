@@ -1,7 +1,7 @@
 /*! @license HeroUI documentation portions: Copyright 2025 NextUI Inc.
  * Apache-2.0; modified for HeroUI Editor. See ../../THIRD_PARTY_NOTICES.md.
  */
-import { Popover } from '@heroui/react';
+import { Popover, Switch } from '@heroui/react';
 import { ChevronDown, Palette } from 'lucide-react';
 import { useId, useState, useSyncExternalStore } from 'react';
 import { Link } from 'wouter';
@@ -65,19 +65,20 @@ export function ThemeSwitcher({
           <div className="theme-divider" aria-hidden="true" />
           <PresetOptions name={presetId} preset={state.preset} />
           <div className="theme-divider" aria-hidden="true" />
-          <label className="theme-vibrant">
-            <span>{t.theme.vibrant}</span>
-            <input
-              type="checkbox"
-              role="switch"
-              checked={state.vibrant === true}
-              aria-checked={state.vibrant === true}
-              onChange={(event) =>
-                updateTheme({ vibrant: event.target.checked })
-              }
-              aria-label={t.theme.vibrant}
-            />
-          </label>
+          <Switch
+            size="sm"
+            className="theme-vibrant"
+            isSelected={state.vibrant === true}
+            onChange={(selected) => updateTheme({ vibrant: selected })}
+            aria-label={t.theme.vibrant}
+          >
+            <Switch.Content className="theme-vibrant-content">
+              <span>{t.theme.vibrant}</span>
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+            </Switch.Content>
+          </Switch>
           <Link
             href="/themes"
             className="theme-guide-link"

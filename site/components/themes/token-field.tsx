@@ -1,4 +1,4 @@
-import { Button } from '@heroui/react';
+import { Button, Input, Label, TextField } from '@heroui/react';
 import { RotateCcw } from 'lucide-react';
 import { useId } from 'react';
 import { formatMessage, useI18n } from '../../i18n/provider.tsx';
@@ -29,10 +29,10 @@ export function TokenField({
   const label = labels[token] ?? token;
   const kind = tokenKind(token);
   return (
-    <div className="themes-field">
-      <label htmlFor={inputId} className="themes-field-label">
+    <TextField className="themes-field" value={value} onChange={onChange}>
+      <Label htmlFor={inputId} className="themes-field-label">
         {label}
-      </label>
+      </Label>
       <div className="themes-field-control">
         {kind === 'color' ? (
           <span
@@ -41,18 +41,16 @@ export function TokenField({
             aria-hidden="true"
           />
         ) : null}
-        <input
+        <Input
           id={inputId}
           className="themes-input"
           type="text"
-          value={value}
           placeholder={defaultTokenValue(mode, token)}
           spellCheck={false}
           autoComplete="off"
           aria-label={label}
           data-token={token}
           data-overridden={overridden || undefined}
-          onChange={(event) => onChange(event.target.value)}
         />
         {overridden ? (
           <Button
@@ -67,6 +65,6 @@ export function TokenField({
           </Button>
         ) : null}
       </div>
-    </div>
+    </TextField>
   );
 }

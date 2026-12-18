@@ -34,15 +34,20 @@
 
   .landing-demo-reset {
     min-height: 2.75rem;
+    height: auto;
     flex-shrink: 0;
+    border-radius: 0;
+    background: transparent;
     padding: 0.5rem;
     white-space: nowrap;
     color: var(--muted);
     font-size: 0.75rem;
+    font-weight: 400;
     text-underline-offset: 0.25rem;
   }
 
   .landing-demo-reset:hover {
+    background: transparent;
     color: var(--foreground);
     text-decoration: underline;
   }
@@ -50,21 +55,49 @@
   .landing-demo-presets {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
     gap: 1.5rem;
     margin-bottom: 1rem;
   }
 
   .landing-demo-preset {
     min-height: 2.75rem;
+    height: auto;
+    border: 0;
     border-bottom: 2px solid var(--separator);
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
     color: var(--muted);
     font-size: 0.875rem;
+    font-weight: 400;
+    box-shadow: none;
   }
 
+  .landing-demo-preset:hover {
+    background: transparent;
+    color: var(--foreground);
+  }
+
+  .landing-demo-preset[data-selected="true"],
   .landing-demo-preset[aria-pressed="true"] {
     border-color: var(--accent);
+    background: transparent;
     color: var(--foreground);
     font-weight: 500;
+  }
+
+  .landing-demo-preset[data-selected="true"]:hover,
+  .landing-demo-preset[aria-pressed="true"]:hover {
+    background: transparent;
+    color: var(--foreground);
+  }
+
+  .landing-demo-preset:active,
+  .landing-demo-preset[data-pressed="true"] {
+    background: transparent;
+    transform: none;
   }
 
   .landing-demo-editor {
