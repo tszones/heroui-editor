@@ -106,6 +106,9 @@ test('example page header hides descriptions but keeps title and actions', () =>
     expect(html).toContain('Copy page');
     expect(html).not.toContain('This description should stay hidden');
     expect(html).not.toContain('/docs/basic-editor');
+    expect(html).toContain('Example navigation');
+    expect(html).toContain('href="/examples/seeded-editor"');
+    expect(html).not.toContain('href="/examples/basic-editor"');
   } finally {
     scope.location = previous;
   }

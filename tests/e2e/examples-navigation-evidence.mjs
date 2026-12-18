@@ -78,7 +78,7 @@ async function captureExample(browser, options, position, slug, title) {
     (await page.locator('.docs-article > section h1').innerText()) === title,
     `${locale} ${slug} heading`
   );
-  const pager = page.locator('.docs-article nav[data-pager="examples"]');
+  const pager = page.locator('.docs-article > nav[data-pager="examples"]');
   await pager.scrollIntoViewIfNeeded();
   await page.waitForTimeout(200);
   const name = `example-${position}-${locale}-${preset}-${mode}-${width}.png`;

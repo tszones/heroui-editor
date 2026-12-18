@@ -59,7 +59,6 @@ export function DocsPager({
   examples?: boolean;
 }) {
   const { locale, t } = useI18n();
-  if (examples && compact) return null;
   const entries = pagerEntries(locale, template, examples);
   const { previous, next } = entries
     ? neighbourPages(entries, slug)

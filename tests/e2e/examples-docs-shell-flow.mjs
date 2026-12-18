@@ -252,6 +252,63 @@ async function verifyPageActions(page) {
   }
   pass('example page actions use /examples markdown and assistant URLs');
 }
+async function verifyDocsAndTemplateHeaderPager(page) {
+  const headerPager = () => page.locator('.docs-page-actions nav');
+  await page.goto(baseUrl + '/docs/introduction', {
+    waitUntil: 'domcontentloaded',
+  });
+  await page.locator('.docs-prose h2[id]').first().waitFor();
+  assert(
+    (await headerPager().count()) === 1 &&
+      (await headerPager().getAttribute('aria-label')) === 'Adjacent pages',
+    'docs header pager rendered beside the title'
+  );
+  assert(
+    (await headerPager().locator('a[aria-label^="Previous page"]').count()) ===
+      0 &&
+      (await headerPager()
+        .locator('a[aria-label="Next page: Installation"]')
+        .getAttribute('href')) === '/docs/installation',
+    'docs first page header pager keeps Next only'
+  );
+  await page.goto(baseUrl + '/docs/installation', {
+    waitUntil: 'domcontentloaded',
+  });
+  await page.locator('.docs-prose h2[id]').first().waitFor();
+  assert(
+    (await headerPager()
+      .locator('a[aria-label="Previous page: Introduction"]')
+      .getAttribute('href')) === '/docs/introduction' &&
+      (await headerPager()
+        .locator('a[aria-label="Next page: Quick start"]')
+        .getAttribute('href')) === '/docs/quick-start',
+    'docs header pager keeps Previous and Next'
+  );
+  await page.goto(baseUrl + '/blocks/click-to-edit', {
+    waitUntil: 'domcontentloaded',
+  });
+  await page.locator('.docs-article > section h1').first().waitFor();
+  assert(
+    (await headerPager().locator('a[aria-label^="Previous page"]').count()) ===
+      0 &&
+      (await headerPager()
+        .locator('a[aria-label="Next page: Sheet editor"]')
+        .getAttribute('href')) === '/blocks/sheet-editor',
+    'template first page header pager keeps Next only'
+  );
+  await page.goto(baseUrl + '/blocks/workspace', {
+    waitUntil: 'domcontentloaded',
+  });
+  await page.locator('.docs-article > section h1').first().waitFor();
+  assert(
+    (await headerPager()
+      .locator('a[aria-label="Previous page: Flashcard editor"]')
+      .getAttribute('href')) === '/blocks/flashcards' &&
+      (await headerPager().locator('a[aria-label^="Next page"]').count()) === 0,
+    'template last page header pager keeps Previous only'
+  );
+  pass('docs and template header pagers keep their existing arrows');
+}
 async function verifyMobileDrawer(browser) {
   const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
   const errors = trackErrors(page);
@@ -396,6 +453,7 @@ try {
   await verifySidebar(page);
   await verifySectionSwitch(page);
   await verifyPageActions(page);
+  await verifyDocsAndTemplateHeaderPager(page);
   assert(
     errors.length === 0,
     'functional console errors: ' + errors.join('; ')

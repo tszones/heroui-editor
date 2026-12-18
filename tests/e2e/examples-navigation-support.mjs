@@ -11,11 +11,21 @@ async function waitForExample(page, title) {
   }
 }
 
-const pagerLocator = (page) =>
-  page.locator('.docs-article nav[data-pager="examples"]');
+const bottomPagerLocator = (page) =>
+  page.locator('.docs-article > nav[data-pager="examples"]');
+const headerPagerLocator = (page) =>
+  page.locator('.docs-page-actions nav[data-pager="examples"]');
 
-function pagerLink(page, direction) {
-  return pagerLocator(page).locator(`a[aria-label^="${direction}"]`);
+function pagerLink(pager, direction) {
+  return pager.locator(`a[aria-label^="${direction}"]`);
+}
+
+function bottomLink(page, direction) {
+  return pagerLink(bottomPagerLocator(page), direction);
+}
+
+function headerLink(page, direction) {
+  return pagerLink(headerPagerLocator(page), direction);
 }
 
 async function verifyFirstAndNext(page, baseUrl, pass) {
@@ -23,12 +33,25 @@ async function verifyFirstAndNext(page, baseUrl, pass) {
     waitUntil: 'domcontentloaded',
   });
   await waitForExample(page, 'Editor');
-  assert((await pagerLocator(page).count()) === 1, 'example pager below prose');
   assert(
-    (await pagerLink(page, 'Previous example').count()) === 0,
-    'first example has no Previous link'
+    (await bottomPagerLocator(page).count()) === 1,
+    'example pager below prose'
   );
-  const next = pagerLink(page, 'Next example');
+  const headerPager = headerPagerLocator(page);
+  assert(
+    (await headerPager.count()) === 1 &&
+      (await headerPager.getAttribute('aria-label')) === 'Example navigation',
+    'example header pager rendered beside the title'
+  );
+  assert(
+    (await bottomLink(page, 'Previous example').count()) === 0,
+    'first example has no bottom Previous link'
+  );
+  assert(
+    (await headerLink(page, 'Previous example').count()) === 0,
+    'first example has no header Previous link'
+  );
+  const next = bottomLink(page, 'Next example');
   assert((await next.count()) === 1, 'first example has Next link');
   assert(
     (await next.getAttribute('href')) === '/examples/seeded-editor' &&
@@ -37,16 +60,42 @@ async function verifyFirstAndNext(page, baseUrl, pass) {
       (await next.innerText()).trim() === 'Seeded document',
     'Next from basic-editor points to seeded-editor'
   );
-  await next.click();
+  const headerNext = headerLink(page, 'Next example');
+  assert(
+    (await headerNext.count()) === 1 &&
+      (await headerNext.getAttribute('href')) === '/examples/seeded-editor' &&
+      (await headerNext.getAttribute('aria-label')) ===
+        'Next example: Seeded document' &&
+      (await headerNext.innerText()).trim() === '' &&
+      (await headerNext.evaluate(
+        (node) =>
+          node.classList.contains('docs-pill') &&
+          node.classList.contains('docs-icon-button')
+      )),
+    'header Next from basic-editor is an icon-only seeded-editor link'
+  );
+  await headerNext.focus();
+  assert(
+    await headerNext.evaluate((node) => node === document.activeElement),
+    'header Next accepts keyboard focus'
+  );
+  await page.keyboard.press('Enter');
   await page.waitForURL('**/examples/seeded-editor');
   await waitForExample(page, 'Seeded document');
-  const prev = pagerLink(page, 'Previous example');
+  assert(
+    (await headerLink(page, 'Previous example').getAttribute('href')) ===
+      '/examples/basic-editor' &&
+      (await headerLink(page, 'Next example').getAttribute('href')) ===
+        '/examples/writing-tools',
+    'header pager follows sidebar order around seeded-editor'
+  );
+  const prev = bottomLink(page, 'Previous example');
   assert(
     (await prev.getAttribute('href')) === '/examples/basic-editor' &&
       (await prev.getAttribute('aria-label')) === 'Previous example: Editor',
     'seeded-editor Previous points to basic-editor'
   );
-  const seededNext = pagerLink(page, 'Next example');
+  const seededNext = bottomLink(page, 'Next example');
   assert(
     (await seededNext.getAttribute('href')) === '/examples/writing-tools',
     'seeded-editor Next points to writing-tools'
@@ -56,7 +105,7 @@ async function verifyFirstAndNext(page, baseUrl, pass) {
   await page.waitForURL('**/examples/writing-tools');
   await waitForExample(page, 'Mentions and suggestions');
   pass(
-    'example pager Next/Previous uses sidebar order and keyboard activation'
+    'example header and bottom pagers use sidebar order and keyboard activation'
   );
 }
 
@@ -65,27 +114,68 @@ async function verifyCategoryBoundary(page, baseUrl, pass) {
     waitUntil: 'domcontentloaded',
   });
   await waitForExample(page, 'Compact editor');
-  const next = pagerLink(page, 'Next example');
+  const next = bottomLink(page, 'Next example');
+  const headerNext = headerLink(page, 'Next example');
   assert(
     (await next.getAttribute('href')) === '/examples/annotations' &&
       (await next.getAttribute('aria-label')) ===
+        'Next example: Ruby annotations' &&
+      (await headerNext.getAttribute('href')) === '/examples/annotations' &&
+      (await headerNext.getAttribute('aria-label')) ===
         'Next example: Ruby annotations',
     'Writing last example links to Formatting first example'
   );
   assert(
-    (await pagerLink(page, 'Previous example').getAttribute('href')) ===
-      '/examples/plain-editor',
+    (await bottomLink(page, 'Previous example').getAttribute('href')) ===
+      '/examples/plain-editor' &&
+      (await headerLink(page, 'Previous example').getAttribute('href')) ===
+        '/examples/plain-editor',
     'Writing last example Previous stays inside Writing'
   );
   await next.click();
   await page.waitForURL('**/examples/annotations');
   await waitForExample(page, 'Ruby annotations');
   assert(
-    (await pagerLink(page, 'Previous example').getAttribute('href')) ===
-      '/examples/compact-editor',
+    (await bottomLink(page, 'Previous example').getAttribute('href')) ===
+      '/examples/compact-editor' &&
+      (await headerLink(page, 'Previous example').getAttribute('href')) ===
+        '/examples/compact-editor',
     'Formatting first example Previous returns to Writing last example'
   );
   pass('example pager crosses category boundary compact-editor -> annotations');
+}
+
+async function verifyMiddleExample(page, baseUrl, pass) {
+  await page.goto(`${baseUrl}/examples/tables`, {
+    waitUntil: 'domcontentloaded',
+  });
+  await waitForExample(page, 'Tables');
+  assert(
+    (await headerLink(page, 'Previous example').getAttribute('href')) ===
+      '/examples/feedback' &&
+      (await headerLink(page, 'Previous example').getAttribute(
+        'aria-label'
+      )) === 'Previous example: Polls and reviews',
+    'en tables header Previous points to feedback'
+  );
+  const next = headerLink(page, 'Next example');
+  assert(
+    (await next.getAttribute('href')) === '/examples/images' &&
+      (await next.getAttribute('aria-label')) === 'Next example: Images',
+    'en tables header Next points to images'
+  );
+  await next.click();
+  await page.waitForURL('**/examples/images');
+  await waitForExample(page, 'Images');
+  const prev = headerLink(page, 'Previous example');
+  assert(
+    (await prev.getAttribute('href')) === '/examples/tables',
+    'en images header Previous returns to tables'
+  );
+  await prev.click();
+  await page.waitForURL('**/examples/tables');
+  await waitForExample(page, 'Tables');
+  pass('en example header pager navigates previous and next');
 }
 
 async function verifyLastExample(page, baseUrl, pass) {
@@ -94,12 +184,21 @@ async function verifyLastExample(page, baseUrl, pass) {
   });
   await waitForExample(page, 'Custom composition');
   assert(
-    (await pagerLink(page, 'Next example').count()) === 0,
-    'last example has no Next link'
+    (await bottomLink(page, 'Next example').count()) === 0,
+    'last example has no bottom Next link'
   );
   assert(
-    (await pagerLink(page, 'Previous example').getAttribute('href')) ===
-      '/examples/commands',
+    (await headerLink(page, 'Next example').count()) === 0,
+    'last example has no header Next link'
+  );
+  assert(
+    (await bottomLink(page, 'Previous example').getAttribute('href')) ===
+      '/examples/commands' &&
+      (await headerLink(page, 'Previous example').getAttribute('href')) ===
+        '/examples/commands' &&
+      (await headerLink(page, 'Previous example').getAttribute(
+        'aria-label'
+      )) === 'Previous example: Commands',
     'last example Previous points to commands'
   );
   pass('last example has Previous only');
@@ -110,10 +209,12 @@ async function verifyZhPager(page, baseUrl, pass) {
     waitUntil: 'domcontentloaded',
   });
   await waitForExample(page, '表格');
-  const pager = pagerLocator(page);
+  const pager = bottomPagerLocator(page);
+  const headerPager = headerPagerLocator(page);
   assert(
-    (await pager.getAttribute('aria-label')) === '示例导航',
-    'zh pager has Chinese navigation label'
+    (await pager.getAttribute('aria-label')) === '示例导航' &&
+      (await headerPager.getAttribute('aria-label')) === '示例导航',
+    'zh pagers have Chinese navigation label'
   );
   const prev = pager.locator('a[aria-label^="上一个示例"]');
   const next = pager.locator('a[aria-label^="下一个示例"]');
@@ -129,30 +230,46 @@ async function verifyZhPager(page, baseUrl, pass) {
       (await next.innerText()).trim() === '图片',
     'zh Next is localized with /zh-CN example path'
   );
-  await next.click();
+  const headerPrev = headerLink(page, '上一个示例');
+  const headerNext = headerLink(page, '下一个示例');
+  assert(
+    (await headerPrev.getAttribute('href')) === '/zh-CN/examples/feedback' &&
+      (await headerPrev.getAttribute('aria-label')) ===
+        '上一个示例：投票与评分' &&
+      (await headerNext.getAttribute('href')) === '/zh-CN/examples/images' &&
+      (await headerNext.getAttribute('aria-label')) === '下一个示例：图片',
+    'zh header pager links use localized titles and /zh-CN paths'
+  );
+  await headerNext.click();
   await page.waitForURL('**/zh-CN/examples/images');
   await waitForExample(page, '图片');
   await page.reload({ waitUntil: 'domcontentloaded' });
   await waitForExample(page, '图片');
   assert(
     new URL(page.url()).pathname === '/zh-CN/examples/images' &&
-      (await pagerLocator(page).count()) === 1,
-    'zh example deep link and pager survive reload'
+      (await bottomPagerLocator(page).count()) === 1 &&
+      (await headerPagerLocator(page).count()) === 1,
+    'zh example deep link and pagers survive reload'
   );
-  pass('zh-CN example pager uses localized titles and links');
+  pass('zh-CN example pagers use localized titles and links');
 }
 
 export async function verifyExamplePager(page, baseUrl, pass) {
   await verifyFirstAndNext(page, baseUrl, pass);
   await verifyCategoryBoundary(page, baseUrl, pass);
+  await verifyMiddleExample(page, baseUrl, pass);
   await verifyLastExample(page, baseUrl, pass);
   await verifyZhPager(page, baseUrl, pass);
 }
 
 export async function assertMobileExamplePager(page) {
-  const pager = pagerLocator(page);
+  const pager = bottomPagerLocator(page);
   await pager.scrollIntoViewIfNeeded();
   assert((await pager.count()) === 1, 'mobile example pager rendered');
+  assert(
+    (await headerPagerLocator(page).count()) === 1,
+    'mobile example header pager rendered'
+  );
   const pagerOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth
   );
