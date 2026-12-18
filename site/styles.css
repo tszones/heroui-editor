@@ -24,6 +24,7 @@
 @import "./site-polish.css";
 @import "./site-cleanup.css";
 @import "./site-header.css";
+@import "./theme-trigger-header.css";
 @import "./header-menus.css";
 @import "./components/docs/loading.css";
 @import "./docs/blocks-tables.css";

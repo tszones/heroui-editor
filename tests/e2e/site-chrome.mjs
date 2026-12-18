@@ -1,3 +1,4 @@
+import { verifyHeaderThemeTrigger } from './header-theme-trigger.mjs';
 import { assert } from './support.mjs';
 
 async function noOverflow(page) {
@@ -144,6 +145,7 @@ export async function verifySiteChrome(browser, origin, results) {
     'Chinese footer uses 模板'
   );
   await verifyMobileDrawer(page, origin);
+  await verifyHeaderThemeTrigger(browser, origin, results);
   assert(errors.length === 0, 'site chrome errors: ' + errors.join('; '));
   results.push({ test: 'site-chrome', footerLabels });
   await page.close();
