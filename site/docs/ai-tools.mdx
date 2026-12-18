@@ -1,36 +1,74 @@
-## Choose what to share
+## MCP
 
-- [Documentation index](/llms.txt) for individual guides and API references
-- [Source registry](/r/registry.json) for editable files and their dependencies
-- [Free examples](/examples.md) for complete React components
-- [Full text](/llms-full.txt) for offline use
+`https://heroui-editor.tszones.com/mcp` · Streamable HTTP · No login or API key
 
-The `heroui-editor` npm package is not published yet. Use the [Playground](/playground?preset=full) to inspect real props and copy the generated config or TSX, and copy editable files from the source registry or free examples into your app.
+```json
+{
+  "mcpServers": {
+    "heroui-editor": {
+      "type": "http",
+      "url": "https://heroui-editor.tszones.com/mcp"
+    }
+  }
+}
+```
+
+| Tool | Input |
+| --- | --- |
+| `search` | `query`, optional `limit` (1–20) |
+| `list_guides` | optional `locale` (`en` or `zh-CN`) |
+| `get_guide` | `id`, optional `locale` |
+| `list_examples` | optional `locale` |
+| `get_example` | `id`, optional `locale` |
+| `get_registry` | optional `id`; omit for the index |
+
+[Server card](/.well-known/mcp/server-card.json) · [Documentation index](/llms.txt) · [Full text](/llms-full.txt) · [Source registry](/r/registry.json) · [Free examples](/examples.md)
 
 ## Install the skill
 
-1. Review the [HeroUI Editor skill](/skills/heroui-editor/SKILL.md).
-2. Save it to `.agents/skills/heroui-editor/SKILL.md` in a project that supports this directory.
-3. If you keep a checkout of the editor, you can add its `skills/heroui-editor` folder with the skills CLI instead.
+```bash
+curl -fsSL https://heroui-editor.tszones.com/install | sh
+```
 
-## Copy a prompt
+[Skill source](/skills/heroui-editor/SKILL.md)
 
-<AgentPrompts />
+```text
+.agents/skills/heroui-editor/SKILL.md
+.claude/skills/heroui-editor/SKILL.md
+.cursor/skills/heroui-editor/SKILL.md
+```
 
-## Look up code offline
+## With a checkout
 
-Run these read-only commands from a checkout of the editor with Bun. They print to stdout
-and never install dependencies, edit your app, or upload documents. Without a checkout,
-use the public Markdown resources above.
+From the editor directory:
 
 ```bash
+bun scripts/agent.ts search "sheet editor"
 bun scripts/agent.ts list --json
 bun scripts/agent.ts docs editor
 bun scripts/agent.ts example sheet-editor
 bun scripts/agent.ts registry basic-editor
 bun scripts/agent.ts prompt persist
 bun scripts/agent.ts skill
+bun scripts/mcp.ts
 ```
 
-Free examples include complete TSX. [Blocks Pro](/pricing) entries describe the previews
-and planned features. The CLI has no access to paid source packs.
+From the monorepo root:
+
+```bash
+bun packages/heroui-editor/scripts/mcp.ts
+```
+
+Configure your MCP client to launch the stdio command; it waits for client requests when run in a terminal.
+
+## Without a checkout
+
+[MCP](https://heroui-editor.tszones.com/mcp) · [llms.txt](/llms.txt)
+
+`get_example`: complete public TSX; Pro templates: public preview descriptions only.
+
+`heroui-editor` npm package: not published yet.
+
+## Copy a prompt
+
+<AgentPrompts />

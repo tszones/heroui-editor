@@ -53,7 +53,7 @@ export const agentPromptsMeta = {
   },
   sheet: {
     title: '在侧边面板中编辑',
-    text: '阅读 sheet-editor 示例源码 https://heroui-editor.tszones.com/examples/sheet-editor.md。把免费示例适配到当前应用。让草稿与已保存文档分离。验证点击保存只提交一次、按 Escape 和取消会丢弃修改，并且焦点回到触发按钮。在手机宽度下测试并报告修改的文件。',
+    text: '先阅读 heroui-editor 技能或安装状态说明。npm 包尚未发布；仅在宿主项目已提供核心包时适配此示例。阅读 sheet-editor 示例源码 https://heroui-editor.tszones.com/examples/sheet-editor.md。把免费示例适配到当前应用。让草稿与已保存文档分离。验证点击保存只提交一次、按 Escape 和取消会丢弃修改，并且焦点回到触发按钮。在手机宽度下测试并报告修改的文件。',
   },
 };
 

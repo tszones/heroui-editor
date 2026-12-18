@@ -17,6 +17,6 @@ export const agentPrompts = [
   {
     id: 'sheet',
     title: 'Edit in a side panel',
-    text: 'Read the sheet-editor example source at https://heroui-editor.tszones.com/examples/sheet-editor.md. Adapt the free example to this app. Keep the draft separate from the saved document. Verify that Save commits once, Escape and Cancel discard changes, and focus returns to the trigger. Test at phone width and report the files changed.',
+    text: 'Start with the heroui-editor skill or the installation status guide. The npm package is not published yet; adapt this example only when the host project already provides the core package. Read the sheet-editor example source at https://heroui-editor.tszones.com/examples/sheet-editor.md. Adapt the free example to this app. Keep the draft separate from the saved document. Verify that Save commits once, Escape and Cancel discard changes, and focus returns to the trigger. Test at phone width and report the files changed.',
   },
 ] as const;

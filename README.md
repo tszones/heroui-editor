@@ -235,6 +235,28 @@ Before a release, check both the built site’s `dist/r/registry.json` and the i
 app. Verify typing, formatting, undo, read-only mode and custom buttons in the browser.
 Confirm the release version and package name before publishing.
 
+## AI tools
+
+The public, read-only Streamable HTTP MCP endpoint is
+`https://heroui-editor.tszones.com/mcp`; it requires no login or API key. Its
+[server card](https://heroui-editor.tszones.com/.well-known/mcp/server-card.json)
+comes from the same generated public Markdown, examples and registry as
+[llms.txt](https://heroui-editor.tszones.com/llms.txt). Free examples return complete
+TSX; Pro templates return only their published preview descriptions.
+
+From this directory, run `bun scripts/agent.ts search "sheet editor"` for local
+search or `bun scripts/mcp.ts` for stdio MCP. From the monorepo root, use
+`bun packages/heroui-editor/scripts/mcp.ts`. The commands require a checkout.
+
+Install the existing skill into the current project’s `.agents`, `.claude` and
+`.cursor` skills directories:
+
+```bash
+curl -fsSL https://heroui-editor.tszones.com/install | sh
+```
+
+See [AI tools](site/docs/ai-tools.mdx) for client configuration.
+
 ## Documentation
 
 The site includes a live editor and capability Playground at `/playground`,

@@ -63,8 +63,12 @@ describe('Static documentation', () => {
     for (const source of files.values()) {
       for (const [, url] of source.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)) {
         const { origin: host, pathname } = new URL(url);
-        // The homepage is served at `/` directly and has no redirects entry.
-        if (host === origin && pathname !== '/' && !files.has(pathname)) {
+        // The homepage and Streamable HTTP endpoint are served without SPA redirects.
+        if (
+          host === origin &&
+          !['/', '/mcp'].includes(pathname) &&
+          !files.has(pathname)
+        ) {
           expect(redirects).toContain(pathname + ' / 200\n');
         }
       }

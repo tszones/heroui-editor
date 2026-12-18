@@ -4,6 +4,7 @@ import {
   siteOrigin,
 } from '../site/lib/agent-content.ts';
 import { agentPrompts } from '../site/lib/agent-prompts.ts';
+import { searchAgentFiles } from '../site/lib/agent-tools.ts';
 import { blockCatalog } from '../site/lib/block-catalog.ts';
 import { docCatalog } from '../site/lib/doc-catalog.ts';
 import { publicExampleIds } from '../site/lib/public-examples.ts';
@@ -11,7 +12,7 @@ import { registryFiles } from '../site/lib/registry.ts';
 import { registryItems, registryPath } from '../site/lib/registry-catalog.ts';
 
 const help =
-  'bun scripts/agent.ts list [--json] | docs <slug> | example <id> | registry <id> | prompt <id> | skill';
+  'bun scripts/agent.ts list [--json] | search <query> | docs <slug> | example <id> | registry <id> | prompt <id> | skill';
 
 export function agentCommand(args: string[]) {
   const [command, id] = args;
@@ -27,6 +28,12 @@ export function agentCommand(args: string[]) {
     };
     return JSON.stringify(index, null, id ? undefined : 2);
   }
+  if (command === 'search' && id?.trim() && id.length <= 200)
+    return JSON.stringify(
+      searchAgentFiles(agentFiles(siteOrigin()), id),
+      null,
+      2
+    );
   if (command === 'registry') {
     const item = registryItems.find((entry) => entry.name === id);
     if (item) return registryFiles(siteOrigin()).get(registryPath(item.name));

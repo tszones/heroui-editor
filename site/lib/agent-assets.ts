@@ -3,6 +3,7 @@ import { agentFiles, siteOrigin } from './agent-content.ts';
 import { discoveryLinks } from './markdown-routes.ts';
 
 function contentType(path: string) {
+  if (path === '/install') return 'text/x-shellscript';
   if (path.endsWith('.json')) return 'application/json';
   if (path.endsWith('.md')) return 'text/markdown';
   return path.endsWith('.xml') ? 'application/xml' : 'text/plain';
@@ -22,10 +23,11 @@ export function agentAssets(): Plugin {
         const links = discoveryLinks(path);
         if (links) res.setHeader('Link', links);
         if (
-          !/^\/(?:docs\/|examples\/|blocks\/|skills\/|r\/|\.well-known\/|[^/]+\.)/.test(
+          path !== '/install' &&
+          (!/^\/(?:docs\/|examples\/|blocks\/|skills\/|r\/|\.well-known\/|[^/]+\.)/.test(
             path
           ) ||
-          !/\.(md|txt|json|xml)$/.test(path)
+            !/\.(md|txt|json|xml)$/.test(path))
         )
           return next();
         const local = req.headers.host;

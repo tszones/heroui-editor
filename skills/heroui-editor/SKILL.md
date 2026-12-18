@@ -10,7 +10,7 @@ license: MIT
 
 Check the project's manifest and existing imports for `heroui-editor`. The npm package is not published yet; do not claim it can be installed from npm. Use the live Playground, source registry and documentation to inspect the public API, and only run package commands when the host project already provides the package. Check React 19, HeroUI v3, Tailwind CSS v4 and compatible Lexical 0.54 packages.
 
-The public guides start at [the Markdown index](https://heroui-editor.tszones.com/llms.txt). In a checkout of the editor, `bun scripts/agent.ts list --json` lists guides, free source examples, registry items and prompts. Read a guide with `bun scripts/agent.ts docs editor` or print raw TSX with `bun scripts/agent.ts example sheet-editor`. Check the response is Markdown before using it. Use local guides when offline. For strict TypeScript projects with explicit libraries, include `ES2023.Intl` and `ESNext.Disposable`.
+The public guides start at [the Markdown index](https://heroui-editor.tszones.com/llms.txt). Run the following `bun scripts/agent.ts` commands from the editor directory (`packages/heroui-editor` in the monorepo). `bun scripts/agent.ts list --json` lists guides, free source examples, registry items and prompts. Read a guide with `bun scripts/agent.ts docs editor` or print raw TSX with `bun scripts/agent.ts example sheet-editor`. Check the response is Markdown before using it. Use local guides when offline. For strict TypeScript projects with explicit libraries, include `ES2023.Intl` and `ESNext.Disposable`.
 
 ## Customize the UI
 

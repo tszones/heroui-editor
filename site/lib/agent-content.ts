@@ -12,7 +12,9 @@ import {
 import { messages } from '../i18n/messages/index.ts';
 import { addLocalizedResources } from './agent-localized.ts';
 import { formatAgent, guide } from './agent-markdown.ts';
+import { mcpServerCard } from './agent-mcp.ts';
 import { playgroundMarkdown } from './agent-playground.ts';
+import { mcpResourcesPath, publicAgentResources } from './agent-tools.ts';
 import { proPrice } from './block-catalog.ts';
 import {
   appOnlyRoutes,
@@ -29,6 +31,7 @@ import {
   registryItems,
   registryPath,
 } from './registry-catalog.ts';
+import { skillInstaller } from './skill-installer.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const skillPath = '/skills/heroui-editor/SKILL.md';
@@ -208,11 +211,20 @@ export function agentFiles(origin: string) {
   for (const [path, json] of registryFiles(origin)) files.set(path, json);
   addSkill(files);
   files.set(
+    '/.well-known/mcp/server-card.json',
+    JSON.stringify(mcpServerCard(origin), null, 2) + '\n'
+  );
+  files.set('/install', skillInstaller(origin));
+  files.set(
     '/llms-full.txt',
     `# ${messages.en.agentContent.indexTitle}\n\n${messages.en.agentContent.indexIntro}\n\n` +
       [...files.values()].join('\n---\n\n')
   );
   addIndex(files, origin);
+  files.set(
+    mcpResourcesPath,
+    JSON.stringify([...publicAgentResources(files)]) + '\n'
+  );
   return files;
 }
 
