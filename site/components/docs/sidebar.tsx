@@ -1,8 +1,8 @@
 /*! @license HeroUI documentation portions: Copyright 2025 NextUI Inc.
  * Apache-2.0; modified for HeroUI Editor. See ../../../THIRD_PARTY_NOTICES.md.
  */
-import { Button, Dropdown, Label } from '@heroui/react';
-import { BookOpen, Check, ChevronsUpDown, LayoutGrid } from 'lucide-react';
+import { Label, ListBox, Select } from '@heroui/react';
+import { BookOpen, LayoutGrid } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 
 import { useI18n } from '../../i18n/provider.tsx';
@@ -15,30 +15,17 @@ function SectionOption({
   id,
   label,
   icon: Icon,
-  section,
 }: {
   id: 'docs' | 'examples';
   label: string;
   icon: typeof BookOpen;
-  section: string;
 }) {
   return (
-    <Dropdown.Item
-      id={id}
-      textValue={label}
-      aria-current={id === section ? 'page' : undefined}
-      className="group hover:bg-[var(--docs-item-hover)] data-[hovered=true]:bg-[var(--docs-item-hover)]"
-    >
-      <Icon aria-hidden="true" className="docs-section-item-icon" />
-      <Label className="text-sm font-medium leading-[18px] text-foreground group-data-[selected=true]:text-[var(--foreground)]">
-        {label}
-      </Label>
-      <Check
-        aria-hidden="true"
-        className="docs-section-check"
-        style={{ visibility: id === section ? 'visible' : 'hidden' }}
-      />
-    </Dropdown.Item>
+    <ListBox.Item id={id} textValue={label}>
+      <Icon aria-hidden="true" className="size-4 shrink-0 text-muted" />
+      <Label>{label}</Label>
+      <ListBox.ItemIndicator />
+    </ListBox.Item>
   );
 }
 
@@ -64,49 +51,38 @@ function DocsSectionMenu({ onNavigate }: { onNavigate?: () => void }) {
   const CurrentIcon = current.icon;
 
   return (
-    <Dropdown>
-      <Button
-        size="sm"
-        variant="ghost"
-        className="docs-section-trigger [&>svg]:mx-0"
-        aria-label={`${t.shell.sectionMenu}: ${current.label}`}
-      >
-        <CurrentIcon aria-hidden="true" className="docs-section-trigger-icon" />
-        <span className="docs-section-trigger-label">{current.label}</span>
-        <ChevronsUpDown
+    <Select
+      className="w-full"
+      fullWidth
+      value={section}
+      onChange={(key) => {
+        const next = items.find((item) => item.id === String(key));
+        if (!next) return;
+        if (next.id !== section) navigate(next.href);
+        onNavigate?.();
+      }}
+    >
+      <Select.Trigger aria-label={`${t.shell.sectionMenu}: ${current.label}`}>
+        <CurrentIcon
           aria-hidden="true"
-          className="docs-section-trigger-chevron"
+          className="size-4 shrink-0 text-muted"
         />
-      </Button>
-      <Dropdown.Popover
-        placement="bottom start"
-        offset={4}
-        className="docs-section-menu min-w-0"
-      >
-        <Dropdown.Menu
-          selectionMode="single"
-          selectedKeys={[section]}
-          disallowEmptySelection
-          aria-label={t.shell.sectionMenu}
-          onAction={(key) => {
-            const next = items.find((item) => item.id === String(key));
-            if (!next) return;
-            if (next.id !== section) navigate(next.href);
-            onNavigate?.();
-          }}
-        >
+        <Select.Value>{current.label}</Select.Value>
+        <Select.Indicator />
+      </Select.Trigger>
+      <Select.Popover placement="bottom start" offset={4}>
+        <ListBox aria-label={t.shell.sectionMenu}>
           {items.map((item) => (
             <SectionOption
               key={item.id}
               id={item.id}
               label={item.label}
               icon={item.icon}
-              section={section}
             />
           ))}
-        </Dropdown.Menu>
-      </Dropdown.Popover>
-    </Dropdown>
+        </ListBox>
+      </Select.Popover>
+    </Select>
   );
 }
 

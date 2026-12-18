@@ -4,28 +4,47 @@
 
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link } from 'wouter';
-import { localizedBlocks } from '../../i18n/localized-catalog.ts';
+import {
+  localizedBlocks,
+  localizedExamplesInSidebarOrder,
+} from '../../i18n/localized-catalog.ts';
 import { formatMessage, useI18n } from '../../i18n/provider.tsx';
 import { cn } from '../../lib/cn.ts';
 import { getDocNeighbours } from '../../lib/docs.ts';
 
 type PagerPage = { slug: string; title: string };
 
-function templateNeighbours(
-  slug: string,
-  locale: ReturnType<typeof useI18n>['locale']
+function neighbourPages(
+  entries: PagerPage[],
+  slug: string
 ): { previous?: PagerPage; next?: PagerPage } {
-  const entries = localizedBlocks(locale);
-  const index = entries.findIndex((entry) => entry.id === slug);
+  const index = entries.findIndex((entry) => entry.slug === slug);
   if (index === -1) return {};
-  const toPage = (entry: (typeof entries)[number]): PagerPage => ({
-    slug: entry.id,
-    title: entry.title,
-  });
   return {
-    previous: index > 0 ? toPage(entries[index - 1]) : undefined,
-    next: index < entries.length - 1 ? toPage(entries[index + 1]) : undefined,
+    previous: entries[index - 1],
+    next: entries[index + 1],
   };
+}
+
+function pagerAriaLabel(
+  t: ReturnType<typeof useI18n>['t'],
+  compact: boolean,
+  examples: boolean
+) {
+  if (examples) return t.pager.examplesLabel;
+  return compact ? t.pager.compactLabel : t.pager.label;
+}
+
+function pagerEntries(
+  locale: ReturnType<typeof useI18n>['locale'],
+  template: boolean,
+  examples: boolean
+): PagerPage[] | undefined {
+  if (!examples && !template) return undefined;
+  const entries = examples
+    ? localizedExamplesInSidebarOrder(locale)
+    : localizedBlocks(locale);
+  return entries.map((entry) => ({ slug: entry.id, title: entry.title }));
 }
 
 export function DocsPager({
@@ -40,23 +59,36 @@ export function DocsPager({
   examples?: boolean;
 }) {
   const { locale, t } = useI18n();
-  if (examples) return null;
-  const { previous, next } = template
-    ? templateNeighbours(slug, locale)
+  if (examples && compact) return null;
+  const entries = pagerEntries(locale, template, examples);
+  const { previous, next } = entries
+    ? neighbourPages(entries, slug)
     : getDocNeighbours(slug, locale);
   if (!previous && !next) return null;
 
   return (
     <nav
-      aria-label={compact ? t.pager.compactLabel : t.pager.label}
+      aria-label={pagerAriaLabel(t, compact, examples)}
+      data-pager={examples ? 'examples' : undefined}
       className={
         compact
           ? 'flex items-center gap-2'
           : 'my-10 flex items-center justify-between gap-4'
       }
     >
-      <PageLink page={previous} compact={compact} template={template} />
-      <PageLink page={next} compact={compact} template={template} isNext />
+      <PageLink
+        page={previous}
+        compact={compact}
+        template={template}
+        examples={examples}
+      />
+      <PageLink
+        page={next}
+        compact={compact}
+        template={template}
+        examples={examples}
+        isNext
+      />
     </nav>
   );
 }
@@ -65,11 +97,13 @@ function PageLink({
   page,
   compact,
   template,
+  examples,
   isNext = false,
 }: {
   page?: PagerPage;
   compact: boolean;
   template?: boolean;
+  examples?: boolean;
   isNext?: boolean;
 }) {
   const { t } = useI18n();
@@ -84,14 +118,20 @@ function PageLink({
       </span>
     ) : null;
 
+  const basePath = examples ? '/examples' : template ? '/blocks' : '/docs';
+  const label = examples
+    ? isNext
+      ? t.pager.nextExample
+      : t.pager.previousExample
+    : isNext
+      ? t.pager.next
+      : t.pager.previous;
   return (
     <Link
-      href={`${template ? '/blocks' : '/docs'}/${page.slug}`}
-      aria-label={formatMessage(isNext ? t.pager.next : t.pager.previous, {
-        title: page.title,
-      })}
+      href={`${basePath}/${page.slug}`}
+      aria-label={formatMessage(label, { title: page.title })}
       className={cn(
-        'docs-pill',
+        'docs-pill min-w-0',
         compact
           ? 'docs-icon-button'
           : 'h-9 max-w-[calc(50%-0.5rem)] gap-2 px-4 text-sm',

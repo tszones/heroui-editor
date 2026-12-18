@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
 import { DocsSidebar } from '../site/components/docs/sidebar.tsx';
+import { localizedExamplesInSidebarOrder } from '../site/i18n/localized-catalog.ts';
 import { SiteI18nProvider } from '../site/i18n/provider.tsx';
 import {
   exampleCatalog,
@@ -22,6 +23,25 @@ function renderSidebar(
     </SiteI18nProvider>
   );
 }
+
+test('examples follow sidebar category order for adjacent navigation', () => {
+  const ordered = localizedExamplesInSidebarOrder('en');
+  expect(ordered).toHaveLength(exampleCatalog.length);
+  expect(new Set(ordered.map((entry) => entry.id)).size).toBe(
+    exampleCatalog.length
+  );
+  expect(ordered.slice(0, 6).map((entry) => entry.id)).toEqual([
+    'basic-editor',
+    'seeded-editor',
+    'writing-tools',
+    'right-to-left',
+    'plain-editor',
+    'compact-editor',
+  ]);
+  expect(ordered[6].id).toBe('annotations');
+  expect(ordered.at(-1)?.id).toBe('custom-composition');
+  expect(localizedExamplesInSidebarOrder('zh-CN')[0].title).toBe('编辑器');
+});
 
 test('examples sidebar groups all examples by category and marks the current one', () => {
   const html = renderSidebar('en', '/examples/basic-editor', {

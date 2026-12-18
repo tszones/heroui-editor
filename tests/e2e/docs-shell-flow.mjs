@@ -4,12 +4,12 @@ import { assertExamplePage } from './examples-docs-shell-support.mjs';
 import { verifySiteChrome } from './site-chrome.mjs';
 import { assert, launchBrowser, MODES, PRESETS } from './support.mjs';
 
+const triggerOf = (p, s) => p.locator(`${s} [data-slot=select-trigger]`);
 const origin = process.env.DOCS_SHELL_URL ?? 'http://localhost:5285';
 const output = process.env.DOCS_SHELL_ARTIFACTS ?? 'artifacts/docs-shell';
 const results = [];
 await mkdir(output, { recursive: true });
 const browser = await launchBrowser();
-
 async function measureColdLoad(width) {
   const page = await browser.newPage({
     viewport: { width, height: 900 },
@@ -74,7 +74,7 @@ async function assertSidebarBrowse(page, locale) {
       JSON.stringify(['/playground', '/pricing', '/docs/ai-tools']),
     'Browse does not duplicate Examples or the Templates group'
   );
-  const sectionTrigger = page.locator('.docs-sidebar .docs-section-trigger');
+  const sectionTrigger = triggerOf(page, '.docs-sidebar');
   await sectionTrigger.waitFor();
   assert(
     (await sectionTrigger.count()) === 1 &&
@@ -166,7 +166,7 @@ async function navigation() {
   assert(
     (await page.locator('.docs-sidebar .docs-sidebar-brand').count()) === 1 &&
       (await page.locator('.docs-sidebar .docs-site-links').count()) === 1 &&
-      (await page.locator('.docs-sidebar .docs-section-trigger').count()) === 1,
+      (await triggerOf(page, '.docs-sidebar').count()) === 1,
     'sidebar keeps brand, section dropdown and Browse links'
   );
   const sidebar = await page.locator('.docs-sidebar').boundingBox();
@@ -402,7 +402,7 @@ async function templates() {
     'mobile drawer has no Docs / Editor components section switch'
   );
   assert(
-    (await page.locator('.docs-drawer .docs-section-trigger').count()) === 1 &&
+    (await triggerOf(page, '.docs-drawer').count()) === 1 &&
       (await page.locator('.docs-drawer .docs-browse-links a').count()) === 3,
     'mobile drawer keeps section dropdown and three Browse links'
   );
@@ -427,7 +427,7 @@ async function assertSectionItems(items, labels, activeIndex = 0) {
   for (const [index, label] of labels.entries()) {
     assert(
       (await items.nth(index).innerText()) === label &&
-        (await items.nth(index).getAttribute('aria-checked')) ===
+        (await items.nth(index).getAttribute('aria-selected')) ===
           String(index === activeIndex),
       `section menu item ${label}`
     );
@@ -444,20 +444,20 @@ async function sectionMenu() {
     waitUntil: 'domcontentloaded',
   });
   await page.locator('.docs-prose h2[id]').first().waitFor();
-  const trigger = page.locator('.docs-sidebar .docs-section-trigger');
+  const trigger = triggerOf(page, '.docs-sidebar');
   assert(
     (await trigger.getAttribute('aria-haspopup')) !== null,
     'section trigger exposes popup semantics'
   );
   await trigger.focus();
   await page.keyboard.press('Enter');
-  const menu = page.getByRole('menu', { name: 'Documentation sections' });
+  const menu = page.getByRole('listbox', { name: 'Documentation sections' });
   await menu.waitFor();
   assert(
     (await trigger.getAttribute('aria-expanded')) === 'true',
     'section menu opens from keyboard'
   );
-  const items = page.locator('.docs-section-menu [role="menuitemradio"]');
+  const items = page.locator('[data-slot="select-popover"] [role="option"]');
   await assertSectionItems(items, ['Documentation', 'Examples']);
   await page.keyboard.press('Escape');
   await menu.waitFor({ state: 'hidden' });
@@ -477,7 +477,7 @@ async function sectionMenu() {
   await trigger.click();
   await menu.waitFor();
   await page
-    .locator('.docs-section-menu [role="menuitemradio"]')
+    .locator('[data-slot="select-popover"] [role="option"]')
     .nth(1)
     .click();
   await assertExamplePage(page, '**/examples/basic-editor', 'Editor');
@@ -485,13 +485,13 @@ async function sectionMenu() {
     waitUntil: 'domcontentloaded',
   });
   await page.locator('.docs-prose h2[id]').first().waitFor();
-  const zhTrigger = page.locator('.docs-sidebar .docs-section-trigger');
+  const zhTrigger = triggerOf(page, '.docs-sidebar');
   assert(
     (await zhTrigger.innerText()).trim() === '文档',
     'zh section trigger label'
   );
   await zhTrigger.click();
-  const zhItems = page.locator('.docs-section-menu [role="menuitemradio"]');
+  const zhItems = page.locator('[data-slot="select-popover"] [role="option"]');
   await zhItems.first().waitFor();
   await assertSectionItems(zhItems, ['文档', '示例']);
   await zhItems.nth(1).click();

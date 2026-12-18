@@ -35,8 +35,11 @@ export const docs = {
   pager: {
     compactLabel: 'Adjacent pages',
     label: 'Page navigation',
+    examplesLabel: 'Example navigation',
     previous: 'Previous page: {title}',
     next: 'Next page: {title}',
+    previousExample: 'Previous example: {title}',
+    nextExample: 'Next example: {title}',
   },
   pageHeader: {
     copyPage: 'Copy page',

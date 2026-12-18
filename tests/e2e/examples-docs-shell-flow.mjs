@@ -1,6 +1,10 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  assertMobileExamplePager,
+  verifyExamplePager,
+} from './examples-navigation-support.mjs';
 import { assert, launchBrowser, trackErrors } from './support.mjs';
 
 const baseUrl =
@@ -132,7 +136,7 @@ async function verifySidebar(page) {
     (await nav.locator('a[href^="/examples/"]').count()) === 31,
     'examples sidebar lists all 31 examples'
   );
-  const trigger = page.locator('.docs-sidebar .docs-section-trigger');
+  const trigger = page.locator('.docs-sidebar [data-slot="select-trigger"]');
   assert(
     (await trigger.innerText()).trim() === 'Examples',
     'trigger shows Examples'
@@ -168,12 +172,11 @@ async function verifySectionSwitch(page) {
       (await page.locator('.docs-sidebar .docs-templates-links').count()) === 1,
     'docs sidebar starts with Templates and docs groups'
   );
-  const trigger = page.locator('.docs-sidebar .docs-section-trigger');
+  const trigger = page.locator('.docs-sidebar [data-slot="select-trigger"]');
   await trigger.click();
-  await page
-    .locator('.docs-section-menu [role="menuitemradio"]')
-    .nth(1)
-    .click();
+  const options = page.locator('[data-slot="select-popover"] [role="option"]');
+  await options.first().waitFor();
+  await options.nth(1).click();
   await page.waitForURL('**/examples/basic-editor');
   await waitForExample(page, 'Editor');
   assert(
@@ -188,10 +191,8 @@ async function verifySectionSwitch(page) {
     'selecting Examples swaps the sidebar'
   );
   await trigger.click();
-  await page
-    .locator('.docs-section-menu [role="menuitemradio"]')
-    .nth(0)
-    .click();
+  await options.first().waitFor();
+  await options.nth(0).click();
   await page.waitForURL('**/docs/introduction');
   await page.locator('.docs-prose h2[id]').first().waitFor();
   assert(
@@ -258,6 +259,7 @@ async function verifyMobileDrawer(browser) {
     waitUntil: 'domcontentloaded',
   });
   await waitForExample(page, 'Editor');
+  await assertMobileExamplePager(page);
   await page.locator('.docs-mobile-bar button').last().click();
   const dialog = page.getByRole('dialog');
   await dialog.waitFor();
@@ -390,6 +392,7 @@ try {
   const errors = trackErrors(page);
   await verifyRoutes(page);
   await verifyExampleContent(page);
+  await verifyExamplePager(page, baseUrl, pass);
   await verifySidebar(page);
   await verifySectionSwitch(page);
   await verifyPageActions(page);

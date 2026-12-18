@@ -1,6 +1,6 @@
 import { Link } from 'wouter';
 
-import { localizedExamples } from '../../i18n/localized-catalog.ts';
+import { localizedExamplesInSidebarOrder } from '../../i18n/localized-catalog.ts';
 import { useI18n } from '../../i18n/provider.tsx';
 import { exampleCategories } from '../../lib/example-catalog.ts';
 
@@ -12,7 +12,7 @@ export function DocsExamplesNav({
   onNavigate?: () => void;
 }) {
   const { locale, t } = useI18n();
-  const examples = localizedExamples(locale);
+  const examples = localizedExamplesInSidebarOrder(locale);
   return (
     <>
       {exampleCategories.map((category) => (

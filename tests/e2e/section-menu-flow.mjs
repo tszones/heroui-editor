@@ -1,52 +1,107 @@
 import { assert, MODES, PRESETS, trackErrors } from './support.mjs';
 
-async function measureMenu(page, scope, label) {
-  const trigger = page.locator(`${scope} .docs-section-trigger`);
-  await trigger.click();
-  const menu = page.locator('.docs-section-menu');
-  await menu.waitFor();
-  await page.waitForTimeout(250);
-  const geometry = await page.evaluate((scope) => {
+function collectGeometry(page, scope) {
+  return page.evaluate((scope) => {
     const rect = (element) => {
       const box = element.getBoundingClientRect();
-      return { x: box.x, y: box.y, right: box.right };
+      return {
+        x: box.x,
+        y: box.y,
+        right: box.right,
+        bottom: box.bottom,
+        width: box.width,
+      };
     };
     const triggerNode = document.querySelector(
-      `${scope} .docs-section-trigger`
+      `${scope} [data-slot="select-trigger"]`
     );
-    const menuNode = document.querySelector('.docs-section-menu');
-    const item = menuNode.querySelector('[role="menuitemradio"]');
+    const menuNode = document.querySelector('[data-slot="select-popover"]');
+    const options = [...menuNode.querySelectorAll('[role="option"]')];
     return {
       trigger: rect(triggerNode),
-      triggerKids: [...triggerNode.children].map(rect),
+      triggerClass: triggerNode.className,
       menu: rect(menuNode),
-      item: rect(item),
-      itemKids: [...item.children].map(rect),
+      menuClass: menuNode.className,
+      optionRects: options.map(rect),
+      optionClasses: options.map((option) => option.className),
       overflow: document.documentElement.scrollWidth - innerWidth,
+      viewport: innerWidth,
+      legacyMenuCount: document.querySelectorAll('.docs-section-menu').length,
     };
   }, scope);
-  const [triggerIcon, triggerLabel, triggerChevron] = geometry.triggerKids;
-  const [itemIcon, itemLabel, itemCheck] = geometry.itemKids;
+}
+
+function assertGeometry(geometry, label) {
   assert(
-    Math.abs(geometry.trigger.x - geometry.menu.x) <= 1 &&
-      Math.abs(geometry.trigger.right - geometry.menu.right) <= 1,
-    `${label}: menu matches trigger bounds`
+    geometry.triggerClass.includes('select__trigger'),
+    `${label}: trigger uses HeroUI Select styles`
   );
   assert(
-    Math.abs(triggerIcon.x - itemIcon.x) <= 1 &&
-      Math.abs(triggerLabel.x - itemLabel.x) <= 1 &&
-      Math.abs(triggerChevron.right - itemCheck.right) <= 1,
-    `${label}: menu columns align with trigger`
+    geometry.menuClass.includes('select__popover') &&
+      geometry.legacyMenuCount === 0,
+    `${label}: popover uses native HeroUI Select styles`
   );
   assert(
-    Math.abs(
-      triggerIcon.y - geometry.trigger.y - (itemIcon.y - geometry.item.y)
-    ) <= 1,
-    `${label}: menu icon centered like trigger`
+    geometry.trigger.width >= 150 &&
+      geometry.trigger.x >= 0 &&
+      geometry.trigger.right <= geometry.viewport + 1,
+    `${label}: trigger fits the sidebar/drawer`
+  );
+  assert(
+    geometry.menu.x >= 0 &&
+      geometry.menu.right <= geometry.viewport + 1 &&
+      geometry.menu.bottom <= 900,
+    `${label}: menu stays inside the viewport`
+  );
+  assert(
+    geometry.optionRects.length === 2 &&
+      geometry.optionRects.every(
+        (box) =>
+          box.x >= geometry.menu.x - 1 &&
+          box.right <= geometry.menu.right + 1 &&
+          box.y >= geometry.menu.y - 1 &&
+          box.bottom <= geometry.menu.bottom + 1
+      ) &&
+      geometry.optionClasses.every((className) =>
+        className.includes('list-box-item')
+      ),
+    `${label}: options use native HeroUI ListBox item styles`
   );
   assert(geometry.overflow <= 1, `${label}: no horizontal overflow`);
+}
+
+async function assertSelection(popover, label) {
+  const options = popover.locator('[role="option"]');
+  assert(
+    (await options.count()) === 2 &&
+      (await options.nth(0).getAttribute('aria-selected')) === 'true' &&
+      (await options.nth(1).getAttribute('aria-selected')) === 'false',
+    `${label}: current section is selected`
+  );
+  assert(
+    (await options
+      .nth(0)
+      .locator('[data-slot="list-box-item-indicator"]')
+      .getAttribute('data-visible')) === 'true' &&
+      (await options
+        .nth(1)
+        .locator('[data-slot="list-box-item-indicator"]')
+        .getAttribute('data-visible')) === null,
+    `${label}: HeroUI item indicator marks selection`
+  );
+}
+
+async function measureMenu(page, scope, label) {
+  const trigger = page.locator(`${scope} [data-slot="select-trigger"]`);
+  await trigger.click();
+  const popover = page.locator('[data-slot="select-popover"]');
+  await popover.waitFor();
+  await page.waitForTimeout(250);
+  const geometry = await collectGeometry(page, scope);
+  assertGeometry(geometry, label);
+  await assertSelection(popover, label);
   await page.keyboard.press('Escape');
-  await menu.waitFor({ state: 'hidden' });
+  await popover.waitFor({ state: 'hidden' });
 }
 
 async function verifyCase(

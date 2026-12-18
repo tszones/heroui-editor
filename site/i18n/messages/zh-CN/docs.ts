@@ -35,8 +35,11 @@ export const docs = {
   pager: {
     compactLabel: '相邻页面',
     label: '页面导航',
+    examplesLabel: '示例导航',
     previous: '上一页：{title}',
     next: '下一页：{title}',
+    previousExample: '上一个示例：{title}',
+    nextExample: '下一个示例：{title}',
   },
   pageHeader: {
     copyPage: '复制页面',

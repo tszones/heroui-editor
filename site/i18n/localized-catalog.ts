@@ -1,7 +1,7 @@
 import { agentPrompts } from '../lib/agent-prompts.ts';
 import { blockCatalog } from '../lib/block-catalog.ts';
 import { type DocGroup, docCatalog } from '../lib/doc-catalog.ts';
-import { exampleCatalog } from '../lib/example-catalog.ts';
+import { exampleCatalog, exampleCategories } from '../lib/example-catalog.ts';
 import { registryItems } from '../lib/registry-catalog.ts';
 import type { Locale } from './config.ts';
 import { messages } from './messages/index.ts';
@@ -26,6 +26,13 @@ export function localizedExamples(locale: Locale) {
     title: meta[entry.id as keyof typeof meta].title,
     description: meta[entry.id as keyof typeof meta].description,
   }));
+}
+
+export function localizedExamplesInSidebarOrder(locale: Locale) {
+  const examples = localizedExamples(locale);
+  return exampleCategories.flatMap((category) =>
+    examples.filter((entry) => entry.category === category)
+  );
 }
 
 export type LocalizedBlockEntry = {
