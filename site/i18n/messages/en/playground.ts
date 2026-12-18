@@ -63,7 +63,7 @@ export const playground = {
     dictation:
       'Starts browser speech recognition only after a separate action. Availability depends on the browser.',
     embeds:
-      'Recognizes supported links and loads each preview only after a click.',
+      'Recognizes supported links. YouTube previews load by default; Figma and X load after a click.',
     equations:
       'Offers LaTeX insertion in the insert menu. Saved equation nodes remain registered.',
     readOnly: 'Disables editing and hides the editing controls.',

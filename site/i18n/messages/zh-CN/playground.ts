@@ -60,7 +60,7 @@ export const playground = {
     uploadImage:
       '启用文件选择、粘贴与拖放。本地模式以 data URL 嵌入，上限 2 MB；托管模式上传到 /api/media，上限 5 MB，需要登录本站。',
     dictation: '仅在单独操作后启动浏览器语音识别，可用性取决于浏览器。',
-    embeds: '识别受支持的链接，并在点击后才加载预览。',
+    embeds: '识别受支持的链接。YouTube 预览默认加载，Figma 和 X 点击后加载。',
     equations: '在插入菜单提供 LaTeX 公式入口；已保存的公式节点仍保持注册。',
     readOnly: '禁用编辑并隐藏编辑控件。',
   },

@@ -15,7 +15,11 @@ import {
 import { ExternalLink, Trash2 } from 'lucide-react';
 import { type JSX, useContext, useState } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
-import { type MediaSource, parseEmbed } from './embed-url.ts';
+import {
+  loadsEmbedByDefault,
+  type MediaSource,
+  parseEmbed,
+} from './embed-url.ts';
 import { InsertOptions } from './insert-options.ts';
 
 type SerializedEmbed = SerializedLexicalNode & { url: string };
@@ -103,7 +107,7 @@ function MediaPreview({
   const editable = useLexicalEditable();
   const { embeds } = useContext(InsertOptions);
   const { writing } = useEditorMessages();
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(() => loadsEmbedByDefault(source));
   const remove = () => {
     if (editor.isEditable())
       editor.update(() => $getNodeByKey(nodeKey)?.remove(), {
@@ -119,7 +123,7 @@ function MediaPreview({
             source.provider === 'X' ? 'h-96 w-full' : 'aspect-video w-full'
           }
           src={source.frame}
-          loading="lazy"
+          loading={loadsEmbedByDefault(source) ? 'eager' : 'lazy'}
           allowFullScreen
           referrerPolicy="strict-origin"
           sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"

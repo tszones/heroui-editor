@@ -13,7 +13,7 @@ import {
 import { exportMarkdown, importMarkdown } from '../src/document-io.ts';
 import { $pasteEmbed } from '../src/embed.ts';
 import { $createEmbedNode, EmbedNode } from '../src/embed-node.tsx';
-import { parseEmbed } from '../src/embed-url.ts';
+import { loadsEmbedByDefault, parseEmbed } from '../src/embed-url.ts';
 import { $createEquationNode, EquationNode } from '../src/equation-node.tsx';
 import { insertValue } from '../src/insert-menu.tsx';
 
@@ -54,6 +54,18 @@ test('keeps provider IDs and drops unrelated parameters', () => {
     const source = parseEmbed(url);
     expect(parseEmbed(source?.url ?? '')).toEqual(source);
   }
+});
+
+test('YouTube previews load by default while Figma and X wait for a click', () => {
+  const loadsByDefault = (url: string) => {
+    const source = parseEmbed(url);
+    if (!source) throw new Error('Expected a supported embed URL');
+    return loadsEmbedByDefault(source);
+  };
+  expect(loadsByDefault(video)).toBe(true);
+  expect(loadsByDefault(canonical)).toBe(true);
+  expect(loadsByDefault(design)).toBe(false);
+  expect(loadsByDefault(post)).toBe(false);
 });
 
 test('rejects lookalike domains, credentials, unsafe schemes, ports and malformed IDs', () => {

@@ -55,7 +55,7 @@ export const exampleCatalog: ExampleEntry[] = [
     id: 'embeds',
     title: 'Media embeds',
     description:
-      'Paste a YouTube, Figma or X link on an empty line. Load each preview on demand.',
+      'Paste a YouTube, Figma or X link on an empty line. YouTube loads by default; Figma and X load on demand.',
     category: 'Blocks',
   },
   {

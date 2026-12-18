@@ -6,6 +6,11 @@ export interface MediaSource {
   frame: string;
 }
 
+/** YouTube previews start loading as soon as the block renders. */
+export function loadsEmbedByDefault(source: MediaSource) {
+  return source.provider === 'YouTube';
+}
+
 /** Persist a canonical public link. Never trust a serialized frame URL or HTML. */
 export function parseEmbed(value: string): MediaSource | null {
   const input = value.trim();

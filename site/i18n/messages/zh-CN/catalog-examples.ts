@@ -29,7 +29,8 @@ export const exampleMeta = {
   },
   embeds: {
     title: '媒体嵌入',
-    description: '在空行粘贴 YouTube、Figma 或 X 链接，按需加载预览。',
+    description:
+      '在空行粘贴 YouTube、Figma 或 X 链接。YouTube 默认加载，Figma 和 X 按需加载。',
   },
   equations: {
     title: '公式',

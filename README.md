@@ -26,7 +26,7 @@ unimplemented features explicitly.
 - Pull quote blocks, a document outline, and auto-linking of typed web addresses
 - Two or three columns, cards and collapsible sections with shared history
 - An Insert menu for dates, emoji, equations, ruby readings, polls and star reviews
-- Optional YouTube, Figma and X previews loaded only on request
+- Optional YouTube previews loaded by default, and Figma and X previews loaded on request
 - Host-supplied mentions and completions, topic and placeholder highlights, and optional dictation
 - Clear inline formatting and link selected words by pasting a web address
 - Block alignment and indentation, driven by Lexical element properties

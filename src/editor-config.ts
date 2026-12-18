@@ -51,7 +51,7 @@ export interface EditorProps {
   emoji?: boolean;
   /** Set false for hosts that can only persist the standard blocks and their own nodes. */
   extendedNodes?: boolean;
-  /** Allow click-to-load media blocks and URL paste into an empty paragraph. */
+  /** Allow media blocks and URL paste into an empty paragraph. YouTube previews load by default; Figma and X load on request. */
   embeds?: boolean;
   /** Hide equation insertion when the host supplies its own math workflow. */
   equations?: boolean;
