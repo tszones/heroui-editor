@@ -1,0 +1,240 @@
+## 上传流程 \{#how-uploads-work}
+
+把 `uploadImage` 传给 `Editor`，用户就可以选择、拖入或粘贴图片文件。不传时，图片对话框只接受 URL。
+
+```ts
+type ImageUploader = (file: File, signal: AbortSignal) => Promise<string>;
+```
+
+编辑器会在三个入口调用 `uploadImage(file, signal)`：
+
+- 图片对话框里的**选择文件**。
+- 把单张图片文件拖到编辑器上。
+- 剪贴板里没有文字时，粘贴单张图片文件。
+
+这些入口都会先打开带文件的图片对话框；只有在确认对话框后才开始上传。取消、关闭对话框或卸载编辑器都会中止 `signal`，请把它传给 `fetch`、存储 SDK 或 `FileReader`。同一个对话框同一时间只会运行一次上传。
+
+返回的字符串会成为图片块的 `src`。请使用不带内嵌凭据的 `http://` 或 `https://` URL，或以单个斜杠开头的站内路径，例如 `/uploads/photo.webp`。仅当 data URL 是图片块支持的位图类型时才会被接受，并且只适合本地演示。
+
+对话框还包含**替代文本**字段。替代文本单独保存在图片块上，`uploadImage` 只会收到文件和中止信号；需要时请在应用自己的界面里填写或生成替代文本。编辑器只保存 `src` 和 `altText`：删除图片块不会删除存储里的文件，请通过存储生命周期或后台任务清理未使用的对象。
+
+上传被拒绝时，对话框会显示上传失败并保持打开；如果返回的字符串不是可接受的图片地址，则显示 URL 无效。
+
+## 本地 Data URL \{#local-data-urls}
+
+[图片示例](/docs/blocks#images)在浏览器里读取小文件，并把 data URL 保存在文档中。这适合演示和离线草稿，不适合正式内容：每张图片都会增大保存的 JSON 体积，并随文档一起再次上传。
+
+```tsx
+import { Editor, type ImageUploader } from 'heroui-editor';
+
+/** Keeps small images inside the document. No files leave the browser. */
+export const readLocalImage: ImageUploader = (file, signal) =>
+  new Promise((resolve, reject) => {
+    if (file.size > 2 * 1024 * 1024) {
+      reject(new Error('Choose an image up to 2 MB.'));
+      return;
+    }
+    const reader = new FileReader();
+    const cancel = () => reader.abort();
+    signal.throwIfAborted();
+    signal.addEventListener('abort', cancel, { once: true });
+    reader.onloadend = () => {
+      signal.removeEventListener('abort', cancel);
+      if (typeof reader.result === 'string') resolve(reader.result);
+      else reject(reader.error ?? signal.reason);
+    };
+    reader.readAsDataURL(file);
+  });
+
+export default function ImagesExample() {
+  return <Editor uploadImage={readLocalImage} className="h-80" />;
+}
+```
+
+## 自建 HTTP 上传端点 \{#your-own-http-endpoint}
+
+通过自己的端点上传文件，并在 JSON 响应里返回 URL。multipart 字段名完全由你的后端决定，编辑器只需要返回的 URL。请在服务端认证请求、限制大小和类型，并把对象存到随机 key 下。
+
+```ts
+import type { ImageUploader } from 'heroui-editor';
+
+export const uploadImage: ImageUploader = async (file, signal) => {
+  const body = new FormData();
+  body.append('file', file);
+  const response = await fetch('/api/upload', {
+    method: 'POST',
+    body,
+    signal,
+    credentials: 'same-origin',
+  });
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => ({}))) as {
+      error?: string;
+    };
+    throw new Error(payload.error ?? `Upload failed (${response.status})`);
+  }
+  const { url } = (await response.json()) as { url: string };
+  return url;
+};
+```
+
+```ts
+async function hasImageSignature(file: File) {
+  const bytes = new Uint8Array(await file.slice(0, 32).arrayBuffer());
+  const text = (start: number, end: number) =>
+    String.fromCharCode(...bytes.slice(start, end));
+  if (bytes[0] === 0x89 && text(1, 4) === 'PNG') return true;
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return true;
+  if (text(0, 4) === 'GIF8') return true;
+  if (text(0, 4) === 'RIFF' && text(8, 12) === 'WEBP') return true;
+  if (text(4, 8) === 'ftyp' && text(8, 32).includes('avif')) return true;
+  return false;
+}
+
+export async function handleUpload(
+  request: Request,
+  options: {
+    userId: string | null;
+    put: (key: string, file: File) => Promise<string>;
+  }
+): Promise<Response> {
+  if (!options.userId) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  const form = await request.formData();
+  const file = form.get('file');
+  if (!(file instanceof File)) {
+    return Response.json({ error: 'Missing file' }, { status: 400 });
+  }
+  const allowed = new Set([
+    'image/png',
+    'image/jpeg',
+    'image/webp',
+    'image/gif',
+    'image/avif',
+  ]);
+  if (!allowed.has(file.type)) {
+    return Response.json({ error: 'Unsupported image type' }, { status: 415 });
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    return Response.json({ error: 'File too large' }, { status: 413 });
+  }
+  if (!(await hasImageSignature(file))) {
+    return Response.json({ error: 'Invalid image data' }, { status: 415 });
+  }
+  const key = crypto.randomUUID();
+  const url = await options.put(key, file);
+  return Response.json({ url }, { status: 201 });
+}
+```
+
+`handleUpload` 是一个 Fetch API 处理器，可以在 Cloudflare Worker 或任何 Web Request 运行时中调用。已登录用户 id 和存储 `put` 函数由你自己的认证与存储层提供。
+
+## S3 兼容预签名直传 \{#s3-compatible-presigned-uploads}
+
+使用 R2、S3 或 MinIO 时，可以让浏览器通过短时效的预签名 `PUT` URL 直接上传到对象存储。服务端负责认证用户、校验请求的 content type 和大小、选择随机对象 key 并签名上传；浏览器不会拿到长期存储凭据。
+
+```ts
+import type { ImageUploader } from 'heroui-editor';
+
+export const uploadImage: ImageUploader = async (file, signal) => {
+  const response = await fetch('/api/uploads/presign', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      filename: file.name,
+      contentType: file.type,
+      size: file.size,
+    }),
+    signal,
+    credentials: 'same-origin',
+  });
+  if (!response.ok) throw new Error(`Presign failed (${response.status})`);
+  const { uploadUrl, publicUrl } = (await response.json()) as {
+    uploadUrl: string;
+    publicUrl: string;
+  };
+  const upload = await fetch(uploadUrl, {
+    method: 'PUT',
+    headers: { 'Content-Type': file.type },
+    body: file,
+    signal,
+  });
+  if (!upload.ok) throw new Error(`Upload failed (${upload.status})`);
+  return publicUrl;
+};
+```
+
+签名端点应返回 `{ uploadUrl, publicUrl }`：针对指定 key、content type 和过期时间的预签名 PUT URL，以及最终写入文档的公开 URL 或自定义域名 URL。请在服务端使用存储 SDK 签名，不要把存储桶凭据放进客户端代码。存储桶 CORS 需要允许站点来源发起 `PUT` 请求并携带 `Content-Type` 头。
+
+## 第三方托管存储 \{#third-party-storage}
+
+Supabase Storage、Cloudinary、UploadThing 等服务也使用同一种 adapter：在 `uploadImage` 里调用它们的 SDK 或上传 API，提供方支持时传入中止信号，并返回公开 URL。请把第三方 SDK 留在应用里：编辑器核心包不会新增上传依赖。
+
+## 托管媒体 API \{#hosted-media-api}
+
+官方站点和 Playground 为已登录用户提供同源托管媒体 API 来存储图片。这是本站提供的托管选项；面向外部开发者的独立托管上传服务或 API key 尚未开放，属于后续方向。自行部署时，请使用上面的自建 HTTP 端点、预签名上传或第三方存储。
+
+| 请求 | 契约 |
+| --- | --- |
+| `POST /api/media` | 同源请求，需要 Better Auth 会话。使用 `multipart/form-data` 发送一个 `file` 字段。 |
+| `GET /api/media/<key>` | 公开读取图片，使用 immutable 缓存、保存的 `Content-Type` 和 `X-Content-Type-Options: nosniff`；支持 `HEAD`。 |
+
+`POST /api/media` 接受单张不超过 5 MiB 的图片：`image/png`、`image/jpeg`、`image/webp`、`image/gif` 或 `image/avif`。拒绝 SVG。每个用户总存储上限为 50 MiB。上传成功返回 `201` 和 JSON：
+
+```json
+{
+  "id": "8f14e45f-ceea-467a-9f6b-1d6a0e4b7c21",
+  "key": "images/2026/8f14e45f-ceea-467a-9f6b-1d6a0e4b7c21.webp",
+  "url": "/api/media/images/2026/8f14e45f-ceea-467a-9f6b-1d6a0e4b7c21.webp",
+  "mime": "image/webp",
+  "size": 48213
+}
+```
+
+错误返回 JSON `{ error }`，状态码为 `400`、`401`、`403`、`413`（文件过大）、`415`（类型不支持或 SVG）、`429`（超出存储配额）或 `503`（存储不可用）。返回的 URL 是同源相对路径 `/api/media/<key>`。
+
+```ts
+import type { ImageUploader } from 'heroui-editor';
+
+export const uploadHostedImage: ImageUploader = async (file, signal) => {
+  const body = new FormData();
+  body.append('file', file);
+  const response = await fetch('/api/media', {
+    method: 'POST',
+    body,
+    signal,
+    credentials: 'same-origin',
+  });
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => ({}))) as {
+      error?: string;
+    };
+    throw new Error(payload.error ?? `Upload failed (${response.status})`);
+  }
+  const media = (await response.json()) as {
+    id: string;
+    key: string;
+    url: string;
+    mime: string;
+    size: number;
+  };
+  return media.url;
+};
+```
+
+## 非图片附件 \{#non-image-attachments}
+
+编辑器目前只内置图片块。PDF、压缩包、音频等通用附件还不是内置块，`uploadImage` 也只用于图片。其他附件类型会在后续单独支持；在此之前，请使用自定义 Lexical 节点或链接块来承载非图片文件。
+
+## 安全清单 \{#security-checklist}
+
+- 云存储密钥、服务 token 和签名密钥只放在服务端，不要发送到浏览器；预签名上传使用短过期时间并限制 key 前缀。
+- 服务端同时校验声明的 MIME 类型和文件 magic bytes，不要相信 `file.type`、文件名或扩展名，并拒绝 SVG。
+- 服务端强制执行大小限制和每用户配额；客户端检查只用于快速反馈。
+- 生成不可猜测的随机 key，不要把原始文件名用作存储路径。
+- 上传文件使用 immutable 缓存、`X-Content-Type-Options: nosniff` 和图片 `Content-Type` 提供，不要以 HTML 或 JavaScript 形式返回用户上传内容。
+- 在页面的 CSP `img-src` 里加入媒体来源；只在需要本地预览的地方允许 `data:`。
+- 为有信息量的图片填写有意义的替代文本；上传不会生成替代文本，`uploadImage` 也不会收到替代文本字段。
+- 把中止信号传给上传请求，并清理被放弃的上传，避免已删除或取消的文件越积越多。
+- 把存储桶 CORS 限制为站点来源、`PUT` 和 `Content-Type`，并保持存储桶列表私有。

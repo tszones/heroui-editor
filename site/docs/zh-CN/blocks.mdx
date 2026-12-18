@@ -89,7 +89,7 @@ Markdown 没有双栏语法，因此导出时会把两栏写成连续的块。�
 
 <Preview example="images" />
 
-这个示例在本地读取小文件，并把图片数据保存在文档中。正式应用应向 [Editor](/docs/editor) 传入 `uploadImage(file, signal)` 并返回可长期访问的 URL。接入该钩子后，还可以拖入单张图片或把图片文件粘贴进文档。在对话框中确认后开始上传，取消会中止对应的 signal。
+这个示例在本地读取小文件，并把图片数据保存在文档中。正式应用应向 [Editor](/docs/editor) 传入 `uploadImage(file, signal)` 并返回可长期访问的 URL。接入该钩子后，还可以拖入单张图片或把图片文件粘贴进文档。在对话框中确认后开始上传，取消会中止对应的 signal。存储方案与服务端校验见[上传](/docs/uploads)。
 
 ## 编辑控件 \{#editing-controls}
 

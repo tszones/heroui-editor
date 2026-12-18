@@ -59,6 +59,13 @@ export const docCatalog = [
       'Seed a document, save Lexical JSON, and restore a saved state.',
   },
   {
+    slug: 'uploads',
+    group: 'Guides',
+    title: 'Uploads',
+    description:
+      'Connect image uploads with uploadImage, storage options and the hosted media API.',
+  },
+  {
     slug: 'markdown',
     group: 'Guides',
     title: 'Markdown',

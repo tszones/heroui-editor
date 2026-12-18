@@ -68,7 +68,7 @@
 
 URL 插入无需额外配置。请使用不带凭据的 HTTP/HTTPS URL，或以单个斜杠开头的站内路径。本地文件需要传入 `ImageUploader`，由它校验文件、保存到应用并返回读者可访问的 URL。请把中止 signal 传给请求。编辑器只把返回的来源和替代文本保存到文档中，删除块不会删除存储里的文件。
 
-[图片示例](/docs/blocks#images)会把小型位图以 data URL 保存在内存里，文档体积会变大。这个演示的文件上限是 2 MB。
+[图片示例](/docs/blocks#images)会把小型位图以 data URL 保存在内存里，文档体积会变大。这个演示的文件上限是 2 MB。存储方案、预签名上传和托管媒体 API 见[上传](/docs/uploads)。
 
 ## 变更与就绪回调 \{#change-and-ready-callbacks}
 

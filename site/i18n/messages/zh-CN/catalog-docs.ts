@@ -28,6 +28,10 @@ export const docMeta = {
     title: '内容与状态',
     description: '初始化文档、保存 Lexical JSON，并恢复已保存的状态。',
   },
+  uploads: {
+    title: '上传',
+    description: '用 uploadImage 接入图片上传，并了解存储方案与托管媒体 API。',
+  },
   markdown: {
     title: 'Markdown',
     description: '使用编辑器的转换器输入快捷写法并导入导出 Markdown。',

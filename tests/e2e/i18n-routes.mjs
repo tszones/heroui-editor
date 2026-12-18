@@ -8,6 +8,7 @@ const DOC_SLUGS = [
   'ai-tools',
   'blocks',
   'content-state',
+  'uploads',
   'markdown',
   'theming',
   'extensions',

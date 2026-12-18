@@ -33,6 +33,11 @@ export const docMeta = {
     description:
       'Seed a document, save Lexical JSON, and restore a saved state.',
   },
+  uploads: {
+    title: 'Uploads',
+    description:
+      'Connect image uploads with uploadImage, storage options and the hosted media API.',
+  },
   markdown: {
     title: 'Markdown',
     description:

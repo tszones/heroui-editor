@@ -19,6 +19,7 @@ import SourceRegistry from '../docs/source-registry.mdx';
 import StatusBar from '../docs/status-bar.mdx';
 import Theming from '../docs/theming.mdx';
 import Toolbar from '../docs/toolbar.mdx';
+import Uploads from '../docs/uploads.mdx';
 import ZhAiDiff from '../docs/zh-CN/ai-diff.mdx';
 import ZhAiTools from '../docs/zh-CN/ai-tools.mdx';
 import ZhBlocks from '../docs/zh-CN/blocks.mdx';
@@ -39,6 +40,7 @@ import ZhSourceRegistry from '../docs/zh-CN/source-registry.mdx';
 import ZhStatusBar from '../docs/zh-CN/status-bar.mdx';
 import ZhTheming from '../docs/zh-CN/theming.mdx';
 import ZhToolbar from '../docs/zh-CN/toolbar.mdx';
+import ZhUploads from '../docs/zh-CN/uploads.mdx';
 import type { Locale } from '../i18n/config.ts';
 import type { DocSlug } from './doc-icons.ts';
 
@@ -50,6 +52,7 @@ const enContent: Record<DocSlug, MDXContent> = {
   'ai-tools': AiTools,
   blocks: Blocks,
   'content-state': ContentState,
+  uploads: Uploads,
   markdown: Markdown,
   theming: Theming,
   extensions: Extensions,
@@ -73,6 +76,7 @@ const zhContent: Record<DocSlug, MDXContent> = {
   'ai-tools': ZhAiTools,
   blocks: ZhBlocks,
   'content-state': ZhContentState,
+  uploads: ZhUploads,
   markdown: ZhMarkdown,
   theming: ZhTheming,
   extensions: ZhExtensions,
