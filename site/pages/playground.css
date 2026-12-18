@@ -159,13 +159,5 @@
     .playground-panel {
       display: none;
     }
-
-    .playground-desktop-only {
-      display: none;
-    }
-
-    .playground-mobile-only {
-      display: inline-flex;
-    }
   }
 }

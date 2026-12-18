@@ -180,6 +180,16 @@
     display: none;
   }
 
+  @media (max-width: 1023px) {
+    .playground-desktop-only {
+      display: none;
+    }
+
+    .playground-mobile-only {
+      display: inline-flex;
+    }
+  }
+
   @media (max-width: 640px) {
     .playground-page {
       padding-top: 1.75rem;
