@@ -10,6 +10,7 @@ import { CodeBlockPreviews } from './code-previews.tsx';
 import { characterLimit } from './document-stats.ts';
 import type { EditorProps } from './editor-config.ts';
 import { EditorContent } from './editor-content.tsx';
+import { EditorDirection } from './editor-direction.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
 import { EditorStatusBar } from './editor-status-bar.tsx';
 import { FindReplace } from './find-replace.tsx';
@@ -84,6 +85,7 @@ function DocumentSurface(props: EditorFrameProps) {
         ref={bind}
         className="relative mx-auto min-h-full w-full max-w-[var(--editor-column,100%)]"
       >
+        <EditorDirection />
         <ContentEditable
           onContextMenu={showMenu ? context.onContextMenu : undefined}
           aria-label={props.ariaLabel}
