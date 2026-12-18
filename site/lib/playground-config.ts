@@ -7,8 +7,10 @@ import {
   booleanConfigKeys,
   editorLocaleOptions,
   extendedNodeKeys,
+  imageUploadTargets,
   type PlaygroundConfig,
   type PlaygroundEditorLocale,
+  type PlaygroundImageUploadTarget,
 } from './playground-types.ts';
 
 export function effectiveConfig(config: PlaygroundConfig): PlaygroundConfig {
@@ -53,6 +55,15 @@ export function normalizeConfig(
     editorLocaleOptions.includes(value.locale as PlaygroundEditorLocale)
   ) {
     next.locale = value.locale as PlaygroundEditorLocale;
+  }
+  if (
+    typeof value.imageUploadTarget === 'string' &&
+    imageUploadTargets.includes(
+      value.imageUploadTarget as PlaygroundImageUploadTarget
+    )
+  ) {
+    next.imageUploadTarget =
+      value.imageUploadTarget as PlaygroundImageUploadTarget;
   }
   return next;
 }

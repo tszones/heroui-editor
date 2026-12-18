@@ -30,7 +30,12 @@ function editorProps(config: PlaygroundConfig): string[] {
     truthyProp(config.dictation, 'dictation'),
     truthyProp(config.mentions, 'mentions={people}'),
     truthyProp(config.completions, 'completions={phrases}'),
-    truthyProp(config.uploadImage, 'uploadImage={readLocalImage}'),
+    truthyProp(
+      config.uploadImage,
+      config.imageUploadTarget === 'hosted'
+        ? 'uploadImage={uploadHostedImage}'
+        : 'uploadImage={readLocalImage}'
+    ),
     config.maxLength === null ? null : `maxLength={${config.maxLength}}`,
     config.placeholder
       ? `placeholder={${JSON.stringify(config.placeholder)}}`
@@ -76,7 +81,25 @@ function importLines(config: PlaygroundConfig, props: string[]): string[] {
   return lines;
 }
 
-function uploadHelper(): string[] {
+function uploadHelper(config: PlaygroundConfig): string[] {
+  if (config.imageUploadTarget === 'hosted') {
+    return [
+      '',
+      'const uploadHostedImage: ImageUploader = async (file, signal) => {',
+      '  const body = new FormData();',
+      "  body.append('file', file);",
+      "  const response = await fetch('/api/media', {",
+      "    method: 'POST',",
+      '    body,',
+      "    credentials: 'include',",
+      '    signal,',
+      '  });',
+      '  if (!response.ok) throw new Error("Upload failed (" + response.status + ")");',
+      '  const data = (await response.json()) as { url: string };',
+      '  return data.url;',
+      '};',
+    ];
+  }
   return [
     '',
     'const readLocalImage: ImageUploader = (file, signal) => {',
@@ -150,7 +173,7 @@ export function generatePlaygroundCode(input: PlaygroundConfig): string {
   const props = editorProps(config);
   const lines = [
     ...importLines(config, props),
-    ...(config.uploadImage ? uploadHelper() : []),
+    ...(config.uploadImage ? uploadHelper(config) : []),
     '',
     ...componentLines(config, props),
   ];

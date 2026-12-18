@@ -4,6 +4,7 @@ import type {
   SerializedEditorState,
 } from 'heroui-editor/runtime';
 import { useI18n } from '../../i18n/provider.tsx';
+import { uploadHostedImage } from '../../lib/hosted-image.ts';
 import type { PlaygroundConfig } from '../../lib/playground-config.ts';
 import { effectiveConfig } from '../../lib/playground-config.ts';
 import { readLocalImage } from '../../lib/playground-image.ts';
@@ -33,6 +34,11 @@ export function PlaygroundEditor({
 }) {
   const { t } = useI18n();
   const effective = effectiveConfig(config);
+  const uploadImage = config.uploadImage
+    ? config.imageUploadTarget === 'hosted'
+      ? uploadHostedImage
+      : readLocalImage
+    : undefined;
   return (
     <Editor
       key={schemaKey}
@@ -64,7 +70,7 @@ export function PlaygroundEditor({
       dictation={config.dictation}
       mentions={config.mentions ? people : undefined}
       completions={config.completions ? phrases : undefined}
-      uploadImage={config.uploadImage ? readLocalImage : undefined}
+      uploadImage={uploadImage}
       maxLength={config.maxLength ?? undefined}
       placeholder={config.placeholder}
       locale={config.locale === 'inherit' ? undefined : config.locale}

@@ -1,6 +1,9 @@
 export const editorLocaleOptions = ['inherit', 'en', 'zh-CN', 'ar'] as const;
 export type PlaygroundEditorLocale = (typeof editorLocaleOptions)[number];
 
+export const imageUploadTargets = ['local', 'hosted'] as const;
+export type PlaygroundImageUploadTarget = (typeof imageUploadTargets)[number];
+
 export type PlaygroundConfig = {
   toolbar: boolean;
   slashMenu: boolean;
@@ -21,6 +24,7 @@ export type PlaygroundConfig = {
   mentions: boolean;
   completions: boolean;
   uploadImage: boolean;
+  imageUploadTarget: PlaygroundImageUploadTarget;
   suggestionsPanel: boolean;
   maxLength: number | null;
   placeholder: string;

@@ -43,7 +43,7 @@ export const playground = {
     extendedNodes: 'Extended document nodes',
     embeds: 'Media embeds',
     equations: 'Equations',
-    uploadImage: 'Local image upload',
+    uploadImage: 'Image upload',
     comments: 'Comments',
     suggestionsPanel: 'Suggestions review panel',
   },
@@ -59,7 +59,7 @@ export const playground = {
     suggestionsPanel:
       'Shows SuggestionsPanel for pending proposeDiff markers. No AI provider is connected.',
     uploadImage:
-      'Enables file selection, paste and drop with a local data-URL handler capped at 2 MB.',
+      'Enables file selection, paste and drop. Local embeds a data URL up to 2 MB; hosted uploads to /api/media up to 5 MB and requires signing in.',
     dictation:
       'Starts browser speech recognition only after a separate action. Availability depends on the browser.',
     embeds:
@@ -69,6 +69,11 @@ export const playground = {
     readOnly: 'Disables editing and hides the editing controls.',
   },
   editorLocale: 'Editor language and direction',
+  imageUploadTarget: 'Image upload storage',
+  imageUploadTargetOptions: {
+    local: 'Local data URL',
+    hosted: 'Hosted media (R2)',
+  },
   editorLocaleOptions: {
     inherit: 'Follow site',
     en: 'English',
@@ -148,7 +153,7 @@ export const playground = {
       capability: 'Writing tools',
       status: 'configurable',
       detail:
-        'emoji, mentions, completions, dictation, textPatterns, maxLength, placeholder, locale and uploadImage. Dictation depends on browser support.',
+        'emoji, mentions, completions, dictation, textPatterns, maxLength, placeholder, locale, uploadImage and imageUploadTarget. Dictation depends on browser support.',
     },
     {
       key: 'comments',

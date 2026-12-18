@@ -11,8 +11,10 @@ import { useId } from 'react';
 import { useI18n } from '../../i18n/provider.tsx';
 import {
   editorLocaleOptions,
+  imageUploadTargets,
   type PlaygroundConfig,
   type PlaygroundEditorLocale,
+  type PlaygroundImageUploadTarget,
 } from '../../lib/playground-config.ts';
 
 export function SettingSwitch({
@@ -168,6 +170,67 @@ export function PlaceholderField({
           className="h-9"
         />
       </TextField>
+    </div>
+  );
+}
+
+export function ImageUploadTargetSelect({
+  value,
+  onChange,
+}: {
+  value: PlaygroundImageUploadTarget;
+  onChange: (value: PlaygroundImageUploadTarget) => void;
+}) {
+  const { t } = useI18n();
+  const options = t.playground.imageUploadTargetOptions;
+  return (
+    <div className="playground-field">
+      <span className="playground-field-label">
+        {t.playground.imageUploadTarget}
+      </span>
+      <Dropdown>
+        <Button
+          size="sm"
+          variant="secondary"
+          fullWidth
+          className="justify-between"
+          aria-label={t.playground.imageUploadTarget}
+        >
+          <span>{options[value]}</span>
+          <ChevronDown aria-hidden="true" className="size-3.5" />
+        </Button>
+        <Dropdown.Popover
+          placement="bottom start"
+          className="playground-dropdown"
+        >
+          <Dropdown.Menu
+            selectionMode="single"
+            selectedKeys={[value]}
+            disallowEmptySelection
+            aria-label={t.playground.imageUploadTarget}
+            onAction={(key) =>
+              onChange(String(key) as PlaygroundImageUploadTarget)
+            }
+          >
+            {imageUploadTargets.map((option) => (
+              <Dropdown.Item
+                key={option}
+                id={option}
+                textValue={options[option]}
+              >
+                <Check
+                  aria-hidden="true"
+                  className="size-3.5"
+                  style={{
+                    visibility: option === value ? 'visible' : 'hidden',
+                  }}
+                />
+                <Label>{options[option]}</Label>
+              </Dropdown.Item>
+            ))}
+          </Dropdown.Menu>
+        </Dropdown.Popover>
+      </Dropdown>
     </div>
   );
 }

@@ -20,6 +20,7 @@ export const writingConfig: PlaygroundConfig = {
   mentions: true,
   completions: true,
   uploadImage: true,
+  imageUploadTarget: 'local',
   suggestionsPanel: false,
   maxLength: null,
   placeholder: '',

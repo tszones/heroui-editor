@@ -8,6 +8,7 @@ import {
   type PlaygroundConfig,
 } from '../../lib/playground-config.ts';
 import {
+  ImageUploadTargetSelect,
   LocaleSelect,
   MaxLengthField,
   PlaceholderField,
@@ -118,6 +119,18 @@ export function PlaygroundConfigPanel({
           onChange={update}
         />
       ))}
+      {config.uploadImage && !config.readOnly ? (
+        <div className="playground-group">
+          <div className="playground-group-body">
+            <ImageUploadTargetSelect
+              value={config.imageUploadTarget}
+              onChange={(imageUploadTarget) =>
+                onChange({ ...config, imageUploadTarget })
+              }
+            />
+          </div>
+        </div>
+      ) : null}
       <div className="playground-group">
         <div className="playground-group-body">
           <LocaleSelect

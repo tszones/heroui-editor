@@ -42,6 +42,7 @@ function fixtureConfig(): PlaygroundConfig {
     completions: false,
     suggestionsPanel: true,
     uploadImage: false,
+    imageUploadTarget: 'local',
     maxLength: 120,
     placeholder: 'Write "notes"\nhere',
     locale: 'ar',
@@ -225,6 +226,55 @@ describe('Playground table hover actions', () => {
   });
 });
 
+describe('Playground hosted image uploads', () => {
+  test('target defaults to local and old configs without it stay compatible', () => {
+    expect(defaultPlaygroundConfig.imageUploadTarget).toBe('local');
+    expect(
+      normalizeConfig({ ...fixtureConfig(), imageUploadTarget: 'hosted' })
+        .imageUploadTarget
+    ).toBe('hosted');
+    expect(
+      normalizeConfig({ ...fixtureConfig(), imageUploadTarget: 'remote' })
+        .imageUploadTarget
+    ).toBe('local');
+    const legacy = { ...fixtureConfig() };
+    delete (legacy as Partial<PlaygroundConfig>).imageUploadTarget;
+    expect(normalizeConfig(legacy).imageUploadTarget).toBe('local');
+    expect(
+      decodeConfigParam(encodeConfigParam(legacy))?.imageUploadTarget
+    ).toBe('local');
+  });
+
+  test('generated code selects the local or hosted uploader accurately', () => {
+    const local = generatePlaygroundCode({
+      ...defaultPlaygroundConfig,
+      uploadImage: true,
+      imageUploadTarget: 'local',
+    });
+    expect(local).toContain('uploadImage={readLocalImage}');
+    expect(local).toContain('FileReader');
+    expect(local).not.toContain('fetch(');
+    const hosted = generatePlaygroundCode({
+      ...defaultPlaygroundConfig,
+      uploadImage: true,
+      imageUploadTarget: 'hosted',
+    });
+    expect(hosted).toContain('uploadImage={uploadHostedImage}');
+    expect(hosted).toContain("fetch('/api/media'");
+    expect(hosted).toContain("body.append('file', file)");
+    expect(hosted).toContain("credentials: 'include'");
+    expect(hosted).not.toContain('readLocalImage');
+    expect(
+      JSON.parse(
+        generatePlaygroundJson({
+          ...defaultPlaygroundConfig,
+          imageUploadTarget: 'hosted',
+        })
+      ).imageUploadTarget
+    ).toBe('hosted');
+  });
+});
+
 describe('Generated Playground snippets compile', () => {
   test('every preset and a mixed configuration typechecks against the public API', () => {
     const codes = [
@@ -232,6 +282,11 @@ describe('Generated Playground snippets compile', () => {
         generatePlaygroundCode(preset.config)
       ),
       generatePlaygroundCode(fixtureConfig()),
+      generatePlaygroundCode({
+        ...defaultPlaygroundConfig,
+        uploadImage: true,
+        imageUploadTarget: 'hosted',
+      }),
     ];
     expect(compileGeneratedFixtures(codes)).toEqual([]);
   });

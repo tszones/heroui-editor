@@ -43,7 +43,7 @@ export const playground = {
     extendedNodes: '扩展文档节点',
     embeds: '媒体嵌入',
     equations: '公式',
-    uploadImage: '本地图片上传',
+    uploadImage: '图片上传',
     comments: '评论',
     suggestionsPanel: '建议审阅面板',
   },
@@ -58,13 +58,18 @@ export const playground = {
     suggestionsPanel:
       '显示用于审阅 proposeDiff 待处理标记的 SuggestionsPanel。没有接入 AI 服务。',
     uploadImage:
-      '通过本地 data URL 处理器启用文件选择、粘贴与拖放，单文件上限 2 MB。',
+      '启用文件选择、粘贴与拖放。本地模式以 data URL 嵌入，上限 2 MB；托管模式上传到 /api/media，上限 5 MB，需要登录本站。',
     dictation: '仅在单独操作后启动浏览器语音识别，可用性取决于浏览器。',
     embeds: '识别受支持的链接，并在点击后才加载预览。',
     equations: '在插入菜单提供 LaTeX 公式入口；已保存的公式节点仍保持注册。',
     readOnly: '禁用编辑并隐藏编辑控件。',
   },
   editorLocale: '编辑器语言与书写方向',
+  imageUploadTarget: '图片上传存储',
+  imageUploadTargetOptions: {
+    local: '本地 data URL',
+    hosted: '托管媒体（R2）',
+  },
   editorLocaleOptions: {
     inherit: '跟随站点',
     en: 'English',
@@ -142,7 +147,7 @@ export const playground = {
       capability: '写作工具',
       status: 'configurable',
       detail:
-        'emoji、mentions、completions、dictation、textPatterns、maxLength、placeholder、locale 与 uploadImage。语音输入取决于浏览器支持。',
+        'emoji、mentions、completions、dictation、textPatterns、maxLength、placeholder、locale、uploadImage 与 imageUploadTarget。语音输入取决于浏览器支持。',
     },
     {
       key: 'comments',
