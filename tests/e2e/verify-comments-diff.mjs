@@ -5,6 +5,7 @@ import { verifyChecklistFlow } from './checklist-flow.mjs';
 import { verifyCommentsFlow } from './comments-flow.mjs';
 import { verifyDiffFlow } from './diff-flow.mjs';
 import { captureDocsCopyShots, verifyDocsCopyFlow } from './docs-copy-flow.mjs';
+import { verifyFloatingToolbarPositionFlow } from './floating-toolbar-position-flow.mjs';
 import { verifyResidualControlsFlow } from './residual-controls-flow.mjs';
 import {
   captureCommentsShots,
@@ -44,6 +45,7 @@ try {
   await verifyChecklistFlow(browser, baseUrl);
   await verifyChecklistCompositionFlow(browser, baseUrl);
   await verifyCommentsFlow(browser, baseUrl);
+  await verifyFloatingToolbarPositionFlow(browser, baseUrl, outputDir);
   await verifyDiffFlow(browser, baseUrl);
   await verifyThemeSwitcherFlow(browser, baseUrl);
   await verifySectionMenuFlow(browser, baseUrl);

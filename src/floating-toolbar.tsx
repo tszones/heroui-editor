@@ -2,21 +2,19 @@ import { Surface } from '@heroui/react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import type { BaseSelection, LexicalEditor } from 'lexical';
 import { type RefObject, useEffect, useRef, useState } from 'react';
-import { createCommentThread } from './comment-commands.ts';
-import { CommentComposer } from './comment-composer.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
 import {
   measurePanel,
   readSelectionAnchor,
 } from './floating-toolbar-anchor.ts';
-import { FloatingToolbarPanel } from './floating-toolbar-panel.tsx';
+import { FloatingToolbarBody } from './floating-toolbar-body.tsx';
+import * as portal from './floating-toolbar-portal.ts';
 import {
   type FloatingPlacement,
   movedBeyondThreshold,
   placeFloatingPanel,
 } from './floating-toolbar-position.ts';
-import { LinkInput } from './link-input.tsx';
-import { $readLinkUrl, applyLink, captureSelection } from './link-url.ts';
+import { applyLink } from './link-url.ts';
 import { registerViewportDismiss } from './viewport-dismiss.ts';
 
 type LinkDraft = { selection: BaseSelection | null; url: string | null };
@@ -75,12 +73,12 @@ function trackFloatingPlacement({
 /**
  * Keeps the panel inside the window next to the selection. The panel is
  * measured while hidden, so the first paint already has its real size.
- * Resizing the link/comment state reuses the saved selection anchor.
  */
 function useFloatingPlacement(
   editor: LexicalEditor,
   setLink: (value: null) => void,
-  toolbarRef: RefObject<HTMLDivElement | null>
+  toolbarRef: RefObject<HTMLDivElement | null>,
+  portalRoot: HTMLElement | null
 ) {
   const [placement, setPlacement] = useState<FloatingPlacement | null>(null);
   const placementRef = useRef<FloatingPlacement | null>(null);
@@ -103,7 +101,7 @@ function useFloatingPlacement(
       onPlacement: commit,
       onDismiss: dismiss,
     });
-  }, [editor, setLink, toolbarRef]);
+  }, [editor, setLink, toolbarRef, portalRoot]);
 
   return placement;
 }
@@ -137,12 +135,19 @@ export function FloatingToolbar({
   const [link, setLink] = useState<LinkDraft | null>(null);
   const [comment, setComment] = useState<CommentDraft | null>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
-  const placement = useFloatingPlacement(editor, setLink, toolbarRef);
+  const portalRoot = portal.useFloatingToolbarPortalRoot();
+  const placement = useFloatingPlacement(
+    editor,
+    setLink,
+    toolbarRef,
+    portalRoot
+  );
   const apply = (url: string | null) => {
     applyLink(editor, url, link?.selection);
     setLink(null);
   };
-  return (
+  return portal.renderFloatingToolbarPortal(
+    portalRoot,
     <Surface
       ref={toolbarRef}
       role="toolbar"
@@ -159,49 +164,16 @@ export function FloatingToolbar({
         if (!link && !comment) event.preventDefault();
       }}
     >
-      {comment ? (
-        <CommentComposer
-          onSubmit={(content) => {
-            createCommentThread(editor, {
-              content,
-              author: commentAuthor,
-              selection: comment.selection,
-            });
-            setComment(null);
-          }}
-          onCancel={() => {
-            setComment(null);
-            editor.focus();
-          }}
-        />
-      ) : link ? (
-        <LinkInput
-          initialUrl={link.url}
-          onApply={apply}
-          onRemove={() => apply(null)}
-          onCancel={() => {
-            setLink(null);
-            editor.focus();
-          }}
-        />
-      ) : (
-        <FloatingToolbarPanel
-          onLink={() => {
-            setLink({
-              selection: captureSelection(editor),
-              url: editor.getEditorState().read($readLinkUrl),
-            });
-          }}
-          onComment={
-            comments
-              ? () => {
-                  setLink(null);
-                  setComment({ selection: captureSelection(editor) });
-                }
-              : undefined
-          }
-        />
-      )}
+      <FloatingToolbarBody
+        apply={apply}
+        comment={comment}
+        commentAuthor={commentAuthor}
+        comments={comments}
+        editor={editor}
+        link={link}
+        setComment={setComment}
+        setLink={setLink}
+      />
     </Surface>
   );
 }
