@@ -96,10 +96,9 @@ export function LandingFeatures() {
         >
           {t.features.title}
         </h2>
-        <p className="mt-4 text-base leading-7 text-muted">{t.features.body}</p>
       </div>
       <div className="landing-feature-grid">
-        {t.features.items.map(({ key, title, body }) => {
+        {t.features.items.map(({ key, title }) => {
           const Icon = featureIcons[key];
           const href = featureHrefs[key];
           const preview =
@@ -122,7 +121,6 @@ export function LandingFeatures() {
                 />
                 {title}
               </Link>
-              <p className="mt-2 flex-1 text-sm leading-6 text-muted">{body}</p>
             </article>
           );
         })}

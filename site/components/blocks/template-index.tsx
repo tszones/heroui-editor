@@ -10,7 +10,7 @@ function TemplateCard({ entry }: { entry: LocalizedBlockEntry }) {
   return (
     <Link
       href={'/blocks/' + entry.id}
-      className="template-card group flex min-h-40 flex-col gap-2 rounded-xl border border-separator bg-surface p-5 transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
+      className="template-card group flex min-h-24 flex-col gap-2 rounded-xl border border-separator bg-surface p-5 transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
     >
       <span className="flex items-start justify-between gap-3">
         <span className="text-base font-medium text-foreground group-hover:underline group-hover:underline-offset-4">
@@ -22,12 +22,6 @@ function TemplateCard({ entry }: { entry: LocalizedBlockEntry }) {
           </span>
         ) : null}
       </span>
-      <span className="text-sm leading-6 text-muted">{entry.description}</span>
-      {preview && entry.planned ? (
-        <span className="mt-auto pt-2 text-xs leading-5 text-muted">
-          {t.templates.plannedLabel}: {entry.planned}
-        </span>
-      ) : null}
     </Link>
   );
 }

@@ -187,9 +187,6 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           <h1 className="text-2xl font-semibold tracking-tight">
             {copy.title}
           </h1>
-          <p className="mt-2 text-sm leading-6 text-muted">
-            {copy.description}
-          </p>
         </header>
         <CredentialFields state={state} />
         <GithubAndSwitch state={state} next={next} />

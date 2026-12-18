@@ -18,7 +18,6 @@ export function QuickStartSection() {
     >
       <div className="landing-section-heading">
         <h2 id="quick-start-title">{t.quickStart.title}</h2>
-        <p>{t.quickStart.body}</p>
       </div>
       <ol className="landing-start-steps">
         {t.quickStart.steps.map((step, index) => (
@@ -27,7 +26,6 @@ export function QuickStartSection() {
               <h3>{step.title}</h3>
               <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
             </Link>
-            <p>{step.body}</p>
           </li>
         ))}
       </ol>

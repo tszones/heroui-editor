@@ -7,7 +7,7 @@ export default function PlainEditorExample() {
       slashMenu={false}
       floatingToolbar={false}
       className="h-44"
-      placeholder="A plain writing surface. Markdown shortcuts still work."
+      placeholder=""
     />
   );
 }

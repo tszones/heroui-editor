@@ -16,7 +16,6 @@ export function AgentSection() {
           >
             {t.agent.title}
           </h2>
-          <p className="mt-3 text-base leading-7 text-muted">{t.agent.body}</p>
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-medium">
           <Link href="/docs/ai-tools" className="text-accent hover:underline">

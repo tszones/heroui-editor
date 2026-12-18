@@ -12,12 +12,10 @@ import { InlineText } from '../inline-text.tsx';
 
 function ExportBlock({
   label,
-  note,
   copyLabel,
   value,
 }: {
   label: string;
-  note: string;
   copyLabel: string;
   value: string;
 }) {
@@ -27,7 +25,6 @@ function ExportBlock({
         <h3>{label}</h3>
         <CopyButton value={value} label={copyLabel} />
       </div>
-      <p className="playground-export-note">{note}</p>
       <pre className="playground-code">
         <code>{value.trimEnd()}</code>
       </pre>
@@ -68,17 +65,14 @@ export function PlaygroundExportPanel({
           {shareUrl}
         </code>
       </div>
-      <p className="playground-export-note">{t.playground.shareNote}</p>
       <div className="playground-export-grid">
         <ExportBlock
           label={t.playground.configLabel}
-          note={t.playground.configNote}
           copyLabel={t.playground.copyConfig}
           value={json}
         />
         <ExportBlock
           label={t.playground.codeLabel}
-          note={t.playground.codeNote}
           copyLabel={t.playground.copyCode}
           value={code}
         />

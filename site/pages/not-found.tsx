@@ -13,9 +13,6 @@ export function NotFoundPage() {
       <h1 className="text-3xl font-semibold tracking-tight">
         {t.notFound.heading}
       </h1>
-      <p className="max-w-md text-base leading-7 text-muted">
-        {t.notFound.body}
-      </p>
       <div className="mt-2 flex gap-3">
         <Link href="/docs/introduction" className={buttonVariants({})}>
           {t.notFound.docs} <ArrowRight className="size-4" aria-hidden="true" />

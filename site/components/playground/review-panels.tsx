@@ -18,10 +18,7 @@ function SuggestionsReview({
   const { t } = useI18n();
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="playground-setting-hint">
-          {t.playground.mockSuggestHint}
-        </p>
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <Button size="sm" variant="secondary" onPress={onSuggest}>
           {t.playground.mockSuggest}
         </Button>

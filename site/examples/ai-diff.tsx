@@ -196,7 +196,7 @@ export default function AiDiffExample() {
             output ? '' : 'text-muted'
           }`}
         >
-          {output || 'Export to preview the accepted document.'}
+          {output}
         </pre>
       </section>
     </div>

@@ -6,7 +6,7 @@ export default function KeyboardShortcutsExample() {
       toolbar={false}
       floatingToolbar={false}
       className="h-64"
-      placeholder="Try ## and Space for a heading, - and Space for a list, or Ctrl/⌘ B."
+      placeholder=""
     />
   );
 }

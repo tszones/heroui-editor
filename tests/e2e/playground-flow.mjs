@@ -134,9 +134,9 @@ async function verifyDeepLinksAndEntries(browser, report) {
   );
   await waitForPlayground(page);
   assert(
-    (await page.locator('header.playground-header p').innerText()).includes(
-      '实时文档'
-    ),
+    (await page
+      .getByRole('switch', { name: '工具栏', exact: true })
+      .count()) === 1,
     'zh playground copy'
   );
   assert(

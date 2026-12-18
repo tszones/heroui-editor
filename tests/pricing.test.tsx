@@ -20,7 +20,7 @@ test('pricing links to each demo under the correct offer', () => {
   }
   for (const entry of proPreviews) {
     expect(pro).toContain('href="/blocks/' + entry.id + '"');
-    expect(pro).toContain(entry.planned);
+    expect(pro).toContain(entry.title);
   }
 });
 

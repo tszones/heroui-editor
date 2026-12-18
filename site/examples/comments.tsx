@@ -75,10 +75,7 @@ export default function CommentsExample() {
           <div className="min-h-24 rounded-xl border border-dashed border-separator" />
         )}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted">
-          Drafts and threads stay in this browser.
-        </p>
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <Button
           size="sm"
           variant="ghost"

@@ -11,11 +11,5 @@ export const previewOptions: Pick<
 };
 
 export default function BasicEditorExample(props: EditorProps) {
-  return (
-    <Editor
-      className="h-72"
-      placeholder="Start writing. Type / to insert a block."
-      {...props}
-    />
-  );
+  return <Editor className="h-72" placeholder="" {...props} />;
 }

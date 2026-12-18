@@ -5,7 +5,7 @@ import { FormatToolbar } from './format-toolbar';
 
 export function BasicEditor({
   className = 'h-56',
-  placeholder = 'Start writing. Type / to insert a block.',
+  placeholder = '',
   ...props
 }: EditorProps) {
   return (

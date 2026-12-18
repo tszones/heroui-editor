@@ -23,7 +23,7 @@ export function BlocksPage({ slug }: { slug?: string }) {
         page={{
           slug: 'templates',
           title: t.templates.title,
-          description: t.templates.description,
+          description: '',
         }}
         template
         templateIndex
@@ -45,7 +45,7 @@ export function BlocksPage({ slug }: { slug?: string }) {
       page={{
         slug: entry.id,
         title: entry.title,
-        description: entry.description,
+        description: '',
       }}
       template
     >

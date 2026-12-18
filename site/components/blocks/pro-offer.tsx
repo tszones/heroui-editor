@@ -10,14 +10,6 @@ export function ProOfferDetails({ entry }: { entry: LocalizedBlockEntry }) {
   return (
     <div className="space-y-5 border-t border-separator pt-5 text-sm leading-6">
       <div>
-        <h3 className="font-medium">{copy.availableToday}</h3>
-        <p className="mt-1 text-muted">{detail.today}</p>
-      </div>
-      <div>
-        <h3 className="font-medium">{copy.plannedFor}</h3>
-        <p className="mt-1 text-muted">{entry.planned}</p>
-      </div>
-      <div>
         <h3 className="font-medium">
           {copy.completeExample}{' '}
           <span className="font-normal text-muted">{copy.plannedNote}</span>

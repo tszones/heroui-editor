@@ -4,7 +4,6 @@ import type {
 } from 'heroui-editor/runtime';
 import { useI18n } from '../../i18n/provider.tsx';
 import type { PlaygroundConfig } from '../../lib/playground-config.ts';
-import { CapabilityMatrix } from './capability-matrix.tsx';
 import { PlaygroundConfigPanel } from './config-panel.tsx';
 import { PlaygroundExportPanel } from './export-panel.tsx';
 import { PlaygroundEditor } from './playground-editor.tsx';
@@ -70,7 +69,6 @@ export function PlaygroundWorkspace({
           />
         </div>
         <PlaygroundExportPanel config={config} />
-        <CapabilityMatrix />
       </div>
       <aside
         id="playground-panel"

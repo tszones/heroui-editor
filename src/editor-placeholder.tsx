@@ -30,7 +30,7 @@ export function EditorPlaceholder({
   className?: string;
 }) {
   const isEmpty = useLexicalSubscription(emptyDocument);
-  if (!isEmpty) return null;
+  if (!isEmpty || !text) return null;
 
   return (
     <p

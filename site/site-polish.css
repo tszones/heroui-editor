@@ -211,3 +211,10 @@
     }
   }
 }
+
+@layer components {
+  /* Templates pass no visible page description; avoid an empty paragraph gap. */
+  .docs-article > section > p:empty {
+    display: none;
+  }
+}

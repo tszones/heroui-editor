@@ -6,7 +6,7 @@ export default function SlashMenuExample() {
       toolbar={false}
       floatingToolbar={false}
       className="h-64"
-      placeholder="Type / to insert a block, or /heading to filter."
+      placeholder=""
     />
   );
 }

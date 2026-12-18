@@ -20,9 +20,6 @@ function BlockList({ entries }: { entries: readonly LocalizedBlockEntry[] }) {
               {entry.title}
               <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
             </span>
-            <span className="mt-1 block text-muted">
-              {entry.access === 'preview' ? entry.planned : entry.description}
-            </span>
           </Link>
         </li>
       ))}
@@ -97,7 +94,6 @@ export function PricingPage() {
       <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
         {t.pricing.title}
       </h1>
-      <p className="mt-3 text-muted">{t.pricing.description}</p>
       <div className="my-10 grid items-start gap-x-8 gap-y-10 md:grid-cols-2">
         <CorePlan />
         <ProPlan />

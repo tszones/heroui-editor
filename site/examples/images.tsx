@@ -21,10 +21,6 @@ export const readLocalImage: ImageUploader = (file, signal) =>
 
 export default function ImagesExample() {
   return (
-    <Editor
-      uploadImage={readLocalImage}
-      placeholder="Type /image or drop a PNG, JPEG, GIF, WebP or AVIF up to 2 MB here."
-      className="h-80"
-    />
+    <Editor uploadImage={readLocalImage} placeholder="" className="h-80" />
   );
 }

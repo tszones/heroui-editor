@@ -69,11 +69,10 @@ export function LandingDemo() {
           ]}
           statusBar
           className="landing-demo-editor"
-          placeholder={t.demo.placeholder}
+          placeholder=""
         />
       </EditorLabelProvider>
       <div className="landing-demo-caption">
-        <p className="text-xs leading-5 text-muted">{t.demo.hints[presetId]}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium">
           <Link
             href="/playground"

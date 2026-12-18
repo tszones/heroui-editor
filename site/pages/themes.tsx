@@ -42,10 +42,11 @@ export function ThemesPage() {
           }}
           onMessage={setMessage}
         />
-        <p className="themes-status" aria-live="polite">
-          <span>{t.themes.live}</span>
-          {message ? <span className="themes-message">{message}</span> : null}
-        </p>
+        {message ? (
+          <p className="themes-status" aria-live="polite">
+            <span className="themes-message">{message}</span>
+          </p>
+        ) : null}
       </header>
       <TokenGroups mode={editingMode} />
       <CssTools />

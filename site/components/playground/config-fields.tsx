@@ -147,7 +147,6 @@ export function MaxLengthField({
           className="h-9"
         />
       </TextField>
-      <p className="playground-setting-hint">{t.playground.maxLengthHint}</p>
     </div>
   );
 }

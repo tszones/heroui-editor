@@ -17,7 +17,7 @@ export default function RightToLeft() {
       ariaLabel="ملاحظات"
       locale="ar"
       seed={$seed}
-      placeholder="اكتب هنا"
+      placeholder=""
       className="h-48"
       toolbar={false}
       slashMenu={false}

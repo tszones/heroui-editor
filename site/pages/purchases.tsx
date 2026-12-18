@@ -152,9 +152,6 @@ export function PurchaseList({ userId }: { userId: string }) {
     return (
       <div className="rounded-2xl border border-separator bg-surface p-6">
         <p className="font-medium">{copy.noPurchasesTitle}</p>
-        <p className="mt-2 text-sm leading-6 text-muted">
-          {copy.noPurchasesBody}
-        </p>
         <Link
           href="/pricing"
           className={

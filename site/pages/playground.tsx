@@ -19,7 +19,6 @@ export function PlaygroundPage() {
       />
       <header className="playground-header">
         <h1>{t.playground.title}</h1>
-        <p>{t.playground.description}</p>
       </header>
       <PlaygroundWorkspace
         config={state.config}

@@ -40,7 +40,6 @@ function HeroSection() {
           <br />
           <span>{t.hero.titleLine2}</span>
         </h1>
-        <p className="landing-hero-description">{t.hero.body}</p>
         <div className="landing-hero-actions">
           <Link
             href="/docs/quick-start"
@@ -68,10 +67,8 @@ function HeroSection() {
 }
 
 function Foundations() {
-  const t = useMessages();
   return (
     <div className="landing-foundations">
-      <p className="text-muted">{t.foundations.title}</p>
       <div className="flex flex-wrap items-center gap-x-8 gap-y-3 font-medium sm:gap-12">
         <a href="https://lexical.dev" target="_blank" rel="noreferrer">
           Lexical
@@ -101,9 +98,6 @@ function IntegrationSection() {
         >
           {t.integration.title}
         </h2>
-        <p className="mt-5 text-base leading-7 text-muted">
-          <InlineText text={t.integration.body} />
-        </p>
         <Link
           href="/docs/source-registry"
           className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-accent hover:underline hover:underline-offset-4"
@@ -121,9 +115,6 @@ function IntegrationSection() {
             <HighlightedCodeContent lines={snippets.usage.lines} />
           </code>
         </CodeBlock>
-        <p className="mt-2 text-xs leading-5 text-muted">
-          {t.integration.note}
-        </p>
       </div>
     </section>
   );
@@ -143,7 +134,6 @@ function ClosingSection() {
         >
           {t.closing.title}
         </h2>
-        <p className="mt-3 text-base leading-7 text-muted">{t.closing.body}</p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Link

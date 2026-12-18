@@ -7,7 +7,6 @@ import {
   extendedNodeKeys,
   type PlaygroundConfig,
 } from '../../lib/playground-config.ts';
-import { InlineText } from '../inline-text.tsx';
 import {
   LocaleSelect,
   MaxLengthField,
@@ -43,13 +42,6 @@ function disabledFor(key: BooleanConfigKey, config: PlaygroundConfig) {
   return false;
 }
 
-function hintFor(
-  key: BooleanConfigKey,
-  hints: Record<string, string | undefined>
-) {
-  return hints[key];
-}
-
 function ControlGroup({
   groupId,
   keys,
@@ -62,7 +54,6 @@ function ControlGroup({
   onChange: (key: BooleanConfigKey, value: boolean) => void;
 }) {
   const { t } = useI18n();
-  const hints = t.playground.hints as Record<string, string | undefined>;
   return (
     <section
       className="playground-group"
@@ -76,7 +67,6 @@ function ControlGroup({
           <SettingSwitch
             key={key}
             label={t.playground.controls[key]}
-            hint={hintFor(key, hints)}
             selected={config[key]}
             disabled={disabledFor(key, config)}
             onChange={(value) => onChange(key, value)}
@@ -144,14 +134,6 @@ export function PlaygroundConfigPanel({
           />
         </div>
       </div>
-      <section className="playground-group" aria-labelledby="pg-source-title">
-        <h3 id="pg-source-title" className="playground-group-title">
-          {t.playground.sourceTitle}
-        </h3>
-        <p className="playground-panel-note">
-          <InlineText text={t.playground.sourceBody} />
-        </p>
-      </section>
     </div>
   );
 }

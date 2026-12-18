@@ -18,7 +18,6 @@ export function FaqSection() {
           >
             {t.faq.title}
           </h2>
-          <p className="mt-4 text-base leading-7 text-muted">{t.faq.body}</p>
         </div>
         <div className="min-w-0 border-b border-separator">
           {t.faq.items.map((item) => (

@@ -66,7 +66,7 @@ export function PlaygroundEditor({
       completions={config.completions ? phrases : undefined}
       uploadImage={config.uploadImage ? readLocalImage : undefined}
       maxLength={config.maxLength ?? undefined}
-      placeholder={config.placeholder || undefined}
+      placeholder={config.placeholder}
       locale={config.locale === 'inherit' ? undefined : config.locale}
     />
   );
