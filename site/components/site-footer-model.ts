@@ -1,0 +1,55 @@
+import type { Messages } from '../i18n/messages/index.ts';
+
+export type FooterItem = {
+  href: string;
+  label: string;
+  kind: 'route' | 'file' | 'external';
+};
+
+function item(
+  href: string,
+  label: string,
+  kind: FooterItem['kind']
+): FooterItem {
+  return { href, label, kind };
+}
+
+export function footerModel(t: Messages): {
+  groups: { title: string; items: FooterItem[] }[];
+  legal: FooterItem[];
+} {
+  return {
+    groups: [
+      {
+        title: t.footer.groups.product,
+        items: [
+          item('/examples', t.footer.examples, 'route'),
+          item('/playground', t.footer.playground, 'route'),
+          item('/blocks', t.footer.templates, 'route'),
+          item('/themes', t.themes.nav, 'route'),
+        ],
+      },
+      {
+        title: t.footer.groups.resources,
+        items: [
+          item('/docs/introduction', t.footer.documentation, 'route'),
+          item('/docs/ai-tools', t.footer.aiTools, 'route'),
+          item('/llms.txt', t.footer.llms, 'file'),
+          item(
+            'https://github.com/tszones/heroui-editor',
+            'GitHub',
+            'external'
+          ),
+        ],
+      },
+    ],
+    legal: [
+      item('/licenses/NOTICE.txt', t.footer.licenses, 'file'),
+      item(
+        'https://heroui.com/docs/react/getting-started/quick-start',
+        'HeroUI',
+        'external'
+      ),
+    ],
+  };
+}

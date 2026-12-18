@@ -30,6 +30,11 @@ export const common = {
     navLabel: 'Footer',
     tagline:
       'MIT editor code. Apache-2.0 docs adaptations. Unaffiliated with HeroUI.',
+    groups: {
+      product: 'Product',
+      resources: 'Resources',
+    },
+    externalLabel: '{label}, opens in a new tab',
     documentation: 'Documentation',
     examples: 'Examples',
     playground: 'Playground',

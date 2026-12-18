@@ -1,0 +1,143 @@
+/* Site footer. Hierarchy comes from columns, weight and a hairline,
+ * not from a secondary slab. Every color is a HeroUI token. */
+@layer components {
+  .site-footer {
+    border-top: 1px solid var(--separator);
+    background: transparent;
+    color: var(--foreground);
+  }
+
+  .site-footer-inner {
+    padding-block: calc(var(--spacing) * 14) calc(var(--spacing) * 8);
+  }
+
+  .site-footer-main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--spacing) * 10);
+  }
+
+  .site-footer-brand {
+    min-width: 0;
+  }
+
+  .site-footer-groups {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 8) calc(var(--spacing) * 6);
+  }
+
+  .site-footer-heading {
+    margin: 0 0 calc(var(--spacing) * 2);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm, 0.875rem);
+    font-weight: var(--font-weight-semibold, 600);
+    line-height: 1.4;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--foreground);
+  }
+
+  .site-footer-list,
+  .site-footer-meta-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-footer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    min-height: calc(var(--spacing) * 8);
+    border-radius: var(--radius);
+    color: var(--muted);
+    font-size: var(--text-sm, 0.875rem);
+    font-weight: var(--font-weight-normal, 400);
+    line-height: 1.4;
+    text-decoration: none;
+    transition: color 150ms ease;
+  }
+
+  .site-footer-link:hover {
+    color: var(--foreground);
+  }
+
+  .site-footer-external {
+    width: 0.75rem;
+    height: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .site-footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 3) calc(var(--spacing) * 8);
+    margin-top: calc(var(--spacing) * 10);
+    border-top: 1px solid var(--separator);
+    padding-top: calc(var(--spacing) * 5);
+  }
+
+  .site-footer-tagline {
+    margin: 0;
+    flex: 1 1 16rem;
+    max-width: 40rem;
+    color: var(--muted);
+    font-size: var(--text-xs, 0.75rem);
+    line-height: 1.6;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  .site-footer-meta-list {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 1) calc(var(--spacing) * 5);
+  }
+
+  .site-footer a:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 48rem) {
+    .site-footer-main {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: calc(var(--spacing) * 12);
+    }
+
+    .site-footer-groups {
+      width: auto;
+      grid-template-columns: max-content max-content;
+      gap: calc(var(--spacing) * 2) calc(var(--spacing) * 16);
+    }
+
+    .site-footer-link {
+      min-height: calc(var(--spacing) * 7);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-footer a {
+      transition: none;
+    }
+  }
+}
+
+/* Unlayered so the footer mark can outrank SiteBrand's size utility. */
+.site-footer-brand img {
+  width: calc(var(--spacing) * 9);
+  height: calc(var(--spacing) * 9);
+}
+
+.site-footer-brand a {
+  font-size: var(--text-lg, 1.125rem);
+}

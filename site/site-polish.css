@@ -44,14 +44,6 @@
     background: var(--separator);
   }
 
-  .site-footer {
-    background: var(--surface-secondary);
-  }
-
-  .site-footer nav a {
-    transition: color 150ms ease;
-  }
-
   .hero-copy h1 {
     text-wrap: balance;
   }

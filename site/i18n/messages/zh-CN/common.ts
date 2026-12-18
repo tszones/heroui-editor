@@ -30,6 +30,11 @@ export const common = {
     navLabel: '页脚导航',
     tagline:
       '编辑器代码采用 MIT 许可，文档改编自 Apache-2.0 内容。与 HeroUI 官方无关。',
+    groups: {
+      product: '产品',
+      resources: '资源',
+    },
+    externalLabel: '{label}，在新标签页打开',
     documentation: '文档',
     examples: '示例',
     playground: 'Playground',
