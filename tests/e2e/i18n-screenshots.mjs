@@ -17,7 +17,7 @@ const localeCases = [
 const shotPages = [
   { name: 'landing', path: '' },
   { name: 'docs-blocks', path: '/docs/blocks' },
-  { name: 'examples', path: '/examples' },
+  { name: 'examples', path: '/examples/basic-editor' },
   { name: 'pricing', path: '/pricing' },
   { name: 'templates', path: '/blocks' },
   { name: 'blocks-flashcards', path: '/blocks/flashcards' },
@@ -60,7 +60,12 @@ async function visibleLanguageSwitcher(page) {
     Array.from(document.querySelectorAll('button[aria-label]')).some(
       (button) => {
         const label = button.getAttribute('aria-label') ?? '';
-        if (!/language|语言|more links|更多入口/i.test(label)) return false;
+        if (
+          !/language|语言|more links|更多入口|site menu|站点菜单|documentation menu|文档菜单/i.test(
+            label
+          )
+        )
+          return false;
         const rect = button.getBoundingClientRect();
         return (
           rect.width > 0 &&

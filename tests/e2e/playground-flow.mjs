@@ -146,7 +146,6 @@ async function verifyDeepLinksAndEntries(browser, report) {
   for (const [route, expected] of [
     ['/docs/introduction', '/playground?preset=full'],
     ['/zh-CN/docs/editor', '/zh-CN/playground?preset=full'],
-    ['/examples', '/playground?preset=writing'],
     ['/blocks', '/playground?preset=writing'],
   ]) {
     await page.goto(baseUrl + route, { waitUntil: 'domcontentloaded' });

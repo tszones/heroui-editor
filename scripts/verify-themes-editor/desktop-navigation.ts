@@ -96,7 +96,7 @@ export async function verifyExamplesNavigation(page: Page, ctx: Ctx) {
   await page.goto(`${base}/examples?scheme=light`, {
     waitUntil: 'networkidle',
   });
-  await page.locator('.examples-page h1').waitFor();
+  await page.locator('.docs-article h1').waitFor();
   await page.locator('[data-lexical-editor]').first().waitFor();
   check(
     ctx,

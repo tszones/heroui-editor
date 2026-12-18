@@ -40,19 +40,23 @@ const pageIcons: Record<PageActionId, typeof Copy> = {
 };
 const externalActions = new Set<PageActionId>(['chatgpt', 'claude']);
 
+type PageActionsProps = {
+  title: string;
+  slug: string;
+  markdown: string;
+  template: boolean;
+  templateIndex: boolean;
+  examples: boolean;
+};
+
 function PageMenuItems({
   title,
   slug,
   markdown,
   template,
   templateIndex,
-}: {
-  title: string;
-  slug: string;
-  markdown: string;
-  template: boolean;
-  templateIndex: boolean;
-}) {
+  examples,
+}: PageActionsProps) {
   const { locale, t } = useI18n();
   const actions = [
     {
@@ -78,8 +82,22 @@ function PageMenuItems({
   ] as const;
   const hrefs: Partial<Record<PageActionId, string>> = {
     view: markdown,
-    chatgpt: openInChatGptUrl(title, slug, locale, template, templateIndex),
-    claude: openInClaudeUrl(title, slug, locale, template, templateIndex),
+    chatgpt: openInChatGptUrl(
+      title,
+      slug,
+      locale,
+      template,
+      templateIndex,
+      examples
+    ),
+    claude: openInClaudeUrl(
+      title,
+      slug,
+      locale,
+      template,
+      templateIndex,
+      examples
+    ),
   };
   return actions.map(({ id, title: itemTitle, description }) => {
     const href = hrefs[id];
@@ -118,13 +136,8 @@ function PageActionsMenu({
   markdown,
   template,
   templateIndex,
-}: {
-  title: string;
-  slug: string;
-  markdown: string;
-  template: boolean;
-  templateIndex: boolean;
-}) {
+  examples,
+}: PageActionsProps) {
   const t = useI18n().t;
   const { feedback, setFeedback, copy } = useCopyFeedback(async () => {
     const response = await fetch(markdown);
@@ -177,6 +190,7 @@ function PageActionsMenu({
             markdown={markdown}
             template={template}
             templateIndex={templateIndex}
+            examples={examples}
           />
         </Dropdown.Menu>
       </Dropdown.Popover>
@@ -188,15 +202,17 @@ export function DocsPageHeader({
   page,
   template = false,
   templateIndex = false,
+  examples = false,
 }: {
   page: { slug: string; title: string; description: string };
   template?: boolean;
   templateIndex?: boolean;
+  examples?: boolean;
 }) {
   const { locale } = useI18n();
   const markdown = localizePath(
     locale,
-    `${pagePath(page.slug, template, templateIndex)}.md`
+    `${pagePath(page.slug, template, templateIndex, examples)}.md`
   );
   return (
     <section className="mb-6 flex flex-col gap-3">
@@ -211,13 +227,21 @@ export function DocsPageHeader({
             markdown={markdown}
             template={template}
             templateIndex={templateIndex}
+            examples={examples}
           />
-          <DocsPager slug={page.slug} compact template={template} />
+          <DocsPager
+            slug={page.slug}
+            compact
+            template={template}
+            examples={examples}
+          />
         </div>
       </div>
-      <p className="max-w-[560px] text-base leading-6 text-muted">
-        {page.description}
-      </p>
+      {examples || !page.description ? null : (
+        <p className="max-w-[560px] text-base leading-6 text-muted">
+          {page.description}
+        </p>
+      )}
     </section>
   );
 }

@@ -17,6 +17,7 @@ import {
 } from './i18n/config.ts';
 import { editorMessagesFor } from './i18n/editor-messages.ts';
 import { SiteI18nProvider, useI18n } from './i18n/provider.tsx';
+import { defaultExampleId } from './lib/example-catalog.ts';
 import { pageMarkdown } from './lib/markdown-routes.ts';
 import { DocsPage } from './pages/docs.tsx';
 import { LandingPage } from './pages/landing.tsx';
@@ -26,9 +27,9 @@ const BlocksPage = lazy(() =>
     default: module.BlocksPage,
   }))
 );
-const ExamplesPage = lazy(() =>
+const ExamplePage = lazy(() =>
   import('./pages/examples.tsx').then((module) => ({
-    default: module.ExamplesPage,
+    default: module.ExamplePage,
   }))
 );
 const PlaygroundPage = lazy(() =>
@@ -87,7 +88,9 @@ function AppShell() {
   const markdown = pageMarkdown(location);
   // Docs pages own the whole viewport: sidebar, article, and table of contents
   // are the chrome, the same way the HeroUI documentation site is built.
-  const isDocs = location.startsWith('/docs') || location.startsWith('/blocks');
+  const isDocs = ['/docs', '/blocks', '/examples'].some(
+    (segment) => location === segment || location.startsWith(segment + '/')
+  );
 
   return (
     <div className="flex min-h-svh flex-col">
@@ -110,7 +113,12 @@ function AppShell() {
             <Route path="/login" component={LoginPage} />
             <Route path="/register" component={RegisterPage} />
             <Route path="/purchases" component={PurchasesPage} />
-            <Route path="/examples" component={ExamplesPage} />
+            <Route path="/examples">
+              <Redirect to={`/examples/${defaultExampleId}`} replace />
+            </Route>
+            <Route path="/examples/:slug">
+              {(params) => <ExamplePage slug={params.slug} />}
+            </Route>
             <Route path="/docs">
               <Redirect to="/docs/introduction" />
             </Route>

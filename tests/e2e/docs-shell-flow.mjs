@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { assertExamplePage } from './examples-docs-shell-support.mjs';
 import { verifySiteChrome } from './site-chrome.mjs';
 import { assert, launchBrowser, MODES, PRESETS } from './support.mjs';
 
@@ -74,10 +75,11 @@ async function assertSidebarBrowse(page, locale) {
     'Browse does not duplicate Examples or the Templates group'
   );
   const sectionTrigger = page.locator('.docs-sidebar .docs-section-trigger');
+  await sectionTrigger.waitFor();
   assert(
     (await sectionTrigger.count()) === 1 &&
       (await sectionTrigger.getAttribute('aria-expanded')) === 'false' &&
-      (await sectionTrigger.innerText()).trim() ===
+      (await sectionTrigger.evaluate((node) => node.textContent?.trim())) ===
         (locale === 'en' ? 'Documentation' : '文档'),
     'compact section dropdown trigger'
   );
@@ -478,12 +480,7 @@ async function sectionMenu() {
     .locator('.docs-section-menu [role="menuitemradio"]')
     .nth(1)
     .click();
-  await page.waitForURL('**/examples');
-  await page.locator('.examples-page').waitFor();
-  assert(
-    (await page.locator('.docs-shell').count()) === 0,
-    'Examples destination keeps the full-width gallery'
-  );
+  await assertExamplePage(page, '**/examples/basic-editor', 'Editor');
   await page.goto(`${origin}/zh-CN/docs/installation`, {
     waitUntil: 'domcontentloaded',
   });
@@ -498,7 +495,7 @@ async function sectionMenu() {
   await zhItems.first().waitFor();
   await assertSectionItems(zhItems, ['文档', '示例']);
   await zhItems.nth(1).click();
-  await page.waitForURL('**/zh-CN/examples');
+  await assertExamplePage(page, '**/zh-CN/examples/basic-editor', '编辑器');
   assert(errors.length === 0, 'no uncaught errors on section menu');
   results.push({ test: 'section-menu', desktop: true, zh: true });
   await page.close();

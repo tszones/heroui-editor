@@ -330,7 +330,7 @@ async function verifyMobileCase(browser, origin, results) {
   const page = await context.newPage();
   const errors = trackErrors(page);
   try {
-    await page.goto(`${origin}/examples`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${origin}/pricing`, { waitUntil: 'domcontentloaded' });
     await page.locator('h1').waitFor();
     assert(
       (await page.locator('.site-header .theme-trigger:visible').count()) === 0,

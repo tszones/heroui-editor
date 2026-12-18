@@ -8,19 +8,27 @@ const DOCS_ORIGIN = 'https://heroui-editor.tszones.com';
 export const pagePath = (
   slug: string,
   template: boolean,
-  templateIndex = false
+  templateIndex = false,
+  examples = false
 ) =>
-  template ? (templateIndex ? '/blocks' : `/blocks/${slug}`) : `/docs/${slug}`;
+  examples
+    ? `/examples/${slug}`
+    : template
+      ? templateIndex
+        ? '/blocks'
+        : `/blocks/${slug}`
+      : `/docs/${slug}`;
 
 export const docPublicUrl = (
   slug: string,
   locale: Locale = 'en',
   template = false,
-  templateIndex = false
+  templateIndex = false,
+  examples = false
 ) =>
   `${DOCS_ORIGIN}${localizePath(
     locale,
-    pagePath(slug, template, templateIndex)
+    pagePath(slug, template, templateIndex, examples)
   )}`;
 
 export const docAssistantPrompt = (
@@ -28,11 +36,12 @@ export const docAssistantPrompt = (
   slug: string,
   locale: Locale = 'en',
   template = false,
-  templateIndex = false
+  templateIndex = false,
+  examples = false
 ) =>
   formatMessage(messages[locale].pageHeader.assistantPrompt, {
     title,
-    url: docPublicUrl(slug, locale, template, templateIndex),
+    url: docPublicUrl(slug, locale, template, templateIndex, examples),
   });
 
 const assistantUrl = (
@@ -41,10 +50,11 @@ const assistantUrl = (
   slug: string,
   locale: Locale,
   template: boolean,
-  templateIndex: boolean
+  templateIndex: boolean,
+  examples: boolean
 ) =>
   `${base}${encodeURIComponent(
-    docAssistantPrompt(title, slug, locale, template, templateIndex)
+    docAssistantPrompt(title, slug, locale, template, templateIndex, examples)
   )}`;
 
 export const openInChatGptUrl = (
@@ -52,7 +62,8 @@ export const openInChatGptUrl = (
   slug: string,
   locale: Locale = 'en',
   template = false,
-  templateIndex = false
+  templateIndex = false,
+  examples = false
 ) =>
   assistantUrl(
     'https://chatgpt.com/?q=',
@@ -60,7 +71,8 @@ export const openInChatGptUrl = (
     slug,
     locale,
     template,
-    templateIndex
+    templateIndex,
+    examples
   );
 
 export const openInClaudeUrl = (
@@ -68,7 +80,8 @@ export const openInClaudeUrl = (
   slug: string,
   locale: Locale = 'en',
   template = false,
-  templateIndex = false
+  templateIndex = false,
+  examples = false
 ) =>
   assistantUrl(
     'https://claude.ai/new?q=',
@@ -76,5 +89,6 @@ export const openInClaudeUrl = (
     slug,
     locale,
     template,
-    templateIndex
+    templateIndex,
+    examples
   );

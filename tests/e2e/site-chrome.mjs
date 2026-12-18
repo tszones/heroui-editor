@@ -29,7 +29,7 @@ async function waitForDrawerSettled(page) {
 
 async function verifyMobileDrawer(page, origin) {
   await page.setViewportSize({ width: 390, height: 900 });
-  await page.goto(`${origin}/examples`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${origin}/pricing`, { waitUntil: 'domcontentloaded' });
   await page.locator('h1').waitFor();
   await page
     .locator('header.site-header button[aria-label="Open site menu"]')
@@ -100,7 +100,7 @@ export async function verifySiteChrome(browser, origin, results) {
   });
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error)));
-  await page.goto(`${origin}/examples`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${origin}/pricing`, { waitUntil: 'domcontentloaded' });
   await page.locator('h1').waitFor();
   await verifyDesktopHeader(page);
   const templateHref = await page
@@ -115,20 +115,7 @@ export async function verifySiteChrome(browser, origin, results) {
       footerLabels.includes('Templates'),
     'footer exposes Examples and Templates'
   );
-  const related = await page
-    .locator('.examples-page nav a')
-    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')));
-  assert(
-    JSON.stringify(related) ===
-      JSON.stringify([
-        '/docs/introduction',
-        '/docs/blocks',
-        '/playground?preset=writing',
-        '/blocks',
-      ]),
-    'Examples links back to docs, guides and templates'
-  );
-  await page.goto(`${origin}/zh-CN/examples`, {
+  await page.goto(`${origin}/zh-CN/pricing`, {
     waitUntil: 'domcontentloaded',
   });
   await page.locator('h1').waitFor();

@@ -203,6 +203,15 @@
     }
   }
 
+  @media (min-width: 1280px) {
+    .docs-shell[data-has-toc="false"] {
+      grid-template-columns: var(--docs-sidebar-width) minmax(0, 2fr) minmax(
+          0,
+          var(--docs-main-width)
+        ) minmax(0, 1fr) 0 minmax(0, 1fr);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .docs-code-copy,
     .docs-code-dialog .docs-code-note a {

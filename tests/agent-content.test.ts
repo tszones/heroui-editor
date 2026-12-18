@@ -16,6 +16,7 @@ import {
   proPrice,
 } from '../site/lib/block-catalog.ts';
 import { docCatalog } from '../site/lib/doc-catalog.ts';
+import { exampleCatalog } from '../site/lib/example-catalog.ts';
 import {
   appOnlyRoutes,
   browserRoutes,
@@ -118,6 +119,25 @@ test('every browser route advertises its own static Markdown and the site index'
     expect(discoveryLinks(route)).toContain('</llms.txt>; rel="describedby"');
   }
   expect(pageMarkdown('/blocks/unknown')).toBeUndefined();
+});
+
+test('localized example detail routes get SPA fallbacks and static Markdown', () => {
+  for (const locale of locales) {
+    for (const entry of exampleCatalog) {
+      const route = localizePath(locale, `/examples/${entry.id}`);
+      const markdown = localizePath(locale, `/examples/${entry.id}.md`);
+      expect(pageMarkdown(route)).toBe(markdown);
+      expect(files.has(markdown)).toBe(true);
+      expect(files.get('/_redirects')).toContain(`${route} / 200\n`);
+      expect(files.get('/_redirects')).toContain(`${route}/ ${route} 301\n`);
+      expect(files.has(route + '.md')).toBe(true);
+    }
+    const index = localizePath(locale, '/examples');
+    expect(files.get('/_redirects')).toContain(`${index} / 200\n`);
+    expect(files.get('/sitemap.xml')).toContain(
+      `${origin}${localizePath(locale, '/examples/basic-editor')}<`
+    );
+  }
 });
 
 function parseHeaderRules(source: string) {

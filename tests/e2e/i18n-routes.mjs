@@ -29,7 +29,7 @@ export const localeCases = [
     prefix: '',
     lang: 'en',
     heading: 'Introduction',
-    docsLabel: 'Docs',
+    docsLabel: 'Documentation',
   },
   {
     locale: 'zh-CN',
@@ -167,70 +167,49 @@ async function verifyDocsPages(page, baseUrl, item) {
 }
 
 async function verifyExamples(page, baseUrl, item) {
-  const path = `${item.prefix}/examples`;
-  await page.goto(baseUrl + path, { waitUntil: 'domcontentloaded' });
-  await waitForHeading(page, 'h1');
-  await checkSeo(page, { lang: item.lang, path, enPath: '/examples' });
-  const templatesLabel = item.locale === 'zh-CN' ? '模板' : 'Templates';
+  const path = `${item.prefix}/examples/basic-editor`;
+  await page.goto(`${baseUrl}${item.prefix}/examples`, {
+    waitUntil: 'domcontentloaded',
+  });
+  await page.waitForURL((url) => url.pathname === path);
+  await waitForHeading(page, '.docs-article > section h1');
+  await checkSeo(page, {
+    lang: item.lang,
+    path,
+    enPath: '/examples/basic-editor',
+  });
   assert(
-    (await page
-      .locator('header.site-header nav a[href$="/blocks"]')
-      .innerText()) === templatesLabel,
-    `${path} header Templates label`
+    (await page.locator('.docs-shell').count()) === 1 &&
+      (await page.locator('.examples-page').count()) === 0,
+    `${path} uses DocsShell instead of the gallery`
+  );
+  const heading = await page.locator('.docs-article > section h1').innerText();
+  assert(
+    heading === (item.locale === 'zh-CN' ? '编辑器' : 'Editor'),
+    `${path} title: ${heading}`
+  );
+  const sidebar = page.locator('.docs-sidebar');
+  assert(
+    (await sidebar
+      .locator('nav[data-section="examples"] a[href*="/examples/"]')
+      .count()) === 31,
+    `${path} examples sidebar lists every example`
   );
   assert(
-    (await page
-      .locator('footer.site-footer nav a[href$="/blocks"]')
-      .innerText()) === templatesLabel,
-    `${path} footer Templates label`
+    (await sidebar
+      .locator(
+        'nav[data-section="examples"] a[href$="/examples/basic-editor"][aria-current="page"]'
+      )
+      .count()) === 1 &&
+      (await sidebar.locator('.docs-templates-links').count()) === 0,
+    `${path} examples sidebar marks the current example and hides docs`
   );
-  const related = await page
-    .locator('.examples-page nav a')
-    .evaluateAll((nodes) =>
-      nodes.map((node) => new URL(node.href).pathname.replace(/^\/zh-CN/, ''))
-    );
   assert(
-    JSON.stringify(related) ===
-      JSON.stringify([
-        '/docs/introduction',
-        '/docs/blocks',
-        '/playground',
-        '/blocks',
-      ]),
-    `${path} related docs links`
+    (await page.locator('.docs-example-card').count()) === 1 &&
+      (await page.locator('.docs-toc').count()) === 0 &&
+      (await page.locator('.docs-toc-bar').count()) === 0,
+    `${path} renders one example without an empty TOC`
   );
-  const firstCardTitle = await page
-    .locator('.docs-example-card h2')
-    .first()
-    .innerText();
-  if (item.locale === 'zh-CN') {
-    assert(firstCardTitle === '编辑器', `zh example title: ${firstCardTitle}`);
-    assert(
-      (await page.getByRole('button', { name: /全部/ }).count()) >= 1,
-      'zh All filter'
-    );
-    await page.locator('input[aria-label="搜索示例"]').fill('不存在的示例 123');
-    await page.waitForTimeout(150);
-    assert(
-      (await page
-        .locator('text=没有与“不存在的示例 123”匹配的示例。')
-        .count()) === 1,
-      'zh examples empty state'
-    );
-    await page.getByRole('button', { name: '清空搜索' }).click();
-  } else {
-    assert(firstCardTitle === 'Editor', `en example title: ${firstCardTitle}`);
-    await page
-      .locator('input[aria-label="Search examples"]')
-      .fill('no-such-example-123');
-    await page.waitForTimeout(150);
-    assert(
-      (await page
-        .locator('text=No examples match “no-such-example-123”.')
-        .count()) === 1,
-      'en examples empty'
-    );
-  }
 }
 
 async function verifyBlocks(page, baseUrl, item) {
@@ -320,6 +299,8 @@ async function verifyAliases(page, baseUrl) {
     ['/zh-CN/docs', '/zh-CN/docs/introduction'],
     ['/zh-CN/components', '/zh-CN/docs/blocks'],
     ['/components', '/docs/blocks'],
+    ['/examples', '/examples/basic-editor'],
+    ['/zh-CN/examples', '/zh-CN/examples/basic-editor'],
   ]) {
     await page.goto(baseUrl + route, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(300);

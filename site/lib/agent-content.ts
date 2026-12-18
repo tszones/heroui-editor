@@ -17,6 +17,7 @@ import { proPrice } from './block-catalog.ts';
 import {
   appOnlyRoutes,
   browserRoutes,
+  exampleDetailRoutes,
   pageMarkdown,
   pageRoutes,
   staticHeaders,
@@ -110,7 +111,7 @@ function addSkill(files: Map<string, string>) {
 function sitemap(origin: string) {
   const urls = locales
     .flatMap((locale) =>
-      pageRoutes.map((route) => {
+      [...pageRoutes, ...exampleDetailRoutes].map((route) => {
         const alternates = [
           ...locales.map(
             (target) =>
@@ -164,9 +165,16 @@ function addIndex(files: Map<string, string>, origin: string) {
   const appOnlyLocalizedRoutes = locales.flatMap((locale) =>
     appOnlyRoutes.map((route) => localizePath(locale, route))
   );
+  const exampleLocalizedRoutes = locales.flatMap((locale) =>
+    exampleDetailRoutes.map((route) => localizePath(locale, route))
+  );
   files.set(
     '/_redirects',
-    [...browserRoutes.slice(1), ...appOnlyLocalizedRoutes]
+    [
+      ...browserRoutes.slice(1),
+      ...appOnlyLocalizedRoutes,
+      ...exampleLocalizedRoutes,
+    ]
       .flatMap((route) => [route + ' / 200', route + '/ ' + route + ' 301'])
       .join('\n') + '\n'
   );

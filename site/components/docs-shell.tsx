@@ -110,17 +110,23 @@ function useDocScroll(
   }, [articleRef, hash, setActiveId, slug]);
 }
 
+type DocsShellProps = {
+  page: { slug: string; title: string; description: string };
+  template?: boolean;
+  templateIndex?: boolean;
+  examples?: boolean;
+  exampleSlug?: string;
+  children: ReactNode;
+};
+
 export function DocsShell({
   page,
   template = false,
   templateIndex = false,
+  examples = false,
+  exampleSlug,
   children,
-}: {
-  page: { slug: string; title: string; description: string };
-  template?: boolean;
-  templateIndex?: boolean;
-  children: ReactNode;
-}) {
+}: DocsShellProps) {
   const t = useMessages();
   const hash = useDocHash();
   const { articleRef, headings, activeId, setActiveId } = useArticleHeadings(
@@ -137,33 +143,45 @@ export function DocsShell({
       ? TEMPLATE_INDEX
       : page.slug
     : undefined;
+  const currentExample = examples ? (exampleSlug ?? page.slug) : undefined;
   return (
-    <div className="docs-shell">
+    <div className="docs-shell" data-has-toc={examples ? 'false' : 'true'}>
       <DocsMobileBar
-        currentSlug={template ? undefined : page.slug}
+        currentSlug={template || examples ? undefined : page.slug}
         currentTemplate={currentTemplate}
+        examples={examples}
+        exampleSlug={currentExample}
       />
 
       <aside className="docs-sidebar">
         <DocsSidebar
-          currentSlug={template ? undefined : page.slug}
+          currentSlug={template || examples ? undefined : page.slug}
           currentTemplate={currentTemplate}
+          examples={examples}
+          exampleSlug={currentExample}
         />
       </aside>
 
       <DocsControls />
-      <DocsTocBar title={page.title} headings={headings} activeId={activeId} />
+      {examples ? null : (
+        <DocsTocBar
+          title={page.title}
+          headings={headings}
+          activeId={activeId}
+        />
+      )}
 
       <article className="docs-main docs-article">
         <DocsPageHeader
           page={page}
           template={template}
           templateIndex={templateIndex}
+          examples={examples}
         />
         <div ref={articleRef} className="docs-prose">
           {children}
         </div>
-        <DocsPager slug={page.slug} template={template} />
+        <DocsPager slug={page.slug} template={template} examples={examples} />
         <footer className="text-xs text-muted">
           <a href="/licenses/NOTICE.txt" className="hover:text-foreground">
             {t.shell.licenses}
@@ -171,9 +189,11 @@ export function DocsShell({
         </footer>
       </article>
 
-      <aside className="docs-toc">
-        <DocsToc headings={headings} activeId={activeId} />
-      </aside>
+      {examples ? null : (
+        <aside className="docs-toc">
+          <DocsToc headings={headings} activeId={activeId} />
+        </aside>
+      )}
     </div>
   );
 }

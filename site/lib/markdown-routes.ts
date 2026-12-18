@@ -1,6 +1,7 @@
 import { locales, localizePath } from '../i18n/config.ts';
 import { blockCatalog } from './block-catalog.ts';
 import { docCatalog } from './doc-catalog.ts';
+import { exampleCatalog } from './example-catalog.ts';
 
 export const pageRoutes = [
   '/',
@@ -11,6 +12,14 @@ export const pageRoutes = [
   ...blockCatalog.map((block) => '/blocks/' + block.id),
   ...docCatalog.map((page) => '/docs/' + page.slug),
 ];
+
+// Example detail pages have static Markdown resources, but are omitted from
+// `browserRoutes` because per-route `_headers` Link rules share Cloudflare's
+// 100-rule budget with the rest of the site.
+export const exampleDetailRoutes = exampleCatalog.map(
+  (entry) => '/examples/' + entry.id
+);
+const exampleDetailSet = new Set(exampleDetailRoutes);
 
 const aliases = new Map([
   ['/docs', '/docs/introduction'],
@@ -47,7 +56,7 @@ export function pageMarkdown(route: string) {
   const prefix = localePrefix ? '/' + localePrefix : '';
   const unprefixed = prefix ? route.slice(prefix.length) || '/' : route;
   const path = aliases.get(unprefixed) ?? unprefixed;
-  if (!pageRoutes.includes(path)) return;
+  if (!pageRoutes.includes(path) && !exampleDetailSet.has(path)) return;
   const markdown = path === '/' ? '/index.md' : path + '.md';
   return prefix + markdown;
 }

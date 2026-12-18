@@ -238,12 +238,11 @@ Confirm the release version and package name before publishing.
 ## Documentation
 
 The site includes a live editor and capability Playground at `/playground`,
-feature examples at `/examples`, templates at `/blocks`, pricing at `/pricing`,
-the Design System editor at `/themes`, and the documentation. Templates share the
-documentation shell and sidebar group; Examples stays a full-width gallery. At the top
-of the docs sidebar, a compact section menu switches between Documentation and the
-full-width Examples gallery; the Browse group keeps Playground, Pricing and AI tools,
-and Templates remains a separate sidebar group. The docs
+feature examples at `/examples/:slug`, templates at `/blocks`, pricing at `/pricing`,
+the Design System editor at `/themes`, and the documentation. Templates and Examples
+share the documentation shell. At the top of the sidebar, a compact section menu
+switches between Documentation and an independent Examples sidebar grouped by
+category; the Browse group keeps Playground, Pricing and AI tools. The docs
 adapt the [official HeroUI v3 docs source](https://github.com/heroui-inc/heroui/tree/v3/apps/docs/src):
 its fluid sidebar/article/contents grid, typography, theme tokens, rounded controls,
 demo frames, and code panels. The site header, docs controls, and mobile drawer expose
@@ -298,8 +297,9 @@ source can be copied into a consumer app. `Preview` renders that component and r
 same file through the build-only `?example-source` Vite plugin. Shiki produces light/dark
 tokens at build time, rendered as escaped React text with line numbers; the browser does
 not load the highlighter. View code opens that source in a dialog and leaves the
-live editor mounted. Reset explicitly remounts just that example. The `/examples`
-page lists the same demos. An example can export `previewOptions`,
+live editor mounted. Reset explicitly remounts just that example. Each example also
+renders inside the documentation shell at `/examples/:slug` with the category-grouped
+Examples sidebar; `/examples` opens the default editor example. An example can export `previewOptions`,
 a small object of boolean defaults. Its properties panel changes those props live, and
 the copied source includes only values that differ from the defaults. The JSON snapshot example uses memory only,
 and the Markdown example imports and exports the live document. The blocks guide renders

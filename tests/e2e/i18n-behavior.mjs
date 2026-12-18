@@ -56,17 +56,23 @@ async function verifySearch(page, baseUrl) {
 }
 
 async function verifySwitchToChinese(page, baseUrl) {
-  await page.goto(`${baseUrl}/examples?category=Blocks&q=table#top`, {
-    waitUntil: 'domcontentloaded',
-  });
-  await waitForHeading(page, 'h1');
+  await page.goto(
+    `${baseUrl}/examples/basic-editor?category=Blocks&q=table#top`,
+    {
+      waitUntil: 'domcontentloaded',
+    }
+  );
+  await waitForHeading(page, '.docs-article > section h1');
   await page
-    .locator('header.site-header button[aria-label="More links"]')
+    .locator('.docs-controls button[aria-label="Choose a language"]')
     .click();
-  await page.getByRole('menuitem', { name: '简体中文' }).click();
+  await page.getByRole('menuitemradio', { name: '简体中文' }).click();
   await page.waitForTimeout(500);
   const switched = new URL(page.url());
-  assert(switched.pathname === '/zh-CN/examples', 'switch keeps path');
+  assert(
+    switched.pathname === '/zh-CN/examples/basic-editor',
+    'switch keeps path'
+  );
   assert(switched.search === '?category=Blocks&q=table', 'switch keeps query');
   assert(switched.hash === '#top', 'switch keeps hash');
   const lang = await page.locator('html').getAttribute('lang');
@@ -76,20 +82,22 @@ async function verifySwitchToChinese(page, baseUrl) {
   );
   assert(stored === 'zh-CN', 'switch persists locale');
   const heading = await page.locator('h1').first().innerText();
-  assert(heading === '示例', 'switch translates page');
+  assert(heading === '编辑器', 'switch translates page');
 }
 
 async function verifyReloadAndPreference(page, baseUrl) {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await waitForHeading(page, 'h1');
   assert(
-    page.url().includes('/zh-CN/examples?category=Blocks&q=table#top'),
+    page
+      .url()
+      .includes('/zh-CN/examples/basic-editor?category=Blocks&q=table#top'),
     'reload keeps localized URL and hash'
   );
   const lang = await page.locator('html').getAttribute('lang');
   assert(lang === 'zh-CN', 'reload keeps lang');
   const heading = await page.locator('h1').first().innerText();
-  assert(heading === '示例', 'reload keeps translation');
+  assert(heading === '编辑器', 'reload keeps translation');
   await page.goto(`${baseUrl}/pricing`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(400);
   assert(
@@ -134,16 +142,17 @@ async function verifyHistoryNavigation(page, baseUrl) {
     .locator('header.site-header nav a', { hasText: '示例' })
     .first()
     .click();
-  await page.waitForTimeout(300);
+  await page.waitForURL(
+    (url) => url.pathname === '/zh-CN/examples/basic-editor'
+  );
   assert(
-    new URL(page.url()).pathname === '/zh-CN/examples',
+    new URL(page.url()).pathname === '/zh-CN/examples/basic-editor',
     'zh nav to examples'
   );
   await page
-    .locator('header.site-header button[aria-label="更多入口"]')
+    .locator('.docs-sidebar .docs-browse-links a[href$="/pricing"]')
     .click();
-  await page.getByRole('menuitem', { name: '定价' }).click();
-  await page.waitForTimeout(300);
+  await page.waitForURL((url) => url.pathname === '/zh-CN/pricing');
   assert(
     new URL(page.url()).pathname === '/zh-CN/pricing',
     'zh nav to pricing'
@@ -151,7 +160,7 @@ async function verifyHistoryNavigation(page, baseUrl) {
   await page.goBack();
   await page.waitForTimeout(400);
   assert(
-    new URL(page.url()).pathname === '/zh-CN/examples',
+    new URL(page.url()).pathname === '/zh-CN/examples/basic-editor',
     'back returns to examples'
   );
   await page.goForward();

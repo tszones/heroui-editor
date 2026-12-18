@@ -7,6 +7,7 @@ import {
   openInChatGptUrl,
   openInClaudeUrl,
 } from '../site/components/docs/page-header.tsx';
+import { pagePath } from '../site/lib/doc-links.ts';
 import { getDocPage } from '../site/lib/docs.ts';
 
 test('docs page header folds Markdown actions into one Copy page menu trigger', () => {
@@ -57,4 +58,55 @@ test('template index keeps the /blocks canonical URL for public and assistant li
   expect(openInClaudeUrl('Templates', 'templates', 'en', true, true)).toContain(
     encodeURIComponent(prompt)
   );
+});
+
+test('example pages keep /examples paths for markdown, public and assistant links', () => {
+  expect(pagePath('basic-editor', false, false, true)).toBe(
+    '/examples/basic-editor'
+  );
+  expect(docPublicUrl('basic-editor', 'en', false, false, true)).toBe(
+    'https://heroui-editor.tszones.com/examples/basic-editor'
+  );
+  expect(docPublicUrl('basic-editor', 'zh-CN', false, false, true)).toBe(
+    'https://heroui-editor.tszones.com/zh-CN/examples/basic-editor'
+  );
+  const prompt = docAssistantPrompt(
+    'Editor',
+    'basic-editor',
+    'en',
+    false,
+    false,
+    true
+  );
+  expect(prompt).toContain(
+    'https://heroui-editor.tszones.com/examples/basic-editor'
+  );
+  expect(prompt).not.toContain('/docs/basic-editor');
+  expect(
+    openInClaudeUrl('Editor', 'basic-editor', 'en', false, false, true)
+  ).toContain(encodeURIComponent(prompt));
+});
+
+test('example page header hides descriptions but keeps title and actions', () => {
+  const scope = globalThis as { location?: unknown };
+  const previous = scope.location;
+  scope.location = new URL('http://localhost/examples/basic-editor');
+  try {
+    const html = renderToStaticMarkup(
+      <DocsPageHeader
+        page={{
+          slug: 'basic-editor',
+          title: 'Editor',
+          description: 'This description should stay hidden',
+        }}
+        examples
+      />
+    );
+    expect(html).toContain('>Editor</h1>');
+    expect(html).toContain('Copy page');
+    expect(html).not.toContain('This description should stay hidden');
+    expect(html).not.toContain('/docs/basic-editor');
+  } finally {
+    scope.location = previous;
+  }
 });

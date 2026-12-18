@@ -17,9 +17,13 @@ import { DocsSidebar } from './sidebar.tsx';
 export function DocsMobileBar({
   currentSlug,
   currentTemplate,
+  examples = false,
+  exampleSlug,
 }: {
   currentSlug?: string;
   currentTemplate?: string;
+  examples?: boolean;
+  exampleSlug?: string;
 }) {
   const [isOpen, setOpen] = useState(false);
   const t = useMessages();
@@ -54,6 +58,8 @@ export function DocsMobileBar({
                 <DocsSidebar
                   currentSlug={currentSlug}
                   currentTemplate={currentTemplate}
+                  examples={examples}
+                  exampleSlug={exampleSlug}
                   onNavigate={() => setOpen(false)}
                 />
                 <div className="docs-drawer-footer">

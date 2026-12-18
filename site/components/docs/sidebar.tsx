@@ -7,6 +7,7 @@ import { Link, useLocation } from 'wouter';
 
 import { useI18n } from '../../i18n/provider.tsx';
 import { SiteBrand } from '../site-brand.tsx';
+import { DocsExamplesNav } from './examples-nav.tsx';
 import { DocsNavList } from './nav-list.tsx';
 import { DocsTemplatesNav } from './template-nav.tsx';
 
@@ -153,27 +154,44 @@ function DocsSidebarHeader({
 export function DocsSidebar({
   currentSlug,
   currentTemplate,
+  examples = false,
+  exampleSlug,
   onNavigate,
 }: {
   currentSlug?: string;
   currentTemplate?: string;
+  examples?: boolean;
+  exampleSlug?: string;
   onNavigate?: () => void;
 }) {
   const { t } = useI18n();
 
   return (
     <>
-      <DocsSidebarHeader currentSlug={currentSlug} onNavigate={onNavigate} />
+      <DocsSidebarHeader
+        currentSlug={examples ? undefined : currentSlug}
+        onNavigate={onNavigate}
+      />
       <div className="docs-sidebar-viewport">
         <nav
-          aria-label={t.shell.documentationMenu}
+          aria-label={examples ? t.shell.examples : t.shell.documentationMenu}
+          data-section={examples ? 'examples' : 'docs'}
           className="docs-sidebar-nav"
         >
-          <DocsTemplatesNav
-            currentTemplate={currentTemplate}
-            onNavigate={onNavigate}
-          />
-          <DocsNavList currentSlug={currentSlug} onNavigate={onNavigate} />
+          {examples ? (
+            <DocsExamplesNav
+              currentExample={exampleSlug}
+              onNavigate={onNavigate}
+            />
+          ) : (
+            <>
+              <DocsTemplatesNav
+                currentTemplate={currentTemplate}
+                onNavigate={onNavigate}
+              />
+              <DocsNavList currentSlug={currentSlug} onNavigate={onNavigate} />
+            </>
+          )}
         </nav>
       </div>
     </>

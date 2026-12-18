@@ -7,6 +7,8 @@ export const exampleCategories = [
 
 export type ExampleCategory = (typeof exampleCategories)[number];
 
+export const defaultExampleId = 'basic-editor';
+
 export type ExampleEntry = {
   id: string;
   title: string;

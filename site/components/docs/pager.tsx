@@ -32,12 +32,15 @@ export function DocsPager({
   slug,
   compact = false,
   template = false,
+  examples = false,
 }: {
   slug: string;
   compact?: boolean;
   template?: boolean;
+  examples?: boolean;
 }) {
   const { locale, t } = useI18n();
+  if (examples) return null;
   const { previous, next } = template
     ? templateNeighbours(slug, locale)
     : getDocNeighbours(slug, locale);
