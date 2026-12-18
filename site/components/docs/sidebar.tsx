@@ -22,7 +22,7 @@ function SectionOption({
 }) {
   return (
     <ListBox.Item id={id} textValue={label}>
-      <Icon aria-hidden="true" className="size-4 shrink-0 text-muted" />
+      <Icon aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
       <Label>{label}</Label>
       <ListBox.ItemIndicator />
     </ListBox.Item>
@@ -48,11 +48,10 @@ function DocsSectionMenu({ onNavigate }: { onNavigate?: () => void }) {
     },
   ] as const;
   const current = items.find((item) => item.id === section) ?? items[0];
-  const CurrentIcon = current.icon;
 
   return (
     <Select
-      className="w-full"
+      className="docs-section-select w-full"
       fullWidth
       value={section}
       onChange={(key) => {
@@ -63,11 +62,7 @@ function DocsSectionMenu({ onNavigate }: { onNavigate?: () => void }) {
       }}
     >
       <Select.Trigger aria-label={`${t.shell.sectionMenu}: ${current.label}`}>
-        <CurrentIcon
-          aria-hidden="true"
-          className="size-4 shrink-0 text-muted"
-        />
-        <Select.Value>{current.label}</Select.Value>
+        <Select.Value className="flex items-center gap-2" />
         <Select.Indicator />
       </Select.Trigger>
       <Select.Popover placement="bottom start" offset={4}>

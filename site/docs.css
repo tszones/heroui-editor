@@ -45,13 +45,12 @@
     display: flex;
     flex-direction: column;
     gap: calc(var(--spacing) * 3);
-    padding-inline: calc(var(--spacing) * 1);
   }
   .docs-sidebar-brand {
     display: flex;
     height: 2rem;
     align-items: center;
-    padding-inline-start: 0.25rem;
+    padding-inline-start: calc(var(--spacing) * 2);
   }
   .docs-sidebar-viewport {
     min-height: 0;
