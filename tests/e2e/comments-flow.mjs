@@ -99,16 +99,60 @@ async function verifyCollapseReplyJump(page, root, panel) {
 
 async function verifyDeleteConfirm(page, root) {
   const thread = root.locator('[data-comment-thread-id]').first();
-  await thread.getByRole('button', { name: 'Delete thread' }).click();
-  const dialog = root.locator('[role="alertdialog"]');
+  const trigger = thread.getByRole('button', { name: 'Delete thread' });
+  const dialog = page.locator('[role="alertdialog"]');
+  await trigger.click();
+  await dialog.waitFor();
   assert(await dialog.isVisible(), 'delete asks for confirmation');
+  assert(
+    await dialog.evaluate(
+      (element) =>
+        element.getAttribute('data-slot') === 'alert-dialog-dialog' &&
+        Boolean(element.closest('[data-slot="alert-dialog-backdrop"]'))
+    ),
+    'delete confirmation uses HeroUI AlertDialog'
+  );
+  assert(
+    await dialog.evaluate((element) =>
+      element.contains(document.activeElement)
+    ),
+    'delete confirmation moves focus inside the dialog'
+  );
   await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await dialog.waitFor({ state: 'detached' });
+  await page.waitForTimeout(150);
   assert(
     (await root.locator('[data-comment-thread-id]').count()) === 1,
     'cancel keeps thread'
   );
-  await thread.getByRole('button', { name: 'Delete thread' }).click();
-  await dialog.getByRole('button', { name: 'Delete' }).click();
+  assert(
+    await trigger.evaluate((element) => element === document.activeElement),
+    'cancel restores focus to delete thread trigger'
+  );
+  await trigger.click();
+  await dialog.waitFor();
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'detached' });
+  assert(
+    (await root.locator('[data-comment-thread-id]').count()) === 1,
+    'Escape keeps thread'
+  );
+  await trigger.click();
+  await dialog.waitFor();
+  await page.mouse.click(5, 5);
+  await dialog.waitFor({ state: 'detached' });
+  assert(
+    (await root.locator('[data-comment-thread-id]').count()) === 1,
+    'clicking outside keeps thread'
+  );
+  await confirmDeleteThread(page, root, trigger, dialog);
+}
+
+async function confirmDeleteThread(page, root, trigger, dialog) {
+  await trigger.click();
+  await dialog.waitFor();
+  await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
+  await dialog.waitFor({ state: 'detached' });
   await page.waitForTimeout(200);
   assert(
     (await root.locator('[data-comment-thread-id]').count()) === 0,

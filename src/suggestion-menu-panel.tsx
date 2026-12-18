@@ -1,3 +1,4 @@
+import { ListBox, type Selection } from '@heroui/react';
 import type {
   MenuOption,
   MenuRenderFn,
@@ -9,6 +10,34 @@ type SuggestionOption = MenuOption & {
   item: Suggestion;
 };
 
+function selectedKey(keys: Selection): string | null {
+  if (keys === 'all') return null;
+  const [key] = keys;
+  return key == null ? null : String(key);
+}
+
+function syncContainer(container: HTMLElement, open: boolean) {
+  container.hidden = !open;
+  container.toggleAttribute('aria-hidden', !open);
+  container.removeAttribute('role');
+}
+
+function selectOption(
+  menu: {
+    options: readonly SuggestionOption[];
+    selectedIndex: number | null;
+    selectOptionAndCleanUp: (option: SuggestionOption) => void;
+  },
+  keys: Selection
+) {
+  const key = selectedKey(keys);
+  const index = key
+    ? menu.options.findIndex((option) => String(option.key) === key)
+    : menu.selectedIndex;
+  const option = index !== null && index >= 0 ? menu.options[index] : undefined;
+  if (option) menu.selectOptionAndCleanUp(option);
+}
+
 export function renderSuggestionMenu({
   direction,
   writingLabel,
@@ -18,39 +47,39 @@ export function renderSuggestionMenu({
 }) {
   const render: MenuRenderFn<SuggestionOption> = (anchor, menu) => {
     const container = anchor.current;
-    if (container) {
-      const open = menu.options.length > 0;
-      container.hidden = !open;
-      container.toggleAttribute('aria-hidden', !open);
-      if (open) container.setAttribute('role', 'listbox');
-      else container.removeAttribute('role');
-    }
-    if (!container || !menu.options.length) return null;
+    const open = menu.options.length > 0;
+    if (container) syncContainer(container, open);
+    if (!container || !open) return null;
+    const selected =
+      menu.selectedIndex !== null ? menu.options[menu.selectedIndex] : null;
     return createPortal(
-      <fieldset
+      <ListBox
         dir={direction}
         aria-label={writingLabel}
-        className="max-h-56 w-56 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-separator bg-overlay p-1 text-overlay-foreground shadow-overlay [backdrop-filter:blur(var(--glass-blur,0px))]"
+        selectionMode="single"
+        selectedKeys={selected ? new Set([selected.key]) : new Set()}
+        shouldSelectOnPressUp
+        onSelectionChange={(keys) => selectOption(menu, keys)}
+        onMouseDown={(event) => event.preventDefault()}
+        className="static max-h-56 w-56 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-separator bg-overlay p-1 text-overlay-foreground shadow-overlay [backdrop-filter:blur(var(--glass-blur,0px))] [&>*+*]:mt-0"
       >
         {menu.options.map((option, index) => (
-          <button
-            type="button"
-            tabIndex={-1}
+          <ListBox.Item
             key={option.key}
-            ref={(element) => option.setRefElement(element)}
-            role="option"
-            id={'typeahead-item-' + index}
-            aria-selected={menu.selectedIndex === index}
-            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm text-overlay-foreground aria-selected:bg-default aria-selected:text-default-foreground"
-            onMouseDown={(event) => event.preventDefault()}
-            onMouseEnter={() => menu.setHighlightedIndex(index)}
-            onClick={() => menu.selectOptionAndCleanUp(option)}
+            id={option.key}
+            textValue={option.item.label}
+            ref={(element) => {
+              option.setRefElement(element);
+              element?.setAttribute('id', `typeahead-item-${index}`);
+            }}
+            onHoverStart={() => menu.setHighlightedIndex(index)}
+            className="min-h-0 w-full gap-2 rounded-md px-2 py-1.5 text-sm text-overlay-foreground aria-selected:bg-default aria-selected:text-default-foreground"
           >
             {option.item.label.startsWith(':') ? option.item.text : null}
             <span className="truncate">{option.item.label}</span>
-          </button>
+          </ListBox.Item>
         ))}
-      </fieldset>,
+      </ListBox>,
       container
     );
   };
