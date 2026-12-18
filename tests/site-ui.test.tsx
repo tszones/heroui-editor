@@ -96,6 +96,12 @@ test('Seo and SiteI18nProvider do not touch the DOM during render or SSR', () =>
   }
 });
 
+test('feedback has English and Chinese static-asset fallbacks for direct navigation', () => {
+  const redirects = agentFiles(siteOrigin()).get('/_redirects');
+  expect(redirects).toContain('/feedback / 200');
+  expect(redirects).toContain('/zh-CN/feedback / 200');
+});
+
 test('sitemap excludes private account pages', () => {
   const files = agentFiles(siteOrigin());
   const sitemap = files.get('/sitemap.xml') ?? '';

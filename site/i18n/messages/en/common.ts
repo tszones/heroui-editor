@@ -1,4 +1,23 @@
 export const common = {
+  feedback: {
+    email: 'Email',
+    imageErrors: {
+      invalid: 'Choose a PNG, JPEG, GIF, WebP or AVIF image up to 5 MiB.',
+      rateLimited: 'Too many image uploads. Try again in a minute.',
+      unavailable: 'Could not upload image. Please try again.',
+    },
+    pageTitle: 'Feedback | HeroUI Editor',
+    title: 'Feedback',
+    placeholder: 'Your feedback…',
+    submit: 'Submit',
+    received: 'Received. Thank you.',
+    errors: {
+      invalidEmail: 'Enter a valid email address.',
+      invalid: 'Enter feedback (up to 10,000 characters).',
+      rateLimited: 'Too many submissions. Try again in a minute.',
+      unavailable: 'Could not submit. Please try again.',
+    },
+  },
   docsLoading: {
     error: 'This document could not be loaded.',
     reload: 'Reload page',

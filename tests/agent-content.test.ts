@@ -83,6 +83,7 @@ test('localized app-only SPA routes get index fallbacks without Markdown resourc
     '/register',
     '/purchases',
     '/themes',
+    '/feedback',
   ]);
   for (const locale of locales) {
     for (const route of appOnlyRoutes) {

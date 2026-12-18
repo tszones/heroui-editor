@@ -22,6 +22,11 @@ import { pageMarkdown } from './lib/markdown-routes.ts';
 import { DocsPage } from './pages/docs.tsx';
 import { LandingPage } from './pages/landing.tsx';
 
+const FeedbackPage = lazy(() =>
+  import('./pages/feedback.tsx').then((module) => ({
+    default: module.FeedbackPage,
+  }))
+);
 const BlocksPage = lazy(() =>
   import('./pages/blocks.tsx').then((module) => ({
     default: module.BlocksPage,
@@ -110,6 +115,7 @@ function AppShell() {
               {(params) => <BlocksPage slug={params.slug} />}
             </Route>
             <Route path="/pricing" component={PricingPage} />
+            <Route path="/feedback" component={FeedbackPage} />
             <Route path="/login" component={LoginPage} />
             <Route path="/register" component={RegisterPage} />
             <Route path="/purchases" component={PurchasesPage} />

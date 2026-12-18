@@ -1,4 +1,23 @@
 export const common = {
+  feedback: {
+    email: '邮箱',
+    imageErrors: {
+      invalid: '请选择不超过 5 MiB 的 PNG、JPEG、GIF、WebP 或 AVIF 图片。',
+      rateLimited: '图片上传过于频繁，请一分钟后重试。',
+      unavailable: '图片上传失败，请重试。',
+    },
+    pageTitle: '反馈 | HeroUI Editor',
+    title: '反馈',
+    placeholder: '写下反馈…',
+    submit: '提交',
+    received: '已收到，谢谢。',
+    errors: {
+      invalidEmail: '请输入有效的邮箱地址。',
+      invalid: '请填写反馈（最多 10,000 字）。',
+      rateLimited: '提交过于频繁，请一分钟后重试。',
+      unavailable: '提交失败，请重试。',
+    },
+  },
   docsLoading: {
     error: '文档加载失败。',
     reload: '重新加载页面',

@@ -34,6 +34,7 @@ export function footerModel(t: Messages): {
         items: [
           item('/docs/introduction', t.footer.documentation, 'route'),
           item('/docs/ai-tools', t.footer.aiTools, 'route'),
+          item('/feedback', t.feedback.title, 'route'),
           item('/llms.txt', t.footer.llms, 'file'),
           item(
             'https://github.com/tszones/heroui-editor',
