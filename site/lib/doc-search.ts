@@ -96,8 +96,30 @@ export function createDocSearchIndex<T extends SearchPage>(
   });
 }
 
-function matchScore(text: string, query: string, weight: number) {
-  return normalize(text).includes(query) ? weight : 0;
+function queryPattern(query: string) {
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // Latin words may complete a prefix (table → tables), but never start inside
+  // another word (ai → plain). Tiny tokens must match a whole word.
+  const start = /^[a-z0-9_]/.test(query) ? '(?<![\\p{L}\\p{N}_])' : '';
+  const end = /^[a-z0-9_]{1,2}$/.test(query) ? '(?![\\p{L}\\p{N}_])' : '';
+  return new RegExp(`${start}${escaped}${end}`, 'u');
+}
+
+function matchScore(text: string, pattern: RegExp, weight: number) {
+  return pattern.test(normalize(text)) ? weight : 0;
+}
+
+function bestSectionMatch(sections: readonly Section[], pattern: RegExp) {
+  return sections
+    .map((section) => ({
+      section,
+      score: Math.max(
+        matchScore(section.title, pattern, 8),
+        matchScore(section.aliases, pattern, 7),
+        matchScore(section.text, pattern, 1)
+      ),
+    }))
+    .sort((a, b) => b.score - a.score)[0];
 }
 
 export function searchDocs<T extends SearchPage>(
@@ -105,27 +127,17 @@ export function searchDocs<T extends SearchPage>(
   input: string
 ): DocSearchResult<T>[] {
   const query = normalize(input);
-  return index
+  const pattern = queryPattern(query);
+  const matches = index
     .flatMap(({ page, sections }) => {
       const metadataScore = query
         ? Math.max(
-            matchScore(page.title, query, page.titleWeight ?? 10),
-            matchScore(page.description, query, 4),
-            matchScore(page.keywords ?? '', query, 6)
+            matchScore(page.title, pattern, page.titleWeight ?? 10),
+            matchScore(page.description, pattern, 4),
+            matchScore(page.keywords ?? '', pattern, 6)
           )
         : 1;
-      const best = query
-        ? sections
-            .map((section) => ({
-              section,
-              score: Math.max(
-                matchScore(section.title, query, 8),
-                matchScore(section.aliases, query, 7),
-                matchScore(section.text, query, 1)
-              ),
-            }))
-            .sort((a, b) => b.score - a.score)[0]
-        : undefined;
+      const best = query ? bestSectionMatch(sections, pattern) : undefined;
       const matched = Math.max(metadataScore, best?.score ?? 0);
       if (!matched) return [];
       const section =
@@ -134,12 +146,21 @@ export function searchDocs<T extends SearchPage>(
       const base = page.path ?? `/docs/${page.slug}`;
       return [
         {
-          ...page,
-          href: `${base}${section?.id ? '#' + section.id : ''}`,
-          sectionTitle: section?.title || undefined,
-          score,
+          result: {
+            ...page,
+            href: `${base}${section?.id ? '#' + section.id : ''}`,
+            sectionTitle: section?.title || undefined,
+            score,
+          },
+          bodyOnly: matched === 1 && Boolean(query),
         },
       ];
     })
-    .sort((a, b) => b.score - a.score);
+    .sort((a, b) => b.result.score - a.result.score);
+  // A body mention is useful when no catalog/heading/alias explains the query.
+  // Once an explicit match exists, incidental prose must not fill the results.
+  const hasExplicitMatch = matches.some((match) => !match.bodyOnly);
+  return matches
+    .filter((match) => !hasExplicitMatch || !match.bodyOnly)
+    .map(({ result }) => result);
 }

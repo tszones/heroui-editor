@@ -81,53 +81,70 @@ test('search keeps documentation results and adds examples and templates', () =>
   ).toBe(true);
 });
 
-test('search dialog labels results and uses the locale route', async () => {
+test('fixed queries rank focused pages and exclude incidental body matches', () => {
+  expect(searchDocs(zh, '侧边面板').map(({ href }) => href)).toEqual([
+    '/blocks/sheet-editor',
+  ]);
+  expect(searchDocs(en, 'right-to-left')[0]?.href).toBe(
+    '/examples/right-to-left'
+  );
+  expect(searchDocs(zh, '评论').map(({ href }) => href)).toEqual([
+    '/docs/comments',
+    '/examples/comments',
+  ]);
+  expect(searchDocs(en, 'sheet').map(({ href }) => href)).toEqual([
+    '/blocks/sheet-editor',
+  ]);
+  expect(searchDocs(en, 'ai').map(({ href }) => href)).toEqual([
+    '/docs/ai-tools',
+    '/docs/ai-diff',
+    '/examples/ai-diff',
+  ]);
+});
+
+async function dialogHtml(locale: 'en' | 'zh-CN', query: string) {
   const { DocsSearchDialog } = await import(
     '../site/components/docs/search-dialog.tsx'
   );
-  const zhHtml = renderToStaticMarkup(
-    <SiteI18nProvider locale="zh-CN" path="/docs/introduction">
-      <Router base="/zh-CN" ssrPath="/zh-CN/docs/introduction">
+  const base = locale === 'en' ? '' : '/zh-CN';
+  return renderToStaticMarkup(
+    <SiteI18nProvider locale={locale} path="/docs/introduction">
+      <Router base={base} ssrPath={`${base}/docs/introduction`}>
         <DocsSearchDialog
-          query="侧边面板"
+          query={query}
           onQueryChange={() => {}}
           onClose={() => {}}
         />
       </Router>
     </SiteI18nProvider>
   );
+}
+
+test('search dialog labels results and uses the locale route', async () => {
+  const zhHtml = await dialogHtml('zh-CN', '侧边面板');
   expect(zhHtml).toContain('侧边面板编辑器');
   expect(zhHtml).toContain('>模板<');
   expect(zhHtml).toContain('href="/zh-CN/blocks/sheet-editor"');
   expect(zhHtml).toContain('data-kind="templates"');
   expect(zhHtml).not.toContain('试试搜索');
+  expect(
+    [...zhHtml.matchAll(/href="([^"]+)"/g)].map((match) => match[1])
+  ).toEqual(['/zh-CN/blocks/sheet-editor']);
 
-  const enHtml = renderToStaticMarkup(
-    <SiteI18nProvider locale="en" path="/docs/introduction">
-      <Router ssrPath="/docs/introduction">
-        <DocsSearchDialog
-          query="right-to-left"
-          onQueryChange={() => {}}
-          onClose={() => {}}
-        />
-      </Router>
-    </SiteI18nProvider>
-  );
+  const enHtml = await dialogHtml('en', 'right-to-left');
   expect(enHtml).toContain('Right-to-left writing');
   expect(enHtml).toContain('>Example<');
   expect(enHtml).toContain('href="/examples/right-to-left"');
   expect(enHtml).toContain('data-kind="examples"');
-
-  const empty = renderToStaticMarkup(
-    <SiteI18nProvider locale="en" path="/docs/introduction">
-      <Router ssrPath="/docs/introduction">
-        <DocsSearchDialog
-          query="no-such-feature-23851"
-          onQueryChange={() => {}}
-          onClose={() => {}}
-        />
-      </Router>
-    </SiteI18nProvider>
+  expect([...enHtml.matchAll(/href="([^"]+)"/g)][0]?.[1]).toBe(
+    '/examples/right-to-left'
   );
+
+  const commentsHtml = await dialogHtml('zh-CN', '评论');
+  expect(
+    [...commentsHtml.matchAll(/href="([^"]+)"/g)].map((match) => match[1])
+  ).toEqual(['/zh-CN/docs/comments', '/zh-CN/examples/comments']);
+
+  const empty = await dialogHtml('en', 'no-such-feature-23851');
   expect(empty).toContain('No pages found for “no-such-feature-23851”.');
 });

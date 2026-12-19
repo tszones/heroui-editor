@@ -378,7 +378,12 @@ modules load with the demo or document that needs them, not the locale context.
 provides route lookup and page neighbours. Search ranks documentation titles, descriptions,
 section headings, feature names and MDX text, plus the current locale’s example titles,
 descriptions and categories and template titles and descriptions. Results are labeled
-Documentation, Example or Template and open that locale’s route. The [search plugin](site/lib/search-plugin.ts)
+Documentation, Example or Template and open that locale’s route. Matches in titles,
+descriptions, keywords, section headings and aliases take priority; body text is a fallback
+when none of those fields match. Latin words match from the start of a word (allowing
+prefixes such as `table` → `tables`); one- and two-character Latin queries match whole
+words to avoid unrelated hits such as `ai` in `plain`. Chinese phrases match within
+unspaced text. The [search plugin](site/lib/search-plugin.ts)
 reads the catalog’s MDX files at build time and provides searchable sections through a
 virtual module, keeping raw MDX imports out of the browser’s search initialization.
 Documentation edits refresh that index during development. Enter opens the first result

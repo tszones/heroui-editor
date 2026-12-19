@@ -96,24 +96,23 @@ describe('production documentation search', () => {
       built.siteSearchIndexFor('en'),
       'right-to-left'
     );
-    expect(
-      examples.some(
-        (hit) =>
-          hit.href === '/examples/right-to-left' &&
-          hit.title === 'Right-to-left writing'
-      )
-    ).toBe(true);
+    expect(examples[0]).toMatchObject({
+      href: '/examples/right-to-left',
+      title: 'Right-to-left writing',
+    });
     expect(
       searchDocs(built.siteSearchIndexFor('en'), 'sheet').some(
         (hit) => hit.href === '/blocks/sheet-editor'
       )
     ).toBe(true);
-    expect(
-      searchDocs(built.siteSearchIndexFor('zh-CN'), '侧边面板').some(
-        (hit) =>
-          hit.href === '/blocks/sheet-editor' && hit.title === '侧边面板编辑器'
-      )
-    ).toBe(true);
+    const zh = built.siteSearchIndexFor('zh-CN');
+    expect(searchDocs(zh, '侧边面板').map(({ href }) => href)).toEqual([
+      '/blocks/sheet-editor',
+    ]);
+    expect(searchDocs(zh, '评论').map(({ href }) => href)).toEqual([
+      '/docs/comments',
+      '/examples/comments',
+    ]);
   });
 });
 
