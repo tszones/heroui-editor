@@ -83,6 +83,18 @@
     line-height: 1.4;
   }
 
+  .themes-core > .themes-kicker,
+  .themes-core-group > .themes-field-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
   .themes-core {
     display: flex;
     flex-wrap: wrap;
@@ -211,19 +223,7 @@
   }
 
   @media (min-width: 1024px) {
-    .themes-panel .themes-studio-title,
-    .themes-panel .themes-kicker {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    .themes-panel .themes-core-group > .themes-field-label {
+    .themes-panel .themes-studio-title {
       position: absolute;
       width: 1px;
       height: 1px;
