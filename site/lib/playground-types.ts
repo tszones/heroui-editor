@@ -4,8 +4,16 @@ export type PlaygroundEditorLocale = (typeof editorLocaleOptions)[number];
 export const imageUploadTargets = ['local', 'hosted'] as const;
 export type PlaygroundImageUploadTarget = (typeof imageUploadTargets)[number];
 
+export const toolbarVariants = ['full', 'compact'] as const;
+export type PlaygroundToolbarVariant = (typeof toolbarVariants)[number];
+
+export const toolbarPositions = ['top', 'bottom'] as const;
+export type PlaygroundToolbarPosition = (typeof toolbarPositions)[number];
+
 export type PlaygroundConfig = {
   toolbar: boolean;
+  toolbarVariant: PlaygroundToolbarVariant;
+  toolbarPosition: PlaygroundToolbarPosition;
   slashMenu: boolean;
   floatingToolbar: boolean;
   comments: boolean;

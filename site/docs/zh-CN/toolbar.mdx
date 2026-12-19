@@ -47,6 +47,20 @@
 
 编程控制方式见[命令与辅助函数](/docs/commands)，文档模型见[块](/docs/blocks)。
 
+## 简洁工具栏 \{#compact-toolbar}
+
+`toolbar="compact"` 保留行内格式、链接、撤销、重做和查找。外框去掉阴影，并使用更紧的内边距。斜杠菜单、浮动工具栏和状态栏仍然可用。
+
+<Preview example="simple-editor" />
+
+## 工具栏位置 \{#toolbar-position}
+
+`toolbarPosition` 默认为 `top`。`bottom` 把内置或自定义工具栏放在文档之后，因此 Tab 顺序与页面一致。查找栏留在文档旁边。状态栏仍在外框末尾。
+
+<Preview example="toolbar-top" />
+
+<Preview example="toolbar-bottom" />
+
 ## 隐藏工具栏 \{#hide-the-toolbar}
 
 紧凑输入框或文档阅读视图可以使用 `toolbar={false}`。斜杠菜单和浮动工具栏是独立控件。
@@ -70,7 +84,7 @@ export function Note() {
 
 ## 使用自定义布局 \{#use-a-custom-layout}
 
-`EditorToolbar` 也可以导出，在自己的 Lexical 组合器中使用。它不接受属性，会从上下文中读取编辑器。放在 `Editor` 外部的兄弟节点无法访问 `Editor` 内部创建的组合器。
+`EditorToolbar` 也可以导出，在自己的 Lexical 组合器中使用。它从上下文读取编辑器。可选的 `variant`（`full` 或 `compact`）和 `position`（`top` 或 `bottom`）与 `Editor` 的属性一致；省略时为顶部的完整工具栏。放在 `Editor` 外部的兄弟节点无法访问 `Editor` 内部创建的组合器。
 
 <Preview example="custom-composition" />
 

@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { AlignmentMenu, IndentButtons } from './block-format-controls.tsx';
 import { BlockSelect } from './block-select.tsx';
 import { CodeLanguageMenu } from './code-language-menu.tsx';
+import type { ToolbarVariant } from './editor-config.ts';
 import type { useEditorMessages } from './editor-messages.tsx';
 import { openFind } from './find-command.ts';
 import { InsertMenu } from './insert-menu.tsx';
@@ -121,20 +122,57 @@ type ToolbarRailProps = {
   linkSelection: React.RefObject<BaseSelection | null>;
   setLinkOpen: (update: (open: boolean) => boolean) => void;
   openImage: () => void;
+  variant: ToolbarVariant;
 };
 
-function ToolbarRailContent({
+function ToolbarCompactControls({
   editor,
   selection,
   commands,
   canUndo,
   canRedo,
-  builtInImage,
   linkOpen,
   linkSelection,
   setLinkOpen,
-  openImage,
 }: ToolbarRailProps) {
+  return (
+    <>
+      <div className="flex items-center gap-0.5">
+        <FormatButtons editor={editor} selection={selection} />
+        <ToolbarSearchButton
+          label={commands.findReplace}
+          onPress={() => openFind(editor)}
+        />
+      </div>
+      <ToolbarDivider />
+      <HistoryControls
+        editor={editor}
+        commands={commands}
+        canUndo={canUndo}
+        canRedo={canRedo}
+        linkOpen={linkOpen}
+        linkSelection={linkSelection}
+        setLinkOpen={setLinkOpen}
+        divider={false}
+      />
+    </>
+  );
+}
+
+function ToolbarRailContent(props: ToolbarRailProps) {
+  if (props.variant === 'compact') return <ToolbarCompactControls {...props} />;
+  const {
+    editor,
+    selection,
+    commands,
+    canUndo,
+    canRedo,
+    builtInImage,
+    linkOpen,
+    linkSelection,
+    setLinkOpen,
+    openImage,
+  } = props;
   return (
     <>
       <ToolbarPrimaryControls

@@ -74,6 +74,24 @@ See [code blocks](/docs/blocks#code-blocks) for the header and copy behavior.
 See [commands and helpers](/docs/commands) for programmatic controls and
 [blocks](/docs/blocks) for the document model.
 
+## Compact toolbar
+
+`toolbar="compact"` keeps inline formats, link, undo, redo and find. The frame drops
+its shadow and uses tighter padding. Slash menu, floating toolbar and the status bar
+stay available.
+
+<Preview example="simple-editor" />
+
+## Toolbar position
+
+`toolbarPosition` defaults to `top`. `bottom` places the built-in or custom toolbar
+after the document, so tab order follows the page. Find stays beside the document.
+The status bar stays at the end of the frame.
+
+<Preview example="toolbar-top" />
+
+<Preview example="toolbar-bottom" />
+
 ## Hide the toolbar
 
 Use `toolbar={false}` for a compact input or a document reading view. The slash menu and
@@ -100,9 +118,11 @@ Use `useEditorMessages()` inside the toolbar to read the host’s labels.
 
 ## Use a custom layout
 
-`EditorToolbar` is exported for use inside your own Lexical composer. It takes no props
-and reads the editor from context. A sibling placed outside `Editor` cannot access the
-composer that `Editor` creates internally.
+`EditorToolbar` is exported for use inside your own Lexical composer. It reads the
+editor from context. Optional `variant` (`full` or `compact`) and `position`
+(`top` or `bottom`) match the `Editor` props; omit them for the full toolbar on top.
+A sibling placed outside `Editor` cannot access the composer that `Editor` creates
+internally.
 
 <Preview example="custom-composition" />
 

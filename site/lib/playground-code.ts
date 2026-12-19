@@ -8,11 +8,20 @@ function falseProp(value: boolean, name: string): string | null {
   return value ? null : `${name}={false}`;
 }
 
+function toolbarProp(config: PlaygroundConfig): string | null {
+  if (!config.toolbar) return 'toolbar={false}';
+  if (config.toolbarVariant === 'compact') return 'toolbar="compact"';
+  return null;
+}
+
 function editorProps(config: PlaygroundConfig): string[] {
   const lines = [
     'ariaLabel="Playground document"',
     'className="h-96"',
-    falseProp(config.toolbar, 'toolbar'),
+    toolbarProp(config),
+    config.toolbar && config.toolbarPosition === 'bottom'
+      ? 'toolbarPosition="bottom"'
+      : null,
     falseProp(config.slashMenu, 'slashMenu'),
     falseProp(config.floatingToolbar, 'floatingToolbar'),
     truthyProp(config.comments, 'comments'),

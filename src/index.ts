@@ -71,7 +71,11 @@ export {
   herouiEditorExtension,
   markdownTransformers,
 } from './editor.tsx';
-export type { EditorChangeDetails } from './editor-config.ts';
+export type {
+  EditorChangeDetails,
+  ToolbarPosition,
+  ToolbarVariant,
+} from './editor-config.ts';
 export type { EditorControlState } from './editor-control-store.ts';
 export { EditorLabelProvider } from './editor-label.tsx';
 export type {

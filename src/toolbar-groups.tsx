@@ -80,12 +80,14 @@ function DocumentActions({
   linkOpen,
   linkSelection,
   setLinkOpen,
+  divider = true,
 }: {
   editor: LexicalEditor;
   commands: ReturnType<typeof useEditorMessages>['commands'];
   linkOpen: boolean;
   linkSelection: RefObject<BaseSelection | null>;
   setLinkOpen: (update: (open: boolean) => boolean) => void;
+  divider?: boolean;
 }) {
   return (
     <>
@@ -97,11 +99,13 @@ function DocumentActions({
           setLinkOpen((open) => !open);
         }}
       />
-      <IconButton
-        label={commands.divider}
-        icon={Minus}
-        onPress={() => insertHorizontalRule(editor)}
-      />
+      {divider ? (
+        <IconButton
+          label={commands.divider}
+          icon={Minus}
+          onPress={() => insertHorizontalRule(editor)}
+        />
+      ) : null}
     </>
   );
 }
@@ -118,6 +122,7 @@ export function HistoryControls({
   linkOpen,
   linkSelection,
   setLinkOpen,
+  divider = true,
 }: {
   editor: LexicalEditor;
   commands: ReturnType<typeof useEditorMessages>['commands'];
@@ -126,6 +131,7 @@ export function HistoryControls({
   linkOpen: boolean;
   linkSelection: RefObject<BaseSelection | null>;
   setLinkOpen: (update: (open: boolean) => boolean) => void;
+  divider?: boolean;
 }) {
   return (
     <div className="flex items-center gap-0.5">
@@ -136,6 +142,7 @@ export function HistoryControls({
         linkOpen={linkOpen}
         linkSelection={linkSelection}
         setLinkOpen={setLinkOpen}
+        divider={divider}
       />
     </div>
   );
@@ -149,6 +156,7 @@ export function ToolbarOverlays({
   linkSelection,
   linkUrl,
   setLinkOpen,
+  linkEdge = 'top',
 }: {
   editor: LexicalEditor;
   builtInImage: boolean;
@@ -157,6 +165,7 @@ export function ToolbarOverlays({
   linkSelection: RefObject<BaseSelection | null>;
   linkUrl: string | null;
   setLinkOpen: (open: boolean) => void;
+  linkEdge?: 'top' | 'bottom';
 }) {
   return (
     <>
@@ -167,6 +176,7 @@ export function ToolbarOverlays({
           editor={editor}
           url={linkUrl}
           selection={linkSelection.current}
+          edge={linkEdge}
           onClose={() => setLinkOpen(false)}
         />
       ) : null}

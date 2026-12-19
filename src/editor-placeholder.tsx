@@ -2,6 +2,7 @@ import { useLexicalSubscription } from '@lexical/react/useLexicalSubscription';
 import { $getRoot, $isParagraphNode, type LexicalEditor } from 'lexical';
 
 import { cn } from './cn.ts';
+import { useCompactSurface } from './editor-surface.tsx';
 
 function $isEmptyDocument() {
   const root = $getRoot();
@@ -29,6 +30,7 @@ export function EditorPlaceholder({
   text: string;
   className?: string;
 }) {
+  const compact = useCompactSurface();
   const isEmpty = useLexicalSubscription(emptyDocument);
   if (!isEmpty || !text) return null;
 
@@ -36,7 +38,8 @@ export function EditorPlaceholder({
     <p
       data-editor-placeholder
       className={cn(
-        'pointer-events-none absolute inset-x-0 top-0 py-4 pe-4 text-base leading-7 text-muted sm:pe-5',
+        'pointer-events-none absolute inset-x-0 top-0 pe-4 text-base leading-7 text-muted sm:pe-5',
+        compact ? 'py-2' : 'py-4',
         'ps-8',
         className
       )}

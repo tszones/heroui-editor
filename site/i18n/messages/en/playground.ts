@@ -19,6 +19,9 @@ export const playground = {
     minimal: 'Minimal',
     comments: 'Comments',
     readonly: 'Read only',
+    compact: 'Compact',
+    'toolbar-top': 'Toolbar top',
+    'toolbar-bottom': 'Toolbar bottom',
   },
   groups: {
     editing: 'Editing controls',
@@ -46,6 +49,16 @@ export const playground = {
     uploadImage: 'Image upload',
     comments: 'Comments',
     suggestionsPanel: 'Suggestions review panel',
+  },
+  toolbarVariant: 'Toolbar style',
+  toolbarVariantOptions: {
+    full: 'Full',
+    compact: 'Compact',
+  },
+  toolbarPosition: 'Toolbar position',
+  toolbarPositionOptions: {
+    top: 'Top',
+    bottom: 'Bottom',
   },
   hints: {
     tableHoverActions:
@@ -146,7 +159,7 @@ export const playground = {
       capability: 'Editing controls',
       status: 'configurable',
       detail:
-        'toolbar, slashMenu, floatingToolbar, blockHandle, tableHoverActions, contextMenu and statusBar. Find and replace stays available.',
+        'toolbar (full, compact or hidden), toolbarPosition (top or bottom), slashMenu, floatingToolbar, blockHandle, tableHoverActions, contextMenu and statusBar. Find and replace stays available.',
     },
     {
       key: 'writing',

@@ -114,6 +114,24 @@ export const exampleCatalog: ExampleEntry[] = [
     category: 'Writing',
   },
   {
+    id: 'simple-editor',
+    title: 'Simple editor',
+    description: 'A short formatting toolbar above the note.',
+    category: 'Writing',
+  },
+  {
+    id: 'toolbar-top',
+    title: 'Toolbar top',
+    description: 'The formatting toolbar sits above the document.',
+    category: 'Writing',
+  },
+  {
+    id: 'toolbar-bottom',
+    title: 'Toolbar bottom',
+    description: 'The formatting toolbar sits below the document.',
+    category: 'Writing',
+  },
+  {
     id: 'inline-formats',
     title: 'Inline formats',
     description:

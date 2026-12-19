@@ -65,6 +65,18 @@ export const exampleMeta = {
     title: '紧凑编辑器',
     description: '简短备注输入框。选中文字即可格式化，或输入 / 插入块。',
   },
+  'simple-editor': {
+    title: '简洁编辑器',
+    description: '备注上方是一条简短的格式工具栏。',
+  },
+  'toolbar-top': {
+    title: '工具栏在上',
+    description: '格式工具栏在文档上方。',
+  },
+  'toolbar-bottom': {
+    title: '工具栏在下',
+    description: '格式工具栏在文档下方。',
+  },
   'inline-formats': {
     title: '行内格式',
     description: '高亮文字、使用上标或下标，以及清除格式。',

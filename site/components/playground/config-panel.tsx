@@ -1,5 +1,6 @@
 import { Button } from '@heroui/react';
 import { RotateCcw } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useI18n } from '../../i18n/provider.tsx';
 import {
   type BooleanConfigKey,
@@ -14,6 +15,7 @@ import {
   PlaceholderField,
   SettingSwitch,
 } from './config-fields.tsx';
+import { ToolbarLayoutFields } from './toolbar-selects.tsx';
 
 const readOnlyDisabled = new Set<BooleanConfigKey>([
   'toolbar',
@@ -48,11 +50,13 @@ function ControlGroup({
   keys,
   config,
   onChange,
+  extra,
 }: {
   groupId: string;
   keys: readonly BooleanConfigKey[];
   config: PlaygroundConfig;
   onChange: (key: BooleanConfigKey, value: boolean) => void;
+  extra?: ReactNode;
 }) {
   const { t } = useI18n();
   return (
@@ -73,6 +77,7 @@ function ControlGroup({
             onChange={(value) => onChange(key, value)}
           />
         ))}
+        {extra}
       </div>
     </section>
   );
@@ -117,6 +122,11 @@ export function PlaygroundConfigPanel({
           keys={group.keys}
           config={config}
           onChange={update}
+          extra={
+            group.id === 'editing' ? (
+              <ToolbarLayoutFields config={config} onChange={onChange} />
+            ) : null
+          }
         />
       ))}
       {config.uploadImage && !config.readOnly ? (

@@ -13,7 +13,8 @@ Open the [Playground](/playground?preset=full) to toggle the real props live and
 | --- | --- | --- | --- |
 | `className` | `string` | — | Classes on the outer frame |
 | `contentClassName` | `string` | — | Classes on the editable surface |
-| `toolbar` | `boolean \| ReactElement` | `true` | Show the default toolbar, hide it or pass a custom element |
+| `toolbar` | `boolean \| 'compact' \| ReactElement` | `true` | Show the default toolbar, a short built-in toolbar, hide it, or pass a custom element |
+| `toolbarPosition` | `'top' \| 'bottom'` | `'top'` | Place the built-in or custom toolbar above or below the document |
 | `slashMenu` | `boolean` | `true` | Enable the slash insert menu |
 | `suggestionMenus` | `readonly SuggestionMenuDefinition[]` | — | [Host-defined trigger menus](/docs/slash-menu#custom-triggers) with sync or async items |
 | `floatingToolbar` | `boolean` | `true` | Show formatting controls for selected text |
@@ -129,9 +130,11 @@ See [content and state](/docs/content-state) for restoration and
 `Editor` owns its composer. It does not accept a custom extension or a controlled
 `value`. `children` render inside the composer, so a plugin can call
 `useLexicalComposerContext` from `heroui-editor/runtime`. Pass `toolbar={false}` to
-hide the toolbar or `toolbar={<FormatToolbar />}` to render your own controls inside
-the composer. Both built-in and custom controls hide in read-only mode and on load
-errors. See the [source registry](/docs/source-registry) for a working toolbar.
+hide the toolbar, `toolbar="compact"` for a short built-in toolbar, or
+`toolbar={<FormatToolbar />}` to render your own controls inside the composer.
+`toolbarPosition="bottom"` places that toolbar after the document. Built-in and
+custom controls hide in read-only mode and on load errors. See the
+[source registry](/docs/source-registry) for a working toolbar.
 
 To arrange the exported [toolbar](/docs/toolbar), [slash menu](/docs/slash-menu), and
 [floating toolbar](/docs/floating-toolbar) yourself, build a composer with

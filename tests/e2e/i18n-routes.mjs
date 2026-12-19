@@ -193,7 +193,7 @@ async function verifyExamples(page, baseUrl, item) {
   assert(
     (await sidebar
       .locator('nav[data-section="examples"] a[href*="/examples/"]')
-      .count()) === 31,
+      .count()) === 34,
     `${path} examples sidebar lists every example`
   );
   assert(

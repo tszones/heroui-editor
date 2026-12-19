@@ -19,6 +19,9 @@ export const playground = {
     minimal: '精简',
     comments: '评论',
     readonly: '只读',
+    compact: '简洁',
+    'toolbar-top': '工具栏在上',
+    'toolbar-bottom': '工具栏在下',
   },
   groups: {
     editing: '编辑控件',
@@ -46,6 +49,16 @@ export const playground = {
     uploadImage: '图片上传',
     comments: '评论',
     suggestionsPanel: '建议审阅面板',
+  },
+  toolbarVariant: '工具栏样式',
+  toolbarVariantOptions: {
+    full: '完整',
+    compact: '简洁',
+  },
+  toolbarPosition: '工具栏位置',
+  toolbarPositionOptions: {
+    top: '顶部',
+    bottom: '底部',
   },
   hints: {
     tableHoverActions:
@@ -140,7 +153,7 @@ export const playground = {
       capability: '编辑控件',
       status: 'configurable',
       detail:
-        'toolbar、slashMenu、floatingToolbar、blockHandle、tableHoverActions、contextMenu 与 statusBar。查找替换始终可用。',
+        'toolbar（完整、简洁或隐藏）、toolbarPosition（顶部或底部）、slashMenu、floatingToolbar、blockHandle、tableHoverActions、contextMenu 与 statusBar。查找替换始终可用。',
     },
     {
       key: 'writing',

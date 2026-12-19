@@ -29,7 +29,7 @@ export const agentContent = {
   resourcePricing: 'Pricing and availability',
   resourcePlayground: 'Playground',
   playgroundUsage:
-    'Open /playground (or /zh-CN/playground). Deep links accept ?preset=writing|full|minimal|comments|readonly, ?enable=comma-separated capability keys, and ?config=<base64url JSON>. The page generates the same config JSON and minimal TSX snippet it displays.',
+    'Open /playground (or /zh-CN/playground). Deep links accept ?preset=writing|full|minimal|comments|readonly|compact|toolbar-top|toolbar-bottom, ?enable=comma-separated capability keys, and ?config=<base64url JSON>. The page generates the same config JSON and minimal TSX snippet it displays.',
   guidesHeading: 'Guides',
   resourcesHeading: 'Resources',
   zhHeading: '中文文档',

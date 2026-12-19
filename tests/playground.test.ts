@@ -275,6 +275,42 @@ describe('Playground hosted image uploads', () => {
   });
 });
 
+describe('Playground toolbar layout', () => {
+  test('compact, top and bottom presets round-trip and emit real props', () => {
+    const compact = readConfigFromSearch('?preset=compact');
+    const top = readConfigFromSearch('?preset=toolbar-top');
+    const bottom = readConfigFromSearch('?preset=toolbar-bottom');
+    expect(compact.toolbarVariant).toBe('compact');
+    expect(compact.toolbarPosition).toBe('top');
+    expect(compact.toolbar).toBe(true);
+    expect(top.toolbarVariant).toBe('full');
+    expect(top.toolbarPosition).toBe('top');
+    expect(bottom.toolbarPosition).toBe('bottom');
+    expect(bottom).not.toEqual(top);
+    expect(top).not.toEqual(defaultPlaygroundConfig);
+    expect(decodeConfigParam(encodeConfigParam(bottom))).toEqual(bottom);
+    expect(generatePlaygroundCode(compact)).toContain('toolbar="compact"');
+    expect(generatePlaygroundCode(compact)).not.toContain('toolbarPosition');
+    expect(generatePlaygroundCode(bottom)).toContain(
+      'toolbarPosition="bottom"'
+    );
+    expect(generatePlaygroundCode(top)).not.toContain('toolbarPosition');
+    expect(generatePlaygroundCode(top)).not.toContain('toolbar=');
+    expect(generatePlaygroundCode(defaultPlaygroundConfig)).not.toContain(
+      'toolbarPosition'
+    );
+    expect(
+      normalizeConfig({
+        toolbarVariant: 'mini',
+        toolbarPosition: 'side',
+      }).toolbarVariant
+    ).toBe('full');
+    expect(normalizeConfig({ toolbarPosition: 'side' }).toolbarPosition).toBe(
+      'top'
+    );
+  });
+});
+
 describe('Generated Playground snippets compile', () => {
   test('every preset and a mixed configuration typechecks against the public API', () => {
     const codes = [

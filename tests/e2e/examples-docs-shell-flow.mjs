@@ -93,7 +93,7 @@ async function verifyExampleContent(page) {
   const body = await page.locator('.docs-article').innerText();
   for (const forbidden of [
     'Try a feature in a live editor',
-    'Showing 31 of 31',
+    'Showing 34 of 34',
     'Related',
   ]) {
     assert(!body.includes(forbidden), `example page omits ${forbidden}`);
@@ -133,8 +133,8 @@ async function verifySidebar(page) {
   const nav = page.locator('.docs-sidebar nav[data-section="examples"]');
   assert((await nav.count()) === 1, 'examples sidebar rendered');
   assert(
-    (await nav.locator('a[href^="/examples/"]').count()) === 31,
-    'examples sidebar lists all 31 examples'
+    (await nav.locator('a[href^="/examples/"]').count()) === 34,
+    'examples sidebar lists all 34 examples'
   );
   const trigger = page.locator('.docs-sidebar [data-slot="select-trigger"]');
   assert(
@@ -159,7 +159,7 @@ async function verifySidebar(page) {
     (await page.locator('.docs-sidebar .docs-templates-links').count()) === 0,
     'examples sidebar hides docs templates'
   );
-  pass('examples sidebar groups 31 examples and marks active item');
+  pass('examples sidebar groups 34 examples and marks active item');
 }
 async function verifySectionSwitch(page) {
   await page.goto(baseUrl + '/docs/introduction', {
@@ -323,7 +323,7 @@ async function verifyMobileDrawer(browser) {
   const nav = dialog.locator('nav[data-section="examples"]');
   assert((await nav.count()) === 1, 'mobile drawer uses examples sidebar');
   assert(
-    (await nav.locator('a[href^="/examples/"]').count()) === 31,
+    (await nav.locator('a[href^="/examples/"]').count()) === 34,
     'mobile drawer lists all examples'
   );
   assert(

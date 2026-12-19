@@ -1,17 +1,67 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import type { BaseSelection } from 'lexical';
-import { useRef, useState } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useRef,
+  useState,
+} from 'react';
+import { cn } from './cn.ts';
+import type { ToolbarPosition, ToolbarVariant } from './editor-config.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { useBuiltInImage, useImageInsertion } from './image-insert.tsx';
 import { ToolbarOverlays } from './toolbar-groups.tsx';
 import { ToolbarRail } from './toolbar-rail.tsx';
 import { useSelectionState } from './use-selection-state.ts';
 
+type ToolbarLayout = {
+  variant: ToolbarVariant;
+  position: ToolbarPosition;
+};
+
+const ToolbarLayoutContext = createContext<ToolbarLayout>({
+  variant: 'full',
+  position: 'top',
+});
+
+/** Layout for an `EditorToolbar` rendered inside `Editor`. */
+export function ToolbarLayoutProvider({
+  variant,
+  position,
+  children,
+}: ToolbarLayout & { children: ReactNode }) {
+  return (
+    <ToolbarLayoutContext.Provider value={{ variant, position }}>
+      {children}
+    </ToolbarLayoutContext.Provider>
+  );
+}
+
+function useToolbarLayout(override?: Partial<ToolbarLayout>): ToolbarLayout {
+  const layout = useContext(ToolbarLayoutContext);
+  return {
+    variant: override?.variant ?? layout.variant,
+    position: override?.position ?? layout.position,
+  };
+}
+
 /**
  * The default formatting toolbar. Every control reads from the Lexical
  * selection, so it stays correct for keyboard-driven changes too.
+ * Optional `variant` and `position` override the layout `Editor` provides.
  */
-export function EditorToolbar() {
+export function EditorToolbar({
+  variant: variantProp,
+  position: positionProp,
+}: {
+  variant?: ToolbarVariant;
+  position?: ToolbarPosition;
+} = {}) {
+  const { variant, position } = useToolbarLayout({
+    variant: variantProp,
+    position: positionProp,
+  });
   const [editor] = useLexicalComposerContext();
   const { selection, canUndo, canRedo } = useSelectionState();
   const builtInImage = useBuiltInImage();
@@ -19,12 +69,32 @@ export function EditorToolbar() {
   const [linkOpen, setLinkOpen] = useState(false);
   const linkSelection = useRef<BaseSelection | null>(null);
   const { commands } = useEditorMessages();
+  const linkEdge = position === 'bottom' ? 'bottom' : 'top';
+  const overlays = (
+    <ToolbarOverlays
+      editor={editor}
+      builtInImage={builtInImage}
+      imageDialog={imageDialog}
+      linkOpen={linkOpen}
+      linkSelection={linkSelection}
+      linkUrl={selection.linkUrl}
+      setLinkOpen={setLinkOpen}
+      linkEdge={linkEdge}
+    />
+  );
 
   return (
     <div
       data-editor-toolbar=""
-      className="w-full min-w-0 shrink-0 border-b border-separator bg-surface-secondary/35"
+      data-toolbar-variant={variant}
+      data-toolbar-position={position}
+      className={cn(
+        'w-full min-w-0 shrink-0 border-separator',
+        position === 'bottom' ? 'border-t' : 'border-b',
+        variant === 'compact' ? 'bg-transparent' : 'bg-surface-secondary/35'
+      )}
     >
+      {position === 'bottom' ? overlays : null}
       <ToolbarRail
         editor={editor}
         selection={selection}
@@ -36,16 +106,9 @@ export function EditorToolbar() {
         linkSelection={linkSelection}
         setLinkOpen={setLinkOpen}
         openImage={openImage}
+        variant={variant}
       />
-      <ToolbarOverlays
-        editor={editor}
-        builtInImage={builtInImage}
-        imageDialog={imageDialog}
-        linkOpen={linkOpen}
-        linkSelection={linkSelection}
-        linkUrl={selection.linkUrl}
-        setLinkOpen={setLinkOpen}
-      />
+      {position === 'top' ? overlays : null}
     </div>
   );
 }

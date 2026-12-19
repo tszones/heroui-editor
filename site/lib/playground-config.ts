@@ -11,6 +11,10 @@ import {
   type PlaygroundConfig,
   type PlaygroundEditorLocale,
   type PlaygroundImageUploadTarget,
+  type PlaygroundToolbarPosition,
+  type PlaygroundToolbarVariant,
+  toolbarPositions,
+  toolbarVariants,
 } from './playground-types.ts';
 
 export function effectiveConfig(config: PlaygroundConfig): PlaygroundConfig {
@@ -64,6 +68,20 @@ export function normalizeConfig(
   ) {
     next.imageUploadTarget =
       value.imageUploadTarget as PlaygroundImageUploadTarget;
+  }
+  if (
+    typeof value.toolbarVariant === 'string' &&
+    toolbarVariants.includes(value.toolbarVariant as PlaygroundToolbarVariant)
+  ) {
+    next.toolbarVariant = value.toolbarVariant as PlaygroundToolbarVariant;
+  }
+  if (
+    typeof value.toolbarPosition === 'string' &&
+    toolbarPositions.includes(
+      value.toolbarPosition as PlaygroundToolbarPosition
+    )
+  ) {
+    next.toolbarPosition = value.toolbarPosition as PlaygroundToolbarPosition;
   }
   return next;
 }

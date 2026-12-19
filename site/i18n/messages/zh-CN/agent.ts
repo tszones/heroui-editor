@@ -29,7 +29,7 @@ export const agentContent = {
   resourcePricing: '定价与开放情况',
   resourcePlayground: 'Playground',
   playgroundUsage:
-    '打开 /playground 或 /zh-CN/playground。深链支持 ?preset=writing|full|minimal|comments|readonly、?enable=用逗号分隔的能力键，以及 ?config=<base64url JSON>。页面会生成并展示同一份配置 JSON 与最小 TSX 片段。',
+    '打开 /playground 或 /zh-CN/playground。深链支持 ?preset=writing|full|minimal|comments|readonly|compact|toolbar-top|toolbar-bottom、?enable=用逗号分隔的能力键，以及 ?config=<base64url JSON>。页面会生成并展示同一份配置 JSON 与最小 TSX 片段。',
   guidesHeading: '指南',
   resourcesHeading: '资源',
   zhHeading: '中文文档',

@@ -125,7 +125,9 @@ components alias. You can also copy the two files manually and add `lucide-react
 - [format-toolbar.tsx](site/registry/format-toolbar.tsx) owns the buttons. Remove an
   entry from `formats` and its unused icon import, or rearrange the entries.
 - For an existing `Editor` pass `toolbar={<FormatToolbar />}`. The built-in toolbar
-  stays available with `toolbar={true}` and `toolbar={false}` hides it.
+  stays available with `toolbar={true}`, `toolbar="compact"` uses a shorter built-in
+  toolbar, and `toolbar={false}` hides it. `toolbarPosition="bottom"` places the
+  built-in or custom toolbar after the document.
 - For a few controls, use the exported primitives inside the same `Editor`:
 
 ```tsx

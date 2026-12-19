@@ -52,7 +52,14 @@ export function PlaygroundEditor({
       initialState={initialState}
       onEditorReady={onEditorReady}
       onChange={onChange}
-      toolbar={config.toolbar}
+      toolbar={
+        config.toolbar
+          ? config.toolbarVariant === 'compact'
+            ? 'compact'
+            : true
+          : false
+      }
+      toolbarPosition={config.toolbarPosition}
       slashMenu={config.slashMenu}
       floatingToolbar={config.floatingToolbar}
       comments={effective.comments}

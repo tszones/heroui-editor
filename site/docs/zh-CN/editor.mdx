@@ -12,7 +12,8 @@
 | --- | --- | --- | --- |
 | `className` | `string` | — | 外层框架的类名 |
 | `contentClassName` | `string` | — | 可编辑区域的类名 |
-| `toolbar` | `boolean \| ReactElement` | `true` | 显示默认工具栏、隐藏，或传入自定义元素 |
+| `toolbar` | `boolean \| 'compact' \| ReactElement` | `true` | 显示默认工具栏、简洁内置工具栏、隐藏，或传入自定义元素 |
+| `toolbarPosition` | `'top' \| 'bottom'` | `'top'` | 把内置或自定义工具栏放在文档上方或下方 |
 | `slashMenu` | `boolean` | `true` | 启用斜杠插入菜单 |
 | `suggestionMenus` | `readonly SuggestionMenuDefinition[]` | — | 支持同步或异步结果的[自定义触发菜单](/docs/slash-menu#custom-triggers) |
 | `floatingToolbar` | `boolean` | `true` | 为选中文字显示格式控件 |
@@ -94,7 +95,7 @@ import { Editor } from 'heroui-editor';
 
 ## 组合边界 \{#composition-boundary}
 
-`Editor` 自己管理组合器，不接受自定义扩展或受控 `value`。`children` 会渲染在组合器内部，因此插件可以调用 `heroui-editor/runtime` 里的 `useLexicalComposerContext`。传入 `toolbar={false}` 隐藏工具栏，或传入 `toolbar={<FormatToolbar />}` 在组合器内渲染自己的控件。内置和自定义控件都会在只读模式加载出错时隐藏。可用的工具栏实现见[源码注册表](/docs/source-registry)。
+`Editor` 自己管理组合器，不接受自定义扩展或受控 `value`。`children` 会渲染在组合器内部，因此插件可以调用 `heroui-editor/runtime` 里的 `useLexicalComposerContext`。传入 `toolbar={false}` 隐藏工具栏，`toolbar="compact"` 使用简短的内置工具栏，或传入 `toolbar={<FormatToolbar />}` 在组合器内渲染自己的控件。`toolbarPosition="bottom"` 把该工具栏放在文档之后。内置和自定义控件都会在只读模式和加载出错时隐藏。可用的工具栏实现见[源码注册表](/docs/source-registry)。
 
 如果要自己排列导出的[工具栏](/docs/toolbar)、[斜杠菜单](/docs/slash-menu)和[浮动工具栏](/docs/floating-toolbar)，请使用 `herouiEditorExtension` 构建组合器。详见[扩展](/docs/extensions)。
 

@@ -1,6 +1,6 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { ContentEditable } from '@lexical/react/LexicalContentEditable';
-import { type ReactNode, useCallback, useContext } from 'react';
+import { isValidElement, type ReactNode, useCallback, useContext } from 'react';
 import { useLocale } from 'react-aria-components';
 import { useBlockContextMenu } from './block-context-menu.tsx';
 import { ChecklistCheckboxLayer } from './checklist-checkboxes.tsx';
@@ -8,17 +8,18 @@ import { cn } from './cn.ts';
 import { CodeBlockControls } from './code-controls.tsx';
 import { CodeBlockPreviews } from './code-previews.tsx';
 import { characterLimit } from './document-stats.ts';
-import type { EditorProps } from './editor-config.ts';
+import type { EditorProps, ToolbarPosition } from './editor-config.ts';
 import { EditorContent } from './editor-content.tsx';
 import { EditorDirection } from './editor-direction.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
 import { EditorStatusBar } from './editor-status-bar.tsx';
+import { CompactSurfaceProvider } from './editor-surface.tsx';
 import { FindReplace } from './find-replace.tsx';
 import { FloatingToolbar } from './floating-toolbar.tsx';
 import { InsertOptions } from './insert-options.ts';
 import { SlashMenu } from './slash-menu.tsx';
 import { SuggestionMenu } from './suggestion-menu.tsx';
-import { EditorToolbar } from './toolbar.tsx';
+import { EditorToolbar, ToolbarLayoutProvider } from './toolbar.tsx';
 import { SuggestionMenus } from './trigger-menus.tsx';
 import { watchWritingHighlights } from './writing-highlights.ts';
 
@@ -37,6 +38,7 @@ type EditorFrameProps = Pick<
   | 'commentAuthor'
   | 'tableHoverActions'
   | 'codeBlockWrap'
+  | 'toolbarPosition'
 > & {
   ariaLabel: string;
   blockHandle: boolean;
@@ -85,7 +87,9 @@ function DocumentSurface(props: EditorFrameProps) {
           aria-label={props.ariaLabel}
           data-table-label={table.label}
           className={cn(
-            'min-h-full py-4 ps-8 pe-4 text-base leading-7 outline-none sm:pe-5',
+            props.toolbar === 'compact'
+              ? 'min-h-full py-2 ps-8 pe-4 text-base leading-7 outline-none sm:pe-5'
+              : 'min-h-full py-4 ps-8 pe-4 text-base leading-7 outline-none sm:pe-5',
             props.contentClassName
           )}
         />
@@ -132,53 +136,105 @@ function WritingMenus(props: EditorFrameProps) {
   );
 }
 
+function toolbarVariantOf(
+  toolbar: EditorFrameProps['toolbar'],
+  shown: boolean
+) {
+  if (!shown) return 'hidden';
+  if (toolbar === 'compact') return 'compact';
+  if (toolbar === true) return 'full';
+  return 'custom';
+}
+
 export function EditorFrame(props: EditorFrameProps) {
   const { toolbar, readOnly, loadError, statusBar, maxLength } = props;
+  const position = props.toolbarPosition ?? 'top';
   const limit = characterLimit(maxLength);
   const codeBlockWrap = props.codeBlockWrap ?? true;
   const { locale, direction } = useLocale();
+  const compact = toolbar === 'compact';
+  const showToolbar = !loadError && !readOnly && Boolean(toolbar);
+  const toolbarNode = showToolbar ? (
+    <ToolbarSlot toolbar={toolbar} position={position} />
+  ) : null;
   return (
-    <div
-      lang={locale}
-      dir={direction}
-      className={cn(
-        'flex flex-col overflow-hidden rounded-xl border border-separator bg-surface text-surface-foreground shadow-surface',
-        !codeBlockWrap &&
-          '[&_.heroui-code-block]:whitespace-pre! [&_.heroui-code-block]:[overflow-wrap:normal]!',
-        props.className
-      )}
-      data-editor-frame=""
-      data-code-block-wrap={codeBlockWrap ? 'true' : 'false'}
-      data-readonly={readOnly || loadError ? 'true' : undefined}
-    >
-      {!loadError && <EditorControls toolbar={toolbar} readOnly={readOnly} />}
-      {loadError ? (
-        <p className="px-5 py-6 text-sm text-danger" role="alert">
-          {loadError}
-        </p>
-      ) : (
-        <DocumentSurface {...props} />
-      )}
-      {(statusBar || limit !== undefined) && !loadError ? (
-        <EditorStatusBar maxLength={limit} />
-      ) : null}
-      {props.children}
+    <CompactSurfaceProvider compact={compact}>
+      <div
+        lang={locale}
+        dir={direction}
+        className={cn(
+          'flex min-w-0 flex-col overflow-hidden border border-separator bg-surface text-surface-foreground',
+          compact ? 'rounded-lg shadow-none' : 'rounded-xl shadow-surface',
+          !codeBlockWrap &&
+            '[&_.heroui-code-block]:whitespace-pre! [&_.heroui-code-block]:[overflow-wrap:normal]!',
+          props.className
+        )}
+        data-editor-frame=""
+        data-toolbar-position={position}
+        data-toolbar-variant={toolbarVariantOf(toolbar, showToolbar)}
+        data-code-block-wrap={codeBlockWrap ? 'true' : 'false'}
+        data-readonly={readOnly || loadError ? 'true' : undefined}
+      >
+        {!loadError && !showToolbar ? <FindReplace /> : null}
+        {position === 'top' ? toolbarNode : null}
+        {loadError ? (
+          <p className="px-5 py-6 text-sm text-danger" role="alert">
+            {loadError}
+          </p>
+        ) : (
+          <DocumentSurface {...props} />
+        )}
+        {position === 'bottom' ? toolbarNode : null}
+        {(statusBar || limit !== undefined) && !loadError ? (
+          <EditorStatusBar maxLength={limit} />
+        ) : null}
+        {props.children}
+      </div>
+    </CompactSurfaceProvider>
+  );
+}
+
+function ToolbarSlot({
+  toolbar,
+  position,
+}: {
+  toolbar: EditorFrameProps['toolbar'];
+  position: ToolbarPosition;
+}) {
+  return (
+    <div data-toolbar-slot="" className="min-w-0 shrink-0">
+      <ToolbarLayoutProvider
+        variant={toolbar === 'compact' ? 'compact' : 'full'}
+        position={position}
+      >
+        <ToolbarBody toolbar={toolbar} position={position} />
+      </ToolbarLayoutProvider>
     </div>
   );
 }
 
-function EditorControls({
+function ToolbarBody({
   toolbar,
-  readOnly,
-}: Pick<EditorFrameProps, 'toolbar' | 'readOnly'>) {
-  if (readOnly || !toolbar) return <FindReplace />;
-  if (toolbar === true) return <EditorToolbar />;
-  // EditorToolbar already provides the search panel in standalone composers.
-  if (toolbar.type === EditorToolbar) return toolbar;
+  position,
+}: {
+  toolbar: EditorFrameProps['toolbar'];
+  position: ToolbarPosition;
+}) {
+  if (toolbar === true || toolbar === 'compact') return <EditorToolbar />;
+  if (isValidElement(toolbar) && toolbar.type === EditorToolbar) return toolbar;
+  const find = <FindReplace />;
+  if (position === 'bottom') {
+    return (
+      <>
+        {find}
+        {toolbar}
+      </>
+    );
+  }
   return (
     <>
       {toolbar}
-      <FindReplace />
+      {find}
     </>
   );
 }

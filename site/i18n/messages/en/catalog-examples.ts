@@ -73,6 +73,18 @@ export const exampleMeta = {
     title: 'Compact editor',
     description: 'A short note field. Select text to format it, or type /.',
   },
+  'simple-editor': {
+    title: 'Simple editor',
+    description: 'A short formatting toolbar above the note.',
+  },
+  'toolbar-top': {
+    title: 'Toolbar top',
+    description: 'The formatting toolbar sits above the document.',
+  },
+  'toolbar-bottom': {
+    title: 'Toolbar bottom',
+    description: 'The formatting toolbar sits below the document.',
+  },
   'inline-formats': {
     title: 'Inline formats',
     description:

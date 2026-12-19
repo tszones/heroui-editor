@@ -2,6 +2,8 @@ import type { PlaygroundConfig } from './playground-types.ts';
 
 export const writingConfig: PlaygroundConfig = {
   toolbar: true,
+  toolbarVariant: 'full',
+  toolbarPosition: 'top',
   slashMenu: true,
   floatingToolbar: true,
   comments: false,
@@ -68,6 +70,45 @@ export const playgroundPresets = [
   {
     id: 'readonly',
     config: { ...writingConfig, readOnly: true },
+  },
+  {
+    id: 'compact',
+    config: {
+      ...writingConfig,
+      toolbarVariant: 'compact',
+      blockHandle: false,
+      statusBar: false,
+      contextMenu: false,
+      textPatterns: false,
+      mentions: false,
+      completions: false,
+      embeds: false,
+      uploadImage: false,
+    },
+  },
+  {
+    id: 'toolbar-top',
+    config: {
+      ...writingConfig,
+      toolbarVariant: 'full',
+      toolbarPosition: 'top',
+      blockHandle: false,
+      statusBar: false,
+      contextMenu: false,
+      textPatterns: false,
+    },
+  },
+  {
+    id: 'toolbar-bottom',
+    config: {
+      ...writingConfig,
+      toolbarVariant: 'full',
+      toolbarPosition: 'bottom',
+      blockHandle: false,
+      statusBar: false,
+      contextMenu: false,
+      textPatterns: false,
+    },
   },
 ] as const satisfies readonly {
   id: string;

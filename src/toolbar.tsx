@@ -1,1 +1,4 @@
-export { EditorToolbar } from './editor-toolbar.tsx';
+export {
+  EditorToolbar,
+  ToolbarLayoutProvider,
+} from './editor-toolbar.tsx';

@@ -11,6 +11,12 @@ import type { EditorMessagesOverride } from './editor-messages.tsx';
 import type { ImageUploader } from './image-source.ts';
 import type { SuggestionMenuDefinition } from './trigger-menu-types.ts';
 
+export const toolbarPositions = ['top', 'bottom'] as const;
+export type ToolbarPosition = (typeof toolbarPositions)[number];
+
+/** `full` is the built-in toolbar. `compact` is the short one. */
+export type ToolbarVariant = 'full' | 'compact';
+
 /** True when the host passed its own image node instead of the built-in one. */
 export function hostSuppliesImage(
   nodes: ReadonlyArray<Klass<LexicalNode> | LexicalNodeReplacement> | undefined
@@ -36,8 +42,13 @@ export interface EditorChangeDetails {
 export interface EditorProps {
   className?: string;
   contentClassName?: string;
-  /** Use the default toolbar, hide it, or render your controls inside the composer. */
-  toolbar?: boolean | ReactElement;
+  /**
+   * Use the default toolbar, a short built-in toolbar, hide it, or render
+   * your controls inside the composer.
+   */
+  toolbar?: boolean | 'compact' | ReactElement;
+  /** Puts the built-in or custom toolbar above or below the document. */
+  toolbarPosition?: ToolbarPosition;
   slashMenu?: boolean;
   /** Host-defined trigger menus. Keep the definitions array stable between renders. */
   suggestionMenus?: readonly SuggestionMenuDefinition[];
