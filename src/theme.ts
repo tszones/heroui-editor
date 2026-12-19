@@ -12,8 +12,8 @@ declare module 'lexical' {
 }
 
 /**
- * Editor content classes. Everything here resolves to HeroUI theme tokens, so the
- * document surface follows the host app instead of shipping its own palette.
+ * Editor content classes. Block chrome resolves to HeroUI tokens. The writing
+ * canvas color comes from `Editor`'s `canvas` prop, not from these classes.
  */
 export const editorTheme: EditorThemeClasses = {
   // Lexical places text classes inside mark, sub and sup. Neutralize the

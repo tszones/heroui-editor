@@ -13,6 +13,8 @@
 
 修改 `--accent` 会改变链接、选区和高亮控件；`--radius`、`--field-radius`、`--spacing`、`--font-sans`、`--font-heading`、`--font-mono`、`--text-*`、阴影和表面 token 会同时作用于站点与编辑器，无需逐组件补丁。
 
+写作区默认跟随 `--background` 和 `--foreground`，所以切换色板或覆盖 `--background` 会改变文档底色。`canvas="surface"` 保持卡片填充，`canvas="transparent"` 不绘制这块底色。工具栏、状态栏、代码块、表格和菜单仍使用各自的 token。
+
 打开 `/themes`（中文 `/zh-CN/themes`），也可从主题菜单的 **编辑主题** 进入。页面用真实组件和编辑器样例预览主题；窄屏通过「主题设置」打开抽屉。侧栏提供预设示例、随机主题，以及强调色、基底、字体和圆角这些常用调节。全部变量和 Web CSS 导入/导出默认折叠。自定义覆盖保存在 `localStorage`（`heroui-editor-custom-theme`），可以重置为官方主题，并通过 `?custom=` 分享链接复制。选择官方预设会清除自定义覆盖，让预设样式正常生效。
 
 ## 接入官方 Design System 导出 \{#integrate-an-official-design-system-export}
@@ -69,7 +71,7 @@ html[data-theme="glass-light"] {
 
 使用桌面顶栏或移动端导航抽屉选择配色；独立的外观按钮按 **跟随系统 → 深色 → 浅色** 循环。鲜明配色开关采用官方的 soft 语义色前景规则。预设、模式和开关状态以 JSON 保存在 `localStorage` 的 `heroui-editor-theme` 键中，同时兼容旧的 `light` / `dark` 字符串及 `<name>-light|dark` 值。
 
-`System` 跟随 `prefers-color-scheme` 并随系统实时更新。所有编辑器界面、菜单、斜杠菜单、浮动工具栏、表格、图片、代码块和传送门对话框都继承同一套官方 token，包括 Glass 的模糊与背景渐变。
+`System` 跟随 `prefers-color-scheme` 并随系统实时更新。文档画布跟随 `--background` 和 `--foreground`。菜单、斜杠菜单、浮动工具栏、表格、图片、代码块和传送门对话框仍使用各自的官方 token，包括 Glass 的模糊与背景渐变。
 
 ## HeroUI 如何解析主题 \{#how-heroui-resolves-the-theme}
 
@@ -107,8 +109,9 @@ HeroUI 读取解析后的颜色模式类和 data 属性。站点始终设置 `li
 | Token | 使用位置 |
 | --- | --- |
 | `--accent` | 链接、选区和高亮控件 |
-| `--foreground` / `--muted` | 正文与次要文字 |
-| `--surface` / `--surface-secondary` | 编辑器框架、工具栏、代码块、表头 |
+| `--background` / `--foreground` | 默认文档画布 |
+| `--muted` | 引用、占位符和次要文字 |
+| `--surface` / `--surface-secondary` | 可选卡片画布、工具栏底、代码块、表头 |
 | `--overlay` | 菜单、斜杠菜单、浮动工具栏、对话框 |
 | `--default` / `--separator` / `--border` | 行内代码、分隔线、输入框与控件轮廓 |
 | `--radius` / `--field-radius` | 框架、控件、行内代码和块 |

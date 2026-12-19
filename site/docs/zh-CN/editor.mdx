@@ -12,6 +12,7 @@
 | --- | --- | --- | --- |
 | `className` | `string` | — | 外层框架的类名 |
 | `contentClassName` | `string` | — | 可编辑区域的类名 |
+| `canvas` | `'background' \| 'surface' \| 'transparent'` | `background` | 写作区填充。`background` 跟随主题背景与前景。`surface` 是卡片。`transparent` 不绘制填充 |
 | `toolbar` | `boolean \| 'compact' \| ReactElement` | `true` | 显示默认工具栏、简洁内置工具栏、隐藏，或传入自定义元素 |
 | `toolbarPosition` | `'top' \| 'bottom'` | `'top'` | 把内置或自定义工具栏放在文档上方或下方 |
 | `slashMenu` | `boolean` | `true` | 启用斜杠插入菜单 |
@@ -50,6 +51,18 @@
 `EditorProps` 和 `EditorChangeDetails` 从 `heroui-editor` 导出。`LexicalEditor` 和 `SerializedEditorState` 可以从 `heroui-editor/runtime` 获取。
 
 一个页面里有多个编辑器时，请用 `EditorLabelProvider` 包裹每个编辑器，或传入 `ariaLabel`，方便读屏软件区分。显式传入的 `ariaLabel` 优先于 Provider。
+
+## 画布 \{#canvas}
+
+写作区跟随当前主题背景。工具栏、状态栏、边框、代码块、表格和菜单不跟随。
+
+```tsx
+<Editor ariaLabel="Document" className="h-56" />
+<Editor canvas="surface" ariaLabel="Card" className="h-56" />
+<Editor canvas="transparent" ariaLabel="Inline" className="h-56" />
+```
+
+默认是 `background`，切换色板或覆盖 `--background` 会反映到文档上。`surface` 使用卡片 token。`transparent` 让父级透出，文字仍用前景色。
 
 ## 写作工具 \{#writing-tools}
 

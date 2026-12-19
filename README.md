@@ -93,6 +93,16 @@ export function Document() {
 }
 ```
 
+The writing canvas follows `--background` and `--foreground`. Toolbar, status bar,
+borders, code blocks, tables, and menus keep their own tokens. Choose a card or a
+see-through canvas explicitly:
+
+```tsx
+<Editor ariaLabel="Document" className="h-56" />
+<Editor canvas="surface" ariaLabel="Card" className="h-56" />
+<Editor canvas="transparent" ariaLabel="Inline" className="h-56" />
+```
+
 Use `onChangeDetails` when a host also needs text, emptiness and counts:
 
 ```tsx

@@ -72,6 +72,7 @@ export {
   markdownTransformers,
 } from './editor.tsx';
 export type {
+  EditorCanvas,
   EditorChangeDetails,
   ToolbarPosition,
   ToolbarVariant,

@@ -19,6 +19,10 @@ export function Note() {
 }
 ```
 
+The writing canvas follows the theme background. Pass `canvas="surface"` for a
+card, or `canvas="transparent"` to show the parent through the document. Toolbar,
+status bar, and block chrome stay on their own tokens.
+
 To customize the buttons or layout, copy the editable `basic-editor.tsx` and
 `format-toolbar.tsx` source into your project from
 <https://heroui-editor.tszones.com/docs/source-registry>. Package updates leave those

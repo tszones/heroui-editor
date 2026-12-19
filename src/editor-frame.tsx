@@ -1,6 +1,12 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { ContentEditable } from '@lexical/react/LexicalContentEditable';
-import { isValidElement, type ReactNode, useCallback, useContext } from 'react';
+import {
+  type ComponentPropsWithoutRef,
+  isValidElement,
+  type ReactNode,
+  useCallback,
+  useContext,
+} from 'react';
 import { useLocale } from 'react-aria-components';
 import { useBlockContextMenu } from './block-context-menu.tsx';
 import { ChecklistCheckboxLayer } from './checklist-checkboxes.tsx';
@@ -8,7 +14,12 @@ import { cn } from './cn.ts';
 import { CodeBlockControls } from './code-controls.tsx';
 import { CodeBlockPreviews } from './code-previews.tsx';
 import { characterLimit } from './document-stats.ts';
-import type { EditorProps, ToolbarPosition } from './editor-config.ts';
+import {
+  type EditorCanvas,
+  type EditorProps,
+  resolveEditorCanvas,
+  type ToolbarPosition,
+} from './editor-config.ts';
 import { EditorContent } from './editor-content.tsx';
 import { EditorDirection } from './editor-direction.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
@@ -25,6 +36,7 @@ import { watchWritingHighlights } from './writing-highlights.ts';
 
 type EditorFrameProps = Pick<
   EditorProps,
+  | 'canvas'
   | 'className'
   | 'contentClassName'
   | 'children'
@@ -146,6 +158,70 @@ function toolbarVariantOf(
   return 'custom';
 }
 
+/**
+ * Plate under translucent toolbar and status fills. It stays on surface
+ * tokens so those bars do not pick up the writing-area color.
+ */
+const editorChromeClass = 'bg-surface text-surface-foreground';
+
+const canvasToneClass = {
+  background: 'bg-background text-foreground',
+  surface: 'bg-surface text-surface-foreground',
+  transparent: 'bg-transparent text-foreground',
+} as const satisfies Record<EditorCanvas, string>;
+
+function ChromePlate({
+  children,
+  className,
+  ...rest
+}: ComponentPropsWithoutRef<'div'>) {
+  return (
+    <div
+      {...rest}
+      className={cn('min-w-0 shrink-0', editorChromeClass, className)}
+    >
+      {children}
+    </div>
+  );
+}
+
+function frameClass(
+  compact: boolean,
+  codeBlockWrap: boolean,
+  className: string | undefined
+) {
+  return cn(
+    'flex min-w-0 flex-col overflow-hidden border border-separator',
+    compact ? 'rounded-lg shadow-none' : 'rounded-xl shadow-surface',
+    !codeBlockWrap &&
+      '[&_.heroui-code-block]:whitespace-pre! [&_.heroui-code-block]:[overflow-wrap:normal]!',
+    className
+  );
+}
+
+function CanvasRegion({
+  canvas,
+  ...props
+}: EditorFrameProps & { canvas: EditorCanvas }) {
+  return (
+    <div
+      data-editor-canvas={canvas}
+      className={cn(
+        'flex min-h-0 min-w-0 flex-1 flex-col',
+        canvasToneClass[canvas]
+      )}
+    >
+      {props.loadError ? (
+        <p className="px-5 py-6 text-sm text-danger" role="alert">
+          {props.loadError}
+        </p>
+      ) : (
+        <DocumentSurface {...props} />
+      )}
+    </div>
+  );
+}
+
 export function EditorFrame(props: EditorFrameProps) {
   const { toolbar, readOnly, loadError, statusBar, maxLength } = props;
   const position = props.toolbarPosition ?? 'top';
@@ -153,6 +229,7 @@ export function EditorFrame(props: EditorFrameProps) {
   const codeBlockWrap = props.codeBlockWrap ?? true;
   const { locale, direction } = useLocale();
   const compact = toolbar === 'compact';
+  const canvas = resolveEditorCanvas(props.canvas);
   const showToolbar = !loadError && !readOnly && Boolean(toolbar);
   const toolbarNode = showToolbar ? (
     <ToolbarSlot toolbar={toolbar} position={position} />
@@ -162,33 +239,27 @@ export function EditorFrame(props: EditorFrameProps) {
       <div
         lang={locale}
         dir={direction}
-        className={cn(
-          'flex min-w-0 flex-col overflow-hidden border border-separator bg-surface text-surface-foreground',
-          compact ? 'rounded-lg shadow-none' : 'rounded-xl shadow-surface',
-          !codeBlockWrap &&
-            '[&_.heroui-code-block]:whitespace-pre! [&_.heroui-code-block]:[overflow-wrap:normal]!',
-          props.className
-        )}
+        className={frameClass(compact, codeBlockWrap, props.className)}
         data-editor-frame=""
         data-toolbar-position={position}
         data-toolbar-variant={toolbarVariantOf(toolbar, showToolbar)}
         data-code-block-wrap={codeBlockWrap ? 'true' : 'false'}
         data-readonly={readOnly || loadError ? 'true' : undefined}
       >
-        {!loadError && !showToolbar ? <FindReplace /> : null}
+        {!loadError && !showToolbar ? (
+          <ChromePlate>
+            <FindReplace />
+          </ChromePlate>
+        ) : null}
         {position === 'top' ? toolbarNode : null}
-        {loadError ? (
-          <p className="px-5 py-6 text-sm text-danger" role="alert">
-            {loadError}
-          </p>
-        ) : (
-          <DocumentSurface {...props} />
-        )}
+        <CanvasRegion {...props} canvas={canvas} />
         {position === 'bottom' ? toolbarNode : null}
         {(statusBar || limit !== undefined) && !loadError ? (
-          <EditorStatusBar maxLength={limit} />
+          <ChromePlate>
+            <EditorStatusBar maxLength={limit} />
+          </ChromePlate>
         ) : null}
-        {props.children}
+        {props.children ? <ChromePlate>{props.children}</ChromePlate> : null}
       </div>
     </CompactSurfaceProvider>
   );
@@ -202,14 +273,14 @@ function ToolbarSlot({
   position: ToolbarPosition;
 }) {
   return (
-    <div data-toolbar-slot="" className="min-w-0 shrink-0">
+    <ChromePlate data-toolbar-slot="">
       <ToolbarLayoutProvider
         variant={toolbar === 'compact' ? 'compact' : 'full'}
         position={position}
       >
         <ToolbarBody toolbar={toolbar} position={position} />
       </ToolbarLayoutProvider>
-    </div>
+    </ChromePlate>
   );
 }
 

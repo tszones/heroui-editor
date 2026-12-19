@@ -17,6 +17,25 @@ export type ToolbarPosition = (typeof toolbarPositions)[number];
 /** `full` is the built-in toolbar. `compact` is the short one. */
 export type ToolbarVariant = 'full' | 'compact';
 
+/**
+ * Fill for the writing area only. Chrome (toolbar, status bar, borders, code,
+ * tables, menus) keeps its own tokens.
+ *
+ * `background` follows `--background` and `--foreground`, so a palette change
+ * or a `--background` override shows up in the document.
+ * `surface` is the card fill. `transparent` paints nothing and keeps
+ * foreground text so the parent page shows through.
+ */
+export const editorCanvases = ['background', 'surface', 'transparent'] as const;
+export type EditorCanvas = (typeof editorCanvases)[number];
+
+/** Unknown values use the theme background so a bad host value stays readable. */
+export function resolveEditorCanvas(
+  value: EditorCanvas | undefined
+): EditorCanvas {
+  return value === 'surface' || value === 'transparent' ? value : 'background';
+}
+
 /** True when the host passed its own image node instead of the built-in one. */
 export function hostSuppliesImage(
   nodes: ReadonlyArray<Klass<LexicalNode> | LexicalNodeReplacement> | undefined
@@ -42,6 +61,12 @@ export interface EditorChangeDetails {
 export interface EditorProps {
   className?: string;
   contentClassName?: string;
+  /**
+   * Writing-area fill. Defaults to the theme background so the document
+   * follows `--background`. Use `surface` for a card, or `transparent` to
+   * show the parent through the canvas.
+   */
+  canvas?: EditorCanvas;
   /**
    * Use the default toolbar, a short built-in toolbar, hide it, or render
    * your controls inside the composer.

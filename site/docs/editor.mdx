@@ -13,6 +13,7 @@ Open the [Playground](/playground?preset=full) to toggle the real props live and
 | --- | --- | --- | --- |
 | `className` | `string` | — | Classes on the outer frame |
 | `contentClassName` | `string` | — | Classes on the editable surface |
+| `canvas` | `'background' \| 'surface' \| 'transparent'` | `background` | Writing-area fill. `background` follows the theme background and foreground. `surface` is the card. `transparent` paints no fill |
 | `toolbar` | `boolean \| 'compact' \| ReactElement` | `true` | Show the default toolbar, a short built-in toolbar, hide it, or pass a custom element |
 | `toolbarPosition` | `'top' \| 'bottom'` | `'top'` | Place the built-in or custom toolbar above or below the document |
 | `slashMenu` | `boolean` | `true` | Enable the slash insert menu |
@@ -54,6 +55,21 @@ Open the [Playground](/playground?preset=full) to toggle the real props live and
 When several editors appear on one page, wrap each one in `EditorLabelProvider` or pass
 `ariaLabel` so screen readers can tell the editing surfaces apart. Explicit `ariaLabel`
 props take precedence over the provider.
+
+## Canvas
+
+The writing area follows the active theme background. The toolbar, status bar, borders,
+code blocks, tables, and menus do not.
+
+```tsx
+<Editor ariaLabel="Document" className="h-56" />
+<Editor canvas="surface" ariaLabel="Card" className="h-56" />
+<Editor canvas="transparent" ariaLabel="Inline" className="h-56" />
+```
+
+`background` is the default, so a palette change or a `--background` override shows up
+in the document. `surface` paints the card tokens. `transparent` leaves the parent
+visible and keeps foreground text.
 
 ## Writing tools
 
