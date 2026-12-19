@@ -9,7 +9,50 @@ import {
   type LexicalEditor,
   type SerializedEditorState,
 } from 'heroui-editor/runtime';
-import { useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
+
+const templateActions = {
+  en: {
+    editBrief: 'Edit brief',
+    cancel: 'Cancel',
+    saveChanges: 'Save changes',
+  },
+  'zh-CN': {
+    editBrief: '编辑简报',
+    cancel: '取消',
+    saveChanges: '保存更改',
+  },
+} as const;
+
+function subscribeTemplateLocale(onStoreChange: () => void) {
+  if (
+    typeof document === 'undefined' ||
+    typeof MutationObserver === 'undefined'
+  )
+    return () => {};
+  const observer = new MutationObserver(onStoreChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['lang'],
+  });
+  return () => observer.disconnect();
+}
+
+function templateLocale() {
+  const lang =
+    typeof document === 'undefined' ? '' : document.documentElement.lang;
+  return lang.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';
+}
+
+function useTemplateActions() {
+  return templateActions[
+    useSyncExternalStore(
+      subscribeTemplateLocale,
+      templateLocale,
+      templateLocale
+    )
+  ];
+}
 
 function $seed() {
   $getRoot()
@@ -23,6 +66,16 @@ function $seed() {
     );
 }
 
+function saveBrief(
+  draft: LexicalEditor | null,
+  onSave: (state: SerializedEditorState) => void,
+  close: () => void
+) {
+  if (!draft) return;
+  onSave(draft.getEditorState().toJSON());
+  close();
+}
+
 function BriefDrawer({
   saved,
   onSave,
@@ -30,18 +83,15 @@ function BriefDrawer({
   saved?: SerializedEditorState;
   onSave: (state: SerializedEditorState) => void;
 }) {
+  const actions = useTemplateActions();
   const [open, setOpen] = useState(false);
   const draft = useRef<LexicalEditor | null>(null);
-  function save() {
-    if (!draft.current) return;
-    onSave(draft.current.getEditorState().toJSON());
-    setOpen(false);
-  }
+  const save = () => saveBrief(draft.current, onSave, () => setOpen(false));
 
   return (
     <Drawer isOpen={open} onOpenChange={setOpen}>
       <Button size="sm" variant="secondary">
-        Edit brief
+        {actions.editBrief}
       </Button>
       <Drawer.Backdrop>
         <Drawer.Content placement="right">
@@ -63,9 +113,9 @@ function BriefDrawer({
             </Drawer.Body>
             <Drawer.Footer>
               <Button variant="ghost" onPress={() => setOpen(false)}>
-                Cancel
+                {actions.cancel}
               </Button>
-              <Button onPress={save}>Save changes</Button>
+              <Button onPress={save}>{actions.saveChanges}</Button>
             </Drawer.Footer>
           </Drawer.Dialog>
         </Drawer.Content>

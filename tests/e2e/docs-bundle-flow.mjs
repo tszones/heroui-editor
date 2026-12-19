@@ -155,7 +155,7 @@ async function assertTemplateSidebar(page, slug, notice) {
         .locator(`.docs-templates-links a[href$="/blocks/${slug}"]`)
         .getAttribute('aria-label')
     )?.includes(notice),
-    'Pro preview aria explains that sales have not opened'
+    'Pro preview aria labels the Blocks Pro preview'
   );
 }
 
@@ -184,14 +184,14 @@ async function verifyTemplateBoundary() {
     .boundingBox();
   const sidebarBefore = await page.locator('.docs-sidebar').boundingBox();
   const proseBefore = await page.locator('.docs-prose').boundingBox();
-  await assertTemplateSidebar(page, 'flashcards', 'not yet on sale');
+  await assertTemplateSidebar(page, 'flashcards', 'Blocks Pro preview');
   assert(
     !requests.some((url) => url.includes('search-dialog-')),
     'template shell keeps search lazy'
   );
   await page.screenshot({ path: join(output, 'template-pending.png') });
   await page.locator('.docs-body-loading').waitFor({ state: 'detached' });
-  await page.getByText('Sales have not opened yet.').first().waitFor();
+  await page.getByText('Buy Blocks Pro').first().waitFor();
   const titleAfter = await page
     .locator('.docs-article > section h1')
     .first()
@@ -224,7 +224,7 @@ async function verifyTemplateBoundary() {
     (await page.locator('.docs-sidebar').innerText()).includes('模板'),
     'Chinese templates group'
   );
-  await assertTemplateSidebar(page, 'workspace', '尚未开售');
+  await assertTemplateSidebar(page, 'workspace', 'Blocks Pro 预览');
   assert(errors.length === 0, 'no uncaught errors on templates');
   results.push({
     test: 'template-boundary',

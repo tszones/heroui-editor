@@ -30,9 +30,9 @@ export const pages = {
   templates: {
     title: 'Templates',
     description:
-      'Copy a free React component or try a preview of a planned Pro workflow.',
+      'Copy a free React component or try a preview of a Blocks Pro workflow.',
     metaDescription:
-      'Free editor templates and previews of planned Blocks Pro workflows.',
+      'Free editor templates and public previews of Blocks Pro workflows.',
     pageTitle: '{title} | Templates | HeroUI Editor',
     freeSource: 'Free source',
     proPreviews: 'Pro previews',
@@ -42,7 +42,7 @@ export const pages = {
       'With the [core package](/docs/installation) installed, add this file from the [source registry](/docs/source-registry).',
     seePricing: 'See pricing',
     openPlayground: 'Open in Playground',
-    tryOtherPro: 'Try the other Pro preview',
+    tryOtherPro: 'Try another Pro preview',
   },
   pricing: {
     pageTitle: 'Pricing | HeroUI Editor',
@@ -50,7 +50,7 @@ export const pages = {
     description:
       'Start with the free editor. Blocks Pro adds complete workflows you can adapt to your app.',
     metaDescription:
-      'The MIT editor core is free. Blocks Pro is $29 one-time per developer and preview only; sales have not opened.',
+      'The MIT editor core is free. Blocks Pro is $29 one-time per developer with both workflow source packs, guides and tests.',
     core: {
       name: 'Editor core',
       price: 'Free',
@@ -60,11 +60,11 @@ export const pages = {
     pro: {
       name: 'Blocks Pro',
       priceNote: 'one-time payment per developer',
-      body: 'Source code, integration guides and tests for both workflows, with 12 months of updates. Preview only. Sales haven’t opened yet.',
+      body: 'Source code, integration guides and tests for both workflows, with 12 months of updates.',
       cta: 'Try a Pro preview',
     },
     license: {
-      title: 'Proposed license for Blocks Pro',
+      title: 'Blocks Pro license',
       whoPays: 'Who pays',
       whoPaysBody:
         'One license per developer with source access. No fees per document or end user.',

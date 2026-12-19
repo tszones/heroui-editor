@@ -89,7 +89,7 @@ export const home = {
   },
   pricingBoundary: {
     title: 'Open source core, optional Blocks Pro.',
-    body: 'The core editor is free to use under MIT. The optional Blocks Pro source pack is still a preview and has not opened for sale.',
+    body: 'The core editor is free to use under MIT. Blocks Pro adds the complete workflow source, guides and tests for $29 once per developer.',
     coreName: 'Editor core',
     free: 'Free',
     coreBody:
@@ -98,7 +98,7 @@ export const home = {
     proPrice: '$29',
     proPriceNote: 'one-time payment per developer',
     proBody:
-      'Source code, integration guides and tests for both workflows, with 12 months of updates. Preview only; sales have not opened yet.',
+      'Source code, integration guides and tests for both workflows, with 12 months of updates.',
     linkLabel: 'See pricing and availability',
   },
   faq: {
@@ -128,7 +128,7 @@ export const home = {
       {
         question: 'Can I use it commercially, and what does Blocks Pro add?',
         answer:
-          'The MIT core can be used in commercial apps. Blocks Pro is a planned one-time $29 license per developer for additional workflow source, integration guides and tests, with 12 months of updates. It is preview only; sales have not opened. See [pricing](/pricing).',
+          'The MIT core can be used in commercial apps. Blocks Pro is a one-time $29 license per developer for additional workflow source, integration guides and tests, with 12 months of updates. See [pricing](/pricing).',
       },
     ],
   },

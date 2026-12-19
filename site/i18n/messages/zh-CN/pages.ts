@@ -29,8 +29,8 @@ export const pages = {
   },
   templates: {
     title: '模板',
-    description: '复制免费的 React 组件，或试用计划中的 Pro 工作流预览。',
-    metaDescription: '免费的编辑器模板，以及计划中的 Blocks Pro 工作流预览。',
+    description: '复制免费的 React 组件，或试用 Blocks Pro 工作流预览。',
+    metaDescription: '免费的编辑器模板，以及 Blocks Pro 工作流公开预览。',
     pageTitle: '{title} | 模板 | HeroUI Editor',
     freeSource: '免费源码',
     proPreviews: 'Pro 预览',
@@ -48,7 +48,7 @@ export const pages = {
     description:
       '从免费编辑器开始。Blocks Pro 提供整套工作流，可按需调整到你的应用中。',
     metaDescription:
-      'MIT 许可的编辑器核心免费使用。Blocks Pro 每位开发者一次性 $29，目前仅预览，尚未开放售卖。',
+      'MIT 许可的编辑器核心免费使用。Blocks Pro 每位开发者一次性 $29，含两套工作流源码、集成指南和测试。',
     core: {
       name: '编辑器核心',
       price: '免费',
@@ -58,11 +58,11 @@ export const pages = {
     pro: {
       name: 'Blocks Pro',
       priceNote: '每位开发者一次性买断',
-      body: '包含两套工作流的源码、集成指南和测试，以及 12 个月更新。目前仅预览，尚未开放售卖。',
+      body: '包含两套工作流的源码、集成指南和测试，以及 12 个月更新。',
       cta: '试用 Pro 预览',
     },
     license: {
-      title: 'Blocks Pro 拟定许可',
+      title: 'Blocks Pro 许可',
       whoPays: '谁需要付费',
       whoPaysBody: '每位可访问源码的开发者一份许可。不按文档或最终用户收费。',
       commercialUse: '商业使用',

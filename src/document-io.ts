@@ -8,6 +8,7 @@ import { $getRoot, type LexicalEditor } from 'lexical';
 import {
   type PendingExportMode,
   projectedInlineState,
+  projectedMarkdownState,
 } from './export-projection.ts';
 import { $sanitizeLinks } from './link-url.ts';
 import { markdownTransformers } from './markdown-transformers.ts';
@@ -22,7 +23,7 @@ export function exportMarkdown(
   editor: LexicalEditor,
   options?: ExportOptions
 ): string {
-  const projected = projectedInlineState(editor, options?.pending ?? 'final');
+  const projected = projectedMarkdownState(editor, options?.pending ?? 'final');
   if (projected)
     return projected.read(
       () => $convertToMarkdownString(markdownTransformers),

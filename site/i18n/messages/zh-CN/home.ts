@@ -88,7 +88,7 @@ export const home = {
   },
   pricingBoundary: {
     title: '开源核心，可选 Blocks Pro。',
-    body: '核心编辑器采用 MIT 许可，可免费使用。可选的 Blocks Pro 源码包目前仍是预览，尚未开放售卖。',
+    body: '核心编辑器采用 MIT 许可，可免费使用。Blocks Pro 每位开发者一次性 $29，包含完整工作流源码、集成指南和测试。',
     coreName: '编辑器核心',
     free: '免费',
     coreBody:
@@ -96,8 +96,7 @@ export const home = {
     proName: 'Blocks Pro',
     proPrice: '$29',
     proPriceNote: '每位开发者一次性买断',
-    proBody:
-      '包含两套工作流的源码、集成指南和测试，以及 12 个月更新。目前仅预览，尚未开放售卖。',
+    proBody: '包含两套工作流的源码、集成指南和测试，以及 12 个月更新。',
     linkLabel: '查看定价与开放情况',
   },
   faq: {
@@ -127,7 +126,7 @@ export const home = {
       {
         question: '可以商用吗？Blocks Pro 多了什么？',
         answer:
-          'MIT 许可的核心包可以用于商业应用。Blocks Pro 计划以每位开发者一次性 $29 的价格提供额外的工作流源码、集成指南和测试，并包含 12 个月更新。目前仅预览，尚未开放售卖。详见[定价](/pricing)。',
+          'MIT 许可的核心包可以用于商业应用。Blocks Pro 以每位开发者一次性 $29 的价格提供额外的工作流源码、集成指南和测试，并包含 12 个月更新。详见[定价](/pricing)。',
       },
     ],
   },

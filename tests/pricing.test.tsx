@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
+import { messages } from '../site/i18n/messages/index.ts';
+import { SiteI18nProvider } from '../site/i18n/provider.tsx';
 import { freeBlocks, proPreviews } from '../site/lib/block-catalog.ts';
 import { PricingPage } from '../site/pages/pricing.tsx';
 
@@ -9,6 +11,16 @@ function renderPricing() {
     <Router ssrPath="/pricing">
       <PricingPage />
     </Router>
+  );
+}
+
+function renderZhPricing() {
+  return renderToStaticMarkup(
+    <SiteI18nProvider locale="zh-CN" path="/pricing">
+      <Router base="/zh-CN" ssrPath="/pricing">
+        <PricingPage />
+      </Router>
+    </SiteI18nProvider>
   );
 }
 
@@ -35,15 +47,21 @@ test('Core stays free and Blocks Pro costs $29 once per developer', () => {
   expect(pro).toContain('12 months of updates');
   expect(pro.match(/\$\d+/g)).toEqual(['$29']);
   expect(pro).toContain('one-time payment per developer');
+  expect(pro).toContain('Source code, integration guides and tests');
   expect(html).toContain('No automatic renewal');
   expect(html).toContain('Complete result example');
-  expect(html).toContain('Sales have not opened yet');
+  expect(html).not.toContain('Sales have not opened');
+  expect(html).not.toContain('Preview only');
 });
 
-test('previews have no purchase or download action', () => {
+test('pricing and Pro preview details expose purchase entry and preview links', () => {
   const html = renderPricing();
-  expect(html).toContain('Preview only');
-  expect(html).not.toMatch(/<form|<button| download=/);
+  expect(
+    html.match(/<button[^>]*>.*?Buy Blocks Pro.*?<\/button>/g)
+  ).toHaveLength(2);
+  expect(html).toContain('href="/blocks/flashcards"');
+  expect(html).toContain('Try a Pro preview');
+  expect(html).not.toMatch(/<form|<button[^>]*>.*?download=/);
   const destinations = Array.from(
     html.matchAll(/href="([^"]+)"/g),
     (match) => match[1]
@@ -52,4 +70,15 @@ test('previews have no purchase or download action', () => {
     expect(href).toMatch(
       /^(?:\/(?:docs\/source-registry$|blocks\/)|https:\/\/github\.com\/tszones\/heroui-editor\/(?:issues|releases))/
     );
+  expect(messages['zh-CN'].checkout.notReady).toBe('暂时还没上线');
+});
+
+test('Chinese pricing uses localized purchase copy without preview-only claims', () => {
+  const zh = renderZhPricing();
+  expect(zh).toContain('购买 Blocks Pro');
+  expect(zh).toContain('每位开发者一次性买断');
+  expect(zh).toContain('href="/zh-CN/blocks/flashcards"');
+  expect(zh).toContain('试用 Pro 预览');
+  expect(zh).not.toContain('尚未开放售卖');
+  expect(zh).not.toContain('仅预览');
 });

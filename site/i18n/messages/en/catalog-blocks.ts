@@ -23,6 +23,12 @@ export const blockMeta = {
       'Switch between focused writing and a full toolbar without losing your edits.',
     planned: 'Draft recovery, save conflict handling and version restore.',
   },
+  'email-editor': {
+    title: 'Email template editor',
+    description:
+      'Edit the subject, preheader and body with variables, preview the email-safe layout, then export HTML or plain text.',
+    planned: 'Saved templates, brand presets and sending provider hooks.',
+  },
 };
 
 export const registryMeta = {

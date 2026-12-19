@@ -89,6 +89,14 @@ async function verifySeoDirect(page) {
   );
   assert(head.robots === 'noindex', 'zh purchases redirect noindex');
 
+  await page.goto(base + '/zh-CN/admin', { waitUntil: 'domcontentloaded' });
+  await page.waitForURL((url) => url.pathname === '/zh-CN/login');
+  assert(
+    new URL(page.url()).searchParams.get('next') === '/zh-CN/admin',
+    'zh admin redirect keeps localized next'
+  );
+  await page.getByRole('heading', { name: '登录', level: 1 }).waitFor();
+
   // Simulated invalid sign-in surfaces translated error copy.
   await page.goto(base + '/zh-CN/login', { waitUntil: 'domcontentloaded' });
   await page.getByLabel('邮箱').fill('not-a-user@example.com');

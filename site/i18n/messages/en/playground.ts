@@ -195,7 +195,7 @@ export const playground = {
       capability: 'Collaboration, chat and provider AI',
       status: 'unavailable',
       detail:
-        'Real-time collaboration, chat sessions and provider-backed AI are outside this build. Pro templates are previews and not on sale.',
+        'Real-time collaboration, chat sessions and provider-backed AI are outside this build. Pro templates are public previews.',
     },
   ],
 };

@@ -1,3 +1,4 @@
+import { Toast } from '@heroui/react';
 import { lazy, Suspense } from 'react';
 import { I18nProvider } from 'react-aria-components';
 import { Redirect, Route, Router, Switch, useLocation } from 'wouter';
@@ -8,6 +9,7 @@ import { EditorMessagesProvider } from '../src/editor-messages.tsx';
 import { LoadingIcon } from './components/loading-icon.tsx';
 import { SiteFooter } from './components/site-footer.tsx';
 import { SiteHeader } from './components/site-header.tsx';
+import { UmamiAnalytics } from './components/umami-analytics.tsx';
 import {
   defaultLocale,
   localeBase,
@@ -67,6 +69,11 @@ const PurchasesPage = lazy(() =>
     default: module.PurchasesPage,
   }))
 );
+const AdminPage = lazy(() =>
+  import('./pages/admin.tsx').then((module) => ({
+    default: module.AdminPage,
+  }))
+);
 const ThemesPage = lazy(() =>
   import('./pages/themes.tsx').then((module) => ({
     default: module.ThemesPage,
@@ -119,6 +126,7 @@ function AppShell() {
             <Route path="/login" component={LoginPage} />
             <Route path="/register" component={RegisterPage} />
             <Route path="/purchases" component={PurchasesPage} />
+            <Route path="/admin" component={AdminPage} />
             <Route path="/examples">
               <Redirect to={`/examples/${defaultExampleId}`} replace />
             </Route>
@@ -157,14 +165,18 @@ export function App() {
     return <Redirect to={localizePath(stored, path) + suffix} replace />;
   }
   return (
-    <I18nProvider locale={locale}>
-      <SiteI18nProvider locale={locale} path={path}>
-        <EditorMessagesProvider messages={editorMessagesFor(locale)}>
-          <Router base={localeBase(locale)}>
-            <AppShell />
-          </Router>
-        </EditorMessagesProvider>
-      </SiteI18nProvider>
-    </I18nProvider>
+    <>
+      <UmamiAnalytics />
+      <I18nProvider locale={locale}>
+        <SiteI18nProvider locale={locale} path={path}>
+          <EditorMessagesProvider messages={editorMessagesFor(locale)}>
+            <Toast.Provider placement="bottom" />
+            <Router base={localeBase(locale)}>
+              <AppShell />
+            </Router>
+          </EditorMessagesProvider>
+        </SiteI18nProvider>
+      </I18nProvider>
+    </>
   );
 }

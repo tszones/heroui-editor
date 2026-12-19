@@ -18,10 +18,7 @@ import {
   setActiveComment,
   subscribeActiveComment,
 } from './comment-ui.ts';
-import {
-  defaultEditorMessages,
-  type EditorMessages,
-} from './editor-messages.tsx';
+import { type EditorMessages, useEditorMessages } from './editor-messages.tsx';
 
 const snapshots = new WeakMap<EditorState, CommentThread[]>();
 const emptyThreads: CommentThread[] = [];
@@ -112,7 +109,7 @@ export function CommentsPanel({
   labels?: Partial<EditorMessages['comments']>;
   className?: string;
 }) {
-  const labels = { ...defaultEditorMessages.comments, ...overrides };
+  const labels = { ...useEditorMessages().comments, ...overrides };
   const listId = useId();
   const [collapsed, setCollapsed] = useState(false);
   const threads = useCommentThreads(editor);

@@ -21,7 +21,7 @@
 
 ## 设计约束 \{#design-constraints}
 
-- **只依赖开源软件。** `@heroui/react` 和 `@heroui/styles` 采用 Apache-2.0 许可。编辑器不会依赖需要授权码的包，任何人都可以直接安装使用。
+- **只依赖开源软件。** `@heroui/react` 和 `@heroui/styles` 采用 Apache-2.0 许可。编辑器不依赖需要授权码的包。核心包目前尚未发布，可先看 [Playground](/playground?preset=full)、[源码注册表](/docs/source-registry) 和公开[示例](/examples)。
 - **没有私有 UI 套件。** 组件来自 HeroUI，而不是某个外观相似但来源不明的内部库。缺少控件时就在本项目里实现，并展示在文档中。
 - **用扩展承载文档行为。** 节点、输入规则和键盘行为都放在 `herouiEditorExtension` 中，React 组件只负责提供编辑控件。
 - **只记录可见状态。** 文档描述的是当前已经可用的功能。计划中的工作放在[路线图](/docs/roadmap)里，并明确标注为计划。
@@ -31,7 +31,7 @@
 支持标题、列表、引用、带语法高亮的代码块、分隔线、[表格](/docs/blocks#tables)和[图片](/docs/blocks#images)。输入 `/` 可以插入块，选中文字即可设置格式。按 Command/Control+F 可以在不离开文档的情况下查找和替换。编辑器还支持历史记录、字数与字符统计、Markdown 快捷输入，以及 Markdown 和 HTML 的导入导出。
 
 <Callout>
-  试试[写作工具](/docs/editor#writing-tools)里的提及与补全，或者启用[媒体预览](/docs/blocks#media-previews)来预览受支持的链接。评论与协作编辑请见[路线图](/docs/roadmap)。
+  试试[写作工具](/docs/editor#writing-tools)里的提及与补全，或者启用[媒体预览](/docs/blocks#media-previews)来预览受支持的链接。锚定式审阅见[评论](/docs/comments)。协作编辑仍在[路线图](/docs/roadmap)。
 </Callout>
 
 ## 整体结构 \{#how-it-is-put-together}

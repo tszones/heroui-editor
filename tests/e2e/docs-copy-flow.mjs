@@ -20,16 +20,23 @@ function pageTrigger(page) {
 async function checkMenuContent(page, menu, baseUrl) {
   for (const text of [
     'Copy page',
-    'Copy as Markdown for LLMs',
     'View as Markdown',
-    'Open the raw Markdown page',
     'Open in ChatGPT',
     'Open in Claude',
-    'Ask questions about this page',
   ]) {
     assert(
       (await menu.innerText()).includes(text),
       'page actions menu shows ' + text
+    );
+  }
+  for (const text of [
+    'Copy as Markdown for LLMs',
+    'Open the raw Markdown page',
+    'Ask questions about this page',
+  ]) {
+    assert(
+      !(await menu.innerText()).includes(text),
+      'page actions menu omits repeated explanation ' + text
     );
   }
   const menuText = await menu.innerText();

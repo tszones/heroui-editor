@@ -1,13 +1,14 @@
 /*! @license HeroUI documentation portions: Copyright 2025 NextUI Inc.
  * Apache-2.0; modified for HeroUI Editor. See ../../../THIRD_PARTY_NOTICES.md.
  */
+import { LayoutTemplate, SquarePen } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 
 import { useI18n } from '../../i18n/provider.tsx';
-import type { DocPage } from '../../lib/doc-pages.ts';
 import { type DocSearchResult, searchDocs } from '../../lib/doc-search.ts';
-import { docSearchIndexFor } from '../../lib/search-index.ts';
+import { siteSearchIndexFor } from '../../lib/search-index.ts';
 import { navigateToDocSearchResult } from '../../lib/search-navigation.ts';
+import type { SiteSearchPage } from '../../lib/site-search.ts';
 import { DocsSearchInput } from './search-field.tsx';
 
 export function DocsSearchDialog({
@@ -21,7 +22,7 @@ export function DocsSearchDialog({
 }) {
   const { locale } = useI18n();
   const [, navigate] = useLocation();
-  const matches = searchDocs(docSearchIndexFor(locale), query);
+  const matches = searchDocs(siteSearchIndexFor(locale), query);
   const close = () => {
     onClose();
   };
@@ -51,7 +52,7 @@ function SearchResults({
   query,
   onNavigate,
 }: {
-  matches: DocSearchResult<DocPage>[];
+  matches: DocSearchResult<SiteSearchPage>[];
   query: string;
   onNavigate: (href: string) => void;
 }) {
@@ -59,23 +60,34 @@ function SearchResults({
   return (
     <>
       <nav aria-label={t.search.resultsLabel} className="docs-search-results">
-        {matches.map((page) => (
-          <Link
-            key={page.slug}
-            href={page.href}
-            className="docs-search-result"
-            onClick={(event) => {
-              event.preventDefault();
-              onNavigate(page.href);
-            }}
-          >
-            <page.icon className="size-4" aria-hidden="true" />
-            <div>
-              <strong>{page.title}</strong>
-              <p>{page.sectionTitle ?? page.description}</p>
-            </div>
-          </Link>
-        ))}
+        {matches.map((page) => {
+          const Icon =
+            page.icon ??
+            (page.kind === 'templates' ? LayoutTemplate : SquarePen);
+          return (
+            <Link
+              key={page.href}
+              href={page.href}
+              className="docs-search-result"
+              data-kind={page.kind}
+              onClick={(event) => {
+                event.preventDefault();
+                onNavigate(page.href);
+              }}
+            >
+              <Icon className="size-4" aria-hidden="true" />
+              <div>
+                <span className="docs-search-heading">
+                  <strong>{page.title}</strong>
+                  <span className="docs-search-kind">
+                    {t.search.kinds[page.kind]}
+                  </span>
+                </span>
+                <p>{page.sectionTitle ?? page.description}</p>
+              </div>
+            </Link>
+          );
+        })}
         {matches.length === 0 ? (
           <p className="docs-search-empty">
             {t.search.empty.replace('{query}', query)}

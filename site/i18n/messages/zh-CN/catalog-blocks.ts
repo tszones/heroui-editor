@@ -17,6 +17,12 @@ export const blockMeta = {
     description: '在专注写作和完整工具栏之间切换，不丢失编辑内容。',
     planned: '草稿恢复、保存冲突处理和版本还原。',
   },
+  'email-editor': {
+    title: '邮件模板编辑器',
+    description:
+      '编辑邮件主题、预抬头和正文，支持变量与实时预览，并可导出 HTML 或纯文本。',
+    planned: '保存模板、品牌预设和发送服务接入。',
+  },
 };
 
 export const registryMeta = {

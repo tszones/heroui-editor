@@ -102,10 +102,16 @@ test('feedback has English and Chinese static-asset fallbacks for direct navigat
   expect(redirects).toContain('/zh-CN/feedback / 200');
 });
 
+test('admin has English and Chinese static-asset fallbacks for direct navigation', () => {
+  const redirects = agentFiles(siteOrigin()).get('/_redirects');
+  expect(redirects).toContain('/admin / 200');
+  expect(redirects).toContain('/zh-CN/admin / 200');
+});
+
 test('sitemap excludes private account pages', () => {
   const files = agentFiles(siteOrigin());
   const sitemap = files.get('/sitemap.xml') ?? '';
-  for (const route of ['/login', '/register', '/purchases']) {
+  for (const route of ['/login', '/register', '/purchases', '/admin']) {
     expect(browserRoutes).not.toContain(route);
     expect(sitemap).not.toContain(route);
   }

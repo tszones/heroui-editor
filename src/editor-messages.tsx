@@ -17,6 +17,7 @@ import {
   moreFormats,
   outline,
   slash,
+  slashHints,
   table,
   writing,
 } from './editor-message-defaults.ts';
@@ -40,6 +41,7 @@ export interface EditorMessages {
   blocks: Record<BlockType, string>;
   alignments: Record<BlockAlignment, string>;
   slash: Record<string, string>;
+  slashHints: Record<string, string>;
   formats: Record<InlineFormat, string>;
   link: {
     placeholder: string;
@@ -86,6 +88,7 @@ export type EditorMessagesOverride = {
   blocks?: Partial<EditorMessages['blocks']>;
   alignments?: Partial<EditorMessages['alignments']>;
   slash?: Record<string, string>;
+  slashHints?: Record<string, string>;
   formats?: Partial<EditorMessages['formats']>;
   link?: Partial<EditorMessages['link']>;
   commands?: Partial<EditorMessages['commands']>;
@@ -105,6 +108,7 @@ export const defaultEditorMessages: EditorMessages = {
   blocks,
   alignments,
   slash,
+  slashHints,
   formats,
   link,
   commands,
@@ -133,6 +137,10 @@ export function resolveEditorMessages(
     diff: { ...defaultEditorMessages.diff, ...override.diff },
     alignments: { ...defaultEditorMessages.alignments, ...override.alignments },
     slash: { ...defaultEditorMessages.slash, ...override.slash },
+    slashHints: {
+      ...defaultEditorMessages.slashHints,
+      ...override.slashHints,
+    },
     formats: { ...defaultEditorMessages.formats, ...override.formats },
     link: { ...defaultEditorMessages.link, ...override.link },
     commands: { ...defaultEditorMessages.commands, ...override.commands },

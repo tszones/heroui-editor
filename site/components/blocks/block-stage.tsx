@@ -10,6 +10,7 @@ import { CommandLine } from '../command-line.tsx';
 import { ExamplePreview } from '../docs/example-preview.tsx';
 import { Preview } from '../docs/preview.tsx';
 import { InlineText } from '../inline-text.tsx';
+import { EmailEditorPreview } from './email-editor-preview.tsx';
 import { FlashcardPreview } from './flashcard-preview.tsx';
 import { ProOfferDetails } from './pro-offer.tsx';
 import { WorkspacePreview } from './workspace-preview.tsx';
@@ -17,6 +18,7 @@ import { WorkspacePreview } from './workspace-preview.tsx';
 const previews = {
   flashcards: FlashcardPreview,
   workspace: WorkspacePreview,
+  'email-editor': EmailEditorPreview,
 };
 
 export function BlockStage({ entry }: { entry: LocalizedBlockEntry }) {

@@ -57,12 +57,16 @@ async function builtSearchIndex() {
   const module = await import(
     `data:text/javascript;base64,${Buffer.from(chunk.code).toString('base64')}`
   );
-  return module.docSearchIndex as DocSearchEntry<DocPage>[];
+  return module as {
+    docSearchIndex: DocSearchEntry<DocPage>[];
+    siteSearchIndexFor: (locale: 'en' | 'zh-CN') => DocSearchEntry<DocPage>[];
+  };
 }
 
 describe('production documentation search', () => {
   test('initializes under the MDX plugin and finds feature sections', async () => {
-    const index = await builtSearchIndex();
+    const built = await builtSearchIndex();
+    const index = built.docSearchIndex;
     expect(index.map(({ page }) => page.slug)).toEqual(
       docCatalog.map(({ slug }) => slug)
     );
@@ -87,6 +91,29 @@ describe('production documentation search', () => {
       expect(tables.some((page) => page.slug === slug)).toBe(true);
     }
     expect(new Set(tables.map(({ slug }) => slug)).size).toBe(tables.length);
+
+    const examples = searchDocs(
+      built.siteSearchIndexFor('en'),
+      'right-to-left'
+    );
+    expect(
+      examples.some(
+        (hit) =>
+          hit.href === '/examples/right-to-left' &&
+          hit.title === 'Right-to-left writing'
+      )
+    ).toBe(true);
+    expect(
+      searchDocs(built.siteSearchIndexFor('en'), 'sheet').some(
+        (hit) => hit.href === '/blocks/sheet-editor'
+      )
+    ).toBe(true);
+    expect(
+      searchDocs(built.siteSearchIndexFor('zh-CN'), '侧边面板').some(
+        (hit) =>
+          hit.href === '/blocks/sheet-editor' && hit.title === '侧边面板编辑器'
+      )
+    ).toBe(true);
   });
 });
 

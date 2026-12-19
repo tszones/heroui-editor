@@ -32,18 +32,48 @@ export const blockPreviews = {
       '- [x] Mark the trailhead on the map',
     ].join('\n\n'),
   },
+  emailEditor: {
+    subjectLabel: 'Subject',
+    subjectPlaceholder: 'Write the email subject',
+    preheaderLabel: 'Preheader',
+    preheaderPlaceholder: 'Short preview shown after the subject',
+    bodyLabel: 'Body',
+    editorLabel: 'Email body',
+    bodyPlaceholder: 'Write the email body',
+    previewTitle: 'Email preview',
+    copyHtml: 'Copy HTML',
+    copyPlainText: 'Copy plain text',
+    copiedHtml: 'HTML copied',
+    copiedPlainText: 'Plain text copied',
+    copyFailed: 'Could not copy to clipboard. Try again.',
+    exportFailed: 'Export failed. Try again.',
+    invalid: 'Add a body and keep each field within its limit.',
+    purchaseRequired: 'Blocks Pro is required to export this email.',
+    variablesLabel:
+      'Preview values: {{name}} → Mina · {{product}} → HeroUI Editor',
+    seed: {
+      subject: '{{name}}, edit {{product}} email',
+      preheader: 'Preview and export email HTML.',
+      markdown: [
+        '# Product update for {{name}}',
+        'We shipped a **new email workflow** in {{product}}. Edit the subject, preheader and body, then check the live preview before exporting.',
+        '## What you can do',
+        '- Write with familiar Markdown blocks',
+        '- Preview the email-safe 600px layout',
+        '- Copy clean HTML or plain text',
+        '> Placeholders stay as {{name}} and {{product}} in exported files.',
+        'Read the [template guide](https://heroui-editor.tszones.com/docs/blocks) when you need a hand.',
+        'Thanks,\nThe {{product}} team',
+      ].join('\n\n'),
+    },
+  },
   proOffer: {
     availableToday: 'Available today in this preview',
     plannedFor: 'Planned for Blocks Pro',
     completeExample: 'Complete result example',
     plannedNote: '(planned)',
-    salesNotice:
-      'Sales have not opened yet. Follow release updates or ask a question on GitHub.',
     askOnIssues: 'Ask on GitHub issues',
     releaseUpdates: 'Release updates',
-    availabilityPrefix: 'Sales have not opened yet. Follow ',
-    availabilityMid: ' or ask about early access in ',
-    availabilitySuffix: '.',
     details: {
       flashcards: {
         today:
@@ -68,6 +98,18 @@ export const blockPreviews = {
         ],
         sampleNote:
           'Planned result: recover a draft and restore a saved version without losing edits.',
+      },
+      'email-editor': {
+        today:
+          'Edit the subject, preheader and body with {{name}} and {{product}}. The preview updates while you type; Blocks Pro members export the HTML or plain text.',
+        sampleTitle: 'Email export sample',
+        sampleRows: [
+          ['Variables resolved', '2'],
+          ['HTML container', '600px table'],
+          ['Plain text links', 'Preserved'],
+        ],
+        sampleNote:
+          'Blocks Pro result: copy email-safe HTML or plain text for the current subject and body.',
       },
     },
   },

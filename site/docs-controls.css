@@ -70,7 +70,7 @@
     padding: calc(var(--spacing) * 1.5);
   }
   :where(.docs-page-menu) [data-slot="menu-item"] {
-    min-height: calc(var(--spacing) * 14);
+    align-items: center;
     gap: calc(var(--spacing) * 3);
     padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 3);
     border-radius: calc(var(--radius) * 1.5);
@@ -84,7 +84,6 @@
   .docs-page-menu-icon {
     width: calc(var(--spacing) * 4);
     height: calc(var(--spacing) * 4);
-    margin-top: calc(var(--spacing) * 0.25);
   }
   .docs-page-menu-external {
     width: calc(var(--spacing) * 3.5);
@@ -105,15 +104,6 @@
     font-weight: 600;
     line-height: 1.4;
     color: var(--foreground);
-  }
-  .docs-page-menu-description {
-    display: block;
-    overflow: hidden;
-    font-size: var(--text-xs, 0.75rem);
-    line-height: 1.35;
-    color: var(--docs-fg-muted);
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .docs-mobile-bar {

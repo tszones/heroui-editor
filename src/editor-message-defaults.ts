@@ -175,7 +175,19 @@ export const slash = {
   pullQuote: 'Pull quote',
   code: 'Code block',
   split: 'Two lanes',
+  columns: 'Three columns',
+  card: 'Card',
+  collapsible: 'Collapsible section',
+  table: 'Table',
+  image: 'Image',
   divider: 'Divider',
+};
+
+/** Short markers that contain words. Symbol hints such as `#` stay on the item. */
+export const slashHints = {
+  split: 'front / back',
+  card: 'title / body',
+  collapsible: 'toggle',
 };
 
 export const formats = {

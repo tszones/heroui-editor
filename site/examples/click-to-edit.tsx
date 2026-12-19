@@ -8,9 +8,44 @@ import {
   $getRoot,
   type LexicalEditor,
 } from 'heroui-editor/runtime';
-import { useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
+
+const templateActions = {
+  en: { edit: 'Edit', cancel: 'Cancel', save: 'Save' },
+  'zh-CN': { edit: '编辑', cancel: '取消', save: '保存' },
+} as const;
 
 const initialText = 'Bring the paperback edition to book club on Thursday.';
+
+function subscribeTemplateLocale(onStoreChange: () => void) {
+  if (
+    typeof document === 'undefined' ||
+    typeof MutationObserver === 'undefined'
+  )
+    return () => {};
+  const observer = new MutationObserver(onStoreChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['lang'],
+  });
+  return () => observer.disconnect();
+}
+
+function templateLocale() {
+  const lang =
+    typeof document === 'undefined' ? '' : document.documentElement.lang;
+  return lang.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';
+}
+
+function useTemplateActions() {
+  return templateActions[
+    useSyncExternalStore(
+      subscribeTemplateLocale,
+      templateLocale,
+      templateLocale
+    )
+  ];
+}
 
 function $seed() {
   $getRoot()
@@ -25,6 +60,7 @@ function snapshot(editor: LexicalEditor) {
 }
 
 export default function ClickToEdit() {
+  const actions = useTemplateActions();
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState<ReturnType<typeof snapshot>>();
   const editor = useRef<LexicalEditor | null>(null);
@@ -51,10 +87,10 @@ export default function ClickToEdit() {
       />
       <div className="flex justify-end gap-2">
         <Button size="sm" variant="ghost" onPress={() => finish(false)}>
-          Cancel
+          {actions.cancel}
         </Button>
         <Button size="sm" onPress={() => finish(true)}>
-          Save
+          {actions.save}
         </Button>
       </div>
     </div>
@@ -68,7 +104,7 @@ export default function ClickToEdit() {
       <span className="line-clamp-3 break-words text-base font-normal">
         {saved?.summary ?? initialText}
       </span>
-      <span className="text-sm text-muted">Edit</span>
+      <span className="text-sm text-muted">{actions.edit}</span>
     </Button>
   );
 }

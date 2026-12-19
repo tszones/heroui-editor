@@ -59,26 +59,10 @@ function PageMenuItems({
 }: PageActionsProps) {
   const { locale, t } = useI18n();
   const actions = [
-    {
-      id: 'copy',
-      title: t.pageHeader.copyPage,
-      description: t.pageHeader.copyPageDescription,
-    },
-    {
-      id: 'view',
-      title: t.pageHeader.viewMarkdown,
-      description: t.pageHeader.viewMarkdownDescription,
-    },
-    {
-      id: 'chatgpt',
-      title: t.pageHeader.openInChatGpt,
-      description: t.pageHeader.askAboutPage,
-    },
-    {
-      id: 'claude',
-      title: t.pageHeader.openInClaude,
-      description: t.pageHeader.askAboutPage,
-    },
+    { id: 'copy', title: t.pageHeader.copyPage },
+    { id: 'view', title: t.pageHeader.viewMarkdown },
+    { id: 'chatgpt', title: t.pageHeader.openInChatGpt },
+    { id: 'claude', title: t.pageHeader.openInClaude },
   ] as const;
   const hrefs: Partial<Record<PageActionId, string>> = {
     view: markdown,
@@ -99,7 +83,7 @@ function PageMenuItems({
       examples
     ),
   };
-  return actions.map(({ id, title: itemTitle, description }) => {
+  return actions.map(({ id, title: itemTitle }) => {
     const href = hrefs[id];
     const ItemIcon = pageIcons[id];
     const external = externalActions.has(id);
@@ -115,9 +99,6 @@ function PageMenuItems({
         <ItemIcon aria-hidden="true" className="docs-page-menu-icon" />
         <span className="docs-page-menu-copy">
           <Label>{itemTitle}</Label>
-          <span data-slot="description" className="docs-page-menu-description">
-            {description}
-          </span>
         </span>
         {external ? (
           <ExternalLink

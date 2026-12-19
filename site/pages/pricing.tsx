@@ -2,6 +2,7 @@ import { buttonVariants } from '@heroui/react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'wouter';
 import { ProOfferDetails } from '../components/blocks/pro-offer.tsx';
+import { PurchaseButton } from '../components/purchase-button.tsx';
 import {
   type LocalizedBlockEntry,
   localizedBlocks,
@@ -68,10 +69,11 @@ function ProPlan() {
       </p>
       <p className="text-sm leading-6 text-muted">{t.pricing.pro.body}</p>
       <BlockList entries={proPreviews} />
-      <div className="mt-2">
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <PurchaseButton />
         <Link
           href={'/blocks/' + proPreviews[0].id}
-          className={buttonVariants({})}
+          className={buttonVariants({ variant: 'secondary' })}
         >
           {t.pricing.pro.cta}
         </Link>

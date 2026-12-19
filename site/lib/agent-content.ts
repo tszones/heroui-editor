@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Locale } from '../i18n/config.ts';
 import { locales, localizePath } from '../i18n/config.ts';
 import {
   localizedBlocks,
@@ -10,6 +9,7 @@ import {
   localizedExamples,
 } from '../i18n/localized-catalog.ts';
 import { messages } from '../i18n/messages/index.ts';
+import { setLlmsFull } from './agent-full-text.ts';
 import { addLocalizedResources } from './agent-localized.ts';
 import { formatAgent, guide } from './agent-markdown.ts';
 import { mcpServerCard } from './agent-mcp.ts';
@@ -215,10 +215,11 @@ export function agentFiles(origin: string) {
     JSON.stringify(mcpServerCard(origin), null, 2) + '\n'
   );
   files.set('/install', skillInstaller(origin));
-  files.set(
-    '/llms-full.txt',
-    `# ${messages.en.agentContent.indexTitle}\n\n${messages.en.agentContent.indexIntro}\n\n` +
-      [...files.values()].join('\n---\n\n')
+  setLlmsFull(
+    files,
+    origin,
+    messages.en.agentContent.indexTitle,
+    messages.en.agentContent.indexIntro
   );
   addIndex(files, origin);
   files.set(
@@ -242,6 +243,3 @@ export function siteOrigin() {
   }
   return PUBLIC_SITE_ORIGIN;
 }
-
-// Keep a local reference so generated guides expose headings with stable links.
-export type { Locale };

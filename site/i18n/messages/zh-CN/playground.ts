@@ -187,8 +187,7 @@ export const playground = {
       key: 'backend',
       capability: '协作、聊天与模型服务',
       status: 'unavailable',
-      detail:
-        '实时协作、聊天会话与模型服务不在本版本中。Pro 模板仅为预览，尚未开售。',
+      detail: '实时协作、聊天会话与模型服务不在本版本中。Pro 模板为公开预览。',
     },
   ],
 };

@@ -20,9 +20,9 @@ export const docs = {
     pricing: '定价',
     aiTools: 'AI 工具',
     templates: '模板',
-    templatesNote: 'Pro 项为预览，尚未开放售卖。',
+    templatesNote: 'Pro 模板展示 Blocks Pro 工作流的公开预览。',
     proBadge: 'Pro',
-    proPreviewNotice: 'Pro 预览，尚未开售',
+    proPreviewNotice: 'Blocks Pro 预览',
   },
   mobileBar: {
     openMenu: '打开文档菜单',
@@ -50,11 +50,8 @@ export const docs = {
     menuLabel: '页面操作',
     viewMarkdown: '查看 Markdown',
     copyMarkdown: '复制 Markdown',
-    copyPageDescription: '复制为面向 LLM 的 Markdown',
-    viewMarkdownDescription: '打开原始 Markdown 页面',
     openInChatGpt: '在 ChatGPT 中打开',
     openInClaude: '在 Claude 中打开',
-    askAboutPage: '就本页内容提问',
     assistantPrompt:
       '阅读 HeroUI Editor 文档页面“{title}”（{url}），并回答我关于这个页面的问题。',
   },
@@ -71,6 +68,11 @@ export const docs = {
     pageSingular: '个页面',
     pagePlural: '个页面',
     escape: '按 Esc 关闭',
+    kinds: {
+      docs: '文档',
+      examples: '示例',
+      templates: '模板',
+    },
   },
   examplesUi: {
     viewCode: '查看代码',

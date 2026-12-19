@@ -23,6 +23,16 @@ async function verifySearch(page, baseUrl) {
         results.length > 0 && results[0].includes('块与格式'),
         'zh search finds 表格'
       );
+      await input.fill('侧边面板');
+      await page.waitForTimeout(200);
+      const sheet = page.locator(
+        '.docs-search-result[data-kind="templates"][href="/zh-CN/blocks/sheet-editor"]'
+      );
+      assert((await sheet.count()) === 1, 'zh search finds the sheet template');
+      assert(
+        (await sheet.innerText()).includes('侧边面板编辑器'),
+        'zh sheet result uses the template title'
+      );
       await input.fill('不存在xyz');
       await page.waitForTimeout(150);
       assert(
@@ -40,6 +50,22 @@ async function verifySearch(page, baseUrl) {
         results.length > 0 && results[0].includes('Mermaid'),
         'en search finds mermaid'
       );
+      await input.fill('right-to-left');
+      await page.waitForTimeout(200);
+      const rtl = page.locator(
+        '.docs-search-result[data-kind="examples"][href="/examples/right-to-left"]'
+      );
+      assert((await rtl.count()) === 1, 'en search finds right-to-left');
+      assert(
+        (await rtl.innerText()).includes('Right-to-left writing'),
+        'right-to-left result uses the example title'
+      );
+      await input.fill('sheet');
+      await page.waitForTimeout(200);
+      const sheet = page.locator(
+        '.docs-search-result[data-kind="templates"][href="/blocks/sheet-editor"]'
+      );
+      assert((await sheet.count()) === 1, 'en search finds the sheet template');
       await input.fill('no-such-feature-23851');
       await page.waitForTimeout(150);
       assert(

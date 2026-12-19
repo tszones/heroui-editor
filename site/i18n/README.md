@@ -58,6 +58,23 @@ The architecture keeps additional locales additive.
   length and non-empty value against `en`. It runs as a Vite `buildStart`
   plugin (`i18nCheckPlugin`, so a broken catalog fails the production build)
   and in `tests/i18n.test.ts`.
+- `site/lib/i18n-completeness.ts` is the Harness gate
+  (`editor-i18n-completeness`, rule `.harness/rules/editor-i18n-completeness.md`).
+  For every locale in `config.ts` it checks message files exist, nested keys and
+  array lengths match English, `EditorMessages` overrides cover the English
+  groups, and every slash-menu block has a localized label plus an English
+  search alias. It reads `site/` and `src/` from the editor package root, so the
+  same check works in this monorepo and in the public export. A missing key
+  fails with the file and key path.
+- Slash-menu labels and word hints (`front / back`, `title / body`, `toggle`)
+  come from `EditorMessages.slash` / `slashHints`. Search matches the visible
+  label and the English alias. Symbol hints such as `#` stay untranslated.
+- `CommentsPanel` and `SuggestionsPanel` read `EditorMessagesProvider`, so
+  Playground, examples and embedded docs follow the site locale.
+- Click to edit and Sheet editor keep action labels in the example file.
+  They follow `document.documentElement.lang`, including after the language
+  switcher updates it. Registry files cannot import the site catalog. Sample
+  sentences stay English.
 - `tests/i18n.test.ts` also checks that every English guide has a Chinese
   guide with identical fenced code blocks, matching heading anchor IDs, and
   that the static sitemap, `_redirects`, `_headers` and Markdown resources

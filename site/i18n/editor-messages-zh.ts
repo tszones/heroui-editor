@@ -147,7 +147,17 @@ export const zhEditorMessages: EditorMessagesOverride = {
     pullQuote: '突出引用',
     code: '代码块',
     split: '双栏',
+    columns: '三栏',
+    card: '卡片',
+    collapsible: '折叠区',
+    table: '表格',
+    image: '图片',
     divider: '分隔线',
+  },
+  slashHints: {
+    split: '前 / 后',
+    card: '标题 / 正文',
+    collapsible: '折叠',
   },
   formats: {
     bold: '加粗',

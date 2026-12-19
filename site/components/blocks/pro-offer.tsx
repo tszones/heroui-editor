@@ -1,12 +1,16 @@
 import type { LocalizedBlockEntry } from '../../i18n/localized-catalog.ts';
 import { useMessages } from '../../i18n/provider.tsx';
+import { PurchaseButton } from '../purchase-button.tsx';
 
 const repo = 'https://github.com/tszones/heroui-editor';
 
 export function ProOfferDetails({ entry }: { entry: LocalizedBlockEntry }) {
-  const copy = useMessages().blockPreviews.proOffer;
+  const messages = useMessages();
+  const copy = messages.blockPreviews.proOffer;
   const detail =
-    copy.details[entry.id === 'workspace' ? 'workspace' : 'flashcards'];
+    entry.id === 'workspace' || entry.id === 'email-editor'
+      ? copy.details[entry.id]
+      : copy.details.flashcards;
   return (
     <div className="space-y-5 border-t border-separator pt-5 text-sm leading-6">
       <div>
@@ -28,8 +32,11 @@ export function ProOfferDetails({ entry }: { entry: LocalizedBlockEntry }) {
         <p className="mt-2 text-xs leading-5 text-muted">{detail.sampleNote}</p>
       </div>
       <div className="border-t border-separator pt-4">
-        <p className="text-muted">{copy.salesNotice}</p>
-        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
+        <p className="text-muted">{messages.pricing.pro.body}</p>
+        <div className="mt-3">
+          <PurchaseButton size="sm" />
+        </div>
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
           <a
             href={`${repo}/issues`}
             className="text-accent hover:underline hover:underline-offset-4"
@@ -45,28 +52,5 @@ export function ProOfferDetails({ entry }: { entry: LocalizedBlockEntry }) {
         </div>
       </div>
     </div>
-  );
-}
-
-export function ProAvailabilityLinks() {
-  const copy = useMessages().blockPreviews.proOffer;
-  return (
-    <p className="text-sm leading-6 text-muted">
-      {copy.availabilityPrefix}
-      <a
-        href={`${repo}/releases`}
-        className="font-medium text-accent hover:underline hover:underline-offset-4"
-      >
-        {copy.releaseUpdates}
-      </a>
-      {copy.availabilityMid}
-      <a
-        href={`${repo}/issues`}
-        className="font-medium text-accent hover:underline hover:underline-offset-4"
-      >
-        {copy.askOnIssues}
-      </a>
-      {copy.availabilitySuffix}
-    </p>
   );
 }

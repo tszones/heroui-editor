@@ -26,8 +26,10 @@ JSON, Markdown, and HTML output.
 ## Design constraints
 
 - **Open source dependencies only.** `@heroui/react` and `@heroui/styles` are Apache-2.0.
-  Nothing in this editor may depend on a license-gated package, so it can be installed by
-  anyone without a token.
+  Nothing in this editor depends on a license-gated package or a token. The core
+  `heroui-editor` package is not published yet; until then, start from the
+  [Playground](/playground?preset=full), the [source registry](/docs/source-registry)
+  and the public [examples](/examples).
 - **No private UI kit.** Components come from HeroUI, not from an internal library with a
   similar look. If a control is missing, it gets built here and shown in the docs.
 - **Extensions for document behavior.** Nodes, input rules, and keyboard behavior live in
@@ -46,7 +48,8 @@ shortcuts, and Markdown and HTML import and export.
 <Callout>
   Try the [writing tools](/docs/editor#writing-tools) for mentions and completions, or
   enable [media previews](/docs/blocks#media-previews) for supported links.
-  See the [roadmap](/docs/roadmap) for comments and collaborative editing.
+  Anchored review threads are in [comments](/docs/comments). Collaborative editing
+  is still on the [roadmap](/docs/roadmap).
 </Callout>
 
 ## How it is put together

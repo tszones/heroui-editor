@@ -20,9 +20,10 @@ export const docs = {
     pricing: 'Pricing',
     aiTools: 'AI tools',
     templates: 'Templates',
-    templatesNote: 'Pro items are previews; sales have not opened yet.',
+    templatesNote:
+      'Pro templates show public previews of Blocks Pro workflows.',
     proBadge: 'Pro',
-    proPreviewNotice: 'Pro preview — not yet on sale',
+    proPreviewNotice: 'Blocks Pro preview',
   },
   mobileBar: {
     openMenu: 'Open documentation menu',
@@ -50,11 +51,8 @@ export const docs = {
     menuLabel: 'Page actions',
     viewMarkdown: 'View as Markdown',
     copyMarkdown: 'Copy Markdown',
-    copyPageDescription: 'Copy as Markdown for LLMs',
-    viewMarkdownDescription: 'Open the raw Markdown page',
     openInChatGpt: 'Open in ChatGPT',
     openInClaude: 'Open in Claude',
-    askAboutPage: 'Ask questions about this page',
     assistantPrompt:
       'Read the HeroUI Editor documentation page "{title}" at {url} and answer my questions about it.',
   },
@@ -71,6 +69,11 @@ export const docs = {
     pageSingular: 'page',
     pagePlural: 'pages',
     escape: 'Esc to close',
+    kinds: {
+      docs: 'Documentation',
+      examples: 'Example',
+      templates: 'Template',
+    },
   },
   examplesUi: {
     viewCode: 'View code',

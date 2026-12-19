@@ -1,7 +1,7 @@
 import { Input, Label, TextField } from '@heroui/react';
 import { Github } from 'lucide-react';
 import { Link, useSearch } from 'wouter';
-import { localizePath } from '../i18n/config.ts';
+import { localeBase, localizePath } from '../i18n/config.ts';
 import { useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
 import { type AuthActions, useAuthActions } from '../lib/use-auth-actions.ts';
@@ -175,7 +175,14 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const search = useSearch();
   const next = safeNext(new URLSearchParams(search).get('next'));
   const { locale, t } = useI18n();
-  const destination = localizePath(locale, next);
+  const base = localeBase(locale);
+  const alreadyLocalized =
+    locale !== 'en' &&
+    (next === base ||
+      next.startsWith(base + '/') ||
+      next.startsWith(base + '?') ||
+      next.startsWith(base + '#'));
+  const destination = alreadyLocalized ? next : localizePath(locale, next);
   const state = useAuthActions(mode, destination);
   const isLogin = mode === 'login';
   const copy = isLogin ? t.account.auth.login : t.account.auth.register;

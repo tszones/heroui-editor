@@ -1,4 +1,10 @@
 export const common = {
+  checkout: {
+    buyBlocksPro: '购买 Blocks Pro',
+    buying: '正在打开结账…',
+    notReady: '暂时还没上线',
+    failed: '暂时无法开始结账，请重试。',
+  },
   feedback: {
     email: '邮箱',
     imageErrors: {

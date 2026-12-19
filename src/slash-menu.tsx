@@ -24,6 +24,7 @@ import {
   type SlashItem,
   slashItems,
 } from './slash-menu-items.ts';
+import { localizeSlashItems } from './slash-menu-labels.ts';
 import { SlashMenuPanel } from './slash-menu-panel.tsx';
 import { registerViewportDismiss } from './viewport-dismiss.ts';
 
@@ -150,15 +151,13 @@ export function SlashMenu() {
   const { items: inserts, dialog } = useInsertMenu(editor);
   const items = useMemo(
     () =>
-      [...slashItems, ...inserts]
-        .filter(
+      localizeSlashItems(
+        [...slashItems, ...inserts].filter(
           ({ id }) =>
             (builtInImage || id !== 'image') && supportsBlock(editor, id)
-        )
-        .map((item) => ({
-          ...item,
-          label: messages.slash[item.id] ?? item.label,
-        })),
+        ),
+        messages
+      ),
     [builtInImage, messages, inserts, editor]
   );
   const [query, setQuery] = useState<string | null>(null);

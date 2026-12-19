@@ -296,8 +296,10 @@ while its dialog, search primitives and full-text index load only when opened.
 The site imports the lightweight editor messages provider directly; editor runtime
 modules load with the demo or document that needs them, not the locale context.
 [The route helper](site/lib/docs.ts)
-provides route lookup and page neighbours. Search ranks page titles, descriptions,
-section headings, feature names and MDX text. The [search plugin](site/lib/search-plugin.ts)
+provides route lookup and page neighbours. Search ranks documentation titles, descriptions,
+section headings, feature names and MDX text, plus the current locale’s example titles,
+descriptions and categories and template titles and descriptions. Results are labeled
+Documentation, Example or Template and open that locale’s route. The [search plugin](site/lib/search-plugin.ts)
 reads the catalog’s MDX files at build time and provides searchable sections through a
 virtual module, keeping raw MDX imports out of the browser’s search initialization.
 Documentation edits refresh that index during development. Enter opens the first result
@@ -341,7 +343,7 @@ both editable files. The registry accepts explicit paths and appends the MIT not
 Use [the block catalog](site/lib/block-catalog.ts) for the Templates index, sidebar and pricing.
 The `/blocks` index and `/blocks/:slug` details render inside the shared documentation shell, and the sidebar
 generates its single-column Templates group from the catalog: free items carry no badge, while Pro
-previews carry one compact `Pro` mark with preview/not-yet-on-sale copy. Template bodies and demos
+previews carry one compact `Pro` mark and a link to the purchase entry. Template bodies and demos
 load in a deferred `block-stage` chunk so the shell and title stay stable.
 Free compositions live in `site/examples/` and include their copyable React source.
 The build embeds the source of registered examples, free templates and explicitly listed
@@ -351,8 +353,10 @@ in that directory fail the build.
 Pro previews in `site/components/blocks/` are deliberately small public demos. Everything
 in this package, including those demos, can be exported with the repository. Keep private
 source packs and release archives outside this tree and the site's import graph.
-Both development and production builds show the one-time price. Checkout remains disabled
-until the owner enables it. The editor API and stored documents have no plan dependency.
+Both development and production builds show the one-time price and the purchase button.
+Checkout follows the ERP `site-settings.checkoutEnabled` switch (default `false`); while
+closed, pressing the button shows the localized not-available toast instead of creating
+an order. The editor API and stored documents have no plan dependency.
 
 ### AI tools
 
@@ -362,7 +366,9 @@ Use `bun scripts/agent.ts registry basic-editor` to inspect the installable JSON
 Review [the skill](skills/heroui-editor/SKILL.md) before installing it.
 
 Vite generates `/llms.txt`, `/llms-full.txt`, Markdown pages, a sitemap and skill discovery
-from the same catalogs. Copy page and View as Markdown read the static Markdown files;
+from the same catalogs. `/llms-full.txt` keeps every included resource and prefixes it with
+its canonical URL, locale and type; JSON resources are wrapped in a `json` fence. There is
+no separate `/zh-CN/llms-full.txt`. Copy page and View as Markdown read the static Markdown files;
 the ChatGPT and Claude links encode the public page URL. Add a plain Markdown
 representation for each new MDX component in [agent-content.ts](site/lib/agent-content.ts).
 Only registered public examples can appear in the CLI and generated documents.

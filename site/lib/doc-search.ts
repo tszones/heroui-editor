@@ -1,4 +1,13 @@
-type SearchPage = { slug: string; title: string; description: string };
+type SearchPage = {
+  slug: string;
+  title: string;
+  description: string;
+  keywords?: string;
+  path?: string;
+  titleWeight?: number;
+  /** Added to a positive query score so documentation wins equal matches. */
+  rankBias?: number;
+};
 export type Section = {
   title: string;
   id: string;
@@ -100,8 +109,9 @@ export function searchDocs<T extends SearchPage>(
     .flatMap(({ page, sections }) => {
       const metadataScore = query
         ? Math.max(
-            matchScore(page.title, query, 10),
-            matchScore(page.description, query, 4)
+            matchScore(page.title, query, page.titleWeight ?? 10),
+            matchScore(page.description, query, 4),
+            matchScore(page.keywords ?? '', query, 6)
           )
         : 1;
       const best = query
@@ -116,14 +126,16 @@ export function searchDocs<T extends SearchPage>(
             }))
             .sort((a, b) => b.score - a.score)[0]
         : undefined;
-      const score = Math.max(metadataScore, best?.score ?? 0);
-      if (!score) return [];
+      const matched = Math.max(metadataScore, best?.score ?? 0);
+      if (!matched) return [];
       const section =
         best && best.score > metadataScore ? best.section : undefined;
+      const score = query ? matched + (page.rankBias ?? 0) : matched;
+      const base = page.path ?? `/docs/${page.slug}`;
       return [
         {
           ...page,
-          href: `/docs/${page.slug}${section?.id ? '#' + section.id : ''}`,
+          href: `${base}${section?.id ? '#' + section.id : ''}`,
           sectionTitle: section?.title || undefined,
           score,
         },

@@ -16,7 +16,7 @@ export const agentContent = {
   tryDemo: '试用演示',
   pricingTitle: '定价',
   pricingBody:
-    'MIT 许可的核心包和[可编辑工具栏]({origin}{guidePath})可免费使用。Blocks Pro 价格为每位开发者 {price}，一次性买断，包含 12 个月更新，已购买的版本可永久保留，不会自动续费。目前仅预览，尚未开放售卖。',
+    'MIT 许可的核心包和[可编辑工具栏]({origin}{guidePath})可免费使用。Blocks Pro 价格为每位开发者 {price}，一次性买断，包含 12 个月更新，已购买的版本可永久保留，不会自动续费。',
   indexTitle: 'HeroUI Editor',
   indexIntro:
     'HeroUI Editor 是一个面向 HeroUI v3、Tailwind v4 和 Lexical 0.54 的 React 19 块编辑器。MIT 许可的核心包仍在私有开发中，heroui-editor npm 包尚未发布。',

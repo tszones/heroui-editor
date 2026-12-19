@@ -2,10 +2,7 @@ import { Button } from '@heroui/react';
 import type { EditorState, LexicalEditor } from 'lexical';
 import { useSyncExternalStore } from 'react';
 import { cn } from './cn.ts';
-import {
-  defaultEditorMessages,
-  type EditorMessages,
-} from './editor-messages.tsx';
+import { type EditorMessages, useEditorMessages } from './editor-messages.tsx';
 import {
   $readPendingSuggestions,
   acceptAllSuggestions,
@@ -123,7 +120,7 @@ export function SuggestionsPanel({
   labels?: Partial<EditorMessages['diff']>;
   className?: string;
 }) {
-  const labels = { ...defaultEditorMessages.diff, ...overrides };
+  const labels = { ...useEditorMessages().diff, ...overrides };
   const pending = usePendingSuggestions(editor);
   return (
     <aside

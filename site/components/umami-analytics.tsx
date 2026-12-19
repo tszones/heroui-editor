@@ -1,0 +1,37 @@
+export type UmamiAnalyticsProps = {
+  scriptUrl?: string;
+  websiteId?: string;
+  production?: boolean;
+};
+
+function nonEmpty(value: unknown) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+export function umamiConfig(
+  scriptUrl: unknown,
+  websiteId: unknown,
+  production: boolean
+) {
+  if (!production) return null;
+  const src = nonEmpty(scriptUrl);
+  const id = nonEmpty(websiteId);
+  if (!src || !id) return null;
+  return { scriptUrl: src, websiteId: id };
+}
+
+/**
+ * Renders the Umami tracking script only in production builds where both
+ * public Vite values are configured.
+ */
+export function UmamiAnalytics({
+  scriptUrl = import.meta.env.VITE_UMAMI_SCRIPT,
+  websiteId = import.meta.env.VITE_UMAMI_WEBSITE_ID,
+  production = import.meta.env.PROD,
+}: UmamiAnalyticsProps) {
+  const config = umamiConfig(scriptUrl, websiteId, production);
+  if (!config) return null;
+  return (
+    <script async data-website-id={config.websiteId} src={config.scriptUrl} />
+  );
+}

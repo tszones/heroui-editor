@@ -178,10 +178,43 @@ function projectNode(node: JsonNode, mode: PendingExportMode): JsonNode[] {
   return [{ ...node, children }];
 }
 
-/** Builds a serialized state with pending markers projected for export. */
-export function projectExportJson(
+function isSameList(left: JsonNode, right: JsonNode) {
+  return (
+    left.type === 'list' &&
+    right.type === 'list' &&
+    typeof left.listType === 'string' &&
+    left.listType === right.listType
+  );
+}
+
+function coalesceNode(node: JsonNode): JsonNode {
+  if (!Array.isArray(node.children)) return node;
+  return { ...node, children: coalesceListChildren(node.children) };
+}
+
+/**
+ * Joins sibling lists of the same type. Accepting a suggestion runs the
+ * editor's list transform, which does this merge; the export projection does
+ * not, so Markdown would separate the pieces with a blank line.
+ */
+function coalesceListChildren(children: JsonNode[]): JsonNode[] {
+  const out: JsonNode[] = [];
+  for (const child of children) {
+    const next = coalesceNode(child);
+    const prev = out.at(-1);
+    if (prev && isSameList(prev, next)) {
+      prev.children = [...(prev.children ?? []), ...(next.children ?? [])];
+      continue;
+    }
+    out.push(next);
+  }
+  return out;
+}
+
+function projectJson(
   state: SerializedEditorState,
-  mode: PendingExportMode
+  mode: PendingExportMode,
+  coalesceLists: boolean
 ): { json: SerializedEditorState; changed: boolean } {
   const source: JsonRoot = state;
   const projectedNodes = containsProjectedNode(source.root);
@@ -190,6 +223,7 @@ export function projectExportJson(
   const value = JSON.parse(JSON.stringify(state)) as JsonRoot;
   let children = projectChildren(value.root.children, mode);
   if (unsafeLinks) children = sanitizeLinkChildren(children);
+  if (coalesceLists) children = coalesceListChildren(children);
   const projected = JSON.stringify({
     ...value,
     root: {
@@ -203,6 +237,14 @@ export function projectExportJson(
   };
 }
 
+/** Builds a serialized state with pending markers projected for export. */
+export function projectExportJson(
+  state: SerializedEditorState,
+  mode: PendingExportMode
+): { json: SerializedEditorState; changed: boolean } {
+  return projectJson(state, mode, false);
+}
+
 /** A throwaway EditorState from the same editor keeps the host's node registry. */
 export function projectedInlineState(
   editor: LexicalEditor,
@@ -211,6 +253,22 @@ export function projectedInlineState(
   const { json, changed } = projectExportJson(
     editor.getEditorState().toJSON(),
     mode
+  );
+  return changed ? editor.parseEditorState(JSON.stringify(json)) : null;
+}
+
+/**
+ * Markdown projection. Adjacent same-type lists are joined first so a pending
+ * list insert stays in the surrounding list instead of splitting it.
+ */
+export function projectedMarkdownState(
+  editor: LexicalEditor,
+  mode: PendingExportMode
+) {
+  const { json, changed } = projectJson(
+    editor.getEditorState().toJSON(),
+    mode,
+    true
   );
   return changed ? editor.parseEditorState(JSON.stringify(json)) : null;
 }

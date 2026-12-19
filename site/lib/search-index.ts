@@ -4,6 +4,7 @@ import { localizedDocCatalog } from '../i18n/localized-catalog.ts';
 import type { DocPage } from './doc-pages.ts';
 import { docPages } from './doc-pages.ts';
 import type { DocSearchEntry } from './doc-search.ts';
+import { buildSiteSearchIndex } from './site-search.ts';
 
 type SearchIndex = DocSearchEntry<DocPage>[];
 
@@ -21,4 +22,8 @@ export function docSearchIndexFor(locale: Locale): SearchIndex {
     page: { ...page, ...meta.get(page.slug) },
     sections: sectionsByLocale[locale][page.slug] ?? [],
   }));
+}
+
+export function siteSearchIndexFor(locale: Locale) {
+  return buildSiteSearchIndex(locale, docSearchIndexFor(locale));
 }

@@ -22,6 +22,8 @@ export interface SlashItem {
   label: string;
   hint: string;
   icon: BlockSpec['icon'];
+  /** English labels and hints kept searchable after the visible copy is localized. */
+  aliases?: readonly string[];
   run: (
     editor: LexicalEditor,
     openImage: OpenImage,
@@ -84,7 +86,9 @@ export function filterSlashItems(
   const normalized = query.trim().toLowerCase();
   if (normalized.length === 0) return [...items];
   return items.filter((item) => {
-    const haystack = `${item.label} ${item.hint} ${item.id}`.toLowerCase();
+    const aliasText = item.aliases?.join(' ') ?? '';
+    const haystack =
+      `${item.label} ${item.hint} ${item.id} ${aliasText}`.toLowerCase();
     return haystack.includes(normalized);
   });
 }

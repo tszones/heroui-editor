@@ -56,7 +56,7 @@ describe('Static documentation', () => {
     expect(full).not.toContain('pack:core');
     expect(full).not.toContain('../heroui-editor.tgz');
     expect(full).toContain(proPrice);
-    expect(full).toContain('sales have not opened');
+    expect(full).not.toContain('sales have not opened');
   });
 
   test('internal links resolve to static resources or exact browser routes', () => {
@@ -86,6 +86,7 @@ test('localized app-only SPA routes get index fallbacks without Markdown resourc
     '/login',
     '/register',
     '/purchases',
+    '/admin',
     '/themes',
     '/feedback',
   ]);
@@ -260,6 +261,68 @@ describe('Source boundaries', () => {
     expect(full).not.toMatch(/private preview|preview archive/i);
     expect(full).not.toContain('authorized checkout');
   });
+});
+
+test('llms-full identifies every resource without dropping markdown URLs', () => {
+  expect(files.has('/zh-CN/llms-full.txt')).toBe(false);
+  const excluded = new Set([
+    '/llms-full.txt',
+    '/llms.txt',
+    '/index.md',
+    '/_redirects',
+    '/sitemap.xml',
+    '/robots.txt',
+    '/_headers',
+    '/.well-known/mcp/resources.json',
+  ]);
+  const included = [...files.keys()].filter((path) => !excluded.has(path));
+  for (const path of included) {
+    const body = files.get(path) ?? '';
+    const locale = path.startsWith('/zh-CN/') ? 'zh-CN' : 'en';
+    const marker = `URL: ${origin}${path}\nLocale: ${locale}\nType: `;
+    const at = full.indexOf(marker);
+    expect(at).toBeGreaterThanOrEqual(0);
+    expect(full.indexOf(body, at)).toBeGreaterThanOrEqual(at);
+  }
+  const markdownUrls = [...files.keys()]
+    .filter((path) => path.endsWith('.md'))
+    .filter(
+      (path) =>
+        path !== '/index.md' &&
+        path !== '/zh-CN/index.md' &&
+        path !== '/skills/heroui-editor/SKILL.md'
+    )
+    .map((path) => origin + path);
+  expect(markdownUrls).toHaveLength(134);
+  for (const url of markdownUrls) expect(full).toContain(url);
+
+  const guide = `URL: ${origin}/docs/comments.md\nLocale: en\nType: guide\n\n`;
+  const example = `URL: ${origin}/examples/comments.md\nLocale: en\nType: example\n\n`;
+  const zhGuide = `URL: ${origin}/zh-CN/docs/comments.md\nLocale: zh-CN\nType: guide\n\n`;
+  const zhExample = `URL: ${origin}/zh-CN/examples/comments.md\nLocale: zh-CN\nType: example\n\n`;
+  for (const marker of [guide, example, zhGuide, zhExample]) {
+    expect(full.indexOf(marker)).toBeGreaterThanOrEqual(0);
+  }
+  expect(full.indexOf(guide)).not.toBe(full.indexOf(example));
+
+  for (const [path, body] of files) {
+    if (!path.endsWith('.json') || excluded.has(path)) continue;
+    const fenced =
+      '```json\n' + body + (body.endsWith('\n') ? '```\n' : '\n```\n');
+    expect(full).toContain(fenced);
+    expect(files.get(path)).toBe(body);
+  }
+
+  const intro = files.get('/docs/introduction.md') ?? '';
+  const zhIntro = files.get('/zh-CN/docs/introduction.md') ?? '';
+  expect(intro).not.toMatch(/anyone without a token/i);
+  expect(intro).toMatch(/not published yet/i);
+  expect(intro).toContain(`${origin}/docs/comments.md`);
+  expect(intro).toContain(`${origin}/docs/roadmap.md`);
+  expect(zhIntro).not.toContain('任何人都可以直接安装');
+  expect(zhIntro).toContain('尚未发布');
+  expect(zhIntro).toContain(`${origin}/zh-CN/docs/comments.md`);
+  expect(zhIntro).toContain(`${origin}/zh-CN/docs/roadmap.md`);
 });
 
 describe('Agent entry points', () => {

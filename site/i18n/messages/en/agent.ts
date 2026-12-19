@@ -16,7 +16,7 @@ export const agentContent = {
   tryDemo: 'Try the demo',
   pricingTitle: 'Pricing',
   pricingBody:
-    'The MIT core and [editable toolbar]({origin}{guidePath}) are free. Blocks Pro costs {price} once per developer. Includes 12 months of updates. Keep purchased versions indefinitely. No automatic renewal. Previews only, sales have not opened.',
+    'The MIT core and [editable toolbar]({origin}{guidePath}) are free. Blocks Pro costs {price} once per developer. Includes 12 months of updates. Keep purchased versions indefinitely. No automatic renewal.',
   indexTitle: 'HeroUI Editor',
   indexIntro:
     'HeroUI Editor is a React 19 block editor for HeroUI v3, Tailwind v4 and Lexical 0.54. The MIT-licensed core is in private development; the heroui-editor npm package is not published yet.',
