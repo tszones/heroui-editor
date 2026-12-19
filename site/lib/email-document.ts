@@ -35,6 +35,11 @@ const CONTENT_STYLE =
   "padding:32px 28px;color:black;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;";
 const PREHEADER_STYLE =
   'display:none;max-height:0;overflow:hidden;mso-hide:all;';
+const UNSAFE_PREVIEW_TAG =
+  /<(?:script|iframe|object|embed|link|meta|base|form|style)\b[^>]*>[\s\S]*?<\/(?:script|iframe|object|form|style)>|<(?:script|iframe|object|embed|link|meta|base|form|style)\b[^>]*\/?>/gi;
+const UNSAFE_PREVIEW_ATTR = /\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi;
+const UNSAFE_PREVIEW_URL =
+  /\s(?:href|src)\s*=\s*(?:"\s*(?:javascript|data|vbscript):[^"]*"|'\s*(?:javascript|data|vbscript):[^']*')/gi;
 
 export function applyEmailVariables(
   value: string,
@@ -134,6 +139,25 @@ export function renderEmailDocument(input: EmailDocumentInput): {
     bodyText,
   ].filter(Boolean);
   return { html, text: textParts.join('\n\n') + '\n' };
+}
+
+function stripUnsafePreviewMarkup(html: string): string {
+  return html
+    .replace(UNSAFE_PREVIEW_TAG, '')
+    .replace(UNSAFE_PREVIEW_ATTR, '')
+    .replace(UNSAFE_PREVIEW_URL, '');
+}
+
+/**
+ * Body fragment for the on-page preview. The exported document stays a full
+ * email. This view drops executable markup so it can render in a shadow root
+ * instead of a sandboxed iframe. An opaque sandbox throws an uncaught
+ * SecurityError when a document script reads localStorage, and
+ * allow-same-origin would give that script the parent origin.
+ */
+export function emailPreviewFragment(documentHtml: string): string {
+  const body = documentHtml.match(/<body[^>]*>([\s\S]*)<\/body>/i)?.[1] ?? '';
+  return `<div style="${BODY_STYLE}">${stripUnsafePreviewMarkup(body)}</div>`;
 }
 
 export function previewEmailDocument(input: EmailDocumentInput): {

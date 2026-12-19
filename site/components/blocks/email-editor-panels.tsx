@@ -2,12 +2,16 @@ import { Button, Input, Label, TextField } from '@heroui/react';
 import { $convertFromMarkdownString } from '@lexical/markdown';
 import { Editor, exportMarkdown, markdownTransformers } from 'heroui-editor';
 import type { LexicalEditor } from 'lexical';
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'wouter';
 import type { Locale } from '../../i18n/config.ts';
 import type { Messages } from '../../i18n/messages/index.ts';
 import { useI18n } from '../../i18n/provider.tsx';
-import type { previewEmailDocument } from '../../lib/email-document.ts';
+import {
+  emailPreviewFragment,
+  type previewEmailDocument,
+} from '../../lib/email-document.ts';
+import { mountEmailPreview } from '../../lib/email-preview-mount.ts';
 
 export type EmailCopy = Messages['blockPreviews']['emailEditor'];
 export type EmailPreview = ReturnType<typeof previewEmailDocument>;
@@ -83,6 +87,13 @@ export function EmailBodyEditor({
   );
 }
 
+function blockPreviewLink(event: Event) {
+  const target = event.target;
+  if (target instanceof Element && target.closest('a, area, form')) {
+    event.preventDefault();
+  }
+}
+
 export function EmailPreviewPanel({
   preview,
   copy,
@@ -90,6 +101,20 @@ export function EmailPreviewPanel({
   preview: EmailPreview;
   copy: EmailCopy;
 }) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const markup = emailPreviewFragment(preview.html);
+  useLayoutEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const shadow = host.shadowRoot ?? host.attachShadow({ mode: 'open' });
+    mountEmailPreview(shadow, markup);
+    shadow.addEventListener('click', blockPreviewLink);
+    shadow.addEventListener('submit', blockPreviewLink);
+    return () => {
+      shadow.removeEventListener('click', blockPreviewLink);
+      shadow.removeEventListener('submit', blockPreviewLink);
+    };
+  }, [markup]);
   return (
     <div className="min-w-0 overflow-hidden rounded-lg border border-separator bg-surface">
       <div className="border-b border-separator px-4 py-3">
@@ -98,11 +123,12 @@ export function EmailPreviewPanel({
           {preview.preheader}
         </p>
       </div>
-      <iframe
-        title={copy.previewTitle}
-        sandbox=""
-        srcDoc={preview.html}
-        className="block h-[420px] w-full border-0"
+      <div
+        ref={hostRef}
+        role="document"
+        aria-label={copy.previewTitle}
+        data-email-preview=""
+        className="block h-[420px] w-full overflow-auto border-0"
       />
     </div>
   );

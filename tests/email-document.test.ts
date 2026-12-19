@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   applyEmailVariables,
   emailLimits,
+  emailPreviewFragment,
   escapeHtml,
   previewEmailDocument,
   renderEmailDocument,
@@ -64,6 +65,28 @@ const x = 1 < 2;
   expect(html).toContain('const x = 1 &lt; 2;');
   expect(html).toContain('<img src="https://example.test/logo.png"');
   expect(html).toContain('<hr style="');
+});
+
+test('preview fragment keeps email body styles and drops executable markup', () => {
+  const { html } = renderEmailDocument({
+    subject: 'Hello',
+    preheader: 'Hidden preview',
+    markdown: 'See the [guide](https://example.test/docs).',
+  });
+  const fragment = emailPreviewFragment(
+    html.replace(
+      '<div style="display:none',
+      '<script>localStorage.getItem("x")</script><img src="x" onerror="localStorage.getItem(\'theme\')"><iframe sandbox="allow-same-origin" srcdoc="x"></iframe><div style="display:none'
+    )
+  );
+  expect(fragment).toContain('Hidden preview');
+  expect(fragment).toContain('href="https://example.test/docs"');
+  expect(fragment).toContain('background-color:whitesmoke');
+  expect(fragment).not.toMatch(/<script/i);
+  expect(fragment).not.toMatch(/<iframe/i);
+  expect(fragment).not.toContain('onerror');
+  expect(fragment).not.toContain('localStorage');
+  expect(fragment).not.toContain('allow-same-origin');
 });
 
 test('escapes user content and rejects dangerous links and image URLs', () => {

@@ -9,6 +9,10 @@ import { localizedBlocks } from '../site/i18n/localized-catalog.ts';
 import { messages } from '../site/i18n/messages/index.ts';
 import { SiteI18nProvider } from '../site/i18n/provider.tsx';
 import { blockCatalog } from '../site/lib/block-catalog.ts';
+import {
+  emailPreviewFragment,
+  previewEmailDocument,
+} from '../site/lib/email-document.ts';
 import { assertMessageParity } from '../site/lib/i18n-check.ts';
 import { browserRoutes, pageMarkdown } from '../site/lib/markdown-routes.ts';
 import { EditorMessagesProvider } from '../src/editor-messages.tsx';
@@ -67,11 +71,21 @@ test('preview renders HeroUI fields, copy buttons and a sandboxed email iframe i
   expect(html).toContain('Body');
   expect(html).toContain('Copy HTML');
   expect(html).toContain('Copy plain text');
-  expect(html).toMatch(/<iframe[^>]*sandbox=""/);
-  const srcdoc = html.match(/<iframe[^>]*srcdoc="([^"]*)"/i)?.[1] ?? '';
-  expect(srcdoc).toContain('Mina');
-  expect(srcdoc).toContain('HeroUI Editor');
-  expect(srcdoc).toContain('display:none;max-height:0;overflow:hidden');
+  expect(html).toContain('data-email-preview');
+  expect(html).not.toContain('<iframe');
+  expect(html).not.toContain('allow-same-origin');
+  expect(html).not.toContain('localStorage');
+  const copy = messages.en.blockPreviews.emailEditor;
+  const fragment = emailPreviewFragment(
+    previewEmailDocument({
+      subject: copy.seed.subject,
+      preheader: copy.seed.preheader,
+      markdown: copy.seed.markdown,
+    }).html
+  );
+  expect(fragment).toContain('Mina');
+  expect(fragment).toContain('HeroUI Editor');
+  expect(fragment).toContain('display:none;max-height:0;overflow:hidden');
 });
 
 test('preview renders Chinese labels and keeps both copy actions', () => {
@@ -85,12 +99,21 @@ test('preview renders Chinese labels and keeps both copy actions', () => {
   expect(html).toContain('正文');
   expect(html).toContain('复制 HTML');
   expect(html).toContain('复制纯文本');
-  expect(html).toContain('邮件预览');
   expect(html).not.toContain('Copy HTML');
   expect(html).not.toContain('Copy plain text');
-  const srcdoc = html.match(/<iframe[^>]*srcdoc="([^"]*)"/i)?.[1] ?? '';
-  expect(srcdoc).toContain('Mina');
-  expect(srcdoc).toContain('HeroUI Editor');
+  expect(html).toContain('邮件预览');
+  expect(html).not.toContain('<iframe');
+  expect(html).not.toContain('localStorage');
+  const copy = messages['zh-CN'].blockPreviews.emailEditor;
+  const fragment = emailPreviewFragment(
+    previewEmailDocument({
+      subject: copy.seed.subject,
+      preheader: copy.seed.preheader,
+      markdown: copy.seed.markdown,
+    }).html
+  );
+  expect(fragment).toContain('Mina');
+  expect(fragment).toContain('HeroUI Editor');
 });
 
 test('templates index and purchase details include the email editor preview', () => {
