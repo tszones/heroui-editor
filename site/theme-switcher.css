@@ -30,7 +30,7 @@
     color: var(--foreground);
   }
   .theme-popover {
-    width: min(280px, calc(100vw - calc(var(--spacing) * 6)));
+    width: min(22rem, calc(100vw - calc(var(--spacing) * 6)));
     max-width: calc(100vw - calc(var(--spacing) * 6));
     max-height: calc(100dvh - calc(var(--spacing) * 20));
     overflow-y: auto;

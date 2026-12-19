@@ -9,6 +9,7 @@ import type { ReactElement, ReactNode } from 'react';
 
 import type { EditorMessagesOverride } from './editor-messages.tsx';
 import type { ImageUploader } from './image-source.ts';
+import type { SuggestionMenuDefinition } from './trigger-menu-types.ts';
 
 /** True when the host passed its own image node instead of the built-in one. */
 export function hostSuppliesImage(
@@ -21,12 +22,25 @@ export function hostSuppliesImage(
   });
 }
 
+/** Details from the same committed document as the change callback. */
+export interface EditorChangeDetails {
+  state: SerializedEditorState;
+  /** Raw document text, including unresolved suggestion text. */
+  text: string;
+  /** Empty root or one blank paragraph; non-text blocks count as content. */
+  isEmpty: boolean;
+  characterCount: number;
+  wordCount: number;
+}
+
 export interface EditorProps {
   className?: string;
   contentClassName?: string;
   /** Use the default toolbar, hide it, or render your controls inside the composer. */
   toolbar?: boolean | ReactElement;
   slashMenu?: boolean;
+  /** Host-defined trigger menus. Keep the definitions array stable between renders. */
+  suggestionMenus?: readonly SuggestionMenuDefinition[];
   floatingToolbar?: boolean;
   /** Offer a Comment action on the selection toolbar. */
   comments?: boolean;
@@ -88,6 +102,8 @@ export interface EditorProps {
    */
   children?: ReactNode;
   onChange?: (state: SerializedEditorState) => void;
+  /** Optional text and counts on content changes. Does not export HTML. */
+  onChangeDetails?: (details: EditorChangeDetails) => void;
   /** Receives the Lexical editor instance once it exists. */
   onEditorReady?: (editor: LexicalEditor) => void;
 }

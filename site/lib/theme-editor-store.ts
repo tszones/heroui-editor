@@ -3,7 +3,9 @@ import {
   type CustomThemeState,
   EMPTY_CUSTOM_THEME,
   normalizeCustomThemeState,
+  randomThemeTokens,
   readCustomThemeFromSearch,
+  type ThemeTokenMap,
   type ThemeTokenMode,
   withoutTokenValue,
   withTokenValue,
@@ -202,6 +204,32 @@ export function setCustomThemeToken(
   value: string
 ): void {
   updateCustomTheme((state) => withTokenValue(state, mode, token, value));
+}
+
+export function setCustomThemeTokens(
+  mode: ThemeTokenMode,
+  patch: ThemeTokenMap
+): void {
+  updateCustomTheme((state) => {
+    let next = state;
+    for (const [token, value] of Object.entries(patch))
+      next = withTokenValue(next, mode, token, value);
+    return next;
+  });
+}
+
+/** Replaces both token sets with a new coordinated theme and keeps custom CSS. */
+export function applyRandomCustomTheme(
+  random: () => number = Math.random
+): CustomThemeState {
+  const generated = randomThemeTokens(random);
+  const current = ensureSnapshot();
+  setCustomTheme({
+    light: generated.light,
+    dark: generated.dark,
+    customCss: current.customCss,
+  });
+  return getCustomThemeSnapshot();
 }
 
 export function clearCustomThemeToken(

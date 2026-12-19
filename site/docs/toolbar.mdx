@@ -112,8 +112,48 @@ composition.
 
 ## Build your own controls
 
-`useSelectionState()` returns `{ selection, canUndo, canRedo }` within a composer.
-`selection` contains the current block, inline-format booleans, `linkUrl` and `tableCellKey`.
+`EditorToggleButton`, `EditorActionButton`, and `EditorCommandButton` are the public
+toolbar controls. Render them in `toolbar={...}` (or any descendant of the same
+composer). They use HeroUI buttons, expose `aria-label` and `aria-pressed`, and
+disable themselves while the editor is read-only. Outside a composer they throw.
 
-Pair this state with [commands and helpers](/docs/commands) to create application-specific
-controls. Keep each control inside the same composer as the document it edits.
+`useEditorSelector()` reads one field from the editor snapshot and re-renders only
+when that value changes. `useSelectionState()` is still available when a control
+needs the whole selection.
+
+```tsx
+import {
+  Editor,
+  EditorActionButton,
+  EditorToggleButton,
+  useEditorSelector,
+} from 'heroui-editor';
+
+function CompactToolbar() {
+  const bold = useEditorSelector((state) => state.selection.bold);
+  return (
+    <div className="flex gap-1">
+      <EditorToggleButton command="bold" label={bold ? 'Bold on' : 'Bold'} />
+      <EditorActionButton action="undo" />
+      <EditorActionButton action="redo" />
+    </div>
+  );
+}
+
+export function Note() {
+  return (
+    <Editor
+      ariaLabel="Note"
+      messages={{
+        commands: { redo: '重做', undo: '撤销' },
+        formats: { bold: '加粗' },
+      }}
+      toolbar={<CompactToolbar />}
+    />
+  );
+}
+```
+
+`label` overrides the message for that button. Omit it to use `messages`, which
+falls back to English. `EditorCommandButton` takes `label`, `onCommand`, and
+optional `isActive` / `isDisabled` for a control that is not a built-in format.

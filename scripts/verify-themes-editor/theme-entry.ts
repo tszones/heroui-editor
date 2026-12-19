@@ -1,6 +1,11 @@
 import type { Browser } from 'playwright';
 import { check, shot } from '../verify-design-system/helpers.ts';
-import { base, type Ctx, newTrackedContext } from './support.ts';
+import {
+  base,
+  type Ctx,
+  newTrackedContext,
+  revealDisclosure,
+} from './support.ts';
 
 async function verifyEntryLocale(
   browser: Browser,
@@ -35,6 +40,7 @@ async function verifyEntryLocale(
       expectedHref
     );
     await page.locator('h1', { hasText: heading }).waitFor();
+    await revealDisclosure(page, 'tokens');
     check(
       ctx,
       `${locale} Edit theme opens /themes without 404`,

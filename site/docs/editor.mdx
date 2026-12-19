@@ -15,6 +15,7 @@ Open the [Playground](/playground?preset=full) to toggle the real props live and
 | `contentClassName` | `string` | — | Classes on the editable surface |
 | `toolbar` | `boolean \| ReactElement` | `true` | Show the default toolbar, hide it or pass a custom element |
 | `slashMenu` | `boolean` | `true` | Enable the slash insert menu |
+| `suggestionMenus` | `readonly SuggestionMenuDefinition[]` | — | [Host-defined trigger menus](/docs/slash-menu#custom-triggers) with sync or async items |
 | `floatingToolbar` | `boolean` | `true` | Show formatting controls for selected text |
 | `comments` | `boolean` | `false` | Offer a Comment action on the selection toolbar |
 | `commentAuthor` | `string` | `You` | Author stored on new comments |
@@ -43,9 +44,10 @@ Open the [Playground](/playground?preset=full) to toggle the real props live and
 | `messages` | partial copy map | English | Replaces visible control text |
 | `children` | `ReactNode` | — | Plugins inside the composer |
 | `onChange` | `(state: SerializedEditorState) => void` | — | Serialized state after a content change |
+| `onChangeDetails` | `(details: EditorChangeDetails) => void` | — | Optional state, text, emptiness and counts after a content change |
 | `onEditorReady` | `(editor: LexicalEditor) => void` | — | Receive the editor instance after it mounts |
 
-`EditorProps` is exported from `heroui-editor`. `LexicalEditor` and
+`EditorProps` and `EditorChangeDetails` are exported from `heroui-editor`. `LexicalEditor` and
 `SerializedEditorState` are also available from `heroui-editor/runtime`.
 
 When several editors appear on one page, wrap each one in `EditorLabelProvider` or pass
@@ -95,14 +97,26 @@ covers storage options, presigned uploads and the hosted media API.
 ## Change and ready callbacks
 
 Use `onChange` for serialized content and `onEditorReady` when you need commands or
-Lexical’s state APIs. Selection-only updates do not call `onChange`. The mount that
-applies `initialState` does not call it either. Debounce network writes in the host.
+Lexical’s state APIs. Add `onChangeDetails` for `{ state, text, isEmpty,
+characterCount, wordCount }`. Both callbacks skip selection-only and initialization
+updates (including `seed` and `initialState`). Read-only editors still report
+programmatic content changes. `onChange` continues to receive exactly one argument.
+Debounce network writes in the host.
+
+Details use raw document text (including unresolved suggestions) and the same
+grapheme/CJK counting rules and state cache as `useDocumentStats`. `isEmpty` is true
+for an empty root or one blank paragraph; images, tables, headings and extra blocks
+count as content even without text. Details are calculated only when subscribed.
+HTML is not included: call `exportHtml(editor)` explicitly, for example on submit.
 
 ```tsx
 import { Editor } from 'heroui-editor';
 
 <Editor
   onChange={(state) => console.log(state.root)}
+  onChangeDetails={({ text, isEmpty, wordCount }) =>
+    console.log(text, isEmpty, wordCount)
+  }
   onEditorReady={(editor) => editor.focus()}
 />;
 ```

@@ -18,6 +18,7 @@ import {
   noOverflow,
   px,
   resolvedColor,
+  revealDisclosure,
   tokenValue,
   waitToken,
 } from './support.ts';
@@ -32,6 +33,20 @@ export async function verifyInitialPage(page: Page, ctx: Ctx) {
     'themes page renders in English',
     (await page.title()).includes('Design System')
   );
+  check(
+    ctx,
+    'themes page starts from examples and collapsed tokens',
+    (await page
+      .getByRole('button', { name: 'Randomize', exact: true })
+      .count()) === 1 &&
+      (await page
+        .getByRole('tab', { name: 'Components', exact: true })
+        .count()) === 1 &&
+      (await page
+        .locator('[data-themes-disclosure="tokens"]')
+        .getAttribute('aria-expanded')) === 'false'
+  );
+  await revealDisclosure(page, 'tokens');
   check(
     ctx,
     'themes page exposes token groups and inputs',
@@ -156,6 +171,7 @@ export async function verifyThemedPageStyles(page: Page, ctx: Ctx) {
 }
 
 export async function verifyPersistence(page: Page, ctx: Ctx) {
+  await revealDisclosure(page, 'css');
   await page
     .getByLabel('Custom CSS', { exact: true })
     .fill('.playground-toolbar { border: 3px solid var(--accent); }');
@@ -169,6 +185,8 @@ export async function verifyPersistence(page: Page, ctx: Ctx) {
   await page.reload({ waitUntil: 'networkidle' });
   await page.locator('h1', { hasText: 'Design System' }).waitFor();
   await waitToken(page, '--accent', LIGHT_ACCENT);
+  await revealDisclosure(page, 'tokens');
+  await revealDisclosure(page, 'css');
   check(ctx, 'reload restores custom tokens', true);
   check(
     ctx,

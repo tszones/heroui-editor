@@ -39,7 +39,7 @@ unimplemented features explicitly.
 - Undo and redo, read-only mode, seeded documents
 - HeroUI formatting toolbar, slash insert menu, and floating selection toolbar
 - Light, dark, and system modes, eleven HeroUI docs palettes, a persistent Vibrant palette option, and compatibility with saved Glass, Brutalism, and Mouve themes
-- In-browser Design System editor at `/themes` (and `/zh-CN/themes`) for Light/Dark tokens, official Web CSS import/export, local persistence, reset, and `?custom=` share links
+- In-browser Design System editor at `/themes` (and `/zh-CN/themes`): live component preview, preset examples, random themes, and core accent, base, font, and radius controls. The full token set and Web CSS import/export stay collapsed. Custom themes persist locally, reset, and share through `?custom=` links
 
 For the full comparison with shadcn-editor's 60 examples, see [PARITY.md](PARITY.md).
 Real-time collaboration, provider-backed AI calls and chat remain outside this build.
@@ -93,6 +93,26 @@ export function Document() {
 }
 ```
 
+Use `onChangeDetails` when a host also needs text, emptiness and counts:
+
+```tsx
+import { Editor, type EditorChangeDetails } from 'heroui-editor';
+
+const inspectDocument = (details: EditorChangeDetails) => {
+  console.log(details.state, details.text, details.isEmpty);
+  console.log(details.characterCount, details.wordCount);
+};
+
+<Editor onChangeDetails={inspectDocument} />;
+```
+
+`onChange` still receives only serialized JSON. Both callbacks skip initialization
+and selection-only updates; read-only editors still report programmatic content
+changes. Details use the same raw document text and counting rules as
+`useDocumentStats`; non-text blocks count as content for `isEmpty`. No counts are
+computed for this callback unless it is supplied. For HTML, call `exportHtml(editor)`
+explicitly through an instance captured by `onEditorReady`, for example on submit.
+
 See the [installation guide](site/docs/installation.mdx) for TypeScript settings.
 
 ### Edit the toolbar in your project
@@ -106,6 +126,29 @@ components alias. You can also copy the two files manually and add `lucide-react
   entry from `formats` and its unused icon import, or rearrange the entries.
 - For an existing `Editor` pass `toolbar={<FormatToolbar />}`. The built-in toolbar
   stays available with `toolbar={true}` and `toolbar={false}` hides it.
+- For a few controls, use the exported primitives inside the same `Editor`:
+
+```tsx
+import { Editor, EditorActionButton, EditorToggleButton } from 'heroui-editor';
+
+function CompactToolbar() {
+  return (
+    <>
+      <EditorToggleButton command="bold" />
+      <EditorActionButton action="undo" />
+      <EditorActionButton action="redo" />
+    </>
+  );
+}
+
+export function Note() {
+  return <Editor ariaLabel="Note" toolbar={<CompactToolbar />} />;
+}
+```
+
+`useEditorSelector((state) => state.selection.bold)` re-renders only when that
+value changes. Pass `label` or `messages` for Chinese or English copy. The
+buttons disable themselves in read-only mode and throw outside the composer.
 
 Core upgrades leave copied files alone. Preview source updates with `--diff` before
 merging them. See [the source guide](site/docs/source-registry.mdx) for examples.
@@ -133,6 +176,35 @@ visible copy and aria names can be localized (omitted keys keep English defaults
 
 Use `extendedNodes={false}` if your storage schema cannot accept the additional document
 nodes. See the [Editor props](site/docs/editor.mdx) before enabling them for existing data.
+
+### Custom suggestion triggers
+
+```tsx
+import { Editor, type SuggestionMenuDefinition } from 'heroui-editor';
+import { $getSelection, $isRangeSelection } from 'lexical';
+
+const menus: readonly SuggestionMenuDefinition[] = [{
+  trigger: '#',
+  items: ({ query }) => ['HeroUI', 'Lexical']
+    .filter((title) => title.toLowerCase().includes(query.toLowerCase()))
+    .map((title) => ({ title, command: () => {
+      const selection = $getSelection();
+      if ($isRangeSelection(selection)) selection.insertText(title + ' ');
+    } })),
+}];
+
+<Editor suggestionMenus={menus} />
+```
+
+Sources can return a Promise and receive an `AbortSignal`; old requests cannot
+replace newer queries. Selection removes trigger through caret before running
+`command(editor)` or the optional menu `onSelect`. Definitions also accept
+`renderItem`, `startOfLine`, `allowedPrefixes`, `allowSpaces`, `maxHeight`,
+`ariaLabel`, `emptyContent` and `disabled`. The built-in slash, mentions and
+completions remain available; a custom `/` replaces the built-in slash menu.
+Use `<SuggestionMenus menus={menus} />` inside a manual Lexical composition.
+See the [trigger guide](site/docs/slash-menu.mdx#custom-triggers) and
+[sync/async example](site/examples/suggestion-menus.tsx).
 
 ## Custom composition
 
@@ -215,6 +287,11 @@ Release and browser gates stay explicit in the root Harness:
 bun run harness:verify -- --release  # runs heroui-editor test:install (network required)
 bun run harness:verify -- --e2e      # runs heroui-editor test:e2e against a running site
 ```
+
+With the Vite **dev** site running, `BASE_URL=http://127.0.0.1:5273 bun tests/e2e/trigger-menu-flow.mjs`
+checks custom menus at desktop and 390px widths, including async races, ARIA,
+focus, scrolling and built-in menu coexistence. Its fixture uses Vite's local
+module server; screenshots and results go to `artifacts/trigger-menus/`.
 
 `test:e2e` expects the local site at the URL documented in the script (`verify-comments-diff.mjs`),
 while `test:e2e:account` remains a manual Worker account flow documented below. Playwright is

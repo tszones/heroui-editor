@@ -19,6 +19,7 @@ import { InsertOptions } from './insert-options.ts';
 import { SlashMenu } from './slash-menu.tsx';
 import { SuggestionMenu } from './suggestion-menu.tsx';
 import { EditorToolbar } from './toolbar.tsx';
+import { SuggestionMenus } from './trigger-menus.tsx';
 import { watchWritingHighlights } from './writing-highlights.ts';
 
 type EditorFrameProps = Pick<
@@ -31,6 +32,7 @@ type EditorFrameProps = Pick<
   | 'textPatterns'
   | 'mentions'
   | 'completions'
+  | 'suggestionMenus'
   | 'comments'
   | 'commentAuthor'
   | 'tableHoverActions'
@@ -59,16 +61,8 @@ function useWritingSurface(patterns: boolean, limit: number | undefined) {
 }
 
 function DocumentSurface(props: EditorFrameProps) {
-  const {
-    blockHandle,
-    tableHoverActions,
-    mentions,
-    completions,
-    readOnly,
-    textPatterns,
-    maxLength,
-  } = props;
-  const { emoji } = useContext(InsertOptions);
+  const { blockHandle, tableHoverActions, readOnly, textPatterns, maxLength } =
+    props;
   const bind = useWritingSurface(
     Boolean(textPatterns),
     characterLimit(maxLength)
@@ -103,23 +97,38 @@ function DocumentSurface(props: EditorFrameProps) {
       {readOnly ? null : (
         <>
           {showMenu && context.menu}
-          {emoji || mentions?.length || completions?.length ? (
-            <SuggestionMenu
-              emoji={emoji}
-              mentions={mentions}
-              completions={completions}
-            />
-          ) : null}
-          {props.floatingToolbar ? (
-            <FloatingToolbar
-              comments={props.comments}
-              commentAuthor={props.commentAuthor}
-            />
-          ) : null}
-          {props.slashMenu ? <SlashMenu /> : null}
+          <WritingMenus {...props} />
         </>
       )}
     </EditorContent>
+  );
+}
+
+function WritingMenus(props: EditorFrameProps) {
+  const { emoji } = useContext(InsertOptions);
+  const { mentions, completions, suggestionMenus } = props;
+  const customSlash = suggestionMenus?.some(
+    (menu) => menu.trigger === '/' && !menu.disabled
+  );
+  return (
+    <>
+      {emoji || mentions?.length || completions?.length ? (
+        <SuggestionMenu
+          emoji={emoji}
+          mentions={mentions}
+          completions={completions}
+          excludedMenus={suggestionMenus}
+        />
+      ) : null}
+      {props.floatingToolbar ? (
+        <FloatingToolbar
+          comments={props.comments}
+          commentAuthor={props.commentAuthor}
+        />
+      ) : null}
+      {props.slashMenu && !customSlash ? <SlashMenu /> : null}
+      {suggestionMenus ? <SuggestionMenus menus={suggestionMenus} /> : null}
+    </>
   );
 }
 

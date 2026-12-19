@@ -12,6 +12,7 @@ const publicFiles = new Set([
   'custom-theme.tsx',
   'floating-toolbar-disabled.tsx',
   'slash-menu-disabled.tsx',
+  'suggestion-menus.tsx',
 ]);
 
 /** This plugin embeds verbatim TSX in public assets. Reject unlisted or linked files. */

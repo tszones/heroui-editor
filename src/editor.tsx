@@ -199,6 +199,7 @@ function EditorShell({
   seed,
   initialState,
   onChange,
+  onChangeDetails,
   onEditorReady,
   children,
   ...frame
@@ -212,6 +213,7 @@ function EditorShell({
     loadError,
     loadErrorMessage: messages.commands.loadError,
     onChange,
+    onChangeDetails,
     onEditorReady,
     readOnly,
     seed,

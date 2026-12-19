@@ -8,6 +8,7 @@ import {
   DARK_BACKGROUND,
   LIGHT_ACCENT,
   LIGHT_RADIUS,
+  revealDisclosure,
   tokenValue,
   waitResolved,
   waitToken,
@@ -30,6 +31,7 @@ async function verifySharedContext(
   await page.goto(shareUrl, { waitUntil: 'networkidle' });
   await page.locator('h1', { hasText: 'Design System' }).waitFor();
   await waitToken(page, '--accent', LIGHT_ACCENT);
+  await revealDisclosure(page, 'tokens');
   check(
     ctx,
     'fresh tab restores custom tokens from share link',
@@ -81,6 +83,7 @@ export async function verifyReset(page: Page, ctx: Ctx) {
   await page.waitForFunction(
     () => !document.documentElement.dataset.customTheme
   );
+  await revealDisclosure(page, 'tokens');
   const afterResetAccent = await tokenValue(page, '--accent');
   check(
     ctx,

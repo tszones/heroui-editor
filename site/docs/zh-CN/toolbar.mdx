@@ -78,6 +78,41 @@ export function Note() {
 
 ## 构建自己的控件 \{#build-your-own-controls}
 
-在组合器内，`useSelectionState()` 返回 `{ selection, canUndo, canRedo }`。`selection` 包含当前块、行内格式布尔值、`linkUrl` 和 `tableCellKey`。
+`EditorToggleButton`、`EditorActionButton` 和 `EditorCommandButton` 是公开的工具栏控件。把它们放进 `toolbar={...}`，或放在同一个组合器的子树里。它们使用 HeroUI 按钮，带 `aria-label` 和 `aria-pressed`，编辑器只读时会禁用。放在组合器外会抛出错误。
 
-将这个状态与[命令与辅助函数](/docs/commands)结合，可以创建应用专用控件。每个控件都应放在它要编辑的文档所在组合器内。
+`useEditorSelector()` 只读取编辑器快照里的一个字段，并且只在这个值变化时重新渲染。需要整份选区时仍可使用 `useSelectionState()`。
+
+```tsx
+import {
+  Editor,
+  EditorActionButton,
+  EditorToggleButton,
+  useEditorSelector,
+} from 'heroui-editor';
+
+function CompactToolbar() {
+  const bold = useEditorSelector((state) => state.selection.bold);
+  return (
+    <div className="flex gap-1">
+      <EditorToggleButton command="bold" label={bold ? 'Bold on' : 'Bold'} />
+      <EditorActionButton action="undo" />
+      <EditorActionButton action="redo" />
+    </div>
+  );
+}
+
+export function Note() {
+  return (
+    <Editor
+      ariaLabel="Note"
+      messages={{
+        commands: { redo: '重做', undo: '撤销' },
+        formats: { bold: '加粗' },
+      }}
+      toolbar={<CompactToolbar />}
+    />
+  );
+}
+```
+
+`label` 会覆盖该按钮的文案。不传时使用 `messages`，没有对应文案则回退到英文。`EditorCommandButton` 接收 `label`、`onCommand`，以及可选的 `isActive` / `isDisabled`，用来做内置格式之外的命令。

@@ -1,8 +1,60 @@
 import { ListBox, type Selection } from '@heroui/react';
-import { type CSSProperties, type RefObject, useLayoutEffect } from 'react';
-
+import {
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+  useLayoutEffect,
+} from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import type { SlashItem } from './slash-menu-items.ts';
+
+export interface MenuPanelItem {
+  id: string;
+  label: string;
+  icon?: ReactNode;
+  hint?: string;
+  description?: string;
+}
+
+interface MenuPanelProps<T extends MenuPanelItem> {
+  items: readonly T[];
+  activeIndex: number;
+  panel: RefObject<HTMLDivElement | null>;
+  position: CSSProperties;
+  onHover: (index: number) => void;
+  onSelect: (item: T) => void;
+  ariaLabel?: string;
+  id?: string;
+  emptyContent?: ReactNode;
+  pending?: boolean;
+  scrollKey?: string;
+  renderItem?: (item: T, active: boolean) => ReactNode;
+}
+
+type SlashPanelProps = Pick<
+  MenuPanelProps<MenuPanelItem>,
+  'panel' | 'position' | 'activeIndex' | 'onHover'
+> & {
+  items: SlashItem[];
+  onSelect: (item: SlashItem) => void;
+};
+
+export function SlashMenuPanel({ items, onSelect, ...props }: SlashPanelProps) {
+  const rows = items.map((item) => {
+    const Icon = item.icon;
+    return { ...item, icon: <Icon className="size-4 shrink-0 text-muted" /> };
+  });
+  return (
+    <TriggerMenuPanel
+      {...props}
+      items={rows}
+      onSelect={(row) => {
+        const item = items.find((candidate) => candidate.id === row.id);
+        if (item) onSelect(item);
+      }}
+    />
+  );
+}
 
 function useScrollToOption(
   panel: RefObject<HTMLDivElement | null>,
@@ -20,21 +72,16 @@ function useScrollToOption(
   }, [panel, active]);
 }
 
-function selectedKey(keys: Selection): string | null {
-  if (keys === 'all') return null;
-  const [key] = keys;
-  return key == null ? null : String(key);
-}
-
-function selectedItem(
-  items: SlashItem[],
+function selectedItem<T extends { id: string }>(
+  items: readonly T[],
   activeIndex: number,
   keys: Selection
-): SlashItem | undefined {
-  const key = selectedKey(keys);
-  return key
-    ? items.find((candidate) => candidate.id === key)
-    : items[activeIndex];
+) {
+  if (keys === 'all') return undefined;
+  const [key] = keys;
+  return key == null
+    ? items[activeIndex]
+    : items.find((item) => item.id === String(key));
 }
 
 function optionClassName(active: boolean): string {
@@ -45,59 +92,90 @@ function optionClassName(active: boolean): string {
   }`;
 }
 
-interface SlashMenuPanelProps {
-  items: SlashItem[];
-  activeIndex: number;
-  panel: RefObject<HTMLDivElement | null>;
-  position: CSSProperties;
-  onHover: (index: number) => void;
-  onSelect: (item: SlashItem) => void;
+function optionContent(item: MenuPanelItem) {
+  return (
+    <>
+      {item.icon}
+      <span className="min-w-0 flex-1 break-words">
+        {item.label}
+        {item.description ? (
+          <span className="block text-xs text-muted">{item.description}</span>
+        ) : null}
+      </span>
+      {item.hint ? (
+        <span className="font-mono text-xs text-muted">{item.hint}</span>
+      ) : null}
+    </>
+  );
 }
 
-export function SlashMenuPanel({
-  panel,
-  items,
-  activeIndex,
-  position,
-  onHover,
-  onSelect,
-}: SlashMenuPanelProps) {
+function menuOption<T extends MenuPanelItem>(
+  item: T,
+  index: number,
+  props: MenuPanelProps<T>
+) {
+  const { id, activeIndex, onHover, renderItem } = props;
+  const active = index === activeIndex;
+  return (
+    <ListBox.Item
+      key={item.id}
+      id={item.id}
+      textValue={item.label}
+      ref={
+        id
+          ? (element) => {
+              element?.setAttribute('id', `${id}-option-${index}`);
+              element?.setAttribute('tabindex', '-1');
+            }
+          : undefined
+      }
+      onHoverStart={() => onHover(index)}
+      className={optionClassName(active)}
+    >
+      {renderItem ? renderItem(item, active) : optionContent(item)}
+    </ListBox.Item>
+  );
+}
+
+export function TriggerMenuPanel<T extends MenuPanelItem>(
+  props: MenuPanelProps<T>
+) {
+  const { panel, items, activeIndex, id, pending } = props;
   const messages = useEditorMessages();
   const active = items[activeIndex];
-  useScrollToOption(panel, active?.id);
+  useScrollToOption(
+    panel,
+    active ? `${active.id}:${props.scrollKey ?? ''}` : undefined
+  );
   return (
     <ListBox
-      ref={panel}
-      aria-label={messages.commands.insertBlock}
+      ref={(element) => {
+        panel.current = element;
+        if (id) element?.setAttribute('tabindex', '-1');
+      }}
+      id={id}
+      aria-label={props.ariaLabel ?? messages.commands.insertBlock}
+      aria-busy={pending || undefined}
+      renderEmptyState={() =>
+        pending
+          ? null
+          : (props.emptyContent ?? (id ? messages.writing.noResults : null))
+      }
       selectionMode="single"
       selectedKeys={active ? new Set([active.id]) : new Set()}
       shouldSelectOnPressUp
       onSelectionChange={(keys) => {
         const item = selectedItem(items, activeIndex, keys);
-        if (item) onSelect(item);
+        if (item) props.onSelect(item);
       }}
       onMouseDown={(event) => event.preventDefault()}
       data-editor-scroll
-      data-editor-slash-menu=""
-      className="fixed z-50 w-[264px] overflow-y-auto overscroll-contain [scrollbar-width:thin] rounded-xl border border-separator bg-overlay p-1 text-overlay-foreground shadow-overlay [backdrop-filter:blur(var(--glass-blur,0px))] [&>*+*]:mt-0"
-      style={position}
+      data-editor-slash-menu={id ? undefined : ''}
+      data-editor-suggestion-menu={id ? '' : undefined}
+      className="fixed z-50 w-[264px] max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain [scrollbar-width:thin] rounded-xl border border-separator bg-overlay p-1 text-overlay-foreground shadow-overlay [backdrop-filter:blur(var(--glass-blur,0px))] [&>*+*]:mt-0"
+      style={props.position}
     >
-      {items.map((item, index) => {
-        const Icon = item.icon;
-        return (
-          <ListBox.Item
-            key={item.id}
-            id={item.id}
-            textValue={item.label}
-            onHoverStart={() => onHover(index)}
-            className={optionClassName(index === activeIndex)}
-          >
-            <Icon className="size-4 shrink-0 text-muted" />
-            <span className="flex-1">{item.label}</span>
-            <span className="font-mono text-xs text-muted">{item.hint}</span>
-          </ListBox.Item>
-        );
-      })}
+      {items.map((item, index) => menuOption(item, index, props))}
     </ListBox>
   );
 }

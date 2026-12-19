@@ -1,5 +1,5 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import { $getRoot, type EditorState, type LexicalEditor } from 'lexical';
+import { $getRoot, type EditorState } from 'lexical';
 import { useSyncExternalStore } from 'react';
 
 export interface DocumentStats {
@@ -61,8 +61,7 @@ export function $readDocumentStats(): DocumentStats {
  */
 const snapshots = new WeakMap<EditorState, DocumentStats>();
 
-function readSnapshot(editor: LexicalEditor): DocumentStats {
-  const state = editor.getEditorState();
+export function readDocumentStats(state: EditorState): DocumentStats {
   const cached = snapshots.get(state);
   if (cached) return cached;
 
@@ -77,7 +76,7 @@ export function useDocumentStats(): DocumentStats {
 
   return useSyncExternalStore(
     (onChange) => editor.registerUpdateListener(onChange),
-    () => readSnapshot(editor),
+    () => readDocumentStats(editor.getEditorState()),
     () => emptyStats
   );
 }

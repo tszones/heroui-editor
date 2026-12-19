@@ -110,8 +110,18 @@ export async function noOverflow(
   );
 }
 
+export async function revealDisclosure(page: Page, id: 'tokens' | 'css') {
+  const trigger = page.locator(`[data-themes-disclosure="${id}"]:visible`);
+  if ((await trigger.getAttribute('aria-expanded')) !== 'true')
+    await trigger.click();
+}
+
 export async function fillToken(page: Page, label: string, value: string) {
-  await page.getByLabel(label, { exact: true }).fill(value);
+  await revealDisclosure(page, 'tokens');
+  await page
+    .getByLabel(label, { exact: true })
+    .locator('visible=true')
+    .fill(value);
 }
 
 export async function choosePreview(

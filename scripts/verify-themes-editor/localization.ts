@@ -7,6 +7,7 @@ import {
   LIGHT_ACCENT,
   newTrackedContext,
   noOverflow,
+  revealDisclosure,
   tokenValue,
   waitToken,
 } from './support.ts';
@@ -18,6 +19,7 @@ async function verifyChineseDesktop(browser: Browser, ctx: Ctx) {
       waitUntil: 'networkidle',
     });
     await desktop.page.locator('h1', { hasText: '设计系统' }).waitFor();
+    await revealDisclosure(desktop.page, 'tokens');
     check(
       ctx,
       'Chinese themes route renders localized UI',
@@ -65,6 +67,12 @@ async function verifyMobileLocale(
     await mobile.page.goto(`${base}${path}`, { waitUntil: 'networkidle' });
     await mobile.page.locator('h1', { hasText: title }).waitFor();
     await noOverflow(mobile.page, `${locale} themes mobile`, ctx);
+    await mobile.page
+      .getByRole('button', {
+        name: locale === 'zh-CN' ? '主题设置' : 'Theme settings',
+        exact: true,
+      })
+      .click();
     await fillToken(mobile.page, accentLabel, 'oklch(0.6 0.17 260)');
     await waitToken(mobile.page, '--accent', 'oklch(0.6 0.17 260)');
     check(

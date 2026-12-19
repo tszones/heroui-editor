@@ -56,7 +56,7 @@ const emptySelection: SelectionState = {
 
 const selectionKeys = Object.keys(emptySelection) as (keyof SelectionState)[];
 
-function readSelectionState(): SelectionState {
+export function readSelectionState(): SelectionState {
   const selection = $getSelection();
   const tableCellKey = $selectedCell()?.getKey() ?? null;
   if (!$isRangeSelection(selection)) return { ...emptySelection, tableCellKey };

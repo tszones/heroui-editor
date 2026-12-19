@@ -47,8 +47,66 @@
 
 关闭后，默认工具栏、浮动工具栏和 Markdown 快捷输入仍然可用。
 
+## 自定义触发符 \{#custom-triggers}
+
+向 `Editor` 传入稳定的 `suggestionMenus` 数组。示例中可输入 `#` 或 `$`；
+`/`、`@M` 和 `rel` 仍使用内置行为。
+
+<Preview example="suggestion-menus" />
+
+```tsx
+import { Editor, type SuggestionMenuDefinition } from 'heroui-editor';
+import { $getSelection, $isRangeSelection } from 'lexical';
+
+const menus: readonly SuggestionMenuDefinition[] = [{
+  trigger: '#',
+  items: ({ query }) => ['HeroUI', 'Lexical']
+    .filter((title) => title.toLowerCase().includes(query.toLowerCase()))
+    .map((title) => ({
+      id: title,
+      title,
+      command: () => {
+        const selection = $getSelection();
+        if ($isRangeSelection(selection)) selection.insertText(title + ' ');
+      },
+    })),
+}];
+
+<Editor suggestionMenus={menus} />
+```
+
+`items({ query, editor, signal })` 返回数组或 Promise，由宿主负责筛选和排序。
+每项包含 `title`、`command(editor)`，以及可选的 `id`、`description`、`icon`（React 内容）。
+查询变化、关闭或卸载时会中止 `signal`；即使数据源忽略中止，旧结果也不会覆盖新查询。
+同步异常和 Promise 拒绝会显示空状态。
+
+| 选项 | 行为 |
+| --- | --- |
+| `trigger` | 不含空白的非空字面量，支持单字符或 `::` 等字符串 |
+| `startOfLine` | 只在块首或换行符后匹配，默认 `false` |
+| `allowedPrefixes` | 触发符前允许的字符，默认空白或 `(`；`null` 允许任意字符，`[]` 只允许块首 |
+| `allowSpaces` | 允许查询含空格，不允许换行，默认 `false` |
+| `maxHeight` | 菜单最大像素高度，同时受视口可用空间限制 |
+| `ariaLabel`、`emptyContent` | 默认使用 `messages.writing.suggestions` 和 `messages.writing.noResults` |
+| `disabled` | 单独禁用此菜单定义 |
+| `onSelect({ item, query, editor })` | 覆盖 `item.command`；在同一次 Lexical 更新中，先移除触发符到光标的文字，再调用 |
+| `renderItem({ item, query, active, editor })` | 自定义选项内容，保留 ListBox、键盘和 ARIA；请勿嵌套交互控件 |
+
+匹配限制在同一块内，可跨相邻行内格式；链接、代码、token 节点、非折叠选区、只读状态和
+IME 输入不触发。先选结束位置最靠近光标的触发符，再比较触发符长度，最后按声明顺序选择。
+启用自定义 `/` 定义会替换内置斜杠菜单；其他自定义匹配只在触发符匹配时优先于内置提及、表情和补全。
+
+方向键切换高亮，Enter 选择，Escape 关闭且保留文字。Tab 和 Shift+Tab 关闭菜单并保留
+编辑器正常的焦点或缩进行为。导航和选择时焦点留在编辑器中。列表内部滚动保持打开；
+外部滚动、调整窗口、失焦或外部点击关闭菜单。查询变化后可重新打开。
+
 ## 自定义组合 \{#custom-composition}
 
-导出的 `SlashMenu` 不接受属性，必须渲染在配置了 `herouiEditorExtension` 的 Lexical 组合器内。当前 API 使用固定的块列表，不通过属性开放自定义菜单项和触发字符。
+`SlashMenu` 保留固定内置块列表。宿主菜单可在 Lexical 组合器内使用公开组件：
 
-组合器边界见[扩展](/docs/extensions)，底层块操作见[命令与辅助函数](/docs/commands)。
+```tsx
+<SuggestionMenus menus={menus} disabled={false} />
+```
+
+通过 `Editor.suggestionMenus` 自动协调内置菜单；手工组合时请勿为同一触发符挂载多个菜单。
+组合器边界见[扩展](/docs/extensions)，块操作见[命令与辅助函数](/docs/commands)。

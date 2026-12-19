@@ -111,6 +111,11 @@ export const exampleMeta = {
     description:
       'Search across formats, tables and code, then replace one match or all of them.',
   },
+  'suggestion-menus': {
+    title: 'Custom suggestion menus',
+    description:
+      'Use # for topics and $ for asynchronous currency suggestions.',
+  },
   'slash-menu': {
     title: 'Slash menu',
     description: 'Type / to insert a block, or keep typing to filter the list.',

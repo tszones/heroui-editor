@@ -13,7 +13,7 @@
 @layer components {
   .theme-preset-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px 8px;
   }
   .theme-swatch-option {
@@ -56,13 +56,13 @@
   }
   .theme-swatch-label {
     max-width: 100%;
-    overflow: hidden;
+    overflow: visible;
     font-size: 12px;
     font-weight: 500;
     line-height: 16px;
     color: var(--muted);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    text-align: center;
+    white-space: normal;
   }
   .theme-swatch-option[data-selected] .theme-swatch-label {
     color: var(--foreground);
@@ -76,7 +76,8 @@
   .theme-mode-option {
     position: relative;
     display: inline-flex;
-    height: 30px;
+    height: auto;
+    min-height: 30px;
     min-width: 0;
     align-items: center;
     justify-content: center;
@@ -96,7 +97,10 @@
     cursor: pointer;
     font-size: inherit;
     font-weight: inherit;
-    line-height: inherit;
+    line-height: 1.2;
+    padding: 4px 2px;
+    text-align: center;
+    white-space: normal;
   }
   .theme-mode-option[data-selected] {
     background: var(--default);

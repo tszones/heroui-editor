@@ -71,6 +71,8 @@ export {
   herouiEditorExtension,
   markdownTransformers,
 } from './editor.tsx';
+export type { EditorChangeDetails } from './editor-config.ts';
+export type { EditorControlState } from './editor-control-store.ts';
 export { EditorLabelProvider } from './editor-label.tsx';
 export type {
   EditorMessages,
@@ -81,6 +83,10 @@ export {
   useEditorMessages,
 } from './editor-messages.tsx';
 export { EditorStatusBar } from './editor-status-bar.tsx';
+export type {
+  EditorFormatCommand,
+  EditorToolbarAction,
+} from './editor-toolbar-commands.ts';
 export { $createEmbedNode, EmbedNode } from './embed-node.tsx';
 export { type MediaSource, parseEmbed } from './embed-url.ts';
 export { $createEquationNode, EquationNode } from './equation-node.tsx';
@@ -162,6 +168,19 @@ export {
 } from './text-style.ts';
 export { editorTheme } from './theme.ts';
 export { EditorToolbar } from './toolbar.tsx';
+export {
+  EditorActionButton,
+  EditorCommandButton,
+  EditorToggleButton,
+} from './toolbar-primitives.tsx';
+export type {
+  SuggestionMenuContext,
+  SuggestionMenuDefinition,
+  SuggestionMenuItem,
+  SuggestionMenusProps,
+} from './trigger-menu-types.ts';
+export { SuggestionMenus } from './trigger-menus.tsx';
+export { useEditorSelector } from './use-editor-selector.ts';
 export {
   type SelectionState,
   useSelectionState,

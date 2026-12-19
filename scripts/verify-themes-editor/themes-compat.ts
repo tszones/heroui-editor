@@ -6,6 +6,7 @@ import {
   fillToken,
   newTrackedContext,
   noOverflow,
+  revealDisclosure,
   tokenValue,
   waitToken,
 } from './support.ts';
@@ -22,6 +23,7 @@ async function verifyTheme(
       waitUntil: 'networkidle',
     });
     await page.locator('h1').waitFor();
+    await revealDisclosure(page, 'tokens');
     check(
       ctx,
       `themes page renders with ${theme} ${scheme}`,

@@ -10,6 +10,7 @@ import {
   computed,
   newTrackedContext,
   resolvedColor,
+  revealDisclosure,
   tokenValue,
   waitResolved,
   waitToken,
@@ -26,6 +27,7 @@ const fixtureGlass = readFileSync(
 );
 
 async function verifyDefaultImport(page: Page, ctx: Ctx) {
+  await revealDisclosure(page, 'css');
   await page
     .getByLabel('Import HeroUI CSS', { exact: true })
     .fill(fixtureDefault);

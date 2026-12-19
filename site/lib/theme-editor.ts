@@ -6,4 +6,21 @@ export * from './theme-editor-import.ts';
 export * from './theme-editor-state.ts';
 export * from './theme-share.ts';
 export * from './theme-token-defs.ts';
+export { backgroundEdit, randomThemeTokens } from './theme-token-neutral.ts';
+export {
+  accentEdit,
+  defaultAccentChroma,
+  defaultAccentHue,
+  defaultAccentLightness,
+  defaultBackgroundLightness,
+  FONT_CHOICES,
+  fontEdit,
+  formatOklch,
+  parseOklch,
+  RADIUS_CHOICES,
+  radiusEdit,
+  tokenChroma,
+  tokenHue,
+  tokenLightness,
+} from './theme-token-scale.ts';
 export * from './theme-token-values.ts';

@@ -13,6 +13,8 @@ import {
   type SuggestionSources,
   suggest,
 } from './suggestions.ts';
+import { $readTriggerMenuMatch } from './trigger-menu-match.ts';
+import type { SuggestionMenuDefinition } from './trigger-menu-types.ts';
 
 class Option extends MenuOption {
   constructor(readonly item: Suggestion) {
@@ -20,11 +22,12 @@ class Option extends MenuOption {
   }
 }
 
-export function SuggestionMenu({
-  emoji,
-  mentions,
-  completions,
-}: SuggestionSources) {
+type BuiltinSuggestionMenuProps = SuggestionSources & {
+  excludedMenus?: readonly SuggestionMenuDefinition[];
+};
+
+export function SuggestionMenu(props: BuiltinSuggestionMenuProps) {
+  const { emoji, mentions, completions, excludedMenus } = props;
   const [query, setQuery] = useState<string | null>(null);
   const { writing } = useEditorMessages();
   const { direction } = useLocale();
@@ -42,8 +45,11 @@ export function SuggestionMenu({
     [query, sources]
   );
   const trigger = useCallback(
-    (text: string) => $suggestionMatch(text, sources),
-    [sources]
+    (text: string) =>
+      excludedMenus && $readTriggerMenuMatch(excludedMenus)
+        ? null
+        : $suggestionMatch(text, sources),
+    [sources, excludedMenus]
   );
   const render = useMemo(
     () =>

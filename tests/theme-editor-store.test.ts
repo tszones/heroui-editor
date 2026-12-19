@@ -188,3 +188,23 @@ test('official preset selection clears stale custom overrides', async () => {
     }
   );
 });
+
+test('random theme writes both modes, keeps custom CSS, and reset clears it', async () => {
+  await withFakeBrowser(async ({ props }, _storage, store, themeStore) => {
+    store.resetCustomTheme();
+    store.setCustomThemeCss('.keep { color: var(--accent); }');
+    const first = store.applyRandomCustomTheme(() => 0.2);
+    const second = store.applyRandomCustomTheme(() => 0.8);
+    expect(first.light['--accent']).not.toBe(second.light['--accent']);
+    expect(second.customCss).toContain('.keep');
+    expect(second.dark['--background']).toBeTruthy();
+    expect(props.get('--accent')).toBe(second.light['--accent']);
+    themeStore.updateTheme({ mode: 'dark' });
+    expect(props.get('--accent')).toBe(second.dark['--accent']);
+    themeStore.updateTheme({ mode: 'light' });
+    store.resetCustomTheme();
+    expect(store.getCustomThemeSnapshot().light).toEqual({});
+    expect(store.getCustomThemeSnapshot().customCss).toBe('');
+    expect(props.size).toBe(0);
+  });
+});

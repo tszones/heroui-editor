@@ -97,6 +97,10 @@ export const exampleMeta = {
     title: '查找与替换',
     description: '跨格式、表格和代码搜索，然后替换单个或全部匹配项。',
   },
+  'suggestion-menus': {
+    title: '自定义建议菜单',
+    description: '用 # 选择主题，用 $ 获取异步币种建议。',
+  },
   'slash-menu': {
     title: '斜杠菜单',
     description: '输入 / 插入块，继续输入即可筛选列表。',

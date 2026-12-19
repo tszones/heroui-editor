@@ -1,11 +1,9 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import type { LexicalEditor, SerializedEditorState } from 'lexical';
 import { useContext, useEffect, useRef } from 'react';
-import {
-  applyInitialState,
-  applySeed,
-  isInitializationUpdate,
-} from './editor-history.ts';
+import { registerDocumentChanges } from './editor-changes.ts';
+import type { EditorProps } from './editor-config.ts';
+import { applyInitialState, applySeed } from './editor-history.ts';
 import { registerEmbedPaste } from './embed.ts';
 import { InsertOptions } from './insert-options.ts';
 import { useLatest } from './use-latest.ts';
@@ -15,7 +13,8 @@ type EditorLifecycleOptions = {
   initialState?: SerializedEditorState | string | null;
   loadError: string | null;
   loadErrorMessage: string;
-  onChange?: (state: SerializedEditorState) => void;
+  onChange?: EditorProps['onChange'];
+  onChangeDetails?: EditorProps['onChangeDetails'];
   onEditorReady?: (editor: LexicalEditor) => void;
   readOnly: boolean;
   seed?: () => void;
@@ -40,6 +39,7 @@ export function useEditorLifecycle({
   loadError,
   loadErrorMessage,
   onChange,
+  onChangeDetails,
   onEditorReady,
   readOnly,
   seed,
@@ -71,16 +71,9 @@ export function useEditorLifecycle({
     }
   }, [editor, loadErrorMessage, setLoadError]);
 
-  const onChangeRef = useLatest(onChange);
+  const callbacksRef = useLatest({ onChange, onChangeDetails });
   useEffect(
-    () =>
-      editor.registerUpdateListener(
-        ({ editorState, dirtyElements, dirtyLeaves, tags }) => {
-          if (isInitializationUpdate(tags)) return;
-          if (dirtyElements.size === 0 && dirtyLeaves.size === 0) return;
-          onChangeRef.current?.(editorState.toJSON());
-        }
-      ),
+    () => registerDocumentChanges(editor, () => callbacksRef.current),
     [editor]
   );
 }

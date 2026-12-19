@@ -18,6 +18,7 @@ import { supportsBlock } from './block-registry.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { useBuiltInImage, useImageInsertion } from './image-insert.tsx';
 import { useInsertMenu } from './insert-menu.tsx';
+import { readMenuPosition as readAnchorRect } from './menu-position.ts';
 import {
   filterSlashItems,
   runSlashItem,
@@ -63,20 +64,6 @@ function $readSlashQuery(): string | null {
   if (selection.anchor.offset !== text.length) return null;
 
   return text.slice(1);
-}
-
-function readAnchorRect() {
-  const selection = window.getSelection();
-  if (!selection || selection.rangeCount === 0) return null;
-
-  const rect = selection.getRangeAt(0).getBoundingClientRect();
-  const width = 264;
-  const left = Math.min(Math.max(rect.left, 8), window.innerWidth - width - 8);
-  const above = rect.top - 14;
-  const below = window.innerHeight - rect.bottom - 14;
-  return below < 320 && above > below
-    ? { bottom: window.innerHeight - rect.top + 6, left, maxHeight: above }
-    : { top: rect.bottom + 6, left, maxHeight: below };
 }
 
 type SlashKey = 'enter' | 'down' | 'up' | 'escape';
