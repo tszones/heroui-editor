@@ -8,6 +8,7 @@ import {
   compareLocaleValues,
   resolveEditorPackageLayout,
 } from '../site/lib/i18n-completeness.ts';
+import { exampleActionLiteralIssues } from '../site/lib/i18n-completeness-examples.ts';
 
 const packageRoot = fileURLToPath(new URL('..', import.meta.url)).replace(
   /[/\\]+$/,
@@ -90,6 +91,33 @@ describe('editor i18n completeness', () => {
         message: 'missing key',
       },
     ]);
+  });
+
+  test('example buttons cannot hardcode English chrome', () => {
+    const file = 'site/examples/ai-diff.tsx';
+    expect(
+      exampleActionLiteralIssues(
+        '<Button onPress={() => save()}>Suggest edits</Button>',
+        file
+      )
+    ).toEqual([
+      {
+        file,
+        key: 'Suggest edits',
+        message: 'hardcoded English example action',
+      },
+    ]);
+    expect(
+      exampleActionLiteralIssues(
+        '<Button aria-label={commands.undo}>{actions.suggest}</Button><Label>Markdown</Label>',
+        file
+      )
+    ).toEqual([]);
+    expect(
+      exampleActionLiteralIssues('<p>Live Lexical JSON</p>', file).map(
+        (issue) => issue.key
+      )
+    ).toEqual(['Live Lexical JSON']);
   });
 
   test('array length and unexpected keys fail', () => {

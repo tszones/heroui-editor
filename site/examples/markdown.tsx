@@ -9,6 +9,8 @@ import {
 import type { LexicalEditor } from 'lexical';
 import { useId, useState } from 'react';
 
+import { useExampleActions } from './use-example-actions.ts';
+
 const initialMarkdown =
   '## Release notes\n\n- [x] Write the draft\n- [ ] Share with the team\n\nA **small** update worth sharing.';
 
@@ -17,6 +19,7 @@ function $seed() {
 }
 
 export default function MarkdownExample() {
+  const actions = useExampleActions().markdown;
   const sourceId = useId();
   const [editor, setEditor] = useState<LexicalEditor | null>(null);
   const [source, setSource] = useState(initialMarkdown);
@@ -28,10 +31,10 @@ export default function MarkdownExample() {
         htmlFor={sourceId}
         className="flex flex-col gap-2 text-xs text-muted"
       >
-        Markdown source
+        {actions.source}
         <TextArea
           id={sourceId}
-          aria-label="Markdown source"
+          aria-label={actions.source}
           className="min-h-40 font-mono text-xs leading-5"
           value={source}
           onChange={(event) => setSource(event.target.value)}
@@ -44,7 +47,7 @@ export default function MarkdownExample() {
           isDisabled={!editor}
           onPress={() => editor && setSource(exportMarkdown(editor))}
         >
-          Export Markdown
+          {actions.export}
         </Button>
         <Button
           size="sm"
@@ -52,7 +55,7 @@ export default function MarkdownExample() {
           isDisabled={!editor}
           onPress={() => editor && importMarkdown(editor, source)}
         >
-          Import Markdown
+          {actions.import}
         </Button>
       </div>
     </div>

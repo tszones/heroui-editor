@@ -11,8 +11,20 @@ import {
 import { useRef, useState, useSyncExternalStore } from 'react';
 
 const templateActions = {
-  en: { edit: 'Edit', cancel: 'Cancel', save: 'Save' },
-  'zh-CN': { edit: '编辑', cancel: '取消', save: '保存' },
+  en: {
+    edit: 'Edit',
+    cancel: 'Cancel',
+    save: 'Save',
+    empty: 'Add a note',
+    editorLabel: 'Note',
+  },
+  'zh-CN': {
+    edit: '编辑',
+    cancel: '取消',
+    save: '保存',
+    empty: '添加备注',
+    editorLabel: '备注',
+  },
 } as const;
 
 const initialText = 'Bring the paperback edition to book club on Thursday.';
@@ -53,10 +65,10 @@ function $seed() {
     .append($createParagraphNode().append($createTextNode(initialText)));
 }
 
-function snapshot(editor: LexicalEditor) {
+function snapshot(editor: LexicalEditor, emptyLabel: string) {
   const state = editor.getEditorState();
   const summary = state.read(() => $getRoot().getTextContent().trim());
-  return { document: state.toJSON(), summary: summary || 'Add a note' };
+  return { document: state.toJSON(), summary: summary || emptyLabel };
 }
 
 export default function ClickToEdit() {
@@ -67,7 +79,8 @@ export default function ClickToEdit() {
   const trigger = useRef<HTMLButtonElement>(null);
 
   function finish(save: boolean) {
-    if (save && editor.current) setSaved(snapshot(editor.current));
+    if (save && editor.current)
+      setSaved(snapshot(editor.current, actions.empty));
     setEditing(false);
     requestAnimationFrame(() => trigger.current?.focus());
   }
@@ -75,7 +88,7 @@ export default function ClickToEdit() {
   return editing ? (
     <div className="space-y-3">
       <Editor
-        ariaLabel="Note"
+        ariaLabel={actions.editorLabel}
         className="h-40"
         toolbar={false}
         seed={$seed}

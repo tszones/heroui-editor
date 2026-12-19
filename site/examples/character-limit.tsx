@@ -14,12 +14,5 @@ function $seed() {
 }
 
 export default function CharacterLimit() {
-  return (
-    <Editor
-      ariaLabel="Short description"
-      seed={$seed}
-      className="h-64"
-      maxLength={48}
-    />
-  );
+  return <Editor seed={$seed} className="h-64" maxLength={48} />;
 }

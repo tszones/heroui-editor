@@ -8,10 +8,13 @@ import {
   markdownTransformers,
   proposeDiff,
   SuggestionsPanel,
+  useEditorMessages,
 } from 'heroui-editor';
 import { type LexicalEditor, REDO_COMMAND, UNDO_COMMAND } from 'lexical';
 import { ChevronDown, Redo2, Undo2 } from 'lucide-react';
 import { useRef, useState } from 'react';
+
+import { useExampleActions } from './use-example-actions.ts';
 
 type ExportKind = 'markdown' | 'text' | 'html';
 
@@ -65,6 +68,7 @@ function ExportMenu({
   editor: LexicalEditor | null;
   onExport: (kind: ExportKind) => void;
 }) {
+  const actions = useExampleActions().aiDiff;
   return (
     <Dropdown>
       <Button
@@ -74,26 +78,26 @@ function ExportMenu({
         data-demo-action="export-menu"
         isDisabled={!editor}
       >
-        Export
+        {actions.export}
         <ChevronDown aria-hidden="true" className="size-3.5" />
       </Button>
       <Dropdown.Popover>
         <Dropdown.Menu
-          aria-label="Export final document"
+          aria-label={actions.exportMenu}
           onAction={(key) => {
             if (key === 'markdown' || key === 'text' || key === 'html') {
               onExport(key);
             }
           }}
         >
-          <Dropdown.Item id="markdown" textValue="Markdown">
-            <Label>Markdown</Label>
+          <Dropdown.Item id="markdown" textValue={actions.markdown}>
+            <Label>{actions.markdown}</Label>
           </Dropdown.Item>
-          <Dropdown.Item id="text" textValue="Plain text">
-            <Label>Plain text</Label>
+          <Dropdown.Item id="text" textValue={actions.plainText}>
+            <Label>{actions.plainText}</Label>
           </Dropdown.Item>
-          <Dropdown.Item id="html" textValue="HTML">
-            <Label>HTML</Label>
+          <Dropdown.Item id="html" textValue={actions.html}>
+            <Label>{actions.html}</Label>
           </Dropdown.Item>
         </Dropdown.Menu>
       </Dropdown.Popover>
@@ -110,6 +114,8 @@ function DemoActions({
   onSuggest: () => void;
   onExport: (kind: ExportKind) => void;
 }) {
+  const actions = useExampleActions().aiDiff;
+  const commands = useEditorMessages().commands;
   return (
     <div className="flex flex-wrap items-center gap-1">
       <Button
@@ -119,7 +125,7 @@ function DemoActions({
         isDisabled={!editor}
         onPress={onSuggest}
       >
-        Suggest edits
+        {actions.suggest}
       </Button>
       <span aria-hidden="true" className="mx-1 h-4 w-px bg-separator" />
       <Button
@@ -127,7 +133,7 @@ function DemoActions({
         size="sm"
         variant="ghost"
         className="size-8 min-w-8 rounded-lg text-muted"
-        aria-label="Undo"
+        aria-label={commands.undo}
         data-demo-action="undo"
         isDisabled={!editor}
         onPress={() => editor?.dispatchCommand(UNDO_COMMAND, undefined)}
@@ -139,7 +145,7 @@ function DemoActions({
         size="sm"
         variant="ghost"
         className="size-8 min-w-8 rounded-lg text-muted"
-        aria-label="Redo"
+        aria-label={commands.redo}
         data-demo-action="redo"
         isDisabled={!editor}
         onPress={() => editor?.dispatchCommand(REDO_COMMAND, undefined)}
@@ -152,6 +158,7 @@ function DemoActions({
 }
 
 export default function AiDiffExample() {
+  const actions = useExampleActions().aiDiff;
   const [editor, setEditor] = useState<LexicalEditor | null>(null);
   const [output, setOutput] = useState('');
   const run = useRef(0);
@@ -176,7 +183,6 @@ export default function AiDiffExample() {
         <Editor
           seed={$seed}
           onEditorReady={setEditor}
-          ariaLabel="Document with AI suggestions"
           className="h-[28rem] min-w-0"
         />
         {editor ? (
@@ -189,7 +195,7 @@ export default function AiDiffExample() {
         )}
       </div>
       <DemoActions editor={editor} onSuggest={suggest} onExport={showExport} />
-      <section aria-label="Final export" className="min-w-0">
+      <section aria-label={actions.finalExport} className="min-w-0">
         <pre
           data-testid="diff-export"
           className={`max-h-48 overflow-auto rounded-lg border border-separator bg-surface-secondary/40 px-3 py-2 font-mono text-xs leading-5 whitespace-pre-wrap ${

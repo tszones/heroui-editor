@@ -4,6 +4,8 @@ import { CommentsPanel, Editor, markdownTransformers } from 'heroui-editor';
 import type { LexicalEditor, SerializedEditorState } from 'lexical';
 import { useState } from 'react';
 
+import { useExampleActions } from './use-example-actions.ts';
+
 const STORAGE_KEY = 'heroui-editor-comments-example';
 
 function readStoredState(): SerializedEditorState | null {
@@ -45,6 +47,7 @@ function $seed() {
 }
 
 export default function CommentsExample() {
+  const resetLabel = useExampleActions().comments.reset;
   const [editor, setEditor] = useState<LexicalEditor | null>(null);
   const [initial, setInitial] = useState<SerializedEditorState | null>(
     readStoredState
@@ -62,7 +65,6 @@ export default function CommentsExample() {
           initialState={initial}
           onEditorReady={setEditor}
           onChange={saveState}
-          ariaLabel="Document with comments"
           className="h-[28rem] min-w-0"
         />
         {editor ? (
@@ -90,7 +92,7 @@ export default function CommentsExample() {
             setRevision((value) => value + 1);
           }}
         >
-          Reset example document
+          {resetLabel}
         </Button>
       </div>
     </div>

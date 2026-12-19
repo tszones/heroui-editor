@@ -17,5 +17,5 @@ function $seed() {
 }
 
 export default function Annotations() {
-  return <Editor seed={$seed} ariaLabel="Reading notes" className="h-64" />;
+  return <Editor seed={$seed} className="h-64" />;
 }

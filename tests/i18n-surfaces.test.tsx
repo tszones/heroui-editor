@@ -136,11 +136,16 @@ describe('template action buttons', () => {
     expect(html).toContain('data-table-label="表格"');
     expect(html).not.toContain('>Edit<');
     expect(html).not.toContain('Edit brief');
+    expect(html).toContain('读者调研');
+    expect(html).not.toContain('Reader research');
     expect(click).toContain("cancel: '取消'");
     expect(click).toContain("save: '保存'");
+    expect(click).toContain("empty: '添加备注'");
     expect(click).toContain('{actions.cancel}');
     expect(sheet).toContain("cancel: '取消'");
     expect(sheet).toContain("saveChanges: '保存更改'");
+    expect(sheet).toContain("title: '读者调研'");
+    expect(sheet).toContain("drawerTitle: '项目简报'");
     expect(sheet).toContain('{actions.saveChanges}');
     expect(sheet).toContain('Ask three readers to test the new search filters');
   });
@@ -150,12 +155,18 @@ describe('template action buttons', () => {
     const click = exampleSource('click-to-edit.tsx');
     expect(html).toContain('>Edit<');
     expect(html).toContain('Edit brief');
+    expect(html).toContain('Reader research');
     expect(html).toContain('data-table-label="Table"');
     expect(html).not.toContain('编辑简报');
+    expect(html).not.toContain('读者调研');
     expect(click).toContain("cancel: 'Cancel'");
     expect(click).toContain("save: 'Save'");
+    expect(click).toContain("empty: 'Add a note'");
     expect(exampleSource('sheet-editor.tsx')).toContain(
       "saveChanges: 'Save changes'"
+    );
+    expect(exampleSource('sheet-editor.tsx')).toContain(
+      "drawerTitle: 'Project brief'"
     );
   });
 });

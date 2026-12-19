@@ -1,5 +1,10 @@
 import { Button } from '@heroui/react';
-import { applyBlockType, Editor, toggleInlineFormat } from 'heroui-editor';
+import {
+  applyBlockType,
+  Editor,
+  toggleInlineFormat,
+  useEditorMessages,
+} from 'heroui-editor';
 import {
   $createParagraphNode,
   $createTextNode,
@@ -21,6 +26,7 @@ function $seed() {
 }
 
 export default function CommandsExample() {
+  const labels = useEditorMessages();
   const [editor, setEditor] = useState<LexicalEditor | null>(null);
 
   return (
@@ -42,7 +48,7 @@ export default function CommandsExample() {
           isDisabled={!editor}
           onPress={() => editor && applyBlockType(editor, 'h2')}
         >
-          Heading 2
+          {labels.blocks.h2}
         </Button>
         <Button
           size="sm"
@@ -50,7 +56,7 @@ export default function CommandsExample() {
           isDisabled={!editor}
           onPress={() => editor && applyBlockType(editor, 'paragraph')}
         >
-          Paragraph
+          {labels.blocks.paragraph}
         </Button>
         <Button
           size="sm"
@@ -58,7 +64,7 @@ export default function CommandsExample() {
           isDisabled={!editor}
           onPress={() => editor && toggleInlineFormat(editor, 'bold')}
         >
-          Bold
+          {labels.formats.bold}
         </Button>
       </div>
     </div>

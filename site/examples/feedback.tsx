@@ -21,5 +21,5 @@ function $seed() {
 }
 
 export default function FeedbackExample() {
-  return <Editor seed={$seed} ariaLabel="Draft feedback" className="h-96" />;
+  return <Editor seed={$seed} className="h-96" />;
 }

@@ -16,11 +16,19 @@ const templateActions = {
     editBrief: 'Edit brief',
     cancel: 'Cancel',
     saveChanges: 'Save changes',
+    title: 'Reader research',
+    drawerTitle: 'Project brief',
+    editLabel: 'Edit project brief',
+    savedLabel: 'Saved brief',
   },
   'zh-CN': {
     editBrief: '编辑简报',
     cancel: '取消',
     saveChanges: '保存更改',
+    title: '读者调研',
+    drawerTitle: '项目简报',
+    editLabel: '编辑项目简报',
+    savedLabel: '已保存的简报',
   },
 } as const;
 
@@ -98,11 +106,11 @@ function BriefDrawer({
           <Drawer.Dialog className="w-screen max-w-xl">
             <Drawer.CloseTrigger />
             <Drawer.Header>
-              <Drawer.Heading>Project brief</Drawer.Heading>
+              <Drawer.Heading>{actions.drawerTitle}</Drawer.Heading>
             </Drawer.Header>
             <Drawer.Body>
               <Editor
-                ariaLabel="Edit project brief"
+                ariaLabel={actions.editLabel}
                 className="h-[60dvh]"
                 seed={$seed}
                 initialState={saved}
@@ -125,12 +133,13 @@ function BriefDrawer({
 }
 
 export default function SheetEditor() {
+  const actions = useTemplateActions();
   const [saved, setSaved] = useState<SerializedEditorState>();
   const [version, setVersion] = useState(0);
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-medium">Reader research</h3>
+        <h3 className="font-medium">{actions.title}</h3>
         <BriefDrawer
           saved={saved}
           onSave={(state) => {
@@ -142,7 +151,7 @@ export default function SheetEditor() {
       <Editor
         key={version}
         readOnly
-        ariaLabel="Saved brief"
+        ariaLabel={actions.savedLabel}
         seed={$seed}
         initialState={saved}
         className="h-36"

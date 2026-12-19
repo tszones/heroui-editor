@@ -16,5 +16,5 @@ function $seed() {
 }
 
 export default function Equations() {
-  return <Editor ariaLabel="Geometry notes" className="h-64" seed={$seed} />;
+  return <Editor className="h-64" seed={$seed} />;
 }

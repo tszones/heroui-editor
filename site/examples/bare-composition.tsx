@@ -4,6 +4,8 @@ import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionCompose
 import { herouiEditorExtension, markdownTransformers } from 'heroui-editor';
 import { defineExtension } from 'lexical';
 
+import { useExampleActions } from './use-example-actions.ts';
+
 const bareCompositionExtension = defineExtension({
   name: 'site/bare-composition',
   dependencies: [herouiEditorExtension],
@@ -22,6 +24,7 @@ const bareCompositionExtension = defineExtension({
 });
 
 export default function BareCompositionExample() {
+  const label = useExampleActions().composition.bare;
   return (
     <LexicalExtensionComposer
       extension={bareCompositionExtension}
@@ -29,7 +32,7 @@ export default function BareCompositionExample() {
     >
       <div className="relative overflow-hidden rounded-xl border border-separator bg-surface">
         <ContentEditable
-          aria-label="Bare custom document"
+          aria-label={label}
           className="min-h-40 px-5 py-4 text-sm leading-7 outline-none"
         />
       </div>

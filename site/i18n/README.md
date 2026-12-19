@@ -71,10 +71,20 @@ The architecture keeps additional locales additive.
   label and the English alias. Symbol hints such as `#` stay untranslated.
 - `CommentsPanel` and `SuggestionsPanel` read `EditorMessagesProvider`, so
   Playground, examples and embedded docs follow the site locale.
+- Gallery example buttons, export menus and chrome headings read
+  `exampleActions` via `useExampleActions`. Command labels that already exist
+  on `EditorMessages` (heading, paragraph, bold, undo, redo) use that catalog.
+  `editor-i18n-completeness` rejects a new hardcoded English button, aria name
+  or chrome heading in `site/examples`. `Markdown` and `HTML` stay untranslated
+  format names. Sample sentences stay English. The docs shell supplies the
+  editor accessible name, so a single-editor example does not pass an English
+  `ariaLabel` that would override it.
 - Click to edit and Sheet editor keep action labels in the example file.
   They follow `document.documentElement.lang`, including after the language
   switcher updates it. Registry files cannot import the site catalog. Sample
   sentences stay English.
+- `Playground` is the product name in navigation, footer, docs and page titles.
+  Chinese copy keeps that word instead of translating one surface only.
 - `tests/i18n.test.ts` also checks that every English guide has a Chinese
   guide with identical fenced code blocks, matching heading anchor IDs, and
   that the static sitemap, `_redirects`, `_headers` and Markdown resources

@@ -3,6 +3,8 @@ import { Editor } from 'heroui-editor';
 import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
 import { useState } from 'react';
 
+import { useExampleActions } from './use-example-actions.ts';
+
 function $seed() {
   $getRoot()
     .clear()
@@ -16,6 +18,7 @@ function $seed() {
 }
 
 export default function CustomThemeExample() {
+  const actions = useExampleActions().theme;
   const [dark, setDark] = useState(false);
 
   return (
@@ -25,7 +28,7 @@ export default function CustomThemeExample() {
         variant="secondary"
         onPress={() => setDark((value) => !value)}
       >
-        {dark ? 'Use light theme' : 'Use dark theme'}
+        {dark ? actions.useLight : actions.useDark}
       </Button>
       <div
         className={

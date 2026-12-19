@@ -9,6 +9,7 @@ import {
   isLocaleRecord,
 } from './i18n-completeness-compare.ts';
 import { checkEditorMessageCompleteness } from './i18n-completeness-editor.ts';
+import { checkExampleActionLiterals } from './i18n-completeness-examples.ts';
 import {
   type EditorPackageLayout,
   editorIssuePath,
@@ -35,6 +36,7 @@ export async function checkEditorI18nCompleteness(
   return [
     ...(await checkCatalogFiles(layout)),
     ...(await checkEditorMessageCompleteness(layout)),
+    ...(await checkExampleActionLiterals(layout)),
   ];
 }
 

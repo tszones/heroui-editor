@@ -11,7 +11,5 @@ function $seed() {
 }
 
 export default function Embeds() {
-  return (
-    <Editor ariaLabel="Media notes" className="h-80" seed={$seed} embeds />
-  );
+  return <Editor className="h-80" seed={$seed} embeds />;
 }

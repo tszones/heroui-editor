@@ -23,7 +23,6 @@ function $seed() {
 export default function WritingTools() {
   return (
     <Editor
-      ariaLabel="Release notes"
       className="h-64"
       seed={$seed}
       mentions={people}

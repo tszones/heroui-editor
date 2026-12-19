@@ -9,6 +9,8 @@ import {
 } from 'lexical';
 import { useState } from 'react';
 
+import { useExampleActions } from './use-example-actions.ts';
+
 function $seed() {
   $getRoot()
     .clear()
@@ -22,6 +24,7 @@ function $seed() {
 }
 
 export default function ContentStateExample() {
+  const actions = useExampleActions().contentState;
   const [editor, setEditor] = useState<LexicalEditor | null>(null);
   const [current, setCurrent] = useState<SerializedEditorState | null>(null);
   const [saved, setSaved] = useState<SerializedEditorState | null>(null);
@@ -41,7 +44,7 @@ export default function ContentStateExample() {
           isDisabled={!current}
           onPress={() => setSaved(current)}
         >
-          Save snapshot
+          {actions.save}
         </Button>
         <Button
           size="sm"
@@ -54,14 +57,14 @@ export default function ContentStateExample() {
             );
           }}
         >
-          Restore snapshot
+          {actions.restore}
         </Button>
       </div>
       <section
-        aria-label="Live Lexical JSON"
+        aria-label={actions.liveJson}
         className="rounded-lg border border-separator bg-surface px-4 py-3"
       >
-        <p className="mb-2 text-xs text-muted">Live Lexical JSON</p>
+        <p className="mb-2 text-xs text-muted">{actions.liveJson}</p>
         <pre className="max-h-40 overflow-auto font-mono text-xs leading-5">
           {JSON.stringify(current, null, 2)}
         </pre>

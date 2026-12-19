@@ -39,13 +39,5 @@ function $seed() {
 }
 
 export default function Regions() {
-  return (
-    <Editor
-      ariaLabel="Editorial plan"
-      seed={$seed}
-      blockHandle
-      contextMenu
-      className="h-96"
-    />
-  );
+  return <Editor seed={$seed} blockHandle contextMenu className="h-96" />;
 }
