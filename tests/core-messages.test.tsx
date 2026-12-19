@@ -279,4 +279,5 @@ test('accessible table wrapper uses the message label', () => {
   expect(attributes['aria-label']).toBe('自定义表格');
   expect(attributes.role).toBe('region');
   expect(attributes.tabindex).toBe('0');
+  expect(attributes['data-scroll-shadow-mode']).toBe('auto');
 });

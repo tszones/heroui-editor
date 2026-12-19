@@ -13,8 +13,9 @@ import {
   Underline,
 } from 'lucide-react';
 import type { ReactNode, RefObject } from 'react';
-import { toggleInlineFormat } from './block-commands.ts';
-import type { InlineFormat } from './blocks.ts';
+import { applyBlockType, toggleInlineFormat } from './block-commands.ts';
+import { blockSpec } from './block-registry.ts';
+import type { BlockType, InlineFormat } from './blocks.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { FindReplace } from './find-replace.tsx';
 import { insertHorizontalRule } from './horizontal-rule.ts';
@@ -44,15 +45,20 @@ const inlineFormats: Array<{
 export function FormatButtons({
   editor,
   selection,
+  include,
 }: {
   editor: LexicalEditor;
   selection: SelectionState;
+  include?: readonly InlineFormat[];
 }) {
   const { formats } = useEditorMessages();
+  const shown = include
+    ? inlineFormats.filter((item) => include.includes(item.format))
+    : inlineFormats;
 
   return (
     <>
-      {inlineFormats.map(({ format, icon: Icon, shortcut }) => (
+      {shown.map(({ format, icon: Icon, shortcut }) => (
         <Tooltip key={format} delay={600}>
           <ToggleButton
             isIconOnly
@@ -110,6 +116,44 @@ function DocumentActions({
   );
 }
 
+const listTypes = ['bullet', 'number'] as const satisfies readonly BlockType[];
+
+/** Bulleted and numbered lists. The block menu also offers them; this row keeps both on screen. */
+export function ListButtons({
+  editor,
+  block,
+}: {
+  editor: LexicalEditor;
+  block: BlockType;
+}) {
+  const { blocks } = useEditorMessages();
+  return (
+    <>
+      {listTypes.map((id) => {
+        const spec = blockSpec(id);
+        if (!spec) return null;
+        const Icon = spec.icon;
+        return (
+          <Tooltip key={id} delay={600}>
+            <ToggleButton
+              isIconOnly
+              size="sm"
+              variant="ghost"
+              aria-label={blocks[id]}
+              isSelected={block === id}
+              className="size-8 min-w-8 rounded-md"
+              onPress={() => applyBlockType(editor, id)}
+            >
+              <Icon className="size-4" />
+            </ToggleButton>
+            <Tooltip.Content>{blocks[id]}</Tooltip.Content>
+          </Tooltip>
+        );
+      })}
+    </>
+  );
+}
+
 export function ToolbarDivider() {
   return <span aria-hidden="true" className="h-5 w-px shrink-0 bg-separator" />;
 }
@@ -123,6 +167,7 @@ export function HistoryControls({
   linkSelection,
   setLinkOpen,
   divider = true,
+  showUndo = true,
 }: {
   editor: LexicalEditor;
   commands: ReturnType<typeof useEditorMessages>['commands'];
@@ -132,10 +177,13 @@ export function HistoryControls({
   linkSelection: RefObject<BaseSelection | null>;
   setLinkOpen: (update: (open: boolean) => boolean) => void;
   divider?: boolean;
+  showUndo?: boolean;
 }) {
   return (
-    <div className="flex items-center gap-0.5">
-      <HistoryButtons editor={editor} canUndo={canUndo} canRedo={canRedo} />
+    <div className="flex shrink-0 items-center gap-0.5">
+      {showUndo ? (
+        <HistoryButtons editor={editor} canUndo={canUndo} canRedo={canRedo} />
+      ) : null}
       <DocumentActions
         editor={editor}
         commands={commands}

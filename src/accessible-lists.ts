@@ -39,6 +39,8 @@ export function normalizeAccessibleDom(
       wrapper.setAttribute('role', 'region');
     if (!wrapper.hasAttribute('aria-label'))
       wrapper.setAttribute('aria-label', tableLabel);
+    if (wrapper.getAttribute('data-scroll-shadow-mode') !== 'auto')
+      wrapper.setAttribute('data-scroll-shadow-mode', 'auto');
   }
 }
 

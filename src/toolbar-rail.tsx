@@ -18,6 +18,7 @@ import {
   ToolbarImageButton,
   ToolbarSearchButton,
 } from './toolbar-groups.tsx';
+import { ToolbarNarrowLayout } from './toolbar-narrow.tsx';
 import { onToolbarKeyDown, useToolbarWheel } from './toolbar-scroll.tsx';
 import type { SelectionState } from './use-selection-state.ts';
 
@@ -36,12 +37,12 @@ function ToolbarPrimaryControls({
 }) {
   return (
     <>
-      <div className="flex items-center gap-0.5">
+      <div className="flex shrink-0 items-center gap-0.5">
         <BlockSelect editor={editor} block={selection.block} />
         <InsertMenu editor={editor} />
       </div>
       <ToolbarDivider />
-      <div className="flex items-center gap-0.5">
+      <div className="flex shrink-0 items-center gap-0.5">
         <TableControl editor={editor} cellKey={selection.tableCellKey} />
         {builtInImage ? (
           <ToolbarImageButton
@@ -82,18 +83,20 @@ function ToolbarFormattingControls({
   return (
     <>
       {selection.block === 'code' && (
-        <CodeLanguageMenu editor={editor} language={selection.codeLanguage} />
+        <div className="flex shrink-0">
+          <CodeLanguageMenu editor={editor} language={selection.codeLanguage} />
+        </div>
       )}
-      <div className="flex items-center gap-0.5">
+      <div className="flex shrink-0 items-center gap-0.5">
         <FormatButtons editor={editor} selection={selection} />
       </div>
       <ToolbarDivider />
-      <div className="flex items-center gap-0.5">
+      <div className="flex shrink-0 items-center gap-0.5">
         <TextStyleControls editor={editor} selection={selection} />
         <MoreFormats editor={editor} selection={selection} />
       </div>
       <ToolbarDivider />
-      <div className="flex items-center gap-0.5">
+      <div className="flex shrink-0 items-center gap-0.5">
         <AlignmentMenu editor={editor} alignment={selection.alignment} />
         <IndentButtons editor={editor} indent={selection.indent} />
       </div>
@@ -111,7 +114,7 @@ function ToolbarFormattingControls({
   );
 }
 
-type ToolbarRailProps = {
+export type ToolbarRailProps = {
   editor: LexicalEditor;
   selection: SelectionState;
   commands: ReturnType<typeof useEditorMessages>['commands'];
@@ -137,7 +140,7 @@ function ToolbarCompactControls({
 }: ToolbarRailProps) {
   return (
     <>
-      <div className="flex items-center gap-0.5">
+      <div className="flex shrink-0 items-center gap-0.5">
         <FormatButtons editor={editor} selection={selection} />
         <ToolbarSearchButton
           label={commands.findReplace}
@@ -199,17 +202,32 @@ function ToolbarRailContent(props: ToolbarRailProps) {
 export function ToolbarRail(props: ToolbarRailProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   useToolbarWheel(scrollRef);
+  const compact = props.variant === 'compact';
 
   return (
-    <div
-      ref={scrollRef}
-      role="toolbar"
-      aria-label={props.commands.formatting}
-      data-editor-scroll
-      onKeyDownCapture={onToolbarKeyDown}
-      className="flex w-full min-w-0 flex-nowrap items-center gap-x-1.5 overflow-x-auto px-2 py-1.5 [scrollbar-width:thin] [&>div]:shrink-0"
-    >
-      <ToolbarRailContent {...props} />
+    <div className="@container/toolbar w-full min-w-0">
+      <div
+        ref={scrollRef}
+        role="toolbar"
+        aria-label={props.commands.formatting}
+        data-editor-scroll
+        data-scroll-shadow-mode={compact ? 'auto' : undefined}
+        onKeyDownCapture={onToolbarKeyDown}
+        className={
+          compact
+            ? 'scroll-shadow scroll-shadow--horizontal scroll-shadow--fade [--scroll-shadow-size:20px] flex w-full min-w-0 flex-nowrap items-center gap-x-1.5 overflow-x-auto px-2 py-1.5 [scrollbar-width:thin]'
+            : 'flex w-full min-w-0 flex-nowrap items-center gap-x-1.5 overflow-x-auto px-2 py-1.5 [scrollbar-width:thin] @max-[30rem]/toolbar:px-0 @max-[30rem]/toolbar:py-1'
+        }
+      >
+        <div
+          className={
+            compact ? 'contents' : 'contents @max-[30rem]/toolbar:hidden'
+          }
+        >
+          <ToolbarRailContent {...props} />
+        </div>
+        {compact ? null : <ToolbarNarrowLayout {...props} />}
+      </div>
     </div>
   );
 }
