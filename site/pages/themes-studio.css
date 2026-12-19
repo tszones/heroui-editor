@@ -8,10 +8,10 @@
 
   .themes-header h1 {
     margin: 0;
-    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-size: 1.05rem;
     font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
   }
 
   .themes-header-actions {
@@ -22,14 +22,7 @@
   }
 
   .themes-workspace {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
-    gap: calc(var(--spacing) * 6);
-    align-items: start;
-  }
-
-  .themes-workspace:not([data-panel-open]) {
-    grid-template-columns: minmax(0, 1fr);
+    position: relative;
   }
 
   .themes-main {
@@ -37,13 +30,13 @@
   }
 
   .themes-panel {
-    position: sticky;
-    top: 5rem;
-    max-height: calc(100dvh - 6.5rem);
-    overflow: auto;
+    margin-top: 0.75rem;
+    max-height: none;
+    overflow: visible;
     border: 1px solid var(--separator);
     border-radius: calc(var(--radius) * 2);
     background: var(--surface);
+    box-shadow: var(--overlay-shadow);
   }
 
   .themes-panel[hidden] {
@@ -53,8 +46,26 @@
   .themes-studio {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    padding: calc(var(--spacing) * 4);
+    gap: 0.7rem;
+    padding: 0.7rem 0.8rem 0.75rem;
+  }
+
+  .themes-dock-row,
+  .themes-dock-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 0.75rem;
+    min-width: 0;
+  }
+
+  .themes-dock-row .themes-examples {
+    flex: 1 1 18rem;
+    min-width: 0;
+  }
+
+  .themes-dock-foot .themes-disclosure {
+    flex: 1 1 10rem;
   }
 
   .themes-studio-title {
@@ -74,15 +85,23 @@
 
   .themes-core {
     display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.65rem 0.85rem;
+  }
+
+  .themes-hue {
+    min-width: 8rem;
+    flex: 1.4 1 9rem;
   }
 
   .themes-slider {
     display: flex;
+    min-width: 6.5rem;
+    flex: 1 1 6.5rem;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.35rem 0.55rem;
+    gap: 0.25rem 0.45rem;
   }
 
   .themes-slider .themes-field-label {
@@ -109,8 +128,11 @@
 
   .themes-core-group {
     display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
+    min-width: 0;
+    flex: 2.4 1 18rem;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.55rem 0.75rem;
   }
 
   .themes-range {
@@ -188,9 +210,45 @@
     padding: 1rem 1rem 2rem;
   }
 
+  @media (min-width: 1024px) {
+    .themes-panel .themes-studio-title,
+    .themes-panel .themes-kicker {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .themes-panel .themes-core-group > .themes-field-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .themes-studio .themes-toolbar {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+  }
+
   @media (max-width: 1023px) {
-    .themes-workspace {
-      grid-template-columns: minmax(0, 1fr);
+    .themes-main {
+      min-height: 0;
+    }
+
+    .themes-dock-row {
+      flex-direction: column;
+      align-items: stretch;
     }
 
     .themes-panel {

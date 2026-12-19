@@ -10,47 +10,10 @@ import { ThemeExamples } from './theme-examples.tsx';
 import { ThemesToolbar } from './themes-toolbar.tsx';
 import { TokenGroups } from './token-groups.tsx';
 
-export function ThemeStudioPanel({
-  editingMode,
-  onEditingMode,
-  onPreviewMode,
-  onMessage,
-  message,
-}: {
-  editingMode: ThemeTokenMode;
-  onEditingMode: (mode: ThemeTokenMode) => void;
-  onPreviewMode: (mode: ThemeMode) => void;
-  onMessage: (message: string) => void;
-  message: string | null;
-}) {
+function StudioDisclosures({ editingMode }: { editingMode: ThemeTokenMode }) {
   const { t } = useI18n();
   return (
-    <div className="themes-studio">
-      <h2 className="themes-studio-title">{t.themes.settings}</h2>
-      <ThemeExamples />
-      <Button
-        variant="primary"
-        className="themes-random"
-        onPress={() => {
-          applyRandomCustomTheme();
-          onMessage(t.themes.randomized);
-        }}
-      >
-        <Shuffle aria-hidden="true" className="size-3.5" />
-        {t.themes.randomize}
-      </Button>
-      <ThemesToolbar
-        editingMode={editingMode}
-        onEditingMode={onEditingMode}
-        onPreviewMode={onPreviewMode}
-        onMessage={onMessage}
-      />
-      <ThemeCoreControls mode={editingMode} />
-      {message ? (
-        <p className="themes-status" aria-live="polite">
-          <span className="themes-message">{message}</span>
-        </p>
-      ) : null}
+    <div className="themes-dock-foot">
       <Disclosure className="themes-disclosure" defaultExpanded={false}>
         <Disclosure.Heading>
           <Disclosure.Trigger
@@ -83,6 +46,55 @@ export function ThemeStudioPanel({
           </Disclosure.Body>
         </Disclosure.Content>
       </Disclosure>
+    </div>
+  );
+}
+
+export function ThemeStudioPanel({
+  editingMode,
+  onEditingMode,
+  onPreviewMode,
+  onMessage,
+  message,
+}: {
+  editingMode: ThemeTokenMode;
+  onEditingMode: (mode: ThemeTokenMode) => void;
+  onPreviewMode: (mode: ThemeMode) => void;
+  onMessage: (message: string) => void;
+  message: string | null;
+}) {
+  const { t } = useI18n();
+  return (
+    <div className="themes-studio">
+      <h2 className="themes-studio-title">{t.themes.settings}</h2>
+      <ThemeCoreControls mode={editingMode} />
+      <div className="themes-dock-row">
+        <ThemeExamples />
+        <Button
+          size="sm"
+          variant="ghost"
+          className="themes-random"
+          onPress={() => {
+            applyRandomCustomTheme();
+            onMessage(t.themes.randomized);
+          }}
+        >
+          <Shuffle aria-hidden="true" className="size-3.5" />
+          {t.themes.randomize}
+        </Button>
+        <ThemesToolbar
+          editingMode={editingMode}
+          onEditingMode={onEditingMode}
+          onPreviewMode={onPreviewMode}
+          onMessage={onMessage}
+        />
+      </div>
+      {message ? (
+        <p className="themes-status" aria-live="polite">
+          <span className="themes-message">{message}</span>
+        </p>
+      ) : null}
+      <StudioDisclosures editingMode={editingMode} />
     </div>
   );
 }

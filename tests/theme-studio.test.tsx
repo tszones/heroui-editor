@@ -19,8 +19,10 @@ test('theme studio keeps advanced tokens collapsed and shows examples', () => {
   const html = renderThemes();
   expect(html).toContain('Randomize');
   expect(html).toContain('Default');
-  expect(html).toContain('Components');
+  expect(html).toContain('Design System');
   expect(html).toContain('themes-workspace');
+  expect(html).toContain('themes-canvas');
+  expect(html).toContain('themes-editor-fallback');
   expect(html).toContain('themes-mobile-only');
   expect(html).toContain('data-themes-disclosure="tokens"');
   expect(html).toMatch(
@@ -35,8 +37,7 @@ test('chinese theme studio uses translated scene and settings labels', () => {
   const html = renderThemes('zh-CN');
   expect(html).toContain('随机');
   expect(html).toContain('主题设置');
-  expect(html).toContain('组件');
-  expect(html).toContain('编辑器');
+  expect(html).toContain('设计系统');
   expect(html).not.toContain('>Components<');
-  expect(html).not.toContain('>Editor<');
+  expect(html).not.toContain('>Dashboard<');
 });

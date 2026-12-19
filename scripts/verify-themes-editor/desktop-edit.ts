@@ -39,9 +39,7 @@ export async function verifyInitialPage(page: Page, ctx: Ctx) {
     (await page
       .getByRole('button', { name: 'Randomize', exact: true })
       .count()) === 1 &&
-      (await page
-        .getByRole('tab', { name: 'Components', exact: true })
-        .count()) === 1 &&
+      (await page.locator('[data-editor-frame]').count()) === 1 &&
       (await page
         .locator('[data-themes-disclosure="tokens"]')
         .getAttribute('aria-expanded')) === 'false'

@@ -156,3 +156,27 @@ export function radiusEdit(radius: string): ThemeTokenMap {
     '--field-radius': 'calc(var(--radius) * 1.5)',
   };
 }
+
+/** ColorSlider input. The library paints the hue track from this value. */
+export function hueSliderColor(hue: number): string {
+  const h = round(((hue % 360) + 360) % 360, 2);
+  return `hsl(${h}, 72%, 52%)`;
+}
+
+export function hueFromSliderValue(value: unknown, fallback: number): number {
+  if (typeof value === 'string') {
+    const match = /^hsl\(\s*([0-9.]+)/i.exec(value.trim());
+    const hue = match ? Number(match[1]) : Number.NaN;
+    return Number.isFinite(hue) ? hue : fallback;
+  }
+  if (
+    value &&
+    typeof value === 'object' &&
+    'getChannelValue' in value &&
+    typeof value.getChannelValue === 'function'
+  ) {
+    const hue = Number(value.getChannelValue('hue'));
+    return Number.isFinite(hue) ? hue : fallback;
+  }
+  return fallback;
+}

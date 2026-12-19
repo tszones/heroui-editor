@@ -16,6 +16,8 @@ export {
   FONT_CHOICES,
   fontEdit,
   formatOklch,
+  hueFromSliderValue,
+  hueSliderColor,
   parseOklch,
   RADIUS_CHOICES,
   radiusEdit,

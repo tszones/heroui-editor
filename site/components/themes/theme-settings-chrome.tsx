@@ -8,17 +8,19 @@ export function SettingsButton({
   expanded,
   label,
   onPress,
+  variant = 'secondary',
 }: {
   className: string;
   controls?: string;
   expanded?: boolean;
   label: string;
   onPress: () => void;
+  variant?: 'primary' | 'secondary';
 }) {
   return (
     <Button
       size="sm"
-      variant="secondary"
+      variant={variant}
       className={className}
       aria-expanded={expanded}
       aria-controls={controls}
@@ -45,7 +47,7 @@ export function ThemeSettingsDrawer({
 }) {
   return (
     <Drawer.Backdrop isOpen={open} onOpenChange={onOpenChange}>
-      <Drawer.Content placement="right">
+      <Drawer.Content className="themes-drawer-content" placement="right">
         <Drawer.Dialog aria-label={label} className="themes-drawer">
           <Drawer.CloseTrigger aria-label={closeLabel} />
           <Drawer.Body className="themes-drawer-body">

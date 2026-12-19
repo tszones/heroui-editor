@@ -65,9 +65,9 @@ export async function verifyPlaygroundSurface(page: Page, ctx: Ctx) {
 export async function verifyPlaygroundEditor(page: Page, ctx: Ctx) {
   check(
     ctx,
-    'editor surface follows edited font and surface tokens',
-    (await computed(page, '.playground-editor', 'background-color')) ===
-      (await resolvedColor(page, '--surface')) &&
+    'editor canvas follows edited font and background tokens',
+    (await computed(page, '[data-editor-canvas]', 'background-color')) ===
+      (await resolvedColor(page, '--background')) &&
       (await computed(page, '.playground-editor', 'font-family')).includes(
         'Georgia'
       )

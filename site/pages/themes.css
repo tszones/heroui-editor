@@ -1,14 +1,16 @@
 @layer components {
   .themes-page {
-    padding-top: 2.5rem;
-    padding-bottom: 4.5rem;
+    width: min(1480px, calc(100% - 1.25rem));
+    margin-inline: auto;
+    padding-top: 0.85rem;
+    padding-bottom: 1.5rem;
   }
 
   .themes-header {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
-    margin-bottom: 1.25rem;
+    gap: 0;
+    margin-bottom: 0.65rem;
   }
 
   .themes-toolbar {
@@ -184,7 +186,7 @@
 
   @media (max-width: 640px) {
     .themes-page {
-      padding-top: 1.5rem;
+      padding-top: 0.75rem;
     }
 
     .themes-header-row {

@@ -19,6 +19,37 @@ import './themes-examples.css';
 import './themes-preview.css';
 import './themes-studio.css';
 import './themes.css';
+import './themes-stage.css';
+import './themes-fit.css';
+
+function StageActions({
+  panelOpen,
+  onTogglePanel,
+  onOpenDrawer,
+}: {
+  panelOpen: boolean;
+  onTogglePanel: () => void;
+  onOpenDrawer: () => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <>
+      <SettingsButton
+        className="themes-desktop-only"
+        controls="themes-panel"
+        expanded={panelOpen}
+        label={panelOpen ? t.themes.closeSettings : t.themes.openSettings}
+        variant="primary"
+        onPress={onTogglePanel}
+      />
+      <SettingsButton
+        className="themes-mobile-only"
+        label={t.themes.openSettings}
+        onPress={onOpenDrawer}
+      />
+    </>
+  );
+}
 
 export function ThemesPage() {
   const { t } = useI18n();
@@ -47,33 +78,22 @@ export function ThemesPage() {
   };
 
   return (
-    <div className="themes-page site-container">
+    <div className="themes-page">
       <Seo title={t.themes.metaTitle} description={t.themes.metaDescription} />
-      <header className="themes-header">
-        <div className="themes-header-row">
-          <h1>{t.themes.title}</h1>
-          <div className="themes-header-actions">
-            <SettingsButton
-              className="themes-desktop-only"
-              controls="themes-panel"
-              expanded={panelOpen}
-              label={panelOpen ? t.themes.closeSettings : t.themes.openSettings}
-              onPress={() => setPanelOpen((open) => !open)}
-            />
-            <SettingsButton
-              className="themes-mobile-only"
-              label={t.themes.openSettings}
-              onPress={() => setDrawerOpen(true)}
-            />
-          </div>
-        </div>
-      </header>
       <div
         className="themes-workspace"
         data-panel-open={panelOpen || undefined}
       >
         <div className="themes-main">
-          <ThemePreview />
+          <ThemePreview
+            actions={
+              <StageActions
+                panelOpen={panelOpen}
+                onTogglePanel={() => setPanelOpen((open) => !open)}
+                onOpenDrawer={() => setDrawerOpen(true)}
+              />
+            }
+          />
         </div>
         <aside
           id="themes-panel"
