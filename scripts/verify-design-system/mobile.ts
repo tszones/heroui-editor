@@ -1,5 +1,6 @@
 import type { Browser, Context } from './helpers.ts';
 import { check, shot } from './helpers.ts';
+import { assertStatic404Primary } from './not-found-contrast.ts';
 
 const BASE = 'http://127.0.0.1:5274';
 
@@ -43,6 +44,16 @@ export async function verifyMobileAnd404(
     'static 404 uses official bootstrap',
     (await notFound.locator('html').getAttribute('data-theme')) === 'light'
   );
+  await assertStatic404Primary(notFound, ctx, 'en light', 'Home');
+  await notFound.emulateMedia({ colorScheme: 'dark' });
+  await notFound.goto(`${BASE}/404.html`, { waitUntil: 'load' });
+  await assertStatic404Primary(notFound, ctx, 'en dark', 'Home');
+  await notFound.emulateMedia({ colorScheme: 'light' });
+  await notFound.addInitScript(() => {
+    localStorage.setItem('heroui-editor-locale', 'zh-CN');
+  });
+  await notFound.goto(`${BASE}/404.html`, { waitUntil: 'load' });
+  await assertStatic404Primary(notFound, ctx, 'zh-CN light', '返回首页');
   await notFound.goto(`${BASE}/missing-page`, { waitUntil: 'networkidle' });
   check(
     ctx,

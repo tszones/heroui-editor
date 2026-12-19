@@ -11,24 +11,30 @@
     <style>
       :root {
         color-scheme: light dark;
+        /* This file does not load the design-system stylesheet, so the theme
+         * tokens are usually absent. Aliases use a different name on purpose:
+         * a token that references itself is a cycle, its fallback is ignored,
+         * and the primary action becomes white (Canvas) on a transparent
+         * background. System colors follow color-scheme when no token exists. */
         --bg: var(--background, Canvas);
-        --fg: var(--foreground, CanvasText);
-        --muted: var(--muted, GrayText);
-        --surface: var(--surface, Canvas);
-        --border: var(--border, color-mix(in oklab, CanvasText 18%, Canvas));
-        --accent: var(--accent, LinkText);
-        --accent-fg: var(--accent-foreground, Canvas);
-        --radius: var(--radius, 0.5rem);
-        --font-sans: var(--font-sans, system-ui, sans-serif);
-        --font-mono: var(--font-mono, ui-monospace, monospace);
-        font-family: var(--font-sans);
+        --page-bg: var(--background, Canvas);
+        --page-fg: var(--foreground, CanvasText);
+        --page-muted: var(--muted, GrayText);
+        --page-surface: var(--surface, Canvas);
+        --page-border: var(--border, ButtonBorder);
+        --page-accent: var(--accent, CanvasText);
+        --page-accent-fg: var(--accent-foreground, Canvas);
+        --page-radius: var(--radius, 0.5rem);
+        --page-font: var(--font-sans, system-ui, sans-serif);
+        --page-mono: var(--font-mono, ui-monospace, monospace);
+        font-family: var(--page-font);
       }
       * { box-sizing: border-box; }
       body {
         min-height: 100dvh;
         margin: 0;
-        background: var(--bg);
-        color: var(--fg);
+        background: var(--page-bg);
+        color: var(--page-fg);
         display: grid;
         place-items: center;
         padding: calc(var(--spacing, 0.25rem) * 6);
@@ -36,32 +42,32 @@
       }
       main {
         width: min(100%, 560px);
-        border: 1px solid var(--border);
-        border-radius: calc(var(--radius) * 2);
-        background: var(--surface);
+        border: 1px solid var(--page-border);
+        border-radius: calc(var(--page-radius) * 2);
+        background: var(--page-surface);
         padding: calc(var(--spacing, 0.25rem) * 7);
       }
       header { display: flex; align-items: center; gap: calc(var(--spacing, 0.25rem) * 2.5); font-weight: 600; }
-      header img { width: calc(var(--spacing, 0.25rem) * 7); height: calc(var(--spacing, 0.25rem) * 7); border-radius: var(--radius); }
-      p.code { margin: calc(var(--spacing, 0.25rem) * 8) 0 calc(var(--spacing, 0.25rem) * 1); font: 500 var(--text-xs, 0.8125rem)/1.4 var(--font-mono); color: var(--muted); }
+      header img { width: calc(var(--spacing, 0.25rem) * 7); height: calc(var(--spacing, 0.25rem) * 7); border-radius: var(--page-radius); }
+      p.code { margin: calc(var(--spacing, 0.25rem) * 8) 0 calc(var(--spacing, 0.25rem) * 1); font: 500 var(--text-xs, 0.8125rem)/1.4 var(--page-mono); color: var(--page-muted); }
       h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.25rem); line-height: 1.15; letter-spacing: -0.03em; }
-      p.body { margin: calc(var(--spacing, 0.25rem) * 3) 0 0; color: var(--muted); }
+      p.body { margin: calc(var(--spacing, 0.25rem) * 3) 0 0; color: var(--page-muted); }
       nav { display: flex; flex-wrap: wrap; gap: calc(var(--spacing, 0.25rem) * 2.5); margin-top: calc(var(--spacing, 0.25rem) * 6); }
       a {
         display: inline-flex;
         align-items: center;
         min-height: calc(var(--spacing, 0.25rem) * 9);
-        border: 1px solid var(--border);
-        border-radius: calc(var(--radius) * 2);
+        border: 1px solid var(--page-border);
+        border-radius: calc(var(--page-radius) * 2);
         padding: 0 calc(var(--spacing, 0.25rem) * 3.5);
-        color: var(--fg);
+        color: var(--page-fg);
         font-size: var(--text-sm, 0.875rem);
         font-weight: 500;
         text-decoration: none;
       }
-      a:hover { border-color: var(--accent); color: var(--accent); }
-      a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-      a.primary { border-color: transparent; background: var(--accent); color: var(--accent-fg); }
+      a:hover { border-color: var(--page-accent); color: var(--page-accent); }
+      a:focus-visible { outline: 2px solid var(--page-accent); outline-offset: 2px; }
+      a.primary { border-color: transparent; background: var(--page-accent); color: var(--page-accent-fg); }
     </style>
     <script>
       (() => {

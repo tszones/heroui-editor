@@ -61,42 +61,55 @@
     margin-bottom: 1rem;
   }
 
-  .landing-demo-preset {
+  /* Pro themes inject .toggle-button rules later in @layer components.
+   * Glass paints the selected control with --accent and clips it with
+   * backdrop-filter, which cuts off this text tab. These selectors stay
+   * more specific so every theme, including Glass, keeps the underline. */
+  .landing-demo-presets .landing-demo-preset {
     min-height: 2.75rem;
     height: auto;
+    flex-shrink: 0;
+    min-width: max-content;
     border: 0;
     border-bottom: 2px solid var(--separator);
     border-radius: 0;
     background: transparent;
-    padding: 0;
+    background-color: transparent;
+    padding: 0 0.125rem;
     color: var(--muted);
     font-size: 0.875rem;
     font-weight: 400;
     box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    overflow: visible;
   }
 
-  .landing-demo-preset:hover {
-    background: transparent;
+  .landing-demo-presets .landing-demo-preset:is(:hover, [data-hovered="true"]) {
+    background-color: transparent;
     color: var(--foreground);
   }
 
-  .landing-demo-preset[data-selected="true"],
-  .landing-demo-preset[aria-pressed="true"] {
+  .landing-demo-presets
+    .landing-demo-preset:is([data-selected="true"], [aria-pressed="true"]) {
     border-color: var(--accent);
-    background: transparent;
+    background-color: transparent;
     color: var(--foreground);
     font-weight: 500;
   }
 
-  .landing-demo-preset[data-selected="true"]:hover,
-  .landing-demo-preset[aria-pressed="true"]:hover {
-    background: transparent;
+  .landing-demo-presets
+    .landing-demo-preset:is([data-selected="true"], [aria-pressed="true"]):is(
+      :hover,
+      [data-hovered="true"]
+    ) {
+    background-color: transparent;
     color: var(--foreground);
   }
 
-  .landing-demo-preset:active,
-  .landing-demo-preset[data-pressed="true"] {
-    background: transparent;
+  .landing-demo-presets
+    .landing-demo-preset:is(:active, [data-pressed="true"]) {
+    background-color: transparent;
     transform: none;
   }
 

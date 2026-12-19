@@ -62,16 +62,32 @@ async function assertHeaderScrolled(
     innerRadius === item.radiusExpected,
     innerRadius
   );
-  const expectedSurface = await headerExpression(
-    page,
-    'color-mix(in oklab, var(--surface-secondary) 80%, transparent)'
-  );
+  const expectedBacking = await headerExpression(page, 'var(--background)');
   const surface = await css(page, '.site-header-inner', 'background-color');
   check(
     ctx,
-    `${item.name} scrolled header surface`,
-    surface === expectedSurface,
+    `${item.name} scrolled header occludes with the page background`,
+    surface === expectedBacking,
     surface
+  );
+  const veil = await page.evaluate(() => {
+    const inner = document.querySelector('.site-header-inner');
+    if (!inner) return { background: '', opacity: '' };
+    const style = getComputedStyle(inner, '::before');
+    return {
+      background: style.backgroundColor,
+      opacity: style.opacity,
+    };
+  });
+  const expectedVeil = await headerExpression(
+    page,
+    'color-mix(in oklab, var(--surface-secondary) 80%, transparent)'
+  );
+  check(
+    ctx,
+    `${item.name} scrolled header keeps the surface veil`,
+    veil.background === expectedVeil && veil.opacity === '1',
+    `${veil.background} @ ${veil.opacity}`
   );
   const border = await resolvedColor(page, '--border');
   const shadow = await css(page, '.site-header-inner', 'box-shadow');
