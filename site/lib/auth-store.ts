@@ -84,4 +84,10 @@ export async function githubSignIn(callbackURL: string) {
   return startGithubSignIn(callbackURL);
 }
 
+/** Test-only session replacement. Does not call the network. */
+export function replaceAuthStateForTests(next: AuthState) {
+  started = true;
+  publish(next);
+}
+
 if (typeof window !== 'undefined') ensureAuth();

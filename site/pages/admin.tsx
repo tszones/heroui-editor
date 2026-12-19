@@ -1,6 +1,7 @@
 import { Button, Table } from '@heroui/react';
 import { useCallback, useSyncExternalStore } from 'react';
 import { Redirect } from 'wouter';
+import { AdminUsersTable } from '../components/admin-users-table.tsx';
 import { LoadingIcon } from '../components/loading-icon.tsx';
 import { localizePath } from '../i18n/config.ts';
 import { formatMessage, useI18n } from '../i18n/provider.tsx';
@@ -68,7 +69,7 @@ export function AdminStatsView({
   if (state.status === 'redirect')
     return <Redirect to={'~' + state.url} replace />;
   return (
-    <div className="site-container max-w-3xl py-10 sm:py-14">
+    <div className="site-container max-w-5xl py-10 sm:py-14">
       <Seo title={copy.seoTitle} description={copy.seoDescription} noindex />
       <header className="mb-8">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -109,7 +110,10 @@ export function AdminStatsView({
         </div>
       ) : null}
       {state.status === 'ready' ? (
-        <AdminStatsTable stats={state.stats} />
+        <>
+          <AdminStatsTable stats={state.stats} />
+          <AdminUsersTable userList={state.userList} />
+        </>
       ) : null}
     </div>
   );

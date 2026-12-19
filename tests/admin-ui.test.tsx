@@ -36,6 +36,8 @@ function fetcherFor(
   }) as typeof fetch;
 }
 
+const userList = { total: 0, users: [] };
+
 const stats: RegistrationStats = {
   timezone: 'Asia/Shanghai',
   total: 3,
@@ -50,10 +52,10 @@ test('admin stats request parses 200 payload with credentials', async () => {
   const outcome = await fetchAdminStats({
     locale: 'en',
     returnPath: '/admin',
-    fetcher: fetcherFor(Response.json(stats), record),
+    fetcher: fetcherFor(Response.json({ ...stats, userList }), record),
   });
-  expect(outcome).toEqual({ kind: 'ok', stats });
-  expect(record.url).toBe('/api/admin/stats');
+  expect(outcome).toEqual({ kind: 'ok', stats, userList });
+  expect(record.url).toBe('/api/admin/stats?include=users');
   expect(record.init?.method).toBe('GET');
   expect(record.init?.credentials).toBe('include');
 });
@@ -109,7 +111,10 @@ test('admin view renders daily counts and total for allowed users', () => {
   const html = renderLocale(
     'en',
     '/admin',
-    <AdminStatsView state={{ status: 'ready', stats }} onRetry={() => {}} />
+    <AdminStatsView
+      state={{ status: 'ready', stats, userList }}
+      onRetry={() => {}}
+    />
   );
   expect(html).toContain('Admin');
   expect(html).toContain('Total: 3');

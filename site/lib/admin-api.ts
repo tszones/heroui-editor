@@ -1,6 +1,20 @@
 import { type Locale, localizePath } from '../i18n/config.ts';
+import { safeAvatarUrl } from './avatar-url.ts';
 
-export const ADMIN_STATS_PATH = '/api/admin/stats';
+export const ADMIN_STATS_PATH = '/api/admin/stats?include=users';
+
+export type AdminUser = {
+  id: string;
+  name: string;
+  email: string;
+  image: string | null;
+  provider: 'github' | 'email';
+  /** Unix epoch milliseconds. */
+  createdAt: number;
+  paid: boolean;
+};
+
+export type AdminUserList = { total: number; users: AdminUser[] };
 
 export type RegistrationDay = {
   date: string;
@@ -14,7 +28,7 @@ export type RegistrationStats = {
 };
 
 export type AdminStatsOutcome =
-  | { kind: 'ok'; stats: RegistrationStats }
+  | { kind: 'ok'; stats: RegistrationStats; userList: AdminUserList }
   | { kind: 'redirect'; url: string }
   | { kind: 'forbidden' }
   | { kind: 'error' };
@@ -50,7 +64,43 @@ function parseStats(value: unknown): RegistrationStats | null {
   return { timezone: value.timezone, total: value.total, days };
 }
 
-/** Same-origin admin stats; maps server status codes to UI outcomes. */
+function parseUserList(value: unknown): AdminUserList | null {
+  if (
+    !isRecord(value) ||
+    !Number.isSafeInteger(value.total) ||
+    Number(value.total) < 0 ||
+    !Array.isArray(value.users) ||
+    value.users.length > 100
+  )
+    return null;
+  const users: AdminUser[] = [];
+  for (const item of value.users) {
+    if (
+      !isRecord(item) ||
+      typeof item.id !== 'string' ||
+      typeof item.name !== 'string' ||
+      typeof item.email !== 'string' ||
+      (item.image !== null && typeof item.image !== 'string') ||
+      (item.provider !== 'github' && item.provider !== 'email') ||
+      typeof item.createdAt !== 'number' ||
+      !Number.isFinite(new Date(item.createdAt).getTime()) ||
+      typeof item.paid !== 'boolean'
+    )
+      return null;
+    users.push({
+      id: item.id,
+      name: item.name,
+      email: item.email,
+      image: safeAvatarUrl(item.image),
+      provider: item.provider,
+      createdAt: item.createdAt,
+      paid: item.paid,
+    });
+  }
+  return { total: Number(value.total), users };
+}
+
+/** One same-origin request and one server auth check for both admin sections. */
 export async function fetchAdminStats(
   options: AdminStatsOptions
 ): Promise<AdminStatsOutcome> {
@@ -76,7 +126,10 @@ export async function fetchAdminStats(
   try {
     const body: unknown = await response.json();
     const stats = parseStats(body);
-    return stats ? { kind: 'ok', stats } : { kind: 'error' };
+    const userList = isRecord(body) ? parseUserList(body.userList) : null;
+    return stats && userList
+      ? { kind: 'ok', stats, userList }
+      : { kind: 'error' };
   } catch {
     return { kind: 'error' };
   }

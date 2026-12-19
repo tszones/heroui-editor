@@ -1,13 +1,14 @@
 import type { Locale } from '../i18n/config.ts';
 import {
   type AdminStatsOutcome,
+  type AdminUserList,
   fetchAdminStats,
   type RegistrationStats,
 } from './admin-api.ts';
 
 export type AdminStatsState =
   | { status: 'loading' }
-  | { status: 'ready'; stats: RegistrationStats }
+  | { status: 'ready'; stats: RegistrationStats; userList: AdminUserList }
   | { status: 'forbidden' }
   | { status: 'error' }
   | { status: 'redirect'; url: string };
@@ -23,7 +24,12 @@ function publish(next: AdminStatsState) {
 }
 
 function outcomeState(outcome: AdminStatsOutcome): AdminStatsState {
-  if (outcome.kind === 'ok') return { status: 'ready', stats: outcome.stats };
+  if (outcome.kind === 'ok')
+    return {
+      status: 'ready',
+      stats: outcome.stats,
+      userList: outcome.userList,
+    };
   if (outcome.kind === 'redirect')
     return { status: 'redirect', url: outcome.url };
   return { status: outcome.kind };
