@@ -105,6 +105,11 @@
     line-height: 1.4;
     color: var(--foreground);
   }
+  :where(.docs-page-menu) [data-slot="description"] {
+    color: var(--docs-fg-muted);
+    font-size: var(--text-xs, 0.75rem);
+    line-height: 1.35;
+  }
 
   .docs-mobile-bar {
     position: sticky;

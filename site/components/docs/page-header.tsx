@@ -1,7 +1,7 @@
 /*! @license HeroUI documentation portions: Copyright 2025 NextUI Inc.
  * Apache-2.0; modified for HeroUI Editor. See ../../../THIRD_PARTY_NOTICES.md.
  */
-import { Button, Dropdown, Label } from '@heroui/react';
+import { Button, Description, Dropdown, Label } from '@heroui/react';
 import {
   Bot,
   Check,
@@ -49,7 +49,7 @@ type PageActionsProps = {
   examples: boolean;
 };
 
-function PageMenuItems({
+export function PageMenuItems({
   title,
   slug,
   markdown,
@@ -59,10 +59,26 @@ function PageMenuItems({
 }: PageActionsProps) {
   const { locale, t } = useI18n();
   const actions = [
-    { id: 'copy', title: t.pageHeader.copyPage },
-    { id: 'view', title: t.pageHeader.viewMarkdown },
-    { id: 'chatgpt', title: t.pageHeader.openInChatGpt },
-    { id: 'claude', title: t.pageHeader.openInClaude },
+    {
+      id: 'copy',
+      title: t.pageHeader.copyPage,
+      description: t.pageHeader.copyPageDescription,
+    },
+    {
+      id: 'view',
+      title: t.pageHeader.viewMarkdown,
+      description: t.pageHeader.viewMarkdownDescription,
+    },
+    {
+      id: 'chatgpt',
+      title: t.pageHeader.openInChatGpt,
+      description: t.pageHeader.askAboutPage,
+    },
+    {
+      id: 'claude',
+      title: t.pageHeader.openInClaude,
+      description: t.pageHeader.askAboutPage,
+    },
   ] as const;
   const hrefs: Partial<Record<PageActionId, string>> = {
     view: markdown,
@@ -83,7 +99,7 @@ function PageMenuItems({
       examples
     ),
   };
-  return actions.map(({ id, title: itemTitle }) => {
+  return actions.map(({ id, title: itemTitle, description }) => {
     const href = hrefs[id];
     const ItemIcon = pageIcons[id];
     const external = externalActions.has(id);
@@ -99,6 +115,7 @@ function PageMenuItems({
         <ItemIcon aria-hidden="true" className="docs-page-menu-icon" />
         <span className="docs-page-menu-copy">
           <Label>{itemTitle}</Label>
+          <Description>{description}</Description>
         </span>
         {external ? (
           <ExternalLink

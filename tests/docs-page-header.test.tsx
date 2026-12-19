@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { Dropdown } from '@heroui/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   DocsPageHeader,
@@ -6,10 +7,39 @@ import {
   docPublicUrl,
   openInChatGptUrl,
   openInClaudeUrl,
+  PageMenuItems,
 } from '../site/components/docs/page-header.tsx';
 import { SiteI18nProvider } from '../site/i18n/provider.tsx';
 import { pagePath } from '../site/lib/doc-links.ts';
 import { getDocPage } from '../site/lib/docs.ts';
+
+const menuDescriptions = {
+  en: [
+    'Puts Markdown on the clipboard',
+    'Opens the raw page',
+    'Asks about this page',
+  ],
+  'zh-CN': ['把 Markdown 放进剪贴板', '打开 Markdown 原文', '就这一页提问'],
+} as const;
+
+function renderActionMenu(locale: 'en' | 'zh-CN') {
+  const page = getDocPage('introduction');
+  if (!page) throw new Error('missing introduction page');
+  return renderToStaticMarkup(
+    <SiteI18nProvider locale={locale} path="/docs/introduction">
+      <Dropdown.Menu aria-label="Page actions">
+        <PageMenuItems
+          title={page.title}
+          slug={page.slug}
+          markdown="/docs/introduction.md"
+          template={false}
+          templateIndex={false}
+          examples={false}
+        />
+      </Dropdown.Menu>
+    </SiteI18nProvider>
+  );
+}
 
 test('docs page header folds Markdown actions into one Copy page menu trigger', () => {
   const page = getDocPage('introduction');
@@ -23,15 +53,37 @@ test('docs page header folds Markdown actions into one Copy page menu trigger', 
     expect(html).toContain('Copy page');
     expect(html).toContain('aria-haspopup="true"');
     expect(html).not.toMatch(/>Markdown<\/a>/);
-    expect(html).not.toContain('Copy as Markdown for LLMs');
-    expect(html).not.toContain('Open the raw Markdown page');
-    expect(html).not.toContain('Ask questions about this page');
   } finally {
     scope.location = previous;
   }
 });
 
-test('Chinese copy page trigger uses the action label without explanation copy', () => {
+test('copy page menu renders a description slot for each action', () => {
+  const html = renderActionMenu('en');
+  const descriptions = [
+    ...html.matchAll(
+      /<span class="description" id="([^"]+)" data-slot="description" slot="description">([^<]*)<\/span>/g
+    ),
+  ];
+  expect(descriptions).toHaveLength(4);
+  for (const [, id] of descriptions) {
+    expect(html).toContain(`aria-describedby="${id}`);
+  }
+  expect(html).toContain('>Copy page</');
+  expect(html).toContain('>View as Markdown</');
+  expect(html).toContain('>Open in ChatGPT</');
+  expect(html).toContain('>Open in Claude</');
+  for (const description of menuDescriptions.en) {
+    expect(html).toContain(`>${description}</span>`);
+  }
+  expect(html.match(/>Asks about this page<\/span>/g)).toHaveLength(2);
+  expect(html).toContain('href="/docs/introduction.md"');
+  expect(html).toContain('https://chatgpt.com/?q=');
+  expect(html).toContain('https://claude.ai/new?q=');
+  expect(html).not.toContain('Copy as Markdown for LLMs');
+});
+
+test('Chinese copy page menu renders the same description slots', () => {
   const page = getDocPage('introduction');
   expect(page).toBeDefined();
   if (!page) return;
@@ -39,15 +91,24 @@ test('Chinese copy page trigger uses the action label without explanation copy',
   const previous = scope.location;
   scope.location = new URL('http://localhost/zh-CN/docs/introduction');
   try {
-    const html = renderToStaticMarkup(
+    const trigger = renderToStaticMarkup(
       <SiteI18nProvider locale="zh-CN" path="/docs/introduction">
         <DocsPageHeader page={page} />
       </SiteI18nProvider>
     );
-    expect(html).toContain('复制页面');
-    expect(html).not.toContain('复制为面向 LLM 的 Markdown');
-    expect(html).not.toContain('打开原始 Markdown 页面');
-    expect(html).not.toContain('就本页内容提问');
+    expect(trigger).toContain('复制页面');
+    const html = renderActionMenu('zh-CN');
+    expect(
+      html.match(/data-slot="description" slot="description"/g)
+    ).toHaveLength(4);
+    expect(html).toContain('>复制页面</');
+    expect(html).toContain('>查看 Markdown</');
+    expect(html).toContain('>在 ChatGPT 中打开</');
+    expect(html).toContain('>在 Claude 中打开</');
+    for (const description of menuDescriptions['zh-CN']) {
+      expect(html).toContain(`>${description}</span>`);
+    }
+    expect(html.match(/>就这一页提问<\/span>/g)).toHaveLength(2);
   } finally {
     scope.location = previous;
   }

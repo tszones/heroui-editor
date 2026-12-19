@@ -50,8 +50,11 @@ export const docs = {
     menuLabel: '页面操作',
     viewMarkdown: '查看 Markdown',
     copyMarkdown: '复制 Markdown',
+    copyPageDescription: '把 Markdown 放进剪贴板',
+    viewMarkdownDescription: '打开 Markdown 原文',
     openInChatGpt: '在 ChatGPT 中打开',
     openInClaude: '在 Claude 中打开',
+    askAboutPage: '就这一页提问',
     assistantPrompt:
       '阅读 HeroUI Editor 文档页面“{title}”（{url}），并回答我关于这个页面的问题。',
   },

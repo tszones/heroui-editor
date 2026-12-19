@@ -51,8 +51,11 @@ export const docs = {
     menuLabel: 'Page actions',
     viewMarkdown: 'View as Markdown',
     copyMarkdown: 'Copy Markdown',
+    copyPageDescription: 'Puts Markdown on the clipboard',
+    viewMarkdownDescription: 'Opens the raw page',
     openInChatGpt: 'Open in ChatGPT',
     openInClaude: 'Open in Claude',
+    askAboutPage: 'Asks about this page',
     assistantPrompt:
       'Read the HeroUI Editor documentation page "{title}" at {url} and answer my questions about it.',
   },
