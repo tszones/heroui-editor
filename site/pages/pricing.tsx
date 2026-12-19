@@ -1,7 +1,6 @@
 import { buttonVariants } from '@heroui/react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'wouter';
-import { ProOfferDetails } from '../components/blocks/pro-offer.tsx';
 import { PurchaseButton } from '../components/purchase-button.tsx';
 import {
   type LocalizedBlockEntry,
@@ -69,7 +68,7 @@ function ProPlan() {
       </p>
       <p className="text-sm leading-6 text-muted">{t.pricing.pro.body}</p>
       <BlockList entries={proPreviews} />
-      <div className="mt-2 flex flex-wrap items-center gap-3">
+      <div className="mt-2 flex flex-wrap items-start gap-3">
         <PurchaseButton />
         <Link
           href={'/blocks/' + proPreviews[0].id}
@@ -83,10 +82,7 @@ function ProPlan() {
 }
 
 export function PricingPage() {
-  const { locale, t } = useI18n();
-  const proPreviews = localizedBlocks(locale).filter(
-    (entry) => entry.access === 'preview'
-  );
+  const { t } = useI18n();
   return (
     <div className="pricing-page site-container py-10 sm:py-14">
       <Seo
@@ -99,9 +95,6 @@ export function PricingPage() {
       <div className="my-10 grid items-start gap-x-8 gap-y-10 md:grid-cols-2">
         <CorePlan />
         <ProPlan />
-      </div>
-      <div className="mb-10 max-w-3xl">
-        <ProOfferDetails entry={proPreviews[0]} />
       </div>
       <section className="max-w-3xl space-y-3 text-sm leading-6 text-muted">
         <h2 className="text-lg font-semibold text-foreground">

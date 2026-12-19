@@ -1,5 +1,9 @@
 export const common = {
   checkout: {
+    loading: '正在确认结账状态…',
+    disabled: '暂未开放购买。',
+    unknown: '暂时无法结账，请稍后重试。',
+    test: '当前为 Stripe 测试模式，不会实际扣款。',
     buyBlocksPro: '购买 Blocks Pro',
     buying: '正在打开结账…',
     notReady: '暂时还没上线',

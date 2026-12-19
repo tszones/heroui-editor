@@ -1,5 +1,9 @@
 export const common = {
   checkout: {
+    loading: 'Checking checkout…',
+    disabled: 'Checkout is currently closed.',
+    unknown: 'Checkout is unavailable. Try again later.',
+    test: 'Stripe test mode is active. You will not be charged.',
     buyBlocksPro: 'Buy Blocks Pro',
     buying: 'Opening checkout…',
     notReady: 'Not available yet',

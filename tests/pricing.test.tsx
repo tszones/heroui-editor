@@ -49,7 +49,8 @@ test('Core stays free and Blocks Pro costs $29 once per developer', () => {
   expect(pro).toContain('one-time payment per developer');
   expect(pro).toContain('Source code, integration guides and tests');
   expect(html).toContain('No automatic renewal');
-  expect(html).toContain('Complete result example');
+  expect(html).not.toContain('Complete result example');
+  expect(html.split(messages.en.pricing.pro.body)).toHaveLength(2);
   expect(html).not.toContain('Sales have not opened');
   expect(html).not.toContain('Preview only');
 });
@@ -58,7 +59,7 @@ test('pricing and Pro preview details expose purchase entry and preview links', 
   const html = renderPricing();
   expect(
     html.match(/<button[^>]*>.*?Buy Blocks Pro.*?<\/button>/g)
-  ).toHaveLength(2);
+  ).toHaveLength(1);
   expect(html).toContain('href="/blocks/flashcards"');
   expect(html).toContain('Try a Pro preview');
   expect(html).not.toMatch(/<form|<button[^>]*>.*?download=/);
@@ -75,7 +76,9 @@ test('pricing and Pro preview details expose purchase entry and preview links', 
 
 test('Chinese pricing uses localized purchase copy without preview-only claims', () => {
   const zh = renderZhPricing();
-  expect(zh).toContain('购买 Blocks Pro');
+  expect(zh.match(/购买 Blocks Pro/g)).toHaveLength(1);
+  expect(zh.split(messages['zh-CN'].pricing.pro.body)).toHaveLength(2);
+  expect(zh).not.toContain('完整效果示例');
   expect(zh).toContain('每位开发者一次性买断');
   expect(zh).toContain('href="/zh-CN/blocks/flashcards"');
   expect(zh).toContain('试用 Pro 预览');
