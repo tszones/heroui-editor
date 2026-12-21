@@ -38,6 +38,9 @@ export const browserRoutes = [
   ),
 ];
 
+// Public legal pages have HTML routes and sitemap entries, without Markdown.
+export const legalRoutes = ['/terms', '/privacy'];
+
 // Browser-only SPA routes that render app UI instead of Markdown docs. They
 // need index.html fallback rules in `_redirects`, but no Markdown alternate,
 // `_headers` Link rule or sitemap entry.

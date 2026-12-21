@@ -409,7 +409,18 @@ See [AI tools](site/docs/ai-tools.mdx) for client configuration.
 
 The site includes a live editor and capability Playground at `/playground`,
 feature examples at `/examples/:slug`, templates at `/blocks`, pricing at `/pricing`,
-the Design System editor at `/themes`, and the documentation. Templates and Examples
+the Design System editor at `/themes`, and the documentation. The footer links to
+`/terms` and `/privacy` (also `/zh-CN/terms` and `/zh-CN/privacy`), with localized
+SEO metadata and sitemap entries. [Legal messages](site/i18n/messages/en/legal.ts)
+cover the current one-time developer-seat license, 12 months of updates, immediate
+`/purchases` and CLI access, and 14-day refunds. The free core remains MIT.
+Privacy disclosures follow the account, order, token, feedback and Umami flows,
+including optional hosted image uploads and server-side email-template exports.
+Purchase, refund, invoice and data requests go to [support@tszones.com](mailto:support@tszones.com).
+Page and footer tests are in `tests/legal-pages.test.tsx`; the anonymous system-Chrome
+matrix and screenshots are in `artifacts/legal-pages/` (run `bun tests/e2e/legal-pages.mjs`
+after building and serving the site). This change requires merge and deployment
+before these legal routes are available on the public site. Templates and Examples
 share the documentation shell. At the top of the sidebar, a compact section menu
 switches between Documentation and an independent Examples sidebar grouped by
 category; the Browse group keeps Playground, Pricing and AI tools. The docs

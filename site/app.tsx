@@ -24,6 +24,14 @@ import { pageMarkdown } from './lib/markdown-routes.ts';
 import { DocsPage } from './pages/docs.tsx';
 import { LandingPage } from './pages/landing.tsx';
 
+const TermsPage = lazy(() =>
+  import('./pages/legal.tsx').then((module) => ({ default: module.TermsPage }))
+);
+const PrivacyPage = lazy(() =>
+  import('./pages/legal.tsx').then((module) => ({
+    default: module.PrivacyPage,
+  }))
+);
 const FeedbackPage = lazy(() =>
   import('./pages/feedback.tsx').then((module) => ({
     default: module.FeedbackPage,
@@ -128,6 +136,8 @@ function AppShell() {
             </Route>
             <Route path="/pricing" component={PricingPage} />
             <Route path="/feedback" component={FeedbackPage} />
+            <Route path="/terms" component={TermsPage} />
+            <Route path="/privacy" component={PrivacyPage} />
             <Route path="/login" component={LoginPage} />
             <Route path="/register" component={RegisterPage} />
             <Route path="/purchases" component={PurchasesPage} />

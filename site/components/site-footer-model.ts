@@ -45,6 +45,8 @@ export function footerModel(t: Messages): {
       },
     ],
     legal: [
+      item('/terms', t.footer.terms, 'route'),
+      item('/privacy', t.footer.privacy, 'route'),
       item('/licenses/NOTICE.txt', t.footer.licenses, 'file'),
       item(
         'https://heroui.com/docs/react/getting-started/quick-start',

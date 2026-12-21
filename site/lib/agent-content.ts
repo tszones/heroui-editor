@@ -20,6 +20,7 @@ import {
   appOnlyRoutes,
   browserRoutes,
   exampleDetailRoutes,
+  legalRoutes,
   pageMarkdown,
   pageRoutes,
   staticHeaders,
@@ -31,6 +32,7 @@ import {
   registryItems,
   registryPath,
 } from './registry-catalog.ts';
+import { sitemap } from './site-sitemap.ts';
 import { skillInstaller } from './skill-installer.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -111,24 +113,6 @@ function addSkill(files: Map<string, string>) {
   files.set('/.well-known/skills/index.json', discovery);
 }
 
-function sitemap(origin: string) {
-  const urls = locales
-    .flatMap((locale) =>
-      [...pageRoutes, ...exampleDetailRoutes].map((route) => {
-        const alternates = [
-          ...locales.map(
-            (target) =>
-              `<xhtml:link rel="alternate" hreflang="${target}" href="${origin}${localizePath(target, route)}"/>`
-          ),
-          `<xhtml:link rel="alternate" hreflang="x-default" href="${origin}${localizePath('en', route)}"/>`,
-        ].join('');
-        return `<url><loc>${origin}${localizePath(locale, route)}</loc>${alternates}</url>`;
-      })
-    )
-    .join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
-}
-
 function addIndex(files: Map<string, string>, origin: string) {
   const copy = messages.en.agentContent;
   const links = [
@@ -166,7 +150,9 @@ function addIndex(files: Map<string, string>, origin: string) {
   files.set('/llms.txt', links.join('\n') + '\n');
   files.set('/index.md', files.get('/llms.txt') ?? '');
   const appOnlyLocalizedRoutes = locales.flatMap((locale) =>
-    appOnlyRoutes.map((route) => localizePath(locale, route))
+    [...appOnlyRoutes, ...legalRoutes].map((route) =>
+      localizePath(locale, route)
+    )
   );
   const exampleLocalizedRoutes = locales.flatMap((locale) =>
     exampleDetailRoutes.map((route) => localizePath(locale, route))

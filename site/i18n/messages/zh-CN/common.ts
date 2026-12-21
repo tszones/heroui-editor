@@ -65,6 +65,8 @@ export const common = {
     aiTools: 'AI 工具',
     llms: 'llms.txt',
     licenses: '许可与声明',
+    terms: '服务条款',
+    privacy: '隐私政策',
   },
   language: {
     switcherLabel: '切换语言，当前语言：{language}',

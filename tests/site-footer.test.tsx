@@ -29,6 +29,10 @@ test('footer keeps every public link and groups them without new claims', () => 
   expect(html).toContain('href="/docs/ai-tools"');
   expect(html).toContain('href="/llms.txt"');
   expect(html).toContain('href="/licenses/NOTICE.txt"');
+  expect(html).toContain('href="/terms"');
+  expect(html).toContain('href="/privacy"');
+  expect(html).toContain('>Terms of Service<');
+  expect(html).toContain('>Privacy Policy<');
   expect(html).toContain('href="https://github.com/tszones/heroui-editor"');
   expect(html).toContain(
     'href="https://heroui.com/docs/react/getting-started/quick-start"'
@@ -50,6 +54,10 @@ test('Chinese footer uses the same groups and localized routes', () => {
   expect(html).toContain('>主题<');
   expect(html).toContain('href="/zh-CN/blocks"');
   expect(html).toContain('href="/zh-CN/themes"');
+  expect(html).toContain('href="/zh-CN/terms"');
+  expect(html).toContain('href="/zh-CN/privacy"');
+  expect(html).toContain('>服务条款<');
+  expect(html).toContain('>隐私政策<');
   expect(html).toContain('aria-label="GitHub，在新标签页打开"');
   expect(html).toContain('href="/llms.txt"');
   expect(html).toContain('href="/licenses/NOTICE.txt"');
