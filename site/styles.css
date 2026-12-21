@@ -40,6 +40,8 @@
 @import "./pages/landing.css";
 @import "./pages/playground.css";
 @import "./pages/playground-content.css";
+/* Pill scrollbars only use theme variables, so they do not follow the slot. */
+@import "./scrollbar.css";
 /* Official Design System export slot: imported last so its variables and
  * @layer components overrides win over the site's own component styles. */
 @import "./design-system.css";
@@ -90,132 +92,6 @@
   ::selection {
     background: color-mix(in oklab, var(--accent) 26%, transparent);
   }
-}
-
-/*
- * One pill scrollbar for every real scroll container. The bar is 16px so it can
- * be grabbed; a 3px transparent inset leaves a 10px capsule. Rest, hover/focus
- * and drag step up a color-mix of var(--foreground) — not the 15% --scrollbar
- * token, which is too faint to find. A 6% track shows only while hovered or
- * focused and does not change the bar's size, so content does not shift.
- *
- * Do not use a universal selector. WebKit treats a custom scrollbar as a scroll
- * container, and HeroUI's scroll-outside modal puts that scroll on the backdrop;
- * styling .modal__backdrop / .alert-dialog__backdrop / .drawer__backdrop breaks
- * backdrop clicks. .site-nav is also excluded: the header row and scrolled
- * capsule are fixed heights, and a classic 16px bar would clip the links.
- * Firefox ignores ::-webkit-scrollbar. It keeps scrollbar-width: auto (the
- * platform bar, wide enough to drag) and the same color-mix steps.
- */
-:where(
-    html,
-    textarea,
-    .overflow-auto,
-    .overflow-x-auto,
-    .overflow-y-auto,
-    .lg\:overflow-y-auto,
-    .docs-sidebar-viewport,
-    .docs-toc,
-    .docs-toc-popover,
-    .docs-search-results,
-    .docs-example-code,
-    .docs-code-card pre,
-    .docs-code-tabs .tabs__list-container,
-    .docs-block-reference,
-    .docs-table-scroll,
-    .docs-code-dialog :is(.modal__body, [data-slot="modal-body"]),
-    .theme-popover,
-    .playground-panel,
-    .playground-code,
-    .playground-table-wrap,
-    .themes-scene-switch,
-    .themes-drawer-body,
-    .landing-snippet,
-    .heroui-code-block,
-    [data-editor-scroll],
-    [data-admin-nav="tabs"],
-    [data-lexical-editor] > div:has(> table),
-    [data-slot="list-box"],
-    [data-slot="dropdown-menu"],
-    .drawer__body,
-    .modal__body--scroll-inside,
-    .alert-dialog__body,
-    .sheet__content[data-expanded] .sheet__body,
-    .table__scroll-container,
-    .calendar-year-picker__year-grid,
-    .scroll-shadow--horizontal:not(.scroll-shadow--hide-scrollbar),
-    .scroll-shadow--vertical:not(.scroll-shadow--hide-scrollbar)
-  ):not(
-    :where(
-        .modal__backdrop,
-        .alert-dialog__backdrop,
-        .drawer__backdrop,
-        .docs-drawer-backdrop,
-        .docs-search-backdrop
-      )
-  ) {
-  scrollbar-width: auto;
-  scrollbar-color: color-mix(in oklab, var(--foreground) 52%, transparent)
-    transparent;
-
-  &:hover,
-  &:focus-within {
-    scrollbar-color: color-mix(in oklab, var(--foreground) 70%, transparent)
-      color-mix(in oklab, var(--foreground) 6%, transparent);
-  }
-
-  &:active {
-    scrollbar-color: color-mix(in oklab, var(--foreground) 86%, transparent)
-      color-mix(in oklab, var(--foreground) 6%, transparent);
-  }
-
-  @supports selector(::-webkit-scrollbar) {
-    scrollbar-width: auto;
-    scrollbar-color: auto;
-
-    &:hover,
-    &:focus-within,
-    &:active {
-      scrollbar-color: auto;
-    }
-
-    &::-webkit-scrollbar {
-      width: 16px;
-      height: 16px;
-    }
-    &::-webkit-scrollbar-track,
-    &::-webkit-scrollbar-corner {
-      background-color: transparent;
-    }
-    &:hover::-webkit-scrollbar-track,
-    &:focus-within::-webkit-scrollbar-track {
-      background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
-    }
-    &::-webkit-scrollbar-thumb {
-      border: 3px solid transparent;
-      border-radius: calc(var(--radius) * 4);
-      background-color: color-mix(in oklab, var(--foreground) 52%, transparent);
-      background-clip: padding-box;
-    }
-    &:hover::-webkit-scrollbar-thumb,
-    &:focus-within::-webkit-scrollbar-thumb,
-    &::-webkit-scrollbar-thumb:hover {
-      background-color: color-mix(in oklab, var(--foreground) 70%, transparent);
-    }
-    &::-webkit-scrollbar-thumb:active {
-      background-color: color-mix(in oklab, var(--foreground) 86%, transparent);
-    }
-    &::-webkit-scrollbar-button {
-      width: 0;
-      height: 0;
-    }
-  }
-}
-
-:where(.scroll-shadow--horizontal, .scroll-shadow--vertical):not(
-    .scroll-shadow--hide-scrollbar
-  ) {
-  --scroll-shadow-scrollbar-size: 16px;
 }
 
 @layer components {
