@@ -10,6 +10,21 @@ The package includes compiled ESM, TypeScript declarations, its MIT-licensed `sr
 
 The [Playground](/playground?preset=full) shows the public props, and the [source registry](/docs/source-registry) provides editable MIT toolbar, layout and free template files. The free core and optional Blocks Pro are on [pricing](/pricing).
 
+## Install Blocks Pro
+
+After [purchasing Blocks Pro](/pricing), sign in with the purchasing account and install the source pack:
+
+```bash
+bunx heroui-editor-pro login
+bunx heroui-editor-pro install
+```
+
+Open the link printed by `login` and approve the device code in your browser. The CLI checks your license, verifies the download and extracts it into `heroui-editor-blocks-pro-<version>`. Run `install` again for updates; use `--dir <new-directory>` to keep an edited copy.
+
+For CI, set `HEROUI_EDITOR_PRO_TOKEN` in your secret store and run the same install command. Manage and revoke tokens on [Purchases](/purchases). The commercial license includes 12 months of updates; eligible versions are yours to keep.
+
+The pack includes Document Workspace and Flashcard Studio. Email Template Editor is a public preview and is not included.
+
 ## Load the styles
 
 Add these imports to the stylesheet processed by Tailwind, in this order. If your app

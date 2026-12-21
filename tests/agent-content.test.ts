@@ -85,6 +85,23 @@ describe('Static documentation', () => {
   });
 });
 
+test('public Pro guides explain licensed CLI delivery in both languages', () => {
+  expect(full).not.toMatch(
+    /no\s+checkout or license check|没有结账流程或许可证校验/
+  );
+  for (const prefix of ['', '/zh-CN']) {
+    const installation = files.get(`${prefix}/docs/installation.md`) ?? '';
+    expect(installation).toContain('bunx heroui-editor-pro login');
+    expect(installation).toContain('bunx heroui-editor-pro install');
+    expect(installation).toContain('HEROUI_EDITOR_PRO_TOKEN');
+    for (const guide of ['roadmap', 'source-registry', 'ai-tools']) {
+      expect(files.get(`${prefix}/docs/${guide}.md`)).toContain(
+        'heroui-editor-pro'
+      );
+    }
+  }
+});
+
 test('localized app-only SPA routes get index fallbacks without Markdown resources', () => {
   expect(appOnlyRoutes).toEqual([
     '/login',

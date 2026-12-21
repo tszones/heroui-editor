@@ -133,6 +133,40 @@ explicitly through an instance captured by `onEditorReady`, for example on submi
 
 See the [installation guide](site/docs/installation.mdx) for TypeScript settings.
 
+### Install Blocks Pro
+
+Blocks Pro **0.3.0** is a commercial source pack containing **Document Workspace**
+and **Flashcard Studio**, their integration guides and tests. Email Template Editor
+is a public preview and is not included in this release. The MIT editor core and
+free source registry remain separate.
+
+The license is **$29 once per developer** with source access, includes 12 months of
+updates, and lets you keep eligible versions indefinitely and ship multiple commercial
+apps. Reselling or redistributing the source is not permitted. The archive includes
+the commercial `LICENSE`; the current terms identifier is `blocks-pro-commercial-1`.
+
+After purchase, install with `heroui-editor-pro` (published on npm; current CLI release
+0.1.0):
+
+```bash
+bunx heroui-editor-pro login
+bunx heroui-editor-pro status
+bunx heroui-editor-pro install
+```
+
+`login` starts a device-code flow: open the printed `/cli` link, sign in to the
+purchasing account and approve the code within 10 minutes. `install` downloads an
+eligible release with a Bearer token, verifies SHA-256 and safely extracts into
+`heroui-editor-blocks-pro-<version>`. Run it again for updates; use `--version <version>`
+to select a release and `--dir <new-directory>` to keep an existing edited copy.
+A non-empty target is refused by default. Follow the installed README to run or
+integrate the workflows. `bunx heroui-editor-pro logout` removes the saved login.
+
+Manage and revoke CLI/CI tokens on `/purchases`. For CI, inject
+`HEROUI_EDITOR_PRO_TOKEN` from the CI secret store and run
+`bunx heroui-editor-pro install`; no browser login is needed. The environment token
+overrides the saved login and remains active after local logout until unset or revoked.
+
 ### Edit the toolbar in your project
 
 Open [the local source registry](http://localhost:5273/docs/source-registry) with the

@@ -97,7 +97,7 @@ export const home = {
     proPrice: '$29',
     proPriceNote: 'one-time payment per developer',
     proBody:
-      'Source code, integration guides and tests for both workflows, with 12 months of updates.',
+      'Source code, integration guides and tests for both workflows, with 12 months of updates. After purchase, install and update with the heroui-editor-pro CLI.',
     linkLabel: 'See pricing and availability',
   },
   faq: {

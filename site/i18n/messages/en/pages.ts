@@ -60,7 +60,7 @@ export const pages = {
     pro: {
       name: 'Blocks Pro',
       priceNote: 'one-time payment per developer',
-      body: 'Source code, integration guides and tests for both workflows, with 12 months of updates.',
+      body: 'Source code, integration guides and tests for both workflows, with 12 months of updates. After purchase, install and update with the heroui-editor-pro CLI.',
       cta: 'Try a Pro preview',
     },
     license: {

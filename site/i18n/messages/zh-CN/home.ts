@@ -96,7 +96,8 @@ export const home = {
     proName: 'Blocks Pro',
     proPrice: '$29',
     proPriceNote: '每位开发者一次性买断',
-    proBody: '包含两套工作流的源码、集成指南和测试，以及 12 个月更新。',
+    proBody:
+      '包含两套工作流的源码、集成指南和测试，以及 12 个月更新。购买后通过 heroui-editor-pro CLI 安装和更新。',
     linkLabel: '查看定价与开放情况',
   },
   faq: {

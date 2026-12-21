@@ -58,7 +58,7 @@ export const pages = {
     pro: {
       name: 'Blocks Pro',
       priceNote: '每位开发者一次性买断',
-      body: '包含两套工作流的源码、集成指南和测试，以及 12 个月更新。',
+      body: '包含两套工作流的源码、集成指南和测试，以及 12 个月更新。购买后通过 heroui-editor-pro CLI 安装和更新。',
       cta: '试用 Pro 预览',
     },
     license: {
