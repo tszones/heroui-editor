@@ -74,8 +74,10 @@ test('purchase access panel shows commands and a one-time token outside the list
       onRevoke={() => {}}
     />
   );
-  expect(html).toContain('bunx heroui-editor-pro login');
-  expect(html).toContain('bunx heroui-editor-pro install');
+  expect(html).toContain('npx heroui-editor-pro login');
+  expect(html).toContain('npx heroui-editor-pro install');
+  expect(html).not.toContain('bunx ');
+  expect(html).not.toContain('pnpm dlx');
   expect(html).toContain('Updates through');
   expect(html).toContain(revealed);
   expect(html).toContain('Build');

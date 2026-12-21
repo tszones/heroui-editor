@@ -5,12 +5,11 @@ import { CommandLine } from './command-line.tsx';
 import { CopyButton } from './copy-button.tsx';
 import { LoadingButton } from './loading-button.tsx';
 import { LoadingIcon } from './loading-icon.tsx';
+import { ProTokenList } from './pro-token-list.tsx';
 
 const commands = [
-  'bunx heroui-editor-pro login',
-  'bunx heroui-editor-pro install',
+  'npx heroui-editor-pro login',
   'npx heroui-editor-pro install',
-  'pnpm dlx heroui-editor-pro install',
 ];
 
 function formatDate(value: string, locale: string) {
@@ -70,7 +69,7 @@ function ProTokenCreator({
           type="submit"
           busy={busy}
           size="sm"
-          variant="secondary"
+          variant="primary"
           label={copy.create}
           statusLabel={copy.creating}
           onPress={onCreate}
@@ -92,60 +91,6 @@ function ProTokenCreator({
         </div>
       ) : null}
     </>
-  );
-}
-
-function ProTokenList({
-  tokens,
-  onRevoke,
-}: {
-  tokens: ProToken[];
-  onRevoke: (id: string) => void;
-}) {
-  const { locale, t } = useI18n();
-  const copy = t.account.proAccess;
-  if (!tokens.length)
-    return <p className="mt-4 text-sm text-muted">{copy.empty}</p>;
-  return (
-    <ul className="mt-4 space-y-3">
-      {tokens.map((token) => (
-        <li
-          key={token.id}
-          className="rounded-2xl border border-separator bg-surface px-4 py-3"
-        >
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="font-medium break-words">{token.name}</p>
-              <p className="mt-1 text-sm text-muted">
-                {copy.kinds[token.kind]}
-                {' · '}
-                {formatMessage(copy.created, {
-                  date: formatDate(token.createdAt, locale),
-                })}
-                {' · '}
-                {token.lastUsedAt
-                  ? formatMessage(copy.used, {
-                      date: formatDate(token.lastUsedAt, locale),
-                    })
-                  : copy.never}
-                {' · '}
-                {token.revokedAt ? copy.status.revoked : copy.status.active}
-              </p>
-            </div>
-            {token.revokedAt ? null : (
-              <LoadingButton
-                busy={false}
-                size="sm"
-                variant="ghost"
-                label={copy.revoke}
-                statusLabel={copy.revoke}
-                onPress={() => onRevoke(token.id)}
-              />
-            )}
-          </div>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -178,15 +123,17 @@ export function ProAccessPanel({
     ? formatMessage(copy.licensed, { date: formatDate(licensedUntil, locale) })
     : copy.unlicensed;
   return (
-    <section className="mb-10">
-      <h2 className="text-lg font-medium">{copy.title}</h2>
-      {licenseKnown ? (
-        <p className="mt-1 text-sm text-muted">{license}</p>
-      ) : null}
+    <section className="min-w-0">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+        <h2 className="text-lg font-semibold">{copy.title}</h2>
+        {licenseKnown ? (
+          <p className="text-sm text-foreground">{license}</p>
+        ) : null}
+      </div>
       <ProCommands />
-      <div className="mt-8">
-        <h3 className="font-medium">{copy.tokenTitle}</h3>
-        <p className="mt-1 text-sm text-muted">{copy.tokenHint}</p>
+      <div className="mt-8 border-t border-separator pt-6">
+        <h3 className="text-lg font-semibold">{copy.tokenTitle}</h3>
+        <p className="mt-1 text-sm text-foreground">{copy.tokenHint}</p>
         <ProTokenCreator
           name={name}
           busy={busy}

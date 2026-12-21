@@ -1,13 +1,11 @@
-import { Button, buttonVariants } from '@heroui/react';
-import { Download } from 'lucide-react';
+import { Button, buttonVariants, Tabs } from '@heroui/react';
 import { useCallback, useSyncExternalStore } from 'react';
 import { Link, Redirect } from 'wouter';
-import { LoadingButton } from '../components/loading-button.tsx';
 import { LoadingIcon } from '../components/loading-icon.tsx';
 import { ProAccessSection } from '../components/pro-access.tsx';
+import { OrderCard } from '../components/purchase-order-card.tsx';
 import { formatMessage, useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
-import type { Purchase } from '../lib/account-api.ts';
 import {
   getAuthServerSnapshot,
   getAuthSnapshot,
@@ -21,94 +19,7 @@ import {
   subscribePurchases,
 } from '../lib/purchases-store.ts';
 
-type StatusNoteKey = 'refunded' | 'disputed' | 'review' | 'pending';
-
-function formatAmount(cents: number, currency: string, locale: string) {
-  const amount = new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency,
-    currencyDisplay: 'symbol',
-  }).format(cents / 100);
-  const code = new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency,
-    currencyDisplay: 'code',
-  })
-    .formatToParts(0)
-    .find((part) => part.type === 'currency')?.value;
-  return code ? `${amount} ${code}` : amount;
-}
-
-function formatDate(value: string, locale: string) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString(locale, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
-}
-
-function statusNoteKey(status: string): StatusNoteKey | null {
-  if (
-    status === 'refunded' ||
-    status === 'disputed' ||
-    status === 'review' ||
-    status === 'pending'
-  )
-    return status;
-  return null;
-}
-
-export function OrderCard({
-  order,
-  busy,
-  onDownload,
-}: {
-  order: Purchase;
-  busy: boolean;
-  onDownload: (orderId: string) => void;
-}) {
-  const { locale, t } = useI18n();
-  const copy = t.account.purchasesPage;
-  const noteKey = statusNoteKey(order.status);
-  const note = noteKey ? copy.statusNotes[noteKey] : '';
-  const statusLabel =
-    copy.status[order.status as keyof typeof copy.status] ?? order.status;
-  return (
-    <li className="rounded-2xl border border-separator bg-surface p-5 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="font-medium">{copy.productName}</h2>
-          <p className="mt-1 text-sm text-muted">
-            {formatMessage(copy.version, { version: order.version })} ·{' '}
-            {formatAmount(order.cents, order.currency, locale)}
-            {order.createdAt ? ' · ' + formatDate(order.createdAt, locale) : ''}
-          </p>
-        </div>
-        <p className="text-sm font-medium">{statusLabel}</p>
-      </div>
-      {note ? (
-        <p className="mt-3 text-sm leading-6 text-muted">{note}</p>
-      ) : null}
-      {order.status === 'available' ? (
-        <div className="mt-4">
-          <LoadingButton
-            busy={busy}
-            disabled={busy}
-            size="sm"
-            variant="secondary"
-            className="gap-2"
-            label={copy.downloadArchive}
-            statusLabel={copy.preparingDownload}
-            icon={<Download aria-hidden="true" className="size-4" />}
-            onPress={() => onDownload(order.orderId)}
-          />
-        </div>
-      ) : null}
-    </li>
-  );
-}
+export { OrderCard } from '../components/purchase-order-card.tsx';
 
 export function PurchaseList({ userId }: { userId: string }) {
   const { t } = useI18n();
@@ -209,12 +120,42 @@ export function PurchasesPage() {
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           {copy.title}
         </h1>
-        <p className="mt-2 text-sm text-muted">
+        <p className="mt-2 break-all text-sm text-foreground">
           {formatMessage(copy.ordersFor, { email: auth.user.email })}
         </p>
       </header>
-      <ProAccessSection userId={auth.user.id} />
-      <PurchaseList userId={auth.user.id} />
+      <Tabs
+        defaultSelectedKey="orders"
+        className="min-w-0 w-full"
+        variant="secondary"
+      >
+        <Tabs.ListContainer>
+          <Tabs.List aria-label={copy.title}>
+            <Tabs.Tab id="orders" className="text-foreground">
+              {copy.ordersTab}
+              <Tabs.Indicator />
+            </Tabs.Tab>
+            <Tabs.Tab id="access" className="text-foreground">
+              {copy.accessTab}
+              <Tabs.Indicator />
+            </Tabs.Tab>
+          </Tabs.List>
+        </Tabs.ListContainer>
+        <Tabs.Panel
+          id="orders"
+          shouldForceMount
+          className="pt-6 data-[inert=true]:hidden"
+        >
+          <PurchaseList userId={auth.user.id} />
+        </Tabs.Panel>
+        <Tabs.Panel
+          id="access"
+          shouldForceMount
+          className="pt-6 data-[inert=true]:hidden"
+        >
+          <ProAccessSection userId={auth.user.id} />
+        </Tabs.Panel>
+      </Tabs>
     </div>
   );
 }
