@@ -26,7 +26,7 @@ type PendingFetch = {
   resolve: (response: Response) => void;
 };
 
-const userList = { total: 0, users: [] };
+const userList = { total: 0, paidTotal: 0, users: [] };
 
 function user(id: string): SessionUser {
   return {

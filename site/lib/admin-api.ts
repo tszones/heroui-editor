@@ -3,6 +3,13 @@ import { safeAvatarUrl } from './avatar-url.ts';
 
 export const ADMIN_STATS_PATH = '/api/admin/stats?include=users';
 
+export type AdminLatestPurchase = {
+  cents: number;
+  currency: string;
+  /** Unix epoch milliseconds. */
+  createdAt: number;
+};
+
 export type AdminUser = {
   id: string;
   name: string;
@@ -11,10 +18,17 @@ export type AdminUser = {
   provider: 'github' | 'email';
   /** Unix epoch milliseconds. */
   createdAt: number;
+  emailVerified: boolean;
   paid: boolean;
+  paidOrderCount: number;
+  latestPurchase: AdminLatestPurchase | null;
 };
 
-export type AdminUserList = { total: number; users: AdminUser[] };
+export type AdminUserList = {
+  total: number;
+  paidTotal: number;
+  users: AdminUser[];
+};
 
 export type RegistrationDay = {
   date: string;
@@ -69,40 +83,83 @@ function parseStats(value: unknown): RegistrationStats | null {
   return { timezone: value.timezone, total: value.total, days };
 }
 
+function parseCount(value: unknown) {
+  return Number.isSafeInteger(value) && Number(value) >= 0
+    ? Number(value)
+    : null;
+}
+
+function parseLatestPurchase(value: unknown): AdminLatestPurchase | null {
+  if (value === null || !isRecord(value)) return null;
+  if (
+    !Number.isSafeInteger(value.cents) ||
+    Number(value.cents) < 0 ||
+    typeof value.currency !== 'string' ||
+    !/^[A-Za-z]{3}$/.test(value.currency) ||
+    typeof value.createdAt !== 'number' ||
+    !Number.isFinite(value.createdAt)
+  )
+    return null;
+  return {
+    cents: Number(value.cents),
+    currency: value.currency.toLowerCase(),
+    createdAt: value.createdAt,
+  };
+}
+
+function parseUser(item: unknown): AdminUser | null {
+  if (
+    !isRecord(item) ||
+    typeof item.id !== 'string' ||
+    typeof item.name !== 'string' ||
+    typeof item.email !== 'string' ||
+    (item.image !== null && typeof item.image !== 'string') ||
+    (item.provider !== 'github' && item.provider !== 'email') ||
+    typeof item.createdAt !== 'number' ||
+    !Number.isFinite(new Date(item.createdAt).getTime()) ||
+    typeof item.emailVerified !== 'boolean' ||
+    typeof item.paid !== 'boolean'
+  )
+    return null;
+  const paidOrderCount = parseCount(item.paidOrderCount);
+  if (paidOrderCount === null) return null;
+  const latestPurchase =
+    item.latestPurchase === null
+      ? null
+      : parseLatestPurchase(item.latestPurchase);
+  if (item.latestPurchase !== null && !latestPurchase) return null;
+  if (paidOrderCount === 0 && latestPurchase) return null;
+  return {
+    id: item.id,
+    name: item.name,
+    email: item.email,
+    image: safeAvatarUrl(item.image),
+    provider: item.provider,
+    createdAt: item.createdAt,
+    emailVerified: item.emailVerified,
+    paid: item.paid,
+    paidOrderCount,
+    latestPurchase,
+  };
+}
+
 function parseUserList(value: unknown): AdminUserList | null {
   if (
     !isRecord(value) ||
-    !Number.isSafeInteger(value.total) ||
-    Number(value.total) < 0 ||
     !Array.isArray(value.users) ||
     value.users.length > 100
   )
     return null;
+  const total = parseCount(value.total);
+  const paidTotal = parseCount(value.paidTotal);
+  if (total === null || paidTotal === null || paidTotal > total) return null;
   const users: AdminUser[] = [];
   for (const item of value.users) {
-    if (
-      !isRecord(item) ||
-      typeof item.id !== 'string' ||
-      typeof item.name !== 'string' ||
-      typeof item.email !== 'string' ||
-      (item.image !== null && typeof item.image !== 'string') ||
-      (item.provider !== 'github' && item.provider !== 'email') ||
-      typeof item.createdAt !== 'number' ||
-      !Number.isFinite(new Date(item.createdAt).getTime()) ||
-      typeof item.paid !== 'boolean'
-    )
-      return null;
-    users.push({
-      id: item.id,
-      name: item.name,
-      email: item.email,
-      image: safeAvatarUrl(item.image),
-      provider: item.provider,
-      createdAt: item.createdAt,
-      paid: item.paid,
-    });
+    const user = parseUser(item);
+    if (!user) return null;
+    users.push(user);
   }
-  return { total: Number(value.total), users };
+  return { total, paidTotal, users };
 }
 
 /** One same-origin request and one server auth check for both admin sections. */

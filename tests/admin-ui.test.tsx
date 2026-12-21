@@ -36,7 +36,7 @@ function fetcherFor(
   }) as typeof fetch;
 }
 
-const userList = { total: 0, users: [] };
+const userList = { total: 0, paidTotal: 0, users: [] };
 
 const stats: RegistrationStats = {
   timezone: 'Asia/Shanghai',
@@ -114,6 +114,7 @@ test('admin view renders daily counts and total for allowed users', () => {
     <AdminStatsView
       state={{ status: 'ready', stats, userList }}
       onRetry={() => {}}
+      section="registrations"
     />
   );
   expect(html).toContain('Admin');
