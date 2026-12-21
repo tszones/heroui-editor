@@ -12,7 +12,7 @@ import {
   getThemeServerSnapshot,
   getThemeSnapshot,
   subscribeTheme,
-  updateTheme,
+  switchMode,
 } from '../lib/theme-store.ts';
 import '../components/themes/themes-controls.css';
 import './themes-examples.css';
@@ -71,7 +71,7 @@ export function ThemesPage() {
     onEditingMode: setManualEditingMode,
     onPreviewMode: (mode: typeof theme.mode) => {
       setManualEditingMode(null);
-      updateTheme({ mode });
+      switchMode(mode);
     },
     onMessage: setMessage,
     message,

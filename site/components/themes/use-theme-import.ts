@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useI18n } from '../../i18n/provider.tsx';
 import { parseDesignSystemCss } from '../../lib/theme-editor-import.ts';
-import { setCustomTheme } from '../../lib/theme-editor-store.ts';
-import { updateTheme } from '../../lib/theme-store.ts';
+import { importTheme } from '../../lib/theme-store.ts';
 
 export function useThemeImport() {
   const { t } = useI18n();
@@ -17,8 +16,10 @@ export function useThemeImport() {
       setImportError(t.themes.importErrors[result.error]);
       return;
     }
-    if (result.designSystem) updateTheme({ preset: result.designSystem });
-    setCustomTheme(result.state);
+    importTheme({
+      ...(result.designSystem ? { preset: result.designSystem } : {}),
+      state: result.state,
+    });
     setImportError(null);
     setImportText('');
     const warningText = result.warnings

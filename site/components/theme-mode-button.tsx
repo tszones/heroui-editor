@@ -8,7 +8,7 @@ import {
   getThemeServerSnapshot,
   getThemeSnapshot,
   subscribeTheme,
-  updateTheme,
+  switchMode,
 } from '../lib/theme-store.ts';
 
 const nextMode: Record<ThemeMode, ThemeMode> = {
@@ -45,7 +45,7 @@ export function ThemeModeButton({ className }: { className?: string }) {
       render={(domProps) =>
         createElement('button', { ...domProps, type: 'button', title: label })
       }
-      onPress={() => updateTheme({ mode: next })}
+      onPress={() => switchMode(next)}
     >
       <svg
         aria-hidden="true"

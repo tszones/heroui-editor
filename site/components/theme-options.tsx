@@ -3,7 +3,7 @@ import { Monitor, Moon, Sun } from 'lucide-react';
 import { useMessages } from '../i18n/provider.tsx';
 import { THEME_MODES, type ThemeMode, type ThemePreset } from '../lib/theme.ts';
 import { DESIGN_PRESETS } from '../lib/theme-presets.ts';
-import { updateTheme } from '../lib/theme-store.ts';
+import { selectPreset, switchMode } from '../lib/theme-store.ts';
 
 const modeIcons: Record<ThemeMode, typeof Sun> = {
   light: Sun,
@@ -23,7 +23,7 @@ export function PresetOptions({
     <RadioGroup
       name={name}
       value={preset}
-      onChange={(value) => updateTheme({ preset: value as ThemePreset })}
+      onChange={(value) => selectPreset(value as ThemePreset)}
       orientation="horizontal"
       aria-label={t.theme.legendTheme}
       className="theme-fieldset theme-preset-grid"
@@ -53,7 +53,7 @@ export function ModeOptions({ name, mode }: { name: string; mode: ThemeMode }) {
     <RadioGroup
       name={name}
       value={mode}
-      onChange={(value) => updateTheme({ mode: value as ThemeMode })}
+      onChange={(value) => switchMode(value as ThemeMode)}
       orientation="horizontal"
       aria-label={t.theme.legendAppearance}
       className="theme-fieldset theme-mode-row"

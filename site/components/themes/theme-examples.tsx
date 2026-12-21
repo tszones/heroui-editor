@@ -7,8 +7,8 @@ import { DESIGN_PRESETS, LEGACY_PRESETS } from '../../lib/theme-presets.ts';
 import {
   getThemeServerSnapshot,
   getThemeSnapshot,
+  selectPreset,
   subscribeTheme,
-  updateTheme,
 } from '../../lib/theme-store.ts';
 import '../../theme-palettes/example-swatches.css';
 
@@ -44,7 +44,7 @@ export function ThemeExamples() {
               variant="ghost"
               className="themes-example"
               aria-pressed={selected}
-              onPress={() => updateTheme({ preset: preset as ThemePreset })}
+              onPress={() => selectPreset(preset as ThemePreset)}
             >
               {swatchPresets.has(preset) ? (
                 <img
