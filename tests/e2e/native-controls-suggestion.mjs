@@ -11,7 +11,8 @@ async function assertSuggestionListbox(listbox, locale, size) {
   assert(
     (await options.count()) === 2 &&
       (await options.first().getAttribute('data-slot')) === 'list-box-item' &&
-      (await options.first().getAttribute('id')) === 'typeahead-item-0' &&
+      (await options.first().getAttribute('id')) ===
+        `${await listbox.getAttribute('id')}-option-0` &&
       (await options.first().getAttribute('aria-selected')) === 'true',
     `${locale.id}/${size.name}: suggestion options keep ids and selection`
   );
@@ -27,14 +28,15 @@ async function verifySuggestionKeyboard(
   size
 ) {
   assert(
-    (await editor.getAttribute('aria-activedescendant')) === 'typeahead-item-0',
+    (await editor.getAttribute('aria-activedescendant')) ===
+      `${await listbox.getAttribute('id')}-option-0`,
     `${locale.id}/${size.name}: editor active descendant starts at first option`
   );
   await page.keyboard.press('ArrowDown');
   assert(
     (await options.nth(1).getAttribute('aria-selected')) === 'true' &&
       (await editor.getAttribute('aria-activedescendant')) ===
-        'typeahead-item-1',
+        `${await listbox.getAttribute('id')}-option-1`,
     `${locale.id}/${size.name}: ArrowDown moves suggestion highlight`
   );
   await page.keyboard.press('ArrowUp');
@@ -115,7 +117,7 @@ export async function verifySuggestionAndFloatingToolbar(
   await page.keyboard.press('End');
   await page.mouse.move(2, 2);
   await page.keyboard.type(' @');
-  const listbox = page.locator('#typeahead-menu [role="listbox"]');
+  const listbox = page.locator('[data-editor-menu-kind="suggestion"]');
   await listbox.waitFor();
   const options = await assertSuggestionListbox(listbox, locale, size);
   await verifySuggestionKeyboard(page, editor, listbox, options, locale, size);

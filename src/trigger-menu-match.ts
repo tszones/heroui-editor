@@ -9,10 +9,11 @@ import {
   type RangeSelection,
   type TextNode,
 } from 'lexical';
+import type { MenuSessionRule } from './menu-session-rules.ts';
 import type { SuggestionMenuDefinition } from './trigger-menu-types.ts';
 
 export interface TriggerMenuMatch {
-  menu: SuggestionMenuDefinition;
+  menu: MenuSessionRule;
   query: string;
   text: string;
   startKey: NodeKey;

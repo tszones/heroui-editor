@@ -5,7 +5,6 @@ import {
   isValidElement,
   type ReactNode,
   useCallback,
-  useContext,
 } from 'react';
 import { useLocale } from 'react-aria-components';
 import { useBlockContextMenu } from './block-context-menu.tsx';
@@ -26,13 +25,9 @@ import { useEditorMessages } from './editor-messages.tsx';
 import { EditorStatusBar } from './editor-status-bar.tsx';
 import { CompactSurfaceProvider } from './editor-surface.tsx';
 import { FindReplace } from './find-replace.tsx';
-import { FloatingToolbar } from './floating-toolbar.tsx';
-import { InsertOptions } from './insert-options.ts';
-import { SlashMenu } from './slash-menu.tsx';
-import { SuggestionMenu } from './suggestion-menu.tsx';
 import { EditorToolbar, ToolbarLayoutProvider } from './toolbar.tsx';
-import { SuggestionMenus } from './trigger-menus.tsx';
 import { watchWritingHighlights } from './writing-highlights.ts';
+import { WritingMenus } from './writing-menus.tsx';
 
 type EditorFrameProps = Pick<
   EditorProps,
@@ -117,34 +112,6 @@ function DocumentSurface(props: EditorFrameProps) {
         </>
       )}
     </EditorContent>
-  );
-}
-
-function WritingMenus(props: EditorFrameProps) {
-  const { emoji } = useContext(InsertOptions);
-  const { mentions, completions, suggestionMenus } = props;
-  const customSlash = suggestionMenus?.some(
-    (menu) => menu.trigger === '/' && !menu.disabled
-  );
-  return (
-    <>
-      {emoji || mentions?.length || completions?.length ? (
-        <SuggestionMenu
-          emoji={emoji}
-          mentions={mentions}
-          completions={completions}
-          excludedMenus={suggestionMenus}
-        />
-      ) : null}
-      {props.floatingToolbar ? (
-        <FloatingToolbar
-          comments={props.comments}
-          commentAuthor={props.commentAuthor}
-        />
-      ) : null}
-      {props.slashMenu && !customSlash ? <SlashMenu /> : null}
-      {suggestionMenus ? <SuggestionMenus menus={suggestionMenus} /> : null}
-    </>
   );
 }
 

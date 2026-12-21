@@ -2,7 +2,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { assert, launchBrowser, trackErrors } from './support.mjs';
 
-const base = process.env.BASE_URL ?? 'http://127.0.0.1:5473';
+const base = process.env.BASE_URL ?? 'http://127.0.0.1:5273';
+const fixture =
+  '/@fs' +
+  fileURLToPath(new URL('./trigger-menu-fixture.html', import.meta.url));
 const output = fileURLToPath(
   new URL('../../artifacts/slash-scroll-dismiss/', import.meta.url)
 );
@@ -23,12 +26,10 @@ async function pageWithMenu(size) {
   });
   const page = await context.newPage();
   const errors = trackErrors(page);
-  await page.goto(base + '/', { waitUntil: 'networkidle' });
-  const editor = page.locator('.landing-demo [contenteditable="true"]').first();
+  await page.goto(base + fixture, { waitUntil: 'networkidle' });
+  const editor = page.locator('[contenteditable="true"]');
   await editor.waitFor();
   await editor.click();
-  await page.keyboard.press('Control+End');
-  await page.keyboard.press('Enter');
   await page.mouse.move(2, 2);
   await page.keyboard.type('/');
   const menu = page.locator('[data-editor-slash-menu]');

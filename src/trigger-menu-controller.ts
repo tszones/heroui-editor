@@ -8,17 +8,22 @@ import {
 } from 'lexical';
 import type { CSSProperties } from 'react';
 import { readMenuPosition } from './menu-position.ts';
+import {
+  $readMenuSessionMatch,
+  $selectMenuSessionItem,
+  type MenuSessionRule,
+} from './menu-session-rules.ts';
 import { registerTriggerMenuCommands } from './trigger-menu-commands.ts';
 import {
-  $readTriggerMenuMatch,
+  clearMenuAria,
+  registerMenuRoot,
+  registerMenuViewport,
+} from './trigger-menu-lifecycle.ts';
+import {
   sameTriggerMatch,
   type TriggerMenuMatch,
 } from './trigger-menu-match.ts';
-import type {
-  SuggestionMenuDefinition,
-  SuggestionMenuItem,
-} from './trigger-menu-types.ts';
-import { registerViewportDismiss } from './viewport-dismiss.ts';
+import type { SuggestionMenuItem } from './trigger-menu-types.ts';
 
 export interface TriggerMenuSnapshot {
   match: TriggerMenuMatch;
@@ -39,7 +44,7 @@ export class TriggerMenuController {
 
   constructor(
     readonly editor: LexicalEditor,
-    readonly menus: readonly SuggestionMenuDefinition[],
+    readonly menus: readonly MenuSessionRule[],
     readonly id: string
   ) {}
 
@@ -52,15 +57,19 @@ export class TriggerMenuController {
     const unregister = mergeRegister(
       this.editor.registerUpdateListener(this.refresh),
       this.editor.registerEditableListener(this.refresh),
-      this.editor.registerRootListener((root) => this.syncAria(root)),
+      registerMenuRoot(this.editor, this.close, this.panel, this.id, (root) =>
+        this.syncAria(root)
+      ),
       registerTriggerMenuCommands(this.editor, {
         isOpen: () => this.snapshot !== null,
         hasItems: () => Boolean(this.snapshot?.items.length),
         move: this.move,
         select: () => this.select(),
         close: this.close,
+        selectOnTab: () => Boolean(this.snapshot?.match.menu.selectOnTab),
+        allowShiftEnter: () => this.snapshot?.match.menu.kind !== 'suggestion',
       }),
-      this.watchViewport()
+      registerMenuViewport(this.close, this.panel)
     );
     this.refresh();
     return () => {
@@ -71,27 +80,6 @@ export class TriggerMenuController {
       this.publish(null);
     };
   };
-
-  private watchViewport() {
-    if (typeof window === 'undefined') return () => {};
-    const unregister = registerViewportDismiss(this.close, this.panel);
-    const root = this.editor.getRootElement();
-    const blur = (event: FocusEvent) => {
-      if (
-        event.relatedTarget instanceof Node &&
-        this.panel.current?.contains(event.relatedTarget)
-      )
-        return;
-      this.close();
-    };
-    root?.addEventListener('blur', blur);
-    root?.addEventListener('compositionstart', this.close);
-    return () => {
-      unregister();
-      root?.removeEventListener('blur', blur);
-      root?.removeEventListener('compositionstart', this.close);
-    };
-  }
 
   private publish(next: TriggerMenuSnapshot | null) {
     this.snapshot = next;
@@ -115,10 +103,7 @@ export class TriggerMenuController {
           `${this.id}-option-${state.activeIndex}`
         );
       else root.removeAttribute('aria-activedescendant');
-    } else if (root.getAttribute('aria-controls') === this.id) {
-      root.removeAttribute('aria-controls');
-      root.removeAttribute('aria-activedescendant');
-    }
+    } else clearMenuAria(root, this.id);
   }
 
   close = () => {
@@ -132,7 +117,7 @@ export class TriggerMenuController {
     const editor = this.editor;
     const match =
       editor.isEditable() && !editor.isComposing()
-        ? editor.getEditorState().read(() => $readTriggerMenuMatch(this.menus))
+        ? editor.getEditorState().read(() => $readMenuSessionMatch(this.menus))
         : null;
     if (!match) {
       this.close();
@@ -190,6 +175,10 @@ export class TriggerMenuController {
       !this.snapshot
     )
       return;
+    if (!items.length && this.snapshot.match.menu.hideWhenEmpty) {
+      this.close();
+      return;
+    }
     this.publish({ ...this.snapshot, items, pending: false });
   }
 
@@ -200,14 +189,12 @@ export class TriggerMenuController {
 
   move = (delta: number) => {
     if (!this.snapshot) return;
+    const { items, activeIndex, match } = this.snapshot;
+    const next = activeIndex + delta;
     this.highlight(
-      Math.max(
-        0,
-        Math.min(
-          this.snapshot.items.length - 1,
-          this.snapshot.activeIndex + delta
-        )
-      )
+      match.menu.wrapNavigation && items.length
+        ? (next + items.length) % items.length
+        : Math.max(0, Math.min(items.length - 1, next))
     );
   };
 
@@ -223,17 +210,12 @@ export class TriggerMenuController {
       return;
     this.close();
     this.editor.update(() => {
-      const match = $readTriggerMenuMatch(this.menus);
+      const match = $readMenuSessionMatch(this.menus);
       const selection = $getSelection();
       if (!sameTriggerMatch(match, expected) || !$isRangeSelection(selection))
         return;
       $addUpdateTag(HISTORY_PUSH_TAG);
-      selection.anchor.set(expected.startKey, expected.startOffset, 'text');
-      selection.focus.set(expected.endKey, expected.endOffset, 'text');
-      selection.removeText();
-      const context = { editor: this.editor, query: expected.query, item };
-      if (expected.menu.onSelect) expected.menu.onSelect(context);
-      else item.command(this.editor);
+      $selectMenuSessionItem(expected, item, this.editor);
     });
   };
 }

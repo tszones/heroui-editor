@@ -16,14 +16,12 @@ export interface TriggerMenuActions {
   move: (delta: number) => void;
   select: () => void;
   close: () => void;
+  selectOnTab: () => boolean;
+  allowShiftEnter: () => boolean;
 }
 
-export function registerTriggerMenuCommands(
-  editor: LexicalEditor,
-  actions: TriggerMenuActions
-) {
-  const handle =
-    (action: () => void, prevent = true, needsItems = false) =>
+function menuKeyHandler(editor: LexicalEditor, actions: TriggerMenuActions) {
+  return (action: () => void, prevent = true, needsItems = false) =>
     (event: KeyboardEvent | null) => {
       if (
         !editor.isEditable() ||
@@ -36,9 +34,15 @@ export function registerTriggerMenuCommands(
         return false;
       if (prevent) event?.preventDefault();
       action();
-      // Tab keeps its native focus navigation and downstream indentation behavior.
       return prevent;
     };
+}
+
+export function registerTriggerMenuCommands(
+  editor: LexicalEditor,
+  actions: TriggerMenuActions
+) {
+  const handle = menuKeyHandler(editor, actions);
   return mergeRegister(
     editor.registerCommand(
       KEY_ARROW_DOWN_COMMAND,
@@ -52,7 +56,10 @@ export function registerTriggerMenuCommands(
     ),
     editor.registerCommand(
       KEY_ENTER_COMMAND,
-      handle(actions.select, true, true),
+      (event) =>
+        event?.shiftKey && !actions.allowShiftEnter()
+          ? false
+          : handle(actions.select, true, true)(event),
       COMMAND_PRIORITY_CRITICAL
     ),
     editor.registerCommand(
@@ -62,7 +69,10 @@ export function registerTriggerMenuCommands(
     ),
     editor.registerCommand(
       KEY_TAB_COMMAND,
-      handle(actions.close, false),
+      (event) =>
+        actions.selectOnTab() && actions.hasItems()
+          ? handle(actions.select)(event)
+          : handle(actions.close, false)(event),
       COMMAND_PRIORITY_CRITICAL
     )
   );

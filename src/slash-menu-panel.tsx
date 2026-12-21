@@ -5,6 +5,7 @@ import {
   type RefObject,
   useLayoutEffect,
 } from 'react';
+import { useLocale } from 'react-aria-components';
 import { useEditorMessages } from './editor-messages.tsx';
 import type { SlashItem } from './slash-menu-items.ts';
 
@@ -25,6 +26,7 @@ interface MenuPanelProps<T extends MenuPanelItem> {
   onSelect: (item: T) => void;
   ariaLabel?: string;
   id?: string;
+  kind?: 'slash' | 'suggestion';
   emptyContent?: ReactNode;
   pending?: boolean;
   scrollKey?: string;
@@ -142,6 +144,7 @@ export function TriggerMenuPanel<T extends MenuPanelItem>(
 ) {
   const { panel, items, activeIndex, id, pending } = props;
   const messages = useEditorMessages();
+  const { direction } = useLocale();
   const active = items[activeIndex];
   useScrollToOption(
     panel,
@@ -154,6 +157,7 @@ export function TriggerMenuPanel<T extends MenuPanelItem>(
         if (id) element?.setAttribute('tabindex', '-1');
       }}
       id={id}
+      dir={direction}
       aria-label={props.ariaLabel ?? messages.commands.insertBlock}
       aria-busy={pending || undefined}
       renderEmptyState={() =>
@@ -170,8 +174,11 @@ export function TriggerMenuPanel<T extends MenuPanelItem>(
       }}
       onMouseDown={(event) => event.preventDefault()}
       data-editor-scroll
-      data-editor-slash-menu={id ? undefined : ''}
-      data-editor-suggestion-menu={id ? '' : undefined}
+      data-editor-slash-menu={props.kind === 'slash' || !id ? '' : undefined}
+      data-editor-suggestion-menu={
+        id && props.kind !== 'slash' ? '' : undefined
+      }
+      data-editor-menu-kind={props.kind ?? (id ? 'custom' : 'slash')}
       className="fixed z-50 w-[264px] max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain [scrollbar-width:thin] rounded-xl border border-separator bg-overlay p-1 text-overlay-foreground shadow-overlay [backdrop-filter:blur(var(--glass-blur,0px))] [&>*+*]:mt-0"
       style={props.position}
     >

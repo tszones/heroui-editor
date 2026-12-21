@@ -2,18 +2,20 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import { useId, useMemo, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useEditorMessages } from './editor-messages.tsx';
+import type { MenuSessionRule } from './menu-session-rules.ts';
 import { TriggerMenuPanel } from './slash-menu-panel.tsx';
 import { TriggerMenuController } from './trigger-menu-controller.ts';
 import type { SuggestionMenusProps } from './trigger-menu-types.ts';
 
 /** Host-defined trigger menus. Render inside a Lexical composer or use Editor.suggestionMenus. */
 export function SuggestionMenus({ menus, disabled }: SuggestionMenusProps) {
-  return disabled || menus.length === 0 ? null : (
-    <ActiveSuggestionMenus menus={menus} />
-  );
+  return disabled || menus.length === 0 ? null : <MenuSession menus={menus} />;
 }
 
-function ActiveSuggestionMenus({ menus }: SuggestionMenusProps) {
+type MenuSessionProps = { menus: readonly MenuSessionRule[] };
+
+/** One active rule owns keyboard, async requests, focus, ARIA and the panel. */
+export function MenuSession({ menus }: MenuSessionProps) {
   const [editor] = useLexicalComposerContext();
   const id = `editor-suggestions-${useId()}`;
   const controller = useMemo(
@@ -37,6 +39,7 @@ function ActiveSuggestionMenus({ menus }: SuggestionMenusProps) {
   return createPortal(
     <TriggerMenuPanel
       id={id}
+      kind={menu.kind}
       panel={controller.panel}
       items={rows}
       activeIndex={state.activeIndex}

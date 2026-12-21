@@ -215,6 +215,17 @@ replace newer queries. Selection removes trigger through caret before running
 `ariaLabel`, `emptyContent` and `disabled`. The built-in slash, mentions and
 completions remain available; a custom `/` replaces the built-in slash menu.
 Use `<SuggestionMenus menus={menus} />` inside a manual Lexical composition.
+
+`Editor` combines custom triggers, slash commands and built-in suggestions into
+one `TriggerMenuController` session. Internal rule adapters own matching and
+insertion; the session owns precedence, keyboard/IME handling, dismissal, ARIA
+and request cancellation. Slash keeps its root-paragraph and 24-character limit.
+Mentions, emoji and completions keep node-local matching, token insertion,
+wrapping arrow navigation and Tab acceptance; Shift+Enter inserts a line break.
+Slash and custom triggers stop at the first/last option and dismiss on Tab.
+All menus keep focus in the editor, close on outside scrolling/clicks, blur or
+composition start, and suppress a dismissed match until its text or caret changes.
+
 See the [trigger guide](site/docs/slash-menu.mdx#custom-triggers) and
 [sync/async example](site/examples/suggestion-menus.tsx).
 
@@ -302,7 +313,9 @@ bun run harness:verify -- --e2e      # runs heroui-editor test:e2e against a run
 
 With the Vite **dev** site running, `BASE_URL=http://127.0.0.1:5273 bun tests/e2e/trigger-menu-flow.mjs`
 checks custom menus at desktop and 390px widths, including async races, ARIA,
-focus, scrolling and built-in menu coexistence. Its fixture uses Vite's local
+focus, scrolling and built-in menu coexistence. Run
+`BASE_URL=http://127.0.0.1:5273 bun tests/e2e/menu-session-flow.mjs` against the
+same dev site for shared slash/built-in/custom lifecycle, IME and cancellation checks. Its fixture uses Vite's local
 module server; screenshots and results go to `artifacts/trigger-menus/`.
 
 `test:e2e` expects the local site at the URL documented in the script (`verify-comments-diff.mjs`),

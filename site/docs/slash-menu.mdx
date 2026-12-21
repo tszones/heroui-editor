@@ -42,7 +42,15 @@ Start a new paragraph outside a table to use `/table` or `/image`. See the
 | Escape | Dismiss the menu |
 
 Clicking a result also inserts it. Typing `/` in the middle of an existing paragraph
-does not open the menu.
+does not open the menu. Slash matches only a root paragraph of at most 24 characters
+with the caret at its end. Tab closes the menu and keeps normal focus/indentation.
+
+Slash, built-in suggestions and custom triggers share one active menu session.
+Composition start, blur, outside clicks and outside scrolling close it; scrolling
+inside the list keeps it open. Escape leaves the text intact and the same match
+stays dismissed until the query or caret changes. During IME composition, menu
+shortcuts do not consume keys. Built-in mentions, emoji and word completions keep
+wrapping arrow navigation and Tab acceptance; Shift+Enter inserts a line break.
 
 ## Disable the menu
 
