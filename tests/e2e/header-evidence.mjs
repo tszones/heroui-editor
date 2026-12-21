@@ -9,9 +9,11 @@ import {
 import { verifyThemeSwitcherFlow } from './theme-flow.mjs';
 
 const baseUrl = process.env.HEADER_BASE_URL ?? 'http://localhost:5279';
-const artifactDir = fileURLToPath(
-  new URL('../../../../artifacts/official-header/', import.meta.url)
-);
+const artifactDir =
+  process.env.HEADER_ARTIFACTS ??
+  fileURLToPath(
+    new URL('../../../../artifacts/official-header/', import.meta.url)
+  );
 const browser = await launchBrowser();
 const report = { measurements: [], consoleErrors: [], checks: [] };
 if (process.env.HEADER_REFRESH_AFTER === '1') {
@@ -74,9 +76,14 @@ async function verifySiteHeader() {
     for (const path of ['/', '/zh-CN']) {
       await page.goto(baseUrl + path);
       const header = page.locator('.site-header');
-      await header.getByRole('link', { name: 'Sign in' }).waitFor();
+      await header.locator('.site-header-cta').waitFor();
       await checkOverflow(page, `site header ${width}${path}`);
-      await header.locator('.theme-trigger').click();
+      if (width < 1024) await header.locator('.site-menu-trigger').click();
+      const theme =
+        width < 1024
+          ? page.locator('.site-drawer-tools .theme-trigger')
+          : header.locator('.theme-trigger');
+      await theme.click();
       const popup = page.locator('.theme-popover');
       await popup.waitFor();
       const box = await popup.boundingBox();
@@ -86,6 +93,10 @@ async function verifySiteHeader() {
       );
       await page.keyboard.press('Escape');
       await popup.waitFor({ state: 'hidden' });
+      if (width < 1024) {
+        await page.locator('.docs-drawer-close').click();
+        await page.getByRole('dialog').waitFor({ state: 'hidden' });
+      }
     }
   }
   report.consoleErrors.push(...errors);
@@ -267,7 +278,8 @@ async function captureThemeMenu(page, kind, width, stem) {
       shadow: s.boxShadow,
     };
   });
-  if (kind === 'after') assertThemePopup(metrics, width);
+  if (kind === 'after')
+    assertThemePopup(metrics, width, await theme.boundingBox());
   await page.screenshot({
     path: stem + '-theme.jpg',
     type: 'jpeg',
@@ -278,7 +290,7 @@ async function captureThemeMenu(page, kind, width, stem) {
   return metrics;
 }
 
-function assertThemePopup(metrics, width) {
+function assertThemePopup(metrics, width, trigger) {
   assert(
     metrics.x >= 0 &&
       metrics.x + metrics.width <= width + 1 &&
@@ -286,18 +298,24 @@ function assertThemePopup(metrics, width) {
       metrics.y + metrics.height <= 901,
     'theme popup remains in viewport'
   );
-  const expectedX =
-    width === 1296 ? 974 : width === 390 ? 20.8 : width === 360 ? 12 : null;
+  const expectedX = width === 390 ? 20.8 : width === 360 ? 12 : null;
   if (expectedX !== null)
     assert(
       Math.abs(metrics.x - expectedX) <= 1,
       `theme popup x aligns with official at ${width}: ${metrics.x}`
     );
-  if (width === 1296)
+  if (width >= 1024) {
     assert(
-      Math.abs(metrics.y - 58) <= 1,
-      `desktop theme popup y aligns with official: ${metrics.y}`
+      trigger &&
+        Math.abs(metrics.x + metrics.width - trigger.x - trigger.width - 10) <=
+          1,
+      `desktop theme popup aligns with its trigger and cross offset: ${metrics.x}`
     );
+    assert(
+      trigger && Math.abs(metrics.y - trigger.y - trigger.height - 8) <= 1,
+      `desktop theme popup keeps its trigger offset: ${metrics.y}`
+    );
+  }
 }
 
 async function captureLanguageMenu(page, kind, width, stem) {
@@ -341,16 +359,15 @@ async function captureLanguageMenu(page, kind, width, stem) {
 
 function assertLanguagePopup(popup, width) {
   assert(
-    Math.abs(popup.width - 216) <= 0.5 && Math.abs(popup.height - 110) <= 0.5,
-    `language popup matches official 216x110 at ${width}: ${JSON.stringify(popup)}`
+    Math.abs(popup.width - 216) <= 0.5 &&
+      popup.height >= 80 &&
+      popup.height <= 100,
+    `language popup fits two options without a heading at ${width}: ${JSON.stringify(popup)}`
   );
-  const expectedX =
-    width === 1296 ? 1064 : width === 390 ? 158 : width === 360 ? 128 : null;
-  if (expectedX !== null)
-    assert(
-      Math.abs(popup.x - expectedX) <= 1,
-      `language popup x aligns with official at ${width}: ${popup.x}`
-    );
+  assert(
+    popup.x >= 0 && popup.x + popup.width <= width + 1,
+    `language popup fits viewport at ${width}: ${popup.x}`
+  );
   if (width === 1296)
     assert(
       Math.abs(popup.y - 60) <= 1,

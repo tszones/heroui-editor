@@ -7,7 +7,6 @@ import { useScrolled } from '../lib/use-scrolled.ts';
 import { AccountMenu } from './account-menu.tsx';
 import { DocsSearch } from './docs/search.tsx';
 import { HeaderLinks } from './header-links.tsx';
-import { HeaderMoreMenu } from './header-more-menu.tsx';
 import { LanguageSwitcher } from './language-switcher.tsx';
 import { SiteBrand } from './site-brand.tsx';
 import { ThemeSwitcher } from './theme-toggle.tsx';
@@ -20,11 +19,8 @@ function useNavigation() {
   const t = useMessages();
   return [
     { href: '/docs/introduction', label: t.header.nav.docs },
-    { href: '/examples', label: t.header.nav.examples },
     { href: '/playground', label: t.header.nav.playground },
-    { href: '/blocks', label: t.header.nav.templates },
     { href: '/pricing', label: t.header.nav.pricing },
-    { href: '/docs/ai-tools', label: t.header.nav.aiTools },
   ];
 }
 
@@ -75,7 +71,7 @@ function SiteMenu() {
             <div className="site-drawer-tools flex flex-wrap items-center gap-2 p-2">
               <LanguageSwitcher />
               <ThemeSwitcher className="site-drawer-theme-trigger" />
-              <HeaderLinks mobile />
+              <HeaderLinks />
             </div>
           </Drawer.Dialog>
         </Drawer.Content>
@@ -88,7 +84,6 @@ export function SiteHeader() {
   const [location] = useLocation();
   const t = useMessages();
   const navigation = useNavigation();
-  const primaryNavigation = navigation.slice(0, 4);
   const scrolled = useScrolled();
   return (
     <header
@@ -98,7 +93,7 @@ export function SiteHeader() {
       <div className={'site-header-inner' + (scrolled ? ' is-scrolled' : '')}>
         <SiteBrand className="site-header-brand" />
         <nav aria-label={t.header.mainNav} className="site-nav">
-          {primaryNavigation.map(({ href, label }) => (
+          {navigation.map(({ href, label }) => (
             <Link
               key={href}
               href={href}
@@ -112,8 +107,9 @@ export function SiteHeader() {
         <div className="site-header-actions">
           <DocsSearch />
           <div className="site-header-utilities">
+            <HeaderLinks />
+            <LanguageSwitcher />
             <ThemeSwitcher hideLabelOnMobile />
-            <HeaderMoreMenu />
           </div>
           <AccountMenu />
           <SiteMenu />

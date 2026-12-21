@@ -1,5 +1,5 @@
 import { Button, Dropdown, Label } from '@heroui/react';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, Globe } from 'lucide-react';
 import { useLocation } from 'wouter';
 
 import {
@@ -12,13 +12,7 @@ import {
 import { useI18n } from '../i18n/provider.tsx';
 import { cn } from '../lib/cn.ts';
 
-export function LanguageSwitcher({
-  className,
-  compact = false,
-}: {
-  className?: string;
-  compact?: boolean;
-}) {
+export function LanguageSwitcher({ className }: { className?: string }) {
   const { locale, t } = useI18n();
   const [, navigate] = useLocation();
 
@@ -31,17 +25,13 @@ export function LanguageSwitcher({
   return (
     <Dropdown>
       <Button
+        isIconOnly
         size="sm"
         variant="ghost"
         aria-label={t.language.menuLabel}
-        className={cn(
-          'header-language-trigger',
-          compact && 'header-language-compact',
-          className
-        )}
+        className={cn('header-language-trigger', className)}
       >
-        <span>{locale === 'en' ? 'EN' : '中文'}</span>
-        <ChevronDown aria-hidden="true" className="size-3" />
+        <Globe aria-hidden="true" className="size-4" />
       </Button>
       <Dropdown.Popover
         placement="bottom start"

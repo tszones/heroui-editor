@@ -33,7 +33,7 @@ export function DocsMobileBar({
       <SiteBrand />
       <div className="docs-mobile-actions">
         <DocsSearch />
-        <HeaderLinks mobile />
+        <HeaderLinks />
 
         <Drawer isOpen={isOpen} onOpenChange={setOpen}>
           <Button
@@ -63,7 +63,7 @@ export function DocsMobileBar({
                   onNavigate={() => setOpen(false)}
                 />
                 <div className="docs-drawer-footer">
-                  <HeaderLinks mobile />
+                  <HeaderLinks />
                   <LanguageSwitcher />
                   <ThemeModeButton />
                   <ThemeSwitcher className="docs-drawer-theme-trigger" />

@@ -43,17 +43,11 @@ export const common = {
     siteMenu: 'Site menu',
     openMenu: 'Open site menu',
     closeMenu: 'Close site menu',
-    moreMenu: 'More links',
     nav: {
       docs: 'Docs',
-      examples: 'Examples',
       playground: 'Playground',
-      templates: 'Templates',
       pricing: 'Pricing',
-      aiTools: 'AI tools',
     },
-    quickStart: 'Quick start',
-    start: 'Start',
   },
   footer: {
     navLabel: 'Footer',

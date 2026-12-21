@@ -55,7 +55,10 @@ async function readTrigger(page) {
       swatch: box(trigger.querySelector('.theme-trigger-swatch')),
       chevron: box(trigger.querySelector('.theme-trigger-chevron')),
       search: box(document.querySelector('.site-header .docs-icon-button')),
-      more: box(document.querySelector('.site-header .header-more-trigger')),
+      github: box(document.querySelector('.site-header .header-github')),
+      language: box(
+        document.querySelector('.site-header .header-language-trigger')
+      ),
       signIn: box(document.querySelector('.site-header .site-header-cta')),
       documentScrollWidth: document.documentElement.scrollWidth,
       viewportWidth: window.innerWidth,
@@ -105,7 +108,8 @@ function assertPartsInside(label, data) {
 function assertNoNeighborOverlap(label, data) {
   for (const [name, neighbor] of [
     ['search', data.search],
-    ['More', data.more],
+    ['GitHub', data.github],
+    ['Language', data.language],
     ['Sign in', data.signIn],
   ]) {
     assert(neighbor, `${label}: ${name} control is present`);

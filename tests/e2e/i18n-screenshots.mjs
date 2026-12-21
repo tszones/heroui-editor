@@ -61,7 +61,7 @@ async function visibleLanguageSwitcher(page) {
       (button) => {
         const label = button.getAttribute('aria-label') ?? '';
         if (
-          !/language|语言|more links|更多入口|site menu|站点菜单|documentation menu|文档菜单/i.test(
+          !/language|语言|site menu|站点菜单|documentation menu|文档菜单/i.test(
             label
           )
         )

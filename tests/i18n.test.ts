@@ -118,9 +118,7 @@ describe('message catalog parity', () => {
     expect(messages['zh-CN'].pager.next).toContain('{title}');
   });
 
-  test('top-level navigation, footer and sidebar name /blocks as Templates', () => {
-    expect(messages.en.header.nav.templates).toBe('Templates');
-    expect(messages['zh-CN'].header.nav.templates).toBe('模板');
+  test('footer and sidebar keep Templates and Examples', () => {
     expect(messages.en.footer.templates).toBe('Templates');
     expect(messages['zh-CN'].footer.templates).toBe('模板');
     expect(messages.en.header.nav.playground).toBe('Playground');
@@ -142,6 +140,19 @@ describe('message catalog parity', () => {
     expect(messages.en.shell).not.toHaveProperty('templatesNote');
     expect(messages['zh-CN'].shell).not.toHaveProperty('templatesNote');
   });
+});
+
+test('header keeps only Docs, Playground and Pricing in each locale', () => {
+  for (const locale of locales) {
+    expect(Object.keys(messages[locale].header.nav)).toEqual([
+      'docs',
+      'playground',
+      'pricing',
+    ]);
+    expect(messages[locale].header).not.toHaveProperty('moreMenu');
+  }
+  expect(messages.en.header.nav.pricing).toBe('Pricing');
+  expect(messages['zh-CN'].header.nav.pricing).toBe('定价');
 });
 
 describe('Chinese documentation', () => {

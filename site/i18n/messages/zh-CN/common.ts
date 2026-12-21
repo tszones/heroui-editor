@@ -43,17 +43,11 @@ export const common = {
     siteMenu: '站点菜单',
     openMenu: '打开站点菜单',
     closeMenu: '关闭站点菜单',
-    moreMenu: '更多入口',
     nav: {
       docs: '文档',
-      examples: '示例',
       playground: 'Playground',
-      templates: '模板',
       pricing: '定价',
-      aiTools: 'AI 工具',
     },
-    quickStart: '快速开始',
-    start: '开始',
   },
   footer: {
     navLabel: '页脚导航',

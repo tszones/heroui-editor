@@ -16,11 +16,11 @@ export function EmailWorkbench() {
           <SiteBrand />
           <Link href="/blocks" className="email-back">
             <ArrowLeft aria-hidden="true" className="size-3.5" />
-            {t.header.nav.templates}
+            {t.templates.title}
           </Link>
         </div>
         <div className="email-workbench-end">
-          <LanguageSwitcher compact />
+          <LanguageSwitcher />
           <ThemeSwitcher />
         </div>
       </header>

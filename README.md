@@ -50,7 +50,11 @@ Real-time collaboration, provider-backed AI calls and chat remain outside this b
 The public docs site supports English (default, unprefixed URLs) and Simplified
 Chinese (`/zh-CN`). UI copy lives in `site/i18n/messages/{en,zh-CN}`, guides
 have matching `site/docs/zh-CN/*.mdx` files, and the language switcher keeps the
-current path, query and hash while persisting the choice. See
+current path, query and hash while persisting the choice. Its globe icon opens
+the English / 简体中文 menu without showing a language abbreviation. The site
+header and mobile site drawer link to Docs, Playground and Pricing, with GitHub
+available as an external icon link. Examples, Templates and AI tools remain
+available in the footer and documentation navigation. See
 [site/i18n/README.md](site/i18n/README.md) for the architecture, key parity
 checks and the workflow for adding another locale.
 

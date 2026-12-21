@@ -125,7 +125,8 @@
   :where(.site-header)
     :is(
       .site-header-icon-button,
-      .header-more-trigger,
+      .header-language-trigger,
+      .header-icon-link,
       .docs-pill.docs-icon-button
     ),
   :where(.site-header) .docs-icon-button {
@@ -151,17 +152,13 @@
   :where(.site-header)
     :is(
       .site-header-icon-button,
-      .header-more-trigger,
+      .header-language-trigger,
+      .header-icon-link,
       .docs-icon-button
-    ):hover,
-  :where(.site-header) .header-more-trigger[aria-expanded="true"] {
+    ):is(:hover, :active),
+  :where(.site-header) .header-language-trigger[aria-expanded="true"] {
     background: color-mix(in oklab, var(--foreground) 7%, transparent);
     color: var(--foreground);
-  }
-
-  .site-header .header-ai-mobile,
-  .site-header .header-github {
-    display: none;
   }
 
   :where(.site-header) .site-header-cta {
@@ -188,7 +185,8 @@
     :is(
       .site-nav-link,
       .site-header-icon-button,
-      .header-more-trigger,
+      .header-language-trigger,
+      .header-icon-link,
       .theme-trigger,
       .docs-icon-button,
       .site-header-cta,
@@ -233,7 +231,8 @@
     .site-header
       :is(
         .site-header-icon-button,
-        .header-more-trigger,
+        .header-language-trigger,
+        .header-icon-link,
         .theme-trigger,
         .docs-icon-button,
         .site-menu-trigger,

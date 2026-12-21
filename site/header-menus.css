@@ -1,89 +1,20 @@
-/* Header more-links popover and mobile drawer controls. Token-driven so
- * default, official exports and Pro themes keep their own surfaces. */
+/* Mobile drawer controls follow the active HeroUI theme. */
 @layer components {
-  /* More links popover: Pricing, AI tools, GitHub and language switch. */
-  .header-more-popover {
-    width: min(220px, calc(100vw - calc(var(--spacing) * 6)));
-    min-width: 0;
-    border: 0;
-    border-radius: calc(var(--radius) * 3);
-    background: var(--overlay);
-    color: var(--overlay-foreground);
-    padding: calc(var(--spacing) * 1.5);
-    box-shadow: var(--overlay-shadow);
-  }
-
-  .header-more-popover [data-slot="dropdown-menu"] {
-    gap: calc(var(--spacing) * 0.5);
-    padding: 0;
-  }
-
-  .header-more-popover .menu-section {
-    width: 100%;
-    gap: 0;
-  }
-
-  .header-more-popover .header-more-language {
-    margin-top: calc(var(--spacing) * 1.5);
-    border-top: 1px solid var(--separator);
-    padding-top: calc(var(--spacing) * 1.5);
-  }
-
-  .header-more-popover [role^="menuitem"] {
-    min-height: calc(var(--spacing) * 9);
-    gap: calc(var(--spacing) * 2);
-    border-radius: calc(var(--radius) * 1.5);
-    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
-    color: var(--overlay-foreground);
-    font-size: var(--text-sm);
-  }
-
-  .header-more-popover [role^="menuitem"][data-hovered="true"],
-  .header-more-popover [role^="menuitem"]:hover {
-    background: color-mix(in oklab, var(--foreground) 7%, transparent);
-  }
-
-  .header-more-popover [role^="menuitem"]:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: -2px;
-  }
-
-  .header-more-popover [data-slot="label"] {
-    font-size: var(--text-sm);
-    font-weight: 400;
-  }
-
-  .header-more-icon,
-  .header-more-check {
-    width: calc(var(--spacing) * 4);
-    height: calc(var(--spacing) * 4);
-    flex-shrink: 0;
-  }
-
-  .header-more-icon {
-    color: var(--muted);
-  }
-
-  .header-more-check {
-    width: calc(var(--spacing) * 3.5);
-    height: calc(var(--spacing) * 3.5);
-    color: var(--foreground);
-  }
-
-  /* Mobile drawer keeps the destination list, language and one theme entry. */
   .site-drawer-tools
-  :is(.theme-trigger, .header-language-trigger, .header-icon-link) {
+    :is(.theme-trigger, .header-language-trigger, .header-icon-link) {
     height: calc(var(--spacing) * 8);
     border: 0;
     border-radius: min(999px, calc(var(--radius) * 4));
     background: transparent;
-    padding-inline: calc(var(--spacing) * 1.5);
     box-shadow: none;
     color: var(--muted);
   }
 
   .site-drawer-tools
-    :is(.theme-trigger, .header-language-trigger, .header-icon-link):hover,
+    :is(.theme-trigger, .header-language-trigger, .header-icon-link):is(
+      :hover,
+      :active
+    ),
   .site-drawer-tools .theme-trigger[aria-expanded="true"],
   .site-drawer-tools .header-language-trigger[aria-expanded="true"] {
     background: color-mix(in oklab, var(--foreground) 7%, transparent);

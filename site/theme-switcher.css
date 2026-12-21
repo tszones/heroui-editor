@@ -25,7 +25,7 @@
   .theme-trigger:hover,
   .theme-trigger[aria-expanded="true"],
   .header-mode-button:hover,
-  .header-icon-link:hover {
+  .header-icon-link:is(:hover, :active) {
     background: var(--docs-control-hover, var(--surface-tertiary));
     color: var(--foreground);
   }
@@ -143,23 +143,28 @@
     width: calc(var(--spacing) * 4);
     height: calc(var(--spacing) * 4);
   }
+  .button.header-language-trigger {
+    width: calc(var(--spacing) * 8);
+  }
   .header-language-trigger {
     display: inline-flex;
-    min-width: 52px;
+    min-width: 0;
     height: calc(var(--spacing) * 8);
     flex-shrink: 0;
+    align-items: center;
     justify-content: center;
-    gap: 2px;
+    border: 0;
     border-radius: calc(var(--radius) * 4);
-    padding: 0 calc(var(--spacing) * 3);
+    padding: 0;
     background: var(--docs-control, var(--default));
     color: var(--muted);
     font-size: var(--text-xs, 0.75rem);
     box-shadow: none;
   }
-  .header-language-trigger:hover,
+  .header-language-trigger:is(:hover, :active),
   .header-language-trigger[aria-expanded="true"] {
     background: var(--docs-control-hover, var(--surface-tertiary));
+    color: var(--foreground);
   }
   .header-language-popover {
     width: min(216px, calc(100vw - calc(var(--spacing) * 6)));
@@ -190,15 +195,10 @@
   .theme-trigger:focus-visible,
   .theme-guide-link:focus-visible,
   .header-mode-button:focus-visible,
+  .header-language-trigger:focus-visible,
   .header-icon-link:focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
-  }
-  .docs-mobile-actions > .header-github {
-    display: none;
-  }
-  .docs-drawer-footer .header-ai-mobile {
-    display: none;
   }
   .docs-drawer-footer {
     align-items: center;
@@ -212,14 +212,8 @@
     }
   }
   @media (max-width: 639px) {
-    .site-header-actions .header-ai-mobile {
-      display: none;
-    }
     .site-header-actions {
       gap: 4px;
-    }
-    .site-header-actions .header-github {
-      display: none;
     }
   }
 }
