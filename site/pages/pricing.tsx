@@ -113,6 +113,17 @@ export function PricingPage() {
             {t.pricing.license.updates}
           </dt>
           <dd>{t.pricing.license.updatesBody}</dd>
+          <dt className="font-medium text-foreground">
+            {t.pricing.license.support}
+          </dt>
+          <dd>
+            <a
+              href={`mailto:${t.pricing.license.supportEmail}`}
+              className="text-accent hover:underline"
+            >
+              {t.pricing.license.supportEmail}
+            </a>
+          </dd>
         </dl>
       </section>
     </div>

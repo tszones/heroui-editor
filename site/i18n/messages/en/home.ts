@@ -129,6 +129,11 @@ export const home = {
         answer:
           'The MIT core can be used in commercial apps. Blocks Pro is a one-time $29 license per developer for additional workflow source, integration guides and tests, with 12 months of updates. See [pricing](/pricing).',
       },
+      {
+        question: 'How do I contact support?',
+        answer:
+          'Email [support@tszones.com](mailto:support@tszones.com) for purchase, license or integration questions.',
+      },
     ],
   },
   agent: {

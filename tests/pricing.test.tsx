@@ -74,7 +74,7 @@ test('pricing and Pro preview details expose purchase entry and preview links', 
   );
   for (const href of destinations)
     expect(href).toMatch(
-      /^(?:\/(?:docs\/source-registry$|blocks\/)|https:\/\/github\.com\/tszones\/heroui-editor\/(?:issues|releases))/
+      /^(?:\/(?:docs\/source-registry$|blocks\/)|mailto:support@tszones\.com$|https:\/\/github\.com\/tszones\/heroui-editor\/(?:issues|releases))/
     );
   expect(messages['zh-CN'].checkout.notReady).toBe('暂时还没上线');
 });
@@ -94,4 +94,16 @@ test('Chinese pricing uses localized purchase copy without preview-only claims',
   expect(zh).toContain('试用 Pro 预览');
   expect(zh).not.toContain('尚未开放售卖');
   expect(zh).not.toContain('仅预览');
+});
+
+test('pricing license lists the support email as a mailto link in both locales', () => {
+  const en = renderPricing();
+  expect(en).toContain('>Support</dt>');
+  expect(en).toContain('href="mailto:support@tszones.com"');
+  expect(en).toContain('>support@tszones.com</a>');
+
+  const zh = renderZhPricing();
+  expect(zh).toContain('>支持</dt>');
+  expect(zh).toContain('href="mailto:support@tszones.com"');
+  expect(zh).toContain('>support@tszones.com</a>');
 });

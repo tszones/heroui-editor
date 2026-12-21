@@ -129,6 +129,11 @@ export const home = {
         answer:
           'MIT 许可的核心包可以用于商业应用。Blocks Pro 以每位开发者一次性 $29 的价格提供额外的工作流源码、集成指南和测试，并包含 12 个月更新。详见[定价](/pricing)。',
       },
+      {
+        question: '如何联系支持？',
+        answer:
+          '购买、许可或接入问题请联系 [support@tszones.com](mailto:support@tszones.com)。',
+      },
     ],
   },
   agent: {

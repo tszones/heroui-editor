@@ -74,6 +74,8 @@ export const pages = {
       updates: 'Updates',
       updatesBody:
         'Includes 12 months of updates. Keep those versions indefinitely. No automatic renewal.',
+      support: 'Support',
+      supportEmail: 'support@tszones.com',
     },
   },
   account,

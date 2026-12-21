@@ -69,6 +69,8 @@ export const pages = {
       commercialUseBody: '可用于发布多个应用。不能将源码作为模板转售或再分发。',
       updates: '更新',
       updatesBody: '包含 12 个月更新。已获得的版本可永久保留，不会自动续费。',
+      support: '支持',
+      supportEmail: 'support@tszones.com',
     },
   },
   account,
