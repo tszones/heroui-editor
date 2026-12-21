@@ -9,12 +9,6 @@
     background: color-mix(in oklab, var(--background) 88%, transparent);
     backdrop-filter: blur(var(--glass-blur, 16px)) saturate(1.2);
   }
-  .site-nav {
-    scrollbar-width: none;
-  }
-  .site-nav::-webkit-scrollbar {
-    display: none;
-  }
   .site-nav-link {
     display: inline-flex;
     height: 2rem;
