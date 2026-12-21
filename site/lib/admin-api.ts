@@ -33,10 +33,15 @@ export type AdminStatsOutcome =
   | { kind: 'forbidden' }
   | { kind: 'error' };
 
+type AdminFetcher = (
+  input: RequestInfo | URL,
+  init?: RequestInit
+) => Promise<Response>;
+
 type AdminStatsOptions = {
   locale: Locale;
   returnPath: string;
-  fetcher?: typeof fetch;
+  fetcher?: AdminFetcher;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {

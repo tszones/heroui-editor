@@ -5,6 +5,14 @@ import {
   fetchAdminStats,
   type RegistrationStats,
 } from './admin-api.ts';
+import { sessionFetch } from './session-fetch.ts';
+import {
+  beginSessionQuery,
+  expireSessionQuery,
+  getSessionIdentity,
+  isSessionQueryCurrent,
+  onPrivateSnapshotReset,
+} from './session-module.ts';
 
 export type AdminStatsState =
   | { status: 'loading' }
@@ -16,7 +24,7 @@ export type AdminStatsState =
 const initialState: AdminStatsState = { status: 'loading' };
 let state: AdminStatsState = initialState;
 const listeners = new Set<() => void>();
-let requestId = 0;
+let lastRequest: { locale: Locale; returnPath: string } | null = null;
 
 function publish(next: AdminStatsState) {
   state = next;
@@ -36,12 +44,33 @@ function outcomeState(outcome: AdminStatsOutcome): AdminStatsState {
 }
 
 async function load(locale: Locale, returnPath: string) {
-  const id = ++requestId;
+  lastRequest = { locale, returnPath };
+  const ticket = beginSessionQuery('admin');
   publish({ status: 'loading' });
-  const outcome = await fetchAdminStats({ locale, returnPath });
-  if (id !== requestId) return;
+  const outcome = await fetchAdminStats({
+    locale,
+    returnPath,
+    fetcher: sessionFetch,
+  });
+  if (!isSessionQueryCurrent(ticket)) return;
   publish(outcomeState(outcome));
 }
+
+function resetAdminProjection() {
+  const request = lastRequest;
+  lastRequest = null;
+  state = initialState;
+  for (const listener of listeners) listener();
+  if (
+    listeners.size > 0 &&
+    request &&
+    getSessionIdentity().status !== 'loading'
+  ) {
+    void load(request.locale, request.returnPath);
+  }
+}
+
+onPrivateSnapshotReset(resetAdminProjection);
 
 export function subscribeAdminStats(
   listener: () => void,
@@ -53,8 +82,9 @@ export function subscribeAdminStats(
   return () => {
     listeners.delete(listener);
     if (listeners.size === 0) {
-      requestId += 1;
+      expireSessionQuery('admin');
       state = initialState;
+      lastRequest = null;
     }
   };
 }

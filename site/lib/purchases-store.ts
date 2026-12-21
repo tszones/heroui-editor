@@ -6,6 +6,13 @@ import {
   type Purchase,
   requestTicket,
 } from './account-api.ts';
+import {
+  beginSessionQuery,
+  getSessionIdentity,
+  isSessionQueryCurrent,
+  onPrivateSnapshotReset,
+  type SessionQueryTicket,
+} from './session-module.ts';
 
 export type PurchasesState = {
   userId: string | null;
@@ -41,7 +48,12 @@ export function getPurchasesServerSnapshot() {
   return empty;
 }
 
+function isCurrentPurchase(ticket: SessionQueryTicket, userId: string) {
+  return isSessionQueryCurrent(ticket) && state.userId === userId;
+}
+
 async function load(userId: string) {
+  const ticket = beginSessionQuery('purchases');
   publish({
     userId,
     status: 'loading',
@@ -51,17 +63,37 @@ async function load(userId: string) {
   });
   try {
     const items = await fetchPurchases();
-    if (state.userId === userId) publish({ status: 'ready', items });
+    if (!isCurrentPurchase(ticket, userId)) return;
+    publish({ status: 'ready', items });
   } catch (error) {
-    if (state.userId === userId)
-      publish({
-        status: 'error',
-        error:
-          error instanceof AccountRequestError
-            ? error.code
-            : 'purchasesLoadFailed',
-      });
+    if (!isCurrentPurchase(ticket, userId)) return;
+    publish({
+      status: 'error',
+      error:
+        error instanceof AccountRequestError
+          ? error.code
+          : 'purchasesLoadFailed',
+    });
   }
+}
+
+function resetPurchasesProjection() {
+  state = {
+    userId: null,
+    status: 'idle',
+    items: [],
+    error: null,
+    busyOrderId: null,
+    downloadError: null,
+  };
+  for (const listener of listeners) listener();
+}
+
+onPrivateSnapshotReset(resetPurchasesProjection);
+
+function isSameSession(generation: number, userId: string | null) {
+  const current = getSessionIdentity();
+  return current.generation === generation && current.userId === userId;
 }
 
 export function retryPurchases(userId: string) {
@@ -88,13 +120,17 @@ function saveBlob(blob: Blob, orderId: string) {
 }
 
 export async function downloadOrder(orderId: string) {
+  const generation = getSessionIdentity().generation;
+  const userId = getSessionIdentity().userId;
   publish({ busyOrderId: orderId, downloadError: null });
   try {
     const ticket = await requestTicket(orderId);
     const blob = await downloadWithTicket(ticket);
+    if (!isSameSession(generation, userId)) return;
     saveBlob(blob, orderId);
     publish({ busyOrderId: null });
   } catch (error) {
+    if (!isSameSession(generation, userId)) return;
     publish({
       busyOrderId: null,
       downloadError:

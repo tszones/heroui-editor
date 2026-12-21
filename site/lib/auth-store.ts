@@ -6,6 +6,12 @@ import {
   signUpWithEmail,
   startGithubSignIn,
 } from './account-api.ts';
+import {
+  adoptSessionUser,
+  beginSessionQuery,
+  forceSessionUser,
+  resetSessionModuleForTests,
+} from './session-module.ts';
 
 export type AuthState = {
   status: 'loading' | 'anonymous' | 'authenticated';
@@ -38,14 +44,17 @@ export function getAuthServerSnapshot() {
 }
 
 export async function refreshAuth() {
+  const ticket = beginSessionQuery('auth');
   try {
     const user = await fetchSession();
+    if (!adoptSessionUser(ticket, user?.id ?? null)) return;
     publish(
       user
         ? { status: 'authenticated', user }
         : { status: 'anonymous', user: null }
     );
   } catch {
+    if (!adoptSessionUser(ticket, null)) return;
     publish({ status: 'anonymous', user: null });
   }
 }
@@ -72,12 +81,11 @@ export async function signUpEmail(
   return result;
 }
 
+/** Clear local session first so a late read cannot restore it. */
 export async function signOut() {
-  try {
-    await signOutAccount();
-  } finally {
-    publish({ status: 'anonymous', user: null });
-  }
+  forceSessionUser(null);
+  publish({ status: 'anonymous', user: null });
+  await signOutAccount().catch(() => undefined);
 }
 
 export async function githubSignIn(callbackURL: string) {
@@ -87,7 +95,14 @@ export async function githubSignIn(callbackURL: string) {
 /** Test-only session replacement. Does not call the network. */
 export function replaceAuthStateForTests(next: AuthState) {
   started = true;
+  forceSessionUser(next.user?.id ?? null);
   publish(next);
+}
+
+export function resetClientSessionForTests() {
+  started = true;
+  resetSessionModuleForTests();
+  publish(initialState);
 }
 
 if (typeof window !== 'undefined') ensureAuth();

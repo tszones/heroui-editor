@@ -1,3 +1,5 @@
+import { sessionFetch } from './session-fetch.ts';
+
 export type SessionUser = {
   id: string;
   name: string;
@@ -68,7 +70,7 @@ async function failureCode(
 }
 
 async function postJson(path: string, body: unknown) {
-  return fetch(path, {
+  return sessionFetch(path, {
     method: 'POST',
     credentials: 'include',
     headers: { 'content-type': 'application/json' },
@@ -77,7 +79,7 @@ async function postJson(path: string, body: unknown) {
 }
 
 export async function fetchSession(): Promise<SessionUser | null> {
-  const response = await fetch('/api/auth/get-session', {
+  const response = await sessionFetch('/api/auth/get-session', {
     credentials: 'include',
   });
   if (!response.ok) throw new AccountRequestError('sessionExpired');
@@ -141,7 +143,7 @@ export async function startGithubSignIn(callbackURL: string): Promise<Result> {
 }
 
 export async function fetchPurchases(): Promise<Purchase[]> {
-  const response = await fetch('/api/purchases', {
+  const response = await sessionFetch('/api/purchases', {
     credentials: 'include',
   });
   if (response.status === 401) throw new AccountRequestError('sessionExpired');
@@ -160,7 +162,7 @@ export async function requestTicket(orderId: string) {
 }
 
 export async function downloadWithTicket(ticket: string) {
-  const response = await fetch('/api/download', {
+  const response = await sessionFetch('/api/download', {
     method: 'POST',
     credentials: 'include',
     headers: { 'content-type': 'text/plain' },
