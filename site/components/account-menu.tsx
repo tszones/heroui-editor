@@ -1,5 +1,5 @@
 import { Button, buttonVariants, Dropdown, Label } from '@heroui/react';
-import { LogOut, ReceiptText } from 'lucide-react';
+import { LayoutDashboard, LogOut, ReceiptText } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import { Link, useLocation } from 'wouter';
 import { type Locale, localizePath } from '../i18n/config.ts';
@@ -71,6 +71,16 @@ function handleAccountAction(
   }
   if (key === 'purchases')
     window.location.assign(localizePath(locale, '/purchases'));
+  if (key === 'admin') window.location.assign(localizePath(locale, '/admin'));
+}
+
+function AdminMenuItem({ label }: { label: string }) {
+  return (
+    <Dropdown.Item id="admin" textValue={label}>
+      <LayoutDashboard aria-hidden="true" className="size-4" />
+      <Label>{label}</Label>
+    </Dropdown.Item>
+  );
 }
 
 function SignedInAccountMenu({
@@ -106,6 +116,9 @@ function SignedInAccountMenu({
           aria-label={t.account.accountMenu}
           onAction={(key) => handleAccountAction(key, location, locale)}
         >
+          {user.isAdmin === true ? (
+            <AdminMenuItem label={t.account.admin.title} />
+          ) : null}
           <Dropdown.Item id="purchases" textValue={t.account.purchases}>
             <ReceiptText aria-hidden="true" className="size-4" />
             <Label>{t.account.purchases}</Label>

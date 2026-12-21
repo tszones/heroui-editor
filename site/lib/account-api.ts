@@ -5,6 +5,8 @@ export type SessionUser = {
   name: string;
   email: string;
   image?: string | null;
+  /** Set by the Worker from HEROUI_ADMIN_EMAILS. Missing means not an admin. */
+  isAdmin?: boolean;
 };
 
 export type Purchase = {

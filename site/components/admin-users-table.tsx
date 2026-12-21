@@ -40,6 +40,9 @@ function userRow(
       </Table.Cell>
       <Table.Cell className="max-w-56 truncate">{user.email}</Table.Cell>
       <Table.Cell className="whitespace-nowrap">
+        {user.isAdmin ? copy.administrator : copy.regularUser}
+      </Table.Cell>
+      <Table.Cell className="whitespace-nowrap">
         {user.emailVerified ? copy.verified : copy.unverified}
       </Table.Cell>
       <Table.Cell>
@@ -63,6 +66,7 @@ function UserColumns({ copy }: { copy: UsersCopy }) {
     <Table.Header>
       <Table.Column isRowHeader>{copy.name}</Table.Column>
       <Table.Column>{copy.email}</Table.Column>
+      <Table.Column>{copy.role}</Table.Column>
       <Table.Column>{copy.emailVerified}</Table.Column>
       <Table.Column>{copy.provider}</Table.Column>
       <Table.Column>{copy.createdAt}</Table.Column>
@@ -89,8 +93,9 @@ function UserDetailDrawer({
       }}
     >
       <Drawer.Backdrop>
-        <Drawer.Content placement="right" className="w-full max-w-md">
+        <Drawer.Content placement="right">
           <Drawer.Dialog
+            className="w-full max-w-md"
             aria-label={
               user
                 ? adminUserLabel(user, copy.users.unnamed, copy.users.viewUser)

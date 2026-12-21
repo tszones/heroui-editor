@@ -22,6 +22,7 @@ export type AdminUser = {
   paid: boolean;
   paidOrderCount: number;
   latestPurchase: AdminLatestPurchase | null;
+  isAdmin: boolean;
 };
 
 export type AdminUserList = {
@@ -118,7 +119,8 @@ function parseUser(item: unknown): AdminUser | null {
     typeof item.createdAt !== 'number' ||
     !Number.isFinite(new Date(item.createdAt).getTime()) ||
     typeof item.emailVerified !== 'boolean' ||
-    typeof item.paid !== 'boolean'
+    typeof item.paid !== 'boolean' ||
+    typeof item.isAdmin !== 'boolean'
   )
     return null;
   const paidOrderCount = parseCount(item.paidOrderCount);
@@ -140,6 +142,7 @@ function parseUser(item: unknown): AdminUser | null {
     paid: item.paid,
     paidOrderCount,
     latestPurchase,
+    isAdmin: item.isAdmin,
   };
 }
 

@@ -34,6 +34,7 @@ const userList: AdminUserList = {
       paid: true,
       paidOrderCount: 2,
       latestPurchase: { cents: 2900, currency: 'usd', createdAt: purchasedAt },
+      isAdmin: true,
     },
     {
       id: 'alex',
@@ -46,6 +47,7 @@ const userList: AdminUserList = {
       paid: false,
       paidOrderCount: 0,
       latestPurchase: null,
+      isAdmin: false,
     },
   ],
 };
@@ -94,6 +96,9 @@ test('user table renders localized users, avatars, methods, Shanghai times and p
       copy.users.verified,
       copy.users.unverified,
       copy.users.provider,
+      copy.users.role,
+      copy.users.administrator,
+      copy.users.regularUser,
       copy.users.createdAt,
       copy.users.payment,
       copy.users.orders,
@@ -196,6 +201,12 @@ test('combined response validates users and strips unsafe images and extra field
     { total: 1, paidTotal: 1, users: [{}] },
     { total: 1, paidTotal: 1, users: [{ ...sample, provider: 'unknown' }] },
     { total: 1, paidTotal: 1, users: [{ ...sample, paid: 1 }] },
+    { total: 1, paidTotal: 1, users: [{ ...sample, isAdmin: 'yes' }] },
+    {
+      total: 1,
+      paidTotal: 1,
+      users: [{ ...sample, isAdmin: undefined }],
+    },
     { total: 1, paidTotal: 1, users: [{ ...sample, createdAt: 1e20 }] },
     {
       total: 1,
@@ -220,6 +231,9 @@ test('read-only detail shows verification, purchase amount and Shanghai time', (
     );
     const copy = messages[locale].account.admin.users;
     expect(html).toContain(copy.verified);
+    expect(html).toContain(copy.role);
+    expect(html).toContain(copy.administrator);
+    expect(html).not.toContain(copy.regularUser);
     expect(html).toContain(copy.latestPurchase);
     expect(html).toContain(formatAdminAmount(2900, 'usd', locale));
     expect(html).toContain('00:30');

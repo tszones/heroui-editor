@@ -50,6 +50,9 @@ export function AdminUserDetail({ user }: { user: AdminUser }) {
       </div>
       <dl className="mt-6 grid gap-4 text-sm">
         <DetailRow label={copy.email}>{user.email}</DetailRow>
+        <DetailRow label={copy.role}>
+          {user.isAdmin ? copy.administrator : copy.regularUser}
+        </DetailRow>
         <DetailRow label={copy.emailVerified}>
           {user.emailVerified ? copy.verified : copy.unverified}
         </DetailRow>
