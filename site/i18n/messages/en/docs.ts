@@ -20,8 +20,6 @@ export const docs = {
     pricing: 'Pricing',
     aiTools: 'AI tools',
     templates: 'Templates',
-    templatesNote:
-      'Pro templates show public previews of Blocks Pro workflows.',
     proBadge: 'Pro',
     proPreviewNotice: 'Blocks Pro preview',
   },
@@ -83,7 +81,7 @@ export const docs = {
     viewCodeLabel: 'View code: {label}',
     sourceDialog: '{label} source',
     sourceNote:
-      'This file imports `heroui-editor`, published on npm as heroui-editor@0.1.0. [Read the installation guide](/docs/installation) before adding it to your app.',
+      'This file imports `heroui-editor`, published on npm as heroui-editor. [Read the installation guide](/docs/installation) before adding it to your app.',
     readInstallation: 'Read installation',
     editorLabel: '{label} example',
     resetExample: 'Reset example: {label}',

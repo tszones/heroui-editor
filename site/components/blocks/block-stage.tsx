@@ -18,7 +18,6 @@ import { WorkspacePreview } from './workspace-preview.tsx';
 const previews = {
   flashcards: FlashcardPreview,
   workspace: WorkspacePreview,
-  'email-editor': EmailEditorPreview,
 };
 
 export function BlockStage({ entry }: { entry: LocalizedBlockEntry }) {
@@ -39,6 +38,13 @@ export function BlockStage({ entry }: { entry: LocalizedBlockEntry }) {
             window.location.origin
           )}
         />
+      </div>
+    );
+  }
+  if (entry.id === 'email-editor') {
+    return (
+      <div className="not-prose">
+        <EmailEditorPreview />
       </div>
     );
   }

@@ -25,8 +25,8 @@ export const forbiddenVisible = [
 
 export const sampleOrder = {
   orderId: 'e2e-order-available',
-  version: '0.2.1',
-  terms: 'internal-evaluation-1',
+  version: '0.3.0',
+  terms: 'blocks-pro-commercial-1',
   cents: 2900,
   currency: 'usd',
   status: 'available',

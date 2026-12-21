@@ -1,10 +1,10 @@
 {
   "name": "heroui-editor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "A block editor for HeroUI: Lexical extensions, React Aria interactions, HeroUI tokens.",
+  "description": "A React 19 block editor for HeroUI v3, Tailwind CSS v4 and Lexical.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tszones/heroui-editor.git"

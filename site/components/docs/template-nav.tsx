@@ -53,7 +53,6 @@ export function DocsTemplatesNav({
           );
         })}
       </div>
-      <p className="docs-nav-note">{t.shell.templatesNote}</p>
     </div>
   );
 }

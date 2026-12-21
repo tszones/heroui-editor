@@ -1,20 +1,15 @@
-import { Button, Input, Label, TextField } from '@heroui/react';
+import { Button, Input, Label, Popover, TextField } from '@heroui/react';
 import { $convertFromMarkdownString } from '@lexical/markdown';
 import { Editor, exportMarkdown, markdownTransformers } from 'heroui-editor';
 import type { LexicalEditor } from 'lexical';
-import { useLayoutEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { Link } from 'wouter';
 import type { Locale } from '../../i18n/config.ts';
 import type { Messages } from '../../i18n/messages/index.ts';
 import { useI18n } from '../../i18n/provider.tsx';
-import {
-  emailPreviewFragment,
-  type previewEmailDocument,
-} from '../../lib/email-document.ts';
-import { mountEmailPreview } from '../../lib/email-preview-mount.ts';
+import { emailPreviewVariables } from '../../lib/email-document.ts';
 
 export type EmailCopy = Messages['blockPreviews']['emailEditor'];
-export type EmailPreview = ReturnType<typeof previewEmailDocument>;
 export type EmailCopyKind = 'html' | 'text';
 
 export function EmailMetaFields({
@@ -31,24 +26,35 @@ export function EmailMetaFields({
   copy: EmailCopy;
 }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="email-envelope">
       <TextField
         name="subject"
+        className="email-field-row"
         value={subject}
         onChange={onSubject}
         maxLength={200}
+        isRequired
+        fullWidth
       >
         <Label>{copy.subjectLabel}</Label>
-        <Input placeholder={copy.subjectPlaceholder} className="h-9" />
+        <Input
+          placeholder={copy.subjectPlaceholder}
+          className="email-field h-9"
+        />
       </TextField>
       <TextField
         name="preheader"
+        className="email-field-row"
         value={preheader}
         onChange={onPreheader}
         maxLength={300}
+        fullWidth
       >
         <Label>{copy.preheaderLabel}</Label>
-        <Input placeholder={copy.preheaderPlaceholder} className="h-9" />
+        <Input
+          placeholder={copy.preheaderPlaceholder}
+          className="email-field h-9"
+        />
       </TextField>
     </div>
   );
@@ -67,70 +73,48 @@ export function EmailBodyEditor({
 }) {
   const editor = useRef<LexicalEditor | null>(null);
   return (
-    <div className="min-w-0 space-y-2">
-      <p className="text-sm font-medium">{copy.bodyLabel}</p>
-      <Editor
-        ariaLabel={copy.editorLabel}
-        placeholder={copy.bodyPlaceholder}
-        locale={locale}
-        className="h-72"
-        seed={() => $convertFromMarkdownString(seed, markdownTransformers)}
-        onEditorReady={(instance) => {
-          editor.current = instance;
-        }}
-        onChange={() => {
-          if (editor.current) onMarkdownChange(exportMarkdown(editor.current));
-        }}
-        embeds={false}
-      />
-    </div>
+    <Editor
+      ariaLabel={copy.editorLabel}
+      placeholder={copy.bodyPlaceholder}
+      locale={locale}
+      toolbar={false}
+      canvas="transparent"
+      className="email-editor-frame"
+      seed={() => $convertFromMarkdownString(seed, markdownTransformers)}
+      onEditorReady={(instance) => {
+        editor.current = instance;
+      }}
+      onChange={() => {
+        if (editor.current) onMarkdownChange(exportMarkdown(editor.current));
+      }}
+      embeds={false}
+    />
   );
 }
 
-function blockPreviewLink(event: Event) {
-  const target = event.target;
-  if (target instanceof Element && target.closest('a, area, form')) {
-    event.preventDefault();
-  }
-}
-
-export function EmailPreviewPanel({
-  preview,
-  copy,
-}: {
-  preview: EmailPreview;
-  copy: EmailCopy;
-}) {
-  const hostRef = useRef<HTMLDivElement>(null);
-  const markup = emailPreviewFragment(preview.html);
-  useLayoutEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    const shadow = host.shadowRoot ?? host.attachShadow({ mode: 'open' });
-    mountEmailPreview(shadow, markup);
-    shadow.addEventListener('click', blockPreviewLink);
-    shadow.addEventListener('submit', blockPreviewLink);
-    return () => {
-      shadow.removeEventListener('click', blockPreviewLink);
-      shadow.removeEventListener('submit', blockPreviewLink);
-    };
-  }, [markup]);
+export function EmailVariableHint({ copy }: { copy: EmailCopy }) {
   return (
-    <div className="min-w-0 overflow-hidden rounded-lg border border-separator bg-surface">
-      <div className="border-b border-separator px-4 py-3">
-        <p className="break-words text-sm font-medium">{preview.subject}</p>
-        <p className="mt-1 break-words text-xs leading-5 text-muted">
-          {preview.preheader}
-        </p>
-      </div>
-      <div
-        ref={hostRef}
-        role="document"
-        aria-label={copy.previewTitle}
-        data-email-preview=""
-        className="block h-[420px] w-full overflow-auto border-0"
-      />
-    </div>
+    <Popover>
+      <Popover.Trigger className="email-variables-trigger">
+        {copy.variablesAction}
+      </Popover.Trigger>
+      <Popover.Content placement="bottom end" offset={8}>
+        <Popover.Dialog
+          aria-label={copy.variablesTitle}
+          className="email-variables-dialog"
+        >
+          <p className="text-sm font-medium">{copy.variablesTitle}</p>
+          <dl>
+            {Object.entries(emailPreviewVariables).map(([key, value]) => (
+              <div key={key}>
+                <dt>{`{{${key}}}`}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Popover.Dialog>
+      </Popover.Content>
+    </Popover>
   );
 }
 
@@ -147,10 +131,11 @@ export function EmailExportActions({
 }) {
   const { t } = useI18n();
   return (
-    <div className="space-y-3" aria-busy={pending !== null}>
-      <div className="flex flex-wrap gap-2">
+    <div className="email-actions-block" aria-busy={pending !== null}>
+      <div className="email-actions">
         <Button
           size="sm"
+          className="email-copy-primary"
           isDisabled={pending !== null}
           onPress={() => onCopy('html')}
         >
@@ -158,19 +143,20 @@ export function EmailExportActions({
         </Button>
         <Button
           size="sm"
-          variant="secondary"
+          variant="outline"
           isDisabled={pending !== null}
           onPress={() => onCopy('text')}
         >
           {copy.copyPlainText}
         </Button>
+        <EmailVariableHint copy={copy} />
       </div>
       {purchaseRequired ? (
-        <output className="block text-sm leading-6 text-muted">
+        <output className="email-purchase">
           {copy.purchaseRequired}{' '}
           <Link
             href="/pricing"
-            className="text-accent underline underline-offset-4"
+            className="text-foreground underline underline-offset-4"
           >
             {t.templates.seePricing}
           </Link>

@@ -129,7 +129,7 @@ export const playground = {
     '工具栏按钮属于可编辑源码。打开[源码注册表](/docs/source-registry)把文件复制到项目，并传入 `toolbar={<FormatToolbar />}` 使用自定义按钮；配置 JSON 无法表达组件源码。',
   exportTitle: '复制配置与代码',
   npmNotice:
-    '`heroui-editor@0.1.0` 已发布到 npm。[安装说明](/docs/installation)写了安装命令和样式。以下片段只使用公开 Editor API 与真实属性。',
+    '`heroui-editor` 已发布到 npm。[安装说明](/docs/installation)写了安装命令和样式。以下片段只使用公开 Editor API 与真实属性。',
   configLabel: '配置 JSON',
   codeLabel: 'JSX / TSX',
   copyShareUrl: '复制分享 URL',

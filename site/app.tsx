@@ -69,6 +69,11 @@ const PurchasesPage = lazy(() =>
     default: module.PurchasesPage,
   }))
 );
+const CliPage = lazy(() =>
+  import('./pages/cli.tsx').then((module) => ({
+    default: module.CliPage,
+  }))
+);
 const AdminPage = lazy(() =>
   import('./pages/admin.tsx').then((module) => ({
     default: module.AdminPage,
@@ -126,6 +131,7 @@ function AppShell() {
             <Route path="/login" component={LoginPage} />
             <Route path="/register" component={RegisterPage} />
             <Route path="/purchases" component={PurchasesPage} />
+            <Route path="/cli" component={CliPage} />
             <Route path="/admin" component={AdminPage} />
             <Route path="/examples">
               <Redirect to={`/examples/${defaultExampleId}`} replace />

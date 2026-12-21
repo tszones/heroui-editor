@@ -52,7 +52,7 @@ export const pages = {
     core: {
       name: '编辑器核心',
       price: '免费',
-      body: '在 MIT 许可下，可在商业应用中使用编辑器、转换功能和可编辑工具栏。从 npm 安装 heroui-editor@0.1.0。',
+      body: '在 MIT 许可下，可在商业应用中使用编辑器、转换功能和可编辑工具栏。从 npm 安装 heroui-editor。',
       cta: '浏览免费源码',
     },
     pro: {

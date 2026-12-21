@@ -29,25 +29,20 @@ function TemplateCard({ entry }: { entry: LocalizedBlockEntry }) {
 function TemplateSection({
   id,
   title,
-  note,
   entries,
 }: {
   id: string;
   title: string;
-  note?: string;
   entries: readonly LocalizedBlockEntry[];
 }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2
-          id={id}
-          className="text-xl font-semibold tracking-tight text-foreground"
-        >
-          {title}
-        </h2>
-        {note ? <p className="text-xs leading-5 text-muted">{note}</p> : null}
-      </div>
+      <h2
+        id={id}
+        className="text-xl font-semibold tracking-tight text-foreground"
+      >
+        {title}
+      </h2>
       <div className="grid gap-4 sm:grid-cols-2">
         {entries.map((entry) => (
           <TemplateCard key={entry.id} entry={entry} />
@@ -81,7 +76,6 @@ export function TemplateIndex({
       <TemplateSection
         id="pro-previews"
         title={t.templates.proPreviews}
-        note={t.shell.templatesNote}
         entries={entries.filter((entry) => entry.access === 'preview')}
       />
     </div>

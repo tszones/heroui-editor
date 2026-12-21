@@ -118,7 +118,8 @@ async function verifyCopiesAndShare(page, context) {
     'no install command'
   );
   const npmNote = await page.locator('.playground-npm-note').innerText();
-  assert(npmNote.includes('heroui-editor@0.1.0'), 'npm status notice present');
+  assert(npmNote.includes('heroui-editor'), 'npm status notice present');
+  assert(!/heroui-editor@\d/.test(npmNote), 'npm notice is not version-pinned');
   assert(
     !npmNote.toLowerCase().includes('not published'),
     'npm notice is published'

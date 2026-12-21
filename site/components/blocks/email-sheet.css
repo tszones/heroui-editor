@@ -1,0 +1,64 @@
+.email-sheet {
+  overflow: hidden;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-lg, 0.75rem);
+  background: white;
+  color: black;
+  color-scheme: light;
+}
+
+.email-sheet [data-editor-frame] {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.email-sheet [data-editor-frame] > div:empty {
+  display: none;
+}
+
+.email-sheet [data-editor-canvas],
+.email-sheet [contenteditable],
+.email-sheet
+  [contenteditable]
+  :is(p, span, li, h1, h2, h3, h4, h5, h6, blockquote, pre, code),
+.email-sheet .heroui-code-block {
+  color: black;
+}
+
+.email-sheet [data-editor-canvas] {
+  background: transparent;
+}
+
+.email-sheet [contenteditable] {
+  min-height: 22rem;
+  padding: 32px 28px;
+  caret-color: black;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.email-sheet [contenteditable] a {
+  color: var(--accent);
+}
+
+.email-sheet [contenteditable] blockquote {
+  border-color: silver;
+}
+
+.email-sheet .heroui-code-block {
+  border-color: gainsboro;
+  background: whitesmoke;
+}
+
+.email-sheet [data-editor-placeholder] {
+  margin: 0;
+  padding: 32px 28px;
+  color: dimgray;
+}
+
+html[data-theme="dark"] .email-sheet {
+  border-color: color-mix(in oklab, white 24%, transparent);
+  box-shadow: 0 0 0 8px color-mix(in oklab, var(--background) 72%, black);
+}

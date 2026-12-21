@@ -50,7 +50,8 @@ describe('Static documentation', () => {
     );
     expect(full).toContain('```tsx');
     expect(full).toContain('bun add heroui-editor');
-    expect(full).toContain('heroui-editor@0.1.0');
+    expect(full).toContain('published on npm');
+    expect(full).not.toMatch(/heroui-editor@\d/);
     expect(full).not.toMatch(/not published/i);
     expect(full).not.toMatch(/尚未发布/);
     expect(full).not.toMatch(/private development/i);
@@ -89,6 +90,7 @@ test('localized app-only SPA routes get index fallbacks without Markdown resourc
     '/login',
     '/register',
     '/purchases',
+    '/cli',
     '/admin',
     '/themes',
     '/feedback',
@@ -319,13 +321,15 @@ test('llms-full identifies every resource without dropping markdown URLs', () =>
   const intro = files.get('/docs/introduction.md') ?? '';
   const zhIntro = files.get('/zh-CN/docs/introduction.md') ?? '';
   expect(intro).not.toMatch(/anyone without a token/i);
-  expect(intro).toMatch(/heroui-editor@0\.1\.0/);
+  expect(intro).toMatch(/`heroui-editor` from npm/);
+  expect(intro).not.toMatch(/heroui-editor@\d/);
   expect(intro).not.toMatch(/not published/i);
   expect(intro).toContain(`${origin}/docs/comments.md`);
   expect(intro).toContain(`${origin}/docs/roadmap.md`);
   expect(zhIntro).not.toContain('任何人都可以直接安装');
-  expect(zhIntro).toContain('heroui-editor@0.1.0');
+  expect(zhIntro).toContain('heroui-editor');
   expect(zhIntro).toContain('已发布');
+  expect(zhIntro).not.toMatch(/heroui-editor@\d/);
   expect(zhIntro).not.toContain('尚未发布');
   expect(zhIntro).toContain(`${origin}/zh-CN/docs/comments.md`);
   expect(zhIntro).toContain(`${origin}/zh-CN/docs/roadmap.md`);
@@ -343,7 +347,8 @@ describe('Agent entry points', () => {
     expect(skill).toContain('name: heroui-editor');
     expect(skill).toContain('description: ' + entry.description);
     expect(skill).toContain('bun add heroui-editor');
-    expect(skill).toContain('heroui-editor@0.1.0');
+    expect(skill).toContain('published on npm as `heroui-editor`');
+    expect(skill).not.toMatch(/heroui-editor@\d/);
     expect(skill).not.toMatch(/not published/i);
     expect(skill).not.toMatch(/do not claim it can be installed from npm/i);
     expect(skill).not.toContain('pack:core');

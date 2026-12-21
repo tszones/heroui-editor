@@ -2,13 +2,15 @@ import {
   constants,
   copyFileSync,
   cpSync,
+  mkdirSync,
   mkdtempSync,
+  readdirSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import manifest from '../package.json';
 import { runBun } from './run-bun.ts';
@@ -16,39 +18,52 @@ import { runBun } from './run-bun.ts';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const require = createRequire(import.meta.url);
 
-// The npm core package is editor-only; Worker auth, database and billing stay in the site.
-const serverOnlyDependencies = new Set([
+// The npm package is the editor core. Site auth, billing and the MCP server
+// (scripts/mcp.ts, site/lib/agent-mcp.ts) stay out of it.
+const nonCoreDependencies = new Set([
+  '@modelcontextprotocol/sdk',
   '@tszones/auth',
   'better-auth',
   'drizzle-orm',
   'stripe',
 ]);
 
-export function coreManifest(release = false) {
+export type CoreManifestSource = {
+  name: string;
+  description: string;
+  version: string;
+  type: string;
+  license: string;
+  homepage: string;
+  repository: { type: string; url: string };
+  exports: Record<string, { import: string }>;
+  dependencies: Record<string, string>;
+  peerDependencies: Record<string, string>;
+};
+
+export function coreManifest(
+  release = false,
+  source: CoreManifestSource = manifest
+) {
   const dependencies: Record<string, string> = Object.fromEntries(
-    Object.entries(manifest.dependencies).filter(
-      ([name]) => !serverOnlyDependencies.has(name)
+    Object.entries(source.dependencies).filter(
+      ([name]) => !nonCoreDependencies.has(name)
     )
   );
   const peerDependencies: Record<string, string> = {
-    ...manifest.peerDependencies,
+    ...source.peerDependencies,
   };
   for (const name of ['@heroui/react', '@heroui/styles']) {
     peerDependencies[name] = dependencies[name];
     delete dependencies[name];
   }
-  for (const [name, spec] of Object.entries(dependencies)) {
-    // Resolve Bun catalogs in the workspace. Standalone exports use regular semver.
-    if (
-      spec.startsWith('catalog:') ||
-      name === 'lexical' ||
-      name.startsWith('@lexical/')
-    ) {
-      dependencies[name] = require(name + '/package.json').version;
-    }
+  for (const name of Object.keys(dependencies)) {
+    // Resolve installed exact versions for both workspace catalogs and the
+    // public export, where Copybara rewrites catalog specs to semver ranges.
+    dependencies[name] = require(name + '/package.json').version;
   }
-  const { name, description, version, type, license } = manifest;
-  const entries = Object.entries(manifest.exports).map(([key, entry]) => {
+  const { name, description, version, type, license } = source;
+  const entries = Object.entries(source.exports).map(([key, entry]) => {
     const base = entry.import.replace('./src/', './dist/').slice(0, -3);
     return [key, { types: base + '.d.ts', import: base + '.js' }];
   });
@@ -56,19 +71,52 @@ export function coreManifest(release = false) {
     name,
     description,
     version,
+    keywords: [
+      'block-editor',
+      'heroui',
+      'lexical',
+      'react',
+      'rich-text',
+      'tailwindcss',
+    ],
+    author: 'Tszones',
+    bugs: { url: 'https://github.com/tszones/heroui-editor/issues' },
+    sideEffects: ['*.css'],
     type,
     license,
-    homepage: manifest.homepage,
-    repository: manifest.repository,
+    homepage: source.homepage,
+    repository: source.repository,
     ...(release ? {} : { private: true }),
     main: './dist/index.js',
     types: './dist/index.d.ts',
-    exports: { ...Object.fromEntries(entries), './styles.css': './styles.css' },
+    exports: {
+      ...Object.fromEntries(entries),
+      './styles.css': './styles.css',
+      './package.json': './package.json',
+    },
     files: ['dist', 'src', 'styles.css'],
     ...(release ? { publishConfig: { access: 'public' } } : {}),
     dependencies,
     peerDependencies,
   };
+}
+
+/** tsc leaves CSS imports in place, so the same relative path must exist in dist. */
+function copyStyles(sourceRoot: string, destinationRoot: string) {
+  const visit = (directory: string) => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const source = join(directory, entry.name);
+      if (entry.isDirectory()) {
+        visit(source);
+        continue;
+      }
+      if (!entry.name.endsWith('.css')) continue;
+      const destination = join(destinationRoot, relative(sourceRoot, source));
+      mkdirSync(dirname(destination), { recursive: true });
+      copyFileSync(source, destination);
+    }
+  };
+  visit(sourceRoot);
 }
 
 /** Compile in a fresh directory, separate from both the source and the Vite site. */
@@ -84,6 +132,7 @@ export async function stageCore(options: { publicRelease?: boolean } = {}) {
       '--outDir',
       join(dir, 'dist')
     );
+    copyStyles(join(root, 'src'), join(dir, 'dist'));
     writeFileSync(
       join(dir, 'package.json'),
       JSON.stringify(coreManifest(options.publicRelease), null, 2) + '\n'

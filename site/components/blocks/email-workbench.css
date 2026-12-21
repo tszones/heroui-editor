@@ -1,0 +1,186 @@
+.email-workbench {
+  min-height: 100svh;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.email-workbench-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--separator);
+  background: var(--background);
+}
+
+.email-workbench-start,
+.email-workbench-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.email-workbench-end {
+  margin-inline-start: auto;
+}
+.email-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.email-back:hover {
+  color: var(--foreground);
+}
+.email-editor {
+  width: min(100%, 760px);
+  margin-inline: auto;
+  padding: 20px 16px 48px;
+}
+
+.email-actions,
+.email-envelope,
+.email-purchase,
+.email-sheet,
+.email-sheet-label,
+.email-pro-line {
+  width: min(100%, 600px);
+  margin-inline: auto;
+}
+
+.email-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+button.email-copy-primary {
+  --button-bg: var(--foreground);
+  --button-bg-hover: color-mix(
+    in oklab,
+    var(--foreground) 88%,
+    var(--background)
+  );
+  --button-bg-pressed: color-mix(
+    in oklab,
+    var(--foreground) 78%,
+    var(--background)
+  );
+  --button-fg: var(--background);
+}
+
+.email-variables-trigger {
+  margin-inline-start: auto;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  padding: 6px 8px;
+}
+
+.email-variables-trigger:hover {
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+.email-variables-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 14rem;
+  padding: 12px 14px;
+  color: var(--foreground);
+}
+
+.email-variables-dialog dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.email-variables-dialog div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.email-variables-dialog dt {
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+.email-purchase,
+.email-sheet-label,
+.email-pro-line {
+  color: var(--muted);
+}
+
+.email-purchase {
+  margin-top: 8px;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.email-envelope {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.email-envelope .email-field-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+}
+
+.email-envelope .email-field {
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--radius);
+}
+
+.email-sheet-label,
+.email-pro-line {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.email-sheet-label {
+  margin-top: 18px;
+  margin-bottom: 8px;
+}
+.email-pro-line {
+  margin-top: 18px;
+}
+.email-pro-line a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 40rem) {
+  .email-envelope .email-field-row {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    column-gap: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .email-workbench-bar,
+  .email-editor {
+    padding-inline: 12px;
+  }
+}

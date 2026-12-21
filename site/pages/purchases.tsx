@@ -4,6 +4,7 @@ import { useCallback, useSyncExternalStore } from 'react';
 import { Link, Redirect } from 'wouter';
 import { LoadingButton } from '../components/loading-button.tsx';
 import { LoadingIcon } from '../components/loading-icon.tsx';
+import { ProAccessSection } from '../components/pro-access.tsx';
 import { formatMessage, useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
 import type { Purchase } from '../lib/account-api.ts';
@@ -212,6 +213,7 @@ export function PurchasesPage() {
           {formatMessage(copy.ordersFor, { email: auth.user.email })}
         </p>
       </header>
+      <ProAccessSection userId={auth.user.id} />
       <PurchaseList userId={auth.user.id} />
     </div>
   );

@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import manifest from '../package.json';
 import { agentCommand } from '../scripts/agent.ts';
 import {
   agentFiles,
@@ -128,6 +129,11 @@ test('server card and Worker snapshot describe only the existing public corpus',
     url: siteOrigin() + '/mcp',
   });
   expect(card.authentication.required).toBe(false);
+  expect(card.serverInfo).toEqual({
+    name: 'heroui-editor',
+    version: manifest.version,
+  });
+  expect(manifest.version).toBe('0.1.1');
   expect(card.tools).toEqual(agentToolDefinitions);
   expect(new Map(JSON.parse(files.get(mcpResourcesPath) ?? ''))).toEqual(
     resources

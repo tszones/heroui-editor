@@ -19,7 +19,7 @@ export const agentContent = {
     'The MIT core and [editable toolbar]({origin}{guidePath}) are free. Blocks Pro costs {price} once per developer. Includes 12 months of updates. Keep purchased versions indefinitely. No automatic renewal.',
   indexTitle: 'HeroUI Editor',
   indexIntro:
-    'HeroUI Editor is a React 19 block editor for HeroUI v3, Tailwind v4 and Lexical 0.54. The MIT-licensed core is published on npm as heroui-editor@0.1.0.',
+    'HeroUI Editor is a React 19 block editor for HeroUI v3, Tailwind v4 and Lexical 0.54. The MIT-licensed core is published on npm as heroui-editor.',
   resourceHome: 'Homepage',
   resourceSkill: 'Agent skill',
   resourceFull: 'Full documentation',
@@ -34,8 +34,8 @@ export const agentContent = {
   resourcesHeading: 'Resources',
   zhHeading: '中文文档',
   zhIntro:
-    'HeroUI Editor 是面向 HeroUI v3、Tailwind v4 和 Lexical 0.54 的 React 19 块编辑器。MIT 核心已以 heroui-editor@0.1.0 发布到 npm。',
+    'HeroUI Editor 是面向 HeroUI v3、Tailwind v4 和 Lexical 0.54 的 React 19 块编辑器。MIT 核心已以 heroui-editor 发布到 npm。',
   playgroundTitle: 'Playground',
   playgroundIntro:
-    'Try every public Editor prop in a live document, then copy the matching config JSON or minimal TSX. Install heroui-editor@0.1.0 from npm; read the installation guide before integrating.',
+    'Try every public Editor prop in a live document, then copy the matching config JSON or minimal TSX. Install heroui-editor from npm; read the installation guide before integrating.',
 };

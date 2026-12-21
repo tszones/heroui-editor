@@ -1,7 +1,7 @@
 # heroui-editor
 
-A React block editor for [HeroUI](https://heroui.com). `heroui-editor@0.1.0` is
-published on npm. Copy the editable toolbar and layout from the source registry,
+A React 19 block editor for [HeroUI](https://heroui.com) v3, Tailwind CSS v4 and
+Lexical. `heroui-editor` is published on npm. Copy the editable toolbar and layout from the source registry,
 or use the live Playground to toggle real props and copy the matching config JSON
 or TSX. The core handles document formats, selection, history and keyboard
 shortcuts. Source and issues live at
@@ -56,13 +56,14 @@ checks and the workflow for adding another locale.
 
 ## Installation
 
-Use React 19, Tailwind CSS v4 and HeroUI v3 (`@heroui/react` and `@heroui/styles`).
+Use React 19, React DOM 19, Tailwind CSS v4 and HeroUI v3 (`@heroui/react` and `@heroui/styles`).
+`heroui-editor` is published on npm.
 
 ```bash
 bun add heroui-editor
-# npm install heroui-editor
-# pnpm add heroui-editor
-# yarn add heroui-editor
+npm install heroui-editor
+pnpm add heroui-editor
+yarn add heroui-editor
 ```
 
 See [installation](site/docs/installation.mdx) and [pricing](site/pages/pricing.tsx).
@@ -565,6 +566,6 @@ The built site includes these notices, the MIT/Apache license texts, the Inter a
 Geist Mono font licenses, and Vite’s generated `dependencies.md` under `/licenses/`,
 linked from the landing-page and documentation footers. Build minification retains copyright and modification comments in JS/CSS.
 
-`heroui-editor@0.1.0` is published on npm under the MIT license. The source and issues live at
+`heroui-editor` is published on npm under the MIT license. The source and issues live at
 [tszones/heroui-editor](https://github.com/tszones/heroui-editor). The project is not affiliated with or
 endorsed by HeroUI Inc.

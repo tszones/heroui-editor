@@ -4,7 +4,10 @@ import {
   ListToolsRequestSchema,
   type Tool,
 } from '@modelcontextprotocol/sdk/types.js';
+import manifest from '../../package.json';
 import { callAgentTool } from './agent-tools.ts';
+
+const serverInfo = { name: 'heroui-editor', version: manifest.version };
 
 const locale = { type: 'string', enum: ['en', 'zh-CN'], default: 'en' };
 const id = { type: 'string', pattern: '^[\\w-]+$' };
@@ -68,7 +71,7 @@ export const agentToolDefinitions = [
 
 export function mcpServerCard(origin: string) {
   return {
-    serverInfo: { name: 'heroui-editor', version: '0.1.0' },
+    serverInfo,
     description:
       'Read-only public HeroUI Editor documentation, examples and registry.',
     transport: { type: 'streamable-http', url: origin + '/mcp' },
@@ -79,10 +82,7 @@ export function mcpServerCard(origin: string) {
 }
 
 export function createAgentMcpServer(load: () => Promise<Map<string, string>>) {
-  const server = new Server(
-    { name: 'heroui-editor', version: '0.1.0' },
-    { capabilities: { tools: {} } }
-  );
+  const server = new Server(serverInfo, { capabilities: { tools: {} } });
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
     tools: agentToolDefinitions,
   }));

@@ -45,6 +45,7 @@ export const appOnlyRoutes = [
   '/login',
   '/register',
   '/purchases',
+  '/cli',
   '/admin',
   '/themes',
   '/feedback',

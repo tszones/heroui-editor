@@ -139,6 +139,8 @@ describe('message catalog parity', () => {
     expect(messages['zh-CN'].header.nav).not.toHaveProperty('blocks');
     expect(messages.en.shell).not.toHaveProperty('workflowBlocks');
     expect(messages['zh-CN'].shell).not.toHaveProperty('workflowBlocks');
+    expect(messages.en.shell).not.toHaveProperty('templatesNote');
+    expect(messages['zh-CN'].shell).not.toHaveProperty('templatesNote');
   });
 });
 

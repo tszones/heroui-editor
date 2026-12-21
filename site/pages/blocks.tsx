@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { TemplateIndex } from '../components/blocks/template-index.tsx';
 import { DocsBodyBoundary, DocsLoading } from '../components/docs/loading.tsx';
 import { DocsShell } from '../components/docs-shell.tsx';
+import { LoadingIcon } from '../components/loading-icon.tsx';
 import { localizedBlocks } from '../i18n/localized-catalog.ts';
 import { useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
@@ -12,6 +13,20 @@ const BlockStage = lazy(() =>
     default: module.BlockStage,
   }))
 );
+const EmailWorkbench = lazy(() =>
+  import('../components/blocks/email-workbench.tsx').then((module) => ({
+    default: module.EmailWorkbench,
+  }))
+);
+
+function EmailWorkbenchLoading() {
+  const { t } = useI18n();
+  return (
+    <div className="flex min-h-[50svh] items-center justify-center">
+      <LoadingIcon size="lg" label={t.loading} />
+    </div>
+  );
+}
 
 export function BlocksPage({ slug }: { slug?: string }) {
   const { locale, t } = useI18n();
@@ -38,6 +53,20 @@ export function BlocksPage({ slug }: { slug?: string }) {
   }
   const entry = entries.find((item) => item.id === slug);
   if (!entry) return <NotFoundPage />;
+  if (entry.id === 'email-editor') {
+    return (
+      <>
+        <Seo
+          title={t.templates.pageTitle.replace('{title}', entry.title)}
+          description={entry.description}
+          type="article"
+        />
+        <Suspense fallback={<EmailWorkbenchLoading />}>
+          <EmailWorkbench />
+        </Suspense>
+      </>
+    );
+  }
 
   return (
     <DocsShell

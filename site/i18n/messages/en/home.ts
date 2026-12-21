@@ -10,7 +10,7 @@ export const home = {
     body: 'A React block editor built on Lexical. Write with familiar shortcuts, shape your document, and make the controls your own.',
     primaryCta: 'Read the quick start',
     secondaryCta: 'Browse examples',
-    installNote: 'Published on npm as heroui-editor@0.1.0.',
+    installNote: 'Published on npm as heroui-editor.',
     demoLoading: 'Loading editor demo',
   },
   foundations: {
@@ -62,7 +62,7 @@ export const home = {
   },
   quickStart: {
     title: 'Install it, then make it yours.',
-    body: 'heroui-editor@0.1.0 is on npm. Try a live document, install the package, and edit the toolbar in your project.',
+    body: 'heroui-editor is on npm. Try a live document, install the package, and edit the toolbar in your project.',
     guideLink: 'Read the quick start',
     steps: [
       {
@@ -92,7 +92,7 @@ export const home = {
     coreName: 'Editor core',
     free: 'Free',
     coreBody:
-      'Use the editor, conversions and editable toolbar in commercial apps under MIT. Install heroui-editor@0.1.0 from npm.',
+      'Use the editor, conversions and editable toolbar in commercial apps under MIT. Install heroui-editor from npm.',
     proName: 'Blocks Pro',
     proPrice: '$29',
     proPriceNote: 'one-time payment per developer',
@@ -107,12 +107,12 @@ export const home = {
       {
         question: 'Is HeroUI Editor open source?',
         answer:
-          'The editor is MIT-licensed and published on npm as heroui-editor@0.1.0. Editable toolbar, layout and free template source are in the source registry. The documentation presentation includes Apache-2.0 HeroUI adaptations noted in [the notices](/licenses/NOTICE.txt).',
+          'The editor is MIT-licensed and published on npm as heroui-editor. Editable toolbar, layout and free template source are in the source registry. The documentation presentation includes Apache-2.0 HeroUI adaptations noted in [the notices](/licenses/NOTICE.txt).',
       },
       {
         question: 'How do I install the editor?',
         answer:
-          'Install heroui-editor@0.1.0 with `bun add heroui-editor`, `npm install heroui-editor`, `pnpm add heroui-editor`, or `yarn add heroui-editor`. Styles and the first Editor are in the [installation guide](/docs/installation). Toolbar and layout files are in the [source registry](/docs/source-registry). Saving a document is in the [quick start](/docs/quick-start).',
+          'Install heroui-editor with `bun add heroui-editor`, `npm install heroui-editor`, `pnpm add heroui-editor`, or `yarn add heroui-editor`. Styles and the first Editor are in the [installation guide](/docs/installation). Toolbar and layout files are in the [source registry](/docs/source-registry). Saving a document is in the [quick start](/docs/quick-start).',
       },
       {
         question: 'What stack do I need?',

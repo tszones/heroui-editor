@@ -20,11 +20,14 @@ const tabsSource = readFileSync(
   'utf8'
 );
 
-test('installation guides publish heroui-editor@0.1.0 with four package-manager commands', () => {
+test('installation guides publish heroui-editor with four package-manager commands', () => {
   for (const locale of ['en', 'zh-CN'] as const) {
     const source = readFileSync(sources[locale], 'utf8');
     expect(source).toContain('<PmTabs packageName="heroui-editor" />');
-    expect(source).toContain('heroui-editor@0.1.0');
+    expect(source).toContain(
+      locale === 'en' ? 'published on npm' : '已发布到 npm'
+    );
+    expect(source).not.toMatch(/heroui-editor@\d/);
     expect(source).toContain(locale === 'en' ? 'compiled ESM' : '编译后的 ESM');
     expect(source).toContain('src/');
     expect(source).toContain('ES2023.Intl');

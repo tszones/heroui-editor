@@ -10,7 +10,7 @@ export const home = {
     body: '基于 Lexical 的 React 块编辑器。用熟悉的快捷键书写，组织文档，再把控件改成你的样子。',
     primaryCta: '阅读快速开始',
     secondaryCta: '浏览示例',
-    installNote: '已发布到 npm：heroui-editor@0.1.0。',
+    installNote: '已发布到 npm：heroui-editor。',
     demoLoading: '正在加载编辑器演示',
   },
   foundations: {
@@ -62,7 +62,7 @@ export const home = {
   },
   quickStart: {
     title: '先装上，再改成你的。',
-    body: 'heroui-editor@0.1.0 已在 npm。先试写文档，再安装包，并在项目里改工具栏。',
+    body: 'heroui-editor 已在 npm。先试写文档，再安装包，并在项目里改工具栏。',
     guideLink: '阅读快速开始',
     steps: [
       {
@@ -92,7 +92,7 @@ export const home = {
     coreName: '编辑器核心',
     free: '免费',
     coreBody:
-      '在 MIT 许可下，可在商业应用中使用编辑器、转换功能和可编辑工具栏。从 npm 安装 heroui-editor@0.1.0。',
+      '在 MIT 许可下，可在商业应用中使用编辑器、转换功能和可编辑工具栏。从 npm 安装 heroui-editor。',
     proName: 'Blocks Pro',
     proPrice: '$29',
     proPriceNote: '每位开发者一次性买断',
@@ -106,12 +106,12 @@ export const home = {
       {
         question: 'HeroUI Editor 是开源的吗？',
         answer:
-          '编辑器采用 MIT 许可，已以 heroui-editor@0.1.0 发布到 npm。可编辑工具栏、布局和免费模板源码在源码注册表。文档界面有一部分改编自 Apache-2.0 的 HeroUI 文档，声明见[许可说明](/licenses/NOTICE.txt)。',
+          '编辑器采用 MIT 许可，已以 heroui-editor 发布到 npm。可编辑工具栏、布局和免费模板源码在源码注册表。文档界面有一部分改编自 Apache-2.0 的 HeroUI 文档，声明见[许可说明](/licenses/NOTICE.txt)。',
       },
       {
         question: '如何安装编辑器？',
         answer:
-          '用 `bun add heroui-editor`、`npm install heroui-editor`、`pnpm add heroui-editor` 或 `yarn add heroui-editor` 安装 heroui-editor@0.1.0。样式和第一个 Editor 见[安装说明](/docs/installation)，工具栏和布局在[源码注册表](/docs/source-registry)，保存文档见[快速开始](/docs/quick-start)。',
+          '用 `bun add heroui-editor`、`npm install heroui-editor`、`pnpm add heroui-editor` 或 `yarn add heroui-editor` 安装 heroui-editor。样式和第一个 Editor 见[安装说明](/docs/installation)，工具栏和布局在[源码注册表](/docs/source-registry)，保存文档见[快速开始](/docs/quick-start)。',
       },
       {
         question: '需要什么技术栈？',

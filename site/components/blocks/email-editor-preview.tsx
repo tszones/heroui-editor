@@ -1,20 +1,21 @@
 import { toast } from '@heroui/react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
+import { Link } from 'wouter';
 import type { Locale } from '../../i18n/config.ts';
 import { useI18n } from '../../i18n/provider.tsx';
 import {
   type EmailExportInput,
   exportEmailDocument,
 } from '../../lib/email-api.ts';
-import { previewEmailDocument } from '../../lib/email-document.ts';
 import {
   EmailBodyEditor,
   type EmailCopy,
   type EmailCopyKind,
   EmailExportActions,
   EmailMetaFields,
-  EmailPreviewPanel,
 } from './email-editor-panels.tsx';
+import './email-sheet.css';
+import './email-workbench.css';
 
 async function writeClipboard(
   kind: EmailCopyKind,
@@ -87,17 +88,19 @@ export function EmailEditorPreview() {
   const [subject, setSubject] = useState(copy.seed.subject);
   const [preheader, setPreheader] = useState(copy.seed.preheader);
   const [markdown, setMarkdown] = useState(copy.seed.markdown);
-  const preview = useMemo(
-    () => previewEmailDocument({ subject, preheader, markdown }),
-    [subject, preheader, markdown]
-  );
   const { pending, purchaseRequired, copyDocument } = useEmailExport(
     locale,
     { subject, preheader, markdown },
     copy
   );
   return (
-    <div className="space-y-5">
+    <div className="email-editor" data-email-editor="">
+      <EmailExportActions
+        pending={pending}
+        purchaseRequired={purchaseRequired}
+        copy={copy}
+        onCopy={(kind) => void copyDocument(kind)}
+      />
       <EmailMetaFields
         subject={subject}
         preheader={preheader}
@@ -105,24 +108,18 @@ export function EmailEditorPreview() {
         onPreheader={setPreheader}
         copy={copy}
       />
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="min-w-0 space-y-2">
-          <EmailBodyEditor
-            seed={copy.seed.markdown}
-            locale={locale}
-            copy={copy}
-            onMarkdownChange={setMarkdown}
-          />
-          <p className="text-xs leading-5 text-muted">{copy.variablesLabel}</p>
-        </div>
-        <EmailPreviewPanel preview={preview} copy={copy} />
+      <p className="email-sheet-label">{copy.previewCaption}</p>
+      <div className="email-sheet" data-email-preview="" data-email-sheet="">
+        <EmailBodyEditor
+          seed={copy.seed.markdown}
+          locale={locale}
+          copy={copy}
+          onMarkdownChange={setMarkdown}
+        />
       </div>
-      <EmailExportActions
-        pending={pending}
-        purchaseRequired={purchaseRequired}
-        copy={copy}
-        onCopy={(kind) => void copyDocument(kind)}
-      />
+      <p className="email-pro-line">
+        <Link href="/pricing">{copy.proHint}</Link>
+      </p>
     </div>
   );
 }
