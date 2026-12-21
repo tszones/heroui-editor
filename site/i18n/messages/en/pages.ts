@@ -54,7 +54,7 @@ export const pages = {
     core: {
       name: 'Editor core',
       price: 'Free',
-      body: 'Use the editor, conversions and editable toolbar in commercial apps under MIT. The npm package is not published yet; the core is still in private development.',
+      body: 'Use the editor, conversions and editable toolbar in commercial apps under MIT. Install heroui-editor@0.1.0 from npm.',
       cta: 'Explore the free source',
     },
     pro: {

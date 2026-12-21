@@ -41,8 +41,9 @@ test('Core stays free and Blocks Pro costs $29 once per developer', () => {
   const [core, pro] = html.split('Blocks Pro</h2>');
   expect(core).toContain('Free');
   expect(core).toContain('href="/docs/source-registry"');
-  expect(core).toContain('The npm package is not published yet');
-  expect(core).not.toContain('published on npm');
+  expect(core).toContain('Install heroui-editor@0.1.0 from npm');
+  expect(core).not.toContain('not published');
+  expect(core).not.toContain('private development');
   expect(html).not.toContain('bun add heroui-editor');
   expect(pro).toContain('12 months of updates');
   expect(pro.match(/\$\d+/g)).toEqual(['$29']);
@@ -80,6 +81,9 @@ test('Chinese pricing uses localized purchase copy without preview-only claims',
   expect(zh.split(messages['zh-CN'].pricing.pro.body)).toHaveLength(2);
   expect(zh).not.toContain('完整效果示例');
   expect(zh).toContain('每位开发者一次性买断');
+  expect(zh).toContain('从 npm 安装 heroui-editor@0.1.0');
+  expect(zh).not.toContain('尚未发布');
+  expect(zh).not.toContain('私有开发');
   expect(zh).toContain('href="/zh-CN/blocks/flashcards"');
   expect(zh).toContain('试用 Pro 预览');
   expect(zh).not.toContain('尚未开放售卖');

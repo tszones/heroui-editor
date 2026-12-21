@@ -49,8 +49,11 @@ describe('Static documentation', () => {
       /<(Callout|AgentPrompts|PmTabs|Preview|BlockGallery|DocumentExample|RegistryDemo)\b/
     );
     expect(full).toContain('```tsx');
-    expect(full).not.toContain('bun add heroui-editor');
-    expect(full).toMatch(/not published/i);
+    expect(full).toContain('bun add heroui-editor');
+    expect(full).toContain('heroui-editor@0.1.0');
+    expect(full).not.toMatch(/not published/i);
+    expect(full).not.toMatch(/尚未发布/);
+    expect(full).not.toMatch(/private development/i);
     expect(files.has('/playground.md')).toBe(true);
     expect(files.has('/zh-CN/playground.md')).toBe(true);
     expect(full).not.toContain('pack:core');
@@ -316,11 +319,14 @@ test('llms-full identifies every resource without dropping markdown URLs', () =>
   const intro = files.get('/docs/introduction.md') ?? '';
   const zhIntro = files.get('/zh-CN/docs/introduction.md') ?? '';
   expect(intro).not.toMatch(/anyone without a token/i);
-  expect(intro).toMatch(/not published yet/i);
+  expect(intro).toMatch(/heroui-editor@0\.1\.0/);
+  expect(intro).not.toMatch(/not published/i);
   expect(intro).toContain(`${origin}/docs/comments.md`);
   expect(intro).toContain(`${origin}/docs/roadmap.md`);
   expect(zhIntro).not.toContain('任何人都可以直接安装');
-  expect(zhIntro).toContain('尚未发布');
+  expect(zhIntro).toContain('heroui-editor@0.1.0');
+  expect(zhIntro).toContain('已发布');
+  expect(zhIntro).not.toContain('尚未发布');
   expect(zhIntro).toContain(`${origin}/zh-CN/docs/comments.md`);
   expect(zhIntro).toContain(`${origin}/zh-CN/docs/roadmap.md`);
 });
@@ -336,8 +342,10 @@ describe('Agent entry points', () => {
     expect(entry.type).toBe('skill-md');
     expect(skill).toContain('name: heroui-editor');
     expect(skill).toContain('description: ' + entry.description);
-    expect(skill).not.toContain('bun add heroui-editor');
-    expect(skill).toMatch(/not published yet/i);
+    expect(skill).toContain('bun add heroui-editor');
+    expect(skill).toContain('heroui-editor@0.1.0');
+    expect(skill).not.toMatch(/not published/i);
+    expect(skill).not.toMatch(/do not claim it can be installed from npm/i);
     expect(skill).not.toContain('pack:core');
     expect(entry.digest).toEqual(
       'sha256:' + createHash('sha256').update(skill).digest('hex')

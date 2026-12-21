@@ -117,11 +117,11 @@ async function verifyCopiesAndShare(page, context) {
     !/(?:bun|npm|pnpm|yarn) (?:add|install)/.test(code),
     'no install command'
   );
+  const npmNote = await page.locator('.playground-npm-note').innerText();
+  assert(npmNote.includes('heroui-editor@0.1.0'), 'npm status notice present');
   assert(
-    (await page.locator('.playground-npm-note').innerText()).includes(
-      'not published'
-    ),
-    'npm status notice present'
+    !npmNote.toLowerCase().includes('not published'),
+    'npm notice is published'
   );
   await page.getByRole('button', { name: 'Copy share URL' }).click();
   await page.waitForTimeout(120);

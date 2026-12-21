@@ -10,7 +10,7 @@ export const home = {
     body: '基于 Lexical 的 React 块编辑器。用熟悉的快捷键书写，组织文档，再把控件改成你的样子。',
     primaryCta: '阅读快速开始',
     secondaryCta: '浏览示例',
-    installNote: '开发中。可在此试用，npm 包尚未发布。',
+    installNote: '已发布到 npm：heroui-editor@0.1.0。',
     demoLoading: '正在加载编辑器演示',
   },
   foundations: {
@@ -61,8 +61,8 @@ export const home = {
     ],
   },
   quickStart: {
-    title: '先体验，再决定如何集成。',
-    body: '核心包仍在私有开发中，尚未发布到 npm。目前可操作实时演示，并查看已提供的示例源码。',
+    title: '先装上，再改成你的。',
+    body: 'heroui-editor@0.1.0 已在 npm。先试写文档，再安装包，并在项目里改工具栏。',
     guideLink: '阅读快速开始',
     steps: [
       {
@@ -70,12 +70,12 @@ export const home = {
         body: '打开模板或实时示例，在浏览器中试用格式、Markdown、表格与导出。',
       },
       {
-        title: '2. 查看示例源码',
-        body: '在源码注册表中阅读布局与工具栏文件。要在自己的应用中运行，仍需取得尚未发布的核心包。',
+        title: '2. 安装包',
+        body: '用 bun、npm、pnpm 或 yarn 安装 heroui-editor。样式和第一个 Editor 见安装说明。',
       },
       {
-        title: '3. 了解开发进展',
-        body: '在选用前查看路线图，核对当前能力和计划中的工作。',
+        title: '3. 改工具栏',
+        body: '在源码注册表里看布局和工具栏文件。升级包不会覆盖你仓库里的这些文件。',
       },
     ],
   },
@@ -92,7 +92,7 @@ export const home = {
     coreName: '编辑器核心',
     free: '免费',
     coreBody:
-      '在 MIT 许可下，可在商业应用中使用编辑器、转换功能和可编辑工具栏。npm 包尚未发布。',
+      '在 MIT 许可下，可在商业应用中使用编辑器、转换功能和可编辑工具栏。从 npm 安装 heroui-editor@0.1.0。',
     proName: 'Blocks Pro',
     proPrice: '$29',
     proPriceNote: '每位开发者一次性买断',
@@ -106,12 +106,12 @@ export const home = {
       {
         question: 'HeroUI Editor 是开源的吗？',
         answer:
-          '编辑器代码采用 MIT 许可，但仓库和 npm 包目前仍为私有开发状态，尚未公开发布。可编辑工具栏、布局和免费模板源码都可以通过源码注册表获取。文档界面的部分改编自 Apache-2.0 许可的 HeroUI 文档，声明见[许可说明](/licenses/NOTICE.txt)。',
+          '编辑器采用 MIT 许可，已以 heroui-editor@0.1.0 发布到 npm。可编辑工具栏、布局和免费模板源码在源码注册表。文档界面有一部分改编自 Apache-2.0 的 HeroUI 文档，声明见[许可说明](/licenses/NOTICE.txt)。',
       },
       {
         question: '如何安装编辑器？',
         answer:
-          'npm 包尚未发布，目前不能从公共包仓库安装。可先操作[实时示例](/examples)并查看[源码注册表](/docs/source-registry)；在其他应用运行这些文件仍需取得核心包。[快速开始](/docs/quick-start)展示了集成方式。',
+          '用 `bun add heroui-editor`、`npm install heroui-editor`、`pnpm add heroui-editor` 或 `yarn add heroui-editor` 安装 heroui-editor@0.1.0。样式和第一个 Editor 见[安装说明](/docs/installation)，工具栏和布局在[源码注册表](/docs/source-registry)，保存文档见[快速开始](/docs/quick-start)。',
       },
       {
         question: '需要什么技术栈？',

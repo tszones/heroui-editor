@@ -10,8 +10,7 @@ export const home = {
     body: 'A React block editor built on Lexical. Write with familiar shortcuts, shape your document, and make the controls your own.',
     primaryCta: 'Read the quick start',
     secondaryCta: 'Browse examples',
-    installNote:
-      'In development. Try it here; the npm package is not published yet.',
+    installNote: 'Published on npm as heroui-editor@0.1.0.',
     demoLoading: 'Loading editor demo',
   },
   foundations: {
@@ -62,8 +61,8 @@ export const home = {
     ],
   },
   quickStart: {
-    title: 'Explore it before you integrate.',
-    body: 'The package is still in private development. Use the live demos and inspect the available example source while npm publication is pending.',
+    title: 'Install it, then make it yours.',
+    body: 'heroui-editor@0.1.0 is on npm. Try a live document, install the package, and edit the toolbar in your project.',
     guideLink: 'Read the quick start',
     steps: [
       {
@@ -71,12 +70,12 @@ export const home = {
         body: 'Open a template or a live example and test formatting, Markdown, tables and export in your browser.',
       },
       {
-        title: '2. Inspect the source',
-        body: 'Read the layout and toolbar files in the source registry. Core integration still requires access to the unpublished package.',
+        title: '2. Install the package',
+        body: 'Add heroui-editor with bun, npm, pnpm, or yarn. The installation guide covers styles and the first Editor.',
       },
       {
-        title: '3. Follow development',
-        body: 'Check the roadmap for current capabilities and planned work before choosing it for your app.',
+        title: '3. Edit the toolbar',
+        body: 'Read the layout and toolbar files in the source registry. Package updates leave those files in your repo.',
       },
     ],
   },
@@ -93,7 +92,7 @@ export const home = {
     coreName: 'Editor core',
     free: 'Free',
     coreBody:
-      'Use the editor, conversions and editable toolbar in commercial apps under MIT. The package is not yet published on npm.',
+      'Use the editor, conversions and editable toolbar in commercial apps under MIT. Install heroui-editor@0.1.0 from npm.',
     proName: 'Blocks Pro',
     proPrice: '$29',
     proPriceNote: 'one-time payment per developer',
@@ -108,12 +107,12 @@ export const home = {
       {
         question: 'Is HeroUI Editor open source?',
         answer:
-          'The editor code is MIT-licensed, but the repository and npm package are currently private and unpublished. The editable toolbar, layout and free template source are available through the source registry. The documentation presentation includes Apache-2.0 HeroUI adaptations noted in [the notices](/licenses/NOTICE.txt).',
+          'The editor is MIT-licensed and published on npm as heroui-editor@0.1.0. Editable toolbar, layout and free template source are in the source registry. The documentation presentation includes Apache-2.0 HeroUI adaptations noted in [the notices](/licenses/NOTICE.txt).',
       },
       {
         question: 'How do I install the editor?',
         answer:
-          'The npm package is not published yet, so there is no public package installation today. Try the [live examples](/examples) and inspect the [source registry](/docs/source-registry); running those files in another app requires access to the core package. The [quick start](/docs/quick-start) documents its integration shape.',
+          'Install heroui-editor@0.1.0 with `bun add heroui-editor`, `npm install heroui-editor`, `pnpm add heroui-editor`, or `yarn add heroui-editor`. Styles and the first Editor are in the [installation guide](/docs/installation). Toolbar and layout files are in the [source registry](/docs/source-registry). Saving a document is in the [quick start](/docs/quick-start).',
       },
       {
         question: 'What stack do I need?',

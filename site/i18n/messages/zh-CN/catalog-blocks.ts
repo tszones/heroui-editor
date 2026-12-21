@@ -47,11 +47,11 @@ export const registryMeta = {
 export const agentPromptsMeta = {
   setup: {
     title: '添加编辑器',
-    text: '先阅读 heroui-editor 技能或安装状态说明。检查当前项目是否使用 React 19、HeroUI v3、Tailwind v4 和 Lexical 0.54。npm 包尚未发布；通过 Playground 和源码注册表查看 API，仅在宿主项目已提供该包时运行包命令。阅读安装和快速开始指南，使用现有设计 token 添加可访问的编辑器，并验证键盘编辑和深色模式。',
+    text: '先看 heroui-editor 技能或安装说明。检查项目是否已有 React 19、HeroUI v3、Tailwind v4 和 Lexical 0.54。heroui-editor@0.1.0 已发布到 npm；只有宿主 manifest 里还没有它时，才用宿主的包管理器安装。阅读安装和快速开始，用现有设计 token 加上可访问的编辑器，并验证键盘编辑和深色模式。',
   },
   toolbar: {
     title: '自定义工具栏',
-    text: '阅读源码注册表指南并检查本地的 format-toolbar.tsx。npm 包尚未发布；仅在宿主项目已提供核心包时使用 basic-editor 和 format-toolbar 注册表项。只保留加粗、斜体、撤销和重做。保留翻译后的标签和选中状态，避免覆盖本地修改。验证选区格式化、撤销、重做和只读模式。',
+    text: '阅读源码注册表，并检查本地的 format-toolbar.tsx。宿主 manifest 里还没有 heroui-editor 时，先安装 heroui-editor@0.1.0，再用 basic-editor 和 format-toolbar。只保留加粗、斜体、撤销和重做。保留翻译后的标签和选中状态，不要覆盖本地修改。验证选区格式化、撤销、重做和只读模式。',
   },
   persist: {
     title: '保存与恢复文档',
@@ -59,7 +59,7 @@ export const agentPromptsMeta = {
   },
   sheet: {
     title: '在侧边面板中编辑',
-    text: '先阅读 heroui-editor 技能或安装状态说明。npm 包尚未发布；仅在宿主项目已提供核心包时适配此示例。阅读 sheet-editor 示例源码 https://heroui-editor.tszones.com/examples/sheet-editor.md。把免费示例适配到当前应用。让草稿与已保存文档分离。验证点击保存只提交一次、按 Escape 和取消会丢弃修改，并且焦点回到触发按钮。在手机宽度下测试并报告修改的文件。',
+    text: '先看 heroui-editor 技能或安装说明。宿主项目还没有 heroui-editor 时，安装 heroui-editor@0.1.0。阅读 sheet-editor 示例源码 https://heroui-editor.tszones.com/examples/sheet-editor.md。把免费示例适配到当前应用，草稿和已保存文档分开。验证保存只提交一次，Escape 和取消会丢弃修改，焦点回到触发按钮。在手机宽度下测试，并报告改过的文件。',
   },
 };
 

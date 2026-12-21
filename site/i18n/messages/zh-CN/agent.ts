@@ -19,7 +19,7 @@ export const agentContent = {
     'MIT 许可的核心包和[可编辑工具栏]({origin}{guidePath})可免费使用。Blocks Pro 价格为每位开发者 {price}，一次性买断，包含 12 个月更新，已购买的版本可永久保留，不会自动续费。',
   indexTitle: 'HeroUI Editor',
   indexIntro:
-    'HeroUI Editor 是一个面向 HeroUI v3、Tailwind v4 和 Lexical 0.54 的 React 19 块编辑器。MIT 许可的核心包仍在私有开发中，heroui-editor npm 包尚未发布。',
+    'HeroUI Editor 是面向 HeroUI v3、Tailwind v4 和 Lexical 0.54 的 React 19 块编辑器。MIT 核心已以 heroui-editor@0.1.0 发布到 npm。',
   resourceHome: '首页',
   resourceSkill: 'Agent 技能',
   resourceFull: '完整文档',
@@ -34,8 +34,8 @@ export const agentContent = {
   resourcesHeading: '资源',
   zhHeading: '中文文档',
   zhIntro:
-    'HeroUI Editor 是一个面向 HeroUI v3、Tailwind v4 和 Lexical 0.54 的 React 19 块编辑器。MIT 许可的核心包仍在私有开发中，heroui-editor npm 包尚未发布。',
+    'HeroUI Editor 是面向 HeroUI v3、Tailwind v4 和 Lexical 0.54 的 React 19 块编辑器。MIT 核心已以 heroui-editor@0.1.0 发布到 npm。',
   playgroundTitle: 'Playground',
   playgroundIntro:
-    '在实时文档中试用所有公开的 Editor 属性，再复制对应的配置 JSON 或最小 TSX。npm 包尚未发布，集成前请先查看安装状态。',
+    '在实时文档里试用公开的 Editor 属性，再复制对应的配置 JSON 或最小 TSX。从 npm 安装 heroui-editor@0.1.0，集成前先看安装说明。',
 };

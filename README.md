@@ -1,10 +1,10 @@
 # heroui-editor
 
-A React block editor for [HeroUI](https://heroui.com). The `heroui-editor` npm
-package is not published yet; the core is in private development. Copy the
-editable toolbar and layout from the source registry, or use the live Playground
-to toggle real props and copy the matching config JSON or TSX. The core handles document formats, selection,
-history and keyboard shortcuts. Source and issues live at
+A React block editor for [HeroUI](https://heroui.com). `heroui-editor@0.1.0` is
+published on npm. Copy the editable toolbar and layout from the source registry,
+or use the live Playground to toggle real props and copy the matching config JSON
+or TSX. The core handles document formats, selection, history and keyboard
+shortcuts. Source and issues live at
 [tszones/heroui-editor](https://github.com/tszones/heroui-editor).
 
 The site ships MIT source for the basic editor, toolbar and free templates
@@ -57,12 +57,18 @@ checks and the workflow for adding another locale.
 ## Installation
 
 Use React 19, Tailwind CSS v4 and HeroUI v3 (`@heroui/react` and `@heroui/styles`).
-The `heroui-editor` npm package is **not published yet**, so there is no public
-package installation command today. See [installation status](site/docs/installation.mdx)
-and [pricing](site/pages/pricing.tsx) for the current state. The planned package
-contains compiled ESM, TypeScript declarations, its MIT-licensed `src/` source and
-a Tailwind entry. For local development, run `bun install` and `bun run dev` from
-this directory to start the docs site.
+
+```bash
+bun add heroui-editor
+# npm install heroui-editor
+# pnpm add heroui-editor
+# yarn add heroui-editor
+```
+
+See [installation](site/docs/installation.mdx) and [pricing](site/pages/pricing.tsx).
+The package contains compiled ESM, TypeScript declarations, its MIT-licensed `src/`
+source and a Tailwind entry. For local development of this repository, run
+`bun install` and `bun run dev` from this directory to start the docs site.
 
 Load these imports in order. The last one scans the compiled editor classes.
 
@@ -559,6 +565,6 @@ The built site includes these notices, the MIT/Apache license texts, the Inter a
 Geist Mono font licenses, and Vite’s generated `dependencies.md` under `/licenses/`,
 linked from the landing-page and documentation footers. Build minification retains copyright and modification comments in JS/CSS.
 
-The `heroui-editor` npm package is not published yet. The source and issues live at
+`heroui-editor@0.1.0` is published on npm under the MIT license. The source and issues live at
 [tszones/heroui-editor](https://github.com/tszones/heroui-editor). The project is not affiliated with or
 endorsed by HeroUI Inc.

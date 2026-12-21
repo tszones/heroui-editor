@@ -134,7 +134,7 @@ export const playground = {
     'Toolbar buttons are editable source files. [Open the source registry](/docs/source-registry), copy the files into your project, and pass `toolbar={<FormatToolbar />}` for custom buttons. Config JSON cannot express component source.',
   exportTitle: 'Copy configuration and code',
   npmNotice:
-    '`heroui-editor` is not published on npm yet. [Installation status](/docs/installation) explains how to get the source; this snippet uses only the public Editor API and real props.',
+    '`heroui-editor@0.1.0` is published on npm. [Installation](/docs/installation) covers the package and styles. This snippet uses only the public Editor API and real props.',
   configLabel: 'Config JSON',
   codeLabel: 'JSX / TSX',
   copyShareUrl: 'Copy share URL',

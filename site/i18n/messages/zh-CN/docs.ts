@@ -82,7 +82,7 @@ export const docs = {
     viewCodeLabel: '查看代码：{label}',
     sourceDialog: '{label} 源码',
     sourceNote:
-      '这个文件导入了尚未发布到 npm 的 heroui-editor 包。添加到应用前请先[阅读安装状态](/docs/installation)。',
+      '这个文件导入 `heroui-editor`（npm 上的 heroui-editor@0.1.0）。添加到应用前请先[阅读安装说明](/docs/installation)。',
     readInstallation: '阅读安装说明',
     editorLabel: '{label}示例',
     resetExample: '重置示例：{label}',
