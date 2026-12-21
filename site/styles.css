@@ -7,9 +7,16 @@
 @import "./defaults.css";
 @import "@heroui/styles";
 @import "@heroui-pro/react/css";
+/* Default Inter import is the wght axis, normal only. Italic is a separate
+ * variable face (weights 100–900); without it, font-style:italic cannot slant.
+ * Geist Mono ships static faces, so code comments need the 400/500 italic
+ * files that match the normal weights already loaded. */
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/inter/wght-italic.css";
 @import "@fontsource/geist-mono/400.css";
+@import "@fontsource/geist-mono/400-italic.css";
 @import "@fontsource/geist-mono/500.css";
+@import "@fontsource/geist-mono/500-italic.css";
 @import "./docs-theme.css";
 @import "./docs.css";
 @import "./docs-controls.css";
@@ -50,7 +57,10 @@
 
 @layer base {
   :root {
-    font-synthesis: none;
+    /* Real italic faces cover Inter and Geist Mono 400/500. Style synthesis
+     * only fills glyphs those faces omit (CJK and other fallbacks). Weight
+     * synthesis stays off so body text keeps the variable font's real weights. */
+    font-synthesis: style;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

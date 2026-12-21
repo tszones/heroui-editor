@@ -32,7 +32,7 @@ export function codeDiagramDocument() {
     .append(
       $createCodeNode('typescript').append(
         $createTextNode(
-          'function greet(name: string) {\n  const message = "Hello, " + name;\n  return message;\n}'
+          'function greet(name: string) {\n  // Greet the caller by name.\n  const message = "Hello, " + name;\n  return message;\n}'
         )
       ),
       $createCodeNode('mermaid').append(

@@ -8,7 +8,7 @@ function $seed() {
     .append(
       $createCodeNode('typescript').append(
         $createTextNode(
-          'function greet(name: string) {\n  const message = "Hello, " + name;\n\n  return message;\n}'
+          'function greet(name: string) {\n  // Greet the caller by name.\n  const message = "Hello, " + name;\n\n  return message;\n}'
         )
       )
     );
