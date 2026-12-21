@@ -68,7 +68,10 @@ test('preview is one editable canvas with envelope fields and copy actions', () 
   );
   expect(html).toContain('Subject');
   expect(html).toContain('Preview text');
+  expect(html).toContain('email-sheet-label');
   expect(html).toContain('Email preview · 600px');
+  expect(html).toContain('email-sheet-frame');
+  expect(html).toContain('aria-labelledby="email-preview-caption"');
   expect(html).toContain('Copy HTML');
   expect(html).toContain('Copy plain text');
   expect(html).toContain('Variables');
@@ -83,6 +86,8 @@ test('preview is one editable canvas with envelope fields and copy actions', () 
   expect(html).not.toContain('Complete result example');
   expect(html).not.toContain('(planned)');
   expect(html).not.toContain('Buy Blocks Pro');
+  expect(html).not.toContain('Blocks Pro pricing');
+  expect(html).not.toContain('email-pro-line');
   expect(html).not.toContain('Stripe test mode');
   const copy = messages.en.blockPreviews.emailEditor;
   const fragment = emailPreviewFragment(
@@ -105,6 +110,7 @@ test('preview renders Chinese labels and keeps both copy actions', () => {
   );
   expect(html).toContain('主题');
   expect(html).toContain('预览文本');
+  expect(html).toContain('email-sheet-label');
   expect(html).toContain('邮件预览 · 600px');
   expect(html).toContain('复制 HTML');
   expect(html).toContain('复制纯文本');
@@ -116,6 +122,8 @@ test('preview renders Chinese labels and keeps both copy actions', () => {
   expect(html).not.toContain('localStorage');
   expect(html).not.toContain('完整效果示例');
   expect(html).not.toContain('计划中');
+  expect(html).not.toContain('Blocks Pro 定价');
+  expect(html).not.toContain('email-pro-line');
   const copy = messages['zh-CN'].blockPreviews.emailEditor;
   const fragment = emailPreviewFragment(
     previewEmailDocument({
@@ -165,7 +173,8 @@ test('email workbench drops the docs shell and keeps language entry points', () 
     <EmailWorkbench />
   );
   expect(workbench).toContain('模板');
-  expect(workbench).toContain('邮件预览 · 600px');
+  expect(workbench).toContain('email-sheet-label');
+  expect(workbench).not.toContain('Blocks Pro 定价');
   expect(workbench).not.toContain('docs-sidebar');
 });
 

@@ -1,6 +1,5 @@
 import { toast } from '@heroui/react';
 import { useState } from 'react';
-import { Link } from 'wouter';
 import type { Locale } from '../../i18n/config.ts';
 import { useI18n } from '../../i18n/provider.tsx';
 import {
@@ -108,18 +107,24 @@ export function EmailEditorPreview() {
         onPreheader={setPreheader}
         copy={copy}
       />
-      <p className="email-sheet-label">{copy.previewCaption}</p>
-      <div className="email-sheet" data-email-preview="" data-email-sheet="">
-        <EmailBodyEditor
-          seed={copy.seed.markdown}
-          locale={locale}
-          copy={copy}
-          onMarkdownChange={setMarkdown}
-        />
-      </div>
-      <p className="email-pro-line">
-        <Link href="/pricing">{copy.proHint}</Link>
+      <p id="email-preview-caption" className="email-sheet-label">
+        {copy.previewCaption}
       </p>
+      <div className="email-sheet-frame" data-email-sheet-frame="">
+        <fieldset
+          className="email-sheet"
+          aria-labelledby="email-preview-caption"
+          data-email-preview=""
+          data-email-sheet=""
+        >
+          <EmailBodyEditor
+            seed={copy.seed.markdown}
+            locale={locale}
+            copy={copy}
+            onMarkdownChange={setMarkdown}
+          />
+        </fieldset>
+      </div>
     </div>
   );
 }

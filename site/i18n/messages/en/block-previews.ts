@@ -50,7 +50,6 @@ export const blockPreviews = {
     purchaseRequired: 'Blocks Pro is required to export this email.',
     variablesAction: 'Variables',
     variablesTitle: 'Example values',
-    proHint: 'Blocks Pro pricing',
     seed: {
       subject: '{{name}}, edit {{product}} email',
       preheader: 'Preview and export email HTML.',

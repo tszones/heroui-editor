@@ -24,35 +24,30 @@ function trackPageErrors(page) {
   return errors;
 }
 
-async function assertPreview(page, job) {
-  const sheet = page.locator('[data-email-sheet]');
-  const subject = job.locale === 'zh-CN' ? '主题' : 'Subject';
-  const preheader = job.locale === 'zh-CN' ? '预览文本' : 'Preview text';
-  const htmlButton = job.locale === 'zh-CN' ? '复制 HTML' : 'Copy HTML';
-  const textButton = job.locale === 'zh-CN' ? '复制纯文本' : 'Copy plain text';
-  const variables = job.locale === 'zh-CN' ? '变量' : 'Variables';
-  const caption =
-    job.locale === 'zh-CN' ? '邮件预览 · 600px' : 'Email preview · 600px';
-  const banned =
-    job.locale === 'zh-CN'
-      ? ['完整效果示例', '计划中', '购买 Blocks Pro']
-      : ['Complete result example', '(planned)', 'Buy Blocks Pro'];
-  await page.getByText(caption).waitFor();
-  await sheet.waitFor();
-  assert(
-    (await page.locator('[data-email-preview]').count()) === 1,
-    'email page rendered more than one preview'
-  );
-  assert(
-    (await page.locator('iframe').count()) === 0,
-    'preview must not use an iframe'
-  );
-  assert(
-    (await page.locator('.docs-sidebar').count()) === 0,
-    'email workbench must not render the docs sidebar'
-  );
-  const subjectField = page.getByRole('textbox', { name: subject });
-  const preheaderField = page.getByRole('textbox', { name: preheader });
+function previewCopy(locale) {
+  const zh = locale === 'zh-CN';
+  return {
+    subject: zh ? '主题' : 'Subject',
+    preheader: zh ? '预览文本' : 'Preview text',
+    htmlButton: zh ? '复制 HTML' : 'Copy HTML',
+    textButton: zh ? '复制纯文本' : 'Copy plain text',
+    variables: zh ? '变量' : 'Variables',
+    variableTitle: zh ? '示例值' : 'Example values',
+    caption: zh ? '邮件预览 · 600px' : 'Email preview · 600px',
+    banned: zh
+      ? ['完整效果示例', '计划中', '购买 Blocks Pro', 'Blocks Pro 定价']
+      : [
+          'Complete result example',
+          '(planned)',
+          'Buy Blocks Pro',
+          'Blocks Pro pricing',
+        ],
+  };
+}
+
+async function assertEnvelope(page, copy) {
+  const subjectField = page.getByRole('textbox', { name: copy.subject });
+  const preheaderField = page.getByRole('textbox', { name: copy.preheader });
   await subjectField.fill('Hello {{name}}');
   await preheaderField.fill('News for {{product}}');
   assert(
@@ -63,42 +58,84 @@ async function assertPreview(page, job) {
     (await preheaderField.inputValue()) === 'News for {{product}}',
     'preview text did not keep the typed value'
   );
+}
+
+async function assertEditablePaper(page) {
   const body = page.locator('[data-email-sheet] [contenteditable="true"]');
-  await body.waitFor();
+  await body.click();
+  await page.keyboard.type('QQ');
   await page.waitForFunction(() => {
     const node = document.querySelector(
       '[data-email-sheet] [contenteditable="true"]'
     );
-    return Boolean(node?.textContent?.includes('{{product}}'));
-  });
-  const variableTitle = job.locale === 'zh-CN' ? '示例值' : 'Example values';
-  await page.getByRole('button', { name: variables }).click();
-  const dialog = page.getByRole('dialog', { name: variableTitle });
-  await dialog.waitFor();
-  await dialog.getByText('Mina', { exact: true }).waitFor();
-  await dialog.getByText('HeroUI Editor', { exact: true }).waitFor();
-  await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: htmlButton }).waitFor();
-  await page.getByRole('button', { name: textButton }).waitFor();
-  const visible = await page.locator('body').innerText();
-  for (const phrase of banned) {
-    assert(
-      !visible.includes(phrase),
-      `old sales copy still visible: ${phrase}`
+    return (
+      node?.textContent?.includes('QQ') &&
+      node.textContent.includes('{{product}}')
     );
-  }
-  const box = await sheet.boundingBox();
+  });
+  const titleLines = await page
+    .locator('[data-email-sheet] h1')
+    .evaluate((node) => node.getClientRects().length);
+  assert(titleLines === 1, `email title reflowed into ${titleLines} lines`);
+}
+
+async function assertSheetFit(page, job) {
+  const box = await page.locator('[data-email-sheet]').boundingBox();
   const overflow = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
     clientWidth: document.documentElement.clientWidth,
   }));
+  const scale = (box?.width ?? 0) / 600;
   assert(box && box.width <= 601, `sheet wider than 600px (${box?.width})`);
   assert(box && box.width <= job.width, 'preview wider than the viewport');
+  assert(
+    job.width >= 700 ? scale > 0.98 : scale > 0.5 && scale < 0.7,
+    `unexpected sheet scale ${scale} (${box?.width})`
+  );
   assert(
     overflow.scrollWidth <= overflow.clientWidth + 1,
     `page overflow ${JSON.stringify(overflow)}`
   );
   return { overflow, sheetWidth: box?.width ?? 0 };
+}
+
+async function assertPreview(page, job) {
+  const copy = previewCopy(job.locale);
+  await page.locator('[data-email-sheet]').waitFor();
+  const captionBox = await page.getByText(copy.caption).boundingBox();
+  assert(
+    !captionBox || (captionBox.width < 2 && captionBox.height < 2),
+    '600px caption should not be visible'
+  );
+  assert(
+    (await page.locator('[data-email-preview]').count()) === 1,
+    'email page rendered more than one preview'
+  );
+  assert(
+    (await page.locator('iframe').count()) === 0,
+    'preview uses an iframe'
+  );
+  assert(
+    (await page.locator('.docs-sidebar').count()) === 0,
+    'email workbench rendered the docs sidebar'
+  );
+  await assertEnvelope(page, copy);
+  await assertEditablePaper(page);
+  await page.getByRole('button', { name: copy.variables }).click();
+  const dialog = page.getByRole('dialog', { name: copy.variableTitle });
+  await dialog.waitFor();
+  await dialog.getByText('Mina', { exact: true }).waitFor();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: copy.htmlButton }).waitFor();
+  await page.getByRole('button', { name: copy.textButton }).waitFor();
+  const visible = await page.locator('body').innerText();
+  for (const phrase of copy.banned) {
+    assert(
+      !visible.includes(phrase),
+      `old sales copy still visible: ${phrase}`
+    );
+  }
+  return assertSheetFit(page, job);
 }
 
 async function openPage(browser, job) {

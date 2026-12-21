@@ -50,7 +50,6 @@ export const blockPreviews = {
     purchaseRequired: '导出此邮件需要购买 Blocks Pro。',
     variablesAction: '变量',
     variablesTitle: '示例值',
-    proHint: 'Blocks Pro 定价',
     seed: {
       subject: '{{name}}，用 {{product}} 更快编辑邮件',
       preheader: '预览并导出邮件安全 HTML。',

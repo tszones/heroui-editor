@@ -1,9 +1,22 @@
+.email-sheet-frame {
+  width: min(100%, 600px);
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
 .email-sheet {
+  width: 600px;
+  max-width: none;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  /* Keep the 600px line breaks, then fit the viewport. */
+  zoom: min(1, calc(100cqi / 600px));
   overflow: hidden;
-  border: 1px solid var(--separator);
-  border-radius: var(--radius-lg, 0.75rem);
-  background: white;
-  color: black;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: canvas;
+  color: canvastext;
   color-scheme: light;
 }
 
@@ -24,7 +37,7 @@
   [contenteditable]
   :is(p, span, li, h1, h2, h3, h4, h5, h6, blockquote, pre, code),
 .email-sheet .heroui-code-block {
-  color: black;
+  color: canvastext;
 }
 
 .email-sheet [data-editor-canvas] {
@@ -34,7 +47,7 @@
 .email-sheet [contenteditable] {
   min-height: 22rem;
   padding: 32px 28px;
-  caret-color: black;
+  caret-color: canvastext;
   font-size: 16px;
   line-height: 1.6;
 }
@@ -44,21 +57,20 @@
 }
 
 .email-sheet [contenteditable] blockquote {
-  border-color: silver;
+  border-color: color-mix(in oklab, canvastext 28%, canvas);
 }
 
 .email-sheet .heroui-code-block {
-  border-color: gainsboro;
-  background: whitesmoke;
+  border-color: color-mix(in oklab, canvastext 16%, canvas);
+  background: color-mix(in oklab, canvastext 4%, canvas);
 }
 
 .email-sheet [data-editor-placeholder] {
   margin: 0;
   padding: 32px 28px;
-  color: dimgray;
+  color: color-mix(in oklab, canvastext 55%, canvas);
 }
 
 html[data-theme="dark"] .email-sheet {
-  border-color: color-mix(in oklab, white 24%, transparent);
-  box-shadow: 0 0 0 8px color-mix(in oklab, var(--background) 72%, black);
+  border-color: color-mix(in oklab, var(--foreground) 28%, transparent);
 }
