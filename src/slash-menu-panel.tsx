@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { useLocale } from 'react-aria-components';
 import { useEditorMessages } from './editor-messages.tsx';
+import { useEditorVariants } from './editor-variants.tsx';
 import type { SlashItem } from './slash-menu-items.ts';
 
 export interface MenuPanelItem {
@@ -44,7 +45,12 @@ type SlashPanelProps = Pick<
 export function SlashMenuPanel({ items, onSelect, ...props }: SlashPanelProps) {
   const rows = items.map((item) => {
     const Icon = item.icon;
-    return { ...item, icon: <Icon className="size-4 shrink-0 text-muted" /> };
+    return {
+      ...item,
+      icon: (
+        <Icon className="heroui-editor-menu-icon size-4 shrink-0 text-muted" />
+      ),
+    };
   });
   return (
     <TriggerMenuPanel
@@ -105,7 +111,9 @@ function optionContent(item: MenuPanelItem) {
         ) : null}
       </span>
       {item.hint ? (
-        <span className="font-mono text-xs text-muted">{item.hint}</span>
+        <span className="heroui-editor-menu-hint font-mono text-xs text-muted">
+          {item.hint}
+        </span>
       ) : null}
     </>
   );
@@ -144,7 +152,10 @@ export function TriggerMenuPanel<T extends MenuPanelItem>(
 ) {
   const { panel, items, activeIndex, id, pending } = props;
   const messages = useEditorMessages();
+  const variants = useEditorVariants();
   const { direction } = useLocale();
+  const slashVariant =
+    props.kind === 'slash' || !id ? variants.slashMenu : undefined;
   const active = items[activeIndex];
   useScrollToOption(
     panel,
@@ -175,6 +186,7 @@ export function TriggerMenuPanel<T extends MenuPanelItem>(
       onMouseDown={(event) => event.preventDefault()}
       data-editor-scroll
       data-editor-slash-menu={props.kind === 'slash' || !id ? '' : undefined}
+      data-editor-variant-slash-menu={slashVariant}
       data-editor-suggestion-menu={
         id && props.kind !== 'slash' ? '' : undefined
       }

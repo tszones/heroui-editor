@@ -60,6 +60,12 @@ export function PlaygroundEditor({
           : false
       }
       toolbarPosition={config.toolbarPosition}
+      variants={{
+        table: config.tableVariant,
+        floatingToolbar: config.floatingToolbarVariant,
+        heading: config.headingVariant,
+        slashMenu: config.slashMenuVariant,
+      }}
       slashMenu={config.slashMenu}
       floatingToolbar={config.floatingToolbar}
       comments={effective.comments}

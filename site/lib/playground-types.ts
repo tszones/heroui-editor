@@ -1,3 +1,22 @@
+export {
+  floatingToolbarEditorVariants,
+  headingEditorVariants,
+  slashMenuEditorVariants,
+  tableEditorVariants,
+} from 'heroui-editor';
+
+import type {
+  FloatingToolbarEditorVariant,
+  HeadingEditorVariant,
+  SlashMenuEditorVariant,
+  TableEditorVariant,
+} from 'heroui-editor';
+
+export type PlaygroundTableVariant = TableEditorVariant;
+export type PlaygroundFloatingToolbarVariant = FloatingToolbarEditorVariant;
+export type PlaygroundHeadingVariant = HeadingEditorVariant;
+export type PlaygroundSlashMenuVariant = SlashMenuEditorVariant;
+
 export const editorLocaleOptions = ['inherit', 'en', 'zh-CN', 'ar'] as const;
 export type PlaygroundEditorLocale = (typeof editorLocaleOptions)[number];
 
@@ -14,6 +33,10 @@ export type PlaygroundConfig = {
   toolbar: boolean;
   toolbarVariant: PlaygroundToolbarVariant;
   toolbarPosition: PlaygroundToolbarPosition;
+  tableVariant: PlaygroundTableVariant;
+  floatingToolbarVariant: PlaygroundFloatingToolbarVariant;
+  headingVariant: PlaygroundHeadingVariant;
+  slashMenuVariant: PlaygroundSlashMenuVariant;
   slashMenu: boolean;
   floatingToolbar: boolean;
   comments: boolean;
@@ -84,6 +107,10 @@ export const controlGroups = [
       'statusBar',
       'readOnly',
     ] as const,
+  },
+  {
+    id: 'appearance',
+    keys: [] as const,
   },
   {
     id: 'writing',

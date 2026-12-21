@@ -2,7 +2,15 @@ import { Button, Dropdown, Label } from '@heroui/react';
 import { Check, ChevronDown } from 'lucide-react';
 import { useI18n } from '../../i18n/provider.tsx';
 import {
+  floatingToolbarEditorVariants,
+  headingEditorVariants,
   type PlaygroundConfig,
+  type PlaygroundFloatingToolbarVariant,
+  type PlaygroundHeadingVariant,
+  type PlaygroundSlashMenuVariant,
+  type PlaygroundTableVariant,
+  slashMenuEditorVariants,
+  tableEditorVariants,
   toolbarPositions,
   toolbarVariants,
 } from '../../lib/playground-config.ts';
@@ -97,6 +105,60 @@ export function ToolbarLayoutFields({
         labels={t.playground.toolbarPositionOptions}
         disabled={disabled}
         onChange={(toolbarPosition) => onChange({ ...config, toolbarPosition })}
+      />
+    </>
+  );
+}
+
+export function EditorVariantFields({
+  config,
+  onChange,
+}: {
+  config: PlaygroundConfig;
+  onChange: (next: PlaygroundConfig) => void;
+}) {
+  const { t } = useI18n();
+  const readOnly = config.readOnly;
+  return (
+    <>
+      <p className="playground-panel-note">{t.playground.variantsHint}</p>
+      <ChoiceSelect
+        label={t.playground.tableVariant}
+        value={config.tableVariant}
+        options={tableEditorVariants}
+        labels={t.playground.tableVariantOptions}
+        onChange={(tableVariant: PlaygroundTableVariant) =>
+          onChange({ ...config, tableVariant })
+        }
+      />
+      <ChoiceSelect
+        label={t.playground.floatingToolbarVariant}
+        value={config.floatingToolbarVariant}
+        options={floatingToolbarEditorVariants}
+        labels={t.playground.floatingToolbarVariantOptions}
+        disabled={readOnly || !config.floatingToolbar}
+        onChange={(floatingToolbarVariant: PlaygroundFloatingToolbarVariant) =>
+          onChange({ ...config, floatingToolbarVariant })
+        }
+      />
+      <ChoiceSelect
+        label={t.playground.headingVariant}
+        value={config.headingVariant}
+        options={headingEditorVariants}
+        labels={t.playground.headingVariantOptions}
+        onChange={(headingVariant: PlaygroundHeadingVariant) =>
+          onChange({ ...config, headingVariant })
+        }
+      />
+      <ChoiceSelect
+        label={t.playground.slashMenuVariant}
+        value={config.slashMenuVariant}
+        options={slashMenuEditorVariants}
+        labels={t.playground.slashMenuVariantOptions}
+        disabled={readOnly || !config.slashMenu}
+        onChange={(slashMenuVariant: PlaygroundSlashMenuVariant) =>
+          onChange({ ...config, slashMenuVariant })
+        }
       />
     </>
   );

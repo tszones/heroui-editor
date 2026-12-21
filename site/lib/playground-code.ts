@@ -14,11 +14,26 @@ function toolbarProp(config: PlaygroundConfig): string | null {
   return null;
 }
 
+function variantsProp(config: PlaygroundConfig): string | null {
+  const entries = (
+    [
+      ['table', config.tableVariant],
+      ['floatingToolbar', config.floatingToolbarVariant],
+      ['heading', config.headingVariant],
+      ['slashMenu', config.slashMenuVariant],
+    ] as const
+  ).filter(([, value]) => value !== 'default');
+  if (entries.length === 0) return null;
+  const body = entries.map(([key, value]) => `${key}: "${value}"`).join(', ');
+  return `variants={{ ${body} }}`;
+}
+
 function editorProps(config: PlaygroundConfig): string[] {
   const lines = [
     'ariaLabel="Playground document"',
     'className="h-96"',
     toolbarProp(config),
+    variantsProp(config),
     config.toolbar && config.toolbarPosition === 'bottom'
       ? 'toolbarPosition="bottom"'
       : null,

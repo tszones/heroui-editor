@@ -14,6 +14,7 @@ Open the [Playground](/playground?preset=full) to toggle the real props live and
 | `className` | `string` | — | Classes on the outer frame |
 | `contentClassName` | `string` | — | Classes on the editable surface |
 | `canvas` | `'background' \| 'surface' \| 'transparent'` | `background` | Writing-area fill. `background` follows the theme background and foreground. `surface` is the card. `transparent` paints no fill |
+| `variants` | `EditorVariants` | each group `default` | Visual treatment for `table`, `floatingToolbar`, `heading` and `slashMenu`. Unknown values fall back to `default` |
 | `toolbar` | `boolean \| 'compact' \| ReactElement` | `true` | Show the default toolbar, a short built-in toolbar, hide it, or pass a custom element |
 | `toolbarPosition` | `'top' \| 'bottom'` | `'top'` | Place the built-in or custom toolbar above or below the document |
 | `slashMenu` | `boolean` | `true` | Enable the slash insert menu |
@@ -70,6 +71,34 @@ code blocks, tables, and menus do not.
 `background` is the default, so a palette change or a `--background` override shows up
 in the document. `surface` paints the card tokens. `transparent` leaves the parent
 visible and keeps foreground text.
+
+## Variants
+
+`variants` changes appearance only. Positioning, keyboard behavior, table editing and
+the slash menu's list behavior stay the same. Omit a group, or pass a value outside
+the list, and that group stays on `default`.
+
+```tsx
+<Editor
+  ariaLabel="Document"
+  variants={{
+    table: "card",
+    floatingToolbar: "pill",
+    heading: "editorial",
+    slashMenu: "spacious",
+  }}
+/>
+```
+
+| Group | Values | What changes |
+| --- | --- | --- |
+| `table` | `default`, `striped`, `minimal`, `card` | Border, row bands, radius and shadow |
+| `floatingToolbar` | `default`, `pill`, `minimal` | Radius, border, shadow and density |
+| `heading` | `default`, `editorial`, `compact` | H1–H3 size, weight, spacing and heading font |
+| `slashMenu` | `default`, `compact`, `spacious` | Row density, icon size, hints and panel radius |
+
+Colors come from the active theme. The [Playground](/playground) can switch all four
+and copy the matching `variants` prop.
 
 ## Writing tools
 

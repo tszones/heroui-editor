@@ -3,6 +3,7 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import type { BaseSelection, LexicalEditor } from 'lexical';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
+import { useEditorVariants } from './editor-variants.tsx';
 import {
   measurePanel,
   readSelectionAnchor,
@@ -132,6 +133,7 @@ export function FloatingToolbar({
 }) {
   const [editor] = useLexicalComposerContext();
   const { floatingToolbar } = useEditorMessages();
+  const variants = useEditorVariants();
   const [link, setLink] = useState<LinkDraft | null>(null);
   const [comment, setComment] = useState<CommentDraft | null>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -153,6 +155,7 @@ export function FloatingToolbar({
       role="toolbar"
       aria-label={floatingToolbar.label}
       data-editor-floating-toolbar=""
+      data-editor-variant-floating-toolbar={variants.floatingToolbar}
       className="fixed z-50 max-w-[calc(100vw-1rem)] rounded-xl border border-separator bg-overlay p-1 text-overlay-foreground shadow-overlay [backdrop-filter:blur(var(--glass-blur,0px))]"
       style={{
         top: placement?.top ?? 0,

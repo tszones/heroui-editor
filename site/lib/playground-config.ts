@@ -7,12 +7,20 @@ import {
   booleanConfigKeys,
   editorLocaleOptions,
   extendedNodeKeys,
+  floatingToolbarEditorVariants,
+  headingEditorVariants,
   imageUploadTargets,
   type PlaygroundConfig,
   type PlaygroundEditorLocale,
+  type PlaygroundFloatingToolbarVariant,
+  type PlaygroundHeadingVariant,
   type PlaygroundImageUploadTarget,
+  type PlaygroundSlashMenuVariant,
+  type PlaygroundTableVariant,
   type PlaygroundToolbarPosition,
   type PlaygroundToolbarVariant,
+  slashMenuEditorVariants,
+  tableEditorVariants,
   toolbarPositions,
   toolbarVariants,
 } from './playground-types.ts';
@@ -82,6 +90,38 @@ export function normalizeConfig(
     )
   ) {
     next.toolbarPosition = value.toolbarPosition as PlaygroundToolbarPosition;
+  }
+  if (
+    typeof value.tableVariant === 'string' &&
+    tableEditorVariants.includes(value.tableVariant as PlaygroundTableVariant)
+  ) {
+    next.tableVariant = value.tableVariant as PlaygroundTableVariant;
+  }
+  if (
+    typeof value.floatingToolbarVariant === 'string' &&
+    floatingToolbarEditorVariants.includes(
+      value.floatingToolbarVariant as PlaygroundFloatingToolbarVariant
+    )
+  ) {
+    next.floatingToolbarVariant =
+      value.floatingToolbarVariant as PlaygroundFloatingToolbarVariant;
+  }
+  if (
+    typeof value.headingVariant === 'string' &&
+    headingEditorVariants.includes(
+      value.headingVariant as PlaygroundHeadingVariant
+    )
+  ) {
+    next.headingVariant = value.headingVariant as PlaygroundHeadingVariant;
+  }
+  if (
+    typeof value.slashMenuVariant === 'string' &&
+    slashMenuEditorVariants.includes(
+      value.slashMenuVariant as PlaygroundSlashMenuVariant
+    )
+  ) {
+    next.slashMenuVariant =
+      value.slashMenuVariant as PlaygroundSlashMenuVariant;
   }
   return next;
 }

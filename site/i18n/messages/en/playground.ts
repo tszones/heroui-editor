@@ -25,6 +25,7 @@ export const playground = {
   },
   groups: {
     editing: 'Editing controls',
+    appearance: 'Appearance',
     writing: 'Writing tools',
     blocks: 'Blocks and schema',
   },
@@ -59,6 +60,33 @@ export const playground = {
   toolbarPositionOptions: {
     top: 'Top',
     bottom: 'Bottom',
+  },
+  variantsHint:
+    'Changes how tables, headings, the selection toolbar and the slash menu look. Unknown values fall back to default.',
+  tableVariant: 'Table',
+  tableVariantOptions: {
+    default: 'Default',
+    striped: 'Striped',
+    minimal: 'Minimal',
+    card: 'Card',
+  },
+  floatingToolbarVariant: 'Floating toolbar',
+  floatingToolbarVariantOptions: {
+    default: 'Default',
+    pill: 'Pill',
+    minimal: 'Minimal',
+  },
+  headingVariant: 'Headings',
+  headingVariantOptions: {
+    default: 'Default',
+    editorial: 'Editorial',
+    compact: 'Compact',
+  },
+  slashMenuVariant: 'Slash menu',
+  slashMenuVariantOptions: {
+    default: 'Default',
+    compact: 'Compact',
+    spacious: 'Spacious',
   },
   hints: {
     tableHoverActions:
@@ -159,7 +187,7 @@ export const playground = {
       capability: 'Editing controls',
       status: 'configurable',
       detail:
-        'toolbar (full, compact or hidden), toolbarPosition (top or bottom), slashMenu, floatingToolbar, blockHandle, tableHoverActions, contextMenu and statusBar. Find and replace stays available.',
+        'toolbar (full, compact or hidden), toolbarPosition (top or bottom), slashMenu, floatingToolbar, blockHandle, tableHoverActions, contextMenu and statusBar. variants changes the table, heading, floating toolbar and slash menu appearance. Find and replace stays available.',
     },
     {
       key: 'writing',

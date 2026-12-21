@@ -25,6 +25,7 @@ export const playground = {
   },
   groups: {
     editing: '编辑控件',
+    appearance: '外观',
     writing: '写作工具',
     blocks: '块与文档结构',
   },
@@ -59,6 +60,33 @@ export const playground = {
   toolbarPositionOptions: {
     top: '顶部',
     bottom: '底部',
+  },
+  variantsHint:
+    '只改变表格、标题、选区工具栏和斜杠菜单的外观。未知值会回退到默认。',
+  tableVariant: '表格',
+  tableVariantOptions: {
+    default: '默认',
+    striped: '斑马纹',
+    minimal: '极简',
+    card: '卡片',
+  },
+  floatingToolbarVariant: '浮动工具栏',
+  floatingToolbarVariantOptions: {
+    default: '默认',
+    pill: '胶囊',
+    minimal: '极简',
+  },
+  headingVariant: '标题',
+  headingVariantOptions: {
+    default: '默认',
+    editorial: '刊物',
+    compact: '紧凑',
+  },
+  slashMenuVariant: '斜杠菜单',
+  slashMenuVariantOptions: {
+    default: '默认',
+    compact: '紧凑',
+    spacious: '宽松',
   },
   hints: {
     tableHoverActions:
@@ -153,7 +181,7 @@ export const playground = {
       capability: '编辑控件',
       status: 'configurable',
       detail:
-        'toolbar（完整、简洁或隐藏）、toolbarPosition（顶部或底部）、slashMenu、floatingToolbar、blockHandle、tableHoverActions、contextMenu 与 statusBar。查找替换始终可用。',
+        'toolbar（完整、简洁或隐藏）、toolbarPosition（顶部或底部）、slashMenu、floatingToolbar、blockHandle、tableHoverActions、contextMenu 与 statusBar。variants 改变表格、标题、浮动工具栏和斜杠菜单的外观。查找替换始终可用。',
     },
     {
       key: 'writing',

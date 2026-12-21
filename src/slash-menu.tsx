@@ -34,10 +34,12 @@ export function useSlashMenuRule() {
         const Icon = source?.icon;
         return (
           <>
-            {Icon ? <Icon className="size-4 shrink-0 text-muted" /> : null}
+            {Icon ? (
+              <Icon className="heroui-editor-menu-icon size-4 shrink-0 text-muted" />
+            ) : null}
             <span className="min-w-0 flex-1 break-words">{item.title}</span>
             {source?.hint ? (
-              <span className="font-mono text-xs text-muted">
+              <span className="heroui-editor-menu-hint font-mono text-xs text-muted">
                 {source.hint}
               </span>
             ) : null}

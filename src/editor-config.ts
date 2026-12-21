@@ -8,8 +8,25 @@ import type {
 import type { ReactElement, ReactNode } from 'react';
 
 import type { EditorMessagesOverride } from './editor-messages.tsx';
+import type { EditorVariants } from './editor-variant-model.ts';
 import type { ImageUploader } from './image-source.ts';
 import type { SuggestionMenuDefinition } from './trigger-menu-types.ts';
+
+export type {
+  EditorVariants,
+  FloatingToolbarEditorVariant,
+  HeadingEditorVariant,
+  SlashMenuEditorVariant,
+  TableEditorVariant,
+} from './editor-variant-model.ts';
+export {
+  defaultEditorVariants,
+  floatingToolbarEditorVariants,
+  headingEditorVariants,
+  resolveEditorVariants,
+  slashMenuEditorVariants,
+  tableEditorVariants,
+} from './editor-variant-model.ts';
 
 export const toolbarPositions = ['top', 'bottom'] as const;
 export type ToolbarPosition = (typeof toolbarPositions)[number];
@@ -67,6 +84,12 @@ export interface EditorProps {
    * show the parent through the canvas.
    */
   canvas?: EditorCanvas;
+  /**
+   * Visual treatments for the table, selection toolbar, headings and slash
+   * menu. Omitted groups and unknown values stay on `default`, which matches
+   * the original appearance. Colors come from the active theme.
+   */
+  variants?: EditorVariants;
   /**
    * Use the default toolbar, a short built-in toolbar, hide it, or render
    * your controls inside the composer.

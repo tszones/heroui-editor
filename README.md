@@ -20,6 +20,7 @@ unimplemented features explicitly.
 - Mermaid code blocks render the diagram under the editable source, with parse errors
   reported inline and the library loaded on demand
 - Tables with editable cells, header rows, row and column actions, Tab navigation, compact hover/focus row and column controls (`tableHoverActions`), and an AlertDialog confirmation before deleting a column
+- Visual `variants` for tables (`default`, `striped`, `minimal`, `card`), headings (`default`, `editorial`, `compact`), the floating toolbar (`default`, `pill`, `minimal`) and the slash menu (`default`, `compact`, `spacious`). Unknown values fall back to the current appearance
 - Image blocks with alt text, URL insertion and an optional application upload handler
 - Bold, italic, underline, strikethrough, inline code, highlight, subscript and superscript
 - Font family, size, text color and highlight color with theme defaults

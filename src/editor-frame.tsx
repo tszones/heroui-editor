@@ -1,11 +1,6 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { ContentEditable } from '@lexical/react/LexicalContentEditable';
-import {
-  type ComponentPropsWithoutRef,
-  isValidElement,
-  type ReactNode,
-  useCallback,
-} from 'react';
+import { type ReactNode, useCallback, useMemo } from 'react';
 import { useLocale } from 'react-aria-components';
 import { useBlockContextMenu } from './block-context-menu.tsx';
 import { ChecklistCheckboxLayer } from './checklist-checkboxes.tsx';
@@ -13,19 +8,20 @@ import { cn } from './cn.ts';
 import { CodeBlockControls } from './code-controls.tsx';
 import { CodeBlockPreviews } from './code-previews.tsx';
 import { characterLimit } from './document-stats.ts';
+import { EditorChromePlate, EditorToolbarSlot } from './editor-chrome.tsx';
 import {
   type EditorCanvas,
   type EditorProps,
   resolveEditorCanvas,
-  type ToolbarPosition,
+  resolveEditorVariants,
 } from './editor-config.ts';
 import { EditorContent } from './editor-content.tsx';
 import { EditorDirection } from './editor-direction.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
 import { EditorStatusBar } from './editor-status-bar.tsx';
 import { CompactSurfaceProvider } from './editor-surface.tsx';
+import { EditorVariantsProvider } from './editor-variants.tsx';
 import { FindReplace } from './find-replace.tsx';
-import { EditorToolbar, ToolbarLayoutProvider } from './toolbar.tsx';
 import { watchWritingHighlights } from './writing-highlights.ts';
 import { WritingMenus } from './writing-menus.tsx';
 
@@ -46,6 +42,7 @@ type EditorFrameProps = Pick<
   | 'tableHoverActions'
   | 'codeBlockWrap'
   | 'toolbarPosition'
+  | 'variants'
 > & {
   ariaLabel: string;
   blockHandle: boolean;
@@ -125,32 +122,11 @@ function toolbarVariantOf(
   return 'custom';
 }
 
-/**
- * Plate under translucent toolbar and status fills. It stays on surface
- * tokens so those bars do not pick up the writing-area color.
- */
-const editorChromeClass = 'bg-surface text-surface-foreground';
-
 const canvasToneClass = {
   background: 'bg-background text-foreground',
   surface: 'bg-surface text-surface-foreground',
   transparent: 'bg-transparent text-foreground',
 } as const satisfies Record<EditorCanvas, string>;
-
-function ChromePlate({
-  children,
-  className,
-  ...rest
-}: ComponentPropsWithoutRef<'div'>) {
-  return (
-    <div
-      {...rest}
-      className={cn('min-w-0 shrink-0', editorChromeClass, className)}
-    >
-      {children}
-    </div>
-  );
-}
 
 function frameClass(
   compact: boolean,
@@ -197,82 +173,54 @@ export function EditorFrame(props: EditorFrameProps) {
   const { locale, direction } = useLocale();
   const compact = toolbar === 'compact';
   const canvas = resolveEditorCanvas(props.canvas);
+  const variants = useMemo(
+    () => resolveEditorVariants(props.variants),
+    [
+      props.variants?.table,
+      props.variants?.floatingToolbar,
+      props.variants?.heading,
+      props.variants?.slashMenu,
+    ]
+  );
   const showToolbar = !loadError && !readOnly && Boolean(toolbar);
   const toolbarNode = showToolbar ? (
-    <ToolbarSlot toolbar={toolbar} position={position} />
+    <EditorToolbarSlot toolbar={toolbar} position={position} />
   ) : null;
   return (
-    <CompactSurfaceProvider compact={compact}>
-      <div
-        lang={locale}
-        dir={direction}
-        className={frameClass(compact, codeBlockWrap, props.className)}
-        data-editor-frame=""
-        data-toolbar-position={position}
-        data-toolbar-variant={toolbarVariantOf(toolbar, showToolbar)}
-        data-code-block-wrap={codeBlockWrap ? 'true' : 'false'}
-        data-readonly={readOnly || loadError ? 'true' : undefined}
-      >
-        {!loadError && !showToolbar ? (
-          <ChromePlate>
-            <FindReplace />
-          </ChromePlate>
-        ) : null}
-        {position === 'top' ? toolbarNode : null}
-        <CanvasRegion {...props} canvas={canvas} />
-        {position === 'bottom' ? toolbarNode : null}
-        {(statusBar || limit !== undefined) && !loadError ? (
-          <ChromePlate>
-            <EditorStatusBar maxLength={limit} />
-          </ChromePlate>
-        ) : null}
-        {props.children ? <ChromePlate>{props.children}</ChromePlate> : null}
-      </div>
-    </CompactSurfaceProvider>
-  );
-}
-
-function ToolbarSlot({
-  toolbar,
-  position,
-}: {
-  toolbar: EditorFrameProps['toolbar'];
-  position: ToolbarPosition;
-}) {
-  return (
-    <ChromePlate data-toolbar-slot="">
-      <ToolbarLayoutProvider
-        variant={toolbar === 'compact' ? 'compact' : 'full'}
-        position={position}
-      >
-        <ToolbarBody toolbar={toolbar} position={position} />
-      </ToolbarLayoutProvider>
-    </ChromePlate>
-  );
-}
-
-function ToolbarBody({
-  toolbar,
-  position,
-}: {
-  toolbar: EditorFrameProps['toolbar'];
-  position: ToolbarPosition;
-}) {
-  if (toolbar === true || toolbar === 'compact') return <EditorToolbar />;
-  if (isValidElement(toolbar) && toolbar.type === EditorToolbar) return toolbar;
-  const find = <FindReplace />;
-  if (position === 'bottom') {
-    return (
-      <>
-        {find}
-        {toolbar}
-      </>
-    );
-  }
-  return (
-    <>
-      {toolbar}
-      {find}
-    </>
+    <EditorVariantsProvider value={variants}>
+      <CompactSurfaceProvider compact={compact}>
+        <div
+          lang={locale}
+          dir={direction}
+          className={frameClass(compact, codeBlockWrap, props.className)}
+          data-editor-frame=""
+          data-editor-variant-table={variants.table}
+          data-editor-variant-heading={variants.heading}
+          data-editor-variant-floating-toolbar={variants.floatingToolbar}
+          data-editor-variant-slash-menu={variants.slashMenu}
+          data-toolbar-position={position}
+          data-toolbar-variant={toolbarVariantOf(toolbar, showToolbar)}
+          data-code-block-wrap={codeBlockWrap ? 'true' : 'false'}
+          data-readonly={readOnly || loadError ? 'true' : undefined}
+        >
+          {!loadError && !showToolbar ? (
+            <EditorChromePlate>
+              <FindReplace />
+            </EditorChromePlate>
+          ) : null}
+          {position === 'top' ? toolbarNode : null}
+          <CanvasRegion {...props} canvas={canvas} />
+          {position === 'bottom' ? toolbarNode : null}
+          {(statusBar || limit !== undefined) && !loadError ? (
+            <EditorChromePlate>
+              <EditorStatusBar maxLength={limit} />
+            </EditorChromePlate>
+          ) : null}
+          {props.children ? (
+            <EditorChromePlate>{props.children}</EditorChromePlate>
+          ) : null}
+        </div>
+      </CompactSurfaceProvider>
+    </EditorVariantsProvider>
   );
 }

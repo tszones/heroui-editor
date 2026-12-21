@@ -15,7 +15,10 @@ import {
   PlaceholderField,
   SettingSwitch,
 } from './config-fields.tsx';
-import { ToolbarLayoutFields } from './toolbar-selects.tsx';
+import {
+  EditorVariantFields,
+  ToolbarLayoutFields,
+} from './toolbar-selects.tsx';
 
 const readOnlyDisabled = new Set<BooleanConfigKey>([
   'toolbar',
@@ -125,6 +128,8 @@ export function PlaygroundConfigPanel({
           extra={
             group.id === 'editing' ? (
               <ToolbarLayoutFields config={config} onChange={onChange} />
+            ) : group.id === 'appearance' ? (
+              <EditorVariantFields config={config} onChange={onChange} />
             ) : null
           }
         />

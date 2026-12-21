@@ -1,0 +1,215 @@
+/*
+ * Visual variants for Editor `variants`. Only non-default values are styled,
+ * so `default` keeps the theme classes. Colors, shadows and radii come from
+ * the host theme. These rules stay unlayered so they win over Tailwind
+ * utilities without hard-coded colors.
+ */
+
+[data-editor-variant-table="striped"] .heroui-editor-table {
+  background: var(--surface);
+  border-color: var(--separator);
+  border-radius: calc(var(--radius) * 1.25);
+  box-shadow: none;
+}
+
+[data-editor-variant-table="striped"] .heroui-editor-table :is(td, th) {
+  border-inline-end-color: transparent;
+  background: transparent;
+}
+
+[data-editor-variant-table="striped"]
+  .heroui-editor-table
+  tr:nth-child(even)
+  :is(td, th) {
+  background: var(--surface-secondary);
+}
+
+[data-editor-variant-table="striped"]
+  .heroui-editor-table
+  tr:first-child
+  :is(td, th) {
+  background: var(--accent-soft);
+  color: var(--accent-soft-foreground);
+}
+
+[data-editor-variant-table="minimal"] .heroui-editor-table {
+  border-color: transparent;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+[data-editor-variant-table="minimal"] .heroui-editor-table :is(td, th) {
+  border-color: transparent;
+  background: transparent;
+  padding-inline: calc(var(--spacing) * 2);
+}
+
+[data-editor-variant-table="minimal"]
+  .heroui-editor-table
+  tr:first-child
+  :is(td, th) {
+  border-bottom: var(--border-width) solid var(--separator);
+  background: transparent;
+  color: var(--foreground);
+}
+
+[data-editor-variant-table="card"] .heroui-editor-table {
+  border-color: transparent;
+  background: var(--surface);
+  border-radius: calc(var(--radius) * 2.75);
+  box-shadow: var(--surface-shadow);
+}
+
+[data-editor-variant-table="card"] .heroui-editor-table :is(td, th) {
+  border-inline-end-color: transparent;
+  border-bottom-color: color-mix(in oklab, var(--separator) 80%, transparent);
+  background: transparent;
+  padding: calc(var(--spacing) * 3.5) calc(var(--spacing) * 4);
+}
+
+[data-editor-variant-table="card"]
+  .heroui-editor-table
+  tr:first-child
+  :is(td, th) {
+  background: color-mix(in oklab, var(--surface-secondary) 70%, var(--surface));
+  color: var(--foreground);
+}
+
+[data-editor-variant-heading="editorial"] :is(h1, h2, h3) {
+  font-family: var(--font-heading, var(--font-sans));
+  font-weight: 500;
+  letter-spacing: -0.034em;
+}
+
+[data-editor-variant-heading="editorial"] h1 {
+  font-size: 2.75rem;
+  line-height: 1.12;
+  margin-top: calc(var(--spacing) * 10);
+  margin-bottom: calc(var(--spacing) * 4);
+}
+
+[data-editor-variant-heading="editorial"] h2 {
+  font-size: 2.125rem;
+  line-height: 1.2;
+  margin-top: calc(var(--spacing) * 8);
+  margin-bottom: calc(var(--spacing) * 3);
+  border-top: var(--border-width) solid var(--separator);
+  padding-top: calc(var(--spacing) * 3);
+}
+
+[data-editor-variant-heading="editorial"] h3 {
+  font-size: 1.5rem;
+  line-height: 1.3;
+  margin-top: calc(var(--spacing) * 6);
+  margin-bottom: calc(var(--spacing) * 2);
+}
+
+[data-editor-variant-heading="compact"] :is(h1, h2, h3) {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+[data-editor-variant-heading="compact"] h1 {
+  font-size: 1.25rem;
+  line-height: 1.35;
+  margin-top: calc(var(--spacing) * 3);
+  margin-bottom: calc(var(--spacing) * 1);
+}
+
+[data-editor-variant-heading="compact"] h2 {
+  font-size: 1.125rem;
+  line-height: 1.4;
+  margin-top: calc(var(--spacing) * 2.5);
+  margin-bottom: calc(var(--spacing) * 1);
+}
+
+[data-editor-variant-heading="compact"] h3 {
+  font-size: 1rem;
+  line-height: 1.45;
+  margin-top: calc(var(--spacing) * 2);
+  margin-bottom: calc(var(--spacing) * 0.5);
+}
+
+[data-editor-floating-toolbar][data-editor-variant-floating-toolbar="pill"] {
+  border-radius: calc(var(--radius) * 8);
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  background: var(--overlay);
+  box-shadow: var(--overlay-shadow);
+}
+
+[data-editor-floating-toolbar][data-editor-variant-floating-toolbar="pill"]
+  :is(button, [role="button"]) {
+  border-radius: calc(var(--radius) * 8);
+}
+
+[data-editor-floating-toolbar][data-editor-variant-floating-toolbar="minimal"] {
+  border-radius: var(--radius);
+  border-color: transparent;
+  padding: 0;
+  background: color-mix(in oklab, var(--surface) 92%, transparent);
+  box-shadow: none;
+}
+
+[data-editor-floating-toolbar][data-editor-variant-floating-toolbar="minimal"]
+  :is(button, [role="button"]) {
+  border-radius: calc(var(--radius) * 0.75);
+}
+
+[data-editor-slash-menu][data-editor-variant-slash-menu="compact"],
+[data-editor-slash-menu][data-editor-variant-slash-menu="spacious"] {
+  max-width: calc(100vw - 1rem);
+}
+
+[data-editor-slash-menu][data-editor-variant-slash-menu="compact"] {
+  width: 13.25rem;
+  border-radius: var(--radius);
+  padding: calc(var(--spacing) * 0.5);
+  box-shadow: none;
+}
+
+[data-editor-slash-menu][data-editor-variant-slash-menu="compact"]
+  [data-slot="list-box-item"] {
+  gap: calc(var(--spacing) * 1.5);
+  border-radius: calc(var(--radius) * 0.75);
+  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 1.5);
+  font-size: 0.8125rem;
+}
+
+[data-editor-slash-menu][data-editor-variant-slash-menu="compact"]
+  .heroui-editor-menu-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+[data-editor-slash-menu][data-editor-variant-slash-menu="compact"]
+  .heroui-editor-menu-hint {
+  display: none;
+}
+
+[data-editor-slash-menu][data-editor-variant-slash-menu="spacious"] {
+  width: 20rem;
+  border-radius: calc(var(--radius) * 3);
+  padding: calc(var(--spacing) * 2);
+  box-shadow: var(--overlay-shadow);
+}
+
+[data-editor-slash-menu][data-editor-variant-slash-menu="spacious"]
+  [data-slot="list-box-item"] {
+  gap: calc(var(--spacing) * 3);
+  min-height: calc(var(--spacing) * 12);
+  border-radius: calc(var(--radius) * 1.5);
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 3);
+}
+
+[data-editor-slash-menu][data-editor-variant-slash-menu="spacious"]
+  .heroui-editor-menu-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+[data-editor-slash-menu][data-editor-variant-slash-menu="spacious"]
+  .heroui-editor-menu-hint {
+  font-size: 0.8125rem;
+}

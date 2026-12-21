@@ -13,6 +13,7 @@
 | `className` | `string` | — | 外层框架的类名 |
 | `contentClassName` | `string` | — | 可编辑区域的类名 |
 | `canvas` | `'background' \| 'surface' \| 'transparent'` | `background` | 写作区填充。`background` 跟随主题背景与前景。`surface` 是卡片。`transparent` 不绘制填充 |
+| `variants` | `EditorVariants` | 各组均为 `default` | `table`、`floatingToolbar`、`heading` 与 `slashMenu` 的外观。未知值回退到 `default` |
 | `toolbar` | `boolean \| 'compact' \| ReactElement` | `true` | 显示默认工具栏、简洁内置工具栏、隐藏，或传入自定义元素 |
 | `toolbarPosition` | `'top' \| 'bottom'` | `'top'` | 把内置或自定义工具栏放在文档上方或下方 |
 | `slashMenu` | `boolean` | `true` | 启用斜杠插入菜单 |
@@ -63,6 +64,31 @@
 ```
 
 默认是 `background`，切换色板或覆盖 `--background` 会反映到文档上。`surface` 使用卡片 token。`transparent` 让父级透出，文字仍用前景色。
+
+## 外观变体 \{#variants}
+
+`variants` 只改变外观。定位、键盘、表格编辑和斜杠菜单的列表行为保持不变。省略某一组，或传入列表之外的值，该组保持 `default`。
+
+```tsx
+<Editor
+  ariaLabel="Document"
+  variants={{
+    table: "card",
+    floatingToolbar: "pill",
+    heading: "editorial",
+    slashMenu: "spacious",
+  }}
+/>
+```
+
+| 分组 | 取值 | 变化 |
+| --- | --- | --- |
+| `table` | `default`、`striped`、`minimal`、`card` | 边框、斑马纹、圆角和阴影 |
+| `floatingToolbar` | `default`、`pill`、`minimal` | 圆角、边框、阴影和密度 |
+| `heading` | `default`、`editorial`、`compact` | H1–H3 的字号、字重、间距和标题字体 |
+| `slashMenu` | `default`、`compact`、`spacious` | 行密度、图标、提示和面板圆角 |
+
+颜色来自当前主题。[Playground](/zh-CN/playground) 可以切换这四组，并复制对应的 `variants` 属性。
 
 ## 写作工具 \{#writing-tools}
 

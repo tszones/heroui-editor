@@ -311,6 +311,74 @@ describe('Playground toolbar layout', () => {
   });
 });
 
+describe('Playground editor variants', () => {
+  test('defaults round-trip and unknown values fall back', () => {
+    expect(defaultPlaygroundConfig.tableVariant).toBe('default');
+    expect(defaultPlaygroundConfig.floatingToolbarVariant).toBe('default');
+    expect(defaultPlaygroundConfig.headingVariant).toBe('default');
+    expect(defaultPlaygroundConfig.slashMenuVariant).toBe('default');
+    expect(generatePlaygroundCode(defaultPlaygroundConfig)).not.toContain(
+      'variants='
+    );
+    expect(
+      normalizeConfig({
+        tableVariant: 'grid',
+        floatingToolbarVariant: 'bubble',
+        headingVariant: 'poster',
+        slashMenuVariant: 'wide',
+      })
+    ).toMatchObject({
+      tableVariant: 'default',
+      floatingToolbarVariant: 'default',
+      headingVariant: 'default',
+      slashMenuVariant: 'default',
+    });
+    const legacy = { ...defaultPlaygroundConfig };
+    delete (legacy as Partial<PlaygroundConfig>).tableVariant;
+    delete (legacy as Partial<PlaygroundConfig>).headingVariant;
+    expect(normalizeConfig(legacy).tableVariant).toBe('default');
+    expect(normalizeConfig(legacy).headingVariant).toBe('default');
+  });
+
+  test('combined variants survive URL, JSON and TSX generation', () => {
+    const config = {
+      ...defaultPlaygroundConfig,
+      tableVariant: 'striped' as const,
+      floatingToolbarVariant: 'pill' as const,
+      headingVariant: 'editorial' as const,
+      slashMenuVariant: 'compact' as const,
+    };
+    expect(decodeConfigParam(encodeConfigParam(config))).toEqual(config);
+    expect(
+      readConfigFromSearch(`?config=${encodeConfigParam(config)}`)
+    ).toEqual(config);
+    expect(shareUrlFor(config, 'https://editor.example/playground')).toContain(
+      'config='
+    );
+    const json = JSON.parse(generatePlaygroundJson(config));
+    expect(json.tableVariant).toBe('striped');
+    expect(json.floatingToolbarVariant).toBe('pill');
+    expect(json.headingVariant).toBe('editorial');
+    expect(json.slashMenuVariant).toBe('compact');
+    const code = generatePlaygroundCode(config);
+    expect(code).toContain(
+      'variants={{ table: "striped", floatingToolbar: "pill", heading: "editorial", slashMenu: "compact" }}'
+    );
+    const partial = generatePlaygroundCode({
+      ...defaultPlaygroundConfig,
+      tableVariant: 'card',
+      slashMenuVariant: 'spacious',
+    });
+    expect(partial).toContain(
+      'variants={{ table: "card", slashMenu: "spacious" }}'
+    );
+    expect(partial).not.toContain('floatingToolbar:');
+    expect(readConfigFromSearch('?preset=writing').headingVariant).toBe(
+      'default'
+    );
+  });
+});
+
 describe('Generated Playground snippets compile', () => {
   test('every preset and a mixed configuration typechecks against the public API', () => {
     const codes = [
@@ -322,6 +390,13 @@ describe('Generated Playground snippets compile', () => {
         ...defaultPlaygroundConfig,
         uploadImage: true,
         imageUploadTarget: 'hosted',
+      }),
+      generatePlaygroundCode({
+        ...defaultPlaygroundConfig,
+        tableVariant: 'card',
+        floatingToolbarVariant: 'minimal',
+        headingVariant: 'compact',
+        slashMenuVariant: 'spacious',
       }),
     ];
     expect(compileGeneratedFixtures(codes)).toEqual([]);

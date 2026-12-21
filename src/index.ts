@@ -74,8 +74,21 @@ export {
 export type {
   EditorCanvas,
   EditorChangeDetails,
+  EditorVariants,
+  FloatingToolbarEditorVariant,
+  HeadingEditorVariant,
+  SlashMenuEditorVariant,
+  TableEditorVariant,
   ToolbarPosition,
   ToolbarVariant,
+} from './editor-config.ts';
+export {
+  defaultEditorVariants,
+  floatingToolbarEditorVariants,
+  headingEditorVariants,
+  resolveEditorVariants,
+  slashMenuEditorVariants,
+  tableEditorVariants,
 } from './editor-config.ts';
 export type { EditorControlState } from './editor-control-store.ts';
 export { EditorLabelProvider } from './editor-label.tsx';
