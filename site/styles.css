@@ -83,17 +83,19 @@
 }
 
 /*
- * One pill scrollbar for every real scroll container: transparent track, 12px
- * bar, 3px inset so the thumb reads as a capsule, same hover everywhere.
- * Colors stay on var(--scrollbar) / var(--foreground) so light, dark and theme
- * palettes follow the active tokens.
+ * One pill scrollbar for every real scroll container. The bar is 16px so it can
+ * be grabbed; a 3px transparent inset leaves a 10px capsule. Rest, hover/focus
+ * and drag step up a color-mix of var(--foreground) — not the 15% --scrollbar
+ * token, which is too faint to find. A 6% track shows only while hovered or
+ * focused and does not change the bar's size, so content does not shift.
  *
  * Do not use a universal selector. WebKit treats a custom scrollbar as a scroll
  * container, and HeroUI's scroll-outside modal puts that scroll on the backdrop;
  * styling .modal__backdrop / .alert-dialog__backdrop / .drawer__backdrop breaks
  * backdrop clicks. .site-nav is also excluded: the header row and scrolled
- * capsule are fixed heights, and a classic 12px bar would clip the links.
- * Firefox ignores ::-webkit-scrollbar and keeps the thin scrollbar-color fallback.
+ * capsule are fixed heights, and a classic 16px bar would clip the links.
+ * Firefox ignores ::-webkit-scrollbar. It keeps scrollbar-width: auto (the
+ * platform bar, wide enough to drag) and the same color-mix steps.
  */
 :where(
     html,
@@ -142,38 +144,56 @@
         .docs-search-backdrop
       )
   ) {
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar) transparent;
+  scrollbar-width: auto;
+  scrollbar-color: color-mix(in oklab, var(--foreground) 52%, transparent)
+    transparent;
 
-  &:hover {
-    scrollbar-color: color-mix(in oklab, var(--foreground) 36%, transparent)
-      transparent;
+  &:hover,
+  &:focus-within {
+    scrollbar-color: color-mix(in oklab, var(--foreground) 70%, transparent)
+      color-mix(in oklab, var(--foreground) 6%, transparent);
+  }
+
+  &:active {
+    scrollbar-color: color-mix(in oklab, var(--foreground) 86%, transparent)
+      color-mix(in oklab, var(--foreground) 6%, transparent);
   }
 
   @supports selector(::-webkit-scrollbar) {
     scrollbar-width: auto;
     scrollbar-color: auto;
 
-    &:hover {
+    &:hover,
+    &:focus-within,
+    &:active {
       scrollbar-color: auto;
     }
 
     &::-webkit-scrollbar {
-      width: 12px;
-      height: 12px;
+      width: 16px;
+      height: 16px;
     }
     &::-webkit-scrollbar-track,
     &::-webkit-scrollbar-corner {
-      background: transparent;
+      background-color: transparent;
+    }
+    &:hover::-webkit-scrollbar-track,
+    &:focus-within::-webkit-scrollbar-track {
+      background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
     }
     &::-webkit-scrollbar-thumb {
       border: 3px solid transparent;
       border-radius: calc(var(--radius) * 4);
-      background-color: var(--scrollbar);
+      background-color: color-mix(in oklab, var(--foreground) 52%, transparent);
       background-clip: padding-box;
     }
+    &:hover::-webkit-scrollbar-thumb,
+    &:focus-within::-webkit-scrollbar-thumb,
     &::-webkit-scrollbar-thumb:hover {
-      background-color: color-mix(in oklab, var(--foreground) 36%, transparent);
+      background-color: color-mix(in oklab, var(--foreground) 70%, transparent);
+    }
+    &::-webkit-scrollbar-thumb:active {
+      background-color: color-mix(in oklab, var(--foreground) 86%, transparent);
     }
     &::-webkit-scrollbar-button {
       width: 0;
@@ -185,7 +205,7 @@
 :where(.scroll-shadow--horizontal, .scroll-shadow--vertical):not(
     .scroll-shadow--hide-scrollbar
   ) {
-  --scroll-shadow-scrollbar-size: 12px;
+  --scroll-shadow-scrollbar-size: 16px;
 }
 
 @layer components {

@@ -52,17 +52,30 @@ const backdrops = [
 ];
 
 test('pill scrollbars share one token-driven geometry', () => {
-  expect(scrollbarRule).toContain('width: 12px');
-  expect(scrollbarRule).toContain('height: 12px');
-  expect(scrollbarRule).toContain('background-color: var(--scrollbar)');
+  expect(scrollbarRule).toContain('width: 16px');
+  expect(scrollbarRule).toContain('height: 16px');
+  expect(scrollbarRule).toContain('border: 3px solid transparent');
+  expect(scrollbarRule).toContain('border-radius: calc(var(--radius) * 4)');
+  expect(scrollbarRule).toContain('background-clip: padding-box');
   expect(scrollbarRule).toContain(
-    'scrollbar-color: var(--scrollbar) transparent'
+    'color-mix(in oklab, var(--foreground) 52%, transparent)'
   );
   expect(scrollbarRule).toContain(
-    'color-mix(in oklab, var(--foreground) 36%, transparent)'
+    'color-mix(in oklab, var(--foreground) 70%, transparent)'
   );
-  expect(scrollbarRule).toContain('scrollbar-width: thin');
-  expect(scrollbarRule).toContain('--scroll-shadow-scrollbar-size: 12px');
+  expect(scrollbarRule).toContain(
+    'color-mix(in oklab, var(--foreground) 86%, transparent)'
+  );
+  expect(scrollbarRule).toContain(
+    'color-mix(in oklab, var(--foreground) 6%, transparent)'
+  );
+  expect(scrollbarRule).toContain('&:focus-within');
+  expect(scrollbarRule).toContain('&::-webkit-scrollbar-thumb:active');
+  expect(scrollbarRule).toContain('scrollbar-width: auto');
+  expect(scrollbarRule).not.toContain('scrollbar-width: thin');
+  expect(scrollbarRule).not.toContain('background-color: var(--scrollbar)');
+  expect(scrollbarRule).not.toContain('width: 12px');
+  expect(scrollbarRule).toContain('--scroll-shadow-scrollbar-size: 16px');
   expect(scrollbarRule).not.toContain('*::-webkit-scrollbar');
   expect(scrollbarRule).not.toMatch(/#[0-9a-fA-F]{3,8}/);
   expect(scrollbarRule).not.toMatch(/\b(?:rgb|hsl|oklch|lab|lch)\(/);
