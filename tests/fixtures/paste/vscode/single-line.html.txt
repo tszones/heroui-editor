@@ -1,0 +1,1 @@
+<div style="color: #000000;background-color: #fffffe;font-family: 'Droid Sans Mono', 'monospace', monospace;font-weight: normal;font-size: 14px;line-height: 19px;white-space: pre;"><div><span style="color: #0000ff;">const</span><span style="color: #000000;"> total = items.length;</span></div></div>

@@ -1,0 +1,77 @@
+## 试试评论流程 \{#try-the-comments-flow}
+
+选中一段文字，在选区工具栏点**评论**，写好后发表。这段文字会高亮，旁边的面板里多出一条讨论。示例把文档存在当前浏览器的 `localStorage` 里，刷新后文字和讨论都还在。
+
+<Preview example="comments" />
+
+每条讨论引用的原文、作者、时间、回复和 `deleted` 标记，都跟着高亮存在 Lexical JSON 里。删掉其中一条评论，原处会留一句“评论已删除”；删掉最后一条评论或整条讨论，高亮也一起去掉。点示例右上角的重置按钮，会清掉存下来的草稿。
+
+## 启用工具栏操作 \{#enable-the-toolbar-action}
+
+在 `Editor` 上设置 `comments`。`commentAuthor` 会保存在新评论中，默认值是 `You`。只有选区非空且编辑器可编辑时，该操作才会出现。
+
+```tsx
+import { CommentsPanel, Editor } from 'heroui-editor';
+import type { LexicalEditor } from 'lexical';
+import { useState } from 'react';
+
+export function ReviewDocument() {
+  const [editor, setEditor] = useState<LexicalEditor | null>(null);
+  return (
+    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <Editor comments commentAuthor="Mina" onEditorReady={setEditor} />
+      {editor ? <CommentsPanel editor={editor} author="Mina" /> : null}
+    </div>
+  );
+}
+```
+
+把 `onEditorReady` 或 `useLexicalComposerContext` 给的 `LexicalEditor` 传给 `CommentsPanel`，面板放在 `Editor` 外面也能用。它可以折叠，也能全程用键盘操作。点讨论里引用的原文，会滚到正文里的那一处并选中；点高亮或把光标移进去，对应的讨论会亮起来。
+
+`CommentsPanel` 只是其中一种外观。[组件](/components#commentPanels)页里有页边卡片、带筛选的列表和正文里的弹出卡片，它们放在 `Editor` 里面，还可以把讨论标为已解决。评论的原文被删掉后，讨论仍在列表里，并标明原文已不在。
+
+## 编程 API \{#programmatic-api}
+
+```ts
+import {
+  createCommentThread,
+  deleteComment,
+  deleteCommentThread,
+  readCommentThreads,
+  replyToComment,
+} from 'heroui-editor';
+import { $getSelection } from 'heroui-editor/runtime';
+
+// Pass a saved selection when a control took focus away from the text.
+const selection = editor
+  .getEditorState()
+  .read(() => $getSelection()?.clone() ?? null);
+const thread = createCommentThread(editor, {
+  content: 'Tighten this sentence.',
+  author: 'Mina',
+  selection,
+});
+
+replyToComment(editor, thread!.id, { content: 'Done.', author: 'Leo' });
+deleteComment(editor, thread!.id, thread!.comments[0].id);
+deleteCommentThread(editor, thread!.id);
+const threads = readCommentThreads(editor);
+```
+
+| 导出 | 行为 |
+| --- | --- |
+| `createCommentThread` | 给选中的文字加上 `CommentMarkNode` 高亮，并存下这条讨论 |
+| `replyToComment` | 在讨论里加一条回复 |
+| `deleteComment` | 删除一条评论，原处留一句“评论已删除”；删的是最后一条时，整条讨论一起去掉 |
+| `deleteCommentThread` | 删除整条讨论，并去掉它的高亮 |
+| `readCommentThreads` | 按正文里的先后顺序读出所有讨论，不重复 |
+| `CommentsPanel` | 可以折叠的讨论面板，能回复、跳到原文，删除前会确认，带 aria 标签 |
+| `focusCommentThread` | 滚到原文并选中，同时亮起对应的讨论 |
+
+## 存储与导出 \{#storage-and-export}
+
+想把评论存进自己的数据库，照着[保存评论](/docs/store-comments)做。
+
+讨论存在 Lexical JSON 的 `heroui-comment-mark` 节点里。存下 `onChange` 返回的 JSON，下次传给 `initialState`，讨论就都回来了。几段评论的文字可以互相重叠。改动高亮里的文字，讨论仍跟着剩下的文字；高亮全部去掉后，讨论也从文档里消失。
+
+导出成 Markdown、HTML 或纯文本时只留正文，评论的 ID、作者和回复都不会混进去。`exportMarkdown` 和 `exportText` 不用多传选项。

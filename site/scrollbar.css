@@ -1,0 +1,208 @@
+/*
+ * Two sizes of one pill scrollbar. Hover/focus and drag step up a color-mix of
+ * var(--foreground) — not the 15% --scrollbar token, which is too faint to
+ * find. Only the page shows its bar at rest. A panel, a toolbar or a code block
+ * shows one as soon as the pointer or the focus is inside it, so a page with
+ * several of them is not lined with dark bars. The 6% track follows the same
+ * rule. Neither changes the bar's size, so content does not shift.
+ *
+ * Regular — page and large panels (html, docs sidebar/toc/search, playground
+ * panels, themes side panel, admin, textarea, modal/drawer body): 16px track,
+ * 3px transparent inset, 10px thumb.
+ * Thin — editor interior and dense inline code/tables: 12px track, the same
+ * 3px inset, 6px thumb. Docs code cards and docs tables follow the thin size
+ * so they match editor code and tables. Playground code/tables stay regular:
+ * they are large panels, and the page scrollbar must not shrink.
+ *
+ * Geometry is --scrollbar-size / --scrollbar-inset / --scrollbar-width so the
+ * paint rules stay written once. Do not use a universal selector. WebKit
+ * treats a custom scrollbar as a scroll container, and HeroUI's scroll-outside
+ * modal puts that scroll on the backdrop; styling .modal__backdrop /
+ * .alert-dialog__backdrop / .drawer__backdrop breaks backdrop clicks.
+ * .site-nav is also excluded: the header row and scrolled capsule are fixed
+ * heights, and a classic bar would clip the links. Firefox ignores ::-webkit-scrollbar and
+ * reads --scrollbar-width (auto, or thin on the thin tier) with the same
+ * color-mix steps. A phone keeps its own bars: they lie over the page and fade,
+ * while a painted one takes 12 to 16px from every scroll area. WebKit resets scrollbar-width/color so the pseudo geometry
+ * is what paints.
+ */
+:where(
+    html,
+    textarea,
+    .overflow-auto,
+    .overflow-x-auto,
+    .overflow-y-auto,
+    .lg\:overflow-y-auto,
+    .docs-sidebar-viewport,
+    .docs-toc,
+    .docs-toc-popover,
+    .docs-search-results,
+    .docs-example-code,
+    .docs-code-card pre,
+    .docs-code-tabs .tabs__list-container,
+    .docs-block-reference,
+    .docs-table-scroll,
+    .docs-code-dialog :is(.modal__body, [data-slot="modal-body"]),
+    .theme-popover,
+    .playground-panel,
+    .playground-code,
+    .playground-table-wrap,
+    .panel-body,
+    .landing-snippet,
+    .heroui-code-block,
+    [data-editor-scroll],
+    [data-admin-nav="tabs"],
+    [data-lexical-editor] > div:has(> table),
+    [data-slot="list-box"],
+    [data-slot="dropdown-menu"],
+    .drawer__body,
+    .modal__body--scroll-inside,
+    .alert-dialog__body,
+    .sheet__content[data-expanded] .sheet__body,
+    .table__scroll-container,
+    .calendar-year-picker__year-grid,
+    .scroll-shadow--horizontal:not(.scroll-shadow--hide-scrollbar),
+    .scroll-shadow--vertical:not(.scroll-shadow--hide-scrollbar)
+  ):not(
+    :where(
+        .modal__backdrop,
+        .alert-dialog__backdrop,
+        .drawer__backdrop,
+        .docs-drawer-backdrop,
+        .docs-search-backdrop,
+        [class*="[scrollbar-width:none]"]
+      )
+  ) {
+  --scrollbar-size: 16px;
+  --scrollbar-inset: 3px;
+  --scrollbar-width: auto;
+  --scrollbar-rest: transparent;
+  scrollbar-width: var(--scrollbar-width);
+  scrollbar-color: var(--scrollbar-rest) transparent;
+
+  &:hover,
+  &:focus-within {
+    scrollbar-color: color-mix(in oklab, var(--foreground) 70%, transparent)
+      color-mix(in oklab, var(--foreground) 6%, transparent);
+  }
+
+  &:active {
+    scrollbar-color: color-mix(in oklab, var(--foreground) 86%, transparent)
+      color-mix(in oklab, var(--foreground) 6%, transparent);
+  }
+
+  @media (hover: none) {
+    scrollbar-color: auto;
+  }
+
+  @media (hover: hover) {
+    @supports selector(::-webkit-scrollbar) {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+
+      &:hover,
+      &:focus-within,
+      &:active {
+        scrollbar-color: auto;
+      }
+
+      &::-webkit-scrollbar {
+        width: var(--scrollbar-size);
+        height: var(--scrollbar-size);
+      }
+      &::-webkit-scrollbar-track,
+      &::-webkit-scrollbar-corner {
+        background-color: transparent;
+      }
+      &:hover::-webkit-scrollbar-track,
+      &:focus-within::-webkit-scrollbar-track {
+        background-color: color-mix(
+          in oklab,
+          var(--foreground) 6%,
+          transparent
+        );
+      }
+      &::-webkit-scrollbar-thumb {
+        border: var(--scrollbar-inset) solid transparent;
+        border-radius: calc(var(--radius) * 4);
+        background-color: var(--scrollbar-rest);
+        background-clip: padding-box;
+      }
+      &:hover::-webkit-scrollbar-thumb,
+      &:focus-within::-webkit-scrollbar-thumb,
+      &::-webkit-scrollbar-thumb:hover {
+        background-color: color-mix(
+          in oklab,
+          var(--foreground) 70%,
+          transparent
+        );
+      }
+      &::-webkit-scrollbar-thumb:active {
+        background-color: color-mix(
+          in oklab,
+          var(--foreground) 86%,
+          transparent
+        );
+      }
+      &::-webkit-scrollbar-button {
+        width: 0;
+        height: 0;
+      }
+    }
+  }
+}
+
+html {
+  --scrollbar-rest: color-mix(in oklab, var(--foreground) 52%, transparent);
+}
+
+/*
+ * Thin tier. Editor scrollports (including toolbars and menus that are not
+ * inside [data-editor-frame], such as a custom composition), lexical content
+ * and tables, code blocks, and ScrollShadow lanes. Docs code/tables and the
+ * landing snippet are the same dense surfaces. Page chrome is not listed here.
+ */
+:where(
+    [data-editor-frame] [data-editor-scroll],
+    [data-editor-scroll],
+    [data-lexical-editor] > div:has(> table),
+    [data-lexical-editor]
+      .scroll-shadow--horizontal:not(.scroll-shadow--hide-scrollbar),
+    [data-lexical-editor]
+      .scroll-shadow--vertical:not(.scroll-shadow--hide-scrollbar),
+    [data-editor-frame]
+      .scroll-shadow--horizontal:not(.scroll-shadow--hide-scrollbar),
+    [data-editor-frame]
+      .scroll-shadow--vertical:not(.scroll-shadow--hide-scrollbar),
+    .heroui-code-block,
+    [data-editor-slash-menu],
+    [data-editor-suggestion-menu],
+    .docs-example-code,
+    .docs-code-card pre,
+    .docs-block-reference,
+    .docs-table-scroll,
+    .landing-snippet
+  ) {
+  --scrollbar-size: 12px;
+  --scrollbar-inset: 3px;
+  --scrollbar-width: thin;
+}
+
+:where(.scroll-shadow--horizontal, .scroll-shadow--vertical):not(
+    .scroll-shadow--hide-scrollbar
+  ) {
+  --scroll-shadow-scrollbar-size: var(--scrollbar-size, 16px);
+}
+
+@media (hover: none) {
+  :where(.scroll-shadow--horizontal, .scroll-shadow--vertical) {
+    --scroll-shadow-scrollbar-size: 0px;
+  }
+}
+
+/* A toolbar is one row of icons, and a 12px bar under it pushes them off
+ * center. The wheel and the arrow keys scroll it as well. */
+[data-editor-scroll][role="toolbar"] {
+  --scrollbar-size: 6px;
+  --scrollbar-inset: 1px;
+}

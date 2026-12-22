@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Table and block handle verification</title></head>
+<body><div id="fixture"></div><script type="module">
+import { $convertFromMarkdownString } from '@lexical/markdown';
+import * as api from 'heroui-editor';
+import { $getRoot, REDO_COMMAND, UNDO_COMMAND } from 'lexical';
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import '/styles.css';
+const markdown = '# Reading width / 阅读宽度\n\nA paragraph with ordinary words. 这是正常缩进的正文。\n\n- List item\n    - Nested item\n\n| Task | Owner | Detail |\n| --- | --- | --- |\n| Review | Mina | Words should remain readable in a narrow viewport. |\n| 发布 | 小林 | 长文本与窄屏下的局部横向滚动，不应撑破页面。 |\n| URL | Docs | https://example.com/' + 'reference'.repeat(24) + ' |\n\n```js\nconst ready = true;\n```\n\n![Preview](/icon-192.png)\n\nFinal paragraph.';
+function seed() { $convertFromMarkdownString(markdown, api.markdownTransformers); }
+function Fixture() {
+  const [handles,setHandles] = React.useState(true);
+  return React.createElement('main',{style:{maxWidth:900,margin:'0 auto',padding:8}},
+    React.createElement('button',{type:'button',id:'toggle',onClick:()=>setHandles(x=>!x)},'Toggle handles'),
+    React.createElement(api.Editor,{ariaLabel:'Verification document',blockHandle:handles,seed,className:'h-[720px]',onEditorReady:editor=>{
+      window.fixture={editor,api,markdown,undo:()=>editor.dispatchCommand(UNDO_COMMAND),redo:()=>editor.dispatchCommand(REDO_COMMAND),blocks:()=>editor.getEditorState().read(()=>$getRoot().getChildren().map(n=>({key:n.getKey(),type:n.getType(),indent:n.getIndent?.(),text:n.getTextContent()})))};
+    }}));
+}
+createRoot(document.getElementById('fixture')).render(React.createElement(Fixture));
+</script></body></html>

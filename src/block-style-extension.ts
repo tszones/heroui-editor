@@ -1,0 +1,169 @@
+import { $isCodeNode } from '@lexical/code';
+import { DOMRenderExtension, domOverride } from '@lexical/html';
+import { ListNode } from '@lexical/list';
+import { QuoteNode } from '@lexical/rich-text';
+import { $isTableNode, TableCellNode, TableNode } from '@lexical/table';
+import { mergeRegister } from '@lexical/utils';
+import {
+  configExtension,
+  defineExtension,
+  type LexicalEditor,
+  type LexicalNode,
+} from 'lexical';
+import { $renderBlockParts, $slotBetweenParts } from './block-parts-dom.ts';
+import { $renderBlockLook, $renderedLook } from './block-style-dom.ts';
+import { $exportBlockLook } from './block-style-html.ts';
+import { blockLookConversions } from './block-style-html-import.ts';
+import type { BlockStyles } from './block-style-model.ts';
+import { dropSlots, isStyledNode } from './block-style-nodes.ts';
+import { offerBlockStyles, offeredStyles } from './block-style-registry.ts';
+import {
+  $renderCodeFold,
+  toggleCodeFold,
+  unfoldOnScroll,
+} from './code-fold.ts';
+import {
+  $codeParts,
+  $isCodeGroupNode,
+  CodeGroupNode,
+} from './code-group-node.ts';
+import {
+  codeFrameExtension,
+  codeHighlightExtension,
+} from './code-highlight.ts';
+import { $renderCodeLayers, CodeLines } from './code-lines.ts';
+import { $renderCodeTabs, registerCodeTabs } from './code-tabs.ts';
+import { SplitLaneNode } from './split-block.ts';
+import { $renderTableCaption } from './table-caption.ts';
+import { $renderTableFigures, totalsOf } from './table-figures.ts';
+import { $isFocusCell } from './table-focus.ts';
+import { $renderFrozenColumn } from './table-frozen.ts';
+import { withCellWidths } from './table-html.ts';
+import { $renderTableWidths } from './table-widths-render.ts';
+
+const lines = new WeakMap<LexicalEditor, CodeLines>();
+const totalLabels = new WeakMap<LexicalEditor, string>();
+
+function $renderTable(
+  editor: LexicalEditor,
+  table: TableNode,
+  element: HTMLElement
+): void {
+  const rendered = $renderedLook(editor, table);
+  $renderTableFigures(editor, table, element, {
+    marks: offeredStyles(editor).table !== undefined,
+    totals: rendered?.look.options.totals === true,
+    label: totalLabels.get(editor) ?? 'Total',
+  });
+  $renderTableCaption(editor, table, element);
+  $renderTableWidths(table, element);
+  $renderFrozenColumn(table, element);
+}
+
+function $render(
+  editor: LexicalEditor,
+  node: LexicalNode,
+  element: HTMLElement
+): void {
+  $renderBlockLook(editor, node, element);
+  if ($isCodeNode(node)) {
+    $renderCodeFold(editor, node.getKey(), element);
+    $renderCodeLayers(editor, node.getKey(), element);
+  }
+  if ($isTableNode(node)) $renderTable(editor, node, element);
+  else $renderBlockParts(editor, node, element);
+  if (!$isCodeGroupNode(node)) return;
+  // Parts take their look from the group and are not dirty themselves.
+  for (const part of $codeParts(node)) {
+    const child = editor.getElementByKey(part.getKey());
+    if (child) $render(editor, part, child);
+  }
+  const style = $renderedLook(editor, node)?.style;
+  $renderCodeTabs(
+    editor,
+    node,
+    element,
+    style?.block === 'code' && style.group?.tabs === true
+  );
+}
+
+function registerBlockStyles(editor: LexicalEditor): () => void {
+  const codeLines = new CodeLines(editor);
+  lines.set(editor, codeLines);
+  return mergeRegister(
+    codeLines.register(),
+    registerCodeTabs(editor),
+    ...dropSlots(editor),
+    editor.hasNodes([CodeGroupNode])
+      ? editor.registerMutationListener(CodeGroupNode, codeLines.drawAll)
+      : () => {},
+    editor.registerRootListener((root) => {
+      if (!root) return;
+      return unfoldOnScroll(root, (code) => {
+        const key = codeLines.keyOf(code);
+        if (key) toggleCodeFold(editor, key, true);
+      });
+    })
+  );
+}
+
+/** Blocks whose own text sits between a header and a footer. */
+const hasParts = (node: LexicalNode): node is LexicalNode =>
+  node instanceof QuoteNode ||
+  node instanceof ListNode ||
+  node instanceof SplitLaneNode;
+
+/** Renders, exports and reads back the style and switches of each block. */
+export const blockStyleExtension = defineExtension({
+  name: '@heroui-editor/block-styles',
+  dependencies: [
+    codeHighlightExtension,
+    codeFrameExtension,
+    configExtension(DOMRenderExtension, {
+      overrides: [
+        domOverride([isStyledNode], {
+          $decorateDOM: (node, _prev, element, editor) =>
+            $render(editor, node, element),
+          $exportDOM: (node, $next, editor) =>
+            $exportBlockLook(
+              editor,
+              node,
+              $isTableNode(node) ? () => withCellWidths($next()) : $next,
+              totalLabels.get(editor) ?? 'Total'
+            ),
+        }),
+        domOverride([hasParts], {
+          $getDOMSlot: (_node, _element, $next) => $slotBetweenParts($next()),
+        }),
+        domOverride([TableCellNode], {
+          $exportDOM(node, $next) {
+            const output = $next();
+            if ($isFocusCell(node) && output.element instanceof HTMLElement)
+              output.element.setAttribute('data-focus-column', '');
+            return output;
+          },
+        }),
+        domOverride([TableNode], {
+          $getDOMSlot(_node, _element, $next) {
+            const slot = $next();
+            const table = slot.element;
+            const totals = totalsOf(table);
+            return totals ? slot.withAfter(totals) : slot;
+          },
+        }),
+      ],
+    }),
+  ],
+  html: { import: blockLookConversions },
+  register: registerBlockStyles,
+});
+
+/** Called when the host's `blockStyles` or the language change. */
+export function setOfferedStyles(
+  editor: LexicalEditor,
+  styles: BlockStyles | undefined,
+  totalLabel: string
+): void {
+  totalLabels.set(editor, totalLabel);
+  offerBlockStyles(editor, styles, lines.get(editor)?.drawAll);
+}

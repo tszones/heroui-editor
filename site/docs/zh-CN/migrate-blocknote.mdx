@@ -1,0 +1,130 @@
+在下面粘贴一份文档，或打开一个 `.json` 文件。转换在当前浏览器标签页里完成，不会上传任何内容。
+
+<MigrateTool from="blocknote" />
+
+## 转换一份文档 \{#convert-a-document}
+
+`heroui-editor/migrate` 接收 `editor.document`：块的数组，或者这个数组的 JSON 字符串。它不需要浏览器、编辑器，也不需要安装 BlockNote。
+
+```ts
+import { fromBlockNote } from 'heroui-editor/migrate';
+
+const { state, notes } = fromBlockNote(blocks);
+```
+
+把 `state` 传给编辑器，或者直接保存。它和 [Lexical JSON](/docs/content-state#save-json) 是同一种格式。
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor initialState={state} />;
+```
+
+## 转换一个文件夹 \{#convert-a-folder}
+
+每个 `.json` 文件放一份文档。脚本不会改动旧文件，并把需要检查的内容写进 `migration-report.json`。
+
+```js
+// migrate-blocknote.mjs
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fromBlockNote } from 'heroui-editor/migrate';
+
+const [from = 'blocknote', to = 'converted'] = process.argv.slice(2);
+if (resolve(from) === resolve(to)) throw new Error('Use two folders');
+await mkdir(to, { recursive: true });
+
+const report = {};
+let done = 0;
+for (const name of await readdir(from)) {
+  if (!name.endsWith('.json')) continue;
+  try {
+    const { state, notes } = fromBlockNote(await readFile(join(from, name), 'utf8'));
+    await writeFile(join(to, name), JSON.stringify(state));
+    if (notes.length) report[name] = notes;
+    done += 1;
+  } catch (error) {
+    report[name] = { error: String(error) };
+  }
+}
+
+await writeFile('migration-report.json', JSON.stringify(report, null, 2));
+console.log(`${done} converted, ${Object.keys(report).length} to check`);
+```
+
+```bash
+node migrate-blocknote.mjs ./blocknote ./converted
+```
+
+## 转换数据库里的一列 \{#convert-a-database-column}
+
+把结果写进新的一列，确认无误之前保留原来的那一列。请把 `db.query` 换成你自己的数据库客户端。
+
+```ts
+import { fromBlockNote } from 'heroui-editor/migrate';
+
+const rows = await db.query('select id, blocks from posts where doc is null');
+
+for (const { id, blocks } of rows) {
+  const { state, notes } = fromBlockNote(blocks);
+  await db.query('update posts set doc = $1, doc_notes = $2 where id = $3', [
+    JSON.stringify(state),
+    JSON.stringify(notes),
+    id,
+  ]);
+}
+```
+
+## 图片和自定义格式 \{#images-and-your-own-formats}
+
+相对地址的图片不会带过来，因为编辑器不知道它们在哪里。用 `resolveUrl` 给出完整地址。`convertEmbed` 会收到你自己的块的名称和属性，可以返回一段文字，或返回[已注册节点](/docs/extensions)的保存 JSON。
+
+```ts
+const { state, notes } = fromBlockNote(blocks, {
+  resolveUrl(url, kind) {
+    if (kind === 'image' && url.startsWith('uploads/'))
+      return 'https://cdn.example.com/' + url;
+  },
+  convertEmbed(name, value) {
+    if (name === 'poll') return value.question;
+  },
+});
+```
+
+## 哪些内容会带过来 \{#what-is-carried-over}
+
+| BlockNote | 结果 |
+| --- | --- |
+| 标题、段落、引用、对齐、嵌套的块 | 保留，嵌套的块保持缩进 |
+| 粗体、斜体、下划线、删除线、行内代码、链接 | 保留 |
+| 文字颜色和背景色 | 保留。调色板里的颜色换成你的主题颜色，整块的颜色移到文字上 |
+| 无序、有序、待办和嵌套列表 | 保留 |
+| 折叠列表和折叠标题 | 保留为收起的折叠块 |
+| 列表项下面的图片、表格和代码 | 移到行首，列表在它们后面继续 |
+| 代码块及其语言、分隔线、公式、Mermaid 图 | 保留 |
+| 图片 | 保留，图注变成下面的一行，不带宽度 |
+| YouTube 视频 | 保留为播放器，其他视频变成链接 |
+| 音频和文件 | 变成链接 |
+| 表格 | 保留，包括合并单元格、表头行、表头列、底色和列宽 |
+| 分栏 | 保留，最多五栏，宽度相等 |
+| 提示块、警告块和高亮块 | 保留。编辑器没有的图标列在 `notes` 里 |
+| 提及 | 变成文字 |
+| 你自己的块 | 内容保留，外框列在 `notes` 里 |
+
+`notes` 为每一种被去掉或改变的内容列一条。`value` 是完整的原始值，`at` 列出它在旧文档里的每个位置。
+
+```json
+{
+  "feature": "media-layout",
+  "result": "removed",
+  "value": { "previewWidth": 320 },
+  "at": ["[7]"],
+  "message": "The image or video was kept. Its size, position or link was not."
+}
+```
+
+我们用公开仓库里的 82 份 BlockNote 文档试过，包括中文、韩语、德语和英语。没有丢失文字，每份结果都能在编辑器里打开。
+
+## 如果保存的是 HTML 或 Markdown \{#if-you-saved-html-or-markdown}
+
+`editor.document` 比 `blocksToHTMLLossy()` 和 `blocksToMarkdownLossy()` 保留得更多。如果只有 HTML 或 Markdown，可以在浏览器里用 [`importHtml` 或 `importMarkdown`](/docs/content-state#import-and-export) 导入一次，再把文档保存为 Lexical JSON。

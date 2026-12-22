@@ -1,0 +1,47 @@
+/* What to type in an empty line of a block from `extensions`. It takes no space. */
+[contenteditable="true"]
+  :is(
+    [data-block-content][data-placeholder]:has(> br:only-child),
+    [data-block-content][data-placeholder] > p:only-child:has(> br:only-child),
+    [data-block-content][data-title]
+      > :first-child
+      + p:last-child:has(> br:only-child),
+    [data-block-content][data-title]
+      > :is(h1, h2, h3, h4, h5, h6):first-child:has(> br:only-child)
+  )::before {
+  float: inline-start;
+  height: 0;
+  color: var(--muted);
+  pointer-events: none;
+  content: var(--block-hint, var(--block-placeholder));
+}
+[data-block-content][data-title]
+  > :is(h1, h2, h3, h4, h5, h6):first-child:has(> br:only-child) {
+  --block-hint: var(--block-title);
+}
+
+/* In a grid, every view is as tall as its row. */
+[data-block-frame],
+[data-block-frame] > * {
+  height: 100%;
+}
+
+/* The toolbar of a block: for the caret in its text, or a field of it. */
+[data-block-toolbar] {
+  display: none;
+}
+[contenteditable="true"]:focus-within [data-block-toolbar][data-shown],
+[data-block]:focus-within:not(
+    :has([data-block]:focus-within [data-block-toolbar])
+  )
+  > [data-block-view]
+  > [data-block-toolbar],
+[data-block]:focus-within:not(
+    :has([data-block]:focus-within [data-block-toolbar])
+  )
+  > *
+  > [data-block-view]
+  > [data-block-toolbar],
+[data-block-toolbar]:has([aria-expanded="true"]) {
+  display: block;
+}

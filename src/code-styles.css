@@ -1,0 +1,165 @@
+/* Code reads left to right in every language. */
+.heroui-code-block {
+  direction: ltr;
+  text-align: left;
+}
+
+/* Code: wrapping. */
+.heroui-code-block[data-block-options~="wrap=true"] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.heroui-code-block[data-block-options~="wrap=false"] {
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+/*
+ * The bar stays in view while long lines scroll under it. Browsers measure
+ * sticky offsets from inside the padding, hence the negative ones below.
+ */
+.heroui-code-block > [data-code-header] {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 2;
+  display: block;
+  white-space: normal;
+}
+
+/* Code: line numbers, prompts and change marks. */
+.heroui-code-block[data-code-marks] {
+  --code-number: calc(max(2, var(--code-digits)) * 1ch);
+  --code-gutter: calc(
+    var(--code-px, 1rem) +
+    var(--code-number-room, 0px) +
+    var(--code-sign-room, 0px)
+  );
+  isolation: isolate;
+  padding-inline-start: var(--code-gutter);
+}
+
+.heroui-code-block[data-code-marks~="number"] {
+  --code-number-room: calc(var(--code-number) + 1.25rem);
+}
+
+.heroui-code-block[data-code-marks~="sign"] {
+  --code-sign-room: 1.25rem;
+}
+
+.heroui-code-block[data-code-marks] > [data-code-header] {
+  inset-inline-start: calc(var(--code-px, 1rem) - var(--code-gutter));
+  margin-inline-start: calc(var(--code-px, 1rem) - var(--code-gutter));
+}
+
+[data-code-gutter],
+[data-code-bands] {
+  position: sticky;
+  inset-inline-start: calc(-1 * var(--code-gutter));
+  display: block;
+  width: 0;
+  height: 0;
+  margin-inline-start: calc(-1 * var(--code-gutter));
+  pointer-events: none;
+  user-select: none;
+}
+
+[data-code-gutter] {
+  z-index: 1;
+}
+
+[data-code-bands] {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  z-index: -1;
+  margin: 0;
+}
+
+[data-code-gutter] > span {
+  position: absolute;
+  inset-inline-start: 0;
+  display: flex;
+  box-sizing: border-box;
+  width: var(--code-gutter);
+  padding-inline-start: var(--code-px, 1rem);
+  background: var(--code-fill, var(--surface-secondary));
+  color: var(--muted);
+  white-space: pre;
+}
+
+[data-code-gutter] > span::before {
+  width: var(--code-number);
+  content: attr(data-number);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-code-marks="sign"] > [data-code-gutter] > span::before {
+  display: none;
+}
+
+[data-code-gutter] > span::after {
+  margin-inline-start: auto;
+  width: var(--code-sign-room, 0px);
+  content: attr(data-sign);
+}
+
+[data-code-marks~="number"] > [data-code-gutter] > span::after {
+  margin-inline-start: 0.75rem;
+}
+
+[data-code-bands] > span {
+  position: absolute;
+  inset-inline-start: 0;
+  width: 100%;
+}
+
+:is([data-code-gutter], [data-code-bands]) > [data-tone="added"] {
+  background: color-mix(
+    in oklab,
+    var(--success) 16%,
+    var(--code-fill, var(--surface-secondary))
+  );
+}
+
+:is([data-code-gutter], [data-code-bands]) > [data-tone="removed"] {
+  background: color-mix(
+    in oklab,
+    var(--danger) 14%,
+    var(--code-fill, var(--surface-secondary))
+  );
+}
+
+/* Code: folding. Twelve lines stay visible, the last ones fade out. */
+.heroui-code-block[data-code-fold="closed"] {
+  max-height: 21rem;
+  overflow-y: hidden;
+}
+
+[data-code-fold-bar] {
+  position: sticky;
+  inset-inline-start: 0;
+  bottom: calc(-1 * var(--code-pb, 0.75rem));
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  white-space: normal;
+}
+
+[data-code-fold="closed"] > [data-code-footer] > [data-code-fold-bar] {
+  padding-top: 3rem;
+  padding-bottom: 0.375rem;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--code-fill, var(--surface-secondary)) 60%
+  );
+}
+
+/* Several code blocks as tabs: one at a time. */
+.heroui-code-group[data-code-tabs]
+> .heroui-code-block:not([data-code-tab="active"]) {
+  display: none;
+}

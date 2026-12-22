@@ -1,0 +1,61 @@
+Write something, press **Save** and then **Open the note again**: your text is back. The demo keeps the note in this page; the files below keep it in Postgres.
+
+<RecipeDemo id="save-to-a-database" label="Note" />
+
+## Set up the database
+
+Start from a Next.js app that follows [installation](/docs/installation), and add a Postgres client:
+
+<PmTabs packageName="postgres" />
+
+Put the address of your database in `.env.local`. Neon, Supabase and your own server all work:
+
+```bash
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres
+```
+
+That address matches a local database started with Docker:
+
+```bash
+docker run -d --name notes-db -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:18
+```
+
+This script creates the table. `content` holds the document and `version` goes up with every save:
+
+<RecipeFile path="scripts/create-notes.mjs" />
+
+```bash
+node --env-file=.env.local scripts/create-notes.mjs
+```
+
+With Bun, `bun scripts/create-notes.mjs` does the same and finds `.env.local` on its own.
+
+## Copy the files
+
+<RecipeFile path="lib/db.ts" />
+
+Reading and saving. The `where` clause refuses a save that started from an older version:
+
+<RecipeFile path="lib/notes.ts" />
+
+<RecipeFile path="components/note-editor.tsx" />
+
+<RecipeFile path="app/notes/[id]/actions.ts" />
+
+The page loads the note on the server, so it arrives with the first response:
+
+<RecipeFile path="app/notes/[id]/page.tsx" />
+
+## Try it
+
+Open `/notes/welcome`, write something, press **Save** and reload. Every address under `/notes/` is a note of its own, created by its first save.
+
+Open the same note in two tabs. Save in one, then in the other: the second tab tells you that somebody else saved, and nothing is overwritten. [Autosave](/docs/autosave) goes further and lets the writer choose a version.
+
+Show the note to people who only read it with [`DocumentReader`](/docs/reader).
+
+## Common mistakes
+
+- **Another note opens with the old text.** The editor reads `initialState` once, when it appears. `key={id}` starts a new editor for each note.
+- **Saving fails with `Body exceeded 1 MB limit`.** Next.js caps server actions at 1 MB, and a pasted picture can pass that on its own. [Upload images](/docs/store-images) so the document only keeps their address.
+- **Anybody can save.** A server action is a public address. Check the signed-in user in `saveNoteAction` before you write.

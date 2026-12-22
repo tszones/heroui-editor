@@ -1,0 +1,134 @@
+## Live document output
+
+Edit the document and switch between JSON, Markdown, and HTML to inspect the same state.
+
+<DocumentExample />
+
+## Initial content
+
+`Editor` is an uncontrolled editor. `seed` runs at most once per mounted instance, inside
+an update, when the root is empty or contains one empty paragraph. An image or table
+counts as content even without text. Changing the callback does not reset a seeded document.
+
+<Preview example="seeded-editor" />
+
+Keep the seed synchronous. Load remote data before mounting the editor, or restore the
+saved state through the editor instance after the data is available.
+
+## Save JSON
+
+For a page that saves to Postgres, follow [Save to a database](/docs/save-to-a-database).
+
+Edit the note and save a snapshot. Make another change, then restore the saved version.
+The JSON below updates as you edit; the snapshot stays in memory for this example.
+
+<Preview example="content-state" />
+
+`onChange` receives a `SerializedEditorState`, already converted to plain JSON. It is
+suitable for storing as an object in a JSON column or encoding as a string.
+
+```tsx
+import { Editor } from 'heroui-editor';
+import type { SerializedEditorState } from 'lexical';
+
+export function Document({
+  onSave,
+}: {
+  onSave: (state: SerializedEditorState) => void;
+}) {
+  return <Editor onChange={onSave} />;
+}
+```
+
+`Editor` skips selection-only updates and the update that applies `initialState`.
+Debounce network writes and handle errors in the application’s persistence layer.
+Pass `initialState` to open a saved document; a string is parsed as serialized state.
+
+## Restore a saved document
+
+Receive the Lexical instance with `onEditorReady`, then parse and apply a saved state.
+This example assumes the JSON has already loaded before the component mounts.
+
+```tsx
+import { Editor } from 'heroui-editor';
+import type { SerializedEditorState } from 'lexical';
+
+export function SavedDocument({
+  initialState,
+}: {
+  initialState: SerializedEditorState;
+}) {
+  return (
+    <Editor
+      onEditorReady={(editor) => {
+        const state = editor.parseEditorState(JSON.stringify(initialState));
+        editor.setEditorState(state);
+      }}
+    />
+  );
+}
+```
+
+Use either `seed` or saved-state restoration for initialization. To open a different
+document with fresh history, mount a new instance with a document-specific React `key`.
+
+Pages that only show the document can skip the editor; see
+[show saved documents](/docs/reader).
+
+## Import and export
+
+Four helpers convert the whole document. Markdown goes through the same transformers the
+input rules use; HTML goes through the registered nodes and their import/export
+implementations. Custom nodes must implement their own conversion behavior.
+
+```ts
+import {
+  exportHtml,
+  exportMarkdown,
+  importHtml,
+  importMarkdown,
+} from 'heroui-editor';
+
+const json = JSON.stringify(editor.getEditorState().toJSON());
+const markdown = exportMarkdown(editor);
+const html = exportHtml(editor);
+
+// Replace the document from a saved source.
+importMarkdown(editor, markdown);
+importHtml(editor, html);
+```
+
+Both import helpers replace the root content in a single update. Neither touches history,
+so the import is undoable like any other edit.
+
+Exported HTML is generated from the editor theme, which means it carries the same Tailwind
+classes the editor renders and wraps text in `<span style="white-space: pre-wrap">`. Strip
+the classes in your serialization layer if the output is going to a CMS or an email.
+
+`importHtml` parses with `DOMParser`, so it only runs in a browser. Parse on the server and
+send Lexical JSON when you need to support SSR.
+
+## Documents from other people
+
+A saved document can carry any inline CSS on its text. The editor and `exportHtml` render only the
+part that formats text:
+
+- Colors, gradients, fonts, weights, decoration and case are kept.
+- Sizes, spacing and padding are kept up to a limit: font size to 128px, padding to 16px.
+- Position, display, margins, transforms, shadows, custom properties and anything that loads a file
+  are left out.
+
+The saved JSON is not changed. A Mermaid diagram can choose a theme but cannot add its own CSS, and a
+link that opens a new window cannot control the page it came from. If you render the JSON with your
+own code, apply the same checks there.
+
+## Document compatibility
+
+Saved JSON depends on the registered Lexical nodes. For documents with tables and images,
+use `herouiEditorExtension` or register compatible table, row, cell and `ImageNode` classes
+in the receiving editor. JSON preserves header flags, and the width, alignment, link, caption and alt text of
+images. External image
+URLs must remain accessible to the reader.
+
+[Markdown](/docs/markdown) is useful for interchange, but does not preserve every detail
+of Lexical JSON. Store JSON when you need to reopen the editor’s document structure.

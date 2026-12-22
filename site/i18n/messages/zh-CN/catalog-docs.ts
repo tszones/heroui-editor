@@ -1,0 +1,138 @@
+import { apiMeta } from './catalog-api.ts';
+import { recipeMeta } from './catalog-recipes.ts';
+
+export const docMeta = {
+  introduction: {
+    title: '简介',
+    description: '用 Lexical、React Aria 和 HeroUI 构建的块编辑器。',
+  },
+  compare: {
+    title: '编辑器对比',
+    description:
+      '从功能、价格和体积对比 heroui-editor 与另外九个编辑器，并说明什么时候该选别家。',
+  },
+  installation: {
+    title: '安装',
+    description: '在 React 应用中安装核心包，并引入编辑器样式。',
+  },
+  'quick-start': {
+    title: '快速开始',
+    description: '放一个编辑器，写好初始内容，再拿到用户的改动。',
+  },
+  'source-registry': {
+    title: '组件源码',
+    description:
+      '把可用的编辑器和工具栏复制到项目中。升级核心包时保留你的修改。',
+  },
+  'ai-tools': {
+    title: 'AI 工具',
+    description: '把编辑器文档、技能和可运行示例交给你的编码助手。',
+  },
+  ...recipeMeta,
+  blocks: {
+    title: '块与格式',
+    description: '标题、列表、引用、代码、表格、图片、分隔线、链接和行内格式。',
+  },
+  'content-state': {
+    title: '内容与状态',
+    description: '给编辑器放初始内容，把文档存成 JSON，下次再打开。',
+  },
+  reader: {
+    title: '显示保存的内容',
+    description: '不加载编辑器，直接在服务器或浏览器里显示保存的文档。',
+  },
+  'migrate-quill': {
+    title: '从 Quill 迁移',
+    description:
+      '用脚本或在浏览器里转换 Quill 保存的文档，并列出没带过来的内容。',
+  },
+  'migrate-tiptap': {
+    title: '从 Tiptap 迁移',
+    description:
+      '用脚本或在浏览器里转换 Tiptap、ProseMirror 和 Novel 保存的文档，并列出没带过来的内容。',
+  },
+  'migrate-blocknote': {
+    title: '从 BlockNote 迁移',
+    description:
+      '用脚本或在浏览器里转换 BlockNote 保存的文档，并列出没带过来的内容。',
+  },
+  'migrate-editorjs': {
+    title: '从 Editor.js 迁移',
+    description:
+      '用脚本或在浏览器里转换 Editor.js 保存的文档，并列出没带过来的内容。',
+  },
+  'migrate-slate': {
+    title: '从 Slate 和 Plate 迁移',
+    description:
+      '用脚本或在浏览器里转换 Slate 和 Plate 保存的文档，并列出没带过来的内容。',
+  },
+  uploads: {
+    title: '上传',
+    description: '把图片传到自己的服务器、S3 兼容存储或第三方服务。',
+  },
+  markdown: {
+    title: 'Markdown',
+    description: '用 Markdown 写法输入和粘贴，也能导入和导出。',
+  },
+  theming: {
+    title: '主题',
+    description: '沿用应用里的 HeroUI 颜色、字体和深色模式，或粘贴一套主题。',
+  },
+  'your-own-block': {
+    title: '自己的块',
+    description: '用一个文件加一种块，菜单、编辑、导出和只读显示都有。',
+  },
+  'your-own-commands': {
+    title: '自己的命令',
+    description: '加菜单项、工具栏按钮、快捷键和触发字符。',
+  },
+  extensions: {
+    title: '扩展',
+    description: '扩展是什么，怎么加新的块，怎么自己搭编辑器。',
+  },
+  editor: {
+    title: 'Editor 组件',
+    description: 'Editor 有哪些属性和回调，各自怎么用。',
+  },
+  toolbar: {
+    title: '工具栏',
+    description: '工具栏里有哪些按钮，怎么换成你自己的。',
+  },
+  'slash-menu': {
+    title: '斜杠菜单',
+    description: '在段落开头输入 / 插入块。',
+  },
+  'floating-toolbar': {
+    title: '选区工具栏',
+    description: '选中文字后出现的工具栏，用来改格式、加链接。',
+  },
+  'status-bar': {
+    title: '状态栏',
+    description: '在编辑器下方显示字数和字符数，也可以限制长度。',
+  },
+  'ai-diff': {
+    title: 'AI 建议',
+    description: '把 AI 的修改变成一条条建议，逐条接受或拒绝。',
+  },
+  comments: {
+    title: '评论',
+    description: '给选中的文字写评论，在旁边的面板里回复和处理。',
+  },
+  commands: {
+    title: '命令与辅助函数',
+    description: '用代码改格式、加链接，插入表格、图片和分隔线。',
+  },
+  'keyboard-shortcuts': {
+    title: '键盘快捷键',
+    description: '改格式、用菜单的按键，还有 Markdown 写法。',
+  },
+  ...apiMeta,
+  roadmap: {
+    title: '路线图',
+    description: '还没有什么，现在能用什么。',
+  },
+  changelog: {
+    title: '更新日志',
+    description: '每个版本新增、改动和修复了什么。',
+  },
+};

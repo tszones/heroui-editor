@@ -1,0 +1,396 @@
+## Basic editor
+
+Try formatting a word, then open **Toolbar** to see the source.
+[Install the `heroui-editor` package and styles](/docs/installation) before running the command.
+
+<RegistryDemo />
+
+Run the command from your app directory. The [shadcn CLI](https://ui.shadcn.com/docs/cli) uses your existing `components.json`
+and TypeScript aliases. It adds `lucide-react` for icons. To skip the CLI, copy both
+files into the same folder and run `bun add lucide-react`.
+
+## Set up the CLI
+
+Skip this if your app already has a `components.json`. Without one, the command stops to
+ask which shadcn library and preset you want, and HeroUI needs neither. Press `Ctrl+C`,
+save this file in the app directory, and set `css` to your own stylesheet.
+
+```json
+{
+  "style": "new-york",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/index.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "aliases": {
+    "components": "@/components",
+    "ui": "@/components/ui",
+    "lib": "@/lib",
+    "utils": "@/lib/utils",
+    "hooks": "@/hooks"
+  }
+}
+```
+
+The CLI also needs the `@/*` alias; without it the files land in a folder named `@`. In a
+new Vite app, add `paths` to `tsconfig.json` and
+`tsconfig.app.json`, and the same alias to `vite.config.ts`. Next.js sets it up for you.
+
+```json
+{
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] }
+  }
+}
+```
+
+```ts
+import { fileURLToPath } from 'node:url';
+
+export default defineConfig({
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
+});
+```
+
+## Render the files
+
+The CLI creates an `editor` directory under your configured `aliases.components`.
+If that alias is `@/components`, use the following import. Adjust it for your app.
+
+```tsx
+import { BasicEditor } from '@/components/editor/basic-editor';
+
+export function Note() {
+  return <BasicEditor ariaLabel="Note" />;
+}
+```
+
+`BasicEditor` accepts [Editor props](/docs/editor). It turns off the selection toolbar
+by default. For an existing `Editor`, install just `format-toolbar` and pass
+`toolbar={<FormatToolbar />}`. Each toolbar reads the selection of its own editor.
+
+## Selection toolbars, menus and toolbars
+
+[Components](/components) shows every selection toolbar, block type menu, slash menu and
+fixed toolbar running in an editor. **Code** shows the command, how to
+use it and the source; **Install** copies the command, which adds the file to the same
+`editor` directory. They need `heroui-editor` 0.2.0 or later.
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { TwoRowSelectionToolbar } from '@/components/editor/selection-toolbar-two-row';
+
+export function Note() {
+  return <Editor ariaLabel="Note" floatingToolbar={<TwoRowSelectionToolbar />} />;
+}
+```
+
+Pass slash menus to `slashMenu` and fixed toolbars to `toolbar`. The files hold layout and
+controls. Position, selection and keyboard behavior stay in the package, so they improve
+when you update it.
+
+## Link, find, outline and comment panels
+
+[Components](/components#links) also has panels, which need `heroui-editor` 0.3.0 or later.
+Pass find panels to `findPanel` and put the others inside `Editor`. Use one of each kind.
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { CommentMargin } from '@/components/editor/comment-margin';
+import { FindSidebar } from '@/components/editor/find-sidebar';
+import { LinkCard } from '@/components/editor/link-card';
+import { OutlineTree } from '@/components/editor/outline-tree';
+
+export function Review() {
+  return (
+    <Editor
+      ariaLabel="Review"
+      className="h-[40rem]"
+      comments
+      findPanel={<FindSidebar />}
+    >
+      <OutlineTree />
+      <LinkCard />
+      <CommentMargin />
+    </Editor>
+  );
+}
+```
+
+Panels stay next to the text whether the editor or the page scrolls. With a bar at the top
+of your page, see [height and scrolling](/docs/editor#page-scroll).
+`LinkPicker` lists sample pages until you pass your own `search`, which returns
+`{ url, title, detail }` items.
+
+```tsx
+import { Editor, type LinkSearch } from 'heroui-editor';
+import { LinkPicker } from '@/components/editor/link-picker';
+
+const searchPages: LinkSearch = async (query, signal) => {
+  const response = await fetch(`/api/pages?q=${encodeURIComponent(query)}`, {
+    signal,
+  });
+  return response.json();
+};
+
+export function Wiki() {
+  return (
+    <Editor ariaLabel="Wiki">
+      <LinkPicker search={searchPages} />
+    </Editor>
+  );
+}
+```
+
+To build one from scratch, start from `LinkPanel`, `FindPanel`, `useDocumentOutline` or
+`useComments`, and place it with `EditorPanel`.
+
+## More menus and panels
+
+These [components](/components#mentions) need `heroui-editor` 0.6.0 or later. Put them inside
+`Editor`, one of each kind.
+
+```tsx
+import { Editor, type MentionSearch } from 'heroui-editor';
+import { MentionList } from '@/components/editor/mention-list';
+import { StatusLine } from '@/components/editor/status-line';
+
+const searchPeople: MentionSearch = async (query, signal) => {
+  const response = await fetch(`/api/people?q=${encodeURIComponent(query)}`, {
+    signal,
+  });
+  return response.json();
+};
+
+export function Post() {
+  return (
+    <Editor ariaLabel="Post" className="h-[40rem]">
+      <MentionList search={searchPeople} />
+      <StatusLine
+        save={(document, signal) =>
+          fetch('/api/post', {
+            method: 'PUT',
+            body: JSON.stringify(document),
+            signal,
+          }).then((response) => {
+            if (!response.ok) throw new Error('Not saved');
+          })
+        }
+      />
+    </Editor>
+  );
+}
+```
+
+Mentions are `{ id, name, detail, image, group }` items; the `id` is saved with the text.
+While a mention or emoji menu is there, the built-in one for the same character stays shut.
+Status styles save after a pause in typing. Throw or reject in `save` to show **Try again**.
+Without `save` they write to `localStorage`, so pass your own before you ship.
+
+Color styles belong in a toolbar.
+
+```tsx
+import { Editor, SelectionToolbar } from 'heroui-editor';
+import { ColorPalette } from '@/components/editor/color-palette';
+
+const toolbar = (
+  <SelectionToolbar className="rounded-xl border border-separator bg-overlay p-1 shadow-overlay">
+    <ColorPalette />
+  </SelectionToolbar>
+);
+
+export function Notes() {
+  return <Editor ariaLabel="Notes" floatingToolbar={toolbar} />;
+}
+```
+
+To build one from scratch, start from `MentionMenu`, `EmojiMenu`, `useSaveState`
+or `EmptyDocument`.
+
+## Image toolbars and upload progress
+
+These [components](/components#imagePanels) need `heroui-editor` 0.8.0 or later. Pass an image
+toolbar to `imageToolbar` and put an upload style inside `Editor`.
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { ImageBar } from '@/components/editor/image-bar';
+import { UploadList } from '@/components/editor/upload-list';
+import { uploadImage } from './upload-image';
+
+export function Album() {
+  return (
+    <Editor
+      ariaLabel="Album"
+      className="h-[40rem]"
+      imageToolbar={<ImageBar />}
+      uploadImage={uploadImage}
+    >
+      <UploadList />
+    </Editor>
+  );
+}
+```
+
+Upload styles show up once `uploadImage` is called and leave when every file is there. For
+real percentages, report them from your [upload function](/docs/uploads). To build your own,
+start from `ImageToolbar` and `useImageToolbar`, or from `useImageUploads`.
+
+## Block styles
+
+The same page has styles for tables, code blocks, callouts, quotes, lists, dividers,
+collapsible sections, images and links. Each file exports one style for the `blockStyles`
+prop. They need `heroui-editor` 0.3.0 or later. The link styles also need `embeds`, so a
+pasted address becomes a block.
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { gridTable } from '@/components/editor/table-grid';
+import { zebraTable } from '@/components/editor/table-zebra';
+
+const blockStyles = { table: [gridTable, zebraTable] };
+
+export function Report() {
+  return <Editor ariaLabel="Report" blockStyles={blockStyles} />;
+}
+```
+
+Writers switch between the listed styles in the document. See [block styles](/docs/blocks#block-styles).
+
+## Free templates
+
+[Templates](/templates) are whole parts of an app: a chat input, comments, an issue, a
+changelog and an email reply, each with several looks. One command writes the template with its parts and
+adds `heroui-editor`, HeroUI and their styles, so it can be the first thing in a project.
+
+A new app comes with a stylesheet that sets colors of its own, under names HeroUI uses too.
+Keep only `@import "tailwindcss";` in `app/globals.css` or `src/index.css`. Then, in Next.js,
+`init` installs the template and creates `components.json`:
+
+```bash
+bunx --bun shadcn@4.21.4 init https://heroui-editor.tszones.com/r/chat-input.json
+```
+
+If you have a `components.json`, write `add` instead of `init`. A new Vite app first needs
+Tailwind CSS and the `@/*` path:
+
+```bash
+bun add tailwindcss @tailwindcss/vite
+```
+
+```ts
+// vite.config.ts
+import { fileURLToPath } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
+});
+```
+
+```json
+// tsconfig.json, tsconfig.app.json
+{
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] }
+  }
+}
+```
+
+Then run the same command. Templates hand over what was written in `onSend`:
+
+```tsx
+'use client';
+
+import { ChatInput } from '@/components/editor/chat-input';
+
+export function Chat() {
+  return (
+    <main className="mx-auto w-full max-w-2xl p-6">
+      <ChatInput
+        draft="chat"
+        onSend={async ({ markdown }, signal) => {
+          const response = await fetch('/api/chat', {
+            method: 'POST',
+            body: markdown,
+            signal,
+          });
+          if (!response.ok) throw new Error('Not sent');
+        }}
+      />
+    </main>
+  );
+}
+```
+
+A message has `document` for `DocumentReader`, `markdown` for a language model, plain
+`text`, the `id` of everybody it mentions, and its `attachments`. Return a promise and the
+input shows Stop until it settles; `signal` aborts when somebody presses it. Reject, and the
+text comes back. `draft` keeps unsent text in the browser under that name. Pass `upload` to
+store files; without it they stay in the browser and arrive as `File` objects.
+
+## Complete blocks
+
+[Buttons](/r/block-buttons.json), [steps](/r/block-steps.json),
+[timeline](/r/block-timeline.json) and [questions](/r/block-faq.json) are finished blocks,
+one file each. Try every look on the [components page](/components#blocks). They need
+`heroui-editor` 0.8.0 or later. Pass them to the editor and to the reader:
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { DocumentReader } from 'heroui-editor/reader';
+import { faq } from '@/components/editor/block-faq';
+import { steps } from '@/components/editor/block-steps';
+
+const extensions = [steps, faq];
+
+export function Guide({ content }: { content: string }) {
+  return (
+    <>
+      <Editor ariaLabel="Guide" extensions={extensions} initialState={content} />
+      <DocumentReader document={content} extensions={extensions} />
+    </>
+  );
+}
+```
+
+Type `/steps`, then a title. Enter goes to the text below it, and Enter on an empty line starts
+the next step. Enter in an empty step ends the block. The buttons above a block change its look
+and add an item. Alt + F10 goes there without a mouse, and Escape goes back.
+
+## Blocks of your own
+
+[Product card](/r/block-product.json), [quick poll](/r/block-poll.json) and
+[ticket](/r/block-ticket.json) are complete blocks to change. They need `heroui-editor` 0.7.0
+or later. See [your own block](/docs/your-own-block).
+
+## Make your first change
+
+Open `format-toolbar.tsx` and remove the `['underline', Underline]` entry from `formats`.
+Remove the unused icon import too. The button disappears, while the keyboard shortcut
+and existing underlined text still work. Reorder the array to change button order.
+
+The toolbar reads translated labels with `useEditorMessages()` and pressed states
+with `useSelectionState()`. Keep command imports on `heroui-editor/runtime` so they
+use the editor’s Lexical instance. [Toolbar](/docs/toolbar) covers custom controls.
+
+## Update without losing edits
+
+Commit your files before updating. Installing a newer core package version leaves the TSX in
+your project alone. To review template changes, append `--diff` to the install command
+above. Use `--dry-run` to preview target paths and dependencies. Merge the changes you
+want into your copy and check selection, undo, redo and read-only mode.
+
+[Browse the registry index](/r/registry.json), try the [Click to edit](/blocks/click-to-edit) and [Sheet editor](/blocks/sheet-editor) templates, or open a live demo in [Examples](/examples).
+Every file in the registry is MIT-licensed.

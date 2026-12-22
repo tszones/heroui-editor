@@ -1,0 +1,208 @@
+## Add the editor
+
+`heroui-editor` runs on React 19, HeroUI v3 and Tailwind CSS v4. In an existing project, keep your stylesheet and add the imports it is missing, in the order shown. Then run `npx heroui-editor@latest doctor`. It finds rules of your own that also change the editor, such as the dark colors in the Next.js starter.
+
+<Frameworks>
+
+<Framework id="next" label="Next.js">
+
+Start from `npx create-next-app@latest`, or open your project.
+
+<PmTabs packageName="heroui-editor @heroui/react @heroui/styles" />
+
+Replace `app/globals.css` with:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+Replace `app/page.tsx` with:
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function Page() {
+  return <Editor ariaLabel="Note" className="h-56" />;
+}
+```
+
+</Framework>
+
+<Framework id="vite" label="Vite">
+
+Start from `npm create vite@latest`, or open your project. To try the result without installing anything, [open it in StackBlitz](https://stackblitz.com/github/tszones/heroui-editor/tree/main/examples/vite?file=src/app.tsx).
+
+<PmTabs packageName="heroui-editor @heroui/react @heroui/styles tailwindcss @tailwindcss/vite" />
+
+Replace `vite.config.ts` with:
+
+```ts
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+});
+```
+
+Replace `src/index.css` with:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+Replace `src/App.tsx` with:
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function App() {
+  return <Editor ariaLabel="Note" className="h-56" />;
+}
+```
+
+</Framework>
+
+<Framework id="react-router" label="React Router">
+
+Start from `npx create-react-router@latest`, or open your project.
+
+<PmTabs packageName="heroui-editor @heroui/react @heroui/styles" />
+
+Replace `app/app.css` with:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+Replace `app/routes/home.tsx` with:
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function Home() {
+  return <Editor ariaLabel="Note" className="h-56" />;
+}
+```
+
+</Framework>
+
+<Framework id="tanstack-start" label="TanStack Start">
+
+Start from `npx @tanstack/cli@latest create`, or open your project.
+
+<PmTabs packageName="heroui-editor @heroui/react @heroui/styles" />
+
+Replace `src/styles.css` with:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+Replace `src/routes/index.tsx` with:
+
+```tsx
+import { createFileRoute } from '@tanstack/react-router';
+import { Editor } from 'heroui-editor';
+
+export const Route = createFileRoute('/')({ component: Home });
+
+function Home() {
+  return <Editor ariaLabel="Note" className="h-56" />;
+}
+```
+
+</Framework>
+
+<Framework id="astro" label="Astro">
+
+Start from `npm create astro@latest`, or open your project. To try the result without installing anything, [open it in StackBlitz](https://stackblitz.com/github/tszones/heroui-editor/tree/main/examples/astro?file=src/components/note.tsx).
+
+Add React and Tailwind CSS:
+
+```bash
+npx astro add react tailwind
+```
+
+<PmTabs packageName="heroui-editor @heroui/react @heroui/styles" />
+
+Replace `src/styles/global.css` with:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+Create `src/components/note.tsx` with:
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function Note() {
+  return <Editor ariaLabel="Note" className="h-56" />;
+}
+```
+
+Replace `src/pages/index.astro` with:
+
+```astro
+---
+import '../styles/global.css';
+import Note from '../components/note.tsx';
+---
+
+<html lang="en">
+  <head>
+    <title>Editor</title>
+  </head>
+  <body>
+    <Note client:load />
+  </body>
+</html>
+```
+
+</Framework>
+
+</Frameworks>
+
+Start the dev server, then type `#` and a space. The line becomes a heading.
+
+Continue with the [quick start](/docs/quick-start) to save a document, or [add the toolbar source](/docs/source-registry) to change its buttons. If you use HeroUI Pro or an exported Design System, import its CSS before `heroui-editor/styles.css`. [Theming](/docs/theming) covers that order and dark mode.
+
+## Fix setup
+
+Run this in the folder of your app first:
+
+```bash
+npx heroui-editor@latest doctor
+```
+
+It says what is wrong and which file and line to change. It only reads files and sends nothing. `--fix` lists the changes it is certain about and makes them, `--undo` takes them back. The text follows the language of your system; `--lang en` or `--lang zh` picks one. For scripts and coding assistants there is [`--json`](/docs/ai-tools#check-a-project).
+
+If npx answers `could not determine executable to run`, the installed version is older than this command. Update `heroui-editor` first.
+
+If the command finds nothing, look for what you see here:
+
+| What you see | What to do |
+| --- | --- |
+| A column of plain icons, or `[heroui-editor] The editor styles are not loaded` in the console | Load the three imports in the order above and check that Tailwind CSS v4 runs: `@tailwindcss/vite` in the Vite config, or `@tailwindcss/postcss` in the PostCSS config. A new Next.js 16 project sets Tailwind up for Turbopack only, so `next build --webpack` needs that PostCSS config too. In Astro, the page also needs a `<head>`. |
+| The editor shows in Astro but takes no typing, and the console says `does not provide an export named 'useSyncExternalStore'` | Import the editor in a `.tsx` file of your own, as above. The Astro dev server cannot load it straight from an `.astro` page. |
+| `Can't resolve '@heroui/styles'` | Install `@heroui/react` and `@heroui/styles` in the app. pnpm and yarn do not add them for you. |
+| `Cannot find module 'heroui-editor'` or `Can't resolve 'heroui-editor'` after `pnpm add` | pnpm installed `0.0.0-stage`, an empty placeholder. pnpm 11 and later skip versions published in the last 24 hours unless you name one. Run the pnpm command above, which has the version. |
+| `ERR_PNPM_NO_MATURE_MATCHING_VERSION` | The project sets `minimumReleaseAge` in `pnpm-workspace.yaml`. Wait until the version is old enough, or list `heroui-editor` under `minimumReleaseAgeExclude` there. |
+| `"TextField" is not exported by "node_modules/@heroui/react/…"` | The app has HeroUI v2. The editor needs `@heroui/react` v3. |
+| `ERESOLVE unable to resolve dependency tree`, or `Unknown at rule: @theme` | The app has Tailwind CSS v3. The editor needs v4. |
+| A light toolbar on a dark page | Remove `--background` and `--foreground` from the starter's CSS. HeroUI sets both, for light and dark. |
+| A hydration warning in the Next.js 15 dev server where only `id="react-aria-…"` differs | Harmless, and not in production or Next.js 16. The dev server does this with any large client component. A `'use client'` line at the top of the page avoids it. |
+| `Prism is not defined` or `Unknown file extension ".css"` | Update `heroui-editor`. Versions up to 0.2.0 have these bugs. |
+| `Cannot find name 'Disposable'` | Your `tsconfig.json` turns `skipLibCheck` off. Add `ESNext.Disposable` to `lib`. |

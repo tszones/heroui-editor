@@ -1,0 +1,145 @@
+在下面粘贴一份文档，或打开一个 `.json` 文件。转换在当前浏览器标签页里完成，不会上传任何内容。
+
+<MigrateTool from="slate" />
+
+## 转换一份文档 \{#convert-a-document}
+
+`heroui-editor/migrate` 接收 `editor.children`，也就是 Slate 和 Plate 传给 `onChange` 的值，数组或 JSON 字符串都可以。它不需要浏览器、编辑器，也不需要安装 Slate。
+
+```ts
+import { fromSlate } from 'heroui-editor/migrate';
+
+const { state, notes } = fromSlate(value);
+```
+
+把 `state` 传给编辑器，或者直接保存。它和 [Lexical JSON](/docs/content-state#save-json) 是同一种格式。
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor initialState={state} />;
+```
+
+## 转换一个文件夹 \{#convert-a-folder}
+
+每个 `.json` 文件放一份文档。脚本不会改动旧文件，并把需要检查的内容写进 `migration-report.json`。
+
+```js
+// migrate-slate.mjs
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fromSlate } from 'heroui-editor/migrate';
+
+const [from = 'slate', to = 'converted'] = process.argv.slice(2);
+if (resolve(from) === resolve(to)) throw new Error('Use two folders');
+await mkdir(to, { recursive: true });
+
+const report = {};
+let done = 0;
+for (const name of await readdir(from)) {
+  if (!name.endsWith('.json')) continue;
+  try {
+    const { state, notes } = fromSlate(await readFile(join(from, name), 'utf8'));
+    await writeFile(join(to, name), JSON.stringify(state));
+    if (notes.length) report[name] = notes;
+    done += 1;
+  } catch (error) {
+    report[name] = { error: String(error) };
+  }
+}
+
+await writeFile('migration-report.json', JSON.stringify(report, null, 2));
+console.log(`${done} converted, ${Object.keys(report).length} to check`);
+```
+
+```bash
+node migrate-slate.mjs ./slate ./converted
+```
+
+## 转换数据库里的一列 \{#convert-a-database-column}
+
+把结果写进新的一列，确认无误之前保留原来的那一列。请把 `db.query` 换成你自己的数据库客户端。
+
+```ts
+import { fromSlate } from 'heroui-editor/migrate';
+
+const rows = await db.query('select id, value from posts where doc is null');
+
+for (const { id, value } of rows) {
+  const { state, notes } = fromSlate(value);
+  await db.query('update posts set doc = $1, doc_notes = $2 where id = $3', [
+    JSON.stringify(state),
+    JSON.stringify(notes),
+    id,
+  ]);
+}
+```
+
+## 图片和自定义格式 \{#images-and-your-own-formats}
+
+相对地址的图片不会带过来，因为编辑器不知道它们在哪里。用 `resolveUrl` 给出完整地址。`convertEmbed` 会收到你自己的节点的名称和设置，可以返回一段文字，或返回[已注册节点](/docs/extensions)的保存 JSON。
+
+```ts
+const { state, notes } = fromSlate(value, {
+  resolveUrl(url, kind) {
+    if (kind === 'image' && url.startsWith('uploads/'))
+      return 'https://cdn.example.com/' + url;
+  },
+  convertEmbed(name, value) {
+    if (name === 'poll') return value.question;
+  },
+});
+```
+
+## 哪些内容会带过来 \{#what-is-carried-over}
+
+| Slate 和 Plate | 结果 |
+| --- | --- |
+| 标题、段落、引用、对齐、缩进 | 保留 |
+| 粗体、斜体、下划线、删除线、行内代码、上标、下标 | 保留 |
+| 文字颜色、高亮、字体、字号 | 保留。黑色文字和白色背景改为跟随主题 |
+| 链接，无论存成节点还是文字标记 | 保留 |
+| 嵌套列表，以及 Plate 的缩进列表 | 保留，包括勾选框和起始编号。罗马数字和字母编号变成数字 |
+| 列表项里的图片、表格和引用 | 移到列表外，列表在它们后面继续 |
+| 代码块及其语言、Mermaid 图 | 保留为代码 |
+| 公式、分隔线 | 保留 |
+| 图片 | 保留，图注变成下面的一行，不带宽度 |
+| YouTube 视频、X 帖子 | 保留为播放器，其他视频变成链接 |
+| 音频和文件 | 变成链接 |
+| 表格 | 保留，包括合并单元格、表头、底色和列宽，但不带边框 |
+| 提示块 | 保留。编辑器没有的图标列在 `notes` 里 |
+| 分栏 | 保留，最多五栏，宽度相等 |
+| 折叠块 | 保留，除非保存时是展开的，否则收起 |
+| 你自己的节点 | 内容保留，外框列在 `notes` 里 |
+| 提及、日期、脚注编号 | 变成文字 |
+| 评论和修改建议 | 文字保留，标记列在 `notes` 里 |
+
+`notes` 为每一种被去掉或改变的内容列一条。`value` 是完整的原始值，`at` 列出它在旧文档里的每个位置。
+
+```json
+{
+  "feature": "media-layout",
+  "result": "removed",
+  "value": { "width": 320 },
+  "at": ["[7]"],
+  "message": "The image or video was kept. Its size, position or link was not."
+}
+```
+
+我们用 189 份文档试过：Slate 和 Plate 的官方示例，以及另外 29 个公开仓库里的文件，包括中文、德语、挪威语和英语。没有丢失文字，每份结果都能在编辑器里打开。
+
+## 节点名称 \{#node-names}
+
+Slate 没有固定的节点名称，每个项目自己取名。下面这些会当成同一种块，`code_block`、`code-block` 和 `codeBlock` 这几种写法都可以：
+
+| 块 | 名称 |
+| --- | --- |
+| 段落 | `p`、`paragraph`，或没有类型 |
+| 标题 | `h2`、`heading-two`、`heading2`，或带 `level` 的 `heading` |
+| 列表 | `ul`、`ol`、`bulleted-list`、`numbered-list`、`bullet-list`、`ordered-list`、`task-list` |
+| 列表项 | `li`、`list-item`、`check-list-item`、`todo_li` |
+| 引用、代码、分隔线 | `blockquote`、`block-quote`、`quote`、`code_block`、`pre`、`hr`、`divider` |
+| 表格 | `table`、`tr`、`td`、`th`、`table-row`、`table-cell`、`table-header` |
+| 媒体 | `img`、`image`、`video`、`media_embed`、`file`、`audio` |
+
+其他名称请在转换前改名，或在 `convertEmbed` 里返回结果。

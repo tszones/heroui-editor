@@ -1,0 +1,19 @@
+/* Contrast corrections over the HeroUI Pro themes, which load on demand in a
+ * cascade layer. Text and button labels reach 4.5:1. */
+:where(html[data-theme="glass-light"]) {
+  --muted: oklch(0.48 0.0138 285.94);
+  --field-placeholder: var(--muted);
+}
+:where(html[data-theme="glass-dark"]) {
+  --muted: oklch(0.73 0.015 286.067);
+  --field-placeholder: var(--muted);
+}
+:where(html[data-theme="brutalism-light"]) {
+  --muted: oklch(0.505 0.0138 285.94);
+  --field-placeholder: var(--muted);
+}
+:where(html[data-theme="mouve-light"]) {
+  --muted: oklch(0.49 0.03 300);
+  --field-placeholder: var(--muted);
+  --accent-hover: color-mix(in oklab, var(--accent) 90%, oklch(0 0 0));
+}

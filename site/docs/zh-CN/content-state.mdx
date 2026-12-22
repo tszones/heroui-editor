@@ -1,0 +1,109 @@
+## 实时文档输出 \{#live-document-output}
+
+改几个字，再切换 JSON、Markdown 和 HTML，看同一份文档的三种输出。
+
+<DocumentExample />
+
+## 初始内容 \{#initial-content}
+
+用 `seed` 写入初始内容。它只在文档还空着时运行一次，之后换一个函数也不会重置文档。文档里有图片或表格就不算空。
+
+<Preview example="seeded-editor" />
+
+`seed` 里不能等待请求。要从服务器取内容，先取回来再渲染 `Editor`，或者用下面的方法打开保存过的文档。
+
+## 保存 JSON \{#save-json}
+
+想存进 Postgres，照着[存进数据库](/docs/save-to-a-database)做。
+
+先保存一次快照，改几个字，再恢复。下面的 JSON 会跟着更新，快照刷新页面后就没有了。
+
+<Preview example="content-state" />
+
+`onChange` 给你的是普通 JSON，可以直接存进数据库的 JSON 列，也可以转成字符串保存。
+
+```tsx
+import { Editor } from 'heroui-editor';
+import type { SerializedEditorState } from 'lexical';
+
+export function Document({
+  onSave,
+}: {
+  onSave: (state: SerializedEditorState) => void;
+}) {
+  return <Editor onChange={onSave} />;
+}
+```
+
+只移动光标或刚打开文档时，`onChange` 不会触发。每改一个字都会触发一次，所以写服务器时要等用户停下来再发，并处理失败。打开保存过的文档，把 JSON 或 JSON 字符串传给 `initialState`。
+
+## 恢复已保存文档 \{#restore-a-saved-document}
+
+编辑器已经在页面上时，用 `onEditorReady` 拿到的实例换掉内容。下面假设 JSON 已经取回来了。
+
+```tsx
+import { Editor } from 'heroui-editor';
+import type { SerializedEditorState } from 'lexical';
+
+export function SavedDocument({
+  initialState,
+}: {
+  initialState: SerializedEditorState;
+}) {
+  return (
+    <Editor
+      onEditorReady={(editor) => {
+        const state = editor.parseEditorState(JSON.stringify(initialState));
+        editor.setEditorState(state);
+      }}
+    />
+  );
+}
+```
+
+`seed` 和保存过的内容只用一个。切换到另一份文档时，给 `Editor` 换一个 `key`，撤销记录就不会串到新文档里。
+
+只需要显示文档的页面不用加载编辑器，见[显示保存的内容](/docs/reader)。
+
+## 导入与导出 \{#import-and-export}
+
+四个函数用来转换整份文档。自己写的节点要自己实现 Markdown 和 HTML 的转换。
+
+```ts
+import {
+  exportHtml,
+  exportMarkdown,
+  importHtml,
+  importMarkdown,
+} from 'heroui-editor';
+
+const json = JSON.stringify(editor.getEditorState().toJSON());
+const markdown = exportMarkdown(editor);
+const html = exportHtml(editor);
+
+// Replace the document from a saved source.
+importMarkdown(editor, markdown);
+importHtml(editor, html);
+```
+
+两个导入函数都会换掉整份内容，撤销一次就能还原。
+
+导出的 HTML 带有编辑器的 Tailwind 类名，文字外面包着 `<span style="white-space: pre-wrap">`。要交给 CMS 或邮件时，把类名去掉。
+
+`importHtml` 只能在浏览器里运行。服务端渲染时，请直接用 Lexical JSON。
+
+## 打开别人写的文档 \{#documents-from-other-people}
+
+保存的文档里，文字可能带着任意 CSS。编辑器和 `exportHtml` 只认其中排版文字的部分：
+
+- 保留颜色、渐变、字体、字重、装饰线和大小写。
+- 尺寸、间距和内边距在限度内保留：字号最大 128px，内边距最大 16px。
+- 去掉定位、display、外边距、变形、阴影、自定义属性，以及任何会加载文件的样式。
+
+保存的 JSON 不会被改动。Mermaid 图可以选择主题，但不能加入自己的 CSS；在新窗口打开的链接也不能控制原来的页面。如果用自己的代码渲染 JSON，请在那里做同样的检查。
+
+## 文档兼容性 \{#document-compatibility}
+
+打开这份 JSON 的编辑器，要认识里面用到的节点。用 `Editor` 或 `herouiEditorExtension` 都可以；自己搭的编辑器要注册表格和 `ImageNode` 等节点。图片的宽度、对齐、链接、图注和替代文本都会保存。图片本身存的是网址，网址失效，图片就看不到了。
+
+[Markdown](/docs/markdown) 适合和别的软件交换内容，但会丢一些格式。要原样打开，就保存 JSON。

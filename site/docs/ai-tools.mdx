@@ -1,0 +1,142 @@
+## MCP
+
+`https://heroui-editor.tszones.com/mcp` · Streamable HTTP · No login or API key
+
+```json
+{
+  "mcpServers": {
+    "heroui-editor": {
+      "type": "http",
+      "url": "https://heroui-editor.tszones.com/mcp"
+    }
+  }
+}
+```
+
+| Tool | Input |
+| --- | --- |
+| `search` | `query`, optional `limit` (1–20) |
+| `list_guides` | optional `locale` (`en` or `zh-CN`) |
+| `get_guide` | `id`, optional `locale` |
+| `list_examples` | optional `locale` |
+| `get_example` | `id`, optional `locale` |
+| `get_registry` | optional `id`; omit for the index |
+
+[Server card](/.well-known/mcp/server-card.json) · [Documentation index](/llms.txt) · [Full text](/llms-full.txt) · [Source registry](/r/registry.json) · [Free examples](/examples.md)
+
+## Check a project
+
+```bash
+npx heroui-editor@latest doctor --json
+```
+
+It reads the project and prints why the editor would not install, show or look right. Nothing is changed or sent. With `--fix` it also makes the changes it is certain about, `--undo` takes them back.
+
+```json
+{
+  "schemaVersion": 1,
+  "version": "0.7.0",
+  "ok": false,
+  "projects": [
+    {
+      "path": ".",
+      "framework": "next",
+      "packageManager": "npm",
+      "versions": {
+        "heroui-editor": "0.7.0",
+        "react": "19.2.0",
+        "@heroui/react": "3.2.9",
+        "@heroui/styles": null,
+        "tailwindcss": "4.3.5"
+      },
+      "problems": [
+        {
+          "id": "heroui-missing",
+          "severity": "error",
+          "title": "@heroui/styles is not installed",
+          "message": "The editor uses the HeroUI of your app and does not bring its own.",
+          "fix": "Run: npm install @heroui/styles@latest",
+          "file": "package.json",
+          "line": 11,
+          "fixable": false
+        }
+      ]
+    }
+  ],
+  "changed": [],
+  "docs": "https://heroui-editor.tszones.com/docs/installation#fix-setup"
+}
+```
+
+- `ok` is `false` when there is an `error`. A `warning` alone leaves it `true`.
+- `file` is relative to the folder you ran the command in. `line` can be `null`.
+- `fixable` tells whether `--fix` can do it. After `--fix`, `changed` lists each file with its removed (`-`) and added (`+`) lines, and `problems` holds what is left.
+- `framework` is `next`, `vite`, `react-router`, `tanstack-start`, `astro` or `unknown`.
+- When it cannot check, the output has `ok: false` and an `error` text instead of `projects`. `--undo` answers with `restored`, a list of files.
+- The exit code is 0 without errors, 1 with errors and 2 when it could not check.
+
+New fields and ids may be added. A renamed or removed one raises `schemaVersion`.
+
+| `id` | Meaning |
+| --- | --- |
+| `not-installed` | heroui-editor is not in the package.json of the app |
+| `wrong-place` | It is in the package.json at the top of the repository, but an app below uses it |
+| `not-downloaded` | package.json lists it, but the packages are not installed |
+| `empty-package` | pnpm installed `0.0.0-stage`, a placeholder without code |
+| `editor-version` | This editor version does not start in this framework |
+| `react-version` | React is older than 19 |
+| `react-dom-version` | react and react-dom have different versions |
+| `heroui-missing` | @heroui/react or @heroui/styles is not installed |
+| `heroui-version` | HeroUI is not version 3 |
+| `tailwind-missing` | Tailwind CSS is not installed |
+| `tailwind-version` | Tailwind CSS is older than 4 |
+| `tailwind-not-running` | The build does not run Tailwind CSS |
+| `duplicate-react` | Your app and the editor load different copies of React |
+| `duplicate-lexical` | The same for Lexical; an error only where one file uses both, and fine when another editor needs its own |
+| `styles-missing` | A style import is missing |
+| `styles-order` | The style imports are in the wrong order |
+| `styles-not-loaded` | No page loads the stylesheet with the imports |
+| `styles-in-script` | A script imports the editor styles instead of a stylesheet |
+| `styles-prefix` | Tailwind CSS runs with a class prefix |
+| `colors-overridden` | Some HeroUI colors follow the computer, the others do not |
+| `colors-shared-names` | shadcn/ui colors use names that mean something else in HeroUI |
+| `page-rules` | Rules for all buttons, headings or elements also change the editor |
+| `starter-styles` | The demo styles of a starter are still there |
+| `component-too-new` | A copied component needs a newer editor |
+| `astro-direct-import` | An `.astro` page imports the editor directly |
+| `astro-client` | The component on an Astro page has no `client:` directive |
+| `astro-head` | The Astro page has no `<head>` |
+
+## Install the skill
+
+```bash
+curl -fsSL https://heroui-editor.tszones.com/install | sh
+```
+
+[Skill source](/skills/heroui-editor/SKILL.md)
+
+```text
+.agents/skills/heroui-editor/SKILL.md
+.claude/skills/heroui-editor/SKILL.md
+.cursor/skills/heroui-editor/SKILL.md
+```
+
+## Run it from the repository
+
+```bash
+git clone https://github.com/tszones/heroui-editor
+cd heroui-editor
+bun install
+bun scripts/agent.ts search "sheet editor"
+bun scripts/agent.ts docs editor
+bun scripts/agent.ts example sheet-editor
+bun scripts/agent.ts registry basic-editor
+bun scripts/agent.ts prompt persist
+```
+
+`bun scripts/agent.ts list --json` lists everything it can print. `bun scripts/mcp.ts` is the same
+MCP server over stdio; let your MCP client start it.
+
+## Copy a prompt
+
+<AgentPrompts />

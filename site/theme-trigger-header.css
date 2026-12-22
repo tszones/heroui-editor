@@ -1,0 +1,29 @@
+/* Header theme trigger is wider than the square icon buttons: swatch, chevron
+ * and horizontal padding need room inside the same 32px header row. */
+@layer components {
+  .site-header .theme-trigger {
+    display: inline-flex;
+    width: auto;
+    min-width: calc(var(--spacing) * 11);
+    height: calc(var(--spacing) * 8);
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--spacing) * 1);
+    border: 0;
+    border-radius: min(999px, calc(var(--radius) * 4));
+    background: transparent;
+    padding: 0 calc(var(--spacing) * 1.5);
+    box-shadow: none;
+    color: var(--muted);
+    transition:
+      color 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .site-header .theme-trigger:hover,
+  .site-header .theme-trigger[aria-expanded="true"] {
+    background: color-mix(in oklab, var(--foreground) 7%, transparent);
+    color: var(--foreground);
+  }
+}

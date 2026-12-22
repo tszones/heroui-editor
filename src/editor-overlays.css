@@ -1,0 +1,116 @@
+/*
+ * Floating surfaces. In dark mode HeroUI gives overlays and cards the same
+ * fill, so a toolbar over a card needs its own step up and a visible edge.
+ * "field" is for a toolbar that paints itself, but not its link field.
+ */
+:is(.dark, [data-theme="dark"])
+  [data-editor-overlay]:where(
+    :not([data-editor-overlay="field"][data-view="tools"])
+  ) {
+  --overlay-edge: color-mix(in oklab, var(--foreground) 20%, transparent);
+  /* Highlighted rows and hairlines are drawn on that lighter fill. */
+  --default: color-mix(in oklab, var(--overlay) 76%, var(--foreground));
+  --separator: color-mix(in oklab, var(--overlay) 78%, var(--foreground));
+  --border: color-mix(in oklab, var(--overlay) 70%, var(--foreground));
+  border-color: transparent;
+  background: color-mix(in oklab, var(--overlay) 90%, var(--foreground));
+  box-shadow:
+    0 0 0 1px var(--overlay-edge),
+    0 12px 32px color-mix(in oklab, var(--background) 60%, transparent);
+}
+
+/* A theme with see-through overlays needs the text behind them out of the way. */
+[data-editor-overlay]:where(
+    :not([data-editor-overlay="field"][data-view="tools"])
+  ) {
+  -webkit-backdrop-filter: blur(var(--glass-blur, 0px));
+  backdrop-filter: blur(var(--glass-blur, 0px));
+}
+
+/*
+ * A theme may blur what is behind a toggle button. On a see-through toolbar
+ * that reads as pressed, so only the toolbar itself is blurred.
+ */
+:is(
+    [data-editor-toolbar],
+    [data-editor-floating-toolbar],
+    [data-editor-overlay],
+    [data-editor-panel]
+  )
+  .toggle-button {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* The toolbar while it rests on the on-screen keyboard: one row over the page. */
+[data-toolbar-bar][data-docked] {
+  position: fixed;
+  z-index: 40;
+  border-top: 1px solid var(--separator);
+  transition: opacity 120ms ease-out;
+}
+/* It makes way for the toolbar of the selected text, and while the view slides. */
+:root:has([data-editor-floating-toolbar][data-state="open"])
+  [data-toolbar-bar][data-docked],
+[data-toolbar-bar][data-docked="moving"] {
+  pointer-events: none;
+  opacity: 0;
+  transition: none;
+}
+[data-docked] [data-toolbar-narrow] {
+  flex-direction: row;
+  align-items: center;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+[data-docked] [data-toolbar-narrow] > * {
+  flex: none;
+  width: auto;
+  overflow: visible;
+  mask: none;
+}
+
+/* Fingers get 44 px targets. A toolbar that no longer fits scrolls sideways.
+ * Older Chrome calls a touch screen that takes a pen fine, but not hovering.
+ * A computer without a mouse has no pointer at all. */
+@media (pointer: coarse), (pointer: fine) and (hover: none) {
+  [data-editor-floating-toolbar][data-view="tools"] {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  [data-editor-floating-toolbar] button,
+  [data-editor-toolbar] button,
+  [data-editor-slash-popover] [role="option"],
+  :is([data-editor-slash-menu], [data-editor-suggestion-menu]) [role="option"],
+  [data-editor-overlay] :is([role^="menuitem"], [role="option"], button) {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    flex-shrink: 0;
+  }
+  /* The finger scrolls the row; a bar under it only takes room. */
+  [data-editor-toolbar] * {
+    scrollbar-width: none;
+  }
+  [data-editor-floating-toolbar]::-webkit-scrollbar,
+  [data-editor-toolbar] *::-webkit-scrollbar {
+    display: none;
+  }
+  [data-editor-overlay] kbd {
+    display: none;
+  }
+}
+
+/* Room for the comment button and the last menu without scrolling: nothing
+ * tells that a row which ends between two buttons goes on. */
+@media (pointer: coarse) and (max-width: 30rem),
+  (hover: none) and (max-width: 30rem) {
+  [data-editor-floating-toolbar] [data-editor-block-type]:has(> svg + span) {
+    width: auto;
+    min-width: 2.75rem;
+
+    > svg + span {
+      display: none;
+    }
+  }
+}

@@ -1,0 +1,852 @@
+{
+  "source": "https://github.com/pintchom/noat, MIT. Ids and default props left out.",
+  "doc": [
+    {
+      "type": "heading",
+      "props": {
+        "level": 1
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "MCP Formatting Showcase",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "Created by an agent through the ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "NOAT MCP server",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " in ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "direct JSON mode",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " — every style below is native BlockNote, not lossy markdown.",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "props": {
+        "level": 2
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Inline text styles",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "bold",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " · ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "italic",
+          "styles": {
+            "italic": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " · ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "underline",
+          "styles": {
+            "underline": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " · ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "strikethrough",
+          "styles": {
+            "strike": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " · ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "inline code",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " · ",
+          "styles": {}
+        },
+        {
+          "type": "link",
+          "href": "https://blocknotejs.org",
+          "content": [
+            {
+              "type": "text",
+              "text": "hyperlink",
+              "styles": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "props": {
+        "level": 2
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Text colors",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "red ",
+          "styles": {
+            "textColor": "red"
+          }
+        },
+        {
+          "type": "text",
+          "text": "orange ",
+          "styles": {
+            "textColor": "orange"
+          }
+        },
+        {
+          "type": "text",
+          "text": "yellow ",
+          "styles": {
+            "textColor": "yellow"
+          }
+        },
+        {
+          "type": "text",
+          "text": "green ",
+          "styles": {
+            "textColor": "green"
+          }
+        },
+        {
+          "type": "text",
+          "text": "blue ",
+          "styles": {
+            "textColor": "blue"
+          }
+        },
+        {
+          "type": "text",
+          "text": "purple ",
+          "styles": {
+            "textColor": "purple"
+          }
+        },
+        {
+          "type": "text",
+          "text": "pink ",
+          "styles": {
+            "textColor": "pink"
+          }
+        },
+        {
+          "type": "text",
+          "text": "gray",
+          "styles": {
+            "textColor": "gray"
+          }
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "props": {
+        "level": 2
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Background highlights",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "red highlight",
+          "styles": {
+            "backgroundColor": "red"
+          }
+        },
+        {
+          "type": "text",
+          "text": "  ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "yellow highlight",
+          "styles": {
+            "backgroundColor": "yellow"
+          }
+        },
+        {
+          "type": "text",
+          "text": "  ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "green highlight",
+          "styles": {
+            "backgroundColor": "green"
+          }
+        },
+        {
+          "type": "text",
+          "text": "  ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "blue highlight",
+          "styles": {
+            "backgroundColor": "blue"
+          }
+        },
+        {
+          "type": "text",
+          "text": "  ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "purple highlight",
+          "styles": {
+            "backgroundColor": "purple"
+          }
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "props": {
+        "level": 2
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Combined flair",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "SEV-1",
+          "styles": {
+            "textColor": "red",
+            "bold": true,
+            "backgroundColor": "yellow"
+          }
+        },
+        {
+          "type": "text",
+          "text": "  ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "shipped",
+          "styles": {
+            "textColor": "green",
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": "  ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "deprecated",
+          "styles": {
+            "strike": true,
+            "textColor": "gray"
+          }
+        },
+        {
+          "type": "text",
+          "text": "  ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "WIP",
+          "styles": {
+            "italic": true,
+            "textColor": "orange",
+            "underline": true
+          }
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "props": {
+        "level": 2
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Alignment",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "Left-aligned paragraph",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "props": {
+        "textAlignment": "center"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Centered paragraph",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "props": {
+        "textAlignment": "right"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Right-aligned paragraph",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "props": {
+        "level": 2
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Lists",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "bulletListItem",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "Top-level bullet",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "bulletListItem",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "Nested bullets",
+          "styles": {}
+        }
+      ],
+      "children": [
+        {
+          "type": "bulletListItem",
+          "props": {},
+          "content": [
+            {
+              "type": "text",
+              "text": "Child item A",
+              "styles": {}
+            }
+          ]
+        },
+        {
+          "type": "bulletListItem",
+          "props": {},
+          "content": [
+            {
+              "type": "text",
+              "text": "Child item B",
+              "styles": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "numberedListItem",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "First numbered item",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "numberedListItem",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "Second with nested bullets",
+          "styles": {}
+        }
+      ],
+      "children": [
+        {
+          "type": "bulletListItem",
+          "props": {},
+          "content": [
+            {
+              "type": "text",
+              "text": "Sub-point one",
+              "styles": {}
+            }
+          ]
+        },
+        {
+          "type": "bulletListItem",
+          "props": {},
+          "content": [
+            {
+              "type": "text",
+              "text": "Sub-point two",
+              "styles": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "checkListItem",
+      "props": {
+        "checked": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Unchecked task",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "checkListItem",
+      "props": {
+        "checked": true
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Completed task",
+          "styles": {}
+        }
+      ],
+      "children": [
+        {
+          "type": "checkListItem",
+          "props": {
+            "checked": false
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Sub-task still open",
+              "styles": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "props": {
+        "level": 2
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Quote",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "quote",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "BlockNote quotes preserve their own block styling — great for callouts and pull quotes.",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "props": {
+        "level": 2
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Code blocks",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "codeBlock",
+      "props": {
+        "language": "typescript"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "type InlineStyle = {\n  bold?: boolean;\n  italic?: boolean;\n  textColor?: string;\n  backgroundColor?: string;\n};",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "codeBlock",
+      "props": {
+        "language": "bash"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "NOAT_MCP_DIRECT_JSON=1 node dist/mcp-server.js",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "props": {
+        "level": 2
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Table",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "props": {},
+      "content": {
+        "type": "tableContent",
+        "rows": [
+          {
+            "cells": [
+              [
+                {
+                  "type": "text",
+                  "text": "Feature",
+                  "styles": {}
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "Markdown MCP",
+                  "styles": {}
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "JSON MCP",
+                  "styles": {}
+                }
+              ]
+            ]
+          },
+          {
+            "cells": [
+              [
+                {
+                  "type": "text",
+                  "text": "Text colors",
+                  "styles": {}
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "lost",
+                  "styles": {}
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "preserved",
+                  "styles": {}
+                }
+              ]
+            ]
+          },
+          {
+            "cells": [
+              [
+                {
+                  "type": "text",
+                  "text": "Background highlights",
+                  "styles": {}
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "lost",
+                  "styles": {}
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "preserved",
+                  "styles": {}
+                }
+              ]
+            ]
+          },
+          {
+            "cells": [
+              [
+                {
+                  "type": "text",
+                  "text": "fileLink chips",
+                  "styles": {}
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "flattened to code",
+                  "styles": {}
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "native",
+                  "styles": {}
+                }
+              ]
+            ]
+          },
+          {
+            "cells": [
+              [
+                {
+                  "type": "text",
+                  "text": "Nested children",
+                  "styles": {}
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "partial",
+                  "styles": {}
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "full tree",
+                  "styles": {}
+                }
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "heading",
+      "props": {
+        "level": 2
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "NOAT file link",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "Jump to the MCP server source: ",
+          "styles": {}
+        },
+        {
+          "type": "fileLink",
+          "props": {
+            "path": "src/mcp/server.ts"
+          }
+        },
+        {
+          "type": "text",
+          "text": " ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "and the markdown adapter: ",
+          "styles": {}
+        },
+        {
+          "type": "fileLink",
+          "props": {
+            "path": "src/mcp/markdown.ts"
+          }
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "props": {
+        "textAlignment": {
+          "textAlignment": "left"
+        },
+        "level": 2
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Heading levels",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "props": {
+        "level": 3
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Level 3 heading",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "This note exercises every major block type the NOAT editor supports. Open it in the NOAT sidebar to see the colors and formatting render live.",
+          "styles": {}
+        }
+      ]
+    }
+  ]
+}

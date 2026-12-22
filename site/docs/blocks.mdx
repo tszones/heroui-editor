@@ -1,0 +1,782 @@
+
+<Preview example="seeded-editor" />
+
+Writers add a block by typing Markdown, from the slash menu, or with the block selector in
+the toolbar. In code, create blocks inside `editor.update()`.
+
+[Click to edit](/blocks/click-to-edit) and [Sheet editor](/blocks/sheet-editor) are complete
+layouts to copy. Every demo is listed under [Examples](/examples).
+
+## Block examples
+
+The line under each preview creates that block in code. Call it inside `editor.update()`.
+
+<BlockGallery />
+
+## What exists today
+
+<div className="docs-block-reference" role="region" aria-label="Block reference" tabIndex={0}>
+
+| Block | Type as | Programmatic call |
+| --- | --- | --- |
+| Paragraph | — | `$createParagraphNode()` |
+| Heading 1–4 | `# `, `## `, `### `, `#### ` | `$createHeadingNode('h2')` |
+| Bulleted list | `- ` | `$createListNode('bullet')` |
+| Numbered list | `1. ` | `$createListNode('number')` |
+| Checklist | `[] ` or `- [ ] ` | `$createListNode('check')` |
+| Quote | `> ` | `$createQuoteNode()` |
+| Callout | `/callout` or `> [!NOTE]` in Markdown | `$createEmptyCallout()` |
+| Pull quote | `/pull quote` or the block selector | `$createPullQuoteNode()` |
+| Code block | triple backtick + space | `$createCodeNode()` |
+| Divider | `---` + Enter | `insertHorizontalRule(editor)` |
+| Table | `/table` | `insertTable(editor, 3, 3)` |
+| Image | `/image` | `insertImage(editor, { src, altText })` |
+| Video | `/video` with `uploadFile` | `$createVideoNode({ src, name })` |
+| File | `/file` with `uploadFile` | `$createFileNode({ src, name, size })` |
+| Two columns | `/two columns` | `$createSplitBlockNode()` |
+| Three columns | `/columns` | `$createSplitBlockNode('columns')` |
+| Card | `/card` | `$createSplitBlockNode('card')` |
+| Collapsible section | `/collapsible` | `$createSplitBlockNode('collapsible')` |
+| Media preview | `/embed` with `embeds` | `$createEmbedNode(url)` |
+| Equation | `/equation` | `$createEquationNode(latex, inline)` |
+| Ruby annotation | `/ruby` | `$createRubyNode(text, reading)` |
+| Poll or review | `/poll` or `/review` | `$createFeedbackNode(data)` |
+
+</div>
+
+## Heading levels
+
+The menus offer headings 1 to 4. Set `headingLevels` when the page already has its own
+title, or when long documents need more depth:
+
+```tsx
+<Editor headingLevels={[2, 3]} />
+```
+
+The toolbar, slash menu, block menu, shortcuts and typing `#` all follow this list. A
+document that is imported, pasted or opened keeps the levels it has, and the outline shows
+all of them.
+
+## Links to headings
+
+Set `headingLinks` to let people share a link to one section:
+
+```tsx
+<Editor headingLinks />
+```
+
+<Preview example="heading-links" />
+
+Point at a heading, or tap it, and a button copies the link. From the keyboard, Alt + Shift
++ K copies the link to the section around the caret. An address that ends in `#` and a
+heading id opens the page at that heading, in the editor and in read-only views.
+
+The id comes from the text of the heading, so `Run the upgrade` becomes `run-the-upgrade`
+and a second one becomes `run-the-upgrade-2`. Renaming a heading changes its id, and links
+copied earlier then open the page at the top.
+
+People usually write on one page and read on another. Pass `url` to copy the address of the
+published page. Use `idPrefix` when several documents
+share a page, with the same value on `DocumentReader`.
+
+```tsx
+<Editor headingLinks={{ url: (id) => `https://example.com/guide#${id}` }} />
+```
+
+[`DocumentReader`](/docs/reader) writes the same ids, so these links also work on published
+pages. To offer the copy button there, wrap the headings:
+
+```tsx
+'use client';
+
+import { Button } from '@heroui/react';
+import { DocumentReader, type ReaderBlockProps } from 'heroui-editor/reader';
+import { Link2 } from 'lucide-react';
+
+function LinkedHeading({ id, original }: ReaderBlockProps) {
+  const copy = () => {
+    const url = new URL(window.location.href);
+    url.hash = id ?? '';
+    return navigator.clipboard.writeText(url.href);
+  };
+  return (
+    <div className="group flex items-baseline gap-1">
+      {original}
+      <Button
+        isIconOnly
+        size="sm"
+        variant="ghost"
+        aria-label="Copy link to section"
+        className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
+        onPress={copy}
+      >
+        <Link2 className="size-4" />
+      </Button>
+    </div>
+  );
+}
+
+export function Article({ content }: { content: string }) {
+  return (
+    <DocumentReader document={content} components={{ heading: LinkedHeading }} />
+  );
+}
+```
+
+## List numbers
+
+A numbered list can start at any number, use letters or Roman numerals, and continue the
+list before it. Turn on `blockHandle` or `contextMenu`, then choose **List numbering** in
+the menu of a numbered list. Other blocks do not show it.
+
+- Type `5. ` to start at 5, `a. ` for letters or `i. ` for Roman numerals.
+- **Continue previous list** picks up the count after a paragraph or an image. The numbers
+  follow when items are added to the first list or removed from it.
+
+<Preview example="list-numbering" />
+
+```ts
+import { $isListNode } from '@lexical/list';
+import { $setListNumbering } from 'heroui-editor';
+import { $getRoot } from 'lexical';
+
+editor.update(() => {
+  const list = $getRoot().getFirstChild();
+  if ($isListNode(list)) $setListNumbering(list, { style: 'a', start: 3 });
+});
+```
+
+`style` is `'1'`, `'a'`, `'A'`, `'i'` or `'I'`, and `continued: true` continues the previous
+list. HTML and [`DocumentReader`](/docs/reader) keep all of it. Markdown keeps the start
+number only.
+
+Call `openListNumbering(editor, key)` with the key of a list to open the same settings from
+your own button.
+
+## Two columns \{#two-lanes}
+
+Type `/two columns` or pick **Two columns** in the slash menu. The block renders two editable
+regions side by side (stacked on narrow screens). Both lanes stay in one document: the same
+undo history, the same clipboard, and one JSON payload. Tab moves the caret to the next
+lane, Shift + Tab back, and Backspace at the start of a lane moves into the previous one
+instead of merging the block away.
+
+The block selector is disabled while the caret is inside a lane: converting the text block
+there would replace the whole two-lane block. Inline formats still apply.
+
+Markdown has no two-lane syntax, so export writes the lanes as consecutive blocks. The
+block is created through the block registry (`$createSplitBlockNode`), which is also where
+the editor declares that this block owns editable regions rather than plain text.
+
+## Cards, columns and collapsible sections
+
+These layouts share the two-lane keyboard model. Use `$splitLanes(block)` to visit all
+regions, including the third column. A card has an editable title and body. In a collapsible
+section, click the disclosure arrow to close the body. Tab from the summary reopens it.
+JSON and HTML preserve the layout and expanded state. Markdown writes the contents in order.
+
+Dragging a block next to another creates `sideBySide` columns, which have no border. They and
+`columns` hold two to five columns; `getLaneCount()` returns how many.
+
+<Preview example="regions" />
+
+## Media previews
+
+Enable `embeds` to insert a supported HTTPS URL from **Insert → Embed** or paste it into
+an empty top-level paragraph. In prose or over selected text the normal link behavior applies.
+The node stores a canonical link. YouTube previews load by default when `embeds` is on;
+Figma and X wait until the reader chooses **Load preview**. Playback depends on the provider and the host's frame policy.
+
+<Preview example="embeds" />
+
+## Equations and readings
+
+Use **Insert → Equation** for a display formula or check **Inline equation** to insert it
+in a sentence. Click the formula to edit its LaTeX or remove it. The preview loads KaTeX
+on demand and renders MathML. If rendering fails, the source remains visible.
+
+<Preview example="equations" />
+
+Select text and choose **Insert → Ruby annotation** to add a reading. Click an annotation
+to change it. **Remove reading** restores the base text.
+
+<Preview example="annotations" />
+
+## Polls and reviews
+
+Enter a question and two to twelve distinct choices, one per line. Toggle any choices to
+record a response in this document. Editing an option clears the selection for its old label.
+Reviews pair text with a rating from one to five. Click the selected star to clear it.
+Both actions support undo. The editor does not collect votes across users.
+
+<Preview example="feedback" />
+
+## Tables
+
+Type `/table` on a new line for a three-by-three table with a header row. To choose a
+size, use **Insert table** next to the block selector. Start with 1–100 rows and 1–20 columns.
+`variants.table` can be `striped`, `minimal` or `card`; `default` keeps this grid.
+
+<Preview example="tables" />
+
+Point at a table, or put the caret in it, to get a handle for the row and one for the column.
+
+- **Click a handle** to select the whole row or column and open its menu: insert, duplicate,
+  move, align, fill, clear or delete.
+- **Sort ascending** and **Sort descending** in a column's menu put the rows in order. Numbers,
+  dates and text each sort their own way, the header stays, and empty cells go last.
+- **Drag a handle** to move the row or column. Rows held together by a merged cell move together.
+- **Click a dot** at the edge of the table to insert a row or column there.
+- **Drag a column edge** to change the width. Double-click it to fit the text.
+- **Drag across cells**, or press Shift with an arrow key, to select them. Right-click for
+  **Merge cells**, **Split cell**, alignment and background.
+- **Freeze first column** in a column's menu keeps it in place while the others scroll past.
+
+The same actions are in **Table actions** in the toolbar, and `Ctrl+/` (`Cmd+/` on a Mac) opens
+them from the keyboard. Every action is one undo step. On a phone, tap a cell to get the
+handles. The menu opens from the bottom, and a selected column has a grip for its width.
+
+A new table fills the page. **Table → Full width** switches to a table that ends with its
+columns. Wide tables scroll inside the document. The header row of a long table stays at the
+top while you scroll its rows; no setting is needed.
+
+Copy cells from a spreadsheet and paste them with the caret in a cell. They overwrite the
+cells from there on, and the table gets the rows and columns it is short of. With several
+cells selected, one copied cell or a line of text fills them all. Merged cells stay merged,
+and copies from the editor paste into a spreadsheet the same way.
+
+Set `tableHoverActions={false}` to hide the handles, dots and column edges. The menus stay.
+Read-only documents show none of them.
+
+JSON and HTML keep merged cells, widths, alignment and the frozen column. [Markdown](/docs/markdown#tables-and-images)
+has no place for them. To build your own controls, see [Table commands](/docs/commands#tables-and-images).
+
+## Block styles
+
+`blockStyles` lets writers change the look of one block at a time. Copy the
+styles you want from the source registry and list them; the first one is the default.
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { softCallout } from './callout-soft';
+import { terminalCode } from './code-terminal';
+import { gridTable } from './table-grid';
+import { zebraTable } from './table-zebra';
+
+<Editor
+  blockStyles={{
+    table: [gridTable, zebraTable],
+    code: [terminalCode],
+    callout: [softCallout],
+  }}
+/>;
+```
+
+Point at a block and choose **Block style**, or press Alt + F10 with the caret inside it.
+A choice applies to that block only and is one undo step. The switches work with every style:
+
+| Block | Switches |
+| --- | --- |
+| Table | Side header, Total row, Compact |
+| Code block | Wrap lines, Line numbers, Fold long code |
+
+`blockStyles` has a key for each kind of block: `table`, `code`, `callout`, `quote`, `check`,
+`number`, `divider`, `collapsible`, `image` and `embed`.
+
+The total row adds up columns in which at least half of the filled cells are numbers. It
+follows the cells, understands thousands separators and decimals, and skips other text.
+
+JSON and HTML keep the style, the switches and the title. Markdown keeps the content. If a
+document names a style your app does not list, the block shows your default style, all of
+its content stays, and the name is kept for the next save. An empty list offers the
+switches without styles. A block type you leave out has no panel, and `variants.table` and
+`codeBlockWrap` stay the defaults for blocks nobody changed.
+
+A style is an object with an `id`, a `label`, a `preview` and classes, plus an optional
+`Header`, `Footer` and `Controls`. They are drawn around the text and never become part of the
+document. An `embed` style can replace the whole preview with `View`. Keep the `id` once documents use it.
+A table style that fills the whole table also sets `[--table-fill:var(--surface)]` to that color.
+A frozen first column is drawn on it.
+
+## Callouts
+
+Type `/callout`. A callout holds paragraphs, lists and other blocks. Click its icon to pick
+another one or to change the tone. Backspace at the start removes the frame and keeps the
+text; Enter on an empty last line continues below it. `setCallout(editor, key, { tone, icon })`
+changes one from code. Markdown uses GitHub's alerts, such as `> [!WARNING]`.
+
+## Images
+
+Type `/image`, choose **Insert image**, or drop and paste image files. A file shows at once
+and uploads in the background. You can keep writing, resize the image or add its caption
+in the meantime.
+
+<Preview example="images" />
+
+- **Resize**: drag the bar at the edge of an image. It shows the share of the text width
+  and rests on 25, 50, 75 and 100%. One drag is one undo step.
+- **Caption**: select the image and type. Captions take formatting and links. Enter
+  continues below the image, Shift + Enter adds a line.
+- **Toolbar**: select an image to align it, set its width, or change its caption, alt text
+  and link. You can also replace, download or remove it there.
+- **Alt text**: an image without a description shows a small **ALT** button while you
+  point at it.
+- **Side by side**: drop an image on the left or right edge of another one. Up to four
+  stand in a row, equally high. Drag the line between two to give one more room. Several
+  files dropped at once form rows by themselves.
+- **Move**: drag the picture with the mouse, or its handle with a finger. Both need
+  `blockHandle`. Without it, **Side by side** in the toolbar still makes a row.
+
+**Wide** and **Full width** go past the text. They appear when the editor has room beside
+the text column, for example with `className="[--editor-column:42rem]"`. On a phone an
+image keeps at least 12rem, so a quarter-width image stays readable, and the images of a
+row stand below each other.
+
+### Insert an image from code
+
+```ts
+import { insertImage } from 'heroui-editor';
+
+insertImage(editor, {
+  src: '/harbour.jpg',
+  altText: 'Boats in a harbour at dusk',
+  displayWidth: 60,
+  align: 'center',
+  caption: 'The harbour in December',
+  link: 'https://example.com/story',
+});
+```
+
+| Field | Values | When it is missing |
+| --- | --- | --- |
+| `displayWidth` | 5 to 100, in percent of the text width, or `'wide'` or `'full'` | The size of the file, up to the text width |
+| `align` | `'start'`, `'center'` or `'end'` | `'start'` |
+| `link` | A web address, an email address or a path | No link |
+| `caption` | Text | No caption |
+| `width`, `height` | Size of the file in pixels | The page moves when the file loads |
+| `row` | `true` stands beside the image before it | On its own line |
+| `rowShare` | 5 to 100, in percent of the row, on every image of it | Equally high images |
+
+Unknown values and links such as `javascript:` are dropped.
+
+The images of a row are ordinary images that follow each other:
+
+```ts
+import { $createImageNode } from 'heroui-editor';
+
+const row = [
+  $createImageNode({ src: '/hills.jpg', altText: 'Green hills' }),
+  $createImageNode({ src: '/lake.jpg', altText: 'Boats on a lake', row: true }),
+];
+```
+
+An image in a row keeps its `displayWidth` and `align` for when it leaves.
+
+### Enlarge an image
+
+In a read-only editor, a click on a picture opens it large. The arrow keys or a swipe go to
+the next picture of the document, Escape goes back. A picture with a link follows the link.
+Published pages can do the same with [the reader](/docs/reader#enlarge-images).
+
+To open it while editing, call `useImageLightbox` in the `Footer` of a
+[block style](#block-styles):
+
+```tsx
+import { useImageLightbox } from 'heroui-editor';
+
+export function EnlargeButton() {
+  const { open, element } = useImageLightbox();
+  return (
+    <>
+      <button type="button" onClick={({ currentTarget }) => open(currentTarget)}>
+        Enlarge
+      </button>
+      {element}
+    </>
+  );
+}
+```
+
+### Your own image toolbar
+
+`imageToolbar={false}` hides it. To change its look, pass `ImageToolbar` with your own
+classes and controls. It keeps the position, the keyboard and the text fields.
+
+```tsx
+import {
+  Editor,
+  ImageAlignMenu,
+  ImageCaptionButton,
+  ImageDeleteButton,
+  ImageToolbar,
+  ImageWidthMenu,
+  useImageToolbar,
+} from 'heroui-editor';
+
+function PixelSize() {
+  const { image } = useImageToolbar();
+  return image.width ? <span>{`${image.width} × ${image.height}`}</span> : null;
+}
+
+export default function CustomImageToolbar() {
+  return (
+    <Editor
+      imageToolbar={
+        <ImageToolbar className="flex items-center gap-1 rounded-full bg-overlay p-1 shadow-overlay">
+          <ImageAlignMenu />
+          <ImageWidthMenu />
+          <ImageCaptionButton />
+          <PixelSize />
+          <ImageDeleteButton />
+        </ImageToolbar>
+      }
+    />
+  );
+}
+```
+
+The other controls are `ImageAlignButtons`, `ImageAltButton`, `ImageLinkButton`,
+`ImageOpenLinkButton`, `ImageStyleButton`, `ImageRowButton`, `ImageReplaceButton`,
+`ImageDownloadButton` and `ImageMoreMenu`, which holds alt text, replace and download on
+phones. `useImageToolbar` returns the image and every action, such as `setAlign`,
+`setWidth`, `setAltText`, `setLink`, `toggleRow`, `editCaption` and `remove`. A button that
+has no use right now renders nothing: `ImageRowButton` needs another image next to it, and
+in a row the width and alignment controls go away. For controls of your own, `can` says the
+same.
+
+`placement="inside"` puts the toolbar in a top corner of the picture, chosen with
+`align="start"` or `align="end"`. Pictures too small to hold it get it outside. Style
+that case with `data-[side=inside]:`.
+
+The example above stores small files in the document. In a production app, pass
+`uploadImage(file, signal)` to [Editor](/docs/editor) and return a durable URL.
+See [Uploads](/docs/uploads) for storage options and server-side validation.
+
+## Videos and files
+
+Pass `uploadFile` to [Editor](/docs/editor) to add **Video** and **File** to the menus.
+Type `/video` or `/file`, or drop files into the text. The upload shows its progress in
+the document, and a video can take 25, 50, 75 or 100% of the text width. A file is a card
+with its name, size and a download link.
+
+<Preview example="files" />
+
+Click a block to select it, then use Backspace or Delete to remove it. With the keyboard,
+press Tab to reach its controls and Escape to return to the block. See
+[Uploads](/docs/uploads#videos-and-files) for the uploader, failed uploads and how to serve
+files safely.
+
+## Editing controls
+
+The [toolbar](/docs/toolbar), [slash menu](/docs/slash-menu), and
+[selection toolbar](/docs/floating-toolbar) provide entry points for these block and format
+commands. Each control has its own page describing its behavior and configuration.
+
+## Inserting and reordering blocks
+
+With `blockHandle` enabled, a handle appears beside the block under the pointer, or the
+block you tap. Every block has one: a paragraph in a column, a line in a quote and each
+list item. An item takes everything nested under it along.
+
+<Preview example="block-gutter" />
+
+Open the handle, or press Command / (Control / on Windows and Linux) while writing:
+
+- **Turn into** changes text, headings, lists, quotes, code and collapsible sections into
+  each other.
+- **Color** sets the text or highlight color of the whole block.
+- **Duplicate**, **Copy to clipboard**, **Move up** and **Move down**.
+- **Insert below** adds text, a list, an editable region, a table or an image.
+- **Delete** removes the block.
+
+Actions that do not apply are left out: a table has no color, and the first block cannot
+move up. Type in the search field to find an action on any level. On a phone the menu
+opens from the bottom of the screen. Each action is one step to undo.
+
+Focus the handle and press Arrow Up or Arrow Down to reorder. Alt + Shift + B focuses the
+handle from the text. See [keyboard shortcuts](/docs/keyboard-shortcuts#blocks) for the rest.
+
+The document and placeholder keep the same starting position and width when handles are
+toggled.
+
+## Dragging blocks
+
+Drag the handle. A line shows where the block will land:
+
+- Between two blocks, also in columns, quotes, callouts, collapsible sections and lists. In
+  a list, move sideways to choose the level.
+- On the left or right side of a block, to put the two next to each other in columns. At
+  the edge of existing columns this adds one, up to five.
+- On a closed section, to put the block inside. The section opens.
+
+Drag the handle of a selected block to move the whole selection. Near the top or bottom
+edge the document scrolls. Escape cancels. A column that loses its last block goes away,
+and so do columns with only one left. Each drop is one step to undo.
+
+On a phone, tap a block, then hold its handle for a moment and drag. Columns are stacked
+there, so blocks go above or below each other.
+
+## Selecting whole blocks
+
+Press Escape while writing to select the block around the caret, or drag from the margin
+over several. The keyboard then works on whole blocks:
+
+- Arrow keys go to the next block, also into columns, sections and nested lists. Left and
+  right change the column.
+- Shift with the arrow keys, or Shift and a click, selects more. Command A (Control A)
+  selects all.
+- Delete, copy, cut, duplicate and move apply to everything that is selected. Pasted
+  content goes below. With the caret in text, copied blocks go below that block. Tab and
+  Shift + Tab nest list items.
+- Command / (Control /) opens the same menu for all of them, to convert or color them
+  together.
+- Enter goes back to the text. Escape once more leaves the editor.
+
+Undo brings back the content and the selection. Screen readers hear what is selected and
+where it moved. `blockSelection` turns this on or off by itself; by default it follows
+`blockHandle`. From code, use `selectBlocks`, `readBlockSelection` and
+`clearBlockSelection`.
+
+The same commands work from code. They take block keys, so they do not depend on where the
+caret is:
+
+```ts
+import {
+  convertBlocks,
+  dropBlocks,
+  duplicateBlocks,
+  insertBlockAfter,
+  moveBlock,
+  moveBlocksBy,
+  readSelectedBlockKeys,
+} from 'heroui-editor';
+
+const keys = readSelectedBlockKeys(editor);
+convertBlocks(editor, keys, 'h2');
+duplicateBlocks(editor, keys);
+moveBlocksBy(editor, keys, 'up');
+
+insertBlockAfter(editor, blockKey, 'h2');
+moveBlock(editor, blockKey, targetKey, 'before');
+dropBlocks(editor, keys, { target: targetKey, side: 'end' });
+```
+
+`dropBlocks` puts blocks `before`, `after` or `inside` another block, or beside it with
+`start` and `end`. For drag and drop with a look of your own, `trackBlockDrag` from
+`heroui-editor` follows the pointer and reports each place it finds.
+
+For a menu with a look of your own, `useBlockMenu({ keys }, onImage)` returns the same
+groups of actions and a `run(id)` function. `searchBlockMenu(menu, query)` filters them.
+
+## Creating blocks
+
+Inside an update, append what you need:
+
+```ts
+import { $createHeadingNode, $createQuoteNode } from '@lexical/rich-text';
+import { $createListNode, $createListItemNode } from '@lexical/list';
+import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
+
+function seed() {
+  const root = $getRoot();
+
+  root.append(
+    $createHeadingNode('h2').append($createTextNode('Release notes')),
+    $createParagraphNode().append(
+      $createTextNode('Shipped: '),
+      $createTextNode('block transforms').toggleFormat('bold'),
+    ),
+    $createListNode('bullet').append(
+      $createListItemNode().append($createTextNode('Faster paste')),
+      $createListItemNode().append($createTextNode('Better list nesting')),
+    ),
+    $createQuoteNode().append($createTextNode('Nothing here has its own palette.')),
+  );
+}
+
+<Editor seed={seed} />;
+```
+
+`seed` runs once, only when the document is empty, inside an editor update. Do not call it
+outside an update: the `$`-prefixed factories throw there.
+
+## Transforming the selection
+
+The toolbar does not insert blocks by pasting HTML. It replaces the selected blocks, which is
+what keeps marks and nesting intact:
+
+```ts
+import { $setBlocksType } from '@lexical/selection';
+import { $createHeadingNode } from '@lexical/rich-text';
+import { $createParagraphNode, $getSelection, $isRangeSelection } from 'lexical';
+
+editor.update(() => {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection)) return;
+  $setBlocksType(selection, () => $createHeadingNode('h2'));
+});
+
+// back to a paragraph
+editor.update(() => {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection)) return;
+  $setBlocksType(selection, () => $createParagraphNode());
+});
+```
+
+Lists go through commands instead, so nesting and indentation keep working:
+
+```ts
+editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined);
+editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined);
+```
+
+## Code blocks
+
+Type three backticks and a space, or choose **Code block**, then pick a language from the
+toolbar or the language menu in the block header. The editor tokenizes the block with
+Prism as you type, so keywords, strings and comments keep their colors. **Plain text**
+turns tokenizing off. **Copy** in the block header copies the source without the language
+label, preserving blank lines and indentation.
+
+<Preview example="code-block" />
+
+The language is a document property: it lives on the code node, survives JSON, and is
+written into the Markdown fence. A block created without a language, including a bare
+Markdown fence, stays plain text unless you choose a language.
+
+Code blocks wrap long lines by default. Set `codeBlockWrap={false}` to keep each line on
+one line with horizontal scrolling; both modes keep the language menu, Prism highlighting
+and copy button working, and the setting can change live without remounting the editor.
+
+Syntax colors come from `editorTheme.codeHighlight`, which maps Prism token names to
+HeroUI token classes. Prism loads its grammars synchronously, which keeps the language
+definitions in the bundle; a consumer that does not render code blocks still pays that cost
+once.
+
+## Mermaid diagrams
+
+Choose **Mermaid** as the language of a code block, or import a ` ```mermaid ` fence from
+Markdown. The source stays editable and the diagram renders underneath it from the same
+text, so a change to the diagram is always a change to the document rather than to a
+separate object. Copy and the Markdown export still see the fence.
+
+<Preview example="mermaid" />
+
+- Rendering settles 350 ms after you stop typing, so Mermaid never runs per keystroke.
+- Mermaid itself is imported on demand: a document without a diagram downloads none of it.
+- An invalid diagram leaves the source alone and prints the parse error under it.
+- Boxes, lines and text take their colors and font from your HeroUI theme, in light and dark.
+  A diagram that names a Mermaid theme of its own keeps that one.
+- The diagram is a non-editable sibling of the code text, so it never enters the document
+  JSON, the Markdown fence, the HTML export or find and replace.
+
+## Alignment and indentation
+
+<Preview example="block-formatting" />
+
+Alignment and indent are element properties, not text formats. They live on the block node
+(`format` and `indent` in Lexical JSON), so they survive a save and reload, and they apply
+to a heading or a list item the same way they apply to a paragraph.
+
+```ts
+import { indentBlock, outdentBlock, setBlockAlignment } from 'heroui-editor';
+
+setBlockAlignment(editor, 'center'); // 'start' | 'center' | 'end' | 'justify'
+setBlockAlignment(editor, null); // back to the default start alignment
+indentBlock(editor);
+outdentBlock(editor);
+```
+
+The toolbar's alignment menu and indent buttons dispatch the same commands, and
+`useSelectionState()` exposes the current block's `alignment` and `indent` for custom
+controls. Lexical writes alignment as a `text-align` style and indent as
+`padding-inline-start` on the element, so neither needs a theme class.
+
+## Reading the current block
+
+Toolbar controls need to know what the caret is inside. The hook exposes that as plain React
+state, which is also what the block dropdown renders:
+
+```ts
+const { selection, canUndo, canRedo } = useSelectionState();
+selection.block; // 'paragraph' | 'h1' | 'h2' | 'h3' | 'h4' | 'quote' | 'pullQuote' | 'code' | 'bullet' | 'number' | 'check'
+selection.bold; // boolean, plus italic, underline, strikethrough, code, highlight, subscript, superscript
+selection.alignment; // 'start' | 'center' | 'end' | 'justify' | null
+selection.codeLanguage; // string | null, inside a code block
+```
+
+## Links
+
+Select words and paste a single HTTP or HTTPS URL to keep the words as the link label.
+At a plain caret, pasting the URL inserts a link with the address as its label. A sentence
+containing a URL follows the usual paste behavior. Code blocks keep pasted addresses as text.
+
+<Preview example="link-paste" />
+
+```ts
+import { TOGGLE_LINK_COMMAND } from '@lexical/link';
+
+editor.dispatchCommand(TOGGLE_LINK_COMMAND, 'https://heroui.com');
+editor.dispatchCommand(TOGGLE_LINK_COMMAND, null); // remove
+```
+
+Type or paste `[text](https://example.com)` as plain text to insert a link.
+[Paste Markdown](/docs/markdown#paste-markdown) also handles formatted text and blocks.
+
+The package exports `applyLink` and `normalizeUrl` for callers that need the same
+normalization as the UI; see [commands and helpers](/docs/commands).
+
+## Inline formats
+
+<Preview example="inline-formats" />
+
+| Format | Shortcut or control | Node state |
+| --- | --- | --- |
+| Bold | Ctrl/⌘ B | `text.format & IS_BOLD` |
+| Italic | Ctrl/⌘ I | `text.format & IS_ITALIC` |
+| Underline | Ctrl/⌘ U | `text.format & IS_UNDERLINE` |
+| Strikethrough | Ctrl/⌘ ⇧ S | `text.format & IS_STRIKETHROUGH` |
+| Inline code | Ctrl/⌘ E | `text.format & IS_CODE` |
+| Highlight | More formatting | `text.format & IS_HIGHLIGHT` |
+| Subscript | More formatting | `text.format & IS_SUBSCRIPT` |
+| Superscript | More formatting | `text.format & IS_SUPERSCRIPT` |
+
+Choose **More formatting** next to inline code to highlight text or format a subscript
+or superscript. **Clear formatting** resets the selected text styles and keeps the links
+and block structure. With no selection, it resets the styles for what you type next.
+
+Each toggle dispatches the same command with a different format.
+
+```ts
+editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold');
+```
+
+<Callout>
+  Formats are text-node flags. Lexical JSON preserves those flags; Markdown conversion
+  supports the formats described in the [Markdown guide](/docs/markdown).
+</Callout>
+
+## Theme classes per block
+
+Block appearance is a class string in `editorTheme`, resolved by your Tailwind build:
+
+```ts
+export const editorTheme: EditorThemeClasses = {
+  heading: {
+    h1: 'relative mb-3 mt-6 text-[1.75rem] font-semibold leading-9 tracking-tight',
+    h2: 'relative mb-2.5 mt-6 text-[1.375rem] font-semibold leading-8 tracking-tight',
+  },
+  quote: 'relative my-4 border-s-2 border-separator ps-4 text-muted',
+  code: 'relative my-4 block rounded-lg border border-separator bg-surface-secondary px-4 py-3',
+};
+```
+
+A custom composer can depend on `herouiEditorExtension` and override its theme map. The
+ready-made `Editor` accepts HeroUI variables and class-name props for styling; it has no
+custom-extension prop. See [theming](/docs/theming).
+
+## Adding a block
+
+Write the node class, register it, and add a way to insert it. See
+[Extensions](/docs/extensions#adding-a-block).

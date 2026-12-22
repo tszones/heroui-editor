@@ -1,0 +1,21 @@
+<p>数据如下：</p>
+<table>
+<thead>
+<tr>
+<th>负责人</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>小林</td>
+<td><strong>完成</strong></td>
+</tr>
+<tr>
+<td>小周</td>
+<td><a href="https://example.com/release?id=1&amp;lang=zh">发布说明</a></td>
+</tr>
+</tbody>
+</table>
+<p>以上为初稿。</p>
+<!-- notionvc: 9a08b452-1a50-4a47-91e7-c3499916e0a9 -->

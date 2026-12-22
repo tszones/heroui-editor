@@ -1,0 +1,31 @@
+这是一篇发布出来的文章，带目录，由服务器直接输出。下面那张卡片是搜索结果和分享链接里会出现的标题和简介，都取自正文。
+
+<RecipeDemo id="publish-a-page" label="发布后的页面" />
+
+## 复制这些文件 \{#copy-the-files}
+
+这一页显示的是[存进数据库](/docs/save-to-a-database)里保存的笔记，先把那一页做完。如果你的文档存在别处，换掉 `getNote` 就行，后面的代码只需要 `onChange` 给你的那份 JSON。
+
+标题和简介：
+
+<RecipeFile path="lib/describe-document.ts" />
+
+正文和目录。标题的 `id` 由标题文字生成，指向某一节的链接不会失效。界面文字集中在开头的 `english` 里，换成中文就行：
+
+<RecipeFile path="components/article.tsx" />
+
+<RecipeFile path="app/posts/[id]/page.tsx" />
+
+## 试一试 \{#try-it}
+
+在 `/notes/welcome` 写一篇带几个标题的笔记，保存，再打开 `/posts/welcome`。
+
+- **正文就在网页源代码里。** 查看源代码，搜一句你写的话就能找到。JavaScript 还没加载时页面已经能看，也不会带上编辑器。
+- **浏览器标签页显示的是第一个标题。** 网站上线后，把网址发到聊天里，预览会显示同样的标题和开头几句话。
+- **打开不存在的地址，比如 `/posts/nothing`，得到的是真正的 404 页面。**
+
+## 容易踩的坑 \{#common-mistakes}
+
+- **页面没有样式。** 它和编辑器用同一份样式：`@import "heroui-editor/styles.css"`。网站里没有编辑器的话，用更小的 [`reader.css`](/docs/reader#show-a-document)。
+- **公式和图表显示的是源代码。** 负责画它们的是 `loadReaderFeatures`，文档里有才会加载。记得把结果传给 `DocumentReader`。
+- **草稿也被人看到了。** 只要猜到地址就能打开。给表加一列 `published`，在 `getNote` 里一起读出来，`Note` 类型里也加上。没发布的，在页面和 `generateMetadata` 里都调用 `notFound()`。

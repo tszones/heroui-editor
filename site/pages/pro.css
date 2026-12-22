@@ -1,0 +1,120 @@
+/* Product page of the paid editor: frame, type and first screen. */
+@layer components {
+  .pro-page {
+    --pro-gutter: calc(var(--spacing) * 6);
+    --pro-space: clamp(5.5rem, 11vw, 9.5rem);
+    --pro-radius: min(1.5rem, calc(var(--radius) * 2.5));
+    --glide: cubic-bezier(0.22, 1, 0.36, 1);
+    /* HeroUI's muted text is 4.43:1 on its own light background. */
+    --muted: var(--site-muted);
+
+    padding-bottom: var(--pro-space);
+  }
+
+  /* Text shares the header's column. The page itself may be wider. */
+  .pro-wrap,
+  .pro-wide {
+    width: 100%;
+    max-width: calc(64rem + var(--pro-gutter) * 2);
+    margin-inline: auto;
+    padding-inline: var(--pro-gutter);
+  }
+  .pro-wide {
+    max-width: calc(76rem + var(--pro-gutter) * 2);
+  }
+
+  /* White on the default accent is 3.6:1, so the main action uses ink. */
+  .pro-page .button--primary {
+    --button-bg: var(--foreground);
+    --button-bg-hover: color-mix(
+      in oklab,
+      var(--foreground) 86%,
+      var(--background)
+    );
+    --button-bg-pressed: color-mix(
+      in oklab,
+      var(--foreground) 78%,
+      var(--background)
+    );
+    --button-fg: var(--background);
+  }
+
+  .pro-hero {
+    padding-top: 3.75rem;
+  }
+  .pro-hero-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.75rem 3rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .pro-display {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+  }
+  .pro-display span {
+    display: block;
+  }
+  .pro-lead {
+    max-width: 34rem;
+    margin-top: 1.125rem;
+    color: var(--muted);
+    font-size: 1.125rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  .pro-title {
+    font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .pro-body {
+    max-width: 38rem;
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  :lang(zh) .pro-page :is(.pro-display, .pro-title) {
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+
+  .pro-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.75rem;
+    position: relative;
+  }
+  /* The checkout notice comes and goes, and must not move the page. */
+  .pro-actions p {
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+  }
+
+  @media (max-width: 767px) {
+    .pro-page {
+      --pro-gutter: calc(var(--spacing) * 4);
+    }
+    .pro-hero {
+      padding-top: 2.5rem;
+    }
+    .pro-hero-head {
+      padding-bottom: 1.75rem;
+    }
+    .pro-lead,
+    .pro-body {
+      font-size: 1rem;
+    }
+  }
+}

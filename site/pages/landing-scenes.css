@@ -1,0 +1,217 @@
+/* Writing scenes: large sheets of paper showing the editor at work. */
+@layer components {
+  .writing-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: clamp(2rem, 4.5vw, 3.25rem);
+  }
+  .scene-slash {
+    grid-column: 1 / -1;
+  }
+  .scene-edits {
+    grid-column: span 7;
+  }
+  .scene-diagram {
+    grid-column: span 5;
+  }
+
+  .scene {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--sheet-radius);
+    background: var(--surface);
+    box-shadow: var(--surface-shadow);
+    -webkit-backdrop-filter: blur(var(--glass-blur, 0));
+    backdrop-filter: blur(var(--glass-blur, 0));
+  }
+  .scene-stage {
+    position: relative;
+    flex: 1;
+  }
+  .scene-foot {
+    display: flex;
+    min-height: 3.25rem;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 1.75rem 0.75rem;
+  }
+  .scene-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-underline-offset: 4px;
+  }
+  .scene-link svg {
+    color: var(--muted);
+    transition: transform 400ms var(--spring);
+  }
+  .scene-link:hover {
+    text-decoration: underline;
+  }
+  .scene-link:hover svg {
+    transform: translate(2px, -2px);
+  }
+
+  .caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.15em;
+    margin-inline-start: 1px;
+    background: var(--accent);
+    vertical-align: -0.2em;
+    animation: caret 1.06s steps(1) infinite;
+  }
+
+  .scene-slash .scene-stage {
+    overflow: hidden;
+    background: color-mix(in oklab, var(--accent) 18%, var(--background));
+    padding: 3.5rem 3.5rem 0;
+  }
+  .slash-page {
+    position: relative;
+    height: 34rem;
+    border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+    background:
+      linear-gradient(var(--surface), var(--surface)), var(--background);
+    box-shadow: var(--overlay-shadow);
+    padding: 3.5rem clamp(1.5rem, 9vw, 7rem) 0;
+    font-size: 1.5rem;
+    line-height: 1.6;
+  }
+  .slash-heading {
+    margin-bottom: 0.4em;
+    font-family: var(--font-heading, var(--font-sans));
+    font-size: 3.25rem;
+    font-weight: 600;
+    letter-spacing: var(--display-tracking);
+    line-height: 1.15;
+  }
+  .slash-line {
+    height: 1.6em;
+    margin-top: 0.7em;
+  }
+  .slash-line[data-empty] {
+    opacity: 0;
+  }
+
+  .slash-menu {
+    --item: 2.75rem;
+    position: absolute;
+    z-index: 1;
+    top: 14.5rem;
+    left: clamp(1.5rem, 9vw, 7rem);
+    width: 23rem;
+    filter: drop-shadow(
+        0 0 1px color-mix(in oklab, var(--foreground) 34%, transparent)
+      )
+      var(--menu-shadow,);
+    font-size: 1.0625rem;
+    line-height: 1;
+    opacity: 0;
+    transform: scale(0.9);
+    transform-origin: 1rem 0;
+    transition:
+      opacity 120ms ease,
+      transform 160ms ease;
+  }
+  html[data-theme-resolved="light"] .slash-menu {
+    --menu-shadow: drop-shadow(
+      0 1rem 1.5rem color-mix(in oklab, var(--foreground) 14%, transparent)
+    );
+  }
+  .slash-menu[data-open] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 120ms ease,
+      transform 480ms var(--spring);
+  }
+  .slash-menu-panel {
+    height: calc(var(--item) * 9 + 0.75rem);
+    background: color-mix(in oklab, var(--overlay) 100%, var(--background));
+    clip-path: inset(
+      0 0 calc(var(--item) * (9 - var(--rows))) 0 round
+        calc(var(--radius) * 1.5)
+    );
+    transition: clip-path 380ms var(--glide);
+  }
+  .slash-menu-item {
+    position: absolute;
+    inset-inline: 0.375rem;
+    top: 0.375rem;
+    display: flex;
+    height: var(--item);
+    align-items: center;
+    gap: 0.625rem;
+    border-radius: var(--radius);
+    padding-inline: 0.625rem;
+    transform: translateY(calc(var(--row) * var(--item)));
+    transition:
+      transform 380ms var(--glide),
+      opacity 140ms ease;
+  }
+  /* A filtered item fades where it stands, then jumps while unseen. */
+  .slash-menu-item[data-hidden] {
+    opacity: 0;
+    transition:
+      transform 0s 100ms,
+      opacity 100ms ease;
+  }
+  .slash-menu-item[data-active] {
+    background: var(--default);
+  }
+  .slash-menu-item svg {
+    width: 1.125rem;
+    color: var(--muted);
+  }
+  .slash-menu-item kbd {
+    margin-inline-start: auto;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .slash-table {
+    position: absolute;
+    top: 11.75rem;
+    inset-inline: clamp(1.5rem, 9vw, 7rem);
+    overflow: hidden;
+    border-radius: calc(var(--radius) * 1.5);
+    font-size: 1.1875rem;
+  }
+  .slash-table > div {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    border: solid var(--border);
+    border-width: 0 1px 1px;
+    background: var(--surface);
+    clip-path: inset(0 100% 0 0);
+  }
+  .slash-table > div:first-child {
+    border-top-width: 1px;
+    border-radius: calc(var(--radius) * 1.5) calc(var(--radius) * 1.5) 0 0;
+    background: var(--surface-secondary);
+    font-weight: 600;
+  }
+  .slash-table > div:last-child {
+    border-radius: 0 0 calc(var(--radius) * 1.5) calc(var(--radius) * 1.5);
+  }
+  .slash-table[data-open] > div {
+    clip-path: inset(0);
+    transition: clip-path 400ms var(--glide) calc(var(--row) * 50ms);
+  }
+  .slash-table span {
+    overflow: hidden;
+    padding: 0.95rem 1.25rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .slash-table span + span {
+    border-inline-start: 1px solid var(--separator);
+  }
+}

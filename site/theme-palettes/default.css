@@ -1,0 +1,46 @@
+/*! HeroUI docs default tokens, Apache-2.0. Measured 2026-12-17. Contrast
+ * adjusted 2026-12-22: text and button labels reach 4.5:1. */
+:where(html[data-theme="dark"]) {
+  --accent: lab(54.5335% 3.31545 -66.5298);
+  --accent-foreground: oklch(0.12 0 0);
+  --background: lab(1.54547% 0.178337 -0.64671);
+  --border: lab(16.4266% 0.613093 -2.16998);
+  --default: lab(15.7305% 0.613764 -2.16959);
+  --default-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
+  --field-background: lab(8.34178% 0.607349 -2.12998);
+  --field-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
+  --field-placeholder: lab(65.6464% 1.53497 -5.42429);
+  --focus: lab(54.5335% 3.31545 -66.5298);
+  --foreground: lab(98.9676% -0.0000298023 -0.0000119209);
+  --muted: lab(65.6464% 1.53497 -5.42429);
+  --overlay: lab(8.34178% 0.607349 -2.12998);
+  --overlay-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
+  --separator: lab(12.9463% 0.616677 -2.16783);
+  --surface: lab(8.34178% 0.607349 -2.12998);
+  --surface-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
+  --surface-secondary: lab(13.7794% 0.374213 -1.34113);
+  --surface-tertiary: lab(15.5629% -0.291005 -0.84582);
+  --accent-hover: color-mix(in oklab, var(--accent) 90%, oklch(1 0 0));
+}
+:where(html[data-theme="light"]) {
+  --accent: oklch(0.55 0.177 253.83);
+  --accent-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
+  --background: lab(96.5432% -0.0000596046 0);
+  --border: lab(88.3653% 0.399351 -1.45447);
+  --default: lab(93.0314% 0.0993609 -0.364041);
+  --default-foreground: lab(8.34178% 0.607349 -2.12998);
+  --field-background: lab(100% 0 0);
+  --field-foreground: lab(8.34178% 0.607349 -2.12998);
+  --field-placeholder: lab(43.4% 1.41454 -4.98644);
+  --focus: oklch(0.55 0.177 253.83);
+  --foreground: lab(8.34178% 0.607349 -2.12998);
+  --muted: lab(43.4% 1.41454 -4.98644);
+  --overlay: lab(100% 0 0);
+  --overlay-foreground: lab(8.34178% 0.607349 -2.12998);
+  --separator: lab(90.6853% 0.399232 -1.45452);
+  --surface: lab(100% 0 0);
+  --surface-foreground: lab(8.34178% 0.607349 -2.12998);
+  --surface-secondary: lab(94.4672% 0.129223 -0.473213);
+  --surface-tertiary: lab(92.7156% 0.129253 -0.473213);
+  --accent-hover: color-mix(in oklab, var(--accent) 90%, oklch(0 0 0));
+}

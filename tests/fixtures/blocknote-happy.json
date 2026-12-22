@@ -1,0 +1,457 @@
+{
+  "source": "https://github.com/slopus/happy, MIT. Ids and default props left out.",
+  "doc": [
+    {
+      "type": "heading",
+      "props": {
+        "level": 1,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Happy file viewer",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "Opening a file shows the file. A Markdown document reads as a document — on a reading measure, in the document type ramp — rather than as a wall of source.",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "props": {
+        "level": 2,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "What renders",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "bulletListItem",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "Headings",
+          "styles": {
+            "bold": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " open a section and take air above them",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "bulletListItem",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "Lists, nested lists, and task lists",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "bulletListItem",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "Tables, block quotes, and fenced code",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "bulletListItem",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "Links: the web opens outside, ",
+          "styles": {}
+        },
+        {
+          "type": "link",
+          "href": "master-plans/03-file-viewer.md",
+          "content": [
+            {
+              "type": "text",
+              "text": "a file",
+              "styles": {}
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": " opens here",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "props": {
+        "level": 3,
+        "isToggleable": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Task list",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "checkListItem",
+      "props": {
+        "checked": true
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Read the file",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "checkListItem",
+      "props": {
+        "checked": false
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Write it back",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "quote",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "A preview that crops has answered a different question than the one asked.",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "props": {},
+      "content": {
+        "type": "tableContent",
+        "columnWidths": [null, null, null],
+        "headerRows": 1,
+        "rows": [
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Kind",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Opens as",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Scrolls",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Markdown",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Rendered prose",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Yes",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Image",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Contained stage",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "No",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Source",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Monospace text",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Yes",
+                    "styles": {}
+                  }
+                ],
+                "props": {
+                  "colspan": 1,
+                  "rowspan": 1,
+                  "backgroundColor": "default",
+                  "textColor": "default",
+                  "textAlignment": "left"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "codeBlock",
+      "props": {
+        "language": "ts"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "export function filePreviewKind(path: string): FilePreviewKind {\n    return EXTENSION_KIND[extensionOf(path)] ?? \"binary\";\n}",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "codeBlock",
+      "props": {
+        "language": "mermaid"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "flowchart LR\n    Markdown --> Render[Beautiful Mermaid]\n    Render --> SVG[Validated themed SVG]",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "Inline ",
+          "styles": {}
+        },
+        {
+          "type": "text",
+          "text": "code",
+          "styles": {
+            "code": true
+          }
+        },
+        {
+          "type": "text",
+          "text": " keeps the mono face, and a rule closes the document.",
+          "styles": {}
+        }
+      ]
+    },
+    {
+      "type": "divider",
+      "props": {}
+    },
+    {
+      "type": "paragraph",
+      "props": {},
+      "content": [
+        {
+          "type": "text",
+          "text": "Last read from the workspace, not the browser.",
+          "styles": {}
+        }
+      ]
+    }
+  ]
+}

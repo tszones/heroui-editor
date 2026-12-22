@@ -1,0 +1,67 @@
+/*
+ * `--accent-text`: the accent, moved just far enough to be read as text.
+ *
+ * An accent is chosen to sit behind a label, so many are too pale for a link.
+ * Working in linear light, a light page scales the accent down and a dark page
+ * mixes white in until it reaches about 4.6:1, also on the theme's secondary
+ * surfaces. Accents that already pass are left alone. On mid-tone pages the
+ * result runs into black or white, and a browser without relative colours
+ * inherits the text colour; links keep their underline in both cases.
+ *
+ * The first mix carries two colours in one: the accent in x, y and z, and the
+ * luminance of the page in alpha. Set `--accent-text` on `:root` to override.
+ * An area with its own `--background` or `--accent` asks for its own value with
+ * a `data-accent-text` attribute.
+ */
+:where(:root, .light, .dark, [data-theme], [data-accent-text]) {
+  --accent-text-pair: color-mix(
+    in xyz-d65,
+    var(--accent),
+    color(from var(--background) xyz-d65 0 0 0 / y)
+  );
+  --accent-text-page: calc(2 * alpha - 1);
+  --accent-text-y: calc(2 * alpha * y);
+  --accent-text-light: clamp(0, (var(--accent-text-page) - 0.18) * 1000, 1);
+  --accent-text-scale: min(
+    1,
+    max(0, (var(--accent-text-page) * 0.86 + 0.05) / 4.6 - 0.05) /
+    max(var(--accent-text-y), 0.0001)
+  );
+  --accent-text-lift: clamp(
+    0,
+    ((var(--accent-text-page) + 0.07) * 4.6 - 0.05 - var(--accent-text-y)) /
+    max(1 - var(--accent-text-y), 0.0001),
+    1
+  );
+  --accent-text-by: calc(
+    var(--accent-text-light) *
+    var(--accent-text-scale) +
+    (1 - var(--accent-text-light)) *
+    (1 - var(--accent-text-lift))
+  );
+  --accent-text-white: calc(
+    (1 - var(--accent-text-light)) *
+    var(--accent-text-lift)
+  );
+  --accent-text: color(
+    from var(--accent-text-pair) xyz-d65
+      calc(
+        2 *
+        alpha *
+        x *
+        var(--accent-text-by) +
+        0.9505 *
+        var(--accent-text-white)
+      )
+      calc(2 * alpha * y * var(--accent-text-by) + var(--accent-text-white))
+      calc(
+        2 *
+        alpha *
+        z *
+        var(--accent-text-by) +
+        1.0891 *
+        var(--accent-text-white)
+      ) /
+    1
+  );
+}

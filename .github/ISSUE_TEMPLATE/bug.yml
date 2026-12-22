@@ -1,0 +1,36 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happens
+      description: The steps, what you expected, and what you got. A screenshot or recording helps.
+      placeholder: |
+        1. Type / and insert a table
+        2. …
+    validations:
+      required: true
+  - type: input
+    id: reproduction
+    attributes:
+      label: Where to see it
+      description: >-
+        A link that shows the problem. The [playground](https://heroui-editor.tszones.com/playground)
+        is enough when it happens there; otherwise start from the
+        [Vite example on StackBlitz](https://stackblitz.com/github/tszones/heroui-editor/tree/main/examples/vite?file=src/app.tsx).
+  - type: input
+    id: version
+    attributes:
+      label: Version of heroui-editor
+      placeholder: 0.5.1
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, system and framework
+      placeholder: Safari 26 on iPhone, Next.js 16
+    validations:
+      required: true

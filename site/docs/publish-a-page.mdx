@@ -1,0 +1,31 @@
+A published article with a table of contents, drawn on the server. Below it: the title and description that search results and shared links use, both taken from the text.
+
+<RecipeDemo id="publish-a-page" label="Published page" />
+
+## Copy the files
+
+This page shows the notes from [Save to a database](/docs/save-to-a-database), so start there. If your documents live somewhere else, replace `getNote`: everything below only needs the JSON that `onChange` gave you.
+
+The title and the description:
+
+<RecipeFile path="lib/describe-document.ts" />
+
+The text and its table of contents. Headings get their `id` from their own words, so links to a section keep working:
+
+<RecipeFile path="components/article.tsx" />
+
+<RecipeFile path="app/posts/[id]/page.tsx" />
+
+## Try it
+
+Write a note with a few headings at `/notes/welcome`, save it and open `/posts/welcome`.
+
+- **The text is in the response.** Open the page source and search for one of your sentences. The page works before JavaScript loads, and the editor is not part of it.
+- **The browser tab shows your first heading.** Paste the address of the published site into a chat: the preview has the same title and the first sentences.
+- **An unknown address, such as `/posts/nothing`, is a real 404 page.**
+
+## Common mistakes
+
+- **The page looks unstyled.** It needs the same stylesheet as the editor: `@import "heroui-editor/styles.css"`, or the smaller [`reader.css`](/docs/reader#show-a-document) on sites without an editor.
+- **Equations and diagrams show their source.** `loadReaderFeatures` loads what draws them, and only for documents that contain some. Pass its result to `DocumentReader`.
+- **Drafts are public.** Whoever guesses the address can read the note. Add a `published` column to your table, read it in `getNote` and add it to the `Note` type. Then call `notFound()` for notes without it, here and in `generateMetadata`.

@@ -1,0 +1,49 @@
+/*
+ * Representative HeroUI Pro Design System Web CSS export additions for the
+ * Beyond Platform glass theme. The official `@heroui-pro/react/themes/glass`
+ * stylesheet is imported by site/styles.css; this fixture adds the exported
+ * Design System customizations that follow that import. Contains tokens only.
+ */
+html.glass-light,
+html[data-theme="glass-light"] {
+  --radius: 1rem;
+  --field-radius: 2rem;
+  --spacing: 0.234375rem;
+  --font-sans: "Glass Export", ui-sans-serif, sans-serif;
+  --font-heading: "Glass Export Display", serif;
+  --background: oklch(0.96 0.02 250);
+  --foreground: oklch(0.22 0.03 260);
+  --surface: oklch(1 0 0 / 0.82);
+  --surface-secondary: oklch(1 0 0 / 0.52);
+  --overlay: oklch(1 0 0 / 0.78);
+  --overlay-foreground: oklch(0.22 0.03 260);
+  --accent: oklch(0.48 0.16 260);
+  --accent-foreground: oklch(1 0 0);
+  --accent-hover: oklch(0.4 0.14 260);
+  --accent-soft: oklch(0.48 0.16 260 / 0.16);
+  --separator: oklch(0.22 0.03 260 / 0.12);
+  --border: oklch(0.22 0.03 260 / 0.16);
+  --glass-blur: 20px;
+}
+
+html.glass-dark,
+html[data-theme="glass-dark"] {
+  --radius: 1rem;
+  --field-radius: 2rem;
+  --spacing: 0.234375rem;
+  --font-sans: "Glass Export", ui-sans-serif, sans-serif;
+  --font-heading: "Glass Export Display", serif;
+  --background: oklch(0.22 0.03 260);
+  --foreground: oklch(0.94 0.02 250);
+  --surface: oklch(1 0 0 / 0.06);
+  --surface-secondary: oklch(1 0 0 / 0.1);
+  --overlay: oklch(0.22 0.03 260 / 0.72);
+  --overlay-foreground: oklch(0.94 0.02 250);
+  --accent: oklch(0.82 0.1 255);
+  --accent-foreground: oklch(0.18 0.03 260);
+  --accent-hover: oklch(0.88 0.08 255);
+  --accent-soft: oklch(0.82 0.1 255 / 0.18);
+  --separator: oklch(1 0 0 / 0.14);
+  --border: oklch(1 0 0 / 0.18);
+  --glass-blur: 36px;
+}

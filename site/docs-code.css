@@ -1,0 +1,172 @@
+/*! @license HeroUI documentation portions: Copyright 2025 NextUI Inc.
+ * Apache-2.0; modified for HeroUI Editor.
+ * Source, changes and license: ../THIRD_PARTY_NOTICES.md.
+ */
+@layer components {
+  .docs-code-card {
+    position: relative;
+    display: grid;
+    /* Keep the copy control outside the scrolling text, including on touch. */
+    grid-template-columns: minmax(0, 1fr) 40px;
+    min-width: 0;
+    max-width: 100%;
+    margin-block: calc(var(--spacing) * 4);
+    overflow: hidden;
+    border: none;
+    border-radius: var(--docs-panel-radius);
+    background: var(--docs-demo);
+    backdrop-filter: blur(var(--glass-blur, 0px));
+  }
+
+  .docs-code-card pre {
+    grid-column: 1;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: auto;
+    padding: calc(var(--spacing) * 3.5) calc(var(--spacing) * 4);
+  }
+  .docs-code-card pre:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .docs-code-card .docs-code-copy {
+    position: absolute;
+    top: calc(var(--spacing) * 2.5);
+    inset-inline-end: calc(var(--spacing) * 2);
+    z-index: 1;
+    color: var(--docs-fg-subtle);
+  }
+
+  .docs-code-card[data-file] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .docs-code-file {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    border-bottom: 1px solid var(--separator);
+    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2)
+      calc(var(--spacing) * 1.5) calc(var(--spacing) * 4);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs, 0.75rem);
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .docs-code-file > span {
+    min-width: 0;
+    margin-inline-end: auto;
+    overflow-wrap: anywhere;
+  }
+  .docs-code-card[data-wrap] pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .docs-code-tabs {
+    gap: 0;
+    overflow: hidden;
+    border-radius: var(--docs-panel-radius);
+    background: var(--docs-demo);
+  }
+  .docs-code-tabs .tabs__list-container {
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 1.5) 0;
+  }
+  :where(.docs-code-tabs) .tabs__list {
+    gap: calc(var(--spacing) * 0.5);
+    background: transparent;
+    padding: 0;
+  }
+  :where(.docs-code-tabs) .tabs__tab {
+    height: calc(var(--spacing) * 7);
+    padding-inline: calc(var(--spacing) * 2.5);
+    font-size: var(--text-sm, 0.875rem);
+    color: var(--muted);
+  }
+  :where(.docs-code-tabs) .tabs__tab[data-selected="true"] {
+    color: var(--foreground);
+  }
+  :where(.docs-code-tabs) .tabs__indicator {
+    border-radius: calc(var(--radius) * 4);
+    background: var(--segment);
+    box-shadow: none;
+  }
+  .docs-code-tabs .tabs__panel {
+    margin: 0;
+    padding: 0;
+  }
+  .docs-code-tabs .docs-command-line {
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    padding: calc(var(--spacing) * 3.5) calc(var(--spacing) * 4);
+    font-size: var(--text-sm, 0.875rem);
+  }
+  .docs-code-tabs .docs-code-card {
+    margin: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .docs-code-tabs .tabs__list-container {
+    overflow-x: auto;
+  }
+  .docs-document-example .docs-code-tabs {
+    margin-block: 0;
+  }
+  .docs-document-example .docs-code-card pre {
+    min-height: calc(var(--spacing) * 33);
+    max-height: 260px;
+  }
+  .docs-document-example .docs-code-card {
+    min-height: calc(var(--spacing) * 33);
+    align-items: start;
+  }
+  .docs-document-example .docs-code-copy {
+    top: calc(var(--spacing) * 2);
+    inset-inline-end: calc(var(--spacing) * 2);
+  }
+  .docs-callout {
+    display: flex;
+    gap: calc(var(--spacing) * 3);
+    margin-block: calc(var(--spacing) * 5);
+    border: none;
+    border-radius: var(--docs-panel-radius);
+    background: var(--surface);
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.7;
+    color: var(--docs-fg);
+  }
+  .docs-callout-icon {
+    display: flex;
+    height: calc(var(--spacing) * 6);
+    flex-shrink: 0;
+    align-items: center;
+  }
+  .docs-callout[data-callout="warning"] .docs-callout-icon,
+  .docs-callout[data-callout="idea"] .docs-callout-icon {
+    color: var(--warning);
+  }
+  .docs-callout[data-callout="success"] .docs-callout-icon {
+    color: var(--success);
+  }
+  .docs-callout[data-callout="error"] .docs-callout-icon {
+    color: var(--danger);
+  }
+  .docs-callout-content {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 1);
+  }
+  .docs-prose .docs-callout-content > p {
+    margin: 0;
+  }
+  .docs-prose .docs-callout-title {
+    font-weight: 500;
+    color: var(--foreground);
+  }
+}

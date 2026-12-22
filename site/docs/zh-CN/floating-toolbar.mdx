@@ -1,0 +1,130 @@
+## 选中文字试试 \{#format-a-selection}
+
+选中文字，上方就会出现选区工具栏。最左边换标题或列表，其余是加粗等格式、颜色、对齐和链接，启用 `comments` 后还有评论。放不下的收进**更多**。
+
+<Preview example="floating-toolbar" />
+
+它默认开启，只读时不出现。滚动页面时跟着选中的文字走，文字滚出视野或滚到固定顶栏下面，它也一起隐藏。选中代码或表格单元格时，只留下能用的操作。`variants.floatingToolbar` 设为 `pill` 或 `minimal` 可以换外观。
+
+## 添加链接 \{#apply-a-link}
+
+选中文字，点链接按钮，填网址后确认。也可以直接把网址[粘贴](/docs/blocks#links)到选中的文字上。
+
+只写 `heroui.com` 会自动补上 `https://`，`/docs` 和 `#details` 这样的站内地址保持原样。在同一个输入框里可以移除链接。自己写按钮时，用[命令与辅助函数](/docs/commands)里的 `applyLink`。
+
+## 关掉它 \{#disable-the-toolbar}
+
+<Preview example="floating-toolbar-disabled" />
+
+顶部工具栏和斜杠菜单不受影响。三个都不要，就把 `toolbar`、`slashMenu` 和 `floatingToolbar` 都设为 `false`。
+
+## 换成自己的 \{#custom-composition}
+
+给 `floatingToolbar` 传一个元素就能替换默认工具栏。请基于 `SelectionToolbar` 来写：它只有行为、没有样子，负责在选中文字时出现、选择上下方、跟随页面、处理键盘，以及切换到链接和评论输入框。你的文件只管布局、颜色和放哪些控件。
+
+```tsx
+'use client';
+
+import {
+  Editor,
+  EditorBlockTypeMenu,
+  EditorToggleButton,
+  SelectionLinkButton,
+  SelectionToolbar,
+} from 'heroui-editor';
+import { Bold } from 'lucide-react';
+
+function MyToolbar() {
+  return (
+    <SelectionToolbar
+      placement="auto"
+      align="center"
+      data-editor-overlay=""
+      className="flex gap-0.5 rounded-xl border border-separator bg-overlay p-1 shadow-overlay"
+    >
+      {({ can }) => (
+        <>
+          {can.block ? <EditorBlockTypeMenu /> : null}
+          {can.inline ? (
+            <EditorToggleButton command="bold">
+              <Bold aria-hidden="true" className="size-4" />
+            </EditorToggleButton>
+          ) : null}
+          <SelectionLinkButton />
+        </>
+      )}
+    </SelectionToolbar>
+  );
+}
+
+export default function Example() {
+  return <Editor floatingToolbar={<MyToolbar />} />;
+}
+```
+
+| `SelectionToolbar` 属性 | 可选值 |
+| --- | --- |
+| `placement` | `auto`（在上方，靠近顶部时在下方）、`below`、`side`、`dock`（屏幕底部） |
+| `align` | `frame`（在编辑器里位置固定），或选区的 `start`、`center`、`end` |
+| `children` | 控件，或接收下面这份状态的函数 |
+
+工具栏内部的组件可以用 `useSelectionToolbar()` 读取同一份状态。
+
+| 状态 | 含义 |
+| --- | --- |
+| `can` | `block`、`inline`、`color`、`align`、`link`、`comment`、`suggest`：当前选区能用哪些操作 |
+| `availableWidth` | 可用宽度（像素），不够时少放几个控件 |
+| `side`、`isOpen` | `above`、`below` 或 `side`；是否可见 |
+| `openLink()`、`openComment()`、`openSuggestion()` | 把控件换成对应的输入框 |
+| `returnToEditor()` | 焦点回到正文，选区不变 |
+
+元素上有 `data-state`、`data-side` 和 `data-view` 供样式使用，`--selection-x` 是选区中点，可以用来画箭头。加上 `data-editor-overlay`，深色主题下会有清楚的边线，触屏上控件不小于 44px。`EditorOverlayScope` 为它里面的所有工具栏和斜杠菜单设置 `comments`、`commentAuthor`、`keepOpen` 和 `container`。
+
+触屏上，`auto` 和 `below` 都停在软键盘上方，因为手机会在选中的文字旁边显示自己的复制、粘贴菜单。
+
+`FloatingToolbar` 就是默认工具栏，`start` 可以在块类型前面放你自己的控件。自己用 Lexical 搭编辑器时，把它们放在 `ContentEditable` 旁边。
+
+## 块类型、对齐和颜色 \{#block-type-alignment-and-color}
+
+这些 hook 负责读取和修改选区，控件里不用写 Lexical 代码。修改块类型时选区不变；跨多个块也只算一步撤销。
+
+```tsx
+import { useBlockTypes } from 'heroui-editor';
+
+function Headings() {
+  const { options, apply } = useBlockTypes([
+    'paragraph',
+    'h1',
+    'h2',
+  ]);
+  return options.map(({ id, label, isActive }) => (
+    <button
+      key={id}
+      type="button"
+      aria-pressed={isActive}
+      onClick={() => apply(id)}
+    >
+      {label}
+    </button>
+  ));
+}
+```
+
+| Hook | 返回 |
+| --- | --- |
+| `useBlockTypes(types?)` | `options`、`current`、`isMixed`、`label`、`isDisabled`、`apply(type)` |
+| `useAlignment()` | `options`、`icon`、`apply(value)`、`indent()`、`outdent()` |
+| `useTextColors()` | 文字色和背景色、当前颜色，以及设置方法 |
+| `useSelectionState()` | 已启用的格式、块类型、链接和选区类别 |
+
+`EditorBlockTypeMenu`、`EditorAlignmentMenu`、`EditorColorMenu`、`SelectionLinkButton`、`SelectionCommentButton` 和 `SelectionMoreMenu` 是基于它们做好的控件。
+
+## 键盘 \{#keyboard}
+
+| 按键 | 操作 |
+| --- | --- |
+| Alt + F10 | 进入工具栏 |
+| 方向键、Home、End | 在控件之间移动 |
+| Escape | 关闭打开的菜单；焦点在控件上时回到正文 |
+
+顶部工具栏的写法见[工具栏](/docs/toolbar)，格式的快捷键见[键盘快捷键](/docs/keyboard-shortcuts)。

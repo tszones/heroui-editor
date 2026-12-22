@@ -1,0 +1,84 @@
+import {
+  $applyNodeReplacement,
+  type DOMConversionMap,
+  type DOMExportOutput,
+  type EditorConfig,
+  ElementNode,
+  type LexicalNode,
+  type NodeKey,
+  type SerializedElementNode,
+} from 'lexical';
+
+/**
+ * A pull quote. Same content shape as a quote, but a separate block so the
+ * writer can choose the display treatment and Markdown export stays a quote.
+ */
+export class PullQuoteNode extends ElementNode {
+  static getType(): string {
+    return 'pull-quote';
+  }
+
+  static clone(node: PullQuoteNode): PullQuoteNode {
+    return new PullQuoteNode(node.__key);
+  }
+
+  constructor(key?: NodeKey) {
+    super(key);
+  }
+
+  createDOM(config: EditorConfig): HTMLElement {
+    const element = document.createElement('blockquote');
+    element.setAttribute('data-pull-quote', 'true');
+    const className = config.theme.pullQuote;
+    if (className) element.className = className;
+    return element;
+  }
+
+  updateDOM(): false {
+    return false;
+  }
+
+  static importDOM(): DOMConversionMap {
+    return {
+      blockquote: (element: HTMLElement) =>
+        element.hasAttribute('data-pull-quote')
+          ? {
+              conversion: () => ({ node: $createPullQuoteNode() }),
+              priority: 1,
+            }
+          : null,
+    };
+  }
+
+  exportDOM(): DOMExportOutput {
+    const element = document.createElement('blockquote');
+    element.setAttribute('data-pull-quote', 'true');
+    return { element };
+  }
+
+  static importJSON(serialized: SerializedElementNode): PullQuoteNode {
+    return $createPullQuoteNode().updateFromJSON(serialized);
+  }
+
+  exportJSON(): SerializedElementNode {
+    return { ...super.exportJSON(), type: PullQuoteNode.getType() };
+  }
+
+  canBeEmpty(): true {
+    return true;
+  }
+
+  isInline(): false {
+    return false;
+  }
+}
+
+export function $createPullQuoteNode(): PullQuoteNode {
+  return $applyNodeReplacement(new PullQuoteNode());
+}
+
+export function $isPullQuoteNode(
+  node: LexicalNode | null | undefined
+): node is PullQuoteNode {
+  return node instanceof PullQuoteNode;
+}

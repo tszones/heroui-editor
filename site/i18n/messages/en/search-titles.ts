@@ -1,0 +1,132 @@
+/** Titles and descriptions shown in search results and link previews. */
+export const searchTitles = {
+  exampleTitle: '{title}: React editor example | HeroUI Editor',
+  exampleDescription: '{description} Run it in the browser and copy the code.',
+  docs: {
+    introduction: {
+      title: 'What is HeroUI Editor? React block editor',
+      description:
+        'An open source block editor for React, built on Lexical and styled by HeroUI v3. See what it includes and how its parts fit together.',
+    },
+    compare: {
+      title: 'React rich text editors compared',
+      description:
+        'How heroui-editor compares with nine other editors on features, price and size, and when to pick another one.',
+    },
+    installation: {
+      title: 'Install HeroUI Editor in a React app',
+      description:
+        'Install the editor in a React 19 project with HeroUI v3 and Tailwind CSS v4, then load its styles.',
+    },
+    'quick-start': {
+      title: 'Quick start: add a rich text editor to React',
+      description:
+        'Render the editor, give it a starting document and listen for changes, with code you can paste into your app.',
+    },
+    'source-registry': {
+      title: 'Copy the editor and toolbar source',
+      description:
+        'Copy a working editor and toolbar into your project, change them freely and keep your edits when the core package updates.',
+    },
+    'ai-tools': {
+      title: 'AI tools',
+      description:
+        'Give Claude Code, Codex or Cursor the editor documentation, an installable skill, an MCP server and examples that run.',
+    },
+    blocks: {
+      title: 'Editor blocks: headings, tables, code, images',
+      description:
+        'Every block and text format in HeroUI Editor, each in a live document: headings, lists, quotes, code, tables, images and links.',
+    },
+    'content-state': {
+      title: 'Save and restore editor content as JSON',
+      description:
+        'Start from an existing document, save the Lexical JSON as the reader types, and load it again later.',
+    },
+    reader: {
+      title: 'Show saved editor content without the editor',
+      description:
+        'Render saved documents in a React server component or in the browser, without loading the editor.',
+    },
+    'migrate-quill': {
+      title: 'Migrate from Quill to a Lexical editor',
+      description:
+        'Convert saved Quill documents in a script or in the browser, and get a list of what did not carry over.',
+    },
+    uploads: {
+      title: 'Image uploads in a React editor',
+      description:
+        'Send images to your own server, R2 or S3 with uploadImage, and show a clear error when a file is refused.',
+    },
+    markdown: {
+      title: 'Markdown import, export and shortcuts',
+      description:
+        'Type Markdown and see it formatted, or convert a whole document to and from a Markdown string.',
+    },
+    theming: {
+      title: 'Theme a Tailwind CSS v4 editor with HeroUI tokens',
+      description:
+        'The editor follows your HeroUI colors, radius and fonts in light and dark mode. See which variables it reads and how to change them.',
+    },
+    extensions: {
+      title: 'Compose a custom Lexical editor',
+      description:
+        'What the root extension provides, and how to build your own Lexical editor from the same parts.',
+    },
+    editor: {
+      title: 'Editor component: props and callbacks',
+      description:
+        'All props and callbacks of the Editor component, and when to compose the parts yourself instead.',
+    },
+    toolbar: {
+      title: 'Lexical toolbar component for React',
+      description:
+        'A ready toolbar for block types, tables, images, inline formats, history and links. Use it whole or pick the groups you need.',
+    },
+    'slash-menu': {
+      title: 'Slash command menu for a React editor',
+      description:
+        'Type / to insert a heading, list, table or any other block. Filter by typing and choose with the keyboard.',
+    },
+    'floating-toolbar': {
+      title: 'Selection toolbar on text selection',
+      description:
+        'Select text to format it or add a link without leaving the line. How to turn it on and compose it.',
+    },
+    'status-bar': {
+      title: 'Word and character count for the editor',
+      description:
+        'Show live word and character counts under the default editor or inside your own composition.',
+    },
+    'ai-diff': {
+      title: 'AI edits as tracked suggestions',
+      description:
+        'Show AI changes as insertions, deletions and replacements in the document, and let people accept, reject or undo each one.',
+    },
+    comments: {
+      title: 'Comment threads in a React editor',
+      description:
+        'Attach comment threads to selected text, reply in a side panel and save them together with the document.',
+    },
+    commands: {
+      title: 'Editor commands and helper functions',
+      description:
+        'Format blocks and text, insert tables, images and dividers, and manage links from your own buttons.',
+    },
+    'keyboard-shortcuts': {
+      title: 'Editor keyboard shortcuts',
+      description:
+        'Every formatting key, insert-menu control and Markdown trigger in HeroUI Editor.',
+    },
+    roadmap: {
+      title: 'Roadmap: what works and what comes next',
+      description:
+        'What HeroUI Editor does today, which blocks are planned and what stays out of scope.',
+    },
+    changelog: {
+      title: 'Changelog: what is new in each version',
+      description:
+        'New features, changes and fixes in every version of heroui-editor on npm.',
+    },
+  },
+};

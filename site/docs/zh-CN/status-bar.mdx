@@ -1,0 +1,47 @@
+## 用法 \{#usage}
+
+加上 `statusBar`，文档下方就会显示字数和字符数，边写边更新，只读时也有。
+
+<Preview example="seeded-editor" />
+
+## 字符上限 \{#character-limit}
+
+传入 `maxLength={48}`，不开 `statusBar` 也会显示计数。写超了不会拦住，超出的文字会标出来（需要浏览器支持 CSS Custom Highlight API）。能不能提交由你决定，用 `useDocumentStats` 读字数。
+
+<Preview example="character-limit" />
+
+空格算字符，换行不算。一个 emoji 算一个字符。公式、嵌入这类块按它们的文字内容计算，但超出时不会标出来。
+
+## 自己搭编辑器时 \{#custom-composition}
+
+自己用 Lexical 搭编辑器时，把 `EditorStatusBar` 放进同一个 `LexicalExtensionComposer`。它也接受 `maxLength`。
+
+```tsx
+import { ContentEditable } from '@lexical/react/LexicalContentEditable';
+import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
+import { EditorStatusBar, herouiEditorExtension } from 'heroui-editor';
+
+export function CustomEditor() {
+  return (
+    <LexicalExtensionComposer extension={herouiEditorExtension} contentEditable={null}>
+      <ContentEditable aria-label="Document" className="min-h-48 p-4 outline-none" />
+      <EditorStatusBar />
+    </LexicalExtensionComposer>
+  );
+}
+```
+
+## 把字数显示在别处 \{#read-the-counts-in-your-own-ui}
+
+在同一个 `LexicalExtensionComposer` 里用 `useDocumentStats()` 读取字数：
+
+```tsx
+import { useDocumentStats } from 'heroui-editor';
+
+export function WordCount() {
+  const { words, characters } = useDocumentStats();
+  return <span>{words} words, {characters} characters</span>;
+}
+```
+
+完整的写法见[扩展](/docs/extensions)。

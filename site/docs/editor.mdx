@@ -1,0 +1,495 @@
+## Usage
+
+`Editor` creates a Lexical composer, an editable document surface, and the default editing
+controls. It reads colors and spacing from the host app’s HeroUI setup.
+
+Open the [Playground](/playground?preset=full) to toggle the real props live and copy the matching config JSON or minimal TSX.
+
+<Preview example="basic-editor" />
+
+## Props
+
+The [API reference](/docs/api-editor) lists every prop with an example.
+
+| Prop | Type | Default | Purpose |
+| --- | --- | --- | --- |
+| `className` | `string` | — | Classes on the outer frame |
+| `contentClassName` | `string` | — | Classes on the editable surface |
+| `canvas` | `'background' \| 'surface' \| 'transparent'` | `background` | Writing-area fill. `background` follows the theme background and foreground. `surface` is the card. `transparent` paints no fill |
+| `variants` | `EditorVariants` | each group `default` | Visual treatment for `table`, `floatingToolbar`, `heading` and `slashMenu`. Unknown values fall back to `default` |
+| `toolbar` | `boolean \| 'compact' \| ReactElement` | `true` | Show the default toolbar, a short built-in toolbar, hide it, or pass a custom element |
+| `toolbarPosition` | `'top' \| 'bottom'` | `'top'` | Place the built-in or custom toolbar above or below the document |
+| `slashMenu` | `boolean \| ReactElement` | `true` | Enable the slash insert menu, or render your own |
+| `blocks` | `readonly EditorBlock[]` | all | [Blocks people can create](#allowed-blocks) by typing, pasting or choosing from a menu |
+| `suggestionMenus` | `readonly SuggestionMenuDefinition[]` | — | [Host-defined trigger menus](/docs/slash-menu#custom-triggers) with sync or async items |
+| `floatingToolbar` | `boolean \| ReactElement` | `true` | Show formatting controls for selected text, or [your own](/docs/floating-toolbar#custom-composition) |
+| `imageToolbar` | `boolean \| ReactElement` | `true` | Show the controls of the selected image, or [your own](/docs/blocks#your-own-image-toolbar) |
+| `findPanel` | `boolean \| ReactElement` | `true` | Use the default find bar, turn find off, or render [your own](/docs/source-registry#link-find-outline-and-comment-panels) |
+| `comments` | `boolean` | `false` | Offer a Comment action on the selection toolbar |
+| `commentAuthor` | `string` | `You` | Author stored on new comments |
+| `blockHandle` | `boolean` | `false` | Handle beside each block, with a menu, shortcuts and dragging |
+| `blockSelection` | `boolean` | `blockHandle` | Escape or a drag from the margin selects whole blocks |
+| `tableHoverActions` | `boolean` | `true` | Show row and column handles, insert dots and movable column edges on editable tables |
+| `blockStyles` | `BlockStyles` | — | Styles writers can pick per block. See [Block styles](/docs/blocks#block-styles) |
+| `codeBlockWrap` | `boolean` | `true` | Wrap long lines inside code blocks; set `false` for single lines with horizontal scrolling |
+| `statusBar` | `boolean` | `false` | Word and character counts below the document |
+| `maxLength` | nonnegative integer | — | Show a counter and highlight excess text without truncation |
+| `mentions` | `readonly { id: string, name: string }[]` | — | People to suggest after `@` |
+| `completions` | `readonly string[]` | — | Suggest saved phrases after two letters |
+| `emoji` | `boolean` | `true` | Search the offline picker or type a colon and a name |
+| `textPatterns` | `boolean` | `false` | Highlight topics and bracketed placeholders |
+| `contextMenu` | `boolean` | `false` | Right-click for the block menu and link removal |
+| `embeds` | `boolean` | `false` | Insert media, recognize pasted URLs, load YouTube previews by default and keep Figma/X on request |
+| `equations` | `boolean` | automatic | Offer LaTeX insertion unless the host registers a `formula` node |
+| `extendedNodes` | `boolean` | `true` | Register the additional document nodes described below |
+| `dictation` | `boolean` | `false` | Offer browser speech recognition in the insert menu |
+| `locale` | BCP 47 language tag | inherited | Set React Aria locale, writing direction and speech language |
+| `readOnly` | `boolean` | `false` | Disable document editing |
+| `headingLevels` | `(1 \| 2 \| 3 \| 4 \| 5 \| 6)[]` | `[1, 2, 3, 4]` | [Heading levels](/docs/blocks#heading-levels) in the menus, for the shortcuts and for typing `#` |
+| `fullscreen` | `boolean` | `false` | A button and Alt + Shift + F that let the editor [fill the window](#full-screen) |
+| `headingLinks` | `boolean \| { idPrefix?: string; url?: (id: string) => string }` | `false` | [Links to headings](/docs/blocks#links-to-headings): ids, a copy button and opening a shared link |
+| `uploadImage` | `(file: File, signal: AbortSignal) => Promise<string>` | — | Return the image URL for a selected, pasted or dropped file |
+| `uploadFile` | `(file: File, signal: AbortSignal, onProgress: (fraction: number) => void) => Promise<string>` | — | Turn on videos and files, and return the URL of each one. See [Uploads](/docs/uploads#videos-and-files) |
+| `placeholder` | `string` | Built-in prompt | Text displayed when the document has no text |
+| `ariaLabel` | `string` | `Document` | Accessible name of the editable surface |
+| `seed` | `() => void` | — | Initialize an empty document inside an editor update |
+| `initialState` | `SerializedEditorState \| string \| null` | — | Document shown on mount. Skips `seed` |
+| `extensions` | stable array | — | [Blocks](/docs/your-own-block) and [commands](/docs/your-own-commands) of your own |
+| `nodes` | stable node array | — | Extra nodes from this package's Lexical copy |
+| `messages` | partial copy map | English | Replaces visible control text. [Simplified Chinese](#language) is included |
+| `children` | `ReactNode` | — | Plugins inside the composer |
+| `onChange` | `(state: SerializedEditorState) => void` | — | Serialized state after a content change |
+| `onChangeDetails` | `(details: EditorChangeDetails) => void` | — | Optional state, text, emptiness and counts after a content change |
+| `onEditorReady` | `(editor: LexicalEditor) => void` | — | Receive the editor instance after it mounts |
+
+`EditorProps` and `EditorChangeDetails` are exported from `heroui-editor`. `LexicalEditor` and
+`SerializedEditorState` are also available from `heroui-editor/runtime`.
+
+When several editors appear on one page, wrap each one in `EditorLabelProvider` or pass
+`ariaLabel` so screen readers can tell the editing surfaces apart. Explicit `ariaLabel`
+props take precedence over the provider.
+
+## Height and scrolling \{#page-scroll}
+
+An editor with a height scrolls its text by itself. Without one it grows with the
+text, and whatever is around it scrolls. The toolbar, the find panel, the outline and
+the comments stay on the screen either way.
+
+### A fixed height \{#fixed-height}
+
+```tsx
+<Editor ariaLabel="Note" className="h-[40rem]" />
+```
+
+### The page scrolls \{#whole-page}
+
+```tsx
+<main className="mx-auto w-full max-w-3xl p-4">
+  <Editor ariaLabel="Guide" />
+</main>
+```
+
+### The page has a bar at the top \{#sticky-header}
+
+Set `--editor-sticky-top` to the height of your bar. The toolbar and the panels stop
+below it, and so do the outline and the matches of the find panel. Headings have a
+matching scroll margin, so your own links to them stop there, too.
+
+```tsx
+<>
+  <header className="sticky top-0 z-50 h-16 border-b border-border bg-background" />
+  <main className="mx-auto w-full max-w-3xl p-4 [--editor-sticky-top:4rem]">
+    <Editor ariaLabel="Guide" />
+  </main>
+</>
+```
+
+### Inside a box that scrolls \{#scroll-box}
+
+```tsx
+<div className="h-dvh overflow-y-auto p-4">
+  <Editor ariaLabel="Guide" />
+</div>
+```
+
+The box may have a padding. A `--editor-sticky-top` set outside of the box does not
+count inside; set it on the box when that has a bar of its own. An element with `overflow: hidden` between the editor and
+what scrolls keeps the toolbar from staying; use `overflow: clip` there.
+
+## Canvas
+
+The writing area follows the active theme background. The toolbar, status bar, borders,
+code blocks, tables, and menus do not.
+
+```tsx
+<Editor ariaLabel="Document" className="h-56" />
+<Editor canvas="surface" ariaLabel="Card" className="h-56" />
+<Editor canvas="transparent" ariaLabel="Inline" className="h-56" />
+```
+
+`background` is the default, so a palette change or a `--background` override shows up
+in the document. `surface` paints the card tokens. `transparent` leaves the parent
+visible and keeps foreground text.
+
+## Variants
+
+`variants` changes appearance only. Positioning, keyboard behavior, table editing and
+the slash menu's list behavior stay the same. Omit a group, or pass a value outside
+the list, and that group stays on `default`.
+
+```tsx
+<Editor
+  ariaLabel="Document"
+  variants={{
+    table: "card",
+    floatingToolbar: "pill",
+    heading: "editorial",
+    slashMenu: "spacious",
+  }}
+/>
+```
+
+| Group | Values | What changes |
+| --- | --- | --- |
+| `table` | `default`, `striped`, `minimal`, `card` | Border, row bands, radius and shadow |
+| `floatingToolbar` | `default`, `pill`, `minimal` | Radius, border, shadow and density |
+| `heading` | `default`, `editorial`, `compact` | H1–H4 size, weight, spacing and heading font |
+| `slashMenu` | `default`, `compact`, `spacious` | Row density, icon size, hints and panel radius |
+
+Colors come from the active theme. The [Playground](/playground) can switch all four
+and copy the matching `variants` prop.
+
+## Allowed blocks
+
+For a comment box or a short field, list the blocks people may create. The toolbar,
+slash menu, Markdown shortcuts and paste all follow the list.
+
+<Preview example="allowed-blocks" />
+
+```tsx
+<Editor blocks={['bullet', 'number', 'quote', 'code']} />
+```
+
+Text is always available. Typing `# ` stays as typed. A pasted heading or table becomes
+text, and a pasted image is left out. Blocks already in a saved document stay as they are.
+The list is read once at mount. The IDs are in the
+[block table](/docs/slash-menu#available-blocks), plus `h5` and `h6` for pasted headings
+and `sideBySide` for dropping a block beside another.
+The limit applies in the browser, so check the document again on your server before saving it.
+
+## Writing tools
+
+Type `@` to find a person, `:wave` to find an emoji or `rel` for saved phrases in this example.
+Use the arrow keys and Enter to accept a suggestion. Mentions keep a stable ID in JSON,
+accessible with `$getMentionId(textNode)`. The visible name remains in plain text exports.
+Right-click a block for the [block menu](/docs/blocks#inserting-and-reordering-blocks). Shift + right-click keeps the browser menu.
+
+<Preview example="writing-tools" />
+
+With `dictation` enabled, choose **Insert → Dictation** and start recognition explicitly.
+The browser may send audio to its speech service. Stop to review and edit the transcript
+before inserting it. Closing the dialog discards the transcript and stops recognition.
+Browsers without speech recognition display an availability message.
+
+## Language
+
+Pass a language to `messages`. Labels, dates, numbers, plurals and the side the interface
+starts from all follow it:
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { zhCN } from 'heroui-editor/locales/zh-CN';
+
+<Editor messages={zhCN} />;
+```
+
+English is built in. Each other language is its own import, so your bundle only grows by
+the ones you use:
+
+| Language | Import |
+| --- | --- |
+| 简体中文 | `import { zhCN } from 'heroui-editor/locales/zh-CN'` |
+| 繁體中文 | `import { zhTW } from 'heroui-editor/locales/zh-TW'` |
+| 日本語 | `import { ja } from 'heroui-editor/locales/ja'` |
+| 한국어 | `import { ko } from 'heroui-editor/locales/ko'` |
+| Español | `import { es } from 'heroui-editor/locales/es'` |
+| Français | `import { fr } from 'heroui-editor/locales/fr'` |
+| Deutsch | `import { de } from 'heroui-editor/locales/de'` |
+| Português (Brasil) | `import { ptBR } from 'heroui-editor/locales/pt-BR'` |
+| العربية | `import { ar } from 'heroui-editor/locales/ar'` |
+
+To load a language when it is needed, use `await import('heroui-editor/locales/ja')`.
+Panels outside the editor, such as `CommentsPanel`, take their labels from
+`<EditorMessagesProvider messages={zhCN}>` around both.
+
+Set `locale` only to format dates and numbers for another region, for example
+`locale="es-MX"`.
+
+### Change a few labels
+
+Spread the language and the group you edit:
+
+```tsx
+const messages = {
+  ...zhCN,
+  writing: { ...zhCN.writing, placeholder: '写一条评论' },
+};
+```
+
+### Add a language
+
+Type your file as `EditorLanguage` and TypeScript reports every label that is missing. With
+`EditorMessagesOverride`, labels you leave out show English instead.
+
+```ts
+import type { EditorLanguage } from 'heroui-editor';
+
+export const it: EditorLanguage = {
+  locale: 'it',
+  // …
+};
+```
+
+A label with a number can have one form per plural category:
+`'{count, plural, one {# parola} other {# parole}}'`. In your own controls, fill labels with
+`useMessageFormat()`.
+
+### Writing direction
+
+Every paragraph, list, table and quote follows its own letters, whatever language the
+interface has. An Arabic paragraph starts on the right in an English editor, and code always
+reads from the left. The direction is saved with the document, and `DocumentReader` shows it
+the same way.
+
+<Preview example="right-to-left" />
+
+## Storage compatibility
+
+Set `extendedNodes={false}` at mount when a host can only store standard document blocks
+and its own nodes. This excludes pull quotes, regions, equations, ruby, polls, reviews and
+media from registration, including their HTML paste rules. Text, dates, emoji, tables and
+host-supplied nodes remain available. Use this setting consistently when reopening a document.
+The `equations` and `embeds` switches alone control insertion and previews. They keep the
+node types registered so saved content can still be opened.
+
+## Full screen
+
+`fullscreen` adds a button at the end of the toolbar. It lets the editor fill the window,
+above page headers and sidebars. Alt + Shift + F does the same from the keyboard, and
+Escape goes back once no menu is open. The page returns to where it was.
+
+<Preview example="fullscreen" />
+
+The editor fills the window and leaves the browser's own full screen mode alone, so tabs
+and the address stay in reach. On a phone it keeps to the space above the keyboard. Lines
+stay at a readable length; set `--editor-column` to change it. When a dialog of your app
+takes the focus, the editor steps back so that people can see it.
+
+With your own toolbar, place `FullscreenButton` in it, or read `useFullscreen()` for a
+control of your own:
+
+```tsx
+import { useFullscreen } from 'heroui-editor';
+
+function FocusMode() {
+  const fullscreen = useFullscreen();
+  return (
+    <button type="button" onClick={fullscreen?.toggle}>
+      {fullscreen?.isFullscreen ? 'Back to the page' : 'Focus mode'}
+    </button>
+  );
+}
+```
+
+## Image storage
+
+URL insertion works without configuration. Use an HTTP or HTTPS URL without credentials,
+or a site path starting with a single slash. For local files, pass an `ImageUploader` that
+validates the file, saves it in your application and resolves to a URL the reader can access.
+Forward the abort signal to your request. The editor stores the returned address, the
+alt text and the layout in the document. Removing a block does not delete the file from storage.
+
+The [image example](/docs/blocks#images) keeps small raster images as data URLs in memory.
+This makes the document larger. The demo has a 2 MB file limit. [Uploads](/docs/uploads)
+covers your own endpoint, presigned uploads and third-party storage.
+
+## Change and ready callbacks
+
+Use `onChange` for serialized content and `onEditorReady` when you need commands or
+Lexical’s state APIs. Add `onChangeDetails` for `{ state, text, isEmpty,
+characterCount, wordCount }`. Both callbacks skip selection-only and initialization
+updates (including `seed` and `initialState`). Read-only editors still report
+programmatic content changes. `onChange` continues to receive exactly one argument.
+Debounce network writes in the host.
+
+Details use raw document text (including unresolved suggestions) and the same
+grapheme/CJK counting rules and state cache as `useDocumentStats`. `isEmpty` is true
+for an empty root or one blank paragraph; images, tables, headings and extra blocks
+count as content even without text. Details are calculated only when subscribed.
+HTML is not included: call `exportHtml(editor)` explicitly, for example on submit.
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor
+  onChange={(state) => console.log(state.root)}
+  onChangeDetails={({ text, isEmpty, wordCount }) =>
+    console.log(text, isEmpty, wordCount)
+  }
+  onEditorReady={(editor) => editor.focus()}
+/>;
+```
+
+See [content and state](/docs/content-state) for restoration and
+[commands and helpers](/docs/commands) for document operations.
+
+## Composition boundary
+
+`Editor` owns its composer. It does not accept a custom extension or a controlled
+`value`. `children` render inside the composer, so a plugin can call
+`useLexicalComposerContext` from `heroui-editor/runtime`. Pass `toolbar={false}` to
+hide the toolbar, `toolbar="compact"` for a short built-in toolbar, or
+`toolbar={<FormatToolbar />}` to render your own controls inside the composer.
+`toolbarPosition="bottom"` places that toolbar after the document. Built-in and
+custom controls hide in read-only mode and on load errors. See the
+[source registry](/docs/source-registry) for a working toolbar.
+
+To arrange the exported [toolbar](/docs/toolbar), [slash menu](/docs/slash-menu), and
+[selection toolbar](/docs/floating-toolbar) yourself, build a composer with
+`herouiEditorExtension`. See [extensions](/docs/extensions).
+
+## Block handle \{#block-gutter}
+
+`blockHandle` adds a handle beside the hovered block, including list items and blocks inside
+columns, quotes and sections. Click it for a menu that converts, colors, duplicates, copies,
+moves, inserts and deletes. Drag it to move the block, also into columns, sections and lists,
+or beside another block to make columns. Arrow Up and Arrow Down reorder while it has focus.
+It is off by default because it reserves space in the margin.
+
+<Preview example="block-gutter" />
+
+See [inserting and reordering blocks](/docs/blocks#inserting-and-reordering-blocks) for every
+action. The handle is hidden in read-only mode. See [status bar](/docs/status-bar) for live
+document counts.
+
+## Read-only views
+
+`readOnly` disables editing and hides the toolbars, slash menu, block handle and image
+controls. Tables and images stay visible. The editing surface takes focus with Tab, so
+document search still works: focus the view and press Command F or Control F.
+
+<Preview example="read-only-editor" />
+
+Use `seed` or a saved state to provide the document shown in a read-only view; see
+[content and state](/docs/content-state).
+
+A page that only shows documents does not need the editor. [Show saved documents](/docs/reader)
+draws the same result from the JSON, in about 20 KB.
+
+## Only the blocks you need
+
+`heroui-editor/blocks` has a second editor, `BlockEditor`. It contains the blocks you
+import and nothing else, which suits comments, notes and other short texts.
+
+<Preview example="block-editor" />
+
+```tsx
+import { BlockEditor, headings, links, lists } from 'heroui-editor/blocks';
+
+const blocks = [headings, lists, links];
+
+<BlockEditor blocks={blocks} initialState={saved} onChange={save} />
+```
+
+| First download in a Vite app, gzip, without React | `Editor` | `BlockEditor` above |
+| --- | --- | --- |
+| Your app already uses HeroUI | 228 KB | 124 KB |
+| On its own | 309 KB | 163 KB |
+
+| Block | Adds |
+| --- | --- |
+| `headings`, `quotes`, `lists`, `checkLists`, `links`, `dividers` | A toolbar button and the Markdown shortcut |
+| `codeBlocks` | Code colors, the language menu and Mermaid diagrams |
+| `tables` | Tables with row and column controls |
+| `images`, `imagesWithUpload(upload)` | Images by address, or also as files |
+
+Bold, italic, underline, strikethrough, inline code and undo are always there. Toolbar
+buttons follow the order of the array, which is read once, when the editor mounts.
+
+Both editors save the same JSON. A document with a block that is not in the list shows an
+error instead of losing that content, so keep `Editor` for documents that can hold
+anything. The slash menu, the floating toolbar, find and replace, and comments are part of
+`Editor` only.
+
+For a block of your own, pass an object with `name`, `nodes` and `Tools`; `BlockButton`
+draws a matching toolbar button.
+
+## A box that sends
+
+`useComposer` turns a `BlockEditor` into a chat input or a comment box. Use it in a child of
+the editor. [Templates](/templates) has finished ones to install with one command.
+
+```tsx
+import { Button } from '@heroui/react';
+import {
+  BlockEditor,
+  type ComposerOptions,
+  links,
+  lists,
+  useComposer,
+} from 'heroui-editor/blocks';
+
+const blocks = [lists, links];
+
+function Send(options: ComposerOptions) {
+  const { canSend, isSending, send, stop } = useComposer(options);
+  return isSending ? (
+    <Button onPress={stop}>Stop</Button>
+  ) : (
+    <Button isDisabled={!canSend} onPress={send}>Send</Button>
+  );
+}
+
+<BlockEditor blocks={blocks} toolbar={false}>
+  <Send
+    draft="chat-42"
+    onSend={async ({ markdown }, signal) => {
+      const response = await fetch('/api/messages', {
+        method: 'POST',
+        body: markdown,
+        signal,
+      });
+      if (!response.ok) throw new Error('Not sent');
+    }}
+  />
+</BlockEditor>
+```
+
+| Option | What it does |
+| --- | --- |
+| `sendOn` | `enter`, the default, suits chat. `mod-enter` waits for Ctrl+Enter, or ⌘+Enter on a Mac |
+| `clearOn` | `send`, the default, empties the box at once. `success` keeps the text until `onSend` is done |
+| `draft` | Keeps unsent text in the browser under this name |
+| `attachments` | Files from `useAttachments({ upload })`; Send waits until they are stored |
+
+The Enter that picks a word in a Chinese or Japanese input method never sends. On a phone
+Enter starts a new line and the button sends. When `onSend` rejects, the text comes back and
+`error` says why.
+
+`onSend` gets the message as `document`, `markdown` and `text`, with the `attachments` and
+the identifiers of the people it mentions.
+
+## Loading
+
+The first download holds the document and the toolbar. The rest arrives in the background,
+before it is needed:
+
+| What | When |
+| --- | --- |
+| Slash menu, floating toolbar, block and table controls, Markdown shortcuts, paste | After an editable page has drawn |
+| Dialogs, toolbar menus, link fields, document search | Once somebody starts writing, or points at the toolbar |
+| Code headers, callout icons, equations, polls | When the document has one, or after an editable page has drawn |
+| Code colors and diagram previews | When the document has a code block |
+
+There is nothing to set up. If a part cannot be loaded, a notice says so and offers to try
+again; writing goes on. In browser tests, wait for the menu or dialog before using it.

@@ -1,0 +1,52 @@
+@layer components {
+  .docs-prose {
+    min-height: 24rem;
+  }
+
+  .docs-body-loading {
+    min-height: 24rem;
+    padding-block: 1.5rem;
+    color: var(--docs-fg-subtle);
+    font-size: var(--text-sm, 0.875rem);
+  }
+
+  .docs-loading-feedback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    visibility: hidden;
+    animation: docs-loading-reveal 0s 250ms forwards;
+  }
+
+  .docs-loading-lines {
+    display: grid;
+    width: 100%;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .docs-loading-lines span {
+    display: block;
+    height: 0.5rem;
+    width: 92%;
+    border-radius: calc(var(--radius) * 0.25);
+    background: var(--docs-item-active);
+  }
+
+  .docs-loading-lines span:last-child {
+    width: 64%;
+  }
+
+  @keyframes docs-loading-reveal {
+    to {
+      visibility: visible;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .docs-loading-feedback {
+      /* The delayed visibility change has no movement, pulse, or fade. */
+      animation-duration: 0s;
+    }
+  }
+}

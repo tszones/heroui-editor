@@ -1,0 +1,215 @@
+/*! @license HeroUI documentation portions: Copyright 2025 NextUI Inc.
+ * Apache-2.0; modified for HeroUI Editor.
+ * Source, changes and license: ../THIRD_PARTY_NOTICES.md.
+ */
+@layer components {
+  .docs-prose .docs-mdx-heading > .docs-heading-title {
+    min-width: 0;
+    color: inherit;
+    font-weight: inherit;
+    text-decoration: none;
+  }
+  .docs-heading-copy {
+    width: calc(var(--spacing) * 6);
+    height: calc(var(--spacing) * 6);
+    min-width: 0;
+    padding: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .docs-heading-copy {
+      opacity: 0;
+    }
+    .docs-mdx-heading:is(:hover, :focus-within) .docs-heading-copy,
+    .docs-heading-copy[aria-label="Copied to clipboard"] {
+      opacity: 1;
+    }
+  }
+  /* ---- Prose ------------------------------------------------------------ */
+
+  .docs-prose {
+    font-size: var(--text-base, 1rem);
+    line-height: 1.75;
+    color: var(--docs-fg);
+  }
+
+  @media (min-width: 768px) {
+    .docs-prose {
+      font-size: 0.9375rem;
+    }
+  }
+
+  .docs-prose :where(.not-prose):not(.not-prose *) {
+    font-size: var(--text-base, 1rem);
+    line-height: 1.75rem;
+  }
+
+  .docs-prose > :first-child:not(.not-prose) {
+    margin-top: 0;
+  }
+
+  .docs-prose p:not(.not-prose *) {
+    margin-block: 1.25em;
+  }
+
+  .docs-prose h2:not(.not-prose *) {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: calc(var(--spacing) * 10) 0 calc(var(--spacing) * 4);
+    font-family: var(--font-heading, var(--font-sans));
+    font-size: 1.25em;
+    line-height: 1.4;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--foreground);
+    scroll-margin-top: 7rem;
+  }
+
+  .docs-prose h3:not(.not-prose *) {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: calc(var(--spacing) * 8) 0 calc(var(--spacing) * 2);
+    font-family: var(--font-heading, var(--font-sans));
+    font-size: 1.125em;
+    line-height: 1.45;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--foreground);
+    scroll-margin-top: 7rem;
+  }
+
+  .docs-prose :is(h2, h3) + *:not(.not-prose *) {
+    margin-top: 0;
+  }
+
+  .docs-prose ul:not(.not-prose *) {
+    margin-block: 1.25em;
+    padding-inline-start: 1em;
+    list-style: disc;
+  }
+
+  .docs-prose ol:not(.not-prose *) {
+    margin-block: 1.25em;
+    padding-inline-start: 1em;
+    list-style: decimal;
+  }
+
+  .docs-prose li:not(.not-prose *) {
+    margin-block: 0.5em;
+  }
+
+  .docs-prose li > p:not(.not-prose *) {
+    margin-block: 0;
+  }
+
+  .docs-prose li:not(.not-prose *)::marker {
+    color: var(--docs-fg-subtle);
+  }
+
+  .docs-prose a:not(.not-prose *) {
+    color: var(--link);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+    transition:
+      color 150ms ease,
+      text-decoration-color 200ms ease,
+      text-underline-offset 200ms ease;
+  }
+
+  .docs-prose a:not(.not-prose *):is(:hover, :focus-visible) {
+    text-decoration-color: currentColor;
+    text-underline-offset: 5px;
+  }
+
+  /* A table can be nothing but links, and full underlines read as a grid. */
+  .docs-prose td a:not(.not-prose *) {
+    font-weight: 400;
+    text-decoration-color: color-mix(in oklab, currentColor 20%, transparent);
+  }
+
+  .docs-prose strong:not(.not-prose *) {
+    font-weight: 600;
+    color: inherit;
+  }
+
+  .docs-prose blockquote:not(.not-prose *) {
+    margin-block: 1.5em;
+    border-inline-start: 2px solid var(--separator);
+    padding-inline-start: 1em;
+    color: var(--docs-fg-muted);
+  }
+
+  .docs-prose hr:not(.not-prose *) {
+    margin-block: 3em;
+    border-color: var(--separator);
+  }
+
+  .docs-prose :not(pre) > code:not(.not-prose *) {
+    border-radius: calc(var(--radius) * 0.75);
+    background: var(--default);
+    padding: 0.125em 0.3em;
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    color: var(--docs-fg);
+  }
+
+  .docs-prose table:not(.not-prose *) {
+    width: 100%;
+    min-width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: 1em;
+    line-height: 1.5;
+  }
+
+  .docs-prose th:not(.not-prose *) {
+    border-bottom: 1px solid var(--separator);
+    padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 4)
+      calc(var(--spacing) * 2.5) 0;
+    text-align: start;
+    font-weight: 500;
+    word-break: keep-all;
+    color: var(--foreground);
+  }
+
+  .docs-prose td:not(.not-prose *) {
+    border-bottom: 1px solid var(--separator);
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4)
+      calc(var(--spacing) * 3) 0;
+    vertical-align: top;
+  }
+
+  /* On phones, tables with several columns scroll sideways. Give them a width
+   * to share out by content, so that no column is down to a word per line. */
+  @media (width < 40rem) {
+    .docs-prose table:has(th:nth-child(3)):not(.not-prose *) {
+      min-width: 28rem;
+    }
+
+    .docs-prose table:has(th:nth-child(4)):not(.not-prose *) {
+      min-width: 36rem;
+    }
+
+    /* The explanation: beside one column, or at the end of a list of options. */
+    .docs-prose :is(th, td):last-child:nth-child(2):not(.not-prose *),
+    .docs-prose
+      table:has(td:first-child > code)
+      :is(th, td):last-child:not(.not-prose *) {
+      min-width: 14rem;
+    }
+  }
+
+  .docs-prose figure:not(.not-prose *) {
+    margin-block: 1.25em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .docs-prose a:not(.not-prose *) {
+      transition: none;
+    }
+  }
+}

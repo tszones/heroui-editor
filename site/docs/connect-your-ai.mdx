@@ -1,0 +1,57 @@
+Press **Suggest changes** and accept or reject each one. The changes come in one after another while the answer is still being written. The demo plays back a stored answer; in your app, your own model writes it.
+
+<RecipeDemo id="connect-your-ai" label="Text with suggestions" />
+
+## Choose your model
+
+HeroUI Editor comes without a model and never sees your key. Your server talks to the provider you pick, as long as it understands the OpenAI chat format, which most do. Start from a Next.js app that follows [installation](/docs/installation) and add three lines to `.env.local`:
+
+```bash
+AI_BASE_URL=https://api.openai.com/v1
+AI_API_KEY=
+AI_MODEL=
+```
+
+| Provider | `AI_BASE_URL` |
+| --- | --- |
+| OpenAI | `https://api.openai.com/v1` |
+| Anthropic | `https://api.anthropic.com/v1` |
+| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` |
+| DeepSeek | `https://api.deepseek.com/v1` |
+| Ollama, on your own computer | `http://localhost:11434/v1` |
+
+`AI_MODEL` is the model name from the provider's own list. Ollama accepts any text as the key.
+
+## Copy the files
+
+Asks the model and passes its words on as they arrive:
+
+<RecipeFile path="lib/split-lines.ts" />
+
+<RecipeFile path="lib/ask-model.ts" />
+
+The instructions for the model. It answers with one change per line, so the first change is ready long before the last:
+
+<RecipeFile path="app/api/revise/route.ts" />
+
+In the browser, every finished line becomes a suggestion in the text:
+
+<RecipeFile path="lib/ask-for-edits.ts" />
+
+<RecipeFile path="components/ai-editor.tsx" />
+
+<RecipeFile path="app/ai/page.tsx" />
+
+## Try it
+
+Open `/ai`, paste a paragraph with a few mistakes and press **Suggest changes**. Nothing in your text changes until you accept a suggestion, and one Undo takes back an **Accept all**.
+
+Change the wish next to the button: “Make it friendlier” or “Explain the technical words” work the same way.
+
+Suggestions are part of the document. `AiEditor` takes the same props as `Editor`, so give it `initialState` and `onChange` to store both, as in [Save to a database](/docs/save-to-a-database).
+
+## Common mistakes
+
+- **Some suggestions never show up.** The model quoted words that are not in the text, and `proposeEdits` skips those. Small models do this more often. Try a larger one before you change the instructions.
+- **All suggestions arrive at once, at the end.** Something between your server and the browser collects the answer first, often a proxy that compresses it. Turn that off for `/api/revise`.
+- **The bill is higher than expected.** `/api/revise` is a public address and every call costs money. Check the signed-in user there and limit the length of `text`.

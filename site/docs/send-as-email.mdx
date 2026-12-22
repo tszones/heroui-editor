@@ -1,0 +1,42 @@
+Change the text and look at the email next to it. Mail programs ignore most of what a web page can do, so every heading, list and table carries its own inline style.
+
+<RecipeDemo id="send-as-email" label="Text and email" />
+
+## Copy the files
+
+The route at the end shows a note from [Save to a database](/docs/save-to-a-database). The other files work with any saved document and need no other package.
+
+What each block looks like in an email. Change colors and sizes here:
+
+<RecipeFile path="lib/email-blocks.tsx" />
+
+The first heading becomes the subject:
+
+<RecipeFile path="lib/describe-document.ts" />
+
+The frame around the text, 600 pixels wide at most:
+
+<RecipeFile path="lib/note-email.ts" />
+
+<RecipeFile path="app/emails/[id]/route.ts" />
+
+Pictures that you stored as `/photo.png` need the address of your site in front. Set it in `.env.local`:
+
+```bash
+SITE_URL=https://example.com
+```
+
+Set it on your server too. Without it, those pictures point to `http://localhost:3000`.
+
+## Try it
+
+Open `/emails/welcome` to see the note as an email. To send it, call `renderNoteEmail(note.content)` on your server and hand `subject` and `html` to Resend, Postmark, Nodemailer or whatever you use.
+
+Send one to yourself and open it on a phone and in Outlook before it goes to everybody.
+
+## Common mistakes
+
+- **The email arrives without any style.** `renderDocumentHtml` on its own uses the classes of your page, and mail programs drop them. Pass `components: emailBlocks`.
+- **Pictures are missing.** Gmail does not show pictures that are stored inside the text. [Upload them](/docs/store-images), so the email holds an address that is open to everybody.
+- **Everybody can read the email.** `/emails/[id]` is a public address that shows any note. Check the signed-in user there, or delete the route once sending works.
+- **Something is cut off at the end.** Gmail shortens an email whose HTML is larger than about 100 KB. Send the start of a long text and link to the [published page](/docs/publish-a-page).

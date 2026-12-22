@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en" class="light" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
+    <title>HeroUI Editor</title>
+    <link rel="describedby" title="Documentation index" href="/llms.txt" />
+    <link rel="icon" type="image/png" href="/icon.png" sizes="256x256" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (() => {
+        try {
+          const root = document.documentElement;
+          const presets = __HEROUI_THEME_PRESETS__;
+          const modes = ['light', 'dark', 'system'];
+          const named = __HEROUI_THEME_NAMED_CLASSES__;
+          const configured = __HEROUI_DESIGN_SYSTEM_DEFAULT__;
+          const valid = (value) =>
+            typeof value === 'string' &&
+            /^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$/i.test(value.trim());
+          const normalize = (value) => {
+            const name = typeof value === 'string' ? value.trim() : '';
+            return valid(name) ? name : null;
+          };
+          let preset = 'default';
+          let mode = 'system';
+          let vibrant = false;
+          let hasStored = false;
+          const raw = localStorage.getItem('heroui-editor-theme');
+          if (raw === 'light' || raw === 'dark' || raw === 'system') {
+            hasStored = true;
+            mode = raw;
+          } else if (raw) {
+            hasStored = true;
+            if (raw.trimStart().startsWith('{')) {
+              const saved = JSON.parse(raw);
+              if (saved && valid(saved.preset)) preset = saved.preset;
+              if (saved && modes.includes(saved.mode)) mode = saved.mode;
+              vibrant = saved?.vibrant === true;
+            } else {
+              const variant = raw.match(/^(.+)-(light|dark)$/);
+              if (variant && valid(variant[1])) {
+                preset = variant[1];
+                mode = variant[2];
+              } else if (presets.includes(raw)) {
+                preset = raw;
+              } else if (modes.includes(raw)) {
+                mode = raw;
+              }
+            }
+          }
+          const params = new URLSearchParams(window.location.search);
+          const queryTheme = params.get('theme');
+          const queryPreset = params.get('design-system') ?? (queryTheme && !modes.includes(queryTheme) ? queryTheme : null);
+          const queryMode = params.get('scheme') ?? (queryTheme && modes.includes(queryTheme) ? queryTheme : null);
+          if (queryPreset !== null) {
+            const name = normalize(queryPreset);
+            if (name) preset = name;
+          } else if (!hasStored && normalize(configured)) {
+            preset = normalize(configured);
+          }
+          if (queryMode !== null && modes.includes(queryMode)) mode = queryMode;
+          const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+          const resolved = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
+          const previous = root.dataset.themePreset;
+          const cleanup = [...named];
+          if (previous && !named.includes(previous))
+            cleanup.push(previous, previous + '-light', previous + '-dark');
+          root.classList.remove(...cleanup);
+          root.classList.add(resolved);
+          if (preset !== 'default') root.classList.add(preset, preset + '-' + resolved);
+          root.dataset.theme = preset === 'default' ? resolved : preset + '-' + resolved;
+          root.dataset.themePreset = preset;
+          root.dataset.themeMode = mode;
+          root.dataset.vibrantPalette = String(vibrant);
+          root.dataset.themeResolved = resolved;
+          root.style.colorScheme = resolved;
+          // This stylesheet loads with the app. Showing the default look first
+          // would flash, so wait for it, but never for long.
+          if (__HEROUI_DEFERRED_THEMES__.includes(preset)) {
+            root.style.visibility = 'hidden';
+            setTimeout(() => root.style.removeProperty('visibility'), 3000);
+          }
+          try {
+            const page = window.location.pathname.replace(/^\/zh-CN(?=\/)/, '').replace(/\/+$/, '');
+            const rawCustom = __HEROUI_ACCOUNT_ROUTES__.includes(page)
+              ? null
+              : localStorage.getItem('heroui-editor-custom-theme');
+            if (rawCustom) {
+              const custom = JSON.parse(rawCustom);
+              const values = custom && custom[resolved];
+              if (values && typeof values === 'object') {
+                for (const name of Object.keys(values)) {
+                  const value = values[name];
+                  if (/^--[a-zA-Z0-9_-]+$/.test(name) && typeof value === 'string' && value.length > 0 && value.length <= 2000 && !/[;{}<>]/.test(value))
+                    root.style.setProperty(name, value);
+                }
+              }
+              if (typeof custom?.customCss === 'string' && custom.customCss.trim()) {
+                const style = document.createElement('style');
+                style.id = 'heroui-editor-custom-css';
+                style.textContent = custom.customCss
+                  .replace(/<\/?style[^>]*>/gi, '')
+                  .replace(/@import\s+(?:url\(\s*)?(?:"[^"]*"|'[^']*'|[^;\s]+)\s*\)?\s*;?/gi, '');
+                document.head.append(style);
+              }
+            }
+          } catch {
+            /* keep the active theme if stored custom tokens are unavailable */
+          }
+        } catch {
+          /* keep the default light theme */
+        }
+        try {
+          const path = window.location.pathname;
+          const stored = localStorage.getItem('heroui-editor-locale');
+          const zh = path === '/zh-CN' || path.startsWith('/zh-CN/');
+          // The page is already written in English, so move before it shows.
+          if (!zh && stored === 'zh-CN')
+            window.location.replace(
+              '/zh-CN' +
+                (path === '/' ? '' : path) +
+                window.location.search +
+                window.location.hash
+            );
+          if (zh) document.documentElement.lang = 'zh-CN';
+        } catch {
+          /* keep the default English lang */
+        }
+      })();
+    </script>
+    <script>
+      // A visit in the middle of a deploy can ask for files that are not up yet.
+      // Wait for them and load the page once more, or say so and offer a button.
+      (() => {
+        const missing = new Set();
+        const notice = () => {
+          const zh = /^\/zh-CN(\/|$)/.test(location.pathname);
+          const box = document.createElement('div');
+          box.setAttribute('role', 'alert');
+          box.style.cssText =
+            'position:fixed;inset:auto 1rem 1rem;z-index:99;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:center;width:fit-content;margin-inline:auto;padding:.75rem 1rem;border-radius:1rem;font:14px/1.5 system-ui;background:var(--surface,Canvas);color:var(--foreground,CanvasText);outline:1px solid var(--border,GrayText)';
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'button button--sm button--primary';
+          button.textContent = zh ? '重新加载' : 'Reload';
+          button.onclick = () => location.reload();
+          box.append(
+            zh ? '页面没有加载完整。' : 'This page did not finish loading.',
+            button
+          );
+          document.body.append(box);
+        };
+        const reload = () => {
+          try {
+            const key = 'heroui-editor-reloaded-at';
+            if (Date.now() - Number(sessionStorage.getItem(key)) < 60000)
+              return notice();
+            sessionStorage.setItem(key, String(Date.now()));
+            location.reload();
+          } catch {
+            notice();
+          }
+        };
+        const wait = async () => {
+          for (const seconds of [1, 2, 4, 6]) {
+            await new Promise((next) => setTimeout(next, seconds * 1000));
+            const found = await Promise.all(
+              [...missing].map((url) =>
+                fetch(url, { cache: 'reload' }).then(
+                  ({ ok }) => ok,
+                  () => false
+                )
+              )
+            );
+            if (found.every(Boolean)) return reload();
+          }
+          notice();
+        };
+        addEventListener(
+          'error',
+          ({ target }) => {
+            const url = target.src || target.href || '';
+            if (!/\/assets\/.*\.(js|css)$/.test(url)) return;
+            if (document.querySelector('#root[data-started]')) return;
+            const isFirst = missing.size === 0;
+            missing.add(url);
+            if (isFirst) void wait();
+          },
+          true
+        );
+      })();
+    </script>
+    <script id="early-press">
+      // Buttons are on the page before the app can answer them, for seconds on a
+      // slow phone. Remember the last one pressed and press it again once it works.
+      (() => {
+        let pressed = null;
+        let timer = 0;
+        const works = (button) =>
+          Object.keys(button).some((key) => key.startsWith('__reactProps'));
+        const retry = (until) => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            if (!pressed?.isConnected || Date.now() > until) pressed = null;
+            else if (!works(pressed)) retry(until);
+            else pressed.click();
+          }, 50);
+        };
+        addEventListener(
+          'click',
+          ({ target }) => {
+            const button = target.closest?.('#root button');
+            pressed = button && !works(button) ? button : null;
+            if (pressed) retry(Date.now() + 8000);
+          },
+          true
+        );
+      })();
+    </script>
+  </head>
+  <body class="bg-background font-sans text-foreground antialiased">
+    <div id="root"></div>
+    <script type="module" src="/main.tsx"></script>
+  </body>
+</html>

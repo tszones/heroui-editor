@@ -1,0 +1,192 @@
+/*
+ * What the switches of a block do, whatever its style. The style's own classes
+ * decide the look; these rules stay unlayered so a switch always wins.
+ */
+
+@layer theme, base, components, utilities;
+
+/* Defaults a style can replace with utilities. */
+@layer components {
+  .heroui-editor-table caption {
+    padding: 0.5rem 0.75rem;
+    color: var(--foreground);
+    font-weight: 500;
+    text-align: start;
+  }
+
+  /* Images and embeds are drawn after their caption. Show it below them. */
+  figure:has(> [data-block-foot]) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  figure > [data-block-foot] {
+    order: 1;
+  }
+
+  /* Comes before the rows. As a grid or flex item it needs the order. */
+  [data-table-totals] {
+    display: table-footer-group;
+    order: 1;
+  }
+
+  [data-table-totals] > [role="row"] {
+    display: table-row;
+  }
+
+  [data-table-total] {
+    display: table-cell;
+    padding: 0.75rem;
+    border-top: var(--border-width) solid var(--separator);
+    color: var(--foreground);
+    font-weight: 600;
+  }
+}
+
+/* Tables: number columns, title, sums and tight rows. */
+/* `dir="auto"` finds no text of its own in rows and cells and falls back to LTR. */
+.heroui-editor-table :is(tr, td, th) {
+  direction: inherit;
+}
+
+.heroui-editor-table [data-numeric] > * {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+
+.heroui-editor-table [data-numeric] {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The sum row draws its own line. */
+.heroui-editor-table table:has(> [data-table-totals])
+  > tr:last-of-type
+  > :is(td, th) {
+  border-bottom-width: 0;
+}
+
+[data-block-options~="compact=true"] :is(td, th, [data-table-total], caption) {
+  padding-block: 0.25rem;
+}
+
+/* Fill behind the text, for blocks without one of their own. */
+[data-editor-canvas="background"] {
+  --editor-canvas-fill: var(--background);
+}
+
+[data-editor-canvas="surface"] {
+  --editor-canvas-fill: var(--surface);
+}
+
+/* Callouts: the colors a style draws a tone with. */
+[data-callout="info"] {
+  --callout: var(--accent);
+  --callout-foreground: var(--accent-foreground);
+  --callout-soft: var(--accent-soft);
+  --callout-soft-foreground: var(--accent-soft-foreground);
+}
+
+[data-callout="success"] {
+  --callout: var(--success);
+  --callout-foreground: var(--success-foreground);
+  --callout-soft: var(--success-soft);
+  --callout-soft-foreground: var(--success-soft-foreground);
+}
+
+[data-callout="warning"] {
+  --callout: var(--warning);
+  --callout-foreground: var(--warning-foreground);
+  --callout-soft: var(--warning-soft);
+  --callout-soft-foreground: var(--warning-soft-foreground);
+}
+
+[data-callout="danger"] {
+  --callout: var(--danger);
+  --callout-foreground: var(--danger-foreground);
+  --callout-soft: var(--danger-soft);
+  --callout-soft-foreground: var(--danger-soft-foreground);
+}
+
+[data-callout="neutral"] {
+  --callout: var(--muted);
+  --callout-foreground: var(--background);
+  --callout-soft: var(--default);
+  --callout-soft-foreground: var(--foreground);
+}
+
+/* Buttons on a callout's color tint it instead of turning gray. */
+[data-callout-head] .button--ghost {
+  --button-bg-hover: color-mix(in oklab, currentColor 14%, transparent);
+  --button-bg-pressed: color-mix(in oklab, currentColor 14%, transparent);
+}
+
+[data-callout-head] input:is(:hover, :focus) {
+  background: color-mix(in oklab, currentColor 14%, transparent);
+}
+
+/* The item around a nested checklist has no box of its own. */
+li:not([role="checkbox"]):has(> ul)::before {
+  display: none;
+}
+
+/* A finger gets 44 px around the box, up to the first letter. */
+@media (pointer: coarse) {
+  [data-lexical-editor] li[role="checkbox"] {
+    padding-block: 0.5rem;
+  }
+  [data-lexical-editor] li[role="checkbox"]::before {
+    top: 13px;
+  }
+  [data-lexical-editor] li[role="checkbox"]::after {
+    top: 14px;
+  }
+  /* The box one sees is drawn above; this one only takes the taps. */
+  [data-lexical-editor] li[data-editor-checklist-overlay="true"]::before {
+    inset-block: 0 auto;
+    inset-inline-start: -1rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    opacity: 0;
+    visibility: visible;
+  }
+}
+
+/* A clipped or scrolling box prints in one piece and ignores page breaks. */
+@media print {
+  [data-editor-frame],
+  [data-editor-frame] [data-editor-canvas],
+  [data-editor-frame] :has(> * > [contenteditable]) {
+    display: block;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+/*
+ * Fingers need 44 px. This also reaches the controls of a style file in the
+ * project. The callout icon keeps its place beside the text and takes the rest
+ * of the area around it.
+ */
+@media (pointer: coarse), (pointer: fine) and (hover: none) {
+  :is(
+      [data-code-header],
+      [data-code-group-header],
+      [data-block-head],
+      [data-block-foot]
+    )
+    :is(button, input:not([type="checkbox"])),
+  [data-code-fold-bar] button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+  [data-callout-head] button {
+    position: relative;
+  }
+  [data-callout-head] button::after {
+    content: "";
+    position: absolute;
+    inset: -0.375rem;
+  }
+}

@@ -1,0 +1,129 @@
+/*
+ * Tables with saved widths. A table that fills the page stretches its columns
+ * alike, one that ends with its columns has exactly their widths.
+ */
+.heroui-editor-table > table[data-table-widths] {
+  table-layout: fixed;
+}
+
+.heroui-editor-table > table[data-table-widths] > tr > :is(td, th),
+.heroui-editor-table > table[data-table-widths] > tbody > tr > :is(td, th) {
+  width: auto !important;
+  min-width: 0;
+  max-width: none;
+}
+
+.heroui-editor-table:is(
+    [data-block-options~="fitContent=true"],
+    [data-table-preview="fit"]
+  ):not([data-table-preview="full"]) {
+  width: fit-content;
+}
+
+.heroui-editor-table:is(
+    [data-block-options~="fitContent=true"],
+    [data-table-preview="fit"]
+  ):not([data-table-preview="full"])
+  > table {
+  width: auto;
+}
+
+/* A fixed layout needs a width, and is never narrower than its columns. */
+.heroui-editor-table:is(
+  [data-block-options~="fitContent=true"],
+  [data-table-preview="fit"]
+):not([data-table-preview="full"])
+> table[data-table-widths] {
+  width: 1px;
+}
+
+/* One layout without line breaks, to measure what a column needs. */
+.heroui-editor-table[data-table-preview="content"] > table {
+  width: max-content;
+}
+
+.heroui-editor-table[data-table-preview="content"] > table > colgroup > col {
+  width: auto !important;
+}
+
+.heroui-editor-table[data-table-preview="content"] > table > tr > :is(td, th) {
+  width: auto !important;
+  min-width: 0;
+  max-width: none;
+}
+
+/*
+ * The first column stays while the others scroll past. Its fill can be partly
+ * transparent, so it is drawn once more on top of a solid one.
+ */
+.heroui-editor-table > table[data-lexical-frozen-column] {
+  --frozen-cell: var(
+    --table-fill,
+    var(--editor-canvas-fill, var(--background))
+  );
+}
+
+.heroui-editor-table
+  > table[data-lexical-frozen-column]
+  tr:not([data-covered])
+  > :is(td, th):first-child {
+  position: sticky;
+  inset-inline-start: 0;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  &::before {
+    background: var(--frozen-cell);
+  }
+
+  &::after {
+    background: inherit;
+    box-shadow: inherit;
+  }
+}
+
+/* Styles that keep the header in view too put it above the column. */
+@layer components {
+  .heroui-editor-table
+    > table[data-lexical-frozen-column]
+    tr:not([data-covered])
+    > :is(td, th):first-child {
+    z-index: 1;
+  }
+}
+
+/* The fade at the start would cover the column that stays there. */
+.heroui-editor-table:has(> table[data-lexical-frozen-column]) {
+  --scroll-linear-gradient:
+    90deg, var(--foreground) calc(100% - var(--scroll-shadow-end-fade)),
+    transparent 100%;
+
+  &:dir(rtl) {
+    --scroll-linear-gradient:
+      270deg, var(--foreground) calc(100% - var(--scroll-shadow-end-fade)),
+      transparent 100%;
+  }
+}
+
+/* The header of a long table, shown again at the top of the text. */
+[data-table-pinned] > .heroui-editor-table {
+  --scroll-shadow-scrollbar-size: 0px;
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  width: auto;
+  max-height: none;
+  margin: 0;
+  padding-block: 0;
+  overflow: hidden;
+  border-block-width: 0;
+  border-radius: 0;
+  box-shadow: none;
+}

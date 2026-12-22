@@ -1,0 +1,10 @@
+/*
+ * For pages that only show documents. Import it after `tailwindcss` and
+ * `@heroui/styles`. Pages that also load `heroui-editor/styles.css` skip it.
+ */
+@import "./accent-text.css";
+@import "./editor-variants.css";
+@import "./block-styles.css";
+@import "./table-styles.css";
+@source "./reader*.{js,ts,tsx}";
+@source "./{theme,block-classes,diagram-preview,diagram-svg,image-zoom,image-lightbox}.{js,ts,tsx}";

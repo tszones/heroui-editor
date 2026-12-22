@@ -1,0 +1,341 @@
+## 基础编辑器 \{#basic-editor}
+
+改一个词的格式试试，再打开“工具栏”看源码。运行命令前，先[安装 `heroui-editor` 和样式](/docs/installation)。
+
+<RegistryDemo />
+
+在应用目录里运行这条命令。[shadcn CLI](https://ui.shadcn.com/docs/cli) 会按你的 `components.json` 和路径别名放文件，并装上图标库 `lucide-react`。不想用 CLI，就把两个文件复制到同一个目录，再运行 `bun add lucide-react`。
+
+## 准备 CLI \{#set-up-the-cli}
+
+项目里已经有 `components.json` 就跳过这一步。没有时，命令会停下来问你要哪套 shadcn 组件库和预设，HeroUI 都用不到。按 `Ctrl+C` 退出，在应用目录保存下面这个文件，并把 `css` 改成你自己的样式文件。
+
+```json
+{
+  "style": "new-york",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/index.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "aliases": {
+    "components": "@/components",
+    "ui": "@/components/ui",
+    "lib": "@/lib",
+    "utils": "@/lib/utils",
+    "hooks": "@/hooks"
+  }
+}
+```
+
+CLI 还需要 `@/*` 别名，没有的话文件会装进一个名叫 `@` 的文件夹。新建的 Vite 应用要在 `tsconfig.json` 和 `tsconfig.app.json` 里加 `paths`，并在 `vite.config.ts` 里加同样的别名。Next.js 已经配置好了。
+
+```json
+{
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] }
+  }
+}
+```
+
+```ts
+import { fileURLToPath } from 'node:url';
+
+export default defineConfig({
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
+});
+```
+
+## 用上这些文件 \{#render-the-files}
+
+文件在 `aliases.components` 下面的 `editor` 目录里。别名是 `@/components` 时这样导入，不一样就换成你的：
+
+```tsx
+import { BasicEditor } from '@/components/editor/basic-editor';
+
+export function Note() {
+  return <BasicEditor ariaLabel="Note" />;
+}
+```
+
+`BasicEditor` 接受全部 [Editor 属性](/docs/editor)，默认关闭选区工具栏。项目里已经在用 `Editor`，就只装 `format-toolbar`，再传 `toolbar={<FormatToolbar />}`。
+
+## 工具栏和菜单 \{#selection-toolbars-menus-and-toolbars}
+
+[组件](/components)页里，每款选区工具栏、块类型下拉、斜杠菜单和顶部工具栏都在真实编辑器中运行。**代码**里能看到安装命令、用法和源码，**安装**直接复制命令，把文件加进同一个 `editor` 目录。它们需要 `heroui-editor` 0.2.0 或更高版本。
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { TwoRowSelectionToolbar } from '@/components/editor/selection-toolbar-two-row';
+
+export function Note() {
+  return <Editor ariaLabel="Note" floatingToolbar={<TwoRowSelectionToolbar />} />;
+}
+```
+
+斜杠菜单传给 `slashMenu`，顶部工具栏传给 `toolbar`。文件里只有布局和控件，位置、选区和键盘行为留在核心包里，升级核心包就能得到改进。
+
+## 链接、查找、目录和评论面板 \{#link-find-outline-and-comment-panels}
+
+[组件](/components#links)页里还有面板，需要 `heroui-editor` 0.3.0 或更高版本。查找面板传给 `findPanel`，其他面板放在 `Editor` 里面，每一类选一款。
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { CommentMargin } from '@/components/editor/comment-margin';
+import { FindSidebar } from '@/components/editor/find-sidebar';
+import { LinkCard } from '@/components/editor/link-card';
+import { OutlineTree } from '@/components/editor/outline-tree';
+
+export function Review() {
+  return (
+    <Editor
+      ariaLabel="Review"
+      className="h-[40rem]"
+      comments
+      findPanel={<FindSidebar />}
+    >
+      <OutlineTree />
+      <LinkCard />
+      <CommentMargin />
+    </Editor>
+  );
+}
+```
+
+不管是编辑器自己滚动还是整页滚动，面板都留在正文旁边。页面有固定顶栏时，见[整页滚动怎么摆](/docs/editor#page-scroll)。`LinkPicker` 先列出示例页面，传入自己的 `search` 后换成你的数据，每一项是 `{ url, title, detail }`。
+
+```tsx
+import { Editor, type LinkSearch } from 'heroui-editor';
+import { LinkPicker } from '@/components/editor/link-picker';
+
+const searchPages: LinkSearch = async (query, signal) => {
+  const response = await fetch(`/api/pages?q=${encodeURIComponent(query)}`, {
+    signal,
+  });
+  return response.json();
+};
+
+export function Wiki() {
+  return (
+    <Editor ariaLabel="Wiki">
+      <LinkPicker search={searchPages} />
+    </Editor>
+  );
+}
+```
+
+想从头写一款，可以从 `LinkPanel`、`FindPanel`、`useDocumentOutline` 或 `useComments` 开始，再用 `EditorPanel` 放到合适的位置。
+
+## 更多菜单和面板 \{#more-menus-and-panels}
+
+这些[组件](/components#mentions)需要 `heroui-editor` 0.6.0 或更高版本。把它们放在 `Editor` 里面，每一类选一款。
+
+```tsx
+import { Editor, type MentionSearch } from 'heroui-editor';
+import { MentionList } from '@/components/editor/mention-list';
+import { StatusLine } from '@/components/editor/status-line';
+
+const searchPeople: MentionSearch = async (query, signal) => {
+  const response = await fetch(`/api/people?q=${encodeURIComponent(query)}`, {
+    signal,
+  });
+  return response.json();
+};
+
+export function Post() {
+  return (
+    <Editor ariaLabel="Post" className="h-[40rem]">
+      <MentionList search={searchPeople} />
+      <StatusLine
+        save={(document, signal) =>
+          fetch('/api/post', {
+            method: 'PUT',
+            body: JSON.stringify(document),
+            signal,
+          }).then((response) => {
+            if (!response.ok) throw new Error('Not saved');
+          })
+        }
+      />
+    </Editor>
+  );
+}
+```
+
+提及的每一项是 `{ id, name, detail, image, group }`，`id` 会随正文一起保存。放了提及或表情菜单后，同一个字符的内置菜单不再打开。状态类款式在停止输入片刻后保存；`save` 抛出错误或返回被拒绝的 Promise 时，会显示**重试**。不传 `save` 时内容写进 `localStorage`，上线前请换成自己的。
+
+颜色款式放在工具栏里。
+
+```tsx
+import { Editor, SelectionToolbar } from 'heroui-editor';
+import { ColorPalette } from '@/components/editor/color-palette';
+
+const toolbar = (
+  <SelectionToolbar className="rounded-xl border border-separator bg-overlay p-1 shadow-overlay">
+    <ColorPalette />
+  </SelectionToolbar>
+);
+
+export function Notes() {
+  return <Editor ariaLabel="Notes" floatingToolbar={toolbar} />;
+}
+```
+
+想从头写一款，可以从 `MentionMenu`、`EmojiMenu`、`useSaveState` 或 `EmptyDocument` 开始。
+
+## 图片工具栏和上传进度 \{#image-toolbars-and-upload-progress}
+
+这些[组件](/components#imagePanels)需要 `heroui-editor` 0.8.0 或更高版本。图片工具栏传给 `imageToolbar`，上传款式放在 `Editor` 里面。
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { ImageBar } from '@/components/editor/image-bar';
+import { UploadList } from '@/components/editor/upload-list';
+import { uploadImage } from './upload-image';
+
+export function Album() {
+  return (
+    <Editor
+      ariaLabel="Album"
+      className="h-[40rem]"
+      imageToolbar={<ImageBar />}
+      uploadImage={uploadImage}
+    >
+      <UploadList />
+    </Editor>
+  );
+}
+```
+
+调用 `uploadImage` 后，上传款式就会出现；所有文件都传完后，它自己消失。想显示真实的百分比，请在[上传函数](/docs/uploads)里报告进度。想从头写一款，可以从 `ImageToolbar` 和 `useImageToolbar`，或者 `useImageUploads` 开始。
+
+## 正文块款式 \{#block-styles}
+
+同一页还有表格、代码块、提示块、引用、清单、编号列表、分隔线、折叠段落、图片和链接的款式。每个文件导出一款，传给 `blockStyles`。它们需要 `heroui-editor` 0.3.0 或更高版本。链接的款式还要打开 `embeds`，粘贴的地址才会变成块。
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { gridTable } from '@/components/editor/table-grid';
+import { zebraTable } from '@/components/editor/table-zebra';
+
+const blockStyles = { table: [gridTable, zebraTable] };
+
+export function Report() {
+  return <Editor ariaLabel="Report" blockStyles={blockStyles} />;
+}
+```
+
+写作者可以在文档里切换列出的款式，见[正文块款式](/docs/blocks#block-styles)。
+
+## 免费模板 \{#free-templates}
+
+[模板](/templates)是应用里完整的一块：聊天输入、评论、工单描述、更新日志和邮件回复，每种有几款。一条命令写入模板和它用到的文件，同时装上 `heroui-editor`、HeroUI 和它们的样式，所以可以直接用在空项目里。
+
+新项目自带的样式文件会设置自己的颜色，名字和 HeroUI 的相同。先把 `app/globals.css` 或 `src/index.css` 清到只剩 `@import "tailwindcss";`。然后在 Next.js 项目里运行 `init`，它会装好模板，并生成 `components.json`：
+
+```bash
+bunx --bun shadcn@4.21.4 init https://heroui-editor.tszones.com/r/chat-input.json
+```
+
+已经有 `components.json` 的项目，把 `init` 换成 `add`。新建的 Vite 项目要先装 Tailwind CSS，并设置 `@/*` 路径：
+
+```bash
+bun add tailwindcss @tailwindcss/vite
+```
+
+```ts
+// vite.config.ts
+import { fileURLToPath } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
+});
+```
+
+```json
+// tsconfig.json, tsconfig.app.json
+{
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] }
+  }
+}
+```
+
+然后运行同一条命令。模板把写好的内容交给 `onSend`：
+
+```tsx
+'use client';
+
+import { ChatInput } from '@/components/editor/chat-input';
+
+export function Chat() {
+  return (
+    <main className="mx-auto w-full max-w-2xl p-6">
+      <ChatInput
+        draft="chat"
+        onSend={async ({ markdown }, signal) => {
+          const response = await fetch('/api/chat', {
+            method: 'POST',
+            body: markdown,
+            signal,
+          });
+          if (!response.ok) throw new Error('Not sent');
+        }}
+      />
+    </main>
+  );
+}
+```
+
+一条消息里有给 `DocumentReader` 显示的 `document`、给语言模型的 `markdown`、纯文字 `text`、提到的每个人的 `id`，以及附件 `attachments`。返回 Promise 时，完成之前会显示停止按钮，按下后 `signal` 会中止；Promise 被拒绝时，文字会回到输入框。`draft` 用这个名字把没发出的文字留在浏览器里。要保存文件就传 `upload`；不传时文件留在浏览器里，以 `File` 对象交给你。
+
+## 现成的块 \{#complete-blocks}
+
+[按钮](/r/block-buttons.json)、[步骤](/r/block-steps.json)、[时间线](/r/block-timeline.json)和[常见问题](/r/block-faq.json)是写好的块，每种一个文件。所有款式都能在[组件页](/components#blocks)里试。需要 `heroui-editor` 0.8.0 或更新的版本。同一份交给编辑器和只读显示：
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { DocumentReader } from 'heroui-editor/reader';
+import { faq } from '@/components/editor/block-faq';
+import { steps } from '@/components/editor/block-steps';
+
+const extensions = [steps, faq];
+
+export function Guide({ content }: { content: string }) {
+  return (
+    <>
+      <Editor ariaLabel="Guide" extensions={extensions} initialState={content} />
+      <DocumentReader document={content} extensions={extensions} />
+    </>
+  );
+}
+```
+
+输入 `/步骤`，写标题。按回车到下面写正文，在空行上再按回车就是下一步，在空的步骤里按回车就写完了。块上方的按钮可以换款式、加一条；不用鼠标时按 Alt + F10 过去，Esc 回来。
+
+## 自己的块 \{#blocks-of-your-own}
+
+[商品卡片](/r/block-product.json)、[快速投票](/r/block-poll.json)和[工单](/r/block-ticket.json)是三个完整的块，复制后随便改。需要 `heroui-editor` 0.7.0 或更新的版本，写法见[自己的块](/docs/your-own-block)。
+
+## 做第一次修改 \{#make-your-first-change}
+
+打开 `format-toolbar.tsx`，删掉 `formats` 里的 `['underline', Underline]`，再删掉用不到的图标导入。按钮没了，快捷键和已有的下划线还在。换一下数组的顺序，按钮的顺序就跟着变。
+
+按钮的文字来自 `useEditorMessages()`，是不是按下来自 `useSelectionState()`。命令要从 `heroui-editor/runtime` 导入，才和编辑器用的是同一份 Lexical。写自己的控件见[工具栏](/docs/toolbar)。
+
+## 升级时不丢失修改 \{#update-without-losing-edits}
+
+升级 `heroui-editor` 不会动你复制过来的文件。想看这些文件的新版改了什么，在安装命令后面加 `--diff`；加 `--dry-run` 可以先看会写哪些文件、装哪些依赖。覆盖之前，先提交你的改动。
+
+[浏览源码索引](/r/registry.json)，试用[点击即编辑](/blocks/click-to-edit)和[侧边面板编辑器](/blocks/sheet-editor)模板，或看看[示例](/examples)。这些文件都是 MIT 许可。

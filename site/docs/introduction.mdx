@@ -1,0 +1,43 @@
+HeroUI Editor is a block editor for React apps that use HeroUI. Use it with the built-in
+controls, or copy the toolbar into your project and change it there. It is built on
+[Lexical](https://lexical.dev).
+
+<Preview example="seeded-editor" />
+
+## Where to go next
+
+| You want to | Read |
+| --- | --- |
+| Put the editor in your app | [Install](/docs/installation) `heroui-editor` from npm, then follow the [quick start](/docs/quick-start) |
+| Try every setting first | [Playground](/playground?preset=full) |
+| Check whether it fits your project | [Compare editors](/docs/compare) |
+| Save and restore documents | [Content and state](/docs/content-state) |
+| Show a saved document without the editor | [Show saved documents](/docs/reader) |
+| Match the look of your app | [Theming](/docs/theming) |
+| Change the toolbar | [Source registry](/docs/source-registry) |
+| Import or export Markdown | [Markdown](/docs/markdown) |
+| Add comments, or review suggested edits | [Comments](/docs/comments), [AI suggestions](/docs/ai-diff) |
+| Work with a coding assistant | [AI tools](/docs/ai-tools) |
+
+## What it includes
+
+Headings, lists, quotes, callouts, code, [tables](/docs/blocks#tables),
+[images](/docs/blocks#images), columns, equations, Mermaid diagrams and
+[previews](/docs/blocks#media-previews) of YouTube, Figma and X links. Type `/` to insert one,
+or select text to format it. [Mentions, emoji and dictation](/docs/editor#writing-tools) are
+one prop each. Command or Control+F finds and replaces. Documents save as JSON, and convert to
+and from Markdown and HTML.
+
+Two people cannot edit the same document at the same time yet. The
+[roadmap](/docs/roadmap) lists what else is missing.
+
+## How it is put together
+
+| Layer | What it does |
+| --- | --- |
+| `Editor` | The complete editor: writing area, toolbar and menus |
+| `EditorToolbar`, `SlashMenu`, `FloatingToolbar` | The same controls, for a layout of your own |
+| `BasicEditor`, `FormatToolbar` | Files you copy into your app and edit |
+| `herouiEditorExtension` | Blocks, history and shortcuts, for a custom Lexical editor |
+
+[Extensions](/docs/extensions) shows how to combine them and add blocks of your own.

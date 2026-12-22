@@ -1,0 +1,4 @@
+table
+  | {b|姓名} {align center} | {b|城市} {align center} |
+  | 小林 {align center} | 上海 {align center} |
+  | 小周 {align center} |  {align center} |

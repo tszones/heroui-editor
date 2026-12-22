@@ -1,0 +1,52 @@
+回复这条评论，或者选中几个字，在旁边出现的工具栏里点**评论**。稍等一下，它就会出现在下面的列表里。这个列表就相当于你的数据库。
+
+<RecipeDemo id="store-comments" label="评论" />
+
+## 准备评论表 \{#set-up-the-table}
+
+评论跟正文存在一起，就挂在被评论的那几个字上，所以做完[自动保存](/docs/autosave)，评论就已经能存下来了。先把那一页做完。这一页再加一张表，用来列出所有笔记里的评论，有新评论时也能通知别人。
+
+<RecipeFile path="scripts/create-comments.mjs" />
+
+```bash
+node --env-file=.env.local scripts/create-comments.mjs
+```
+
+## 复制这些文件 \{#copy-the-files}
+
+从保存好的文档里找出评论。它用不到编辑器，可以在服务器上运行：
+
+<RecipeFile path="lib/read-comments.ts" />
+
+把评论写进表里。以文档里的为准：哪次没写成功，下次保存时会自动补齐。
+
+<RecipeFile path="lib/comments.ts" />
+
+照旧保存笔记，再保存里面的评论：
+
+<RecipeFile path="app/api/reviews/[id]/route.ts" />
+
+<RecipeFile path="components/review-editor.tsx" />
+
+<RecipeFile path="app/reviews/[id]/page.tsx" />
+
+再加一个页面，列出所有笔记里还没解决的评论：
+
+<RecipeFile path="components/comment-list.tsx" />
+
+<RecipeFile path="app/comments/page.tsx" />
+
+## 试一试 \{#try-it}
+
+打开 `/reviews/welcome`，选中几个字写条评论。再打开 `/comments`：评论已经在那里了，带着它针对的原文和笔记的链接。
+
+在笔记里删掉这条评论，列表里也会跟着消失。标成已解决的也一样：这里用的面板没有这个按钮，[其他几款评论面板](/components#commentPanels)有。
+
+[发布的页面](/docs/publish-a-page)、邮件和导出的文件里都不会出现评论。
+
+## 容易踩的坑 \{#common-mistakes}
+
+- **刷新以后评论没了。** 评论是文档的一部分。要保存 `onChange` 给的 JSON，不要存 Markdown 或 HTML，那两种格式不带评论。
+- **有人用别人的名字评论。** `author` 是浏览器传上来的。在服务器上，把 `added` 里每条评论的作者和当前登录的人核对一遍。
+- **谁都能看到全部评论。** `/comments` 是公开的网址。在里面确认用户已经登录，只列出他能打开的笔记。
+- **想让某些人只能评论、不能改正文。** 编辑器没有这种模式，设成 `readOnly` 后也不能评论。可以在服务器上把正文和已保存的那份对比，不一样就拒绝保存。

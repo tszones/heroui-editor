@@ -1,0 +1,30 @@
+<html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta http-equiv=Content-Type content="text/html; charset=utf-8"><meta name=ProgId content=Excel.Sheet><meta name=Generator content="Microsoft Excel 15"><link id=Main-File rel=Main-File href="file:///C:/Users/me/AppData/Local/Temp/msohtmlclip1/01/clip.htm"><style><!--table {mso-displayed-decimal-separator:"\."; mso-displayed-thousand-separator:"\,";}
+tr {mso-height-source:auto;} col {mso-width-source:auto;} br {mso-data-placement:same-cell;}
+td {padding-top:1px; padding-right:1px; padding-left:1px; mso-ignore:padding; color:black; font-size:11.0pt; font-weight:400; font-style:normal; text-decoration:none; font-family:等线; mso-number-format:General; text-align:general; vertical-align:middle; border:none; white-space:nowrap;}
+.xl65 {font-weight:700; text-align:center; border:.5pt solid windowtext;}
+.xl66 {text-align:center; border:.5pt solid windowtext;}
+.xl67 {color:#0563C1; text-decoration:underline; text-underline-style:single;}
+.xl68 {background:yellow; font-style:italic;}
+.xl69 {white-space:normal;}
+--></style></head><body link="#0563C1" vlink="#954F72"><table border=0 cellpadding=0 cellspacing=0 width=216 style='border-collapse:collapse;width:162pt'>
+<!--StartFragment-->
+ <col width=72 span=3 style='width:54pt'>
+ <tr height=19 style='height:14.0pt'>
+  <td class=xl66 style='height:14.0pt;width:54pt'>项目</td>
+  <td colspan=2 class=xl66 style='height:14.0pt;width:54pt'>第一季度</td>
+ </tr>
+ <tr height=19 style='height:14.0pt'>
+  <td rowspan=2 height=38 class=xl66 style='height:14.0pt;width:54pt'>华东</td>
+  <td align=right class=xl66 style='height:14.0pt;width:54pt'>120</td>
+  <td align=right class=xl66 style='height:14.0pt;width:54pt'>130</td>
+ </tr>
+ <tr height=19 style='height:14.0pt'>
+  <td align=right class=xl66 style='height:14.0pt;width:54pt'>140</td>
+  <td align=right class=xl66 style='height:14.0pt;width:54pt'>150</td>
+ </tr>
+ <tr height=19 style='height:14.0pt'>
+  <td class=xl65 style='height:14.0pt;width:54pt'>合计</td>
+  <td colspan=2 class=xl66 style='height:14.0pt;width:54pt'>540</td>
+ </tr>
+<!--EndFragment-->
+</table></body></html>

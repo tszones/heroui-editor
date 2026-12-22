@@ -1,0 +1,154 @@
+import { apiMeta } from './catalog-api.ts';
+import { recipeMeta } from './catalog-recipes.ts';
+
+export const docMeta = {
+  introduction: {
+    title: 'Introduction',
+    description: 'A block editor built with Lexical, React Aria, and HeroUI.',
+  },
+  compare: {
+    title: 'Compare editors',
+    description:
+      'How heroui-editor compares with nine other editors on features, price and size, and when to pick another one.',
+  },
+  installation: {
+    title: 'Installation',
+    description:
+      'Install the core package in a React app and load the editor styles.',
+  },
+  'quick-start': {
+    title: 'Quick start',
+    description:
+      'Render an editor, add initial content, and listen for changes.',
+  },
+  'source-registry': {
+    title: 'Source registry',
+    description:
+      'Copy a working editor and toolbar into your project. Keep your changes when you update the core.',
+  },
+  'ai-tools': {
+    title: 'AI tools',
+    description:
+      'Give your coding assistant the editor documentation, a skill and working examples.',
+  },
+  ...recipeMeta,
+  blocks: {
+    title: 'Blocks and formatting',
+    description:
+      'Headings, lists, quotes, code, tables, images, dividers, links and inline formats.',
+  },
+  'content-state': {
+    title: 'Content and state',
+    description:
+      'Set the first content, save the document as JSON, and open it again.',
+  },
+  reader: {
+    title: 'Show saved documents',
+    description:
+      'Render saved documents without the editor, on a server or in the browser.',
+  },
+  'migrate-quill': {
+    title: 'Migrate from Quill',
+    description:
+      'Convert saved Quill documents in a script or in the browser, with a list of what was not carried over.',
+  },
+  'migrate-tiptap': {
+    title: 'Migrate from Tiptap',
+    description:
+      'Convert saved Tiptap, ProseMirror and Novel documents in a script or in the browser, with a list of what was not carried over.',
+  },
+  'migrate-blocknote': {
+    title: 'Migrate from BlockNote',
+    description:
+      'Convert saved BlockNote documents in a script or in the browser, with a list of what was not carried over.',
+  },
+  'migrate-editorjs': {
+    title: 'Migrate from Editor.js',
+    description:
+      'Convert saved Editor.js documents in a script or in the browser, with a list of what was not carried over.',
+  },
+  'migrate-slate': {
+    title: 'Migrate from Slate and Plate',
+    description:
+      'Convert saved Slate and Plate documents in a script or in the browser, with a list of what was not carried over.',
+  },
+  uploads: {
+    title: 'Uploads',
+    description:
+      'Send images to your own server, S3-compatible storage or a third-party service.',
+  },
+  markdown: {
+    title: 'Markdown',
+    description: 'Type and paste Markdown, import it and export it.',
+  },
+  theming: {
+    title: 'Theming',
+    description:
+      'Use your HeroUI colors, fonts and dark mode, or paste a theme.',
+  },
+  'your-own-block': {
+    title: 'Your own block',
+    description:
+      'Add a block in one file: menus, editing, export and the read-only view.',
+  },
+  'your-own-commands': {
+    title: 'Your own commands',
+    description:
+      'Add menu items, toolbar buttons, shortcuts and trigger characters.',
+  },
+  extensions: {
+    title: 'Extensions',
+    description:
+      'What an extension is, how to add a block, and how to build your own editor.',
+  },
+  editor: {
+    title: 'Editor',
+    description: 'Every Editor prop and callback, and what each one does.',
+  },
+  toolbar: {
+    title: 'Toolbar',
+    description: 'Which buttons the toolbar has, and how to use your own.',
+  },
+  'slash-menu': {
+    title: 'Slash menu',
+    description: 'Insert a block by typing / at the start of a paragraph.',
+  },
+  'floating-toolbar': {
+    title: 'Selection toolbar',
+    description:
+      'Format selected text and apply links from the selection toolbar.',
+  },
+  'status-bar': {
+    title: 'Status bar',
+    description:
+      'Show word and character counts below the editor, or set a limit.',
+  },
+  'ai-diff': {
+    title: 'AI suggestions',
+    description:
+      'Turn AI edits into suggestions, and accept or reject them one by one.',
+  },
+  comments: {
+    title: 'Comments',
+    description:
+      'Comment on selected text, then reply and resolve in a side panel.',
+  },
+  commands: {
+    title: 'Commands and helpers',
+    description:
+      'Format blocks and text, insert tables, images and dividers, and manage links.',
+  },
+  'keyboard-shortcuts': {
+    title: 'Keyboard shortcuts',
+    description: 'Keys for formats and menus, and Markdown you can type.',
+  },
+  ...apiMeta,
+  roadmap: {
+    title: 'Roadmap',
+    description: 'What is missing, and what works today.',
+  },
+  changelog: {
+    title: 'Changelog',
+    description: 'What is new, changed and fixed in each version.',
+  },
+};

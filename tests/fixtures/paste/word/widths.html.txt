@@ -1,0 +1,45 @@
+<html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns:m="http://schemas.microsoft.com/office/2004/12/omml" xmlns="http://www.w3.org/TR/REC-html40"><head><meta http-equiv=Content-Type content="text/html; charset=utf-8"><meta name=ProgId content=Word.Document><meta name=Generator content="Microsoft Word 15"><meta name=Originator content="Microsoft Word 15"><link rel=File-List href="file:///C:/Users/me/AppData/Local/Temp/msohtmlclip1/01/clip_filelist.xml"><!--[if gte mso 9]><xml><w:WordDocument><w:View>Normal</w:View></w:WordDocument></xml><![endif]--><style><!--
+@font-face {font-family:Wingdings; panose-1:5 0 0 0 0 0 0 0 0 0;}
+p.MsoNormal, li.MsoNormal, div.MsoNormal {mso-style-parent:""; margin:0cm; text-align:justify; font-size:10.5pt; font-family:等线;}
+h1 {mso-style-link:"标题 1 字符"; mso-outline-level:1; font-size:22.0pt; font-weight:bold;}
+h2 {mso-outline-level:2; font-size:16.0pt; font-weight:bold;}
+a:link, span.MsoHyperlink {color:#0563C1; text-decoration:underline;}
+p.MsoListParagraph, p.MsoListParagraphCxSpFirst, p.MsoListParagraphCxSpMiddle, p.MsoListParagraphCxSpLast {margin-left:21.0pt; font-size:10.5pt;}
+@list l0:level1 {mso-level-number-format:decimal; mso-level-text:"%1."; text-indent:-18.0pt;}
+@list l0:level2 {mso-level-number-format:alpha-lower; mso-level-text:"%2)"; text-indent:-18.0pt;}
+@list l0:level3 {mso-level-number-format:roman-lower; mso-level-text:"%3."; text-indent:-9.0pt;}
+@list l1:level1 {mso-level-number-format:bullet; mso-level-text:\F0B7; font-family:Symbol;}
+@list l1:level2 {mso-level-number-format:bullet; mso-level-text:o; font-family:"Courier New";}
+--></style></head><body lang=ZH-CN link="#0563C1" style='tab-interval:21.0pt'><!--StartFragment-->
+
+<p class=MsoNormal><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>数据如下：</span><span lang=EN-US><o:p></o:p></span></p>
+
+<table class=MsoTableGrid border=1 cellspacing=0 cellpadding=0 style='border-collapse:collapse;border:none;mso-yfti-tbllook:1184'>
+ <tr style='mso-yfti-irow:0'>
+  <td width=72 valign=top style='width:54pt;border:solid windowtext 1.0pt;mso-border-alt:solid windowtext .5pt;padding:0cm 5.4pt 0cm 5.4pt'><p class=MsoNormal style='text-align:center'><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>项目</span><span lang=EN-US><o:p></o:p></span></p></td>
+  <td width=276 colspan=2 valign=top style='width:207pt;border:solid windowtext 1.0pt;mso-border-alt:solid windowtext .5pt;padding:0cm 5.4pt 0cm 5.4pt'><p class=MsoNormal style='text-align:center'><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>第一季度</span><span lang=EN-US><o:p></o:p></span></p></td>
+ </tr>
+ <tr style='mso-yfti-irow:1'>
+  <td width=72 rowspan=2 valign=top style='width:54pt;border:solid windowtext 1.0pt;mso-border-alt:solid windowtext .5pt;padding:0cm 5.4pt 0cm 5.4pt'><p class=MsoNormal style='text-align:center'><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>华东</span><span lang=EN-US><o:p></o:p></span></p></td>
+  <td width=180 valign=top style='width:135pt;border:solid windowtext 1.0pt;mso-border-alt:solid windowtext .5pt;padding:0cm 5.4pt 0cm 5.4pt'><p class=MsoNormal style='text-align:center'>120<span lang=EN-US><o:p></o:p></span></p></td>
+  <td width=96 valign=top style='width:72pt;border:solid windowtext 1.0pt;mso-border-alt:solid windowtext .5pt;padding:0cm 5.4pt 0cm 5.4pt'><p class=MsoNormal style='text-align:center'>130<span lang=EN-US><o:p></o:p></span></p></td>
+ </tr>
+ <tr style='mso-yfti-irow:2'>
+  <td width=180 valign=top style='width:135pt;border:solid windowtext 1.0pt;mso-border-alt:solid windowtext .5pt;padding:0cm 5.4pt 0cm 5.4pt'><p class=MsoNormal style='text-align:center'>140<span lang=EN-US><o:p></o:p></span></p></td>
+  <td width=96 valign=top style='width:72pt;border:solid windowtext 1.0pt;mso-border-alt:solid windowtext .5pt;padding:0cm 5.4pt 0cm 5.4pt'><p class=MsoNormal style='text-align:center'>150<span lang=EN-US><o:p></o:p></span></p></td>
+ </tr>
+ <tr style='mso-yfti-irow:3'>
+  <td width=72 valign=top style='width:54pt;border:solid windowtext 1.0pt;mso-border-alt:solid windowtext .5pt;padding:0cm 5.4pt 0cm 5.4pt'><p class=MsoNormal style='text-align:center'><b><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>合计</span></b><span lang=EN-US><o:p></o:p></span></p></td>
+  <td width=276 colspan=2 valign=top style='width:207pt;border:solid windowtext 1.0pt;mso-border-alt:solid windowtext .5pt;padding:0cm 5.4pt 0cm 5.4pt'><p class=MsoNormal style='text-align:center'>540<span lang=EN-US><o:p></o:p></span></p></td>
+ </tr>
+</table>
+
+<p class=MsoNormal><span lang=EN-US><o:p>&nbsp;</o:p></span><span lang=EN-US><o:p></o:p></span></p>
+
+<p class=MsoNormal><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>以上为初稿。</span><span lang=EN-US><o:p></o:p></span></p><!--EndFragment--></body></html>

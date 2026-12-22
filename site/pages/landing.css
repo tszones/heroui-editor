@@ -1,0 +1,217 @@
+/* Landing page frame and type. Colors only come from theme tokens. */
+@font-face {
+  font-family: "Inter Display Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2")
+    format("woff2-variations");
+}
+
+:root {
+  --site-muted: color-mix(in oklab, var(--muted) 86%, var(--foreground));
+  /* Inter with its optical size axis: large text gets the Display drawing. */
+  --landing-display:
+    "Inter Display Variable", "Inter Variable", ui-sans-serif, system-ui,
+    sans-serif;
+  --glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: linear(
+    0,
+    0.009,
+    0.035 2.1%,
+    0.141,
+    0.281 6.7%,
+    0.723 12.9%,
+    0.938 16.7%,
+    1.017,
+    1.077,
+    1.121,
+    1.149 24.3%,
+    1.159,
+    1.163,
+    1.161,
+    1.154 29.9%,
+    1.129 32.8%,
+    1.051 39.6%,
+    1.017 43.1%,
+    0.991,
+    0.977 51%,
+    0.974 53.8%,
+    0.975 57.1%,
+    0.997 69.8%,
+    1.003 76.9%,
+    1
+  );
+}
+
+/*
+ * The display file holds the same glyphs and weights as "Inter Variable", so
+ * the home page downloads only this one. Turning optical sizing off gives body
+ * text the drawing every other page has.
+ */
+:root:has(.landing-page) {
+  --site-inter: "Inter Display Variable";
+  font-optical-sizing: none;
+}
+
+/* Circular theme switch, driven from theme-reveal.ts. */
+/* HeroUI opts the root out of view transitions. It is named only while the old
+   page is captured, so the new page stays live and clickable underneath. */
+html[data-theme-reveal="capture"] {
+  view-transition-name: root;
+}
+html[data-theme-reveal="circle"]::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-theme-reveal="fade"] body {
+  transition:
+    background-color 400ms ease,
+    color 400ms ease;
+}
+
+@layer components {
+  /* Shares the header's 64rem column, so the page has one left edge. */
+  .landing-page {
+    --landing-gutter: calc(var(--spacing) * 6);
+    --landing-space: clamp(5.5rem, 12vw, 10rem);
+    --sheet-radius: min(1.75rem, calc(var(--radius) * 3));
+    --display-tracking: -0.045em;
+    /* HeroUI's muted text is 4.43:1 on its own light background. */
+    --muted: var(--site-muted);
+    --hero-second: color-mix(in oklab, var(--muted) 82%, var(--background));
+
+    width: 100%;
+    max-width: calc(64rem + var(--landing-gutter) * 2);
+    margin-inline: auto;
+    padding-inline: var(--landing-gutter);
+  }
+
+  .landing-hero {
+    padding-top: 4.75rem;
+    text-align: center;
+  }
+
+  /* White on the default accent is 3.6:1, so the main actions use ink. */
+  .landing-page .button--primary {
+    --button-bg: var(--foreground);
+    --button-bg-hover: color-mix(
+      in oklab,
+      var(--foreground) 86%,
+      var(--background)
+    );
+    --button-bg-pressed: var(--button-bg-hover);
+    --button-fg: var(--background);
+  }
+
+  .landing-lead {
+    max-width: 44rem;
+    margin: 1.25rem auto 0;
+    color: var(--muted);
+    font-size: 1.125rem;
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+
+  .landing-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .landing-section {
+    padding-top: var(--landing-space);
+    scroll-margin-top: 1rem;
+  }
+
+  .landing-title {
+    font-family: var(--font-heading, var(--font-sans));
+    font-size: clamp(2.125rem, 5.4vw, 3.75rem);
+    font-weight: 600;
+    letter-spacing: var(--display-tracking);
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+
+  .landing-title > span {
+    display: block;
+    color: var(--hero-second);
+  }
+
+  .landing-title kbd {
+    display: inline-grid;
+    min-width: 1em;
+    height: 1em;
+    place-items: center;
+    border-radius: calc(var(--radius) * 1.5);
+    background: var(--surface);
+    box-shadow: var(--surface-shadow);
+    font-family: inherit;
+    font-size: 0.82em;
+    letter-spacing: 0;
+    vertical-align: 0.06em;
+  }
+
+  .landing-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-underline-offset: 4px;
+  }
+
+  .landing-link svg {
+    transition: transform 400ms var(--spring);
+  }
+  .landing-link:hover {
+    text-decoration: underline;
+  }
+  .landing-link:hover svg {
+    transform: translateX(4px);
+  }
+
+  html:is(:not([data-theme]), [data-theme]):lang(zh) .landing-page {
+    --display-tracking: -0.02em;
+  }
+
+  .landing-page :is(a, button):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .landing-page .landing-faq > div {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .landing-page .landing-faq > div {
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 4rem;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .landing-page {
+      --landing-gutter: calc(var(--spacing) * 4);
+    }
+    .landing-hero {
+      padding-top: 4.25rem;
+    }
+    .landing-lead {
+      font-size: 1.0625rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .landing-page *,
+    .landing-page *::before,
+    .landing-page *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

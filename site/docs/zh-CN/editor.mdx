@@ -1,0 +1,394 @@
+## 用法 \{#usage}
+
+`Editor` 是一个完整的编辑器：正文、工具栏和各种菜单都在里面。颜色和间距跟随你的 HeroUI 主题。
+
+在 [Playground](/playground?preset=full) 里开关每个属性，马上看到效果，再复制代码。
+
+<Preview example="basic-editor" />
+
+## 属性 \{#props}
+
+全部属性和例子见 [API 参考](/docs/api-editor)。
+
+| 属性 | 类型 | 默认值 | 用途 |
+| --- | --- | --- | --- |
+| `className` | `string` | — | 外框的类名 |
+| `contentClassName` | `string` | — | 正文区的类名 |
+| `canvas` | `'background' \| 'surface' \| 'transparent'` | `background` | 正文区的底色，见[画布](#canvas) |
+| `variants` | `EditorVariants` | 各组均为 `default` | `table`、`floatingToolbar`、`heading` 与 `slashMenu` 的外观，见[外观变体](#variants) |
+| `toolbar` | `boolean \| 'compact' \| ReactElement` | `true` | 默认工具栏、简洁工具栏（`'compact'`）、不要工具栏，或你自己的工具栏 |
+| `toolbarPosition` | `'top' \| 'bottom'` | `'top'` | 工具栏在正文上面还是下面 |
+| `slashMenu` | `boolean \| ReactElement` | `true` | 输入 `/` 时的菜单，或你自己的菜单 |
+| `blocks` | `readonly EditorBlock[]` | 全部 | [允许创建的块](#allowed-blocks)，输入、粘贴和菜单都按它来 |
+| `suggestionMenus` | `readonly SuggestionMenuDefinition[]` | — | [自己的触发符](/docs/slash-menu#custom-triggers)，结果可以来自服务器 |
+| `floatingToolbar` | `boolean \| ReactElement` | `true` | 选中文字时出现的工具栏，或[你自己的](/docs/floating-toolbar#custom-composition) |
+| `imageToolbar` | `boolean \| ReactElement` | `true` | 选中图片时出现的工具栏，或[你自己的](/docs/blocks#your-own-image-toolbar) |
+| `findPanel` | `boolean \| ReactElement` | `true` | 查找栏，或[你自己的面板](/docs/source-registry#link-find-outline-and-comment-panels) |
+| `comments` | `boolean` | `false` | 选区工具栏里加上“评论” |
+| `commentAuthor` | `string` | `You` | 新评论的作者名 |
+| `blockHandle` | `boolean` | `false` | 每个块旁边的把手：带菜单和快捷键，可以拖动 |
+| `blockSelection` | `boolean` | 同 `blockHandle` | 按 Escape 或从页边拖动，选中整块 |
+| `tableHoverActions` | `boolean` | `true` | 在可编辑表格上显示行列手柄、插入圆点和可拖的列边线 |
+| `blockStyles` | `BlockStyles` | — | 写文档的人可以逐块选择的款式，见[正文块款式](/docs/blocks#block-styles) |
+| `codeBlockWrap` | `boolean` | `true` | 代码太长时换行；`false` 时不换行，左右滚动 |
+| `statusBar` | `boolean` | `false` | 正文下方显示字数和字符数 |
+| `maxLength` | 非负整数 | — | 字数上限。超出的文字会标出来，不会截掉 |
+| `mentions` | `readonly { id: string, name: string }[]` | — | 输入 `@` 时列出的人 |
+| `completions` | `readonly string[]` | — | 输入两个字母后提示的常用语 |
+| `emoji` | `boolean` | `true` | 表情列表，也可以输入冒号加名称 |
+| `textPatterns` | `boolean` | `false` | 给 #话题 和 [占位符] 上色 |
+| `contextMenu` | `boolean` | `false` | 右键打开块菜单 |
+| `embeds` | `boolean` | `false` | 嵌入 YouTube、Figma 和 X，粘贴网址就能插入 |
+| `equations` | `boolean` | 自动 | 插入 LaTeX 公式。你已注册名为 `formula` 的节点时，默认关闭 |
+| `extendedNodes` | `boolean` | `true` | 分栏、卡片、公式等更多块，见[存储兼容性](#storage-compatibility) |
+| `dictation` | `boolean` | `false` | 插入菜单里加上语音输入 |
+| `locale` | BCP 47 语言标签 | 继承 | 设置 React Aria 语言、书写方向和语音识别语言 |
+| `readOnly` | `boolean` | `false` | 只能看，不能改 |
+| `headingLevels` | `(1 \| 2 \| 3 \| 4 \| 5 \| 6)[]` | `[1, 2, 3, 4]` | 菜单、快捷键和输入 `#` 时可用的[标题级别](/docs/blocks#heading-levels) |
+| `fullscreen` | `boolean` | `false` | 加入按钮和 Alt + Shift + F，让编辑器[铺满窗口](#full-screen) |
+| `headingLinks` | `boolean \| { idPrefix?: string; url?: (id: string) => string }` | `false` | [标题链接](/docs/blocks#links-to-headings)：标题 id、复制按钮，以及打开分享的链接 |
+| `uploadImage` | `(file: File, signal: AbortSignal) => Promise<string>` | — | [上传图片](/docs/uploads)并返回网址 |
+| `uploadFile` | `(file: File, signal: AbortSignal, onProgress: (fraction: number) => void) => Promise<string>` | — | 打开视频和附件，[上传](/docs/uploads#videos-and-files)后返回网址 |
+| `placeholder` | `string` | 内置提示 | 正文空着时显示的提示 |
+| `ariaLabel` | `string` | `Document` | 读屏软件念出的名称 |
+| `seed` | `() => void` | — | 给空文档写入[初始内容](/docs/content-state#initial-content) |
+| `initialState` | `SerializedEditorState \| string \| null` | — | 打开保存过的文档，有它就不运行 `seed` |
+| `extensions` | 稳定的数组 | — | [自己的块](/docs/your-own-block)和[自己的命令](/docs/your-own-commands) |
+| `nodes` | 稳定的节点数组 | — | 你自己的 Lexical 节点，数组要定义在组件外面 |
+| `messages` | 部分文案映射 | 英文 | [界面文字和语言](#language) |
+| `children` | `ReactNode` | — | 放在编辑器里的 Lexical 插件和面板 |
+| `onChange` | `(state: SerializedEditorState) => void` | — | 内容变化时给出 JSON |
+| `onChangeDetails` | `(details: EditorChangeDetails) => void` | — | 内容变化时给出 JSON、文字、字数和是否为空 |
+| `onEditorReady` | `(editor: LexicalEditor) => void` | — | 拿到 Lexical 实例 |
+
+类型 `EditorProps` 和 `EditorChangeDetails` 从 `heroui-editor` 导入，`LexicalEditor` 和 `SerializedEditorState` 从 `heroui-editor/runtime` 导入。
+
+一页里有几个编辑器时，给每个传不同的 `ariaLabel`，读屏软件才分得清。
+
+## 高度和滚动：整页滚动怎么摆 \{#page-scroll}
+
+给了高度，正文在编辑器里面滚动。不给高度，编辑器跟着正文变长，由外面的页面或容器滚动。两种情况下，工具栏、查找、目录和评论都留在眼前。
+
+### 固定高度 \{#fixed-height}
+
+```tsx
+<Editor ariaLabel="Note" className="h-[40rem]" />
+```
+
+### 整页滚动 \{#whole-page}
+
+```tsx
+<main className="mx-auto w-full max-w-3xl p-4">
+  <Editor ariaLabel="Guide" />
+</main>
+```
+
+### 页面有固定顶栏 \{#sticky-header}
+
+把 `--editor-sticky-top` 设成顶栏的高度。工具栏和面板停在顶栏下面，目录跳转和查找结果也会让开它。标题带有相应的滚动边距，你自己做的标题链接同样停在顶栏下面。
+
+```tsx
+<>
+  <header className="sticky top-0 z-50 h-16 border-b border-border bg-background" />
+  <main className="mx-auto w-full max-w-3xl p-4 [--editor-sticky-top:4rem]">
+    <Editor ariaLabel="Guide" />
+  </main>
+</>
+```
+
+### 放在会滚动的容器里 \{#scroll-box}
+
+```tsx
+<div className="h-dvh overflow-y-auto p-4">
+  <Editor ariaLabel="Guide" />
+</div>
+```
+
+容器可以有内边距。在容器外面设的 `--editor-sticky-top` 对里面不起作用；容器自己有顶栏时，把它设在容器上。编辑器和滚动容器之间如果有一层 `overflow: hidden`，工具栏就留不住，请改成 `overflow: clip`。
+
+## 画布 \{#canvas}
+
+`canvas` 只改正文区的底色，工具栏、代码块、表格和菜单不变。
+
+```tsx
+<Editor ariaLabel="Document" className="h-56" />
+<Editor canvas="surface" ariaLabel="Card" className="h-56" />
+<Editor canvas="transparent" ariaLabel="Inline" className="h-56" />
+```
+
+`background` 用页面的背景色，`surface` 用卡片的颜色，`transparent` 没有底色，露出后面的内容。
+
+## 外观变体 \{#variants}
+
+`variants` 只换外观，用法不变。没写的那一组用 `default`。
+
+```tsx
+<Editor
+  ariaLabel="Document"
+  variants={{
+    table: "card",
+    floatingToolbar: "pill",
+    heading: "editorial",
+    slashMenu: "spacious",
+  }}
+/>
+```
+
+| 分组 | 取值 | 变化 |
+| --- | --- | --- |
+| `table` | `default`、`striped`、`minimal`、`card` | 边框、斑马纹、圆角和阴影 |
+| `floatingToolbar` | `default`、`pill`、`minimal` | 圆角、边框、阴影和密度 |
+| `heading` | `default`、`editorial`、`compact` | H1–H4 的字号、字重、间距和标题字体 |
+| `slashMenu` | `default`、`compact`、`spacious` | 行密度、图标、提示和面板圆角 |
+
+颜色来自当前主题。这四组都可以在 [Playground](/playground) 里切换。
+
+## 限制可用块 \{#allowed-blocks}
+
+做评论框或简短输入框时，列出允许创建的块。工具栏、斜杠菜单、Markdown 快捷输入和粘贴都按这份列表来。
+
+<Preview example="allowed-blocks" />
+
+```tsx
+<Editor blocks={['bullet', 'number', 'quote', 'code']} />
+```
+
+正文始终可用。输入 `# ` 会原样留下；粘贴的标题和表格会变成文字，图片不会进来。已保存文档里原有的块保持不变。这份列表只在挂载时读取一次。ID 见[可用块](/docs/slash-menu#available-blocks)，粘贴的标题另有 `h5` 和 `h6`，把一块拖到另一块旁边变成分栏是 `sideBySide`。限制只在浏览器里生效，保存前请在服务端再检查一遍文档。
+
+## 写作工具 \{#writing-tools}
+
+在示例里输入 `@` 找人，输入 `:wave` 找表情，输入 `rel` 找常用语，用方向键和 Enter 选择。提到的人在 JSON 里带着 ID，用 `$getMentionId(textNode)` 读取；导出纯文本时留下名字。右键打开[块菜单](/docs/blocks#inserting-and-reordering-blocks)，按住 Shift 再右键是浏览器自己的菜单。
+
+<Preview example="writing-tools" />
+
+开启 `dictation` 后，从**插入 → 语音输入**开始说话，停下来检查文字，再插入。识别由浏览器完成，声音可能会发给浏览器厂商的服务。浏览器不支持时会提示。
+
+## 界面语言 \{#language}
+
+把一种语言传给 `messages`，界面文字、日期、数字、单复数和界面从哪边开始排都会跟着变：
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { zhCN } from 'heroui-editor/locales/zh-CN';
+
+<Editor messages={zhCN} />;
+```
+
+英文是内置的。其他语言各有一个入口，用到哪种，打包后就只多哪种的大小：
+
+| 语言 | 引入 |
+| --- | --- |
+| 简体中文 | `import { zhCN } from 'heroui-editor/locales/zh-CN'` |
+| 繁體中文 | `import { zhTW } from 'heroui-editor/locales/zh-TW'` |
+| 日本語 | `import { ja } from 'heroui-editor/locales/ja'` |
+| 한국어 | `import { ko } from 'heroui-editor/locales/ko'` |
+| Español | `import { es } from 'heroui-editor/locales/es'` |
+| Français | `import { fr } from 'heroui-editor/locales/fr'` |
+| Deutsch | `import { de } from 'heroui-editor/locales/de'` |
+| Português (Brasil) | `import { ptBR } from 'heroui-editor/locales/pt-BR'` |
+| العربية | `import { ar } from 'heroui-editor/locales/ar'` |
+
+想等用到时再加载，就写 `await import('heroui-editor/locales/ja')`。放在编辑器外面的面板（例如 `CommentsPanel`）从外层的 `<EditorMessagesProvider messages={zhCN}>` 取文字，把编辑器和面板一起包进去即可。
+
+只有想按另一个地区显示日期和数字时才需要 `locale`，例如 `locale="es-MX"`。
+
+### 只改几处文字 \{#change-a-few-labels}
+
+展开这种语言和要改的那一组：
+
+```tsx
+const messages = {
+  ...zhCN,
+  writing: { ...zhCN.writing, placeholder: '写一条评论' },
+};
+```
+
+### 添加一种语言 \{#add-a-language}
+
+把文件标成 `EditorLanguage` 类型，少翻一条 TypeScript 就会报错。标成 `EditorMessagesOverride` 则不报错，没写的文字显示英文。
+
+```ts
+import type { EditorLanguage } from 'heroui-editor';
+
+export const it: EditorLanguage = {
+  locale: 'it',
+  // …
+};
+```
+
+带数字的文字可以按单复数各写一种：`'{count, plural, one {# parola} other {# parole}}'`。在自己写的控件里，用 `useMessageFormat()` 填入数字。
+
+### 文字方向 \{#writing-direction}
+
+每个段落、列表、表格和引用按自己的文字决定方向，和界面语言无关。英文界面里写阿拉伯文，那一段也从右边开始；代码始终从左往右。方向会存进文档，`DocumentReader` 显示的结果一样。
+
+<Preview example="right-to-left" />
+
+## 存储兼容性 \{#storage-compatibility}
+
+保存的 JSON 还要给别的 Lexical 编辑器打开时，设 `extendedNodes={false}`，文档里就不会有突出引用、分栏、卡片、公式、注音标注、投票、评分和媒体这些对方不认识的块。同一份文档每次打开，这个设置要一样。`equations` 和 `embeds` 只决定能不能插入新的，已经保存的照样能打开。
+
+## 全屏写作 \{#full-screen}
+
+`fullscreen` 会在工具栏末尾加一个按钮，让编辑器铺满窗口，盖住页头和侧栏。键盘按 Alt + Shift + F 也可以；没有打开的菜单时，按 Esc 返回，页面会回到原来的位置。
+
+<Preview example="fullscreen" />
+
+它只铺满窗口，不会进入浏览器自己的全屏模式，标签页和地址栏都还在。手机上只占键盘上方的空间。每行保持适合阅读的长度，可以用 `--editor-column` 调整。应用自己的对话框获得焦点时，编辑器会自动退出全屏，让用户看得到。
+
+使用自定义工具栏时，把 `FullscreenButton` 放进去，或者用 `useFullscreen()` 做自己的控件：
+
+```tsx
+import { useFullscreen } from 'heroui-editor';
+
+function FocusMode() {
+  const fullscreen = useFullscreen();
+  return (
+    <button type="button" onClick={fullscreen?.toggle}>
+      {fullscreen?.isFullscreen ? 'Back to the page' : 'Focus mode'}
+    </button>
+  );
+}
+```
+
+## 图片存储 \{#image-storage}
+
+填图片网址不用任何设置。要让人选择或粘贴本地图片，传入 `uploadImage`，做法见[上传](/docs/uploads)。[图片示例](/docs/blocks#images)为了演示，把小图片直接存进了文档。
+
+## 监听内容变化 \{#change-and-ready-callbacks}
+
+`onChange` 给出 JSON，用来保存。还要文字、字数或判断是否为空，用 `onChangeDetails`，它给出 `{ state, text, isEmpty, characterCount, wordCount }`。只移动光标、写入初始内容时，两个都不触发。写服务器时，等用户停下来再发。要执行命令，用 `onEditorReady` 拿到实例。
+
+只有一个空段落时 `isEmpty` 是 `true`；有图片、表格或标题就不算空。还没处理的 AI 建议，新旧文字都会算进 `text` 和字数。要 HTML 的话，在提交时调用 `exportHtml(editor)`。
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor
+  onChange={(state) => console.log(state.root)}
+  onChangeDetails={({ text, isEmpty, wordCount }) =>
+    console.log(text, isEmpty, wordCount)
+  }
+  onEditorReady={(editor) => editor.focus()}
+/>;
+```
+
+恢复文档方式见[内容与状态](/docs/content-state)，文档操作见[命令与辅助函数](/docs/commands)。
+
+## 哪些能换，哪些不能 \{#composition-boundary}
+
+`Editor` 自己创建 Lexical 实例，不接受自定义扩展，也没有受控的 `value`。`children` 能用到这个实例，插件里可以调用 `heroui-editor/runtime` 的 `useLexicalComposerContext`。工具栏用 `toolbar={<FormatToolbar />}` 换成你自己的，现成的源码见[组件源码](/docs/source-registry)。只读时，自带的和你自己的工具栏都会隐藏。
+
+要自己摆放[工具栏](/docs/toolbar)、[斜杠菜单](/docs/slash-menu)和[选区工具栏](/docs/floating-toolbar)，用 `herouiEditorExtension` 搭一个编辑器，见[扩展](/docs/extensions)。
+
+## 块把手 \{#block-gutter}
+
+开启 `blockHandle`，鼠标移到哪一块，旁边就出现把手。点它打开菜单，可以转换、上色、复制、移动、插入和删除；拖它可以移动这一块，放到另一块旁边就变成分栏。用键盘选中把手后，上下方向键也能移动。把手要占正文左边的位置，所以默认关闭。
+
+<Preview example="block-gutter" />
+
+全部操作见[插入与调整块顺序](/docs/blocks#inserting-and-reordering-blocks)。只读时没有把手。
+
+## 只读视图 \{#read-only-views}
+
+`readOnly` 时不能修改，工具栏、斜杠菜单和把手都会隐藏。查找照常能用：点一下正文，按 Command F 或 Control F。
+
+<Preview example="read-only-editor" />
+
+只是显示文章的话，不用加载编辑器：[显示保存的内容](/docs/reader)用同一份 JSON 得到同样的画面，只需约 20 KB。
+
+## 只装需要的块 \{#only-the-blocks-you-need}
+
+`heroui-editor/blocks` 提供另一个编辑器 `BlockEditor`，里面只有你引入的块，适合评论、便签这类短文字。
+
+<Preview example="block-editor" />
+
+```tsx
+import { BlockEditor, headings, links, lists } from 'heroui-editor/blocks';
+
+const blocks = [headings, lists, links];
+
+<BlockEditor blocks={blocks} initialState={saved} onChange={save} />
+```
+
+| Vite 项目的第一次下载（gzip，不含 React） | `Editor` | 上面的 `BlockEditor` |
+| --- | --- | --- |
+| 项目已经在用 HeroUI | 228 KB | 124 KB |
+| 单独使用 | 309 KB | 163 KB |
+
+| 块 | 带来什么 |
+| --- | --- |
+| `headings`、`quotes`、`lists`、`checkLists`、`links`、`dividers` | 工具栏按钮和对应的 Markdown 快捷写法 |
+| `codeBlocks` | 代码高亮、语言菜单和 Mermaid 图表 |
+| `tables` | 表格，以及增删行列的按钮 |
+| `images`、`imagesWithUpload(upload)` | 用网址插入图片，后者还支持上传文件 |
+
+加粗、斜体、下划线、删除线、行内代码和撤销始终都有。工具栏按钮按数组顺序排列；数组只在编辑器挂载时读一次。
+
+两个编辑器保存的 JSON 一样。文档里如果有没引入的块，会显示错误提示，不会丢掉那部分内容；什么都可能出现的文档请继续用 `Editor`。斜杠菜单、浮动工具栏、查找替换和评论只在 `Editor` 里有。
+
+想加自己的块，传入带 `name`、`nodes` 和 `Tools` 的对象；`BlockButton` 会画出样式一致的工具栏按钮。
+
+## 能发送的输入框 \{#a-box-that-sends}
+
+`useComposer` 把 `BlockEditor` 变成聊天输入框或评论框，写在编辑器的子组件里。[模板](/templates)里有做好的，一条命令就能装。
+
+```tsx
+import { Button } from '@heroui/react';
+import {
+  BlockEditor,
+  type ComposerOptions,
+  links,
+  lists,
+  useComposer,
+} from 'heroui-editor/blocks';
+
+const blocks = [lists, links];
+
+function Send(options: ComposerOptions) {
+  const { canSend, isSending, send, stop } = useComposer(options);
+  return isSending ? (
+    <Button onPress={stop}>Stop</Button>
+  ) : (
+    <Button isDisabled={!canSend} onPress={send}>Send</Button>
+  );
+}
+
+<BlockEditor blocks={blocks} toolbar={false}>
+  <Send
+    draft="chat-42"
+    onSend={async ({ markdown }, signal) => {
+      const response = await fetch('/api/messages', {
+        method: 'POST',
+        body: markdown,
+        signal,
+      });
+      if (!response.ok) throw new Error('Not sent');
+    }}
+  />
+</BlockEditor>
+```
+
+| 选项 | 作用 |
+| --- | --- |
+| `sendOn` | 默认 `enter`，适合聊天；`mod-enter` 要按 Ctrl+回车，Mac 上是 ⌘+回车 |
+| `clearOn` | 默认 `send`，发送时马上清空；`success` 等 `onSend` 完成后才清空 |
+| `draft` | 用这个名字把没发出去的文字留在浏览器里 |
+| `attachments` | `useAttachments({ upload })` 得到的文件，全部存好后才能发送 |
+
+中文、日文输入法里选字的那次回车不会发送。手机上回车是换行，点按钮发送。`onSend` 失败时文字会放回来，原因在 `error` 里。
+
+`onSend` 收到的消息有 `document`、`markdown` 和 `text` 三种格式，还有 `attachments` 和提到的人的标识。
+
+## 加载 \{#loading}
+
+第一次下载只有文档和工具栏，其余部分会在用到之前在后台下载：
+
+| 内容 | 时机 |
+| --- | --- |
+| 斜杠菜单、浮动工具栏、块和表格旁的按钮、Markdown 快捷写法、粘贴 | 可编辑的页面画完以后 |
+| 弹窗、工具栏里的菜单、链接输入框、文档搜索 | 开始写作，或鼠标移到工具栏时 |
+| 代码块表头、提示块图标、公式、投票 | 文档里有这些内容时，或可编辑的页面画完以后 |
+| 代码高亮和图表预览 | 文档里有代码块时 |
+
+不需要任何设置。某一部分下载失败时会出现提示，可以重试，写作不受影响。写浏览器测试时，请先等菜单或弹窗出现再操作。

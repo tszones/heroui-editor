@@ -1,0 +1,208 @@
+## 把编辑器加进应用 \{#add-the-editor}
+
+`heroui-editor` 需要 React 19、HeroUI v3 和 Tailwind CSS v4。如果是已有项目，保留你的样式表，按下面的顺序补上缺少的导入，再运行 `npx heroui-editor@latest doctor`。它会找出你原有样式里影响到编辑器的地方，比如 Next.js 模板自带的深色设置。
+
+<Frameworks>
+
+<Framework id="next" label="Next.js">
+
+用 `npx create-next-app@latest` 新建项目，或打开你已有的项目。
+
+<PmTabs packageName="heroui-editor @heroui/react @heroui/styles" />
+
+把 `app/globals.css` 的内容换成：
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+把 `app/page.tsx` 的内容换成：
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function Page() {
+  return <Editor ariaLabel="Note" className="h-56" />;
+}
+```
+
+</Framework>
+
+<Framework id="vite" label="Vite">
+
+用 `npm create vite@latest` 新建项目，或打开你已有的项目。不想先安装，可以[在 StackBlitz 里打开做好的项目](https://stackblitz.com/github/tszones/heroui-editor/tree/main/examples/vite?file=src/app.tsx)。
+
+<PmTabs packageName="heroui-editor @heroui/react @heroui/styles tailwindcss @tailwindcss/vite" />
+
+把 `vite.config.ts` 的内容换成：
+
+```ts
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+});
+```
+
+把 `src/index.css` 的内容换成：
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+把 `src/App.tsx` 的内容换成：
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function App() {
+  return <Editor ariaLabel="Note" className="h-56" />;
+}
+```
+
+</Framework>
+
+<Framework id="react-router" label="React Router">
+
+用 `npx create-react-router@latest` 新建项目，或打开你已有的项目。
+
+<PmTabs packageName="heroui-editor @heroui/react @heroui/styles" />
+
+把 `app/app.css` 的内容换成：
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+把 `app/routes/home.tsx` 的内容换成：
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function Home() {
+  return <Editor ariaLabel="Note" className="h-56" />;
+}
+```
+
+</Framework>
+
+<Framework id="tanstack-start" label="TanStack Start">
+
+用 `npx @tanstack/cli@latest create` 新建项目，或打开你已有的项目。
+
+<PmTabs packageName="heroui-editor @heroui/react @heroui/styles" />
+
+把 `src/styles.css` 的内容换成：
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+把 `src/routes/index.tsx` 的内容换成：
+
+```tsx
+import { createFileRoute } from '@tanstack/react-router';
+import { Editor } from 'heroui-editor';
+
+export const Route = createFileRoute('/')({ component: Home });
+
+function Home() {
+  return <Editor ariaLabel="Note" className="h-56" />;
+}
+```
+
+</Framework>
+
+<Framework id="astro" label="Astro">
+
+用 `npm create astro@latest` 新建项目，或打开你已有的项目。不想先安装，可以[在 StackBlitz 里打开做好的项目](https://stackblitz.com/github/tszones/heroui-editor/tree/main/examples/astro?file=src/components/note.tsx)。
+
+加入 React 和 Tailwind CSS：
+
+```bash
+npx astro add react tailwind
+```
+
+<PmTabs packageName="heroui-editor @heroui/react @heroui/styles" />
+
+把 `src/styles/global.css` 的内容换成：
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+新建 `src/components/note.tsx`，内容是：
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function Note() {
+  return <Editor ariaLabel="Note" className="h-56" />;
+}
+```
+
+把 `src/pages/index.astro` 的内容换成：
+
+```astro
+---
+import '../styles/global.css';
+import Note from '../components/note.tsx';
+---
+
+<html lang="en">
+  <head>
+    <title>Editor</title>
+  </head>
+  <body>
+    <Note client:load />
+  </body>
+</html>
+```
+
+</Framework>
+
+</Frameworks>
+
+启动开发服务器，输入 `#` 和一个空格，这一行就会变成标题。
+
+接下来可以看[快速开始](/docs/quick-start)学习保存文档，或者[添加工具栏源码](/docs/source-registry)修改按钮。如果用到 HeroUI Pro 或导出的 Design System，把它们的 CSS 放在 `heroui-editor/styles.css` 之前。顺序和深色模式见[主题](/docs/theming)。
+
+## 排查安装问题 \{#fix-setup}
+
+先在应用所在的文件夹里运行：
+
+```bash
+npx heroui-editor@latest doctor
+```
+
+它会说明哪里有问题、该改哪个文件的哪一行。它只读文件，不会发送任何内容。`--fix` 会先列出有把握的改动，再动手改；`--undo` 可以撤回。文字跟随系统语言，也可以用 `--lang zh` 或 `--lang en` 指定。脚本和 AI 编程助手可以用 [`--json`](/docs/ai-tools#check-a-project)。
+
+如果 npx 提示 `could not determine executable to run`，说明装的版本还没有这个命令，先更新 `heroui-editor`。
+
+如果它没有发现问题，再按你看到的现象查：
+
+| 你看到的 | 怎么处理 |
+| --- | --- |
+| 一列没有样式的图标，或控制台出现 `[heroui-editor] The editor styles are not loaded` | 按上面的顺序引入三个样式，并确认 Tailwind CSS v4 在运行：Vite 配置里有 `@tailwindcss/vite`，或 PostCSS 配置里有 `@tailwindcss/postcss`。新建的 Next.js 16 项目只为 Turbopack 配好了 Tailwind，用 `next build --webpack` 时也要加上这份 PostCSS 配置。Astro 的页面还需要有 `<head>`。 |
+| Astro 里编辑器显示出来了但打不了字，控制台提示 `does not provide an export named 'useSyncExternalStore'` | 像上面那样，在自己的 `.tsx` 文件里引入编辑器。Astro 的开发服务器不能从 `.astro` 页面直接加载它。 |
+| `Can't resolve '@heroui/styles'` | 在应用里安装 `@heroui/react` 和 `@heroui/styles`。pnpm 和 yarn 不会自动加上它们。 |
+| 用 `pnpm add` 装完后提示 `Cannot find module 'heroui-editor'` 或 `Can't resolve 'heroui-editor'` | pnpm 装到了空的占位包 `0.0.0-stage`。pnpm 11 起，不写版本号就会跳过发布不满 24 小时的版本。运行上面带版本号的 pnpm 命令。 |
+| `ERR_PNPM_NO_MATURE_MATCHING_VERSION` | 项目在 `pnpm-workspace.yaml` 里设了 `minimumReleaseAge`。等版本发布够久，或者把 `heroui-editor` 写进同一个文件的 `minimumReleaseAgeExclude`。 |
+| `"TextField" is not exported by "node_modules/@heroui/react/…"` | 应用里装的是 HeroUI v2。编辑器需要 `@heroui/react` v3。 |
+| `ERESOLVE unable to resolve dependency tree`，或 `Unknown at rule: @theme` | 应用里装的是 Tailwind CSS v3。编辑器需要 v4。 |
+| 深色页面上出现浅色工具栏 | 删掉脚手架 CSS 里的 `--background` 和 `--foreground`。HeroUI 已经为明暗两种模式设好了它们。 |
+| Next.js 15 开发时出现水合警告，且只有 `id="react-aria-…"` 不同 | 不影响使用，生产环境和 Next.js 16 都没有。它的开发服务器遇到体积大的客户端组件就会这样。在页面第一行加 `'use client'` 可以避免。 |
+| `Prism is not defined` 或 `Unknown file extension ".css"` | 更新 `heroui-editor`。0.2.0 及更早的版本有这两个问题。 |
+| `Cannot find name 'Disposable'` | 你的 `tsconfig.json` 关掉了 `skipLibCheck`。在 `lib` 里加上 `ESNext.Disposable`。 |

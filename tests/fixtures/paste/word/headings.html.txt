@@ -1,0 +1,40 @@
+<html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns:m="http://schemas.microsoft.com/office/2004/12/omml" xmlns="http://www.w3.org/TR/REC-html40"><head><meta http-equiv=Content-Type content="text/html; charset=utf-8"><meta name=ProgId content=Word.Document><meta name=Generator content="Microsoft Word 15"><meta name=Originator content="Microsoft Word 15"><link rel=File-List href="file:///C:/Users/me/AppData/Local/Temp/msohtmlclip1/01/clip_filelist.xml"><!--[if gte mso 9]><xml><w:WordDocument><w:View>Normal</w:View></w:WordDocument></xml><![endif]--><style><!--
+@font-face {font-family:Wingdings; panose-1:5 0 0 0 0 0 0 0 0 0;}
+p.MsoNormal, li.MsoNormal, div.MsoNormal {mso-style-parent:""; margin:0cm; text-align:justify; font-size:10.5pt; font-family:等线;}
+h1 {mso-style-link:"标题 1 字符"; mso-outline-level:1; font-size:22.0pt; font-weight:bold;}
+h2 {mso-outline-level:2; font-size:16.0pt; font-weight:bold;}
+a:link, span.MsoHyperlink {color:#0563C1; text-decoration:underline;}
+p.MsoListParagraph, p.MsoListParagraphCxSpFirst, p.MsoListParagraphCxSpMiddle, p.MsoListParagraphCxSpLast {margin-left:21.0pt; font-size:10.5pt;}
+@list l0:level1 {mso-level-number-format:decimal; mso-level-text:"%1."; text-indent:-18.0pt;}
+@list l0:level2 {mso-level-number-format:alpha-lower; mso-level-text:"%2)"; text-indent:-18.0pt;}
+@list l0:level3 {mso-level-number-format:roman-lower; mso-level-text:"%3."; text-indent:-9.0pt;}
+@list l1:level1 {mso-level-number-format:bullet; mso-level-text:\F0B7; font-family:Symbol;}
+@list l1:level2 {mso-level-number-format:bullet; mso-level-text:o; font-family:"Courier New";}
+--></style></head><body lang=ZH-CN link="#0563C1" style='tab-interval:21.0pt'><!--StartFragment-->
+
+<h1><span style='font-family:"等线 Light"'>季度计划</span><span lang=EN-US><o:p></o:p></span></h1>
+
+<p class=MsoNormal><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>本季度的</span><b><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>重点</span></b><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>是</span><i><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>交付</span></i><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>，</span><u><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>按时</span></u><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>上线，</span><s><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>不做</span></s><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>延期项。详见</span><a
+href="https://example.com/release?id=1&amp;lang=zh"><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>发布说明</span></a><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>。</span><span lang=EN-US><o:p></o:p></span></p>
+
+<h2><span>目标</span><span lang=EN-US><o:p></o:p></span></h2>
+
+<p class=MsoNormal><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>第一段</span><span lang=EN-US><o:p></o:p></span></p>
+
+<h3><span>范围</span><span lang=EN-US><o:p></o:p></span></h3>
+
+<p class=MsoNormal><b><i><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>粗斜体</span></i></b><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>和普通文字。</span><span lang=EN-US><o:p></o:p></span></p><!--EndFragment--></body></html>

@@ -1,0 +1,297 @@
+## 上传流程 \{#how-uploads-work}
+
+把 `uploadImage` 传给 `Editor`，用户就能选择、拖入或粘贴图片文件。不传时，只能填图片网址。
+
+```ts
+type ImageUploader = (
+  file: File,
+  signal: AbortSignal,
+  onProgress?: (fraction: number) => void
+) => Promise<string>;
+```
+
+下面这些图片文件都会交给 `uploadImage(file, signal)`：
+
+- 在图片对话框里选择的，或者用来替换某张图的；
+- 拖到编辑器上的；
+- 剪贴板里没有文字时粘贴的；
+- 从 Word、Google 文档或网页粘贴的内容里自带的。
+
+图片先用本地文件显示，在后台上传，这时可以继续写字、改大小、写图注。一次放进多张会同时上传，顺序不变。删掉图片或离开编辑器时，`signal` 会中止，把它传给 `fetch`、存储 SDK 或 `FileReader`，上传就会跟着停；撤销删除会重新上传。粘贴内容里自带的图片，传不上去就继续留在文档里。
+
+返回的字符串就是图片的 `src`。可以是 `http://` 或 `https://` 网址（不能带用户名和密码），也可以是 `/uploads/photo.webp` 这样的站内路径。data URL 只收常见的图片格式，适合本地演示。
+
+想在图片上显示百分比，就用 0 到 1 的数字调用 `onProgress`。`fetch` 不知道已经发了多少，要用 `XMLHttpRequest` 或能报告进度的存储 SDK。不调用时，图片上只写「正在上传」。
+
+上传失败，或者返回的地址不能用时，图片上会写明上传失败，可以**重试**或**移除图片**。替换失败时可以保留原来的图片。
+
+文档里不会出现本地文件的地址。上传途中保存的文档，会用一个透明像素占位；再次打开时，这张图会写明上传没有完成，可以替换。[只读显示](/docs/reader)会跳过它。
+
+文档里存着图片的地址、像素大小、替代文字和版式。替代文字在编辑器里填，不会传给 `uploadImage`。在文档里删掉图片，不会删除已经上传的文件，没用到的文件要你自己定期清理。
+
+### 自己的上传列表 \{#your-own-list-of-uploads}
+
+`useImageUploads(editor)` 返回的 `items` 是编辑器打开以来的全部图片上传，每一项有图片的 `key`、文件名 `name`、状态 `status`（`'uploading'`、`'failed'` 或 `'done'`）、进度 `progress` 和可以直接显示的图片地址 `preview`。`retry(key)` 重新上传失败的文件。`dismiss(key)` 把一项从列表里拿掉；还没传完的会同时停止上传：新插入的图片从文档里移除，替换中的图片换回原来那张。`useImageUploads(editor, { dismissAfter: 2500 })` 会在最后一个上传完成后等 2500 毫秒，再清空列表。
+
+```tsx
+import { Button } from '@heroui/react';
+import { useImageUploads } from 'heroui-editor';
+import type { LexicalEditor } from 'lexical';
+
+export function UploadList({ editor }: { editor: LexicalEditor }) {
+  const { items, retry, dismiss } = useImageUploads(editor);
+  return items.map(({ key, name, status, progress = 0 }) => (
+    <div key={key}>
+      {name} {status === 'uploading' ? `${Math.round(progress * 100)}%` : status}
+      {status === 'failed' ? (
+        <Button size="sm" onPress={() => retry(key)}>
+          Try again
+        </Button>
+      ) : null}
+      <Button size="sm" variant="ghost" onPress={() => dismiss(key)}>
+        {status === 'done' ? 'Hide' : 'Cancel'}
+      </Button>
+    </div>
+  ));
+}
+```
+
+[上传款式](/components#uploads)可以直接复制：文件列表、合并成一条、缩略图。
+
+## 直接存进文档 \{#local-data-urls}
+
+[图片示例](/docs/blocks#images)在浏览器里读出小图片，用 data URL 存进文档。演示和离线草稿可以这样做，正式内容不要：每张图片都会让 JSON 变大，每次保存都要重传一遍。
+
+```tsx
+import { Editor, type ImageUploader } from 'heroui-editor';
+
+/** Keeps small images inside the document. No files leave the browser. */
+export const readLocalImage: ImageUploader = (file, signal) =>
+  new Promise((resolve, reject) => {
+    if (file.size > 2 * 1024 * 1024) {
+      reject(new Error('Choose an image up to 2 MB.'));
+      return;
+    }
+    const reader = new FileReader();
+    const cancel = () => reader.abort();
+    signal.throwIfAborted();
+    signal.addEventListener('abort', cancel, { once: true });
+    reader.onloadend = () => {
+      signal.removeEventListener('abort', cancel);
+      if (typeof reader.result === 'string') resolve(reader.result);
+      else reject(reader.error ?? signal.reason);
+    };
+    reader.readAsDataURL(file);
+  });
+
+export default function ImagesExample() {
+  return <Editor uploadImage={readLocalImage} className="h-80" />;
+}
+```
+
+## 传到自己的服务器 \{#your-own-http-endpoint}
+
+把文件传给自己的接口，接口用 JSON 返回图片网址。字段名由你的后端定，编辑器只要最后的网址。在服务端检查登录、大小和类型，并用随机的文件名保存。
+
+```ts
+import type { ImageUploader } from 'heroui-editor';
+
+export const uploadImage: ImageUploader = async (file, signal) => {
+  const body = new FormData();
+  body.append('file', file);
+  const response = await fetch('/api/upload', {
+    method: 'POST',
+    body,
+    signal,
+    credentials: 'same-origin',
+  });
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => ({}))) as {
+      error?: string;
+    };
+    throw new Error(payload.error ?? `Upload failed (${response.status})`);
+  }
+  const { url } = (await response.json()) as { url: string };
+  return url;
+};
+```
+
+```ts
+async function hasImageSignature(file: File) {
+  const bytes = new Uint8Array(await file.slice(0, 32).arrayBuffer());
+  const text = (start: number, end: number) =>
+    String.fromCharCode(...bytes.slice(start, end));
+  if (bytes[0] === 0x89 && text(1, 4) === 'PNG') return true;
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return true;
+  if (text(0, 4) === 'GIF8') return true;
+  if (text(0, 4) === 'RIFF' && text(8, 12) === 'WEBP') return true;
+  if (text(4, 8) === 'ftyp' && text(8, 32).includes('avif')) return true;
+  return false;
+}
+
+export async function handleUpload(
+  request: Request,
+  options: {
+    userId: string | null;
+    put: (key: string, file: File) => Promise<string>;
+  }
+): Promise<Response> {
+  if (!options.userId) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  const form = await request.formData();
+  const file = form.get('file');
+  if (!(file instanceof File)) {
+    return Response.json({ error: 'Missing file' }, { status: 400 });
+  }
+  const allowed = new Set([
+    'image/png',
+    'image/jpeg',
+    'image/webp',
+    'image/gif',
+    'image/avif',
+  ]);
+  if (!allowed.has(file.type)) {
+    return Response.json({ error: 'Unsupported image type' }, { status: 415 });
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    return Response.json({ error: 'File too large' }, { status: 413 });
+  }
+  if (!(await hasImageSignature(file))) {
+    return Response.json({ error: 'Invalid image data' }, { status: 415 });
+  }
+  const key = crypto.randomUUID();
+  const url = await options.put(key, file);
+  return Response.json({ url }, { status: 201 });
+}
+```
+
+`handleUpload` 用标准的 `Request` 和 `Response`，在 Cloudflare Workers、Next.js 路由和其他支持它们的环境里都能用。`userId` 和 `put` 换成你自己的登录和存储。
+
+如果把文件写到磁盘，还需要一个路由把它读出来。Next.js 在生产环境只提供运行 `next build` 时已经在 `public/` 里的文件，之后存进去的图片在开发时正常，部署后会返回 404。请把上传的文件存到 `public/` 以外，或按下一节存到对象存储。
+
+## 直传到 R2、S3 或 MinIO \{#s3-compatible-presigned-uploads}
+
+完整的 Next.js 代码见[图片传到 S3 或 R2](/docs/store-images)。图片、视频和附件的每个名字都在 [API 参考](/docs/api-media)里。
+
+文件可以从浏览器直接传到存储，不经过你的服务器。服务端检查登录、类型和大小，定一个随机的文件名，签出一个很快过期的 `PUT` 网址；存储的密钥始终不离开服务端。
+
+```ts
+import type { ImageUploader } from 'heroui-editor';
+
+export const uploadImage: ImageUploader = async (file, signal) => {
+  const response = await fetch('/api/uploads/presign', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      filename: file.name,
+      contentType: file.type,
+      size: file.size,
+    }),
+    signal,
+    credentials: 'same-origin',
+  });
+  if (!response.ok) throw new Error(`Presign failed (${response.status})`);
+  const { uploadUrl, publicUrl } = (await response.json()) as {
+    uploadUrl: string;
+    publicUrl: string;
+  };
+  const upload = await fetch(uploadUrl, {
+    method: 'PUT',
+    headers: { 'Content-Type': file.type },
+    body: file,
+    signal,
+  });
+  if (!upload.ok) throw new Error(`Upload failed (${upload.status})`);
+  return publicUrl;
+};
+```
+
+你的接口返回 `{ uploadUrl, publicUrl }`：前者是签好的上传网址，后者是写进文档的公开网址。存储桶的 CORS 要允许你的网站发 `PUT` 请求，并带 `Content-Type` 头。
+
+## 第三方存储 \{#third-party-storage}
+
+Supabase Storage、Cloudinary、UploadThing 也一样：在 `uploadImage` 里调用它们的 SDK，返回公开网址；SDK 支持中止的话，把 `signal` 也传进去。
+
+## 视频和附件 \{#videos-and-files}
+
+传入 `uploadFile`，用户就能添加自己的视频和文件。斜杠菜单和插入菜单里会多出**视频**和**附件**，也可以把文件拖进或粘贴进正文。不传时，这些入口都不出现，也不会下载上传相关的代码。
+
+```ts
+type FileUploader = (
+  file: File,
+  signal: AbortSignal,
+  onProgress: (fraction: number) => void
+) => Promise<string>;
+```
+
+这里没有对话框：选好文件就开始上传，正文里的卡片显示进度，用户可以继续写作，也可以同时上传多个文件。用 0 到 1 之间的数字调用 `onProgress`。`fetch` 无法报告上传进度，所以下面的例子使用 `XMLHttpRequest`：
+
+```ts
+import { type FileUploader, UploadError } from 'heroui-editor';
+
+export const uploadFile: FileUploader = (file, signal, onProgress) =>
+  new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    if (file.size > 200 * 1024 * 1024) {
+      reject(new UploadError('Choose a file up to 200 MB.'));
+      return;
+    }
+    const body = new FormData();
+    body.append('file', file);
+    const request = new XMLHttpRequest();
+    request.open('POST', '/api/files');
+    request.responseType = 'json';
+    request.upload.onprogress = ({ loaded, total }) =>
+      onProgress(loaded / total);
+    request.onload = () => {
+      if (request.status === 201) resolve(request.response.url);
+      else reject(new Error(`Upload failed (${request.status})`));
+    };
+    request.onerror = () => reject(new Error('Network error'));
+    request.onabort = () => reject(signal.reason);
+    signal.addEventListener('abort', () => request.abort(), { once: true });
+    request.send(body);
+  });
+```
+
+<Preview example="files" />
+
+### 上传失败时 \{#when-an-upload-fails}
+
+卡片会留在原处，并提供**重试**和**移除**。抛出 `UploadError` 可以显示你自己的原因，例如超出大小限制；其他错误只显示通用提示。断网时，浏览器恢复联网后会自动重新上传。**取消**会移除卡片并中止 `signal`。
+
+上传途中保存的文档会留下一张空卡片，读者看不到它。发布或关闭页面之前，请先检查有没有未完成的上传：
+
+```ts
+import { getPendingUploads } from 'heroui-editor';
+
+if (getPendingUploads(editor) > 0) {
+  // Ask the writer to wait.
+}
+```
+
+### 可接受的地址 \{#accepted-addresses}
+
+返回不带内嵌凭据的 `http://` 或 `https://` URL，或以单个斜杠开头的站内路径，例如 `/files/plan.pdf`。其他地址（包括 `javascript:`）在上传、导入和打开已保存的文档时都会被拒绝。`data:` URL 只支持 MP4、WebM、Ogg、QuickTime 视频和 `application/octet-stream` 文件，适合本地演示。
+
+浏览器只能播放自己支持的格式，H.264 编码的 MP4 最稳妥。视频无法播放时，原处会显示下载链接。
+
+### 提供文件 \{#serving-files}
+
+- 视频以外的文件都要带上 `Content-Disposition: attachment` 和 `X-Content-Type-Options: nosniff`。用户上传的 HTML 或 SVG 绝不能作为你网站上的页面打开。
+- 在 `Content-Disposition` 里写上原始文件名。文件来自其他域名时，浏览器会忽略文档里保存的名称。
+- 视频要支持 Range 请求，读者才能拖动进度。Safari 没有它就无法播放。
+- 把视频所在的域名加入页面 CSP 的 `media-src`。
+
+## 安全清单 \{#security-checklist}
+
+- 存储密钥和签名密钥只放在服务端。签出的上传网址要很快过期，并限定文件路径的前缀。
+- 在服务端读文件开头的字节来判断类型，不要只信 `file.type`、文件名或扩展名。不收 SVG。
+- 大小和每人的总量在服务端限制，浏览器里的检查只是为了早点提示。
+- 文件名用随机字符串，不用用户原来的文件名。
+- 返回图片时带上图片的 `Content-Type`、`X-Content-Type-Options: nosniff` 和长期缓存，不要让用户上传的内容当成 HTML 或 JavaScript 打开。
+- 页面有 CSP 时，把图片的域名加进 `img-src`，只在需要本地预览的页面允许 `data:`。
+- 有内容的图片要写替代文本，上传不会自动生成。
+- 把 `signal` 传给上传请求，并定期清理没用到的文件。
+- 存储桶的 CORS 只放行你的网站、`PUT` 和 `Content-Type`，不要公开文件列表。

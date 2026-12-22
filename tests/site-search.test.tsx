@@ -1,0 +1,163 @@
+import { expect, mock, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { Router } from 'wouter';
+import { localizedDocCatalog } from '../site/i18n/localized-catalog.ts';
+import { SiteI18nProvider } from '../site/i18n/provider.tsx';
+import { docCatalog } from '../site/lib/doc-catalog.ts';
+import { createDocSearchIndex, searchDocs } from '../site/lib/doc-search.ts';
+import { buildSiteSearchIndex } from '../site/lib/site-search.ts';
+
+mock.module('virtual:editor-doc-search', () => ({
+  default: { en: {}, 'zh-CN': {} },
+}));
+
+function sources(locale: 'en' | 'zh-CN') {
+  return Object.fromEntries(
+    (locale === 'en' ? docCatalog : localizedDocCatalog(locale)).map(
+      ({ slug }) => [
+        `../docs/${slug}.mdx`,
+        readFileSync(
+          new URL(
+            locale === 'en'
+              ? `../site/docs/${slug}.mdx`
+              : `../site/docs/${locale}/${slug}.mdx`,
+            import.meta.url
+          ),
+          'utf8'
+        ),
+      ]
+    )
+  );
+}
+
+const en = buildSiteSearchIndex(
+  'en',
+  createDocSearchIndex(docCatalog, sources('en'))
+);
+const zh = buildSiteSearchIndex(
+  'zh-CN',
+  createDocSearchIndex(localizedDocCatalog('zh-CN'), sources('zh-CN'))
+);
+
+test('search keeps documentation results and adds examples and layouts', () => {
+  expect(searchDocs(en, 'mermaid')[0]).toMatchObject({
+    href: '/docs/blocks#mermaid-diagrams',
+    kind: 'docs',
+  });
+  expect(searchDocs(en, 'installation')[0].href).toBe('/docs/installation');
+  expect(searchDocs(zh, '表格')[0]).toMatchObject({
+    href: '/docs/blocks#tables',
+    title: '块与格式',
+    kind: 'docs',
+  });
+  expect(
+    searchDocs(en, 'right-to-left').find((hit) => hit.kind === 'examples')
+  ).toMatchObject({
+    title: 'Right-to-left writing',
+    href: '/examples/right-to-left',
+  });
+  expect(
+    searchDocs(en, 'sheet').find((hit) => hit.kind === 'layouts')
+  ).toMatchObject({
+    title: 'Sheet editor',
+    href: '/blocks/sheet-editor',
+  });
+  expect(
+    searchDocs(zh, '侧边面板').find((hit) => hit.kind === 'layouts')
+  ).toMatchObject({
+    title: '侧边面板编辑器',
+    href: '/blocks/sheet-editor',
+  });
+  expect(
+    searchDocs(en, 'Writing').some(
+      (hit) => hit.kind === 'examples' && hit.href === '/examples/right-to-left'
+    )
+  ).toBe(true);
+  expect(
+    searchDocs(zh, '写作').some(
+      (hit) => hit.kind === 'examples' && hit.href === '/examples/right-to-left'
+    )
+  ).toBe(true);
+});
+
+test('fixed queries rank focused pages and exclude incidental body matches', () => {
+  expect(searchDocs(zh, '侧边面板').map(({ href }) => href)).toEqual([
+    '/blocks/sheet-editor',
+  ]);
+  expect(searchDocs(en, 'right-to-left')[0]?.href).toBe(
+    '/examples/right-to-left'
+  );
+  expect(searchDocs(zh, '评论').map(({ href }) => href)).toEqual([
+    '/docs/comments',
+    '/docs/store-comments',
+    '/examples/comments',
+    '/components#commentPanels',
+    '/docs/source-registry#link-find-outline-and-comment-panels',
+    '/templates#comments',
+    '/docs/api-review',
+  ]);
+  expect(searchDocs(en, 'sheet').map(({ href }) => href)).toEqual([
+    '/blocks/sheet-editor',
+  ]);
+  expect(searchDocs(en, 'ai').map(({ href }) => href)).toEqual([
+    '/docs/ai-tools',
+    '/docs/connect-your-ai',
+    '/docs/ai-diff',
+    '/examples/ai-diff',
+  ]);
+});
+
+async function dialogHtml(locale: 'en' | 'zh-CN', query: string) {
+  const { DocsSearchDialog } = await import(
+    '../site/components/docs/search-dialog.tsx'
+  );
+  const base = locale === 'en' ? '' : '/zh-CN';
+  return renderToStaticMarkup(
+    <SiteI18nProvider locale={locale} path="/docs/introduction">
+      <Router base={base} ssrPath={`${base}/docs/introduction`}>
+        <DocsSearchDialog
+          query={query}
+          onQueryChange={() => {}}
+          onClose={() => {}}
+        />
+      </Router>
+    </SiteI18nProvider>
+  );
+}
+
+test('search dialog labels results and uses the locale route', async () => {
+  const zhHtml = await dialogHtml('zh-CN', '侧边面板');
+  expect(zhHtml).toContain('侧边面板编辑器');
+  expect(zhHtml).toContain('>布局<');
+  expect(zhHtml).toContain('href="/zh-CN/blocks/sheet-editor"');
+  expect(zhHtml).toContain('data-kind="layouts"');
+  expect(zhHtml).not.toContain('试试搜索');
+  expect(
+    [...zhHtml.matchAll(/href="([^"]+)"/g)].map((match) => match[1])
+  ).toEqual(['/zh-CN/blocks/sheet-editor']);
+
+  const enHtml = await dialogHtml('en', 'right-to-left');
+  expect(enHtml).toContain('Right-to-left writing');
+  expect(enHtml).toContain('>Example<');
+  expect(enHtml).toContain('href="/examples/right-to-left"');
+  expect(enHtml).toContain('data-kind="examples"');
+  expect([...enHtml.matchAll(/href="([^"]+)"/g)][0]?.[1]).toBe(
+    '/examples/right-to-left'
+  );
+
+  const commentsHtml = await dialogHtml('zh-CN', '评论');
+  expect(
+    [...commentsHtml.matchAll(/href="([^"]+)"/g)].map((match) => match[1])
+  ).toEqual([
+    '/zh-CN/docs/comments',
+    '/zh-CN/docs/store-comments',
+    '/zh-CN/examples/comments',
+    '/zh-CN/components#commentPanels',
+    '/zh-CN/templates#comments',
+    '/zh-CN/docs/api-review',
+  ]);
+
+  const empty = await dialogHtml('en', 'no-such-feature-23851');
+  expect(empty).toContain('No pages found for “no-such-feature-23851”.');
+});

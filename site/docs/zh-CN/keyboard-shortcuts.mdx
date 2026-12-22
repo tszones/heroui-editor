@@ -1,0 +1,212 @@
+## 试试这些快捷键 \{#try-the-shortcuts}
+
+在下面的编辑器里输入内容，试用本页介绍的快捷键。
+
+<Preview example="keyboard-shortcuts" />
+
+## 移动焦点 \{#moving-around}
+
+| 操作 | macOS | Windows / Linux |
+| --- | --- | --- |
+| 离开正文 | Tab / Shift Tab | Tab / Shift Tab |
+| 去工具栏 | Option F10 | Alt F10 |
+| 回到正文 | Escape | Escape |
+
+按 Tab 会跳过正文里的按钮，再长的文档也只停一次。列表、表格、分栏和代码自己要用 Tab，先按 Escape，再按 Tab 就能离开。
+
+启用 `blockHandle` 后，按 Escape 会选中当前块。这时按 Tab 会依次到这个块的按钮（例如“复制代码”），再离开正文；在列表里仍然是嵌套。再按一次 Escape，焦点移到正文外框，按 Enter 回到刚才的块，按 Tab 继续往后走。
+
+## 行内格式 \{#inline-formatting}
+
+macOS 使用 Command，Windows 和 Linux 使用 Control。这些快捷键和工具栏按钮的作用相同。
+
+| 操作 | macOS | Windows / Linux |
+| --- | --- | --- |
+| 加粗 | Command B | Control B |
+| 斜体 | Command I | Control I |
+| 下划线 | Command U | Control U |
+| 删除线 | Command Shift S | Control Shift S |
+| 行内代码 | Command E | Control E |
+| 链接 | Command K | Control K |
+
+光标折叠时应用格式，会影响接下来输入的文字。高亮、下标、上标和清除样式见[更多格式](/docs/blocks#inline-formats)。
+
+## 撤销 \{#undo}
+
+| 操作 | macOS | Windows / Linux |
+| --- | --- | --- |
+| 撤销 | Command Z | Control Z |
+| 重做 | Command Shift Z | Control Shift Z 或 Control Y |
+
+## 块类型 \{#block-type}
+
+这些快捷键会转换选中的每一个块，选区不变，按一次撤销就能还原。
+
+| 操作 | macOS | Windows / Linux |
+| --- | --- | --- |
+| 正文 | Command Option 0 | Control Alt 0 |
+| 标题 1 到 4 | Command Option 1 到 4 | Control Alt 1 到 4 |
+| 标题 5 和 6（[`headingLevels`](/docs/blocks#heading-levels) 里包含时） | Command Option 5 到 6 | Control Alt 5 到 6 |
+
+## 块操作 \{#blocks}
+
+需要启用 `blockHandle`。作用于光标所在的块，或选区经过的每一个块，按一次撤销就能还原。
+
+| 操作 | macOS | Windows / Linux |
+| --- | --- | --- |
+| 上移或下移 | Command Shift 上 / 下方向键 | Control Shift 上 / 下方向键 |
+| 复制一份 | Command D | Control D |
+| 打开块菜单 | Command / | Control / |
+| 聚焦把手 | Option Shift B | Alt Shift B |
+| 选中当前块 | Escape | Escape |
+
+选中整块后，上面的快捷键作用于所有选中的块，还可以用这些按键：
+
+| 按键 | 操作 |
+| --- | --- |
+| 上 / 下方向键 | 选中上一个 / 下一个块 |
+| 左 / 右方向键 | 选中旁边一栏的块 |
+| Home / End | 选中第一个 / 最后一个块 |
+| Shift + 上 / 下方向键 | 多选或少选一个块 |
+| Command A 或 Control A | 选中全部块 |
+| Tab / Shift + Tab | 增加 / 减少列表项嵌套 |
+| Backspace 或 Delete | 删除选中的块 |
+| Enter | 回到正文；选中图片时在下方写字 |
+| Escape | 离开编辑器 |
+
+拖动块时按 Escape 可以取消。
+
+## 列表 \{#lists}
+
+| 操作 | 按键 |
+| --- | --- |
+| 增加列表项嵌套 | Tab |
+| 减少列表项嵌套 | Shift + Tab |
+
+## 清单 \{#checklists}
+
+| 按键 | 操作 |
+| --- | --- |
+| 左方向键 | 光标在行首时，移到勾选框 |
+| 空格 | 勾选或取消 |
+| 上 / 下方向键 | 移到上一个 / 下一个勾选框 |
+| Escape | 回到正文 |
+
+## 表格、分栏和代码 \{#tables-columns-and-code}
+
+| 按键 | 操作 |
+| --- | --- |
+| Tab / Shift + Tab | 下一个 / 上一个单元格 |
+| Shift + 方向键 | 选中单元格 |
+| Delete 或 Backspace | 清空选中的单元格 |
+| Command / 或 Control / | 打开表格菜单 |
+| Tab / Shift + Tab | 下一栏 / 上一栏 |
+| Tab / Shift + Tab | 增加 / 减少一行代码的缩进 |
+
+选中多个单元格时直接打字，会替换第一个单元格。改列宽：打开表格菜单，选**列宽**、**用方向键调整**；按住 Shift 每次改 1 像素，回车保留，Escape 放弃。
+
+## 查找与替换 \{#search-and-replace}
+
+按 Command F 或 Control F 打开文档内查找。按 Control H（Windows/Linux）或 Command Option F（macOS）打开时会同时显示替换行。查找可以跨加粗、链接和其他行内格式匹配，也能搜索表格和代码块中的内容；不会跨段落或换行匹配。
+
+| 按键 | 操作 |
+| --- | --- |
+| Enter / Shift + Enter | 下一个 / 上一个匹配项 |
+| Escape | 关闭查找栏，并在正文里选中找到的那一处 |
+| Command F 或 Control F | 重新选中查找文字 |
+
+<Preview example="find-replace" />
+
+## 图片 \{#images}
+
+| 按键 | 操作 | 位置 |
+| --- | --- | --- |
+| 上 / 下方向键 | 选中图片，再经过它的图注 | 图片旁边的文字 |
+| 左 / 右方向键 | 选中旁边那张 | 选中并排的图片时 |
+| 任意文字 | 写图注 | 选中图片时 |
+| Enter | 到图片下面继续写 | 选中图片，或在图注里 |
+| Shift + Enter | 换行 | 图注里 |
+| Backspace | 收起图注，选中图片 | 空图注里 |
+| Backspace / Delete | 移除图片 | 选中图片时 |
+| Tab | 到调整宽度的竖条 | 选中图片时 |
+| 左 / 右方向键 / Page Up / Page Down | 宽度改变 1% 或 10% | 宽度竖条 |
+| Home / End | 最小宽度 / 正文宽度 | 宽度竖条 |
+| 左 / 右方向键 | 一张变宽，另一张变窄 | 并排的两张图之间的竖条 |
+| Alt + F10 | 进入图片工具栏，按 Escape 返回 | 选中图片时 |
+| Command K / Control K | 打开图片的链接输入框 | 选中图片时 |
+| Escape | 恢复原来的宽度 | 拖动时 |
+| Enter | 看大图 | 只读时，焦点在图片上 |
+| 左 / 右方向键 | 上一张 / 下一张 | 看大图时 |
+| Escape | 关闭大图 | 看大图时 |
+
+## 链接 \{#links}
+
+按 Command K 或 Control K，会为选中的文字或光标所在的链接打开链接输入框；编辑器里放了[链接面板](/docs/source-registry#link-find-outline-and-comment-panels)时打开面板。也可以选中文字后直接粘贴单个 HTTP/HTTPS URL。
+
+开启 [`headingLinks`](/docs/blocks#links-to-headings) 后，按 Alt + Shift + K（macOS 为 Option Shift K）复制光标所在这一节的链接。
+
+## 面板 \{#panels}
+
+| 按键 | 操作 |
+| --- | --- |
+| F6 / Shift + F6 | 移到下一个 / 上一个打开的面板，最后回到正文 |
+| Escape | 先关打开的菜单，再关面板，然后回到正文 |
+
+## 斜杠菜单 \{#slash-menu}
+
+在段落开头输入 `/` 打开插入菜单，继续输入块名称即可筛选。
+
+| 按键 | 操作 |
+| --- | --- |
+| 下 / 上方向键 | 在结果中移动 |
+| Enter | 选择高亮的块 |
+| Escape | 关闭菜单 |
+
+可用项目和配置见[斜杠菜单](/docs/slash-menu)。
+
+## 输入时打开的菜单 \{#menus-that-open-while-typing}
+
+在空格后输入 `@` 或 `:`，再输入名称的一部分。
+
+| 按键 | 操作 |
+| --- | --- |
+| 方向键 | 在结果间移动 |
+| Enter 或 Tab | 插入高亮的一项 |
+| Escape | 关闭菜单，保留已输入的文字 |
+
+## Markdown 触发符 \{#markdown-triggers}
+
+在段落开头输入下列内容。除分隔线使用 Enter 外，其余触发符都需要在末尾输入空格才会生效。
+
+| 触发符 | 块 |
+| --- | --- |
+| `# ` | 标题 1 |
+| `## ` | 标题 2 |
+| `### ` | 标题 3 |
+| `#### ` | 标题 4 |
+| `- ` | 无序列表 |
+| `1. ` | 有序列表 |
+| `[] `、`[x] ` 或 `- [ ] ` | 清单 |
+| `> ` | 引用 |
+| 三个反引号 + 空格 | 代码块 |
+| `---` + Enter | 分隔线 |
+
+行内分隔符和导入导出示例见 [Markdown](/docs/markdown)。
+
+## 工具栏入口 \{#toolbar-access}
+
+工具栏只占一个 Tab 停靠点，并记得你上次用的控件。
+
+| 按键 | 操作 |
+| --- | --- |
+| 左 / 右方向键 | 上一个 / 下一个控件 |
+| Home / End | 第一个 / 最后一个控件 |
+| Escape | 先关提示，再回到正文 |
+
+选中文字后按 Alt + F10，会进入选区工具栏，按键相同。光标在有[款式](/docs/blocks#block-styles)的块里时，会打开款式面板。光标在自带按钮的块里（比如[步骤](/docs/source-registry#complete-blocks)）时，会到那排按钮。
+
+自己写的控件可以调用同样的[命令](/docs/commands)。
+
+## 屏幕阅读器 \{#screen-readers}
+
+每个控件都有名称，有快捷键的按钮会读出快捷键。编辑器还会读出一次操作的结果，例如“加粗已打开”“已改为标题 2”“已移到第 2 个，共 5 个”“已撤销”，查找时会读出这是第几处。打字不会额外播报，因为屏幕阅读器本来就会读。这些文案都在 `messages.announcements` 里，可以翻译。

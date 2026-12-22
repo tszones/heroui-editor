@@ -1,0 +1,97 @@
+/* How wide and tall each style's sheet is on the components page. */
+@layer components {
+  .styles-page {
+    padding-bottom: clamp(4rem, 8vw, 7rem);
+  }
+  .style-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: clamp(1.75rem, 3.5vw, 2.75rem);
+  }
+  .style-card {
+    grid-column: span 6;
+  }
+  .style-card:is(
+      [data-style="selection-toolbar-review"],
+      [data-style="selection-toolbar-icon-menus"]
+    ) {
+    grid-column: span 7;
+  }
+  .style-card:is(
+      [data-style="selection-toolbar-side-rail"],
+      [data-style="selection-toolbar-standard"]
+    ) {
+    grid-column: span 5;
+  }
+  .style-card:is(
+      [data-style="selection-toolbar-side-rail"],
+      [data-style="selection-toolbar-review"]
+    )
+    .style-stage {
+    height: 19rem;
+  }
+  .style-grid[data-group="toolbars"] > :nth-child(-n + 3) {
+    grid-column: 1 / -1;
+  }
+  .style-grid[data-group="toolbars"] > :nth-child(n + 4) {
+    grid-column: span 4;
+  }
+  .style-grid[data-group="toolbars"] > :nth-child(n + 4) .style-stage,
+  .style-card:is(
+      [data-style="selection-toolbar-bottom-bar"],
+      [data-style="selection-toolbar-minimal"]
+    )
+    .style-stage {
+    height: 20rem;
+  }
+
+  /* Controls are taller for fingers, and the rail holds eight of them. */
+  @media (max-width: 767px), (pointer: coarse) {
+    .style-card[data-style="selection-toolbar-side-rail"] .style-stage {
+      height: 26rem;
+    }
+  }
+
+  /* An open menu needs room under the words it belongs to. */
+  .style-grid[data-group="blockMenus"] > :nth-child(-n + 3) {
+    grid-column: span 4;
+  }
+  .style-grid[data-group="blockMenus"] .style-stage {
+    height: 34rem;
+  }
+  .style-grid[data-group="blockMenus"] > :nth-child(n + 4) .style-stage {
+    height: 38rem;
+  }
+  .style-grid[data-group="slashMenus"] .style-stage {
+    height: 31.5rem;
+  }
+
+  /* A third of a tablet is too narrow for a menu or the two copy buttons. */
+  @media (min-width: 768px) and (max-width: 1099px) {
+    .style-grid[data-group="blockMenus"] > :nth-child(n),
+    .style-grid[data-group="toolbars"] > :nth-child(n + 4) {
+      grid-column: span 6;
+    }
+    .style-grid:is([data-group="blockMenus"], [data-group="toolbars"])
+      > :last-child:nth-child(n) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .style-grid[data-group="blockMenus"]
+      > :is(
+        [data-style="block-menu-list"],
+        [data-style="block-menu-search"],
+        [data-style="block-menu-grouped"]
+      )
+      .style-stage {
+      height: 41rem;
+    }
+    .style-card[data-style],
+    .style-grid[data-group] > :nth-child(n) {
+      grid-column: 1 / -1;
+    }
+  }
+}

@@ -1,0 +1,623 @@
+
+<Preview example="seeded-editor" />
+
+写文档的人可以输入 Markdown、打开斜杠菜单，或用工具栏的块选择器来添加块。用代码创建时，写在 `editor.update()` 里。
+
+[点击即编辑](/blocks/click-to-edit)和[侧边面板编辑器](/blocks/sheet-editor)是两套完整布局，可以直接复制。全部演示都列在[示例](/examples)里。
+
+## 块示例 \{#block-examples}
+
+每个预览下面的那行代码用来创建这个块，写在 `editor.update()` 里。
+
+<BlockGallery />
+
+## 当前支持的块 \{#what-exists-today}
+
+<div className="docs-block-reference" role="region" aria-label="块参考表" tabIndex={0}>
+
+| 块 | 怎么输入 | 用代码创建 |
+| --- | --- | --- |
+| 段落 | — | `$createParagraphNode()` |
+| 标题 1–4 | `# `、`## `、`### `、`#### ` | `$createHeadingNode('h2')` |
+| 无序列表 | `- ` | `$createListNode('bullet')` |
+| 有序列表 | `1. ` | `$createListNode('number')` |
+| 清单 | `[] ` 或 `- [ ] ` | `$createListNode('check')` |
+| 引用 | `> ` | `$createQuoteNode()` |
+| 提示块 | `/callout`，或 Markdown 的 `> [!NOTE]` | `$createEmptyCallout()` |
+| 突出引用 | `/pull quote` 或块选择器 | `$createPullQuoteNode()` |
+| 代码块 | 三个反引号 + 空格 | `$createCodeNode()` |
+| 分隔线 | `---` + Enter | `insertHorizontalRule(editor)` |
+| 表格 | `/table` | `insertTable(editor, 3, 3)` |
+| 图片 | `/image` | `insertImage(editor, { src, altText })` |
+| 视频 | 传入 `uploadFile` 后输入 `/video` | `$createVideoNode({ src, name })` |
+| 附件 | 传入 `uploadFile` 后输入 `/file` | `$createFileNode({ src, name, size })` |
+| 双栏 | `/two columns` | `$createSplitBlockNode()` |
+| 三栏 | `/columns` | `$createSplitBlockNode('columns')` |
+| 卡片 | `/card` | `$createSplitBlockNode('card')` |
+| 折叠区 | `/collapsible` | `$createSplitBlockNode('collapsible')` |
+| 媒体预览 | 启用 `embeds` 后输入 `/embed` | `$createEmbedNode(url)` |
+| 公式 | `/equation` | `$createEquationNode(latex, inline)` |
+| 注音标注 | `/ruby` | `$createRubyNode(text, reading)` |
+| 投票或评分 | `/poll` 或 `/review` | `$createFeedbackNode(data)` |
+
+</div>
+
+## 标题级别 \{#heading-levels}
+
+菜单默认提供标题 1 到 4。页面已经有自己的大标题，或者长文档需要更深的层级时，设置 `headingLevels`：
+
+```tsx
+<Editor headingLevels={[2, 3]} />
+```
+
+工具栏、斜杠菜单、块菜单、快捷键和输入 `#` 都按这个列表来。导入、粘贴和打开的文档会保留原有的级别，目录也会全部列出。
+
+## 标题链接 \{#links-to-headings}
+
+设置 `headingLinks`，就可以把某一节的链接分享给别人：
+
+```tsx
+<Editor headingLinks />
+```
+
+<Preview example="heading-links" />
+
+把鼠标移到标题上，或者点一下标题，旁边会出现复制链接的按钮。用键盘时，按 Alt + Shift + K 复制光标所在这一节的链接。打开以 `#` 加标题 id 结尾的网址，页面会直接滚到那个标题，编辑和只读时都有效。
+
+id 来自标题文字：`Run the upgrade` 对应 `run-the-upgrade`，重名的第二个是 `run-the-upgrade-2`；中文标题直接用中文。标题改名后 id 会跟着变，之前复制的链接就只能打开页面顶部。
+
+写作和阅读往往不在同一个页面。传入 `url` 可以复制发布页的地址；同一页有多份文档时，用 `idPrefix` 区分，`DocumentReader` 上也填同样的值。
+
+```tsx
+<Editor headingLinks={{ url: (id) => `https://example.com/guide#${id}` }} />
+```
+
+[`DocumentReader`](/docs/reader) 使用同样的 id，所以这些链接在发布页上也有效。想在发布页提供复制按钮，可以给标题套一层：
+
+```tsx
+'use client';
+
+import { Button } from '@heroui/react';
+import { DocumentReader, type ReaderBlockProps } from 'heroui-editor/reader';
+import { Link2 } from 'lucide-react';
+
+function LinkedHeading({ id, original }: ReaderBlockProps) {
+  const copy = () => {
+    const url = new URL(window.location.href);
+    url.hash = id ?? '';
+    return navigator.clipboard.writeText(url.href);
+  };
+  return (
+    <div className="group flex items-baseline gap-1">
+      {original}
+      <Button
+        isIconOnly
+        size="sm"
+        variant="ghost"
+        aria-label="Copy link to section"
+        className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
+        onPress={copy}
+      >
+        <Link2 className="size-4" />
+      </Button>
+    </div>
+  );
+}
+
+export function Article({ content }: { content: string }) {
+  return (
+    <DocumentReader document={content} components={{ heading: LinkedHeading }} />
+  );
+}
+```
+
+## 列表编号 \{#list-numbers}
+
+编号列表可以从任意数字开始，可以用字母或罗马数字，也可以接着上一个列表往下编。打开 `blockHandle` 或
+`contextMenu`，在编号列表的菜单里选「编号设置」。其他块不会出现这一项。
+
+- 输入 `5. ` 从 5 开始，输入 `a. ` 用字母，输入 `i. ` 用罗马数字。
+- 「接着上一个列表编号」会跳过中间的段落或图片继续编。前一个列表增减条目时，后面的编号跟着变。
+
+<Preview example="list-numbering" />
+
+```ts
+import { $isListNode } from '@lexical/list';
+import { $setListNumbering } from 'heroui-editor';
+import { $getRoot } from 'lexical';
+
+editor.update(() => {
+  const list = $getRoot().getFirstChild();
+  if ($isListNode(list)) $setListNumbering(list, { style: 'a', start: 3 });
+});
+```
+
+`style` 可以是 `'1'`、`'a'`、`'A'`、`'i'` 或 `'I'`，`continued: true` 表示接着上一个列表。HTML 和
+[`DocumentReader`](/zh-CN/docs/reader) 会完整保留。Markdown 只保留起始编号。
+
+想从自己的按钮打开这个设置，调用 `openListNumbering(editor, key)`，`key` 是列表的 key。
+
+## 双栏 \{#two-lanes}
+
+输入 `/two columns`，或在斜杠菜单中选择**双栏**。两栏并排显示，窄屏上变成一上一下。两栏在同一份文档里，撤销、复制和保存都和别的块一样。按 Tab 到下一栏，按 Shift+Tab 返回；在栏首按 Backspace，光标会移到前一栏，不会删掉分栏。
+
+光标在栏里时，块选择器不可用，因为转换会替换掉整个双栏。加粗、链接等行内格式照常可用。
+
+Markdown 没有分栏语法，导出时两栏的内容会一前一后写出来。用代码创建时调用 `$createSplitBlockNode()`。
+
+## 卡片、分栏与折叠区 \{#cards-columns-and-collapsible-sections}
+
+这些布局的按键和双栏一样。用 `$splitLanes(block)` 取出所有栏。卡片有标题和正文，都能编辑。折叠区点箭头收起；光标在标题里时按 Tab 会重新展开。JSON 和 HTML 会保留布局和展开状态，Markdown 只把里面的内容依次写出来。
+
+把一个块拖到另一个旁边，会生成没有边框的 `sideBySide` 分栏。它和 `columns` 都可以有二到五栏，用 `getLaneCount()` 读取栏数。
+
+<Preview example="regions" />
+
+## 媒体预览 \{#media-previews}
+
+打开 `embeds` 后，用**插入 → 嵌入媒体**添加 YouTube、Figma 或 X 的链接，也可以直接粘贴到空行里。粘贴到句子中间或选中的文字上，还是普通链接。YouTube 会直接显示播放器；Figma 和 X 要等读者点**加载预览**，才会连到对方网站。文档里只存链接。能不能播放，还要看对方网站和你页面的 frame 设置。
+
+<Preview example="embeds" />
+
+## 公式与读音 \{#equations-and-readings}
+
+用**插入 → 公式**添加单独一行的公式，勾选**行内公式**就插在句子里。点公式可以修改或移除。用到公式时才会加载 KaTeX；LaTeX 写错了，就原样显示源码。
+
+<Preview example="equations" />
+
+选中文字，再选**插入 → 注音标注**，就能加上读音。点标注可以修改；**移除读音**只去掉读音，文字还在。
+
+<Preview example="annotations" />
+
+## 投票与评分 \{#polls-and-reviews}
+
+投票要写一个问题和 2 到 12 个选项，每行一个，不能重复。点选项就是投票，结果存在这份文档里；改了选项的文字，原来投给它的票会清掉。评分是一段文字加 1 到 5 颗星，再点一次同一颗星就清除。两种都能撤销。编辑器不会汇总多个人的投票。
+
+<Preview example="feedback" />
+
+## 表格 \{#tables}
+
+在新行输入 `/table`，得到一个带表头的三行三列表格。想选大小，点块选择器旁边的**插入表格**，最多 100 行、20 列。`variants.table` 设置表格的样子：`default` 是网格，还有 `striped`、`minimal` 和 `card`。
+
+<Preview example="tables" />
+
+鼠标移到表格上，或者把光标放进去，行和列各出现一个手柄。
+
+- **点手柄**：选中整行或整列，并打开菜单，可以插入、复制、移动、对齐、设置背景色、清空或删除。
+- **升序排列**和**降序排列**在列的菜单里，按这一列给各行排序。数字、日期和文字各按各的方式比较，表头不动，空单元格排在最后。
+- **拖手柄**：移动这一行或这一列。被合并单元格连在一起的几行会一起移动。
+- **点表格边上的圆点**：在那里插入一行或一列。
+- **拖列的边线**：改变列宽。双击边线，宽度会贴合文字。
+- **拖过几个单元格**，或者按住 Shift 再按方向键，可以同时选中它们。右键可以**合并单元格**、**拆分单元格**、设置对齐和背景色。
+- **冻结首列**在列的菜单里，左右滚动时第一列留在原处。
+
+工具栏的**表格操作**里有同样的功能，也可以按 `Ctrl+/`（Mac 上是 `Cmd+/`）打开。每个操作按一次撤销就能还原。手机上点一下单元格就会出现手柄，菜单从屏幕底部弹出；选中一列后，可以拖它右边的把手改列宽。
+
+新表格会占满正文宽度。关掉**表格 → 铺满页面**，表格就只有各列加起来那么宽。放不下的宽表格在文档内左右滚动。长表格往下滚时，表头行留在上面，不用设置。
+
+从电子表格复制单元格，把光标放进一格再粘贴：从这一格开始覆盖，行列不够时自动增加。选中多个单元格后粘贴一格或一行文字，会填满选中的每一格。合并的单元格保持合并；从编辑器复制出去，粘贴到电子表格里也一样。
+
+设置 `tableHoverActions={false}` 可以隐藏手柄、圆点和可拖的边线，菜单仍然可用。只读文档里都不会出现。
+
+JSON 和 HTML 会保留合并单元格、列宽、对齐和冻结的首列，[Markdown](/docs/markdown#tables-and-images) 存不下这些。想自己做控件，见[表格命令](/docs/commands#tables-and-images)。
+
+## 正文块款式 \{#block-styles}
+
+`blockStyles` 让写文档的人逐个更换块的样子。从[组件源码](/docs/source-registry)复制需要的款式，再列出来；第一款是默认款式。
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { softCallout } from './callout-soft';
+import { terminalCode } from './code-terminal';
+import { gridTable } from './table-grid';
+import { zebraTable } from './table-zebra';
+
+<Editor
+  blockStyles={{
+    table: [gridTable, zebraTable],
+    code: [terminalCode],
+    callout: [softCallout],
+  }}
+/>;
+```
+
+指向一个块，点击**块款式**；也可以把光标放进块里，按 Alt + F10。选择只影响这一个块，撤销一次就能还原。开关可以和任何款式搭配：
+
+| 块 | 开关 |
+| --- | --- |
+| 表格 | 左侧表头、合计行、紧凑 |
+| 代码块 | 自动换行、行号、折叠长代码 |
+
+每类块在 `blockStyles` 里有一个键：`table`、`code`、`callout`、`quote`、`check`、`number`、`divider`、`collapsible`、`image` 和 `embed`。
+
+一列里填了内容的单元格至少一半是数字时，合计行才会相加。它随单元格更新，认识千分位和小数，跳过其他文字。
+
+JSON 和 HTML 会保留款式、开关和标题，Markdown 只保留内容。文档用到了你没有列出的款式时，这个块按默认款式显示，内容全部保留，款式名也会继续保存。传空数组时只提供开关。没有列出的块类型不出现面板；没人改过的块继续使用 `variants.table` 和 `codeBlockWrap`。
+
+一个款式是一个对象，包含 `id`、`label`、`preview` 和 class，还可以带 `Header`、`Footer` 和 `Controls`。它们画在正文周围，不会写进文档。`embed` 款式可以用 `View` 换掉整个预览。文档用上以后，`id` 不要再改。给整张表格铺了底色的款式，再用 `[--table-fill:var(--surface)]` 写明是哪种颜色，冻结的首列就画在这层底色上。
+
+## 提示块 \{#callouts}
+
+输入 `/callout`。提示块里可以放段落、列表和其他块。点击图标可以更换图标或语气。在开头按 Backspace 会去掉外框、保留文字；在最后的空行按 Enter 会回到提示块下方。代码里用 `setCallout(editor, key, { tone, icon })` 修改。Markdown 使用 GitHub 的写法，例如 `> [!WARNING]`。
+
+## 图片 \{#images}
+
+输入 `/image`、选择**插入图片**，或者直接拖入、粘贴图片文件。文件会马上显示，在后台上传，上传时可以继续写字、改大小、写图注。
+
+<Preview example="images" />
+
+- **改大小**：拖动图片边上的竖条。旁边会显示占正文宽度的百分比，到 25、50、75、100% 附近会停住。拖一次就是一步撤销。
+- **图注**：选中图片直接打字。图注可以加粗、加链接。回车到图片下面继续写，Shift + 回车在图注里换行。
+- **工具栏**：选中图片后可以对齐、设置宽度，修改图注、替代文字和链接，也可以替换、下载或删除。
+- **替代文字**：没有写描述的图片，指针移上去会显示一个小的 **ALT** 按钮。
+- **并排**：把图片放到另一张图片的左边或右边。一行最多四张，高度自动一致。拖动两张图之间的竖条，可以让其中一张大一些。一次拖入好几个文件，会自动排成行。
+- **移动**：用鼠标直接拖图片，用手指拖图片的把手，两种都需要开启 `blockHandle`。没有开启时，工具栏里的**并排**仍然可以排成一行。
+
+**Wide**（加宽）和 **Full width**（通栏）会超出正文，正文两侧有空白时才会出现，比如设置 `className="[--editor-column:42rem]"`。在手机上图片至少保持 12rem 宽，所以四分之一宽的图也看得清；并排的图片会改成上下排。
+
+### 用代码插入图片 \{#insert-an-image-from-code}
+
+```ts
+import { insertImage } from 'heroui-editor';
+
+insertImage(editor, {
+  src: '/harbour.jpg',
+  altText: 'Boats in a harbour at dusk',
+  displayWidth: 60,
+  align: 'center',
+  caption: 'The harbour in December',
+  link: 'https://example.com/story',
+});
+```
+
+| 字段 | 取值 | 没有时 |
+| --- | --- | --- |
+| `displayWidth` | 5 到 100，占正文宽度的百分比；或 `'wide'`、`'full'` | 按文件大小显示，最宽到正文宽度 |
+| `align` | `'start'`、`'center'` 或 `'end'` | `'start'` |
+| `link` | 网址、邮箱或站内路径 | 没有链接 |
+| `caption` | 文字 | 没有图注 |
+| `width`、`height` | 文件的像素大小 | 文件加载完时页面会移动 |
+| `row` | `true` 表示和前一张图片排在同一行 | 单独一行 |
+| `rowShare` | 5 到 100，占这一行的百分比，这一行的每张图片都要写 | 图片高度一致 |
+
+不认识的值和 `javascript:` 这类链接会被去掉。
+
+一行里的图片就是前后相连的普通图片：
+
+```ts
+import { $createImageNode } from 'heroui-editor';
+
+const row = [
+  $createImageNode({ src: '/hills.jpg', altText: 'Green hills' }),
+  $createImageNode({ src: '/lake.jpg', altText: 'Boats on a lake', row: true }),
+];
+```
+
+图片在行里时，自己的 `displayWidth` 和 `align` 仍然留着，离开这一行后继续使用。
+
+### 看大图 \{#enlarge-an-image}
+
+编辑器只读时，点图片会看大图。用方向键或左右滑动，可以看文档里的下一张；按 Escape 返回。带链接的图片会打开链接。已发布的页面用[只读显示](/docs/reader#enlarge-images)也能做到。
+
+编辑时也想看大图，就在[正文块款式](#block-styles)的 `Footer` 里调用 `useImageLightbox`：
+
+```tsx
+import { useImageLightbox } from 'heroui-editor';
+
+export function EnlargeButton() {
+  const { open, element } = useImageLightbox();
+  return (
+    <>
+      <button type="button" onClick={({ currentTarget }) => open(currentTarget)}>
+        Enlarge
+      </button>
+      {element}
+    </>
+  );
+}
+```
+
+### 自己的图片工具栏 \{#your-own-image-toolbar}
+
+`imageToolbar={false}` 会隐藏工具栏。想换样子，就传入 `ImageToolbar`，写自己的类名和按钮。位置、键盘操作和输入框仍由它负责。
+
+```tsx
+import {
+  Editor,
+  ImageAlignMenu,
+  ImageCaptionButton,
+  ImageDeleteButton,
+  ImageToolbar,
+  ImageWidthMenu,
+  useImageToolbar,
+} from 'heroui-editor';
+
+function PixelSize() {
+  const { image } = useImageToolbar();
+  return image.width ? <span>{`${image.width} × ${image.height}`}</span> : null;
+}
+
+export default function CustomImageToolbar() {
+  return (
+    <Editor
+      imageToolbar={
+        <ImageToolbar className="flex items-center gap-1 rounded-full bg-overlay p-1 shadow-overlay">
+          <ImageAlignMenu />
+          <ImageWidthMenu />
+          <ImageCaptionButton />
+          <PixelSize />
+          <ImageDeleteButton />
+        </ImageToolbar>
+      }
+    />
+  );
+}
+```
+
+其他按钮有 `ImageAlignButtons`、`ImageAltButton`、`ImageLinkButton`、`ImageOpenLinkButton`、`ImageStyleButton`、`ImageRowButton`、`ImageReplaceButton`、`ImageDownloadButton` 和 `ImageMoreMenu`（在手机上收起替代文字、替换和下载）。`useImageToolbar` 给出这张图片和全部操作，例如 `setAlign`、`setWidth`、`setAltText`、`setLink`、`toggleRow`、`editCaption` 和 `remove`。暂时用不上的按钮不会显示：旁边有别的图片时才有 `ImageRowButton`，图片在行里时没有宽度和对齐。自己写按钮时，可以用 `can` 判断。
+
+`placement="inside"` 把工具栏放在图片里面的上角，左右由 `align="start"` 或 `align="end"` 决定。图片太小放不下时，工具栏在图片外面。用 `data-[side=inside]:` 单独设置它在图片里时的样子。
+
+上面的示例把小文件存在文档里。正式应用请给 [Editor](/docs/editor) 传入 `uploadImage(file, signal)`，返回长期有效的地址。存储方式和服务端校验见[上传](/docs/uploads)。
+
+## 视频和附件 \{#videos-and-files}
+
+向 [Editor](/docs/editor) 传入 `uploadFile`，菜单里就会多出**视频**和**附件**。输入 `/video` 或 `/file`，也可以把文件拖进正文。上传进度直接显示在文档里。视频宽度可选正文的 25%、50%、75% 或 100%；附件是一张卡片，带名称、大小和下载链接。
+
+<Preview example="files" />
+
+点击选中后，按 Backspace 或 Delete 删除。用键盘时，按 Tab 进入它的控件，按 Escape 回到这个块。上传函数、失败处理和如何安全地提供文件见[上传](/docs/uploads#videos-and-files)。
+
+## 编辑控件 \{#editing-controls}
+
+这些块和格式可以从[工具栏](/docs/toolbar)、[斜杠菜单](/docs/slash-menu)和[选区工具栏](/docs/floating-toolbar)里选。
+
+## 插入与调整块顺序 \{#inserting-and-reordering-blocks}
+
+启用 `blockHandle` 后，指针所在的块（手机上是点到的块）旁边会出现一个把手。每个块都有自己的把手，分栏里的段落、引用里的一行、每个列表项也不例外。移动列表项时，它下面的内容会一起走。
+
+<Preview example="block-gutter" />
+
+点开把手，或者在写字时按 Command /（Windows 和 Linux 按 Control /）：
+
+- **转换为**：正文、标题、列表、引用、代码和折叠区域可以互相转换。
+- **颜色**：设置整块的文字颜色或高亮颜色。
+- **复制一份**、**复制到剪贴板**、**上移**、**下移**。
+- **在下方插入**：插入正文、列表、可编辑区域、表格或图片。
+- **删除**：删掉这个块。
+
+用不上的操作不会出现：表格没有颜色，第一个块不能上移。在搜索框里输入，可以直接找到任何一层的操作。手机上，菜单从屏幕底部弹出。每个操作按一次撤销就能还原。
+
+让把手获得焦点后，按上下方向键可以调整顺序。在正文中按 Alt + Shift + B 会聚焦把手。其余按键见[键盘快捷键](/docs/keyboard-shortcuts#blocks)。
+
+开关把手时，正文与占位文字的起点和宽度都不变。
+
+## 拖动块 \{#dragging-blocks}
+
+拖动把手，会有一条线标出松手后的位置：
+
+- 放到两个块之间，分栏、引用、提示块、折叠区域和列表里也可以。在列表里左右移动，可以选择层级。
+- 放到一个块的左侧或右侧，两个块就并排成为分栏。放到已有分栏的边缘会多出一栏，最多五栏。
+- 放到收起的折叠区域上，块会放进去，区域随之展开。
+
+拖动已选中的块的把手，会移动所有选中的块。靠近上下边缘时，文档会自动滚动。按 Escape 取消。一栏里的最后一个块被拿走后，这一栏会消失；只剩一栏时，分栏也会消失。每次拖放按一次撤销就能还原。
+
+在手机上，先点一下块，再按住把手片刻，然后拖动。手机上分栏是上下堆叠的，所以块只能放在上面或下面。
+
+## 整块选择 \{#selecting-whole-blocks}
+
+写字时按 Escape，会选中光标所在的块；从页边空白处拖动，可以框选好几个。之后键盘就作用于整块：
+
+- 方向键换到下一个块，也能进入分栏、折叠区域和嵌套列表；左右方向键换栏。
+- Shift 加方向键，或按住 Shift 点击，可以多选；Command A（Control A）选中全部。
+- 删除、复制、剪切、复制一份和移动都作用于所有选中的块。粘贴的内容放在下面；光标在文字里时，复制的整块放在这一块下面。Tab 和 Shift + Tab 调整列表项的层级。
+- Command /（Control /）打开同一个菜单，可以一起转换或上色。
+- Enter 回到正文；再按一次 Escape 会离开编辑器。
+
+撤销会同时恢复内容和选中状态。屏幕阅读器会读出选中了什么、移到了哪里。`blockSelection` 可以单独开关这项功能，默认与 `blockHandle` 一致。在代码里可以用 `selectBlocks`、`readBlockSelection` 和 `clearBlockSelection`。
+
+在代码里也能调用同样的命令。它们接收块的 key，不受光标位置影响：
+
+```ts
+import {
+  convertBlocks,
+  dropBlocks,
+  duplicateBlocks,
+  insertBlockAfter,
+  moveBlock,
+  moveBlocksBy,
+  readSelectedBlockKeys,
+} from 'heroui-editor';
+
+const keys = readSelectedBlockKeys(editor);
+convertBlocks(editor, keys, 'h2');
+duplicateBlocks(editor, keys);
+moveBlocksBy(editor, keys, 'up');
+
+insertBlockAfter(editor, blockKey, 'h2');
+moveBlock(editor, blockKey, targetKey, 'before');
+dropBlocks(editor, keys, { target: targetKey, side: 'end' });
+```
+
+`dropBlocks` 用 `before`、`after`、`inside` 把块放到另一个块的上面、下面或里面，用 `start`、`end` 放到它旁边。想自己做拖动外观时，`heroui-editor` 里的 `trackBlockDrag` 会跟踪指针，并报告找到的每个位置。
+
+想自己做菜单外观时，`useBlockMenu({ keys }, onImage)` 会返回同样的分组操作和 `run(id)` 函数，`searchBlockMenu(menu, query)` 用来筛选。
+
+## 创建块 \{#creating-blocks}
+
+在 `editor.update()` 里添加节点：
+
+```ts
+import { $createHeadingNode, $createQuoteNode } from '@lexical/rich-text';
+import { $createListNode, $createListItemNode } from '@lexical/list';
+import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
+
+function seed() {
+  const root = $getRoot();
+
+  root.append(
+    $createHeadingNode('h2').append($createTextNode('Release notes')),
+    $createParagraphNode().append(
+      $createTextNode('Shipped: '),
+      $createTextNode('block transforms').toggleFormat('bold'),
+    ),
+    $createListNode('bullet').append(
+      $createListItemNode().append($createTextNode('Faster paste')),
+      $createListItemNode().append($createTextNode('Better list nesting')),
+    ),
+    $createQuoteNode().append($createTextNode('Nothing here has its own palette.')),
+  );
+}
+
+<Editor seed={seed} />;
+```
+
+`seed` 只在文档为空时运行一次。`$` 开头的函数只能写在 `seed` 或 `editor.update()` 里，写在别处会报错。
+
+## 转换选中的块 \{#transforming-the-selection}
+
+用 `$setBlocksType` 替换选中的块，里面的格式和链接都会保留：
+
+```ts
+import { $setBlocksType } from '@lexical/selection';
+import { $createHeadingNode } from '@lexical/rich-text';
+import { $createParagraphNode, $getSelection, $isRangeSelection } from 'lexical';
+
+editor.update(() => {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection)) return;
+  $setBlocksType(selection, () => $createHeadingNode('h2'));
+});
+
+// back to a paragraph
+editor.update(() => {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection)) return;
+  $setBlocksType(selection, () => $createParagraphNode());
+});
+```
+
+列表要用命令，嵌套和缩进才不会乱：
+
+```ts
+editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined);
+editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined);
+```
+
+## 代码块 \{#code-blocks}
+
+输入三个反引号和空格，或选**代码块**，再从工具栏或代码块顶部选语言。边写边高亮；选**纯文本**就不高亮。顶部的**复制**只复制代码，空行和缩进都保留。
+
+<Preview example="code-block" />
+
+语言跟着文档一起保存，导出 Markdown 时写在三个反引号后面。没有指定语言的代码块是纯文本。
+
+长行默认自动换行。设置 `codeBlockWrap={false}` 后不换行，左右滚动。这个设置可以随时改。
+
+语法颜色取自你的 HeroUI 主题，对应关系写在 `editorTheme.codeHighlight` 里。各语言的语法规则会打进你的包里，不用代码块也会占这部分体积。
+
+## Mermaid 图表 \{#mermaid-diagrams}
+
+把代码块的语言选为 **Mermaid**，或从 Markdown 导入 ` ```mermaid ` 代码块。图画在代码下方，改代码，图就跟着变。复制和导出 Markdown 得到的都是代码。
+
+<Preview example="mermaid" />
+
+- 停止输入 350 毫秒后才重画。
+- 文档里没有图，就不会下载 Mermaid。
+- 写错了，代码不会变，下面显示错在哪里。
+- 方框、连线、文字的颜色和字体都取自你的 HeroUI 主题，浅色深色都跟着变。图里自己写了 Mermaid 主题的，按图里写的来。
+- 文档里只存代码，不存画出来的图。导出和查找也只看代码。
+
+## 对齐与缩进 \{#alignment-and-indentation}
+
+<Preview example="block-formatting" />
+
+对齐和缩进作用于整个块，段落、标题和列表项都一样。它们存在 Lexical JSON 的 `format` 和 `indent` 里，重新打开还在。
+
+```ts
+import { indentBlock, outdentBlock, setBlockAlignment } from 'heroui-editor';
+
+setBlockAlignment(editor, 'center'); // 'start' | 'center' | 'end' | 'justify'
+setBlockAlignment(editor, null); // back to the default start alignment
+indentBlock(editor);
+outdentBlock(editor);
+```
+
+工具栏的对齐菜单和缩进按钮用的也是这些函数。写自己的控件时，从 `useSelectionState()` 读当前块的 `alignment` 和 `indent`。
+
+## 读取当前块 \{#reading-the-current-block}
+
+`useSelectionState()` 告诉你光标在哪种块里、有哪些格式。工具栏的块菜单用的也是它：
+
+```ts
+const { selection, canUndo, canRedo } = useSelectionState();
+selection.block; // 'paragraph' | 'h1' | 'h2' | 'h3' | 'h4' | 'quote' | 'pullQuote' | 'code' | 'bullet' | 'number' | 'check'
+selection.bold; // boolean, plus italic, underline, strikethrough, code, highlight, subscript, superscript
+selection.alignment; // 'start' | 'center' | 'end' | 'justify' | null
+selection.codeLanguage; // string | null, inside a code block
+```
+
+## 链接 \{#links}
+
+选中文字再粘贴网址，这些文字就变成链接。没有选中文字时，粘贴网址会插入一个显示网址的链接。粘贴含网址的整句话，按普通粘贴处理；代码块里的网址还是文字。
+
+<Preview example="link-paste" />
+
+```ts
+import { TOGGLE_LINK_COMMAND } from '@lexical/link';
+
+editor.dispatchCommand(TOGGLE_LINK_COMMAND, 'https://heroui.com');
+editor.dispatchCommand(TOGGLE_LINK_COMMAND, null); // remove
+```
+
+输入或粘贴 `[文字](https://example.com)` 也会变成链接，见[粘贴 Markdown](/docs/markdown#paste-markdown)。
+
+想和编辑器用同一套网址检查，用 `applyLink` 和 `normalizeUrl`，见[命令与辅助函数](/docs/commands#links)。
+
+## 行内格式 \{#inline-formats}
+
+<Preview example="inline-formats" />
+
+| 格式 | 快捷键或控件 | 节点状态 |
+| --- | --- | --- |
+| 加粗 | Ctrl/⌘ B | `text.format & IS_BOLD` |
+| 斜体 | Ctrl/⌘ I | `text.format & IS_ITALIC` |
+| 下划线 | Ctrl/⌘ U | `text.format & IS_UNDERLINE` |
+| 删除线 | Ctrl/⌘ ⇧ S | `text.format & IS_STRIKETHROUGH` |
+| 行内代码 | Ctrl/⌘ E | `text.format & IS_CODE` |
+| 高亮 | 更多格式 | `text.format & IS_HIGHLIGHT` |
+| 下标 | 更多格式 | `text.format & IS_SUBSCRIPT` |
+| 上标 | 更多格式 | `text.format & IS_SUPERSCRIPT` |
+
+高亮、下标和上标在行内代码旁边的**更多格式**里。**清除格式**去掉选中文字的格式，链接和块类型不变；没有选中文字时，接下来输入的文字不再带格式。
+
+这些按钮用的是同一个命令，只是格式不同：
+
+```ts
+editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold');
+```
+
+<Callout>
+  Lexical JSON 会保留全部格式。Markdown 能保留哪些，见 [Markdown](/docs/markdown#format-limits)。
+</Callout>
+
+## 每种块的样式 \{#theme-classes-per-block}
+
+每种块长什么样，由 `editorTheme` 里的 Tailwind 类名决定：
+
+```ts
+export const editorTheme: EditorThemeClasses = {
+  heading: {
+    h1: 'relative mb-3 mt-6 text-[1.75rem] font-semibold leading-9 tracking-tight',
+    h2: 'relative mb-2.5 mt-6 text-[1.375rem] font-semibold leading-8 tracking-tight',
+  },
+  quote: 'relative my-4 border-s-2 border-separator ps-4 text-muted',
+  code: 'relative my-4 block rounded-lg border border-separator bg-surface-secondary px-4 py-3',
+};
+```
+
+`Editor` 用 HeroUI 变量和类名调整样式。自己搭编辑器时，可以依赖 `herouiEditorExtension`，再换掉主题里的类名，见[主题](/docs/theming)。
+
+## 添加新块 \{#adding-a-block}
+
+写节点类、注册、加入口，三步见[扩展](/docs/extensions#adding-a-block)。

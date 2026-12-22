@@ -1,0 +1,125 @@
+import { $generateHtmlFromNodes, $generateNodesFromDOM } from '@lexical/html';
+import {
+  $convertFromMarkdownString,
+  $convertToMarkdownString,
+} from '@lexical/markdown';
+import { $getRoot, type EditorState, type LexicalEditor } from 'lexical';
+
+import { markdownRules } from './defined-markdown.ts';
+import { projectExportJson } from './export-projection.ts';
+import {
+  type ExportOptions,
+  projectedInlineState,
+  projectedMarkdownState,
+} from './export-state.ts';
+import { $normalizeTables } from './html-tables.ts';
+import { figureTransformer } from './image-markdown-figure.ts';
+import { $sanitizeLinks } from './link-url.ts';
+import { protectLiterals } from './markdown-literals.ts';
+import { inlineReferences } from './markdown-references.ts';
+import { labelCode } from './paste-code.ts';
+import { $wrapLooseText } from './root-blocks.ts';
+import { removeOversizedTables } from './table-insert.ts';
+
+export type { ExportOptions } from './export-state.ts';
+
+export interface MarkdownExportOptions extends ExportOptions {
+  /**
+   * Markdown has no width or alignment for images. `'html'` writes an image
+   * that has one, or a caption or a link, as a line with a `<figure>`;
+   * `importMarkdown` reads it back. Needs a browser. Defaults to `'markdown'`.
+   */
+  images?: 'markdown' | 'html';
+}
+
+function stateMarkdown(
+  editor: LexicalEditor,
+  state: EditorState,
+  rules = markdownRules(editor)
+): string {
+  const literals = protectLiterals(state.toJSON());
+  const markdown = (
+    literals ? editor.parseEditorState(literals.json) : state
+  ).read(() => $convertToMarkdownString(rules), { editor });
+  return literals ? literals.restore(markdown) : markdown;
+}
+
+export function exportMarkdown(
+  editor: LexicalEditor,
+  options?: MarkdownExportOptions
+): string {
+  return stateMarkdown(
+    editor,
+    projectedMarkdownState(editor, options) ?? editor.getEditorState(),
+    options?.images === 'html'
+      ? [figureTransformer, ...markdownRules(editor)]
+      : undefined
+  );
+}
+
+/** Markdown for part of a document, such as the copied blocks, as JSON. */
+export function exportJsonMarkdown(
+  editor: LexicalEditor,
+  source: string
+): string {
+  const state = editor.parseEditorState(source);
+  const { json, changed } = projectExportJson(state.toJSON(), 'final');
+  return stateMarkdown(editor, changed ? editor.parseEditorState(json) : state);
+}
+
+/** Replaces the document with the Markdown source. */
+export function importMarkdown(editor: LexicalEditor, source: string): void {
+  editor.update(
+    () => {
+      $convertFromMarkdownString(inlineReferences(source), [
+        figureTransformer,
+        ...markdownRules(editor),
+      ]);
+      $sanitizeLinks();
+    },
+    { discrete: true, tag: 'heroui-editor:import-markdown' }
+  );
+}
+
+export function exportHtml(
+  editor: LexicalEditor,
+  options?: ExportOptions
+): string {
+  const projected = projectedInlineState(editor, options);
+  if (projected)
+    return projected.read(() => $generateHtmlFromNodes(editor), { editor });
+  return editor.getEditorState().read(() => $generateHtmlFromNodes(editor));
+}
+
+/** Final plain text: display blocks joined by blank lines, no marker metadata. */
+export function exportText(
+  editor: LexicalEditor,
+  options?: ExportOptions
+): string {
+  const projected = projectedInlineState(editor, options);
+  if (projected)
+    return projected.read(() => $getRoot().getTextContent(), { editor });
+  return editor.getEditorState().read(() => $getRoot().getTextContent());
+}
+
+/**
+ * Replaces the document with parsed HTML. This is the path for content that
+ * comes from a CMS, a paste handler, or any source that is not Markdown.
+ */
+export function importHtml(editor: LexicalEditor, source: string): void {
+  const dom = new DOMParser().parseFromString(source, 'text/html');
+  removeOversizedTables(dom);
+  labelCode(dom);
+
+  editor.update(
+    () => {
+      $normalizeTables(dom);
+      const nodes = $generateNodesFromDOM(editor, dom);
+      const root = $getRoot();
+      root.clear();
+      root.append(...$wrapLooseText(nodes));
+      $sanitizeLinks();
+    },
+    { discrete: true, tag: 'heroui-editor:import-html' }
+  );
+}

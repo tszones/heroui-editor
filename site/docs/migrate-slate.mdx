@@ -1,0 +1,157 @@
+Paste a document below, or open a `.json` file. The conversion runs in this browser tab and
+nothing is uploaded.
+
+<MigrateTool from="slate" />
+
+## Convert a document
+
+`heroui-editor/migrate` takes `editor.children`, the value that Slate and Plate hand to
+`onChange`, as an array or a JSON string. It needs no browser, no editor and no copy of Slate.
+
+```ts
+import { fromSlate } from 'heroui-editor/migrate';
+
+const { state, notes } = fromSlate(value);
+```
+
+Pass `state` to the editor, or save it. It is the same format as
+[Lexical JSON](/docs/content-state#save-json).
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor initialState={state} />;
+```
+
+## Convert a folder
+
+Put one document in each `.json` file. The script leaves the old files as they are and writes
+`migration-report.json` with everything you should check.
+
+```js
+// migrate-slate.mjs
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fromSlate } from 'heroui-editor/migrate';
+
+const [from = 'slate', to = 'converted'] = process.argv.slice(2);
+if (resolve(from) === resolve(to)) throw new Error('Use two folders');
+await mkdir(to, { recursive: true });
+
+const report = {};
+let done = 0;
+for (const name of await readdir(from)) {
+  if (!name.endsWith('.json')) continue;
+  try {
+    const { state, notes } = fromSlate(await readFile(join(from, name), 'utf8'));
+    await writeFile(join(to, name), JSON.stringify(state));
+    if (notes.length) report[name] = notes;
+    done += 1;
+  } catch (error) {
+    report[name] = { error: String(error) };
+  }
+}
+
+await writeFile('migration-report.json', JSON.stringify(report, null, 2));
+console.log(`${done} converted, ${Object.keys(report).length} to check`);
+```
+
+```bash
+node migrate-slate.mjs ./slate ./converted
+```
+
+## Convert a database column
+
+Write to a new column and keep the old one until you have checked the result. Replace `db.query`
+with your own database client.
+
+```ts
+import { fromSlate } from 'heroui-editor/migrate';
+
+const rows = await db.query('select id, value from posts where doc is null');
+
+for (const { id, value } of rows) {
+  const { state, notes } = fromSlate(value);
+  await db.query('update posts set doc = $1, doc_notes = $2 where id = $3', [
+    JSON.stringify(state),
+    JSON.stringify(notes),
+    id,
+  ]);
+}
+```
+
+## Images and your own formats
+
+Images with a relative address are not carried over, because the editor cannot tell where they
+are. `resolveUrl` gives them a full address. `convertEmbed` gets the name and settings of one of
+your own nodes and returns its text, or the saved JSON of a
+[node you register](/docs/extensions).
+
+```ts
+const { state, notes } = fromSlate(value, {
+  resolveUrl(url, kind) {
+    if (kind === 'image' && url.startsWith('uploads/'))
+      return 'https://cdn.example.com/' + url;
+  },
+  convertEmbed(name, value) {
+    if (name === 'poll') return value.question;
+  },
+});
+```
+
+## What is carried over
+
+| Slate and Plate | Result |
+| --- | --- |
+| Headings, paragraphs, quotes, alignment, indents | Kept |
+| Bold, italic, underline, strike, inline code, superscript, subscript | Kept |
+| Colors, highlights, fonts, sizes | Kept. Black text and white backgrounds follow the theme |
+| Links, as nodes or as marks | Kept |
+| Nested lists, and the indented lists of Plate | Kept with checkboxes and the first number. Roman and letter counters become numbers |
+| Images, tables and quotes inside a list item | Moved out. The list goes on after them |
+| Code blocks and their language, Mermaid drawings | Kept as code |
+| Equations, dividers | Kept |
+| Images | Kept with the caption as a line below, without their width |
+| YouTube videos, posts from X | Kept as a player. Other videos become links |
+| Audio and files | Become links |
+| Tables | Kept with merged cells, header cells, shading and column widths, without borders |
+| Callouts | Kept. An icon the editor does not have is listed in `notes` |
+| Columns | Kept, up to five, with equal widths |
+| Toggles | Kept, closed unless they were saved open |
+| Your own nodes | The content is kept, the frame is listed in `notes` |
+| Mentions, dates, footnote numbers | Become text |
+| Comments and suggestions | The text is kept, the mark is listed in `notes` |
+
+`notes` has one entry for each kind of content that was removed or changed. `value` is the
+complete original, and `at` lists every place it was in the old document.
+
+```json
+{
+  "feature": "media-layout",
+  "result": "removed",
+  "value": { "width": 320 },
+  "at": ["[7]"],
+  "message": "The image or video was kept. Its size, position or link was not."
+}
+```
+
+We ran it on 189 documents: the examples of Slate and Plate, and files from 29 other public
+repositories, in Chinese, German, Norwegian and English. No text was lost, and every result
+opened in the editor.
+
+## Node names
+
+Slate has no node names of its own, so every project picks them. These are read as the same block,
+in any mix of `code_block`, `code-block` and `codeBlock`:
+
+| Block | Names |
+| --- | --- |
+| Paragraph | `p`, `paragraph`, or no type |
+| Heading | `h2`, `heading-two`, `heading2`, or `heading` with `level` |
+| Lists | `ul`, `ol`, `bulleted-list`, `numbered-list`, `bullet-list`, `ordered-list`, `task-list` |
+| List item | `li`, `list-item`, `check-list-item`, `todo_li` |
+| Quote, code, divider | `blockquote`, `block-quote`, `quote`, `code_block`, `pre`, `hr`, `divider` |
+| Table | `table`, `tr`, `td`, `th`, `table-row`, `table-cell`, `table-header` |
+| Media | `img`, `image`, `video`, `media_embed`, `file`, `audio` |
+
+Rename other types before you convert, or return them from `convertEmbed`.

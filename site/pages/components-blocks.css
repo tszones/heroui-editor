@@ -1,0 +1,146 @@
+/* Block styles on the components page: sheet sizes and room for the text. */
+@layer components {
+  @media (min-width: 768px) {
+    .style-grid:is([data-group="quotes"], [data-group="dividers"]) > *,
+    .style-grid[data-group="callouts"] > :nth-child(-n + 3) {
+      grid-column: span 4;
+    }
+    .style-card[data-style="callout-banner"] {
+      grid-column: span 5;
+    }
+    .style-card[data-style="callout-aside"] {
+      grid-column: span 7;
+    }
+    /* These lay their content out sideways. */
+    .style-card:is(
+        [data-style="table-card-rows"],
+        [data-style="table-three-line"],
+        [data-style="table-card-wall"],
+        [data-style="code-bare"],
+        [data-style="check-board"],
+        [data-style="number-cards"],
+        [data-style="collapsible-preview"],
+        [data-style="image-side"]
+      ) {
+      grid-column: 1 / -1;
+    }
+    .style-card[data-style="embed-card"] {
+      grid-row: span 2;
+    }
+  }
+
+  .style-grid[data-group="tables"] .style-stage {
+    height: 22.75rem;
+  }
+  .style-card:is(
+      [data-style="table-card-rows"],
+      [data-style="table-three-line"]
+    )
+    .style-stage {
+    height: 21rem;
+  }
+  .style-card[data-style="table-card-wall"] .style-stage {
+    height: 16.25rem;
+  }
+  .style-grid[data-group="codeBlocks"] .style-stage {
+    height: 22.25rem;
+  }
+  .style-card:is(
+      [data-style="code-diff"],
+      [data-style="code-result"],
+      [data-style="code-bare"]
+    )
+    .style-stage {
+    height: 19rem;
+  }
+  .style-grid:is([data-group="callouts"], [data-group="quotes"]) .style-stage {
+    height: 14.75rem;
+  }
+  .style-card:is(
+      [data-style="code-tabs"],
+      [data-style="code-terminal"],
+      [data-style="callout-banner"],
+      [data-style="callout-aside"],
+      [data-style="check-board"],
+      [data-style="number-cards"],
+      [data-style="collapsible-preview"]
+    )
+    .style-stage {
+    height: 12rem;
+  }
+  .style-grid[data-group="dividers"] .style-stage {
+    height: 21rem;
+  }
+  .style-card:is(
+      [data-style="collapsible-box"],
+      [data-style="collapsible-question"]
+    )
+    .style-stage {
+    height: 23rem;
+  }
+  .style-grid[data-group="images"] .style-stage {
+    height: 24rem;
+  }
+  .style-card[data-style="image-side"] .style-stage {
+    height: 18.5rem;
+  }
+  .style-card[data-style="embed-card"] .style-stage {
+    height: 23rem;
+  }
+  /* Two sheets as tall as the one beside them. */
+  .style-card:is([data-style="embed-row"], [data-style="embed-button"])
+  .style-stage {
+    height: 9.375rem;
+  }
+
+  @media (max-width: 767px) {
+    .style-card:is([data-style="image-plain"], [data-style="image-figure"])
+      .style-stage,
+    .style-grid[data-group="dividers"] .style-stage {
+      height: 17rem;
+    }
+    .style-card[data-style="image-side"] .style-stage,
+    .style-card[data-style="table-card-wall"] .style-stage {
+      height: 24rem;
+    }
+    .style-card[data-style="embed-card"] .style-stage {
+      height: 18rem;
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1099px) {
+    .style-card[data-style="callout-banner"] .style-stage {
+      height: 14.75rem;
+    }
+    .style-grid:is(
+        [data-group="quotes"],
+        [data-group="dividers"],
+        [data-group="callouts"]
+      )
+      > :nth-child(n) {
+      grid-column: span 6;
+    }
+    .style-grid:is(
+        [data-group="quotes"],
+        [data-group="dividers"],
+        [data-group="callouts"]
+      )
+      > :last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+/* Outside the layer, like the document rules in components.css. */
+.style-grid[data-blocks] .style-document {
+  padding: 2rem 1.75rem 1rem;
+  font-size: 1rem;
+}
+.style-grid[data-group="tables"] .style-document {
+  padding-top: 1.25rem;
+}
+@media (max-width: 767px) {
+  .style-grid[data-blocks] .style-document {
+    padding-inline: 1.25rem;
+  }
+}

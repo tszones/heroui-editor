@@ -1,0 +1,130 @@
+## Try the mock AI review
+
+The suggestions in this example are written in advance, so no model runs and no API key is
+needed. Choose **Suggest edits**: text to delete is dimmed and struck through, text to add has a
+green underline. **Accept** or **Reject** each suggestion, or use **Accept all** and
+**Reject all** in the panel, which also counts what is left. Undo works as usual.
+
+<Preview example="ai-diff" />
+
+After resolving suggestions, open the **Export** menu and choose Markdown, plain text or HTML
+to see the document without any trace of the suggestions. Pending text stays editable: accepting an
+insertion keeps edits made inside it, and rejecting a deletion restores edits made inside the
+old text.
+
+## Programmatic API
+
+```ts
+import {
+  acceptAllSuggestions,
+  acceptSuggestion,
+  getPendingSuggestions,
+  proposeDiff,
+  rejectAllSuggestions,
+  rejectSuggestion,
+} from 'heroui-editor';
+
+proposeDiff(editor, {
+  oldText: 'draft',
+  newText: 'final copy',
+  id: 'copy-1',
+});
+
+proposeDiff(editor, {
+  idPrefix: 'ai',
+  edits: [
+    { type: 'delete', targetText: ' for review' },
+    { type: 'replace', targetText: 'Share', text: 'Send' },
+    { type: 'replaceBlock', targetText: 'Publish on Friday.', text: 'Publish on Friday', blockType: 'h3' },
+    { type: 'insertBlock', afterText: 'Share the draft', text: 'Announce the release', blockType: 'bullet' },
+  ],
+});
+
+const pending = getPendingSuggestions(editor);
+acceptSuggestion(editor, 'copy-1');
+rejectSuggestion(editor, 'copy-1');
+acceptAllSuggestions(editor);
+rejectAllSuggestions(editor);
+```
+
+| Export | Behavior |
+| --- | --- |
+| `proposeDiff(editor, { oldText, newText })` | Suggests replacing one piece of text within a block. `scope: 'block'` replaces the whole block; `blockType` and `id` are optional |
+| `proposeDiff(editor, { edits })` | Makes several suggestions at once, each with its own id, and returns them. `idPrefix` is optional |
+| `proposeEdits` | The same, taking the array directly |
+| `getPendingSuggestions` | Returns pending ids, change kinds, scopes, old/new text and block types in document order |
+| `acceptSuggestion` / `rejectSuggestion` | Resolves one pending suggestion; returns whether markers were found |
+| `acceptAllSuggestions` / `rejectAllSuggestions` | Resolves every pending suggestion in one undoable update; returns the count |
+| `SuggestionsPanel` | Pending list with previews, per-item Accept/Reject and global controls |
+| `$readPendingSuggestions` | Read-side helper for custom panels inside an editor read |
+
+The panel is also exported as `DiffReviewPanel`. `acceptAll` and `rejectAll` are short aliases
+for the all-suggestions functions.
+
+## Suggestion model
+
+Pending text uses `SuggestionMarkNode` with `suggestionId`, `change` (`insert`, `delete`,
+`replace`), `scope` (`text`, `block`) and `role` (`insert`, `delete`). A proposed whole block
+uses `SuggestionBlockNode` with `suggestionId`, `change` and a target `blockType`. Delete and
+insert markers share one id for a replace. `SuggestionSummary.status` is `pending` while live;
+resolving removes the markers and materializes the final content, so accepted/rejected status
+is reflected by the document and Undo history rather than dormant markers.
+
+### Support matrix
+
+| Target | Insert | Delete | Replace | Notes |
+| --- | --- | --- | --- | --- |
+| Paragraph / heading text | Yes | Yes | Yes | Inline ranges within one block |
+| Paragraph block | Yes | Yes | Yes | Can become a heading, quote or list |
+| H1–H4 heading | Yes | Yes | Yes | Can change level or become a paragraph/list |
+| Quote | Yes | Yes | Yes | Can convert to a heading/paragraph/list |
+| Bulleted / numbered / checklist item | Yes | Yes | Yes | Block insert creates one list item |
+| Table, code block, image, embed, equation, split/region, ruby/feedback | No | No | No | Proposals return `[]` and leave the document unchanged |
+
+### Conflict and editing rules
+
+- Targets are found by exact text within the first matching supported block (or exact block
+  text for block operations). Missing targets and no-op edits return `[]`.
+- A proposal overlapping any pending suggestion range or a block that already has pending
+  markers is ignored safely: it returns `[]` and keeps the original text. Adjacent proposals
+  are allowed.
+- Original text outside markers is never moved. Pending markers remain editable; accepting
+  uses the current content of inserted markers, and rejecting uses the current content of
+  deleted markers. Removing markers through normal editing simply removes that side of the
+  suggestion; resolving then operates on remaining markers without creating dangling nodes.
+- Text copied from the editor copies what is currently displayed, including pending regions.
+  Exports always use the projection rules below instead of concatenating both sides.
+
+## Persistence and export
+
+Lexical JSON preserves pending `SuggestionMarkNode` / `SuggestionBlockNode` markers with their
+ids, roles, change kinds and target block types, so `initialState` restores a pending review
+and can resolve it later. Resolved content is ordinary document JSON.
+
+`exportMarkdown`, `exportHtml` and `exportText` accept `{ pending?: 'final' | 'baseline' }` and
+default to `'final'` to avoid mixing old and new text into one draft:
+
+- `final` treats pending suggestions as accepted: deleted old text and pending deletions are
+  omitted, inserted text is included, and proposed blocks become real paragraph, heading,
+  quote or list Markdown/HTML. This is the default.
+- `baseline` treats pending suggestions as rejected: old text is kept and pending insertions
+  are omitted, which is useful when comparing before/after drafts.
+
+Both modes unwrap comment markers and never emit suggestion or comment metadata. Accept/reject
+results export as the resolved document with no special options.
+
+## History and resolution
+
+Proposing, resolving one suggestion, and resolving all suggestions are normal Lexical updates.
+The built-in History extension makes them undoable; **Accept all** and **Reject all** each run
+as one update, so one Undo reverses the whole batch. Redo restores the same result without
+duplicating markers or leaving empty blocks behind.
+
+## Connecting a real model later
+
+[Connect your own AI](/docs/connect-your-ai) has the complete files, from the request to the suggestions.
+
+Convert model output into structured edits or old/new strings, then pass them to `proposeDiff`.
+Prefer exact target text from the current document; when the model returns stale or missing
+text, the proposal is skipped safely. This package does not call any AI provider, hold keys, or
+collaborate in real time.

@@ -1,0 +1,17 @@
+name: Feature request
+description: Something the editor should be able to do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you building, and where does the editor stop you?
+      description: >-
+        The [roadmap](https://heroui-editor.tszones.com/docs/roadmap) lists what is missing already.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: What should it do?
+      description: A sketch, or an editor that does it well, says more than a long text.

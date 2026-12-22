@@ -1,0 +1,155 @@
+import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
+import { useMemo, useState } from 'react';
+import { BlockStylesContext, noStyles } from './block-style-context.tsx';
+import type { EditorExtension } from './define-command.ts';
+import { DefinedLabels } from './defined-labels.tsx';
+import { type EditorProps, hostSuppliesNode } from './editor-config.ts';
+import {
+  baseEditorExtension,
+  herouiEditorExtension,
+} from './editor-extensions.ts';
+import { EditorFrame } from './editor-frame.tsx';
+import { useEditorLabelContext } from './editor-label.tsx';
+import { EditorLanguageScope } from './editor-language-scope.tsx';
+import { useEditorLifecycle } from './editor-lifecycle.ts';
+import { useEditorMessages } from './editor-messages.tsx';
+import { EditorPlaceholder } from './editor-placeholder.tsx';
+import { registerEmbedPaste } from './embed.ts';
+import { sortExtensions } from './extension-list.ts';
+import { FileUploadProvider } from './file-upload-provider.tsx';
+import { useHostExtension } from './host-extension.ts';
+import { BuiltInImageContext } from './image-insert.tsx';
+import { ImageToolbarContext } from './image-options.ts';
+import { ImageUploadContext } from './image-upload-context.ts';
+import { InsertOptions } from './insert-options.ts';
+
+export type { EditorProps } from './editor-config.ts';
+export {
+  baseEditorExtension,
+  herouiEditorExtension,
+} from './editor-extensions.ts';
+
+const noExtensions: readonly EditorExtension[] = [];
+
+export function Editor({
+  nodes,
+  extensions = noExtensions,
+  messages,
+  uploadImage,
+  uploadFile,
+  extendedNodes = true,
+  blocks,
+  locale,
+  dictation = false,
+  embeds = false,
+  emoji = true,
+  equations = !hostSuppliesNode(nodes, 'formula'),
+  ...props
+}: EditorProps) {
+  const insertOptions = useMemo(
+    () => ({
+      embeds: extendedNodes && embeds,
+      registerEmbeds: extendedNodes && embeds ? registerEmbedPaste : undefined,
+      emoji,
+      dictation,
+      equations: extendedNodes && equations,
+    }),
+    [extendedNodes, embeds, emoji, equations, dictation]
+  );
+  const own = useMemo(() => sortExtensions(extensions), [extensions]);
+  const base = extendedNodes ? herouiEditorExtension : baseEditorExtension;
+  const extension = useHostExtension(base, nodes, blocks, own);
+  const builtInImage =
+    !hostSuppliesNode(nodes, 'image') && (blocks?.includes('image') ?? true);
+
+  const inner = (
+    <DefinedLabels definitions={own.named}>
+      <BlockStylesContext value={props.blockStyles ?? noStyles}>
+        <BuiltInImageContext.Provider value={builtInImage}>
+          <ImageUploadContext.Provider value={uploadImage}>
+            <ImageToolbarContext.Provider value={props.imageToolbar !== false}>
+              <InsertOptions.Provider value={insertOptions}>
+                <LexicalExtensionComposer
+                  extension={extension}
+                  contentEditable={null}
+                >
+                  <FileUploadProvider
+                    uploader={uploadFile}
+                    images={!!uploadImage}
+                  >
+                    <EditorShell {...props} />
+                  </FileUploadProvider>
+                </LexicalExtensionComposer>
+              </InsertOptions.Provider>
+            </ImageToolbarContext.Provider>
+          </ImageUploadContext.Provider>
+        </BuiltInImageContext.Provider>
+      </BlockStylesContext>
+    </DefinedLabels>
+  );
+  return (
+    <EditorLanguageScope locale={locale} messages={messages}>
+      {inner}
+    </EditorLanguageScope>
+  );
+}
+
+function EditorShell({
+  toolbar = true,
+  slashMenu = true,
+  floatingToolbar = true,
+  statusBar = false,
+  blockHandle = false,
+  tableHoverActions = true,
+  codeBlockWrap = true,
+  readOnly = false,
+  placeholder,
+  ariaLabel,
+  seed,
+  initialState,
+  onChange,
+  onChangeDetails,
+  onEditorReady,
+  children,
+  ...frame
+}: EditorProps) {
+  const messages = useEditorMessages();
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const contextLabel = useEditorLabelContext();
+  const hasInitialState = initialState != null && initialState !== '';
+  // The document given loads after the first paint. The editor is empty until
+  // then, and its prompt would show through the text.
+  const [isLoaded, setLoaded] = useState(!hasInitialState && !seed);
+  useEditorLifecycle({
+    hasInitialState,
+    initialState,
+    loadError,
+    loadErrorMessage: messages.commands.loadError,
+    onChange,
+    onChangeDetails,
+    onEditorReady,
+    readOnly,
+    seed,
+    setLoaded,
+    setLoadError,
+  });
+
+  return (
+    <EditorFrame
+      {...frame}
+      ariaLabel={ariaLabel ?? contextLabel ?? messages.writing.document}
+      blockHandle={blockHandle}
+      tableHoverActions={tableHoverActions}
+      codeBlockWrap={codeBlockWrap}
+      floatingToolbar={floatingToolbar}
+      loadError={loadError ? messages.commands.loadError : null}
+      placeholder={isLoaded && <EditorPlaceholder text={placeholder} />}
+      readOnly={readOnly}
+      slashMenu={slashMenu}
+      statusBar={statusBar}
+      toolbar={toolbar}
+    >
+      {children}
+    </EditorFrame>
+  );
+}

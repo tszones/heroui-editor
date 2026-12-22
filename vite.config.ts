@@ -1,0 +1,192 @@
+import { existsSync, realpathSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import mdx from '@mdx-js/rollup';
+import rehypeShiki from '@shikijs/rehype';
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import rehypeSlug from 'rehype-slug';
+import remarkGfm from 'remark-gfm';
+import { defineConfig } from 'vite';
+
+import { agentAssets } from './site/lib/agent-assets.ts';
+import { apiPlugin } from './site/lib/api-plugin.ts';
+import { changelogPlugin } from './site/lib/changelog-page.ts';
+import { exampleSource } from './site/lib/example-source.ts';
+import { noTimeLimit } from './site/lib/highlight.ts';
+import { i18nCheckPlugin } from './site/lib/i18n-check.ts';
+import { landingCodePlugin } from './site/lib/landing-code-plugin.ts';
+import { codeFileName, recipeFiles } from './site/lib/recipe-files.ts';
+import { rehypeExplicitHeadingIds } from './site/lib/rehype-heading-ids.ts';
+import { searchPlugin } from './site/lib/search-plugin.ts';
+import { themeHtmlPlugin } from './site/lib/theme-html-plugin.ts';
+import { themeStripsPlugin } from './site/lib/theme-strips.ts';
+
+function packageRoot(): string {
+  return fileURLToPath(new URL('.', import.meta.url));
+}
+
+const PRO_THEMES = ['glass', 'brutalism', 'mouve'] as const;
+
+/**
+ * `@heroui-pro/react` is an optional, license-gated site enhancement. Its npm
+ * shell installs without the CSS bundle unless a token fetched it, so require
+ * the real stylesheet entries before treating Pro themes as available.
+ */
+function heroUIProAvailable(): boolean {
+  try {
+    const require = createRequire(join(packageRoot(), 'package.json'));
+    const root = dirname(require.resolve('@heroui-pro/react/package.json'));
+    return [
+      'dist/css/index.css',
+      ...PRO_THEMES.map((theme) => `dist/css/themes/${theme}/index.css`),
+    ].every((relative) => existsSync(join(root, relative)));
+  } catch {
+    return false;
+  }
+}
+
+function optionalProAliases() {
+  if (heroUIProAvailable()) return [];
+  const root = packageRoot();
+  return [
+    {
+      find: /^@heroui-pro\/react\/themes\/(?:glass|brutalism|mouve)\?inline$/,
+      replacement: join(root, 'site/lib/pro-themes-absent.ts'),
+    },
+  ];
+}
+
+/** Real `node_modules` root behind the workspace symlinks, or the local one. */
+function sharedNodeModulesRoot(): string {
+  try {
+    const resolved = realpathSync(
+      join(packageRoot(), 'node_modules/@fontsource-variable/inter')
+    );
+    const marker = resolved.indexOf(`${sep}node_modules${sep}`);
+    if (marker !== -1) return join(resolved.slice(0, marker), 'node_modules');
+    return resolved;
+  } catch {
+    return join(packageRoot(), 'node_modules');
+  }
+}
+
+const prismGrammars =
+  'clike javascript markup markdown c css objectivec sql powershell python rust swift typescript java cpp bash json jsx tsx yaml'.split(
+    ' '
+  );
+
+/**
+ * The site lives in `site/` and imports the package by name, so it doubles as a
+ * consumer example. The alias is what makes that work without publishing.
+ */
+export default defineConfig({
+  root: 'site',
+  // The recipe demos run server files in the browser.
+  define: { 'process.env.SITE_URL': JSON.stringify('https://example.com') },
+  plugins: [
+    i18nCheckPlugin(),
+    agentAssets(),
+    exampleSource(),
+    landingCodePlugin(),
+    searchPlugin(),
+    themeHtmlPlugin(),
+    themeStripsPlugin(packageRoot()),
+    changelogPlugin(),
+    recipeFiles(),
+    apiPlugin(),
+    {
+      enforce: 'pre',
+      ...mdx({
+        remarkPlugins: [remarkGfm],
+        rehypePlugins: [
+          rehypeSlug,
+          rehypeExplicitHeadingIds,
+          [
+            rehypeShiki,
+            {
+              ...noTimeLimit,
+              themes: {
+                light: 'github-light-high-contrast',
+                dark: 'github-dark-high-contrast',
+              },
+              defaultColor: false,
+              parseMetaString: codeFileName,
+            },
+          ],
+        ],
+      }),
+    },
+    react(),
+    tailwindcss(),
+  ],
+  server: {
+    // In this workspace node_modules can be a symlink into a shared Bun store
+    // outside the checkout, and Vite answers 403 for font files served from
+    // there. Allow the real store root as well as the package itself.
+    fs: {
+      allow: [packageRoot(), sharedNodeModulesRoot()],
+    },
+    proxy: {
+      // The trial is built from a private repository, so borrow the online one.
+      '^/(?:zh-CN/)?try(?:[/?]|$)': {
+        target: process.env.TRIAL_ORIGIN ?? 'https://heroui-editor.tszones.com',
+        changeOrigin: true,
+      },
+    },
+  },
+  resolve: {
+    alias: [
+      {
+        find: /^heroui-editor$/,
+        replacement: join(packageRoot(), 'src/index.ts'),
+      },
+      {
+        find: /^heroui-editor\/(runtime|table|migrate)$/,
+        replacement: join(packageRoot(), 'src/$1.ts'),
+      },
+      {
+        find: /^heroui-editor\/blocks$/,
+        replacement: join(packageRoot(), 'src/block-editor-entry.ts'),
+      },
+      ...['zh-CN', 'zh-TW', 'ja', 'ko', 'es', 'fr', 'de', 'pt-BR', 'ar'].map(
+        (tag) => ({
+          find: `heroui-editor/locales/${tag}`,
+          replacement: join(
+            packageRoot(),
+            `src/locales/${tag.toLowerCase()}.ts`
+          ),
+        })
+      ),
+      {
+        find: /^heroui-editor\/reader$/,
+        replacement: join(packageRoot(), 'src/reader.tsx'),
+      },
+      {
+        find: /^heroui-editor\/reader\/(code|math|mermaid|lightbox)$/,
+        replacement: join(packageRoot(), 'src/reader-$1'),
+      },
+      ...optionalProAliases(),
+    ],
+  },
+  optimizeDeps: {
+    // Grammars build on each other. Pre-bundling splits the ones the editor and
+    // the reader share into chunks and runs them out of order.
+    // The folder covers imports inside packages, the names cover our own files.
+    exclude: [
+      'prismjs/components',
+      ...prismGrammars.map((name) => `prismjs/components/prism-${name}.js`),
+    ],
+  },
+  esbuild: {
+    // Keep copyright and modification notices in the distributed JS and CSS.
+    legalComments: 'inline',
+  },
+  build: {
+    license: { fileName: 'licenses/dependencies.md' },
+    outDir: '../dist',
+    emptyOutDir: true,
+  },
+});

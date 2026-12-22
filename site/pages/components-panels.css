@@ -1,0 +1,126 @@
+/* Panels beside the text need a wide sheet, phone panels a narrow one. */
+@layer components {
+  .style-card:is([data-style="find-bar"], [data-style="comment-sidebar"]) {
+    grid-column: span 8;
+  }
+  .style-card:is([data-style="find-dock"], [data-style="comment-bubble"]) {
+    grid-column: span 4;
+  }
+  .style-card:is(
+      [data-style="link-inline"],
+      [data-style="find-sidebar"],
+      [data-style="outline-tree"],
+      [data-style="comment-margin"]
+    ) {
+    grid-column: 1 / -1;
+  }
+  .style-grid[data-group="links"] .style-stage {
+    height: 23rem;
+  }
+  .style-card[data-style="link-inline"] .style-stage {
+    height: 14rem;
+  }
+  .style-grid:is(
+      [data-group="findPanels"],
+      [data-group="outlines"],
+      [data-group="commentPanels"]
+    )
+    .style-stage {
+    height: 30rem;
+    overflow: hidden;
+    border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+  }
+
+  @media (min-width: 768px) and (max-width: 1099px) {
+    .style-grid[data-group="links"] > :nth-child(n) {
+      grid-column: span 6;
+    }
+    .style-grid[data-group="links"] > :last-child:nth-child(n) {
+      grid-column: 1 / -1;
+    }
+    .style-grid:is(
+        [data-group="findPanels"],
+        [data-group="outlines"],
+        [data-group="commentPanels"]
+      )
+      > :nth-child(n) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+.style-grid:is(
+    [data-group="links"],
+    [data-group="findPanels"],
+    [data-group="outlines"],
+    [data-group="commentPanels"]
+  )
+  .style-document {
+  padding-top: 1.75rem;
+}
+
+/* On a phone the button of the tree sits above the first line. */
+@media (max-width: 767px) {
+  .style-card[data-style="outline-tree"] .style-document.style-document {
+    padding-top: 3.5rem;
+  }
+}
+
+/* Three of a kind, side by side. */
+@layer components {
+  .style-grid:is(
+      [data-group="mentions"],
+      [data-group="emojis"],
+      [data-group="colors"],
+      [data-group="statuses"],
+      [data-group="emptyPanels"]
+    )
+    > .style-card {
+    grid-column: span 4;
+  }
+  .style-grid:is(
+      [data-group="mentions"],
+      [data-group="emojis"],
+      [data-group="colors"],
+      [data-group="statuses"],
+      [data-group="emptyPanels"]
+    )
+    .style-stage {
+    height: 26rem;
+    overflow: hidden;
+    border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+  }
+  @media (min-width: 768px) and (max-width: 1099px) {
+    .style-grid:is(
+        [data-group="mentions"],
+        [data-group="emojis"],
+        [data-group="colors"],
+        [data-group="statuses"],
+        [data-group="emptyPanels"]
+      )
+      > :nth-child(n) {
+      grid-column: span 6;
+    }
+    .style-grid:is(
+        [data-group="mentions"],
+        [data-group="emojis"],
+        [data-group="colors"],
+        [data-group="statuses"],
+        [data-group="emptyPanels"]
+      )
+      > :last-child:nth-child(n) {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 767px) {
+    .style-grid:is(
+        [data-group="mentions"],
+        [data-group="emojis"],
+        [data-group="colors"],
+        [data-group="statuses"],
+        [data-group="emptyPanels"]
+      )
+      > :nth-child(n) {
+      grid-column: 1 / -1;
+    }
+  }
+}

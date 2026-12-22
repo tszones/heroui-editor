@@ -1,0 +1,23 @@
+/* Mobile drawer controls follow the active HeroUI theme. */
+@layer components {
+  .site-drawer-tools
+    :is(.theme-trigger, .header-language-trigger, .header-icon-link) {
+    height: calc(var(--spacing) * 8);
+    border: 0;
+    border-radius: min(999px, calc(var(--radius) * 4));
+    background: transparent;
+    box-shadow: none;
+    color: var(--muted);
+  }
+
+  .site-drawer-tools
+    :is(.theme-trigger, .header-language-trigger, .header-icon-link):is(
+      :hover,
+      :active
+    ),
+  .site-drawer-tools .theme-trigger[aria-expanded="true"],
+  .site-drawer-tools .header-language-trigger[aria-expanded="true"] {
+    background: color-mix(in oklab, var(--foreground) 7%, transparent);
+    color: var(--foreground);
+  }
+}

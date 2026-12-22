@@ -1,0 +1,31 @@
+import { useMessages } from '../../i18n/provider.tsx';
+import {
+  installCommand,
+  type RegistryName,
+} from '../../lib/registry-catalog.ts';
+import { CopyButton } from '../copy-button.tsx';
+import { StyleCodeButton } from './style-code.tsx';
+
+export interface StyleFile {
+  /** Its file in the registry, without the ending. */
+  file: RegistryName;
+  name: string;
+  /** How to use it. Read from the source when it is left out. */
+  usage?: string;
+}
+
+export function StyleActions(props: StyleFile) {
+  const { file, name } = props;
+  const { componentStyles: t } = useMessages();
+  return (
+    <div className="style-actions">
+      <StyleCodeButton {...props} />
+      <CopyButton
+        value={() => installCommand(file, window.location.origin)}
+        label={t.install}
+        action="copy-install"
+        ariaLabel={`${t.copyInstall}: ${name}`}
+      />
+    </div>
+  );
+}

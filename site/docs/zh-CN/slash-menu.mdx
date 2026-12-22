@@ -1,0 +1,202 @@
+## 打开菜单 \{#open-the-menu}
+
+试着输入 `/heading` 或 `/list` 筛选可用块。
+
+它默认开启，只读时不出现。`variants.slashMenu` 设为 `compact` 或 `spacious` 可以换行距。
+
+<Preview example="slash-menu" />
+
+## 可用块 \{#available-blocks}
+
+| 菜单项 | ID | 结果 |
+| --- | --- | --- |
+| 正文 | `paragraph` | 段落 |
+| 标题 1、标题 2、标题 3、标题 4 | `h1`, `h2`, `h3`, `h4` | 对应级别的标题 |
+| 无序列表 | `bullet` | 无序列表 |
+| 有序列表 | `number` | 有序列表 |
+| 清单 | `check` | 带复选框的清单项 |
+| 引用 | `quote` | 引用块 |
+| 代码块 | `code` | 围栏代码块 |
+| 提示块 | `callout` | 带图标的提示，里面可以放其他块 |
+| 表格 | `table` | 带表头的三行三列表格 |
+| 图片 | `image` | 打开图片对话框 |
+| 视频、附件 | `video`, `file` | 传入 `uploadFile` 时选择要上传的文件 |
+| 分隔线 | `divider` | 分隔线 |
+| 突出引用 | `pullQuote` | 展示用引用 |
+| 双栏、三栏、卡片、折叠区 | `split`, `columns`, `card`, `collapsible` | 共享历史记录的可编辑区域 |
+| 日期与时间、表情 | `date`, `emoji` | 在保存的光标位置插入纯文本 |
+| 公式、注音标注 | `equation`, `ruby` | LaTeX 表达式或文字上方的读音 |
+| 投票、评分 | `poll`, `review` | 文档内的选项投票或带文字评价的星级 |
+| 嵌入媒体 | `embed` | 启用 `embeds` 时插入 YouTube、Figma 或 X 链接 |
+| 语音输入 | `dictation` | 启用 `dictation` 时检查转写文本 |
+
+把一块拖到另一块旁边会生成分栏，它的 ID 是 `sideBySide`。
+
+想少给几种块，把 ID 传给 [`blocks`](/docs/editor#allowed-blocks)。
+
+选好以后，输入的 `/` 和文字会自动去掉。按名称、提示或 ID 都能找到，比如 `/date`、`/columns`、`/ruby`。行列与图片操作见[块指南](/docs/blocks#tables)。
+
+## 键盘交互 \{#keyboard-interaction}
+
+| 按键 | 操作 |
+| --- | --- |
+| 方向键下 | 移到下一个结果 |
+| 方向键上 | 移到上一个结果 |
+| Enter | 插入高亮的结果 |
+| Escape | 关闭菜单 |
+
+也可以直接点。菜单只在 `/` 是一段的开头时出现，在一句话中间输入 `/` 就只是一个斜杠。
+
+用拼音也能搜：打 `/标题` 时，选好字菜单就出现。点别处或滚动页面会关掉菜单；按 Escape 关掉后，
+输入的文字会留下，继续打字菜单会再出现。提及、表情和常用语的列表还可以按 Tab 接受。
+
+## 自己做一个菜单 \{#build-your-own-menu}
+
+给 `slashMenu` 传一个元素，每次打开菜单时会重新挂载。`SlashMenuPopover` 负责定位和按键，焦点始终留在正文里。
+
+```tsx
+'use client';
+
+import {
+  Editor,
+  SlashMenuList,
+  SlashMenuOption,
+  SlashMenuPopover,
+  useSlashMenu,
+} from 'heroui-editor';
+
+function GridMenu() {
+  const { items } = useSlashMenu();
+  return (
+    <SlashMenuPopover
+      data-editor-overlay=""
+      className="w-80 rounded-xl border border-separator bg-overlay p-2 shadow-overlay"
+    >
+      <SlashMenuList className="grid grid-cols-4 gap-1">
+        {items.map((item) => (
+          <SlashMenuOption
+            key={item.id}
+            item={item}
+            className="rounded-md p-2 text-xs data-active:bg-default"
+          >
+            <item.icon aria-hidden="true" className="size-4" />
+            {item.label}
+          </SlashMenuOption>
+        ))}
+      </SlashMenuList>
+    </SlashMenuPopover>
+  );
+}
+
+export default function Example() {
+  return <Editor slashMenu={<GridMenu />} />;
+}
+```
+
+方向键按选项在屏幕上的位置移动，所以列表、宫格和分组多列都不用配置。没有匹配结果时菜单会关闭。
+
+| 部件 | 用途 |
+| --- | --- |
+| `SlashMenuPopover` | 面板。`placement` 为 `caret` 或 `center`；当前选项左右没有别的选项时，左右键会调用 `onStep(1 \| -1)`，可以用来切换分类 |
+| `SlashMenuList` | 放选项。预览和分类放在它外面 |
+| `SlashMenuSection` | 一组选项，标题是 `label` |
+| `SlashMenuOption` | 一个 `item`；`data-active` 标记高亮项。同一项可以出现两次 |
+
+| `useSlashMenu()` | 含义 |
+| --- | --- |
+| `query` | 斜杠后面的文字 |
+| `items`、`groups` | 匹配项：按菜单顺序，或按 `text`、`heading`、`list`、`insert`、`layout` 分组 |
+| `recent` | 本页之前选过的项，或通过 `EditorOverlayScope` 的 `recentBlocks` 传入的 ID |
+| `active` | 高亮项，可以用来做预览 |
+| `select(id)`、`close()` | 插入某一项；关闭菜单并保留文字 |
+
+`--slash-menu-height` 和 `--slash-menu-width` 是可用空间。自己用 Lexical 搭编辑器时，把元素放进 `<SlashMenu>`。
+
+## 关闭菜单 \{#disable-the-menu}
+
+<Preview example="slash-menu-disabled" />
+
+关闭后，默认工具栏、选区工具栏和 Markdown 快捷输入仍然可用。
+
+## 自定义触发符 \{#custom-triggers}
+
+用 `suggestionMenus` 加自己的触发符，数组要定义在组件外面。示例里试试输入 `#` 或 `$`，
+原有的 `/`、`@M` 和 `rel` 照常能用。
+
+<Preview example="suggestion-menus" />
+
+```tsx
+import { Editor, type SuggestionMenuDefinition } from 'heroui-editor';
+import { $getSelection, $isRangeSelection } from 'heroui-editor/runtime';
+
+const menus: readonly SuggestionMenuDefinition[] = [{
+  trigger: '#',
+  items: ({ query }) => ['HeroUI', 'Lexical']
+    .filter((title) => title.toLowerCase().includes(query.toLowerCase()))
+    .map((title) => ({
+      id: title,
+      title,
+      command: () => {
+        const selection = $getSelection();
+        if ($isRangeSelection(selection)) selection.insertText(title + ' ');
+      },
+    })),
+}];
+
+<Editor suggestionMenus={menus} />
+```
+
+`items({ query, editor, signal })` 返回数组或 Promise，筛选和排序由你来做。
+每项包含 `title`、`command(editor)`，以及可选的 `id`、`description`、`icon`（React 内容）。
+继续输入或关掉菜单时，`signal` 会中止；慢到的旧结果不会盖掉新的。出错时显示「没有结果」。
+
+| 选项 | 行为 |
+| --- | --- |
+| `trigger` | 触发的字符，一个或几个都可以，比如 `#`、`::`，不能有空格 |
+| `startOfLine` | 只在一行开头触发，默认 `false` |
+| `allowedPrefixes` | 触发符前面可以是什么字符，默认空格或 `(`；`null` 不限制，`[]` 表示只能在开头 |
+| `allowSpaces` | 搜索的文字里可以有空格，默认 `false` |
+| `maxHeight` | 菜单最高多少像素，屏幕放不下时会更矮 |
+| `ariaLabel`、`emptyContent` | 菜单的无障碍名称，和没有结果时显示的内容 |
+| `disabled` | 只关掉这一个菜单 |
+| `onSelect({ item, query, editor })` | 代替 `item.command`。调用前，触发符和搜索的文字已经去掉 |
+| `renderItem({ item, query, active, editor })` | 自己画每一项，键盘照常能用。里面不要再放按钮 |
+
+链接和代码里不会触发。几个触发符同时符合时，取离光标最近的，再取最长的。自己定义了 `/`，就会换掉
+内置的斜杠菜单。
+
+按键和斜杠菜单一样：方向键移动，Enter 选择，Escape 关闭并留下文字。
+
+## 变量 \{#variables}
+
+邮件模板里常要给姓名、公司名留位置。在这个示例里输入 `{{`，选一个变量，它会变成一颗小标签，移动、设置格式和删除都是整颗一起。改一改编辑器下面的内容，就能看到每个收件人收到的样子。
+
+<Preview example="variables" />
+
+示例只有一个文件，可以直接复制。它由这几部分组成：
+
+- `VariableNode` 保存变量的 `id`，显示它的名称。
+- `variableMenu` 在输入 `{{` 时打开。`registerVariables` 会把手动输入、粘贴和导入的 `{{name}}` 也变成变量。
+- `fillVariables` 返回一份新文档，每个变量都换成文字。没有值或值为空时，用 `fallback` 里的备用文字。
+
+`fillVariables` 直接处理保存的 JSON，不需要编辑器，所以可以在服务器上为每个收件人调用一次，再把结果交给
+[`renderDocumentHtml`](/zh-CN/docs/reader#html-for-feeds-and-email)。在浏览器里，把它作为 `prepare` 传给导出函数：
+
+```ts
+const html = exportHtmlSource(editor, {
+  prepare: (document) => fillVariables(document, (id) => values[id] ?? ''),
+});
+```
+
+`prepare` 拿到的是副本，编辑器里的模板不会变。填入的内容只当作文字，不会当作 HTML。模板本身导出成 HTML 时写的是 `{{name}}`；想在 Markdown 里也这样，就让每个变量返回 `{{${id}}}`。
+
+## 自己搭编辑器时 \{#custom-composition}
+
+`SlashMenu` 里是固定的内置块。要加自己的菜单，把下面的组件放进 `LexicalExtensionComposer`：
+
+```tsx
+<SuggestionMenus menus={menus} disabled={false} />
+```
+
+用 `Editor` 的 `suggestionMenus` 时，菜单之间不会冲突；自己搭时，同一个触发符只放一个菜单。
+怎么搭编辑器见[扩展](/docs/extensions)，块操作见[命令与辅助函数](/docs/commands)。

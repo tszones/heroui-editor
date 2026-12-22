@@ -1,0 +1,235 @@
+## Open the menu
+
+Try `/heading` or `/list` to filter the available blocks.
+
+The menu is enabled by default in `Editor` and is omitted in read-only mode.
+`variants.slashMenu` can be `compact` or `spacious`. `default` keeps this menu.
+Keyboard, ARIA and scrolling behavior do not change.
+
+<Preview example="slash-menu" />
+
+## Available blocks
+
+| Menu item | ID | Result |
+| --- | --- | --- |
+| Text | `paragraph` | Paragraph |
+| Heading 1, Heading 2, Heading 3, Heading 4 | `h1`, `h2`, `h3`, `h4` | Heading at the selected level |
+| Bulleted list | `bullet` | Unordered list |
+| Numbered list | `number` | Ordered list |
+| Checklist | `check` | Check list item with a checkbox |
+| Quote | `quote` | Quote block |
+| Code block | `code` | Fenced code block |
+| Callout | `callout` | Note with an icon and other blocks inside |
+| Table | `table` | Three rows and three columns with a header row |
+| Image | `image` | Open the image dialog |
+| Video, File | `video`, `file` | Pick files to upload when `uploadFile` is set |
+| Divider | `divider` | Horizontal rule |
+| Pull quote | `pullQuote` | Display quote |
+| Two columns, Three columns, Card, Collapsible section | `split`, `columns`, `card`, `collapsible` | Editable regions with shared history |
+| Date and time, Emoji | `date`, `emoji` | Plain text at the saved caret |
+| Equation, Ruby annotation | `equation`, `ruby` | A LaTeX expression or a reading above text |
+| Poll, Review | `poll`, `review` | Document choices or a star rating with a review |
+| Embed | `embed` | A YouTube, Figma or X link when `embeds` is on |
+| Dictation | `dictation` | Review a transcript when `dictation` is on |
+
+Dropping a block beside another makes columns with the ID `sideBySide`.
+
+To offer fewer blocks, pass their IDs to [`blocks`](/docs/editor#allowed-blocks).
+
+Choosing an item removes the `/query` text. Filtering matches the name, hint or ID. For instance, type `/date`, `/columns` or `/ruby`.
+Start a new paragraph outside a table to use `/table` or `/image`. See the
+[blocks guide](/docs/blocks#tables) for row, column and image controls.
+
+## Keyboard interaction
+
+| Key | Action |
+| --- | --- |
+| Arrow down | Move to the next result |
+| Arrow up | Move to the previous result |
+| Enter | Insert the highlighted result |
+| Escape | Dismiss the menu |
+
+Clicking a result also inserts it. Typing `/` in the middle of an existing paragraph
+does not open the menu. Slash matches only a root paragraph of at most 24 characters
+with the caret at its end. Tab closes the menu and keeps normal focus/indentation.
+
+Slash, built-in suggestions and custom triggers share one active menu session.
+Composition start, blur, outside clicks and outside scrolling close it; scrolling
+inside the list keeps it open. Escape leaves the text intact and the same match
+stays dismissed until the query or caret changes. During IME composition, menu
+shortcuts do not consume keys. Built-in mentions, emoji and word completions keep
+wrapping arrow navigation and Tab acceptance; Shift+Enter inserts a line break.
+
+## Build your own menu
+
+Pass an element to `slashMenu`. It mounts each time the menu opens. `SlashMenuPopover`
+places it and handles the keys; the text keeps focus.
+
+```tsx
+'use client';
+
+import {
+  Editor,
+  SlashMenuList,
+  SlashMenuOption,
+  SlashMenuPopover,
+  useSlashMenu,
+} from 'heroui-editor';
+
+function GridMenu() {
+  const { items } = useSlashMenu();
+  return (
+    <SlashMenuPopover
+      data-editor-overlay=""
+      className="w-80 rounded-xl border border-separator bg-overlay p-2 shadow-overlay"
+    >
+      <SlashMenuList className="grid grid-cols-4 gap-1">
+        {items.map((item) => (
+          <SlashMenuOption
+            key={item.id}
+            item={item}
+            className="rounded-md p-2 text-xs data-active:bg-default"
+          >
+            <item.icon aria-hidden="true" className="size-4" />
+            {item.label}
+          </SlashMenuOption>
+        ))}
+      </SlashMenuList>
+    </SlashMenuPopover>
+  );
+}
+
+export default function Example() {
+  return <Editor slashMenu={<GridMenu />} />;
+}
+```
+
+Arrow keys follow where the options are on screen, so lists, grids and grouped columns
+need no settings. The menu closes when nothing matches.
+
+| Part | Use |
+| --- | --- |
+| `SlashMenuPopover` | The panel. `placement` is `caret` or `center`; `onStep(1 \| -1)` gets right and left when no option is beside the current one, for example to change category |
+| `SlashMenuList` | Holds the options. Keep a preview or categories outside it |
+| `SlashMenuSection` | Options under a `label` |
+| `SlashMenuOption` | One `item`; `data-active` marks the highlighted one. An item may appear twice |
+
+| `useSlashMenu()` | Meaning |
+| --- | --- |
+| `query` | Text after the slash |
+| `items`, `groups` | Matches in menu order, or by kind: `text`, `heading`, `list`, `insert`, `layout` |
+| `recent` | Items chosen earlier on this page, or the IDs passed as `recentBlocks` to `EditorOverlayScope` |
+| `active` | Highlighted item, for a preview |
+| `select(id)`, `close()` | Insert an item; close and keep the text |
+
+`--slash-menu-height` and `--slash-menu-width` hold the room there is. For a custom
+composer, put the element inside `<SlashMenu>`.
+
+## Disable the menu
+
+<Preview example="slash-menu-disabled" />
+
+This leaves the default toolbar, selection toolbar, and Markdown shortcuts available.
+
+## Custom triggers
+
+Pass a stable `suggestionMenus` array to `Editor`. Type `#` or `$` in this example;
+`/`, `@M` and `rel` keep their built-in behavior.
+
+<Preview example="suggestion-menus" />
+
+```tsx
+import { Editor, type SuggestionMenuDefinition } from 'heroui-editor';
+import { $getSelection, $isRangeSelection } from 'heroui-editor/runtime';
+
+const menus: readonly SuggestionMenuDefinition[] = [{
+  trigger: '#',
+  items: ({ query }) => ['HeroUI', 'Lexical']
+    .filter((title) => title.toLowerCase().includes(query.toLowerCase()))
+    .map((title) => ({
+      id: title,
+      title,
+      command: () => {
+        const selection = $getSelection();
+        if ($isRangeSelection(selection)) selection.insertText(title + ' ');
+      },
+    })),
+}];
+
+<Editor suggestionMenus={menus} />
+```
+
+`items({ query, editor, signal })` returns items or a Promise. The provider owns
+filtering and ordering. Each item has `title`, `command(editor)` and optional
+`id`, `description`, `icon` (React content). Replaced queries, dismissal and
+unmount abort `signal`; late results are ignored even if the provider ignores it.
+Thrown errors and rejected Promises produce the empty state.
+
+| Option | Behavior |
+| --- | --- |
+| `trigger` | Non-empty literal without whitespace; supports characters and strings such as `::` |
+| `startOfLine` | Match only immediately after a block start or line break; default `false` |
+| `allowedPrefixes` | Characters allowed before the trigger; defaults to whitespace or `(`. Use `null` for any character, `[]` for block start only |
+| `allowSpaces` | Allow spaces in the query, never line breaks; default `false` |
+| `maxHeight` | Maximum menu height in pixels, also bounded by viewport space |
+| `ariaLabel`, `emptyContent` | Default to `messages.writing.suggestions` and `messages.writing.noResults` |
+| `disabled` | Disable this definition without disabling the editor |
+| `onSelect({ item, query, editor })` | Override `item.command`; runs after removing trigger through caret, inside the same Lexical update |
+| `renderItem({ item, query, active, editor })` | Customize option content while keeping ListBox selection, keyboard and ARIA. Use non-interactive content |
+
+Matches stay within a block, cross adjacent inline formats, and exclude links,
+code, token nodes, non-collapsed selections, read-only mode and IME composition.
+The trigger ending closest to the caret wins; ties prefer the longest trigger,
+then declaration order. An enabled custom `/` definition replaces the built-in
+slash menu. Other custom matches take priority over built-in mentions, emoji and
+completions only while their trigger matches.
+
+Arrow keys highlight results; Enter selects; Escape dismisses without deleting
+text. Tab and Shift+Tab dismiss and retain the editor's normal focus/indentation
+behavior. Focus stays in the editor while navigating or selecting. Internal list
+scrolling keeps the menu open; scrolling outside, resizing, losing focus or
+clicking outside closes it. Changing the query reopens a dismissed menu.
+
+## Variables
+
+An email template needs placeholders for a name or a company. In this example, type `{{`
+and pick one. It becomes a small label that is moved, formatted and deleted as a whole.
+Change the values below the editor to see what each person receives.
+
+<Preview example="variables" />
+
+The example is one file to copy. Its parts:
+
+- `VariableNode` stores the variable `id` and shows its label.
+- `variableMenu` opens on `{{`. `registerVariables` also turns typed, pasted and imported
+  `{{name}}` into a variable.
+- `fillVariables` returns a copy of the document with text in place of every variable. A
+  value that is missing or empty becomes the `fallback`.
+
+`fillVariables` works on saved JSON and needs no editor, so a server can call it for each
+recipient and pass the result to [`renderDocumentHtml`](/docs/reader#html-for-feeds-and-email).
+In the browser, pass it to an export function as `prepare`:
+
+```ts
+const html = exportHtmlSource(editor, {
+  prepare: (document) => fillVariables(document, (id) => values[id] ?? ''),
+});
+```
+
+`prepare` gets a copy, so the template in the editor stays as it is. Values are inserted as
+text, never as HTML. HTML of the template itself contains `{{name}}`; for the same in Markdown,
+return `{{${id}}}` for every variable.
+
+## Custom composition
+
+`SlashMenu` keeps its fixed built-in block list. Render the exported
+`SuggestionMenus` inside a Lexical composer for host-defined menus:
+
+```tsx
+<SuggestionMenus menus={menus} disabled={false} />
+```
+
+Use `Editor.suggestionMenus` to coordinate with built-in menus automatically.
+In manual compositions, avoid mounting other menus for the same trigger.
+See [extensions](/docs/extensions) for the composer boundary and
+[commands and helpers](/docs/commands) for block actions.

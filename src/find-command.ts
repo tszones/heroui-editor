@@ -1,0 +1,124 @@
+import {
+  $getSelection,
+  $isRangeSelection,
+  COMMAND_PRIORITY_LOW,
+  createCommand,
+  type LexicalEditor,
+} from 'lexical';
+import { isEditingArea } from './editing-area.ts';
+
+/** Selects the match a panel stopped at, once somebody searched or moved. */
+const found = new WeakMap<LexicalEditor, () => void>();
+
+export function setFound(editor: LexicalEditor, $select?: () => void) {
+  if ($select) found.set(editor, $select);
+  else found.delete(editor);
+}
+
+const FIND_COMMAND = createCommand<'find' | 'replace' | 'close'>(
+  'FIND_COMMAND'
+);
+
+export function openFind(editor: LexicalEditor, replace = false) {
+  return editor.dispatchCommand(FIND_COMMAND, replace ? 'replace' : 'find');
+}
+
+/** Closes the panel. Writing goes on at the match it stopped at. */
+export function closeFind(editor: LexicalEditor) {
+  const $select = found.get(editor);
+  editor.dispatchCommand(FIND_COMMAND, 'close');
+  if (editor.isEditable()) {
+    if ($select) editor.update($select);
+    editor.focus();
+  } else editor.getRootElement()?.focus({ preventScroll: true });
+}
+
+// A root listener also receives shortcuts while the document is read-only.
+// Leave the browser shortcut alone if the host hasn't mounted the panel.
+export function registerFindShortcut(editor: LexicalEditor) {
+  return editor.registerRootListener((root) => {
+    if (!root) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!isEditingArea(root, event.target)) return;
+      if (event.isComposing || event.shiftKey) return;
+      const key = event.key.toLowerCase();
+      const replace =
+        (event.ctrlKey && !event.altKey && key === 'h') ||
+        (event.metaKey && event.altKey && key === 'f');
+      const find =
+        (event.ctrlKey || event.metaKey) && !event.altKey && key === 'f';
+      if ((find || replace) && openFind(editor, replace))
+        event.preventDefault();
+    };
+    root.addEventListener('keydown', onKeyDown);
+    return () => root.removeEventListener('keydown', onKeyDown);
+  });
+}
+
+export interface SearchSession {
+  id: number;
+  text: string;
+  replace: boolean;
+  /** Bumped when the panel is already open and should take focus again. */
+  focus: number;
+}
+
+// Highlight registry names are global to the document, so only one panel may be
+// open across editors. Opening search elsewhere closes the previous panel.
+let activeEditor: LexicalEditor | null = null;
+
+function claimSearch(editor: LexicalEditor) {
+  if (activeEditor && activeEditor !== editor) {
+    activeEditor.dispatchCommand(FIND_COMMAND, 'close');
+  }
+  activeEditor = editor;
+}
+
+function releaseSearch(editor: LexicalEditor) {
+  if (activeEditor === editor) activeEditor = null;
+}
+
+export const findSession = (editor: LexicalEditor) => openSession(editor, true);
+
+/** For a gallery, where several panels stay open side by side. */
+export const sharedFindSession = (editor: LexicalEditor) =>
+  openSession(editor, false);
+
+function openSession(editor: LexicalEditor, isExclusive: boolean) {
+  let id = 0;
+  let current: SearchSession | null = null;
+  return {
+    initialValueFn: () => null,
+    subscribe: (notify: (value: SearchSession | null) => void) =>
+      editor.registerCommand(
+        FIND_COMMAND,
+        (action) => {
+          if (action === 'close') {
+            current = null;
+            releaseSearch(editor);
+            notify(null);
+            return true;
+          }
+          if (isExclusive) claimSearch(editor);
+          if (current) {
+            // Keep the query and the open panel; only take focus back.
+            current = { ...current, focus: current.focus + 1 };
+          } else {
+            const selection = $getSelection();
+            const selected = $isRangeSelection(selection)
+              ? selection.getTextContent()
+              : '';
+            current = {
+              id: ++id,
+              text: /[\n\r\t]/.test(selected) ? '' : selected,
+              replace: action === 'replace' && editor.isEditable(),
+              focus: 0,
+            };
+          }
+          notify(current);
+          return true;
+        },
+        COMMAND_PRIORITY_LOW
+      ),
+  };
+}

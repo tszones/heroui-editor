@@ -1,0 +1,44 @@
+/* The closing install command. */
+@layer components {
+  .landing-closing {
+    padding-bottom: var(--landing-space);
+    text-align: center;
+  }
+  .copy-command.copy-command-large {
+    height: auto;
+    border-radius: var(--sheet-radius);
+    background: transparent;
+    box-shadow: none;
+    padding: 0.4em 0.5em;
+    font-size: clamp(1.25rem, 6.1vw, 4.25rem);
+    font-weight: 500;
+    gap: 0.5em;
+    letter-spacing: -0.06em;
+    line-height: 1.1;
+  }
+  .copy-command-large .copy-command-peers {
+    display: block;
+    margin-top: 0.35em;
+    font-size: 0.5em;
+    letter-spacing: -0.03em;
+  }
+  .copy-command-large:hover {
+    background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  }
+  .copy-command-large .copy-command-icon {
+    font-size: 0.55em;
+  }
+  .landing-closing nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem clamp(0.875rem, 4vw, 1.75rem);
+    margin-top: 1.5rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  .landing-closing nav a:hover {
+    color: var(--foreground);
+  }
+}

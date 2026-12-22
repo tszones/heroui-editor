@@ -1,0 +1,98 @@
+## 先试一遍 \{#try-the-mock-ai-review}
+
+示例里的建议是事先写好的，不调用模型，也不需要 API key。点**建议修改**后，要删的文字变淡并划掉，要加的文字带绿色下划线。每条建议都能单独**接受**或**拒绝**，面板里还能**全部接受**、**全部拒绝**，并显示还剩几条。处理错了，照常撤销。
+
+<Preview example="ai-diff" />
+
+处理完以后，在**导出**里选 Markdown、纯文本或 HTML，导出的文档里没有任何建议的痕迹。还没处理的文字也能直接改：接受时，用的是你改过的新文字；拒绝时，留下的是你改过的旧文字。
+
+## 编程 API \{#programmatic-api}
+
+```ts
+import {
+  acceptAllSuggestions,
+  acceptSuggestion,
+  getPendingSuggestions,
+  proposeDiff,
+  rejectAllSuggestions,
+  rejectSuggestion,
+} from 'heroui-editor';
+
+proposeDiff(editor, {
+  oldText: 'draft',
+  newText: 'final copy',
+  id: 'copy-1',
+});
+
+proposeDiff(editor, {
+  idPrefix: 'ai',
+  edits: [
+    { type: 'delete', targetText: ' for review' },
+    { type: 'replace', targetText: 'Share', text: 'Send' },
+    { type: 'replaceBlock', targetText: 'Publish on Friday.', text: 'Publish on Friday', blockType: 'h3' },
+    { type: 'insertBlock', afterText: 'Share the draft', text: 'Announce the release', blockType: 'bullet' },
+  ],
+});
+
+const pending = getPendingSuggestions(editor);
+acceptSuggestion(editor, 'copy-1');
+rejectSuggestion(editor, 'copy-1');
+acceptAllSuggestions(editor);
+rejectAllSuggestions(editor);
+```
+
+| 导出 | 行为 |
+| --- | --- |
+| `proposeDiff(editor, { oldText, newText })` | 建议把一段文字换成另一段，只在一个块里找。加上 `scope: 'block'` 就换掉整块，还可以传 `blockType` 和 `id` |
+| `proposeDiff(editor, { edits })` | 一次提多条建议，每条有自己的 ID，返回建好的建议列表。`idPrefix` 可以给 ID 加前缀 |
+| `proposeEdits` | 和上一行一样，直接传数组 |
+| `getPendingSuggestions` | 按正文顺序列出还没处理的建议：ID、改动类型、范围、新旧文字和块类型 |
+| `acceptSuggestion` / `rejectSuggestion` | 接受或拒绝一条建议，返回有没有找到它 |
+| `acceptAllSuggestions` / `rejectAllSuggestions` | 一次处理完所有建议，返回处理了几条。撤销一次就全部还原 |
+| `SuggestionsPanel` | 建议面板：列表、预览、逐条处理和全部处理 |
+| `$readPendingSuggestions` | 自己写面板时，在 `editor.read` 里读出建议 |
+
+`DiffReviewPanel` 是 `SuggestionsPanel` 的另一个名字，`acceptAll` 和 `rejectAll` 是全部处理那两个函数的短名。
+
+## 建议怎么存 \{#suggestion-model}
+
+一段文字的建议存成 `SuggestionMarkNode`，带 `suggestionId`、`change`（`insert`、`delete`、`replace`）、`scope`（`text`、`block`）和 `role`（`insert`、`delete`）。整块的建议存成 `SuggestionBlockNode`，带 `suggestionId`、`change` 和要换成的 `blockType`。替换会有一删一加两处标记，用同一个 ID。`SuggestionSummary.status` 只会是 `pending`：处理完，标记就去掉了，文档里不再记录当时是接受还是拒绝。
+
+### 哪些内容能提建议 \{#support-matrix}
+
+| 目标 | 插入 | 删除 | 替换 | 说明 |
+| --- | --- | --- | --- | --- |
+| 段落 / 标题文本 | 支持 | 支持 | 支持 | 只在一个块里 |
+| 整个段落 | 支持 | 支持 | 支持 | 可以改成标题、引用或列表 |
+| 标题 1–4 | 支持 | 支持 | 支持 | 可以改级别，或改成段落、列表 |
+| 引用 | 支持 | 支持 | 支持 | 可以改成标题、段落或列表 |
+| 无序 / 有序 / 清单项 | 支持 | 支持 | 支持 | 插入时新增一个列表项 |
+| 表格、代码块、图片、嵌入媒体、公式、分栏/区域、注音、反馈 | 不支持 | 不支持 | 不支持 | 返回 `[]`，文档不变 |
+
+### 找不到、重叠和改动 \{#conflict-and-editing-rules}
+
+- 要改的文字必须和正文一字不差，取第一处匹配；改整块时，比对的是整块文字。找不到，或改完和原来一样，都返回 `[]`。
+- 和还没处理的建议重叠时，新的建议不会生效，返回 `[]`，原文不变。两条建议紧挨着没有问题。
+- 建议之外的文字不受影响。如果手动删掉了建议里新加或要删的那一半，剩下的一半仍然可以照常接受或拒绝。
+- 从编辑器里复制，得到的是眼前看到的内容，新旧文字都在。导出则按下面的规则只留一份。
+
+## 保存与导出 \{#persistence-and-export}
+
+没处理的建议会一起存进 Lexical JSON。下次传给 `initialState`，可以接着处理。处理过的内容和普通正文没有区别。
+
+`exportMarkdown`、`exportHtml` 和 `exportText` 用 `pending` 决定没处理的建议怎么算，新旧文字不会同时出现：
+
+- `final`（默认）：当作全部接受，导出改完的样子。
+- `baseline`：当作全部拒绝，导出改之前的样子，适合拿来对比。
+
+两种导出都不带评论和建议的标记。
+
+## 撤销 \{#history-and-resolution}
+
+提出建议、处理一条、处理全部，都能撤销和重做。**全部接受**和**全部拒绝**各算一步，撤销一次就能整批还原。
+
+## 接入真实的模型 \{#connecting-a-real-model-later}
+
+完整的代码见[接上自己的 AI](/docs/connect-your-ai)，从请求模型到显示建议都有。
+
+把模型的输出整理成新旧两段文字，或者一组修改，交给 `proposeDiff`。让模型照抄正文里的原句；它给的句子在正文里找不到时，这条建议会跳过，不会改坏文档。`heroui-editor` 本身不调用任何 AI 服务，也不保存密钥。

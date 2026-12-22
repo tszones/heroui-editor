@@ -1,0 +1,242 @@
+/*! @license HeroUI documentation portions: Copyright 2025 NextUI Inc.
+ * Apache-2.0; modified for HeroUI Editor.
+ * Source, changes and license: ../THIRD_PARTY_NOTICES.md.
+ */
+@layer components {
+  .docs-shell {
+    --docs-header-height: 56px;
+    --docs-actions-height: 0px;
+    position: relative;
+    display: grid;
+    width: 100%;
+    min-height: 100dvh;
+    overflow-x: clip;
+    grid-template:
+      "mobile mobile mobile mobile mobile mobile" auto
+      "sidebar actions actions actions actions actions" auto
+      "sidebar contents contents contents contents contents" auto
+      "sidebar . main . toc ." 1fr /
+      0 minmax(0, 2fr) minmax(0, var(--docs-main-width))
+      minmax(0, 1fr) 0 minmax(0, 1fr);
+  }
+
+  .docs-main {
+    grid-area: main;
+    min-width: 0;
+  }
+  .docs-sidebar,
+  .docs-toc,
+  .docs-controls {
+    display: none;
+  }
+  .docs-mobile-bar {
+    grid-area: mobile;
+  }
+
+  .docs-article {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 4);
+    padding: calc(var(--spacing) * 8) calc(var(--spacing) * 4)
+      calc(var(--spacing) * 16);
+  }
+
+  .docs-sidebar-header {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 3);
+  }
+  .docs-sidebar-brand {
+    display: flex;
+    height: 2rem;
+    align-items: center;
+    padding-inline-start: calc(var(--spacing) * 2);
+  }
+  .docs-sidebar-viewport {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      var(--foreground) 8px,
+      var(--foreground) calc(100% - 56px),
+      transparent
+    );
+  }
+  .docs-sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 0.5);
+    padding-block: calc(var(--spacing) * 1) calc(var(--spacing) * 14);
+  }
+  .docs-nav-section {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 0.5);
+  }
+  .docs-nav-section + .docs-nav-section {
+    margin-top: calc(var(--spacing) * 2);
+  }
+
+  .docs-nav-row {
+    @apply relative flex min-h-8 w-full items-center gap-2 px-2 py-1.5 text-start text-sm leading-5;
+    border-radius: calc(var(--radius) * 0.75);
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--docs-fg);
+    word-break: normal;
+  }
+  .docs-nav-row svg {
+    width: calc(var(--spacing) * 3.5);
+    height: calc(var(--spacing) * 3.5);
+    flex-shrink: 0;
+  }
+  .docs-nav-row:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .docs-nav-row:hover {
+    background: var(--docs-item-hover);
+  }
+  .docs-nav-row[aria-current="page"] {
+    background: var(--docs-item-active);
+    color: var(--foreground);
+  }
+  .docs-nav-group {
+    @apply flex h-7 items-center px-2 text-sm font-medium;
+    color: var(--docs-fg-subtle);
+  }
+
+  .docs-toc-link {
+    @apply block min-h-6 scroll-m-4 py-0.5 text-sm leading-5;
+    color: var(--docs-fg-subtle);
+    overflow-wrap: anywhere;
+    transition: color 150ms;
+  }
+  .docs-toc-link:hover {
+    color: var(--docs-fg);
+  }
+  .docs-toc-link[aria-current="location"] {
+    font-weight: 500;
+    color: var(--foreground);
+  }
+
+  @media (min-width: 768px) {
+    .docs-shell {
+      --docs-header-height: 0px;
+      --docs-actions-height: 72px;
+      grid-template-columns: var(--docs-sidebar-width) minmax(0, 2fr) minmax(
+          0,
+          var(--docs-main-width)
+        ) minmax(0, 1fr) 0 minmax(0, 1fr);
+    }
+    .docs-sidebar {
+      grid-area: sidebar;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      height: 100dvh;
+      min-height: 0;
+      flex-direction: column;
+      gap: 1rem;
+      padding: calc(var(--spacing) * 5) calc(var(--spacing) * 3) 0;
+      font-size: var(--text-sm, 0.875rem);
+    }
+    .docs-article {
+      padding: calc(var(--spacing) * 4) calc(var(--spacing) * 8)
+        calc(var(--spacing) * 16);
+    }
+    .docs-controls {
+      grid-area: actions;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      height: 72px;
+      align-items: center;
+      justify-content: flex-end;
+      padding-inline-end: calc(var(--spacing) * 10);
+      background: var(--background);
+    }
+    .docs-controls-inner {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--spacing) * 2);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .docs-shell {
+      grid-template-columns: var(--docs-sidebar-width) minmax(0, 2fr) minmax(
+          0,
+          var(--docs-main-width)
+        ) minmax(0, 1fr) var(--docs-toc-width) minmax(0, 1fr);
+    }
+    .docs-article {
+      padding-top: calc(var(--spacing) * 22);
+    }
+    .docs-controls {
+      grid-area: 4 / 2 / 5 / -1;
+      align-self: start;
+    }
+    .docs-controls::after {
+      position: absolute;
+      top: 100%;
+      inset-inline: 0;
+      height: calc(var(--spacing) * 4);
+      background: linear-gradient(to bottom, var(--background), transparent);
+      pointer-events: none;
+      content: "";
+    }
+    .docs-toc {
+      grid-area: toc;
+      position: sticky;
+      top: 0;
+      display: block;
+      height: 100dvh;
+      overflow-y: auto;
+      padding: calc(var(--spacing) * 24) calc(var(--spacing) * 5)
+        calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+    }
+  }
+}
+
+@layer components {
+  .docs-preview {
+    border-radius: var(--docs-frame-radius);
+    background: var(--docs-demo);
+    padding: calc(var(--spacing) * 2);
+    backdrop-filter: blur(var(--glass-blur, 0px));
+  }
+  .docs-prose .docs-preview:has(+ .docs-code-card) {
+    margin-bottom: 0;
+    border-end-end-radius: 0;
+    border-end-start-radius: 0;
+    padding-bottom: 0;
+  }
+  .docs-prose .docs-preview + .docs-code-card {
+    margin-top: 0;
+    border-radius: 0 0 var(--docs-frame-radius) var(--docs-frame-radius);
+    padding: calc(var(--spacing) * 2);
+  }
+  .docs-prose .docs-preview + .docs-code-card > pre {
+    margin: 0;
+    border-radius: var(--docs-stage-radius);
+    background: var(--surface) !important;
+  }
+  .docs-site-links {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 0.5);
+    border-top: 1px solid var(--separator);
+    padding-top: calc(var(--spacing) * 2);
+  }
+  .docs-browse-links {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 0.5);
+  }
+}

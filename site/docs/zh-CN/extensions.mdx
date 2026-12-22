@@ -1,0 +1,159 @@
+## 扩展是基本单位 \{#extensions-are-the-unit}
+
+在 Lexical 0.54 里，一个扩展就是一个对象，写明它需要哪些节点、用什么主题、注册哪些行为，不用再拼一堆插件。编辑器只有一个根扩展，其他的都是它的依赖。
+
+默认的 `herouiEditorExtension` 建在一个基础扩展上。基础扩展有文字、撤销、列表、代码、表格、链接、分隔线和图片；它再加上分栏和卡片、突出引用、媒体、公式、注音、投票和评分。设置 `extendedNodes={false}` 时，只留基础的这些和你自己传入的节点，Markdown 规则和插入菜单也会跟着减少。
+
+```ts
+export const baseEditorExtension = defineExtension({
+  name: '@heroui-editor/base',
+  namespace: 'heroui-editor/base',
+  dependencies: [
+    RichTextExtension,   // paragraphs, headings, quotes
+    HistoryExtension,    // undo and redo
+    ListExtension,       // bulleted and numbered lists
+    CheckListExtension,  // checkboxes
+    codeHighlightExtension, // fenced code with syntax highlighting
+    codeFrameExtension,     // language label, copy control and diagram slot
+    imageCaptionExtension,  // captions inside the figure
+    safeRenderingExtension, // LinkExtension, plus a filter for saved inline CSS
+    TableExtension,         // cells, selection and Tab navigation
+    clipboardExtension,     // pasting from and copying to other apps
+  ],
+  nodes: [...divider.nodes, ImageNode],
+  theme: editorTheme,
+  register: (editor) => {
+    const rules = markdownTransformers.filter(
+      (rule) => !('dependencies' in rule) || editor.hasNodes(rule.dependencies)
+    );
+    return mergeRegister(
+      registerMarkdownShortcuts(editor, rules),
+      registerAutoLink(editor),
+      registerFormatShortcuts(editor),                 // Ctrl/⌘ B, I, U, ⇧S, E
+      registerFindShortcut(editor),
+      registerCheckListShortcut(editor),
+      registerTabIndentation(editor),
+      divider.register(editor),                        // INSERT_HORIZONTAL_RULE_COMMAND
+      registerImages(editor),                          // selection, keys, captions, files
+      registerLinkPaste(editor),
+      registerMarkdownPaste(editor, rules),
+    );
+  },
+});
+
+export const herouiEditorExtension = defineExtension({
+  name: '@heroui-editor/core',
+  namespace: 'heroui-editor',
+  dependencies: [baseEditorExtension],
+  nodes: nodesOf(extendedBlocks),   // callouts, columns, quotes, embeds, equations …
+  register: (editor) =>
+    mergeRegister(...keysOf(extendedBlocks).map((register) => register(editor))),
+});
+```
+
+`register` 只运行一次，在编辑器创建之后、放进初始内容之前。它返回的函数会在编辑器销毁时做清理。
+
+## 每个扩展提供什么 \{#what-each-extension-buys}
+
+| 扩展 | 注册的节点 | 行为 |
+| --- | --- | --- |
+| `RichTextExtension` | `HeadingNode`、`QuoteNode`、`ParagraphNode` | Enter/Backspace 处理、标题输入规则 |
+| `HistoryExtension` | — | 撤销栈、`CAN_UNDO_COMMAND` / `CAN_REDO_COMMAND` |
+| `ListExtension` | `ListNode`、`ListItemNode` | 列表命令、缩进、Markdown 列表规则 |
+| `codeHighlightExtension` | `CodeNode`、`CodeHighlightNode` | 用三个反引号输入代码块，Prism 语法高亮 |
+| `LinkExtension` | `LinkNode` | 链接属性、`ToggleLink` 命令 |
+| `TableExtension` | `TableNode`、`TableRowNode`、`TableCellNode` | 表格结构、选区与导航 |
+| `ImageNode` | `ImageNode` | 图片块，带替代文本、宽度、对齐、链接和图注 |
+| `HorizontalRuleNode` | `HorizontalRuleNode` | 分隔线；命令由 `registerHorizontalRule` 注册 |
+
+清单仍是 Lexical 的 `ListItemNode`，前面的勾选框用 HeroUI 的 `Checkbox` 画出来。读屏软件只会读到一个复选框，键盘、触摸、撤销和只读都照常。
+
+## Markdown 输入规则 \{#markdown-input-rules}
+
+规则都在 `markdownTransformers` 里，包括清单、分隔线、表格、图片、媒体链接和公式。直接导入，不用自己拼：
+
+```ts
+import { markdownTransformers } from 'heroui-editor';
+```
+
+`## ` 会变成标题，`- ` 变成无序列表，`1. ` 变成有序列表，`> ` 变成引用，反引号里的文字变成行内代码。导入、导出和存不下的格式见 [Markdown](/docs/markdown)。
+
+## 自己搭编辑器 \{#compose-your-own-editor}
+
+只想改工具栏，就复制一份[组件源码](/docs/source-registry)，传入 `toolbar={<FormatToolbar />}`。像下面这样从头搭，还要安装版本一致的 `lexical` 和 `@lexical/react`；context 和命令尽量从 `heroui-editor/runtime` 导入。
+
+<Preview example="custom-composition" />
+
+`Editor` 固定使用 `herouiEditorExtension`。它的 `extensions` 属性放[自己的块](/docs/your-own-block)和[自己的命令](/docs/your-own-commands)，不是 Lexical 扩展。要加自己的 Lexical 节点，传 `nodes` 数组，写在组件外面，不要每次渲染都新建；插件放进 `children`。想换布局，就用导出的扩展加 `LexicalExtensionComposer`，完整示例见[工具栏](/docs/toolbar)。
+
+自己搭编辑器时，把 `ChecklistCheckboxLayer` 放进包着 `ContentEditable` 的 `relative` 容器里，清单就会用 HeroUI 的 `Checkbox`。不放也能用：勾选框改由 CSS 画，点击、空格、触摸和只读都一样。
+
+```tsx
+import { ContentEditable } from '@lexical/react/LexicalContentEditable';
+import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
+import { ChecklistCheckboxLayer, herouiEditorExtension } from 'heroui-editor';
+
+export function CustomEditor() {
+  return (
+    <LexicalExtensionComposer extension={herouiEditorExtension} contentEditable={null}>
+      <div className="relative">
+        <ContentEditable aria-label="Document" className="min-h-48 p-4 outline-none" />
+        <ChecklistCheckboxLayer />
+      </div>
+    </LexicalExtensionComposer>
+  );
+}
+```
+
+<Preview example="bare-composition" />
+
+上面的示例没有放 `ChecklistCheckboxLayer`，所以看到的是 CSS 画的勾选框。
+
+想加自己的行为或主题，就写一个依赖它的扩展：
+
+```ts
+import { herouiEditorExtension } from 'heroui-editor';
+import { defineExtension } from 'lexical';
+
+export const applicationEditorExtension = defineExtension({
+  name: 'application/editor',
+  dependencies: [herouiEditorExtension],
+});
+```
+
+把这个扩展传给 `LexicalExtensionComposer`。占位文字、监听变化和只读这几样，`Editor` 会替你处理，自己搭时要自己写。
+
+## 添加新块 \{#adding-a-block}
+
+用 `defineBlock` 写一个文件就行，见[自己的块](/docs/your-own-block)。
+
+自己写的 Lexical 节点类仍然能用：放进 `nodes`，再加一个能插入它的按钮或菜单项。要导入、导出 Markdown，再加一条转换规则。
+
+## 命令，而不是属性 \{#commands-not-props}
+
+工具栏不直接改文档，而是发出 Lexical 命令，所以按钮和快捷键的效果完全一样：
+
+```ts
+editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold');
+editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined);
+```
+
+转换块不是命令，要在 `editor.update()` 里调用 `$setBlocksType`，把选中的块换掉：
+
+```ts
+editor.update(() => {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection)) return;
+  $setBlocksType(selection, () => $createHeadingNode('h2'));
+});
+```
+
+## 读取状态 \{#reading-state-back}
+
+工具栏按钮是不是按下，由 `useSelectionState` 告诉它。文档或选区一变，这个 hook 就给出当前的格式：
+
+```ts
+const { selection, canUndo, canRedo } = useSelectionState();
+```
+
+这个 hook 要在编辑器里面用，你自己的控件也能读到它的状态，详见[命令与辅助函数](/docs/commands)。
