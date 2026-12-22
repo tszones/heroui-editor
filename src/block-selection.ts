@@ -1,3 +1,4 @@
+import { $createListItemNode, $isListItemNode } from '@lexical/list';
 import {
   $createNodeSelection,
   $getSelection,
@@ -5,11 +6,12 @@ import {
   createCommand,
   type LexicalCommand,
   type LexicalEditor,
+  type LexicalNode,
   type NodeKey,
   type NodeSelection,
 } from 'lexical';
 import { $blockRange } from './block-range.ts';
-import { $blocksByKey, type BlockNode } from './block-tree.ts';
+import { $blocksByKey, $nestingItems, type BlockNode } from './block-tree.ts';
 
 // Lexical exports this class as a type only.
 const LexicalNodeSelection = $createNodeSelection().constructor as new (
@@ -34,6 +36,18 @@ export class BlockSelection extends LexicalNodeSelection {
 
   override clone(): BlockSelection {
     return new BlockSelection(new Set(this._nodes), this.anchor, this.head);
+  }
+
+  /** Below the last block. Lexical fails there when that is a list entry. */
+  override insertNodes(nodes: LexicalNode[]): void {
+    const last = $blocksByKey(this._nodes).at(-1);
+    if (!$isListItemNode(last)) {
+      super.insertNodes(nodes);
+      return;
+    }
+    const entry = $createListItemNode();
+    ($nestingItems(last).at(-1) ?? last).insertAfter(entry, false);
+    entry.select().insertNodes(nodes);
   }
 }
 

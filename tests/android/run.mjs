@@ -26,6 +26,13 @@ const { port } = new URL(base);
 await t.phone.adb('reverse', `tcp:${port}`, `tcp:${port}`);
 const wanted = options.scene.split(',');
 const results = [];
+const device = await t.phone.describe();
+/** After every test: a phone can go away in the middle. */
+const save = () =>
+  writeFileSync(
+    join(out, 'results.json'),
+    JSON.stringify({ device, results }, null, 2)
+  );
 let spoken = '';
 for (const scene of scenes)
   for (const test of scene.tests) {
@@ -38,6 +45,7 @@ for (const scene of scenes)
         title: test.title,
         reason: `no ${keyboard} keyboard`,
       });
+      save();
       say(`FAIL ${name} the phone has no ${keyboard} keyboard`);
       continue;
     }
@@ -56,14 +64,10 @@ for (const scene of scenes)
     if (reason) await t.phone.shot(`${file}.png`);
     await stop?.(`${file}.mp4`);
     results.push({ name, title: test.title, reason });
+    save();
     const time = ((Date.now() - started) / 1000).toFixed(1);
     say(`${reason ? 'FAIL' : 'ok  '} ${name} ${time}s ${reason}`);
   }
-const device = await t.phone.describe();
-writeFileSync(
-  join(out, 'results.json'),
-  JSON.stringify({ device, results }, null, 2)
-);
 const failed = results.filter(({ reason }) => reason).length;
 say(`${device}: ${results.length - failed} passed, ${failed} failed`);
 t.phone.close();

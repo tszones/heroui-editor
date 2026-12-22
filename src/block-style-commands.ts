@@ -1,6 +1,7 @@
 import { $isCodeNode, type CodeNode } from '@lexical/code';
 import {
   $getNodeByKey,
+  $getSelection,
   HISTORY_PUSH_TAG,
   type LexicalEditor,
   type LexicalNode,
@@ -8,10 +9,16 @@ import {
   SKIP_DOM_SELECTION_TAG,
   SKIP_SCROLL_INTO_VIEW_TAG,
 } from 'lexical';
+import {
+  $isBlockSelection,
+  $selectBlocks,
+  $selectedBlocks,
+} from './block-selection.ts';
 import type { BlockOption, CodeGroupStyle } from './block-style-model.ts';
 import { $styledBlockOf } from './block-style-node.ts';
 import { offeredStyles } from './block-style-registry.ts';
 import { $readBlockLook, $writeBlockLook } from './block-style-state.ts';
+import { $blocksByKey, type BlockNode } from './block-tree.ts';
 import {
   $addCodePart,
   $codeHost,
@@ -46,12 +53,24 @@ function changeBlock(
   );
 }
 
+/** A selected block stays selected when another one takes its place. */
+function $keepSelected(from: LexicalNode, to: BlockNode): void {
+  const selection = $getSelection();
+  if (!($isBlockSelection(selection) && selection.has(from.getKey()))) return;
+  const swap = (block: BlockNode) => (block.is(from) ? to : block);
+  const [anchor] = $blocksByKey([selection.anchor]);
+  const [head] = $blocksByKey([selection.head]);
+  $selectBlocks($selectedBlocks().map(swap), swap(anchor), swap(head));
+}
+
 /** Puts a lone code block in a group, or fills a group that is too short. */
 function $useGroup(host: LexicalNode, { size = 1 }: CodeGroupStyle) {
   let group = host;
   if (!$isCodeGroupNode(group)) {
     if (!$isCodeNode(host)) return host;
-    group = $createCodeGroupNode();
+    const created = $createCodeGroupNode();
+    $keepSelected(host, created);
+    group = created;
     $writeBlockLook(group, { ...$readBlockLook(host), caption: '' });
     $writeBlockLook(host, { style: '', options: {} });
     host.insertBefore(group);
@@ -74,6 +93,7 @@ function $leaveGroup(host: LexicalNode): LexicalNode {
   if (!only || rest.length) return host;
   const { style, options } = $readBlockLook(host);
   $writeBlockLook(only, { style, options });
+  $keepSelected(host, only);
   host.insertBefore(only);
   host.remove();
   return only;

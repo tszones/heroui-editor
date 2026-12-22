@@ -25,13 +25,15 @@ export function umamiConfig(
 
 /**
  * Renders the Umami tracking script only in production builds where both
- * public Vite values are configured.
+ * public Vite values are configured. Prerendered pages leave it out: it would
+ * run before `startVisits` and send the parameters of the address, count
+ * automated browsers and miss `?stats=off`.
  */
 export function UmamiAnalytics({
   scriptUrl = import.meta.env.VITE_UMAMI_SCRIPT,
   websiteId = import.meta.env.VITE_UMAMI_WEBSITE_ID,
   production = import.meta.env.PROD,
-  visitor = typeof window === 'undefined' || isVisitor(),
+  visitor = typeof window !== 'undefined' && isVisitor(),
 }: UmamiAnalyticsProps) {
   const config = umamiConfig(scriptUrl, websiteId, production && visitor);
   if (!config) return null;

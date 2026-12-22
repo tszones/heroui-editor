@@ -169,7 +169,7 @@ export class EditorPhone {
       await this.tapElement('#plain');
       await this.keyboardUp();
       // English on one keyboard, a Chinese word on the other.
-      await this.type('we ');
+      await this.type('wo ');
       await wait(400);
       const chinese = /\p{Script=Han}/u.test(await this.page(plain));
       if (chinese === (language === 'chinese')) return true;
@@ -201,14 +201,14 @@ export class EditorPhone {
   }
 
   /** A busy phone still shows keys after they were pressed: wait them out. */
-  async typed() {
+  async typed(quietFor = 1000) {
     const read = () =>
       window.scene.markdown() + document.querySelector('#plain')?.value;
     let last = await this.page(read);
-    for (let quiet = 0; quiet < 4; ) {
+    for (let quiet = 0; quiet < quietFor; ) {
       await wait(250);
       const now = await this.page(read);
-      quiet = now === last ? quiet + 1 : 0;
+      quiet = now === last ? quiet + 250 : 0;
       last = now;
     }
   }

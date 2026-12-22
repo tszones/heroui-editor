@@ -29,6 +29,7 @@ export function EditorBlockTypeMenu({ className }: { className?: string }) {
       <Button
         size="sm"
         variant="ghost"
+        data-editor-block-type=""
         aria-label={`${commands.blockType}: ${label}`}
         className={cn('h-8 gap-1.5 rounded-md px-2 pe-1.5', className)}
         isDisabled={isDisabled}

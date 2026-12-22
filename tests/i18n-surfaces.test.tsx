@@ -24,6 +24,14 @@ function idsFor(query: string, localized = zhMessages) {
 }
 
 describe('slash menu localization', () => {
+  test('letters that a pinyin keyboard keeps apart still find a block', () => {
+    const found = filterSlashItems('q u o', slashItems).map(({ id }) => id);
+    expect(found).toEqual(
+      filterSlashItems('quo', slashItems).map(({ id }) => id)
+    );
+    expect(found).toContain('quote');
+  });
+
   test('Chinese labels stay searchable in Chinese and English', () => {
     const items = localizeSlashItems(slashItems, zhMessages);
     expect(items.find((item) => item.id === 'table')?.label).toBe('表格');

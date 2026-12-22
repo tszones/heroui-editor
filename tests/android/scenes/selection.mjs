@@ -80,6 +80,45 @@ export const selection = {
       },
     },
     {
+      id: 'comment',
+      title: '选中一个词写评论，按钮不用横滑就看得见，发出后评论还在',
+      async run(t) {
+        await t.open({
+          markdown: 'Plan the week today.\n\nCall the printer.',
+          panel: 'comments',
+          props: { comments: true },
+        });
+        await t.longPress('week', 2);
+        const button = await t.box(`${toolbar} button[aria-label="Comment"]`);
+        const width = await t.page(() => innerWidth);
+        ok(
+          button.right <= width,
+          `the comment button ends at ${button.right} of ${width}`
+        );
+        await t.tapElement(`${toolbar} button[aria-label="Comment"]`);
+        // Chrome puts a row of its own above the keys: do not measure again.
+        await t.still();
+        await t.type('looks good');
+        await wait(600);
+        const post = await t.page((toolbar) => {
+          const post = [...document.querySelectorAll(`${toolbar} button`)].find(
+            (button) => button.textContent.trim() === 'Post'
+          );
+          const { left, top, width, height } = post.getBoundingClientRect();
+          return [left + width / 2, top + height / 2];
+        }, toolbar);
+        await t.phone.tapPage(...post);
+        await wait(900);
+        const page = await t.page(() => document.body.innerText);
+        ok(/looks good/i.test(page), 'the comment is not in the list');
+        same(
+          (await t.screenText())[0],
+          'Plan the week today.',
+          'text on the screen'
+        );
+      },
+    },
+    {
       id: 'double-tap',
       title: '双击选中一个词，点粗体',
       async run(t) {

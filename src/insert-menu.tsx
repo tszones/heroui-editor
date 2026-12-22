@@ -103,15 +103,20 @@ export function useInsertMenu(editor: LexicalEditor) {
         ),
     [editor, emoji, embeds, equations, writing, ruby, feedback, dictation]
   );
+  // Read once: the document can change while the dialog is open, and the saved
+  // selection then points at text that is gone.
+  const selectedText = useMemo(
+    () =>
+      session?.action === 'ruby'
+        ? editor.read(() => session.selection?.getTextContent())
+        : undefined,
+    [editor, session]
+  );
   const close = () => setSession(null);
   const dialog = session && (
     <InsertDialog
       action={session.action}
-      selectedText={
-        session.action === 'ruby'
-          ? editor.read(() => session.selection?.getTextContent())
-          : undefined
-      }
+      selectedText={selectedText}
       close={close}
       insert={(value, inline) => {
         insertValue(editor, session, value, inline);

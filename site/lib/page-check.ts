@@ -68,6 +68,20 @@ function dataProblems(html: string): string[] {
 }
 
 /**
+ * Statistics and the like start from our own code. In the page itself they run
+ * first, before the address is cleaned and before `?stats=off` is read.
+ */
+function scriptProblems(html: string): string[] {
+  return [...html.matchAll(/<(?:script|link)\s[^>]*>/g)].flatMap(([tag]) => {
+    const address = attribute(tag, 'src') ?? attribute(tag, 'href') ?? '';
+    const foreign = /^(?:https?:)?\/\//.test(address);
+    const script =
+      tag.startsWith('<script') || attribute(tag, 'as') === 'script';
+    return foreign && script ? [`loads ${address} before our own code`] : [];
+  });
+}
+
+/**
  * What search engines and link previews need from every page. `hasFile` tells
  * whether a site path such as `/share/docs-en.png` exists in the build.
  */
@@ -97,7 +111,11 @@ export function pageProblems(
     if (!page.html.includes(`<html lang="${page.locale}"`))
       problems.push('wrong page language');
     if (!/<h1[\s>]/.test(page.html)) problems.push('no main heading');
-    problems.push(...linkProblems(head, page), ...dataProblems(page.html));
+    problems.push(
+      ...linkProblems(head, page),
+      ...dataProblems(page.html),
+      ...scriptProblems(page.html)
+    );
     return problems.map((problem) => `${url}: ${problem}`);
   });
 }

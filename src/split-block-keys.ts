@@ -1,5 +1,4 @@
 import {
-  $createParagraphNode,
   $getSelection,
   $isRangeSelection,
   $isTextNode,
@@ -19,8 +18,9 @@ import {
   $isSplitLaneNode,
   $splitLanes,
   SplitBlockNode,
-  SplitLaneNode,
+  type SplitLaneNode,
 } from './split-block.ts';
+import { registerLaneLines } from './split-lane-lines.ts';
 
 function $laneAt(node: LexicalNode | null): SplitLaneNode | null {
   for (
@@ -117,12 +117,7 @@ export function registerSplitBlock(editor: LexicalEditor): () => void {
     }
   });
 
-  const ensureParagraph = editor.registerNodeTransform(
-    SplitLaneNode,
-    (lane) => {
-      if (lane.getChildrenSize() === 0) lane.append($createParagraphNode());
-    }
-  );
+  const lines = registerLaneLines(editor);
 
   const tab = editor.registerCommand(
     KEY_TAB_COMMAND,
@@ -165,7 +160,7 @@ export function registerSplitBlock(editor: LexicalEditor): () => void {
   return () => {
     sectionCaret();
     ensureLanes();
-    ensureParagraph();
+    lines();
     tab();
     backspace();
     deleteForward();

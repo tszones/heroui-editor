@@ -207,6 +207,14 @@ describe('Markdown quotes that hold blocks', () => {
       expect(result.after).toBe(result.before);
     });
 
+  test('keeps a divider in a table cell, and a dash cell as text', () => {
+    const source = '| a | <br>--- |\n| --- | --- |\n| --- | x<br>---<br>y |';
+    const read = convert.read(source);
+    expect(read.match(/hr/g)).toHaveLength(2);
+    expect(read).toContain('---');
+    expect(convert.markdown(source)).toContain('x<br>---<br>y');
+  });
+
   test('leaves quoted lines of text as they were', () => {
     expect(convert.read('> a\n> b')).toBe('quote: a⏎b');
     expect(convert.read('> \\- a')).toBe('quote: - a');

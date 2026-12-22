@@ -99,3 +99,17 @@
     display: none;
   }
 }
+
+/* Room for the comment button and the last menu without scrolling: nothing
+ * tells that a row which ends between two buttons goes on. */
+@media (pointer: coarse) and (max-width: 30rem),
+  (hover: none) and (max-width: 30rem) {
+  [data-editor-floating-toolbar] [data-editor-block-type]:has(> svg + span) {
+    width: auto;
+    min-width: 2.75rem;
+
+    > svg + span {
+      display: none;
+    }
+  }
+}

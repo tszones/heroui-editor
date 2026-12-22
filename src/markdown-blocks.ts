@@ -18,6 +18,8 @@ import {
 } from '@lexical/table';
 import { $parseSerializedNode } from 'lexical';
 import { $isCodeGroupNode, CodeGroupNode } from './code-group-node.ts';
+import { embedTransformer } from './embed.ts';
+import { horizontalRuleTransformer } from './horizontal-rule.ts';
 import { ImageNode } from './image-node.tsx';
 import { imageSource } from './image-source.ts';
 import { codeTransformer } from './markdown-code.ts';
@@ -36,8 +38,10 @@ import { maxColumns, maxRows } from './table-insert.ts';
  * A cell keeps its pictures, formulas and code. Lists and headings stay as written,
  * because other Markdown puts plain `-` and `1.` in cells.
  */
-const cellTransformers = (): Transformer[] => [
+const cellTransformers = (divided: boolean): Transformer[] => [
+  ...(divided ? [horizontalRuleTransformer] : []),
   codeTransformer,
+  embedTransformer,
   imageTransformer,
   displayMath,
   inlineMath,
@@ -108,12 +112,16 @@ export const tableTransformer: MultilineElementTransformer = {
           .filter($isTableCellNode)
           .forEach((cell, j) => {
             const value = rows[i][j];
-            if (value)
-              $convertFromMarkdownString(
-                value.replaceAll('<br>', '\n'),
-                cellTransformers(),
-                cell
-              );
+            if (!value) return;
+            // Other Markdown puts a lone `---` in a cell that has no value.
+            const lines = value.split('<br>');
+            const divided = lines.length > 1;
+            if (divided && !lines[0]) lines.shift();
+            $convertFromMarkdownString(
+              lines.join('\n'),
+              cellTransformers(divided),
+              cell
+            );
           });
       });
     return [true, end];
@@ -126,7 +134,8 @@ export const tableTransformer: MultilineElementTransformer = {
         .replaceAll('|', '\\|')
         // Empty lines in code belong to it.
         .replace(fence, (code) => code.replaceAll('\n', '<br>'))
-        .replace(/\n+/g, '<br>');
+        .replace(/\n+/g, '<br>')
+        .replace(/^---$/, '<br>---');
     // Markdown has no merged cells. The text goes first, and the rest is empty.
     const rows = slotsOf($readGrid(node)).map((line, y) =>
       line.map((cell, x) =>

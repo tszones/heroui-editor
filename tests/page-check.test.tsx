@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { UmamiAnalytics } from '../site/components/umami-analytics.tsx';
 import { type Locale, locales } from '../site/i18n/config.ts';
 import { SiteI18nProvider } from '../site/i18n/provider.tsx';
 import { Seo, type SeoProps } from '../site/i18n/seo.tsx';
@@ -44,6 +45,29 @@ test('a missing title, description, share image or page tags is reported', () =>
   const problems = report({ locale: 'en', path: '/a', html: bare });
   for (const expected of ['og:image', 'canonical', 'structured', 'heading'])
     expect(problems).toContain(expected);
+});
+
+test('the statistics script stays out of a written page', () => {
+  const address = 'https://umami.example.test/script.js';
+  const withScript = (visitor?: boolean) => {
+    const script = renderToStaticMarkup(
+      <UmamiAnalytics
+        production
+        visitor={visitor}
+        scriptUrl={address}
+        websiteId="fixture-website-id"
+      />
+    );
+    const written = page('/a');
+    const html = written.html.replace('</head>', `${script}</head>`);
+    return { ...written, html };
+  };
+  // What the build writes, and what it refuses to write.
+  expect(withScript().html).not.toContain(address);
+  expect(pageProblems([withScript()], () => true)).toEqual([]);
+  expect(pageProblems([withScript(true)], () => true)).toEqual([
+    `/a: loads ${address} before our own code`,
+  ]);
 });
 
 test('two pages cannot share a title or description', () => {

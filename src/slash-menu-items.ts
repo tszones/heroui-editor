@@ -88,11 +88,14 @@ export function filterSlashItems(
 ): SlashItem[] {
   const normalized = searchText(query.trim());
   if (normalized.length === 0) return [...items];
+  // A pinyin keyboard shows the letters in groups until a word is chosen.
+  const letters = normalized.replace(/\s+/gu, '');
   return items.filter((item) => {
     const aliasText = item.aliases?.join(' ') ?? '';
-    return searchText(
+    const haystack = searchText(
       `${item.label} ${item.hint} ${item.id} ${aliasText}`
-    ).includes(normalized);
+    );
+    return haystack.includes(normalized) || haystack.includes(letters);
   });
 }
 

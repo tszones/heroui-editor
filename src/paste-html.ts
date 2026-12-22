@@ -12,7 +12,7 @@ import {
   configExtension,
 } from 'lexical';
 import { $normalizeTables } from './html-tables.ts';
-import { importCallouts } from './paste-callouts.ts';
+import { $importCallouts } from './paste-callouts.ts';
 import { importCode, importMonospace, readCode } from './paste-code.ts';
 import { importColors } from './paste-colors.ts';
 import { importImages } from './paste-images.ts';
@@ -36,7 +36,7 @@ function $importSources(document: Document, html: string, rtf: string): void {
     element.remove();
   if (isOfficeHtml(html)) importOffice(document);
   importYuque(document);
-  importCallouts(document);
+  $importCallouts(document);
   importTypedLists(document);
   importTaskLists(document);
   importCode(document);

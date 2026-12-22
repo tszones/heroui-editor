@@ -20,7 +20,12 @@ function Row({ blockKey, url, provider }: EmbedViewProps) {
   const [isCopied, setCopied] = useState(false);
   const { host, pathname } = new URL(url);
   const copy = async () => {
-    await navigator.clipboard.writeText(url);
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      // Not every page may write to the clipboard. The address stays visible.
+      return;
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };

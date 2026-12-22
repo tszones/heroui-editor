@@ -33,9 +33,14 @@ function Source({ editor, blockKey }: BlockStylePartProps) {
   const [isCopied, setCopied] = useState(false);
   const copy = async () => {
     const quote = readBlockText(editor, blockKey);
-    await navigator.clipboard.writeText(
-      caption ? `${quote}\n— ${caption}` : quote
-    );
+    try {
+      await navigator.clipboard.writeText(
+        caption ? `${quote}\n— ${caption}` : quote
+      );
+    } catch {
+      // Not every page may write to the clipboard. The text can be selected.
+      return;
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };

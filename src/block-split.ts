@@ -21,6 +21,7 @@ import {
 } from 'lexical';
 import { $isTitleLane } from './block-tree.ts';
 import {
+  $createSplitLaneNode,
   $isSplitBlockNode,
   $isSplitLaneNode,
   $splitLanes,
@@ -73,8 +74,13 @@ function $insertAfter(caret: PointCaret<'next'>, nodes: LexicalNode[]): void {
 /** A title is one line, so blocks go below it. A first line can fill it. */
 function $insertBelowTitle(lane: SplitLaneNode, nodes: LexicalNode[]): void {
   const block = lane.getParent();
-  const body = $isSplitBlockNode(block) ? $splitLanes(block)[1] : null;
-  if (!body) return;
+  if (!$isSplitBlockNode(block)) return;
+  let body = $splitLanes(block)[1];
+  // Deleting a selection can take the body with it.
+  if (!body) {
+    body = $createSplitLaneNode('second');
+    block.append(body);
+  }
   const title = lane.getFirstChild();
   const [first, ...others] = nodes;
   const fits =

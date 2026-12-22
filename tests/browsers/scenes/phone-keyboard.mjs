@@ -37,6 +37,26 @@ export const phoneKeyboard = {
       },
     },
     {
+      id: 'slash-pinyin',
+      title: '拼音键盘把字母隔开（q u o），斜杠菜单还在',
+      only,
+      async run(t) {
+        await t.open();
+        await t.clickStart();
+        await t.type('/');
+        const ime = await t.ime();
+        for (const letters of ['q', 'q u', 'q u o']) await ime.update(letters);
+        await t.settle();
+        await t.page.getByRole('option', { name: /^Quote/ }).tap();
+        await t.settle();
+        const next = await t.ime();
+        await next.update('wo men');
+        await next.commit('我们');
+        await t.settle();
+        same(await t.markdown(), '> 我们', 'document');
+      },
+    },
+    {
       id: 'mention',
       title: '打 @ 加名字，点一项插入',
       only,

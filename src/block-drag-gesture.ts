@@ -1,7 +1,8 @@
 import { $getRoot, type LexicalEditor, type NodeKey } from 'lexical';
 import { type AutoScroll, createAutoScroll } from './auto-scroll.ts';
-import { type Box, contentOffset } from './block-boxes.ts';
+import { contentOffset } from './block-boxes.ts';
 import { readDraggedBlocks } from './block-drop.ts';
+import { mirror, mirrorBox } from './block-mirror.ts';
 import { $measureBlocks, type MeasuredBlock } from './block-snapshot.ts';
 import { type DropPlace, type DropSpot, findDropSpot } from './block-spot.ts';
 import { supportsBlock } from './block-support.ts';
@@ -34,23 +35,6 @@ export interface BlockDragEvents {
   /** Without a place the blocks stay where they were. */
   onEnd: (keys: NodeKey[], place: DropPlace | null) => void;
 }
-
-const mirrorBox = (box: Box): Box => ({
-  ...box,
-  left: -box.right,
-  right: -box.left,
-});
-
-const mirror = (block: MeasuredBlock): MeasuredBlock => ({
-  ...block,
-  box: mirrorBox(block.box),
-  inner: block.inner.map(mirror),
-  lanes: block.lanes.map((lane) => ({
-    ...lane,
-    box: mirrorBox(lane.box),
-    blocks: lane.blocks.map(mirror),
-  })),
-});
 
 const startOf = (blocks: MeasuredBlock[], key: NodeKey): number | undefined => {
   for (const block of blocks) {
@@ -192,7 +176,9 @@ export function trackBlockDrag(
   };
   const begin = () => {
     const keys = events.keys();
-    if (keys.length === 0 || !editor.isEditable()) return finish(null);
+    // Right after a drop the handle can still belong to a block that is gone.
+    const isGone = readDraggedBlocks(editor, keys).keys.size === 0;
+    if (isGone || !editor.isEditable()) return finish(null);
     const finder = createFinder(editor, container, keys, start);
     const unbind = editor.registerUpdateListener(
       ({ dirtyElements, dirtyLeaves }) => {

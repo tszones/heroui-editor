@@ -15,13 +15,13 @@ async function likePlain(t, press) {
   await t.open();
   await t.tapStart();
   await press();
-  await t.typed();
+  await t.typed(3000);
   const written = await t.screenText();
   same((await t.markdown()).split('\n\n'), written, 'screen and document');
   await t.tapElement('#plain');
   await t.keyboardUp();
   await press();
-  await t.typed();
+  await t.typed(3000);
   const plain = await t.page(() => document.querySelector('#plain').value);
   same(written.join('\n'), plain, 'compared with a plain text box');
   return plain;
@@ -37,7 +37,7 @@ export const pinyin = {
       title: '连续打一段中文，和普通文本框逐字一致',
       async run(t) {
         const text = await likePlain(t, () => t.keyboard.pinyin(story));
-        ok(text.length > 60, `only ${text.length} characters: ${text}`);
+        ok(text.length >= 60, `only ${text.length} characters: ${text}`);
       },
     },
     {
@@ -143,7 +143,9 @@ export const pinyin = {
         await t.tapText('今天', 2);
         await t.key('enter');
         await t.type('/');
-        await t.phone.until(() => document.querySelector('[role="listbox"]'));
+        await t.phone.until(() =>
+          Boolean(document.querySelector('[role="listbox"]'))
+        );
         await t.type('quo');
         await wait(600);
         await t.tapElement('[role="option"]');

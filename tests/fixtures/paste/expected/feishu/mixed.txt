@@ -8,4 +8,5 @@ table
   | 小林 | {b|完成} |
 quote: 按计划推进。⏎按周同步。
 hr
-quote: 提示：{mark|先备份}。
+callout
+  p: 提示：{mark|先备份}。
