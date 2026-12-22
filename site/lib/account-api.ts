@@ -18,6 +18,8 @@ export type Purchase = {
   version: string;
   terms: string;
   cents: number;
+  /** What the buyer paid. Null while unpaid. */
+  paidCents?: number | null;
   currency: string;
   status: string;
   createdAt: string;

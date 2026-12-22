@@ -205,7 +205,7 @@ test('purchase loading regions render centered spinners without copy', () => {
   const list = renderLocale(
     'zh-CN',
     '/zh-CN/purchases',
-    <PurchaseList userId="user-1" />
+    <PurchaseList userId="user-1" email="reader@example.test" />
   );
   expect(list).toContain('data-slot="spinner"');
   expect(list).toContain('正在加载购买记录…');

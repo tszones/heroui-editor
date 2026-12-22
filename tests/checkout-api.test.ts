@@ -19,7 +19,6 @@ test('disabled checkout returns the disabled outcome for 503 checkout_disabled',
   const outcome = await startCheckout({
     locale: 'en',
     returnPath: '/pricing',
-    attempt: 'attempt-fixed',
     fetcher: fetcherFor(
       Response.json(
         { error: 'Checkout is not enabled', code: 'checkout_disabled' },
@@ -35,8 +34,9 @@ test('disabled checkout returns the disabled outcome for 503 checkout_disabled',
   expect(new Headers(record.init?.headers).get('content-type')).toBe(
     'application/json'
   );
+  // The server takes the language and the way back from it.
   expect(JSON.parse(String(record.init?.body))).toEqual({
-    attempt: 'attempt-fixed',
+    returnPath: '/pricing',
   });
 });
 
@@ -59,7 +59,6 @@ test('other server failures and network errors return a generic error', async ()
       await startCheckout({
         locale: 'en',
         returnPath: '/pricing',
-        attempt: 'a',
         fetcher: fetcherFor(response),
       })
     ).toEqual({ kind: 'error' });
@@ -71,7 +70,6 @@ test('anonymous checkout redirects to localized login with the current path', as
     await startCheckout({
       locale: 'en',
       returnPath: '/pricing',
-      attempt: 'a',
       fetcher: fetcherFor(
         Response.json({ error: 'Unauthorized' }, { status: 401 })
       ),
@@ -81,7 +79,6 @@ test('anonymous checkout redirects to localized login with the current path', as
     await startCheckout({
       locale: 'zh-CN',
       returnPath: '/zh-CN/pricing',
-      attempt: 'a',
       fetcher: fetcherFor(
         Response.json({ error: 'Unauthorized' }, { status: 401 })
       ),
@@ -96,7 +93,6 @@ test('success returns the Stripe URL and existing orders redirect to purchases',
   const redirect = await startCheckout({
     locale: 'en',
     returnPath: '/pricing',
-    attempt: 'a',
     fetcher: fetcherFor(
       Response.json({ orderId: 'order', url: 'https://checkout.stripe.test/s' })
     ),
@@ -105,37 +101,22 @@ test('success returns the Stripe URL and existing orders redirect to purchases',
     kind: 'redirect',
     url: 'https://checkout.stripe.test/s',
   });
-  for (const [locale, expected] of [
-    ['en', '/purchases'],
-    ['zh-CN', '/zh-CN/purchases'],
+  for (const [locale, code, expected] of [
+    ['en', undefined, '/purchases'],
+    ['en', 'order_paused', '/purchases'],
+    ['en', 'order_owned', '/purchases?notice=owned'],
+    ['zh-CN', 'order_confirming', '/zh-CN/purchases?notice=confirming'],
   ] as const) {
     expect(
       await startCheckout({
         locale,
         returnPath: '/pricing',
-        attempt: 'a',
         fetcher: fetcherFor(
-          Response.json({ error: 'Existing order' }, { status: 409 })
+          Response.json({ error: 'Existing order', code }, { status: 409 })
         ),
       })
     ).toEqual({ kind: 'redirect', url: expected });
   }
-});
-
-test('attempt defaults to a random UUID', async () => {
-  const record: { url?: string; init?: RequestInit } = {};
-  await startCheckout({
-    locale: 'en',
-    returnPath: '/pricing',
-    fetcher: fetcherFor(
-      Response.json({ error: 'Existing order' }, { status: 409 }),
-      record
-    ),
-  });
-  const body = JSON.parse(String(record.init?.body)) as { attempt: string };
-  expect(body.attempt).toMatch(
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
-  );
 });
 
 test('an unconfirmed address is confirmed first and comes back to the purchase', async () => {

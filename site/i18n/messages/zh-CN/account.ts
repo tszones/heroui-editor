@@ -20,7 +20,7 @@ export const account = {
     sessionExpired: '请重新登录以查看购买记录。',
     purchasesLoadFailed: '无法加载购买记录，请重试。',
     downloadUnavailable: '该订单暂不提供下载。',
-    downloadFailed: '无法完成下载。',
+    downloadFailed: '下载没有完成，请重试。',
   },
   auth: {
     nameLabel: '姓名',
@@ -109,13 +109,18 @@ export const account = {
   },
   purchasesPage: {
     seoTitle: '购买记录 | HeroUI Editor',
-    seoDescription: '查看你的 Blocks Pro 订单和下载内容。',
+    seoDescription: '查看你的订单和下载内容。',
     title: '购买记录',
     ordersFor: '{email}',
     ordersTab: '订单',
     accessTab: 'CLI 与令牌',
-    amount: '订单金额',
-    purchaseDate: '购买日期',
+    amount: '实付',
+    price: '价格',
+    purchaseDate: '日期',
+    orderNumber: '订单号',
+    askRefund: '申请退款',
+    refundSubject: '申请退款，订单',
+    continuePayment: '继续付款',
     loadingAccount: '正在加载账号…',
     loading: '正在加载购买记录…',
     tryAgain: '重试',
@@ -124,7 +129,8 @@ export const account = {
     preparingDownload: '正在准备下载…',
     downloadArchive: '下载压缩包',
     status: {
-      pending: '等待付款',
+      pending: '尚未付款',
+      confirming: '正在确认付款',
       available: '可下载',
       refunded: '已退款',
       disputed: '付款争议中',
@@ -133,20 +139,36 @@ export const account = {
       failed: '付款失败',
     },
     statusNotes: {
-      refunded: '退款后下载权限已撤销。',
+      refunded:
+        '许可已随退款终止，下载也已关闭。已经装好的项目我们不会改动，但按[服务条款](/terms)，你需要停止使用源码并删除副本。',
       disputed: '付款存在争议，下载权限已暂停。',
       review: '审核期间下载权限已暂停。',
-      pending: '订单正在等待付款确认。',
+      pending: '如果刚刚付过款，这一页会自动更新。',
+      failed: '银行没有接受这笔付款，没有买成。',
+    },
+    notices: {
+      paid: {
+        title: '谢谢，{product} 是你的了',
+        body: '收据和安装步骤正在发往 {email}。安装时，在你的应用文件夹里运行：',
+      },
+      owned: {
+        title: '你已经有 {product} 了',
+        body: '这次没有扣款。安装时，在你的应用文件夹里运行：',
+      },
+      confirming: {
+        title: '正在确认付款',
+        body: '一般只要几秒。可以关掉这一页，确认后我们会写信到 {email}。',
+      },
     },
   },
   cliAuth: {
     seoTitle: '授权 CLI | HeroUI Editor',
-    seoDescription: '在浏览器中批准 Blocks Pro CLI 登录。',
+    seoDescription: '在浏览器中批准 HeroUI Editor Pro 的 CLI 登录。',
     title: '授权 CLI',
     body: '输入终端里显示的代码。',
     check: '请核对这个代码和终端里显示的是否一致。',
     grant:
-      '授权后，该终端可以用 {email} 下载 Blocks Pro。如果这次登录不是你发起的，请不要授权。',
+      '授权后，该终端可以用 {email} 下载你购买的内容。如果这次登录不是你发起的，请不要授权。',
     codeLabel: '设备代码',
     codePlaceholder: 'ABCD-EFGH',
     submit: '授权',
@@ -163,7 +185,7 @@ export const account = {
   proAccess: {
     title: 'CLI 访问',
     licensed: '更新期至 {date}。',
-    unlicensed: '没有有效的 Blocks Pro 购买。',
+    unlicensed: '没有有效的购买。',
     steps: [
       '用购买时的账号登录。打开 `login` 输出的链接，或者[输入设备代码](/cli)。',
       '在应用的文件夹里运行 `add`，更新时再运行一次。`install` 下载源码和示例。',

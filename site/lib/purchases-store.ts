@@ -35,6 +35,12 @@ const empty: PurchasesState = {
 let state = empty;
 const listeners = new Set<() => void>();
 
+/** A payment is usually confirmed within seconds. After a minute, mail does it. */
+const checkEveryMs = 2_500;
+const maxChecks = 24;
+let checks = 0;
+let timer: ReturnType<typeof setTimeout> | undefined;
+
 function publish(patch: Partial<PurchasesState>) {
   state = { ...state, ...patch };
   for (const listener of listeners) listener();
@@ -52,6 +58,35 @@ function isCurrentPurchase(ticket: SessionQueryTicket, userId: string) {
   return isSessionQueryCurrent(ticket) && state.userId === userId;
 }
 
+/** Looks again while an order waits for its payment and somebody is watching. */
+function watchPending(userId: string) {
+  clearTimeout(timer);
+  const pending = state.items.some(({ status }) => status === 'pending');
+  if (!pending || !listeners.size || checks >= maxChecks) return;
+  timer = setTimeout(() => void lookAgain(userId), checkEveryMs);
+}
+
+async function lookAgain(userId: string) {
+  if (state.userId !== userId || state.status !== 'ready') return;
+  checks += 1;
+  const ticket = beginSessionQuery('purchases');
+  try {
+    const items = await fetchPurchases();
+    if (isCurrentPurchase(ticket, userId)) publish({ items });
+  } catch {
+    // The list on the page is still right. The next look may work.
+  }
+  if (isSessionQueryCurrent(ticket)) watchPending(userId);
+}
+
+/** Back from the payment page in another tab. */
+function onFocus() {
+  if (!state.userId || !state.items.some((item) => item.status === 'pending'))
+    return;
+  checks = 0;
+  void lookAgain(state.userId);
+}
+
 async function load(userId: string) {
   const ticket = beginSessionQuery('purchases');
   publish({
@@ -65,6 +100,8 @@ async function load(userId: string) {
     const items = await fetchPurchases();
     if (!isCurrentPurchase(ticket, userId)) return;
     publish({ status: 'ready', items });
+    checks = 0;
+    watchPending(userId);
   } catch (error) {
     if (!isCurrentPurchase(ticket, userId)) return;
     publish({
@@ -102,9 +139,14 @@ export function retryPurchases(userId: string) {
 
 export function subscribePurchases(listener: () => void, userId: string) {
   listeners.add(listener);
+  if (listeners.size === 1) globalThis.addEventListener?.('focus', onFocus);
   if (state.userId !== userId || state.status === 'idle') void load(userId);
+  else watchPending(userId);
   return () => {
     listeners.delete(listener);
+    if (listeners.size) return;
+    globalThis.removeEventListener?.('focus', onFocus);
+    clearTimeout(timer);
   };
 }
 

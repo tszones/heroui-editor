@@ -8,8 +8,8 @@ export type CheckoutOutcome =
 
 type CheckoutOptions = {
   locale: Locale;
+  /** The page with the button. Leaving the payment page leads back to it. */
   returnPath: string;
-  attempt?: string;
   fetcher?: typeof fetch;
 };
 
@@ -24,7 +24,7 @@ export async function startCheckout(
       method: 'POST',
       credentials: 'include',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ attempt: options.attempt ?? crypto.randomUUID() }),
+      body: JSON.stringify({ returnPath: options.returnPath }),
     });
   } catch {
     return { kind: 'error' };
@@ -57,11 +57,18 @@ export async function startCheckout(
       ? detour('/confirm-email')
       : { kind: 'error' };
   }
-  if (response.status === 409)
+  if (response.status === 409) {
+    const { code } = (await response.json().catch(() => ({}))) as {
+      code?: unknown;
+    };
+    const notice = code === 'order_owned' || code === 'order_confirming';
     return {
       kind: 'redirect',
-      url: localizePath(options.locale, '/purchases'),
+      url:
+        localizePath(options.locale, '/purchases') +
+        (notice ? `?notice=${code.slice('order_'.length)}` : ''),
     };
+  }
   if (response.ok) {
     try {
       const body = (await response.json()) as { url?: unknown };

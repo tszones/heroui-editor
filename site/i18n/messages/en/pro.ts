@@ -30,8 +30,8 @@ export const pro = {
       {
         id: 'columns',
         name: 'Columns',
-        title: 'Drag a block into a column',
-        body: 'Text, pictures and tables move by their handle, into columns, toggles and quotes.',
+        title: 'Drag a block beside another',
+        body: 'They become columns, up to five side by side. A column you empty goes away by itself.',
       },
       {
         id: 'theme',

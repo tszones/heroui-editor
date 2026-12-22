@@ -95,6 +95,13 @@ test('search finds an action by its English name in any language', () => {
   ]);
 });
 
+test('a search lists each part of the menu once', () => {
+  const found = searchBlockMenu(open('cells', 4).menu, 'i');
+  const headings = found.map(({ label }) => label);
+  expect(headings).toContain('Row');
+  expect(new Set(headings).size).toBe(headings.length);
+});
+
 test('alignment, background and width run on all selected cells', () => {
   const { editor } = open('cells', 4);
   const keys = cellKeys(editor);

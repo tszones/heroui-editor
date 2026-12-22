@@ -22,7 +22,7 @@ export const account = {
     sessionExpired: 'Sign in again to view purchases.',
     purchasesLoadFailed: 'Could not load purchases. Try again.',
     downloadUnavailable: 'Download is not available for this order.',
-    downloadFailed: 'Download could not be completed.',
+    downloadFailed: 'Download could not be completed. Try again.',
   },
   auth: {
     nameLabel: 'Name',
@@ -111,13 +111,18 @@ export const account = {
   },
   purchasesPage: {
     seoTitle: 'Purchases | HeroUI Editor',
-    seoDescription: 'View your Blocks Pro orders and downloads.',
+    seoDescription: 'View your orders and downloads.',
     title: 'Purchases',
     ordersFor: '{email}',
     ordersTab: 'Orders',
     accessTab: 'CLI & tokens',
-    amount: 'Amount',
-    purchaseDate: 'Purchase date',
+    amount: 'Paid',
+    price: 'Price',
+    purchaseDate: 'Date',
+    orderNumber: 'Order number',
+    askRefund: 'Ask for a refund',
+    refundSubject: 'Refund for order',
+    continuePayment: 'Continue to payment',
     loadingAccount: 'Loading account…',
     loading: 'Loading purchases…',
     tryAgain: 'Try again',
@@ -126,7 +131,8 @@ export const account = {
     preparingDownload: 'Preparing download…',
     downloadArchive: 'Download archive',
     status: {
-      pending: 'Pending payment',
+      pending: 'Not paid yet',
+      confirming: 'Confirming payment',
       available: 'Ready to download',
       refunded: 'Refunded',
       disputed: 'Payment disputed',
@@ -135,20 +141,36 @@ export const account = {
       failed: 'Payment failed',
     },
     statusNotes: {
-      refunded: 'Download access is revoked after a refund.',
+      refunded:
+        'The license ended with the refund, and downloads are off. Projects where it is already installed are not changed by us. Under the [terms](/terms), you stop using the source and delete your copies.',
       disputed: 'Download access is paused while the payment is disputed.',
       review: 'Download access is paused during review.',
-      pending: 'Your order is waiting for payment confirmation.',
+      pending: 'If you have just paid, this page updates by itself.',
+      failed: 'The bank did not accept the payment. Nothing was bought.',
+    },
+    notices: {
+      paid: {
+        title: 'Thank you. {product} is yours.',
+        body: 'The receipt and the install steps are on their way to {email}. To install, run these in your app’s folder:',
+      },
+      owned: {
+        title: 'You already have {product}',
+        body: 'You were not charged again. To install it, run these in your app’s folder:',
+      },
+      confirming: {
+        title: 'Your payment is being confirmed',
+        body: 'It usually takes a few seconds. You can close this page. We write to {email} when it is done.',
+      },
     },
   },
   cliAuth: {
     seoTitle: 'Authorize CLI | HeroUI Editor',
-    seoDescription: 'Approve a Blocks Pro CLI login from this browser.',
+    seoDescription: 'Approve a HeroUI Editor Pro CLI login from this browser.',
     title: 'Authorize CLI',
     body: 'Enter the code from your terminal.',
     check: 'Check that this code matches the one in your terminal.',
     grant:
-      'This lets the terminal download Blocks Pro as {email}. If you did not start this login, do not authorize it.',
+      'This lets the terminal download your purchases as {email}. If you did not start this login, do not authorize it.',
     codeLabel: 'Device code',
     codePlaceholder: 'ABCD-EFGH',
     submit: 'Authorize',
@@ -165,7 +187,7 @@ export const account = {
   proAccess: {
     title: 'CLI access',
     licensed: 'Updates through {date}.',
-    unlicensed: 'No active Blocks Pro purchase.',
+    unlicensed: 'No active purchase.',
     steps: [
       'Sign in with the account that bought it. Open the link `login` prints, or [enter the device code](/cli).',
       'Run `add` in your app’s folder, and again for updates. `install` downloads the source and an example.',

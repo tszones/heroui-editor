@@ -18,12 +18,20 @@ export function searchBlockMenu(
   const own = entries.filter(
     (entry): entry is BlockAction => !isActionMenu(entry)
   );
-  const nested = entries.filter(isActionMenu).flatMap(({ label, sections }) =>
-    sections.map((section) => ({
-      label: section.label ?? label,
-      actions: section.actions.filter(matches),
-    }))
-  );
+  const nested = entries.filter(isActionMenu).flatMap(({ label, sections }) => [
+    // Lines inside a submenu say nothing here, and would repeat its name.
+    {
+      label,
+      actions: sections.flatMap((section) =>
+        section.label ? [] : section.actions.filter(matches)
+      ),
+    },
+    ...sections.flatMap((section) =>
+      section.label
+        ? { label: section.label, actions: section.actions.filter(matches) }
+        : []
+    ),
+  ]);
   return [{ actions: own.filter(matches) }, ...nested].filter(
     ({ actions }) => actions.length > 0
   );

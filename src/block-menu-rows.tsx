@@ -70,7 +70,7 @@ export function actionSections(sections: BlockActionSection[], label: string) {
     const active = actions.filter(({ isActive }) => isActive);
     const single = actions.some(({ isActive }) => isActive !== undefined);
     return (
-      <Fragment key={heading ?? actions[0]?.id}>
+      <Fragment key={actions[0]?.id}>
         {index > 0 ? <Separator className="my-1" /> : null}
         <Menu.Section
           aria-label={heading ? undefined : label}

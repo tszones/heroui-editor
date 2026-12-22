@@ -1,9 +1,10 @@
 import { Button, Tabs } from '@heroui/react';
 import { useCallback, useSyncExternalStore } from 'react';
-import { Redirect } from 'wouter';
+import { Redirect, useSearch } from 'wouter';
 import { ConfirmEmailNotice } from '../components/confirm-email.tsx';
 import { LoadingIcon } from '../components/loading-icon.tsx';
 import { ProAccessSection } from '../components/pro-access.tsx';
+import { noticeFor, PurchaseNotice } from '../components/purchase-notice.tsx';
 import { OrderCard } from '../components/purchase-order-card.tsx';
 import { TabListContainer } from '../components/tab-list-container.tsx';
 import { formatMessage, useI18n } from '../i18n/provider.tsx';
@@ -23,8 +24,15 @@ import {
 
 export { OrderCard } from '../components/purchase-order-card.tsx';
 
-export function PurchaseList({ userId }: { userId: string }) {
+export function PurchaseList({
+  userId,
+  email,
+}: {
+  userId: string;
+  email: string;
+}) {
   const { t } = useI18n();
+  const search = useSearch();
   const copy = t.account.purchasesPage;
   const subscribe = useCallback(
     (listener: () => void) => subscribePurchases(listener, userId),
@@ -62,6 +70,7 @@ export function PurchaseList({ userId }: { userId: string }) {
         </Button>
       </div>
     );
+  const notice = noticeFor(search, snapshot.items);
   if (!snapshot.items.length)
     return (
       <div className="rounded-2xl border border-separator bg-surface p-6">
@@ -70,6 +79,7 @@ export function PurchaseList({ userId }: { userId: string }) {
     );
   return (
     <div className="space-y-3">
+      <PurchaseNotice orders={snapshot.items} email={email} />
       {snapshot.downloadError ? (
         <p
           role="alert"
@@ -84,6 +94,7 @@ export function PurchaseList({ userId }: { userId: string }) {
             key={order.orderId}
             order={order}
             busy={snapshot.busyOrderId === order.orderId}
+            confirming={notice?.kind === 'confirming' && notice.order === order}
             onDownload={(orderId) => void downloadOrder(orderId)}
           />
         ))}
@@ -95,6 +106,7 @@ export function PurchaseList({ userId }: { userId: string }) {
 export function PurchasesPage() {
   const { t } = useI18n();
   const copy = t.account.purchasesPage;
+  const search = useSearch();
   const auth = useSyncExternalStore(
     subscribeAuth,
     getAuthSnapshot,
@@ -106,7 +118,11 @@ export function PurchasesPage() {
         <LoadingIcon size="md" label={copy.loadingAccount} />
       </div>
     );
-  if (!auth.user) return <Redirect to="/login?next=%2Fpurchases" />;
+  if (!auth.user) {
+    // What the buyer came back with is still true after signing in.
+    const next = '/purchases' + (search ? '?' + search : '');
+    return <Redirect to={`/login?next=${encodeURIComponent(next)}`} />;
+  }
   return (
     <div className="site-container max-w-3xl py-10 sm:py-14">
       <Seo title={copy.seoTitle} description={copy.seoDescription} noindex />
@@ -141,7 +157,7 @@ export function PurchasesPage() {
           shouldForceMount
           className="pt-6 data-[inert=true]:hidden"
         >
-          <PurchaseList userId={auth.user.id} />
+          <PurchaseList userId={auth.user.id} email={auth.user.email} />
         </Tabs.Panel>
         <Tabs.Panel
           id="access"

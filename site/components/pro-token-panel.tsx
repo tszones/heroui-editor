@@ -7,8 +7,7 @@ import { InlineText } from './inline-text.tsx';
 import { LoadingButton } from './loading-button.tsx';
 import { LoadingIcon } from './loading-icon.tsx';
 import { ProTokenList } from './pro-token-list.tsx';
-
-const commands = ['npx heroui-editor-pro login', 'npx heroui-editor-pro add'];
+import { proCommands } from './purchase-notice.tsx';
 
 function formatDate(value: string, locale: string) {
   const date = new Date(value);
@@ -24,7 +23,7 @@ function ProCommands() {
   const { steps } = useI18n().t.account.proAccess;
   return (
     <div className="mt-4 space-y-2">
-      {commands.map((command) => (
+      {proCommands.map((command) => (
         <CommandLine key={command} command={command} />
       ))}
       <ul className="list-disc space-y-1 ps-5 pt-2 text-sm leading-6 text-muted">
