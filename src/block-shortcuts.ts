@@ -6,6 +6,7 @@ import {
 import { applyBlockType } from './block-commands.ts';
 import type { BlockType } from './blocks.ts';
 import { isApplePlatform } from './platform.ts';
+import { type KeyNames, shortcutText } from './shortcut-text.ts';
 
 /** Digit pressed with Command Option, or Control Alt outside macOS. */
 export const blockShortcutDigits: Readonly<Record<BlockType, number>> = {
@@ -18,11 +19,12 @@ export const blockShortcutDigits: Readonly<Record<BlockType, number>> = {
 
 export function blockShortcutLabel(
   type: BlockType,
-  apple: boolean
+  apple: boolean,
+  keys: KeyNames
 ): string | undefined {
   const digit = blockShortcutDigits[type];
   if (digit === undefined) return undefined;
-  return apple ? `⌘⌥${digit}` : `Ctrl+Alt+${digit}`;
+  return shortcutText(apple ? `⌘⌥${digit}` : `Ctrl+Alt+${digit}`, keys);
 }
 
 function blockTypeFor(event: KeyboardEvent): BlockType | undefined {

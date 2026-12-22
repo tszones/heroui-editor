@@ -83,10 +83,7 @@ async function verifyIntroActions(page, shots, errors) {
   assert(href === 'https://example.com', `link applied: ${href}`);
   await page.mouse.wheel(0, 160);
   await page.waitForTimeout(180);
-  assert(
-    (await readGeometry(page)).count === 0,
-    'scrolling dismisses the floating toolbar'
-  );
+  assertPlacement('toolbar follows its text', await readGeometry(page));
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(150);
   await verifyResizeAndProse(page, shots);
@@ -102,9 +99,7 @@ async function verifyResizeAndProse(page, shots) {
   if (resized.count === 1) assertPlacement('intro after-resize', resized);
   await page.setViewportSize({ width: 1296, height: 900 });
   await page.waitForTimeout(150);
-  const prose = page
-    .locator('.docs-prose > p', { hasText: 'Start with a block editor' })
-    .first();
+  const prose = page.locator('.docs-prose > p').first();
   await prose.scrollIntoViewIfNeeded();
   const box = await prose.boundingBox();
   assert(box, 'prose paragraph box');
@@ -225,27 +220,18 @@ async function verifyExamples(browser, baseUrl, shots) {
   const { context, page, errors } = await openPage(
     browser,
     baseUrl,
-    '/examples',
+    '/examples/floating-toolbar',
     { preset: 'glass', mode: 'dark' }
   );
-  await page.locator('[data-example="seeded-editor"]').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(180);
-  await selectInExample(page, 'seeded-editor', TC, 20);
-  const geometry = await readGeometry(page);
-  assertPlacement('examples seeded editor', geometry);
-  assert(
-    geometry.count === 1 && geometry.total > 1,
-    `examples only one visible toolbar among mounted editors ${JSON.stringify({ visible: geometry.count, total: geometry.total })}`
-  );
-  await shot(page, shots, 'after-examples.png', true);
   await page
     .locator('[data-example="floating-toolbar"]')
     .scrollIntoViewIfNeeded();
   await page.waitForTimeout(160);
   await selectInExample(page, 'floating-toolbar', FLOAT_TEXT, 18);
-  const second = await readGeometry(page);
-  assertPlacement('examples second editor', second);
-  assert(second.count === 1, 'examples keeps one visible toolbar');
+  const geometry = await readGeometry(page);
+  assertPlacement('floating toolbar example', geometry);
+  assert(geometry.count === 1, 'the example shows one toolbar');
+  await shot(page, shots, 'after-examples.png', true);
   await page.mouse.click(10, 10);
   await page.waitForTimeout(160);
   const hidden = await page.evaluate((selector) => {

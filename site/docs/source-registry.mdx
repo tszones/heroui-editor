@@ -150,6 +150,68 @@ export function Wiki() {
 To build one from scratch, start from `LinkPanel`, `FindPanel`, `useDocumentOutline` or
 `useComments`, and place it with `EditorPanel`.
 
+## More menus and panels
+
+These [components](/components#mentions) need `heroui-editor` 0.6.0 or later. Put them inside
+`Editor`, one of each kind.
+
+```tsx
+import { Editor, type MentionSearch } from 'heroui-editor';
+import { MentionList } from '@/components/editor/mention-list';
+import { StatusLine } from '@/components/editor/status-line';
+
+const searchPeople: MentionSearch = async (query, signal) => {
+  const response = await fetch(`/api/people?q=${encodeURIComponent(query)}`, {
+    signal,
+  });
+  return response.json();
+};
+
+export function Post() {
+  return (
+    <Editor ariaLabel="Post" className="h-[40rem]">
+      <MentionList search={searchPeople} />
+      <StatusLine
+        save={(document, signal) =>
+          fetch('/api/post', {
+            method: 'PUT',
+            body: JSON.stringify(document),
+            signal,
+          }).then((response) => {
+            if (!response.ok) throw new Error('Not saved');
+          })
+        }
+      />
+    </Editor>
+  );
+}
+```
+
+Mentions are `{ id, name, detail, image, group }` items; the `id` is saved with the text.
+While a mention or emoji menu is there, the built-in one for the same character stays shut.
+Status styles save after a pause in typing. Throw or reject in `save` to show **Try again**.
+Without `save` they write to `localStorage`, so pass your own before you ship.
+
+Color styles belong in a toolbar.
+
+```tsx
+import { Editor, SelectionToolbar } from 'heroui-editor';
+import { ColorPalette } from '@/components/editor/color-palette';
+
+const toolbar = (
+  <SelectionToolbar className="rounded-xl border border-separator bg-overlay p-1 shadow-overlay">
+    <ColorPalette />
+  </SelectionToolbar>
+);
+
+export function Notes() {
+  return <Editor ariaLabel="Notes" floatingToolbar={toolbar} />;
+}
+```
+
+To build one from scratch, start from `MentionMenu`, `EmojiMenu`, `useSaveState`
+or `EmptyDocument`.
+
 ## Block styles
 
 The same page has styles for tables, code blocks, callouts, quotes, lists, dividers,

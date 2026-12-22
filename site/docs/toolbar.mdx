@@ -3,9 +3,10 @@
 `Editor` renders `EditorToolbar` above the document by default. The toolbar contains the
 block selector, table and image controls, eight inline formats, alignment, indentation,
 undo and redo, a link editor, a divider action, and document search.
-Pressed states follow the Lexical selection. The toolbar stays on one row and scrolls
-horizontally; a vertical mouse wheel scrolls the row sideways, and Tab or the left and
-right arrow keys move focus between controls and keep the focused control in view.
+Pressed states follow the Lexical selection. The toolbar stays on one row. When
+the editor is too narrow for it, the controls you need least move into **More tools** at the
+end and come back when there is room. On a touch screen the row swipes instead. Tab or the
+left and right arrow keys move focus between controls.
 The link editor opens below the toolbar. **Insert** restores the saved caret after a dialog
 closes. It offers dates, emoji, equations, readings, polls and reviews. The host can also
 turn on media previews and browser dictation.
@@ -95,7 +96,8 @@ The status bar stays at the end of the frame.
 ### On a phone
 
 When the toolbar scrolls off the screen while you write, it rests above the
-on-screen keyboard until its own place is visible again. Add
+on-screen keyboard until its own place is visible again. With a phone on its side
+only two or three lines are left, so the toolbar stays out of the way. Add
 `interactive-widget=resizes-content` to the viewport tag of your page, so Chrome
 and Firefox on Android make the page shorter instead of covering it and the
 toolbar stays still while the page scrolls:
@@ -135,7 +137,7 @@ Use `useEditorMessages()` inside the toolbar to read the host’s labels.
 
 [Components](/components) has six toolbars to try and copy, from every tool in one row
 to a small bar in the corner. Each is one file built on `DocumentToolbar`, which has the
-behavior and no look: arrow keys, sideways scrolling, the link field and the image dialog.
+behavior and no look: arrow keys, the link field and the image dialog.
 
 ```tsx
 'use client';
@@ -182,6 +184,49 @@ that open beside it. `useDocumentToolbar()` returns `editor`, `isLinkOpen`, `tog
 `openFind()` and, unless the host inserts images itself, `openImage()`.
 `EditorInsertMenu`, `EditorTableMenu`, `EditorOutlineMenu`, `EditorMoreFormatsMenu` and
 `EditorFontMenu` are finished menus to put inside.
+
+### Keep a long toolbar on one row
+
+Put the controls in a `ToolbarRow`. With a mouse, items that do not fit move into a menu at
+the end of the row, lowest `priority` first. On a touch screen the row swipes and its edges
+fade. An item can hold several buttons that should stay together.
+
+```tsx
+import {
+  DocumentToolbar,
+  EditorAlignmentMenu,
+  EditorBlockTypeMenu,
+  EditorToggleButton,
+  ToolbarItem,
+  ToolbarRow,
+  ToolbarSeparator,
+} from 'heroui-editor';
+import { Bold } from 'lucide-react';
+
+export function MyToolbar() {
+  return (
+    <DocumentToolbar>
+      <ToolbarRow className="gap-1 p-1">
+        <ToolbarItem name="block" priority={3}>
+          <EditorBlockTypeMenu />
+        </ToolbarItem>
+        <ToolbarSeparator />
+        <ToolbarItem name="bold" priority={2}>
+          <EditorToggleButton command="bold">
+            <Bold aria-hidden="true" className="size-4" />
+          </EditorToggleButton>
+        </ToolbarItem>
+        <ToolbarItem name="alignment" priority={1}>
+          <EditorAlignmentMenu />
+        </ToolbarItem>
+      </ToolbarRow>
+    </DocumentToolbar>
+  );
+}
+```
+
+Every `name` is used once per row. The menu renders the item again, so keep state that has
+to survive the move outside `ToolbarItem`.
 
 ## Use a custom layout
 

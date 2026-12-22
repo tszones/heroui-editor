@@ -1,11 +1,14 @@
+import bodyFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import { Toast } from '@heroui/react';
-import { lazy, Suspense, useLayoutEffect } from 'react';
+import { type ReactNode, Suspense, useLayoutEffect } from 'react';
 import { I18nProvider } from 'react-aria-components';
+import { preload } from 'react-dom';
 import { Redirect, Route, Router, Switch, useLocation } from 'wouter';
 // The site's locale context must not evaluate the editor barrel before a demo
 // or document needs it. The provider itself only depends on React.
 import { EditorMessagesProvider } from '../src/editor-messages.tsx';
 
+import { DocsBodyBoundary } from './components/docs/loading.tsx';
 import { LoadingIcon } from './components/loading-icon.tsx';
 import { SiteFooter } from './components/site-footer.tsx';
 import { SiteHeader } from './components/site-header.tsx';
@@ -19,110 +22,35 @@ import {
 } from './i18n/config.ts';
 import { editorMessagesFor } from './i18n/editor-messages.ts';
 import { SiteI18nProvider, useI18n } from './i18n/provider.tsx';
+import {
+  AccountPage,
+  AdminPage,
+  BlocksPage,
+  CliPage,
+  ComponentsPage,
+  ConfirmEmailPage,
+  ExamplePage,
+  ExamplesPage,
+  FeedbackPage,
+  ForgotPasswordPage,
+  LoginPage,
+  NotFoundPage,
+  PlaygroundPage,
+  PricingPage,
+  PrivacyPage,
+  ProPage,
+  PurchasesPage,
+  RegisterPage,
+  ResetPasswordPage,
+  TermsPage,
+  ThemesPage,
+} from './lazy-pages.ts';
 import { isAccountPath } from './lib/account-routes.ts';
-import { defaultExampleId } from './lib/example-catalog.ts';
 import { pageMarkdown } from './lib/markdown-routes.ts';
 import { proOffer } from './lib/pro-sale.ts';
 import { applyCustomTheme } from './lib/theme-module.ts';
 import { DocsPage } from './pages/docs.tsx';
 import { LandingPage } from './pages/landing.tsx';
-
-const TermsPage = lazy(() =>
-  import('./pages/legal.tsx').then((module) => ({ default: module.TermsPage }))
-);
-const PrivacyPage = lazy(() =>
-  import('./pages/legal.tsx').then((module) => ({
-    default: module.PrivacyPage,
-  }))
-);
-const FeedbackPage = lazy(() =>
-  import('./pages/feedback.tsx').then((module) => ({
-    default: module.FeedbackPage,
-  }))
-);
-const BlocksPage = lazy(() =>
-  import('./pages/blocks.tsx').then((module) => ({
-    default: module.BlocksPage,
-  }))
-);
-const ComponentsPage = lazy(() =>
-  import('./pages/components.tsx').then((module) => ({
-    default: module.ComponentsPage,
-  }))
-);
-const ExamplePage = lazy(() =>
-  import('./pages/examples.tsx').then((module) => ({
-    default: module.ExamplePage,
-  }))
-);
-const PlaygroundPage = lazy(() =>
-  import('./pages/playground.tsx').then((module) => ({
-    default: module.PlaygroundPage,
-  }))
-);
-const NotFoundPage = lazy(() =>
-  import('./pages/not-found.tsx').then((module) => ({
-    default: module.NotFoundPage,
-  }))
-);
-const PricingPage = lazy(() =>
-  import('./pages/pricing.tsx').then((module) => ({
-    default: module.PricingPage,
-  }))
-);
-const ProPage = lazy(() =>
-  import('./pages/pro.tsx').then((module) => ({ default: module.ProPage }))
-);
-const LoginPage = lazy(() =>
-  import('./pages/login.tsx').then((module) => ({
-    default: module.LoginPage,
-  }))
-);
-const RegisterPage = lazy(() =>
-  import('./pages/register.tsx').then((module) => ({
-    default: module.RegisterPage,
-  }))
-);
-const ForgotPasswordPage = lazy(() =>
-  import('./pages/forgot-password.tsx').then((module) => ({
-    default: module.ForgotPasswordPage,
-  }))
-);
-const ResetPasswordPage = lazy(() =>
-  import('./pages/reset-password.tsx').then((module) => ({
-    default: module.ResetPasswordPage,
-  }))
-);
-const ConfirmEmailPage = lazy(() =>
-  import('./pages/confirm-email.tsx').then((module) => ({
-    default: module.ConfirmEmailPage,
-  }))
-);
-const AccountPage = lazy(() =>
-  import('./pages/account.tsx').then((module) => ({
-    default: module.AccountPage,
-  }))
-);
-const PurchasesPage = lazy(() =>
-  import('./pages/purchases.tsx').then((module) => ({
-    default: module.PurchasesPage,
-  }))
-);
-const CliPage = lazy(() =>
-  import('./pages/cli.tsx').then((module) => ({
-    default: module.CliPage,
-  }))
-);
-const AdminPage = lazy(() =>
-  import('./pages/admin.tsx').then((module) => ({
-    default: module.AdminPage,
-  }))
-);
-const ThemesPage = lazy(() =>
-  import('./pages/themes.tsx').then((module) => ({
-    default: module.ThemesPage,
-  }))
-);
 
 // A visitor opening a preview from the bottom of Pricing should see its title.
 function startPage(main: HTMLElement | null) {
@@ -139,13 +67,23 @@ export function RouteLoading() {
   );
 }
 
+/** Keeps the header and footer when a page cannot be fetched. */
+function RouteContent({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
+  return (
+    <DocsBodyBoundary copy={t.docsLoading} className="site-container">
+      <Suspense fallback={<RouteLoading />}>{children}</Suspense>
+    </DocsBodyBoundary>
+  );
+}
+
 /** One full screen from the start keeps the footer still. */
 function ThemesRoute() {
   return (
     <div className="min-h-[calc(100svh-4rem)]">
-      <Suspense fallback={<RouteLoading />}>
+      <RouteContent>
         <ThemesPage />
-      </Suspense>
+      </RouteContent>
     </div>
   );
 }
@@ -153,6 +91,10 @@ function ThemesRoute() {
 function AppShell() {
   const [location] = useLocation();
   const markdown = pageMarkdown(location);
+  // Lines would wrap differently if the font arrived after the text. The home
+  // page has its own display font.
+  if (location !== '/')
+    preload(bodyFont, { as: 'font', type: 'font/woff2', crossOrigin: '' });
   const isAccount = isAccountPath(location);
   // Custom themes stop at account pages and come back after them.
   useLayoutEffect(() => applyCustomTheme(), [isAccount]);
@@ -173,7 +115,7 @@ function AppShell() {
         ref={isDocs ? undefined : startPage}
         className="flex-1"
       >
-        <Suspense fallback={<RouteLoading />}>
+        <RouteContent>
           <Switch>
             <Route path="/" component={LandingPage} />
             <Route path="/blocks/:slug?">
@@ -201,9 +143,7 @@ function AppShell() {
             <Route path="/purchases" component={PurchasesPage} />
             <Route path="/cli" component={CliPage} />
             <Route path="/admin" component={AdminPage} />
-            <Route path="/examples">
-              <Redirect to={`/examples/${defaultExampleId}`} replace />
-            </Route>
+            <Route path="/examples" component={ExamplesPage} />
             <Route path="/examples/:slug">
               {(params) => <ExamplePage slug={params.slug} />}
             </Route>
@@ -220,7 +160,7 @@ function AppShell() {
             </Route>
             <Route component={NotFoundPage} />
           </Switch>
-        </Suspense>
+        </RouteContent>
       </main>
       {isDocs ? null : <SiteFooter />}
     </div>

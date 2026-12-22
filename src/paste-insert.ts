@@ -1,19 +1,18 @@
 import { $insertGeneratedNodes } from '@lexical/clipboard';
 import { $isListItemNode, $isListNode } from '@lexical/list';
 import {
-  $caretFromPoint,
   $findMatchingParent,
-  $insertNodeToNearestRootAtCaret,
   $isDecoratorNode,
   $isElementNode,
   $isParagraphNode,
   $isRangeSelection,
-  $isRootOrShadowRoot,
   type BaseSelection,
+  COMMAND_PRIORITY_EDITOR,
   type LexicalEditor,
   type LexicalNode,
   SELECTION_INSERT_CLIPBOARD_NODES_COMMAND,
 } from 'lexical';
+import { $insertBlocks } from './block-split.ts';
 
 export const $isBlock = (node: LexicalNode) =>
   ($isElementNode(node) || $isDecoratorNode(node)) && !node.isInline();
@@ -27,21 +26,28 @@ function $continuesText(anchor: LexicalNode, nodes: LexicalNode[]): boolean {
   );
 }
 
-const $isListPart = (node: LexicalNode | null) =>
-  $isListItemNode(node) || $isListNode(node);
-
 /**
- * Pasted blocks take the place of the empty line at the caret. Lexical can do
- * this while it inserts, but it then loses its place when that line was the
- * only one in a list, a column or a callout.
+ * Blocks copied in this editor skip the import above. In a list entry Lexical
+ * would put them beside the text of that entry, where only text can be.
  */
-function $removeEmptyLine(line: LexicalNode): void {
-  let node: LexicalNode | null = line;
-  while ($isElementNode(node) && node.isEmpty()) {
-    const parent: LexicalNode | null = node.getParent();
-    node.remove(true);
-    node = $isListPart(parent) ? parent : null;
-  }
+export function registerBlockPaste(editor: LexicalEditor): () => void {
+  return editor.registerCommand(
+    SELECTION_INSERT_CLIPBOARD_NODES_COMMAND,
+    ({ nodes, selection }) => {
+      if (!($isRangeSelection(selection) && nodes.every($isBlock)))
+        return false;
+      const line = selection.anchor.getNode();
+      if (
+        !$findMatchingParent(line, $isListItemNode) ||
+        $continuesText(line, nodes)
+      )
+        return false;
+      if (!selection.isCollapsed()) selection.removeText();
+      $insertBlocks(nodes, selection);
+      return true;
+    },
+    COMMAND_PRIORITY_EDITOR
+  );
 }
 
 /** Inserts parsed content at the selection in the pasted order. */
@@ -69,13 +75,5 @@ export function $insertPastedNodes(
   // A normal range insertion merges the first heading or code block into the
   // surrounding paragraph. Split once and keep structured blocks intact.
   if (!selection.isCollapsed()) selection.removeText();
-  const line = selection.anchor.getNode();
-  const caret = $insertNodeToNearestRootAtCaret(
-    nodes[0],
-    $caretFromPoint(selection.anchor, 'next'),
-    { $shouldSplit: () => false }
-  );
-  caret.splice(0, nodes.slice(1));
-  if (!$isRootOrShadowRoot(line)) $removeEmptyLine(line);
-  nodes.at(-1)?.selectEnd();
+  $insertBlocks(nodes, selection);
 }

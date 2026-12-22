@@ -55,7 +55,9 @@ function ActionRow({ action }: { action: BlockAction }) {
         <Check className="size-4 shrink-0 text-accent" />
       ) : action.shortcut ? (
         <Description className="shrink-0 text-xs text-muted max-sm:hidden">
-          <kbd className="font-sans">{action.shortcut}</kbd>
+          <kbd dir="ltr" className="font-sans">
+            {action.shortcut}
+          </kbd>
         </Description>
       ) : null}
     </Menu.Item>
@@ -64,15 +66,15 @@ function ActionRow({ action }: { action: BlockAction }) {
 
 /** Sections of rows. A row that is on is announced as the chosen one. */
 export function actionSections(sections: BlockActionSection[], label: string) {
-  return sections.map(({ label: heading, actions }, index) => {
+  return sections.map(({ label: heading, actions, isToggles }, index) => {
     const active = actions.filter(({ isActive }) => isActive);
     const single = actions.some(({ isActive }) => isActive !== undefined);
     return (
-      <Fragment key={heading ?? 'actions'}>
+      <Fragment key={heading ?? actions[0]?.id}>
         {index > 0 ? <Separator className="my-1" /> : null}
         <Menu.Section
           aria-label={heading ? undefined : label}
-          selectionMode={single ? 'single' : 'none'}
+          selectionMode={isToggles ? 'multiple' : single ? 'single' : 'none'}
           selectedKeys={active.map(({ id }) => id)}
         >
           {heading ? (
@@ -104,6 +106,18 @@ export function MenuRow({ entry }: { entry: BlockActionMenu }) {
   );
 }
 
+/** Rows that are on or off by themselves, such as a header row. */
+function togglesOf(entries: BlockMenuEntry[]) {
+  const actions = entries.filter(
+    (entry): entry is BlockAction => !isActionMenu(entry)
+  );
+  if (!actions.some(({ isActive }) => isActive !== undefined)) return {};
+  return {
+    selectionMode: 'multiple' as const,
+    selectedKeys: actions.flatMap(({ id, isActive }) => (isActive ? [id] : [])),
+  };
+}
+
 /** The first level of the menu. `openRow` shows a row that has more actions. */
 export function entryGroups(
   menu: BlockMenuEntry[][],
@@ -113,7 +127,7 @@ export function entryGroups(
   return menu.map((entries, index) => (
     <Fragment key={entries[0].id}>
       {index > 0 ? <Separator className="my-1" /> : null}
-      <Menu.Section aria-label={label}>
+      <Menu.Section aria-label={label} {...togglesOf(entries)}>
         {entries.map((entry) =>
           isActionMenu(entry) ? (
             <Fragment key={entry.id}>{openRow(entry)}</Fragment>

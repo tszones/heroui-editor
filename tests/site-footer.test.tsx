@@ -21,6 +21,8 @@ test('footer keeps every public link and groups them without new claims', () => 
   expect(html).toContain('MIT editor code. Apache-2.0 docs adaptations.');
   expect(html).toContain('>Product<');
   expect(html).toContain('>Resources<');
+  expect(html).toContain('href="/components"');
+  expect(html).toContain('href="/pricing"');
   expect(html).toContain('href="/examples"');
   expect(html).toContain('href="/playground"');
   expect(html).not.toContain('/blocks');

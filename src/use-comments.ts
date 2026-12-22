@@ -15,6 +15,7 @@ import {
   setActiveComment,
   subscribeActiveComment,
 } from './comment-ui.ts';
+import { useEditorMessages } from './editor-messages.tsx';
 import { OverlayContext } from './overlay-scope.tsx';
 
 export interface CommentActions {
@@ -66,11 +67,8 @@ function subscribeActive(editor: LexicalEditor, notify: () => void) {
   };
 }
 
-function actionsFor(
-  editor: LexicalEditor,
-  author: string | undefined
-): CommentActions {
-  const by = author?.trim() || 'You';
+function actionsFor(editor: LexicalEditor, author: string): CommentActions {
+  const by = author.trim() || 'You';
   return {
     select: (id) => {
       if (!focusCommentThread(editor, id)) setActiveComment(editor, id);
@@ -113,10 +111,11 @@ export function useComments(options?: {
 }): CommentsState {
   const context = useContext(LexicalComposerContext);
   const scope = useContext(OverlayContext);
+  const { comments } = useEditorMessages();
   const editor = options?.editor ?? context?.[0];
   if (!editor)
     throw new Error('useComments needs an editor or a place inside Editor.');
-  const author = options?.author ?? scope.commentAuthor;
+  const author = options?.author ?? scope.commentAuthor ?? comments.you;
   const threads = useSyncExternalStore(
     useCallback((notify) => subscribeThreads(editor, notify), [editor]),
     () => readCommentItems(editor),

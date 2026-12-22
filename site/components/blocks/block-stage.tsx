@@ -1,6 +1,7 @@
 import type { LocalizedBlockEntry } from '../../i18n/localized-catalog.ts';
 import { useI18n } from '../../i18n/provider.tsx';
 import { installCommand } from '../../lib/registry-catalog.ts';
+import { PUBLIC_SITE_ORIGIN } from '../../lib/site-origin.ts';
 import { CommandLine } from '../command-line.tsx';
 import { ExamplePreview } from '../docs/example-preview.tsx';
 import { Preview } from '../docs/preview.tsx';
@@ -29,7 +30,7 @@ export function BlockStage({ entry }: { entry: LocalizedBlockEntry }) {
         <CommandLine
           command={installCommand(
             entry.id as Parameters<typeof installCommand>[0],
-            window.location.origin
+            PUBLIC_SITE_ORIGIN
           )}
         />
       </div>

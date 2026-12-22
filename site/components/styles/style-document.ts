@@ -27,8 +27,8 @@ function $blockFor(line: string): ElementNode {
   return $createHeadingNode(marks === '##' ? 'h2' : 'h3').append(text(title));
 }
 
-/** Slash menus start from an open `/` on the last line. */
-export function $seedStage(document: StageDocument, slash: boolean) {
+/** Menus start from an open `/`, or the `tail` of the text, at the end. */
+export function $seedStage(document: StageDocument, open?: string) {
   const { heading, body, checks } = document;
   const blocks: ElementNode[] = [];
   if (heading) blocks.push($createHeadingNode('h1').append(text(heading)));
@@ -41,7 +41,9 @@ export function $seedStage(document: StageDocument, slash: boolean) {
         )
       )
     );
-  if (slash) blocks.push($createParagraphNode().append($createTextNode('/')));
+  const tail = open && (document.tail ?? open);
+  if (tail) blocks.push($createParagraphNode().append($createTextNode(tail)));
+  if (blocks.length === 0) blocks.push($createParagraphNode());
   $getRoot()
     .clear()
     .append(...blocks);

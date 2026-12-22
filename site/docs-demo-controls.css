@@ -15,6 +15,7 @@
     display: flex;
     align-items: center;
     gap: calc(var(--spacing) * 1);
+    color: var(--muted);
   }
   .docs-example-controls-toggle {
     min-width: 0;
@@ -25,9 +26,6 @@
   .docs-example-controls-toggle[aria-expanded="true"] {
     background: var(--docs-control);
     color: var(--docs-fg);
-  }
-  .docs-example-stage[data-has-controls] .docs-example-demo {
-    padding-top: calc(var(--spacing) * 12);
   }
   .docs-example-panel {
     display: flex;

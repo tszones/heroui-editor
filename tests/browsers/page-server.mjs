@@ -1,19 +1,18 @@
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { createReadStream, existsSync, mkdtempSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { extname, join, resolve, sep } from 'node:path';
+import { extname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build } from 'vite';
+import { promisify } from 'node:util';
 
-/** Builds the test page, unless `ready` is a folder that already has it. */
-export async function buildPage(ready) {
-  if (ready) return resolve(ready);
-  const outDir = join(tmpdir(), 'heroui-editor-browsers');
-  const configFile = fileURLToPath(
-    new URL('./vite.config.ts', import.meta.url)
-  );
-  await build({ configFile, logLevel: 'error', build: { outDir } });
-  return outDir;
+const builder = fileURLToPath(new URL('./build-page.mjs', import.meta.url));
+
+/** Builds the test page into a new folder, so two runs never share one. */
+export async function buildPage() {
+  const folder = mkdtempSync(join(tmpdir(), 'heroui-editor-browsers-'));
+  await promisify(execFile)(process.execPath, [builder, folder]);
+  return folder;
 }
 
 const types = {

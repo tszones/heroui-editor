@@ -63,7 +63,18 @@ export const componentDocuments: typeof en = {
         { on: '四张长椅', text: '我上周数的是五张。', author: '艾达' },
       ],
     },
+    mention: {
+      body: ['港口的照片都放进共享文件夹了。'],
+      tail: '谢谢整理，@',
+    },
+    emoji: {
+      body: ['第一班渡船准点开走了。'],
+      tail: '码头见 :',
+    },
+    color: { body: ['集市七点开门，[带点零钱]，早点来。'] },
+    empty: { body: [] },
   },
+  placeholder: '写点什么…',
   samples: [
     {
       heading: '会议纪要',

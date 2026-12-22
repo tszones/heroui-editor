@@ -17,7 +17,9 @@ import {
   appOnlyRoutes,
   browserRoutes,
   discoveryLinks,
+  htmlRoutes,
   pageMarkdown,
+  redirectRoutes,
 } from '../site/lib/markdown-routes.ts';
 import { publicExampleIds } from '../site/lib/public-examples.ts';
 
@@ -59,22 +61,32 @@ describe('Static documentation', () => {
     expect(full).not.toContain('sales have not opened');
   });
 
-  test('internal links resolve to static resources or exact browser routes', () => {
+  test('headings read the same as on the page, without anchor markers', () => {
+    expect(files.get('/zh-CN/docs/blocks.md')).toContain('\n## 表格\n');
+    for (const [path, source] of files)
+      if (path.startsWith('/zh-CN/docs/'))
+        expect(source).not.toMatch(/^#+ .*\{#/m);
+    expect(files.get('/llms.txt')).toContain(`(${origin}/themes)`);
+  });
+
+  test('internal links resolve to static resources or written pages', () => {
+    const pages = new Set(
+      locales.flatMap((locale) =>
+        [...htmlRoutes, ...redirectRoutes.keys(), ...appOnlyRoutes].map(
+          (route) => localizePath(locale, route)
+        )
+      )
+    );
     for (const source of files.values()) {
       for (const [, url] of source.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)) {
         const { origin: host, pathname } = new URL(url);
-        // The homepage and Streamable HTTP endpoint are served without SPA redirects.
-        if (
-          host === origin &&
-          !['/', '/mcp'].includes(pathname) &&
-          !files.has(pathname)
-        ) {
-          expect(redirects).toContain(pathname + ' / 200\n');
+        if (host === origin && pathname !== '/mcp' && !files.has(pathname)) {
+          expect(pages).toContain(pathname);
         }
       }
     }
     for (const item of blockCatalog)
-      expect(redirects).toContain(`/blocks/${item.id} / 200\n`);
+      expect(pages).toContain(`/blocks/${item.id}`);
     expect(redirects).not.toContain('*');
     // Old Markdown addresses move on; no Markdown file is rewritten to HTML.
     expect(redirects).not.toMatch(/\.md \S+ 200/);
@@ -84,7 +96,7 @@ describe('Static documentation', () => {
   });
 });
 
-test('localized app-only SPA routes get index fallbacks without Markdown resources', () => {
+test('localized account routes start from the app shell without Markdown resources', () => {
   expect(appOnlyRoutes).toEqual([
     '/login',
     '/register',
@@ -95,8 +107,6 @@ test('localized app-only SPA routes get index fallbacks without Markdown resourc
     '/purchases',
     '/cli',
     '/admin',
-    '/themes',
-    '/feedback',
     '/blocks',
     '/blocks/flashcards',
     '/blocks/workspace',
@@ -106,7 +116,7 @@ test('localized app-only SPA routes get index fallbacks without Markdown resourc
     for (const route of appOnlyRoutes) {
       const path = localizePath(locale, route);
       expect(pageMarkdown(path)).toBeUndefined();
-      expect(redirects).toContain(`${path} / 200\n`);
+      expect(redirects).toContain(`${path} /app 200\n`);
       expect(redirects).toContain(`${path}/ ${path} 301\n`);
       expect(files.has(path + '.md')).toBe(false);
       expect(files.get('/_headers')).not.toContain(`\n${path}\n  Link:`);
@@ -119,7 +129,8 @@ test('localized app-only SPA routes get index fallbacks without Markdown resourc
     '/playground',
     '/zh-CN/playground',
   ]) {
-    expect(redirects).toContain(`${route} / 200\n`);
+    // A rewrite would hide the page's own HTML file.
+    expect(redirects).not.toMatch(new RegExp(`^${route} `, 'm'));
     expect(redirects).toContain(`${route}/ ${route} 301\n`);
   }
 });
@@ -128,7 +139,7 @@ test('every browser route advertises its own static Markdown and the site index'
   for (const route of browserRoutes) {
     const path = pageMarkdown(route) ?? '';
     if (route !== '/')
-      expect(redirects).toContain(route + '/ ' + route + ' 301\n');
+      expect(redirects).toMatch(new RegExp(`^${route}/ /\\S+ 301$`, 'm'));
     expect(files.has(path)).toBe(true);
     expect(files.get('/_headers')).toContain(
       route + '\n  Link: ' + discoveryLinks(route)
@@ -139,22 +150,20 @@ test('every browser route advertises its own static Markdown and the site index'
   expect(pageMarkdown('/blocks/unknown')).toBeUndefined();
 });
 
-test('localized example detail routes get SPA fallbacks and static Markdown', () => {
+test('localized example detail routes have pages and static Markdown', () => {
   for (const locale of locales) {
     for (const entry of exampleCatalog) {
       const route = localizePath(locale, `/examples/${entry.id}`);
       const markdown = localizePath(locale, `/examples/${entry.id}.md`);
       expect(pageMarkdown(route)).toBe(markdown);
       expect(files.has(markdown)).toBe(true);
-      expect(files.get('/_redirects')).toContain(`${route} / 200\n`);
-      expect(files.get('/_redirects')).toContain(`${route}/ ${route} 301\n`);
+      expect(htmlRoutes).toContain(`/examples/${entry.id}`);
+      expect(redirects).toContain(`${route}/ ${route} 301\n`);
       expect(files.has(route + '.md')).toBe(true);
     }
     const index = localizePath(locale, '/examples');
-    expect(files.get('/_redirects')).toContain(`${index} / 200\n`);
-    expect(files.get('/sitemap.xml')).toContain(
-      `${origin}${localizePath(locale, '/examples/basic-editor')}<`
-    );
+    expect(redirects).toContain(`${index}/ ${index} 301\n`);
+    expect(files.get('/sitemap.xml')).toContain(`${origin}${index}<`);
   }
 });
 
@@ -324,7 +333,7 @@ test('llms-full identifies every resource without dropping markdown URLs', () =>
         path !== '/skills/heroui-editor/SKILL.md'
     )
     .map((path) => origin + path);
-  expect(markdownUrls).toHaveLength(146);
+  expect(markdownUrls).toHaveLength(154);
   for (const url of markdownUrls) expect(full).toContain(url);
 
   const guide = `URL: ${origin}/docs/comments.md\nLocale: en\nType: guide\n\n`;

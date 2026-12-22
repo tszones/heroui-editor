@@ -10,6 +10,9 @@ const loaders: Record<string, () => Promise<{ default: string }>> = {
   mouve: () => import('@heroui-pro/react/themes/mouve?inline'),
 };
 
+/** Presets whose stylesheet arrives after the page. */
+export const deferredThemes = Object.keys(loaders);
+
 export function isBundledProTheme(name: string): boolean {
   return Object.hasOwn(loaders, name.trim());
 }

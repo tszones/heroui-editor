@@ -9,7 +9,7 @@ import '/styles.css';
 /**
  * One panel style in an editor of its own.
  * ?panel=find-bar  &height=600 scrolls inside, without it the page scrolls
- * &words=10000 &header &readonly &saved=<json>
+ * &words=10000 &header &readonly &saved=<json> &empty
  */
 const query = new URLSearchParams(location.search);
 const id = query.get('panel') ?? 'find-bar';
@@ -46,7 +46,15 @@ function seed() {
     .append(...blocks);
 }
 
+const inToolbar = (panel) =>
+  React.createElement(
+    api.SelectionToolbar,
+    { className: 'bg-overlay' },
+    React.createElement(panel)
+  );
+
 function Fixture() {
+  const isColor = id.startsWith('color-');
   const height = query.get('height');
   const isFind = id.startsWith('find-');
   return React.createElement(
@@ -71,7 +79,8 @@ function Fixture() {
         commentAuthor: 'Mina',
         readOnly: query.has('readonly'),
         toolbar: !query.has('bare'),
-        seed,
+        seed: query.has('empty') ? undefined : seed,
+        ...(isColor ? { floatingToolbar: inToolbar(Panel) } : {}),
         initialState: sessionStorage.getItem('saved') || undefined,
         className: height ? 'fixture-fixed' : undefined,
         findPanel: isFind ? React.createElement(Panel) : undefined,
@@ -79,7 +88,7 @@ function Fixture() {
           window.fixture = { api, editor };
         },
       },
-      isFind ? null : React.createElement(Panel)
+      isFind || isColor ? null : React.createElement(Panel)
     )
   );
 }

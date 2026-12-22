@@ -47,7 +47,10 @@ export function useSlashMenuRule() {
             ) : null}
             <span className="min-w-0 flex-1 break-words">{item.title}</span>
             {source?.hint ? (
-              <span className="heroui-editor-menu-hint font-mono text-xs text-muted">
+              <span
+                dir="auto"
+                className="heroui-editor-menu-hint font-mono text-xs text-muted"
+              >
                 {source.hint}
               </span>
             ) : null}

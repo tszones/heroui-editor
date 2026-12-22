@@ -16,9 +16,11 @@ export const common = {
       unavailable: '图片上传失败，请重试。',
     },
     pageTitle: '反馈 | HeroUI Editor',
+    metaDescription:
+      '反馈 HeroUI Editor 的问题或功能建议。直接用编辑器书写，可以附上截图。',
     title: '反馈',
-    placeholder: '写下反馈…',
-    submit: '提交',
+    message: '内容',
+    submit: '发送',
     received: '已收到，谢谢。',
     errors: {
       invalidEmail: '请输入有效的邮箱地址。',
@@ -27,8 +29,16 @@ export const common = {
       unavailable: '提交失败，请重试。',
     },
   },
+  shareImage: {
+    home: 'HeroUI Editor 首页：可以直接编辑的标题，下面是同一份文档的多套主题。',
+    components: 'HeroUI Editor 的一款工具栏样式，下面是可以直接试用的文档。',
+    themes: 'HeroUI 主题工作台：左侧是文档，旁边可以调颜色、圆角和字体。',
+    playground: 'HeroUI Editor 的 Playground：文档旁边是每项功能的开关。',
+    docs: 'HeroUI Editor 文档，带目录和可以直接编辑的示例。',
+    examples: '正在运行的 HeroUI Editor 示例，旁边是示例列表。',
+  },
   docsLoading: {
-    error: '文档加载失败。',
+    error: '页面加载失败。',
     reload: '重新加载页面',
   },
   loading: '正在加载…',
@@ -74,6 +84,7 @@ export const common = {
     menuLabel: '选择语言',
     current: '当前语言：{language}',
     switchTo: '切换到 {language}',
+    editorLabel: '编辑器语言',
   },
   theme: {
     designTheme: '设计主题',

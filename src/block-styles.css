@@ -141,3 +141,57 @@ li:not([role="checkbox"]):has(> ul)::before {
     overflow: visible;
   }
 }
+
+/*
+ * Tables with saved widths. A table that fills the page stretches its columns
+ * alike, one that ends with its columns has exactly their widths.
+ */
+.heroui-editor-table > table[data-table-widths] {
+  table-layout: fixed;
+}
+
+.heroui-editor-table > table[data-table-widths] > tr > :is(td, th),
+.heroui-editor-table > table[data-table-widths] > tbody > tr > :is(td, th) {
+  width: auto !important;
+  min-width: 0;
+  max-width: none;
+}
+
+.heroui-editor-table:is(
+    [data-block-options~="fitContent=true"],
+    [data-table-preview="fit"]
+  ):not([data-table-preview="full"]) {
+  width: fit-content;
+}
+
+.heroui-editor-table:is(
+    [data-block-options~="fitContent=true"],
+    [data-table-preview="fit"]
+  ):not([data-table-preview="full"])
+  > table {
+  width: auto;
+}
+
+/* A fixed layout needs a width, and is never narrower than its columns. */
+.heroui-editor-table:is(
+  [data-block-options~="fitContent=true"],
+  [data-table-preview="fit"]
+):not([data-table-preview="full"])
+> table[data-table-widths] {
+  width: 1px;
+}
+
+/* One layout without line breaks, to measure what a column needs. */
+.heroui-editor-table[data-table-preview="content"] > table {
+  width: max-content;
+}
+
+.heroui-editor-table[data-table-preview="content"] > table > colgroup > col {
+  width: auto !important;
+}
+
+.heroui-editor-table[data-table-preview="content"] > table > tr > :is(td, th) {
+  width: auto !important;
+  min-width: 0;
+  max-width: none;
+}

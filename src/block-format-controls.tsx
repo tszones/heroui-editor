@@ -20,14 +20,15 @@ import {
   setBlockAlignment,
 } from './block-format.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { mirrored } from './mirrored-icon.tsx';
 import { useEditorComposer, useEditorSelector } from './use-editor-selector.ts';
 
 const iconClassName = 'size-4';
 
 const alignmentIcons: Record<BlockAlignment, LucideIcon> = {
-  start: AlignLeft,
+  start: mirrored(AlignLeft),
   center: AlignCenter,
-  end: AlignRight,
+  end: mirrored(AlignRight),
   justify: AlignJustify,
 };
 
@@ -158,7 +159,7 @@ export function IndentButtons({
           className="size-8 min-w-8 rounded-md"
           onPress={() => outdentBlock(editor)}
         >
-          <IndentDecrease className={iconClassName} />
+          <IndentDecrease className={`${iconClassName} rtl:-scale-x-100`} />
         </Button>
         <Tooltip.Content>{commands.outdent}</Tooltip.Content>
       </Tooltip>
@@ -171,7 +172,7 @@ export function IndentButtons({
           className="size-8 min-w-8 rounded-md"
           onPress={() => indentBlock(editor)}
         >
-          <IndentIncrease className={iconClassName} />
+          <IndentIncrease className={`${iconClassName} rtl:-scale-x-100`} />
         </Button>
         <Tooltip.Content>{commands.indent}</Tooltip.Content>
       </Tooltip>

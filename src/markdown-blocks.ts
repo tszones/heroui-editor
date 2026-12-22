@@ -20,6 +20,7 @@ import { $parseSerializedNode } from 'lexical';
 import { $isCodeGroupNode, CodeGroupNode } from './code-group-node.ts';
 import { ImageNode } from './image-node.tsx';
 import { imageSource } from './image-source.ts';
+import { codeTransformer } from './markdown-code.ts';
 import { displayMath, inlineMath } from './markdown-equation.ts';
 import { markdownTransformers } from './markdown-transformers.ts';
 import {
@@ -28,19 +29,23 @@ import {
   SplitBlockNode,
   SplitLaneNode,
 } from './split-block.ts';
+import { $readGrid, slotsOf } from './table-grid.ts';
 import { maxColumns, maxRows } from './table-insert.ts';
 
 /**
- * A cell keeps its pictures and formulas. Lists and headings stay as written,
+ * A cell keeps its pictures, formulas and code. Lists and headings stay as written,
  * because other Markdown puts plain `-` and `1.` in cells.
  */
 const cellTransformers = (): Transformer[] => [
+  codeTransformer,
   imageTransformer,
   displayMath,
   inlineMath,
   ...TEXT_FORMAT_TRANSFORMERS,
   ...TEXT_MATCH_TRANSFORMERS,
 ];
+
+const fence = /^(`{3,})[^\n]*\n[\s\S]*?\n\1$/gm;
 
 /** Parse a pipe-delimited line without splitting escaped pipes inside cells. */
 function cells(line: string) {
@@ -115,20 +120,21 @@ export const tableTransformer: MultilineElementTransformer = {
   },
   export(node, traverse, _selection, blocks) {
     if (!$isTableNode(node)) return null;
-    const rows = node
-      .getChildren()
-      .filter($isTableRowNode)
-      .map((row) =>
-        row
-          .getChildren()
-          .filter($isTableCellNode)
-          .map((cell) =>
-            (blocks ? blocks(cell) : traverse(cell))
-              .trim()
-              .replaceAll('|', '\\|')
-              .replace(/\n+/g, '<br>')
-          )
-      );
+    const read = (cell: TableCellNode) =>
+      (blocks ? blocks(cell) : traverse(cell))
+        .trim()
+        .replaceAll('|', '\\|')
+        // Empty lines in code belong to it.
+        .replace(fence, (code) => code.replaceAll('\n', '<br>'))
+        .replace(/\n+/g, '<br>');
+    // Markdown has no merged cells. The text goes first, and the rest is empty.
+    const rows = slotsOf($readGrid(node)).map((line, y) =>
+      line.map((cell, x) =>
+        cell?.node && cell.start[0] === y && cell.start[1] === x
+          ? read(cell.node)
+          : ''
+      )
+    );
     if (!rows.length) return '';
     rows.splice(
       1,

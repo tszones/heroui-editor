@@ -8,10 +8,7 @@ import { LoadingButton } from './loading-button.tsx';
 import { LoadingIcon } from './loading-icon.tsx';
 import { ProTokenList } from './pro-token-list.tsx';
 
-const commands = [
-  'npx heroui-editor-pro login',
-  'npx heroui-editor-pro install',
-];
+const commands = ['npx heroui-editor-pro login', 'npx heroui-editor-pro add'];
 
 function formatDate(value: string, locale: string) {
   const date = new Date(value);

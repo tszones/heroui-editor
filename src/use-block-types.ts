@@ -1,13 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { applyBlockType } from './block-commands.ts';
-import {
-  type BlockSpec,
-  blockSpec,
-  blockSpecs,
-  textBlockSpecs,
-} from './block-registry.ts';
+import { blockSpec, blockSpecs, textBlockSpecs } from './block-registry.ts';
 import { blockShortcutLabel } from './block-shortcuts.ts';
+import type { BlockSpec } from './block-spec.ts';
 import { supportsBlock } from './block-support.ts';
 import type { BlockType } from './blocks.ts';
 import { useEditorMessages } from './editor-messages.tsx';
@@ -65,7 +61,7 @@ export function useBlockTypes(
   include: readonly BlockType[] = defaultBlockTypes
 ): BlockTypes {
   const editor = useEditorComposer();
-  const { blocks, commands } = useEditorMessages();
+  const { blocks, commands, keys } = useEditorMessages();
   const apple = useApplePlatform();
   const block = useEditorSelector((state) => state.selection.block);
   const isMixed = useEditorSelector((state) => state.selection.blockMixed);
@@ -79,7 +75,7 @@ export function useBlockTypes(
       name: spec.label,
       hint: spec.hint,
       icon: spec.icon,
-      shortcut: blockShortcutLabel(spec.id, apple),
+      shortcut: blockShortcutLabel(spec.id, apple, keys),
       group: groups[spec.id] ?? 'text',
       isActive: !isMixed && spec.id === block,
     });
@@ -96,5 +92,5 @@ export function useBlockTypes(
       isDisabled: locked || spec.surface === 'regions',
       apply: (type: BlockType) => applyBlockType(editor, type),
     };
-  }, [apple, block, blocks, commands, editor, include, isMixed, locked]);
+  }, [apple, block, blocks, commands, editor, include, isMixed, keys, locked]);
 }

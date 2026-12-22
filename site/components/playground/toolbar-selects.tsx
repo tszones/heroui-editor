@@ -121,7 +121,6 @@ export function EditorVariantFields({
   const readOnly = config.readOnly;
   return (
     <>
-      <p className="playground-panel-note">{t.playground.variantsHint}</p>
       <ChoiceSelect
         label={t.playground.tableVariant}
         value={config.tableVariant}

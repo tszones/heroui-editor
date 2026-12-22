@@ -12,7 +12,10 @@ import {
   readConfigFromSearch,
   shareUrlFor,
 } from '../../lib/playground-config.ts';
-import { baseSchemaState } from '../../lib/playground-seed.ts';
+import {
+  baseSchemaState,
+  type PlaygroundDocument,
+} from '../../lib/playground-seed.ts';
 
 function initialConfig() {
   if (typeof window === 'undefined') return defaultPlaygroundConfig;
@@ -28,7 +31,7 @@ function syncConfigUrl(next: PlaygroundConfig) {
   );
 }
 
-export function usePlaygroundState() {
+export function usePlaygroundState(document: PlaygroundDocument) {
   const [config, setConfig] = useState<PlaygroundConfig>(initialConfig);
   const [documentState, setDocumentState] =
     useState<SerializedEditorState | null>(null);
@@ -63,19 +66,18 @@ export function usePlaygroundState() {
       edits: [
         {
           type: 'replace',
-          targetText: 'Playground document',
-          text: 'Playground notes',
+          targetText: document.heading,
+          text: document.suggestions.heading,
         },
         {
           type: 'replace',
-          targetText: 'configuration panel',
-          text: 'settings panel',
+          targetText: document.checks[1],
+          text: document.suggestions.check,
         },
         {
           type: 'insertBlock',
-          afterText:
-            'A quote block stays inside the same document and history.',
-          text: 'Review before publishing',
+          afterText: document.quote,
+          text: document.suggestions.block,
           blockType: 'bullet',
         },
       ],

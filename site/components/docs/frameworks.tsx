@@ -8,7 +8,10 @@ export function Framework({ children }: FrameworkProps) {
   return children;
 }
 
-/** One tab per `Framework` block written in the guide. */
+/**
+ * One tab per `Framework` block written in the guide. Closed tabs stay in the
+ * page, where search engines and coding assistants read them.
+ */
 export function Frameworks({ children }: { children: ReactNode }) {
   const t = useMessages();
   const frameworks = Children.toArray(children).filter((child) =>
@@ -34,7 +37,8 @@ export function Frameworks({ children }: { children: ReactNode }) {
         <Tabs.Panel
           key={framework.props.id}
           id={framework.props.id}
-          className="px-0"
+          shouldForceMount
+          className="px-0 data-[inert=true]:hidden"
         >
           {framework}
         </Tabs.Panel>

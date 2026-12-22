@@ -36,6 +36,10 @@ export function formatSelection(editor: LexicalEditor): void {
 | `toggleInlineFormat` | `(editor, format: InlineFormat) => void` | Dispatch `FORMAT_TEXT_COMMAND` |
 | `clearInlineFormatting` | `(editor) => void` | Reset inline styles in a text range or at the caret, keeping links |
 | `insertTable` | `(editor, rows = 3, columns = 3)` | Insert a table with a header row and focus the first cell |
+| `editTable` | `(editor, cell, action: TableAction) => void` | Insert, move, merge, split or delete around a cell, as one undo step |
+| `setCellStyle` | `(editor, cell, { align, verticalAlign, background }) => void` | Align or fill the selected cells |
+| `setTableWidths` | `(editor, cell, { widths, fit }) => void` | Set the column widths; `fit` ends the table with its columns |
+| `getSelectedCell` | `(editor) => NodeKey \| null` | The cell the caret is in |
 | `insertImage` | `(editor, { src, altText })` | Insert an image from a trusted source |
 | `applyTextStyle` | `(editor, patch)` | Set font family, size, color or background on a range |
 | `$getMentionId` | `(textNode)` | Read a mention ID or `null` in an editor read or update |
@@ -70,6 +74,23 @@ import { insertImage, insertTable } from 'heroui-editor';
 const addTable = () => insertTable(editor, 4, 2);
 const addLogo = () => insertImage(editor, { src: '/logo.png', altText: 'Company logo' });
 ```
+
+```ts
+import { editTable, getSelectedCell, setTableWidths, setCellStyle } from 'heroui-editor';
+
+const cell = getSelectedCell(editor);
+if (cell) {
+  editTable(editor, cell, 'merge');
+  setCellStyle(editor, cell, { align: 'center', background: 'var(--surface-secondary)' });
+  setTableWidths(editor, cell, { widths: [120, 240, 160], fit: false });
+}
+```
+
+`editTable` and `setCellStyle` work on the selected cells, or on the given cell when nothing else
+is selected. `TableAction` is `above`, `below`, `left`, `right`, `header`, `headerColumn`,
+`duplicateRow`, `duplicateColumn`, `moveRowUp`, `moveRowDown`, `moveColumnLeft`,
+`moveColumnRight`, `merge`, `split`, `clear`, `deleteRow`, `deleteColumn` or `deleteTable`.
+Widths are pixels, one for each column; `null` lets columns follow their text.
 
 `insertTable` accepts whole numbers from 1 to 100 rows and 1 to 20 columns. Invalid sizes
 throw a `RangeError`. To [seed an image](/docs/editor) inside a Lexical update, use

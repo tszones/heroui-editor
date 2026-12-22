@@ -37,8 +37,53 @@ function isWhite(color: string) {
   );
 }
 
+const highlight = (name: string) =>
+  `color-mix(in oklab, var(--${name}) 36%, transparent)`;
+/** The highlight colors of Tiptap's own templates, as the editor's own. */
+const highlights: Record<string, string> = {
+  yellow: highlight('warning'),
+  green: highlight('success'),
+  blue: highlight('accent'),
+  purple: highlight('accent'),
+  red: highlight('danger'),
+};
+
+/** Text colors of the editor's own menu, which also work on a dark page. */
+const textColors: Record<string, string> = {
+  gray: 'var(--muted)',
+  brown: 'var(--warning-soft-foreground)',
+  red: 'var(--danger-soft-foreground)',
+  orange: 'var(--warning-soft-foreground)',
+  yellow: 'var(--warning-soft-foreground)',
+  green: 'var(--success-soft-foreground)',
+  blue: 'var(--accent)',
+  purple: 'var(--accent)',
+  pink: 'var(--danger-soft-foreground)',
+};
+const markColors: Record<string, string> = {
+  ...highlights,
+  brown: highlights.yellow,
+  orange: highlights.yellow,
+  pink: highlights.red,
+};
+const themeColors = new Set([
+  ...Object.values(textColors),
+  ...Object.values(markColors),
+]);
+
+/** The theme color for a name from the palette of another editor. */
+export const paletteColor = (name: unknown, use: 'text' | 'mark') =>
+  (use === 'text' ? textColors : markColors)[String(name)];
+
+/** A mark without a usable color gets the editor's yellow. */
+export function themeHighlight(value: unknown): string {
+  const name = /^var\(--tt-color-highlight-(\w+)\)$/.exec(String(value))?.[1];
+  return (name ? highlights[name] : safeColor(value)) ?? highlight('warning');
+}
+
 /** A background worth keeping: a real color that is not the page's own. */
 export function shading(value: unknown): string | null {
+  if (themeColors.has(String(value))) return String(value);
   const color = safeColor(value);
   return color && !noColor.test(color) && !isWhite(color) ? color : null;
 }
@@ -73,13 +118,16 @@ export function textStyle(
 ): string {
   const css: string[] = [];
   let background = '';
-  if (look.background) {
+  if (themeColors.has(String(look.background)))
+    css.push('background-color: ' + look.background);
+  else if (look.background) {
     const value = safeColor(look.background);
     if (!value) report.add('color removed', look.background, at);
     else if (isWhite(value)) report.add('color changed', value, at);
     else background = shading(value) ?? '';
   }
-  if (look.color) {
+  if (themeColors.has(String(look.color))) css.push('color: ' + look.color);
+  else if (look.color) {
     const value = safeColor(look.color);
     if (!value) report.add('color removed', look.color, at);
     else if (isBlack(value) && !background)

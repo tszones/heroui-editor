@@ -12,6 +12,7 @@ import {
 } from 'lexical';
 
 import { laneIds } from './region-dom.ts';
+import { registerSectionCaret } from './section-caret.ts';
 import {
   $createSplitLaneNode,
   $isSplitBlockNode,
@@ -159,7 +160,10 @@ export function registerSplitBlock(editor: LexicalEditor): () => void {
     COMMAND_PRIORITY_LOW
   );
 
+  const sectionCaret = registerSectionCaret(editor);
+
   return () => {
+    sectionCaret();
     ensureLanes();
     ensureParagraph();
     tab();

@@ -23,7 +23,7 @@ export function OutlineMenu({ editor }: { editor: LexicalEditor }) {
         className="size-8 min-w-8 rounded-md"
         isDisabled={entries.length === 0}
       >
-        <ListTree className="size-4" />
+        <ListTree className="size-4 rtl:-scale-x-100" />
       </Button>
       <Dropdown.Popover data-editor-overlay="">
         <Dropdown.Menu

@@ -45,3 +45,21 @@ export interface BlockLook {
   indent?: number;
   direction?: 'ltr' | 'rtl' | null;
 }
+
+const alignments = new Set(['left', 'center', 'right', 'justify']);
+
+/** Alignment, indent and direction as the editor saves them. */
+export function blockLook(
+  align: unknown,
+  indent?: unknown,
+  direction?: unknown
+): BlockLook {
+  return {
+    align: alignments.has(String(align)) ? (align as BlockAlign) : '',
+    indent: Math.min(20, Math.max(0, Math.trunc(Number(indent)) || 0)),
+    direction: direction === 'rtl' ? 'rtl' : null,
+  };
+}
+
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);

@@ -29,7 +29,9 @@ export function BlockMenuListPanel() {
           />
           <Icon aria-hidden="true" className="size-4 text-muted" />
           <Label className="font-normal">{label}</Label>
-          <kbd className="ms-auto font-sans text-xs text-muted">{shortcut}</kbd>
+          <kbd dir="ltr" className="ms-auto font-sans text-xs text-muted">
+            {shortcut}
+          </kbd>
         </Dropdown.Item>
       ))}
     </Dropdown.Menu>

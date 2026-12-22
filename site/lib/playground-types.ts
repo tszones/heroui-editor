@@ -12,12 +12,14 @@ import type {
   TableEditorVariant,
 } from 'heroui-editor';
 
+import { editorLanguageIds } from './editor-language-names.ts';
+
 export type PlaygroundTableVariant = TableEditorVariant;
 export type PlaygroundFloatingToolbarVariant = FloatingToolbarEditorVariant;
 export type PlaygroundHeadingVariant = HeadingEditorVariant;
 export type PlaygroundSlashMenuVariant = SlashMenuEditorVariant;
 
-export const editorLocaleOptions = ['inherit', 'en', 'zh-CN', 'ar'] as const;
+export const editorLocaleOptions = ['inherit', ...editorLanguageIds] as const;
 export type PlaygroundEditorLocale = (typeof editorLocaleOptions)[number];
 
 export const imageUploadTargets = ['local', 'hosted'] as const;

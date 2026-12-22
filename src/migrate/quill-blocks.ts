@@ -8,22 +8,16 @@ import {
   textKeys,
 } from './quill-inline.ts';
 import { isBlockEmbed, type Line } from './quill-lines.ts';
-import type {
-  BlockAlign,
-  BlockLook,
-  JsonNode,
-  MigrationContext,
+import {
+  type BlockLook,
+  blockLook,
+  type JsonNode,
+  type MigrationContext,
 } from './types.ts';
-
-const alignments = new Set(['left', 'center', 'right', 'justify']);
 
 function look(line: Line): BlockLook {
   const { align, indent, direction } = line.attributes;
-  return {
-    align: alignments.has(String(align)) ? (align as BlockAlign) : '',
-    indent: Math.min(20, Math.max(0, Math.trunc(Number(indent)) || 0)),
-    direction: direction === 'rtl' ? 'rtl' : null,
-  };
+  return blockLook(align, indent, direction);
 }
 
 const plainText = (line: Line, context: MigrationContext) =>
@@ -55,7 +49,7 @@ function reportLine(line: Line, context: MigrationContext, inTable: boolean) {
 }
 
 /** The parts of a line. An image leaves the line and loses its placement. */
-function readRuns(line: Line, context: MigrationContext) {
+function lineRuns(line: Line, context: MigrationContext) {
   const runs = readParts(line, context);
   if (!line.parts.length) runs.push({ inline: [] });
   const { align, indent, list } = line.attributes;
@@ -138,7 +132,7 @@ export function readQuillBlocks(
       out.push(codeBlock(code.join('\n'), String(language)));
       continue;
     }
-    readRuns(line, context).forEach((run, index) => {
+    lineRuns(line, context).forEach((run, index) => {
       if ('inline' in run && attributes.list && index === 0) {
         entries.push(listEntry(line, run.inline));
         return;

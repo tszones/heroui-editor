@@ -17,13 +17,6 @@ export const docCatalog = [
     description: 'A block editor built with Lexical, React Aria, and HeroUI.',
   },
   {
-    slug: 'compare',
-    group: 'Getting started',
-    title: 'Compare editors',
-    description:
-      'How heroui-editor compares with nine other editors on features, price and size, and when to pick another one.',
-  },
-  {
     slug: 'installation',
     group: 'Getting started',
     title: 'Installation',
@@ -52,6 +45,13 @@ export const docCatalog = [
       'Give your coding assistant the editor documentation, a skill and working examples.',
   },
   {
+    slug: 'compare',
+    group: 'Getting started',
+    title: 'Compare editors',
+    description:
+      'How heroui-editor compares with nine other editors on features, price and size, and when to pick another one.',
+  },
+  {
     slug: 'blocks',
     group: 'Guides',
     title: 'Blocks and formatting',
@@ -78,6 +78,34 @@ export const docCatalog = [
     title: 'Migrate from Quill',
     description:
       'Convert saved Quill documents in a script or in the browser, with a list of what was not carried over.',
+  },
+  {
+    slug: 'migrate-tiptap',
+    group: 'Guides',
+    title: 'Migrate from Tiptap',
+    description:
+      'Convert saved Tiptap, ProseMirror and Novel documents in a script or in the browser, with a list of what was not carried over.',
+  },
+  {
+    slug: 'migrate-blocknote',
+    group: 'Guides',
+    title: 'Migrate from BlockNote',
+    description:
+      'Convert saved BlockNote documents in a script or in the browser, with a list of what was not carried over.',
+  },
+  {
+    slug: 'migrate-editorjs',
+    group: 'Guides',
+    title: 'Migrate from Editor.js',
+    description:
+      'Convert saved Editor.js documents in a script or in the browser, with a list of what was not carried over.',
+  },
+  {
+    slug: 'migrate-slate',
+    group: 'Guides',
+    title: 'Migrate from Slate and Plate',
+    description:
+      'Convert saved Slate and Plate documents in a script or in the browser, with a list of what was not carried over.',
   },
   {
     slug: 'uploads',

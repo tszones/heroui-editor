@@ -88,37 +88,38 @@ export async function tableInfo(page) {
       exists: Boolean(table),
       columns: table?.rows[0]?.cells.length ?? 0,
       rows: table?.rows.length ?? 0,
-      overlays: document.querySelectorAll('[data-table-hover-actions]').length,
-      activeInDialog: Boolean(
-        document.activeElement?.closest('[role="alertdialog"]')
+      overlays: document.querySelectorAll('[data-table-grip]').length,
+      // The search field of a menu has the focus, and drives the menu below it.
+      activeInMenu: Boolean(
+        document.activeElement
+          ?.closest('[role="dialog"]')
+          ?.querySelector('[role="menu"]')
       ),
       activeInEditor: Boolean(
         document.activeElement?.closest('[contenteditable="true"]')
       ),
       dialogs: document.querySelectorAll('[role="alertdialog"]').length,
+      menus: document.querySelectorAll('[role="menu"]').length,
     };
   });
 }
 
-export async function openDeleteDialog(page) {
+/** Opens the menu of the first column by its handle. */
+export async function openColumnMenu(page, name = 'Actions for column 1') {
   await hoverFirstCell(page);
-  const button = page.getByRole('button', {
-    name: 'Delete column',
-    exact: true,
-  });
-  assert((await button.count()) === 1, 'hover delete column button renders');
-  assert(!(await button.isDisabled()), 'delete column button is enabled');
-  await button.click();
-  await page.getByRole('alertdialog').waitFor({ timeout: 4000 });
+  const handle = page.getByRole('button', { name, exact: true });
+  assert((await handle.count()) === 1, `the column has a handle: ${name}`);
+  await handle.click();
+  await page.getByRole('menu').first().waitFor({ timeout: 4000 });
   await page.waitForTimeout(180);
 }
 
-export async function expectDialogClosed(page, columns, message) {
+export async function expectColumns(page, columns, message) {
   await page.waitForTimeout(300);
   const table = await tableInfo(page);
   assert(
-    table.dialogs === 0 && table.columns === columns,
-    `${message} (dialogs=${table.dialogs}, columns=${table.columns})`
+    table.dialogs === 0 && table.menus === 0 && table.columns === columns,
+    `${message} (${JSON.stringify(table)})`
   );
 }
 

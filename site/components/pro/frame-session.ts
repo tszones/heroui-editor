@@ -1,3 +1,4 @@
+import { countTyping } from '../../lib/visits.ts';
 import { followTheme } from './frame-theme.ts';
 
 /** Set by the guided copy of the trial, see `demo/tour` in its repository. */
@@ -65,6 +66,7 @@ export function openFrame(
         if (!closing.signal.aborted) onReady(null);
         return;
       }
+      countTyping(page, 'try-pro');
       const cleanups = [followTheme(page)];
       if (page.documentElement.dataset.embed === 'page')
         cleanups.push(lendWheel(frame, page));

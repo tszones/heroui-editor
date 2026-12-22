@@ -1,7 +1,7 @@
 import type { QuillOp } from 'heroui-editor/migrate';
 import type { Locale } from '../../i18n/config.ts';
 
-type SampleText = Record<
+export type SampleText = Record<
   | 'title'
   | 'intro'
   | 'marked'
@@ -12,14 +12,15 @@ type SampleText = Record<
   | 'status'
   | 'task'
   | 'state'
+  | 'tip'
   | 'person',
   string
 >;
 
-const copy: Record<Locale, SampleText> = {
+export const sampleText: Record<Locale, SampleText> = {
   en: {
     title: 'Launch notes',
-    intro: 'Saved by Quill, with ',
+    intro: 'Saved by the old editor, with ',
     marked: 'marked text',
     done: 'Write the copy',
     open: 'Check the links',
@@ -28,11 +29,12 @@ const copy: Record<Locale, SampleText> = {
     status: 'Status',
     task: 'Screenshots',
     state: 'In review',
+    tip: 'Ask before you change a price.',
     person: 'Ada',
   },
   'zh-CN': {
     title: '发布笔记',
-    intro: '这份文档由 Quill 保存，带有',
+    intro: '这份文档由旧编辑器保存，带有',
     marked: '标记文字',
     done: '写好文案',
     open: '检查链接',
@@ -41,11 +43,12 @@ const copy: Record<Locale, SampleText> = {
     status: '状态',
     task: '截图',
     state: '审核中',
+    tip: '改价格之前先问一声。',
     person: '小林',
   },
 };
 
-function quillSample(t: SampleText): { ops: QuillOp[] } {
+export function quillSample(t: SampleText): { ops: QuillOp[] } {
   return {
     ops: [
       { insert: t.title },
@@ -76,8 +79,4 @@ function quillSample(t: SampleText): { ops: QuillOp[] } {
       { insert: '\n' },
     ],
   };
-}
-
-export function migrationSample(locale: Locale) {
-  return JSON.stringify(quillSample(copy[locale]), null, 2);
 }

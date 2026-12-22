@@ -151,10 +151,10 @@ export function table(rows: Inline[][], headerColumn = false): Json {
   };
 }
 
-const lanes = ['first', 'second', 'third'];
+const lanes = ['first', 'second', 'third', 'fourth', 'fifth'];
 
 export function region(
-  layout: 'split' | 'columns' | 'card' | 'collapsible',
+  layout: 'split' | 'columns' | 'sideBySide' | 'card' | 'collapsible',
   ...contents: Json[][]
 ): Json {
   return {

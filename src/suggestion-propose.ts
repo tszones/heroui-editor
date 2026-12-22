@@ -130,12 +130,17 @@ export function proposeSelectionEdit(
       const oldText = range.getTextContent();
       if (oldText === text || !$readSelectedBlocks().single) return;
       if (range.getNodes().some($isInsideSuggestion)) return;
+      const parts = $selectedTextParts(range);
       summary = $replaceTextParts(
-        $selectedTextParts(range),
+        parts,
         createEntityId('suggestion'),
         oldText,
         text
       );
+      // Behind the old words and, when there are some, the new ones.
+      const removed = parts.at(-1)?.getParent();
+      const last = text ? removed?.getNextSibling() : removed;
+      last?.selectNext(0, 0);
     },
     { discrete: true, tag: HISTORY_PUSH_TAG }
   );

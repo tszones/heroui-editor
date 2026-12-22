@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react';
+import { localizePath } from '../../i18n/config.ts';
 import { useI18n } from '../../i18n/provider.tsx';
 import {
   generatePlaygroundCode,
@@ -7,6 +9,7 @@ import {
   type PlaygroundConfig,
   shareUrlFor,
 } from '../../lib/playground-config.ts';
+import { PUBLIC_SITE_ORIGIN } from '../../lib/site-origin.ts';
 import { CopyButton } from '../copy-button.tsx';
 import { InlineText } from '../inline-text.tsx';
 
@@ -23,7 +26,7 @@ function ExportBlock({
     <div className="playground-export-block">
       <div className="playground-export-head">
         <h3>{label}</h3>
-        <CopyButton value={value} label={copyLabel} />
+        <CopyButton value={value} label={copyLabel} action="copy-code" />
       </div>
       <pre className="playground-code">
         <code>{value.trimEnd()}</code>
@@ -37,13 +40,15 @@ export function PlaygroundExportPanel({
 }: {
   config: PlaygroundConfig;
 }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
+  const pageUrl = useSyncExternalStore(
+    () => () => undefined,
+    () => window.location.href,
+    () => PUBLIC_SITE_ORIGIN + localizePath(locale, '/playground')
+  );
   const json = generatePlaygroundJson(config);
   const code = generatePlaygroundCode(config);
-  const shareUrl =
-    typeof window === 'undefined'
-      ? ''
-      : shareUrlFor(config, window.location.href);
+  const shareUrl = shareUrlFor(config, pageUrl);
   return (
     <section
       className="playground-export"

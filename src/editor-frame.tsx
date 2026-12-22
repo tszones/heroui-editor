@@ -20,12 +20,12 @@ import {
   resolveEditorVariants,
 } from './editor-config.ts';
 import { EditorContent } from './editor-content.tsx';
-import { EditorDirection } from './editor-direction.tsx';
 import {
   canvasToneClass,
   frameClass,
   toolbarVariantOf,
 } from './editor-frame-look.ts';
+import { EditorDocumentLanguage } from './editor-language.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
 import { EditorPanelLayout } from './editor-panel.tsx';
 import { EditorStatusBar } from './editor-status-bar.tsx';
@@ -91,18 +91,18 @@ function DocumentSurface(props: EditorFrameProps) {
     >
       <div
         ref={bind}
-        className="relative mx-auto min-h-full w-full max-w-[var(--editor-column,100%)]"
+        className="relative mx-auto grid min-h-full w-full max-w-[var(--editor-column,100%)] grid-cols-[minmax(0,1fr)] grid-rows-[1fr]"
       >
-        <EditorDirection />
+        <EditorDocumentLanguage />
         <ContentEditable
           {...editable}
           onContextMenu={showMenu ? context.onContextMenu : undefined}
           aria-label={props.ariaLabel}
           data-table-label={table.label}
           className={cn(
-            props.toolbar === 'compact'
-              ? 'min-h-full py-2 ps-8 pe-4 text-base leading-7 outline-none sm:pe-5'
-              : 'min-h-full py-4 ps-8 pe-4 text-base leading-7 outline-none sm:pe-5',
+            // Fills the frame, so a click below the text works. Lexical warns about flex.
+            'ps-8 pe-4 text-base leading-7 outline-none sm:pe-5',
+            props.toolbar === 'compact' ? 'py-2' : 'py-4',
             props.contentClassName
           )}
         />

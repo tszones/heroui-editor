@@ -1,4 +1,11 @@
-import { Button, Input, Label, Modal, TextField } from '@heroui/react';
+import {
+  Button,
+  Input,
+  Label,
+  Modal,
+  TextField,
+  useLocale,
+} from '@heroui/react';
 import { useContext, useRef, useState } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import type { EditorImage } from './image-source.ts';
@@ -58,7 +65,7 @@ function ImageSourceField({
         fullWidth
       >
         <Label>{image.urlLabel}</Label>
-        <Input placeholder={image.urlPlaceholder} autoFocus />
+        <Input dir="ltr" placeholder={image.urlPlaceholder} autoFocus />
       </TextField>
       {upload ? (
         <>
@@ -92,7 +99,8 @@ function ImageSourceField({
 }
 
 export function ImageDialog(props: ImageDialogProps) {
-  const { image } = useEditorMessages();
+  const { image, table } = useEditorMessages();
+  const { direction } = useLocale();
   const title = props.initial ? image.editTitle : image.insertTitle;
   return (
     <Modal.Backdrop
@@ -102,8 +110,8 @@ export function ImageDialog(props: ImageDialogProps) {
       }}
     >
       <Modal.Container>
-        <Modal.Dialog aria-label={title} className="gap-4">
-          <Modal.CloseTrigger />
+        <Modal.Dialog dir={direction} aria-label={title} className="gap-4">
+          <Modal.CloseTrigger aria-label={table.closeDialog} />
           <Modal.Header>
             <Modal.Heading>{title}</Modal.Heading>
           </Modal.Header>

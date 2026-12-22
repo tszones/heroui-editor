@@ -226,15 +226,12 @@ async function assertMobileLayoutFits(page, label) {
       `${key} fits viewport at ${label}`
     );
   }
-  assert(
-    layout.triggerClickable,
-    `Configure editor entry reachable at ${label}`
-  );
+  assert(layout.triggerClickable, `Settings button reachable at ${label}`);
 }
 
 async function verifyDrawerOpen(page, item, width, report) {
-  const label = item.locale === 'en' ? 'Configure editor' : '配置编辑器';
-  const trigger = page.getByRole('button', { name: label });
+  const label = item.locale === 'en' ? 'Settings' : '设置';
+  const trigger = page.getByRole('button', { name: label, exact: true });
   await trigger.focus();
   await trigger.click();
   const dialog = page.getByRole('dialog');

@@ -48,6 +48,26 @@ export const docMeta = {
     description:
       'Convert saved Quill documents in a script or in the browser, with a list of what was not carried over.',
   },
+  'migrate-tiptap': {
+    title: 'Migrate from Tiptap',
+    description:
+      'Convert saved Tiptap, ProseMirror and Novel documents in a script or in the browser, with a list of what was not carried over.',
+  },
+  'migrate-blocknote': {
+    title: 'Migrate from BlockNote',
+    description:
+      'Convert saved BlockNote documents in a script or in the browser, with a list of what was not carried over.',
+  },
+  'migrate-editorjs': {
+    title: 'Migrate from Editor.js',
+    description:
+      'Convert saved Editor.js documents in a script or in the browser, with a list of what was not carried over.',
+  },
+  'migrate-slate': {
+    title: 'Migrate from Slate and Plate',
+    description:
+      'Convert saved Slate and Plate documents in a script or in the browser, with a list of what was not carried over.',
+  },
   uploads: {
     title: 'Uploads',
     description:

@@ -29,6 +29,7 @@ function variantsProp(config: PlaygroundConfig): string | null {
 }
 
 function editorProps(config: PlaygroundConfig): string[] {
+  const language = languageExport(config);
   const lines = [
     'ariaLabel="Playground document"',
     'className="h-96"',
@@ -64,9 +65,15 @@ function editorProps(config: PlaygroundConfig): string[] {
     config.placeholder
       ? `placeholder={${JSON.stringify(config.placeholder)}}`
       : null,
-    config.locale === 'inherit' ? null : `locale="${config.locale}"`,
+    language && !hasPanels(config) ? `messages={${language}}` : null,
   ];
   return lines.filter((line): line is string => line !== null);
+}
+
+/** `ptBR` for `pt-BR`. The package speaks English by itself. */
+function languageExport({ locale }: PlaygroundConfig): string | null {
+  if (locale === 'inherit' || locale === 'en') return null;
+  return locale.replace('-', '');
 }
 
 function hasPanels(config: PlaygroundConfig): boolean {
@@ -93,7 +100,13 @@ function importLines(config: PlaygroundConfig, props: string[]): string[] {
   const names = ['Editor'];
   if (config.comments) names.push('CommentsPanel');
   if (config.suggestionsPanel) names.push('SuggestionsPanel');
+  const language = languageExport(config);
+  if (language && hasPanels(config)) names.push('EditorMessagesProvider');
   const lines = [`import { ${names.join(', ')} } from 'heroui-editor';`];
+  if (language)
+    lines.push(
+      `import { ${language} } from 'heroui-editor/locales/${config.locale}';`
+    );
   if (config.uploadImage) {
     lines.push("import type { ImageUploader } from 'heroui-editor';");
   }
@@ -177,15 +190,25 @@ function componentLines(config: PlaygroundConfig, props: string[]): string[] {
       '}',
     ];
   }
+  const language = languageExport(config);
+  const content = [
+    '    <div className="flex min-w-0 flex-col gap-4">',
+    ...editorElement(config, props),
+    ...panelLines(config),
+    '    </div>',
+  ];
   return [
     'export function PlaygroundEditor() {',
     '  const [editor, setEditor] = useState<LexicalEditor | null>(null);',
     '',
     '  return (',
-    '    <div className="flex min-w-0 flex-col gap-4">',
-    ...editorElement(config, props),
-    ...panelLines(config),
-    '    </div>',
+    ...(language
+      ? [
+          `    <EditorMessagesProvider messages={${language}}>`,
+          ...content.map((line) => `  ${line}`),
+          '    </EditorMessagesProvider>',
+        ]
+      : content),
     '  );',
     '}',
   ];

@@ -157,12 +157,15 @@ export function deleteBlocks(
     const neighbor = $neighborOf(blocks);
     const pieces = blocks.map($pieceOf);
     const holders = blocks.map((block) => block.getParent());
+    // A quote left with one paragraph takes its text, and the paragraph goes.
+    const places = neighbor
+      ? [neighbor.block, ...neighbor.block.getParents()]
+      : [];
     for (const { node, nested } of pieces)
       for (const gone of [node, ...nested]) gone.remove(true);
     const line = holders.map($tidyHolder).find(Boolean);
-    if (line) $caretIn(line, 'start');
-    else if (neighbor?.block.isAttached())
-      $caretIn(neighbor.block, neighbor.end);
+    const place = line ?? places.find((block) => block.isAttached());
+    if (place) $caretIn(place, line ? 'start' : (neighbor?.end ?? 'end'));
   });
 }
 

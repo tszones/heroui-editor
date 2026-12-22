@@ -5,6 +5,7 @@ import {
   Modal,
   TextArea,
   TextField,
+  useLocale,
 } from '@heroui/react';
 import { useState } from 'react';
 import { type Entry, parseOptions, validOptions } from './annotations.ts';
@@ -93,7 +94,8 @@ function EntryForm({ initial, kind, save, remove, selectedText }: Props) {
 }
 
 export function AnnotationDialog(props: Props) {
-  const { writing } = useEditorMessages();
+  const { writing, table } = useEditorMessages();
+  const { direction } = useLocale();
   const label = writing[props.kind];
   return (
     <Modal.Backdrop
@@ -103,8 +105,8 @@ export function AnnotationDialog(props: Props) {
       }}
     >
       <Modal.Container>
-        <Modal.Dialog aria-label={label} className="gap-4">
-          <Modal.CloseTrigger />
+        <Modal.Dialog dir={direction} aria-label={label} className="gap-4">
+          <Modal.CloseTrigger aria-label={table.closeDialog} />
           <Modal.Header>
             <Modal.Heading>{label}</Modal.Heading>
           </Modal.Header>

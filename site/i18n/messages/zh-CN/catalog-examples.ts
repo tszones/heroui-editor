@@ -1,7 +1,7 @@
 export const exampleCategories = {
   Writing: '写作',
   Formatting: '格式',
-  Blocks: '区块',
+  Blocks: '块',
   Document: '文档',
 };
 

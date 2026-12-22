@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { useEditorMessages } from './editor-messages.tsx';
 import { isComposingKey } from './ime.ts';
+import { inlineField } from './inline-field.ts';
 
 /**
  * Inline URL editor used by the toolbar and the floating toolbar. It never
@@ -25,14 +26,20 @@ export function LinkInput({
   const canApply = value.trim().length > 0;
 
   return (
-    <div className="flex w-full flex-wrap items-center gap-1.5">
-      <TextField value={value} onChange={setValue} className="min-w-0 flex-1">
+    <div className={inlineField.row}>
+      <TextField
+        aria-label={link.label}
+        value={value}
+        onChange={setValue}
+        className={inlineField.field}
+      >
         <Input
           autoFocus
           type="url"
+          // Addresses read left to right; the prompt follows the language.
+          dir={value ? 'ltr' : undefined}
           placeholder={link.placeholder}
-          aria-label={link.label}
-          className="w-full"
+          className={inlineField.input}
           onKeyDown={(event) => {
             if (isComposingKey(event)) return;
             if (event.key === 'Enter') {
@@ -50,7 +57,7 @@ export function LinkInput({
         type="button"
         size="sm"
         variant="primary"
-        className="h-8 rounded-md"
+        className={inlineField.button}
         isDisabled={!canApply}
         onPress={() => {
           if (canApply) onApply(value);
@@ -63,7 +70,7 @@ export function LinkInput({
           type="button"
           size="sm"
           variant="ghost"
-          className="h-8 rounded-md"
+          className={inlineField.button}
           onPress={onRemove}
         >
           {link.remove}
@@ -73,7 +80,7 @@ export function LinkInput({
         type="button"
         size="sm"
         variant="ghost"
-        className="h-8 rounded-md"
+        className={inlineField.button}
         onPress={onCancel}
       >
         {link.cancel}

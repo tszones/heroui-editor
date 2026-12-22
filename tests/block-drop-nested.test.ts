@@ -115,6 +115,28 @@ describe('sections and quotes', () => {
   });
 });
 
+const callout = `
+  A
+  <callout>
+    Note
+  B`;
+
+describe('callouts', () => {
+  test('blocks go in, before or after what is there', () => {
+    drop(callout, ['A'], 'Note', { y: 0.2 }, '<callout>\n  A\n  Note\nB');
+    drop(callout, ['B'], 'Note', { y: 0.8 }, 'A\n<callout>\n  Note\n  B');
+  });
+
+  test('and out again, which leaves an empty line', () => {
+    drop(callout, ['Note'], 'B', { y: 0.8 }, 'A\n<callout>\n  _\nB\nNote');
+    drop(callout, ['Note'], 'A', { y: 0.2 }, 'Note\nA\n<callout>\n  _\nB');
+  });
+
+  test('a whole one moves with its text', () => {
+    drop(callout, ['<callout>'], 'A', { y: 0.2 }, '<callout>\n  Note\nA\nB');
+  });
+});
+
 describe('quotes and columns around', () => {
   test('a quote takes a block that is moved in', () => {
     drop(

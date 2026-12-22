@@ -156,8 +156,8 @@ function MediaPreview({
           target="_blank"
           rel="noopener noreferrer"
         >
-          <ExternalLink className="size-4 shrink-0" />
-          <span className={embedClasses.url}>{source.url}</span>
+          <ExternalLink className="size-4 shrink-0 rtl:-scale-x-100" />
+          <bdi className={embedClasses.url}>{source.url}</bdi>
         </a>
         {(embeds && !loaded) || editable ? (
           <div className={embedClasses.actions}>

@@ -35,6 +35,8 @@ const policyPoints = {
       'session cookies',
       'localStorage',
       'umami.tszones.com',
+      'not deleted automatically',
+      'nothing you write or copy',
       'hosted image uploads',
       'email-template export',
     ],
@@ -61,6 +63,8 @@ const policyPoints = {
       'session cookie',
       'localStorage',
       'umami.tszones.com',
+      '目前不会自动删除',
+      '没有你写的或复制的内容',
       '托管图片上传',
       '邮件模板导出',
     ],
@@ -112,10 +116,14 @@ for (const locale of locales) {
         expect(plain).toContain(phrase);
       if (kind === 'terms')
         expect(html).toContain(`href="${localizePath(locale, '/purchases')}"`);
-      else
+      else {
         expect(html).toMatch(
           /id="legal-rights"[\s\S]*?href="mailto:support@tszones.com"/
         );
+        const choice = plain.indexOf(legalMessages[locale].countVisits);
+        expect(html).toContain('role="switch"');
+        expect(choice).toBeGreaterThan(plain.indexOf('umami.tszones.com'));
+      }
     });
   }
 }
@@ -151,7 +159,6 @@ test('both legal routes have localized HTML fallbacks and sitemap alternates', (
   for (const locale of locales) {
     for (const route of ['/terms', '/privacy']) {
       const path = localizePath(locale, route);
-      expect(files.get('/_redirects')).toContain(`${path} / 200\n`);
       expect(files.get('/_redirects')).toContain(`${path}/ ${path} 301\n`);
       expect(files.get('/sitemap.xml')).toContain(
         `<loc>${origin}${path}</loc>`

@@ -8,16 +8,17 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from './cn.ts';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useMenuSurface } from './menu-surface-context.tsx';
 import { OverlayContext } from './overlay-scope.tsx';
 import { returnToEditor } from './selection-toolbar-session.ts';
 import type { SlashMenuPlacement } from './slash-menu-geometry.ts';
-import type { SlashMenuItem } from './slash-menu-groups.ts';
-import { useSlashSession } from './slash-menu-state.tsx';
 import { revealOption, SlashMenuSurface } from './slash-menu-surface.ts';
 
 export interface SlashMenuPopoverProps extends ComponentPropsWithoutRef<'div'> {
-  /** At the slash, or in the middle of the screen. */
+  /**
+   * At the slash, in the middle of the screen, or along its bottom edge.
+   * @default 'caret'
+   */
   placement?: SlashMenuPlacement;
   /**
    * Called with 1 or -1 for the right and left arrows when no option is
@@ -40,7 +41,7 @@ export function SlashMenuPopover({
   onMouseDown,
   ...props
 }: SlashMenuPopoverProps) {
-  const { controller, activeOption } = useSlashSession('SlashMenuPopover');
+  const { controller, activeOption } = useMenuSurface('SlashMenuPopover');
   const { container } = useContext(OverlayContext);
   const options = useRef({ placement, container, onStep });
   options.current = { placement, container, onStep };
@@ -50,7 +51,8 @@ export function SlashMenuPopover({
       controller.editor,
       element,
       controller.highlightOption,
-      () => options.current
+      () => options.current,
+      () => controller.getSnapshot()?.match
     );
     controller.surface = surface;
     controller.panel.current = element;
@@ -98,11 +100,10 @@ export function SlashMenuPopover({
 
 /** Holds the options. Keep a preview or a category list outside it. */
 export function SlashMenuList(props: ComponentPropsWithoutRef<'div'>) {
-  const { controller } = useSlashSession('SlashMenuList');
-  const { commands } = useEditorMessages();
+  const { controller, label } = useMenuSurface('SlashMenuList');
   return (
     <div
-      aria-label={commands.insertBlock}
+      aria-label={label}
       data-editor-scroll=""
       // The caret stays in the text; this lets a keyboard reach the scroll area.
       tabIndex={0}
@@ -139,7 +140,7 @@ export function SlashMenuSection({
 }
 
 export interface SlashMenuOptionProps extends ComponentPropsWithoutRef<'div'> {
-  item: SlashMenuItem;
+  item: { id: string };
 }
 
 /**
@@ -152,8 +153,8 @@ export function SlashMenuOption({
   onPointerMove,
   ...props
 }: SlashMenuOptionProps) {
-  const { controller, state, activeOption } =
-    useSlashSession('SlashMenuOption');
+  const { controller, select, activeOption } =
+    useMenuSurface('SlashMenuOption');
   const id = useId();
   const active = activeOption === id;
   return (
@@ -171,7 +172,7 @@ export function SlashMenuOption({
       }}
       onClick={(event) => {
         onClick?.(event);
-        if (!event.defaultPrevented) state.select(item.id);
+        if (!event.defaultPrevented) select(item.id);
       }}
     />
   );

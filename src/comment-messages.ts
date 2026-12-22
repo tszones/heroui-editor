@@ -27,6 +27,7 @@ export interface CommentMessages {
   show: string;
   none: string;
   lost: string;
+  you: string;
 }
 
 export const commentMessages: CommentMessages = {
@@ -58,4 +59,6 @@ export const commentMessages: CommentMessages = {
   show: 'Show comments',
   none: 'No comments here.',
   lost: 'The text was deleted',
+  /** Signs comments when the host names no author. */
+  you: 'You',
 };

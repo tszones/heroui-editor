@@ -1,6 +1,7 @@
 import { $getSelection, type LexicalEditor } from 'lexical';
 import { getEditorControlSnapshot } from './editor-control-store.ts';
 import { isComposingKey } from './ime.ts';
+import { isTouchScreen } from './platform.ts';
 import { paintSelection } from './selection-paint.ts';
 import { SelectionToolbarFocus } from './selection-toolbar-focus.ts';
 import {
@@ -14,10 +15,11 @@ import {
   watchPanel,
 } from './selection-toolbar-listeners.ts';
 import {
-  coarsePointer,
   isOutOfView,
+  isTooShort,
   readPlacementInput,
   readSelectionRect,
+  readWindowArea,
 } from './selection-toolbar-measure.ts';
 import {
   closed,
@@ -142,7 +144,7 @@ export class SelectionToolbarController {
   };
 
   private onUpdate = () => {
-    if (coarsePointer() && !this.snapshot.open) {
+    if (isTouchScreen() && !this.snapshot.open) {
       // Dragging the native handles sends no pointer events to the page.
       window.clearTimeout(this.settle);
       this.settle = window.setTimeout(this.schedule, 220);
@@ -200,7 +202,9 @@ export class SelectionToolbarController {
     const rect = readSelectionRect(this.editor);
     if (!rect) return this.close();
     if (isOutOfView(root, rect, this.options.keepOpen)) return this.close();
-    paintSelection(this.editor, document.activeElement !== root);
+    const writing = document.activeElement === root;
+    if (writing && isTooShort(readWindowArea(root))) return this.close();
+    paintSelection(this.editor, !writing);
     // Menus are anchored to the toolbar, so it stays put while one is open.
     if (this.snapshot.open && this.focus.hasOpenMenu()) return;
     const input = readPlacementInput(this.options, root, panel, rect);

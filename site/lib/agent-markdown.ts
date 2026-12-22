@@ -8,6 +8,7 @@ import {
   localizedRegistryItems,
 } from '../i18n/localized-catalog.ts';
 import { messages } from '../i18n/messages/index.ts';
+import { isStyleId } from './component-styles.ts';
 import { publicExampleIds } from './public-examples.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -29,6 +30,8 @@ function localizeLink(path: string, locale: Locale) {
 
 export function markdownLine(line: string, origin: string, locale: Locale) {
   const copy = messages[locale].agentContent;
+  // `## 表格 \\{#tables}` sets the anchor on the page and is not part of the title.
+  if (/^#{2,3} /.test(line)) return line.replace(/\s*\\?\{#[\w-]+\}$/, '');
   const example = line.match(/^<Preview example="([\w-]+)" \/>$/)?.[1];
   if (example) {
     if (!publicExampleIds.includes(example))
@@ -37,7 +40,9 @@ export function markdownLine(line: string, origin: string, locale: Locale) {
     return `[${formatAgent(copy.exampleSource, { example })}](${origin}${path})`;
   }
   if (line === '<RegistryDemo />') {
-    return localizedRegistryItems(locale)
+    const stylesPath = localizePath(locale, '/components.md');
+    const items = localizedRegistryItems(locale)
+      .filter(({ name }) => !isStyleId(name))
       .map(({ name, title }) =>
         [
           `[${title}](${origin}/r/${name}.json)`,
@@ -46,8 +51,11 @@ export function markdownLine(line: string, origin: string, locale: Locale) {
           `bunx --bun shadcn@4.21.4 add ${origin}/r/${name}.json`,
           '```',
         ].join('\n')
-      )
-      .join('\n\n');
+      );
+    return [
+      ...items,
+      `[${messages[locale].header.nav.components}](${origin}${stylesPath})`,
+    ].join('\n\n');
   }
   if (line === '<AgentPrompts />') {
     return localizedAgentPrompts(locale)
@@ -58,8 +66,9 @@ export function markdownLine(line: string, origin: string, locale: Locale) {
     const path = localizePath(locale, '/examples/content-state.md');
     return `[${copy.documentExampleLink}](${origin}${path})`;
   }
-  if (line === '<MigrateTool />') {
-    const path = localizePath(locale, '/docs/migrate-quill');
+  const migration = line.match(/^<MigrateTool from="(\w+)" \/>$/)?.[1];
+  if (migration) {
+    const path = localizePath(locale, '/docs/migrate-' + migration);
     return `[${copy.migrateToolLink}](${origin}${path})`;
   }
   if (line === '<BlockGallery />') {
@@ -70,7 +79,8 @@ export function markdownLine(line: string, origin: string, locale: Locale) {
   if (install) return ['```bash', 'bun add ' + install, '```'].join('\n');
   const framework = line.match(/^<Framework id="[\w-]+" label="([^"]+)">$/);
   if (framework) return '### ' + framework[1];
-  if (/^<\/?Frameworks?>$/.test(line)) return '';
+  // Wrappers that only lay out the page.
+  if (/^(?:<\/?Frameworks?>|<div\b[^>]*>|<\/div>)$/.test(line)) return '';
   if (line === '</Callout>') return '';
   if (line.startsWith('<Callout'))
     return line.includes('warning') ? copy.warning : copy.note;

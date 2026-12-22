@@ -1,4 +1,5 @@
-import { connect } from 'node:net';
+import { once } from 'node:events';
+import { connect, createServer } from 'node:net';
 import { chromium, devices, firefox, webkit } from 'playwright';
 
 const desktop = { viewport: { width: 1280, height: 900 } };
@@ -13,6 +14,17 @@ const windowed = screen && {
   headless: false,
   env: { ...process.env, DISPLAY: screen },
 };
+
+/** Firefox's usual port is one for the whole machine; two runs would share it. */
+async function freePort() {
+  const server = createServer().listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const { port } = server.address();
+  server.close();
+  await once(server, 'close');
+  return port;
+}
+const marionettePort = await freePort();
 
 /**
  * Every browser the scenes run in. `platforms` keeps a browser to the systems
@@ -37,7 +49,16 @@ export const browsers = {
   firefox: {
     title: 'Firefox',
     type: firefox,
-    launch: { args: ['-marionette', '-remote-allow-system-access'] },
+    launch: {
+      args: ['-marionette', '-remote-allow-system-access'],
+      env: {
+        ...process.env,
+        // Playwright writes its own settings too late for this one.
+        MOZ_MARIONETTE_PREF_STATE_ACROSS_RESTARTS: JSON.stringify({
+          'marionette.port': marionettePort,
+        }),
+      },
+    },
     context: desktop,
     ime: firefoxComposition,
   },
@@ -108,11 +129,9 @@ async function chromiumComposition(page) {
   };
 }
 
-const MARIONETTE_PORT = 2828;
-
 /** A Marionette session, the only way into Firefox's own input method API. */
 async function marionette() {
-  const socket = connect(MARIONETTE_PORT, '127.0.0.1');
+  const socket = connect(marionettePort, '127.0.0.1');
   const waiting = new Map();
   let buffer = Buffer.alloc(0);
   let last = 0;

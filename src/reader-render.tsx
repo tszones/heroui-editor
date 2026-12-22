@@ -11,11 +11,9 @@ import {
   renderQuote,
   renderRegions,
   renderRule,
-  renderTable,
-  renderTableCell,
-  renderTableRow,
 } from './reader-blocks.tsx';
 import { renderCode } from './reader-code-block.tsx';
+import { settleReaderDirection } from './reader-direction.ts';
 import {
   renderCodeText,
   renderLink,
@@ -41,6 +39,11 @@ import {
   renderCodeGroup,
   withCaption,
 } from './reader-styled-blocks.tsx';
+import {
+  renderTable,
+  renderTableCell,
+  renderTableRow,
+} from './reader-table.tsx';
 import { nodeText } from './reader-text-content.ts';
 import type { ReaderOptions } from './reader-types.ts';
 import { editorTheme } from './theme.ts';
@@ -140,6 +143,7 @@ export function renderReader(
   interactive: boolean
 ): ReactElement {
   const { nodes, direction } = readReaderDocument(document, options.pending);
+  settleReaderDirection(nodes, options.dir ?? direction ?? 'ltr');
   const variants = resolveEditorVariants(options.variants);
   const scope: ReaderScope = {
     options,

@@ -12,6 +12,7 @@ import {
   useCustomTheme,
   useSelectedTheme,
 } from '../components/theme-stage/use-theme.ts';
+import { WithoutScript } from '../components/without-script.tsx';
 import { useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
 import { isEmptyCustomTheme } from '../lib/theme-editor.ts';
@@ -55,6 +56,7 @@ export function ThemesPage() {
   return (
     <>
       <Seo title={t.themes.metaTitle} description={t.themes.metaDescription} />
+      <WithoutScript text={t.themes.metaDescription} />
       <Tabs
         className="studio"
         selectedKey={scene}

@@ -1,6 +1,6 @@
-import type { EditorMessagesOverride } from '../editor-messages.tsx';
+import type { EditorLanguage } from '../editor-messages.tsx';
 
-const zhLayoutNames = {
+export const zhLayoutNames = {
   split: '双栏',
   card: '卡片',
   columns: '三栏',
@@ -55,49 +55,4 @@ export const zhBlockStyleMessages = {
     link: '链接',
     lock: '锁',
   },
-} satisfies EditorMessagesOverride;
-
-/** Names of the blocks in menus. */
-export const zhBlockNames = {
-  blocks: {
-    paragraph: '正文',
-    h1: '标题 1',
-    h2: '标题 2',
-    h3: '标题 3',
-    h4: '标题 4',
-    h5: '标题 5',
-    h6: '标题 6',
-    bullet: '无序列表',
-    number: '有序列表',
-    check: '清单',
-    quote: '引用',
-    pullQuote: '突出引用',
-    code: '代码块',
-    callout: '提示块',
-    ...zhLayoutNames,
-    sideBySide: '分栏',
-  },
-  slash: {
-    paragraph: '正文',
-    h1: '标题 1',
-    h2: '标题 2',
-    h3: '标题 3',
-    h4: '标题 4',
-    bullet: '无序列表',
-    number: '有序列表',
-    check: '清单',
-    quote: '引用',
-    pullQuote: '突出引用',
-    code: '代码块',
-    callout: '提示块',
-    ...zhLayoutNames,
-    table: '表格',
-    image: '图片',
-    divider: '分隔线',
-  },
-  slashHints: {
-    split: '前 / 后',
-    card: '标题 / 正文',
-    collapsible: '折叠',
-  },
-} satisfies EditorMessagesOverride;
+} satisfies Partial<EditorLanguage>;

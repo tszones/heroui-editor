@@ -64,17 +64,24 @@ export class EditorPage {
     );
   }
 
-  /** Open a menu from its button and choose a line, by mouse or by finger. */
-  async choose(button, name) {
+  /** Open a menu from its button and choose a line, through its submenus. */
+  async choose(button, ...names) {
     // The name can end in a shortcut, so "Heading 2" is "Heading 2 ⌘⌥2".
-    const item = this.page
-      .locator('[role=menuitem], [role=menuitemradio]')
-      .filter({ has: this.page.getByText(name, { exact: true }) });
-    if (this.touch) await button.tap();
-    else await button.click();
-    if (this.touch) await item.tap();
-    else await item.click();
+    const lines = names.map((name) =>
+      this.page
+        .locator('[role=menuitem], [role=menuitemradio]')
+        .filter({ has: this.page.getByText(name, { exact: true }) })
+    );
+    for (const target of [button, ...lines])
+      if (this.touch) await target.tap();
+      else await target.click();
+    const item = lines.at(-1);
     await item.waitFor({ state: 'hidden' });
+    // The menu hands focus back a moment after it is gone.
+    await this.page.waitForFunction(() => {
+      const active = document.activeElement;
+      return active !== document.body && !active?.closest('[role=menu]');
+    });
     await this.settle();
   }
 

@@ -7,6 +7,8 @@ import type {
   StageDocument,
 } from '../../lib/component-styles.ts';
 import { isPanelStyle } from '../../lib/panel-styles.ts';
+import { DemoLanguage } from '../editor-language.tsx';
+import { StageText } from './stage-text.tsx';
 import { $seedStage, prepareStage } from './style-document.ts';
 import { styleProps } from './style-parts.tsx';
 
@@ -15,8 +17,9 @@ const recentBlocks = ['h2', 'check', 'table', 'code'];
 type StageMode = Parameters<typeof prepareStage>[2];
 
 function modeOf(id: ControlStyleId): StageMode {
+  if (/^(slash-menu|mention|emoji)-/.test(id)) return 'slash';
+  if (id.startsWith('color-')) return 'select';
   if (isPanelStyle(id)) return id;
-  if (id.startsWith('slash-menu')) return 'slash';
   return id.startsWith('toolbar') ? 'none' : 'select';
 }
 
@@ -40,14 +43,21 @@ function StageSetup({
 
 /** The box a style is shown in. Overlays open inside it. */
 export function StageFrame({
+  document,
   children,
 }: {
+  /** What to read in the box before its editor starts. */
+  document?: StageDocument;
   children?: (stage: HTMLElement) => ReactNode;
 }) {
   const [stage, setStage] = useState<HTMLElement | null>(null);
   return (
     <div ref={setStage} className="style-stage">
-      {stage ? children?.(stage) : null}
+      <DemoLanguage>
+        {stage && children
+          ? children(stage)
+          : document && <StageText document={document} />}
+      </DemoLanguage>
     </div>
   );
 }
@@ -64,7 +74,7 @@ export function StyleStage({
   const mode = modeOf(id);
   const { children, ...parts } = styleProps(id);
   return (
-    <StageFrame>
+    <StageFrame document={document}>
       {(stage) => (
         <EditorOverlayScope
           keepOpen
@@ -78,7 +88,10 @@ export function StyleStage({
             className="style-editor"
             comments
             contentClassName="style-document"
-            seed={() => $seedStage(document, mode === 'slash')}
+            placeholder={componentStyles.placeholder}
+            seed={() =>
+              $seedStage(document, mode === 'slash' ? '/' : undefined)
+            }
             {...parts}
           >
             {children}

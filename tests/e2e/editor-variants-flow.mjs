@@ -192,7 +192,7 @@ try {
     `card radius matches default ${tableLooks.card.tableRadius}`
   );
   await page.locator('.heroui-editor-table td').first().hover();
-  await page.locator('[data-table-hover-actions="row"]').waitFor();
+  await page.locator('[data-table-grip="row"]').waitFor();
   report.checks.push('card table hover actions remain available');
 
   const headings = ['editorial', 'compact'];

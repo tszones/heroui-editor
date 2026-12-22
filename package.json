@@ -1,6 +1,6 @@
 {
   "name": "heroui-editor",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -29,6 +29,38 @@
       "types": "./src/locales/zh-cn.ts",
       "import": "./src/locales/zh-cn.ts"
     },
+    "./locales/zh-TW": {
+      "types": "./src/locales/zh-tw.ts",
+      "import": "./src/locales/zh-tw.ts"
+    },
+    "./locales/ja": {
+      "types": "./src/locales/ja.ts",
+      "import": "./src/locales/ja.ts"
+    },
+    "./locales/ko": {
+      "types": "./src/locales/ko.ts",
+      "import": "./src/locales/ko.ts"
+    },
+    "./locales/es": {
+      "types": "./src/locales/es.ts",
+      "import": "./src/locales/es.ts"
+    },
+    "./locales/fr": {
+      "types": "./src/locales/fr.ts",
+      "import": "./src/locales/fr.ts"
+    },
+    "./locales/de": {
+      "types": "./src/locales/de.ts",
+      "import": "./src/locales/de.ts"
+    },
+    "./locales/pt-BR": {
+      "types": "./src/locales/pt-br.ts",
+      "import": "./src/locales/pt-br.ts"
+    },
+    "./locales/ar": {
+      "types": "./src/locales/ar.ts",
+      "import": "./src/locales/ar.ts"
+    },
     "./migrate": {
       "types": "./src/migrate.ts",
       "import": "./src/migrate.ts"
@@ -55,7 +87,7 @@
   ],
   "scripts": {
     "dev": "vite --config vite.config.ts --port 5273 --strictPort",
-    "build": "vite build --config vite.config.ts",
+    "build": "vite build --config vite.config.ts --manifest && bun scripts/prerender.ts",
     "preview": "vite preview --config vite.config.ts --port 5273 --strictPort",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
     "pack:core": "bun scripts/pack-core.ts",
@@ -66,6 +98,7 @@
     "patrol": "bun tests/e2e/site-patrol.mjs",
     "test:android": "bun tests/android/run.mjs",
     "test:browsers": "node tests/browsers/run.mjs",
+    "check:locales": "bun scripts/check-locales.ts",
     "test:install": "bun scripts/check-install.ts",
     "verify:design-system": "bun scripts/verify-design-system.ts",
     "verify:themes": "bun scripts/verify-themes-editor.ts"

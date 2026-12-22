@@ -102,7 +102,9 @@ export function PreviewSlashMenu() {
         </div>
         <p className="flex justify-between text-sm font-medium">
           {active?.label}
-          <kbd className="font-mono text-xs text-muted">{active?.hint}</kbd>
+          <kbd dir="auto" className="font-mono text-xs text-muted">
+            {active?.hint}
+          </kbd>
         </p>
       </div>
     </SlashMenuPopover>

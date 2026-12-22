@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
+import { EditorLanguageMenu } from '../components/editor-language.tsx';
 import { StyleActions } from '../components/styles/style-actions.tsx';
 import { StyleCard } from '../components/styles/style-card.tsx';
 import { StyleStage } from '../components/styles/style-stage.tsx';
@@ -49,14 +50,17 @@ function StylesHero() {
         {t.title}
         <span>{t.titleAfter}</span>
       </h1>
-      <nav aria-label={t.jump} className="style-jump">
-        {styleGroups.map(({ id, styles }) => (
-          <a key={id} href={`#${id}`}>
-            {t.groups[id]}
-            <span>{styles.length}</span>
-          </a>
-        ))}
-      </nav>
+      <div className="style-tools">
+        <nav aria-label={t.jump} className="style-jump">
+          {styleGroups.map(({ id, styles }) => (
+            <a key={id} href={`#${id}`}>
+              {t.groups[id]}
+              <span>{styles.length}</span>
+            </a>
+          ))}
+        </nav>
+        <EditorLanguageMenu showName />
+      </div>
       <div className="style-card style-card-hero" data-style={selected}>
         <StyleStage id={selected} document={t.documents.hero} />
         <div className="style-foot">

@@ -12,7 +12,7 @@ export const pagePath = (
   examples = false
 ) =>
   examples
-    ? `/examples/${slug}`
+    ? `/examples/${slug}`.replace(/\/$/, '')
     : template
       ? templateIndex
         ? '/blocks'

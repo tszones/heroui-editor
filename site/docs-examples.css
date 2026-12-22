@@ -31,7 +31,7 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: calc(var(--spacing) * 3);
+    gap: calc(var(--spacing) * 1);
     margin-bottom: calc(var(--spacing) * 2);
     min-height: calc(var(--spacing) * 8);
   }
@@ -124,19 +124,10 @@
     color: var(--muted);
   }
 
-  .docs-example-actions {
-    position: absolute;
-    top: calc(var(--spacing) * 3);
-    inset-inline-end: calc(var(--spacing) * 3);
-    z-index: 1;
-    color: var(--docs-fg-subtle);
-  }
-
   .docs-example-demo {
     width: 100%;
     min-width: 0;
-    padding: calc(var(--spacing) * 10) calc(var(--spacing) * 4)
-      calc(var(--spacing) * 4);
+    padding: calc(var(--spacing) * 4);
   }
 
   @media (min-width: 640px) {
@@ -233,4 +224,16 @@
       transition: none;
     }
   }
+}
+
+/* A written page has no document yet, so the hint would flash before it. */
+[contenteditable]:not([data-lexical-editor]) + [data-editor-placeholder] {
+  visibility: hidden;
+}
+
+/* A guide can hold a dozen editors. Until the app starts, the ones below the
+ * screen are not laid out, so the text shows sooner. */
+.docs-example-demo:has([contenteditable]:not([data-lexical-editor])) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 20rem;
 }

@@ -22,16 +22,17 @@ export const pages = {
       All: '全部',
       Writing: '写作',
       Formatting: '格式',
-      Blocks: '区块',
+      Blocks: '块',
       Document: '文档',
     },
   },
   templates: {
     title: '模板',
+    metaTitle: 'React 编辑器模板 | HeroUI Editor',
     metaDescription: '附带 React 源码的免费编辑器模板。',
-    pageTitle: '{title} | 模板 | HeroUI Editor',
+    pageTitle: '{title}：React 模板 | HeroUI Editor',
     withCorePackage:
-      '安装[核心包](/docs/installation)后，从[源码注册表](/docs/source-registry)添加这个文件。',
+      '安装[核心包](/docs/installation)后，从[组件源码](/docs/source-registry)添加这个文件。',
     retired:
       'Blocks Pro 已停售。买过的用户可以在[购买记录](/purchases)里下载。',
   },

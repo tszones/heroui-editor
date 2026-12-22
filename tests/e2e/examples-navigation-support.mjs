@@ -1,6 +1,6 @@
 import { assert } from './support.mjs';
 
-async function waitForExample(page, title) {
+export async function waitForExample(page, title) {
   await page.locator('.docs-article > section h1').waitFor();
   await page.locator('.docs-example-card').waitFor();
   if (title) {
@@ -110,10 +110,10 @@ async function verifyFirstAndNext(page, baseUrl, pass) {
 }
 
 async function verifyCategoryBoundary(page, baseUrl, pass) {
-  await page.goto(`${baseUrl}/examples/compact-editor`, {
+  await page.goto(`${baseUrl}/examples/toolbar-bottom`, {
     waitUntil: 'domcontentloaded',
   });
-  await waitForExample(page, 'Compact editor');
+  await waitForExample(page, 'Toolbar bottom');
   const next = bottomLink(page, 'Next example');
   const headerNext = headerLink(page, 'Next example');
   assert(
@@ -127,9 +127,9 @@ async function verifyCategoryBoundary(page, baseUrl, pass) {
   );
   assert(
     (await bottomLink(page, 'Previous example').getAttribute('href')) ===
-      '/examples/plain-editor' &&
+      '/examples/toolbar-top' &&
       (await headerLink(page, 'Previous example').getAttribute('href')) ===
-        '/examples/plain-editor',
+        '/examples/toolbar-top',
     'Writing last example Previous stays inside Writing'
   );
   await next.click();
@@ -137,12 +137,12 @@ async function verifyCategoryBoundary(page, baseUrl, pass) {
   await waitForExample(page, 'Ruby annotations');
   assert(
     (await bottomLink(page, 'Previous example').getAttribute('href')) ===
-      '/examples/compact-editor' &&
+      '/examples/toolbar-bottom' &&
       (await headerLink(page, 'Previous example').getAttribute('href')) ===
-        '/examples/compact-editor',
+        '/examples/toolbar-bottom',
     'Formatting first example Previous returns to Writing last example'
   );
-  pass('example pager crosses category boundary compact-editor -> annotations');
+  pass('example pager crosses category boundary toolbar-bottom -> annotations');
 }
 
 async function verifyMiddleExample(page, baseUrl, pass) {

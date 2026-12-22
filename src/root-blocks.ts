@@ -1,8 +1,11 @@
 import {
   $createParagraphNode,
+  $getSelection,
   $isLineBreakNode,
   $isTextNode,
+  type LexicalEditor,
   type LexicalNode,
+  RootNode,
 } from 'lexical';
 import { $isBlock } from './paste-insert.ts';
 
@@ -33,4 +36,16 @@ export function $wrapLooseText(nodes: LexicalNode[]): LexicalNode[] {
   }
   closeRun();
   return blocks;
+}
+
+/** Cutting the only picture or table still leaves a line to write in. */
+function $keepLine(root: RootNode): void {
+  if (!root.isEmpty()) return;
+  const line = $createParagraphNode();
+  root.append(line);
+  if ($getSelection()) line.select();
+}
+
+export function registerRootLine(editor: LexicalEditor): () => void {
+  return editor.registerNodeTransform(RootNode, $keepLine);
 }

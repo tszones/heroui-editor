@@ -1,6 +1,7 @@
 import { Button } from '@heroui/react';
 import { Component, type ReactNode } from 'react';
 import { useMessages } from '../../i18n/provider.tsx';
+import { cn } from '../../lib/cn.ts';
 import { LoadingIcon } from '../loading-icon.tsx';
 
 export function DocsLoading() {
@@ -21,6 +22,7 @@ export function DocsLoading() {
 
 type BoundaryProps = {
   children: ReactNode;
+  className?: string;
   copy: { error: string; reload: string };
 };
 
@@ -37,7 +39,7 @@ export class DocsBodyBoundary extends Component<
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <div className="docs-body-loading">
+      <div className={cn('docs-body-loading', this.props.className)}>
         <p role="alert">{this.props.copy.error}</p>
         <Button
           type="button"

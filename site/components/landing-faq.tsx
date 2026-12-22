@@ -18,16 +18,16 @@ export function FaqSection() {
           {t.faq.items.map((item) => (
             <details
               key={item.question}
-              className="landing-faq-item group border-t border-separator px-1 py-5"
+              className="landing-faq-item group border-t border-separator"
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-medium">
                 {item.question}
                 <ChevronDown
                   aria-hidden="true"
                   className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180"
                 />
               </summary>
-              <div className="mt-3 max-w-2xl text-sm leading-6 text-muted">
+              <div className="-mt-2 max-w-2xl pb-5 text-sm leading-6 text-muted">
                 <InlineText text={item.answer} />
               </div>
             </details>

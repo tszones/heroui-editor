@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-ssr
 .DS_Store
 *.local
 # Copybara renders the export into a temporary folder, never into the repository.

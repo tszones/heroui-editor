@@ -13,6 +13,8 @@ async function openPage(instance, browser, test) {
     ...test.context,
   });
   context.setDefaultTimeout(10_000);
+  // The first pages load while the browser itself is still starting.
+  context.setDefaultNavigationTimeout(30_000);
   if (browser.apple)
     await context.addInitScript((platform) => {
       Object.defineProperty(navigator, 'platform', { get: () => platform });

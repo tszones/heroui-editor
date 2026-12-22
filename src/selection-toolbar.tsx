@@ -1,3 +1,4 @@
+import { useLocale } from '@heroui/react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import {
   type ComponentPropsWithoutRef,
@@ -98,7 +99,7 @@ function panelStyle(snapshot: SelectionToolbarSnapshot): CSSProperties {
   const { open, position, view, availableWidth } = snapshot;
   const { top = 0, left = 0, width, anchorX = 0 } = position ?? {};
   const fieldWidth =
-    view === 'tools' ? undefined : `min(22rem, ${availableWidth}px)`;
+    view === 'tools' ? undefined : `min(28rem, ${availableWidth}px)`;
   const style = {
     top,
     left,
@@ -143,6 +144,7 @@ export function SelectionToolbar({
     container,
   });
   const { floatingToolbar } = useEditorMessages();
+  const { direction } = useLocale();
   const documentRoot = portal.useFloatingToolbarPortalRoot();
   const { open, position, view } = snapshot;
   const field = view !== 'tools';
@@ -156,6 +158,7 @@ export function SelectionToolbar({
     <StateContext.Provider value={state}>
       <div
         aria-label={floatingToolbar.label}
+        dir={direction}
         {...props}
         ref={controller.attach}
         role="toolbar"

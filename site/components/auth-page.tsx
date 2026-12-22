@@ -161,7 +161,8 @@ export function GithubAndSwitch({
 
 export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const search = useSearch();
-  const next = safeNext(new URLSearchParams(search).get('next'));
+  const requested = new URLSearchParams(search).get('next');
+  const next = safeNext(requested);
   const { locale, t } = useI18n();
   const destination = localDestination(locale, next);
   const state = useAuthActions(
@@ -177,7 +178,9 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       <section className="w-full max-w-sm">
         <header className="mb-7">
           <h1 className="text-2xl font-semibold tracking-tight">
-            {copy.title}
+            {isLogin && requested === '/purchases'
+              ? t.account.auth.login.purchasesTitle
+              : copy.title}
           </h1>
         </header>
         <CredentialFields state={state} next={next} />

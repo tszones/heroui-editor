@@ -1,7 +1,7 @@
 import { readQuillBlocks } from './quill-blocks.ts';
-import { type Attributes, isRecord, type Line } from './quill-lines.ts';
+import type { Attributes, Line } from './quill-lines.ts';
 import { type TableCell, table } from './table.ts';
-import type { JsonNode, MigrationContext } from './types.ts';
+import { isRecord, type JsonNode, type MigrationContext } from './types.ts';
 
 interface CellPlace {
   row: string;
@@ -62,12 +62,16 @@ export function readTable(lines: Line[], context: MigrationContext): JsonNode {
   type Cell = CellPlace & { lines: Line[] };
   const rows: { id: string; cells: Cell[] }[] = [];
   const layout: unknown[] = [];
-  let columns = 0;
+  const widths: unknown[] = [];
   for (const line of lines) {
     const { attributes } = line;
     if (startsTable(line)) {
-      if ('table-col' in attributes) columns++;
-      layout.push(attributes['table-col'] ?? attributes['table-temporary']);
+      const column = attributes['table-col'];
+      const { width, ...look } = isRecord(column) ? column : {};
+      if ('table-col' in attributes) widths.push(width);
+      if (Object.keys(look).length) layout.push(look);
+      if ('table-temporary' in attributes)
+        layout.push(attributes['table-temporary']);
       continue;
     }
     const place = cellPlace(attributes);
@@ -101,5 +105,8 @@ export function readTable(lines: Line[], context: MigrationContext): JsonNode {
       })
     )
   );
-  return table(cells, lines[0].at, context, columns);
+  return table(cells, lines[0].at, context, {
+    columns: widths.length,
+    widths,
+  });
 }

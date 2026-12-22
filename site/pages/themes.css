@@ -160,7 +160,7 @@ html[data-soften="fade"]::view-transition-old(root) {
   }
 
   /* The keyboard is open: the text needs the little height that is left. */
-  @media (pointer: coarse) and (max-height: 520px) {
+  @media (hover: none) and (max-height: 520px) {
     .studio:has([contenteditable="true"]:focus) .controls {
       display: none;
     }

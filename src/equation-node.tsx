@@ -1,4 +1,4 @@
-import { Button, Modal } from '@heroui/react';
+import { Button, Modal, useLocale } from '@heroui/react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import {
@@ -103,7 +103,8 @@ function EquationView({
 }: Equation & { nodeKey: NodeKey }) {
   const [editor] = useLexicalComposerContext();
   const editable = useLexicalEditable();
-  const { writing } = useEditorMessages();
+  const { direction } = useLocale();
+  const { writing, table } = useEditorMessages();
   const [open, setOpen] = useState(false);
   const update = (latex?: string) => {
     setOpen(false);
@@ -142,8 +143,12 @@ function EquationView({
       {open && (
         <Modal.Backdrop isOpen onOpenChange={setOpen}>
           <Modal.Container>
-            <Modal.Dialog aria-label={writing.equation} className="gap-4">
-              <Modal.CloseTrigger />
+            <Modal.Dialog
+              dir={direction}
+              aria-label={writing.equation}
+              className="gap-4"
+            >
+              <Modal.CloseTrigger aria-label={table.closeDialog} />
               <Modal.Header>
                 <Modal.Heading>{writing.equation}</Modal.Heading>
               </Modal.Header>

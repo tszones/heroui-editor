@@ -1,4 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { home as en } from '../../site/i18n/messages/en/home.ts';
 import { home as zh } from '../../site/i18n/messages/zh-CN/home.ts';
 import { verifyHeadline, verifyScenes, verifyStrip } from './landing-parts.mjs';
@@ -8,8 +9,9 @@ import { assert, launchBrowser, PRESETS, trackErrors } from './support.mjs';
 const base = process.env.BASE_URL ?? 'http://127.0.0.1:5473';
 const output =
   process.env.LANDING_ARTIFACTS ??
-  new URL('../../../../artifacts/landing-motion/flow/', import.meta.url)
-    .pathname;
+  fileURLToPath(
+    new URL('../../../../artifacts/landing-motion/flow/', import.meta.url)
+  );
 mkdirSync(output, { recursive: true });
 // Classic scrollbars take space, which is what exposed the old overflow.
 const browser = await launchBrowser({

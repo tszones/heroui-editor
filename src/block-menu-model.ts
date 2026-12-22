@@ -22,6 +22,8 @@ import {
   defaultEditorMessages,
   type EditorMessages,
 } from './editor-messages.tsx';
+import { formatMessage } from './message-format.ts';
+import { searchText } from './search-text.ts';
 import { highlightColors, textColors } from './text-style.ts';
 
 /** One thing to do with the chosen blocks. */
@@ -43,12 +45,14 @@ export interface BlockAction {
 
 export interface BlockActionSection {
   label?: string;
+  /** Every entry is on or off by itself. Otherwise one of them is chosen. */
+  isToggles?: boolean;
   actions: BlockAction[];
 }
 
 /** A row that opens more actions. */
 export interface BlockActionMenu {
-  id: 'turn' | 'color' | 'insert';
+  id: string;
   label: string;
   icon: LucideIcon;
   sections: BlockActionSection[];
@@ -75,14 +79,15 @@ export interface BlockMenuOptions {
 
 const english = defaultEditorMessages;
 
-function action(
+/** One entry with the words that find it. */
+export function menuAction(
   id: string,
   label: string,
   icon: LucideIcon,
   names: string[],
   more: Partial<BlockAction> = {}
 ): BlockAction {
-  const terms = [label, ...names].join(' ').toLowerCase();
+  const terms = searchText([label, ...names].join(' '));
   return { id, label, icon, terms, ...more };
 }
 
@@ -96,14 +101,14 @@ function turnInto(options: BlockMenuOptions): BlockActionMenu | null {
       supports(spec.id)
   );
   const actions = targets.map((spec) =>
-    action(
+    menuAction(
       `turn:${spec.id}`,
       messages.blocks[spec.id] ?? spec.label,
       spec.icon,
       [label, english.writing.turnInto, spec.label, spec.id, spec.hint ?? ''],
       {
         isActive: spec.id === facts.type,
-        shortcut: blockShortcutLabel(spec.id, apple),
+        shortcut: blockShortcutLabel(spec.id, apple, messages.keys),
       }
     )
   );
@@ -124,7 +129,7 @@ function colorMenu({
   ): BlockActionSection => ({
     label,
     actions: options.map(({ id, name }) =>
-      action(
+      menuAction(
         `${kind}:${name}`,
         colors[name],
         kind === 'text' ? Baseline : Highlighter,
@@ -153,12 +158,12 @@ function insertBelow(options: BlockMenuOptions): BlockActionMenu {
   const { messages, supports, image } = options;
   const { writing, blocks } = messages;
   const insert = (id: string, label: string, icon: LucideIcon, name: string) =>
-    action(
+    menuAction(
       `insert:${id}`,
       label,
       icon,
       [writing.insertBelow, english.writing.insertBelow, name, id],
-      { name: writing.insertBlockBelow.replace('{block}', label) }
+      { name: formatMessage(writing.insertBlockBelow, { block: label }) }
     );
   const actions = menuBlockSpecs
     .filter(({ id }) => supports(id))
@@ -175,8 +180,8 @@ function insertBelow(options: BlockMenuOptions): BlockActionMenu {
 
 const keyWhenSelected = (
   id: 'copy' | 'delete',
-  { selected, apple }: BlockMenuOptions
-) => (selected ? blockShortcutText(id, apple) : undefined);
+  { selected, apple, messages }: BlockMenuOptions
+) => (selected ? blockShortcutText(id, apple, messages.keys) : undefined);
 
 function editActions(options: BlockMenuOptions) {
   const { messages, facts, apple } = options;
@@ -186,12 +191,12 @@ function editActions(options: BlockMenuOptions) {
     name: 'duplicateBlock' | 'moveUp' | 'moveDown',
     icon: LucideIcon
   ) =>
-    action(id, writing[name], icon, [english.writing[name]], {
-      shortcut: blockShortcutText(id, apple),
+    menuAction(id, writing[name], icon, [english.writing[name]], {
+      shortcut: blockShortcutText(id, apple, messages.keys),
     });
   return [
     row('duplicate', 'duplicateBlock', CopyPlus),
-    action(
+    menuAction(
       'copy',
       writing.copyBlock,
       ClipboardCopy,
@@ -206,10 +211,10 @@ function editActions(options: BlockMenuOptions) {
 /** The menu of the block handle, without a look. Rows that do not apply are left out. */
 export function blockMenu(options: BlockMenuOptions): BlockMenuEntry[][] {
   const { writing } = options.messages;
-  const removeLink = action('removeLink', writing.removeLink, Link2Off, [
+  const removeLink = menuAction('removeLink', writing.removeLink, Link2Off, [
     english.writing.removeLink,
   ]);
-  const remove = action(
+  const remove = menuAction(
     'delete',
     writing.deleteBlock,
     Trash2,

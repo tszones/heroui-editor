@@ -1,0 +1,143 @@
+Paste a document below, or open a `.json` file. The conversion runs in this browser tab and
+nothing is uploaded.
+
+<MigrateTool from="editorjs" />
+
+## Convert a document
+
+`heroui-editor/migrate` takes what `editor.save()` returned: the object, its `blocks` array, or
+either one as a JSON string. It needs no browser, no editor and no copy of Editor.js.
+
+```ts
+import { fromEditorJs } from 'heroui-editor/migrate';
+
+const { state, notes } = fromEditorJs(data);
+```
+
+Pass `state` to the editor, or save it. It is the same format as
+[Lexical JSON](/docs/content-state#save-json).
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor initialState={state} />;
+```
+
+## Convert a folder
+
+Put one document in each `.json` file. The script leaves the old files as they are and writes
+`migration-report.json` with everything you should check.
+
+```js
+// migrate-editorjs.mjs
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fromEditorJs } from 'heroui-editor/migrate';
+
+const [from = 'editorjs', to = 'converted'] = process.argv.slice(2);
+if (resolve(from) === resolve(to)) throw new Error('Use two folders');
+await mkdir(to, { recursive: true });
+
+const report = {};
+let done = 0;
+for (const name of await readdir(from)) {
+  if (!name.endsWith('.json')) continue;
+  try {
+    const { state, notes } = fromEditorJs(await readFile(join(from, name), 'utf8'));
+    await writeFile(join(to, name), JSON.stringify(state));
+    if (notes.length) report[name] = notes;
+    done += 1;
+  } catch (error) {
+    report[name] = { error: String(error) };
+  }
+}
+
+await writeFile('migration-report.json', JSON.stringify(report, null, 2));
+console.log(`${done} converted, ${Object.keys(report).length} to check`);
+```
+
+```bash
+node migrate-editorjs.mjs ./editorjs ./converted
+```
+
+## Convert a database column
+
+Write to a new column and keep the old one until you have checked the result. Replace `db.query`
+with your own database client.
+
+```ts
+import { fromEditorJs } from 'heroui-editor/migrate';
+
+const rows = await db.query('select id, data from posts where doc is null');
+
+for (const { id, data } of rows) {
+  const { state, notes } = fromEditorJs(data);
+  await db.query('update posts set doc = $1, doc_notes = $2 where id = $3', [
+    JSON.stringify(state),
+    JSON.stringify(notes),
+    id,
+  ]);
+}
+```
+
+## Images and your own formats
+
+Images with a relative address are not carried over, because the editor cannot tell where they
+are. `resolveUrl` gives them a full address. `convertEmbed` gets the name and data of one of
+your own tools and returns its text, or the saved JSON of a
+[node you register](/docs/extensions).
+
+```ts
+const { state, notes } = fromEditorJs(data, {
+  resolveUrl(url, kind) {
+    if (kind === 'image' && url.startsWith('uploads/'))
+      return 'https://cdn.example.com/' + url;
+  },
+  convertEmbed(name, value) {
+    if (name === 'poll') return value.question;
+  },
+});
+```
+
+## What is carried over
+
+| Editor.js | Result |
+| --- | --- |
+| Headers, paragraphs, quotes, alignment tunes | Kept. The caption of a quote is its last line |
+| Bold, italic, underline, strike, inline code, links, marker | Kept |
+| Colors, fonts and sizes in a `style` attribute | Kept. A color set by a class is listed in `notes` |
+| Ordered, unordered and nested lists, checklists | Kept with the first number. Roman and letter counters become numbers |
+| Tables | Kept with the heading row |
+| Code, delimiters, formulas | Kept |
+| Images | Kept with the caption as a line below, without border, background and stretch |
+| YouTube videos, posts from X | Kept as a player. Other embeds become links |
+| Link previews, attached files | Become links |
+| Raw HTML | Kept as a code block |
+| Warnings, alerts and callouts | Kept. An icon the editor does not have is listed in `notes` |
+| Columns | Kept, up to five, with equal widths |
+| Toggles, accordions and FAQs | Kept, closed unless they were saved open |
+| Your own tools | The text inside is kept, the frame is listed in `notes` |
+| Other tunes, such as footnotes | Listed in `notes` |
+
+`notes` has one entry for each kind of content that was removed or changed. `value` is the
+complete original, and `at` lists every place it was in the old document.
+
+```json
+{
+  "feature": "media-layout",
+  "result": "removed",
+  "value": { "stretched": true },
+  "at": ["blocks[7]"],
+  "message": "The image or video was kept. Its size, position or link was not."
+}
+```
+
+We ran it on 117 Editor.js documents from 60 public repositories, in Chinese, Russian, Spanish and
+English. No text was lost without a note, and every result opened in the editor.
+
+## Tools with other names
+
+Every project names its own tools, so your documents may say `myTitle` where others say
+`header`. A block with an unknown name is read by its data: `text` with `level` is a heading,
+`items` with `style` is a list, and `content` with rows is a table. For anything else, use
+`convertEmbed`.

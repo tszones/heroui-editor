@@ -7,19 +7,60 @@ export interface TableCell {
   rowSpan?: unknown;
   header?: 'row' | 'column' | 'both' | null;
   background?: unknown;
+  /** Width of every column the cell covers. */
+  widths?: readonly unknown[];
   blocks: JsonNode[];
+}
+
+export interface TableLook {
+  /** Columns to have at least, also when the rows are shorter. */
+  columns?: number;
+  headerColumns?: number;
+  /** Width of every column, in px. Unset ones are null, 0 or missing. */
+  widths?: readonly unknown[];
 }
 
 const headerStates = { row: 1, column: 2, both: 3 } as const;
 const span = (value: unknown) => Math.max(1, Math.trunc(Number(value)) || 1);
 
+/** A column without a width of its own, next to one that has it. */
+const usualWidth = 120;
+const widest = 4000;
+
+/** Widths for every column, when at least one has a width in px. */
+function columnWidths(
+  saved: readonly unknown[],
+  columns: number,
+  at: string,
+  { report }: MigrationContext
+): { colWidths?: number[] } {
+  const isSet = (value: unknown) =>
+    value !== null &&
+    value !== undefined &&
+    value !== '' &&
+    Number(value) !== 0;
+  const isUsable = (value: unknown) =>
+    Number(value) > 0 && Number(value) <= widest;
+  const isOdd = (value: unknown, column: number) =>
+    isSet(value) && (column >= columns || !isUsable(value));
+  if (saved.some(isOdd))
+    report.add('table-layout removed', { widths: saved }, at);
+  const kept = Array.from({ length: columns }, (_, column) => saved[column]);
+  if (!kept.some(isUsable)) return {};
+  const widthOf = (value: unknown) =>
+    isUsable(value) ? Number(value) : usualWidth;
+  return { colWidths: kept.map(widthOf) };
+}
+
 /** Builds a complete grid: short rows get empty cells, spans end at the edge. */
 export function table(
   rows: TableCell[][],
   at: string,
-  { report }: MigrationContext,
-  columnCount = 0
+  context: MigrationContext,
+  { columns = 0, headerColumns = 0, widths = [] }: TableLook = {}
 ): JsonNode {
+  const { report } = context;
+  const sizes = [...widths];
   // A damaged file can claim a span of billions. Real tables stay below this.
   const reach = (value: unknown) => (span(value) > 100 ? 1 : span(value));
   const taken: number[] = [];
@@ -28,12 +69,15 @@ export function table(
     return row.map((cell) => {
       while ((taken[x] ?? 0) > y) x++;
       const left = x;
+      cell.widths?.forEach((size, index) => {
+        sizes[left + index] ||= size;
+      });
       const rowSpan = Math.min(span(cell.rowSpan), rows.length - y);
       for (; x < left + reach(cell.colSpan); x++) taken[x] = y + rowSpan;
       return { cell, left, rowSpan };
     });
   });
-  const width = Math.max(1, columnCount, taken.length);
+  const width = Math.max(1, columns, taken.length);
   const filled: number[] = Array.from({ length: width }, () => 0);
   const empty = (): JsonNode => cellNode({ blocks: [] }, 1, 1);
   const body = placed.map((row, y) => {
@@ -49,7 +93,9 @@ export function table(
           at
         );
       for (let x = left; x < left + colSpan; x++) filled[x] = y + rowSpan;
-      return cellNode(cell, colSpan, rowSpan);
+      if (left >= headerColumns) return cellNode(cell, colSpan, rowSpan);
+      const header = cell.header === 'row' ? 'both' : 'column';
+      return cellNode({ ...cell, header }, colSpan, rowSpan);
     });
     for (let x = 0; x < width; x++) {
       if (filled[x] > y) continue;
@@ -58,7 +104,10 @@ export function table(
     }
     return element('tablerow', cells);
   });
-  return element('table', body);
+  return {
+    ...element('table', body),
+    ...columnWidths(sizes, width, at, context),
+  };
 }
 
 /** Text without its own color gets one that can be read on a shaded cell. */

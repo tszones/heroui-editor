@@ -9,12 +9,6 @@ async function agrees(t, expected) {
   same((await t.markdown()).split('\n\n'), expected, 'in the document');
 }
 
-async function pressUntilDone(t, name) {
-  const button = `[data-editor-toolbar] button[aria-label="${name}"]:not(:disabled)`;
-  for (let left = 5; left > 0 && (await t.box(button)); left -= 1)
-    await t.tapElement(button);
-}
-
 export const typing = {
   id: 'typing',
   title: '英文键盘',
@@ -40,7 +34,12 @@ export const typing = {
         const plain = await t.page(
           () => document.querySelector('#plain').value
         );
-        same(written, plain, 'compared with a plain text box');
+        // Capitals depend on how fast the keyboard was, in either place.
+        same(
+          written.toLowerCase(),
+          plain.toLowerCase(),
+          'compared with a plain text box'
+        );
       },
     },
     {
@@ -56,6 +55,30 @@ export const typing = {
           'Write the first draft letter today.',
           'Call the printer.',
         ]);
+      },
+    },
+    {
+      id: 'slow-phone',
+      title: '手机慢六倍，打一行按一次回车，一行都不少',
+      async run(t) {
+        await t.open();
+        await t.tapStart();
+        await t.phone.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+        try {
+          await t.type('plan the day\nbuy some milk\nand eggs too', {
+            capital: true,
+            pause: 110,
+          });
+        } finally {
+          await t.phone.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+        }
+        await wait(500);
+        // The keyboard may put a capital at the start of a line.
+        same(
+          (await t.markdown()).toLowerCase().split('\n\n'),
+          ['plan the day', 'buy some milk', 'and eggs too'],
+          'document'
+        );
       },
     },
     {
@@ -186,10 +209,10 @@ export const typing = {
         await t.tapText('Start', 5);
         await t.type(' again');
         await wait(1200);
-        await pressUntilDone(t, 'Undo');
+        await t.pressUntilDone('Undo');
         same(await t.markdown(), 'Start', 'after undo');
         same(await t.screenText(), ['Start'], 'screen after undo');
-        await pressUntilDone(t, 'Redo');
+        await t.pressUntilDone('Redo');
         same(await t.markdown(), 'Start again', 'after redo');
         await t.type(' ok');
         await wait(300);

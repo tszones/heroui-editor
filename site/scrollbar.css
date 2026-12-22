@@ -1,8 +1,10 @@
 /*
- * Two sizes of one pill scrollbar. Rest, hover/focus and drag step up a
- * color-mix of var(--foreground) — not the 15% --scrollbar token, which is too
- * faint to find. A 6% track shows only while hovered or focused and does not
- * change the bar's size, so content does not shift.
+ * Two sizes of one pill scrollbar. Hover/focus and drag step up a color-mix of
+ * var(--foreground) — not the 15% --scrollbar token, which is too faint to
+ * find. Only the page shows its bar at rest. A panel, a toolbar or a code block
+ * shows one as soon as the pointer or the focus is inside it, so a page with
+ * several of them is not lined with dark bars. The 6% track follows the same
+ * rule. Neither changes the bar's size, so content does not shift.
  *
  * Regular — page and large panels (html, docs sidebar/toc/search, playground
  * panels, themes side panel, admin, textarea, modal/drawer body): 16px track,
@@ -74,9 +76,9 @@
   --scrollbar-size: 16px;
   --scrollbar-inset: 3px;
   --scrollbar-width: auto;
+  --scrollbar-rest: transparent;
   scrollbar-width: var(--scrollbar-width);
-  scrollbar-color: color-mix(in oklab, var(--foreground) 52%, transparent)
-    transparent;
+  scrollbar-color: var(--scrollbar-rest) transparent;
 
   &:hover,
   &:focus-within {
@@ -123,11 +125,7 @@
       &::-webkit-scrollbar-thumb {
         border: var(--scrollbar-inset) solid transparent;
         border-radius: calc(var(--radius) * 4);
-        background-color: color-mix(
-          in oklab,
-          var(--foreground) 52%,
-          transparent
-        );
+        background-color: var(--scrollbar-rest);
         background-clip: padding-box;
       }
       &:hover::-webkit-scrollbar-thumb,
@@ -152,6 +150,10 @@
       }
     }
   }
+}
+
+html {
+  --scrollbar-rest: color-mix(in oklab, var(--foreground) 52%, transparent);
 }
 
 /*
@@ -196,4 +198,11 @@
   :where(.scroll-shadow--horizontal, .scroll-shadow--vertical) {
     --scroll-shadow-scrollbar-size: 0px;
   }
+}
+
+/* A toolbar is one row of icons, and a 12px bar under it pushes them off
+ * center. The wheel and the arrow keys scroll it as well. */
+[data-editor-scroll][role="toolbar"] {
+  --scrollbar-size: 6px;
+  --scrollbar-inset: 1px;
 }

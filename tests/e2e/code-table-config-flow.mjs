@@ -1,10 +1,10 @@
 import { runLocaleAndMatrixFlows } from './code-table-config-matrix.mjs';
 import {
   codeState,
-  expectDialogClosed,
+  expectColumns,
   hoverFirstCell,
   open,
-  openDeleteDialog,
+  openColumnMenu,
   readExport,
   saveReport,
   shot,
@@ -69,9 +69,7 @@ async function verifyNoWrapLive(page, report, shared) {
     exported.code.includes('codeBlockWrap={false}'),
     'generated TSX records codeBlockWrap={false}'
   );
-  await page
-    .getByRole('button', { name: 'Copy share URL', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Copy link', exact: true }).click();
   await page.waitForTimeout(100);
   shared.codeOffUrl = await page.evaluate(() => navigator.clipboard.readText());
   assert(shared.codeOffUrl.includes('config='), 'share URL stores config');
@@ -109,91 +107,43 @@ async function verifySharedCodeOff(context, shareUrl) {
   await page.close();
 }
 
-async function verifyDeleteDialogCopyAndFocus(page) {
-  await openDeleteDialog(page);
+const deleteColumn = (page) =>
+  page.getByRole('menuitem', { name: 'Delete column', exact: true });
+
+async function verifyColumnMenu(page) {
+  await openColumnMenu(page);
   const table = await tableInfo(page);
   assert(
-    table.dialogs === 1 && table.columns === 2 && table.activeInDialog,
-    'dialog opens before delete and moves focus inside'
+    table.dialogs === 0 && table.columns === 2 && table.activeInMenu,
+    'the handle opens a menu that has the focus'
   );
-  const text = await page.getByRole('alertdialog').innerText();
-  for (const copy of [
-    'Delete column?',
-    'This removes the current column from the table. You can undo the change.',
-    'Cancel',
-    'Delete column',
-  ])
-    assert(text.includes(copy), `dialog shows localized copy ${copy}`);
-  await shot(page, 'desktop-delete-column-dialog');
-}
-
-async function verifyDialogDismissals(page) {
+  await shot(page, 'desktop-column-menu');
   await page.keyboard.press('Escape');
-  await expectDialogClosed(page, 2, 'Escape closes without deleting');
+  await expectColumns(page, 2, 'Escape closes the menu and changes nothing');
   assert(
     (await tableInfo(page)).activeInEditor,
-    'Escape restores focus to the editor cell'
+    'Escape puts the focus back in the editor'
   );
-  for (const [name, message] of [
-    ['Cancel', 'Cancel closes without deleting'],
-    ['Close dialog', 'close trigger closes without deleting'],
-  ]) {
-    await openDeleteDialog(page);
-    await page
-      .getByRole('alertdialog')
-      .getByRole('button', { name, exact: true })
-      .click();
-    await expectDialogClosed(page, 2, message);
-  }
-  await openDeleteDialog(page);
-  await page.mouse.click(10, 10);
-  await expectDialogClosed(page, 2, 'backdrop click closes without deleting');
 }
 
-async function verifyConfirmAndLastColumn(page) {
-  await openDeleteDialog(page);
-  await page
-    .getByRole('alertdialog')
-    .getByRole('button', { name: 'Delete column', exact: true })
-    .click();
-  await page.waitForTimeout(320);
-  let table = await tableInfo(page);
-  assert(
-    table.dialogs === 0 && table.columns === 1,
-    'confirming AlertDialog deletes the column'
-  );
+async function verifyDeleteAndLastColumn(page, report) {
+  await openColumnMenu(page);
+  await deleteColumn(page).click();
+  await expectColumns(page, 1, 'a column goes at once, without a question');
   await page.keyboard.press('Control+z');
-  await page.waitForTimeout(320);
-  assert((await tableInfo(page)).columns === 2, 'Undo restores the column');
-  await openDeleteDialog(page);
-  await page
-    .getByRole('alertdialog')
-    .getByRole('button', { name: 'Delete column', exact: true })
-    .click();
-  await page.waitForTimeout(320);
-  await hoverFirstCell(page);
-  const lastColumn = page.getByRole('button', {
-    name: 'Delete column',
-    exact: true,
-  });
+  await expectColumns(page, 2, 'one undo brings the column back');
+  await page.keyboard.press('Control+Shift+z');
+  await expectColumns(page, 1, 'redo removes it again');
+  await openColumnMenu(page);
   assert(
-    (await lastColumn.count()) === 1 && (await lastColumn.isDisabled()),
-    'last remaining column disables delete-column control'
+    (await deleteColumn(page).count()) === 0,
+    'the last column cannot be deleted by itself'
   );
-  await lastColumn.click({ force: true });
-  await page.waitForTimeout(180);
-  table = await tableInfo(page);
-  assert(
-    table.dialogs === 0 && table.columns === 1 && table.exists,
-    'last column protection keeps the table valid'
-  );
-  await page.locator('.playground-editor td').first().click();
-  await page.waitForTimeout(100);
+  await page.keyboard.press('Escape');
   await page.keyboard.press('Control+z');
-  await page.waitForTimeout(320);
-  assert((await tableInfo(page)).columns === 2, 'Undo restores last column');
+  await expectColumns(page, 2, 'undo restores the table');
   report.checks.push(
-    'delete column AlertDialog: focus, Escape, Cancel, close, backdrop, confirm, Undo and last-column protection verified'
+    'column menu: focus, Escape, delete without a dialog, one undo step, last column kept'
   );
 }
 
@@ -211,9 +161,7 @@ async function verifyTableHoverToggle(context, page, report, shared) {
     'tableHoverActions off is reflected in JSON and TSX'
   );
   await shot(page, 'desktop-table-hover-actions-off');
-  await page
-    .getByRole('button', { name: 'Copy share URL', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Copy link', exact: true }).click();
   await page.waitForTimeout(100);
   shared.tableOffUrl = await page.evaluate(() =>
     navigator.clipboard.readText()
@@ -260,9 +208,8 @@ async function desktopFlow(browser, report, shared) {
   await verifySharedCodeOff(context, shared.codeOffUrl);
   await page.bringToFront();
   await page.waitForTimeout(160);
-  await verifyDeleteDialogCopyAndFocus(page);
-  await verifyDialogDismissals(page);
-  await verifyConfirmAndLastColumn(page, report);
+  await verifyColumnMenu(page);
+  await verifyDeleteAndLastColumn(page, report);
   await verifyTableHoverToggle(context, page, report, shared);
   assert(
     errors.length === 0,
@@ -276,10 +223,10 @@ const report = {
   screenshots: [
     'desktop-code-wrap-default.jpg',
     'desktop-code-nowrap.jpg',
-    'desktop-delete-column-dialog.jpg',
+    'desktop-column-menu.jpg',
     'desktop-table-hover-actions-off.jpg',
-    'zh-delete-column-dialog.jpg',
-    'mobile-delete-column-dialog.jpg',
+    'zh-column-menu.jpg',
+    'mobile-column-menu.jpg',
   ],
   consoleErrors: [],
 };

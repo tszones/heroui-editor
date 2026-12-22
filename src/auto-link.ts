@@ -65,12 +65,22 @@ function $autoLinkTypedUrl(node: TextNode): void {
  * a formula would put that block inside the link, so it moves out again.
  */
 function $keepBlocksOut(link: LinkNode): void {
-  const block = link.getChildren().find((child) => !child.isInline());
-  if (!block) return;
-  const after = block.getNextSiblings();
-  link.insertAfter(block);
-  if (after.length) block.insertAfter($copyNode(link).append(...after));
-  if (link.isEmpty()) link.remove();
+  const children = link.getChildren();
+  if (children.every((child) => child.isInline())) return;
+  let words: LinkNode | null = null;
+  for (const child of children) {
+    if (!child.isInline()) {
+      link.insertBefore(child);
+      words = null;
+      continue;
+    }
+    if (!words) {
+      words = $copyNode(link);
+      link.insertBefore(words);
+    }
+    words.append(child);
+  }
+  link.remove();
 }
 
 export function registerAutoLink(editor: LexicalEditor): () => void {

@@ -1,5 +1,6 @@
 export const legal = {
   updated: 'Last updated: December 22, 2026',
+  countVisits: 'Count my visits',
   products: '{product} and {retired}',
   terms: {
     title: 'Terms of Service',
@@ -129,12 +130,22 @@ export const legal = {
         title: '6. Service providers',
         paragraphs: [
           'Cloudflare provides hosting, D1 database storage, R2 file storage, Email Routing and delivery of account emails. Stripe processes payments, refunds and disputes. GitHub processes sign-in only if you choose GitHub login. Our internal feedback and ERP system and email services process feedback and support correspondence.',
-          'We use self-hosted Umami at umami.tszones.com for aggregate page-view, referral and similar usage statistics. It is not used for advertising or cross-site tracking. Data is processed only as needed to provide these services or for other lawful purposes.',
+          'Data is processed only as needed to provide these services or for other lawful purposes.',
+        ],
+      },
+      {
+        id: 'analytics',
+        title: '7. Site statistics',
+        paragraphs: [
+          'We run our own copy of Umami at umami.tszones.com to see how the site is used. It is not used for advertising or cross-site tracking and sets no cookies.',
+          'When you open a page we record the page, the referring site, country or region, browser, operating system, device type, screen size, language and time. We also record that these actions happened: typing in an editor, copying an install command or code, opening the trial, opening the payment page, following our GitHub or npm links, and an error on the page.',
+          'The statistics hold nothing you write or copy, no email address and no IP address. Parameters are removed from page addresses first, except the utm parameters of links we post. To tell visitors apart, Umami works out an anonymous number from the IP address and browser details, and stores only that number.',
+          'These records are not deleted automatically at present. Turn off the switch below to leave this browser out. The choice is kept in your browser in localStorage.',
         ],
       },
       {
         id: 'retention',
-        title: '7. Storage and retention',
+        title: '8. Storage and retention',
         paragraphs: [
           'Account data is kept until account deletion. Order, payment and refund records are kept as needed for fulfillment, re-downloads, accounting, tax and disputes. Some records may need to remain after account deletion for legal obligations or disputes.',
           'Feedback and support emails are kept as needed to handle them; you may request deletion of support emails. Token records are handled according to their active or revoked status and account deletion. Device authorization records have an expiry; expiry prevents their further use. Account email links expire after 30 minutes or one day, and expired records are removed after about 30 days. Records that limit emails are removed after about two days.',
@@ -142,14 +153,14 @@ export const legal = {
       },
       {
         id: 'storage',
-        title: '8. Cookies and browser storage',
+        title: '9. Cookies and browser storage',
         paragraphs: [
           'The site uses session cookies necessary for authentication. Language, theme and demo-draft preferences are saved in your browser’s localStorage, not for advertising. An account link you open, and the page to return to after it, are kept in your browser until they are used. We do not use advertising or tracking cookies. Stripe and GitHub handle their own cookies when you use their payment or sign-in pages.',
         ],
       },
       {
         id: 'rights',
-        title: '9. Your rights',
+        title: '10. Your rights',
         paragraphs: [
           'Email support@tszones.com to request access to, correction of or deletion of your data, to ask about an invoice, or to raise a privacy question. We may need to verify your email before acting on a request.',
           'Deleting your account removes access to purchases, downloads and tokens. Order records needed by law or for disputes may be retained.',
@@ -157,21 +168,21 @@ export const legal = {
       },
       {
         id: 'security',
-        title: '10. Security',
+        title: '11. Security',
         paragraphs: [
           'We use access controls, hashed passwords and access tokens, and encrypted connections to protect data. No storage or transmission system can guarantee absolute security. Keep your account credentials and CLI or CI tokens private.',
         ],
       },
       {
         id: 'children',
-        title: '11. Children',
+        title: '12. Children',
         paragraphs: [
           'This service is not directed at children, and we do not knowingly collect their personal data. Contact support@tszones.com if you believe a child has provided personal data.',
         ],
       },
       {
         id: 'policy-changes',
-        title: '12. Policy updates and contact',
+        title: '13. Policy updates and contact',
         paragraphs: [
           'We may update this policy as the service or its data practices change. The latest version and its update date are shown on this page. For questions, contact support@tszones.com.',
         ],

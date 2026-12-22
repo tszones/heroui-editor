@@ -1,5 +1,5 @@
 import { ChevronsUpDown, Columns2, Columns3, PanelTop } from 'lucide-react';
-import type { BlockSpec } from './block-registry.ts';
+import type { BlockSpec } from './block-spec.ts';
 import { $createSplitBlockNode, $isSplitBlockNode } from './split-block.ts';
 
 /** Blocks with several editable regions: columns, cards and sections. */

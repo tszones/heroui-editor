@@ -2,6 +2,32 @@ import { ok, same } from '../editor-page.mjs';
 
 const photo = '![Photo](/photo.png)';
 
+const element = (type, children, rest) => ({
+  type,
+  version: 1,
+  direction: null,
+  format: '',
+  indent: 0,
+  children,
+  ...rest,
+});
+const line = (text) =>
+  element('paragraph', [{ type: 'text', version: 1, text }]);
+const lane = (name, text) =>
+  element('split-lane', [line(text)], { lane: name, layout: 'collapsible' });
+
+/** "above", a closed section with "hidden" in it, and more lines if given. */
+const closedSection = (...below) => ({
+  root: element('root', [
+    line('above'),
+    element('split', [lane('first', 'Title'), lane('second', 'hidden')], {
+      layout: 'collapsible',
+      open: false,
+    }),
+    ...below.map(line),
+  ]),
+});
+
 export const objects = {
   id: 'objects',
   title: '分割线、图片、待办、查找',
@@ -63,6 +89,28 @@ export const objects = {
         await t.type('After');
         ok((await t.markdown()).trim().endsWith('After'), await t.markdown());
         ok((await t.markdown()).includes('Photo'), 'the image is gone');
+      },
+    },
+    {
+      id: 'idle',
+      title: '有表格和待办的页面，没人动的时候不重画',
+      async run(t) {
+        await t.open({
+          markdown: '- [ ] one\n\n| A | B |\n| --- | --- |\n| 1 | 2 |',
+        });
+        await t.page.waitForTimeout(600);
+        const frames = await t.page.evaluate(async () => {
+          let asked = 0;
+          const request = window.requestAnimationFrame;
+          window.requestAnimationFrame = (run) => {
+            asked += 1;
+            return request(run);
+          };
+          await new Promise((done) => setTimeout(done, 1000));
+          window.requestAnimationFrame = request;
+          return asked;
+        });
+        ok(frames < 5, `${frames} frames in one second`);
       },
     },
     {
@@ -152,6 +200,64 @@ export const objects = {
         await t.type('Title');
         const before = await t.editor.innerText();
         ok(before.includes('Title'), `text is ${before}`);
+      },
+    },
+    {
+      id: 'collapsible-closed-end',
+      title: '文末是收起的折叠块，跳到文末打字看得见',
+      async run(t) {
+        for (const key of ['Control+End', 'PageDown']) {
+          await t.open({ document: closedSection() });
+          await t.click('above', 5);
+          await t.press(key);
+          await t.type('X');
+          same(await t.blocks(), ['above', 'TitleX'], key);
+        }
+      },
+    },
+    {
+      id: 'collapsible-closed-arrows',
+      title: '方向键走过收起的折叠块，不进看不见的正文',
+      async run(t) {
+        await t.open({ document: closedSection('below') });
+        await t.click('Title', 5);
+        await t.press('ArrowRight');
+        await t.type('1');
+        await t.press('ArrowLeft', 'ArrowLeft');
+        await t.type('2');
+        same(await t.blocks(), ['above', 'Title2', '1below'], 'blocks');
+      },
+    },
+    {
+      id: 'collapsible-title-focus',
+      title: '点折叠块标题，再按方向键离开，还能接着打字',
+      async run(t) {
+        for (const open of [false, true]) {
+          await t.open({ document: closedSection('below') });
+          if (open)
+            await t.page
+              .locator('summary')
+              .click({ position: { x: 6, y: 20 } });
+          await t.click('Title', 5);
+          await t.type('1');
+          await t.press('ArrowUp');
+          await t.type('X');
+          const text = await t.editor.innerText();
+          ok(text.includes('Title1'), `open ${open}: text is ${text}`);
+          ok(/a.*X.*\n/.test(text), `open ${open}: text is ${text}`);
+        }
+      },
+    },
+    {
+      id: 'collapsible-closed-join',
+      title: '收起的折叠块下面一行按退格，并进去的字看得见',
+      async run(t) {
+        await t.open({ document: closedSection('below') });
+        await t.click('below', 0);
+        await t.press('Home', 'Backspace');
+        await t.type('X');
+        const text = await t.editor.innerText();
+        ok(text.includes('hiddenXbelow'), `text is ${text}`);
       },
     },
   ],

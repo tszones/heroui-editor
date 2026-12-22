@@ -11,6 +11,14 @@ export function isApplePlatform(): boolean {
 }
 
 /**
+ * The main pointer is a finger. Older Chrome calls a screen that also takes a
+ * pen `pointer: fine`, but still knows that nothing can hover.
+ */
+export function isTouchScreen(): boolean {
+  return window.matchMedia('(pointer: coarse), (hover: none)').matches;
+}
+
+/**
  * Chrome on Android in "Desktop site" mode, the default on tablets. The user
  * agent says desktop Linux; the ARM platform and the finger give it away.
  */
@@ -19,7 +27,7 @@ export function isAndroidDesktopSite(): boolean {
     !IS_ANDROID &&
     IS_CHROME &&
     /Linux (arm|aarch)/.test(navigator.platform) &&
-    window.matchMedia('(pointer: coarse)').matches
+    isTouchScreen()
   );
 }
 
@@ -48,5 +56,5 @@ export function usePhoneLayout(): boolean {
 export function isLongPress(event: MouseEvent): boolean {
   if ('pointerType' in event && event.pointerType)
     return event.pointerType === 'touch';
-  return window.matchMedia('(pointer: coarse)').matches;
+  return isTouchScreen();
 }

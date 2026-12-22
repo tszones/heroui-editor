@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { fileURLToPath } from 'node:url';
 import { fromQuill, type QuillOp } from '../src/migrate.ts';
 import {
   blockKit,
@@ -221,9 +222,10 @@ describe('tables', () => {
       ...cell('D', 'r2', 'c4')
     );
     expect(outline(state)).toBe('table{|1x2 p{A}|2x1 p{B}||p{C1}p{C2}|p{D}|}');
-    expect(notes).toMatchObject([
-      { result: 'removed', feature: 'table-layout' },
-    ]);
+    expect(state.root.children[0]).toMatchObject({
+      colWidths: [100, 100, 100],
+    });
+    expect(notes).toEqual([]);
     expect(savedText(reload(state))).toEqual(savedText(state));
   });
 
@@ -329,7 +331,7 @@ describe('what is not carried over', () => {
 
 test('the entry has no editor, React or CSS in it', async () => {
   const build = await Bun.build({
-    entrypoints: [new URL('../src/migrate.ts', import.meta.url).pathname],
+    entrypoints: [fileURLToPath(new URL('../src/migrate.ts', import.meta.url))],
     packages: 'external',
     target: 'node',
   });

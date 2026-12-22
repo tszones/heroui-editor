@@ -2,6 +2,7 @@ import { Button, Input, TextField } from '@heroui/react';
 import { useState } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import { isComposingKey } from './ime.ts';
+import { inlineField } from './inline-field.ts';
 
 /** Edits a copy of the selected words and hands back the proposed text. */
 export function SuggestInput({
@@ -21,13 +22,17 @@ export function SuggestInput({
   };
 
   return (
-    <div className="flex w-full min-w-0 flex-wrap items-center gap-1.5">
-      <TextField value={value} onChange={setValue} className="min-w-0 flex-1">
+    <div className={inlineField.row}>
+      <TextField
+        aria-label={diff.suggestLabel}
+        value={value}
+        onChange={setValue}
+        className={inlineField.field}
+      >
         <Input
           autoFocus
           type="text"
-          aria-label={diff.suggestLabel}
-          className="w-full"
+          className={inlineField.input}
           onFocus={(event) => event.currentTarget.select()}
           onKeyDown={(event) => {
             if (isComposingKey(event)) return;
@@ -45,7 +50,7 @@ export function SuggestInput({
       <Button
         type="button"
         size="sm"
-        className="h-8 rounded-md"
+        className={inlineField.button}
         isDisabled={!canSubmit}
         onPress={submit}
       >
@@ -55,7 +60,7 @@ export function SuggestInput({
         type="button"
         size="sm"
         variant="ghost"
-        className="h-8 rounded-md"
+        className={inlineField.button}
         onPress={onCancel}
       >
         {link.cancel}

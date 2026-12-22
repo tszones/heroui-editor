@@ -64,7 +64,7 @@ export function EditorBlockTypeMenu({ className }: { className?: string }) {
               <Label className={previewClassName[id]}>{option.label}</Label>
               <span className="ms-auto flex shrink-0 items-center gap-2 ps-4">
                 {option.shortcut ? (
-                  <kbd className="font-sans text-xs text-muted">
+                  <kbd dir="ltr" className="font-sans text-xs text-muted">
                     {option.shortcut}
                   </kbd>
                 ) : null}

@@ -1,6 +1,6 @@
 import { isBlockStyleId } from './block-style-groups.ts';
 
-/** Copyable panels: links, find and replace, outline and comments. */
+/** Copyable panels, by what they are for. */
 export const panelGroups = [
   { id: 'links', styles: ['link-card', 'link-picker', 'link-inline'] },
   { id: 'findPanels', styles: ['find-bar', 'find-dock', 'find-sidebar'] },
@@ -8,6 +8,26 @@ export const panelGroups = [
   {
     id: 'commentPanels',
     styles: ['comment-margin', 'comment-sidebar', 'comment-bubble'],
+  },
+  {
+    id: 'mentions',
+    styles: ['mention-list', 'mention-tabs', 'mention-strip'],
+  },
+  {
+    id: 'emojis',
+    styles: ['emoji-grid', 'emoji-list', 'emoji-strip'],
+  },
+  {
+    id: 'colors',
+    styles: ['color-palette', 'color-names', 'color-markers'],
+  },
+  {
+    id: 'statuses',
+    styles: ['status-line', 'status-pill', 'status-goal'],
+  },
+  {
+    id: 'emptyPanels',
+    styles: ['empty-blocks', 'empty-templates', 'empty-file'],
   },
 ] as const;
 
@@ -21,5 +41,9 @@ export function isPanelStyle(id: string): id is PanelStyleId {
 
 /** Version of `heroui-editor` that first had the parts a style is built on. */
 export function requiredVersion(id: string) {
-  return isPanelStyle(id) || isBlockStyleId(id) ? '0.3.0' : '0.2.0';
+  // These rows move what does not fit into a menu.
+  if (/^toolbar-(full|labeled|document|island|swipe)$/.test(id)) return '0.6.0';
+  if (/^(link|find|outline|comment)-/.test(id) || isBlockStyleId(id))
+    return '0.3.0';
+  return isPanelStyle(id) ? '0.6.0' : '0.2.0';
 }

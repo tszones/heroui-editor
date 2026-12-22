@@ -7,6 +7,8 @@ import {
   EditorToggleButton,
   insertHorizontalRule,
   insertTable,
+  ToolbarItem,
+  ToolbarRow,
   useBlockTypes,
   useDocumentToolbar,
   useEditorMessages,
@@ -36,26 +38,46 @@ const formats: [EditorFormatCommand, LucideIcon][] = [
 const tileClassName =
   'h-13 min-w-12 shrink-0 flex-col gap-1 rounded-lg px-1.5 text-[0.6875rem]/none font-normal data-[selected=true]:bg-default! data-[selected=true]:text-foreground!';
 
-function Group({ label, children }: { label: string; children: ReactNode }) {
+/** A named group. Groups with a lower priority move into the menu first. */
+function Group({
+  name,
+  priority,
+  label,
+  children,
+}: {
+  name: string;
+  priority: number;
+  label: string;
+  children: ReactNode;
+}) {
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a fieldset cannot be a flex row in every browser
-    <div
+    <ToolbarItem
+      name={name}
+      priority={priority}
       role="group"
       aria-label={label}
-      className="flex shrink-0 flex-col border-separator px-1.5 not-last:border-e"
+      className="flex-col gap-0 self-stretch border-separator px-1.5 not-last:border-e in-data-toolbar-menu:border-0"
     >
       <div className="flex flex-1 items-center gap-0.5">{children}</div>
       <span aria-hidden="true" className="text-center text-xs text-muted">
         {label}
       </span>
-    </div>
+    </ToolbarItem>
   );
 }
 
-function BlockTiles({ label, types }: { label: string; types: string[] }) {
+function BlockTiles({
+  types,
+  ...group
+}: {
+  name: string;
+  priority: number;
+  label: string;
+  types: string[];
+}) {
   const { apply, options } = useBlockTypes(types);
   return (
-    <Group label={label}>
+    <Group {...group}>
       {options.map(({ id, icon: Icon, label: name, isActive }) => (
         <ToggleButton
           key={id}
@@ -82,7 +104,7 @@ function InsertTiles() {
     [slash.divider, Minus, () => insertHorizontalRule(editor)],
   ] as const;
   return (
-    <Group label={commands.insertBlocks}>
+    <Group name="insert" priority={2} label={commands.insertBlocks}>
       {actions.map(([label, Icon, run]) =>
         run ? (
           <Button
@@ -104,30 +126,33 @@ function InsertTiles() {
 export function LabeledToolbar() {
   const { commands } = useEditorMessages();
   return (
-    <DocumentToolbar
-      frameClassName="border-b border-separator"
-      className="flex overflow-x-auto px-1 py-2 [scrollbar-width:none]"
-    >
-      <Group label={commands.formatting}>
-        {formats.map(([command, Icon]) => (
-          <EditorToggleButton
-            key={command}
-            command={command}
-            className="h-13! pointer-coarse:min-w-10"
-          >
-            <Icon aria-hidden="true" className="size-4.5" />
-          </EditorToggleButton>
-        ))}
-      </Group>
-      <BlockTiles
-        label={commands.textBlocks}
-        types={['paragraph', 'h1', 'h2', 'h3', 'quote']}
-      />
-      <BlockTiles
-        label={commands.lists}
-        types={['bullet', 'number', 'check']}
-      />
-      <InsertTiles />
+    <DocumentToolbar frameClassName="border-b border-separator">
+      <ToolbarRow className="px-1 py-2">
+        <Group name="formats" priority={4} label={commands.formatting}>
+          {formats.map(([command, Icon]) => (
+            <EditorToggleButton
+              key={command}
+              command={command}
+              className="h-13! pointer-coarse:min-w-10"
+            >
+              <Icon aria-hidden="true" className="size-4.5" />
+            </EditorToggleButton>
+          ))}
+        </Group>
+        <BlockTiles
+          name="blocks"
+          priority={3}
+          label={commands.textBlocks}
+          types={['paragraph', 'h1', 'h2', 'h3', 'quote']}
+        />
+        <BlockTiles
+          name="lists"
+          priority={1}
+          label={commands.lists}
+          types={['bullet', 'number', 'check']}
+        />
+        <InsertTiles />
+      </ToolbarRow>
     </DocumentToolbar>
   );
 }

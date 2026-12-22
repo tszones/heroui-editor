@@ -1,7 +1,7 @@
 Paste a document below, or open a `.json` file. The conversion runs in this browser tab and
 nothing is uploaded.
 
-<MigrateTool />
+<MigrateTool from="quill" />
 
 ## Convert a document
 
@@ -110,7 +110,7 @@ const { state, notes } = fromQuill(delta, {
 | Formulas, dividers | Kept |
 | Images | Kept, without their width, height or link |
 | YouTube videos | Kept as a player. Other videos become links |
-| Tables from Quill 2, `quill-better-table` and `quill-table-better` | Kept with merged cells and shading, without column widths and borders |
+| Tables from Quill 2, `quill-better-table` and `quill-table-better` | Kept with merged cells, shading and column widths, without borders |
 | Mentions | Become text |
 | Other custom embeds and formats | Listed in `notes` |
 
@@ -128,8 +128,8 @@ complete original, and `at` lists every place it was in the Delta.
 ```
 
 We ran it on 76 Quill samples from public repositories, in Chinese, Polish, Portuguese and
-English. No text was lost, and every result opened in the editor. The largest one is 2.2 MB and took less than 0.1
-seconds.
+English. No text was lost, and every result opened in the editor. The largest one is 2.2 MB and
+took less than 0.1 seconds.
 
 ## If you saved HTML
 

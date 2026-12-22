@@ -37,15 +37,15 @@ test('host overrides and read-only mode take precedence over the copied toolbar'
   );
 });
 
-test('the default toolbar keeps a single row and scrolls instead of wrapping', () => {
+test('the default toolbar keeps a single row without a scroll bar', () => {
   const html = renderToStaticMarkup(<Editor />);
-  const toolbar = html.match(/<[^>]*role="toolbar"[^>]*>/)?.[0];
-  expect(toolbar).toBeDefined();
-  // Wrapping every control collapses the fixed-height editor area. The
-  // desktop row stays nowrap; phones get a separate core row.
-  expect(toolbar).toContain('flex-nowrap');
-  expect(toolbar).not.toContain('flex-wrap');
-  expect(toolbar).toContain('overflow-x-auto');
+  const at = html.indexOf('role="toolbar"');
+  const row = html.slice(at).match(/<div class="[^"]*flex-nowrap[^"]*"/)?.[0];
+  // Wrapping every control collapses the fixed-height editor area. What does
+  // not fit moves into a menu; phones get a separate core row.
+  expect(row).toBeDefined();
+  expect(row).not.toContain('flex-wrap');
+  expect(row).toContain('overflow-x-clip');
 });
 
 test('narrow screens pin bold, lists and undo before the scrolling overflow', () => {
@@ -61,11 +61,11 @@ test('narrow screens pin bold, lists and undo before the scrolling overflow', ()
   expect(core).toContain('aria-label="Undo"');
   expect(core).toContain('aria-label="Redo"');
   expect(core).not.toContain('aria-label="Insert table"');
-  expect(html).toContain('@max-[30rem]/toolbar:flex');
+  expect(html).toContain('pointer-coarse:@max-[30rem]/toolbar:flex');
   expect(html).toContain('scroll-shadow');
   const compact = renderToStaticMarkup(<Editor toolbar="compact" />);
   expect(compact).not.toContain('data-toolbar-core=""');
-  expect(compact).toContain('scroll-shadow--horizontal');
+  expect(compact).toContain('overflow-x-clip');
 });
 
 test('the default toolbar renders no arrow scroll buttons or overflow placeholders', () => {

@@ -83,7 +83,8 @@ export function $nestingItems(item: LexicalNode): ListItemNode[] {
   return nested;
 }
 
-function $listBlocks(list: ListNode): ListItemNode[] {
+/** The items of a list, without what is nested under them. */
+export function $listBlocks(list: ListNode): ListItemNode[] {
   const items: ListItemNode[] = [];
   for (const child of list.getChildren()) {
     if (!$isListItemNode(child)) continue;

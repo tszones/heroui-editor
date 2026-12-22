@@ -15,6 +15,15 @@ import { $blocksByKey } from './block-tree.ts';
 /** Clipboard formats by MIME type. */
 export type ClipboardFormats = Record<string, string>;
 
+/**
+ * Tells whole blocks from selected text, which can hold the same paragraphs.
+ * It is part of the HTML, because some clipboards drop custom formats.
+ */
+const WHOLE_BLOCKS = '<!--heroui-editor-blocks-->';
+
+export const holdsWholeBlocks = (data: DataTransfer): boolean =>
+  data.getData('text/html').includes(WHOLE_BLOCKS);
+
 const childrenOf = (node: SerializedLexicalNode) =>
   (node as SerializedElementNode).children;
 
@@ -89,7 +98,7 @@ export function readBlockClipboard(
       namespace: editor._config.namespace,
       nodes,
     }),
-    'text/html': html,
+    'text/html': WHOLE_BLOCKS + html,
     'text/plain': text,
   };
 }

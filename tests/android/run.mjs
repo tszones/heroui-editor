@@ -24,13 +24,24 @@ const base = options.base ?? server.url;
 const t = await EditorPhone.start({ serial: options.serial, base });
 const { port } = new URL(base);
 await t.phone.adb('reverse', `tcp:${port}`, `tcp:${port}`);
-await t.english();
 const wanted = options.scene.split(',');
 const results = [];
+let spoken = '';
 for (const scene of scenes)
   for (const test of scene.tests) {
     const name = `${scene.id}/${test.id}`;
     if (!wanted.some((part) => name.includes(part))) continue;
+    const { keyboard = 'english' } = scene;
+    if (spoken !== keyboard && !(await t.speak(keyboard))) {
+      results.push({
+        name,
+        title: test.title,
+        reason: `no ${keyboard} keyboard`,
+      });
+      say(`FAIL ${name} the phone has no ${keyboard} keyboard`);
+      continue;
+    }
+    spoken = keyboard;
     const started = Date.now();
     const file = join(out, name.replace('/', '-'));
     const stop = options.record ? t.phone.record() : null;

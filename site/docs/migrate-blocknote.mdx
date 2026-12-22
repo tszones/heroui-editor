@@ -1,0 +1,143 @@
+Paste a document below, or open a `.json` file. The conversion runs in this browser tab and
+nothing is uploaded.
+
+<MigrateTool from="blocknote" />
+
+## Convert a document
+
+`heroui-editor/migrate` takes `editor.document`: the array of blocks, or the same array as a
+JSON string. It needs no browser, no editor and no copy of BlockNote.
+
+```ts
+import { fromBlockNote } from 'heroui-editor/migrate';
+
+const { state, notes } = fromBlockNote(blocks);
+```
+
+Pass `state` to the editor, or save it. It is the same format as
+[Lexical JSON](/docs/content-state#save-json).
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor initialState={state} />;
+```
+
+## Convert a folder
+
+Put one document in each `.json` file. The script leaves the old files as they are and writes
+`migration-report.json` with everything you should check.
+
+```js
+// migrate-blocknote.mjs
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fromBlockNote } from 'heroui-editor/migrate';
+
+const [from = 'blocknote', to = 'converted'] = process.argv.slice(2);
+if (resolve(from) === resolve(to)) throw new Error('Use two folders');
+await mkdir(to, { recursive: true });
+
+const report = {};
+let done = 0;
+for (const name of await readdir(from)) {
+  if (!name.endsWith('.json')) continue;
+  try {
+    const { state, notes } = fromBlockNote(await readFile(join(from, name), 'utf8'));
+    await writeFile(join(to, name), JSON.stringify(state));
+    if (notes.length) report[name] = notes;
+    done += 1;
+  } catch (error) {
+    report[name] = { error: String(error) };
+  }
+}
+
+await writeFile('migration-report.json', JSON.stringify(report, null, 2));
+console.log(`${done} converted, ${Object.keys(report).length} to check`);
+```
+
+```bash
+node migrate-blocknote.mjs ./blocknote ./converted
+```
+
+## Convert a database column
+
+Write to a new column and keep the old one until you have checked the result. Replace `db.query`
+with your own database client.
+
+```ts
+import { fromBlockNote } from 'heroui-editor/migrate';
+
+const rows = await db.query('select id, blocks from posts where doc is null');
+
+for (const { id, blocks } of rows) {
+  const { state, notes } = fromBlockNote(blocks);
+  await db.query('update posts set doc = $1, doc_notes = $2 where id = $3', [
+    JSON.stringify(state),
+    JSON.stringify(notes),
+    id,
+  ]);
+}
+```
+
+## Images and your own formats
+
+Images with a relative address are not carried over, because the editor cannot tell where they
+are. `resolveUrl` gives them a full address. `convertEmbed` gets the name and props of one of
+your own blocks and returns its text, or the saved JSON of a
+[node you register](/docs/extensions).
+
+```ts
+const { state, notes } = fromBlockNote(blocks, {
+  resolveUrl(url, kind) {
+    if (kind === 'image' && url.startsWith('uploads/'))
+      return 'https://cdn.example.com/' + url;
+  },
+  convertEmbed(name, value) {
+    if (name === 'poll') return value.question;
+  },
+});
+```
+
+## What is carried over
+
+| BlockNote | Result |
+| --- | --- |
+| Headings, paragraphs, quotes, alignment, nested blocks | Kept. Nested blocks stay indented |
+| Bold, italic, underline, strike, inline code, links | Kept |
+| Text and background colors | Kept. Palette colors become colors of your theme, and the color of a block moves to its text |
+| Bulleted, numbered, check and nested lists | Kept |
+| Toggle lists and toggle headings | Kept as closed sections |
+| Images, tables and code under a list item | Moved to the start of the line. The list goes on after them |
+| Code blocks and their language, dividers, formulas | Kept |
+| Images | Kept with the caption as a line below, without their width |
+| YouTube videos | Kept as a player. Other videos become links |
+| Audio and files | Become links |
+| Tables | Kept with merged cells, header rows and columns, shading and column widths |
+| Columns | Kept, up to five, with equal widths |
+| Callouts and alerts | Kept. An icon the editor does not have is listed in `notes` |
+| Mentions | Become text |
+| Your own blocks | The content is kept, the frame is listed in `notes` |
+
+`notes` has one entry for each kind of content that was removed or changed. `value` is the
+complete original, and `at` lists every place it was in the old document.
+
+```json
+{
+  "feature": "media-layout",
+  "result": "removed",
+  "value": { "previewWidth": 320 },
+  "at": ["[7]"],
+  "message": "The image or video was kept. Its size, position or link was not."
+}
+```
+
+We ran it on 82 BlockNote documents from public repositories, in Chinese, Korean, German and
+English. No text was lost, and every result opened in the editor.
+
+## If you saved HTML or Markdown
+
+`editor.document` keeps more than `blocksToHTMLLossy()` and `blocksToMarkdownLossy()` do. If
+HTML or Markdown is all you have, import it once in the browser with
+[`importHtml` or `importMarkdown`](/docs/content-state#import-and-export), then save the
+document as Lexical JSON.

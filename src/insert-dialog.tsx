@@ -5,6 +5,7 @@ import {
   Label,
   Modal,
   TextField,
+  useLocale,
 } from '@heroui/react';
 import { useState } from 'react';
 import { AnnotationDialog } from './annotation-dialog.tsx';
@@ -97,7 +98,7 @@ function EmbedFields({ insert }: { insert: Submit }) {
           }}
         >
           <Label>{writing.embedUrl}</Label>
-          <Input inputMode="url" autoFocus />
+          <Input dir="ltr" inputMode="url" autoFocus />
         </TextField>
         {error && (
           <p role="alert" className="mt-2 text-sm text-danger">
@@ -170,7 +171,8 @@ export function InsertDialog({
   insert: (value: string | Entry, inline?: boolean) => void;
   close: () => void;
 }) {
-  const { writing } = useEditorMessages();
+  const { writing, table } = useEditorMessages();
+  const { direction } = useLocale();
   if (action === 'ruby' || action === 'poll' || action === 'review')
     return (
       <AnnotationDialog
@@ -189,8 +191,12 @@ export function InsertDialog({
       }}
     >
       <Modal.Container>
-        <Modal.Dialog aria-label={writing[action]} className="gap-4">
-          <Modal.CloseTrigger />
+        <Modal.Dialog
+          dir={direction}
+          aria-label={writing[action]}
+          className="gap-4"
+        >
+          <Modal.CloseTrigger aria-label={table.closeDialog} />
           <Modal.Header>
             <Modal.Heading>{writing[action]}</Modal.Heading>
           </Modal.Header>

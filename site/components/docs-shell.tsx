@@ -48,21 +48,21 @@ function useArticleHeadings(slug: string) {
       .map((heading) => document.getElementById(heading.id))
       .filter((element): element is HTMLElement => element !== null);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort(
-            (left, right) =>
-              left.boundingClientRect.top - right.boundingClientRect.top
-          );
-        if (visible[0]) setActiveId(visible[0].target.id);
-      },
-      { rootMargin: '-80px 0px -65% 0px', threshold: [0, 1] }
-    );
-
-    for (const element of elements) observer.observe(element);
-    return () => observer.disconnect();
+    // The current section is the last one that started above the line a third
+    // of the way down. At the end of the page it is the last one on screen,
+    // since a short section never gets up to that line.
+    const update = () => {
+      const { scrollHeight } = document.documentElement;
+      const atEnd = window.scrollY + window.innerHeight >= scrollHeight - 2;
+      const line = window.innerHeight * (atEnd ? 1 : 0.35);
+      const started = elements.filter(
+        (element) => element.getBoundingClientRect().top <= line
+      );
+      const current = started.at(-1) ?? elements[0];
+      setActiveId(current?.id ?? '');
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
   }, [headings]);
 
   return { articleRef, headings, activeId, setActiveId };

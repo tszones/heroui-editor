@@ -34,6 +34,10 @@ export function formatSelection(editor: LexicalEditor): void {
 | `toggleInlineFormat` | `(editor, format: InlineFormat) => void` | 派发 `FORMAT_TEXT_COMMAND` |
 | `clearInlineFormatting` | `(editor) => void` | 重置范围或光标处的行内样式，保留链接 |
 | `insertTable` | `(editor, rows = 3, columns = 3)` | 插入带表头的表格并聚焦第一个单元格 |
+| `editTable` | `(editor, cell, action: TableAction) => void` | 在单元格周围插入、移动、合并、拆分或删除，一步撤销 |
+| `setCellStyle` | `(editor, cell, { align, verticalAlign, background }) => void` | 设置选中单元格的对齐和背景色 |
+| `setTableWidths` | `(editor, cell, { widths, fit }) => void` | 设置列宽；`fit` 让表格只有各列加起来那么宽 |
+| `getSelectedCell` | `(editor) => NodeKey \| null` | 光标所在的单元格 |
 | `insertImage` | `(editor, { src, altText })` | 从可信来源插入图片 |
 | `applyTextStyle` | `(editor, patch)` | 对范围设置字体、字号、颜色或背景 |
 | `$getMentionId` | `(textNode)` | 在编辑器读取或更新中读取提及 ID 或 `null` |
@@ -62,6 +66,19 @@ import { insertImage, insertTable } from 'heroui-editor';
 const addTable = () => insertTable(editor, 4, 2);
 const addLogo = () => insertImage(editor, { src: '/logo.png', altText: 'Company logo' });
 ```
+
+```ts
+import { editTable, getSelectedCell, setTableWidths, setCellStyle } from 'heroui-editor';
+
+const cell = getSelectedCell(editor);
+if (cell) {
+  editTable(editor, cell, 'merge');
+  setCellStyle(editor, cell, { align: 'center', background: 'var(--surface-secondary)' });
+  setTableWidths(editor, cell, { widths: [120, 240, 160], fit: false });
+}
+```
+
+`editTable` 和 `setCellStyle` 作用于选中的单元格；没有选中多个时，只作用于传入的那一格。`TableAction` 包括 `above`、`below`、`left`、`right`、`header`、`headerColumn`、`duplicateRow`、`duplicateColumn`、`moveRowUp`、`moveRowDown`、`moveColumnLeft`、`moveColumnRight`、`merge`、`split`、`clear`、`deleteRow`、`deleteColumn` 和 `deleteTable`。列宽以像素为单位，每列一个；传 `null` 时各列跟着文字走。
 
 `insertTable` 接受 1 到 100 行、1 到 20 列的整数，不合法的尺寸会抛出 `RangeError`。如果要在 Lexical update 中[初始化图片](/docs/editor)，请使用 `$createImageNode({ src, altText })`。
 

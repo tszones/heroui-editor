@@ -80,7 +80,7 @@ test('purchase access panel shows commands and a one-time token outside the list
     />
   );
   expect(html).toContain('npx heroui-editor-pro login');
-  expect(html).toContain('npx heroui-editor-pro install');
+  expect(html).toContain('npx heroui-editor-pro add');
   expect(html).not.toContain('bunx ');
   expect(html).not.toContain('pnpm dlx');
   expect(html).toContain('Updates through');

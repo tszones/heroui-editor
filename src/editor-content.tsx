@@ -2,8 +2,7 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import { type ReactNode, useCallback, useRef } from 'react';
 import { useBlockTools } from './block-tools.tsx';
 import { PastedImageUploads } from './image-uploads.tsx';
-import { useTableHover } from './table-hover.tsx';
-import { TableHoverActionsWithConfirm } from './table-hover-confirm.tsx';
+import { useTableTools } from './table-tools.tsx';
 
 /** The scrolling document area and the block controls that float over it. */
 export function EditorContent({
@@ -23,7 +22,7 @@ export function EditorContent({
     handle: blockHandle,
     selection: blockSelection,
   });
-  const table = useTableHover(editor, tableHoverActions, blockSelection);
+  const table = useTableTools(editor, containerRef, tableHoverActions);
   const bindContainer = useCallback(
     (element: HTMLDivElement | null) => {
       containerRef.current = element;
@@ -47,8 +46,8 @@ export function EditorContent({
     >
       {children}
       <PastedImageUploads />
-      <TableHoverActionsWithConfirm editor={editor} selection={table.active} />
       {blocks.element}
+      {table.element}
     </div>
   );
 }

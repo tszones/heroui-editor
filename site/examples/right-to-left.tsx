@@ -1,4 +1,5 @@
 import { Editor } from 'heroui-editor';
+import { ar } from 'heroui-editor/locales/ar';
 import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
 
 function $seed() {
@@ -15,23 +16,11 @@ export default function RightToLeft() {
   return (
     <Editor
       ariaLabel="ملاحظات"
-      locale="ar"
       seed={$seed}
-      placeholder=""
-      className="h-48"
-      toolbar={false}
-      slashMenu={false}
-      floatingToolbar={false}
-      emoji={false}
+      className="h-72"
+      blockHandle
       statusBar
-      messages={{
-        writing: {
-          word: 'كلمة',
-          words: 'كلمات',
-          character: 'حرف',
-          characters: 'أحرف',
-        },
-      }}
+      messages={ar}
     />
   );
 }

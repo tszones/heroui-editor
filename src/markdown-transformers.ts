@@ -15,6 +15,7 @@ import {
 } from './markdown-blocks.ts';
 import { codeTransformer } from './markdown-code.ts';
 import { displayMath, inlineMath } from './markdown-equation.ts';
+import { quoteTransformer } from './quote-markdown.ts';
 
 /**
  * Input rules and Markdown conversion in one array. Every consumer gets the same
@@ -26,6 +27,7 @@ import { displayMath, inlineMath } from './markdown-equation.ts';
 export const markdownTransformers = [
   CHECK_LIST,
   calloutTransformer,
+  quoteTransformer,
   ...ELEMENT_TRANSFORMERS,
   codeTransformer,
   tableTransformer,

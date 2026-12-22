@@ -1,22 +1,27 @@
 # heroui-editor
 
-A React 19 block editor for HeroUI v3, Tailwind CSS v4 and Lexical 0.54.
-`heroui-editor` is published on npm under the MIT license.
+A rich text editor made of HeroUI components, so it already looks like the rest of your app.
 
-The package owns the document model, formatting, history and keyboard behavior.
-Copy the toolbar and layout into your app when those controls should live in your
-repository. Later package updates do not overwrite the copied files.
+[Try it in the browser](https://heroui-editor.tszones.com/playground?preset=full) · [Docs](https://heroui-editor.tszones.com/docs) · [Component styles](https://heroui-editor.tszones.com/components) · [简体中文](https://heroui-editor.tszones.com/zh-CN)
+
+<img src="https://github.com/tszones/heroui-editor/releases/download/showcase/theme.webp" alt="Switching themes: the toolbar, checklist and table of the editor change color with the page" width="100%">
 
 ## Install
 
-The editor runs on React 19, HeroUI v3 and Tailwind CSS v4. Install it with one of:
+```bash
+bun add heroui-editor @heroui/react @heroui/styles
+```
+
+<details>
+<summary>npm, pnpm or yarn</summary>
 
 ```bash
 npm install heroui-editor @heroui/react @heroui/styles
 pnpm add heroui-editor @heroui/react @heroui/styles
 yarn add heroui-editor @heroui/react @heroui/styles
-bun add heroui-editor @heroui/react @heroui/styles
 ```
+
+</details>
 
 Put these imports, in this order, in the stylesheet that Tailwind processes:
 
@@ -36,103 +41,116 @@ export default function Page() {
 }
 ```
 
-The [installation guide](https://heroui-editor.tszones.com/docs/installation)
-has the exact files for Next.js, Vite, React Router, TanStack Start and Astro,
-and [explains common setup errors](https://heroui-editor.tszones.com/docs/installation#fix-setup).
+It needs React 19, HeroUI v3 and Tailwind CSS v4. The
+[installation guide](https://heroui-editor.tszones.com/docs/installation) has the exact
+files for Next.js, Vite, React Router, TanStack Start and Astro, and
+[explains common setup errors](https://heroui-editor.tszones.com/docs/installation#fix-setup).
 To try the editor without installing anything, [open the Vite example in StackBlitz](https://stackblitz.com/github/tszones/heroui-editor/tree/main/examples/vite?file=src/app.tsx).
 
-`ariaLabel` names the editable surface. `className` sets the editor height.
-`onChange` receives serialized Lexical state for the host to store. There is no
-controlled `value` prop.
+## What it does
 
-`variants` changes presentation only. Each omitted group, and any unknown value,
-stays on `default`.
+<table>
+<tr>
+<td width="50%" valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/heading.webp" alt="Selecting a line and turning it into a heading" width="100%"><br><b>Format what you select.</b> Headings, lists, colors and links, from a toolbar beside the words.</td>
+<td width="50%" valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/table.webp" alt="Typing a slash to insert a table, then picking another look for it" width="100%"><br><b>Type / to insert.</b> Tables, images, code, equations and diagrams.</td>
+</tr>
+<tr>
+<td valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/code.webp" alt="Changing a code block to the terminal style" width="100%"><br><b>Give one block another look.</b> Tables, code, callouts, quotes and lists come with several styles.</td>
+<td valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/columns.webp" alt="Dragging a paragraph beside another one to make two columns" width="100%"><br><b>Drag into columns.</b> Drop a block beside another one.</td>
+</tr>
+<tr>
+<td valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/blocks.webp" alt="Selecting two blocks and moving them together" width="100%"><br><b>Move several blocks at once.</b> Drag a box around them, or use the keyboard.</td>
+<td valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/paste.webp" alt="Pasting a Word document that keeps its heading, list and table" width="100%"><br><b>Paste from Word.</b> Headings, lists and tables stay; Word's fonts and text colors don't come along. Google Docs and Notion work too.</td>
+</tr>
+<tr>
+<td valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/phone.webp" alt="Writing a shopping list on a phone and ticking two items" width="100%"><br><b>Write on a phone.</b> The toolbar scrolls sideways and the text stays above the keyboard.</td>
+<td valign="top"><b>And also</b><ul>
+<li>Comments on selected words, and suggested changes to accept or reject</li>
+<li>Markdown and HTML, in and out</li>
+<li>Find and replace, mentions, word count, read-only mode</li>
+<li>A separate reader that shows a saved document without loading the editor</li>
+<li>Keyboard shortcuts, and input methods for Chinese, Japanese and Korean</li>
+</ul></td>
+</tr>
+</table>
 
-```tsx
-<Editor
-  ariaLabel="Note"
-  className="h-56"
-  variants={{
-    table: 'striped',
-    floatingToolbar: 'pill',
-    heading: 'editorial',
-    slashMenu: 'compact',
-  }}
-/>
-```
+## Is it for you?
 
-### Bring your own toolbar and menus
+**Yes**, if your app uses HeroUI v3 and you want tables, comments or images without
+restyling another editor to match.
 
-`floatingToolbar`, `slashMenu` and `toolbar` also accept an element. The package
-exports the behavior without a look: `SelectionToolbar`, `SlashMenuPopover` and
-`DocumentToolbar`, with hooks for block types, colors and the current selection.
+**Look elsewhere**, if you need several people typing in one document at the same time, or
+your app doesn't use HeroUI or Tailwind CSS. The
+[comparison](https://heroui-editor.tszones.com/docs/compare) shows when Tiptap, BlockNote,
+Plate or another editor fits better.
 
-```tsx
-import { Editor, SelectionLinkButton, SelectionToolbar } from 'heroui-editor';
+## Turn on what you need
 
-<Editor
-  ariaLabel="Note"
-  floatingToolbar={
-    <SelectionToolbar className="rounded-lg bg-overlay p-1 shadow-overlay">
-      <SelectionLinkButton />
-    </SelectionToolbar>
-  }
-/>;
-```
+The toolbar, slash menu and Markdown shortcuts work from the start. The rest is a prop away:
 
-Finished ones to try and copy: <https://heroui-editor.tszones.com/components>
+| Prop | What people get |
+| --- | --- |
+| `blockHandle` | A handle beside each block: drag, make columns, move several at once |
+| `blockStyles` | Several looks for tables, code, callouts, quotes, lists and more |
+| `comments` | A comment button on selected words |
+| `uploadImage` | Images from the computer, by picking, pasting or dropping |
+| `statusBar` | Word and character counts |
 
-### Let writers pick the look of a block
-
-`blockStyles` lists the styles offered for tables, code blocks, callouts, quotes,
-lists, dividers, collapsible sections, images and links. The first is the default.
-Copy more from the page above; two come with the package:
+Two styles come with the package. The [style gallery](https://heroui-editor.tszones.com/components)
+has the others, to copy into your project:
 
 ```tsx
 import { Editor, gridTable, plainCode } from 'heroui-editor';
 
 const blockStyles = { table: [gridTable], code: [plainCode] };
 
-<Editor ariaLabel="Note" blockStyles={blockStyles} />;
+<Editor ariaLabel="Note" blockHandle blockStyles={blockStyles} />;
 ```
 
-## Public entries
+## Save and change it
+
+`onChange` receives the document as JSON, and `initialState` shows it again:
+
+```tsx
+<Editor
+  ariaLabel="Note"
+  className="h-56"
+  initialState={note}
+  onChange={(state) => save(JSON.stringify(state))}
+/>
+```
+
+- [Save and load documents](https://heroui-editor.tszones.com/docs/content-state)
+- [Match your theme](https://heroui-editor.tszones.com/docs/theming)
+- [Copy a toolbar or menu into your project](https://heroui-editor.tszones.com/docs/source-registry), and edit it like your own code
+- [Upload images](https://heroui-editor.tszones.com/docs/uploads)
+- [Every prop](https://heroui-editor.tszones.com/docs/editor)
+
+## Imports
 
 | Import | Use it for |
 | --- | --- |
 | `heroui-editor` | `Editor` and the public document API |
 | `heroui-editor/runtime` | Lexical context and commands bound to this editor's Lexical instance |
 | `heroui-editor/table` | Table editing helpers |
-| `heroui-editor/locales/zh-CN` | Every label in Simplified Chinese, for `messages` |
-| `heroui-editor/migrate` | Convert documents saved by Quill, in a script or on a server |
+| `heroui-editor/locales/*` | The editor in another language, for `messages`: `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ar` |
+| `heroui-editor/migrate` | Convert documents saved by Quill, Tiptap, ProseMirror, BlockNote, Editor.js, Slate or Plate, in a script or on a server |
 | `heroui-editor/reader` | `DocumentReader`: show saved documents without the editor, also in server components |
 | `heroui-editor/reader/math`, `/code`, `/mermaid` | Equations, code colors and diagrams for the reader |
 | `heroui-editor/reader.css` | Styles for pages that only show documents |
 | `heroui-editor/styles.css` | Editor styles and the Tailwind class scan |
 | `heroui-editor/package.json` | Package metadata |
 
-## What is included
+## Good to know
 
-- Block documents and interchange: headings, lists, quotes, dividers, Markdown shortcuts, plus Markdown and HTML import and export.
-- Tables, Prism code blocks, Mermaid diagrams loaded on demand, and image blocks. Image upload stays in the host through an optional handler.
-- Anchored comment threads, and reviewable insert, delete and replace suggestions. A local demo can show an AI-style diff. The package does not call an AI provider.
-- HeroUI theme tokens, including light, dark and the active palette. `variants.table` is `default`, `striped`, `minimal` or `card`. `variants.floatingToolbar` is `default`, `pill` or `minimal`. `variants.heading` is `default`, `editorial` or `compact`. `variants.slashMenu` is `default`, `compact` or `spacious`.
-- Editable toolbar and layout source from the source registry. Copy those files into the app. Upgrading this package leaves them untouched.
+The package owns the document, formatting, history and keyboard. Toolbars and menus you copy
+into your app stay as you left them when you update the package.
 
-Real-time collaboration is not part of this package. Suggestions are reviewed in the document; connecting a model is the host's job.
+heroui-editor is a community project, built on [Lexical](https://lexical.dev). It is not
+affiliated with or endorsed by HeroUI Inc.
 
-## Documentation
-
-- Docs: <https://heroui-editor.tszones.com>
-- Components: <https://heroui-editor.tszones.com/components>
-- Playground: <https://heroui-editor.tszones.com/playground>
-- Source registry: <https://heroui-editor.tszones.com/docs/source-registry>
-- npm: <https://www.npmjs.com/package/heroui-editor>
-- Source: <https://github.com/tszones/heroui-editor>
-- Issues: <https://github.com/tszones/heroui-editor/issues>
+Questions and bugs: [GitHub issues](https://github.com/tszones/heroui-editor/issues). [What changed](https://github.com/tszones/heroui-editor/blob/main/CHANGELOG.md).
 
 ## License
 
-MIT. See `LICENSE`.
-
-This is an independent project. It is not affiliated with or endorsed by HeroUI Inc.
+MIT

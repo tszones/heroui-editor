@@ -1,4 +1,4 @@
-import { $getSelection, $isRangeSelection, type LexicalEditor } from 'lexical';
+import type { LexicalEditor } from 'lexical';
 import { readScreenArea } from './selection-toolbar-measure.ts';
 import {
   type MenuDirection,
@@ -7,6 +7,7 @@ import {
   type SlashMenuPlacement,
   type SlashMenuSide,
 } from './slash-menu-geometry.ts';
+import type { TriggerMenuMatch } from './trigger-menu-match.ts';
 
 export interface SlashSurfaceOptions {
   placement: SlashMenuPlacement;
@@ -17,19 +18,18 @@ export interface SlashSurfaceOptions {
 
 const optionSelector = '[data-slash-menu-option]';
 
-function readCaret(editor: LexicalEditor): DOMRect | null {
-  return editor.read(() => {
-    const selection = $getSelection();
-    if (!$isRangeSelection(selection)) return null;
-    const { key, offset } = selection.anchor;
-    const text = editor.getElementByKey(key)?.firstChild;
-    if (!(text instanceof Text)) return null;
-    const range = document.createRange();
-    // The start of the query, so the menu does not move while typing.
-    range.setStart(text, 0);
-    range.setEnd(text, Math.min(offset, text.length));
-    return range.getBoundingClientRect();
-  });
+/** The trigger character, so the menu does not move while typing. */
+function readTrigger(
+  editor: LexicalEditor,
+  match?: TriggerMenuMatch
+): DOMRect | null {
+  if (!match) return null;
+  const text = editor.getElementByKey(match.startKey)?.firstChild;
+  if (!(text instanceof Text)) return null;
+  const range = document.createRange();
+  range.setStart(text, Math.min(match.startOffset, text.length));
+  range.setEnd(text, Math.min(match.startOffset + 1, text.length));
+  return range.getBoundingClientRect();
 }
 
 /** Position and arrow keys for whatever a slash menu style renders. */
@@ -40,7 +40,8 @@ export class SlashMenuSurface {
     private readonly editor: LexicalEditor,
     readonly element: HTMLElement,
     private readonly highlight: (option?: HTMLElement) => void,
-    private readonly options: () => SlashSurfaceOptions
+    private readonly options: () => SlashSurfaceOptions,
+    private readonly match: () => TriggerMenuMatch | undefined
   ) {}
 
   private rtl(): boolean {
@@ -85,7 +86,7 @@ export class SlashMenuSurface {
 
   place = () => {
     const root = this.editor.getRootElement();
-    const caret = readCaret(this.editor);
+    const caret = readTrigger(this.editor, this.match());
     if (!root || !caret) return;
     const { element } = this;
     const { container, placement } = this.options();

@@ -1,3 +1,5 @@
+import { isRecord } from './types.ts';
+
 /** A Quill document: `quill.getContents()`, its `ops`, or either as JSON text. */
 export type QuillDelta = { ops: readonly QuillOp[] } | readonly QuillOp[];
 export interface QuillOp {
@@ -20,8 +22,6 @@ export interface Line {
   withText?: boolean;
 }
 
-export const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 export const isSet = (value: unknown) =>
   value !== undefined && value !== null && value !== false && value !== '';
 

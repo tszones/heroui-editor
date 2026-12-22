@@ -33,6 +33,38 @@ const releaseExports = {
     types: './dist/locales/zh-cn.d.ts',
     import: './dist/locales/zh-cn.js',
   },
+  './locales/zh-TW': {
+    types: './dist/locales/zh-tw.d.ts',
+    import: './dist/locales/zh-tw.js',
+  },
+  './locales/ja': {
+    types: './dist/locales/ja.d.ts',
+    import: './dist/locales/ja.js',
+  },
+  './locales/ko': {
+    types: './dist/locales/ko.d.ts',
+    import: './dist/locales/ko.js',
+  },
+  './locales/es': {
+    types: './dist/locales/es.d.ts',
+    import: './dist/locales/es.js',
+  },
+  './locales/fr': {
+    types: './dist/locales/fr.d.ts',
+    import: './dist/locales/fr.js',
+  },
+  './locales/de': {
+    types: './dist/locales/de.d.ts',
+    import: './dist/locales/de.js',
+  },
+  './locales/pt-BR': {
+    types: './dist/locales/pt-br.d.ts',
+    import: './dist/locales/pt-br.js',
+  },
+  './locales/ar': {
+    types: './dist/locales/ar.d.ts',
+    import: './dist/locales/ar.js',
+  },
   './migrate': {
     types: './dist/migrate.d.ts',
     import: './dist/migrate.js',
@@ -63,8 +95,8 @@ function expectManifestContract(source: CoreManifestSource) {
   expect('private' in release).toBe(false);
   expect(release.publishConfig).toEqual({ access: 'public' });
   expect(release.name).toBe('heroui-editor');
-  expect(release.version).toBe('0.5.1');
-  expect(local.version).toBe('0.5.1');
+  expect(release.version).toBe('0.6.0');
+  expect(local.version).toBe('0.6.0');
   expect(release.description).toContain('React 19');
   expect(release.keywords).toEqual([
     'block-editor',

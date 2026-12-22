@@ -11,6 +11,8 @@ export interface SelectionTools {
   align: boolean;
   link: boolean;
   comment: boolean;
+  /** Several cells of a table. */
+  cells: boolean;
   /** New text can be proposed for words inside one block. */
   suggest: boolean;
 }
@@ -29,6 +31,7 @@ export function selectionTools(
     align: inline,
     link: text,
     comment: text && comments,
+    cells: kind === 'cells',
     suggest: text && singleBlock,
   };
 }

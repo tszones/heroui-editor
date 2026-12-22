@@ -8,6 +8,7 @@ import {
   type LinkTarget,
   useEditorMessages,
   useLinkSearch,
+  useMessageFormat,
 } from 'heroui-editor';
 import { ExternalLink, FileText, Globe, Search, Unlink } from 'lucide-react';
 import { type KeyboardEvent, useId, useState } from 'react';
@@ -41,6 +42,7 @@ function Option({
   onChoose: () => void;
 }) {
   const { link: labels } = useEditorMessages();
+  const format = useMessageFormat();
   const Icon = target.title ? FileText : Globe;
   return (
     // The input keeps the focus and handles the keys.
@@ -59,7 +61,7 @@ function Option({
     >
       <Icon aria-hidden="true" className="size-4 shrink-0 text-muted" />
       <span className="min-w-0 flex-1 truncate">
-        {target.title || labels.linkTo.replace('{url}', target.url)}
+        {target.title || format(labels.linkTo, { url: target.url })}
       </span>
       {target.detail ? (
         <span className="text-xs text-muted">{target.detail}</span>

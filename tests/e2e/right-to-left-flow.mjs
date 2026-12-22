@@ -102,13 +102,18 @@ try {
   );
   await page.screenshot({ path: `${output}after-1296.png` });
 
-  // Lexical used to assign dir="auto" to top-level blocks, which flipped an
-  // empty or Latin-first paragraph to LTR. Locale direction must win.
+  // Each block follows its own letters; the interface keeps its direction.
   await page.keyboard.press('Enter');
+  const emptyParagraph = await editorState(page);
+  assertDirection(emptyParagraph, 'rtl', 'empty new paragraph');
   await page.keyboard.type('Hello 123');
   await page.waitForTimeout(150);
   const latinParagraph = await editorState(page);
-  assertDirection(latinParagraph, 'rtl', 'Latin text in new paragraph');
+  assert(
+    latinParagraph.blocks.map((block) => block.computed).join() ===
+      'rtl,rtl,ltr' && latinParagraph.frameDir === 'rtl',
+    `Latin text in new paragraph: ${JSON.stringify(latinParagraph)}`
+  );
 
   await page.keyboard.press('Control+A');
   await page.keyboard.press('Delete');
@@ -131,8 +136,8 @@ try {
   });
 
   for (const [locale, path] of [
-    ['en', '/examples'],
-    ['zh-CN', '/zh-CN/examples'],
+    ['en', '/examples/basic-editor'],
+    ['zh-CN', '/zh-CN/examples/basic-editor'],
   ]) {
     const contextLtr = await browser.newContext({
       viewport: { width: 1296, height: 900 },

@@ -101,7 +101,7 @@ export function OutlineTree() {
         className="m-1 size-10 min-w-10 rounded-lg @xl/editor:hidden"
         onPress={() => setOpen(!isOpen)}
       >
-        <ListTree aria-hidden="true" className="size-5" />
+        <ListTree aria-hidden="true" className="size-5 rtl:-scale-x-100" />
       </Button>
       <ul
         className={`absolute inset-0 overflow-y-auto p-2 [scrollbar-width:thin] @max-xl/editor:top-12 ${isOpen ? '' : '@max-xl/editor:hidden'}`}

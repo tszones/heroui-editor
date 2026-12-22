@@ -37,6 +37,8 @@ import { SplitLaneNode } from './split-block.ts';
 import { $renderTableCaption } from './table-caption.ts';
 import { $renderTableFigures, totalsOf } from './table-figures.ts';
 import { $isFocusCell } from './table-focus.ts';
+import { withCellWidths } from './table-html.ts';
+import { $renderTableWidths } from './table-widths.ts';
 
 const lines = new WeakMap<LexicalEditor, CodeLines>();
 const totalLabels = new WeakMap<LexicalEditor, string>();
@@ -53,6 +55,7 @@ function $renderTable(
     label: totalLabels.get(editor) ?? 'Total',
   });
   $renderTableCaption(editor, table, element);
+  $renderTableWidths(table, element);
 }
 
 function $render(
@@ -123,7 +126,7 @@ export const blockStyleExtension = defineExtension({
             $exportBlockLook(
               editor,
               node,
-              $next,
+              $isTableNode(node) ? () => withCellWidths($next()) : $next,
               totalLabels.get(editor) ?? 'Total'
             ),
         }),

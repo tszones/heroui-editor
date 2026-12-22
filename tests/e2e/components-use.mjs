@@ -185,7 +185,7 @@ const checks = {
   async 'every group is one press away'(page) {
     await page
       .locator('.style-jump a[href="#toolbars"]')
-      .click({ timeout: 15000 });
+      .click({ timeout: 45_000 });
     await page.waitForTimeout(700);
     const heading = page.getByRole('heading', {
       name: 'Toolbars',

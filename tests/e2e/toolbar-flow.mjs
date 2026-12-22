@@ -1,44 +1,5 @@
+/** Shapes, the link field and the code menu. Widths: toolbar-overflow.mjs. */
 import { assert, checkOverflow, SIZES, trackErrors } from './support.mjs';
-
-async function focusFirstControl(toolbar) {
-  await toolbar
-    .locator('button:not([disabled]):visible')
-    .first()
-    .evaluate((element) => element.focus({ preventScroll: true }));
-}
-
-async function activeLabel(toolbar) {
-  return toolbar.evaluate((element) => {
-    const active = document.activeElement;
-    if (!(active instanceof HTMLElement) || !element.contains(active))
-      return null;
-    return (
-      active.getAttribute('aria-label') ?? active.textContent?.trim() ?? ''
-    );
-  });
-}
-
-async function controlIsVisible(toolbar) {
-  return toolbar.evaluate((element) => {
-    const active = document.activeElement;
-    if (!(active instanceof HTMLElement) || !element.contains(active))
-      return false;
-    const box = element.getBoundingClientRect();
-    const target = active.getBoundingClientRect();
-    return (
-      target.left >= box.left - 2 &&
-      target.right <= box.right + 2 &&
-      target.top >= box.top - 2 &&
-      target.bottom <= box.bottom + 2
-    );
-  });
-}
-
-async function scrollToStart(toolbar) {
-  await toolbar.evaluate((element) => {
-    element.scrollLeft = 0;
-  });
-}
 
 async function verifyToolbarMarkup(toolbar, root, size) {
   assert(
@@ -70,7 +31,8 @@ async function verifyToolbarMarkup(toolbar, root, size) {
     // toolbar control uses the same 6px hover/focus shape and 32px height.
     if (shape.label === 'Insert table') continue;
     assert(
-      shape.radius === '6px' && shape.height === 32,
+      shape.radius === '6px' &&
+        shape.height === (size.name === 'mobile' ? 44 : 32),
       `${size.name}: ${shape.label} compact shape ${shape.radius}/${shape.height}px`
     );
   }
@@ -87,10 +49,9 @@ async function verifyToolbarMarkup(toolbar, root, size) {
     clientWidth: element.clientWidth,
   }));
   assert(
-    geometry.scrollWidth > geometry.clientWidth,
-    `${size.name}: toolbar overflows horizontally at this width`
+    geometry.scrollWidth <= geometry.clientWidth,
+    `${size.name}: what does not fit is in the menu, not cut off`
   );
-  return { geometry, scroller: toolbar, firstLabel: 'Text' };
 }
 
 async function verifyNarrowToolbar(toolbar, size) {
@@ -99,7 +60,9 @@ async function verifyNarrowToolbar(toolbar, size) {
   await core.waitFor();
   const fit = await toolbar.evaluate((element) => {
     const box = element.getBoundingClientRect();
-    const labels = ['Bold', 'Bulleted list', 'Numbered list', 'Undo', 'Redo'];
+    // Seven 44 px buttons need 316 px. The frame here has 298, so Redo is a
+    // swipe away; on a phone-wide editor it is on screen.
+    const labels = ['Bold', 'Bulleted list', 'Numbered list', 'Undo'];
     const visible = {};
     for (const label of labels) {
       const button = [...element.querySelectorAll('button')].find(
@@ -125,7 +88,7 @@ async function verifyNarrowToolbar(toolbar, size) {
     };
   });
   assert(
-    fit.rows && fit.height > 48 && fit.height <= 96,
+    fit.rows && fit.height > 48 && fit.height <= 104,
     `${size.name}: narrow toolbar is two rows (${Math.round(fit.height)}px)`
   );
   for (const [label, shown] of Object.entries(fit.visible))
@@ -144,110 +107,15 @@ async function verifyNarrowToolbar(toolbar, size) {
     ),
     `${size.name}: overflow row uses HeroUI ScrollShadow`
   );
-  return { geometry, scroller: overflow, firstLabel: 'Bold' };
 }
 
-async function verifyWheel(toolbar, page, box, size, geometry) {
-  await scrollToStart(toolbar);
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.wheel(0, 160);
-  await page.waitForTimeout(100);
-  const wheelLeft = await toolbar.evaluate((element) => element.scrollLeft);
-  assert(wheelLeft > 0, `${size.name}: vertical wheel scrolls toolbar right`);
-  await page.mouse.wheel(80, 0);
-  await page.waitForTimeout(100);
-  const horizontalLeft = await toolbar.evaluate(
-    (element) => element.scrollLeft
-  );
-  assert(
-    horizontalLeft > wheelLeft ||
-      horizontalLeft >= geometry.scrollWidth - geometry.clientWidth - 1,
-    `${size.name}: horizontal wheel scrolls the toolbar`
-  );
-}
-
-async function verifyKeyboard(toolbar, page, size, firstLabel, scroller) {
-  await scrollToStart(scroller);
-  await focusFirstControl(toolbar);
-  const visited = new Set([await activeLabel(toolbar)]);
-  for (let index = 0; index < 30; index += 1) {
-    await page.keyboard.press('ArrowRight');
-    await page.waitForTimeout(10);
-    const label = await activeLabel(toolbar);
-    assert(label, `${size.name}: ArrowRight keeps focus in toolbar`);
-    assert(
-      await controlIsVisible(toolbar),
-      `${size.name}: focused control ${label} is scrolled into view`
-    );
-    visited.add(label);
-  }
-  assert(
-    visited.has('Text') && visited.has('Link') && visited.has('Divider'),
-    `${size.name}: arrow keys reach text, link and the last control`
-  );
-  assert(
-    (await activeLabel(toolbar)) === 'Divider',
-    `${size.name}: ArrowRight stops on the last control`
-  );
-  for (let index = 0; index < 30; index += 1) {
-    await page.keyboard.press('ArrowLeft');
-    await page.waitForTimeout(5);
-    assert(
-      await controlIsVisible(toolbar),
-      `${size.name}: ArrowLeft keeps the focused control visible`
-    );
-  }
-  assert(
-    (await activeLabel(toolbar)) === firstLabel,
-    `${size.name}: ArrowLeft returns to the first control`
-  );
-  assert(
-    (await scroller.evaluate((element) => element.scrollLeft)) === 0,
-    `${size.name}: returning left scrolls the toolbar back to the start`
-  );
-  await page.keyboard.press('Tab');
-  await page.waitForTimeout(20);
-  const tabbed = await activeLabel(toolbar);
-  assert(
-    tabbed && tabbed !== 'Text' && (await controlIsVisible(toolbar)),
-    `${size.name}: Tab moves to the next visible toolbar control`
-  );
-}
-
-async function verifyPointerStability(
-  toolbar,
-  page,
-  box,
-  size,
-  firstLabel,
-  scroller
-) {
-  await scrollToStart(scroller);
-  await focusFirstControl(toolbar);
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.wheel(0, 2000);
-  await page.waitForTimeout(120);
-  const scrolled = await scroller.evaluate((element) => element.scrollLeft);
-  assert(scrolled > 0, `${size.name}: wheel reaches the overflowed controls`);
-  await page.mouse.move(box.x + box.width - 16, box.y + box.height / 2);
-  await page.mouse.move(box.x + box.width - 24, box.y + box.height / 2);
-  await page.waitForTimeout(150);
-  assert(
-    (await scroller.evaluate((element) => element.scrollLeft)) === scrolled,
-    `${size.name}: pointer re-entry does not jump the toolbar scroll`
-  );
-  assert(
-    (await activeLabel(toolbar)) === firstLabel,
-    `${size.name}: pointer re-entry does not restore old toolbar focus`
-  );
-  return scrolled;
-}
-
-async function verifyLinkEditor(toolbar, root, size, scrolled) {
-  const linkButton = toolbar.getByRole('button', {
-    name: 'Link',
-    exact: true,
-  });
+async function verifyLinkEditor(toolbar, root, size) {
+  const linkButton = toolbar
+    .getByRole('button', {
+      name: 'Link',
+      exact: true,
+    })
+    .locator('visible=true');
   await linkButton.click();
   const linkInput = root.locator('input[aria-label="Link URL"]');
   await linkInput.waitFor();
@@ -259,10 +127,6 @@ async function verifyLinkEditor(toolbar, root, size, scrolled) {
         node.closest('[data-slot="textfield"]') !== null
     ),
     `${size.name}: Link editor uses HeroUI TextField/Input`
-  );
-  assert(
-    (await toolbar.evaluate((element) => element.scrollLeft)) === scrolled,
-    `${size.name}: opening Link does not jump the toolbar scroll`
   );
   await linkInput.press('Escape');
   await linkInput.waitFor({ state: 'detached' });
@@ -293,6 +157,8 @@ async function verifyCodeMenu(page, size) {
 async function verifyToolbarAtSize(browser, baseUrl, size) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
+    hasTouch: size.name === 'mobile',
+    isMobile: size.name === 'mobile',
   });
   const page = await context.newPage();
   const errors = trackErrors(page);
@@ -305,19 +171,8 @@ async function verifyToolbarAtSize(browser, baseUrl, size) {
   await toolbar.scrollIntoViewIfNeeded();
   await page.waitForTimeout(100);
 
-  const layout = await verifyToolbarMarkup(toolbar, root, size);
-  const box = await layout.scroller.boundingBox();
-  await verifyWheel(layout.scroller, page, box, size, layout.geometry);
-  await verifyKeyboard(toolbar, page, size, layout.firstLabel, layout.scroller);
-  const scrolled = await verifyPointerStability(
-    toolbar,
-    page,
-    box,
-    size,
-    layout.firstLabel,
-    layout.scroller
-  );
-  await verifyLinkEditor(layout.scroller, root, size, scrolled);
+  await verifyToolbarMarkup(toolbar, root, size);
+  await verifyLinkEditor(toolbar, root, size);
   await verifyCodeMenu(page, size);
   await checkOverflow(page, `${size.name} docs toolbar`);
 

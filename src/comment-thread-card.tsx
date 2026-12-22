@@ -1,17 +1,24 @@
-import { AlertDialog, Button, Input, TextField } from '@heroui/react';
+import {
+  AlertDialog,
+  Button,
+  Input,
+  TextField,
+  useLocale,
+} from '@heroui/react';
 import { useState } from 'react';
 import { cn } from './cn.ts';
 import type { CommentEntry, CommentThread } from './comment-types.ts';
 import type { EditorMessages } from './editor-messages.tsx';
 import { isComposingKey } from './ime.ts';
+import { formatMessage } from './message-format.ts';
 
 type Labels = EditorMessages['comments'];
 type Confirm = { kind: 'comment'; id: string } | { kind: 'thread' } | null;
 
-function formatTime(timestamp: string) {
+function formatTime(timestamp: string, locale: string) {
   const date = new Date(timestamp);
   if (Number.isNaN(date.getTime())) return timestamp;
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(date);
@@ -28,11 +35,14 @@ function CommentEntryRow({
   labels: Labels;
   onDelete: () => void;
 }) {
+  const { locale } = useLocale();
   return (
     <div className="flex flex-col gap-0.5">
       <div className="flex items-center justify-between gap-2 text-xs text-muted">
         <span className="font-medium text-foreground">{entry.author}</span>
-        <time dateTime={entry.timestamp}>{formatTime(entry.timestamp)}</time>
+        <time dateTime={entry.timestamp}>
+          {formatTime(entry.timestamp, locale)}
+        </time>
       </div>
       {entry.deleted ? (
         <p className="text-xs italic text-muted">{labels.deleted}</p>
@@ -46,10 +56,9 @@ function CommentEntryRow({
           type="button"
           size="sm"
           variant="ghost"
-          aria-label={labels.deleteCommentAria.replace(
-            '{author}',
-            entry.author
-          )}
+          aria-label={formatMessage(labels.deleteCommentAria, {
+            author: entry.author,
+          })}
           onPress={onDelete}
           className="h-auto min-w-0 w-fit rounded-md px-0 py-0 text-xs font-normal text-muted hover:bg-transparent hover:text-danger hover:underline hover:underline-offset-2 data-[hovered=true]:bg-transparent"
         >
@@ -71,6 +80,7 @@ function DeleteConfirm({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  const { direction } = useLocale();
   const onOpenChange = (open: boolean) => {
     if (!open) onCancel();
   };
@@ -82,7 +92,7 @@ function DeleteConfirm({
       onOpenChange={onOpenChange}
     >
       <AlertDialog.Container>
-        <AlertDialog.Dialog>
+        <AlertDialog.Dialog dir={direction}>
           <AlertDialog.Header>
             <AlertDialog.Icon status="danger" />
             <AlertDialog.Heading>
@@ -186,7 +196,9 @@ export function CommentThreadCard({
           size="sm"
           variant="ghost"
           onPress={onJump}
-          aria-label={labels.goToComment.replace('{quote}', thread.quote)}
+          aria-label={formatMessage(labels.goToComment, {
+            quote: thread.quote,
+          })}
           className="h-auto min-w-0 flex-1 justify-start whitespace-normal rounded-md border-s border-separator px-0 ps-2 py-0 text-start text-xs font-normal italic text-muted hover:bg-transparent hover:text-foreground data-[hovered=true]:bg-transparent"
         >
           {thread.quote}

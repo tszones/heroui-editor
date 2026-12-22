@@ -1,81 +1,27 @@
 # heroui-editor
 
-A React 19 block editor for [HeroUI](https://heroui.com) v3, Tailwind CSS v4 and
-Lexical. `heroui-editor` is published on npm. Copy the editable toolbar and layout from the source registry,
-or use the live Playground to toggle real props and copy the matching config JSON
-or TSX. The core handles document formats, selection, history and keyboard
-shortcuts. Source and issues live at
-[tszones/heroui-editor](https://github.com/tszones/heroui-editor).
+A rich text editor made of HeroUI components, so it already looks like the rest of your app.
 
-The site ships MIT source for the basic editor, toolbar and free templates
-through a shadcn registry. The Playground at `/playground` (and
-`/zh-CN/playground`) documents every real public prop and marks source-level and
-unimplemented features explicitly.
+[Try it in the browser](https://heroui-editor.tszones.com/playground?preset=full) · [Docs](https://heroui-editor.tszones.com/docs) · [Component styles](https://heroui-editor.tszones.com/components) · [简体中文](https://heroui-editor.tszones.com/zh-CN)
 
-## Demo
+<img src="https://github.com/tszones/heroui-editor/releases/download/showcase/theme.webp" alt="Switching themes: the toolbar, checklist and table of the editor change color with the page" width="100%">
 
-- [19-second product tour](https://github.com/tszones/heroui-editor/releases/download/demo-2026-12-22/landing-promo.mp4) — floating selection toolbar, slash commands, Markdown tables, code and Mermaid diagrams, light and dark themes.
-- [28-second setup walkthrough](https://github.com/tszones/heroui-editor/releases/download/demo-2026-12-22/demo-30s.mp4) — a new project, the install command, a 10-line `App.tsx`, and a first edit.
-- Posters: [light](https://github.com/tszones/heroui-editor/releases/download/demo-2026-12-22/landing-poster.jpg), [dark](https://github.com/tszones/heroui-editor/releases/download/demo-2026-12-22/landing-poster-dark.jpg). [All demo files](https://github.com/tszones/heroui-editor/releases/tag/demo-2026-12-22).
+## Install
 
-## Features
+```bash
+bun add heroui-editor @heroui/react @heroui/styles
+```
 
-- Headings H1–H3, paragraphs, bulleted, numbered, and check lists with real HeroUI Checkbox markers, quotes, dividers
-- Code blocks with Prism syntax highlighting, a language menu and a copy button in the
-  block header; `codeBlockWrap` (default `true`) toggles wrapped lines vs. horizontal scrolling
-- Mermaid code blocks render the diagram under the editable source, with parse errors
-  reported inline and the library loaded on demand
-- Tables with editable cells, header rows, row and column actions, Tab navigation, compact hover/focus row and column controls (`tableHoverActions`), and an AlertDialog confirmation before deleting a column
-- Visual `variants` for tables (`default`, `striped`, `minimal`, `card`), headings (`default`, `editorial`, `compact`), the floating toolbar (`default`, `pill`, `minimal`) and the slash menu (`default`, `compact`, `spacious`). Unknown values fall back to the current appearance
-- Image blocks with alt text, URL insertion and an optional application upload handler
-- Bold, italic, underline, strikethrough, inline code, highlight, subscript and superscript
-- Font family, size, text color and highlight color with theme defaults
-- Pull quote blocks, a document outline, and auto-linking of typed web addresses
-- Two or three columns, cards and collapsible sections with shared history
-- An Insert menu for dates, emoji, equations, ruby readings, polls and star reviews
-- Optional YouTube previews loaded by default, and Figma and X previews loaded on request
-- Host-supplied mentions and completions, topic and placeholder highlights, and optional dictation
-- Clear inline formatting and link selected words by pasting a web address
-- Block alignment and indentation, driven by Lexical element properties
-- Block handle with a searchable menu to convert, color, duplicate, copy, move, insert and delete
-- Drag blocks in and out of columns, quotes, sections and lists, or beside each other to make columns
-- Whole-block selection with Escape and the arrow keys, or a drag from the margin
-- Markdown shortcuts and paste at the cursor, plus Markdown and HTML import/export
-- Word and character counts, optional overflow highlighting and a block context menu
-- Find and replace across inline formats, tables and code, as one undo step
-- Anchored comment threads with a selection action, replies, jump-to-thread and a collapsible panel
-- Reviewable insert/delete/replace suggestions (text, paragraphs, headings, lists) with Accept/Reject, Accept all / Reject all, Undo and a mock AI demo
-- Undo and redo, read-only mode, seeded documents
-- HeroUI formatting toolbar, slash insert menu, and floating selection toolbar
-- Light, dark, and system modes, eleven HeroUI docs palettes, a persistent Vibrant palette option, and compatibility with saved Glass, Brutalism, and Mouve themes
-- In-browser Design System editor at `/themes` (and `/zh-CN/themes`): a full-screen stage with document, review, and component scenes, every theme as a strip, and one row for accent, base, font, radius, undo, random, and reset. Copy CSS exports the whole theme; a side panel lists every variable and imports Web CSS. Custom themes persist locally, reset, and share through `?custom=` links. A share link is a preview on `/themes` until it is edited or saved, styles that load files from other hosts are dropped, and account pages (sign-in, password and email pages, `/account`, `/purchases`, `/cli`, `/admin`) always use the official theme
-
-For the full comparison with shadcn-editor's 60 examples, see [PARITY.md](PARITY.md).
-Real-time collaboration, provider-backed AI calls and chat remain outside this build.
-
-## Site localization
-
-The public docs site supports English (default, unprefixed URLs) and Simplified
-Chinese (`/zh-CN`). UI copy lives in `site/i18n/messages/{en,zh-CN}`, guides
-have matching `site/docs/zh-CN/*.mdx` files, and the language switcher keeps the
-current path, query and hash while persisting the choice. Its globe icon opens
-the English / 简体中文 menu without showing a language abbreviation. The site
-header and mobile site drawer link to Docs, Playground and Pricing, with GitHub
-available as an external icon link. Examples, Templates and AI tools remain
-available in the footer and documentation navigation. See
-[site/i18n/README.md](site/i18n/README.md) for the architecture, key parity
-checks and the workflow for adding another locale.
-
-## Installation
-
-The editor runs on React 19, HeroUI v3 and Tailwind CSS v4. Install it with one of:
+<details>
+<summary>npm, pnpm or yarn</summary>
 
 ```bash
 npm install heroui-editor @heroui/react @heroui/styles
 pnpm add heroui-editor @heroui/react @heroui/styles
 yarn add heroui-editor @heroui/react @heroui/styles
-bun add heroui-editor @heroui/react @heroui/styles
 ```
+
+</details>
 
 Put these imports, in this order, in the stylesheet that Tailwind processes:
 
@@ -95,9 +41,133 @@ export default function Page() {
 }
 ```
 
-The [installation guide](https://heroui-editor.tszones.com/docs/installation) has the exact files for Next.js, Vite, React
-Router, TanStack Start and Astro, and [explains common setup errors](https://heroui-editor.tszones.com/docs/installation#fix-setup).
+It needs React 19, HeroUI v3 and Tailwind CSS v4. The
+[installation guide](https://heroui-editor.tszones.com/docs/installation) has the exact
+files for Next.js, Vite, React Router, TanStack Start and Astro, and
+[explains common setup errors](https://heroui-editor.tszones.com/docs/installation#fix-setup).
 To try the editor without installing anything, [open the Vite example in StackBlitz](https://stackblitz.com/github/tszones/heroui-editor/tree/main/examples/vite?file=src/app.tsx).
+
+## What it does
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/heading.webp" alt="Selecting a line and turning it into a heading" width="100%"><br><b>Format what you select.</b> Headings, lists, colors and links, from a toolbar beside the words.</td>
+<td width="50%" valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/table.webp" alt="Typing a slash to insert a table, then picking another look for it" width="100%"><br><b>Type / to insert.</b> Tables, images, code, equations and diagrams.</td>
+</tr>
+<tr>
+<td valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/code.webp" alt="Changing a code block to the terminal style" width="100%"><br><b>Give one block another look.</b> Tables, code, callouts, quotes and lists come with several styles.</td>
+<td valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/columns.webp" alt="Dragging a paragraph beside another one to make two columns" width="100%"><br><b>Drag into columns.</b> Drop a block beside another one.</td>
+</tr>
+<tr>
+<td valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/blocks.webp" alt="Selecting two blocks and moving them together" width="100%"><br><b>Move several blocks at once.</b> Drag a box around them, or use the keyboard.</td>
+<td valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/paste.webp" alt="Pasting a Word document that keeps its heading, list and table" width="100%"><br><b>Paste from Word.</b> Headings, lists and tables stay; Word's fonts and text colors don't come along. Google Docs and Notion work too.</td>
+</tr>
+<tr>
+<td valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/phone.webp" alt="Writing a shopping list on a phone and ticking two items" width="100%"><br><b>Write on a phone.</b> The toolbar scrolls sideways and the text stays above the keyboard.</td>
+<td valign="top"><b>And also</b><ul>
+<li>Comments on selected words, and suggested changes to accept or reject</li>
+<li>Markdown and HTML, in and out</li>
+<li>Find and replace, mentions, word count, read-only mode</li>
+<li>A separate reader that shows a saved document without loading the editor</li>
+<li>Keyboard shortcuts, and input methods for Chinese, Japanese and Korean</li>
+</ul></td>
+</tr>
+</table>
+
+## Is it for you?
+
+**Yes**, if your app uses HeroUI v3 and you want tables, comments or images without
+restyling another editor to match.
+
+**Look elsewhere**, if you need several people typing in one document at the same time, or
+your app doesn't use HeroUI or Tailwind CSS. The
+[comparison](https://heroui-editor.tszones.com/docs/compare) shows when Tiptap, BlockNote,
+Plate or another editor fits better.
+
+## Turn on what you need
+
+The toolbar, slash menu and Markdown shortcuts work from the start. The rest is a prop away:
+
+| Prop | What people get |
+| --- | --- |
+| `blockHandle` | A handle beside each block: drag, make columns, move several at once |
+| `blockStyles` | Several looks for tables, code, callouts, quotes, lists and more |
+| `comments` | A comment button on selected words |
+| `uploadImage` | Images from the computer, by picking, pasting or dropping |
+| `statusBar` | Word and character counts |
+
+Two styles come with the package. The [style gallery](https://heroui-editor.tszones.com/components)
+has the others, to copy into your project:
+
+```tsx
+import { Editor, gridTable, plainCode } from 'heroui-editor';
+
+const blockStyles = { table: [gridTable], code: [plainCode] };
+
+<Editor ariaLabel="Note" blockHandle blockStyles={blockStyles} />;
+```
+
+## Save and change it
+
+`onChange` receives the document as JSON, and `initialState` shows it again:
+
+```tsx
+<Editor
+  ariaLabel="Note"
+  className="h-56"
+  initialState={note}
+  onChange={(state) => save(JSON.stringify(state))}
+/>
+```
+
+- [Save and load documents](https://heroui-editor.tszones.com/docs/content-state)
+- [Match your theme](https://heroui-editor.tszones.com/docs/theming)
+- [Copy a toolbar or menu into your project](https://heroui-editor.tszones.com/docs/source-registry), and edit it like your own code
+- [Upload images](https://heroui-editor.tszones.com/docs/uploads)
+- [Every prop](https://heroui-editor.tszones.com/docs/editor)
+
+# Reference
+
+Everything below is detail: the full feature list, the extension points and how this
+repository is built.
+
+## Full feature list
+
+- Headings H1–H3, paragraphs, bulleted, numbered, and check lists with real HeroUI Checkbox markers, quotes, dividers
+- Code blocks with Prism syntax highlighting, a language menu and a copy button in the
+  block header; `codeBlockWrap` (default `true`) toggles wrapped lines vs. horizontal scrolling
+- Mermaid code blocks render the diagram under the editable source, with parse errors
+  reported inline and the library loaded on demand
+- Tables with movable column widths, merged cells, header rows and columns, and handles to select, move, duplicate, insert and delete rows and columns (`tableHoverActions`)
+- Visual `variants` for tables (`default`, `striped`, `minimal`, `card`), headings (`default`, `editorial`, `compact`), the floating toolbar (`default`, `pill`, `minimal`) and the slash menu (`default`, `compact`, `spacious`). Unknown values fall back to the current appearance
+- Image blocks with alt text, URL insertion and an optional application upload handler
+- Bold, italic, underline, strikethrough, inline code, highlight, subscript and superscript
+- Font family, size, text color and highlight color with theme defaults
+- Pull quote blocks, a document outline, and auto-linking of typed web addresses
+- Two or three columns, cards and collapsible sections with shared history
+- An Insert menu for dates, emoji, equations, ruby readings, polls and star reviews
+- Optional YouTube previews loaded by default, and Figma and X previews loaded on request
+- Host-supplied mentions and completions, topic and placeholder highlights, and optional dictation
+- Clear inline formatting and link selected words by pasting a web address
+- Block alignment and indentation, driven by Lexical element properties
+- Block handle with a searchable menu to convert, color, duplicate, copy, move, insert and delete
+- Drag blocks in and out of columns, quotes, callouts, sections and lists, or beside each other to make columns
+- Whole-block selection with Escape and the arrow keys, or a drag from the margin
+- Markdown shortcuts and paste at the cursor, plus Markdown and HTML import/export
+- Word and character counts, optional overflow highlighting and a block context menu
+- Find and replace across inline formats, tables and code, as one undo step
+- Anchored comment threads with a selection action, replies, jump-to-thread and a collapsible panel
+- Reviewable insert/delete/replace suggestions (text, paragraphs, headings, lists) with Accept/Reject, Accept all / Reject all, Undo and a mock AI demo
+- Undo and redo, read-only mode, seeded documents
+- HeroUI formatting toolbar, slash insert menu, and floating selection toolbar
+- Light, dark, and system modes, eleven HeroUI docs palettes, a persistent Vibrant palette option, and compatibility with saved Glass, Brutalism, and Mouve themes
+- In-browser Design System editor at `/themes` (and `/zh-CN/themes`): a full-screen stage with document, review, and component scenes, every theme as a strip, and one row for accent, base, font, radius, undo, random, and reset. Copy CSS exports the whole theme; a side panel lists every variable and imports Web CSS. Custom themes persist locally, reset, and share through `?custom=` links. A share link is a preview on `/themes` until it is edited or saved, styles that load files from other hosts are dropped, and account pages (sign-in, password and email pages, `/account`, `/purchases`, `/cli`, `/admin`) always use the official theme
+
+For the full comparison with shadcn-editor's 60 examples, see [PARITY.md](PARITY.md).
+Real-time collaboration, provider-backed AI calls and chat remain outside this build.
+
+## Setup details
+
 For local development of this repository, run `bun install` and `bun run dev`
 from this directory to start the docs site.
 
@@ -315,11 +385,10 @@ both modes.
 ## Tables and images
 
 Type `/table` on a new line or use the toolbar to choose a table size. Inside a cell,
-**Table actions** changes the grid and header rows. Hover or focus a cell for compact
-row and column buttons at the table edge; set `tableHoverActions={false}` to hide them
-while keeping Table actions available. Deleting a column from the hover controls asks for
-confirmation in an AlertDialog, and the delete-column control is disabled when only one
-column remains. Type `/image` to insert a URL and
+**Table actions** changes rows, columns, widths, merged cells and headers. Point at the table
+for a row and a column handle, dots that insert, and column edges to drag; set
+`tableHoverActions={false}` to hide them while keeping the menus. Deleting takes effect at
+once and undo restores it. Type `/image` to insert a URL and
 alt text. Applications can supply `uploadImage(file, signal)` to enable file selection,
 paste and drop for a single image. Return a durable URL and respect the abort signal.
 The landing editor and image example read small local files as data URLs for the demo.
@@ -333,6 +402,19 @@ Programmatic writes such as `importMarkdown`, `importHtml`, `proposeDiff`, `prop
 and comment CRUD commit before returning, so reading or exporting in the same tick sees
 the updated state. The blocks guide has
 [table and image demos](site/docs/blocks.mdx).
+
+## Site localization
+
+The public docs site supports English (default, unprefixed URLs) and Simplified
+Chinese (`/zh-CN`). UI copy lives in `site/i18n/messages/{en,zh-CN}`, guides
+have matching `site/docs/zh-CN/*.mdx` files, and the language switcher keeps the
+current path, query and hash while persisting the choice. Its globe icon opens
+the English / 简体中文 menu without showing a language abbreviation. The site
+header and mobile site drawer link to Docs, Playground and Pricing, with GitHub
+available as an external icon link. Examples, Templates and AI tools remain
+available in the footer and documentation navigation. See
+[site/i18n/README.md](site/i18n/README.md) for the architecture, key parity
+checks and the workflow for adding another locale.
 
 ## Run the site
 
@@ -370,6 +452,10 @@ module server; screenshots and results go to `artifacts/trigger-menus/`.
 while `test:e2e:account` remains a manual Worker account flow documented below. Playwright is
 declared as a package devDependency; set `PLAYWRIGHT_MODULE` only to override it in a custom
 environment.
+
+`bun run test:browsers` walks through typing, IME composition, selection, menus, paste,
+drag, tables, touch and more with real input in Chrome, Edge, Firefox and WebKit, and writes
+a browser × scene table. See [tests/browsers](tests/browsers/README.md).
 
 ### Package release checks
 

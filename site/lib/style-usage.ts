@@ -16,10 +16,11 @@ function editorProps(id: StyleId, name: string): string | undefined {
   if (id === 'toolbar-island' || id === 'toolbar-swipe')
     return `toolbar={<${name} />}\n  toolbarPosition="bottom"`;
   if (id.startsWith('toolbar')) return `toolbar={<${name} />}`;
-  if (id.startsWith('block-menu'))
+  if (id.startsWith('block-menu') || id.startsWith('color-'))
     return `floatingToolbar={
     <SelectionToolbar
       align="start"
+      data-editor-overlay=""
       className="rounded-xl bg-overlay p-1 shadow-overlay"
     >
       <${name} />
@@ -50,7 +51,7 @@ const staysInPlace: readonly string[] = [
 export function styleUsage(id: StyleId, source: string): string | undefined {
   const name = styleExport(source);
   if (!name) return undefined;
-  const isChild = isPanelStyle(id) && !id.startsWith('find-');
+  const isChild = isPanelStyle(id) && !/^(find|color)-/.test(id);
   const props = [
     'ariaLabel="Note"',
     staysInPlace.includes(id) ? 'className="h-[40rem]"' : undefined,

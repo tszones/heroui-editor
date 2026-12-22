@@ -24,9 +24,11 @@ import { closeFind, findSession } from './find-command.ts';
 import { FindField } from './find-field.tsx';
 import { isComposingKey } from './ime.ts';
 import { type FindMatches, useFindMatches } from './use-find-matches.ts';
+import { useMessageFormat } from './use-message-format.ts';
 
 function Results({ find }: { find: FindMatches }) {
   const { find: labels } = useEditorMessages();
+  const format = useMessageFormat();
   const { count, index } = find;
   return (
     <>
@@ -36,9 +38,7 @@ function Results({ find }: { find: FindMatches }) {
       >
         {find.text
           ? count
-            ? labels.matchCount
-                .replace('{index}', String(index + 1))
-                .replace('{count}', String(count))
+            ? format(labels.matchCount, { index: index + 1, count })
             : labels.noMatches
           : null}
       </output>
@@ -143,7 +143,7 @@ function ReplaceToggle({
       {expanded ? (
         <ChevronDown className="size-4" />
       ) : (
-        <ChevronRight className="size-4" />
+        <ChevronRight className="size-4 rtl:-scale-x-100" />
       )}
     </Button>
   );

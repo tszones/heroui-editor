@@ -3,7 +3,7 @@ import { $getNodeByKey, $isElementNode, type LexicalEditor } from 'lexical';
 import { useContext, useState, useSyncExternalStore } from 'react';
 import type { OutlineEntry } from './outline.ts';
 import { readActiveHeading, scrollToHeading } from './outline-position.ts';
-import { coarsePointer } from './selection-toolbar-measure.ts';
+import { isTouchScreen } from './platform.ts';
 import { returnToEditor } from './selection-toolbar-session.ts';
 import { useOutline } from './use-outline.ts';
 
@@ -110,7 +110,7 @@ export function useDocumentOutline(instance?: LexicalEditor): DocumentOutline {
       scrollToHeading(editor, heading);
       choose(heading);
       // On a phone focus would open the keyboard over the section.
-      if (!coarsePointer()) returnToEditor(editor);
+      if (!isTouchScreen()) returnToEditor(editor);
     },
   };
 }

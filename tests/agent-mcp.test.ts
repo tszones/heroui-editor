@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import manifest from '../package.json';
@@ -74,7 +75,7 @@ test('stdio accepts a real SDK client without credentials', async () => {
   const client = new Client({ name: 'test', version: '1.0.0' });
   const transport = new StdioClientTransport({
     command: process.execPath,
-    args: [new URL('../scripts/mcp.ts', import.meta.url).pathname],
+    args: [fileURLToPath(new URL('../scripts/mcp.ts', import.meta.url))],
     stderr: 'pipe',
   });
   try {
@@ -126,7 +127,7 @@ test('server card and Worker snapshot describe only the existing public corpus',
     name: 'heroui-editor',
     version: manifest.version,
   });
-  expect(manifest.version).toBe('0.5.1');
+  expect(manifest.version).toBe('0.6.0');
   expect(card.tools).toEqual(agentToolDefinitions);
   expect(new Map(JSON.parse(files.get(mcpResourcesPath) ?? ''))).toEqual(
     resources

@@ -16,9 +16,11 @@ export const common = {
       unavailable: 'Could not upload image. Please try again.',
     },
     pageTitle: 'Feedback | HeroUI Editor',
+    metaDescription:
+      'Report a bug or ask for a feature in HeroUI Editor. Write it in the editor itself and add screenshots.',
     title: 'Feedback',
-    placeholder: 'Your feedback…',
-    submit: 'Submit',
+    message: 'Message',
+    submit: 'Send',
     received: 'Received. Thank you.',
     errors: {
       invalidEmail: 'Enter a valid email address.',
@@ -27,8 +29,19 @@ export const common = {
       unavailable: 'Could not submit. Please try again.',
     },
   },
+  shareImage: {
+    home: 'The HeroUI Editor home page: a headline you can edit above a document shown in several themes.',
+    components:
+      'A HeroUI Editor toolbar style with a document under it, ready to try and copy.',
+    themes:
+      'The HeroUI theme workbench: colour, radius and font controls beside a document.',
+    playground:
+      'The HeroUI Editor playground: a document beside the switches for each feature.',
+    docs: 'The HeroUI Editor documentation with its page list and a live editor.',
+    examples: 'A HeroUI Editor example running beside the list of examples.',
+  },
   docsLoading: {
-    error: 'This document could not be loaded.',
+    error: 'This page could not be loaded.',
     reload: 'Reload page',
   },
   loading: 'Loading…',
@@ -74,6 +87,7 @@ export const common = {
     menuLabel: 'Choose a language',
     current: 'Current language: {language}',
     switchTo: 'Switch to {language}',
+    editorLabel: 'Editor language',
   },
   theme: {
     designTheme: 'Design theme',

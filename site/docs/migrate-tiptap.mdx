@@ -1,0 +1,142 @@
+Paste a document below, or open a `.json` file. The conversion runs in this browser tab and
+nothing is uploaded.
+
+<MigrateTool from="tiptap" />
+
+## Convert a document
+
+`heroui-editor/migrate` takes what `editor.getJSON()` returned, as an object or a JSON string.
+Documents from ProseMirror, Remirror and Novel have the same shape, and names like
+`bullet_list` work too. It needs no browser, no editor and no copy of Tiptap.
+
+```ts
+import { fromTiptap } from 'heroui-editor/migrate';
+
+const { state, notes } = fromTiptap(json);
+```
+
+Pass `state` to the editor, or save it. It is the same format as
+[Lexical JSON](/docs/content-state#save-json).
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor initialState={state} />;
+```
+
+## Convert a folder
+
+Put one document in each `.json` file. The script leaves the old files as they are and writes
+`migration-report.json` with everything you should check.
+
+```js
+// migrate-tiptap.mjs
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fromTiptap } from 'heroui-editor/migrate';
+
+const [from = 'tiptap', to = 'converted'] = process.argv.slice(2);
+if (resolve(from) === resolve(to)) throw new Error('Use two folders');
+await mkdir(to, { recursive: true });
+
+const report = {};
+let done = 0;
+for (const name of await readdir(from)) {
+  if (!name.endsWith('.json')) continue;
+  try {
+    const { state, notes } = fromTiptap(await readFile(join(from, name), 'utf8'));
+    await writeFile(join(to, name), JSON.stringify(state));
+    if (notes.length) report[name] = notes;
+    done += 1;
+  } catch (error) {
+    report[name] = { error: String(error) };
+  }
+}
+
+await writeFile('migration-report.json', JSON.stringify(report, null, 2));
+console.log(`${done} converted, ${Object.keys(report).length} to check`);
+```
+
+```bash
+node migrate-tiptap.mjs ./tiptap ./converted
+```
+
+## Convert a database column
+
+Write to a new column and keep the old one until you have checked the result. Replace `db.query`
+with your own database client.
+
+```ts
+import { fromTiptap } from 'heroui-editor/migrate';
+
+const rows = await db.query('select id, json from posts where doc is null');
+
+for (const { id, json } of rows) {
+  const { state, notes } = fromTiptap(json);
+  await db.query('update posts set doc = $1, doc_notes = $2 where id = $3', [
+    JSON.stringify(state),
+    JSON.stringify(notes),
+    id,
+  ]);
+}
+```
+
+## Images and your own formats
+
+Images with a relative address are not carried over, because the editor cannot tell where they
+are. `resolveUrl` gives them a full address. `convertEmbed` gets the name and attributes of one
+of your own nodes and returns its text, or the saved JSON of a
+[node you register](/docs/extensions).
+
+```ts
+const { state, notes } = fromTiptap(json, {
+  resolveUrl(url, kind) {
+    if (kind === 'image' && url.startsWith('uploads/'))
+      return 'https://cdn.example.com/' + url;
+  },
+  convertEmbed(name, value) {
+    if (name === 'hashtag') return '#' + value.label;
+  },
+});
+```
+
+## What is carried over
+
+| Tiptap | Result |
+| --- | --- |
+| Headings, quotes, alignment, right-to-left text | Kept |
+| Bold, italic, underline, strike, inline code, superscript, subscript | Kept |
+| Colors, highlights, fonts, sizes | Kept. Black text and white backgrounds follow the theme |
+| Bulleted, numbered and nested lists, task lists | Kept. Several paragraphs in one item become lines of it |
+| Images, tables and quotes inside a list item | Moved out. The list goes on after them |
+| Code blocks and their language | Kept |
+| Formulas, dividers | Kept |
+| Images | Kept, without their width, height or link |
+| YouTube videos, posts from X | Kept as a player. Other videos become links |
+| Tables | Kept with merged cells, header cells, shading and column widths |
+| Mentions, emoji nodes | Become text |
+| Callouts | Kept. An icon the editor does not have is listed in `notes` |
+| Columns | Kept, up to five, with equal widths |
+| Details and toggles | Kept, closed unless they were saved open |
+| Your own nodes | The content is kept, the frame is listed in `notes` |
+
+`notes` has one entry for each kind of content that was removed or changed. `value` is the
+complete original, and `at` lists every place it was in the old document.
+
+```json
+{
+  "feature": "media-layout",
+  "result": "removed",
+  "value": { "width": 320 },
+  "at": ["content[7]"],
+  "message": "The image or video was kept. Its size, position or link was not."
+}
+```
+
+We ran it on 149 Tiptap and ProseMirror documents from public repositories, in Chinese, Korean
+and English. No text was lost, and every result opened in the editor.
+
+## If you saved HTML
+
+JSON keeps more than HTML does. If HTML is all you have, import it once in the browser with
+[`importHtml`](/docs/content-state#import-and-export), then save the document as Lexical JSON.

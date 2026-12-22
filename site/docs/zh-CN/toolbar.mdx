@@ -1,8 +1,8 @@
 ## 默认工具栏 \{#default-toolbar}
 
-`Editor` 默认在文档上方渲染 `EditorToolbar`。工具栏包含块选择器、表格与图片控件、八种行内格式、对齐、缩进、撤销、重做、链接编辑器、分隔线操作和文档搜索。按下状态跟随 Lexical 选区。工具栏始终保持一行，并支持横向滚动；鼠标纵向滚轮可以让这一行横向滚动，按 Tab 或左右方向键可以在控件间移动焦点，并把当前焦点保持在可见区域内。链接编辑器在工具栏下方展开。关闭对话框后，**插入**会恢复到之前保存的光标位置，提供日期、表情、公式、注音、投票和评分。宿主还可以开启媒体预览和浏览器语音输入。
+`Editor` 默认在文档上方渲染 `EditorToolbar`。工具栏包含块选择器、表格与图片控件、八种行内格式、对齐、缩进、撤销、重做、链接编辑器、分隔线操作和文档搜索。工具栏始终是一行：编辑器太窄放不下时，最不常用的控件收进最右边的**更多工具**，变宽后再放回来；触屏上左右滑动。按 Tab 或左右方向键在按钮间移动。**插入**菜单里有日期、表情、公式、注音、投票和评分，插在光标原来的位置。媒体预览和语音输入需要另外开启。
 
-**字体**、**字号**、**文字颜色**和**高亮颜色**会把行内样式写到选中的字符上。字号使用 rem，颜色使用 HeroUI 语义 token，因此都会跟随宿主主题；选择空选项即可移除对应声明。
+**字体**、**字号**、**文字颜色**和**高亮颜色**会把行内样式写到选中的字符上。字号用 rem，颜色用 HeroUI 的主题变量，所以会跟着你的主题变。选空选项就恢复默认。
 
 点击行内代码旁边的**更多格式**可以设置高亮、下标、上标或**清除格式**。选中下面几个字符，试着切换下标和上标；应用其中一个会移除另一个。
 
@@ -63,7 +63,7 @@
 
 ### 在手机上 \{#on-a-phone}
 
-写字时如果工具栏滚出了屏幕，它会停在软键盘上方，等原来的位置重新看得见再回去。建议在页面的 viewport 标签里加上 `interactive-widget=resizes-content`：安卓上的 Chrome 和 Firefox 会把页面缩短，而不是盖住页面，滚动时工具栏就不会移动：
+写字时如果工具栏滚出了屏幕，它会停在软键盘上方，等原来的位置重新看得见再回去。手机横放时，键盘上方只剩两三行，工具栏就不停在那里。建议在页面的 viewport 标签里加上 `interactive-widget=resizes-content`：安卓上的 Chrome 和 Firefox 会把页面缩短，而不是盖住页面，滚动时工具栏就不会移动：
 
 ```html
 <meta
@@ -80,7 +80,7 @@
 
 ## 替换工具栏 \{#replace-the-toolbar}
 
-通过[源码注册表](/docs/source-registry)把 `format-toolbar.tsx` 添加到项目，保留现有组合器并把工具栏作为元素传入。
+通过[组件源码](/docs/source-registry)把 `format-toolbar.tsx` 添加到项目，保留现有组合器并把工具栏作为元素传入。
 
 ```tsx
 import { Editor } from 'heroui-editor';
@@ -95,7 +95,7 @@ export function Note() {
 
 ### 选一款现成的样子 \{#choose-a-finished-look}
 
-[组件](/components)页有六款工具栏可以直接试用和复制，从一行放下全部工具，到角落里的一小条。每款都是一个文件，建立在 `DocumentToolbar` 上。它只有行为，没有外观：方向键、横向滚动、链接输入框和图片对话框都由它处理。
+[组件](/components)页有六款工具栏可以直接试用和复制，从一行放下全部工具，到角落里的一小条。每款都是一个文件，建立在 `DocumentToolbar` 上。它只有行为，没有外观：方向键、链接输入框和图片对话框都由它处理。
 
 ```tsx
 'use client';
@@ -138,6 +138,46 @@ export default function Example() {
 ```
 
 `className` 控制工具栏这一行，`frameClassName` 控制它的外层，包括在旁边展开的输入框。`useDocumentToolbar()` 返回 `editor`、`isLinkOpen`、`toggleLink()`、`openFind()`，以及 `openImage()`；宿主自己处理图片插入时没有 `openImage()`。`EditorInsertMenu`、`EditorTableMenu`、`EditorOutlineMenu`、`EditorMoreFormatsMenu` 和 `EditorFontMenu` 是可以直接放进去的现成菜单。
+
+### 让长工具栏保持一行 \{#keep-a-long-toolbar-on-one-row}
+
+把控件放进 `ToolbarRow`。用鼠标时，放不下的项会收进这一行末尾的菜单，`priority` 最小的先收；触屏上这一行可以左右滑动，边缘会淡出。需要放在一起的几个按钮可以写在同一项里。
+
+```tsx
+import {
+  DocumentToolbar,
+  EditorAlignmentMenu,
+  EditorBlockTypeMenu,
+  EditorToggleButton,
+  ToolbarItem,
+  ToolbarRow,
+  ToolbarSeparator,
+} from 'heroui-editor';
+import { Bold } from 'lucide-react';
+
+export function MyToolbar() {
+  return (
+    <DocumentToolbar>
+      <ToolbarRow className="gap-1 p-1">
+        <ToolbarItem name="block" priority={3}>
+          <EditorBlockTypeMenu />
+        </ToolbarItem>
+        <ToolbarSeparator />
+        <ToolbarItem name="bold" priority={2}>
+          <EditorToggleButton command="bold">
+            <Bold aria-hidden="true" className="size-4" />
+          </EditorToggleButton>
+        </ToolbarItem>
+        <ToolbarItem name="alignment" priority={1}>
+          <EditorAlignmentMenu />
+        </ToolbarItem>
+      </ToolbarRow>
+    </DocumentToolbar>
+  );
+}
+```
+
+同一行里每个 `name` 只用一次。菜单会重新渲染收进去的项，需要一直保留的状态请放在 `ToolbarItem` 外面。
 
 ## 使用自定义布局 \{#use-a-custom-layout}
 

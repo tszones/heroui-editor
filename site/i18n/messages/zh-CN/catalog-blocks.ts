@@ -48,7 +48,7 @@ export const agentPromptsMeta = {
   },
   toolbar: {
     title: '自定义工具栏',
-    text: '阅读源码注册表，并检查本地的 format-toolbar.tsx。宿主 manifest 里还没有 heroui-editor 时，先安装 heroui-editor，再用 basic-editor 和 format-toolbar。只保留加粗、斜体、撤销和重做。保留翻译后的标签和选中状态，不要覆盖本地修改。验证选区格式化、撤销、重做和只读模式。',
+    text: '阅读组件源码页，并检查本地的 format-toolbar.tsx。宿主 manifest 里还没有 heroui-editor 时，先安装 heroui-editor，再用 basic-editor 和 format-toolbar。只保留加粗、斜体、撤销和重做。保留翻译后的标签和选中状态，不要覆盖本地修改。验证选区格式化、撤销、重做和只读模式。',
   },
   persist: {
     title: '保存与恢复文档',

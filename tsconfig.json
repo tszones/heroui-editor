@@ -32,6 +32,30 @@
       "heroui-editor/locales/zh-CN": [
         "./src/locales/zh-cn.ts"
       ],
+      "heroui-editor/locales/zh-TW": [
+        "./src/locales/zh-tw.ts"
+      ],
+      "heroui-editor/locales/ja": [
+        "./src/locales/ja.ts"
+      ],
+      "heroui-editor/locales/ko": [
+        "./src/locales/ko.ts"
+      ],
+      "heroui-editor/locales/es": [
+        "./src/locales/es.ts"
+      ],
+      "heroui-editor/locales/fr": [
+        "./src/locales/fr.ts"
+      ],
+      "heroui-editor/locales/de": [
+        "./src/locales/de.ts"
+      ],
+      "heroui-editor/locales/pt-BR": [
+        "./src/locales/pt-br.ts"
+      ],
+      "heroui-editor/locales/ar": [
+        "./src/locales/ar.ts"
+      ],
       "heroui-editor/reader": [
         "./src/reader.tsx"
       ],

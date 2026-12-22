@@ -1,6 +1,6 @@
 import { existsSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import mdx from '@mdx-js/rollup';
@@ -13,6 +13,7 @@ import { defineConfig } from 'vite';
 
 import { agentAssets } from './site/lib/agent-assets.ts';
 import { exampleSource } from './site/lib/example-source.ts';
+import { noTimeLimit } from './site/lib/highlight.ts';
 import { i18nCheckPlugin } from './site/lib/i18n-check.ts';
 import { landingCodePlugin } from './site/lib/landing-code-plugin.ts';
 import { rehypeExplicitHeadingIds } from './site/lib/rehype-heading-ids.ts';
@@ -49,10 +50,6 @@ function optionalProAliases() {
   const root = packageRoot();
   return [
     {
-      find: /^@heroui-pro\/react\/css$/,
-      replacement: join(root, 'site/pro-optional.css'),
-    },
-    {
       find: /^@heroui-pro\/react\/themes\/(?:glass|brutalism|mouve)\?inline$/,
       replacement: join(root, 'site/lib/pro-themes-absent.ts'),
     },
@@ -65,8 +62,8 @@ function sharedNodeModulesRoot(): string {
     const resolved = realpathSync(
       join(packageRoot(), 'node_modules/@fontsource-variable/inter')
     );
-    const marker = resolved.indexOf('/node_modules/');
-    if (marker !== -1) return `${resolved.slice(0, marker)}/node_modules`;
+    const marker = resolved.indexOf(`${sep}node_modules${sep}`);
+    if (marker !== -1) return join(resolved.slice(0, marker), 'node_modules');
     return resolved;
   } catch {
     return join(packageRoot(), 'node_modules');
@@ -102,6 +99,7 @@ export default defineConfig({
           [
             rehypeShiki,
             {
+              ...noTimeLimit,
               themes: {
                 light: 'github-light-high-contrast',
                 dark: 'github-dark-high-contrast',
@@ -140,10 +138,15 @@ export default defineConfig({
         find: /^heroui-editor\/(runtime|table|migrate)$/,
         replacement: join(packageRoot(), 'src/$1.ts'),
       },
-      {
-        find: 'heroui-editor/locales/zh-CN',
-        replacement: join(packageRoot(), 'src/locales/zh-cn.ts'),
-      },
+      ...['zh-CN', 'zh-TW', 'ja', 'ko', 'es', 'fr', 'de', 'pt-BR', 'ar'].map(
+        (tag) => ({
+          find: `heroui-editor/locales/${tag}`,
+          replacement: join(
+            packageRoot(),
+            `src/locales/${tag.toLowerCase()}.ts`
+          ),
+        })
+      ),
       {
         find: /^heroui-editor\/reader$/,
         replacement: join(packageRoot(), 'src/reader.tsx'),

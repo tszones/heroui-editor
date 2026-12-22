@@ -14,7 +14,6 @@ const sources = readdirSync(src, { recursive: true, encoding: 'utf8' })
 
 // These run on the server or are plain text, so they must not become client code.
 const serverEntries = [
-  './locales/zh-CN',
   './migrate',
   './reader',
   './reader/code',
@@ -78,7 +77,7 @@ describe('the package runs in a new app without extra setup', () => {
       const code = readFileSync(join(src, '..', entry.import), 'utf8');
       expect({ name, client: code.startsWith("'use client';") }).toEqual({
         name,
-        client: !serverEntries.includes(name),
+        client: !serverEntries.includes(name) && !name.startsWith('./locales/'),
       });
     }
   });

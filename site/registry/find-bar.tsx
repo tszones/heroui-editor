@@ -110,7 +110,7 @@ function SearchRow({ find }: { find: FindState }) {
           {find.isReplacing ? (
             <ChevronDown aria-hidden="true" />
           ) : (
-            <ChevronRight aria-hidden="true" />
+            <ChevronRight aria-hidden="true" className="rtl:-scale-x-100" />
           )}
         </Button>
       ) : null}
@@ -169,6 +169,7 @@ export function FindBar() {
   return (
     <FindPanel
       side="float"
+      data-editor-overlay=""
       className="absolute end-3 top-3 w-[min(25rem,calc(100%-1.5rem))] rounded-xl border border-separator bg-overlay p-1.5 text-overlay-foreground shadow-overlay"
     >
       {(find) => (

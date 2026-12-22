@@ -1,9 +1,10 @@
 import {
   baseUrl,
   codeState,
-  expectDialogClosed,
+  expectColumns,
   hoverFirstCell,
   open,
+  openColumnMenu,
   readExport,
   shot,
   tableInfo,
@@ -26,24 +27,18 @@ async function zhFlow(browser, report) {
     exact: true,
   });
   assert(await wrapSwitch.isChecked(), 'Chinese codeBlockWrap switch label');
-  await hoverFirstCell(page);
-  await page.getByRole('button', { name: '删除列', exact: true }).click();
-  await page.getByRole('alertdialog').waitFor();
-  await page.waitForTimeout(180);
-  const text = await page.getByRole('alertdialog').innerText();
-  for (const copy of ['删除列？', '可使用撤销恢复', '取消', '删除列'])
-    assert(text.includes(copy), `Chinese dialog copy ${copy}`);
-  await shot(page, 'zh-delete-column-dialog');
-  await page
-    .getByRole('alertdialog')
-    .getByRole('button', { name: '取消', exact: true })
-    .click();
-  await expectDialogClosed(page, 2, 'Chinese Cancel keeps the column');
+  await openColumnMenu(page, '第 1 列的操作');
+  const text = await page.getByRole('menu').first().innerText();
+  for (const copy of ['在右侧插入列', '列宽', '删除列'])
+    assert(text.includes(copy), `Chinese menu copy ${copy}`);
+  await shot(page, 'zh-column-menu');
+  await page.keyboard.press('Escape');
+  await expectColumns(page, 2, 'Escape closes the Chinese menu');
   assert(
     errors.length === 0,
     'Chinese flow console errors: ' + errors.join(' ; ')
   );
-  report.checks.push('zh-CN labels and AlertDialog copy verified');
+  report.checks.push('zh-CN labels of the column menu verified');
   await context.close();
 }
 
@@ -107,40 +102,38 @@ async function mobileCodeCase(page) {
   );
 }
 
-async function mobileDialogCase(page, report) {
+async function mobileMenuCase(page) {
   const cell = page.locator('.playground-editor td').first();
   await cell.scrollIntoViewIfNeeded();
   await cell.tap();
   await page.waitForTimeout(220);
-  assert((await tableInfo(page)).overlays === 2, 'mobile shows hover controls');
-  const deleteButton = page.getByRole('button', {
-    name: 'Delete column',
+  assert((await tableInfo(page)).overlays === 2, 'a tap shows both handles');
+  const handle = page.getByRole('button', {
+    name: 'Actions for column 1',
     exact: true,
   });
-  const hit = await deleteButton.boundingBox();
+  const hit = await handle.boundingBox();
   assert(
     hit && hit.width >= 44 && hit.height >= 44,
-    'mobile delete-column hit target is at least 44px'
+    `the column handle takes a finger: ${JSON.stringify(hit)}`
   );
-  await deleteButton.tap();
-  await page.getByRole('alertdialog').waitFor();
-  await page.waitForTimeout(200);
+  await handle.tap();
+  await page.getByRole('menu').first().waitFor();
+  await page.waitForTimeout(400);
   const fits = await page.evaluate(() => {
-    const dialog = document.querySelector('[role="alertdialog"]');
-    const rect = dialog.getBoundingClientRect();
+    const menu = document
+      .querySelector('[role="menu"]')
+      .getBoundingClientRect();
     return (
-      rect.left >= -1 &&
-      rect.right <= window.innerWidth + 1 &&
+      menu.left >= -1 &&
+      menu.right <= window.innerWidth + 1 &&
       document.documentElement.scrollWidth <= window.innerWidth + 1
     );
   });
-  assert(fits, 'mobile AlertDialog fits viewport without overflow');
-  await shot(page, 'mobile-delete-column-dialog');
-  await page
-    .getByRole('alertdialog')
-    .getByRole('button', { name: 'Cancel', exact: true })
-    .tap();
-  await expectDialogClosed(page, 2, 'mobile Cancel keeps the column');
+  assert(fits, 'the menu fits a phone');
+  await shot(page, 'mobile-column-menu');
+  await page.keyboard.press('Escape');
+  await expectColumns(page, 2, 'the menu closes and changes nothing');
 }
 
 async function mobileFlow(browser, report, shared) {
@@ -153,7 +146,7 @@ async function mobileFlow(browser, report, shared) {
   const errors = trackErrors(page);
   await open(page, shared.codeOffUrl);
   await mobileCodeCase(page);
-  await mobileDialogCase(page, report);
+  await mobileMenuCase(page);
   await open(page, shared.tableOffUrl);
   await page.locator('.playground-editor td').first().tap();
   await page.waitForTimeout(220);
@@ -163,7 +156,7 @@ async function mobileFlow(browser, report, shared) {
   );
   assert(errors.length === 0, 'mobile console errors: ' + errors.join(' ; '));
   report.checks.push(
-    'mobile 390px coarse pointer: 44px hit target, no-wrap scroll, dialog fit, hover switch off'
+    'mobile 390px coarse pointer: 44px hit target, no-wrap scroll, menu fit, hover switch off'
   );
   await context.close();
 }

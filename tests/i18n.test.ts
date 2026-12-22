@@ -241,7 +241,9 @@ describe('bilingual static resources', () => {
     expect(files.get('/zh-CN/docs/blocks.md')).toStartWith('# 块与格式\n');
     expect(files.get('/zh-CN/pricing.md')).toContain('MIT 许可，免费使用');
     expect(files.get('/zh-CN/pricing.md')).not.toContain('Blocks Pro');
-    expect(files.get('/_redirects')).toContain('/zh-CN/docs/blocks / 200\n');
+    expect(files.get('/_redirects')).toContain(
+      '/zh-CN/docs/blocks/ /zh-CN/docs/blocks 301\n'
+    );
     expect(files.get('/_headers')).toContain(
       '/zh-CN/docs/blocks\n  Link: </zh-CN/docs/blocks.md>'
     );
@@ -249,17 +251,13 @@ describe('bilingual static resources', () => {
 });
 
 describe('site document shell and editor labels', () => {
-  test('index.html advertises canonical, hreflang and Open Graph defaults', () => {
+  test('index.html leaves page tags to Seo and keeps language detection', () => {
     const html = readFileSync(
       new URL('../site/index.html', import.meta.url),
       'utf8'
     );
-    expect(html).toContain('rel="canonical"');
-    expect(html).toContain('hreflang="en"');
-    expect(html).toContain('hreflang="zh-CN"');
-    expect(html).toContain('hreflang="x-default"');
-    expect(html).toContain('property="og:title"');
-    expect(html).toContain('property="og:locale:alternate" content="zh_CN"');
+    expect(html).not.toContain('rel="canonical"');
+    expect(html).not.toContain('property="og:');
     expect(html).toContain('heroui-editor-locale');
   });
 

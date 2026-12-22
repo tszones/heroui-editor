@@ -132,7 +132,17 @@ export function importMarkdown(editor: LexicalEditor, source: string): void {
 ![Document icon](/icon-192.png)
 ```
 
-Markdown 会把第一行当作表头，无法表示合并单元格、其他表头布局、单元格内的图片或列宽。需要完整保留表格结构时请使用 JSON。
+Markdown 会把第一行当作表头。表格里这些内容存不进去：
+
+| 文档里 | Markdown 里 |
+| --- | --- |
+| 合并单元格 | 文字放在第一格，其余留空，各列仍然对齐 |
+| 列宽、表格宽度 | 不保留 |
+| 背景色、对齐 | 不保留 |
+| 左侧表头，或没有表头行 | 第一行成为表头 |
+| 单元格里的图片 | 不保留 |
+
+需要保留时请用 JSON 或 HTML。
 
 ## 公式与媒体 \{#equations-and-media}
 

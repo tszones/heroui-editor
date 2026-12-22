@@ -14,6 +14,7 @@ import { toggleCodeFold } from './code-fold.ts';
 import { CodeLanguageMenu } from './code-language-menu.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
 import { useBlockLook } from './use-block-look.ts';
+import { useMessageFormat } from './use-message-format.ts';
 
 /** Source without what the style draws or marks around it. */
 function readCopyText(editor: LexicalEditor, key: NodeKey): string | null {
@@ -124,6 +125,7 @@ export function CodeFoldBar({
   isOpen: boolean;
 }) {
   const { blockStyles } = useEditorMessages();
+  const format = useMessageFormat();
   const Icon = isOpen ? ChevronUp : ChevronDown;
   return (
     <span data-code-fold-bar="">
@@ -137,7 +139,7 @@ export function CodeFoldBar({
         <Icon aria-hidden="true" className="size-3.5" />
         {isOpen
           ? blockStyles.showLess
-          : blockStyles.showAll.replace('{count}', String(lines))}
+          : format(blockStyles.showAll, { count: lines })}
       </Button>
     </span>
   );

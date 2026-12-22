@@ -3,6 +3,7 @@ import { Check, Copy } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useMessages } from '../i18n/provider.tsx';
 import { cn } from '../lib/cn.ts';
+import { countVisit, type VisitAction } from '../lib/visits.ts';
 
 export type CopyFeedback = 'idle' | 'copied' | 'failed';
 
@@ -32,18 +33,21 @@ export function CopyButton({
   label,
   ariaLabel,
   isIconOnly = false,
+  action,
 }: {
   value: string | (() => string | Promise<string>);
   className?: string;
   label?: string;
   ariaLabel?: string;
   isIconOnly?: boolean;
+  action?: VisitAction;
 }) {
   const t = useMessages();
   const { feedback, copy } = useCopyFeedback(async () => {
     await navigator.clipboard.writeText(
       typeof value === 'function' ? await value() : value
     );
+    if (action) countVisit(action);
   });
   const copied = feedback === 'copied';
   const resolvedLabel = label ?? t.actions.copy;

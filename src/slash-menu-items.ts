@@ -12,8 +12,10 @@ import { ImagePlus, Minus, Table2 } from 'lucide-react';
 
 import { applyBlockType } from './block-commands.ts';
 import { $insertDocumentBlock } from './block-insert.ts';
-import { type BlockSpec, menuBlockSpecs } from './block-registry.ts';
+import { menuBlockSpecs } from './block-registry.ts';
+import type { BlockSpec } from './block-spec.ts';
 import { insertHorizontalRule } from './horizontal-rule.ts';
+import { searchText } from './search-text.ts';
 import { insertTable } from './table.ts';
 
 type OpenImage = (selection: BaseSelection) => void;
@@ -84,13 +86,13 @@ export function filterSlashItems(
   query: string,
   items: readonly SlashItem[] = slashItems
 ): SlashItem[] {
-  const normalized = query.trim().toLowerCase();
+  const normalized = searchText(query.trim());
   if (normalized.length === 0) return [...items];
   return items.filter((item) => {
     const aliasText = item.aliases?.join(' ') ?? '';
-    const haystack =
-      `${item.label} ${item.hint} ${item.id} ${aliasText}`.toLowerCase();
-    return haystack.includes(normalized);
+    return searchText(
+      `${item.label} ${item.hint} ${item.id} ${aliasText}`
+    ).includes(normalized);
   });
 }
 

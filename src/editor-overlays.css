@@ -1,8 +1,12 @@
 /*
  * Floating surfaces. In dark mode HeroUI gives overlays and cards the same
  * fill, so a toolbar over a card needs its own step up and a visible edge.
+ * "field" is for a toolbar that paints itself, but not its link field.
  */
-:is(.dark, [data-theme="dark"]) [data-editor-overlay] {
+:is(.dark, [data-theme="dark"])
+  [data-editor-overlay]:where(
+    :not([data-editor-overlay="field"][data-view="tools"])
+  ) {
   --overlay-edge: color-mix(in oklab, var(--foreground) 20%, transparent);
   /* Highlighted rows and hairlines are drawn on that lighter fill. */
   --default: color-mix(in oklab, var(--overlay) 76%, var(--foreground));
@@ -13,6 +17,29 @@
   box-shadow:
     0 0 0 1px var(--overlay-edge),
     0 12px 32px color-mix(in oklab, var(--background) 60%, transparent);
+}
+
+/* A theme with see-through overlays needs the text behind them out of the way. */
+[data-editor-overlay]:where(
+    :not([data-editor-overlay="field"][data-view="tools"])
+  ) {
+  -webkit-backdrop-filter: blur(var(--glass-blur, 0px));
+  backdrop-filter: blur(var(--glass-blur, 0px));
+}
+
+/*
+ * A theme may blur what is behind a toggle button. On a see-through toolbar
+ * that reads as pressed, so only the toolbar itself is blurred.
+ */
+:is(
+    [data-editor-toolbar],
+    [data-editor-floating-toolbar],
+    [data-editor-overlay],
+    [data-editor-panel]
+  )
+  .toggle-button {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* The toolbar while it rests on the on-screen keyboard: one row over the page. */
@@ -43,8 +70,9 @@
   mask: none;
 }
 
-/* Fingers get 44 px targets. A toolbar that no longer fits scrolls sideways. */
-@media (pointer: coarse) {
+/* Fingers get 44 px targets. A toolbar that no longer fits scrolls sideways.
+ * Older Chrome calls a touch screen that takes a pen fine, but not hovering. */
+@media (pointer: coarse), (hover: none) {
   [data-editor-floating-toolbar][data-view="tools"] {
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -63,6 +91,7 @@
   [data-editor-toolbar] * {
     scrollbar-width: none;
   }
+  [data-editor-floating-toolbar]::-webkit-scrollbar,
   [data-editor-toolbar] *::-webkit-scrollbar {
     display: none;
   }

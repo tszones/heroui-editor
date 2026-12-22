@@ -2,21 +2,31 @@ import { wait } from './phone.mjs';
 
 const letters = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 const symbols = ['1234567890', '@#$_&-+()/', '*"\':;!?'];
-/** Middle of each row of Gboard, up from the bottom of the screen, in dp. */
-const rows = [261, 202, 143, 84];
+/** Gboard in dp: suggestions above the keys, room for gestures below them. */
+const SUGGESTIONS = 47;
+const AROUND = 100;
 
 /** Presses the keys of the on-screen keyboard (Gboard, QWERTY) with a finger. */
 export class Keyboard {
   constructor(phone) {
     this.phone = phone;
     this.unit = phone.density / 160;
+    /** From its suggestions to the bottom of the screen, in dp. */
+    this.height = 336;
+  }
+
+  /** Rows are lower on a small screen; the page knows where the keyboard is. */
+  measure(top) {
+    this.height = (this.phone.screen.height - top) / this.unit;
   }
 
   at(column, row) {
     const { width, height } = this.phone.screen;
+    const key = (this.height - AROUND) / 4;
+    const down = SUGGESTIONS + key * (row + 0.5);
     return [
       Math.round((width * (column + 0.5)) / 10),
-      Math.round(height - rows[row] * this.unit),
+      Math.round(height - (this.height - down) * this.unit),
     ];
   }
 
@@ -60,7 +70,7 @@ export class Keyboard {
         if (upper !== shifted) points.push(this.special('shift'));
         points.push(this.find(char.toLowerCase(), letters));
       } else {
-        points.push(this.special('symbols'), this.find(char, symbols));
+        points.push(this.special('symbols'), 60, this.find(char, symbols), 60);
         points.push(this.special('symbols'));
       }
       before += char;
@@ -82,8 +92,12 @@ export class Keyboard {
     await wait(150);
   }
 
-  type(text, options) {
-    return this.press(this.points(text, options));
+  /** `pause` is the time between two keys: 110 ms is a quick human thumb. */
+  type(text, { pause = 0, ...options } = {}) {
+    const points = this.points(text, options);
+    return this.press(
+      pause ? points.flatMap((point) => [point, pause]) : points
+    );
   }
 
   /** Pinyin with a space after each phrase, which picks the first candidate. */

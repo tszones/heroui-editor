@@ -3,47 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
-    <title>HeroUI Editor — React block editor for HeroUI</title>
+    <title>HeroUI Editor</title>
     <link rel="describedby" title="Documentation index" href="/llms.txt" />
     <link rel="icon" type="image/png" href="/icon.png" sizes="256x256" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="canonical" href="https://heroui-editor.tszones.com/" />
-    <link rel="alternate" hreflang="en" href="https://heroui-editor.tszones.com/" />
-    <link rel="alternate" hreflang="zh-CN" href="https://heroui-editor.tszones.com/zh-CN" />
-    <link rel="alternate" hreflang="x-default" href="https://heroui-editor.tszones.com/" />
-    <meta
-      name="description"
-      content="A React block editor for HeroUI v3 and Lexical. Read the quick start, try live examples, and edit the toolbar source in your project."
-    />
-    <meta property="og:title" content="HeroUI Editor — React block editor for HeroUI" />
-    <meta
-      property="og:description"
-      content="A React block editor for HeroUI v3 and Lexical. Read the quick start, try live examples, and edit the toolbar source in your project."
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="HeroUI Editor" />
-    <meta property="og:url" content="https://heroui-editor.tszones.com/" />
-    <meta property="og:image" content="https://heroui-editor.tszones.com/og-image.png" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:locale:alternate" content="zh_CN" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="HeroUI Editor — React block editor for HeroUI" />
-    <meta
-      name="twitter:description"
-      content="A React block editor for HeroUI v3 and Lexical. Read the quick start, try live examples, and edit the toolbar source in your project."
-    />
-    <meta name="twitter:image" content="https://heroui-editor.tszones.com/og-image.png" />
     <meta name="color-scheme" content="light dark" />
-    <script type="application/ld+json" id="site-jsonld">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "HeroUI Editor",
-        "description": "A React block editor for HeroUI v3 and Lexical. Read the quick start, try live examples, and edit the toolbar source in your project.",
-        "inLanguage": "en",
-        "url": "https://heroui-editor.tszones.com/"
-      }
-    </script>
     <script>
       (() => {
         try {
@@ -112,6 +76,12 @@
           root.dataset.vibrantPalette = String(vibrant);
           root.dataset.themeResolved = resolved;
           root.style.colorScheme = resolved;
+          // This stylesheet loads with the app. Showing the default look first
+          // would flash, so wait for it, but never for long.
+          if (__HEROUI_DEFERRED_THEMES__.includes(preset)) {
+            root.style.visibility = 'hidden';
+            setTimeout(() => root.style.removeProperty('visibility'), 3000);
+          }
           try {
             const page = window.location.pathname.replace(/^\/zh-CN(?=\/)/, '').replace(/\/+$/, '');
             const rawCustom = __HEROUI_ACCOUNT_ROUTES__.includes(page)
@@ -145,15 +115,41 @@
         try {
           const path = window.location.pathname;
           const stored = localStorage.getItem('heroui-editor-locale');
-          const zh =
-            path === '/zh-CN' ||
-            path.startsWith('/zh-CN/') ||
-            stored === 'zh-CN';
+          const zh = path === '/zh-CN' || path.startsWith('/zh-CN/');
+          // The page is already written in English, so move before it shows.
+          if (!zh && stored === 'zh-CN')
+            window.location.replace(
+              '/zh-CN' +
+                (path === '/' ? '' : path) +
+                window.location.search +
+                window.location.hash
+            );
           if (zh) document.documentElement.lang = 'zh-CN';
         } catch {
           /* keep the default English lang */
         }
       })();
+    </script>
+    <script>
+      // A visit in the middle of a deploy can ask for files that are not up yet.
+      addEventListener(
+        'error',
+        ({ target }) => {
+          if (document.readyState === 'complete') return;
+          if (!/\/assets\//.test(target.src || target.href || '')) return;
+          try {
+            const key = 'heroui-editor-first-miss';
+            const now = Date.now();
+            const waited = now - Number(sessionStorage.getItem(key));
+            if (waited > 60000 && waited < 300000) return;
+            if (waited >= 300000) sessionStorage.setItem(key, now);
+            setTimeout(() => location.reload(), 2000);
+          } catch {
+            /* without storage there is no way to stop, so do not start */
+          }
+        },
+        true
+      );
     </script>
   </head>
   <body class="bg-background font-sans text-foreground antialiased">

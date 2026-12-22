@@ -6,7 +6,6 @@
 @import "tailwindcss";
 @import "./defaults.css";
 @import "@heroui/styles";
-@import "@heroui-pro/react/css";
 /* Default Inter import is the wght axis, normal only. Italic is a separate
  * variable face (weights 100–900); without it, font-style:italic cannot slant.
  * Geist Mono ships static faces, so code comments need the 400/500 italic
@@ -87,8 +86,15 @@
 
   html {
     scrollbar-gutter: stable;
-    scroll-padding-top: 6rem;
     background-color: var(--background);
+  }
+
+  /* A phone on its side with the keyboard open is shorter than the padding,
+   * which would keep the line one is writing off the screen. */
+  @media (min-height: 500px) {
+    html {
+      scroll-padding-top: 6rem;
+    }
   }
 
   body {
@@ -113,7 +119,8 @@
 
 @layer components {
   .site-container {
-    @apply mx-auto w-full max-w-[1280px] px-5 sm:px-6 lg:px-10;
+    /* The same 1024px as the header, so page text starts under the logo. */
+    @apply mx-auto w-full max-w-[calc(64rem+3rem)] px-4 sm:px-6;
   }
 }
 

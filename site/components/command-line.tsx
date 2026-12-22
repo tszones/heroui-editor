@@ -23,7 +23,12 @@ export function CommandLine({
       <code className="min-w-0 wrap-anywhere font-mono text-sm whitespace-pre-wrap text-foreground">
         {command}
       </code>
-      <CopyButton value={command} label={t.actions.copyCode} isIconOnly />
+      <CopyButton
+        value={command}
+        label={t.actions.copyCode}
+        isIconOnly
+        action="copy-install"
+      />
     </div>
   );
 }

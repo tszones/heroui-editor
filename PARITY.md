@@ -27,7 +27,7 @@ for runnable examples.
 | Alignment Basic, Alignment, Indent, Block Format, List, Check List, Nested List, Horizontal Rule, Tab Focus | Alignment and list commands share the document. Tab leaves ordinary paragraphs and navigates or indents structured blocks. |
 | Font, Color, Clear | Font family, size, text and background color, and clearing styles. The font stacks come from the host theme. |
 | Find & Replace, Word Count, Max Length | Search across marks, count words and graphemes, and highlight excess text without truncation. |
-| Table, Image, Drag Drop Paste | Editable tables and image blocks. Local files use an image upload handler. Image resizing, captions and arbitrary attachments remain open. |
+| Table, Image, Drag Drop Paste | Tables with movable column widths, merged cells, and rows and columns that can be moved, and image blocks. Local files use an image upload handler. Image resizing, captions and arbitrary attachments remain open. |
 | Code, Markdown Shortcuts, Import & Export, Shortcuts | Prism highlighting, fenced code, formatting shortcuts and JSON, HTML and Markdown conversion. See [format limits](site/docs/markdown.mdx). |
 | Columns, Card, Collapsible | Two or three columns, title and body, and expandable sections share one editor history. Column widths are fixed. |
 | Emoji, Date & Time | Offline emoji picker, colon suggestions and local date/time dialog. These insert ordinary Unicode or ISO-style text. |
@@ -65,7 +65,7 @@ Wave 2 closes the interaction gap:
 Wave 3 adds document blocks for tables and images.
 
 - Tables support a header row, Tab navigation, row and column insertion and deletion,
-  and header toggles. The slash menu defaults to three rows and three columns.
+  and header toggles. Column widths, merged cells and moving rows and columns came later. The slash menu defaults to three rows and three columns.
 - Images support URL input, editable alt text, removal and an optional host upload handler
   for file selection, paste or drop. Image resizing and captions remain open.
 - Both blocks support Lexical JSON, HTML and a limited Markdown representation.

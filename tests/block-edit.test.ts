@@ -3,6 +3,7 @@ import {
   $getNodeByKey,
   $getRoot,
   $getSelection,
+  $isElementNode,
   $isRangeSelection,
 } from 'lexical';
 import {
@@ -12,6 +13,7 @@ import {
   moveBlocks,
   moveBlocksBy,
 } from '../src/block-edit.ts';
+import { $selectBlocks } from '../src/block-selection.ts';
 import { editorWith, flush, keysOf, read, text, undo } from './block-doc.ts';
 
 type Editor = ReturnType<typeof editorWith>;
@@ -206,6 +208,23 @@ describe('deleting', () => {
     );
   });
 
+  test('the caret goes into a quote that is plain text again', () => {
+    const editor = editorWith('>\n  Quote\n  - Item');
+    const [item] = keysOf(editor, 'Item');
+    editor.update(() => {
+      const node = $getNodeByKey(item);
+      if ($isElementNode(node)) $selectBlocks([node]);
+    });
+    flush(editor);
+    deleteBlocks(editor, [item]);
+    flush(editor);
+    expect(read(editor)).toBe(text('> Quote'));
+    editor.read(() => {
+      const selection = $getSelection();
+      expect($isRangeSelection(selection) && selection.anchor.offset).toBe(5);
+    });
+  });
+
   test('puts the caret at the end of the block above', () => {
     const editor = editorWith('Alpha\nBeta\nGamma');
     deleteBlocks(editor, keysOf(editor, 'Beta'));
@@ -258,6 +277,10 @@ describe('converting', () => {
     check('<toggle> T\n  A\n  - B', ['<toggle>'], to('h1'), '# T\nA\n- B');
     check('<toggle> T\n  _', ['<toggle>'], to('bullet'), '- T');
     check('>\n  A\n  B', ['>'], to('bullet'), '- A\n- B');
+    check('>\n  A\n  - B\n  - C', ['>'], to('h1'), '# A\n- B\n- C');
+    check('>\n  A\n  - B', ['>'], to('collapsible'), '<toggle> A\n  _\n- B');
+    check('>\n  1. A\n  2. B', ['>'], to('bullet'), '- A\n- B');
+    check('>\n  <hr>\n  A', ['>'], to('h1'), '<hr>\n# A');
   });
 
   test('blocks without text stay as they are', () => {

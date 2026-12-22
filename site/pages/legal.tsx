@@ -1,4 +1,5 @@
 import { Link } from 'wouter';
+import { VisitSwitch } from '../components/visit-switch.tsx';
 import { legalMessages } from '../i18n/messages/legal.ts';
 import { formatMessage, useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
@@ -25,6 +26,12 @@ function LegalText({ text }: { text: string }) {
       );
     return part;
   });
+}
+
+/** Pages load after the address is read, so the browser misses the section. */
+function showLinked(heading: HTMLElement | null) {
+  if (heading && window.location.hash === `#${heading.id}`)
+    heading.scrollIntoView();
 }
 
 function LegalPage({
@@ -58,7 +65,11 @@ function LegalPage({
       <div className="space-y-9">
         {copy.sections.map((section) => (
           <section key={section.id} aria-labelledby={`legal-${section.id}`}>
-            <h2 id={`legal-${section.id}`} className="text-lg font-semibold">
+            <h2
+              ref={showLinked}
+              id={`legal-${section.id}`}
+              className="scroll-mt-24 text-lg font-semibold"
+            >
               {section.title}
             </h2>
             <div className="mt-3 space-y-3 text-base leading-7">
@@ -67,6 +78,9 @@ function LegalPage({
                   <LegalText text={formatMessage(paragraph, { product })} />
                 </p>
               ))}
+              {section.id === 'analytics' ? (
+                <VisitSwitch label={legal.countVisits} />
+              ) : null}
             </div>
           </section>
         ))}

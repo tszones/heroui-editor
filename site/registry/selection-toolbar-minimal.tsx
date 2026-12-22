@@ -63,6 +63,7 @@ export function MinimalSelectionToolbar({ start }: { start?: ReactNode }) {
     <SelectionToolbar
       placement="side"
       aria-orientation="vertical"
+      data-editor-overlay="field"
       className="data-[view=link]:rounded-xl data-[view=link]:bg-overlay data-[view=link]:p-1 data-[view=link]:shadow-overlay"
     >
       {({ can, isOpen }) =>

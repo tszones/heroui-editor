@@ -1,5 +1,0 @@
-/*
- * Optional HeroUI Pro base stylesheet. vite.config.ts maps
- * `@heroui-pro/react/css` here when the optional Pro package is not installed,
- * so the open-source site still builds and keeps the HeroUI OSS defaults.
- */

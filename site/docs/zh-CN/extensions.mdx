@@ -1,6 +1,6 @@
 ## 扩展是基本单位 \{#extensions-are-the-unit}
 
-Lexical 0.54 用扩展取代了过去的一堆插件：一个对象同时声明所需的节点、应用的主题和注册的行为。编辑器只有一个根扩展，其余内容都是它的依赖。
+在 Lexical 0.54 里，一个扩展就是一个对象，写明它需要哪些节点、用什么主题、注册哪些行为，不用再拼一堆插件。编辑器只有一个根扩展，其他的都是它的依赖。
 
 默认的 `herouiEditorExtension` 依赖一个基础扩展，后者提供文本、历史、列表、代码、表格、链接、分隔线和图片。根扩展再添加区域、突出引用、媒体、公式、注音和反馈节点。当 `extendedNodes={false}` 时，`Editor` 只注册基础节点和宿主提供的节点。注册阶段会根据可用节点类型筛选输入和粘贴使用的 Markdown 规则；插入菜单也读取同一个编辑器来判断提供哪些块。
 
@@ -72,11 +72,11 @@ export const herouiEditorExtension = defineExtension({
 | `ImageNode` | `ImageNode` | 带来源和替代文本的图片块 |
 | `HorizontalRuleNode` | `HorizontalRuleNode` | 分隔线块；由 `registerHorizontalRule` 注册命令 |
 
-清单保留 Lexical 的 `ListItemNode` 数据与编辑行为，标记由真实的 HeroUI `Checkbox` 组件绘制；列表项本身仍是唯一的可访问复选框，键盘、触摸、撤销与只读行为保持不变。
+清单仍是 Lexical 的 `ListItemNode`，前面的勾选框用 HeroUI 的 `Checkbox` 画出来。读屏软件只会读到一个复选框，键盘、触摸、撤销和只读都照常。
 
 ## Markdown 输入规则 \{#markdown-input-rules}
 
-转换器包含清单、分隔线、管道表格、独立图片、媒体链接和数学公式。转换时请直接导入共享数组，不要另行组装一份：
+转换器包含清单、分隔线、管道表格、独立图片、媒体链接和数学公式。转换时直接导入这个数组，不用自己拼：
 
 ```ts
 import { markdownTransformers } from 'heroui-editor';
@@ -86,13 +86,13 @@ import { markdownTransformers } from 'heroui-editor';
 
 ## 组合自己的编辑器 \{#compose-your-own-editor}
 
-只想修改工具栏时，使用[源码注册表](/docs/source-registry)，并向 `Editor` 传入 `toolbar={<FormatToolbar />}`。下面的完整组合示例还需要匹配版本的 `lexical` 和 `@lexical/react`。共享上下文与命令请尽量从 `heroui-editor/runtime` 导入。
+只想改工具栏，就复制一份[组件源码](/docs/source-registry)，传入 `toolbar={<FormatToolbar />}`。下面这种完整组合还要安装版本一致的 `lexical` 和 `@lexical/react`；上下文和命令尽量从 `heroui-editor/runtime` 导入。
 
 <Preview example="custom-composition" />
 
 `Editor` 内部使用 `herouiEditorExtension`，不接受 extension 属性。可以传入稳定的 `nodes` 数组注册额外节点，并把插件作为 `children` 渲染。需要不同布局时，使用导出的扩展和 `LexicalExtensionComposer`，完整示例见[工具栏](/docs/toolbar)。
 
-自己管理组合器时，请在包裹 `ContentEditable` 的 `relative` 容器内（与其他控件一起）渲染 `ChecklistCheckboxLayer`。它会在 Lexical 清单项上绘制真实的 HeroUI `Checkbox` 标记，并关闭 token 化的 CSS 回退，避免出现双重视觉。省略该层时，清单仍会显示可见的 token 化回退标记——点击、Space、触摸与只读行为都仍然可用——但不会挂载真实 HeroUI 覆盖层：
+自己搭编辑器时，把 `ChecklistCheckboxLayer` 放进包着 `ContentEditable` 的 `relative` 容器里，清单就会用 HeroUI 的 `Checkbox`。不放也能用：勾选框改由 CSS 画，点击、空格、触摸和只读都一样。
 
 ```tsx
 import { ContentEditable } from '@lexical/react/LexicalContentEditable';
@@ -113,7 +113,7 @@ export function CustomEditor() {
 
 <Preview example="bare-composition" />
 
-上面的裸组合示例没有挂载 `ChecklistCheckboxLayer`，展示可见的回退标记；加上该层即可切换为 HeroUI 组件视觉。
+上面的示例没有放 `ChecklistCheckboxLayer`，所以看到的是 CSS 画的勾选框。
 
 如果需要额外行为或自定义主题，可以定义依赖现有根扩展的应用扩展：
 

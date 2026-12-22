@@ -72,52 +72,14 @@ export const writing = {
   deleteBlock: 'Delete',
   removeLink: 'Remove link',
   overLimit: 'Over the limit',
+  firstLane: 'First lane',
+  secondLane: 'Second lane',
+  thirdLane: 'Third lane',
+  fourthLane: 'Fourth lane',
+  fifthLane: 'Fifth lane',
+  laneTitle: 'Title',
   latex: 'LaTeX',
   latexPlaceholder: 'x^2 + y^2 = r^2',
-};
-
-export const image = {
-  editTitle: 'Edit image',
-  insertTitle: 'Insert image',
-  urlLabel: 'Image URL',
-  urlPlaceholder: 'https://…',
-  altLabel: 'Alt text',
-  altPlaceholder: 'Describe the image',
-  embedded: 'Embedded image',
-  change: 'Change',
-  chooseFile: 'Or choose a file',
-  uploadFailed: 'Upload failed. Try again or use an image URL.',
-  invalidUrl: 'Use an HTTP or HTTPS image URL or a path starting with /.',
-  cancel: 'Cancel',
-  save: 'Save',
-  insert: 'Insert',
-  uploading: 'Uploading…',
-  edit: 'Edit image',
-  remove: 'Remove image',
-  couldNotLoad: 'Image could not be loaded',
-  altCouldNotLoad: '{alt} — image could not be loaded',
-};
-
-export const table = {
-  rows: 'Rows',
-  columns: 'Columns',
-  insert: 'Insert table',
-  actions: 'Table actions',
-  label: 'Table',
-  above: 'Insert row above',
-  below: 'Insert row below',
-  left: 'Insert column left',
-  right: 'Insert column right',
-  header: 'Toggle header row',
-  deleteRow: 'Delete row',
-  deleteColumn: 'Delete column',
-  deleteTable: 'Delete table',
-  deleteColumnTitle: 'Delete column?',
-  deleteColumnDescription:
-    'This removes the current column from the table. You can undo the change.',
-  deleteColumnConfirm: 'Delete column',
-  cancel: 'Cancel',
-  closeDialog: 'Close dialog',
 };
 
 export const find = {
@@ -251,6 +213,14 @@ export const link = {
   noPages: 'No pages found',
   searchFailed: 'Search failed. You can still paste a link.',
   linkTo: 'Link to {url}',
+};
+
+/** Key names in shortcuts, as printed on the keyboard. macOS uses symbols. */
+export const keys = {
+  Ctrl: 'Ctrl',
+  Shift: 'Shift',
+  Alt: 'Alt',
+  Del: 'Del',
 };
 
 export { commands } from './command-names.ts';

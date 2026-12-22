@@ -85,19 +85,21 @@ async function verifySharedLifecycle(page, value, kind) {
 async function verifyDismissSources(page, value) {
   const menu = page.locator('[data-editor-menu-kind]');
   await write(page, value);
-  await page.evaluate(() => window.dispatchEvent(new Event('resize')));
-  await menu.waitFor({ state: 'detached' });
-  await write(page, value);
-  // Only a scroll that moves the text closes the menu.
-  await page.evaluate(() => {
-    document.body.style.translate = '0 -40px';
-    window.dispatchEvent(new Event('scroll'));
-  });
-  await menu.waitFor({ state: 'detached' });
-  await page.evaluate(() => {
-    document.body.style.translate = '';
-  });
-  await write(page, value);
+  // The menu leaves when the text moves away under it.
+  for (const [type, space] of [
+    ['resize', '12px'],
+    ['scroll', '0px'],
+  ]) {
+    await page.evaluate(
+      ([event, top]) => {
+        document.body.style.paddingTop = top;
+        window.dispatchEvent(new Event(event));
+      },
+      [type, space]
+    );
+    await menu.waitFor({ state: 'detached' });
+    await write(page, value);
+  }
   await page.mouse.click(3, 460);
   await menu.waitFor({ state: 'detached' });
   assert((await state(page)).focused, `${value}: outside click retains focus`);

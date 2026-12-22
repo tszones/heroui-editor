@@ -7,6 +7,7 @@ import { localizedRegistryItems } from '../../i18n/localized-catalog.ts';
 import { useI18n } from '../../i18n/provider.tsx';
 import { isStyleId } from '../../lib/component-styles.ts';
 import { installCommand, registryPath } from '../../lib/registry-catalog.ts';
+import { PUBLIC_SITE_ORIGIN } from '../../lib/site-origin.ts';
 import { BasicEditor } from '../../registry/basic-editor.tsx';
 import editorSource from '../../registry/basic-editor.tsx?registry-source';
 import toolbarSource from '../../registry/format-toolbar.tsx?registry-source';
@@ -47,7 +48,7 @@ function RegistryTabs({ locale }: { locale: 'en' | 'zh-CN' }) {
             label: t.registryDemo.install,
             content: (
               <CommandLine
-                command={installCommand(editor.name, window.location.origin)}
+                command={installCommand(editor.name, PUBLIC_SITE_ORIGIN)}
               />
             ),
           },
@@ -79,9 +80,7 @@ function RegistryTabs({ locale }: { locale: 'en' | 'zh-CN' }) {
               {title}
             </a>
             <p className="leading-6 text-muted">{description}</p>
-            <CommandLine
-              command={installCommand(name, window.location.origin)}
-            />
+            <CommandLine command={installCommand(name, PUBLIC_SITE_ORIGIN)} />
           </div>
         ))}
       </details>

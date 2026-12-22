@@ -54,6 +54,7 @@ export interface ReaderOptions extends ReaderFeatures {
   className?: string;
   /** Language of the text, for hyphenation and screen readers. */
   lang?: string;
+  /** Side the page starts from. Each block still follows its own letters. */
   dir?: 'ltr' | 'rtl';
   /** Same values as the editor's `variants`. Needs `heroui-editor/reader.css`. */
   variants?: Pick<EditorVariants, 'table' | 'heading'>;

@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 import { useI18n } from '../../i18n/provider.tsx';
-import { docContentByLocale } from '../../lib/doc-content.ts';
+import { docContent } from '../../lib/doc-content.ts';
 import type { DocSlug } from '../../lib/doc-icons.ts';
 import { CodeBlock } from '../code-block.tsx';
 import { AgentPrompts } from '../docs/agent-prompts.tsx';
@@ -38,6 +38,6 @@ const components = {
 
 export function DocsContent({ slug }: { slug: DocSlug }) {
   const { locale } = useI18n();
-  const Content = docContentByLocale[locale][slug];
+  const Content = docContent(locale, slug);
   return <Content components={components} />;
 }

@@ -3,12 +3,13 @@ import { useState } from 'react';
 import { PlaygroundConfigPanel } from '../components/playground/config-panel.tsx';
 import { PlaygroundWorkspace } from '../components/playground/playground-workspace.tsx';
 import { usePlaygroundState } from '../components/playground/use-playground-state.ts';
+import { WithoutScript } from '../components/without-script.tsx';
 import { useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
 
 export function PlaygroundPage() {
   const { t } = useI18n();
-  const state = usePlaygroundState();
+  const state = usePlaygroundState(t.playgroundDocument);
   const [panelOpen, setPanelOpen] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
   return (
@@ -20,6 +21,7 @@ export function PlaygroundPage() {
       <header className="playground-header">
         <h1>{t.playground.title}</h1>
       </header>
+      <WithoutScript text={t.playground.metaDescription} />
       <PlaygroundWorkspace
         config={state.config}
         schemaKey={state.schemaKey}

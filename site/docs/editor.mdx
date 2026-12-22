@@ -26,7 +26,7 @@ Open the [Playground](/playground?preset=full) to toggle the real props live and
 | `commentAuthor` | `string` | `You` | Author stored on new comments |
 | `blockHandle` | `boolean` | `false` | Handle beside each block, with a menu, shortcuts and dragging |
 | `blockSelection` | `boolean` | `blockHandle` | Escape or a drag from the margin selects whole blocks |
-| `tableHoverActions` | `boolean` | `true` | Show insert/delete row and column controls on hovered or focused editable tables |
+| `tableHoverActions` | `boolean` | `true` | Show row and column handles, insert dots and movable column edges on editable tables |
 | `blockStyles` | `BlockStyles` | — | Styles writers can pick per block. See [Block styles](/docs/blocks#block-styles) |
 | `codeBlockWrap` | `boolean` | `true` | Wrap long lines inside code blocks; set `false` for single lines with horizontal scrolling |
 | `statusBar` | `boolean` | `false` | Word and character counts below the document |
@@ -118,7 +118,8 @@ slash menu, Markdown shortcuts and paste all follow the list.
 Text is always available. Typing `# ` stays as typed. A pasted heading or table becomes
 text, and a pasted image is left out. Blocks already in a saved document stay as they are.
 The list is read once at mount. The IDs are in the
-[block table](/docs/slash-menu#available-blocks), plus `h5` and `h6` for pasted headings.
+[block table](/docs/slash-menu#available-blocks), plus `h5` and `h6` for pasted headings
+and `sideBySide` for dropping a block beside another.
 The limit applies in the browser, so check the document again on your server before saving it.
 
 ## Writing tools
@@ -137,20 +138,73 @@ Browsers without speech recognition display an availability message.
 
 ## Language
 
-`locale` sets the writing direction and the format of dates. `messages` replaces the visible
-labels. Simplified Chinese comes with the package:
+Pass a language to `messages`. Labels, dates, numbers, plurals and the side the interface
+starts from all follow it:
 
 ```tsx
 import { Editor } from 'heroui-editor';
 import { zhCN } from 'heroui-editor/locales/zh-CN';
 
-<Editor locale="zh-CN" messages={zhCN} />;
+<Editor messages={zhCN} />;
 ```
 
-To change a few labels, spread the group you edit, for example
-`messages={{ ...zhCN, writing: { ...zhCN.writing, placeholder: '写一条评论' } }}`. For other
-languages pass your own groups; labels you leave out stay in English. The example below sets
-the Arabic locale and translates the counts.
+English is built in. Each other language is its own import, so your bundle only grows by
+the ones you use:
+
+| Language | Import |
+| --- | --- |
+| 简体中文 | `import { zhCN } from 'heroui-editor/locales/zh-CN'` |
+| 繁體中文 | `import { zhTW } from 'heroui-editor/locales/zh-TW'` |
+| 日本語 | `import { ja } from 'heroui-editor/locales/ja'` |
+| 한국어 | `import { ko } from 'heroui-editor/locales/ko'` |
+| Español | `import { es } from 'heroui-editor/locales/es'` |
+| Français | `import { fr } from 'heroui-editor/locales/fr'` |
+| Deutsch | `import { de } from 'heroui-editor/locales/de'` |
+| Português (Brasil) | `import { ptBR } from 'heroui-editor/locales/pt-BR'` |
+| العربية | `import { ar } from 'heroui-editor/locales/ar'` |
+
+To load a language when it is needed, use `await import('heroui-editor/locales/ja')`.
+Panels outside the editor, such as `CommentsPanel`, take their labels from
+`<EditorMessagesProvider messages={zhCN}>` around both.
+
+Set `locale` only to format dates and numbers for another region, for example
+`locale="es-MX"`.
+
+### Change a few labels
+
+Spread the language and the group you edit:
+
+```tsx
+const messages = {
+  ...zhCN,
+  writing: { ...zhCN.writing, placeholder: '写一条评论' },
+};
+```
+
+### Add a language
+
+Type your file as `EditorLanguage` and TypeScript reports every label that is missing. With
+`EditorMessagesOverride`, labels you leave out show English instead.
+
+```ts
+import type { EditorLanguage } from 'heroui-editor';
+
+export const it: EditorLanguage = {
+  locale: 'it',
+  // …
+};
+```
+
+A label with a number can have one form per plural category:
+`'{count, plural, one {# parola} other {# parole}}'`. In your own controls, fill labels with
+`useMessageFormat()`.
+
+### Writing direction
+
+Every paragraph, list, table and quote follows its own letters, whatever language the
+interface has. An Arabic paragraph starts on the right in an English editor, and code always
+reads from the left. The direction is saved with the document, and `DocumentReader` shows it
+the same way.
 
 <Preview example="right-to-left" />
 

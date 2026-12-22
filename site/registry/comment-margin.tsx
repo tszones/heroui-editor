@@ -8,6 +8,7 @@ import {
   type CommentsState,
   CommentTime,
   useEditorMessages,
+  useMessageFormat,
 } from 'heroui-editor';
 import { Check } from 'lucide-react';
 
@@ -19,6 +20,7 @@ function Card({
   comments: CommentsState;
 }) {
   const { comments: labels } = useEditorMessages();
+  const format = useMessageFormat();
   const isActive = thread.id === comments.activeId;
   const shown = thread.comments.filter(({ deleted }) => !deleted);
   // Closed cards show the first comment and how many follow.
@@ -31,7 +33,7 @@ function Card({
       <button
         type="button"
         aria-current={isActive ? 'true' : undefined}
-        aria-label={labels.goToComment.replace('{quote}', thread.quote)}
+        aria-label={format(labels.goToComment, { quote: thread.quote })}
         className="block w-full cursor-pointer rounded-lg text-start outline-none focus-visible:ring-2 focus-visible:ring-focus"
         onClick={() => comments.select(thread.id)}
       >
@@ -58,7 +60,7 @@ function Card({
         ))}
         {!isActive && shown.length > 1 ? (
           <span className="mt-1.5 block ps-8 text-xs text-muted">
-            {labels.moreReplies.replace('{count}', String(shown.length - 1))}
+            {format(labels.moreReplies, { count: shown.length - 1 })}
           </span>
         ) : null}
       </button>

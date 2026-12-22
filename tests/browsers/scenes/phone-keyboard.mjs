@@ -109,6 +109,32 @@ export const phoneKeyboard = {
       },
     },
     {
+      id: 'enter-on-a-slow-phone',
+      title: '手机很慢时，词还没确认就按回车，这一行不会消失',
+      only,
+      async run(t) {
+        await t.open();
+        await t.clickStart();
+        // Splitting the block takes longer than Lexical waits for a key.
+        await t.page.evaluate(() =>
+          window.addEventListener(
+            'textInput',
+            ({ data }) => {
+              const end = performance.now() + (data ? 150 : 0);
+              while (performance.now() < end);
+            },
+            true
+          )
+        );
+        const ime = await word(t, 'plan');
+        await ime.commit('plan\n');
+        await t.settle();
+        await (await word(t, 'next')).commit('next');
+        await t.settle();
+        same(await t.markdown(), 'plan\n\nnext', 'document');
+      },
+    },
+    {
       id: 'keyboard-clipboard',
       title: '从键盘自带的剪贴板插入三行，一行不丢',
       only,

@@ -14,6 +14,7 @@ import {
   $selectMenuSessionItem,
   loadItems,
   type MenuSessionRule,
+  readOpenMatch,
 } from './menu-session-rules.ts';
 import type { SlashMenuSurface } from './slash-menu-surface.ts';
 import { registerTriggerMenuCommands } from './trigger-menu-commands.ts';
@@ -128,10 +129,7 @@ export class TriggerMenuController {
 
   refresh = () => {
     const editor = this.editor;
-    const match =
-      editor.isEditable() && !(editor.isComposing() && !composesEveryWord())
-        ? editor.getEditorState().read(() => $readMenuSessionMatch(this.menus))
-        : null;
+    const match = readOpenMatch(editor, this.menus);
     if (!match) {
       this.close();
       this.dismissed = null;
@@ -150,9 +148,11 @@ export class TriggerMenuController {
     this.request?.abort();
     const request = new AbortController();
     this.request = request;
+    const last = this.snapshot;
+    const isSame = match.menu.keepItems && last?.match.menu === match.menu;
     this.publish({
       match,
-      items: [],
+      items: isSame ? last.items : [],
       activeIndex: 0,
       pending: true,
       position:

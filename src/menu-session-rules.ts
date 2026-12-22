@@ -1,4 +1,5 @@
 import { $getSelection, $isRangeSelection, type LexicalEditor } from 'lexical';
+import { composesEveryWord } from './ime.ts';
 import {
   $readTriggerMenuMatch,
   type TriggerMenuMatch,
@@ -20,6 +21,8 @@ export interface MenuSessionRule extends SuggestionMenuDefinition {
   wrapNavigation?: boolean;
   selectOnTab?: boolean;
   hideWhenEmpty?: boolean;
+  /** Show the last results until new ones arrive. */
+  keepItems?: boolean;
 }
 
 export function $readMenuSessionMatch(
@@ -41,6 +44,18 @@ export function $readMenuSessionMatch(
     if (builtin) return builtin;
   }
   return null;
+}
+
+/** Nothing while the text is read-only or an input method is composing. */
+export function readOpenMatch(
+  editor: LexicalEditor,
+  menus: readonly MenuSessionRule[]
+): TriggerMenuMatch | null {
+  if (!editor.isEditable()) return null;
+  if (editor.isComposing() && !composesEveryWord()) return null;
+  return editor
+    .getEditorState()
+    .read(() => $readMenuSessionMatch(menus), { editor });
 }
 
 export function $selectMenuSessionItem(

@@ -110,7 +110,10 @@ function optionContent(item: MenuPanelItem) {
         ) : null}
       </span>
       {item.hint ? (
-        <span className="heroui-editor-menu-hint font-mono text-xs text-muted">
+        <span
+          dir="auto"
+          className="heroui-editor-menu-hint font-mono text-xs text-muted"
+        >
           {item.hint}
         </span>
       ) : null}
@@ -184,6 +187,7 @@ export function TriggerMenuPanel<T extends MenuPanelItem>(
       }}
       onMouseDown={(event) => event.preventDefault()}
       data-editor-scroll
+      data-editor-overlay=""
       data-editor-slash-menu={props.kind === 'slash' || !id ? '' : undefined}
       data-editor-variant-slash-menu={slashVariant}
       data-editor-suggestion-menu={

@@ -1,8 +1,8 @@
 export const home = {
   seo: {
-    title: 'HeroUI Editor — React block editor for HeroUI',
+    title: 'HeroUI Editor: rich text editor for React and HeroUI v3',
     description:
-      'A React block editor for HeroUI v3 and Lexical. Read the quick start, try live examples, and edit the toolbar source in your project.',
+      'An open source, Notion-style block editor for React. Built on Lexical, it takes on your HeroUI v3 theme, and the toolbar source is yours to edit.',
   },
   hero: {
     titleLine1: 'Rich text.',

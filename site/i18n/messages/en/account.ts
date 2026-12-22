@@ -37,6 +37,7 @@ export const account = {
     redirectingGithub: 'Redirecting…',
     login: {
       title: 'Sign in',
+      purchasesTitle: 'Sign in to see your purchases',
       seoTitle: 'Sign in | HeroUI Editor',
       description: 'Access your purchases and downloads.',
       submit: 'Sign in',
@@ -166,8 +167,8 @@ export const account = {
     licensed: 'Updates through {date}.',
     unlicensed: 'No active Blocks Pro purchase.',
     steps: [
-      'Sign in with the account that bought Blocks Pro. Open the link `login` prints, or [enter the device code](/cli).',
-      'Run `install` again for updates. Add `--dir <new-directory>` to keep an edited copy.',
+      'Sign in with the account that bought it. Open the link `login` prints, or [enter the device code](/cli).',
+      'Run `add` in your app’s folder, and again for updates. `install` downloads the source and an example.',
       'In CI, set `HEROUI_EDITOR_PRO_TOKEN` to a token from below and skip `login`.',
     ],
     tokenTitle: 'Access tokens',

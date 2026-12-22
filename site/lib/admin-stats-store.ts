@@ -13,6 +13,7 @@ import {
   isSessionQueryCurrent,
   onPrivateSnapshotReset,
 } from './session-module.ts';
+import { setCounted } from './visits.ts';
 
 export type AdminStatsState =
   | { status: 'loading' }
@@ -53,6 +54,8 @@ async function load(locale: Locale, returnPath: string) {
     fetcher: sessionFetch,
   });
   if (!isSessionQueryCurrent(ticket)) return;
+  // Whoever runs the site is not a visitor, also not on the other pages.
+  if (outcome.kind === 'ok') setCounted(false);
   publish(outcomeState(outcome));
 }
 

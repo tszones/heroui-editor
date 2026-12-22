@@ -9,6 +9,8 @@ import {
 import { Check, ChevronDown } from 'lucide-react';
 import { useId } from 'react';
 import { useI18n } from '../../i18n/provider.tsx';
+import { editorLanguageNames } from '../../lib/editor-language-names.ts';
+import { loadEditorLanguage } from '../../lib/editor-languages.ts';
 import {
   editorLocaleOptions,
   imageUploadTargets,
@@ -64,7 +66,10 @@ export function LocaleSelect({
   onChange: (value: PlaygroundEditorLocale) => void;
 }) {
   const { t } = useI18n();
-  const options = t.playground.editorLocaleOptions;
+  const options = {
+    inherit: t.playground.editorLocaleInherit,
+    ...editorLanguageNames,
+  };
   return (
     <div className="playground-field">
       <span className="playground-field-label">
@@ -90,7 +95,12 @@ export function LocaleSelect({
             selectedKeys={[value]}
             disallowEmptySelection
             aria-label={t.playground.editorLocale}
-            onAction={(key) => onChange(String(key) as PlaygroundEditorLocale)}
+            onAction={async (key) => {
+              const next = String(key) as PlaygroundEditorLocale;
+              // Loaded first, so the editor does not blank out.
+              if (next !== 'inherit') await loadEditorLanguage(next);
+              onChange(next);
+            }}
           >
             {editorLocaleOptions.map((option) => (
               <Dropdown.Item

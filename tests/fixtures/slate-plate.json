@@ -1,0 +1,737 @@
+{
+  "source": "https://github.com/udecode/plate (example values), MIT.",
+  "docs": {
+    "indentList": [
+      {
+        "type": "h2",
+        "children": [
+          {
+            "text": "缩进列表"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "children": [
+          {
+            "text": "创建具有多个缩进级别的列表，并为每个级别自定义列表样式类型。"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "checked": true,
+        "indent": 1,
+        "listStyleType": "todo",
+        "children": [
+          {
+            "text": "待办事项 1"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "indent": 1,
+        "listStyleType": "disc",
+        "children": [
+          {
+            "text": "1"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "indent": 2,
+        "listStyleType": "disc",
+        "children": [
+          {
+            "text": "2"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "checked": false,
+        "indent": 3,
+        "listStyleType": "todo",
+        "children": [
+          {
+            "text": "待办事项 2"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "indent": 1,
+        "listStyleType": "upper-roman",
+        "children": [
+          {
+            "text": "罗马数字 1"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "indent": 2,
+        "listStyleType": "decimal",
+        "children": [
+          {
+            "text": "数字 11"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "indent": 3,
+        "listStart": 2,
+        "listStyleType": "decimal",
+        "children": [
+          {
+            "text": "数字 111"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "indent": 3,
+        "listStart": 2,
+        "listStyleType": "decimal",
+        "children": [
+          {
+            "text": "数字 112"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "indent": 2,
+        "listStart": 2,
+        "listStyleType": "decimal",
+        "children": [
+          {
+            "text": "数字 12"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "indent": 2,
+        "listStart": 3,
+        "listStyleType": "decimal",
+        "children": [
+          {
+            "text": "数字 13"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "indent": 1,
+        "listStart": 2,
+        "listStyleType": "upper-roman",
+        "children": [
+          {
+            "text": "罗马数字 2"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "indent": 2,
+        "listStyleType": "decimal",
+        "children": [
+          {
+            "text": "数字 11"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "indent": 2,
+        "listStart": 2,
+        "listStyleType": "decimal",
+        "children": [
+          {
+            "text": "数字 12"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "indent": 1,
+        "listStart": 3,
+        "listStyleType": "upper-roman",
+        "children": [
+          {
+            "text": "罗马数字 3"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "indent": 1,
+        "listStart": 4,
+        "listStyleType": "upper-roman",
+        "children": [
+          {
+            "text": "罗马数字 4"
+          }
+        ]
+      }
+    ],
+    "classicList": [
+      {
+        "type": "ul",
+        "children": [
+          {
+            "type": "li",
+            "children": [
+              {
+                "type": "lic",
+                "children": [
+                  {
+                    "text": "猫"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "li",
+            "children": [
+              {
+                "type": "lic",
+                "children": [
+                  {
+                    "text": "狗"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "li",
+            "children": [
+              {
+                "type": "lic",
+                "children": [
+                  {
+                    "text": "鸟"
+                  }
+                ]
+              },
+              {
+                "type": "ul",
+                "children": [
+                  {
+                    "type": "li",
+                    "children": [
+                      {
+                        "type": "lic",
+                        "children": [
+                          {
+                            "text": "鹦鹉"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "li",
+                    "children": [
+                      {
+                        "type": "lic",
+                        "children": [
+                          {
+                            "text": "猫头鹰"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "ul",
+                        "children": [
+                          {
+                            "type": "li",
+                            "children": [
+                              {
+                                "type": "lic",
+                                "children": [
+                                  {
+                                    "text": "仓鸮"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "li",
+                            "children": [
+                              {
+                                "type": "lic",
+                                "children": [
+                                  {
+                                    "text": "雪鸮"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "ol",
+        "children": [
+          {
+            "type": "li",
+            "children": [
+              {
+                "type": "lic",
+                "children": [
+                  {
+                    "text": "红色"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "li",
+            "children": [
+              {
+                "type": "lic",
+                "children": [
+                  {
+                    "text": "蓝色"
+                  }
+                ]
+              },
+              {
+                "type": "ul",
+                "children": [
+                  {
+                    "type": "li",
+                    "children": [
+                      {
+                        "type": "lic",
+                        "children": [
+                          {
+                            "text": "浅蓝色"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "li",
+                    "children": [
+                      {
+                        "type": "lic",
+                        "children": [
+                          {
+                            "text": "深蓝色"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "ol",
+                        "children": [
+                          {
+                            "type": "li",
+                            "children": [
+                              {
+                                "type": "lic",
+                                "children": [
+                                  {
+                                    "text": "海军蓝"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "li",
+                            "children": [
+                              {
+                                "type": "lic",
+                                "children": [
+                                  {
+                                    "text": "青蓝色"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "li",
+            "children": [
+              {
+                "type": "lic",
+                "children": [
+                  {
+                    "text": "绿色"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "tableMerge": [
+      {
+        "type": "h3",
+        "children": [
+          {
+            "text": "表格合并"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "children": [
+          {
+            "text": "您可以使用 "
+          },
+          {
+            "text": "enableMerging: true",
+            "code": true
+          },
+          {
+            "text": " 选项启用合并功能。试试看："
+          }
+        ]
+      },
+      {
+        "type": "table",
+        "colSizes": [100, 100, 100, 100],
+        "marginLeft": 20,
+        "children": [
+          {
+            "type": "tr",
+            "children": [
+              {
+                "type": "th",
+                "colSpan": 4,
+                "children": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "插件",
+                        "bold": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tr",
+            "children": [
+              {
+                "type": "td",
+                "children": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "标题",
+                        "bold": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "td",
+                "children": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": ""
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "td",
+                "children": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": ""
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "td",
+                "children": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "否"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tr",
+            "children": [
+              {
+                "type": "td",
+                "children": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "图片",
+                        "bold": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "td",
+                "children": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "是"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "td",
+                "children": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "否"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "td",
+                "children": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "是"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tr",
+            "children": [
+              {
+                "type": "td",
+                "children": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "提及",
+                        "bold": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "td",
+                "children": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "是"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "td",
+                "children": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "是"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "td",
+                "children": [
+                  {
+                    "type": "p",
+                    "children": [
+                      {
+                        "text": "是"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "media": [
+      {
+        "type": "h2",
+        "children": [
+          {
+            "text": "图片"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "children": [
+          {
+            "text": "通过上传或提供图片 URL 来添加图片："
+          }
+        ]
+      },
+      {
+        "children": [
+          {
+            "text": ""
+          }
+        ],
+        "type": "img",
+        "align": "center",
+        "caption": [
+          {
+            "children": [
+              {
+                "text": "图片说明"
+              }
+            ]
+          }
+        ],
+        "url": "https://images.unsplash.com/photo-1712688930249-98e1963af7bd?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "width": "55%"
+      },
+      {
+        "type": "p",
+        "children": [
+          {
+            "text": "自定义图片说明并调整图片大小。"
+          }
+        ]
+      }
+    ],
+    "callout": [
+      {
+        "type": "h2",
+        "children": [
+          {
+            "text": "Callouts"
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "children": [
+          {
+            "text": "Use callouts to highlight important information and organize content with visual emphasis."
+          }
+        ]
+      },
+      {
+        "type": "callout",
+        "variant": "info",
+        "icon": "💡",
+        "children": [
+          {
+            "text": "Tip:",
+            "bold": true
+          },
+          {
+            "text": " Callouts help draw attention to key information without disrupting content flow."
+          }
+        ]
+      },
+      {
+        "type": "callout",
+        "variant": "warning",
+        "icon": "⚠️",
+        "children": [
+          {
+            "text": "Warning:",
+            "bold": true
+          },
+          {
+            "text": " Important considerations or potential issues users should be aware of."
+          }
+        ]
+      },
+      {
+        "type": "callout",
+        "variant": "success",
+        "icon": "✅",
+        "children": [
+          {
+            "text": "Success:",
+            "bold": true
+          },
+          {
+            "text": " Celebrate achievements or highlight positive outcomes."
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "children": [
+          {
+            "text": "Click on any callout icon to customize it with the emoji picker. Callouts support rich formatting and can contain any content."
+          }
+        ]
+      }
+    ]
+  }
+}

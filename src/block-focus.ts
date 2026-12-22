@@ -1,18 +1,31 @@
+import { $isTableSelection } from '@lexical/table';
 import { mergeRegister } from '@lexical/utils';
 import type { LexicalEditor } from 'lexical';
 import { $isBlockSelection, clearBlockSelection } from './block-selection.ts';
+import { isTouchScreen } from './platform.ts';
 
 const hasBlocks = (editor: LexicalEditor) =>
   $isBlockSelection(editor.getEditorState()._selection);
 
-/** Goes back to the document: to the caret, or to the selected blocks. */
+/** Whether cells of a table are selected, and not text. */
+export const hasCells = (editor: LexicalEditor) =>
+  $isTableSelection(editor.getEditorState()._selection);
+
+/** Goes back to the document: to the caret, or to the selected blocks or cells. */
 export function focusDocument(editor: LexicalEditor): void {
   const root = editor.getRootElement();
   if (!root || !editor.isEditable()) return;
-  if (!hasBlocks(editor)) editor.focus();
+  const isCells = hasCells(editor);
+  // Lexical moves the focus together with a caret, and these have none.
+  if (!isCells && !hasBlocks(editor)) {
+    editor.focus();
+    return;
+  }
   // A finger has no use for keys, and the focus would bring up a keyboard.
-  else if (!window.matchMedia('(pointer: coarse)').matches)
-    root.focus({ preventScroll: true });
+  if (isTouchScreen()) return;
+  root.focus({ preventScroll: true });
+  // The browser adds a caret at the start of the document.
+  if (isCells) root.ownerDocument.getSelection()?.removeAllRanges();
 }
 
 /**

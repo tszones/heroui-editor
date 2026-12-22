@@ -5,15 +5,16 @@ import {
   blockStyleNames,
 } from './component-blocks.ts';
 import { componentDocuments } from './component-documents.ts';
+import { componentItems } from './component-items.ts';
 import { componentPanels } from './component-panels.ts';
 
 export const componentStyles: (typeof en)['componentStyles'] = {
-  metaTitle: '组件 | HeroUI Editor',
+  metaTitle: 'React 编辑器工具栏和斜杠菜单组件 | HeroUI Editor',
   metaDescription:
-    'HeroUI Editor 的工具条、菜单、面板、表格、代码块、提示块等款式。每个款式都能在真实编辑器里试用，再把源码复制到你的项目。',
+    'HeroUI Editor 的工具栏、菜单、面板、表格、代码块、提示块等款式。每个款式都能在真实编辑器里试用，再把源码复制到你的项目。',
   title: '组件，',
   titleAfter: '试好就拿走。',
-  chooser: '选中工具条款式',
+  chooser: '选区工具栏款式',
   editorLabel: '可编辑的文档',
   viewCode: '查看代码',
   copyInstall: '复制安装命令',
@@ -26,7 +27,7 @@ export const componentStyles: (typeof en)['componentStyles'] = {
     '新项目请先[装好编辑器](/docs/installation)，再[准备 CLI](/docs/source-registry#set-up-the-cli)。',
   groups: {
     ...componentPanels.groups,
-    selectionToolbars: '选中工具条',
+    selectionToolbars: '选区工具栏',
     blockMenus: '块类型菜单',
     slashMenus: '斜杠菜单',
     toolbars: '顶部工具栏',
@@ -94,7 +95,7 @@ export const componentStyles: (typeof en)['componentStyles'] = {
     'slash-menu-grid': '一行四个图标方块，四个方向键都能用。',
     'slash-menu-categories': '左边是分类，用左右方向键切换。',
     'slash-menu-palette': '屏幕中间的宽面板，上方显示搜索内容。',
-    'toolbar-full': '全部操作放在一行，窄的时候横向滚动。',
+    'toolbar-full': '全部操作放在一行，放不下的收进菜单。',
     'toolbar-compact': '角落里四个小按钮，其余操作在一个菜单里。',
     'toolbar-document': '两行，带字体、字号和对齐，像文字处理软件。',
     'toolbar-labeled': '按类别分组，每个图标下面都有文字。',
@@ -102,5 +103,6 @@ export const componentStyles: (typeof en)['componentStyles'] = {
     'toolbar-swipe': '适合手机，三页 44 像素的按钮，可以横向滑动。',
   },
   ...componentDocuments,
+  items: componentItems,
   blockSamples,
 };

@@ -5,12 +5,15 @@ import { HorizontalRuleNode } from '@lexical/react/LexicalHorizontalRuleNode';
 import { HeadingNode, QuoteNode } from '@lexical/rich-text';
 import { TableCellNode, TableNode, TableRowNode } from '@lexical/table';
 import { createEditor, type SerializedEditorState } from 'lexical';
+import { CalloutNode } from '../src/callout-node.ts';
 import { EmbedNode, EquationNode, ImageNode } from '../src/index.ts';
+import { SplitBlockNode, SplitLaneNode } from '../src/split-block.ts';
 
 /** Loads converted JSON with the real nodes and saves it again. */
 export function reload(state: SerializedEditorState) {
   const editor = createEditor({
     nodes: [
+      CalloutNode,
       CodeNode,
       EmbedNode,
       EquationNode,
@@ -21,6 +24,8 @@ export function reload(state: SerializedEditorState) {
       ListItemNode,
       ListNode,
       QuoteNode,
+      SplitBlockNode,
+      SplitLaneNode,
       TableCellNode,
       TableNode,
       TableRowNode,
@@ -52,6 +57,8 @@ const span = (node: Json) =>
     : `${node.colSpan}x${node.rowSpan} `;
 
 const shapes: Record<string, (node: Json, inside: string) => string> = {
+  callout: ({ tone, icon }, inside) =>
+    `${tone}${icon ? ` ${icon}` : ''}{${inside}}`,
   code: (_, inside) => `code{${inside}}`,
   equation: (node) => `$${node.latex}$`,
   heading: (node, inside) => `${node.tag}{${inside}}`,
@@ -63,6 +70,9 @@ const shapes: Record<string, (node: Json, inside: string) => string> = {
   listitem: (node, inside) => `(${node.checked ? 'x ' : ''}${inside})`,
   'media-embed': (node) => `embed{${node.url}}`,
   paragraph: (_, inside) => `p{${inside}}`,
+  split: ({ layout, open }, inside) =>
+    `${layout === 'collapsible' ? (open ? 'open' : 'closed') : 'columns'}${inside}`,
+  'split-lane': (_, inside) => `{${inside}}`,
   tab: () => '→',
   tablecell: (node, inside) => `|${span(node)}${inside}`,
   tablerow: (_, inside) => inside + '|',

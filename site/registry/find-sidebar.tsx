@@ -7,6 +7,7 @@ import {
   type FindState,
   ReplaceInput,
   useEditorMessages,
+  useMessageFormat,
 } from 'heroui-editor';
 import { X } from 'lucide-react';
 
@@ -14,6 +15,7 @@ const LIMIT = 100;
 
 /** Every match with its sentence, under the heading it belongs to. */
 function Results({ find }: { find: FindState }) {
+  const format = useMessageFormat();
   const { find: labels } = useEditorMessages();
   const results = find.results(LIMIT);
   if (find.query && !find.count)
@@ -49,7 +51,7 @@ function Results({ find }: { find: FindState }) {
       ))}
       {find.count > LIMIT ? (
         <li className="px-2 py-2 text-xs text-muted">
-          {labels.moreMatches.replace('{count}', String(find.count - LIMIT))}
+          {format(labels.moreMatches, { count: find.count - LIMIT })}
         </li>
       ) : null}
     </ul>

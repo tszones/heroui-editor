@@ -65,14 +65,13 @@ async function captureSizes(page, prefix) {
 
 async function assertSidebarBrowse(page, locale) {
   const links = page.locator('.docs-sidebar .docs-browse-links a');
-  assert((await links.count()) === 3, 'Browse keeps Playground/Pricing/AI');
+  assert((await links.count()) === 2, 'Browse keeps Playground and Pricing');
   const hrefs = await links.evaluateAll((nodes) =>
     nodes.map((node) => new URL(node.href).pathname.replace(/^\/zh-CN/, ''))
   );
   assert(
-    JSON.stringify(hrefs) ===
-      JSON.stringify(['/playground', '/pricing', '/docs/ai-tools']),
-    'Browse does not duplicate Examples or the Templates group'
+    JSON.stringify(hrefs) === JSON.stringify(['/playground', '/pricing']),
+    'Browse does not repeat what the groups below list'
   );
   const sectionTrigger = triggerOf(page, '.docs-sidebar');
   await sectionTrigger.waitFor();
@@ -379,8 +378,8 @@ async function templates() {
   );
   assert(
     (await triggerOf(page, '.docs-drawer').count()) === 1 &&
-      (await page.locator('.docs-drawer .docs-browse-links a').count()) === 3,
-    'mobile drawer keeps section dropdown and three Browse links'
+      (await page.locator('.docs-drawer .docs-browse-links a').count()) === 2,
+    'mobile drawer keeps section dropdown and two Browse links'
   );
   assert(await noOverflow(page), 'template drawer overflow');
   await page.screenshot({ path: join(output, 'templates-390-drawer.png') });

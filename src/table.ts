@@ -11,10 +11,11 @@ export {
   TableNode,
   TableRowNode,
 } from '@lexical/table';
-export { editTable, tableActions } from './table-edit.ts';
+export { editTable } from './table-edit.ts';
 export {
   $selectedCell,
   insertTable,
   maxColumns,
   maxRows,
 } from './table-insert.ts';
+export { tableActions } from './table-operations.ts';

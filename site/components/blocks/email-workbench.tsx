@@ -25,6 +25,7 @@ export function EmailWorkbench() {
           <ThemeSwitcher />
         </div>
       </header>
+      <h1 className="sr-only">{t.blockMeta['email-editor'].title}</h1>
       <RetiredNotice className="px-4 pt-4 text-center" />
       <EmailEditorPreview />
     </div>

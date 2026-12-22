@@ -28,8 +28,9 @@ export const pages = {
   },
   templates: {
     title: 'Templates',
+    metaTitle: 'React editor templates | HeroUI Editor',
     metaDescription: 'Free editor templates with React source.',
-    pageTitle: '{title} | Templates | HeroUI Editor',
+    pageTitle: '{title}: React template | HeroUI Editor',
     withCorePackage:
       'With the [core package](/docs/installation) installed, add this file from the [source registry](/docs/source-registry).',
     retired:

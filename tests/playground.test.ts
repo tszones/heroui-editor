@@ -59,10 +59,10 @@ function compileGeneratedFixtures(codes: string[]) {
     skipLibCheck: true,
     jsx: ts.JsxEmit.ReactJSX,
   };
-  const virtualRoot = join(root, 'site', 'lib');
+  const virtualRoot = join(root, 'site/lib').replaceAll('\\', '/');
   const files = new Map(
     codes.map((code, index) => [
-      join(virtualRoot, `__playground_fixture_${index}.tsx`),
+      `${virtualRoot}/__playground_fixture_${index}.tsx`,
       code,
     ])
   );
@@ -165,9 +165,9 @@ describe('Playground configuration', () => {
     expect(code).not.toMatch(/(?:bun|npm|pnpm|yarn) (?:add|install)/);
     expect(code).not.toContain('toolbar={true}');
     expect(code).toContain('maxLength={120}');
-    expect(code).toContain('locale="ar"');
-    expect(code).toContain('SuggestionsPanel');
-    expect(code).toContain('CommentsPanel');
+    expect(code).toContain("import { ar } from 'heroui-editor/locales/ar';");
+    expect(code).toContain('<EditorMessagesProvider messages={ar}>');
+    expect(code).toMatch(/CommentsPanel.*SuggestionsPanel/s);
   });
 });
 
@@ -422,7 +422,7 @@ describe('Playground static assets', () => {
     expect(files.get('/sitemap.xml')).toContain(
       `<loc>${origin}/zh-CN/playground</loc>`
     );
-    expect(files.get('/_redirects')).toContain('/playground / 200\n');
+    expect(files.get('/_redirects')).toContain('/playground/ /playground');
     expect(files.get('/_headers')).toContain(
       '/zh-CN/playground\n  Link: </zh-CN/playground.md>'
     );

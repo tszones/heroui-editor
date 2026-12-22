@@ -1,6 +1,6 @@
 import type { Area } from './selection-toolbar-geometry.ts';
 
-export type SlashMenuPlacement = 'caret' | 'center';
+export type SlashMenuPlacement = 'caret' | 'center' | 'bottom';
 
 export interface SlashPlacementInput {
   placement: SlashMenuPlacement;
@@ -47,6 +47,13 @@ export function placeSlashMenu(input: SlashPlacementInput): SlashMenuPosition {
       left: area.left + Math.max(EDGE, (width - panel.width) / 2),
       offset: Math.round(height * 0.16),
       maxHeight: Math.round(height * 0.7),
+    };
+  if (placement === 'bottom')
+    return {
+      side: 'above',
+      left: area.left + EDGE,
+      offset: EDGE,
+      maxHeight: Math.round(height * 0.5),
     };
   const above = caret.top - area.top - GAP - EDGE;
   const below = area.bottom - caret.bottom - GAP - EDGE;

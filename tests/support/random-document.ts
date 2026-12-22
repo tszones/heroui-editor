@@ -17,6 +17,8 @@ export function createRandom(seed: number) {
   };
   const integer = (limit: number) => Math.floor(next() * limit);
   return {
+    /** From 0 up to, but not including, 1. */
+    number: next,
     chance: (probability: number) => next() < probability,
     integer,
     pick: <Value>(values: readonly Value[]) =>

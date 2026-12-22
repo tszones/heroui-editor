@@ -100,7 +100,7 @@ function PanelHeader({
 
 export function CommentsPanel({
   editor,
-  author = 'You',
+  author: signature,
   labels: overrides,
   className,
 }: {
@@ -110,6 +110,7 @@ export function CommentsPanel({
   className?: string;
 }) {
   const labels = { ...useEditorMessages().comments, ...overrides };
+  const author = signature ?? labels.you;
   const listId = useId();
   const [collapsed, setCollapsed] = useState(false);
   const threads = useCommentThreads(editor);

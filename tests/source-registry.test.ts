@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { agentCommand } from '../scripts/agent.ts';
 import { agentFiles, siteOrigin } from '../site/lib/agent-content.ts';
 import { freeBlocks, retiredBlocks } from '../site/lib/block-catalog.ts';
-import { styleIds } from '../site/lib/component-styles.ts';
+import { isStyleId, styleIds } from '../site/lib/component-styles.ts';
 import { registryFiles, registrySourcePath } from '../site/lib/registry.ts';
 import {
   installCommand,
@@ -37,9 +37,11 @@ describe('Source registry', () => {
       const json = files.get(registryPath(name));
       expect(json).toBeDefined();
       expect(agentCommand(['registry', name])).toBe(json);
-      expect(files.get('/docs/source-registry.md')).toContain(
-        installCommand(name, origin)
-      );
+      // Component styles are listed on their own page, as on the site.
+      const guide = isStyleId(name)
+        ? '/components.md'
+        : '/docs/source-registry.md';
+      expect(files.get(guide)).toContain(installCommand(name, origin));
     }
     for (const id of [
       ...retiredBlocks.map(({ id }) => id),

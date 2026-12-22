@@ -2,6 +2,15 @@ import { ok, same } from '../editor-page.mjs';
 
 const arabic = 'هذه ملاحظات المسودة الأولى';
 const props = { locale: 'ar' };
+const grid =
+  '| الاسم | العدد | ملاحظات |\n| --- | --- | --- |\n| تفاح | 12 |  |';
+
+const cellIndex = (t) =>
+  t.page.evaluate(() => {
+    const node = getSelection().anchorNode;
+    const element = node instanceof Element ? node : node.parentElement;
+    return element.closest('td, th')?.cellIndex;
+  });
 
 export const rightToLeft = {
   id: 'right-to-left',
@@ -9,18 +18,21 @@ export const rightToLeft = {
   tests: [
     {
       id: 'typing',
-      title: '打阿拉伯文，靠右，换行仍靠右',
+      title: '每段按文字决定靠哪边',
       async run(t) {
         await t.open({ props });
         await t.clickStart();
         await t.type('مرحبا');
         await t.press('Enter');
+        await t.type('HeroUI محرر');
+        await t.press('Enter');
         await t.type('Hello');
-        same(await t.markdown(), 'مرحبا\n\nHello', 'document');
+        same(await t.markdown(), 'مرحبا\n\nHeroUI محرر\n\nHello', 'document');
         const sides = await t.editor.evaluate((root) =>
           [...root.children].map((block) => getComputedStyle(block).direction)
         );
-        same(sides, ['rtl', 'rtl'], 'direction');
+        // One Arabic letter is enough; an English paragraph starts on the left.
+        same(sides, ['rtl', 'rtl', 'ltr'], 'direction');
       },
     },
     {
@@ -75,6 +87,46 @@ export const rightToLeft = {
           right - (box.x + box.width) < 80,
           `menu ends ${Math.round(right - box.x - box.width)}px from the right edge`
         );
+      },
+    },
+    {
+      id: 'table-keys',
+      title: '表格里左右键去看到的那一格',
+      async run(t) {
+        await t.open({ markdown: grid, props });
+        await t.click('12', 1);
+        // A number reads from the left, so its right edge is not its end.
+        await t.press('End', 'ArrowLeft');
+        same(await cellIndex(t), 2, 'column after left');
+        await t.press('ArrowRight');
+        same(await cellIndex(t), 1, 'column after right');
+        await t.press('ArrowRight', 'ArrowRight', 'ArrowRight');
+        same(await cellIndex(t), 0, 'column after passing the text');
+      },
+    },
+    {
+      id: 'table-column',
+      title: '左侧插入列，新列在左边',
+      async run(t) {
+        await t.open({ markdown: grid, props });
+        await t.click('12', 1);
+        await t.choose(
+          t.page.getByRole('button', { name: 'Table actions' }).first(),
+          'Column',
+          'Insert column left'
+        );
+        const row = await t.editor
+          .locator('tr')
+          .first()
+          .evaluate((line) =>
+            [...line.cells]
+              .sort(
+                (a, b) =>
+                  a.getBoundingClientRect().x - b.getBoundingClientRect().x
+              )
+              .map((cell) => cell.innerText.trim())
+          );
+        same(row, ['ملاحظات', '', 'العدد', 'الاسم'], 'columns on screen');
       },
     },
   ],

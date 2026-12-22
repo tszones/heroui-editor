@@ -14,7 +14,8 @@ bun run test:android --record                          # 每个场景录屏
 
 - 系统镜像用 `google_apis`，里面有 Chrome 和 Gboard。先打开一次 Chrome，过掉欢迎页。
 - 模拟器设 `hw.keyboard=no`，否则 Gboard 只显示一条小工具条。
-- 键盘布局是英文 QWERTY；开始前会自己切到英文。按键位置按屏幕宽度和密度算，见 [keyboard.mjs](keyboard.mjs)。
+- 键盘装英文 QWERTY 和中文拼音（26 键）两种，每组场景开始前会自己切换；没装拼音时 `pinyin/` 各项算失败。Gboard 的拼音设置里打开「内嵌显示拼音」（Inline composing），才测得到组字。
+- 按键位置按屏幕宽度和密度算，见 [keyboard.mjs](keyboard.mjs)。
 
 ## 写场景时注意
 

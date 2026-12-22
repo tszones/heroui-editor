@@ -89,6 +89,42 @@ const hasOpenMenu = (panel: HTMLElement) =>
   panel.querySelector('[aria-haspopup][aria-expanded="true"]') !== null;
 
 /**
+ * A pressed button may be gone afterwards, like "Try again" once it worked.
+ * The keyboard stays in the panel, or goes back to the text with it.
+ */
+function keepFocus(editor: LexicalEditor, panel: HTMLElement) {
+  let last: Element | null = null;
+  const isLost = () =>
+    last !== null &&
+    !last.isConnected &&
+    (document.activeElement ?? document.body) === document.body;
+  const onFocus = () => {
+    last = document.activeElement;
+  };
+  const onBlur = (event: FocusEvent) => {
+    // Going somewhere else on purpose, not because the control went away.
+    if (last?.isConnected && event.target === last && document.hasFocus())
+      queueMicrotask(() => {
+        if (last?.isConnected) last = null;
+      });
+  };
+  const observer = new MutationObserver(() => {
+    if (isLost()) panel.focus({ preventScroll: true });
+  });
+  observer.observe(panel, { childList: true, subtree: true });
+  panel.addEventListener('focusin', onFocus);
+  panel.addEventListener('focusout', onBlur);
+  return () => {
+    observer.disconnect();
+    panel.removeEventListener('focusin', onFocus);
+    panel.removeEventListener('focusout', onBlur);
+    queueMicrotask(() => {
+      if (!panel.isConnected && isLost()) returnToEditor(editor);
+    });
+  };
+}
+
+/**
  * Makes a panel reachable with F6 for as long as it is on the page. Escape
  * inside it runs `onEscape`, before an open tooltip could swallow the key.
  */
@@ -105,11 +141,13 @@ export function registerPanel(
     onEscape();
   };
   window.addEventListener('keydown', leave, true);
+  const release = keepFocus(editor, panel);
   const group = groupOf(editor);
   const onKey = (event: KeyboardEvent) => cycle(editor, event);
   group.panels.add(panel);
   panel.addEventListener('keydown', onKey);
   return () => {
+    release();
     window.removeEventListener('keydown', leave, true);
     panel.removeEventListener('keydown', onKey);
     group.panels.delete(panel);

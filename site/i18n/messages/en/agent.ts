@@ -22,6 +22,7 @@ export const agentContent = {
   resourceExamples: 'Free source examples',
   resourcePricing: 'Pricing',
   resourcePlayground: 'Playground',
+  resourceThemes: 'HeroUI theme generator',
   playgroundUsage:
     'Open /playground (or /zh-CN/playground). Deep links accept ?preset=writing|full|minimal|comments|readonly|compact|toolbar-top|toolbar-bottom, ?enable=comma-separated capability keys, and ?config=<base64url JSON>. The page generates the same config JSON and minimal TSX snippet it displays.',
   guidesHeading: 'Guides',

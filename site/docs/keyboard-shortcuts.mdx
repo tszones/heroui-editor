@@ -69,8 +69,16 @@ Escape also cancels a drag.
 
 ## Tables
 
-Use Tab to move to the next cell and Shift + Tab to return to the previous one. Outside
-lists and tables, Tab moves focus out of the editor.
+| Action | Keys |
+| --- | --- |
+| Next / previous cell | Tab / Shift + Tab |
+| Select cells | Shift + arrow keys |
+| Empty the selected cells | Delete or Backspace |
+| Open the table menu | Command + / or Control + / |
+| Change a column width | Table menu, **Column width**, **Resize with arrow keys**. Hold Shift for single pixels; Enter keeps the width and Escape drops it |
+
+Typing over selected cells replaces the first one. Outside lists and tables, Tab moves focus
+out of the editor.
 
 ## Search and replace
 
@@ -114,6 +122,16 @@ Type `/` at the start of a paragraph to open the insert menu. Type a block name 
 | Escape | Close the menu |
 
 See [slash menu](/docs/slash-menu) for available items and configuration.
+
+## Menus that open while typing
+
+Type `@` or `:` after a space, then part of a name.
+
+| Key | Action |
+| --- | --- |
+| Arrow keys | Move through the results |
+| Enter or Tab | Insert the highlighted one |
+| Escape | Close the menu and keep the typed text |
 
 ## Markdown triggers
 

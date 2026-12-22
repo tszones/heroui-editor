@@ -19,13 +19,13 @@
 | `slashMenu` | `boolean \| ReactElement` | `true` | 启用斜杠插入菜单，或传入自己的菜单 |
 | `blocks` | `readonly EditorBlock[]` | 全部 | [允许创建的块](#allowed-blocks)，输入、粘贴和菜单都按它来 |
 | `suggestionMenus` | `readonly SuggestionMenuDefinition[]` | — | 支持同步或异步结果的[自定义触发菜单](/docs/slash-menu#custom-triggers) |
-| `floatingToolbar` | `boolean \| ReactElement` | `true` | 为选中文字显示格式控件，或传入[自己的工具条](/docs/floating-toolbar#custom-composition) |
+| `floatingToolbar` | `boolean \| ReactElement` | `true` | 为选中文字显示格式控件，或传入[自己的工具栏](/docs/floating-toolbar#custom-composition) |
 | `findPanel` | `boolean \| ReactElement` | `true` | 使用默认查找栏、关闭查找，或传入[自己的面板](/docs/source-registry#link-find-outline-and-comment-panels) |
 | `comments` | `boolean` | `false` | 在选区工具栏提供“评论”操作 |
 | `commentAuthor` | `string` | `You` | 新评论保存的作者 |
 | `blockHandle` | `boolean` | `false` | 每个块旁边的把手：带菜单和快捷键，可以拖动 |
 | `blockSelection` | `boolean` | 同 `blockHandle` | 按 Escape 或从页边拖动，选中整块 |
-| `tableHoverActions` | `boolean` | `true` | 在悬停或聚焦的可编辑表格上显示插入/删除行与列控件 |
+| `tableHoverActions` | `boolean` | `true` | 在可编辑表格上显示行列手柄、插入圆点和可拖的列边线 |
 | `blockStyles` | `BlockStyles` | — | 写文档的人可以逐块选择的款式，见[正文块款式](/docs/blocks#block-styles) |
 | `codeBlockWrap` | `boolean` | `true` | 在代码块内换行长行；设为 `false` 时保持单行并可横向滚动 |
 | `statusBar` | `boolean` | `false` | 在文档下方显示字数与字符统计 |
@@ -104,7 +104,7 @@
 <Editor blocks={['bullet', 'number', 'quote', 'code']} />
 ```
 
-正文始终可用。输入 `# ` 会原样留下；粘贴的标题和表格会变成文字，图片不会进来。已保存文档里原有的块保持不变。这份列表只在挂载时读取一次。ID 见[可用块](/docs/slash-menu#available-blocks)，粘贴的标题另有 `h5` 和 `h6`。限制只在浏览器里生效，保存前请在服务端再检查一遍文档。
+正文始终可用。输入 `# ` 会原样留下；粘贴的标题和表格会变成文字，图片不会进来。已保存文档里原有的块保持不变。这份列表只在挂载时读取一次。ID 见[可用块](/docs/slash-menu#available-blocks)，粘贴的标题另有 `h5` 和 `h6`，把一块拖到另一块旁边变成分栏是 `sideBySide`。限制只在浏览器里生效，保存前请在服务端再检查一遍文档。
 
 ## 写作工具 \{#writing-tools}
 
@@ -116,16 +116,62 @@
 
 ## 界面语言 \{#language}
 
-`locale` 决定书写方向和日期格式，`messages` 替换界面上的文字。包里自带简体中文：
+把一种语言传给 `messages`，界面文字、日期、数字、单复数和界面从哪边开始排都会跟着变：
 
 ```tsx
 import { Editor } from 'heroui-editor';
 import { zhCN } from 'heroui-editor/locales/zh-CN';
 
-<Editor locale="zh-CN" messages={zhCN} />;
+<Editor messages={zhCN} />;
 ```
 
-只想改几处文字，就展开对应的分组，例如 `messages={{ ...zhCN, writing: { ...zhCN.writing, placeholder: '写一条评论' } }}`。其他语言传入自己的分组即可，没写的文字保持英文。下面的示例设置了阿拉伯语，并翻译了计数单位。
+英文是内置的。其他语言各有一个入口，用到哪种，打包后就只多哪种的大小：
+
+| 语言 | 引入 |
+| --- | --- |
+| 简体中文 | `import { zhCN } from 'heroui-editor/locales/zh-CN'` |
+| 繁體中文 | `import { zhTW } from 'heroui-editor/locales/zh-TW'` |
+| 日本語 | `import { ja } from 'heroui-editor/locales/ja'` |
+| 한국어 | `import { ko } from 'heroui-editor/locales/ko'` |
+| Español | `import { es } from 'heroui-editor/locales/es'` |
+| Français | `import { fr } from 'heroui-editor/locales/fr'` |
+| Deutsch | `import { de } from 'heroui-editor/locales/de'` |
+| Português (Brasil) | `import { ptBR } from 'heroui-editor/locales/pt-BR'` |
+| العربية | `import { ar } from 'heroui-editor/locales/ar'` |
+
+想等用到时再加载，就写 `await import('heroui-editor/locales/ja')`。放在编辑器外面的面板（例如 `CommentsPanel`）从外层的 `<EditorMessagesProvider messages={zhCN}>` 取文字，把编辑器和面板一起包进去即可。
+
+只有想按另一个地区显示日期和数字时才需要 `locale`，例如 `locale="es-MX"`。
+
+### 只改几处文字 \{#change-a-few-labels}
+
+展开这种语言和要改的那一组：
+
+```tsx
+const messages = {
+  ...zhCN,
+  writing: { ...zhCN.writing, placeholder: '写一条评论' },
+};
+```
+
+### 添加一种语言 \{#add-a-language}
+
+把文件标成 `EditorLanguage` 类型，少翻一条 TypeScript 就会报错。标成 `EditorMessagesOverride` 则不报错，没写的文字显示英文。
+
+```ts
+import type { EditorLanguage } from 'heroui-editor';
+
+export const it: EditorLanguage = {
+  locale: 'it',
+  // …
+};
+```
+
+带数字的文字可以按单复数各写一种：`'{count, plural, one {# parola} other {# parole}}'`。在自己写的控件里，用 `useMessageFormat()` 填入数字。
+
+### 文字方向 \{#writing-direction}
+
+每个段落、列表、表格和引用按自己的文字决定方向，和界面语言无关。英文界面里写阿拉伯文，那一段也从右边开始；代码始终从左往右。方向会存进文档，`DocumentReader` 显示的结果一样。
 
 <Preview example="right-to-left" />
 
@@ -161,7 +207,7 @@ import { Editor } from 'heroui-editor';
 
 ## 组合边界 \{#composition-boundary}
 
-`Editor` 自己管理组合器，不接受自定义扩展或受控 `value`。`children` 会渲染在组合器内部，因此插件可以调用 `heroui-editor/runtime` 里的 `useLexicalComposerContext`。传入 `toolbar={false}` 隐藏工具栏，`toolbar="compact"` 使用简短的内置工具栏，或传入 `toolbar={<FormatToolbar />}` 在组合器内渲染自己的控件。`toolbarPosition="bottom"` 把该工具栏放在文档之后。内置和自定义控件都会在只读模式和加载出错时隐藏。可用的工具栏实现见[源码注册表](/docs/source-registry)。
+`Editor` 自己管理组合器，不接受自定义扩展或受控 `value`。`children` 会渲染在组合器内部，因此插件可以调用 `heroui-editor/runtime` 里的 `useLexicalComposerContext`。传入 `toolbar={false}` 隐藏工具栏，`toolbar="compact"` 使用简短的内置工具栏，或传入 `toolbar={<FormatToolbar />}` 在组合器内渲染自己的控件。`toolbarPosition="bottom"` 把该工具栏放在文档之后。内置和自定义控件都会在只读模式和加载出错时隐藏。可用的工具栏实现见[组件源码](/docs/source-registry)。
 
 如果要自己排列导出的[工具栏](/docs/toolbar)、[斜杠菜单](/docs/slash-menu)和[浮动工具栏](/docs/floating-toolbar)，请使用 `herouiEditorExtension` 构建组合器。详见[扩展](/docs/extensions)。
 

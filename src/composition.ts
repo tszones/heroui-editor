@@ -39,6 +39,16 @@ export {
   type EditorPanelProps,
   type EditorPanelSide,
 } from './editor-panel.tsx';
+export {
+  type EmojiGroup,
+  type EmojiItem,
+  EmojiMenu,
+  type EmojiMenuState,
+} from './emoji-menu.tsx';
+export {
+  EmptyDocument,
+  type EmptyDocumentActions,
+} from './empty-document-panel.tsx';
 export type { FindResult } from './find-excerpt.ts';
 export { FindInput, ReplaceInput } from './find-inputs.tsx';
 export {
@@ -53,8 +63,21 @@ export {
   type LinkPanelProps,
   type LinkPanelState,
 } from './link-panel.tsx';
+export {
+  MentionMenu,
+  type MentionMenuState,
+  type MentionSearch,
+  type MentionTarget,
+} from './mention-menu.tsx';
 export type { OutlineEntry } from './outline.ts';
 export { EditorOverlayScope } from './overlay-scope.tsx';
+export {
+  type SaveDocument,
+  type SaveState,
+  type SaveStateOptions,
+  type SaveStatus,
+  useSaveState,
+} from './save-state.ts';
 export {
   SelectionToolbar,
   type SelectionToolbarProps,
@@ -82,11 +105,28 @@ export type {
 } from './slash-menu-groups.ts';
 export {
   SlashMenuList,
+  SlashMenuList as TriggerMenuList,
   SlashMenuOption,
+  SlashMenuOption as TriggerMenuOption,
+  type SlashMenuOptionProps as TriggerMenuOptionProps,
   SlashMenuPopover,
+  SlashMenuPopover as TriggerMenuPopover,
+  type SlashMenuPopoverProps as TriggerMenuPopoverProps,
   SlashMenuSection,
+  SlashMenuSection as TriggerMenuSection,
+  type SlashMenuSectionProps as TriggerMenuSectionProps,
 } from './slash-menu-parts.tsx';
 export { type SlashMenuState, useSlashMenu } from './slash-menu-state.tsx';
+export type {
+  TriggerMenuSearch,
+  TriggerMenuState,
+} from './suggestion-session.tsx';
+export {
+  ToolbarItem,
+  type ToolbarItemProps,
+  ToolbarRow,
+  ToolbarSeparator,
+} from './toolbar-row.tsx';
 export { type BlockMenuState, useBlockMenu } from './use-block-menu.ts';
 export {
   type BlockTypeGroup,

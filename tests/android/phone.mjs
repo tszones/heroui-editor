@@ -195,8 +195,36 @@ export class Phone {
     };
   }
 
+  /** 0 upright, 1 on its side. */
+  async turn(rotation) {
+    await this.sh(
+      `settings put system accelerometer_rotation 0; settings put system user_rotation ${rotation}`
+    );
+    await wait(2000);
+    await this.measure();
+  }
+
   tap(x, y) {
     return this.sh(`input tap ${x} ${y}`);
+  }
+
+  /** A button of the system, like Copy above selected text. */
+  async tapSystem(name) {
+    for (let left = 6; left > 0; left -= 1) {
+      const windows = await this.sh(
+        'uiautomator dump --windows /sdcard/windows.xml >/dev/null; cat /sdcard/windows.xml'
+      );
+      const node = windows
+        .split('<node ')
+        .find((node) => node.includes(`text="${name}"`));
+      const box = node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+      if (box) {
+        const [x1, y1, x2, y2] = box.slice(1).map(Number);
+        return this.tap(Math.round((x1 + x2) / 2), Math.round((y1 + y2) / 2));
+      }
+      await wait(400);
+    }
+    throw new Error(`the system shows no "${name}"`);
   }
 
   async tapPage(x, y) {

@@ -16,8 +16,12 @@ The architecture keeps additional locales additive.
   lang>` updates. The active locale also drives a nested wouter `<Router
   base="/zh-CN">`, so existing `<Link href="/docs/...">` and MDX internal links
   localize automatically without rewriting each component.
-- `seo.tsx`: updates `title`, description, Open Graph/Twitter tags, canonical,
-  `hreflang` alternates (including `x-default`) and per-route JSON-LD.
+- `seo.tsx`: `title`, description, Open Graph/Twitter tags, canonical and
+  `hreflang` alternates (including `x-default`). React moves the tags into
+  `<head>`. `structured-data.ts` builds the JSON-LD.
+- `messages/*/search-titles.ts`: titles and descriptions for search results and
+  link previews of guides and examples. The headings on the pages stay short.
+  A guide without an entry uses its own catalog title and description.
 - `editor-messages.ts`: Chinese overrides for the editor package's visible
   `EditorMessages` labels. `EditorMessagesProvider` from `heroui-editor`
   wraps the site, so demo controls pick up the active locale without changing
@@ -25,8 +29,8 @@ The architecture keeps additional locales additive.
 - `localized-catalog.ts`: joins the canonical catalog IDs with localized
   titles, descriptions, categories and agent prompts.
 - `site/docs/*.mdx` (English) and `site/docs/zh-CN/*.mdx` (Chinese): rendered
-  guide bodies. `site/lib/doc-content.ts` registers both locales for the deferred
-  body renderer; `site/lib/doc-pages.ts` provides navigation metadata without MDX.
+  guide bodies. `site/lib/doc-content.ts` loads one guide at a time by locale and
+  slug; `site/lib/doc-pages.ts` provides navigation metadata without MDX.
 
 ## Adding a locale
 
@@ -44,8 +48,8 @@ The architecture keeps additional locales additive.
    `## 表格 {#tables}`); `rehypeExplicitHeadingIds` uses it for the rendered
    `id`, and `doc-search.ts` reads the same suffix so search anchors stay
    valid in every language.
-4. Import the MDX files in `site/lib/doc-content.ts` and register them in
-   `docContentByLocale`.
+4. Add the locale's MDX folder to `guides` in `site/lib/doc-content.ts`, and run
+   `scripts/capture-share-images.mjs` with titles for the new language.
 5. Update `localeHtmlLang` checks in `site/index.html` and
    `site/public/404.html` if the new locale needs early `lang`/404 copy.
 6. Run `bun run --filter heroui-editor typecheck`, `test` and `build`. Add UI

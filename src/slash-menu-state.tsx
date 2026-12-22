@@ -7,6 +7,7 @@ import {
   useState,
 } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
+import { MenuSurfaceProvider } from './menu-surface-context.tsx';
 import { OverlayContext } from './overlay-scope.tsx';
 import {
   groupSlashMenu,
@@ -37,13 +38,7 @@ export interface SlashMenuState {
   close: () => void;
 }
 
-interface SlashMenuSession {
-  controller: TriggerMenuController;
-  state: SlashMenuState;
-  activeOption?: string;
-}
-
-const SessionContext = createContext<SlashMenuSession | null>(null);
+const SlashMenuContext = createContext<SlashMenuState | null>(null);
 
 export function SlashMenuProvider({
   controller,
@@ -84,22 +79,23 @@ export function SlashMenuProvider({
     close: controller.close,
   };
   return (
-    <SessionContext.Provider
-      value={{ controller, state, activeOption: option?.elementId }}
-    >
-      {children}
-    </SessionContext.Provider>
+    <SlashMenuContext.Provider value={state}>
+      <MenuSurfaceProvider
+        controller={controller}
+        activeOption={option?.elementId}
+        select={state.select}
+        label={messages.commands.insertBlock}
+      >
+        {children}
+      </MenuSurfaceProvider>
+    </SlashMenuContext.Provider>
   );
-}
-
-export function useSlashSession(name: string): SlashMenuSession {
-  const session = useContext(SessionContext);
-  if (!session)
-    throw new Error(`${name} must run inside the slashMenu element.`);
-  return session;
 }
 
 /** Items, query and actions of the open slash menu. */
 export function useSlashMenu(): SlashMenuState {
-  return useSlashSession('useSlashMenu').state;
+  const state = useContext(SlashMenuContext);
+  if (!state)
+    throw new Error('useSlashMenu must run inside the slashMenu element.');
+  return state;
 }

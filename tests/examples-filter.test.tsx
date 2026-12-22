@@ -76,7 +76,7 @@ test('examples sidebar localizes categories, titles and links', () => {
   expect(html).toContain('aria-label="示例"');
   expect(html).toContain('>写作</p>');
   expect(html).toContain('>格式</p>');
-  expect(html).toContain('>区块</p>');
+  expect(html).toContain('>块</p>');
   expect(html).toContain('>文档</p>');
   expect(html).toContain(
     'aria-current="page" href="/zh-CN/examples/basic-editor"'

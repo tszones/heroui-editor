@@ -1,29 +1,31 @@
 import { Button, Label, TextArea, TextField } from '@heroui/react';
 import { Editor } from 'heroui-editor';
-import { fromQuill, type MigrationResult } from 'heroui-editor/migrate';
+import type { MigrationResult } from 'heroui-editor/migrate';
 import { Upload } from 'lucide-react';
 import { useDeferredValue, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/provider.tsx';
 import { CopyButton } from '../copy-button.tsx';
 import { MigrationNotes } from './migration-notes.tsx';
-import { migrationSample } from './samples.ts';
+import { type MigrationSource, migrationSources } from './sources.ts';
 
 type Outcome = MigrationResult | { error: 'json' | 'format' };
 
-function convert(source: string): Outcome | null {
+function convert(from: MigrationSource, source: string): Outcome | null {
   if (!source.trim()) return null;
   try {
-    return fromQuill(source);
+    return migrationSources[from].convert(source);
   } catch (error) {
     return { error: error instanceof SyntaxError ? 'json' : 'format' };
   }
 }
 
 function SourceField({
+  label,
   value,
   onChange,
   isInvalid,
 }: {
+  label: string;
   value: string;
   onChange: (value: string) => void;
   isInvalid: boolean;
@@ -38,7 +40,7 @@ function SourceField({
       className="migrate-source"
     >
       <div className="migrate-head">
-        <Label>{copy.source}</Label>
+        <Label>{label}</Label>
         <Button size="sm" variant="ghost" onPress={() => file.current?.click()}>
           <Upload aria-hidden="true" className="size-3.5" />
           {copy.openFile}
@@ -62,25 +64,28 @@ function SourceField({
 }
 
 /** Converts pasted JSON in this tab. The text never leaves the page. */
-export function MigrateTool() {
+export function MigrateTool({ from }: { from: MigrationSource }) {
   const { locale, t } = useI18n();
   const copy = t.migrateTool;
-  const [source, setSource] = useState(() => migrationSample(locale));
+  const [source, setSource] = useState(() =>
+    JSON.stringify(migrationSources[from].sample(locale), null, 2)
+  );
   const settled = useDeferredValue(source);
-  const outcome = useMemo(() => convert(settled), [settled]);
+  const outcome = useMemo(() => convert(from, settled), [from, settled]);
   const result = outcome && 'state' in outcome ? outcome : null;
   const error = outcome && 'error' in outcome ? outcome.error : null;
 
   return (
     <div className="not-prose docs-example migrate-tool my-6">
       <SourceField
+        label={copy.sources[from].label}
         value={source}
         onChange={setSource}
         isInvalid={error !== null}
       />
       {error ? (
         <p className="migrate-error" role="alert">
-          {copy.errors[error]}
+          {error === 'json' ? copy.invalidJson : copy.sources[from].invalid}
         </p>
       ) : null}
       {result ? (

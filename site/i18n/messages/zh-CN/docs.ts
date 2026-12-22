@@ -89,7 +89,28 @@ export const docs = {
     propertiesLabel: '示例属性',
   },
   migrateTool: {
-    source: 'Quill JSON',
+    sources: {
+      quill: {
+        label: 'Quill JSON',
+        invalid: '这不是 Quill 文档。请粘贴 quill.getContents() 的结果。',
+      },
+      tiptap: {
+        label: 'Tiptap JSON',
+        invalid: '这不是 Tiptap 文档。请粘贴 editor.getJSON() 的结果。',
+      },
+      blocknote: {
+        label: 'BlockNote JSON',
+        invalid: '这不是 BlockNote 文档。请粘贴 editor.document 的 JSON。',
+      },
+      editorjs: {
+        label: 'Editor.js JSON',
+        invalid: '这不是 Editor.js 文档。请粘贴 editor.save() 的结果。',
+      },
+      slate: {
+        label: 'Slate 或 Plate JSON',
+        invalid: '这不是 Slate 或 Plate 文档。请粘贴 editor.children 的 JSON。',
+      },
+    },
     openFile: '打开文件',
     result: '转换结果',
     copyResult: '复制 JSON',
@@ -99,16 +120,14 @@ export const docs = {
     removed: '{feature}：已去掉',
     changed: '{feature}：已改变',
     times: '{count} 处',
-    errors: {
-      json: '这不是有效的 JSON。',
-      format: '这不是 Quill 文档。请粘贴 quill.getContents() 的结果。',
-    },
+    invalidJson: '这不是有效的 JSON。',
     features: {
       'block-format': '段落格式',
       color: '颜色',
       embed: '自定义嵌入',
       font: '字体',
       'font-size': '字号',
+      frame: '提示块、分栏或折叠',
       image: '图片',
       link: '链接',
       'media-layout': '图片或视频排版',
@@ -117,20 +136,23 @@ export const docs = {
       video: '视频',
     },
     reasons: {
+      'block-format changed': '这个块不能放在列表项或引用里，现在排在它后面。',
       'block-format removed': '编辑器没有对应的段落格式，文字保留。',
-      'color changed': '这是旧编辑器的默认颜色，现在跟随主题。',
+      'color changed': '现在使用主题里的颜色，或者从整段移到了文字上。',
       'color removed': '这不是编辑器能用的颜色。',
       'embed changed': '这个自定义嵌入现在是普通文字或链接。',
       'embed removed': '编辑器没有对应的块。',
       'font removed': '这不是编辑器能用的字体名。',
       'font-size removed': '这不是编辑器能用的字号。',
+      'frame changed':
+        '提示块、分栏或折叠保留，自带的图标、标签或宽度没有带过来。',
       'image removed':
         '地址不是 http(s)、绝对路径，也不是内嵌的 PNG、GIF、JPEG、WebP 或 AVIF 文件。',
       'link changed': '地址缺少 https://，已补上。',
       'link removed': '链接不允许使用这个地址，文字保留。',
       'media-layout removed': '图片或视频保留，尺寸、位置和链接没有带过来。',
       'table-layout changed': '单元格超出了表格范围，现在到表格边缘为止。',
-      'table-layout removed': '表格保留，列宽和边框没有带过来。',
+      'table-layout removed': '表格保留，这一项排版没有带过来。',
       'text-format removed': '编辑器没有对应的文字格式，文字保留。',
       'video changed': '这个视频现在是链接，或者不再带开始时间和播放列表。',
       'video removed': '这个视频的地址不允许使用。',
@@ -152,7 +174,7 @@ export const docs = {
     editor: '编辑器',
     toolbar: '工具栏',
     basicEditorAria: '试用基础编辑器',
-    moreToggle: '单独安装工具栏或区块',
+    moreToggle: '单独安装工具栏或块',
     seedTitle: '读书小组',
     seedBody: '周四带一段最喜欢的文字来分享。',
   },

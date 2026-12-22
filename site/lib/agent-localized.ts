@@ -115,6 +115,7 @@ function addIndex(files: Map<string, string>, origin: string, locale: Locale) {
     `- [${copy.resourceRegistry}](${origin}/r/registry.json)`,
     `- [${copy.resourceExamples}](${link('/examples.md')})`,
     `- [${copy.resourcePlayground}](${link('/playground.md')})`,
+    `- [${copy.resourceThemes}](${link('/themes')})`,
     `- [${messages[locale].header.nav.components}](${link('/components.md')})`,
     `- [${copy.resourcePricing}](${link('/pricing.md')})`,
     '',

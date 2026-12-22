@@ -1,95 +1,60 @@
 import {
-  $deleteTableColumnAtSelection,
-  $deleteTableRowAtSelection,
-  $getTableColumnIndexFromTableCellNode,
   $getTableNodeFromLexicalNodeOrThrow,
-  $getTableRowIndexFromTableCellNode,
-  $insertTableColumnAtSelection,
-  $insertTableRowAtSelection,
   $isTableCellNode,
-  $setTableRowIsHeader,
-  TableCellHeaderStates,
-  type TableCellNode,
 } from '@lexical/table';
 import {
   $getNodeByKey,
-  $getSelection,
-  $isRangeSelection,
   HISTORY_PUSH_TAG,
   type LexicalEditor,
   type NodeKey,
 } from 'lexical';
 
-import { $selectedCell, maxColumns, maxRows } from './table-insert.ts';
+import { $areaOf } from './table-area.ts';
+import { $readGrid } from './table-grid.ts';
+import { $selectedCell } from './table-insert.ts';
+import {
+  type TableAction,
+  type TableEdit,
+  tableOperations,
+} from './table-operations.ts';
 
-export const tableActions = {
-  above: 'Insert row above',
-  below: 'Insert row below',
-  left: 'Insert column left',
-  right: 'Insert column right',
-  header: 'Toggle header row',
-  deleteRow: 'Delete row',
-  deleteColumn: 'Delete column',
-  deleteTable: 'Delete table',
-};
-
-// Lexical selects the first row of a new column by default. Stay in the
-// current row for a single caret, and keep its multi-cell behavior otherwise.
-function $insertColumn(cell: TableCellNode, right: boolean) {
-  const single = $isRangeSelection($getSelection());
-  $insertTableColumnAtSelection(right);
-  const adjacent = right ? cell.getNextSibling() : cell.getPreviousSibling();
-  if (single && $isTableCellNode(adjacent)) adjacent.selectStart();
+/** The cells an action works on: the selected ones, or the cell alone. */
+export function $openEdit(cellKey: NodeKey): TableEdit | null {
+  const cell = $getNodeByKey(cellKey);
+  if (!$isTableCellNode(cell) || !cell.isAttached()) return null;
+  const table = $getTableNodeFromLexicalNodeOrThrow(cell);
+  const grid = $readGrid(table);
+  return { table, grid, cell, area: $areaOf(grid, cell) };
 }
 
-/** The menu can take focus. Resolve the original cell again before mutating. */
+/** The cell of the caret, or the first of the selected cells. */
+export function getSelectedCell(editor: LexicalEditor): NodeKey | null {
+  return editor
+    .getEditorState()
+    .read(() => $selectedCell()?.getKey() ?? null, { editor });
+}
+
+/** Whether an action would change the table. Must run inside `editor.read`. */
+export function $canEditTable(cellKey: NodeKey, action: TableAction): boolean {
+  const edit = $openEdit(cellKey);
+  return edit !== null && tableOperations[action].can(edit);
+}
+
+/**
+ * Changes the table around a cell, or around the selected cells when it is one
+ * of them. A menu can take the focus, so the cell is looked up again here.
+ */
 export function editTable(
   editor: LexicalEditor,
   cellKey: NodeKey,
-  action: keyof typeof tableActions
-) {
+  action: TableAction
+): void {
   if (!editor.isEditable()) return;
   editor.update(
     () => {
-      const cell = $getNodeByKey(cellKey);
-      if (!$isTableCellNode(cell) || !cell.isAttached()) return;
-      const table = $getTableNodeFromLexicalNodeOrThrow(cell);
-      if (!$selectedCell()?.is(cell)) cell.selectStart();
-      switch (action) {
-        case 'above':
-        case 'below': {
-          if (table.getChildrenSize() >= maxRows) return;
-          const column = $getTableColumnIndexFromTableCellNode(cell);
-          const row = $insertTableRowAtSelection(action === 'below');
-          const target = row?.getChildAtIndex(column);
-          if ($isTableCellNode(target)) target.selectStart();
-          else row?.selectStart();
-          break;
-        }
-        case 'left':
-        case 'right':
-          if (table.getColumnCount() >= maxColumns) return;
-          $insertColumn(cell, action === 'right');
-          break;
-        case 'header':
-          $setTableRowIsHeader(
-            table,
-            $getTableRowIndexFromTableCellNode(cell),
-            !cell.hasHeaderState(TableCellHeaderStates.ROW)
-          );
-          break;
-        case 'deleteRow':
-          $deleteTableRowAtSelection();
-          break;
-        case 'deleteColumn':
-          if (table.getColumnCount() <= 1) break;
-          $deleteTableColumnAtSelection();
-          break;
-        case 'deleteTable':
-          table.selectNext();
-          table.remove();
-          break;
-      }
+      const edit = $openEdit(cellKey);
+      if (edit && tableOperations[action].can(edit))
+        tableOperations[action].$run(edit);
     },
     { tag: HISTORY_PUSH_TAG }
   );

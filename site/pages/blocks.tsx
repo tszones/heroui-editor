@@ -3,6 +3,7 @@ import { TemplateIndex } from '../components/blocks/template-index.tsx';
 import { DocsBodyBoundary, DocsLoading } from '../components/docs/loading.tsx';
 import { DocsShell } from '../components/docs-shell.tsx';
 import { LoadingIcon } from '../components/loading-icon.tsx';
+import { WithoutScript } from '../components/without-script.tsx';
 import { localizedBlocks } from '../i18n/localized-catalog.ts';
 import { useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
@@ -44,7 +45,7 @@ export function BlocksPage({ slug }: { slug?: string }) {
         templateIndex
       >
         <Seo
-          title={`${t.templates.title} | HeroUI Editor`}
+          title={t.templates.metaTitle}
           description={t.templates.metaDescription}
           noindex
         />
@@ -63,6 +64,7 @@ export function BlocksPage({ slug }: { slug?: string }) {
           type="article"
           noindex
         />
+        <WithoutScript text={entry.description} />
         <Suspense fallback={<EmailWorkbenchLoading />}>
           <EmailWorkbench />
         </Suspense>
@@ -86,6 +88,7 @@ export function BlocksPage({ slug }: { slug?: string }) {
         type="article"
         noindex={entry.access === 'retired'}
       />
+      <WithoutScript text={entry.description} />
       <DocsBodyBoundary key={`${locale}:${entry.id}`} copy={t.docsLoading}>
         <Suspense fallback={<DocsLoading />}>
           <BlockStage entry={entry} />

@@ -22,7 +22,7 @@ import { CodeGroupNode } from './code-group-node.ts';
 import { EmbedNode } from './embed-node.tsx';
 import { ImageNode } from './image-node.tsx';
 import { SplitBlockNode } from './split-block.ts';
-import { $markFocusCell } from './table-focus.ts';
+import { $setFocusCell } from './table-focus.ts';
 
 function readLook(element: HTMLElement): BlockLook | null {
   const { blockStyle, blockOptions, blockCaption } = element.dataset;
@@ -84,7 +84,8 @@ const focusCell = (element: HTMLElement) => {
     priority: 4 as const,
     conversion: (target: HTMLElement) => {
       const output = base.conversion(target);
-      if (output?.node instanceof TableCellNode) $markFocusCell(output.node);
+      if (output?.node instanceof TableCellNode)
+        $setFocusCell(output.node, true);
       return output;
     },
   };

@@ -88,7 +88,7 @@ async function run(browser, { width, locale, mode, preset }) {
   await page.close();
   const found = [...new Set([...problems, ...errors])];
   if (extra > 0) found.push(`overflow ${extra}`);
-  if (checked < 78) found.push(`only ${checked} editors`);
+  if (checked < 93) found.push(`only ${checked} editors`);
   console.log(found.length ? 'FAIL' : 'PASS', name, found.join(' ; '));
   return found.length;
 }

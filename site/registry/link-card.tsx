@@ -70,7 +70,7 @@ function Card({ link }: { link: LinkPanelState }) {
         </span>
         <ExternalLink
           aria-hidden="true"
-          className="size-3.5 shrink-0 text-muted"
+          className="size-3.5 shrink-0 text-muted rtl:-scale-x-100"
         />
       </button>
       <span aria-hidden="true" className="mx-1 h-5 w-px bg-separator" />
@@ -145,7 +145,7 @@ function Form({ link }: { link: LinkPanelState }) {
         />
       </Field>
       {isInvalid ? (
-        <p role="alert" className="text-xs text-danger">
+        <p role="alert" className="text-xs text-foreground">
           {labels.invalid}
         </p>
       ) : null}

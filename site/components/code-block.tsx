@@ -24,6 +24,7 @@ export function CodeBlock({
         label={t.actions.copyCode}
         isIconOnly
         className="docs-code-copy"
+        action="copy-code"
       />
       {/* biome-ignore lint/a11y/useSemanticElements: Preserve preformatted code semantics on the named scroll region. */}
       <pre

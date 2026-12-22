@@ -15,37 +15,47 @@ import {
   $isParagraphNode,
   type SerializedEditorState,
 } from 'lexical';
+import type { Messages } from '../i18n/messages/index.ts';
 
-const markdown = [
-  '## Playground document',
-  '',
-  'Edit this text, select a word to format it, or type `/` on an empty line. Try `@Mi`, `:wave`, or `rel`.',
-  '',
-  '- [x] Open the configuration panel',
-  '- [ ] Try a table, code block and Mermaid diagram',
-  '- [ ] Toggle comments or AI suggestions',
-  '',
-  '> A quote block stays inside the same document and history.',
-  '',
-  '| Block | What to try |',
-  '| --- | --- |',
-  '| Table | Add a row or column |',
-  '| Code | Switch the language |',
-  '| Mermaid | Edit the diagram source |',
-  '',
-  '```tsx',
-  "const message = 'Hello from the playground';",
-  "const longLine = 'This deliberately long code line checks wrapping and horizontal scrolling inside the playground width.';",
-  '```',
-  '',
-  '```mermaid',
-  'flowchart LR',
-  '  A[Configure] --> B[Edit]',
-  '  B --> C[Copy config or JSX]',
-  '```',
-].join('\n');
+export type PlaygroundDocument = Messages['playgroundDocument'];
 
-function appendLane(
+const code = [
+  "const absent = ['Ada'];",
+  "const reviewers = ['Mina', 'Leo', 'Ada'].filter((name) => !absent.includes(name)).map((name) => ({ name, approved: false }));",
+];
+
+function markdownFor(document: PlaygroundDocument) {
+  const [head, ...rows] = document.table;
+  const row = (cells: string[]) => `| ${cells.join(' | ')} |`;
+  const [first, second, third] = document.diagram;
+  return [
+    `## ${document.heading}`,
+    '',
+    document.intro,
+    '',
+    ...document.checks.map(
+      (check, index) => `- [${index === 0 ? 'x' : ' '}] ${check}`
+    ),
+    '',
+    `> ${document.quote}`,
+    '',
+    row(head),
+    row(head.map(() => '---')),
+    ...rows.map(row),
+    '',
+    '```tsx',
+    ...code,
+    '```',
+    '',
+    '```mermaid',
+    'flowchart LR',
+    `  A[${first}] --> B[${second}]`,
+    `  B --> C[${third}]`,
+    '```',
+  ].join('\n');
+}
+
+function $appendLane(
   block: ReturnType<typeof $createSplitBlockNode>,
   index: number,
   text: string
@@ -55,44 +65,39 @@ function appendLane(
   if ($isParagraphNode(paragraph)) paragraph.append($createTextNode(text));
 }
 
-export function seedBasePlaygroundDocument() {
-  $convertFromMarkdownString(markdown, markdownTransformers);
+export function $seedBasePlayground(document: PlaygroundDocument) {
+  $convertFromMarkdownString(markdownFor(document), markdownTransformers);
   $getRoot().append($createParagraphNode());
 }
 
-export function seedPlaygroundDocument() {
-  seedBasePlaygroundDocument();
+export function $seedPlayground(document: PlaygroundDocument) {
+  $seedBasePlayground(document);
   const root = $getRoot();
   const reading = $createParagraphNode();
   reading.append(
-    $createTextNode('Ruby reading: '),
-    $createRubyNode('東京', 'とうきょう'),
-    $createTextNode(' and inline math: '),
+    $createRubyNode(document.ruby.text, document.ruby.reading),
+    $createTextNode(document.inline[0]),
     $createEquationNode('a^2 + b^2 = c^2', true),
-    $createTextNode('.')
+    $createTextNode(document.inline[1])
   );
   root.append(
     reading,
     $createEquationNode('E = mc^2'),
     $createFeedbackNode({
       kind: 'poll',
-      text: 'Which draft should we publish?',
-      options: ['The photo essay', 'The interview'],
-      selected: ['The interview'],
+      text: document.poll.text,
+      options: document.poll.options,
+      selected: document.poll.options.slice(1),
     }),
-    $createFeedbackNode({
-      kind: 'review',
-      text: 'The opening paragraph draws me in.',
-      rating: 4,
-    })
+    $createFeedbackNode({ kind: 'review', text: document.review, rating: 4 })
   );
-  const card = $createSplitBlockNode('card');
-  appendLane(card, 0, 'Card title');
-  appendLane(card, 1, 'Card body stays editable in the same document.');
-  const collapsible = $createSplitBlockNode('collapsible');
-  appendLane(collapsible, 0, 'What is inside this disclosure?');
-  appendLane(collapsible, 1, 'A collapsible section with two editable lanes.');
-  root.append(card, collapsible);
+  for (const kind of ['card', 'collapsible'] as const) {
+    const block = $createSplitBlockNode(kind);
+    document[kind].forEach((text, index) => {
+      $appendLane(block, index, text);
+    });
+    root.append(block);
+  }
   root.append($createEmbedNode('https://www.youtube.com/watch?v=M7lc1UVf-VE'));
   root.append($createParagraphNode());
 }

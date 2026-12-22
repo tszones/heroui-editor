@@ -1,16 +1,15 @@
 
 <Preview example="seeded-editor" />
 
-Blocks are Lexical nodes with entries in the theme map. Text blocks can be created with
-Markdown triggers, the toolbar’s block selector, or the slash menu. Dividers have their
-own toolbar action. Programmatic creation runs inside a Lexical editor update.
+Writers add a block by typing Markdown, from the slash menu, or with the block selector in
+the toolbar. In code, create blocks inside `editor.update()`.
 
-For complete editor layouts with reusable source, see the [Click to edit](/blocks/click-to-edit) and [Sheet editor](/blocks/sheet-editor) templates. Open [Examples](/examples) for the full gallery of live demos with copyable source.
+[Click to edit](/blocks/click-to-edit) and [Sheet editor](/blocks/sheet-editor) are complete
+layouts to copy. Every demo is listed under [Examples](/examples).
 
 ## Block examples
 
-Each preview is editable and uses the editor’s HeroUI theme. The line under a preview
-is the node factory or helper. Call node factories inside a Lexical editor update.
+The line under each preview creates that block in code. Call it inside `editor.update()`.
 
 <BlockGallery />
 
@@ -106,20 +105,31 @@ Both actions support undo. The editor does not collect votes across users.
 Type `/table` on a new line for a three-by-three table with a header row. To choose a
 size, use **Insert table** next to the block selector. Start with 1–100 rows and 1–20 columns.
 `variants.table` can be `striped`, `minimal` or `card`; `default` keeps this grid.
-Row and column controls stay available.
 
 <Preview example="tables" />
 
-Click a cell to turn the table button into **Table actions**. Insert rows above or below,
-add columns on either side, toggle the current row’s header styling, or delete rows,
-columns or the table. Hover or focus a cell for compact controls at the table edge: the
-row buttons insert a row below or delete the current row, and the column buttons insert
-a column to the right or delete the current column. Deleting a column opens an
-AlertDialog for confirmation before the change is applied, and the delete-column control
-is disabled when only one column remains. Set `tableHoverActions={false}` to hide these
-edge controls while keeping Table actions available; they are also hidden in read-only
-views. Tab and Shift + Tab move between cells. Wide tables scroll inside
-the document, preserving a readable minimum cell width rather than squeezing words into narrow columns. Long URLs wrap inside their cell. These editable tables are separate from the static reference tables in this guide. Column resizing and merged cells are not exposed by the editor UI; the editor does not create nested tables.
+Point at a table, or put the caret in it, to get a handle for the row and one for the column.
+
+- **Click a handle** to select the whole row or column and open its menu: insert, duplicate,
+  move, align, fill, clear or delete.
+- **Drag a handle** to move the row or column. Rows held together by a merged cell move together.
+- **Click a dot** at the edge of the table to insert a row or column there.
+- **Drag a column edge** to change the width. Double-click it to fit the text.
+- **Drag across cells**, or press Shift with an arrow key, to select them. Right-click for
+  **Merge cells**, **Split cell**, alignment and background.
+
+The same actions are in **Table actions** in the toolbar, and `Ctrl+/` (`Cmd+/` on a Mac) opens
+them from the keyboard. Every action is one undo step. On a phone, tap a cell to get the
+handles. The menu opens from the bottom, and a selected column has a grip for its width.
+
+A new table fills the page. **Table → Full width** switches to a table that ends with its
+columns. Wide tables scroll inside the document.
+
+Set `tableHoverActions={false}` to hide the handles, dots and column edges. The menus stay.
+Read-only documents show none of them.
+
+JSON and HTML keep merged cells, widths and alignment. [Markdown](/docs/markdown#tables-and-images)
+has no place for them. To build your own controls, see [Table commands](/docs/commands#tables-and-images).
 
 ## Block styles
 
@@ -225,8 +235,8 @@ toggled.
 
 Drag the handle. A line shows where the block will land:
 
-- Between two blocks, also in columns, quotes, collapsible sections and lists. In a list,
-  move sideways to choose the level.
+- Between two blocks, also in columns, quotes, callouts, collapsible sections and lists. In
+  a list, move sideways to choose the level.
 - On the left or right side of a block, to put the two next to each other in columns. At
   the edge of existing columns this adds one, up to five.
 - On a closed section, to put the block inside. The section opens.
@@ -248,7 +258,8 @@ over several. The keyboard then works on whole blocks:
 - Shift with the arrow keys, or Shift and a click, selects more. Command A (Control A)
   selects all.
 - Delete, copy, cut, duplicate and move apply to everything that is selected. Pasted
-  content goes below. Tab and Shift + Tab nest list items.
+  content goes below. With the caret in text, copied blocks go below that block. Tab and
+  Shift + Tab nest list items.
 - Command / (Control /) opens the same menu for all of them, to convert or color them
   together.
 - Enter goes back to the text. Escape once more leaves the editor.

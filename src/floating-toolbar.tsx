@@ -7,6 +7,7 @@ import { EditorColorMenu } from './color-menu.tsx';
 import { useEditorVariants } from './editor-variants.tsx';
 import { EditorOverlayScope } from './overlay-scope.tsx';
 import { SelectionToolbar } from './selection-toolbar.tsx';
+import { SelectionCellsTools } from './selection-toolbar-cells.tsx';
 import { useSelectionToolbar } from './selection-toolbar-context.tsx';
 import {
   SelectionCommentButton,
@@ -56,7 +57,8 @@ function Controls({ start }: { start?: ReactNode }) {
           {compact ? null : <EditorAlignmentMenu />}
         </>
       ) : null}
-      {can.link && !compact ? <ToolbarDivider /> : null}
+      {can.cells || (can.link && !compact) ? <ToolbarDivider /> : null}
+      <SelectionCellsTools />
       <SelectionLinkButton />
       <SelectionCommentButton />
       <SelectionMoreMenu formats={compact ? compactMenu : undefined} />

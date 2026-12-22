@@ -1,6 +1,6 @@
 在下面粘贴一份文档，或打开一个 `.json` 文件。转换在当前浏览器标签页里完成，不会上传任何内容。
 
-<MigrateTool />
+<MigrateTool from="quill" />
 
 ## 转换一份文档 \{#convert-a-document}
 
@@ -103,7 +103,7 @@ const { state, notes } = fromQuill(delta, {
 | 公式、分隔线 | 保留 |
 | 图片 | 保留，但不带宽高和链接 |
 | YouTube 视频 | 保留为播放器，其他视频变成链接 |
-| Quill 2、`quill-better-table` 和 `quill-table-better` 的表格 | 保留，包括合并单元格和底色，但不带列宽和边框 |
+| Quill 2、`quill-better-table` 和 `quill-table-better` 的表格 | 保留，包括合并单元格、底色和列宽，但不带边框 |
 | 提及 | 变成文字 |
 | 其他自定义嵌入和格式 | 列在 `notes` 里 |
 

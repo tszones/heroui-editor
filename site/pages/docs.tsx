@@ -13,16 +13,22 @@ const DocsContent = lazy(() =>
   }))
 );
 
+type SearchTitle = { title: string; description: string };
+
 export function DocsPage({ slug }: { slug?: string }) {
   const { locale, t } = useI18n();
   const page = getDocPage(slug, locale);
   if (!page) return <NotFoundPage />;
 
+  // A guide without its own search title uses the one in the catalog.
+  const searchTitles: Partial<Record<string, SearchTitle>> =
+    t.searchTitles.docs;
+  const search = searchTitles[page.slug] ?? page;
   return (
     <DocsShell key={`${locale}:${page.slug}`} page={page}>
       <Seo
-        title={`${page.title} | HeroUI Editor`}
-        description={page.description}
+        title={`${search.title} | HeroUI Editor`}
+        description={search.description}
         type="article"
       />
       <DocsBodyBoundary key={`${locale}:${page.slug}`} copy={t.docsLoading}>

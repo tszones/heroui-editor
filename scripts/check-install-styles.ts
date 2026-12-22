@@ -21,9 +21,11 @@ function componentName(source: string, id: StyleId) {
 
 function editorLine(id: StyleId, name: string) {
   const panel = isPanelStyle(id);
-  if (panel && !id.startsWith('find-'))
+  if (panel && !/^(find|color)-/.test(id))
     return `<Editor comments ariaLabel="${id}"><${name} /></Editor>`;
-  const slot = panel ? `findPanel={<${name} />}` : slotProps(id, name);
+  const slot = id.startsWith('find-')
+    ? `findPanel={<${name} />}`
+    : slotProps(id, name);
   return `<Editor ariaLabel="${id}" ${slot} />`;
 }
 

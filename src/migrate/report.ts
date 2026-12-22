@@ -5,6 +5,7 @@ export type MigrationFeature =
   | 'embed'
   | 'font'
   | 'font-size'
+  | 'frame'
   | 'image'
   | 'link'
   | 'media-layout'
@@ -27,15 +28,19 @@ export interface MigrationNote {
 }
 
 const messages = {
+  'block-format changed':
+    'This block cannot be inside a list item or a quote. It now follows it.',
   'block-format removed':
     'The editor has no matching block format. The text was kept.',
   'color changed':
-    'This was the old default color. The text now follows the theme.',
+    'The color is now one from the theme, or moved from the block to its text.',
   'color removed': 'This is not a color the editor can use.',
   'embed changed': 'This custom embed is now plain text or a link.',
   'embed removed': 'The editor has no block for this embed.',
   'font removed': 'This is not a font name the editor can use.',
   'font-size removed': 'This is not a font size the editor can use.',
+  'frame changed':
+    'The callout, columns or section was kept. Its own icon, label or widths were not.',
   'image removed':
     'The address is not http(s), an absolute path or an embedded PNG, GIF, JPEG, WebP or AVIF file.',
   'link changed': 'The address had no https://, so it was added.',
@@ -45,7 +50,7 @@ const messages = {
   'table-layout changed':
     'A cell was wider or taller than its table. It now ends at the edge.',
   'table-layout removed':
-    'The table was kept. Its column widths and borders were not.',
+    'The table was kept. This part of its layout was not.',
   'text-format removed':
     'The editor has no matching text format. The text was kept.',
   'video changed':

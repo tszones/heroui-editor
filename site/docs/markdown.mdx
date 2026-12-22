@@ -153,9 +153,17 @@ Put images on their own lines. The following source works in the live example ab
 ![Document icon](/icon-192.png)
 ```
 
-Markdown uses the first row as the header. It cannot represent merged cells, other
-header layouts, images inside cells or column widths. Use JSON to preserve the full
-table structure.
+Markdown uses the first row as the header. These parts of a table do not fit:
+
+| In the document | In Markdown |
+| --- | --- |
+| Merged cells | The text goes in the first cell. The others are empty, so columns stay in line |
+| Column widths, table width | Left out |
+| Background, alignment | Left out |
+| A header column, or no header row | The first row is the header |
+| Images inside cells | Left out |
+
+Use JSON or HTML to keep them.
 
 ## Equations and media
 

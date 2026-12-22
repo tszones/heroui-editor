@@ -8,6 +8,8 @@ import {
 } from 'lexical';
 import { registerAndroidDelete } from './android-delete.ts';
 import { registerBlockShortcuts } from './block-shortcuts.ts';
+import { registerCaretInView } from './caret-in-view.ts';
+import { registerComposedEnter } from './composed-enter.ts';
 import { registerIosDelete } from './ios-delete.ts';
 import { registerKeyboardPaste } from './keyboard-paste.ts';
 import { registerTableFormat } from './table-format.ts';
@@ -56,6 +58,8 @@ export function registerFormatShortcuts(editor: LexicalEditor): () => void {
     registerTableFormat(editor),
     registerIosDelete(editor),
     registerAndroidDelete(editor),
-    registerKeyboardPaste(editor)
+    registerKeyboardPaste(editor),
+    registerComposedEnter(editor),
+    registerCaretInView(editor)
   );
 }

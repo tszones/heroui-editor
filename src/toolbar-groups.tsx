@@ -1,83 +1,20 @@
-import { ToggleButton, Tooltip } from '@heroui/react';
 import type { BaseSelection, LexicalEditor } from 'lexical';
-import {
-  Bold,
-  Code,
-  ImagePlus,
-  Italic,
-  Link2,
-  type LucideIcon,
-  Minus,
-  Search,
-  Strikethrough,
-  Underline,
-} from 'lucide-react';
+import { ImagePlus, Link2, Minus, Search } from 'lucide-react';
 import type { ReactNode, RefObject } from 'react';
-import { toggleInlineFormat } from './block-commands.ts';
 import { supportsBlock } from './block-support.ts';
-import type { InlineFormat } from './blocks.ts';
-import { useEditorMessages } from './editor-messages.tsx';
+import type { useEditorMessages } from './editor-messages.tsx';
 import { FindReplace } from './find-replace.tsx';
 import { insertHorizontalRule } from './horizontal-rule.ts';
 import { openLink } from './link-command.ts';
 import { LinkEditor } from './link-editor.tsx';
 import { captureSelection } from './link-url.ts';
 import { HistoryButtons, IconButton } from './toolbar-controls.tsx';
-import type { SelectionState } from './use-selection-state.ts';
 
-const iconClassName = 'size-4';
-
-const inlineFormats: Array<{
-  format: InlineFormat;
-  icon: LucideIcon;
-  shortcut: string;
-}> = [
-  { format: 'bold', icon: Bold, shortcut: '⌘/Ctrl B' },
-  { format: 'italic', icon: Italic, shortcut: '⌘/Ctrl I' },
-  { format: 'underline', icon: Underline, shortcut: '⌘/Ctrl U' },
-  { format: 'strikethrough', icon: Strikethrough, shortcut: '⌘/Ctrl ⇧ S' },
-  { format: 'code', icon: Code, shortcut: '⌘/Ctrl E' },
-];
-
-export function FormatButtons({
-  editor,
-  selection,
-  include,
-}: {
-  editor: LexicalEditor;
-  selection: SelectionState;
-  include?: readonly InlineFormat[];
-}) {
-  const { formats } = useEditorMessages();
-  const shown = include
-    ? inlineFormats.filter((item) => include.includes(item.format))
-    : inlineFormats;
-
-  return (
-    <>
-      {shown.map(({ format, icon: Icon, shortcut }) => (
-        <Tooltip key={format} delay={600}>
-          <ToggleButton
-            isIconOnly
-            size="sm"
-            variant="ghost"
-            aria-label={formats[format]}
-            isSelected={selection[format]}
-            className="size-8 min-w-8 rounded-md"
-            onPress={() => toggleInlineFormat(editor, format)}
-          >
-            <Icon className={iconClassName} />
-          </ToggleButton>
-          <Tooltip.Content>
-            {formats[format]} <span className="text-muted">{shortcut}</span>
-          </Tooltip.Content>
-        </Tooltip>
-      ))}
-    </>
-  );
+export function ToolbarDivider() {
+  return <span aria-hidden="true" className="h-5 w-px shrink-0 bg-separator" />;
 }
 
-function DocumentActions({
+export function DocumentActions({
   editor,
   commands,
   linkOpen,
@@ -112,10 +49,6 @@ function DocumentActions({
       ) : null}
     </>
   );
-}
-
-export function ToolbarDivider() {
-  return <span aria-hidden="true" className="h-5 w-px shrink-0 bg-separator" />;
 }
 
 export function HistoryControls({

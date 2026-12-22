@@ -7,6 +7,8 @@ import {
   EditorColorMenu,
   EditorCommandButton,
   EditorToggleButton,
+  ToolbarItem,
+  ToolbarRow,
   useBlockTypes,
   useDocumentToolbar,
   useEditorMessages,
@@ -15,9 +17,9 @@ import { Bold, ChevronUp, Italic, Link2, Underline, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 
 const formats = [
-  ['bold', Bold],
-  ['italic', Italic],
-  ['underline', Underline],
+  ['bold', Bold, 5],
+  ['italic', Italic, 5],
+  ['underline', Underline, 2],
 ] as const;
 
 /** Block types as tiles that open upwards, away from the screen edge. */
@@ -87,20 +89,31 @@ export function IslandToolbar() {
   return (
     <DocumentToolbar
       data-editor-overlay=""
-      className="mx-auto mb-4 flex w-fit max-w-[calc(100%-1.5rem)] items-center gap-0.5 overflow-x-auto rounded-full border border-separator bg-overlay p-1.5 text-overlay-foreground shadow-overlay [scrollbar-width:none] [&_button]:shrink-0 [&_button]:rounded-full"
+      className="mx-auto mb-4 w-fit max-w-[calc(100%-1.5rem)] overflow-hidden rounded-full border border-separator bg-overlay text-overlay-foreground shadow-overlay [&_button]:rounded-full"
     >
-      <BlockTiles />
-      <span className="w-1.5" />
-      {formats.map(([command, Icon]) => (
-        <EditorToggleButton key={command} command={command}>
-          <Icon aria-hidden="true" className="size-4" />
-        </EditorToggleButton>
-      ))}
-      <EditorColorMenu />
-      <LinkButton />
-      <EditorActionButton action="undo">
-        <Undo2 aria-hidden="true" className="size-4" />
-      </EditorActionButton>
+      <ToolbarRow className="gap-0.5 p-1.5">
+        <ToolbarItem name="block" priority={6} className="me-1.5">
+          <BlockTiles />
+        </ToolbarItem>
+        {formats.map(([command, Icon, priority]) => (
+          <ToolbarItem key={command} name={command} priority={priority}>
+            <EditorToggleButton command={command}>
+              <Icon aria-hidden="true" className="size-4" />
+            </EditorToggleButton>
+          </ToolbarItem>
+        ))}
+        <ToolbarItem name="color" priority={1}>
+          <EditorColorMenu />
+        </ToolbarItem>
+        <ToolbarItem name="link" priority={4}>
+          <LinkButton />
+        </ToolbarItem>
+        <ToolbarItem name="undo" priority={3}>
+          <EditorActionButton action="undo">
+            <Undo2 aria-hidden="true" className="size-4 rtl:-scale-x-100" />
+          </EditorActionButton>
+        </ToolbarItem>
+      </ToolbarRow>
     </DocumentToolbar>
   );
 }

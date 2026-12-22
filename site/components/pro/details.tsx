@@ -7,9 +7,7 @@ import Usage from './usage.mdx';
 
 const commands = [
   'npx heroui-editor-pro login',
-  'npx heroui-editor-pro install --dir heroui-editor-pro',
-  // The page and the version of the free editor it was built with.
-  'npm install ./heroui-editor-pro/vendor/*.tgz ./heroui-editor-pro/*.tgz',
+  'npx heroui-editor-pro add',
 ].join('\n');
 
 export function Install() {

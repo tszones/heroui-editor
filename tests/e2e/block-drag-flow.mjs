@@ -109,6 +109,29 @@ await check('canceling', plain, async ({ page, content }) => {
   await page.getByRole('menu').first().waitFor();
 });
 
+await check(
+  'in and out of a callout',
+  {
+    doc: 'Alpha\n<callout>\n  Note\n  More\n``` one\\ntwo\nEnd',
+    query: { styles: '' },
+  },
+  async ({ page, content }) => {
+    const before = await readJson(page);
+    const text = (name) => content.getByText(name, { exact: true });
+    await drag(page, text('Alpha'), text('Note'), { y: 0.8 });
+    const joined = '<callout>\n  Note\n  Alpha\n  More';
+    assert((await readDoc(page)).startsWith(joined), 'in');
+    await drag(page, text('Note'), text('End'), { y: 0.8 });
+    assert((await readDoc(page)).endsWith('End\nNote'), 'out again');
+    await drag(page, text('End'), text('Alpha'), { y: 0.2 });
+    await drag(page, text('More'), text('Note'), { x: 0.96 });
+    const beside = '<sideBySide>\n  |\n    Note\n  |\n    More';
+    assert((await readDoc(page)).endsWith(beside), 'beside a line');
+    for (let step = 0; step < 4; step++) await press(page, `${mod}+z`);
+    same(await readJson(page), before, 'four steps back');
+  }
+);
+
 await check('making columns', plain, async ({ page, content }) => {
   const before = await readJson(page);
   await drag(page, content.getByText('Alpha'), content.getByText('Gamma'), {

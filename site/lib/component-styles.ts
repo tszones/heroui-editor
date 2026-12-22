@@ -83,6 +83,8 @@ export interface StageDocument {
   checks?: readonly string[];
   /** Words with a link. */
   link?: { on: string; url: string };
+  /** Last line, up to where the caret waits. */
+  tail?: string;
   /** Text the find panel looks for. */
   query?: string;
   /** Several threads, for the comment panels. */
@@ -101,4 +103,8 @@ export type StageDocumentId =
   | 'phone'
   | 'wide'
   | 'link'
-  | 'guide';
+  | 'guide'
+  | 'mention'
+  | 'emoji'
+  | 'color'
+  | 'empty';

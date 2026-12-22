@@ -21,6 +21,7 @@ export const editorBlocks = [
   'divider',
   'split',
   'columns',
+  /** Columns made by dropping a block beside another. */
   'sideBySide',
   'card',
   'collapsible',

@@ -1,17 +1,13 @@
 import type { ReactNode } from 'react';
 import { cn } from './cn.ts';
 import { StaticCheckbox } from './reader-checkbox.tsx';
+import { directionOf } from './reader-direction.ts';
 import { isBlockNode, type ReaderNode } from './reader-json.ts';
 import { headingLevel } from './reader-outline.ts';
 import type { Render } from './reader-scope.ts';
-import { blockStyle, safeCssValue } from './reader-style.ts';
-import { captionOf } from './reader-styled-blocks.tsx';
+import { blockStyle } from './reader-style.ts';
+import { plainLaneClass, regionLayout } from './region-dom.ts';
 import { editorTheme } from './theme.ts';
-
-const direction = (node: ReaderNode) =>
-  node.direction === 'ltr' || node.direction === 'rtl'
-    ? node.direction
-    : undefined;
 
 /** An empty line keeps its height, and so does a line break at the end. */
 export function withLineEnd(node: ReaderNode, children: ReactNode): ReactNode {
@@ -34,7 +30,11 @@ const textBlock =
   ({ node, children }) => {
     const Tag = tag === 'p' && holdsBlocks(node) ? 'div' : tag;
     return (
-      <Tag className={className} style={blockStyle(node)} dir={direction(node)}>
+      <Tag
+        className={className}
+        style={blockStyle(node)}
+        dir={directionOf(node)}
+      >
         {withLineEnd(node, children)}
       </Tag>
     );
@@ -54,20 +54,20 @@ export const renderHeading: Render = (input) => {
       id={scope.ids.get(node)}
       className={editorTheme.heading?.[`h${level}`]}
       style={blockStyle(node)}
-      dir={direction(node)}
+      dir={directionOf(node)}
     >
       {withLineEnd(node, children)}
     </Tag>
   );
 };
 
-const positive = (value: unknown, fallback: number) =>
+export const positive = (value: unknown, fallback: number) =>
   typeof value === 'number' && Number.isInteger(value) ? value : fallback;
 
 export const renderList: Render = ({ node, children }) => {
   const numbered = node.listType === 'number' || node.tag === 'ol';
   const start = positive(node.start, 1);
-  const props = { style: blockStyle(node), dir: direction(node) };
+  const props = { style: blockStyle(node), dir: directionOf(node) };
   if (!numbered)
     return (
       <ul className={editorTheme.list?.ul} {...props}>
@@ -118,7 +118,7 @@ export const renderListItem: Render = ({ node, parent, index, children }) => {
       )}
       value={itemValue(node, parent, index)}
       style={blockStyle(node, false)}
-      dir={direction(node)}
+      dir={directionOf(node)}
       data-editor-checklist-overlay={task === undefined ? undefined : 'true'}
     >
       {task === undefined ? null : (
@@ -134,20 +134,23 @@ export const renderListItem: Render = ({ node, parent, index, children }) => {
 export const renderRule: Render = () => <hr className={editorTheme.hr} />;
 
 export const renderRegions: Render = ({ node, children }) => {
-  const layout =
-    node.layout === 'columns' ||
-    node.layout === 'card' ||
-    node.layout === 'collapsible'
-      ? node.layout
-      : 'split';
+  const layout = regionLayout(node.layout);
   const className = editorTheme[layout];
   if (layout === 'collapsible')
     return (
-      <details className={className} open={node.open !== false}>
+      <details
+        className={className}
+        open={node.open !== false}
+        dir={directionOf(node)}
+      >
         {children}
       </details>
     );
-  return <div className={className}>{children}</div>;
+  return (
+    <div className={className} dir={directionOf(node)}>
+      {children}
+    </div>
+  );
 };
 
 export const renderLane: Render = ({ node, parent, index, children }) => {
@@ -157,76 +160,11 @@ export const renderLane: Render = ({ node, parent, index, children }) => {
   return (
     <Tag
       className={cn(
-        editorTheme.splitLane,
+        layout === 'sideBySide' ? plainLaneClass : editorTheme.splitLane,
         title && 'font-semibold',
         Tag === 'summary' && 'cursor-pointer [&>p:first-child]:inline'
       )}
-      dir={direction(node)}
-    >
-      {children}
-    </Tag>
-  );
-};
-
-const span = (value: unknown) =>
-  Math.min(Math.max(positive(value, 1), 1), 1000);
-const pixels = (value: unknown) =>
-  typeof value === 'number' && value > 0 && value < 10000 ? value : undefined;
-
-export const renderTable: Render = ({ node, children, scope }) => {
-  const widths = Array.isArray(node.colWidths) ? node.colWidths : [];
-  const caption = captionOf(node);
-  return (
-    <section
-      className={editorTheme.tableScrollableWrapper}
-      aria-label={scope.messages.table.label}
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users scroll wide tables from here.
-      tabIndex={0}
-      data-scroll-shadow-mode="auto"
-    >
-      <table className={editorTheme.table}>
-        {caption ? <caption>{caption}</caption> : null}
-        {widths.length ? (
-          <colgroup>
-            {widths.map((width, index) => (
-              <col key={index} style={{ width: pixels(width) }} />
-            ))}
-          </colgroup>
-        ) : null}
-        <tbody>{children}</tbody>
-      </table>
-    </section>
-  );
-};
-
-export const renderTableRow: Render = ({ node, children }) => (
-  <tr dir={direction(node) ?? 'auto'} style={{ height: pixels(node.height) }}>
-    {children}
-  </tr>
-);
-
-const verticalAligns = new Set(['top', 'middle', 'bottom']);
-
-export const renderTableCell: Render = ({ node, children }) => {
-  const header = positive(node.headerState, 0);
-  const Tag = header ? 'th' : 'td';
-  const align = node.verticalAlign as 'top' | 'middle' | 'bottom';
-  return (
-    <Tag
-      className={cn(
-        editorTheme.tableCell,
-        header > 0 && editorTheme.tableCellHeader
-      )}
-      scope={header ? (header & 1 ? 'col' : 'row') : undefined}
-      colSpan={span(node.colSpan) > 1 ? span(node.colSpan) : undefined}
-      rowSpan={span(node.rowSpan) > 1 ? span(node.rowSpan) : undefined}
-      dir={direction(node) ?? 'auto'}
-      style={{
-        ...blockStyle(node),
-        width: pixels(node.width),
-        backgroundColor: safeCssValue(node.backgroundColor),
-        verticalAlign: verticalAligns.has(align) ? align : undefined,
-      }}
+      dir={directionOf(node)}
     >
       {children}
     </Tag>

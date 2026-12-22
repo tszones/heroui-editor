@@ -4,13 +4,14 @@ import {
   type BlockMenuEntry,
   isActionMenu,
 } from './block-menu-model.ts';
+import { searchText } from './search-text.ts';
 
 /** Every action that matches all words of the query, by group. */
 export function searchBlockMenu(
   menu: BlockMenuEntry[][],
   query: string
 ): BlockActionSection[] {
-  const words = query.trim().toLowerCase().split(/\s+/);
+  const words = searchText(query.trim()).split(/\s+/);
   const matches = ({ terms }: BlockAction) =>
     words.every((word) => terms.includes(word));
   const entries = menu.flat();

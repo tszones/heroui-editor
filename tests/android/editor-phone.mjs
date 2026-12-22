@@ -39,13 +39,29 @@ export class EditorPhone {
   async keyboardUp() {
     if (!(await this.keyboardIs(true)))
       throw new Error('the keyboard did not open');
-    // The page scrolls to the caret after the keyboard has moved in.
-    await wait(900);
+    await this.still();
+    const page = await this.page(
+      () => visualViewport.height * visualViewport.scale * devicePixelRatio
+    );
+    this.keyboard.measure(this.phone.top + page);
+  }
+
+  /** The page slides for a while after the keyboard or a menu opened. */
+  async still() {
+    const place = () =>
+      [scrollY, visualViewport.offsetTop, visualViewport.height].join();
+    let last = '';
+    for (let quiet = 0; quiet < 4; ) {
+      const now = await this.page(place);
+      quiet = now === last ? quiet + 1 : 0;
+      last = now;
+      await wait(200);
+    }
   }
 
   /** Waits until the system and the page agree about the keyboard. */
   async keyboardIs(open) {
-    for (let left = 40; left > 0; left -= 1) {
+    for (let left = 100; left > 0; left -= 1) {
       const covered = await this.page(() => {
         const { height, scale } = visualViewport;
         return screen.height - height * scale > screen.height / 3;
@@ -58,7 +74,17 @@ export class EditorPhone {
   }
 
   async tapElement(selector) {
-    const { x, y } = await this.middle(selector);
+    let { x, y } = await this.middle(selector);
+    // Under the keyboard on a small phone: bring it up first, as one would.
+    if (y > (await this.view()).bottom) {
+      await this.page(
+        (selector) =>
+          document.querySelector(selector).scrollIntoView({ block: 'start' }),
+        selector
+      );
+      await wait(400);
+      ({ x, y } = await this.middle(selector));
+    }
     await this.phone.tapPage(x, y);
     await wait(350);
   }
@@ -76,7 +102,10 @@ export class EditorPhone {
     await this.keyboardUp();
   }
 
-  /** Screen point just before `offset` in the first occurrence of `text`. */
+  /**
+   * Screen point just before `offset` in the first occurrence of `text`. A line
+   * below the screen is scrolled up to its lower edge first.
+   */
   async point(text, offset = 0) {
     const point = await this.page(
       (root, text, offset) => {
@@ -92,6 +121,10 @@ export class EditorPhone {
           const range = document.createRange();
           range.setStart(node, last ? at + offset - 1 : at + offset);
           range.setEnd(node, last ? at + offset : at + offset + 1);
+          const { offsetTop, height } = visualViewport;
+          const over =
+            range.getBoundingClientRect().bottom + 4 - offsetTop - height;
+          if (over > 0) scrollBy({ top: over, behavior: 'instant' });
           const box = range.getBoundingClientRect();
           return [
             last ? box.right - 1 : box.left + 1,
@@ -117,30 +150,40 @@ export class EditorPhone {
   async doubleTap(text, offset = 1) {
     const { x, y } = await this.point(text, offset);
     await this.phone.sh(`input tap ${x} ${y}; input tap ${x} ${y}`);
-    await wait(1200);
+    await wait(700);
+    await this.still();
   }
 
   async longPress(text, offset = 1) {
     const { x, y } = await this.point(text, offset);
     await this.phone.longPress(x, y, 800);
-    await wait(1200);
+    await wait(700);
+    await this.still();
   }
 
-  /** Switches the keyboard until it types English. */
-  async english() {
+  /** Switches the keyboard until it types this language: does it know it? */
+  async speak(language) {
     const plain = () => document.querySelector('#plain').value;
     for (let left = 4; left > 0; left -= 1) {
       await this.open();
       await this.tapElement('#plain');
       await this.keyboardUp();
-      // A pinyin keyboard makes this a Chinese word.
+      // English on one keyboard, a Chinese word on the other.
       await this.type('we ');
       await wait(400);
-      if ((await this.page(plain)).trim().toLowerCase() === 'we') return;
+      const chinese = /\p{Script=Han}/u.test(await this.page(plain));
+      if (chinese === (language === 'chinese')) return true;
       await this.key('language');
       await wait(900);
     }
-    throw new Error('the keyboard has no English layout');
+    return false;
+  }
+
+  /** Taps a toolbar button until there is nothing left for it to do. */
+  async pressUntilDone(name) {
+    const button = `[data-editor-toolbar] button[aria-label="${name}"]:not(:disabled)`;
+    for (let left = 5; left > 0 && (await this.box(button)); left -= 1)
+      await this.tapElement(button);
   }
 
   async type(text, options) {
@@ -175,7 +218,11 @@ export class EditorPhone {
     return this.page(
       (root) =>
         [...document.querySelector(root).children].map((block) =>
-          block.innerText.replace(/\n+$/, '').replaceAll('\u00a0', ' ')
+          block.innerText
+            .replace(/\n+$/, '')
+            .replaceAll('\u00a0', ' ')
+            // Lexical keeps one behind a word that is being composed.
+            .replaceAll('\u200b', '')
         ),
       root
     );

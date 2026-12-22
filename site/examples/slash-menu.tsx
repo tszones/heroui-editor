@@ -1,4 +1,15 @@
+import { $createHeadingNode } from '@lexical/rich-text';
 import { Editor } from 'heroui-editor';
+import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
+
+function $seed() {
+  $getRoot()
+    .clear()
+    .append(
+      $createHeadingNode('h2').append($createTextNode('Agenda for Thursday')),
+      $createParagraphNode()
+    );
+}
 
 export default function SlashMenuExample() {
   return (
@@ -6,7 +17,7 @@ export default function SlashMenuExample() {
       toolbar={false}
       floatingToolbar={false}
       className="h-64"
-      placeholder=""
+      seed={$seed}
     />
   );
 }

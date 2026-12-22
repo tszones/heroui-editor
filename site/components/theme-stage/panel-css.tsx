@@ -27,7 +27,7 @@ export function CssPanel() {
       <TextField className="panel-field" value={css} isReadOnly>
         <div className="panel-head">
           <Label>{t.exportLabel}</Label>
-          <CopyButton value={css} label={actions.copy} />
+          <CopyButton value={css} label={actions.copy} action="copy-code" />
           <Button size="sm" variant="ghost" onPress={() => download(css)}>
             <Download aria-hidden="true" />
             {t.download}

@@ -52,7 +52,10 @@ export function OutlineLines() {
         ))}
       </button>
       {isOpen ? (
-        <ul className="absolute end-0 max-h-full w-64 max-w-[70vw] overflow-y-auto rounded-2xl border border-separator bg-overlay p-1.5 text-overlay-foreground shadow-overlay [scrollbar-width:thin]">
+        <ul
+          data-editor-overlay=""
+          className="absolute end-0 max-h-full w-64 max-w-[70vw] overflow-y-auto rounded-2xl border border-separator bg-overlay p-1.5 text-overlay-foreground shadow-overlay [scrollbar-width:thin]"
+        >
           {entries.map(({ key, level, text }) => (
             <li key={key}>
               <button

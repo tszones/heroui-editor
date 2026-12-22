@@ -1,3 +1,4 @@
+import { exampleCatalog } from '../../site/lib/example-catalog.ts';
 import { assert, trackErrors } from './support.mjs';
 
 const DOC_SLUGS = [
@@ -104,9 +105,11 @@ async function checkSeo(page, expected) {
     meta.alternateDefault.includes(expected.enPath),
     `${expected.path} x-default`
   );
+  // The home page lists the site next to its source code.
+  const { inLanguage } = meta.jsonLd['@graph']?.[0] ?? meta.jsonLd;
   assert(
-    meta.jsonLd.inLanguage === expected.lang,
-    `${expected.path} JSON-LD inLanguage: ${meta.jsonLd.inLanguage}`
+    inLanguage === expected.lang,
+    `${expected.path} JSON-LD inLanguage: ${inLanguage}`
   );
   assert(
     meta.overflow <= 1,
@@ -126,13 +129,10 @@ async function verifyLanding(page, baseUrl, item) {
   });
   const text = await page.locator('main').innerText();
   if (item.locale === 'zh-CN') {
-    assert(
-      text.includes('快速开始') && text.includes('React 块编辑器'),
-      'zh landing copy'
-    );
-    assert(!text.includes('Read the quick start'), 'zh landing has no English');
+    assert(text.includes('阅读安装指南'), 'zh landing copy');
+    assert(!text.includes('install guide'), 'zh landing has no English');
   } else {
-    assert(text.includes('Read the quick start'), 'en landing copy');
+    assert(text.includes('Read the install guide'), 'en landing copy');
   }
   assert(meta.jsonLd['@type'] === 'WebSite', 'landing JSON-LD is WebSite');
 }
@@ -168,12 +168,19 @@ async function verifyDocsPages(page, baseUrl, item) {
 }
 
 async function verifyExamples(page, baseUrl, item) {
-  const path = `${item.prefix}/examples/basic-editor`;
-  await page.goto(`${baseUrl}${item.prefix}/examples`, {
-    waitUntil: 'domcontentloaded',
-  });
-  await page.waitForURL((url) => url.pathname === path);
+  const index = `${item.prefix}/examples`;
+  const path = `${index}/basic-editor`;
+  await page.goto(`${baseUrl}${index}`, { waitUntil: 'domcontentloaded' });
   await waitForHeading(page, '.docs-article > section h1');
+  await checkSeo(page, { lang: item.lang, path: index, enPath: '/examples' });
+  const cards = page.locator('.docs-article a[href*="/examples/"]');
+  assert(
+    (await cards.count()) === exampleCatalog.length,
+    `${index} lists every example`
+  );
+  await cards.and(page.locator(`[href="${path}"]`)).click();
+  await page.waitForURL((url) => url.pathname === path);
+  await page.locator('.docs-example-card').waitFor();
   await checkSeo(page, {
     lang: item.lang,
     path,
@@ -193,7 +200,7 @@ async function verifyExamples(page, baseUrl, item) {
   assert(
     (await sidebar
       .locator('nav[data-section="examples"] a[href*="/examples/"]')
-      .count()) === 34,
+      .count()) === exampleCatalog.length,
     `${path} examples sidebar lists every example`
   );
   assert(
@@ -290,8 +297,6 @@ async function verifyNotFound(page, baseUrl, item) {
 async function verifyAliases(page, baseUrl) {
   for (const [route, expected] of [
     ['/zh-CN/docs', '/zh-CN/docs/introduction'],
-    ['/examples', '/examples/basic-editor'],
-    ['/zh-CN/examples', '/zh-CN/examples/basic-editor'],
   ]) {
     await page.goto(baseUrl + route, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(300);

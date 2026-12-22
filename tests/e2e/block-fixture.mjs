@@ -1,6 +1,7 @@
 import { Editor } from 'heroui-editor';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+import { allBlockStyles } from '../../site/components/styles/block-style-set.ts';
 import { editorMessagesFor } from '../../site/i18n/editor-messages.ts';
 import { $selectedBlocks } from '../../src/block-selection.ts';
 import { exportHtml, importHtml } from '../../src/document-io.ts';
@@ -72,6 +73,7 @@ const editor = (index) =>
     key: index,
     ariaLabel: `Fixture ${index + 1}`,
     blockHandle: !query.has('nohandle'),
+    blockStyles: query.has('styles') ? allBlockStyles : undefined,
     blockSelection: query.has('noselection') ? false : undefined,
     contextMenu: true,
     locale: locale === 'en' ? undefined : locale,

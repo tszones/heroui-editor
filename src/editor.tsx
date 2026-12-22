@@ -1,4 +1,3 @@
-import { I18nProvider, useLocale } from '@heroui/react';
 import { HistoryExtension } from '@lexical/history';
 import { CheckListExtension, ListExtension } from '@lexical/list';
 import { registerMarkdownShortcuts } from '@lexical/markdown';
@@ -24,11 +23,9 @@ import { CommentMarkNode } from './comment-node.tsx';
 import { type EditorProps, hostSuppliesNode } from './editor-config.ts';
 import { EditorFrame } from './editor-frame.tsx';
 import { useEditorLabelContext } from './editor-label.tsx';
+import { EditorLanguageScope } from './editor-language-scope.tsx';
 import { useEditorLifecycle } from './editor-lifecycle.ts';
-import {
-  EditorMessagesProvider,
-  useEditorMessages,
-} from './editor-messages.tsx';
+import { useEditorMessages } from './editor-messages.tsx';
 import { EditorPlaceholder } from './editor-placeholder.tsx';
 import { EmbedNode } from './embed-node.tsx';
 import { EquationNode } from './equation-node.tsx';
@@ -56,6 +53,7 @@ import {
   SuggestionMarkNode,
 } from './suggestion-nodes.tsx';
 import { registerTabIndentation } from './tab-indentation.ts';
+import { registerTableArrows } from './table-arrows.ts';
 import { editorTheme } from './theme.ts';
 
 export type { EditorProps } from './editor-config.ts';
@@ -92,6 +90,7 @@ export const baseEditorExtension = defineExtension({
       registerFindShortcut(editor),
       registerCheckListShortcut(editor),
       registerTabIndentation(editor),
+      registerTableArrows(editor),
       registerHorizontalRule(editor),
       registerImageSelection(editor),
       registerMarkdownPaste(editor, rules),
@@ -132,7 +131,6 @@ export function Editor({
   equations = !hostSuppliesNode(nodes, 'formula'),
   ...props
 }: EditorProps) {
-  const app = { ...useLocale(), messages: useEditorMessages() };
   const insertOptions = useMemo(
     () => ({
       embeds: extendedNodes && embeds,
@@ -165,14 +163,10 @@ export function Editor({
       </BuiltInImageContext.Provider>
     </BlockStylesContext>
   );
-  // Always in place: a wrapper that comes and goes would create the editor
-  // again, and what was written would be gone.
   return (
-    <I18nProvider locale={locale ?? app.locale}>
-      <EditorMessagesProvider messages={messages ?? app.messages}>
-        {inner}
-      </EditorMessagesProvider>
-    </I18nProvider>
+    <EditorLanguageScope locale={locale} messages={messages}>
+      {inner}
+    </EditorLanguageScope>
   );
 }
 

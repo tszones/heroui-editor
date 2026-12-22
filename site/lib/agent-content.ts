@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { locales, localizePath } from '../i18n/config.ts';
+import { localizePath } from '../i18n/config.ts';
 import {
   localizedDocCatalog,
   localizedExamples,
@@ -17,13 +17,9 @@ import { mcpServerCard } from './agent-mcp.ts';
 import { playgroundMarkdown } from './agent-playground.ts';
 import { mcpResourcesPath, publicAgentResources } from './agent-tools.ts';
 import {
-  appOnlyRoutes,
-  browserRoutes,
-  exampleDetailRoutes,
-  htmlOnlyRoutes,
   pageMarkdown,
   pageRoutes,
-  retiredRoutes,
+  redirectRules,
   staticHeaders,
 } from './markdown-routes.ts';
 import { publicExampleIds, publicExamplePath } from './public-examples.ts';
@@ -33,6 +29,7 @@ import {
   registryItems,
   registryPath,
 } from './registry-catalog.ts';
+import { PUBLIC_SITE_ORIGIN } from './site-origin.ts';
 import { sitemap } from './site-sitemap.ts';
 import { skillInstaller } from './skill-installer.ts';
 
@@ -123,6 +120,7 @@ function addIndex(files: Map<string, string>, origin: string) {
     `- [${copy.resourceRegistry}](${origin}/r/registry.json)`,
     `- [${copy.resourceExamples}](${origin}/examples.md)`,
     `- [${copy.resourcePlayground}](${origin}/playground.md)`,
+    `- [${copy.resourceThemes}](${origin}/themes)`,
     `- [${messages.en.header.nav.components}](${origin}/components.md)`,
     `- [${copy.resourcePricing}](${origin}/pricing.md)`,
     '',
@@ -144,32 +142,7 @@ function addIndex(files: Map<string, string>, origin: string) {
   ];
   files.set('/llms.txt', links.join('\n') + '\n');
   files.set('/index.md', files.get('/llms.txt') ?? '');
-  const appOnlyLocalizedRoutes = locales.flatMap((locale) =>
-    [...appOnlyRoutes, ...htmlOnlyRoutes].map((route) =>
-      localizePath(locale, route)
-    )
-  );
-  const exampleLocalizedRoutes = locales.flatMap((locale) =>
-    exampleDetailRoutes.map((route) => localizePath(locale, route))
-  );
-  files.set(
-    '/_redirects',
-    [
-      ...browserRoutes.slice(1),
-      ...appOnlyLocalizedRoutes,
-      ...exampleLocalizedRoutes,
-    ]
-      .flatMap((route) => [route + ' / 200', route + '/ ' + route + ' 301'])
-      .concat(
-        locales.flatMap((locale) =>
-          retiredRoutes.map(
-            (route) =>
-              `${localizePath(locale, route)}.md ${localizePath(locale, '/examples.md')} 301`
-          )
-        )
-      )
-      .join('\n') + '\n'
-  );
+  files.set('/_redirects', redirectRules());
   files.set('/sitemap.xml', sitemap(origin));
   files.set(
     '/robots.txt',
@@ -217,8 +190,6 @@ export function agentFiles(origin: string) {
   );
   return files;
 }
-
-const PUBLIC_SITE_ORIGIN = 'https://heroui-editor.tszones.com';
 
 export function siteOrigin() {
   try {

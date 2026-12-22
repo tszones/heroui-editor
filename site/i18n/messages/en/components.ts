@@ -5,10 +5,11 @@ import {
   blockStyleNames,
 } from './component-blocks.ts';
 import { componentDocuments } from './component-documents.ts';
+import { componentItems } from './component-items.ts';
 import { componentPanels } from './component-panels.ts';
 
 export const componentStyles = {
-  metaTitle: 'Components | HeroUI Editor',
+  metaTitle: 'Editor toolbars and slash menus for React | HeroUI Editor',
   metaDescription:
     'Toolbars, menus, panels, tables, code blocks, callouts and more for HeroUI Editor. Try each style in a live editor, then copy its source into your project.',
   title: 'Components.',
@@ -105,7 +106,8 @@ export const componentStyles = {
       'Kinds on the left. The left and right arrows change between them.',
     'slash-menu-palette':
       'A wide palette in the middle of the screen that shows the search.',
-    'toolbar-full': 'Every action on one row that scrolls when it is narrow.',
+    'toolbar-full':
+      'Every action on one row, with a menu for what does not fit.',
     'toolbar-compact':
       'Four small buttons in the corner and one menu for the rest.',
     'toolbar-document':
@@ -117,5 +119,6 @@ export const componentStyles = {
       'Three pages of 44 px controls for phones that swipe sideways.',
   } satisfies Record<StyleId, string>,
   ...componentDocuments,
+  items: componentItems,
   blockSamples,
 };

@@ -1,0 +1,22 @@
+/** Copy of images and their dialog. */
+export const image = {
+  editTitle: 'Edit image',
+  insertTitle: 'Insert image',
+  urlLabel: 'Image URL',
+  urlPlaceholder: 'https://…',
+  altLabel: 'Alt text',
+  altPlaceholder: 'Describe the image',
+  embedded: 'Embedded image',
+  change: 'Change',
+  chooseFile: 'Or choose a file',
+  uploadFailed: 'Upload failed. Try again or use an image URL.',
+  invalidUrl: 'Use an HTTP or HTTPS image URL or a path starting with /.',
+  cancel: 'Cancel',
+  save: 'Save',
+  insert: 'Insert',
+  uploading: 'Uploading…',
+  edit: 'Edit image',
+  remove: 'Remove image',
+  couldNotLoad: 'Image could not be loaded',
+  altCouldNotLoad: '{alt} — image could not be loaded',
+};

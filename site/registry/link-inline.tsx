@@ -22,7 +22,7 @@ function LinkActions({ link }: { link: LinkPanelState }) {
         className={round}
         onPress={link.visit}
       >
-        <ExternalLink aria-hidden="true" className="size-4" />
+        <ExternalLink aria-hidden="true" className="size-4 rtl:-scale-x-100" />
       </Button>
       {link.canEdit ? (
         <Button

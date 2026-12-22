@@ -44,7 +44,7 @@ export function PlaygroundReviewPanels({
     <div className="playground-review-grid">
       {effective.comments ? (
         editor ? (
-          <CommentsPanel editor={editor} author="You" />
+          <CommentsPanel editor={editor} />
         ) : (
           <div className="flex min-h-12 items-center">
             <LoadingIcon size="sm" label={t.playground.loading} />

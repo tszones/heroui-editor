@@ -6,23 +6,27 @@ import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { useRef } from 'react';
 import { formatMessage, useMessages } from '../../i18n/provider.tsx';
 import type { PreviewOptions } from '../../lib/example-options.ts';
+import { EditorLanguageMenu } from '../editor-language.tsx';
 
 export function ExampleActions({
   id,
   label,
   open,
+  ownLanguage,
   onToggle,
   onReset,
 }: {
   id?: string;
   label: string;
   open: boolean;
+  ownLanguage: boolean;
   onToggle: () => void;
   onReset: () => void;
 }) {
   const t = useMessages();
   return (
     <div className="docs-example-actions">
+      {ownLanguage ? null : <EditorLanguageMenu />}
       <Button
         isIconOnly
         size="sm"

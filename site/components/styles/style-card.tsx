@@ -9,6 +9,9 @@ import type {
 } from '../../lib/component-styles.ts';
 import { mountNearby } from '../../lib/mount-queue.ts';
 import { isPanelStyle } from '../../lib/panel-styles.ts';
+import { installCommand } from '../../lib/registry-catalog.ts';
+import { PUBLIC_SITE_ORIGIN } from '../../lib/site-origin.ts';
+import { WithoutScript } from '../without-script.tsx';
 import { BlockStage } from './block-stage.tsx';
 import { StyleActions } from './style-actions.tsx';
 import { StageFrame, StyleStage } from './style-stage.tsx';
@@ -38,13 +41,21 @@ const documents: Partial<Record<ControlStyleId, StageDocumentId>> = {
   'toolbar-swipe': 'phone',
 };
 
+const own: readonly StageDocumentId[] = [
+  'link',
+  'mention',
+  'emoji',
+  'color',
+  'empty',
+];
+
 const panelDocument = (id: string): StageDocumentId =>
-  id.startsWith('link') ? 'link' : 'guide';
+  own.find((name) => id.startsWith(name)) ?? 'guide';
 
 function useDocument(id: ControlStyleId, index: number): StageDocument {
   const { componentStyles: t } = useMessages();
-  const own = isPanelStyle(id) ? panelDocument(id) : documents[id];
-  if (own) return t.documents[own];
+  const chosen = isPanelStyle(id) ? panelDocument(id) : documents[id];
+  if (chosen) return t.documents[chosen];
   const sample = t.samples[index % t.samples.length];
   // Toolbars and their menus open over the words, so a heading is in the way.
   return id.startsWith('selection-toolbar') || id.startsWith('block-menu')
@@ -64,6 +75,19 @@ function Stage({ id, index }: { id: StyleId; index: number }) {
   );
 }
 
+function ControlText({ id, index }: { id: ControlStyleId; index: number }) {
+  return <StageFrame document={useDocument(id, index)} />;
+}
+
+/** The sample's words, until its editor is near the screen. */
+function WaitingStage({ id, index }: { id: StyleId; index: number }) {
+  return isBlockStyleId(id) ? (
+    <StageFrame />
+  ) : (
+    <ControlText id={id} index={index} />
+  );
+}
+
 export function StyleCard({ id, index }: { id: StyleId; index: number }) {
   const { componentStyles: t } = useMessages();
   const { isMounted, keep, ref } = useNearScreen();
@@ -75,11 +99,19 @@ export function StyleCard({ id, index }: { id: StyleId; index: number }) {
       onKeyDownCapture={keep}
       onPointerDownCapture={keep}
     >
-      {isMounted ? <Stage id={id} index={index} /> : <StageFrame />}
+      {isMounted ? (
+        <Stage id={id} index={index} />
+      ) : (
+        <WaitingStage id={id} index={index} />
+      )}
       <div className="style-foot">
         <h3>{t.names[id]}</h3>
         <StyleActions id={id} />
       </div>
+      <WithoutScript
+        text={t.descriptions[id]}
+        code={installCommand(id, PUBLIC_SITE_ORIGIN)}
+      />
     </article>
   );
 }

@@ -121,14 +121,13 @@ export {
 } from './editor-config.ts';
 export type { EditorControlState } from './editor-control-store.ts';
 export { EditorLabelProvider } from './editor-label.tsx';
+export { EditorLanguageProvider as EditorMessagesProvider } from './editor-language-scope.tsx';
 export type {
+  EditorLanguage,
   EditorMessages,
   EditorMessagesOverride,
 } from './editor-messages.tsx';
-export {
-  EditorMessagesProvider,
-  useEditorMessages,
-} from './editor-messages.tsx';
+export { useEditorMessages } from './editor-messages.tsx';
 export { EditorStatusBar } from './editor-status-bar.tsx';
 export type {
   EditorFormatCommand,
@@ -212,7 +211,7 @@ export type {
   TextDiffInput,
 } from './suggestion-types.ts';
 export { $getMentionId } from './suggestions.ts';
-export { insertTable } from './table.ts';
+export * from './table-api.ts';
 export {
   applyTextStyle,
   fontFamilies,
@@ -233,6 +232,7 @@ export type {
 } from './trigger-menu-types.ts';
 export { SuggestionMenus } from './trigger-menus.tsx';
 export { useEditorSelector } from './use-editor-selector.ts';
+export { useMessageFormat } from './use-message-format.ts';
 export {
   type SelectionKind,
   type SelectionState,

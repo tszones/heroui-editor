@@ -1,4 +1,5 @@
 import {
+  $getEditor,
   $getNodeByKey,
   $getSelection,
   $isRangeSelection,
@@ -11,6 +12,7 @@ import {
   type SuggestionSources,
   suggest,
 } from './suggestions.ts';
+import { isTriggerClaimed } from './trigger-claims.ts';
 import type { TriggerMenuMatch } from './trigger-menu-match.ts';
 
 /** Preserve typeahead's node-local matching and text-entity boundary. */
@@ -27,6 +29,9 @@ function $readSuggestionMatch(
   const text = node.getTextContent().slice(0, selection.anchor.offset);
   const match = $suggestionMatch(text, sources);
   if (!match) return null;
+  // A menu of the host answers this character instead.
+  if (isTriggerClaimed($getEditor(), match.matchingString[0] ?? ''))
+    return null;
   const previous = node.getPreviousSibling();
   if (
     match.leadOffset === 0 &&

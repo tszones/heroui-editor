@@ -18,6 +18,19 @@ test('renders the Umami script only in production with both public values', () =
   expect(html).toContain('src="https://umami.example.test/script.js"');
   // One-time account links carry their token in the hash.
   expect(html).toContain('data-exclude-hash="true"');
+  expect(html).toContain('data-before-send="cleanVisit"');
+});
+
+test('leaves out local copies and automated browsers', () => {
+  const html = renderToStaticMarkup(
+    <UmamiAnalytics
+      production
+      visitor={false}
+      scriptUrl="https://umami.example.test/script.js"
+      websiteId="fixture-website-id"
+    />
+  );
+  expect(html).toBe('');
 });
 
 test('omits the Umami script outside production or with incomplete config', () => {

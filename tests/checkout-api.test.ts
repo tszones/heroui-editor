@@ -151,3 +151,27 @@ test('an unconfirmed address is confirmed first and comes back to the purchase',
   });
   expect(await answer('other')).toEqual({ kind: 'error' });
 });
+
+test('only an opened payment page counts, not signing in or confirming first', async () => {
+  const counted: string[] = [];
+  const page = globalThis as { window?: unknown };
+  const before = page.window;
+  page.window = { umami: { track: (name: string) => counted.push(name) } };
+  const answer = (response: Response) =>
+    startCheckout({
+      locale: 'en',
+      returnPath: '/pricing',
+      fetcher: fetcherFor(response),
+    });
+  try {
+    await answer(Response.json({}, { status: 401 }));
+    await answer(Response.json({ code: 'email_unconfirmed' }, { status: 403 }));
+    await answer(Response.json({}, { status: 409 }));
+    await answer(Response.json({}, { status: 500 }));
+    expect(counted).toEqual([]);
+    await answer(Response.json({ url: 'https://checkout.stripe.com/c/pay/x' }));
+    expect(counted).toEqual(['open-checkout']);
+  } finally {
+    page.window = before;
+  }
+});

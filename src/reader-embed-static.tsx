@@ -14,8 +14,8 @@ export function EmbedLink({ url }: { url: string }) {
       target="_blank"
       rel="noopener noreferrer"
     >
-      <ExternalLink className="size-4 shrink-0" />
-      <span className={embedClasses.url}>{url}</span>
+      <ExternalLink className="size-4 shrink-0 rtl:-scale-x-100" />
+      <bdi className={embedClasses.url}>{url}</bdi>
     </a>
   );
 }

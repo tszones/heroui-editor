@@ -38,6 +38,7 @@ export function InverseSelectionToolbar({ start }: { start?: ReactNode }) {
   return (
     <SelectionToolbar
       align="center"
+      data-editor-overlay="field"
       className={`rounded-lg p-1 data-[view=tools]:bg-foreground data-[view=tools]:text-background data-[view=link]:bg-overlay data-[view=link]:shadow-overlay ${buttons}`}
     >
       {({ can, side }) => (

@@ -1,9 +1,11 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { exampleCatalog } from '../../site/lib/example-catalog.ts';
 import {
   assertMobileExamplePager,
   verifyExamplePager,
+  waitForExample,
 } from './examples-navigation-support.mjs';
 import { assert, launchBrowser, trackErrors } from './support.mjs';
 
@@ -24,29 +26,22 @@ const screenshots = [];
 function pass(name) {
   checks.push(name);
 }
-async function waitForExample(page, title) {
-  await page.locator('.docs-article > section h1').waitFor();
-  await page.locator('.docs-example-card').waitFor();
-  if (title) {
-    assert(
-      (await page.locator('.docs-article > section h1').innerText()) === title,
-      `example heading is ${title}`
-    );
-  }
-}
 async function verifyRoutes(page) {
-  for (const [route, expected] of [
-    ['/examples', '/examples/basic-editor'],
-    ['/zh-CN/examples', '/zh-CN/examples/basic-editor'],
+  for (const [route, tables] of [
+    ['/examples', 'Tables'],
+    ['/zh-CN/examples', '表格'],
   ]) {
     await page.goto(baseUrl + route, { waitUntil: 'domcontentloaded' });
-    await page.waitForURL((url) => url.pathname === expected);
-    pass(`${route} redirects to ${expected}`);
+    const list = page.locator('.docs-prose a[href*="/examples/"]');
+    await list.first().waitFor();
+    assert(
+      (await list.count()) === exampleCatalog.length,
+      `${route} lists every example`
+    );
+    await list.getByText(tables, { exact: true }).click();
+    await page.waitForURL((url) => url.pathname === `${route}/tables`);
+    pass(`${route} lists every example and opens one`);
   }
-  await page.goto(baseUrl + '/examples', { waitUntil: 'domcontentloaded' });
-  await page.waitForURL((url) => url.pathname === '/examples/basic-editor');
-  await waitForExample(page, 'Editor');
-  pass('legacy /examples renders basic-editor inside DocsShell');
   await page.goto(baseUrl + '/examples/no-such-example-123', {
     waitUntil: 'domcontentloaded',
   });
@@ -133,8 +128,9 @@ async function verifySidebar(page) {
   const nav = page.locator('.docs-sidebar nav[data-section="examples"]');
   assert((await nav.count()) === 1, 'examples sidebar rendered');
   assert(
-    (await nav.locator('a[href^="/examples/"]').count()) === 34,
-    'examples sidebar lists all 34 examples'
+    (await nav.locator('a[href^="/examples/"]').count()) ===
+      exampleCatalog.length,
+    'examples sidebar lists every example'
   );
   const trigger = page.locator('.docs-sidebar [data-slot="select-trigger"]');
   assert(
@@ -159,7 +155,7 @@ async function verifySidebar(page) {
     (await page.locator('.docs-sidebar .docs-templates-links').count()) === 0,
     'examples sidebar hides docs templates'
   );
-  pass('examples sidebar groups 34 examples and marks active item');
+  pass('examples sidebar groups the examples and marks active item');
 }
 async function verifySectionSwitch(page) {
   await page.goto(baseUrl + '/docs/introduction', {
@@ -323,7 +319,8 @@ async function verifyMobileDrawer(browser) {
   const nav = dialog.locator('nav[data-section="examples"]');
   assert((await nav.count()) === 1, 'mobile drawer uses examples sidebar');
   assert(
-    (await nav.locator('a[href^="/examples/"]').count()) === 34,
+    (await nav.locator('a[href^="/examples/"]').count()) ===
+      exampleCatalog.length,
     'mobile drawer lists all examples'
   );
   assert(

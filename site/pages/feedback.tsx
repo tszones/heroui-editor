@@ -2,6 +2,7 @@ import { Button, Input, Label, TextField } from '@heroui/react';
 import { Editor } from 'heroui-editor';
 import { useMemo } from 'react';
 import { useI18n } from '../i18n/provider.tsx';
+import { Seo } from '../i18n/seo.tsx';
 import { feedbackImageUploader } from '../lib/feedback-image.ts';
 import { useFeedbackForm } from '../lib/use-feedback-form.ts';
 
@@ -14,8 +15,8 @@ export function FeedbackPage() {
     [copy.imageErrors]
   );
   return (
-    <div className="site-container max-w-4xl py-12 sm:py-20">
-      <title>{copy.pageTitle}</title>
+    <div className="site-container max-w-3xl py-12 sm:py-20">
+      <Seo title={copy.pageTitle} description={copy.metaDescription} />
       <h1 className="mb-8 text-3xl font-semibold">{copy.title}</h1>
       <form
         onSubmit={state.submit}
@@ -42,19 +43,25 @@ export function FeedbackPage() {
             }
           />
         </TextField>
-        <Editor
-          ariaLabel={copy.title}
-          placeholder={copy.placeholder}
-          className="min-h-80"
-          contentClassName="min-h-64"
-          locale={locale}
-          readOnly={state.pending || state.received}
-          embeds={false}
-          uploadImage={uploadImage}
-          onEditorReady={(instance) => {
-            state.editor.current = instance;
-          }}
-        />
+        <div className="flex flex-col gap-1">
+          <Label elementType="span" isRequired>
+            {copy.message}
+          </Label>
+          <Editor
+            ariaLabel={copy.message}
+            placeholder=""
+            toolbar="compact"
+            className="min-h-64 [&_[data-editor-canvas]]:bg-surface"
+            contentClassName="min-h-48"
+            locale={locale}
+            readOnly={state.pending || state.received}
+            embeds={false}
+            uploadImage={uploadImage}
+            onEditorReady={(instance) => {
+              state.editor.current = instance;
+            }}
+          />
+        </div>
         <div className="flex items-center gap-4">
           <Button
             type="submit"

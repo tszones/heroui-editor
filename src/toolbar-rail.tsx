@@ -1,118 +1,30 @@
 import type { BaseSelection, LexicalEditor } from 'lexical';
-import { useRef } from 'react';
+import { Minus } from 'lucide-react';
 import { AlignmentMenu, IndentButtons } from './block-format-controls.tsx';
 import { EditorBlockTypeMenu } from './block-select.tsx';
+import { supportsBlock } from './block-support.ts';
+import { cn } from './cn.ts';
 import { CodeLanguageMenu } from './code-language-menu.tsx';
 import type { ToolbarVariant } from './editor-config.ts';
 import type { useEditorMessages } from './editor-messages.tsx';
 import { openFind } from './find-command.ts';
+import { FormatButtons } from './format-buttons.tsx';
+import { insertHorizontalRule } from './horizontal-rule.ts';
 import { InsertMenu } from './insert-menu.tsx';
 import { MoreFormats } from './more-formats.tsx';
 import { OutlineMenu } from './outline-menu.tsx';
 import { TableControl } from './table-control.tsx';
 import { TextStyleControls } from './text-style-controls.tsx';
+import { HistoryButtons, IconButton } from './toolbar-controls.tsx';
 import {
-  FormatButtons,
-  HistoryControls,
-  ToolbarDivider,
+  DocumentActions,
   ToolbarImageButton,
   ToolbarSearchButton,
 } from './toolbar-groups.tsx';
 import { ToolbarNarrowLayout } from './toolbar-narrow.tsx';
-import { onToolbarKeyDown, useToolbarWheel } from './toolbar-scroll.tsx';
+import { ToolbarItem, ToolbarRow, ToolbarSeparator } from './toolbar-row.tsx';
+import { onToolbarKeyDown } from './toolbar-scroll.tsx';
 import type { SelectionState } from './use-selection-state.ts';
-
-function ToolbarPrimaryControls({
-  editor,
-  selection,
-  commands,
-  builtInImage,
-  openImage,
-}: {
-  editor: LexicalEditor;
-  selection: SelectionState;
-  commands: ReturnType<typeof useEditorMessages>['commands'];
-  builtInImage: boolean;
-  openImage: () => void;
-}) {
-  return (
-    <>
-      <div className="flex shrink-0 items-center gap-0.5">
-        <EditorBlockTypeMenu />
-        <InsertMenu editor={editor} />
-      </div>
-      <ToolbarDivider />
-      <div className="flex shrink-0 items-center gap-0.5">
-        <TableControl editor={editor} cellKey={selection.tableCellKey} />
-        {builtInImage ? (
-          <ToolbarImageButton
-            label={commands.insertImage}
-            onPress={openImage}
-          />
-        ) : null}
-        <ToolbarSearchButton
-          label={commands.findReplace}
-          onPress={() => openFind(editor)}
-        />
-        <OutlineMenu editor={editor} />
-      </div>
-      <ToolbarDivider />
-    </>
-  );
-}
-
-function ToolbarFormattingControls({
-  editor,
-  selection,
-  commands,
-  canUndo,
-  canRedo,
-  linkOpen,
-  linkSelection,
-  setLinkOpen,
-}: {
-  editor: LexicalEditor;
-  selection: SelectionState;
-  commands: ReturnType<typeof useEditorMessages>['commands'];
-  canUndo: boolean;
-  canRedo: boolean;
-  linkOpen: boolean;
-  linkSelection: React.RefObject<BaseSelection | null>;
-  setLinkOpen: (update: (open: boolean) => boolean) => void;
-}) {
-  return (
-    <>
-      {selection.block === 'code' && (
-        <div className="flex shrink-0">
-          <CodeLanguageMenu editor={editor} language={selection.codeLanguage} />
-        </div>
-      )}
-      <div className="flex shrink-0 items-center gap-0.5">
-        <FormatButtons editor={editor} selection={selection} />
-      </div>
-      <ToolbarDivider />
-      <div className="flex shrink-0 items-center gap-0.5">
-        <TextStyleControls editor={editor} selection={selection} />
-        <MoreFormats editor={editor} selection={selection} />
-      </div>
-      <ToolbarDivider />
-      <div className="flex shrink-0 items-center gap-0.5">
-        <AlignmentMenu editor={editor} alignment={selection.alignment} />
-        <IndentButtons editor={editor} indent={selection.indent} />
-      </div>
-      <ToolbarDivider />
-      <HistoryControls
-        editor={editor}
-        commands={commands}
-        canUndo={canUndo}
-        canRedo={canRedo}
-        linkOpen={linkOpen}
-        linkSelection={linkSelection}
-        setLinkOpen={setLinkOpen}
-      />
-    </>
-  );
-}
 
 export type ToolbarRailProps = {
   editor: LexicalEditor;
@@ -128,106 +40,175 @@ export type ToolbarRailProps = {
   variant: ToolbarVariant;
 };
 
-function ToolbarCompactControls({
+/** Every control leaves on its own. The higher the priority, the later. */
+function WritingItems({
   editor,
   selection,
   commands,
-  canUndo,
-  canRedo,
-  linkOpen,
-  linkSelection,
-  setLinkOpen,
+  ...props
 }: ToolbarRailProps) {
   return (
     <>
-      <div className="flex shrink-0 items-center gap-0.5">
-        <FormatButtons editor={editor} selection={selection} />
+      <ToolbarItem name="block" priority={9}>
+        <EditorBlockTypeMenu />
+      </ToolbarItem>
+      <ToolbarItem name="insert" priority={6}>
+        <InsertMenu editor={editor} />
+      </ToolbarItem>
+      <ToolbarSeparator />
+      <ToolbarItem name="table" priority={4}>
+        <TableControl editor={editor} cellKey={selection.tableCellKey} />
+      </ToolbarItem>
+      {props.builtInImage ? (
+        <ToolbarItem name="image" priority={4}>
+          <ToolbarImageButton
+            label={commands.insertImage}
+            onPress={props.openImage}
+          />
+        </ToolbarItem>
+      ) : null}
+      <ToolbarItem name="search" priority={3}>
         <ToolbarSearchButton
           label={commands.findReplace}
           onPress={() => openFind(editor)}
         />
-      </div>
-      <ToolbarDivider />
-      <HistoryControls
-        editor={editor}
-        commands={commands}
-        canUndo={canUndo}
-        canRedo={canRedo}
-        linkOpen={linkOpen}
-        linkSelection={linkSelection}
-        setLinkOpen={setLinkOpen}
-        divider={false}
-      />
+      </ToolbarItem>
+      <ToolbarItem name="outline" priority={2}>
+        <OutlineMenu editor={editor} />
+      </ToolbarItem>
+      <ToolbarSeparator />
     </>
   );
 }
 
-function ToolbarRailContent(props: ToolbarRailProps) {
-  if (props.variant === 'compact') return <ToolbarCompactControls {...props} />;
-  const {
-    editor,
-    selection,
-    commands,
-    canUndo,
-    canRedo,
-    builtInImage,
-    linkOpen,
-    linkSelection,
-    setLinkOpen,
-    openImage,
-  } = props;
+function FormatItems({ editor, selection }: ToolbarRailProps) {
   return (
     <>
-      <ToolbarPrimaryControls
-        editor={editor}
-        selection={selection}
-        commands={commands}
-        builtInImage={builtInImage}
-        openImage={openImage}
-      />
-      <ToolbarFormattingControls
-        editor={editor}
-        selection={selection}
-        commands={commands}
-        canUndo={canUndo}
-        canRedo={canRedo}
-        linkOpen={linkOpen}
-        linkSelection={linkSelection}
-        setLinkOpen={setLinkOpen}
-      />
+      {selection.block === 'code' ? (
+        <ToolbarItem name="language" priority={8}>
+          <CodeLanguageMenu editor={editor} language={selection.codeLanguage} />
+        </ToolbarItem>
+      ) : null}
+      <ToolbarItem name="formats" priority={8}>
+        <FormatButtons
+          editor={editor}
+          selection={selection}
+          include={['bold', 'italic', 'underline']}
+        />
+      </ToolbarItem>
+      <ToolbarItem name="more-formats" priority={3}>
+        <FormatButtons
+          editor={editor}
+          selection={selection}
+          include={['strikethrough', 'code']}
+        />
+      </ToolbarItem>
+      <ToolbarSeparator />
+      <ToolbarItem name="text-style" priority={3}>
+        <TextStyleControls editor={editor} selection={selection} />
+      </ToolbarItem>
+      <ToolbarItem name="rare-formats" priority={1}>
+        <MoreFormats editor={editor} selection={selection} />
+      </ToolbarItem>
+      <ToolbarSeparator />
+      <ToolbarItem name="alignment" priority={2}>
+        <AlignmentMenu editor={editor} alignment={selection.alignment} />
+      </ToolbarItem>
+      <ToolbarItem name="indent" priority={1}>
+        <IndentButtons editor={editor} indent={selection.indent} />
+      </ToolbarItem>
+      <ToolbarSeparator />
     </>
   );
 }
 
-export function ToolbarRail(props: ToolbarRailProps) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  useToolbarWheel(scrollRef);
-  const compact = props.variant === 'compact';
-
+function DocumentItems({ editor, commands, ...props }: ToolbarRailProps) {
   return (
-    <div className="@container/toolbar w-full min-w-0">
-      <div
-        ref={scrollRef}
-        role="toolbar"
-        aria-label={props.commands.formatting}
-        data-editor-scroll
-        data-scroll-shadow-mode={compact ? 'auto' : undefined}
-        onKeyDownCapture={onToolbarKeyDown}
-        className={
-          compact
-            ? 'scroll-shadow scroll-shadow--horizontal scroll-shadow--fade [--scroll-shadow-size:20px] flex w-full min-w-0 flex-nowrap items-center gap-x-1.5 overflow-x-auto px-2 py-1.5 [scrollbar-width:thin]'
-            : 'flex w-full min-w-0 flex-nowrap items-center gap-x-1.5 overflow-x-auto px-2 py-1.5 [scrollbar-width:thin] @max-[30rem]/toolbar:px-0 @max-[30rem]/toolbar:py-1'
-        }
-      >
-        <div
-          className={
-            compact ? 'contents' : 'contents @max-[30rem]/toolbar:hidden'
-          }
-        >
-          <ToolbarRailContent {...props} />
-        </div>
-        {compact ? null : <ToolbarNarrowLayout {...props} />}
-      </div>
+    <>
+      <ToolbarItem name="history" priority={7}>
+        <HistoryButtons
+          editor={editor}
+          canUndo={props.canUndo}
+          canRedo={props.canRedo}
+        />
+      </ToolbarItem>
+      <ToolbarItem name="link" priority={6}>
+        <DocumentActions
+          editor={editor}
+          commands={commands}
+          linkOpen={props.linkOpen}
+          linkSelection={props.linkSelection}
+          setLinkOpen={props.setLinkOpen}
+          divider={false}
+        />
+      </ToolbarItem>
+    </>
+  );
+}
+
+function DividerItem({ editor, commands }: ToolbarRailProps) {
+  if (!supportsBlock(editor, 'divider')) return null;
+  return (
+    <ToolbarItem name="divider" priority={1}>
+      <IconButton
+        label={commands.divider}
+        icon={Minus}
+        onPress={() => insertHorizontalRule(editor)}
+      />
+    </ToolbarItem>
+  );
+}
+
+function CompactItems(props: ToolbarRailProps) {
+  const { editor, selection, commands } = props;
+  return (
+    <>
+      <ToolbarItem name="formats" priority={8}>
+        <FormatButtons editor={editor} selection={selection} />
+      </ToolbarItem>
+      <ToolbarItem name="search" priority={3}>
+        <ToolbarSearchButton
+          label={commands.findReplace}
+          onPress={() => openFind(editor)}
+        />
+      </ToolbarItem>
+      <ToolbarSeparator />
+      <DocumentItems {...props} />
+    </>
+  );
+}
+
+const rowClassName = 'gap-x-1.5 px-2 py-1.5';
+
+export function ToolbarRail(props: ToolbarRailProps) {
+  const isCompact = props.variant === 'compact';
+  return (
+    <div
+      role="toolbar"
+      aria-label={props.commands.formatting}
+      onKeyDownCapture={onToolbarKeyDown}
+      className="@container/toolbar w-full min-w-0"
+    >
+      {isCompact ? (
+        <ToolbarRow className={rowClassName}>
+          <CompactItems {...props} />
+        </ToolbarRow>
+      ) : (
+        <>
+          <ToolbarRow
+            className={cn(
+              rowClassName,
+              'pointer-coarse:@max-[30rem]/toolbar:hidden'
+            )}
+          >
+            <WritingItems {...props} />
+            <FormatItems {...props} />
+            <DocumentItems {...props} />
+            <DividerItem {...props} />
+          </ToolbarRow>
+          <ToolbarNarrowLayout {...props} />
+        </>
+      )}
     </div>
   );
 }

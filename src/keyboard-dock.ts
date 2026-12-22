@@ -1,21 +1,11 @@
-import { coarsePointer, readWindowArea } from './selection-toolbar-measure.ts';
+import { findCaret, scrollToCaret } from './caret-in-view.ts';
+import { isTouchScreen } from './platform.ts';
+import { isTooShort, readWindowArea } from './selection-toolbar-measure.ts';
 
 const SPACE = 8;
 /** The browser scrolls for a while after the keyboard moved in. */
 const SETTLED = 160;
-
-/** Bottom of the caret, or of the line it is on when that line is empty. */
-function caretBottom(root: HTMLElement): number | null {
-  const selection = getSelection();
-  if (!selection?.rangeCount || !root.contains(selection.anchorNode))
-    return null;
-  const range = selection.getRangeAt(0);
-  const { height, bottom } = range.getBoundingClientRect();
-  if (height > 0) return bottom;
-  const { startContainer: node } = range;
-  const line = node instanceof Element ? node : node.parentElement;
-  return line === root || !line ? null : line.getBoundingClientRect().bottom;
-}
+const CONTROL = 'button, input, select, textarea, a[href]';
 
 /**
  * On a phone the toolbar scrolls away as soon as the keyboard opens. While one
@@ -61,6 +51,10 @@ class KeyboardDock {
       },
       options
     );
+    document.addEventListener('selectionchange', this.follow, options);
+    bar.addEventListener('mousedown', this.keepFocus, {
+      signal: options.signal,
+    });
     this.size = new ResizeObserver(this.schedule);
     this.size.observe(bar);
     this.growth = new ResizeObserver(this.look);
@@ -81,6 +75,18 @@ class KeyboardDock {
     this.reveal = true;
     this.hidden = Number.POSITIVE_INFINITY;
     this.schedule();
+  };
+
+  /** Enter moves the caret down; an editor with room to spare does not grow. */
+  private readonly follow = () => {
+    if (this.docked && getSelection()?.isCollapsed) this.look();
+  };
+
+  /** A tap that just misses a button must not put the keyboard away. */
+  private readonly keepFocus = (event: MouseEvent) => {
+    const { target } = event;
+    if (this.docked && target instanceof Element && !target.closest(CONTROL))
+      event.preventDefault();
   };
 
   /**
@@ -118,8 +124,9 @@ class KeyboardDock {
 
   private refresh() {
     const root = this.root();
-    if (!root || !coarsePointer() || !this.inUse(root)) return this.release();
+    if (!root || !isTouchScreen() || !this.inUse(root)) return this.release();
     const area = readWindowArea(root);
+    if (isTooShort(area)) return this.release();
     const place = this.slot.getBoundingClientRect();
     if (place.top >= area.top - 1 && place.bottom <= area.bottom + 1)
       return this.release();
@@ -141,19 +148,18 @@ class KeyboardDock {
 
   private showCaret(root: HTMLElement) {
     if (!this.docked || !this.reveal) return;
-    const bottom = caretBottom(root);
-    const hidden =
-      bottom === null
-        ? 0
-        : bottom + SPACE - this.bar.getBoundingClientRect().top;
+    const caret = findCaret(root);
+    const hidden = caret
+      ? caret.bottom + SPACE - this.bar.getBoundingClientRect().top
+      : 0;
     const stuck = hidden >= this.hidden;
-    if (hidden <= 0 || (stuck && this.padded)) {
+    if (!caret || hidden < 1 || (stuck && this.padded)) {
       this.reveal = false;
       return;
     }
     if (stuck) this.makeRoom(root);
     this.hidden = stuck ? Number.POSITIVE_INFINITY : hidden;
-    window.scrollBy({ top: hidden, behavior: 'smooth' });
+    scrollToCaret(caret);
     // A scroll of the browser's own may still be running and win; look again.
     this.showCaretIn(SETTLED * 3, root);
   }
@@ -178,6 +184,8 @@ class KeyboardDock {
     this.bar.dataset.docked = '';
     this.bar.style.left = '0px';
     this.bar.style.bottom = '0px';
+    // The bar now covers what was free a moment ago.
+    this.hidden = Number.POSITIVE_INFINITY;
     this.pagePadding = document.documentElement.style.scrollPaddingBottom;
   }
 

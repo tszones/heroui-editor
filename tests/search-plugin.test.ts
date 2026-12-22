@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { fileURLToPath } from 'node:url';
 import mdx from '@mdx-js/rollup';
-import { build, type Plugin } from 'vite';
+import { build, normalizePath, type Plugin } from 'vite';
 import { locales } from '../site/i18n/config.ts';
 import { docCatalog } from '../site/lib/doc-catalog.ts';
 import type { DocPage } from '../site/lib/doc-pages.ts';
@@ -9,8 +9,8 @@ import { type DocSearchEntry, searchDocs } from '../site/lib/doc-search.ts';
 import { searchPlugin } from '../site/lib/search-plugin.ts';
 
 const siteRoot = fileURLToPath(new URL('../site/', import.meta.url));
-const entry = fileURLToPath(
-  new URL('../site/lib/search-index.ts', import.meta.url)
+const entry = normalizePath(
+  fileURLToPath(new URL('../site/lib/search-index.ts', import.meta.url))
 );
 const virtualId = 'virtual:editor-doc-search';
 const resolvedId = '\0' + virtualId;
@@ -115,7 +115,8 @@ describe('production documentation search', () => {
       '/examples/comments',
       '/components#commentPanels',
     ]);
-  });
+    // About 3 seconds; the limit only has to catch a build that never ends.
+  }, 120_000);
 });
 
 function hook<T>(value: T | { handler: T }): T {

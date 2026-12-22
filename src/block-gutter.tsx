@@ -29,7 +29,7 @@ export function BlockGutter({
   isDragging,
   onPointerDown,
 }: BlockGutterProps) {
-  const { writing } = useEditorMessages();
+  const { writing, keys } = useEditorMessages();
   const apple = useApplePlatform();
   const size = hover.nested ? handleSize.nested : handleSize.document;
   return (
@@ -61,8 +61,8 @@ export function BlockGutter({
         </Button>
         <Tooltip.Content>
           {writing.blockActionsHint}
-          <kbd className="ms-2 font-sans text-muted">
-            {blockShortcutText('menu', apple)}
+          <kbd dir="ltr" className="ms-2 font-sans text-muted">
+            {blockShortcutText('menu', apple, keys)}
           </kbd>
         </Tooltip.Content>
       </Tooltip>

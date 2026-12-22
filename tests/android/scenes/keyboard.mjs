@@ -56,6 +56,26 @@ export const keyboard = {
       },
     },
     {
+      id: 'short-note',
+      title:
+        '短短几行、编辑器下面还空着，每按一次回车都看得见光标；点偏一点键盘不收',
+      async run(t) {
+        await t.open({ markdown: 'Plan\n\nCall the printer.' });
+        await t.tapText('printer.', 8);
+        for (let line = 1; line <= 5; line += 1) {
+          await t.key('enter');
+          await wait(300);
+          await t.still();
+          await caretInSight(t, `after new line ${line}`);
+        }
+        const docked = await t.box(`${bar}[data-docked]`);
+        ok(docked, 'the toolbar is out of reach');
+        await t.phone.tapPage(docked.left + 60, docked.top + 4);
+        await wait(800);
+        ok(await t.keyboardIs(true), 'a near miss put the keyboard away');
+      },
+    },
+    {
       id: 'toolbar',
       title: '工具栏滚出屏幕后停在键盘上方，点得到，收起键盘后回原处',
       async run(t) {
@@ -104,9 +124,38 @@ export const keyboard = {
         await t.type('quo');
         await wait(600);
         await t.tapElement('[role="option"]');
+        await t.phone.until(() => !document.querySelector('[role="listbox"]'));
+        await t.still();
         await t.type('ok', { capital: true });
         await wait(300);
         same((await t.markdown()).toLowerCase(), 'above\n\n> ok', 'document');
+      },
+    },
+    {
+      id: 'landscape',
+      title: '横过来写字，正在写的那行看得见，选字时只有系统菜单',
+      async run(t) {
+        await t.phone.turn(1);
+        try {
+          await t.open({ markdown: lines(30), props: { className: '' } });
+          await t.tapText('Line 5 of', 1);
+          await caretInSight(t, 'after the keyboard opened');
+          await t.phone.sh('input text abc');
+          await t.typed();
+          await caretInSight(t, 'after typing');
+          ok(
+            (await t.markdown()).includes('abc'),
+            'the typed text is not in the document'
+          );
+          await t.longPress('abc', 1);
+          ok(await t.selected(), 'nothing is selected');
+          ok(
+            !(await t.box('[data-editor-floating-toolbar][data-state="open"]')),
+            'the toolbar covers the two lines left'
+          );
+        } finally {
+          await t.phone.turn(0);
+        }
       },
     },
     {

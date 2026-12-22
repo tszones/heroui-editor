@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { I18nProvider } from '@heroui/react';
 import { createEditor } from 'lexical';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ClickToEdit from '../site/examples/click-to-edit.tsx';
@@ -110,19 +111,14 @@ function exampleSource(name: string) {
 }
 
 function renderTemplates(locale: 'en' | 'zh-CN') {
-  const previous = globalThis.document;
-  globalThis.document = { documentElement: { lang: locale } } as Document;
-  try {
-    return renderToStaticMarkup(
+  return renderToStaticMarkup(
+    <I18nProvider locale={locale}>
       <EditorMessagesProvider messages={editorMessagesFor(locale)}>
         <ClickToEdit />
         <SheetEditor />
       </EditorMessagesProvider>
-    );
-  } finally {
-    if (previous === undefined) Reflect.deleteProperty(globalThis, 'document');
-    else globalThis.document = previous;
-  }
+    </I18nProvider>
+  );
 }
 
 describe('template action buttons', () => {

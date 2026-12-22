@@ -165,14 +165,12 @@ async function verifyHistoryNavigation(page, baseUrl) {
   await page.goto(`${baseUrl}/zh-CN`, { waitUntil: 'domcontentloaded' });
   await waitForHeading(page, 'h1');
   await page
-    .locator('header.site-header nav a', { hasText: '示例' })
-    .first()
+    .getByRole('contentinfo')
+    .getByRole('link', { name: '示例', exact: true })
     .click();
-  await page.waitForURL(
-    (url) => url.pathname === '/zh-CN/examples/basic-editor'
-  );
+  await page.waitForURL((url) => url.pathname === '/zh-CN/examples');
   assert(
-    new URL(page.url()).pathname === '/zh-CN/examples/basic-editor',
+    new URL(page.url()).pathname === '/zh-CN/examples',
     'zh nav to examples'
   );
   await page
@@ -186,7 +184,7 @@ async function verifyHistoryNavigation(page, baseUrl) {
   await page.goBack();
   await page.waitForTimeout(400);
   assert(
-    new URL(page.url()).pathname === '/zh-CN/examples/basic-editor',
+    new URL(page.url()).pathname === '/zh-CN/examples',
     'back returns to examples'
   );
   await page.goForward();

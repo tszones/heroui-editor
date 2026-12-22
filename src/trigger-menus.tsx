@@ -28,12 +28,8 @@ type MenuSessionProps = {
   children?: ReactNode;
 };
 
-/** One active rule owns keyboard, async requests, focus, ARIA and the panel. */
-export function MenuSession({
-  menus,
-  slashItems = [],
-  children,
-}: MenuSessionProps) {
+/** One active rule owns keyboard, async requests, focus and ARIA. */
+export function useMenuController(menus: readonly MenuSessionRule[]) {
   const { keepOpen } = useContext(OverlayContext);
   const [editor] = useLexicalComposerContext();
   const id = `editor-suggestions-${useId()}`;
@@ -47,6 +43,15 @@ export function MenuSession({
     controller.getSnapshot,
     controller.getServerSnapshot
   );
+  return { controller, editor, id, state };
+}
+
+export function MenuSession({
+  menus,
+  slashItems = [],
+  children,
+}: MenuSessionProps) {
+  const { controller, editor, id, state } = useMenuController(menus);
   const { writing } = useEditorMessages();
   if (!state) return null;
   const { menu, query } = state.match;

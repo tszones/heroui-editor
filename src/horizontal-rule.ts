@@ -5,12 +5,12 @@ import {
   HorizontalRuleNode,
   INSERT_HORIZONTAL_RULE_COMMAND,
 } from '@lexical/react/LexicalHorizontalRuleNode';
-import { $insertNodeToNearestRoot } from '@lexical/utils';
 import {
   $createParagraphNode,
   COMMAND_PRIORITY_EDITOR,
   type LexicalEditor,
 } from 'lexical';
+import { $insertBlock } from './block-split.ts';
 
 export const horizontalRuleTransformer: ElementTransformer = {
   type: 'element',
@@ -33,7 +33,7 @@ export function registerHorizontalRule(editor: LexicalEditor): () => void {
     INSERT_HORIZONTAL_RULE_COMMAND,
     () => {
       if (!editor.isEditable()) return true;
-      $insertNodeToNearestRoot($createHorizontalRuleNode());
+      $insertBlock($createHorizontalRuleNode());
       return true;
     },
     COMMAND_PRIORITY_EDITOR

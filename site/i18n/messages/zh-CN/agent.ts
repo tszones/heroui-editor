@@ -7,7 +7,7 @@ export const agentContent = {
   blockGalleryLink: '在浏览器中查看块示例',
   examplesTitle: '公开示例',
   freeAccess:
-    '[免费 TSX 源码]({origin}{examplesPath}) · [从注册表安装]({origin}{registryPath})',
+    '[免费 TSX 源码]({origin}{examplesPath}) · [用命令安装]({origin}{registryPath})',
   tryDemo: '试用演示',
   pricingTitle: '定价',
   pricingBody:
@@ -18,10 +18,11 @@ export const agentContent = {
   resourceHome: '首页',
   resourceSkill: 'Agent 技能',
   resourceFull: '完整文档',
-  resourceRegistry: '源码注册表',
+  resourceRegistry: '组件源码',
   resourceExamples: '免费源码示例',
   resourcePricing: '定价',
   resourcePlayground: 'Playground',
+  resourceThemes: 'HeroUI 主题生成器',
   playgroundUsage:
     '打开 /playground 或 /zh-CN/playground。深链支持 ?preset=writing|full|minimal|comments|readonly|compact|toolbar-top|toolbar-bottom、?enable=用逗号分隔的能力键，以及 ?config=<base64url JSON>。页面会生成并展示同一份配置 JSON 与最小 TSX 片段。',
   guidesHeading: '指南',

@@ -7,6 +7,7 @@ import {
   type BlockStylePartProps,
   BlockStylePreview,
   useBlockImage,
+  useEditorMessages,
   useLocalizedText,
 } from 'heroui-editor';
 import { Maximize2 } from 'lucide-react';
@@ -20,6 +21,7 @@ const words = {
 function Footer({ blockKey }: BlockStylePartProps) {
   const text = useLocalizedText();
   const image = useBlockImage(blockKey);
+  const { table } = useEditorMessages();
   return (
     <>
       <BlockCaption
@@ -44,7 +46,7 @@ function Footer({ blockKey }: BlockStylePartProps) {
                 aria-label={image.altText || text(words.enlarge)}
                 className="h-fit! min-h-0! w-fit max-w-full items-center justify-center p-3"
               >
-                <Modal.CloseTrigger />
+                <Modal.CloseTrigger aria-label={table.closeDialog} />
                 <img
                   src={image.src}
                   alt={image.altText}

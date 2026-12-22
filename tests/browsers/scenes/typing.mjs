@@ -20,6 +20,18 @@ export const typing = {
       },
     },
     {
+      id: 'empty-space',
+      title: '点正文下面的空白处也能打字',
+      async run(t) {
+        await t.open({ props: { className: 'h-96' } });
+        const area = t.page.locator('[data-editor-canvas]');
+        const { width, height } = await area.boundingBox();
+        await area.click({ position: { x: width / 2, y: height - 16 } });
+        await t.type('Here');
+        same(await t.markdown(), 'Here', 'document');
+      },
+    },
+    {
       id: 'soft-break',
       title: 'Shift+Enter 在段内换行',
       async run(t) {

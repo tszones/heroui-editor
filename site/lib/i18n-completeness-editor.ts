@@ -45,11 +45,12 @@ function checkEditorCoverage(layout: EditorPackageLayout): I18nIssue[] {
       });
       continue;
     }
+    const { locale: _tag, ...labels } = override;
     issues.push(
       ...compareLocaleValues({
         file,
         expected: defaultEditorMessages,
-        actual: override,
+        actual: labels,
       })
     );
   }

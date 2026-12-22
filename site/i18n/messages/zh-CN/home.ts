@@ -1,8 +1,8 @@
 export const home = {
   seo: {
-    title: 'HeroUI Editor — 面向 HeroUI 的 React 块编辑器',
+    title: 'HeroUI Editor：React 富文本编辑器，适配 HeroUI v3',
     description:
-      '基于 HeroUI v3 和 Lexical 的 React 块编辑器。阅读快速开始、试用实时示例，并在项目中修改工具栏源码。',
+      '开源的 React 块编辑器，用起来像 Notion。基于 Lexical，自动跟随你的 HeroUI v3 主题，工具栏源码可以直接修改。',
   },
   hero: {
     titleLine1: '自在书写',
@@ -81,12 +81,12 @@ export const home = {
       {
         question: 'HeroUI Editor 是开源的吗？',
         answer:
-          '编辑器采用 MIT 许可，已以 heroui-editor 发布到 npm。可编辑工具栏、布局和免费模板源码在源码注册表。文档界面有一部分改编自 Apache-2.0 的 HeroUI 文档，声明见[许可说明](/licenses/NOTICE.txt)。',
+          '编辑器采用 MIT 许可，已以 heroui-editor 发布到 npm。可编辑工具栏、布局和免费模板源码在「组件源码」页。文档界面有一部分改编自 Apache-2.0 的 HeroUI 文档，声明见[许可说明](/licenses/NOTICE.txt)。',
       },
       {
         question: '如何安装编辑器？',
         answer:
-          '运行 `npm install heroui-editor @heroui/react @heroui/styles`。[安装说明](/docs/installation)里有 Next.js、Vite、React Router、TanStack Start 和 Astro 可以直接复制的文件；工具栏和布局在[源码注册表](/docs/source-registry)，保存文档见[快速开始](/docs/quick-start)。',
+          '运行 `npm install heroui-editor @heroui/react @heroui/styles`。[安装说明](/docs/installation)里有 Next.js、Vite、React Router、TanStack Start 和 Astro 可以直接复制的文件；工具栏和布局在[组件源码](/docs/source-registry)，保存文档见[快速开始](/docs/quick-start)。',
       },
       {
         question: '需要什么技术栈？',

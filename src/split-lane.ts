@@ -3,6 +3,7 @@ import {
   type DOMConversionMap,
   type EditorConfig,
   ElementNode,
+  type LexicalEditor,
   type LexicalNode,
   type NodeKey,
   type SerializedElementNode,
@@ -45,10 +46,10 @@ export class SplitLaneNode extends ElementNode {
     this.__lane = lane;
   }
 
-  createDOM(config: EditorConfig): HTMLElement {
+  createDOM(config: EditorConfig, editor: LexicalEditor): HTMLElement {
     const parent = this.getParent();
     const layout = hasLayout(parent) ? parent.getLayout() : 'split';
-    return createLaneDOM(config, layout, this.__lane);
+    return createLaneDOM(config, editor, layout, this.__lane);
   }
 
   updateDOM(prev: SplitLaneNode): boolean {

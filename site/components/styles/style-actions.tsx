@@ -12,6 +12,7 @@ export function StyleActions({ id }: { id: StyleId }) {
       <CopyButton
         value={() => installCommand(id, window.location.origin)}
         label={t.install}
+        action="copy-install"
         ariaLabel={`${t.copyInstall}: ${t.names[id]}`}
       />
     </div>

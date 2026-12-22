@@ -1,69 +1,36 @@
-## Where the project actually is
+The version is still below 1.0, so pin it and read the
+[changelog](https://unpkg.com/heroui-editor/CHANGELOG.md) before you
+update.
 
-This is an early build. The editor on this site is the real component, and it does the
-things listed below. Features it does not have yet are marked separately.
+## Not available yet
 
-| Status     | Feature                                                        |
-| ---------- | -------------------------------------------------------------- |
-| Works      | Live [Playground](/playground?preset=full), editable [toolbar and editor source](/docs/source-registry), and source examples |
-| Works      | Headings H1–H4, paragraphs, bulleted, numbered, and check lists |
-| Works      | Quotes, dividers and code blocks with Prism highlighting and copy |
-| Works      | Mermaid diagrams rendered under a `mermaid` code block        |
-| Works      | Bold, italic, underline, strikethrough, inline code             |
-| Works      | Highlight, subscript, superscript and clearing text styles      |
-| Works      | Link editor, URL normalization, paste a URL onto selected words |
-| Works      | Block alignment (start, center, end, justify) and indentation   |
-| Works      | Slash insert menu, formatting toolbar, selection toolbar        |
-| Works      | Markdown shortcuts and paste, Markdown and HTML import/export  |
-| Works      | Word and character counts in an optional status bar             |
-| Works      | Find and replace across inline formats, tables and code         |
-| Works      | Undo and redo, read-only mode, seeded documents                 |
-| Works      | HeroUI tokens for the whole document body                       |
-| Works      | Image blocks with alt text, URL input and an optional upload hook |
-| Works      | Tables, header rows, row and column editing, Tab navigation      |
-| Works      | Font family, size, text and highlight colors, and a document outline |
-| Works      | Dates, emoji, mentions, phrase completion, text patterns and character limits |
-| Works      | Block context menu, multi-column layouts, cards and collapsible sections |
-| Works      | Equations, ruby annotations, document polls and star reviews |
-| Works      | YouTube previews loaded by default, on-demand Figma and X previews |
-| Works      | Locale-aware direction and optional browser dictation |
-| Works      | Anchored comments with threads, replies, jump-to-highlight and deletion |
-| Works      | Reviewable insert/delete/replace suggestions with mock AI demo and final export |
-| Not yet    | Document version comparison                                    |
-| Not yet    | Collaborative editing (Yjs)                                     |
-| By design  | No built-in theme that ignores your HeroUI tokens               |
-| By design  | No dependency on license-gated packages                         |
+- Several people editing one document at the same time
+- Comparing two versions of a document
+- Word and PDF export
+- Resizing images
+
+If you need one of these now, [Compare editors](/docs/compare) lists editors that have it.
+
+## What you connect yourself
+
+| Feature | The editor does | Your app does |
+| --- | --- | --- |
+| [Images](/docs/uploads) | Picks, pastes and shows the file | Stores it and returns a URL |
+| [Suggested edits](/docs/ai-diff) | Shows each change to accept or reject | Calls the model |
+| [Comments](/docs/comments) | Keeps threads inside the document | Decides who may read and reply |
+
+## What works today
+
+| Area | Included |
+| --- | --- |
+| Blocks | Headings 1–4, lists, checklists, quotes, callouts, code, tables with adjustable columns and merged cells, images, equations, Mermaid diagrams, columns, cards and collapsible sections |
+| Text | Bold, italic, underline, strikethrough, code, highlight, colors, fonts, sizes, links and alignment |
+| Writing | Toolbars, slash menu, block handles, find and replace, mentions, emoji, dates, character limits and dictation |
+| Review | Comments with replies, suggested edits |
+| Import and export | Markdown, HTML and [Quill documents](/docs/migrate-quill), and pasting from Word, Google Docs and Notion |
+| Publishing | [Saved documents without the editor](/docs/reader) |
 
 ## License
 
 The editor, toolbar source, templates and examples are MIT-licensed and free to use in
 commercial apps. [Pricing](/pricing) lists what is included.
-
-## Current limits
-
-The [blocks guide](/docs/blocks) covers current document controls. Comments and
-suggestions stay in the document JSON; real-time shared editing and provider-backed AI
-still need external services. See [comments](/docs/comments) and
-[AI diff suggestions](/docs/ai-diff).
-
-Current control behavior is documented under [Editor](/docs/editor),
-[toolbar](/docs/toolbar), [slash menu](/docs/slash-menu), and
-[floating toolbar](/docs/floating-toolbar).
-
-## How work is verified
-
-Run the package checks and try the live examples in both themes.
-
-```bash
-bun run typecheck
-bun run test
-bun run build
-bun run dev
-```
-
-## Contributing
-
-`heroui-editor` is published on npm under the MIT license.
-The editable layout, toolbar and examples are served through the source registry, and the
-[Playground](/playground?preset=full) documents the public props and generated snippets.
-Keep changes focused and run the package checks before sharing a patch.

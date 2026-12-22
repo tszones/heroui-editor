@@ -195,7 +195,8 @@ export async function assertNoOverflow(page, label) {
 export async function selectNearTop(page, editor) {
   await editor.evaluate((element) => {
     const paragraph = element.querySelector('p').getBoundingClientRect();
-    window.scrollBy(0, paragraph.top - 22);
+    // Just below the page header; text under the header has no toolbar.
+    window.scrollBy(0, paragraph.top - 76);
   });
   await page.waitForTimeout(120);
   // Programmatic selection avoids scroll-padding adjustments that keep a

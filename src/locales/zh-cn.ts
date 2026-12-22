@@ -1,52 +1,15 @@
-import type { EditorMessagesOverride } from '../editor-messages.tsx';
+import type { EditorLanguage } from '../editor-messages.tsx';
 
-import { zhBlockNames, zhBlockStyleMessages } from './zh-cn-blocks.ts';
+import { zhBlockStyleMessages, zhLayoutNames } from './zh-cn-blocks.ts';
+import { zhPanelMessages } from './zh-cn-panels.ts';
+import { zhTableMessages } from './zh-cn-table.ts';
 import { zhEditorWriting } from './zh-cn-writing.ts';
 
 /** Every editor label in Simplified Chinese, for the `messages` prop. */
-export const zhCN: EditorMessagesOverride = {
+export const zhCN: EditorLanguage = {
+  locale: 'zh-CN',
   writing: zhEditorWriting,
-  image: {
-    editTitle: '编辑图片',
-    insertTitle: '插入图片',
-    urlLabel: '图片地址',
-    urlPlaceholder: 'https://…',
-    altLabel: '替代文字',
-    altPlaceholder: '描述这张图片',
-    embedded: '内嵌图片',
-    change: '更换',
-    chooseFile: '或选择文件',
-    uploadFailed: '上传失败。请重试或改用图片地址。',
-    invalidUrl: '请使用 HTTP/HTTPS 图片地址或以 / 开头的路径。',
-    cancel: '取消',
-    save: '保存',
-    insert: '插入',
-    uploading: '上传中…',
-    edit: '编辑图片',
-    remove: '移除图片',
-    couldNotLoad: '图片无法加载',
-    altCouldNotLoad: '{alt} — 图片无法加载',
-  },
-  table: {
-    rows: '行数',
-    columns: '列数',
-    insert: '插入表格',
-    actions: '表格操作',
-    label: '表格',
-    above: '在上方插入行',
-    below: '在下方插入行',
-    left: '在左侧插入列',
-    right: '在右侧插入列',
-    header: '切换表头行',
-    deleteRow: '删除行',
-    deleteColumn: '删除列',
-    deleteTable: '删除表格',
-    deleteColumnTitle: '删除列？',
-    deleteColumnDescription: '这会从表格中删除当前列，可使用撤销恢复。',
-    deleteColumnConfirm: '删除列',
-    cancel: '取消',
-    closeDialog: '关闭对话框',
-  },
+  ...zhTableMessages,
   find: {
     findLabel: '查找',
     findPlaceholder: '查找',
@@ -119,10 +82,11 @@ export const zhCN: EditorMessagesOverride = {
     show: '显示评论',
     none: '这里没有评论。',
     lost: '原文已删除',
+    you: '你',
   },
   diff: {
     panelTitle: '建议修改',
-    pending: '条待处理',
+    pending: '{count} 条待处理',
     accept: '接受',
     reject: '拒绝',
     acceptAll: '全部接受',
@@ -136,7 +100,24 @@ export const zhCN: EditorMessagesOverride = {
     suggest: '建议修改',
     suggestLabel: '建议的文字',
   },
-  ...zhBlockNames,
+  blocks: {
+    paragraph: '正文',
+    h1: '标题 1',
+    h2: '标题 2',
+    h3: '标题 3',
+    h4: '标题 4',
+    h5: '标题 5',
+    h6: '标题 6',
+    bullet: '无序列表',
+    number: '有序列表',
+    check: '清单',
+    quote: '引用',
+    pullQuote: '突出引用',
+    code: '代码块',
+    callout: '提示块',
+    ...zhLayoutNames,
+    sideBySide: '分栏',
+  },
   ...zhBlockStyleMessages,
   colors: {
     default: '默认',
@@ -152,6 +133,29 @@ export const zhCN: EditorMessagesOverride = {
     center: '居中对齐',
     end: '右对齐',
     justify: '两端对齐',
+  },
+  slash: {
+    paragraph: '正文',
+    h1: '标题 1',
+    h2: '标题 2',
+    h3: '标题 3',
+    h4: '标题 4',
+    bullet: '无序列表',
+    number: '有序列表',
+    check: '清单',
+    quote: '引用',
+    pullQuote: '突出引用',
+    code: '代码块',
+    callout: '提示块',
+    ...zhLayoutNames,
+    table: '表格',
+    image: '图片',
+    divider: '分隔线',
+  },
+  slashHints: {
+    split: '前 / 后',
+    card: '标题 / 正文',
+    collapsible: '折叠',
   },
   formats: {
     bold: '加粗',
@@ -182,6 +186,7 @@ export const zhCN: EditorMessagesOverride = {
     searchFailed: '搜索失败，仍然可以粘贴链接。',
     linkTo: '链接到 {url}',
   },
+  ...zhPanelMessages,
   commands: {
     undo: '撤销',
     redo: '重做',
@@ -213,5 +218,11 @@ export const zhCN: EditorMessagesOverride = {
     layoutBlocks: '布局',
     insertBlocks: '插入',
     recentBlocks: '最近使用',
+  },
+  keys: {
+    Ctrl: 'Ctrl',
+    Shift: 'Shift',
+    Alt: 'Alt',
+    Del: 'Del',
   },
 };

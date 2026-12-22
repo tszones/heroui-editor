@@ -9,6 +9,7 @@ import { duplicateBlocks, moveBlocksBy } from './block-edit.ts';
 import { revealSelected } from './block-focus.ts';
 import { $selectionBlocks } from './block-range.ts';
 import { isApplePlatform } from './platform.ts';
+import { type KeyNames, shortcutText } from './shortcut-text.ts';
 
 /** Block commands with a shortcut that works while writing. */
 type WritingShortcut = 'duplicate' | 'moveUp' | 'moveDown' | 'menu';
@@ -31,8 +32,11 @@ const labels: Record<BlockShortcut, [apple: string, other: string]> = {
   delete: ['⌫', 'Del'],
 };
 
-export const blockShortcutText = (id: BlockShortcut, apple: boolean) =>
-  labels[id][apple ? 0 : 1];
+export const blockShortcutText = (
+  id: BlockShortcut,
+  apple: boolean,
+  keys: KeyNames
+) => shortcutText(labels[id][apple ? 0 : 1], keys);
 
 function shortcutFor(event: KeyboardEvent): WritingShortcut | undefined {
   const modifier = isApplePlatform()
@@ -49,6 +53,10 @@ function shortcutFor(event: KeyboardEvent): WritingShortcut | undefined {
     return pressed && shift === event.shiftKey;
   });
 }
+
+/** Whether a key opens the menu of what the caret is in. */
+export const isBlockMenuKey = (event: KeyboardEvent): boolean =>
+  shortcutFor(event) === 'menu';
 
 /** Move, duplicate and open the menu without leaving the keyboard. */
 export function registerBlockKeys(

@@ -1,49 +1,35 @@
-从一个面向 React 和 HeroUI 的块编辑器开始。你可以直接使用内置控件，也可以把工具栏复制到项目里自由修改。核心包通过 [Lexical](https://lexical.dev) 统一管理文档模型、键盘快捷键和撤销历史。
+HeroUI Editor 是给 HeroUI 项目用的 React 块编辑器。可以直接用自带的工具栏和菜单，也可以把工具栏的源码复制到项目里自己改。底层是 [Lexical](https://lexical.dev)，已发布到 npm，包名是 `heroui-editor`。
 
 <Preview example="seeded-editor" />
 
-## 找到你的起点 \{#find-your-starting-point}
+## 从哪里开始 \{#where-to-go-next}
 
-| 目标 | 阅读 |
+| 你想做什么 | 看这里 |
 | --- | --- |
-| 判断这个编辑器适不适合你的项目 | [编辑器对比](/docs/compare) |
-| 配合编码助手开发 | [AI 工具](/docs/ai-tools) |
-| 运行源码并渲染第一个编辑器 | [安装](/docs/installation)，然后看[快速开始](/docs/quick-start) |
-| 在项目里修改工具栏 | [源码注册表](/docs/source-registry) |
-| 保存或恢复文档 | [内容与状态](/docs/content-state) |
-| 使用块、链接和行内格式 | [块与格式](/docs/blocks) |
+| 把编辑器放进应用 | [安装](/docs/installation)，然后看[快速开始](/docs/quick-start) |
+| 先试试各种设置 | [Playground](/playground?preset=full) |
+| 看看它适不适合你的项目 | [编辑器对比](/docs/compare) |
+| 保存和恢复文档 | [内容与状态](/docs/content-state) |
+| 不加载编辑器，只显示文档 | [显示保存的内容](/docs/reader) |
+| 和应用的外观保持一致 | [主题](/docs/theming) |
+| 修改工具栏 | [组件源码](/docs/source-registry) |
 | 导入或导出 Markdown | [Markdown](/docs/markdown) |
-| 匹配应用的视觉外观 | [主题](/docs/theming) |
-| 实时配置所有能力 | [Playground](/playground?preset=full) |
-| 选择或组合编辑控件 | [Editor 组件](/docs/editor)、[工具栏](/docs/toolbar)、[斜杠菜单](/docs/slash-menu)、[浮动工具栏](/docs/floating-toolbar)、[状态栏](/docs/status-bar) |
-| 添加自定义文档行为 | [扩展](/docs/extensions)、[命令与辅助函数](/docs/commands) |
+| 加评论，或逐条审阅修改建议 | [评论](/docs/comments)、[AI 差异建议](/docs/ai-diff) |
+| 让编程助手帮忙接入 | [AI 工具](/docs/ai-tools) |
 
-每个组件都可以在对应文档页里试用。[块与格式](/docs/blocks) 展示了全部支持的块，[内容与状态](/docs/content-state) 会实时显示 JSON、Markdown 和 HTML 输出。
+## 自带哪些功能 \{#what-it-includes}
 
-## 设计约束 \{#design-constraints}
+标题、列表、引用、提示块、代码、[表格](/docs/blocks#tables)、[图片](/docs/blocks#images)、分栏、公式、Mermaid 图表，还能[预览](/docs/blocks#media-previews) YouTube、Figma 和 X 的链接。输入 `/` 插入块，选中文字设置格式。[提及、表情和语音输入](/docs/editor#writing-tools)各用一个属性打开。按 Command 或 Control+F 查找替换。文档保存为 JSON，也能和 Markdown、HTML 互相转换。
 
-- **只依赖开源软件。** `@heroui/react` 和 `@heroui/styles` 采用 Apache-2.0 许可。编辑器不依赖需要授权码的包。`heroui-editor` 已发布到 npm。可看 [Playground](/playground?preset=full)、[源码注册表](/docs/source-registry) 和公开[示例](/examples)。
-- **没有私有 UI 套件。** 组件来自 HeroUI，而不是某个外观相似但来源不明的内部库。缺少控件时就在本项目里实现，并展示在文档中。
-- **用扩展承载文档行为。** 节点、输入规则和键盘行为都放在 `herouiEditorExtension` 中，React 组件只负责提供编辑控件。
-- **只记录可见状态。** 文档描述的是当前已经可用的功能。还没有的功能列在[路线图](/docs/roadmap)里。
+目前还不能多人同时编辑一份文档。其他没做的功能列在[路线图](/docs/roadmap)里。
 
-## 当前已具备的能力 \{#what-ships-today}
+## 由哪几部分组成 \{#how-it-is-put-together}
 
-支持标题、列表、引用、带语法高亮的代码块、分隔线、[表格](/docs/blocks#tables)和[图片](/docs/blocks#images)。输入 `/` 可以插入块，选中文字即可设置格式。按 Command/Control+F 可以在不离开文档的情况下查找和替换。编辑器还支持历史记录、字数与字符统计、Markdown 快捷输入，以及 Markdown 和 HTML 的导入导出。
-
-<Callout>
-  试试[写作工具](/docs/editor#writing-tools)里的提及与补全，或者启用[媒体预览](/docs/blocks#media-previews)来预览受支持的链接。锚定式审阅见[评论](/docs/comments)。协作编辑仍在[路线图](/docs/roadmap)。
-</Callout>
-
-## 整体结构 \{#how-it-is-put-together}
-
-| 层级 | 职责 |
+| 部分 | 用途 |
 | --- | --- |
-| `herouiEditorExtension` | 文档节点、历史、输入快捷键和主题映射 |
-| `Editor` | 组合器、可编辑区域、初始化与内容变更回调 |
-| `BasicEditor`、`FormatToolbar` | 你可以在应用中修改的可选 TSX 文件 |
-| `EditorToolbar`、`SlashMenu`、`FloatingToolbar` | 从组合器读取状态的编辑控件 |
+| `Editor` | 完整的编辑器：正文、工具栏和菜单 |
+| `EditorToolbar`、`SlashMenu`、`FloatingToolbar` | 同样的控件，用来自己排布局 |
+| `BasicEditor`、`FormatToolbar` | 复制到应用里自己改的文件 |
+| `herouiEditorExtension` | 块、撤销历史和快捷键，用来搭自己的 Lexical 编辑器 |
 
-根扩展配置和自定义组合方式见[扩展](/docs/extensions)。
-
-下一步：如果你想马上运行，请看[安装](/docs/installation)；如果你想知道如何添加块，请看[扩展](/docs/extensions)。
+怎么组合它们、怎么添加自己的块，见[扩展](/docs/extensions)。

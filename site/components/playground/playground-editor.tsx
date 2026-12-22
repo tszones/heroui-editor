@@ -9,8 +9,8 @@ import type { PlaygroundConfig } from '../../lib/playground-config.ts';
 import { effectiveConfig } from '../../lib/playground-config.ts';
 import { readLocalImage } from '../../lib/playground-image.ts';
 import {
-  seedBasePlaygroundDocument,
-  seedPlaygroundDocument,
+  $seedBasePlayground,
+  $seedPlayground,
 } from '../../lib/playground-seed.ts';
 
 const people = [
@@ -44,10 +44,10 @@ export function PlaygroundEditor({
       key={schemaKey}
       ariaLabel={t.playground.editorLabel}
       className="playground-editor"
-      seed={
+      seed={() =>
         effective.extendedNodes
-          ? seedPlaygroundDocument
-          : seedBasePlaygroundDocument
+          ? $seedPlayground(t.playgroundDocument)
+          : $seedBasePlayground(t.playgroundDocument)
       }
       initialState={initialState}
       onEditorReady={onEditorReady}
@@ -86,7 +86,6 @@ export function PlaygroundEditor({
       uploadImage={uploadImage}
       maxLength={config.maxLength ?? undefined}
       placeholder={config.placeholder}
-      locale={config.locale === 'inherit' ? undefined : config.locale}
     />
   );
 }

@@ -22,7 +22,18 @@ export function BlockStylePreview({ children }: { children: ReactNode }) {
 export const gridTable: BlockStyleOf<'table'> = {
   block: 'table',
   id: 'grid',
-  label: { en: 'Grid', 'zh-CN': '网格' },
+  label: {
+    en: 'Grid',
+    'zh-CN': '网格',
+    'zh-TW': '格線',
+    ja: '格子',
+    ko: '격자',
+    es: 'Cuadrícula',
+    fr: 'Grille',
+    de: 'Raster',
+    'pt-BR': 'Grade',
+    ar: 'شبكة',
+  },
   preview: (
     <BlockStylePreview>
       <path
@@ -41,7 +52,18 @@ export const gridTable: BlockStyleOf<'table'> = {
 export const plainCode: CodeBlockStyle = {
   block: 'code',
   id: 'plain',
-  label: { en: 'Plain', 'zh-CN': '简洁' },
+  label: {
+    en: 'Plain',
+    'zh-CN': '简洁',
+    'zh-TW': '簡潔',
+    ja: 'シンプル',
+    ko: '기본',
+    es: 'Sencillo',
+    fr: 'Simple',
+    de: 'Schlicht',
+    'pt-BR': 'Simples',
+    ar: 'بسيط',
+  },
   preview: (
     <BlockStylePreview>
       <rect x="1.75" y="1.75" width="42.5" height="26.5" rx="4" />

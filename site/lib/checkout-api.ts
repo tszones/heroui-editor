@@ -1,4 +1,5 @@
 import { type Locale, localizePath } from '../i18n/config.ts';
+import { countVisit } from './visits.ts';
 
 export type CheckoutOutcome =
   | { kind: 'redirect'; url: string }
@@ -64,8 +65,11 @@ export async function startCheckout(
   if (response.ok) {
     try {
       const body = (await response.json()) as { url?: unknown };
-      if (typeof body.url === 'string' && body.url)
+      if (typeof body.url === 'string' && body.url) {
+        // Only here: the other redirects lead to our own pages.
+        countVisit('open-checkout');
         return { kind: 'redirect', url: body.url };
+      }
     } catch {
       // Malformed success bodies fall through to the generic error toast.
     }

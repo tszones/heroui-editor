@@ -108,14 +108,6 @@ function DocsSidebarHeader({
           <Link href="/pricing" className="docs-nav-row" onClick={onNavigate}>
             {t.shell.pricing}
           </Link>
-          <Link
-            href="/docs/ai-tools"
-            aria-current={currentSlug === 'ai-tools' ? 'page' : undefined}
-            className="docs-nav-row"
-            onClick={onNavigate}
-          >
-            {t.shell.aiTools}
-          </Link>
         </div>
       </nav>
     </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@heroui/react';
+import { Button, useLocale } from '@heroui/react';
 import { Editor } from 'heroui-editor';
 import {
   $createParagraphNode,
@@ -8,7 +8,7 @@ import {
   $getRoot,
   type LexicalEditor,
 } from 'heroui-editor/runtime';
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { useRef, useState } from 'react';
 
 const templateActions = {
   en: {
@@ -29,34 +29,9 @@ const templateActions = {
 
 const initialText = 'Bring the paperback edition to book club on Thursday.';
 
-function subscribeTemplateLocale(onStoreChange: () => void) {
-  if (
-    typeof document === 'undefined' ||
-    typeof MutationObserver === 'undefined'
-  )
-    return () => {};
-  const observer = new MutationObserver(onStoreChange);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['lang'],
-  });
-  return () => observer.disconnect();
-}
-
-function templateLocale() {
-  const lang =
-    typeof document === 'undefined' ? '' : document.documentElement.lang;
-  return lang.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';
-}
-
 function useTemplateActions() {
-  return templateActions[
-    useSyncExternalStore(
-      subscribeTemplateLocale,
-      templateLocale,
-      templateLocale
-    )
-  ];
+  const { locale } = useLocale();
+  return templateActions[locale.startsWith('zh') ? 'zh-CN' : 'en'];
 }
 
 function $seed() {

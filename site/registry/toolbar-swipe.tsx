@@ -7,6 +7,8 @@ import {
   EditorToggleButton,
   insertHorizontalRule,
   insertTable,
+  ToolbarItem,
+  ToolbarRow,
   useBlockTypes,
   useDocumentToolbar,
   useEditorMessages,
@@ -37,21 +39,25 @@ const formats = [
   ['code', Code],
 ] as const;
 
-const chipClassName = 'h-11 shrink-0 snap-start gap-2 rounded-xl px-3.5';
+const chipClassName = 'h-11 gap-2 rounded-xl px-3.5';
 
 function TextPage() {
   return (
     <>
-      <EditorActionButton action="undo">
-        <Undo2 aria-hidden="true" className="size-5" />
-      </EditorActionButton>
-      <EditorActionButton action="redo">
-        <Redo2 aria-hidden="true" className="size-5" />
-      </EditorActionButton>
+      <ToolbarItem name="history" className="gap-1">
+        <EditorActionButton action="undo">
+          <Undo2 aria-hidden="true" className="size-5 rtl:-scale-x-100" />
+        </EditorActionButton>
+        <EditorActionButton action="redo">
+          <Redo2 aria-hidden="true" className="size-5 rtl:-scale-x-100" />
+        </EditorActionButton>
+      </ToolbarItem>
       {formats.map(([command, Icon]) => (
-        <EditorToggleButton key={command} command={command}>
-          <Icon aria-hidden="true" className="size-5" />
-        </EditorToggleButton>
+        <ToolbarItem key={command} name={command}>
+          <EditorToggleButton command={command}>
+            <Icon aria-hidden="true" className="size-5" />
+          </EditorToggleButton>
+        </ToolbarItem>
       ))}
     </>
   );
@@ -60,15 +66,16 @@ function TextPage() {
 function BlockPage() {
   const { apply, options } = useBlockTypes();
   return options.map(({ id, icon: Icon, label, isActive }) => (
-    <ToggleButton
-      key={id}
-      isSelected={isActive}
-      className={chipClassName}
-      onPress={() => apply(id)}
-    >
-      <Icon aria-hidden="true" />
-      {label}
-    </ToggleButton>
+    <ToolbarItem key={id} name={id} className="snap-start">
+      <ToggleButton
+        isSelected={isActive}
+        className={chipClassName}
+        onPress={() => apply(id)}
+      >
+        <Icon aria-hidden="true" />
+        {label}
+      </ToggleButton>
+    </ToolbarItem>
   ));
 }
 
@@ -83,15 +90,12 @@ function InsertPage() {
   ] as const;
   return actions.map(([label, Icon, run]) =>
     run ? (
-      <Button
-        key={label}
-        variant="tertiary"
-        className={chipClassName}
-        onPress={run}
-      >
-        <Icon aria-hidden="true" />
-        {label}
-      </Button>
+      <ToolbarItem key={label} name={label} className="snap-start">
+        <Button variant="tertiary" className={chipClassName} onPress={run}>
+          <Icon aria-hidden="true" />
+          {label}
+        </Button>
+      </ToolbarItem>
     ) : null
   );
 }
@@ -113,12 +117,12 @@ export function SwipeToolbar() {
       frameClassName="border-t border-separator bg-overlay text-overlay-foreground"
       className="flex flex-col"
     >
-      <div
+      <ToolbarRow
         key={page}
-        className="flex snap-x items-center gap-1 overflow-x-auto px-2 pt-2 [scrollbar-width:none] [&_[data-editor-control]]:size-11 [&_[data-editor-control]]:min-w-11"
+        className="snap-x gap-1 px-2 pt-2 [&_[data-editor-control]]:size-11 [&_[data-editor-control]]:min-w-11"
       >
         <Page />
-      </div>
+      </ToolbarRow>
       <ToggleButtonGroup
         disallowEmptySelection
         aria-label={commands.formatting}

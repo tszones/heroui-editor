@@ -1,3 +1,4 @@
+import { useLocale } from '@heroui/react';
 import { mergeRegister } from '@lexical/utils';
 import {
   COMMAND_PRIORITY_EDITOR,
@@ -32,7 +33,8 @@ export function useBlockSelectionLayer(
   const frozen = useLatest(isFrozen);
   const [areas, setAreas] = useState<BlockArea[]>([]);
   const [message, setMessage] = useState('');
-  const messages = useLatest(useEditorMessages());
+  const { locale } = useLocale();
+  const voice = useLatest([useEditorMessages(), locale] as const);
   /** Blocks an open menu acts on. */
   const target = useRef<readonly NodeKey[] | null>(null);
 
@@ -51,9 +53,9 @@ export function useBlockSelectionLayer(
     return mergeRegister(
       editor.registerUpdateListener(({ tags }) => {
         refresh();
-        const next = selectionMessage(editor, messages.current);
+        const next = selectionMessage(editor, ...voice.current);
         if (tags.has(BLOCKS_MOVED_TAG))
-          setMessage(movedMessage(editor, messages.current));
+          setMessage(movedMessage(editor, ...voice.current));
         else if (next !== spoken) setMessage(next);
         spoken = next;
       }),
@@ -72,7 +74,7 @@ export function useBlockSelectionLayer(
       }),
       () => resize.disconnect()
     );
-  }, [editor, messages, refresh]);
+  }, [editor, voice, refresh]);
 
   return {
     listen,

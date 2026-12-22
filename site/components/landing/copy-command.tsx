@@ -2,6 +2,7 @@ import { Check, Copy } from 'lucide-react';
 import { Button } from 'react-aria-components';
 import { useMessages } from '../../i18n/provider.tsx';
 import { cn } from '../../lib/cn.ts';
+import { countVisit } from '../../lib/visits.ts';
 import { useCopyFeedback } from '../copy-button.tsx';
 
 const command = 'bun add heroui-editor';
@@ -11,9 +12,10 @@ export const installCommand = `${command} ${peers}`;
 /** The install command is its own copy button. */
 export function CopyCommand({ className }: { className?: string }) {
   const t = useMessages();
-  const { feedback, copy } = useCopyFeedback(() =>
-    navigator.clipboard.writeText(installCommand)
-  );
+  const { feedback, copy } = useCopyFeedback(async () => {
+    await navigator.clipboard.writeText(installCommand);
+    countVisit('copy-install');
+  });
   return (
     <Button
       className={cn('copy-command', className)}

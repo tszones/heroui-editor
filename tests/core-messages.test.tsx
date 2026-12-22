@@ -79,7 +79,7 @@ const thread = {
 test('Chinese overrides cover every default key and add no unknown keys', () => {
   const override = editorMessagesFor('zh-CN');
   const defaults = leafKeys(defaultEditorMessages).sort();
-  expect(leafKeys(override).sort()).toEqual(defaults);
+  expect(leafKeys(override).sort()).toEqual([...defaults, 'locale'].sort());
   for (const key of defaults) {
     const value = readOverride(override, key);
     expect(typeof value).toBe('string');

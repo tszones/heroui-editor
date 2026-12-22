@@ -9,6 +9,7 @@ import { $selectedBlocks } from './block-selection.ts';
 import { $blockHolder, $heldBlocks, type BlockNode } from './block-tree.ts';
 import type { EditorMessages } from './editor-messages.tsx';
 import { ImageNode } from './image-node.tsx';
+import { formatMessage } from './message-format.ts';
 import { $isSplitBlockNode, $splitLanes } from './split-block.ts';
 
 const LONGEST_TEXT = 60;
@@ -34,17 +35,18 @@ function $blockText(block: BlockNode): string {
 /** What a screen reader says once whole blocks are selected. */
 export function selectionMessage(
   editor: LexicalEditor,
-  messages: EditorMessages
+  messages: EditorMessages,
+  locale: string
 ): string {
   return editor.getEditorState().read(() => {
     const blocks = $selectedBlocks();
     const { blockSelected, blocksSelected } = messages.writing;
     if (blocks.length === 0) return '';
     if (blocks.length > 1)
-      return blocksSelected.replace('{count}', String(blocks.length));
+      return formatMessage(blocksSelected, { count: blocks.length }, locale);
     const name = $blockName(blocks[0], messages);
     const text = $blockText(blocks[0]);
-    return [blockSelected.replace('{block}', name), text]
+    return [formatMessage(blockSelected, { block: name }), text]
       .filter(Boolean)
       .join(': ');
   });
@@ -53,7 +55,8 @@ export function selectionMessage(
 /** What a screen reader says once blocks were moved. */
 export function movedMessage(
   editor: LexicalEditor,
-  messages: EditorMessages
+  messages: EditorMessages,
+  locale: string
 ): string {
   return editor.getEditorState().read(() => {
     const [first] = $selectionBlocks();
@@ -61,8 +64,10 @@ export function movedMessage(
     if (!holder) return '';
     const siblings = $heldBlocks(holder);
     const position = siblings.findIndex((block) => block.is(first)) + 1;
-    return messages.writing.blocksMoved
-      .replace('{position}', String(position))
-      .replace('{count}', String(siblings.length));
+    return formatMessage(
+      messages.writing.blocksMoved,
+      { position, count: siblings.length },
+      locale
+    );
   });
 }

@@ -1,17 +1,17 @@
 export const playground = {
   title: 'Playground',
-  metaTitle: 'Playground | HeroUI Editor',
+  metaTitle: 'Playground: try every editor option | HeroUI Editor',
   description:
     'Toggle the real Editor props in a live document, then copy the matching config JSON or minimal JSX/TSX. Unsupported and source-level features are named explicitly.',
   metaDescription:
-    'Configure every real HeroUI Editor capability in a live document and copy matching config JSON or TSX.',
+    'Switch editor features on and off in a live document, then copy the matching TSX or JSON into your React app.',
   loading: 'Loading playground…',
   settings: 'Editor settings',
   editorLabel: 'Playground document',
-  openSettings: 'Configure editor',
+  openSettings: 'Settings',
   closeSettings: 'Close settings',
   presets: 'Presets',
-  resetConfig: 'Reset config',
+  resetConfig: 'Reset settings',
   resetDocument: 'Reset document',
   presetNames: {
     writing: 'Writing',
@@ -61,8 +61,6 @@ export const playground = {
     top: 'Top',
     bottom: 'Bottom',
   },
-  variantsHint:
-    'Changes how tables, headings, the selection toolbar and the slash menu look. Unknown values fall back to default.',
   tableVariant: 'Table',
   tableVariantOptions: {
     default: 'Default',
@@ -88,64 +86,27 @@ export const playground = {
     compact: 'Compact',
     spacious: 'Spacious',
   },
-  hints: {
-    tableHoverActions:
-      'Shows compact insert/delete row and column buttons at the edge of a hovered or focused editable table. Deleting a column asks for confirmation first. The toolbar Table actions menu stays available.',
-    codeBlockWrap:
-      'Wraps long lines inside code blocks. Turn off to keep each line on one line with horizontal scrolling.',
-    extendedNodes:
-      'Controls the document schema. Turning it off drops pull quotes, regions, equations, ruby, polls, reviews, embeds, comments and suggestions; existing extended blocks become plain text.',
-    comments:
-      'Adds the Comment action to the floating toolbar and shows the CommentsPanel below the document. Threads stay in Lexical JSON; there is no server.',
-    suggestionsPanel:
-      'Shows SuggestionsPanel for pending proposeDiff markers. No AI provider is connected.',
-    uploadImage:
-      'Enables file selection, paste and drop. Local embeds a data URL up to 2 MB; hosted uploads to /api/media up to 5 MB and requires signing in.',
-    dictation:
-      'Starts browser speech recognition only after a separate action. Availability depends on the browser.',
-    embeds:
-      'Recognizes supported links. YouTube previews load by default; Figma and X load after a click.',
-    equations:
-      'Offers LaTeX insertion in the insert menu. Saved equation nodes remain registered.',
-    readOnly: 'Disables editing and hides the editing controls.',
-  },
-  editorLocale: 'Editor language and direction',
+  editorLocale: 'Editor language',
   imageUploadTarget: 'Image upload storage',
   imageUploadTargetOptions: {
     local: 'Local data URL',
     hosted: 'Hosted media (R2)',
   },
-  editorLocaleOptions: {
-    inherit: 'Follow site',
-    en: 'English',
-    'zh-CN': '简体中文',
-    ar: 'العربية (right to left)',
-  },
+  editorLocaleInherit: 'Follow site',
   maxLength: 'Character limit',
-  maxLengthHint:
-    'Highlights excess characters without truncating; clear the field to turn it off.',
   maxLengthPlaceholder: 'No limit',
   placeholder: 'Placeholder',
   placeholderPlaceholder: 'Built-in prompt',
   disabledByReadOnly: 'Turn off read only to change editing controls.',
-  disabledBySchema: 'Requires extended document nodes.',
-  sourceTitle: 'Source-level customization',
-  sourceBody:
-    'Toolbar buttons are editable source files. [Open the source registry](/docs/source-registry), copy the files into your project, and pass `toolbar={<FormatToolbar />}` for custom buttons. Config JSON cannot express component source.',
-  exportTitle: 'Copy configuration and code',
+  exportTitle: 'Copy the code',
   npmNotice:
-    '`heroui-editor` is published on npm. [Installation](/docs/installation) covers the package and styles. This snippet uses only the public Editor API and real props.',
-  configLabel: 'Config JSON',
-  codeLabel: 'JSX / TSX',
-  copyShareUrl: 'Copy share URL',
-  copyConfig: 'Copy config',
-  copyCode: 'Copy JSX',
-  configNote: 'Effective configuration currently driving the editor.',
-  codeNote: 'Minimal React component generated from the same configuration.',
-  shareNote:
-    'The URL stores this configuration and restores it on reload or in a new tab.',
+    '[Install the package and its styles](/docs/installation) before you paste it.',
+  configLabel: 'Settings (JSON)',
+  codeLabel: 'React',
+  copyShareUrl: 'Copy link',
+  copyConfig: 'Copy JSON',
+  copyCode: 'Copy code',
   mockSuggest: 'Suggest edits (mock)',
-  mockSuggestHint: 'Calls proposeDiff locally. No AI provider is connected.',
   matrixTitle: 'Capability coverage',
   matrixIntro:
     'What this page configures, what the editor always includes, and what stays outside the public props.',

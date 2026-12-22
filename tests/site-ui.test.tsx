@@ -96,16 +96,10 @@ test('Seo and SiteI18nProvider do not touch the DOM during render or SSR', () =>
   }
 });
 
-test('feedback has English and Chinese static-asset fallbacks for direct navigation', () => {
-  const redirects = agentFiles(siteOrigin()).get('/_redirects');
-  expect(redirects).toContain('/feedback / 200');
-  expect(redirects).toContain('/zh-CN/feedback / 200');
-});
-
 test('admin has English and Chinese static-asset fallbacks for direct navigation', () => {
   const redirects = agentFiles(siteOrigin()).get('/_redirects');
-  expect(redirects).toContain('/admin / 200');
-  expect(redirects).toContain('/zh-CN/admin / 200');
+  expect(redirects).toContain('/admin /app 200');
+  expect(redirects).toContain('/zh-CN/admin /app 200');
 });
 
 test('sitemap excludes private account pages', () => {
@@ -115,7 +109,7 @@ test('sitemap excludes private account pages', () => {
     expect(browserRoutes).not.toContain(route);
     expect(sitemap).not.toContain(route);
   }
-  expect(files.get('/_redirects')).toContain('/login / 200');
+  expect(files.get('/_redirects')).toContain('/login /app 200');
   expect(
     readFileSync(new URL('../site/i18n/README.md', import.meta.url), 'utf8')
   ).toContain('messages');

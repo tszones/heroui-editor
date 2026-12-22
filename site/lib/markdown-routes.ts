@@ -36,13 +36,28 @@ export const browserRoutes = [
   ),
 ];
 
-// These have HTML routes and sitemap entries, without Markdown. The product
-// page joins them once its product is on sale.
-export const htmlOnlyRoutes = [
+// Public pages with HTML and sitemap entries, without a Markdown version. The
+// product page joins them once its product is on sale.
+export const plainRoutes = [
+  '/themes',
+  '/feedback',
   '/terms',
   '/privacy',
   ...(offerOnSale ? ['/pro'] : []),
 ];
+
+/** Addresses that only point at another page. */
+export const redirectRoutes = new Map([...aliases]);
+
+/** Every page the build writes as its own HTML file, without locale prefix. */
+export const htmlRoutes = [
+  ...pageRoutes.filter((route) => !redirectRoutes.has(route)),
+  ...exampleDetailRoutes,
+  ...plainRoutes,
+];
+
+/** The empty page that starts the app for `appOnlyRoutes`. */
+export const appShellPath = '/app';
 
 /** Old addresses that still open, without Markdown, sitemap or search. */
 export const retiredRoutes = [
@@ -50,8 +65,9 @@ export const retiredRoutes = [
   ...retiredBlocks.map((block) => '/blocks/' + block.id),
 ];
 
-// Browser-only SPA routes that render app UI instead of Markdown docs. They
-// need index.html fallback rules in `_redirects`, but no Markdown alternate,
+// Account pages depend on the visitor, and retired pages are only for people
+// who still have the address. Both are drawn in the browser: they need
+// `_redirects` rules to the app shell, but no Markdown alternate,
 // `_headers` Link rule or sitemap entry.
 export const appOnlyRoutes = [
   '/login',
@@ -63,10 +79,36 @@ export const appOnlyRoutes = [
   '/purchases',
   '/cli',
   '/admin',
-  '/themes',
-  '/feedback',
   ...retiredRoutes,
 ];
+
+/**
+ * Cloudflare serves `/docs/blocks` from `docs/blocks.html` by itself. A rule
+ * for such a page would win over the file, so only the other cases are listed.
+ */
+export function redirectRules(): string {
+  const rules = locales.flatMap((locale) => {
+    const at = (route: string) => localizePath(locale, route);
+    return [
+      ...htmlRoutes
+        .map(at)
+        .filter((route) => route !== '/')
+        .map((route) => `${route}/ ${route} 301`),
+      ...[...redirectRoutes].flatMap(([from, to]) => [
+        `${at(from)} ${at(to)} 301`,
+        `${at(from)}/ ${at(to)} 301`,
+      ]),
+      ...appOnlyRoutes.flatMap((route) => [
+        `${at(route)} ${appShellPath} 200`,
+        `${at(route)}/ ${at(route)} 301`,
+      ]),
+      ...retiredRoutes.map(
+        (route) => `${at(route)}.md ${at('/examples.md')} 301`
+      ),
+    ];
+  });
+  return rules.join('\n') + '\n';
+}
 
 export function localizedPageRoutes(locale: (typeof locales)[number]) {
   return pageRoutes.map((route) => localizePath(locale, route));

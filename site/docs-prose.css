@@ -125,6 +125,12 @@
     text-underline-offset: 5px;
   }
 
+  /* A table can be nothing but links, and full underlines read as a grid. */
+  .docs-prose td a:not(.not-prose *) {
+    font-weight: 400;
+    text-decoration-color: color-mix(in oklab, currentColor 20%, transparent);
+  }
+
   .docs-prose strong:not(.not-prose *) {
     font-weight: 600;
     color: inherit;

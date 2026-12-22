@@ -1,17 +1,12 @@
-import { Button, Dropdown, Label, NumberField, Popover } from '@heroui/react';
+import { Button, Label, NumberField, Popover } from '@heroui/react';
 import type { BaseSelection, LexicalEditor, NodeKey } from 'lexical';
 import { ChevronDown, Table2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { isBlockAllowed } from './block-access.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { captureSelection } from './link-url.ts';
-import {
-  editTable,
-  insertTable,
-  maxColumns,
-  maxRows,
-  tableActions,
-} from './table.ts';
+import { insertTable, maxColumns, maxRows } from './table.ts';
+import { useTableMenu } from './use-table-menu.tsx';
 
 function TableSize({
   onInsert,
@@ -74,38 +69,28 @@ function TableActions({
   cellKey: NodeKey;
 }) {
   const { table } = useEditorMessages();
+  const button = useRef<HTMLButtonElement>(null);
+  const menu = useTableMenu(editor);
   return (
-    <Dropdown>
+    <>
       <Button
+        ref={button}
         size="sm"
         variant="secondary"
         aria-label={table.actions}
+        aria-haspopup="menu"
+        aria-expanded={menu.session !== null}
         className="gap-1 rounded-md px-2"
+        onPress={() =>
+          menu.open({ kind: 'cells', cell: cellKey }, button.current)
+        }
       >
         <Table2 className="size-4 shrink-0" />
         <span>{table.actions}</span>
         <ChevronDown className="size-3 shrink-0" />
       </Button>
-      <Dropdown.Popover data-editor-overlay="">
-        <Dropdown.Menu
-          aria-label={table.actions}
-          onAction={(key) =>
-            editTable(editor, cellKey, key as keyof typeof tableActions)
-          }
-        >
-          {Object.keys(tableActions).map((id) => (
-            <Dropdown.Item
-              key={id}
-              id={id}
-              textValue={table[id as keyof typeof tableActions]}
-              variant={id === 'deleteTable' ? 'danger' : 'default'}
-            >
-              <Label>{table[id as keyof typeof tableActions]}</Label>
-            </Dropdown.Item>
-          ))}
-        </Dropdown.Menu>
-      </Dropdown.Popover>
-    </Dropdown>
+      {menu.element}
+    </>
   );
 }
 

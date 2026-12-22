@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { browsers } from './browsers.mjs';
@@ -87,11 +87,13 @@ async function runBrowser(name, base) {
 }
 
 mkdirSync(out, { recursive: true });
-const server = await serve(await buildPage(options.page));
+const page = options.page ? resolve(options.page) : await buildPage();
+const server = await serve(page);
 const runs = [];
 for (const name of Object.keys(browsers).filter(selected))
   runs.push(await runBrowser(name, server.url));
 server.close();
+if (!options.page) rmSync(page, { recursive: true, force: true });
 const report = { platform: process.platform, runs };
 writeFileSync(join(out, 'results.json'), JSON.stringify(report, null, 2));
 writeReport(join(out, 'report.md'), [report]);

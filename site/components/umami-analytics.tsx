@@ -1,7 +1,10 @@
+import { isVisitor } from '../lib/visits.ts';
+
 export type UmamiAnalyticsProps = {
   scriptUrl?: string;
   websiteId?: string;
   production?: boolean;
+  visitor?: boolean;
 };
 
 function nonEmpty(value: unknown) {
@@ -28,14 +31,17 @@ export function UmamiAnalytics({
   scriptUrl = import.meta.env.VITE_UMAMI_SCRIPT,
   websiteId = import.meta.env.VITE_UMAMI_WEBSITE_ID,
   production = import.meta.env.PROD,
+  visitor = typeof window === 'undefined' || isVisitor(),
 }: UmamiAnalyticsProps) {
-  const config = umamiConfig(scriptUrl, websiteId, production);
+  const config = umamiConfig(scriptUrl, websiteId, production && visitor);
   if (!config) return null;
   return (
     <script
       async
       // One-time account links carry their token in the hash.
       data-exclude-hash="true"
+      // Drops the parameters of an address, see `visits.ts`.
+      data-before-send="cleanVisit"
       data-website-id={config.websiteId}
       src={config.scriptUrl}
     />

@@ -19,7 +19,9 @@ function Row({ item }: { item: SlashMenuItem }) {
     >
       <Icon aria-hidden="true" className="size-4 shrink-0 text-muted" />
       <span className="min-w-0 flex-1 truncate">{item.label}</span>
-      <kbd className="font-mono text-xs text-muted">{item.hint}</kbd>
+      <kbd dir="auto" className="font-mono text-xs text-muted">
+        {item.hint}
+      </kbd>
     </SlashMenuOption>
   );
 }

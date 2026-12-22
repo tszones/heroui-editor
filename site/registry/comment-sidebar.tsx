@@ -9,6 +9,7 @@ import {
   EditorPanel,
   useComments,
   useEditorMessages,
+  useMessageFormat,
 } from 'heroui-editor';
 import { CornerDownRight, Unlink } from 'lucide-react';
 import { useState } from 'react';
@@ -54,6 +55,7 @@ function Actions({ thread, comments }: ThreadProps) {
 
 function Thread({ thread, comments }: ThreadProps) {
   const { comments: labels } = useEditorMessages();
+  const format = useMessageFormat();
   const { activeId, canEdit, reply, select } = comments;
   const isActive = thread.id === activeId;
   const [first, ...replies] = thread.comments.filter(({ deleted }) => !deleted);
@@ -62,7 +64,7 @@ function Thread({ thread, comments }: ThreadProps) {
       <button
         type="button"
         aria-current={isActive ? 'true' : undefined}
-        aria-label={labels.goToComment.replace('{quote}', thread.quote)}
+        aria-label={format(labels.goToComment, { quote: thread.quote })}
         className="block w-full cursor-pointer rounded-md text-start text-sm outline-none focus-visible:ring-2 focus-visible:ring-focus"
         onClick={() => select(thread.id)}
       >

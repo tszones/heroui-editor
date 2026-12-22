@@ -91,7 +91,20 @@ export const componentDocuments = {
         },
       ],
     },
+    mention: {
+      body: ['The photos from the harbor are in the shared folder.'],
+      tail: 'Thanks for sorting them, @',
+    },
+    emoji: {
+      body: ['The first ferry left on time.'],
+      tail: 'See you on the pier :',
+    },
+    color: {
+      body: ['The market opens at seven. [Bring small coins], and come early.'],
+    },
+    empty: { body: [] },
   } satisfies Record<StageDocumentId, StageDocument>,
+  placeholder: 'Write something…',
   samples: [
     {
       heading: 'Meeting notes',

@@ -26,7 +26,7 @@ export interface MeasuredBlock {
   key: NodeKey;
   kind: MeasuredKind;
   box: Box;
-  /** Bottom of the title of a section. */
+  /** Where the title of a section ends, or its first block starts. */
   head: number;
   /** The outer list an item belongs to. */
   list: NodeKey | null;
@@ -90,12 +90,15 @@ export function $measureBlocks(
     const title =
       $isTitledBlock(block) &&
       editor.getElementByKey($splitLanes(block)[0].getKey());
+    const inner = isColumns ? [] : $childBlocks(block).flatMap(measure);
     return [
       {
         key: block.getKey(),
         kind: $kindOf(block, isColumns),
         box,
-        head: title ? shift(blockBox(title), offset).bottom : box.top,
+        head: title
+          ? shift(blockBox(title), offset).bottom
+          : (inner[0]?.box.top ?? box.top),
         list: $isListItemNode(block) ? $outerList(block) : null,
         hasRoom: $isColumns(block) && $splitLanes(block).length < mostColumns,
         lanes: isColumns
@@ -111,7 +114,7 @@ export function $measureBlocks(
               ];
             })
           : [],
-        inner: isColumns ? [] : $childBlocks(block).flatMap(measure),
+        inner,
       },
     ];
   };

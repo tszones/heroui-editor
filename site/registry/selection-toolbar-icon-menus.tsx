@@ -181,7 +181,7 @@ function AlignMenu() {
               className="size-9 min-w-9 rounded-md"
               onPress={run}
             >
-              <StepIcon aria-hidden="true" />
+              <StepIcon aria-hidden="true" className="rtl:-scale-x-100" />
             </Button>
           ))}
         </>

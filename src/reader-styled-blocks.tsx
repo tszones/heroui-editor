@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { calloutIconName, calloutIcons } from './callout-icons.ts';
 import { calloutTone } from './callout-tones.ts';
+import { directionOf } from './reader-direction.ts';
 import { type ReaderNode, stringOf } from './reader-json.ts';
 import type { Render } from './reader-scope.ts';
 import { editorTheme } from './theme.ts';
@@ -32,7 +33,12 @@ export const renderCallout: Render = ({ node, children }) => {
   const Icon = icon ? calloutIcons[icon] : null;
   const title = captionOf(node);
   return (
-    <div role="note" className={editorTheme.callout} data-callout={tone}>
+    <div
+      role="note"
+      className={editorTheme.callout}
+      data-callout={tone}
+      dir={directionOf(node)}
+    >
       <div data-callout-head="">
         {Icon ? (
           <span className="flex items-center justify-center">

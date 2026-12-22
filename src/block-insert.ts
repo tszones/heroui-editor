@@ -1,5 +1,4 @@
 import { $isListItemNode, $isListNode } from '@lexical/list';
-import { $insertNodeToNearestRoot } from '@lexical/utils';
 import {
   $createParagraphNode,
   $createRangeSelection,
@@ -22,6 +21,7 @@ import { $caretIn } from './block-caret.ts';
 import { $changeItemType } from './block-lists.ts';
 import { $pieceOf, $placePieces } from './block-place.ts';
 import { blockSpecs } from './block-registry.ts';
+import { $insertBlock } from './block-split.ts';
 import { supportsBlock } from './block-support.ts';
 import { $blocksByKey, type BlockNode } from './block-tree.ts';
 import type { BlockType } from './blocks.ts';
@@ -56,7 +56,7 @@ export function $insertDocumentBlock(node: LexicalNode) {
       return;
     }
   }
-  $insertNodeToNearestRoot(node);
+  $insertBlock(node);
 }
 
 /** Creates an empty block of the requested type, ready to be inserted. */

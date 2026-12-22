@@ -21,6 +21,7 @@ export function ExampleCode({
           <span>{fileName}</span>
           <CopyButton
             value={source.code}
+            action="copy-code"
             label={t.actions.copyCode}
             isIconOnly
           />
@@ -28,6 +29,7 @@ export function ExampleCode({
       ) : (
         <CopyButton
           value={source.code}
+          action="copy-code"
           label={t.actions.copyCode}
           isIconOnly
           className="docs-code-copy docs-example-copy"

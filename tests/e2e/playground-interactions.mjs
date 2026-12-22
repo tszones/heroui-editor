@@ -39,7 +39,7 @@ async function verifyEditAndChrome(page) {
     new URL(page.url()).searchParams.get('config') !== null,
     'URL carries config parameter'
   );
-  await page.getByRole('button', { name: 'Close settings' }).click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   assert(
     !(await page.locator('.playground-panel').isVisible()),
     'panel collapses'
@@ -48,7 +48,7 @@ async function verifyEditAndChrome(page) {
     .locator('.playground-editor')
     .evaluate((node) => node.getBoundingClientRect().width);
   assert(widthClosed > widthOpen, 'collapsing panel widens editor');
-  await page.getByRole('button', { name: 'Configure editor' }).click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   assert(await page.locator('.playground-panel').isVisible(), 'panel reopens');
   await setSwitch(page, 'Extended document nodes', false);
   await page.waitForTimeout(250);
@@ -124,7 +124,7 @@ async function verifyCopiesAndShare(page, context) {
     !npmNote.toLowerCase().includes('not published'),
     'npm notice is published'
   );
-  await page.getByRole('button', { name: 'Copy share URL' }).click();
+  await page.getByRole('button', { name: 'Copy link' }).click();
   await page.waitForTimeout(120);
   const shareUrl = await page.evaluate(() => navigator.clipboard.readText());
   assert(shareUrl.includes('config='), 'share URL carries config');
@@ -181,10 +181,10 @@ async function verifyPresets(page) {
     config.extendedNodes === false && config.toolbar === false,
     'Minimal preset'
   );
-  const resetButton = page.getByRole('button', { name: 'Reset config' });
+  const resetButton = page.getByRole('button', { name: 'Reset settings' });
   assert(
     (await resetButton.getAttribute('data-slot')) === 'button',
-    'Reset config uses HeroUI Button'
+    'Reset settings uses HeroUI Button'
   );
   await resetButton.click();
   await page.waitForTimeout(150);
@@ -193,7 +193,7 @@ async function verifyPresets(page) {
     config.toolbar === true &&
       config.extendedNodes === true &&
       config.comments === false,
-    'Reset config restores writing defaults'
+    'Reset settings restores writing defaults'
   );
   assert(
     (await page

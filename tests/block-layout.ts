@@ -12,6 +12,7 @@ import { dropBlocks, readDraggedBlocks } from '../src/block-drop.ts';
 import { $measureBlocks, type MeasuredBlock } from '../src/block-snapshot.ts';
 import { type DropSpot, findDropSpot } from '../src/block-spot.ts';
 import { $heldBlocks, $isTitledBlock } from '../src/block-tree.ts';
+import { $isCalloutNode } from '../src/callout-node.ts';
 import { $isSplitBlockNode, $splitLanes } from '../src/split-block.ts';
 import { editorWith, keysOf, read, text, undo } from './block-doc.ts';
 
@@ -68,6 +69,8 @@ export function layOut(editor: LexicalEditor): MeasuredBlock[] {
       }
     } else if ($isQuoteNode(node) && node.isShadowRoot())
       bottom = $stack(node.getChildren(), { ...area, left: left + 20 });
+    else if ($isCalloutNode(node))
+      bottom = $stack(node.getChildren(), { ...inner, top: top + GAP }) + GAP;
     if ($isElementNode(node) || !boxes.has(node.getKey()))
       put(node, { left, right, top, bottom });
     return bottom;

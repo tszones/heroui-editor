@@ -1,7 +1,5 @@
 import type { ExampleEntry } from './example-entry.ts';
 
-export const defaultExampleId = 'basic-editor';
-
 /** Live examples that exist in `site/examples`. Disabled variants stay on their docs pages. */
 export const exampleCatalog: ExampleEntry[] = [
   {

@@ -5,6 +5,7 @@ import { AlignmentMenu, IndentButtons } from './block-format-controls.tsx';
 import { EditorBlockTypeMenu } from './block-select.tsx';
 import { CodeLanguageMenu } from './code-language-menu.tsx';
 import { openFind } from './find-command.ts';
+import { FormatButtons } from './format-buttons.tsx';
 import { InsertMenu } from './insert-menu.tsx';
 import { MoreFormats } from './more-formats.tsx';
 import { OutlineMenu } from './outline-menu.tsx';
@@ -12,7 +13,6 @@ import { TableControl } from './table-control.tsx';
 import { TextStyleControls } from './text-style-controls.tsx';
 import { HistoryButtons } from './toolbar-controls.tsx';
 import {
-  FormatButtons,
   HistoryControls,
   ToolbarDivider,
   ToolbarImageButton,
@@ -23,10 +23,9 @@ import type { ToolbarRailProps } from './toolbar-rail.tsx';
 import { useToolbarWheel } from './toolbar-scroll.tsx';
 
 /**
- * Phones cannot see a thin scrollbar, and wrapping every control squeezes a
- * fixed-height editor down to nothing. Below 30rem the first row keeps bold,
- * lists and undo on screen; everything else stays one scrollable row with an
- * edge fade. Wider containers keep the single desktop row.
+ * The toolbar on a phone. Wrapping every control squeezes a fixed-height editor
+ * down to nothing, so the first row keeps bold, lists and undo on screen and
+ * the rest is one row that swipes, with a fade at its edges.
  */
 export function ToolbarNarrowLayout(props: ToolbarRailProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -34,7 +33,7 @@ export function ToolbarNarrowLayout(props: ToolbarRailProps) {
   return (
     <div
       data-toolbar-narrow=""
-      className="hidden w-full min-w-0 @max-[30rem]/toolbar:flex @max-[30rem]/toolbar:flex-col"
+      className="hidden w-full min-w-0 flex-col pointer-coarse:@max-[30rem]/toolbar:flex"
     >
       <ToolbarNarrowCore {...props} />
       <ToolbarNarrowOverflow {...props} scrollRef={scrollRef} />
@@ -49,9 +48,12 @@ function ToolbarNarrowCore({
   canRedo,
 }: ToolbarRailProps) {
   return (
-    <div
+    <ScrollShadow
+      hideScrollBar
+      orientation="horizontal"
+      size={20}
       data-toolbar-core=""
-      className="flex w-full min-w-0 flex-nowrap items-center gap-0.5 px-2 py-1"
+      className="flex w-full min-w-0 flex-nowrap items-center overflow-x-auto overscroll-x-contain px-1 py-1"
     >
       <FormatButtons
         editor={editor}
@@ -59,10 +61,8 @@ function ToolbarNarrowCore({
         include={['bold', 'italic', 'underline']}
       />
       <ListButtons editor={editor} block={selection.block} />
-      <div className="flex shrink-0 items-center gap-0.5">
-        <HistoryButtons editor={editor} canUndo={canUndo} canRedo={canRedo} />
-      </div>
-    </div>
+      <HistoryButtons editor={editor} canUndo={canUndo} canRedo={canRedo} />
+    </ScrollShadow>
   );
 }
 
@@ -85,9 +85,10 @@ function ToolbarNarrowOverflow({
     <ScrollShadow
       ref={scrollRef}
       orientation="horizontal"
+      hideScrollBar
       size={20}
       data-toolbar-overflow=""
-      className="flex w-full min-w-0 flex-nowrap items-center gap-x-1.5 overflow-x-auto overscroll-x-contain px-2 py-1 [scrollbar-width:thin]"
+      className="flex w-full min-w-0 flex-nowrap items-center gap-x-1.5 overflow-x-auto overscroll-x-contain px-2 py-1"
     >
       <div className="flex shrink-0 items-center gap-0.5">
         <EditorBlockTypeMenu />

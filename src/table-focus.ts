@@ -24,8 +24,8 @@ export function $isFocusCell(cell: TableCellNode): boolean {
   return $getState(cell, focusState);
 }
 
-export function $markFocusCell(cell: TableCellNode): void {
-  $setState(cell, focusState, true);
+export function $setFocusCell(cell: TableCellNode, value: boolean): void {
+  if ($getState(cell, focusState) !== value) $setState(cell, focusState, value);
 }
 
 /** Singles out one column of a table for styles that show it. */
@@ -41,8 +41,7 @@ export function setFocusColumn(
       if (!$isTableNode(table)) return;
       const [[top = []]] = $computeTableMapSkipCellCheck(table, null, null);
       for (const [x, { cell }] of top.entries())
-        if ($getState(cell, focusState) !== (x === column))
-          $setState(cell, focusState, x === column);
+        $setFocusCell(cell, x === column);
     },
     {
       tag: [

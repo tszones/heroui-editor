@@ -157,3 +157,63 @@ describe('Markdown formulas', () => {
     }
   });
 });
+
+describe('Markdown quotes that hold blocks', () => {
+  const quote = (...children: DocumentNode[]) =>
+    block('quote', children, { shadowRoot: true });
+  const image: DocumentNode = {
+    type: 'image',
+    version: 1,
+    src: 'https://example.com/a.png',
+    altText: 'A',
+  };
+  const heading = block('heading', [text('Title')], { tag: 'h2' });
+  const code = block('code', [text('x\n\ny')], { language: 'js' });
+  const divider: DocumentNode = { type: 'horizontalrule', version: 1 };
+  const all: [string, DocumentNode[], string][] = [
+    [
+      'two paragraphs',
+      [paragraph(text('a')), paragraph(text('b'))],
+      '> a\n>\n> b',
+    ],
+    ['a picture', [image], '> ![A](https://example.com/a.png)'],
+    [
+      'a heading and a list',
+      [heading, listItem(text('b'))],
+      '> ## Title\n>\n> - b',
+    ],
+    [
+      'code',
+      [paragraph(text('a')), code],
+      '> a\n>\n> ```js\n> x\n>\n> y\n> ```',
+    ],
+    ['a divider', [divider], '> ---'],
+    [
+      'a quote',
+      [paragraph(text('a')), quote(image)],
+      '> a\n>\n> > ![A](https://example.com/a.png)',
+    ],
+  ];
+  for (const [name, children, markdown] of all)
+    test(`keeps ${name}`, () => {
+      const result = convert(
+        documentOf(
+          paragraph(text('x')),
+          quote(...children),
+          paragraph(text('y'))
+        )
+      );
+      expect(result.markdown).toContain(markdown);
+      expect(result.after).toBe(result.before);
+    });
+
+  test('leaves quoted lines of text as they were', () => {
+    expect(convert.read('> a\n> b')).toBe('quote: a⏎b');
+    expect(convert.read('> \\- a')).toBe('quote: - a');
+  });
+
+  test('reads thousands of quote marks without nesting them', () => {
+    expect(convert.read(`${'>'.repeat(20_000)} a`)).toContain('a');
+    expect(convert.read(`${'> '.repeat(20_000)}a`)).toContain('a');
+  });
+});

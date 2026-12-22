@@ -1,13 +1,9 @@
-import { customEmbed, image, link, video } from './media.ts';
+import { type Piece, readRuns } from './inline.ts';
+import { customEmbed, image, video } from './media.ts';
 import { divider, equation, lineBreak, type TextMark, text } from './nodes.ts';
-import {
-  type Attributes,
-  isRecord,
-  type Line,
-  type Part,
-} from './quill-lines.ts';
+import type { Attributes, Line, Part } from './quill-lines.ts';
 import { textStyle } from './style.ts';
-import type { JsonNode, MigrationContext } from './types.ts';
+import { isRecord, type JsonNode, type MigrationContext } from './types.ts';
 
 const textMarks: Record<string, TextMark> = {
   bold: 'bold',
@@ -125,78 +121,44 @@ function placed(
   return node ? [node] : [];
 }
 
-/** `inline` joins the text around it, `blocks` cannot stay inside a line. */
-function embed(
-  part: Part,
-  context: MigrationContext
-): { inline?: JsonNode[]; blocks?: JsonNode[] } {
+/** An embed as text, or as blocks that end the line around them. */
+function embed(part: Part, context: MigrationContext): JsonNode[] {
   const { attributes, at } = part;
   const [name, value] = Object.entries(part.value as object)[0] ?? ['', null];
   if (name === 'image') {
     const { url, alt } = media(value, attributes);
     const node = image(url, alt, at, context);
-    return { blocks: placed(node, attributes, at, context) };
+    return placed(node, attributes, at, context);
   }
   if (name === 'video') {
     const node = video(media(value, attributes).url, at, context);
-    return { blocks: placed(node, attributes, at, context) };
+    return placed(node, attributes, at, context);
   }
-  if (name === 'divider' || name === 'hr') return { blocks: [divider()] };
+  if (name === 'divider' || name === 'hr') return [divider()];
   if (name === 'formula' && typeof value === 'string')
-    return { inline: value.trim() ? [equation(value, true)] : [] };
-  if (name === 'break' || name === 'softbreak')
-    return { inline: [lineBreak()] };
+    return value.trim() ? [equation(value, true)] : [];
+  if (name === 'break' || name === 'softbreak') return [lineBreak()];
   let mention: string | undefined;
   if (name === 'mention' && isRecord(value) && typeof value.value === 'string')
     mention = String(value.denotationChar ?? '@') + value.value;
   const nodes = customEmbed(name, value, at, context, mention);
-  if (typeof nodes === 'string')
-    return { inline: inlineText({ ...part, value: nodes }, context) };
-  const inline = ['text', 'tab', 'link', 'linebreak'];
-  return nodes.every(
-    (node) => inline.includes(node.type) || node.inline === true
-  )
-    ? { inline: nodes }
-    : { blocks: nodes };
+  return typeof nodes === 'string'
+    ? inlineText({ ...part, value: nodes }, context)
+    : nodes;
 }
 
 /** One line as text runs and the blocks between them. */
 export function readParts(line: Line, context: MigrationContext) {
-  const runs: ({ inline: JsonNode[] } | { block: JsonNode })[] = [];
-  let run: JsonNode[] | null = null;
-  let href: unknown;
-  let linked: JsonNode[] = [];
-  let linkAt = '';
-  const push = (nodes: JsonNode[]) => {
-    if (!nodes.length) return;
-    if (!run) {
-      run = [];
-      runs.push({ inline: run });
-    }
-    run.push(...nodes);
-  };
-  const closeLink = () => {
-    if (href !== undefined) push(link(href, linked, linkAt, context));
-    href = undefined;
-    linked = [];
-  };
-  for (const part of line.parts) {
-    const found =
-      typeof part.value === 'string'
-        ? { inline: inlineText(part, context) }
-        : embed(part, context);
-    const next = found.inline ? part.attributes.link : undefined;
-    if (next !== href) closeLink();
-    if (found.inline && next !== undefined) {
-      if (href === undefined) linkAt = part.at;
-      href = next;
-      linked.push(...found.inline);
-    } else if (found.inline) push(found.inline);
-    for (const block of found.blocks ?? []) {
-      runs.push({ block });
-      run = null;
-    }
-  }
-  closeLink();
-  return runs;
+  const pieces = line.parts.map((part): Piece => {
+    const href = part.attributes.link;
+    return {
+      nodes:
+        typeof part.value === 'string'
+          ? inlineText(part, context)
+          : embed(part, context),
+      link: href === undefined ? undefined : { url: href },
+      at: part.at,
+    };
+  });
+  return readRuns(pieces, context);
 }

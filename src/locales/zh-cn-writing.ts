@@ -1,6 +1,6 @@
-import type { EditorMessagesOverride } from '../editor-messages.tsx';
+import type { EditorLanguage } from '../editor-messages.tsx';
 
-export const zhEditorWriting: NonNullable<EditorMessagesOverride['writing']> = {
+export const zhEditorWriting: EditorLanguage['writing'] = {
   document: '文档',
   placeholder: '写点什么，输入“/”可插入块。',
   fontFamily: '字体',
@@ -76,6 +76,12 @@ export const zhEditorWriting: NonNullable<EditorMessagesOverride['writing']> = {
   deleteBlock: '删除',
   removeLink: '移除链接',
   overLimit: '超出上限',
+  firstLane: '第一栏',
+  secondLane: '第二栏',
+  thirdLane: '第三栏',
+  fourthLane: '第四栏',
+  fifthLane: '第五栏',
+  laneTitle: '标题',
   latex: 'LaTeX',
   latexPlaceholder: 'x^2 + y^2 = r^2',
 };

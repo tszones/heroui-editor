@@ -83,7 +83,8 @@ async function checkPanel(page, card, id) {
     '[data-editor-panel]:visible, [data-editor-overlay]:visible'
   );
   await panel.first().waitFor();
-  await panel.first().locator('button:visible, input:visible').first().focus();
+  const control = panel.first().locator('button:visible, input:visible');
+  await ((await control.count()) ? control : panel).first().focus();
   await page.keyboard.press('Escape');
   const isBack = await until(() =>
     card
@@ -94,7 +95,17 @@ async function checkPanel(page, card, id) {
   return ['panel'];
 }
 
+const checkColors = async (page, card, id) =>
+  (await card.locator('.style-open-menu').count())
+    ? checkBlockMenu(page, card, id)
+    : checkTriggers(page, card, id);
+
 const checks = {
+  mentions: checkSlashMenu,
+  emojis: checkSlashMenu,
+  colors: checkColors,
+  statuses: checkPanel,
+  emptyPanels: checkPanel,
   links: checkPanel,
   findPanels: checkPanel,
   outlines: checkPanel,
@@ -142,7 +153,7 @@ try {
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
   const total = counts.reduce((sum, count) => sum + count, 0);
-  assert(total >= 37, `expected 37 styles, found ${total}`);
+  assert(total >= 52, `expected 52 styles, found ${total}`);
   console.log(`components-escape: ${total} styles passed`);
 } finally {
   await browser.close();

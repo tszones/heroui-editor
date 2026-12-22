@@ -61,7 +61,7 @@ export function FormatToolbar() {
           isDisabled={!enabled}
           onPress={() => editor.dispatchCommand(command, undefined)}
         >
-          <Icon className="size-4" aria-hidden="true" />
+          <Icon className="size-4 rtl:-scale-x-100" aria-hidden="true" />
         </Button>
       ))}
     </Toolbar>

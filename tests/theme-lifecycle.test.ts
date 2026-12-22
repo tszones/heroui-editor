@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { fileURLToPath } from 'node:url';
 import { THEME_STORAGE_KEY } from '../site/lib/theme.ts';
 import { CUSTOM_THEME_STORAGE_KEY } from '../site/lib/theme-editor-state.ts';
 import * as customFacade from '../site/lib/theme-editor-store.ts';
@@ -322,8 +323,10 @@ test.each([
   ['/cli', 'official'],
   ['/zh-CN/login', 'official'],
 ])('a theme link opened at %s shows the %s theme', async (path, expected) => {
-  const script = new URL('./support/theme-query-startup.ts', import.meta.url);
-  const child = Bun.spawn([process.execPath, script.pathname, path, expected], {
+  const script = fileURLToPath(
+    new URL('./support/theme-query-startup.ts', import.meta.url)
+  );
+  const child = Bun.spawn([process.execPath, script, path, expected], {
     stdout: 'pipe',
     stderr: 'pipe',
   });

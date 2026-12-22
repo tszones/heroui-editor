@@ -1,8 +1,9 @@
-import { Button } from '@heroui/react';
+import { Button, useLocale } from '@heroui/react';
 import type { EditorState, LexicalEditor } from 'lexical';
 import { useSyncExternalStore } from 'react';
 import { cn } from './cn.ts';
 import { type EditorMessages, useEditorMessages } from './editor-messages.tsx';
+import { formatCount } from './message-format.ts';
 import {
   $readPendingSuggestions,
   acceptAllSuggestions,
@@ -34,13 +35,13 @@ function usePendingSuggestions(editor: LexicalEditor): SuggestionSummary[] {
 
 function changeLabel(
   item: SuggestionSummary,
-  labels: EditorMessages['diff']
+  labels: EditorMessages['diff'],
+  { blocks, writing }: EditorMessages
 ): string {
-  if (item.scope === 'block' && item.change === 'replace')
-    return `${labels.replace} ${item.blockType ?? 'block'}`;
-  if (item.scope === 'block' && item.change === 'insert')
-    return `${labels.insert} ${item.blockType ?? 'block'}`;
-  return labels[item.change];
+  if (item.scope !== 'block' || item.change === 'delete')
+    return labels[item.change];
+  const name = item.blockType && blocks[item.blockType];
+  return `${labels[item.change]}: ${name ?? writing.anyBlock}`;
 }
 
 function SuggestionPreview({
@@ -77,7 +78,7 @@ function SuggestionItem({
   editor: LexicalEditor;
   labels: EditorMessages['diff'];
 }) {
-  const label = changeLabel(item, labels);
+  const label = changeLabel(item, labels, useEditorMessages());
   return (
     <li
       data-suggestion-id={item.id}
@@ -120,6 +121,7 @@ export function SuggestionsPanel({
   labels?: Partial<EditorMessages['diff']>;
   className?: string;
 }) {
+  const { locale } = useLocale();
   const labels = { ...useEditorMessages().diff, ...overrides };
   const pending = usePendingSuggestions(editor);
   return (
@@ -135,7 +137,7 @@ export function SuggestionsPanel({
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold">{labels.panelTitle}</h2>
         <span className="text-xs text-muted tabular-nums">
-          {pending.length} {labels.pending}
+          {formatCount(pending.length, labels.pending, labels.pending, locale)}
         </span>
       </div>
       {pending.length === 0 ? (

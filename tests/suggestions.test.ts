@@ -34,7 +34,11 @@ import {
   SuggestionBlockNode,
   SuggestionMarkNode,
 } from '../src/suggestion-nodes.tsx';
-import { proposeDiff, proposeEdits } from '../src/suggestion-propose.ts';
+import {
+  proposeDiff,
+  proposeEdits,
+  proposeSelectionEdit,
+} from '../src/suggestion-propose.ts';
 import {
   acceptAllSuggestions,
   acceptSuggestion,
@@ -337,4 +341,33 @@ test('selection and copy text stay safe across pending markers', async () => {
   expect(selected.length).toBeGreaterThan(0);
   expect(selected).not.toContain('heroui');
   expect(exportText(editor)).toBe('The final is ready.');
+});
+
+test('writing goes on right after a proposal for the selected words', () => {
+  for (const words of ['draft', 'ready.']) {
+    const editor = setup('The draft is ready.');
+    editor.update(
+      () => {
+        const line = $getRoot().getAllTextNodes()[0];
+        const at = line.getTextContent().indexOf(words);
+        line.select(at, at + words.length);
+      },
+      { discrete: true }
+    );
+    expect(proposeSelectionEdit(editor, 'done')?.oldText).toBe(words);
+    editor.update(
+      () => {
+        const selection = $getSelection();
+        if (!$isRangeSelection(selection)) throw new Error('no caret');
+        expect(selection.isCollapsed()).toBe(true);
+        selection.insertText('!');
+      },
+      { discrete: true }
+    );
+    const both =
+      words === 'draft' ? 'The done! is ready.' : 'The draft is done!';
+    expect(exportText(editor)).toBe(both);
+    rejectAllSuggestions(editor);
+    expect(exportText(editor)).toBe(both.replace('done', words));
+  }
 });

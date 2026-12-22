@@ -64,3 +64,63 @@
     padding-top: 3.5rem;
   }
 }
+
+/* Three of a kind, side by side. */
+@layer components {
+  .style-grid:is(
+      [data-group="mentions"],
+      [data-group="emojis"],
+      [data-group="colors"],
+      [data-group="statuses"],
+      [data-group="emptyPanels"]
+    )
+    > .style-card {
+    grid-column: span 4;
+  }
+  .style-grid:is(
+      [data-group="mentions"],
+      [data-group="emojis"],
+      [data-group="colors"],
+      [data-group="statuses"],
+      [data-group="emptyPanels"]
+    )
+    .style-stage {
+    height: 26rem;
+    overflow: hidden;
+    border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+  }
+  @media (min-width: 768px) and (max-width: 1099px) {
+    .style-grid:is(
+        [data-group="mentions"],
+        [data-group="emojis"],
+        [data-group="colors"],
+        [data-group="statuses"],
+        [data-group="emptyPanels"]
+      )
+      > :nth-child(n) {
+      grid-column: span 6;
+    }
+    .style-grid:is(
+        [data-group="mentions"],
+        [data-group="emojis"],
+        [data-group="colors"],
+        [data-group="statuses"],
+        [data-group="emptyPanels"]
+      )
+      > :last-child:nth-child(n) {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 767px) {
+    .style-grid:is(
+        [data-group="mentions"],
+        [data-group="emojis"],
+        [data-group="colors"],
+        [data-group="statuses"],
+        [data-group="emptyPanels"]
+      )
+      > :nth-child(n) {
+      grid-column: 1 / -1;
+    }
+  }
+}

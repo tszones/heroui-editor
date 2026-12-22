@@ -46,6 +46,11 @@ import {
   UNDO_COMMAND,
 } from 'lexical';
 import { $allBlocks } from '../src/block-tree.ts';
+import {
+  $createCalloutNode,
+  $isCalloutNode,
+  CalloutNode,
+} from '../src/callout-node.ts';
 import { $createImageNode, ImageNode } from '../src/image-node.tsx';
 import { PullQuoteNode } from '../src/pull-quote-node.ts';
 import { laneIds } from '../src/region-dom.ts';
@@ -67,6 +72,7 @@ import { registerSplitBlock } from '../src/split-block-keys.ts';
  *   <toggle> title, <card> title with body blocks below
  *   <columns>, <sideBySide> or <split> with one `|` line per column
  *   > with blocks below it is a quote that holds blocks
+ *   <callout> with blocks below it
  */
 interface Line {
   text: string;
@@ -133,6 +139,8 @@ function $block(line: Line): LexicalNode {
   const { text, children } = line;
   const layout = layouts[text.split(' ')[0]];
   if (layout) return $region(line, layout);
+  if (text === '<callout>')
+    return $createCalloutNode().append(...$build(children));
   if (text === '<hr>') return $createHorizontalRuleNode();
   if (text === '<image>')
     return $createImageNode({ src: '/icon-192.png', altText: 'Mark' });
@@ -224,6 +232,7 @@ function $print(node: LexicalNode, pad: string): string[] {
       ...all(lanes[1], inner),
     ];
   }
+  if ($isCalloutNode(node)) return [`${pad}<callout>`, ...all(node, inner)];
   if ($isQuoteNode(node))
     return node.isShadowRoot()
       ? [`${pad}>`, ...all(node, inner)]
@@ -277,6 +286,7 @@ export function editorWith(source: string): LexicalEditor {
       ImageNode,
       SplitBlockNode,
       SplitLaneNode,
+      CalloutNode,
     ],
     onError(error) {
       throw error;
@@ -307,7 +317,9 @@ export function keysOf(editor: LexicalEditor, ...names: string[]): string[] {
       const found = blocks.find((block) =>
         /^[<>]/.test(name)
           ? $print(block, '')[0].startsWith(name)
-          : !$isSplitBlockNode(block) && block.getTextContent() === name
+          : !$isSplitBlockNode(block) &&
+            !$isCalloutNode(block) &&
+            block.getTextContent() === name
       );
       if (!found) throw new Error(`No block "${name}"`);
       return found.getKey();

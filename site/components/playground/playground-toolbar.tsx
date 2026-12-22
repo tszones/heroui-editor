@@ -63,7 +63,7 @@ function PlaygroundActions({
         onPress={onTogglePanel}
       >
         <SlidersHorizontal aria-hidden="true" className="size-3.5" />
-        {panelOpen ? t.playground.closeSettings : t.playground.openSettings}
+        {t.playground.openSettings}
       </Button>
       <Button
         size="sm"

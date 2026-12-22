@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { checkLocales, formatLocaleReport } from './locale-check.ts';
 import { stageCore } from './pack-core.ts';
 import { runBun } from './run-bun.ts';
 
@@ -8,6 +9,7 @@ if (import.meta.main) {
   const args = process.argv.slice(2).filter((arg) => arg !== '--');
   const dryRun = args.includes('--dry-run');
   const publishArgs = args.filter((arg) => arg !== '--dry-run');
+  process.stdout.write(`${formatLocaleReport(await checkLocales())}\n`);
   const staged = await stageCore({ publicRelease: true });
   try {
     const manifest = JSON.parse(

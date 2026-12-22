@@ -17,7 +17,7 @@ export const docMeta = {
     description: '渲染编辑器、添加初始内容，并监听内容变化。',
   },
   'source-registry': {
-    title: '源码注册表',
+    title: '组件源码',
     description:
       '把可用的编辑器和工具栏复制到项目中。升级核心包时保留你的修改。',
   },
@@ -41,6 +41,26 @@ export const docMeta = {
     title: '从 Quill 迁移',
     description:
       '用脚本或在浏览器里转换 Quill 保存的文档，并列出没带过来的内容。',
+  },
+  'migrate-tiptap': {
+    title: '从 Tiptap 迁移',
+    description:
+      '用脚本或在浏览器里转换 Tiptap、ProseMirror 和 Novel 保存的文档，并列出没带过来的内容。',
+  },
+  'migrate-blocknote': {
+    title: '从 BlockNote 迁移',
+    description:
+      '用脚本或在浏览器里转换 BlockNote 保存的文档，并列出没带过来的内容。',
+  },
+  'migrate-editorjs': {
+    title: '从 Editor.js 迁移',
+    description:
+      '用脚本或在浏览器里转换 Editor.js 保存的文档，并列出没带过来的内容。',
+  },
+  'migrate-slate': {
+    title: '从 Slate 和 Plate 迁移',
+    description:
+      '用脚本或在浏览器里转换 Slate 和 Plate 保存的文档，并列出没带过来的内容。',
   },
   uploads: {
     title: '上传',

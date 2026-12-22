@@ -2,6 +2,7 @@ import { Button, Input, TextField } from '@heroui/react';
 import { useState } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import { isComposingKey } from './ime.ts';
+import { inlineField } from './inline-field.ts';
 
 export function CommentComposer({
   onSubmit,
@@ -18,14 +19,18 @@ export function CommentComposer({
   };
 
   return (
-    <div className="flex w-full min-w-0 flex-wrap items-center gap-1.5">
-      <TextField value={value} onChange={setValue} className="min-w-0 flex-1">
+    <div className={inlineField.row}>
+      <TextField
+        aria-label={comments.placeholder}
+        value={value}
+        onChange={setValue}
+        className={inlineField.field}
+      >
         <Input
           autoFocus
           type="text"
           placeholder={comments.placeholder}
-          aria-label={comments.placeholder}
-          className="w-full"
+          className={inlineField.input}
           onKeyDown={(event) => {
             if (isComposingKey(event)) return;
             if (event.key === 'Enter') {
@@ -43,7 +48,7 @@ export function CommentComposer({
         type="button"
         size="sm"
         variant="secondary"
-        className="h-8 rounded-md"
+        className={inlineField.button}
         isDisabled={!canSubmit}
         onPress={submit}
       >
@@ -53,7 +58,7 @@ export function CommentComposer({
         type="button"
         size="sm"
         variant="ghost"
-        className="h-8 rounded-md"
+        className={inlineField.button}
         onPress={onCancel}
       >
         {comments.cancel}

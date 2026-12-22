@@ -5,6 +5,10 @@ const plan =
 const toolbar = '[data-editor-floating-toolbar][data-state="open"]';
 
 async function clearOfTheSystem(t) {
+  for (let left = 25; left > 0 && !(await t.box(toolbar)); left -= 1)
+    await wait(200);
+  // It opens at half its size.
+  await wait(300);
   const [bar, view, caret] = [
     await t.box(toolbar),
     await t.view(),
@@ -47,32 +51,26 @@ export const selection = {
         const { left, bottom } = await t.caret();
         const handle = await t.phone.toScreen(left - 6, bottom + 10);
         const word = await t.point('first', 0);
+        const dp = t.keyboard.unit;
         await t.phone.sh(
-          `input swipe ${handle.x} ${handle.y} ${word.x - 14} ${word.y + 26} 900`
+          `input swipe ${handle.x} ${handle.y} ${Math.round(word.x - 5 * dp)} ${Math.round(word.y + 20 * dp)} 900`
         );
         await wait(900);
         same(await t.selected(), 'first draft', 'selection after dragging');
-        // The system menu is out of reach of the page: Copy is its second word.
-        const above = await t.caret();
-        const menu = await t.phone.toScreen(0, above.top - 27);
-        await t.phone.tap(Math.round(92 * t.keyboard.unit), menu.y);
+        await t.phone.tapSystem('Copy');
         await wait(700);
-        const end = await t.point('printer.', 8);
-        await t.phone.tap(end.x, end.y);
-        await wait(900);
+        await t.tapText('printer.', 8);
         await t.key('enter');
-        await wait(400);
-        // Tapping the caret shows its handle, tapping the handle the menu.
+        await wait(300);
+        await t.still();
         const caret = await t.caret();
         const line = await t.phone.toScreen(
-          caret.left + 3,
+          caret.left + 40,
           (caret.top + caret.bottom) / 2
         );
-        await t.phone.tap(line.x, line.y);
+        await t.phone.longPress(line.x, line.y, 800);
         await wait(900);
-        await t.phone.tap(line.x, line.y + Math.round(23 * t.keyboard.unit));
-        await wait(900);
-        await t.phone.tap(line.x, line.y - Math.round(40 * t.keyboard.unit));
+        await t.phone.tapSystem('Paste');
         await wait(800);
         same(
           await t.markdown(),

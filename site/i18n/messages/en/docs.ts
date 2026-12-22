@@ -89,7 +89,33 @@ export const docs = {
     propertiesLabel: 'Example properties',
   },
   migrateTool: {
-    source: 'Quill JSON',
+    sources: {
+      quill: {
+        label: 'Quill JSON',
+        invalid:
+          'This is not a Quill document. Paste the result of quill.getContents().',
+      },
+      tiptap: {
+        label: 'Tiptap JSON',
+        invalid:
+          'This is not a Tiptap document. Paste the result of editor.getJSON().',
+      },
+      blocknote: {
+        label: 'BlockNote JSON',
+        invalid:
+          'This is not a BlockNote document. Paste editor.document as JSON.',
+      },
+      editorjs: {
+        label: 'Editor.js JSON',
+        invalid:
+          'This is not an Editor.js document. Paste the result of editor.save().',
+      },
+      slate: {
+        label: 'Slate or Plate JSON',
+        invalid:
+          'This is not a Slate or Plate document. Paste editor.children as JSON.',
+      },
+    },
     openFile: 'Open file',
     result: 'Result',
     copyResult: 'Copy JSON',
@@ -99,17 +125,14 @@ export const docs = {
     removed: '{feature}: removed',
     changed: '{feature}: changed',
     times: '{count} times',
-    errors: {
-      json: 'This is not valid JSON.',
-      format:
-        'This is not a Quill document. Paste the result of quill.getContents().',
-    },
+    invalidJson: 'This is not valid JSON.',
     features: {
       'block-format': 'Block format',
       color: 'Color',
       embed: 'Custom embed',
       font: 'Font',
       'font-size': 'Font size',
+      frame: 'Callout, columns or section',
       image: 'Image',
       link: 'Link',
       'media-layout': 'Image or video layout',
@@ -118,15 +141,19 @@ export const docs = {
       video: 'Video',
     },
     reasons: {
+      'block-format changed':
+        'This block cannot be inside a list item or a quote. It now follows it.',
       'block-format removed':
         'The editor has no matching block format. The text was kept.',
       'color changed':
-        'This was the old default color. The text now follows the theme.',
+        'The color is now one from the theme, or moved from the block to its text.',
       'color removed': 'This is not a color the editor can use.',
       'embed changed': 'This custom embed is now plain text or a link.',
       'embed removed': 'The editor has no block for this embed.',
       'font removed': 'This is not a font name the editor can use.',
       'font-size removed': 'This is not a font size the editor can use.',
+      'frame changed':
+        'The callout, columns or section was kept. Its own icon, label or widths were not.',
       'image removed':
         'The address is not http(s), an absolute path or an embedded PNG, GIF, JPEG, WebP or AVIF file.',
       'link changed': 'The address had no https://, so it was added.',
@@ -137,7 +164,7 @@ export const docs = {
       'table-layout changed':
         'A cell was wider or taller than its table. It now ends at the edge.',
       'table-layout removed':
-        'The table was kept. Its column widths and borders were not.',
+        'The table was kept. This part of its layout was not.',
       'text-format removed':
         'The editor has no matching text format. The text was kept.',
       'video changed':

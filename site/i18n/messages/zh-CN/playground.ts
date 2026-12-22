@@ -1,17 +1,17 @@
 export const playground = {
   title: 'Playground',
-  metaTitle: 'Playground | HeroUI Editor',
+  metaTitle: 'Playground：在线试用编辑器的每个选项 | HeroUI Editor',
   description:
     '在实时文档里开关真实的 Editor 属性，再复制对应的配置 JSON 或最小 JSX/TSX。未实现与仅源码级定制的能力会明确列出。',
   metaDescription:
-    '在实时文档中配置 HeroUI Editor 的全部真实能力，并复制对应的配置 JSON 或 TSX。',
+    '在一篇真实文档里开关编辑器功能，然后把对应的 TSX 或 JSON 复制到你的 React 项目。',
   loading: '正在加载 Playground…',
   settings: '编辑器设置',
   editorLabel: 'Playground 文档',
-  openSettings: '配置编辑器',
+  openSettings: '设置',
   closeSettings: '关闭设置',
   presets: '预设',
-  resetConfig: '重置配置',
+  resetConfig: '重置设置',
   resetDocument: '重置文档',
   presetNames: {
     writing: '写作',
@@ -61,8 +61,6 @@ export const playground = {
     top: '顶部',
     bottom: '底部',
   },
-  variantsHint:
-    '只改变表格、标题、选区工具栏和斜杠菜单的外观。未知值会回退到默认。',
   tableVariant: '表格',
   tableVariantOptions: {
     default: '默认',
@@ -88,58 +86,26 @@ export const playground = {
     compact: '紧凑',
     spacious: '宽松',
   },
-  hints: {
-    tableHoverActions:
-      '在悬停或聚焦的可编辑表格边缘显示紧凑的插入/删除行与列按钮；删除列前会先弹出确认。工具栏中的“表格操作”菜单仍然保留。',
-    codeBlockWrap: '在代码块内换行长代码行；关闭后保持单行显示，并可横向滚动。',
-    extendedNodes:
-      '控制文档结构。关闭后不再注册突出引用、分栏、卡片、折叠区、注音、投票、评分、公式、嵌入、评论与建议节点；已有扩展块会转为纯文本。',
-    comments:
-      '在浮动工具栏加入评论操作，并在文档下方显示 CommentsPanel。评论线程保存在 Lexical JSON 中，没有服务端。',
-    suggestionsPanel:
-      '显示用于审阅 proposeDiff 待处理标记的 SuggestionsPanel。没有接入 AI 服务。',
-    uploadImage:
-      '启用文件选择、粘贴与拖放。本地模式以 data URL 嵌入，上限 2 MB；托管模式上传到 /api/media，上限 5 MB，需要登录本站。',
-    dictation: '仅在单独操作后启动浏览器语音识别，可用性取决于浏览器。',
-    embeds: '识别受支持的链接。YouTube 预览默认加载，Figma 和 X 点击后加载。',
-    equations: '在插入菜单提供 LaTeX 公式入口；已保存的公式节点仍保持注册。',
-    readOnly: '禁用编辑并隐藏编辑控件。',
-  },
-  editorLocale: '编辑器语言与书写方向',
+  editorLocale: '编辑器语言',
   imageUploadTarget: '图片上传存储',
   imageUploadTargetOptions: {
     local: '本地 data URL',
     hosted: '托管媒体（R2）',
   },
-  editorLocaleOptions: {
-    inherit: '跟随站点',
-    en: 'English',
-    'zh-CN': '简体中文',
-    ar: 'العربية（从右到左）',
-  },
+  editorLocaleInherit: '跟随站点',
   maxLength: '字符上限',
-  maxLengthHint: '高亮超出内容但不截断；清空输入框即可关闭。',
   maxLengthPlaceholder: '不限制',
   placeholder: '占位文案',
   placeholderPlaceholder: '内置提示',
   disabledByReadOnly: '关闭只读后才能修改编辑控件。',
-  disabledBySchema: '需要开启扩展文档节点。',
-  sourceTitle: '源码级定制',
-  sourceBody:
-    '工具栏按钮属于可编辑源码。打开[源码注册表](/docs/source-registry)把文件复制到项目，并传入 `toolbar={<FormatToolbar />}` 使用自定义按钮；配置 JSON 无法表达组件源码。',
-  exportTitle: '复制配置与代码',
-  npmNotice:
-    '`heroui-editor` 已发布到 npm。[安装说明](/docs/installation)写了安装命令和样式。以下片段只使用公开 Editor API 与真实属性。',
-  configLabel: '配置 JSON',
-  codeLabel: 'JSX / TSX',
-  copyShareUrl: '复制分享 URL',
-  copyConfig: '复制配置',
-  copyCode: '复制 JSX',
-  configNote: '当前驱动编辑器的生效配置。',
-  codeNote: '由同一份配置生成的最小 React 组件。',
-  shareNote: 'URL 会把当前配置写入查询参数，刷新或新标签打开可恢复。',
+  exportTitle: '复制代码',
+  npmNotice: '粘贴之前，先[安装包和样式](/docs/installation)。',
+  configLabel: '设置（JSON）',
+  codeLabel: 'React',
+  copyShareUrl: '复制链接',
+  copyConfig: '复制 JSON',
+  copyCode: '复制代码',
   mockSuggest: '生成示例建议',
-  mockSuggestHint: '本地调用 proposeDiff，没有接入 AI 服务。',
   matrixTitle: '能力覆盖矩阵',
   matrixIntro:
     '本页可配置的内容、编辑器始终内置的能力，以及不通过公开属性提供的能力。',
@@ -222,7 +188,7 @@ export const playground = {
       capability: '自定义工具栏源码',
       status: 'source',
       detail:
-        'toolbar 接受 ReactElement。可编辑按钮源码位于源码注册表，不会由配置 JSON 生成。',
+        'toolbar 接受 ReactElement。可编辑的按钮源码在「组件源码」页，不会由配置 JSON 生成。',
     },
     {
       key: 'backend',

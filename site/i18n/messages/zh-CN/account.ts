@@ -35,6 +35,7 @@ export const account = {
     redirectingGithub: '正在跳转…',
     login: {
       title: '登录',
+      purchasesTitle: '登录后查看购买记录',
       seoTitle: '登录 | HeroUI Editor',
       description: '查看你的购买记录和下载内容。',
       submit: '登录',
@@ -164,8 +165,8 @@ export const account = {
     licensed: '更新期至 {date}。',
     unlicensed: '没有有效的 Blocks Pro 购买。',
     steps: [
-      '用购买 Blocks Pro 的账号登录。打开 `login` 输出的链接，或者[输入设备代码](/cli)。',
-      '再次运行 `install` 可以更新；加上 `--dir <new-directory>` 会保留改过的副本。',
+      '用购买时的账号登录。打开 `login` 输出的链接，或者[输入设备代码](/cli)。',
+      '在应用的文件夹里运行 `add`，更新时再运行一次。`install` 下载源码和示例。',
       '在 CI 里把下面创建的令牌设为 `HEROUI_EDITOR_PRO_TOKEN`，就不用运行 `login`。',
     ],
     tokenTitle: '访问令牌',

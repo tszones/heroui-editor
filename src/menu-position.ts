@@ -1,13 +1,20 @@
 import type { CSSProperties } from 'react';
 import { dockedTop } from './selection-toolbar-measure.ts';
 
+/** The menu lines up with the side the document starts from. */
+function readsRightToLeft({ anchorNode }: Selection): boolean {
+  const root = anchorNode?.parentElement?.closest('[contenteditable="true"]');
+  return Boolean(root && getComputedStyle(root).direction === 'rtl');
+}
+
 /** Fixed menu geometry shared by the built-in slash and host trigger menus. */
 export function readMenuPosition(maxHeight?: number): CSSProperties | null {
   const selection = window.getSelection();
   if (!selection || selection.rangeCount === 0) return null;
   const rect = selection.getRangeAt(0).getBoundingClientRect();
   const width = Math.min(264, window.innerWidth - 16);
-  const left = Math.min(Math.max(rect.left, 8), window.innerWidth - width - 8);
+  const start = readsRightToLeft(selection) ? rect.right - width : rect.left;
+  const left = Math.min(Math.max(start, 8), window.innerWidth - width - 8);
   // The part one can see: a phone keeps the window as tall under its keyboard.
   const viewport = window.visualViewport;
   const top = viewport?.offsetTop ?? 0;

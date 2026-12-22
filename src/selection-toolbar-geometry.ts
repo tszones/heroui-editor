@@ -60,7 +60,7 @@ function floatPosition(input: PlacementInput): ToolbarPosition {
   const viewport = {
     width: area.right,
     height: area.bottom,
-    topInset: area.top,
+    topInset: input.ceiling,
   };
   const centered = placeFloatingPanel(anchor, panel, viewport);
   const left = clamp(
@@ -84,7 +84,12 @@ function floatPosition(input: PlacementInput): ToolbarPosition {
   const fitsBelow = below + panel.height <= area.bottom - MARGIN;
   if (input.placement === 'below' ? fitsBelow : fitsBelow && !fitsAbove)
     return { top: below, left, side: 'below', anchorX };
-  if (fitsAbove) return { top: above, left, side: 'above', anchorX };
+  // A short editor at the end of the window has no room of its own. Above it is
+  // better than on the selected words.
+  const fitsOutside =
+    rect.top >= area.top && above >= input.ceiling + MARGIN && !fitsBelow;
+  if (fitsAbove || fitsOutside)
+    return { top: above, left, side: 'above', anchorX };
   // The selection fills the screen: stay on its first visible line.
   return {
     top: clamp(
@@ -165,6 +170,8 @@ export interface PlacementInput {
   rect: DOMRect;
   panel: FloatingPanelSize;
   area: Area;
+  /** Top of the window below a fixed bar, also when `area` starts lower. */
+  ceiling: number;
   frame: DOMRect;
   gap: number;
   rtl: boolean;

@@ -23,9 +23,11 @@ export function footerModel(t: Messages): {
       {
         title: t.footer.groups.product,
         items: [
+          item('/components', t.header.nav.components, 'route'),
           item('/examples', t.footer.examples, 'route'),
           item('/playground', t.footer.playground, 'route'),
           item('/themes', t.themes.nav, 'route'),
+          item('/pricing', t.header.nav.pricing, 'route'),
         ],
       },
       {

@@ -19,12 +19,11 @@ test('stylesheets follow the official HeroUI import order and keep an export slo
   const order = imports.map((entry) => entry.spec);
   const tailwind = order.indexOf('tailwindcss');
   const heroui = order.indexOf('@heroui/styles');
-  const pro = order.indexOf('@heroui-pro/react/css');
   const slot = order.indexOf('./design-system.css');
   expect(tailwind).toBeGreaterThanOrEqual(0);
   expect(heroui).toBeGreaterThan(tailwind);
-  expect(pro).toBeGreaterThan(heroui);
-  expect(slot).toBeGreaterThan(pro);
+  // No Pro component is on the site, so its styles would only slow pages down.
+  expect(order).not.toContain('@heroui-pro/react/css');
   expect(slot).toBe(order.length - 1);
 });
 

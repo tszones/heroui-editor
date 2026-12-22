@@ -3,6 +3,7 @@ import {
   CommentsPanel,
   type DiffEdit,
   Editor,
+  type EditorMessagesOverride,
   type EditorProps,
   exportMarkdown,
   markdownTransformers,
@@ -17,7 +18,12 @@ import '../../../site/styles.css';
 /** What a scene asks for, passed in the query string. */
 interface Scene {
   markdown?: string;
+  /** A saved document, for what Markdown cannot describe. */
+  document?: SerializedEditorState;
   props?: Partial<EditorProps>;
+  /** A language the package ships, e.g. `ar`. */
+  language?: string;
+  theme?: 'dark';
   panel?: 'comments' | 'suggestions';
   edits?: DiffEdit[];
 }
@@ -34,6 +40,17 @@ declare global {
 const scene: Scene = JSON.parse(
   new URLSearchParams(location.search).get('scene') ?? '{}'
 );
+
+const languages = import.meta.glob<Record<string, EditorMessagesOverride>>([
+  '../../../src/locales/*.ts',
+  '!**/*-{blocks,writing}.ts',
+]);
+
+async function labels() {
+  const file = `../../../src/locales/${scene.language?.toLowerCase()}.ts`;
+  const load = languages[file];
+  return load && Object.values(await load())[0];
+}
 
 window.scene = { markdown: () => '', state: null };
 
@@ -55,7 +72,7 @@ function Panels({ editor }: { editor: LexicalEditor }) {
   );
 }
 
-function App() {
+function App({ messages }: { messages?: EditorMessagesOverride }) {
   const [editor, setEditor] = useState<LexicalEditor | null>(null);
   const markdown = scene.markdown;
   return (
@@ -69,12 +86,15 @@ function App() {
             ? undefined
             : () => $convertFromMarkdownString(markdown, markdownTransformers)
         }
+        messages={messages}
         {...scene.props}
         onChange={(state) => {
           window.scene.state = state;
         }}
         onEditorReady={(ready) => {
           window.scene.markdown = () => exportMarkdown(ready);
+          if (scene.document)
+            ready.setEditorState(ready.parseEditorState(scene.document));
           setEditor(ready);
         }}
       />
@@ -91,4 +111,8 @@ function App() {
 }
 
 const root = document.getElementById('app');
-if (root) createRoot(root).render(<App />);
+if (scene.theme === 'dark') document.documentElement.classList.add('dark');
+if (root)
+  labels().then((messages) =>
+    createRoot(root).render(<App messages={messages} />)
+  );

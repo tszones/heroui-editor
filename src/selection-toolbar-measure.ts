@@ -1,6 +1,7 @@
 import { createDOMRange } from '@lexical/selection';
 import { $isTableCellNode, $isTableSelection } from '@lexical/table';
 import { $getSelection, $isRangeSelection, type LexicalEditor } from 'lexical';
+import { isTouchScreen } from './platform.ts';
 import type {
   Area,
   PlacementInput,
@@ -102,6 +103,14 @@ export function readWindowArea(root: HTMLElement): Area {
   };
 }
 
+/**
+ * A phone on its side shows two or three lines above the keyboard. A toolbar
+ * there would cover the very words one is writing or selecting.
+ */
+export function isTooShort({ top, bottom }: Area): boolean {
+  return isTouchScreen() && bottom - top < 160;
+}
+
 /** The same without the editor's toolbar while that rests on the keyboard. */
 export function readScreenArea(root: HTMLElement): Area {
   const area = readWindowArea(root);
@@ -117,7 +126,9 @@ export function readVisibleArea(
 ): Area {
   const area = overDock ? readWindowArea(root) : readScreenArea(root);
   const scroller = root.closest<HTMLElement>('[data-editor-scroll]');
-  if (scroller)
+  // Without a scroll of its own the document is part of the page, and so is the
+  // space above it.
+  if (scroller && getComputedStyle(scroller).overflowY !== 'visible')
     area.top = Math.max(area.top, scroller.getBoundingClientRect().top);
   const frame = scroller?.parentElement ?? root.parentElement;
   const rootTop = (scroller ?? root).getBoundingClientRect().top;
@@ -150,9 +161,6 @@ export function isOutOfView(
   return rect.bottom <= top || rect.top >= bottom;
 }
 
-export const coarsePointer = () =>
-  window.matchMedia('(pointer: coarse)').matches;
-
 export interface PlacementOptions {
   placement: SelectionToolbarPlacement;
   align: SelectionToolbarAlign;
@@ -167,7 +175,7 @@ export function readPlacementInput(
   panel: HTMLElement,
   rect: DOMRect
 ): PlacementInput {
-  const touch = coarsePointer();
+  const touch = isTouchScreen();
   const box = container?.getBoundingClientRect();
   const local = (value: DOMRect) =>
     box && container
@@ -196,6 +204,7 @@ export function readPlacementInput(
             : box.height,
         }
       : readVisibleArea(root, panel, touch),
+    ceiling: box ? 0 : readWindowArea(root).top,
     frame: local(frame.getBoundingClientRect()),
     gap: touch ? 28 : 8,
     rtl: getComputedStyle(root).direction === 'rtl',

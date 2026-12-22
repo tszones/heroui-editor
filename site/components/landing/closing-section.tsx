@@ -19,13 +19,6 @@ export function ClosingSection() {
         <Link href="/playground">{closing.playground}</Link>
         <a href="/llms.txt">llms.txt</a>
         <a href="/skills/heroui-editor/SKILL.md">{closing.agentSkill}</a>
-        <a
-          href="https://github.com/tszones/heroui-editor"
-          target="_blank"
-          rel="noreferrer"
-        >
-          GitHub
-        </a>
       </nav>
     </section>
   );

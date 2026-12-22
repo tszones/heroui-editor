@@ -6,7 +6,7 @@ import type { StyledBlock } from './block-style-model.ts';
  */
 export const blockStructure: Record<StyledBlock, string> = {
   table:
-    'heroui-editor-table scroll-shadow scroll-shadow--horizontal scroll-shadow--fade [--scroll-shadow-size:24px] my-4 min-w-0 max-w-full overflow-x-auto overscroll-x-contain [scrollbar-width:thin] first:mt-0 last:mb-0 pointer-fine:mt-7! pointer-coarse:mt-14!',
+    'heroui-editor-table scroll-shadow scroll-shadow--horizontal scroll-shadow--fade [--scroll-shadow-size:24px] my-4 min-w-0 max-w-full overflow-x-auto overscroll-x-contain [scrollbar-width:thin] first:mt-0 last:mb-0 pointer-coarse:mt-6!',
   code: 'heroui-code-block relative my-4 block overflow-x-auto font-mono text-sm leading-6 whitespace-pre-wrap wrap-anywhere [scrollbar-width:thin] first:mt-0 last:mb-0',
   callout: 'heroui-callout relative my-4 first:mt-0 last:mb-0',
   quote: 'relative my-4 first:mt-0 last:mb-0',

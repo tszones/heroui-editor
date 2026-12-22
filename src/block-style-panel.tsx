@@ -30,11 +30,12 @@ import type { StyleTarget } from './block-style-tracker.ts';
 import { CalloutChoices } from './callout-controls.tsx';
 import { CodeGroupNode } from './code-group-node.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { mirrored } from './mirrored-icon.tsx';
 import { returnToEditor } from './selection-toolbar-session.ts';
 import { useBlockOptions } from './use-block-options.ts';
 
 const optionIcons: Record<BlockOption, LucideIcon> = {
-  sideHeader: PanelLeft,
+  sideHeader: mirrored(PanelLeft),
   totals: Sigma,
   compact: AlignJustify,
   wrap: WrapText,

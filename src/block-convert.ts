@@ -3,12 +3,14 @@ import {
   $createListItemNode,
   $createListNode,
   $isListItemNode,
+  $isListNode,
   type ListType,
 } from '@lexical/list';
 import { $isQuoteNode } from '@lexical/rich-text';
 import {
   $createLineBreakNode,
   $createParagraphNode,
+  $isDecoratorNode,
   $isElementNode,
   type ElementNode,
   type LexicalNode,
@@ -19,9 +21,11 @@ import { blockSpec, textBlockSpecs } from './block-registry.ts';
 import {
   $isBlockContainer,
   $isTitledBlock,
+  $listBlocks,
   type BlockNode,
 } from './block-tree.ts';
 import type { BlockType } from './blocks.ts';
+import { $isCodeGroupNode } from './code-group-node.ts';
 import {
   $createSplitBlockNode,
   $isSplitBlockNode,
@@ -39,6 +43,7 @@ export function $isTextBlock(node: LexicalNode): node is ElementNode {
   if ($isListItemNode(node)) return true;
   return (
     $isElementNode(node) &&
+    !$isCodeGroupNode(node) &&
     !$isBlockContainer(node) &&
     textBlockSpecs.some((spec) => spec.matches(node))
   );
@@ -47,6 +52,7 @@ export function $isTextBlock(node: LexicalNode): node is ElementNode {
 export const $isConvertible = (node: LexicalNode) =>
   $isTextBlock(node) ||
   $isTitledBlock(node) ||
+  $isCodeGroupNode(node) ||
   ($isQuoteNode(node) && node.isShadowRoot());
 
 /** Id of the block type, as in the menus. Lists count per item. */
@@ -56,7 +62,7 @@ export function $blockTypeOf(node: LexicalNode): BlockType | null {
   return textBlockSpecs.find((spec) => spec.matches(subject))?.id ?? null;
 }
 
-/** Dissolves a title-and-body block or a quote with blocks into its blocks. */
+/** Dissolves a title-and-body block, code tabs or a quote into its blocks. */
 function $openUp(node: LexicalNode): BlockNode[] | null {
   const titled = $isTitledBlock(node);
   let blocks: LexicalNode[];
@@ -68,11 +74,17 @@ function $openUp(node: LexicalNode): BlockNode[] | null {
     blocks = [...title.getChildren(), ...kept];
   } else if ($isQuoteNode(node) && node.isShadowRoot())
     blocks = node.getChildren();
-  else return null;
+  else if ($isCodeGroupNode(node)) {
+    const [first, ...others] = node.getChildren();
+    blocks = [first, ...others.filter((code) => code.getTextContentSize() > 0)];
+  } else return null;
   for (const block of blocks) node.insertBefore(block, false);
   node.remove(true);
-  const texts = titled ? blocks.slice(0, 1) : blocks;
-  return texts.filter((block): block is BlockNode => $isTextBlock(block));
+  const parts = titled ? blocks.slice(0, 1) : blocks;
+  return parts.filter(
+    (block): block is BlockNode =>
+      $isElementNode(block) || $isDecoratorNode(block)
+  );
 }
 
 function $replaceText(block: ElementNode, next: ElementNode): void {
@@ -101,6 +113,15 @@ function $toList(block: ElementNode, type: ListType): BlockNode {
   item.append(...block.getChildren());
   block.remove(true);
   return item;
+}
+
+/** What came out of a quote. A list stays one, but can change its type. */
+function $convertPart(part: BlockNode, type: BlockType): BlockNode[] {
+  if ($isListNode(part))
+    return type in listTypes
+      ? $listBlocks(part).map((item) => $convertText(item, type))
+      : [part];
+  return [$isTextBlock(part) ? $convertText(part, type) : part];
 }
 
 function $convertText(block: ElementNode, type: BlockType): BlockNode {
@@ -143,11 +164,9 @@ export function $convertBlocks(
       $tidyHolder(holder);
       return [next];
     }
-    const parts = $openUp(block);
+    const parts = $blockTypeOf(block) === type ? null : $openUp(block);
     if (!parts) return [block];
-    return parts.map((part) =>
-      $isElementNode(part) ? $convertText(part, type) : part
-    );
+    return parts.flatMap((part) => $convertPart(part, type));
   });
   return type === 'code' && blocks.length > 1
     ? $joinCode(converted)

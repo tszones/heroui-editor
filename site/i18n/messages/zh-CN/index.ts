@@ -14,6 +14,8 @@ import { docGroups, docs } from './docs.ts';
 import { exampleActions } from './example-actions.ts';
 import { home } from './home.ts';
 import { pages } from './pages.ts';
+import { playgroundDocument } from './playground-document.ts';
+import { searchTitles } from './search-titles.ts';
 import { themes } from './themes.ts';
 
 export const zhCN = {
@@ -22,9 +24,11 @@ export const zhCN = {
   ...docs,
   ...home,
   ...pages,
+  playgroundDocument,
   ...themes,
   componentStyles,
   docMeta,
+  searchTitles,
   exampleCategories,
   exampleMeta,
   exampleActions,

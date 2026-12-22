@@ -5,10 +5,31 @@
  */
 :root {
   --font-sans:
-    var(--site-inter, "Inter Variable"), ui-sans-serif, system-ui,
-    -apple-system, "Segoe UI", sans-serif;
+    var(--site-inter, "Inter Variable"), "Inter Fallback", ui-sans-serif,
+    system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono:
     "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     monospace;
   --font-heading: var(--font-sans);
+}
+
+/* Shown until Inter arrives. Same letter widths and line height, so text does
+ * not move when the font changes. */
+@font-face {
+  font-family: "Inter Fallback";
+  font-weight: 100 500;
+  src: local("Arial"), local("Liberation Sans"), local("Roboto");
+  size-adjust: 107.12%;
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Fallback";
+  font-weight: 501 900;
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Roboto Bold");
+  size-adjust: 107.12%;
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
 }
