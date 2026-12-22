@@ -15,6 +15,7 @@ import {
 import { WithoutScript } from '../components/without-script.tsx';
 import { useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
+import { loadPart } from '../lib/stale-build.ts';
 import { isEmptyCustomTheme } from '../lib/theme-editor.ts';
 import './themes.css';
 import './themes-dock.css';
@@ -28,17 +29,19 @@ const loadComponents = () =>
   import('../components/theme-stage/components-scene.tsx');
 
 const DocumentScene = lazy(async () => {
-  const module = await import('../components/theme-stage/document-scene.tsx');
+  const module = await loadPart(
+    () => import('../components/theme-stage/document-scene.tsx')
+  );
   // Fetched next, so the first switch does not open on an empty stage.
-  void loadReview();
-  void loadComponents();
+  loadReview().catch(() => undefined);
+  loadComponents().catch(() => undefined);
   return { default: module.DocumentScene };
 });
 const ReviewScene = lazy(async () => ({
-  default: (await loadReview()).ReviewScene,
+  default: (await loadPart(loadReview)).ReviewScene,
 }));
 const ComponentsScene = lazy(async () => ({
-  default: (await loadComponents()).ComponentsScene,
+  default: (await loadPart(loadComponents)).ComponentsScene,
 }));
 const scenes = {
   document: DocumentScene,

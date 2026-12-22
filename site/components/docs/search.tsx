@@ -5,13 +5,14 @@ import { Button, Modal } from '@heroui/react';
 import { Search } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 import { useI18n } from '../../i18n/provider.tsx';
+import { loadPart } from '../../lib/stale-build.ts';
 import { LoadingIcon } from '../loading-icon.tsx';
+import { DocsBodyBoundary } from './loading.tsx';
 
-const DocsSearchDialog = lazy(() =>
-  import('./search-dialog.tsx').then((module) => ({
-    default: module.DocsSearchDialog,
-  }))
-);
+const DocsSearchDialog = lazy(async () => ({
+  default: (await loadPart(() => import('./search-dialog.tsx')))
+    .DocsSearchDialog,
+}));
 
 export function DocsSearchFallback() {
   const { t } = useI18n();
@@ -50,13 +51,15 @@ export function DocsSearch() {
             className="docs-search-dialog"
           >
             {activated ? (
-              <Suspense fallback={<DocsSearchFallback />}>
-                <DocsSearchDialog
-                  query={query}
-                  onQueryChange={setQuery}
-                  onClose={() => changeOpen(false)}
-                />
-              </Suspense>
+              <DocsBodyBoundary copy={t.docsLoading} className="p-4">
+                <Suspense fallback={<DocsSearchFallback />}>
+                  <DocsSearchDialog
+                    query={query}
+                    onQueryChange={setQuery}
+                    onClose={() => changeOpen(false)}
+                  />
+                </Suspense>
+              </DocsBodyBoundary>
             ) : null}
           </Modal.Dialog>
         </Modal.Container>

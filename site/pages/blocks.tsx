@@ -7,18 +7,19 @@ import { WithoutScript } from '../components/without-script.tsx';
 import { localizedBlocks } from '../i18n/localized-catalog.ts';
 import { useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
+import { loadPart } from '../lib/stale-build.ts';
 import { NotFoundPage } from './not-found.tsx';
 
-const BlockStage = lazy(() =>
-  import('../components/blocks/block-stage.tsx').then((module) => ({
-    default: module.BlockStage,
-  }))
-);
-const EmailWorkbench = lazy(() =>
-  import('../components/blocks/email-workbench.tsx').then((module) => ({
-    default: module.EmailWorkbench,
-  }))
-);
+const BlockStage = lazy(async () => ({
+  default: (
+    await loadPart(() => import('../components/blocks/block-stage.tsx'))
+  ).BlockStage,
+}));
+const EmailWorkbench = lazy(async () => ({
+  default: (
+    await loadPart(() => import('../components/blocks/email-workbench.tsx'))
+  ).EmailWorkbench,
+}));
 
 function EmailWorkbenchLoading() {
   const { t } = useI18n();

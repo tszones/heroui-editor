@@ -132,24 +132,65 @@
     </script>
     <script>
       // A visit in the middle of a deploy can ask for files that are not up yet.
-      addEventListener(
-        'error',
-        ({ target }) => {
-          if (document.readyState === 'complete') return;
-          if (!/\/assets\//.test(target.src || target.href || '')) return;
+      // Wait for them and load the page once more, or say so and offer a button.
+      (() => {
+        const missing = new Set();
+        const notice = () => {
+          const zh = /^\/zh-CN(\/|$)/.test(location.pathname);
+          const box = document.createElement('div');
+          box.setAttribute('role', 'alert');
+          box.style.cssText =
+            'position:fixed;inset:auto 1rem 1rem;z-index:99;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:center;width:fit-content;margin-inline:auto;padding:.75rem 1rem;border-radius:1rem;font:14px/1.5 system-ui;background:var(--surface,Canvas);color:var(--foreground,CanvasText);outline:1px solid var(--border,GrayText)';
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'button button--sm button--primary';
+          button.textContent = zh ? '重新加载' : 'Reload';
+          button.onclick = () => location.reload();
+          box.append(
+            zh ? '页面没有加载完整。' : 'This page did not finish loading.',
+            button
+          );
+          document.body.append(box);
+        };
+        const reload = () => {
           try {
-            const key = 'heroui-editor-first-miss';
-            const now = Date.now();
-            const waited = now - Number(sessionStorage.getItem(key));
-            if (waited > 60000 && waited < 300000) return;
-            if (waited >= 300000) sessionStorage.setItem(key, now);
-            setTimeout(() => location.reload(), 2000);
+            const key = 'heroui-editor-reloaded-at';
+            if (Date.now() - Number(sessionStorage.getItem(key)) < 60000)
+              return notice();
+            sessionStorage.setItem(key, String(Date.now()));
+            location.reload();
           } catch {
-            /* without storage there is no way to stop, so do not start */
+            notice();
           }
-        },
-        true
-      );
+        };
+        const wait = async () => {
+          for (const seconds of [1, 2, 4, 6]) {
+            await new Promise((next) => setTimeout(next, seconds * 1000));
+            const found = await Promise.all(
+              [...missing].map((url) =>
+                fetch(url, { cache: 'reload' }).then(
+                  ({ ok }) => ok,
+                  () => false
+                )
+              )
+            );
+            if (found.every(Boolean)) return reload();
+          }
+          notice();
+        };
+        addEventListener(
+          'error',
+          ({ target }) => {
+            const url = target.src || target.href || '';
+            if (!/\/assets\/.*\.(js|css)$/.test(url)) return;
+            if (document.querySelector('#root[data-started]')) return;
+            const isFirst = missing.size === 0;
+            missing.add(url);
+            if (isFirst) void wait();
+          },
+          true
+        );
+      })();
     </script>
   </head>
   <body class="bg-background font-sans text-foreground antialiased">

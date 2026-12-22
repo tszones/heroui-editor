@@ -3,7 +3,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 
 import { App } from './app.tsx';
 import { localizePath, stripLocale } from './i18n/config.ts';
-import { reloadStaleBuild } from './lib/stale-build.ts';
+import { watchTyping } from './lib/stale-build.ts';
 import { prepareTheme } from './lib/theme-store.ts';
 import { readStatsChoice, startVisits } from './lib/visits.ts';
 import './styles.css';
@@ -18,7 +18,9 @@ function isPrerendered(root: HTMLElement): boolean {
   return !(pathname.endsWith('/playground') && search);
 }
 
-reloadStaleBuild();
+// From here on the app deals with missing files itself. See `index.html`.
+container.dataset.started = '';
+watchTyping();
 startVisits();
 const { locale } = stripLocale(window.location.pathname);
 const statsPage = readStatsChoice(

@@ -5,13 +5,13 @@ import { DocsShell } from '../components/docs-shell.tsx';
 import { useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
 import { getDocPage } from '../lib/docs.ts';
+import { loadPart } from '../lib/stale-build.ts';
 import { NotFoundPage } from './not-found.tsx';
 
-const DocsContent = lazy(() =>
-  import('../components/docs/content.tsx').then((module) => ({
-    default: module.DocsContent,
-  }))
-);
+const DocsContent = lazy(async () => ({
+  default: (await loadPart(() => import('../components/docs/content.tsx')))
+    .DocsContent,
+}));
 
 type SearchTitle = { title: string; description: string };
 

@@ -2,6 +2,7 @@ import type { MDXContent } from 'mdx/types';
 import { type LazyExoticComponent, lazy } from 'react';
 import type { Locale } from '../i18n/config.ts';
 import type { DocSlug } from './doc-icons.ts';
+import { loadPart } from './stale-build.ts';
 
 type DocModule = { default: MDXContent };
 
@@ -20,7 +21,7 @@ export function docContent(locale: Locale, slug: DocSlug) {
   if (!content) {
     const load = guides[locale][path];
     if (!load) throw new Error(`Missing guide: ${path}`);
-    content = lazy(load);
+    content = lazy(() => loadPart(load));
     loaded.set(path, content);
   }
   return content;
