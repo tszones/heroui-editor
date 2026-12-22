@@ -15,11 +15,15 @@ export const componentStyles = {
   titleAfter: ' Pick a toolbar.',
   chooser: 'Selection toolbar style',
   editorLabel: 'Editable document',
-  copyCode: 'Copy code',
+  viewCode: 'View code',
   copyInstall: 'Copy install command',
   code: 'Code',
   install: 'Install',
   jump: componentPanels.jump,
+  usage: 'Use',
+  source: 'Source',
+  setup:
+    'New project? [Install the editor](/docs/installation) and [set up the CLI](/docs/source-registry#set-up-the-cli) first.',
   groups: {
     ...componentPanels.groups,
     selectionToolbars: 'Selection toolbars',

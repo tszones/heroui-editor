@@ -59,7 +59,7 @@ function BlockTiles() {
                 key={id}
                 id={id}
                 textValue={name}
-                className="mt-0! min-h-9 rounded-lg data-[selected=true]:bg-accent-soft data-[selected=true]:text-accent-soft-foreground"
+                className="mt-0! min-h-9 rounded-lg data-[selected=true]:bg-accent-soft data-[selected=true]:text-foreground"
               >
                 <Icon aria-hidden="true" className="size-4" />
                 {name}

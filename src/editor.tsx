@@ -1,4 +1,4 @@
-import { I18nProvider } from '@heroui/react';
+import { I18nProvider, useLocale } from '@heroui/react';
 import { HistoryExtension } from '@lexical/history';
 import { CheckListExtension, ListExtension } from '@lexical/list';
 import { registerMarkdownShortcuts } from '@lexical/markdown';
@@ -127,6 +127,7 @@ export function Editor({
   equations = !hostSuppliesNode(nodes, 'formula'),
   ...props
 }: EditorProps) {
+  const app = { ...useLocale(), messages: useEditorMessages() };
   const insertOptions = useMemo(
     () => ({
       embeds: extendedNodes && embeds,
@@ -164,15 +165,14 @@ export function Editor({
       </BuiltInImageContext.Provider>
     </BlockStylesContext>
   );
-  const content = messages ? (
-    <EditorMessagesProvider messages={messages}>{inner}</EditorMessagesProvider>
-  ) : (
-    inner
-  );
-  return locale ? (
-    <I18nProvider locale={locale}>{content}</I18nProvider>
-  ) : (
-    content
+  // Always in place: a wrapper that comes and goes would create the editor
+  // again, and what was written would be gone.
+  return (
+    <I18nProvider locale={locale ?? app.locale}>
+      <EditorMessagesProvider messages={messages ?? app.messages}>
+        {inner}
+      </EditorMessagesProvider>
+    </I18nProvider>
   );
 }
 

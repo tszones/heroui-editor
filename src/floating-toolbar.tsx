@@ -40,7 +40,7 @@ function Controls({ start }: { start?: ReactNode }) {
   return (
     <div className="flex items-center gap-0.5">
       {start}
-      {can.block ? <EditorBlockTypeMenu className="w-36" /> : null}
+      {can.block ? <EditorBlockTypeMenu className="w-36 min-w-20" /> : null}
       {can.block && can.inline ? <ToolbarDivider /> : null}
       {can.inline
         ? formats.slice(0, compact ? 3 : undefined).map(([command, Icon]) => (
@@ -82,7 +82,7 @@ export function FloatingToolbar({
       <SelectionToolbar
         data-editor-overlay=""
         data-editor-variant-floating-toolbar={variants.floatingToolbar}
-        className="rounded-xl border border-separator bg-overlay p-1 text-overlay-foreground shadow-overlay [backdrop-filter:blur(var(--glass-blur,0px))]"
+        className="rounded-xl border border-separator bg-overlay p-1 text-overlay-foreground shadow-overlay [scrollbar-width:none] data-[view=tools]:overflow-x-auto [backdrop-filter:blur(var(--glass-blur,0px))]"
       >
         <Controls start={start} />
       </SelectionToolbar>

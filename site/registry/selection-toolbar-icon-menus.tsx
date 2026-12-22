@@ -73,7 +73,7 @@ function IconGrid({
           id={id}
           textValue={name}
           aria-label={name}
-          className="mt-0! size-9 min-h-0 justify-center rounded-md p-0 data-[selected=true]:bg-accent-soft data-[selected=true]:text-accent-soft-foreground"
+          className="mt-0! size-9 min-h-0 justify-center rounded-md p-0 data-[selected=true]:bg-accent-soft data-[selected=true]:text-foreground"
         >
           <Icon aria-hidden="true" className="size-4.5" />
         </ListBox.Item>
@@ -200,7 +200,7 @@ export function IconMenusSelectionToolbar({ start }: { start?: ReactNode }) {
     <SelectionToolbar
       data-editor-overlay=""
       align="start"
-      className="rounded-lg border border-border bg-overlay p-0.5 text-overlay-foreground shadow-overlay"
+      className="rounded-lg border border-border bg-overlay p-0.5 text-overlay-foreground shadow-overlay [scrollbar-width:none] data-[view=tools]:overflow-x-auto"
     >
       {({ can }) => (
         <div className="flex items-center [&_button]:h-9">

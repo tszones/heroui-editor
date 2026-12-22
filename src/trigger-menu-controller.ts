@@ -8,7 +8,7 @@ import {
   type LexicalEditor,
 } from 'lexical';
 import { composesEveryWord } from './ime.ts';
-import { readMenuPosition, sameMenuPosition } from './menu-position.ts';
+import { readMenuPosition } from './menu-position.ts';
 import {
   $readMenuSessionMatch,
   $selectMenuSessionItem,
@@ -29,6 +29,7 @@ import {
 } from './trigger-menu-match.ts';
 import {
   highlightedItem,
+  menuMoved,
   type TriggerMenuSnapshot,
 } from './trigger-menu-snapshot.ts';
 import type { SuggestionMenuItem } from './trigger-menu-types.ts';
@@ -74,7 +75,12 @@ export class TriggerMenuController {
         selectOnTab: () => Boolean(this.snapshot?.match.menu.selectOnTab),
         allowShiftEnter: () => this.snapshot?.match.menu.kind !== 'suggestion',
       }),
-      registerMenuViewport(this.leave, this.panel, this.hasMoved)
+      registerMenuViewport(
+        this.leave,
+        this.panel,
+        () => menuMoved(this.snapshot),
+        () => this.keepOpen
+      )
     );
     this.refresh();
     return () => {
@@ -118,12 +124,6 @@ export class TriggerMenuController {
   /** Focus or the page moved away. */
   private leave = () => {
     if (!this.keepOpen) this.close();
-  };
-
-  /** Whether the words moved since the menu was placed next to them. */
-  private hasMoved = () => {
-    const { position, match } = this.snapshot ?? {};
-    return !sameMenuPosition(position, readMenuPosition(match?.menu.maxHeight));
   };
 
   refresh = () => {

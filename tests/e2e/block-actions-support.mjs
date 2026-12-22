@@ -103,7 +103,11 @@ export function createChecks(browser) {
         const opened = await openFixture(browser, options);
         context = opened.context;
         await run(opened);
-        if (opened.errors.length) throw new Error(opened.errors.join('\n'));
+        // A notice that sizes settle one frame later. Nothing is wrong then.
+        const errors = opened.errors.filter(
+          (error) => !String(error).includes('ResizeObserver loop')
+        );
+        if (errors.length) throw new Error(errors.join('\n'));
         passed.push(name);
       } catch (error) {
         failed.push(name);

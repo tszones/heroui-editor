@@ -6,6 +6,7 @@ declare module 'lexical' {
     split?: string;
     splitLane?: string;
     columns?: string;
+    sideBySide?: string;
     card?: string;
     collapsible?: string;
     callout?: string;
@@ -36,7 +37,9 @@ export const editorTheme: EditorThemeClasses = {
   split:
     'relative my-4 grid grid-cols-1 gap-1 rounded-lg border border-separator bg-surface-secondary/40 sm:grid-cols-2 sm:divide-x sm:divide-separator first:mt-0 last:mb-0',
   columns:
-    'relative my-4 grid grid-cols-1 rounded-lg border border-separator sm:grid-cols-3 sm:divide-x sm:divide-separator first:mt-0 last:mb-0',
+    'relative my-4 grid grid-cols-1 rounded-lg border border-separator sm:auto-cols-fr sm:grid-flow-col sm:divide-x sm:divide-separator first:mt-0 last:mb-0',
+  sideBySide:
+    'relative m-0 mb-2 grid grid-cols-1 gap-x-8 gap-y-2 sm:auto-cols-fr sm:grid-flow-col last:mb-0',
   card: 'relative my-4 divide-y divide-separator rounded-lg border border-separator bg-surface-secondary/40 first:mt-0 last:mb-0',
   collapsible:
     'relative my-4 rounded-lg border border-separator first:mt-0 last:mb-0 [&>summary]:list-item [&>summary]:marker:text-muted',

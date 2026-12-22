@@ -14,6 +14,7 @@ import {
   type ElementNode,
   type LexicalNode,
 } from 'lexical';
+import { $isColumns, $removeColumn } from './block-columns.ts';
 import {
   $cutListAfter,
   $emptyListLike,
@@ -27,7 +28,7 @@ import {
   $nestingItems,
   type BlockNode,
 } from './block-tree.ts';
-import { $isSplitBlockNode } from './split-block.ts';
+import { $isSplitBlockNode, $isSplitLaneNode } from './split-block.ts';
 
 /** A block on its way to another place, with what comes along. */
 export interface BlockPiece {
@@ -152,7 +153,8 @@ export function $placePieces(
 
 /**
  * Repairs what is left of a list, column or quote after its blocks went away.
- * Returns the empty line that a place without any blocks starts over with.
+ * An empty column goes away. Any other place without blocks starts over with
+ * an empty line, which is returned.
  */
 export function $tidyHolder(holder: ElementNode | null): BlockNode | null {
   if (!holder?.isAttached()) return null;
@@ -169,6 +171,12 @@ export function $tidyHolder(holder: ElementNode | null): BlockNode | null {
     return holder.isAttached() ? null : $tidyHolder(outer);
   }
   if (!holder.isEmpty() || !$isBlockContainer(holder)) return null;
+  const columns = holder.getParent();
+  if ($isSplitLaneNode(holder) && $isColumns(columns)) {
+    const outer = columns.getParent();
+    $removeColumn(holder);
+    return $tidyHolder(outer);
+  }
   const line = $createParagraphNode();
   holder.append(line);
   return line;

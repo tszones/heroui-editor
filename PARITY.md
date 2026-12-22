@@ -110,7 +110,7 @@ Wave 7 replaces the block-type string union with a registry and adds the first c
 - The registry records the editing surface. `inline` covers today's text blocks,
   `regions` covers a block with editable areas inside the same editor, and `nested`,
   `preview`, `custom` are declared but unused.
-- `Two lanes` is the first `regions` block: two Lexical elements in one document, Tab and
+- `Two columns` is the first `regions` block: two Lexical elements in one document, Tab and
   Shift + Tab between them, Backspace kept inside the lane, JSON round trip with a lane
   property, and Markdown export as consecutive blocks.
 

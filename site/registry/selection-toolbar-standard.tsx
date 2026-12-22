@@ -28,7 +28,7 @@ function Divider() {
 /** One row with the block type written out. Pass your own menu or action. */
 export function StandardSelectionToolbar({
   start,
-  blockMenu = <EditorBlockTypeMenu className="w-36" />,
+  blockMenu = <EditorBlockTypeMenu className="w-36 min-w-20" />,
 }: {
   start?: ReactNode;
   blockMenu?: ReactNode;
@@ -36,7 +36,7 @@ export function StandardSelectionToolbar({
   return (
     <SelectionToolbar
       data-editor-overlay=""
-      className="rounded-xl border border-separator bg-overlay p-1 text-overlay-foreground shadow-overlay"
+      className="rounded-xl border border-separator bg-overlay p-1 text-overlay-foreground shadow-overlay [scrollbar-width:none] data-[view=tools]:overflow-x-auto"
     >
       {({ can, availableWidth }) => {
         const roomy = availableWidth >= 480;

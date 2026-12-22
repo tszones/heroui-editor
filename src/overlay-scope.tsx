@@ -4,7 +4,7 @@ export interface OverlayScope {
   /** Offer comments on the selection toolbar. `Editor` sets it. */
   comments: boolean;
   commentAuthor?: string;
-  /** Stay open without focus, for a gallery or a screenshot. */
+  /** Stay open without focus and while the page scrolls, for a gallery. */
   keepOpen: boolean;
   /** Render inside this positioned element instead of at the document root. */
   container: HTMLElement | null;

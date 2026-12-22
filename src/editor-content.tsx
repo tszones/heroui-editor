@@ -42,7 +42,7 @@ export function EditorContent({
       data-editor-scroll
       // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to focus the scroll region to reach long documents.
       tabIndex={0}
-      className="relative min-h-0 flex-1 overflow-y-auto outline-none [scrollbar-width:thin]"
+      className="relative min-h-0 flex-1 overflow-y-auto outline-none [scrollbar-width:thin] data-block-dragging:cursor-grabbing data-block-dragging:**:cursor-grabbing!"
       onScroll={blocks.onScroll}
     >
       {children}

@@ -1,4 +1,4 @@
-import { Header, Label, Menu, Separator } from '@heroui/react';
+import { Description, Header, Label, Menu, Separator } from '@heroui/react';
 import { Ban, Check, ChevronRight } from 'lucide-react';
 import { Fragment, type ReactNode } from 'react';
 import {
@@ -54,9 +54,9 @@ function ActionRow({ action }: { action: BlockAction }) {
       {action.isActive ? (
         <Check className="size-4 shrink-0 text-accent" />
       ) : action.shortcut ? (
-        <kbd className="shrink-0 font-sans text-xs text-muted max-sm:hidden">
-          {action.shortcut}
-        </kbd>
+        <Description className="shrink-0 text-xs text-muted max-sm:hidden">
+          <kbd className="font-sans">{action.shortcut}</kbd>
+        </Description>
       ) : null}
     </Menu.Item>
   );

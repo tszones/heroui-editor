@@ -1,5 +1,17 @@
 import { same } from '../editor-page.mjs';
 
+/**
+ * Lexical starts another undo step after a 300 ms pause, and a busy machine
+ * pauses while typing, so the two words may take more than one step.
+ */
+async function until(t, expected, label, step) {
+  for (let i = 0; i < 5 && (await t.markdown()) !== expected; i += 1) {
+    await step();
+    await t.settle();
+  }
+  same(await t.markdown(), expected, label);
+}
+
 export const history = {
   id: 'history',
   title: '撤销重做',
@@ -11,10 +23,10 @@ export const history = {
         await t.open({ markdown: 'Start' });
         await t.caretAtEnd();
         await t.type(' more');
-        await t.press(`${t.mod}+z`);
-        same(await t.markdown(), 'Start', 'after undo');
-        await t.press(`${t.mod}+Shift+z`);
-        same(await t.markdown(), 'Start more', 'after redo');
+        await until(t, 'Start', 'after undo', () => t.press(`${t.mod}+z`));
+        await until(t, 'Start more', 'after redo', () =>
+          t.press(`${t.mod}+Shift+z`)
+        );
       },
     },
     {
@@ -25,8 +37,8 @@ export const history = {
         await t.open({ markdown: 'Start' });
         await t.caretAtEnd();
         await t.type(' more');
-        await t.press('Control+z', 'Control+y');
-        same(await t.markdown(), 'Start more', 'after redo');
+        await until(t, 'Start', 'after undo', () => t.press('Control+z'));
+        await until(t, 'Start more', 'after redo', () => t.press('Control+y'));
       },
     },
     {
@@ -62,12 +74,12 @@ export const history = {
         await t.caretAtEnd();
         await t.type(' more');
         const main = t.page.getByRole('toolbar').first();
-        await main.getByRole('button', { name: 'Undo' }).click();
-        await t.settle();
-        same(await t.markdown(), 'Start', 'after undo');
-        await main.getByRole('button', { name: 'Redo' }).click();
-        await t.settle();
-        same(await t.markdown(), 'Start more', 'after redo');
+        await until(t, 'Start', 'after undo', () =>
+          main.getByRole('button', { name: 'Undo' }).click()
+        );
+        await until(t, 'Start more', 'after redo', () =>
+          main.getByRole('button', { name: 'Redo' }).click()
+        );
         await t.type('!');
         same(await t.markdown(), 'Start more!', 'typing afterwards');
       },

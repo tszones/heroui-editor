@@ -1,5 +1,4 @@
 import {
-  $createParagraphNode,
   $getNodeByKey,
   type DOMConversionMap,
   type EditorConfig,
@@ -10,95 +9,32 @@ import {
   type NodeKey,
   type SerializedElementNode,
 } from 'lexical';
-import { createLaneDOM } from './region-dom.ts';
+import {
+  laneCount,
+  laneIds,
+  type RegionLayout,
+  regionLayout,
+} from './region-dom.ts';
+import {
+  $createSplitLaneNode,
+  $isSplitLaneNode,
+  type SplitLaneNode,
+} from './split-lane.ts';
 
-export type SplitLane = 'first' | 'second' | 'third';
-export type RegionLayout = 'split' | 'columns' | 'card' | 'collapsible';
+export type { RegionLayout, SplitLane } from './region-dom.ts';
+export {
+  $createSplitLaneNode,
+  $isSplitLaneNode,
+  type SerializedSplitLaneNode,
+  SplitLaneNode,
+} from './split-lane.ts';
+
 type SerializedRegions = SerializedElementNode & {
   layout?: RegionLayout;
   open?: boolean;
+  /** Left out when the layout has its usual number of columns. */
+  lanes?: number;
 };
-
-function regionLayout(value: unknown): RegionLayout {
-  return value === 'card' || value === 'columns' || value === 'collapsible'
-    ? value
-    : 'split';
-}
-
-export type SerializedSplitLaneNode = SerializedElementNode & {
-  lane: SplitLane;
-};
-
-/**
- * One lane of a split block. Lanes are regular Lexical elements, so the parent
- * editor keeps a single history, selection model and clipboard.
- */
-export class SplitLaneNode extends ElementNode {
-  __lane: SplitLane;
-
-  static getType(): string {
-    return 'split-lane';
-  }
-
-  static clone(node: SplitLaneNode): SplitLaneNode {
-    return new SplitLaneNode(node.__lane, node.__key);
-  }
-
-  constructor(lane: SplitLane = 'first', key?: NodeKey) {
-    super(key);
-    this.__lane = lane;
-  }
-
-  createDOM(config: EditorConfig): HTMLElement {
-    const parent = this.getParent();
-    const layout = $isSplitBlockNode(parent) ? parent.getLayout() : 'split';
-    return createLaneDOM(config, layout, this.__lane);
-  }
-
-  updateDOM(prev: SplitLaneNode): boolean {
-    return prev.__lane !== this.__lane;
-  }
-
-  static importDOM(): DOMConversionMap {
-    const lane = (element: HTMLElement) => {
-      const id = element.dataset.splitLane;
-      if (
-        !element.parentElement?.hasAttribute('data-split') ||
-        (id !== 'first' && id !== 'second' && id !== 'third')
-      )
-        return null;
-      return {
-        priority: 2 as const,
-        conversion: () => ({ node: new SplitLaneNode(id) }),
-      };
-    };
-    return { div: lane, summary: lane };
-  }
-
-  static importJSON(serialized: SerializedElementNode): SplitLaneNode {
-    const lane = (serialized as { lane?: SplitLane }).lane;
-    // No default paragraph here: updateFromJSON appends the stored children.
-    return new SplitLaneNode(
-      lane === 'second' || lane === 'third' ? lane : 'first'
-    ).updateFromJSON(serialized) as SplitLaneNode;
-  }
-
-  exportJSON(): SerializedSplitLaneNode {
-    return {
-      ...super.exportJSON(),
-      type: SplitLaneNode.getType(),
-      lane: this.__lane,
-    };
-  }
-
-  canBeEmpty(): false {
-    return false;
-  }
-
-  collapseAtStart(): false {
-    return false;
-  }
-}
 
 /**
  * Columns, cards and collapsible sections share one selection, history and clipboard.
@@ -106,18 +42,30 @@ export class SplitLaneNode extends ElementNode {
 export class SplitBlockNode extends ElementNode {
   __layout: RegionLayout;
   __open: boolean;
+  __lanes: number;
 
   static getType(): string {
     return 'split';
   }
   static clone(node: SplitBlockNode): SplitBlockNode {
-    return new SplitBlockNode(node.__key, node.__layout, node.__open);
+    return new SplitBlockNode(
+      node.__key,
+      node.__layout,
+      node.__open,
+      node.__lanes
+    );
   }
 
-  constructor(key?: NodeKey, layout: RegionLayout = 'split', open = true) {
+  constructor(
+    key?: NodeKey,
+    layout: RegionLayout = 'split',
+    open = true,
+    lanes?: unknown
+  ) {
     super(key);
     this.__layout = layout;
     this.__open = open;
+    this.__lanes = laneCount(layout, lanes);
   }
   getLayout() {
     return this.getLatest().__layout;
@@ -127,6 +75,13 @@ export class SplitBlockNode extends ElementNode {
   }
   setOpen(open: boolean) {
     this.getWritable().__open = open;
+  }
+  /** How many lanes the block keeps, also when their text is deleted. */
+  getLaneCount() {
+    return this.getLatest().__lanes;
+  }
+  setLaneCount(lanes: number) {
+    this.getWritable().__lanes = laneCount(this.getLayout(), lanes);
   }
 
   createDOM(config: EditorConfig, editor: LexicalEditor): HTMLElement {
@@ -163,6 +118,8 @@ export class SplitBlockNode extends ElementNode {
       this.__layout === 'collapsible' ? 'details' : 'div'
     );
     element.dataset.split = this.__layout === 'split' ? 'true' : this.__layout;
+    if (this.__lanes !== laneCount(this.__layout))
+      element.dataset.lanes = String(this.__lanes);
     if (element instanceof HTMLDetailsElement) element.open = this.__open;
     return { element };
   }
@@ -174,7 +131,12 @@ export class SplitBlockNode extends ElementNode {
       return {
         priority: 2 as const,
         conversion: () => ({
-          node: new SplitBlockNode(undefined, layout, open),
+          node: new SplitBlockNode(
+            undefined,
+            layout,
+            open,
+            Number(element.dataset.lanes)
+          ),
         }),
       };
     };
@@ -184,9 +146,12 @@ export class SplitBlockNode extends ElementNode {
   static importJSON(serialized: SerializedRegions): SplitBlockNode {
     const layout = regionLayout(serialized.layout);
     const open = layout !== 'collapsible' || serialized.open !== false;
-    return new SplitBlockNode(undefined, layout, open).updateFromJSON(
-      serialized
-    );
+    return new SplitBlockNode(
+      undefined,
+      layout,
+      open,
+      serialized.lanes
+    ).updateFromJSON(serialized);
   }
 
   exportJSON(): SerializedRegions {
@@ -196,6 +161,7 @@ export class SplitBlockNode extends ElementNode {
     };
     if (this.__layout !== 'split') json.layout = this.__layout;
     if (this.__layout === 'collapsible') json.open = this.__open;
+    if (this.__lanes !== laneCount(this.__layout)) json.lanes = this.__lanes;
     return json;
   }
 
@@ -204,25 +170,12 @@ export class SplitBlockNode extends ElementNode {
   }
 }
 
-export function $createSplitLaneNode(lane: SplitLane): SplitLaneNode {
-  return new SplitLaneNode(lane).append($createParagraphNode());
-}
-
 export function $createSplitBlockNode(
   layout: RegionLayout = 'split'
 ): SplitBlockNode {
-  const block = new SplitBlockNode(undefined, layout).append(
-    $createSplitLaneNode('first'),
-    $createSplitLaneNode('second')
-  );
-  if (layout === 'columns') block.append($createSplitLaneNode('third'));
-  return block;
-}
-
-export function $isSplitLaneNode(
-  node: LexicalNode | null | undefined
-): node is SplitLaneNode {
-  return node instanceof SplitLaneNode;
+  const block = new SplitBlockNode(undefined, layout);
+  const ids = laneIds.slice(0, block.getLaneCount());
+  return block.append(...ids.map($createSplitLaneNode));
 }
 
 export function $isSplitBlockNode(

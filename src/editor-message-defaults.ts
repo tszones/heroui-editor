@@ -1,3 +1,4 @@
+import { layoutNames } from './layout-names.ts';
 import { textStyleNames } from './text-style-names.ts';
 
 export const writing = {
@@ -176,10 +177,8 @@ export const blocks = {
   pullQuote: 'Pull quote',
   code: 'Code block',
   callout: 'Callout',
-  split: 'Two lanes',
-  card: 'Card',
-  columns: 'Three columns',
-  collapsible: 'Collapsible section',
+  ...layoutNames,
+  sideBySide: 'Columns',
 };
 
 /** Names of the theme colors in the text color and highlight menus. */
@@ -213,10 +212,7 @@ export const slash = {
   pullQuote: 'Pull quote',
   code: 'Code block',
   callout: 'Callout',
-  split: 'Two lanes',
-  columns: 'Three columns',
-  card: 'Card',
-  collapsible: 'Collapsible section',
+  ...layoutNames,
   table: 'Table',
   image: 'Image',
   divider: 'Divider',

@@ -135,7 +135,7 @@ export function SwipeToolbar() {
             key={id}
             id={id}
             aria-label={label}
-            className="h-11 flex-1"
+            className="h-11 flex-1 data-[selected=true]:text-foreground"
           >
             <Icon aria-hidden="true" />
           </ToggleButton>

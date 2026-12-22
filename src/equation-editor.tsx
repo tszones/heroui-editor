@@ -79,7 +79,11 @@ export function EquationFields({
           maxLength={maxLatexLength}
         >
           <Label>{writing.latex}</Label>
-          <Input className="font-mono" placeholder={writing.latexPlaceholder} />
+          <Input
+            className="font-mono"
+            placeholder={writing.latexPlaceholder}
+            autoFocus
+          />
         </TextField>
         {initial ? null : (
           <Checkbox isSelected={inline} onChange={setInline}>

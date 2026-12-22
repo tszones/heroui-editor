@@ -22,7 +22,7 @@
 | `findPanel` | `boolean \| ReactElement` | `true` | 使用默认查找栏、关闭查找，或传入[自己的面板](/docs/source-registry#link-find-outline-and-comment-panels) |
 | `comments` | `boolean` | `false` | 在选区工具栏提供“评论”操作 |
 | `commentAuthor` | `string` | `You` | 新评论保存的作者 |
-| `blockHandle` | `boolean` | `false` | 每个块旁边的把手：带菜单和快捷键，可以拖动排序 |
+| `blockHandle` | `boolean` | `false` | 每个块旁边的把手：带菜单和快捷键，可以拖动 |
 | `blockSelection` | `boolean` | 同 `blockHandle` | 按 Escape 或从页边拖动，选中整块 |
 | `tableHoverActions` | `boolean` | `true` | 在悬停或聚焦的可编辑表格上显示插入/删除行与列控件 |
 | `blockStyles` | `BlockStyles` | — | 写文档的人可以逐块选择的款式，见[正文块款式](/docs/blocks#block-styles) |
@@ -143,7 +143,7 @@ import { Editor } from 'heroui-editor';
 
 ## 块把手 \{#block-gutter}
 
-`blockHandle` 会在悬停的块旁边显示把手，列表项以及分栏、引用、折叠区域里的块也有。点击把手打开菜单，可以转换、上色、复制、移动、插入和删除。拖动把手，或让它获得焦点后按上下方向键，可以调整顺序。它默认关闭，因为会在边距里占用空间。
+`blockHandle` 会在悬停的块旁边显示把手，列表项以及分栏、引用、折叠区域里的块也有。点击把手打开菜单，可以转换、上色、复制、移动、插入和删除。拖动把手可以移动块，也能放进分栏、折叠区域和列表，或放到另一个块旁边变成分栏。让把手获得焦点后，按上下方向键也能调整顺序。它默认关闭，因为会在边距里占用空间。
 
 <Preview example="block-gutter" />
 

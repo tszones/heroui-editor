@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom';
 import { cn } from './cn.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { OverlayContext } from './overlay-scope.tsx';
+import { returnToEditor } from './selection-toolbar-session.ts';
 import type { SlashMenuPlacement } from './slash-menu-geometry.ts';
 import type { SlashMenuItem } from './slash-menu-groups.ts';
 import { useSlashSession } from './slash-menu-state.tsx';
@@ -84,6 +85,10 @@ export function SlashMenuPopover({
       onMouseDown={(event) => {
         // Pressing an option must not take the caret out of the text.
         event.preventDefault();
+        // What one types goes to the text, also after a press on the menu.
+        const root = controller.editor.getRootElement();
+        if (root && document.activeElement !== root)
+          returnToEditor(controller.editor);
         onMouseDown?.(event);
       }}
     />,

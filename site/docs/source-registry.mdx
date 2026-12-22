@@ -9,6 +9,55 @@ Run the command from your app directory. The [shadcn CLI](https://ui.shadcn.com/
 and TypeScript aliases. It adds `lucide-react` for icons. To skip the CLI, copy both
 files into the same folder and run `bun add lucide-react`.
 
+## Set up the CLI
+
+Skip this if your app already has a `components.json`. Without one, the command stops to
+ask which shadcn library and preset you want, and HeroUI needs neither. Press `Ctrl+C`,
+save this file in the app directory, and set `css` to your own stylesheet.
+
+```json
+{
+  "style": "new-york",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/index.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "aliases": {
+    "components": "@/components",
+    "ui": "@/components/ui",
+    "lib": "@/lib",
+    "utils": "@/lib/utils",
+    "hooks": "@/hooks"
+  }
+}
+```
+
+The CLI also needs the `@/*` alias; without it the files land in a folder named `@`. In a
+new Vite app, add `paths` to `tsconfig.json` and
+`tsconfig.app.json`, and the same alias to `vite.config.ts`. Next.js sets it up for you.
+
+```json
+{
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] }
+  }
+}
+```
+
+```ts
+import { fileURLToPath } from 'node:url';
+
+export default defineConfig({
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
+});
+```
+
 ## Render the files
 
 The CLI creates an `editor` directory under your configured `aliases.components`.
@@ -29,8 +78,9 @@ by default. For an existing `Editor`, install just `format-toolbar` and pass
 ## Selection toolbars, menus and toolbars
 
 [Components](/components) shows every selection toolbar, block type menu, slash menu and
-fixed toolbar running in an editor. **Code** copies the file; **Install** copies a command
-that adds it to the same `editor` directory. They need `heroui-editor` 0.2.0 or later.
+fixed toolbar running in an editor. **Code** shows the command, how to
+use it and the source; **Install** copies the command, which adds the file to the same
+`editor` directory. They need `heroui-editor` 0.2.0 or later.
 
 ```tsx
 import { Editor } from 'heroui-editor';

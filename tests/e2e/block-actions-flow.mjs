@@ -1,7 +1,9 @@
 import {
   choose,
   createChecks,
+  engine,
   handle,
+  launchEngine,
   menuNames,
   openFixture,
   openMenu,
@@ -10,9 +12,9 @@ import {
   same,
   settle,
 } from './block-actions-support.mjs';
-import { assert, launchBrowser } from './support.mjs';
+import { assert } from './support.mjs';
 
-const { check, finish } = createChecks(await launchBrowser());
+const { check, finish } = createChecks(await launchEngine());
 
 const caret = (page) =>
   page.evaluate(() => {
@@ -82,17 +84,25 @@ await check('copy to clipboard', { doc }, async (opened) => {
   await choose(page, 'Copy to clipboard');
   await settle(page);
   same(await readDoc(page), doc, 'copying changes nothing');
-  const html = await page.evaluate(async () => {
-    const [item] = await navigator.clipboard.read();
-    return (await item.getType('text/html')).text();
-  });
-  assert(html.includes('<ul') && html.includes('Deep'), `html: ${html}`);
+  // Only Chromium lets a test look into the clipboard.
+  if (engine === 'chromium') {
+    const html = await page.evaluate(async () => {
+      const [item] = await navigator.clipboard.read();
+      return (await item.getType('text/html')).text();
+    });
+    assert(html.includes('<ul') && html.includes('Deep'), `html: ${html}`);
+  }
   await content.getByText('End').click();
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Control+v');
   await settle(page);
-  same(await readDoc(page), `${doc}\n- One\n  - Deep`, 'pasted below');
+  same(
+    await readDoc(page),
+    // WebKit on Linux keeps nothing but plain text, for any copy.
+    `${doc}\n${engine === 'webkit' ? 'One\n_\nDeep' : '- One\n  - Deep'}`,
+    'pasted below'
+  );
 });
 
 await check(

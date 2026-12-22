@@ -88,8 +88,15 @@ async function verifyDismissSources(page, value) {
   await page.evaluate(() => window.dispatchEvent(new Event('resize')));
   await menu.waitFor({ state: 'detached' });
   await write(page, value);
-  await page.evaluate(() => window.dispatchEvent(new Event('scroll')));
+  // Only a scroll that moves the text closes the menu.
+  await page.evaluate(() => {
+    document.body.style.translate = '0 -40px';
+    window.dispatchEvent(new Event('scroll'));
+  });
   await menu.waitFor({ state: 'detached' });
+  await page.evaluate(() => {
+    document.body.style.translate = '';
+  });
   await write(page, value);
   await page.mouse.click(3, 460);
   await menu.waitFor({ state: 'detached' });

@@ -129,10 +129,19 @@ export function readVisibleArea(
   return area;
 }
 
-/** The selection has scrolled out of the part of the document one can see. */
-export function isOutOfView(root: HTMLElement, rect: DOMRect): boolean {
+/**
+ * The selection has scrolled out of the part of the document one can see. With
+ * `keepOpen` only the document's own scroller counts, not the page around it.
+ */
+export function isOutOfView(
+  root: HTMLElement,
+  rect: DOMRect,
+  keepOpen = false
+): boolean {
   const scroller = root.closest('[data-editor-scroll]');
   const box = scroller?.getBoundingClientRect();
+  if (keepOpen)
+    return box ? rect.bottom <= box.top || rect.top >= box.bottom : false;
   const top = Math.max(pinnedBottom(root, 0), box?.top ?? 0);
   const bottom = Math.min(
     window.innerHeight,

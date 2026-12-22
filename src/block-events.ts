@@ -5,13 +5,8 @@ import { registerBlockKeys } from './block-keys.ts';
 import { useLatest } from './use-latest.ts';
 
 type HoverEvents = ReturnType<typeof useBlockHover>;
-interface DragEvents {
-  onDragOver: (event: DragEvent) => void;
-  onDrop: (event: DragEvent) => void;
-}
 interface BlockEvents {
   hover: HoverEvents;
-  drag: DragEvents;
   openMenu: (keys: NodeKey[]) => void;
 }
 
@@ -64,7 +59,14 @@ function bindPointerEvents(
 ) {
   const activate = (event: PointerEvent) =>
     events.current.hover.onPointerMove(event);
-  element.addEventListener('pointermove', activate, { signal });
+  element.addEventListener(
+    'pointermove',
+    (event) => {
+      // A finger points by tapping. A handle that followed a swipe would open.
+      if (event.pointerType !== 'touch') activate(event);
+    },
+    { signal }
+  );
   element.addEventListener('pointerdown', activate, { signal });
   element.addEventListener(
     'pointerleave',
@@ -73,15 +75,6 @@ function bindPointerEvents(
       if (event.pointerType === 'mouse') events.current.hover.onPointerLeave();
     },
     { signal }
-  );
-  // Capture native events so decorator portals and table cells share one path.
-  const over = (event: DragEvent) => events.current.drag.onDragOver(event);
-  element.addEventListener('dragenter', over, { capture: true, signal });
-  element.addEventListener('dragover', over, { capture: true, signal });
-  element.addEventListener(
-    'drop',
-    (event) => events.current.drag.onDrop(event),
-    { capture: true, signal }
   );
 }
 

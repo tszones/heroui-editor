@@ -10,24 +10,35 @@ import {
 import { Bold, Italic, PencilLine } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
+const focusFirst = (group: HTMLElement | null) =>
+  group?.querySelector('button')?.focus({ preventScroll: true });
+
 /** Starts as one small button in the margin beside the selected line. */
 function Expandable({ start }: { start?: ReactNode }) {
   const { floatingToolbar } = useEditorMessages();
-  const [isExpanded, setExpanded] = useState(false);
-  if (!isExpanded)
+  const [expandedBy, setExpandedBy] = useState<'keyboard' | 'pointer'>();
+  if (!expandedBy)
     return (
       <Button
         isIconOnly
         size="sm"
         aria-label={floatingToolbar.label}
         className="size-7 min-w-7 rounded-full"
-        onPress={() => setExpanded(true)}
+        onPress={({ pointerType }) =>
+          setExpandedBy(
+            pointerType === 'keyboard' || pointerType === 'virtual'
+              ? 'keyboard'
+              : 'pointer'
+          )
+        }
       >
         <PencilLine aria-hidden="true" className="size-3.5" />
       </Button>
     );
   return (
     <div
+      // The button that had focus is gone, so the keyboard goes on in here.
+      ref={expandedBy === 'keyboard' ? focusFirst : undefined}
       data-editor-overlay=""
       className="flex flex-col items-center rounded-full border border-separator bg-overlay p-0.5 text-overlay-foreground shadow-overlay [&_button]:rounded-full"
     >

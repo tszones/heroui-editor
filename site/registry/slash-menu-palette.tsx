@@ -22,8 +22,17 @@ export function PaletteSlashMenu() {
       className="flex w-[34rem] flex-col rounded-2xl border border-separator bg-overlay text-overlay-foreground shadow-overlay"
     >
       <p className="flex h-14 shrink-0 items-center gap-3 border-b border-separator px-4 text-lg">
-        <Search aria-hidden="true" className="size-5 text-muted" />
-        {query || <span className="text-muted">{commands.searchBlocks}</span>}
+        <Search aria-hidden="true" className="size-5 shrink-0 text-muted" />
+        <span className="flex min-w-0 items-center">
+          <span className="truncate">{query}</span>
+          <span
+            aria-hidden="true"
+            className="h-5 w-px shrink-0 animate-pulse bg-foreground motion-reduce:animate-none"
+          />
+          {query ? null : (
+            <span className="ps-0.5 text-muted">{commands.searchBlocks}</span>
+          )}
+        </span>
       </p>
       <SlashMenuList className="max-h-72 overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin]">
         {items.map((item) => (

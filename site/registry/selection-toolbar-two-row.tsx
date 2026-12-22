@@ -85,7 +85,7 @@ export function TwoRowSelectionToolbar({ start }: { start?: ReactNode }) {
   return (
     <SelectionToolbar
       data-editor-overlay=""
-      className="rounded-xl border border-separator bg-overlay p-1.5 text-overlay-foreground shadow-overlay"
+      className="rounded-xl border border-separator bg-overlay p-1.5 text-overlay-foreground shadow-overlay [scrollbar-width:none] data-[view=tools]:overflow-x-auto"
     >
       {({ can, availableWidth }) => (
         <div className="flex flex-col gap-1">

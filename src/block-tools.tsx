@@ -4,7 +4,7 @@ import type { Box } from './block-boxes.ts';
 import { useBlockDrag } from './block-drag.tsx';
 import { moveBlocksBy } from './block-edit.ts';
 import { useGutterEvents } from './block-events.ts';
-import { watchBlockFocus } from './block-focus.ts';
+import { focusDocument, watchBlockFocus } from './block-focus.ts';
 import { BlockGutter } from './block-gutter.tsx';
 import { useBlockHover } from './block-hover.ts';
 import { bindBlockMarquee } from './block-marquee.ts';
@@ -70,27 +70,36 @@ export function useBlockTools(
   { handle, selection }: { handle: boolean; selection: boolean }
 ) {
   const handleRef = useRef<HTMLButtonElement>(null);
-  const layer = useBlockSelectionLayer(editor, containerRef);
+  const isFrozen = () => drag.isSettling();
+  const layer = useBlockSelectionLayer(editor, containerRef, isFrozen);
   const events = useSelectionEvents(editor, selection, layer);
   const { openImage, imageDialog } = useImageInsertion(editor);
   const menu = useBlockMenuHost(editor, openImage, handleRef);
-  const drag = useBlockDrag(editor, containerRef);
-  const hover = useBlockHover({
-    editor,
-    containerRef,
-    enabled: handle,
-    isBlocked: () => menu.isOpen || drag.isDragging(),
-  });
-  const bindGutter = useGutterEvents(editor, containerRef, handle, {
-    hover,
-    drag,
-    openMenu: (keys) => menu.open({ keys }),
-  });
   /** The handle acts on all selected blocks when it belongs to one of them. */
   const keysOf = (key: NodeKey): NodeKey[] => {
     const selected = readBlockSelection(editor);
     return selected.includes(key) ? selected : [key];
   };
+  const drag = useBlockDrag(editor, containerRef, {
+    keysOf,
+    onStart: (keys) => selection && selectBlocks(editor, keys),
+    onEnd: () => focusDocument(editor),
+    onSettled: () => {
+      hover.refresh();
+      layer.refresh();
+    },
+  });
+  const hover = useBlockHover({
+    editor,
+    containerRef,
+    enabled: handle,
+    isBlocked: () => menu.isOpen || drag.isActive() || drag.isSettling(),
+    isFrozen,
+  });
+  const bindGutter = useGutterEvents(editor, containerRef, handle, {
+    hover,
+    openMenu: (keys) => menu.open({ keys }),
+  });
   const openMenu = (key: NodeKey) => {
     const keys = keysOf(key);
     if (selection) selectBlocks(editor, keys);
@@ -119,12 +128,12 @@ export function useBlockTools(
             hover={block}
             button={handleRef}
             isOpen={menu.isOpen}
-            onOpen={() => openMenu(block.key)}
+            onOpen={(press) => drag.wasDrag(press) || openMenu(block.key)}
             onMove={(direction) =>
               moveBlocksBy(editor, keysOf(block.key), direction)
             }
-            onDragStart={drag.start}
-            onDragEnd={drag.reset}
+            isDragging={drag.isDragging}
+            onPointerDown={(event) => drag.press(event, block.key)}
           />
         ) : null}
         {menu.element}

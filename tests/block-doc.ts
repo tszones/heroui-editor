@@ -48,8 +48,10 @@ import {
 import { $allBlocks } from '../src/block-tree.ts';
 import { $createImageNode, ImageNode } from '../src/image-node.tsx';
 import { PullQuoteNode } from '../src/pull-quote-node.ts';
+import { laneIds } from '../src/region-dom.ts';
 import {
   $createSplitBlockNode,
+  $createSplitLaneNode,
   $isSplitBlockNode,
   $splitLanes,
   type RegionLayout,
@@ -63,7 +65,7 @@ import { registerSplitBlock } from '../src/split-block-keys.ts';
  *   text, # text, - item, 1. item, [ ] item, > quote, ``` code
  *   <hr>, <table>, <image>
  *   <toggle> title, <card> title with body blocks below
- *   <columns> or <split> with one `|` line per column
+ *   <columns>, <sideBySide> or <split> with one `|` line per column
  *   > with blocks below it is a quote that holds blocks
  */
 interface Line {
@@ -96,6 +98,7 @@ const layouts: Record<string, RegionLayout> = {
   '<card>': 'card',
   '<columns>': 'columns',
   '<split>': 'split',
+  '<sideBySide>': 'sideBySide',
 };
 
 const write = <T extends ElementNode>(node: T, text: string): T =>
@@ -106,13 +109,20 @@ const $refill = (lane: ElementNode, lines: Line[]) =>
 
 function $region(line: Line, layout: RegionLayout): LexicalNode {
   const block = $createSplitBlockNode(layout);
-  const lanes = $splitLanes(block);
-  if (layout === 'columns' || layout === 'split') {
-    line.children.forEach((lane, index) => {
-      $refill(lanes[index], lane.children);
-    });
+  if (layout !== 'card' && layout !== 'collapsible') {
+    block.setLaneCount(line.children.length);
+    block.splice(
+      0,
+      block.getChildrenSize(),
+      line.children.map((lane, index) => {
+        const node = $createSplitLaneNode(laneIds[index]);
+        $refill(node, lane.children);
+        return node;
+      })
+    );
     return block;
   }
+  const lanes = $splitLanes(block);
   const title = lanes[0].getFirstChildOrThrow();
   if ($isElementNode(title)) write(title, line.text.replace(/^<\w+> ?/, ''));
   if (line.children.length) $refill(lanes[1], line.children);
@@ -203,7 +213,7 @@ function $print(node: LexicalNode, pad: string): string[] {
   if ($isSplitBlockNode(node)) {
     const lanes = $splitLanes(node);
     const layout = node.getLayout();
-    if (layout === 'columns' || layout === 'split')
+    if (layout !== 'card' && layout !== 'collapsible')
       return [
         `${pad}<${layout}>`,
         ...lanes.flatMap((lane) => [`${inner}|`, ...all(lane, `${inner}  `)]),

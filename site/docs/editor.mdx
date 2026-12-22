@@ -23,7 +23,7 @@ Open the [Playground](/playground?preset=full) to toggle the real props live and
 | `findPanel` | `boolean \| ReactElement` | `true` | Use the default find bar, turn find off, or render [your own](/docs/source-registry#link-find-outline-and-comment-panels) |
 | `comments` | `boolean` | `false` | Offer a Comment action on the selection toolbar |
 | `commentAuthor` | `string` | `You` | Author stored on new comments |
-| `blockHandle` | `boolean` | `false` | Handle beside each block, with a menu, shortcuts and drag to reorder |
+| `blockHandle` | `boolean` | `false` | Handle beside each block, with a menu, shortcuts and dragging |
 | `blockSelection` | `boolean` | `blockHandle` | Escape or a drag from the margin selects whole blocks |
 | `tableHoverActions` | `boolean` | `true` | Show insert/delete row and column controls on hovered or focused editable tables |
 | `blockStyles` | `BlockStyles` | — | Styles writers can pick per block. See [Block styles](/docs/blocks#block-styles) |
@@ -192,8 +192,9 @@ To arrange the exported [toolbar](/docs/toolbar), [slash menu](/docs/slash-menu)
 
 `blockHandle` adds a handle beside the hovered block, including list items and blocks inside
 columns, quotes and sections. Click it for a menu that converts, colors, duplicates, copies,
-moves, inserts and deletes. Drag it, or press Arrow Up and Arrow Down while it has focus, to
-reorder. It is off by default because it reserves space in the margin.
+moves, inserts and deletes. Drag it to move the block, also into columns, sections and lists,
+or beside another block to make columns. Arrow Up and Arrow Down reorder while it has focus.
+It is off by default because it reserves space in the margin.
 
 <Preview example="block-gutter" />
 

@@ -9,6 +9,7 @@ import {
   type LexicalEditor,
   OUTDENT_CONTENT_COMMAND,
 } from 'lexical';
+import { ensureSelection } from './ensure-selection.ts';
 
 /** Block-level alignment. It lives on the element, not on the text run. */
 export type BlockAlignment = 'start' | 'center' | 'end' | 'justify';
@@ -37,6 +38,7 @@ export function setBlockAlignment(
   alignment: BlockAlignment | null
 ): void {
   if (!editor.isEditable()) return;
+  ensureSelection(editor);
   editor.dispatchCommand(
     FORMAT_ELEMENT_COMMAND,
     (alignment ?? '') as ElementFormatType
@@ -45,6 +47,7 @@ export function setBlockAlignment(
 
 export function indentBlock(editor: LexicalEditor): void {
   if (!editor.isEditable()) return;
+  ensureSelection(editor);
   editor.dispatchCommand(INDENT_CONTENT_COMMAND, undefined);
 }
 

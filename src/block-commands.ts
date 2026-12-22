@@ -22,13 +22,16 @@ import { $endsBefore } from './block-range.ts';
 import { blockSpec, blockSpecs, supportsBlock } from './block-registry.ts';
 import { $isBlockSelection, $selectedBlocks } from './block-selection.ts';
 import type { BlockType, InlineFormat } from './blocks.ts';
+import { ensureSelection } from './ensure-selection.ts';
 import { $insideSplitLane } from './split-block-keys.ts';
 
 export function toggleInlineFormat(
   editor: LexicalEditor,
   format: InlineFormat
 ): void {
-  if (editor.isEditable()) editor.dispatchCommand(FORMAT_TEXT_COMMAND, format);
+  if (!editor.isEditable()) return;
+  ensureSelection(editor);
+  editor.dispatchCommand(FORMAT_TEXT_COMMAND, format);
 }
 
 /** Clear only the selected characters. Keep links and block structure intact. */
@@ -136,6 +139,7 @@ export function applyBlockType(editor: LexicalEditor, type: BlockType): void {
   const spec = blockSpec(type);
   if (!spec || !editor.isEditable() || !supportsBlock(editor, type)) return;
   if (!spec.transform && !spec.command) return;
+  ensureSelection(editor);
   editor.update(
     () => {
       const selection = $getSelection();

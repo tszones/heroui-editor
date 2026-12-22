@@ -51,16 +51,21 @@ export function editBlocks(
   );
 }
 
-/** Moves blocks to one place, in reading order. */
-export function $moveBlocks(blocks: BlockNode[], place: BlockPlace): void {
-  if (blocks.some((block) => $isWithinBlock(place.target, block))) return;
+/** Moves blocks to one place, in reading order. Returns them as they end up. */
+export function $moveBlocks(
+  blocks: BlockNode[],
+  place: BlockPlace
+): BlockNode[] {
+  if (blocks.some((block) => $isWithinBlock(place.target, block))) return [];
   $addUpdateTag(BLOCKS_MOVED_TAG);
+  let placed: BlockNode[] = [];
   $keepSelection(() => {
     const holders = blocks.map((block) => block.getParent());
-    const placed = $placePieces(blocks.map($pieceOf), place);
+    placed = $placePieces(blocks.map($pieceOf), place);
     holders.forEach($tidyHolder);
     return placed;
   });
+  return placed;
 }
 
 /**

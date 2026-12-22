@@ -12,10 +12,11 @@ interface BlockGutterProps {
   hover: HoveredBlock;
   button: RefObject<HTMLButtonElement | null>;
   isOpen: boolean;
-  onOpen: () => void;
+  onOpen: (press: { pointerType: string }) => void;
   onMove: (direction: MoveDirection) => void;
-  onDragStart: (key: string) => void;
-  onDragEnd: () => void;
+  isDragging: boolean;
+  /** A press that opens the menu, or drags the block once it moves. */
+  onPointerDown: (event: PointerEvent) => void;
 }
 
 /** The handle beside a block, shared by pointer, keyboard and touch. */
@@ -25,8 +26,8 @@ export function BlockGutter({
   isOpen,
   onOpen,
   onMove,
-  onDragStart,
-  onDragEnd,
+  isDragging,
+  onPointerDown,
 }: BlockGutterProps) {
   const { writing } = useEditorMessages();
   const apple = useApplePlatform();
@@ -34,21 +35,11 @@ export function BlockGutter({
   return (
     <div
       data-block-gutter
-      className={`absolute z-20 flex justify-center ${hover.nested ? '' : 'w-8'}`}
+      className={`absolute z-20 flex touch-none select-none justify-center [-webkit-touch-callout:none] ${hover.nested ? '' : 'w-8'} ${isDragging ? 'opacity-0' : ''}`}
       style={{ insetInlineStart: hover.start, top: hover.top }}
-      draggable
-      onDragStart={(event) => {
-        event.dataTransfer.effectAllowed = 'move';
-        event.dataTransfer.setData(
-          'application/x-heroui-editor-block',
-          hover.key
-        );
-        event.dataTransfer.setData('text/plain', '');
-        onDragStart(hover.key);
-      }}
-      onDragEnd={onDragEnd}
+      onPointerDownCapture={(event) => onPointerDown(event.nativeEvent)}
     >
-      <Tooltip delay={600} isDisabled={isOpen}>
+      <Tooltip delay={600} isDisabled={isOpen || isDragging}>
         <Button
           isIconOnly
           size="sm"
@@ -58,10 +49,7 @@ export function BlockGutter({
           aria-expanded={isOpen}
           className="min-w-0 rounded-md text-muted hover:bg-default hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus aria-expanded:bg-default motion-reduce:transition-none"
           style={{ width: size, height: size }}
-          ref={(element) => {
-            element?.setAttribute('draggable', 'true');
-            button.current = element;
-          }}
+          ref={button}
           onPress={onOpen}
           onKeyDown={(event) => {
             if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;

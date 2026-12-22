@@ -11,13 +11,13 @@ import {
   type LexicalNode,
 } from 'lexical';
 
+import { laneIds } from './region-dom.ts';
 import {
   $createSplitLaneNode,
   $isSplitBlockNode,
   $isSplitLaneNode,
   $splitLanes,
   SplitBlockNode,
-  type SplitLane,
   SplitLaneNode,
 } from './split-block.ts';
 
@@ -109,8 +109,7 @@ function $atLaneEnd(lane: SplitLaneNode): boolean {
 export function registerSplitBlock(editor: LexicalEditor): () => void {
   const ensureLanes = editor.registerNodeTransform(SplitBlockNode, (block) => {
     const lanes = $splitLanes(block);
-    const expected: SplitLane[] = ['first', 'second'];
-    if (block.getLayout() === 'columns') expected.push('third');
+    const expected = laneIds.slice(0, block.getLaneCount());
     for (const [index, id] of expected.entries()) {
       if (lanes.some((lane) => lane.__lane === id)) continue;
       block.splice(index, 0, [$createSplitLaneNode(id)]);

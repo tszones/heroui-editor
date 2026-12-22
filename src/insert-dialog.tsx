@@ -42,6 +42,7 @@ function DateFields({ insert }: { insert: Submit }) {
           type={withTime ? 'datetime-local' : 'date'}
           aria-label={writing.date}
           fullWidth
+          autoFocus
           required
           value={value}
           onChange={(event) => {
@@ -96,7 +97,7 @@ function EmbedFields({ insert }: { insert: Submit }) {
           }}
         >
           <Label>{writing.embedUrl}</Label>
-          <Input inputMode="url" />
+          <Input inputMode="url" autoFocus />
         </TextField>
         {error && (
           <p role="alert" className="mt-2 text-sm text-danger">
@@ -123,6 +124,7 @@ function EmojiPicker({ insert }: { insert: Submit }) {
     <Modal.Body className="flex flex-col gap-3">
       <Input
         fullWidth
+        autoFocus
         aria-label={writing.searchEmoji}
         placeholder={writing.searchEmoji}
         value={query}

@@ -49,6 +49,14 @@ function StylesHero() {
         {t.title}
         <span>{t.titleAfter}</span>
       </h1>
+      <nav aria-label={t.jump} className="style-jump">
+        {styleGroups.map(({ id, styles }) => (
+          <a key={id} href={`#${id}`}>
+            {t.groups[id]}
+            <span>{styles.length}</span>
+          </a>
+        ))}
+      </nav>
       <div className="style-card style-card-hero" data-style={selected}>
         <StyleStage id={selected} document={t.documents.hero} />
         <div className="style-foot">
@@ -67,13 +75,6 @@ export function ComponentsPage() {
     <div className="landing-page styles-page">
       <Seo title={t.metaTitle} description={t.metaDescription} />
       <StylesHero />
-      <nav className="style-jump" aria-label={t.jump}>
-        {styleGroups.map(({ id }) => (
-          <a key={id} href={`#${id}`}>
-            {t.groups[id]}
-          </a>
-        ))}
-      </nav>
       {styleGroups.map((group) => (
         <section
           key={group.id}

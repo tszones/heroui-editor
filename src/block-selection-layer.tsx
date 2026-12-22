@@ -26,8 +26,10 @@ const sameAreas = (a: BlockArea[], b: BlockArea[]) =>
 /** Marks the selected blocks, and says what is selected and where it went. */
 export function useBlockSelectionLayer(
   editor: LexicalEditor,
-  containerRef: RefObject<HTMLElement | null>
+  containerRef: RefObject<HTMLElement | null>,
+  isFrozen: () => boolean
 ) {
+  const frozen = useLatest(isFrozen);
   const [areas, setAreas] = useState<BlockArea[]>([]);
   const [message, setMessage] = useState('');
   const messages = useLatest(useEditorMessages());
@@ -35,12 +37,13 @@ export function useBlockSelectionLayer(
   const target = useRef<readonly NodeKey[] | null>(null);
 
   const refresh = useCallback(() => {
+    if (frozen.current()) return;
     const container = containerRef.current;
     const keys = target.current ?? readBlockSelection(editor);
     const next =
       container && keys.length > 0 ? measureAreas(editor, container, keys) : [];
     setAreas((current) => (sameAreas(current, next) ? current : next));
-  }, [containerRef, editor]);
+  }, [containerRef, editor, frozen]);
 
   const listen = useCallback(() => {
     let spoken = '';
@@ -73,6 +76,7 @@ export function useBlockSelectionLayer(
 
   return {
     listen,
+    refresh,
     element: (
       <>
         {areas.map(({ key, top, bottom, left, right }) => (
@@ -80,7 +84,7 @@ export function useBlockSelectionLayer(
             key={key}
             aria-hidden
             data-block-selected
-            className="pointer-events-none absolute z-10 rounded-md bg-accent/20"
+            className="pointer-events-none absolute z-10 rounded-md bg-accent/20 in-data-block-dragging:invisible"
             style={{
               top: top - 2,
               left: left - 4,

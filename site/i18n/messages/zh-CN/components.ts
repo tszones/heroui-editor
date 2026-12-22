@@ -15,11 +15,15 @@ export const componentStyles: (typeof en)['componentStyles'] = {
   titleAfter: '挑一款工具条。',
   chooser: '选中工具条款式',
   editorLabel: '可编辑的文档',
-  copyCode: '复制代码',
+  viewCode: '查看代码',
   copyInstall: '复制安装命令',
   code: '代码',
   install: '安装',
   jump: componentPanels.jump,
+  usage: '使用',
+  source: '源码',
+  setup:
+    '新项目请先[装好编辑器](/docs/installation)，再[准备 CLI](/docs/source-registry#set-up-the-cli)。',
   groups: {
     ...componentPanels.groups,
     selectionToolbars: '选中工具条',

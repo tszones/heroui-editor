@@ -26,6 +26,7 @@ export function formatSelection(editor: LexicalEditor): void {
 | `readSelectedBlockKeys` | `(editor) => NodeKey[]` | Keys of the blocks the selection touches, for the commands below |
 | `convertBlocks` | `(editor, keys, type: BlockType) => void` | Turn blocks into another type, `collapsible` included; tables and images stay |
 | `moveBlocksBy` | `(editor, keys, 'up' \| 'down') => void` | Move blocks one step, or out of the column, quote or item around them |
+| `dropBlocks` | `(editor, keys, { target, side }) => NodeKey[]` | Put blocks `before`, `after` or `inside` a block, or beside it with `start` / `end`, which makes columns |
 | `duplicateBlocks` / `deleteBlocks` | `(editor, keys) => void` | Copy blocks below themselves, or remove them |
 | `paintBlocks` | `(editor, keys, { color, backgroundColor }) => void` | Color all text in the blocks; an empty value goes back to the theme |
 | `selectBlocks` | `(editor, keys) => void` | Select whole blocks instead of text |

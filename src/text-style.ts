@@ -9,6 +9,7 @@ import {
   HISTORY_PUSH_TAG,
   type LexicalEditor,
 } from 'lexical';
+import { ensureSelection } from './ensure-selection.ts';
 
 /**
  * Inline style properties the toolbar can set. They live on the text node, so
@@ -115,6 +116,7 @@ export function applyTextStyle(
   style: Partial<TextStyleState>
 ): void {
   if (!editor.isEditable()) return;
+  ensureSelection(editor);
   editor.update(
     () => {
       const selection = $getSelection();

@@ -48,9 +48,10 @@ export function registerMenuRoot(
 export function registerMenuViewport(
   close: () => void,
   panel: { current: HTMLElement | null },
-  hasMoved: () => boolean
+  hasMoved: () => boolean,
+  isHeld: () => boolean
 ) {
   return typeof window === 'undefined'
     ? () => {}
-    : registerViewportDismiss(close, panel, hasMoved);
+    : registerViewportDismiss(close, panel, hasMoved, isHeld);
 }

@@ -24,9 +24,7 @@ import {
   type LexicalNode,
 } from 'lexical';
 import {
-  ChevronsUpDown,
   Code,
-  Columns3,
   Heading1,
   Heading2,
   Heading3,
@@ -38,10 +36,8 @@ import {
   ListChecks,
   ListOrdered,
   type LucideIcon,
-  PanelTop,
   Pilcrow,
   Quote,
-  Rows2,
   TextQuote,
 } from 'lucide-react';
 import {
@@ -56,11 +52,8 @@ import {
   $isPullQuoteNode,
   PullQuoteNode,
 } from './pull-quote-node.ts';
-import {
-  $createSplitBlockNode,
-  $isSplitBlockNode,
-  SplitBlockNode,
-} from './split-block.ts';
+import { regionSpecs } from './region-specs.ts';
+import { SplitBlockNode } from './split-block.ts';
 
 /**
  * How a block is edited. The registry is the only place that knows this, so a
@@ -120,24 +113,6 @@ function headingSpecs(): BlockSpec[] {
     transform: (selection) =>
       $setBlocksType(selection, () => $createHeadingNode(tag)),
     matches: (node) => $isHeadingNode(node) && node.getTag() === tag,
-  }));
-}
-
-function regionSpecs(): BlockSpec[] {
-  const layouts = [
-    ['split', 'Two lanes', Rows2, 'front / back'],
-    ['columns', 'Three columns', Columns3, ''],
-    ['card', 'Card', PanelTop, 'title / body'],
-    ['collapsible', 'Collapsible section', ChevronsUpDown, 'toggle'],
-  ] as const;
-  return layouts.map(([id, label, icon, hint]) => ({
-    id,
-    label,
-    icon,
-    hint,
-    surface: 'regions',
-    create: () => $createSplitBlockNode(id),
-    matches: (node) => $isSplitBlockNode(node) && node.getLayout() === id,
   }));
 }
 

@@ -55,10 +55,16 @@ export function sameSnapshot(
 
 /** Put the caret back in the document without moving the selection or page. */
 export function returnToEditor(editor: LexicalEditor): void {
-  editor.getRootElement()?.focus({ preventScroll: true });
+  const root = editor.getRootElement();
+  // Focus may put the browser's caret at the start, and Lexical would read that.
+  const kept =
+    root && document.activeElement !== root
+      ? editor.read(() => $getSelection()?.clone() ?? null)
+      : null;
+  root?.focus({ preventScroll: true });
   editor.update(
     () => {
-      const selection = $getSelection();
+      const selection = kept ?? $getSelection();
       if (selection) $setSelection(selection.clone());
     },
     { tag: SKIP_SCROLL_INTO_VIEW_TAG }

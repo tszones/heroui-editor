@@ -1,17 +1,37 @@
-import type { LexicalEditor, NodeKey } from 'lexical';
+import { $isListItemNode, $isListNode } from '@lexical/list';
+import { $isQuoteNode } from '@lexical/rich-text';
+import { $isParagraphNode, type LexicalEditor, type NodeKey } from 'lexical';
 import { type Box, blockBox, contentOffset } from './block-boxes.ts';
+import { $isColumns, mostColumns } from './block-columns.ts';
 import {
   $childBlocks,
   $heldBlocks,
   $isBlockContainer,
+  $isTitledBlock,
   type BlockNode,
 } from './block-tree.ts';
 import { $isSplitBlockNode, $splitLanes } from './split-block.ts';
 
+/** How a block takes others in. `line` is an empty line of text. */
+export type MeasuredKind =
+  | 'item'
+  | 'columns'
+  | 'section'
+  | 'quote'
+  | 'line'
+  | 'other';
+
 /** A block and where it was when the gesture started. */
 export interface MeasuredBlock {
   key: NodeKey;
+  kind: MeasuredKind;
   box: Box;
+  /** Bottom of the title of a section. */
+  head: number;
+  /** The outer list an item belongs to. */
+  list: NodeKey | null;
+  /** Another column fits in. */
+  hasRoom: boolean;
   /** Columns of the block, each with its blocks. */
   lanes: MeasuredLane[];
   /** Blocks nested under a list item, or held by a quote or a section. */
@@ -30,6 +50,23 @@ const shift = (box: Box, { x, y }: { x: number; y: number }): Box => ({
   left: box.left + x,
   right: box.right + x,
 });
+
+function $kindOf(block: BlockNode, isColumns: boolean): MeasuredKind {
+  if (isColumns) return 'columns';
+  if ($isListItemNode(block)) return 'item';
+  if ($isQuoteNode(block)) return 'quote';
+  if ($isTitledBlock(block) || $isBlockContainer(block)) return 'section';
+  return $isParagraphNode(block) && block.isEmpty() ? 'line' : 'other';
+}
+
+function $outerList(item: BlockNode): NodeKey | null {
+  let key: NodeKey | null = null;
+  for (const parent of item.getParents()) {
+    if ($isListNode(parent)) key = parent.getKey();
+    else if (!$isListItemNode(parent)) break;
+  }
+  return key;
+}
 
 /**
  * Measures `blocks` with everything in them, from the start of the scrolled
@@ -50,10 +87,17 @@ export function $measureBlocks(
     const isColumns =
       $isSplitBlockNode(block) &&
       $splitLanes(block).filter($isBlockContainer).length > 1;
+    const title =
+      $isTitledBlock(block) &&
+      editor.getElementByKey($splitLanes(block)[0].getKey());
     return [
       {
         key: block.getKey(),
+        kind: $kindOf(block, isColumns),
         box,
+        head: title ? shift(blockBox(title), offset).bottom : box.top,
+        list: $isListItemNode(block) ? $outerList(block) : null,
+        hasRoom: $isColumns(block) && $splitLanes(block).length < mostColumns,
         lanes: isColumns
           ? $splitLanes(block).flatMap((lane): MeasuredLane[] => {
               const column = editor.getElementByKey(lane.getKey());

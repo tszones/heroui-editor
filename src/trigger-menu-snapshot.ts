@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { readMenuPosition, sameMenuPosition } from './menu-position.ts';
 import type { TriggerMenuMatch } from './trigger-menu-match.ts';
 import type { SuggestionMenuItem } from './trigger-menu-types.ts';
 
@@ -19,4 +20,10 @@ export function highlightedItem(snapshot: TriggerMenuSnapshot | null) {
   return option
     ? items.find(({ id }) => id === option.itemId)
     : items[activeIndex];
+}
+
+/** Whether the words moved since the menu was placed next to them. */
+export function menuMoved(snapshot: TriggerMenuSnapshot | null) {
+  const { position, match } = snapshot ?? {};
+  return !sameMenuPosition(position, readMenuPosition(match?.menu.maxHeight));
 }

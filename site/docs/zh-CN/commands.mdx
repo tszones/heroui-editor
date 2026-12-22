@@ -24,6 +24,7 @@ export function formatSelection(editor: LexicalEditor): void {
 | `readSelectedBlockKeys` | `(editor) => NodeKey[]` | 选区经过的块的 key，供下面的命令使用 |
 | `convertBlocks` | `(editor, keys, type: BlockType) => void` | 把块转换成另一种类型，包括 `collapsible`；表格和图片保持不变 |
 | `moveBlocksBy` | `(editor, keys, 'up' \| 'down') => void` | 把块移动一步，或移出所在的分栏、引用或列表项 |
+| `dropBlocks` | `(editor, keys, { target, side }) => NodeKey[]` | 把块放到另一个块的 `before`、`after`、`inside`，或用 `start` / `end` 放到旁边变成分栏 |
 | `duplicateBlocks` / `deleteBlocks` | `(editor, keys) => void` | 在下方复制一份，或删除 |
 | `paintBlocks` | `(editor, keys, { color, backgroundColor }) => void` | 给块里的全部文字上色；传空值恢复主题颜色 |
 | `selectBlocks` | `(editor, keys) => void` | 选中整块，而不是文字 |

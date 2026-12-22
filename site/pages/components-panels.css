@@ -31,23 +31,6 @@
     border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
   }
 
-  .style-jump {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.25rem;
-    margin-top: clamp(1.75rem, 3.5vw, 2.75rem);
-  }
-  .style-jump a {
-    border-radius: calc(var(--radius) * 4);
-    padding: 0.5rem 0.875rem;
-    font-size: 0.9375rem;
-    font-weight: 500;
-  }
-  .style-jump a:hover {
-    background: var(--default);
-  }
-
   @media (min-width: 768px) and (max-width: 1099px) {
     .style-grid[data-group="links"] > :nth-child(n) {
       grid-column: span 6;

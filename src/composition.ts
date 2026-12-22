@@ -1,6 +1,7 @@
 /** Parts and hooks for toolbars and menus with a look of their own. */
 
 export { type BlockArea, measureAreas } from './block-boxes.ts';
+export { type BlockDragEvents, trackBlockDrag } from './block-drag-gesture.ts';
 export { bindBlockMarquee } from './block-marquee.ts';
 export { searchBlockMenu } from './block-menu-filter.ts';
 export {
@@ -12,6 +13,7 @@ export {
 } from './block-menu-model.ts';
 export { MARK_BLOCKS_COMMAND } from './block-selection.ts';
 export { registerBlockSelection } from './block-selection-keys.ts';
+export type { DropSpot } from './block-spot.ts';
 export {
   CommentPopover,
   type CommentPopoverProps,

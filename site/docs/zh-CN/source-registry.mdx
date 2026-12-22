@@ -6,6 +6,51 @@
 
 在应用目录中运行该命令。[shadcn CLI](https://ui.shadcn.com/docs/cli) 会使用你已有的 `components.json` 和 TypeScript 路径别名，并额外添加图标库 `lucide-react`。如果不想使用 CLI，可以手动把两个文件复制到同一目录，再执行 `bun add lucide-react`。
 
+## 准备 CLI \{#set-up-the-cli}
+
+项目里已经有 `components.json` 就跳过这一步。没有时，命令会停下来问你要哪套 shadcn 组件库和预设，HeroUI 都用不到。按 `Ctrl+C` 退出，在应用目录保存下面这个文件，并把 `css` 改成你自己的样式文件。
+
+```json
+{
+  "style": "new-york",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/index.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "aliases": {
+    "components": "@/components",
+    "ui": "@/components/ui",
+    "lib": "@/lib",
+    "utils": "@/lib/utils",
+    "hooks": "@/hooks"
+  }
+}
+```
+
+CLI 还需要 `@/*` 别名，没有的话文件会装进一个名叫 `@` 的文件夹。新建的 Vite 应用要在 `tsconfig.json` 和 `tsconfig.app.json` 里加 `paths`，并在 `vite.config.ts` 里加同样的别名。Next.js 已经配置好了。
+
+```json
+{
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] }
+  }
+}
+```
+
+```ts
+import { fileURLToPath } from 'node:url';
+
+export default defineConfig({
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
+});
+```
+
 ## 渲染这些文件 \{#render-the-files}
 
 CLI 会在你配置的 `aliases.components` 下创建 `editor` 目录。如果该别名是 `@/components`，可以这样导入；其他别名请按项目实际路径调整。
@@ -22,7 +67,7 @@ export function Note() {
 
 ## 选区工具条、菜单和工具栏 \{#selection-toolbars-menus-and-toolbars}
 
-[组件](/components)页里，每款选区工具条、块类型下拉、斜杠菜单和顶部工具栏都在真实编辑器中运行。**代码**复制文件内容，**安装**复制一条命令，把文件加进同一个 `editor` 目录。它们需要 `heroui-editor` 0.2.0 或更高版本。
+[组件](/components)页里，每款选区工具条、块类型下拉、斜杠菜单和顶部工具栏都在真实编辑器中运行。**代码**里能看到安装命令、用法和源码，**安装**直接复制命令，把文件加进同一个 `editor` 目录。它们需要 `heroui-editor` 0.2.0 或更高版本。
 
 ```tsx
 import { Editor } from 'heroui-editor';

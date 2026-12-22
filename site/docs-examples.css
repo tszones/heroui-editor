@@ -77,6 +77,21 @@
     border-radius: calc(var(--radius) * 1.5);
     background: var(--surface-secondary);
   }
+  .style-code-step + .style-code-step {
+    margin-top: calc(var(--spacing) * 6);
+  }
+  .style-code-step h3 {
+    margin-bottom: calc(var(--spacing) * 2);
+    font-weight: 500;
+  }
+  .style-code-step .docs-code-card {
+    margin: 0;
+    background: var(--docs-code-block);
+    font-size: var(--text-sm, 0.875rem);
+  }
+  .style-code-step .docs-code-note {
+    margin: calc(var(--spacing) * 2) 0 0;
+  }
   .docs-code-dialog .docs-code-note {
     margin-bottom: calc(var(--spacing) * 3);
     color: var(--muted);

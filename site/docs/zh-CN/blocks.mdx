@@ -29,7 +29,7 @@
 | 分隔线 | `---` + Enter | `insertHorizontalRule(editor)` |
 | 表格 | `/table` | `insertTable(editor, 3, 3)` |
 | 图片 | `/image` | `insertImage(editor, { src, altText })` |
-| 双栏 | `/two lanes` | `$createSplitBlockNode()` |
+| 双栏 | `/two columns` | `$createSplitBlockNode()` |
 | 三栏 | `/columns` | `$createSplitBlockNode('columns')` |
 | 卡片 | `/card` | `$createSplitBlockNode('card')` |
 | 折叠区 | `/collapsible` | `$createSplitBlockNode('collapsible')` |
@@ -42,7 +42,7 @@
 
 ## 双栏 \{#two-lanes}
 
-输入 `/two lanes`，或在斜杠菜单中选择**双栏**。这个块会并排渲染两个可编辑区域（窄屏下上下堆叠）。两栏仍属于同一份文档：共享撤销历史、剪贴板和一份 JSON 数据。按 Tab 将光标移到下一栏，按 Shift+Tab 返回；在栏首按 Backspace 会把光标移入前一栏，而不会把块合并删除。
+输入 `/two columns`，或在斜杠菜单中选择**双栏**。这个块会并排渲染两个可编辑区域（窄屏下上下堆叠）。两栏仍属于同一份文档：共享撤销历史、剪贴板和一份 JSON 数据。按 Tab 将光标移到下一栏，按 Shift+Tab 返回；在栏首按 Backspace 会把光标移入前一栏，而不会把块合并删除。
 
 当光标位于栏内时，块选择器会被禁用：此时转换文本块会替换整个双栏块。行内格式仍然可以应用。
 
@@ -51,6 +51,8 @@ Markdown 没有双栏语法，因此导出时会把两栏写成连续的块。�
 ## 卡片、分栏与折叠区 \{#cards-columns-and-collapsible-sections}
 
 这些布局共用双栏的键盘模型。使用 `$splitLanes(block)` 可以访问全部区域，包括第三栏。卡片包含可编辑的标题和正文。在折叠区中，点击展开箭头可以收起正文；在摘要上按 Tab 可以重新展开。JSON 和 HTML 会保留布局和展开状态，Markdown 按顺序写入其中内容。
+
+把一个块拖到另一个旁边，会生成没有边框的 `sideBySide` 分栏。它和 `columns` 都可以有二到五栏，用 `getLaneCount()` 读取栏数。
 
 <Preview example="regions" />
 
@@ -151,9 +153,21 @@ JSON 和 HTML 会保留款式、开关和标题，Markdown 只保留内容。文
 
 用不上的操作不会出现：表格没有颜色，第一个块不能上移。在搜索框里输入，可以直接找到任何一层的操作。手机上，菜单从屏幕底部弹出。每个操作按一次撤销就能还原。
 
-拖动把手可以调整顺序；让把手获得焦点后，按上下方向键也可以。在正文中按 Alt + Shift + B 会聚焦把手。其余按键见[键盘快捷键](/docs/keyboard-shortcuts#blocks)。
+让把手获得焦点后，按上下方向键可以调整顺序。在正文中按 Alt + Shift + B 会聚焦把手。其余按键见[键盘快捷键](/docs/keyboard-shortcuts#blocks)。
 
 开关把手时，正文与占位文字的起点和宽度都不变。
+
+## 拖动块 \{#dragging-blocks}
+
+拖动把手，会有一条线标出松手后的位置：
+
+- 放到两个块之间，分栏、引用、折叠区域和列表里也可以。在列表里左右移动，可以选择层级。
+- 放到一个块的左侧或右侧，两个块就并排成为分栏。放到已有分栏的边缘会多出一栏，最多五栏。
+- 放到收起的折叠区域上，块会放进去，区域随之展开。
+
+拖动已选中的块的把手，会移动所有选中的块。靠近上下边缘时，文档会自动滚动。按 Escape 取消。一栏里的最后一个块被拿走后，这一栏会消失；只剩一栏时，分栏也会消失。每次拖放按一次撤销就能还原。
+
+在手机上，先点一下块，再按住把手片刻，然后拖动。手机上分栏是上下堆叠的，所以块只能放在上面或下面。
 
 ## 整块选择 \{#selecting-whole-blocks}
 
@@ -172,6 +186,7 @@ JSON 和 HTML 会保留款式、开关和标题，Markdown 只保留内容。文
 ```ts
 import {
   convertBlocks,
+  dropBlocks,
   duplicateBlocks,
   insertBlockAfter,
   moveBlock,
@@ -186,7 +201,10 @@ moveBlocksBy(editor, keys, 'up');
 
 insertBlockAfter(editor, blockKey, 'h2');
 moveBlock(editor, blockKey, targetKey, 'before');
+dropBlocks(editor, keys, { target: targetKey, side: 'end' });
 ```
+
+`dropBlocks` 用 `before`、`after`、`inside` 把块放到另一个块的上面、下面或里面，用 `start`、`end` 放到它旁边。想自己做拖动外观时，`heroui-editor/composition` 里的 `trackBlockDrag` 会跟踪指针，并报告找到的每个位置。
 
 想自己做菜单外观时，`useBlockMenu({ keys }, onImage)` 会返回同样的分组操作和 `run(id)` 函数，`searchBlockMenu(menu, query)` 用来筛选。
 

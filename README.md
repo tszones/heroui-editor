@@ -37,7 +37,8 @@ unimplemented features explicitly.
 - Host-supplied mentions and completions, topic and placeholder highlights, and optional dictation
 - Clear inline formatting and link selected words by pasting a web address
 - Block alignment and indentation, driven by Lexical element properties
-- Block handle with a searchable menu to convert, color, duplicate, copy, move, insert and delete, plus drag to reorder
+- Block handle with a searchable menu to convert, color, duplicate, copy, move, insert and delete
+- Drag blocks in and out of columns, quotes, sections and lists, or beside each other to make columns
 - Whole-block selection with Escape and the arrow keys, or a drag from the margin
 - Markdown shortcuts and paste at the cursor, plus Markdown and HTML import/export
 - Word and character counts, optional overflow highlighting and a block context menu
@@ -590,6 +591,8 @@ src/            the package
   block-menu-model.ts  actions of the block menu, without a look
   block-menu.tsx     block menu beside the handle, or from the bottom on phones
   block-gutter.tsx   handle beside the hovered block
+  block-drag-gesture.ts  follow a drag and find where the blocks would land
+  block-drop.ts      put dragged blocks there, or into new columns
   block-selection.ts whole blocks selected instead of text
   block-insert.ts    block factories and insert-after helper
   block-move.ts      move one block next to another

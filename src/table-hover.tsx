@@ -92,7 +92,7 @@ export function TableHoverActions({
     <>
       <div
         data-table-hover-actions="row"
-        className="fixed z-30 flex flex-col gap-0.5 pointer-coarse:gap-0"
+        className="fixed z-30 flex flex-col gap-0.5 in-data-block-dragging:invisible pointer-coarse:gap-0"
         style={{ top: selection.rowTop, left: selection.rowLeft }}
       >
         <HoverButton
@@ -110,7 +110,7 @@ export function TableHoverActions({
       </div>
       <div
         data-table-hover-actions="column"
-        className="fixed z-30 flex gap-0.5 pointer-coarse:gap-0"
+        className="fixed z-30 flex gap-0.5 in-data-block-dragging:invisible pointer-coarse:gap-0"
         style={{ top: selection.columnTop, left: selection.columnLeft }}
       >
         <HoverButton

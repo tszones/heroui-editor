@@ -35,7 +35,7 @@ export function BlockMenuGridPanel({
           key={id}
           id={id}
           textValue={label}
-          className="mt-0! h-17 flex-col justify-center gap-1.5 rounded-lg px-1 text-center data-[selected=true]:bg-accent-soft data-[selected=true]:text-accent-soft-foreground"
+          className="mt-0! h-17 flex-col justify-center gap-1.5 rounded-lg px-1 text-center data-[selected=true]:bg-accent-soft data-[selected=true]:text-foreground"
         >
           <Icon aria-hidden="true" className="size-5" />
           <span className="w-full text-[0.6875rem]/3.5">{label}</span>

@@ -43,6 +43,13 @@
     height: 20rem;
   }
 
+  /* Controls are taller for fingers, and the rail holds eight of them. */
+  @media (max-width: 767px), (pointer: coarse) {
+    .style-card[data-style="selection-toolbar-side-rail"] .style-stage {
+      height: 26rem;
+    }
+  }
+
   /* An open menu needs room under the words it belongs to. */
   .style-grid[data-group="blockMenus"] > :nth-child(-n + 3) {
     grid-column: span 4;
@@ -70,6 +77,15 @@
   }
 
   @media (max-width: 767px) {
+    .style-grid[data-group="blockMenus"]
+      > :is(
+        [data-style="block-menu-list"],
+        [data-style="block-menu-search"],
+        [data-style="block-menu-grouped"]
+      )
+      .style-stage {
+      height: 41rem;
+    }
     .style-card[data-style],
     .style-grid[data-group] > :nth-child(n) {
       grid-column: 1 / -1;

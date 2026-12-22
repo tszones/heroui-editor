@@ -36,13 +36,12 @@ function watchPhone(notify: () => void) {
   return () => query.removeEventListener('change', notify);
 }
 
+export const isPhoneLayout = (): boolean =>
+  window.matchMedia(phoneQuery).matches;
+
 /** True where menus come from the bottom edge instead of floating. */
 export function usePhoneLayout(): boolean {
-  return useSyncExternalStore(
-    watchPhone,
-    () => window.matchMedia(phoneQuery).matches,
-    () => false
-  );
+  return useSyncExternalStore(watchPhone, isPhoneLayout, () => false);
 }
 
 /** A context menu asked for by a finger. Older Firefox does not say, so guess. */

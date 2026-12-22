@@ -13,6 +13,7 @@ export {
   clearInlineFormatting,
   toggleInlineFormat,
 } from './block-commands.ts';
+export { dropBlocks } from './block-drop.ts';
 export {
   convertBlocks,
   deleteBlocks,
@@ -44,6 +45,7 @@ export {
   readBlockSelection,
   selectBlocks,
 } from './block-selection.ts';
+export type { DropPlace } from './block-spot.ts';
 export * from './block-styles.ts';
 export { type BlockType, blockLabels, type InlineFormat } from './blocks.ts';
 export { ChecklistCheckboxLayer } from './checklist-checkboxes.tsx';

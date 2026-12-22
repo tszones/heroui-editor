@@ -32,7 +32,7 @@ is the node factory or helper. Call node factories inside a Lexical editor updat
 | Divider | `---` + Enter | `insertHorizontalRule(editor)` |
 | Table | `/table` | `insertTable(editor, 3, 3)` |
 | Image | `/image` | `insertImage(editor, { src, altText })` |
-| Two lanes | `/two lanes` | `$createSplitBlockNode()` |
+| Two columns | `/two columns` | `$createSplitBlockNode()` |
 | Three columns | `/columns` | `$createSplitBlockNode('columns')` |
 | Card | `/card` | `$createSplitBlockNode('card')` |
 | Collapsible section | `/collapsible` | `$createSplitBlockNode('collapsible')` |
@@ -43,9 +43,9 @@ is the node factory or helper. Call node factories inside a Lexical editor updat
 
 </div>
 
-## Two lanes
+## Two columns \{#two-lanes}
 
-Type `/two lanes` or pick **Two lanes** in the slash menu. The block renders two editable
+Type `/two columns` or pick **Two columns** in the slash menu. The block renders two editable
 regions side by side (stacked on narrow screens). Both lanes stay in one document: the same
 undo history, the same clipboard, and one JSON payload. Tab moves the caret to the next
 lane, Shift + Tab back, and Backspace at the start of a lane moves into the previous one
@@ -64,6 +64,9 @@ These layouts share the two-lane keyboard model. Use `$splitLanes(block)` to vis
 regions, including the third column. A card has an editable title and body. In a collapsible
 section, click the disclosure arrow to close the body. Tab from the summary reopens it.
 JSON and HTML preserve the layout and expanded state. Markdown writes the contents in order.
+
+Dragging a block next to another creates `sideBySide` columns, which have no border. They and
+`columns` hold two to five columns; `getLaneCount()` returns how many.
 
 <Preview example="regions" />
 
@@ -212,12 +215,28 @@ Actions that do not apply are left out: a table has no color, and the first bloc
 move up. Type in the search field to find an action on any level. On a phone the menu
 opens from the bottom of the screen. Each action is one step to undo.
 
-Drag the handle to reorder, or focus it and press Arrow Up or Arrow Down. Alt + Shift + B
-focuses the handle from the text. See [keyboard shortcuts](/docs/keyboard-shortcuts#blocks)
-for the rest.
+Focus the handle and press Arrow Up or Arrow Down to reorder. Alt + Shift + B focuses the
+handle from the text. See [keyboard shortcuts](/docs/keyboard-shortcuts#blocks) for the rest.
 
 The document and placeholder keep the same starting position and width when handles are
 toggled.
+
+## Dragging blocks
+
+Drag the handle. A line shows where the block will land:
+
+- Between two blocks, also in columns, quotes, collapsible sections and lists. In a list,
+  move sideways to choose the level.
+- On the left or right side of a block, to put the two next to each other in columns. At
+  the edge of existing columns this adds one, up to five.
+- On a closed section, to put the block inside. The section opens.
+
+Drag the handle of a selected block to move the whole selection. Near the top or bottom
+edge the document scrolls. Escape cancels. A column that loses its last block goes away,
+and so do columns with only one left. Each drop is one step to undo.
+
+On a phone, tap a block, then hold its handle for a moment and drag. Columns are stacked
+there, so blocks go above or below each other.
 
 ## Selecting whole blocks
 
@@ -245,6 +264,7 @@ caret is:
 ```ts
 import {
   convertBlocks,
+  dropBlocks,
   duplicateBlocks,
   insertBlockAfter,
   moveBlock,
@@ -259,7 +279,12 @@ moveBlocksBy(editor, keys, 'up');
 
 insertBlockAfter(editor, blockKey, 'h2');
 moveBlock(editor, blockKey, targetKey, 'before');
+dropBlocks(editor, keys, { target: targetKey, side: 'end' });
 ```
+
+`dropBlocks` puts blocks `before`, `after` or `inside` another block, or beside it with
+`start` and `end`. For drag and drop with a look of your own, `trackBlockDrag` from
+`heroui-editor/composition` follows the pointer and reports each place it finds.
 
 For a menu with a look of your own, `useBlockMenu({ keys }, onImage)` returns the same
 groups of actions and a `run(id)` function. `searchBlockMenu(menu, query)` filters them.

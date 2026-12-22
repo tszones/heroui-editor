@@ -1,6 +1,7 @@
 import { $isHorizontalRuleNode } from '@lexical/react/LexicalHorizontalRuleNode';
 import { $isTableNode } from '@lexical/table';
 import type { LexicalEditor } from 'lexical';
+import { $isColumns } from './block-columns.ts';
 import { $blockTypeOf } from './block-convert.ts';
 import { $selectionBlocks } from './block-range.ts';
 import { blockSpecs } from './block-registry.ts';
@@ -16,6 +17,7 @@ function $blockName(block: BlockNode, messages: EditorMessages): string {
   if ($isTableNode(block)) return messages.writing.table;
   if (block instanceof ImageNode) return messages.writing.image;
   if ($isHorizontalRuleNode(block)) return messages.commands.divider;
+  if ($isColumns(block)) return messages.blocks.sideBySide;
   const spec =
     blockSpecs.find(({ id }) => id === $blockTypeOf(block)) ??
     blockSpecs.find(({ matches }) => matches(block));

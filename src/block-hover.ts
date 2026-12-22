@@ -93,6 +93,16 @@ export function useBlockHit(editor: LexicalEditor) {
   };
 }
 
+/** The block selected last, or where the caret is. */
+function focusedElement(editor: LexicalEditor, root: Element): Node | null {
+  const { _selection: selection } = editor.getEditorState();
+  const selected =
+    $isBlockSelection(selection) && editor.getElementByKey(selection.head);
+  if (selected) return selected;
+  const anchor = root.ownerDocument.getSelection()?.anchorNode;
+  return anchor && anchor !== root && root.contains(anchor) ? anchor : null;
+}
+
 const sameHover = (a: HoveredBlock | null, b: HoveredBlock) =>
   a?.key === b.key &&
   a.top === b.top &&
@@ -104,11 +114,14 @@ export function useBlockHover({
   containerRef,
   enabled,
   isBlocked,
+  isFrozen,
 }: {
   editor: LexicalEditor;
   containerRef: RefObject<HTMLDivElement | null>;
   enabled: boolean;
   isBlocked: () => boolean;
+  /** Blocks are not where they belong yet. */
+  isFrozen: () => boolean;
 }) {
   const [hover, setHover] = useState<HoveredBlock | null>(null);
   const hitAt = useBlockHit(editor);
@@ -143,20 +156,12 @@ export function useBlockHover({
       const hit = hitAt(target, event);
       if (hit?.key === hover?.key || !onHandlePath(event)) show(hit);
     },
-    /** The block that holds the caret, or the one selected last. */
     onFocus: () => {
       const root = editor.getRootElement();
       if (!enabled || isBlocked() || !root) return;
-      const { _selection: selection } = editor.getEditorState();
-      const selected =
-        $isBlockSelection(selection) && editor.getElementByKey(selection.head);
-      if (selected) {
-        show(readBlock(editor, selected, false));
-        return;
-      }
-      const anchor = root.ownerDocument.getSelection()?.anchorNode;
-      if (anchor && anchor !== root && root.contains(anchor)) {
-        show(readBlock(editor, anchor, false));
+      const element = focusedElement(editor, root);
+      if (element) {
+        show(readBlock(editor, element, false));
         return;
       }
       // The caret follows the focus. Until then a block under the finger stays.
@@ -164,11 +169,16 @@ export function useBlockHover({
       const hit = first && readBlock(editor, first, false);
       setHover((current) => current ?? (hit && place(hit)));
     },
-    refresh: () =>
+    refresh: () => {
+      if (isFrozen()) return;
       setHover((current) => {
-        const next = current && place(current);
+        const element = current && editor.getElementByKey(current.key);
+        // The block may have moved into a column, or out of one.
+        const hit = element && readBlock(editor, element, false);
+        const next = hit && place(hit);
         return current && next && sameHover(current, next) ? current : next;
-      }),
+      });
+    },
     onPointerLeave: () => {
       const container = containerRef.current;
       if (

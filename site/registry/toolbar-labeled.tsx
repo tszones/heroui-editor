@@ -110,7 +110,11 @@ export function LabeledToolbar() {
     >
       <Group label={commands.formatting}>
         {formats.map(([command, Icon]) => (
-          <EditorToggleButton key={command} command={command} className="h-13!">
+          <EditorToggleButton
+            key={command}
+            command={command}
+            className="h-13! pointer-coarse:min-w-10"
+          >
             <Icon aria-hidden="true" className="size-4.5" />
           </EditorToggleButton>
         ))}

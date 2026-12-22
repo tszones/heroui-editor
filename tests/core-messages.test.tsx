@@ -249,8 +249,8 @@ test('block gutter trigger and tooltip follow the custom hint', () => {
         isOpen={false}
         onOpen={() => {}}
         onMove={() => {}}
-        onDragStart={() => {}}
-        onDragEnd={() => {}}
+        isDragging={false}
+        onPointerDown={() => {}}
       />
     </EditorMessagesProvider>
   );

@@ -3,6 +3,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { editorMessagesFor } from '../../site/i18n/editor-messages.ts';
 import { $selectedBlocks } from '../../src/block-selection.ts';
+import { exportHtml, importHtml } from '../../src/document-io.ts';
 import { $write, read } from '../block-doc.ts';
 import '/styles.css';
 
@@ -62,6 +63,7 @@ window.blocks = {
           (block) => block.getTextContent().split('\n')[0] || block.getType()
         )
       ),
+  throughHtml: () => importHtml(editors[0], exportHtml(editors[0])),
   json: (index = 0) => JSON.stringify(editors[index].getEditorState().toJSON()),
 };
 
@@ -70,6 +72,7 @@ const editor = (index) =>
     key: index,
     ariaLabel: `Fixture ${index + 1}`,
     blockHandle: !query.has('nohandle'),
+    blockSelection: query.has('noselection') ? false : undefined,
     contextMenu: true,
     locale: locale === 'en' ? undefined : locale,
     messages: locale === 'en' ? undefined : editorMessagesFor(locale),

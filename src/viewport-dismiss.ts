@@ -12,7 +12,9 @@ export function registerViewportDismiss(
   dismiss: () => void,
   panel?: { current: HTMLElement | null },
   /** Typing can scroll too, and that event may arrive after the menu opened. */
-  hasMoved: () => boolean = () => true
+  hasMoved: () => boolean = () => true,
+  /** It stays open, so a press elsewhere belongs to the page. */
+  isHeld: () => boolean = () => false
 ): () => void {
   let suppressFocus = false;
   let resetTimer: number | undefined;
@@ -30,6 +32,7 @@ export function registerViewportDismiss(
   };
   const pointerDown = (event: PointerEvent) => {
     const current = panel?.current;
+    if (isHeld()) return;
     if (!current || window.getComputedStyle(current).visibility === 'hidden')
       return;
     if (event.target instanceof Node && current.contains(event.target)) return;

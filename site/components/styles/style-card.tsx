@@ -61,8 +61,10 @@ function useDocument(id: ControlStyleId, index: number): StageDocument {
   const own = isPanelStyle(id) ? panelDocument(id) : documents[id];
   if (own) return t.documents[own];
   const sample = t.samples[index % t.samples.length];
-  // These open above the words, so nothing else is written there.
-  return id.startsWith('selection-toolbar') ? { body: sample.body } : sample;
+  // Toolbars and their menus open over the words, so a heading is in the way.
+  return id.startsWith('selection-toolbar') || id.startsWith('block-menu')
+    ? { body: sample.body }
+    : sample;
 }
 
 function ControlStage({ id, index }: { id: ControlStyleId; index: number }) {

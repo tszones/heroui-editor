@@ -199,7 +199,7 @@ export class SelectionToolbarController {
     if (!root || !panel || !this.wantsOpen()) return this.close();
     const rect = readSelectionRect(this.editor);
     if (!rect) return this.close();
-    if (isOutOfView(root, rect)) return this.close();
+    if (isOutOfView(root, rect, this.options.keepOpen)) return this.close();
     paintSelection(this.editor, document.activeElement !== root);
     // Menus are anchored to the toolbar, so it stays put while one is open.
     if (this.snapshot.open && this.focus.hasOpenMenu()) return;

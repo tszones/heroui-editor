@@ -1,6 +1,9 @@
 import type { EditorMessagesOverride } from 'heroui-editor';
 
-import { zhBlockStyleMessages } from './editor-messages-zh-blocks.ts';
+import {
+  zhBlockStyleMessages,
+  zhLayoutNames,
+} from './editor-messages-zh-blocks.ts';
 import { zhEditorWriting } from './editor-messages-zh-writing.ts';
 
 export const zhEditorMessages: EditorMessagesOverride = {
@@ -150,10 +153,8 @@ export const zhEditorMessages: EditorMessagesOverride = {
     pullQuote: '突出引用',
     code: '代码块',
     callout: '提示块',
-    split: '双栏',
-    card: '卡片',
-    columns: '三栏',
-    collapsible: '折叠区',
+    ...zhLayoutNames,
+    sideBySide: '分栏',
   },
   ...zhBlockStyleMessages,
   colors: {
@@ -184,10 +185,7 @@ export const zhEditorMessages: EditorMessagesOverride = {
     pullQuote: '突出引用',
     code: '代码块',
     callout: '提示块',
-    split: '双栏',
-    columns: '三栏',
-    card: '卡片',
-    collapsible: '折叠区',
+    ...zhLayoutNames,
     table: '表格',
     image: '图片',
     divider: '分隔线',

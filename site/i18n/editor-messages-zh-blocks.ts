@@ -1,5 +1,12 @@
 import type { EditorMessagesOverride } from 'heroui-editor';
 
+export const zhLayoutNames = {
+  split: '双栏',
+  card: '卡片',
+  columns: '三栏',
+  collapsible: '折叠区',
+};
+
 /** Styles of tables, code and callouts. */
 export const zhBlockStyleMessages = {
   blockStyles: {
