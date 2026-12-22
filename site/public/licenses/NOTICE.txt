@@ -18,9 +18,10 @@ The adapted portions remain subject to Apache-2.0. Original HeroUI Editor code i
 MIT-licensed; its full license is heroui-editor-MIT.txt in this directory. The MIT
 license does not replace the Apache-2.0 terms for the adapted documentation.
 Bundled dependency licenses are included in dependencies.md in this directory.
-The bundled Inter and Geist Mono fonts use the SIL Open Font License 1.1.
-Their complete copyright and license texts are Inter-OFL-1.1.txt and
-GeistMono-OFL-1.1.txt in this directory. Third-party licenses remain applicable.
+The bundled Inter, Geist Mono, Anton and Share Tech Mono fonts use the SIL Open
+Font License 1.1. Their complete copyright and license texts are Inter-OFL-1.1.txt,
+GeistMono-OFL-1.1.txt, Anton-OFL-1.1.txt and ShareTechMono-OFL-1.1.txt in this
+directory. Third-party licenses remain applicable.
 
 HeroUI Editor is an independent project and is not affiliated with or endorsed by
 HeroUI Inc. No HeroUI trademark rights are granted by these licenses.

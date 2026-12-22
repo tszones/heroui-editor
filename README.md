@@ -46,7 +46,7 @@ unimplemented features explicitly.
 - Undo and redo, read-only mode, seeded documents
 - HeroUI formatting toolbar, slash insert menu, and floating selection toolbar
 - Light, dark, and system modes, eleven HeroUI docs palettes, a persistent Vibrant palette option, and compatibility with saved Glass, Brutalism, and Mouve themes
-- In-browser Design System editor at `/themes` (and `/zh-CN/themes`): live component preview, preset examples, random themes, and core accent, base, font, and radius controls. The full token set and Web CSS import/export stay collapsed. Custom themes persist locally, reset, and share through `?custom=` links
+- In-browser Design System editor at `/themes` (and `/zh-CN/themes`): a full-screen stage with document, review, and component scenes, every theme as a strip, and one row for accent, base, font, radius, undo, random, and reset. Copy CSS exports the whole theme; a side panel lists every variable and imports Web CSS. Custom themes persist locally, reset, and share through `?custom=` links
 
 For the full comparison with shadcn-editor's 60 examples, see [PARITY.md](PARITY.md).
 Real-time collaboration, provider-backed AI calls and chat remain outside this build.

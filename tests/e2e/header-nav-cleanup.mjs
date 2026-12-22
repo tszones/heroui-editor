@@ -234,7 +234,7 @@ async function matrixCase(browser, locale, mode, width) {
   const stem = `${locale}-${mode}-${width}`;
   try {
     await page.goto(`${origin}${prefix}/`, { waitUntil: 'domcontentloaded' });
-    await page.locator('.landing-demo [contenteditable="true"]').waitFor();
+    await page.locator('.hero-title [contenteditable="true"]').waitFor();
     await verifySite(page, stem, locale, width);
     await verifyDocs(page, prefix, stem, locale, width);
     await verifyEmailWorkbench(page, prefix, stem, locale);

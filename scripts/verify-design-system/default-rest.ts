@@ -70,7 +70,9 @@ export async function verifyDefaultDark(
   const page = await browser.newPage({
     viewport: { width: 1280, height: 900 },
   });
-  await page.goto(`${BASE}/?scheme=dark`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/playground?scheme=dark`, {
+    waitUntil: 'networkidle',
+  });
   await page.addStyleTag({ content: fixture });
   await page.locator(FRAME).waitFor();
   const html = page.locator('html');
@@ -100,7 +102,7 @@ export async function verifyDefaultDark(
     'border-radius',
     '12px'
   );
-  await shot(page, ctx, 'default-export-dark-landing-desktop');
+  await shot(page, ctx, 'default-export-dark-playground-desktop');
   await page.close();
 }
 

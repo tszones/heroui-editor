@@ -42,39 +42,13 @@
     text-wrap: balance;
   }
 
-  .landing-demo {
-    overflow: hidden;
+  .site-header,
+  .site-footer {
+    --muted: var(--site-muted);
+  }
+
+  .pricing-card {
     box-shadow: var(--surface-shadow);
-  }
-
-  .landing-steps {
-    display: flex;
-    flex-direction: column;
-    gap: 1.6rem;
-    box-shadow: var(--surface-shadow);
-  }
-
-  .landing-step + .landing-step {
-    border-top: 1px solid var(--separator);
-    padding-top: 1.6rem;
-  }
-
-  .landing-feature-card,
-  .landing-reason-card,
-  .landing-price-card,
-  .pricing-card,
-  .landing-code-panel {
-    box-shadow: var(--surface-shadow);
-  }
-
-  .landing-feature-card {
-    transition:
-      border-color 150ms ease,
-      box-shadow 150ms ease;
-  }
-
-  .landing-feature-card:hover {
-    border-color: var(--border-secondary);
   }
 
   .pricing-card-pro {
@@ -88,10 +62,6 @@
 
   .landing-faq-item summary:hover {
     color: var(--accent);
-  }
-
-  .landing-section {
-    scroll-margin-top: 5rem;
   }
 
   /* Documentation shell */
@@ -190,7 +160,6 @@
   @media (prefers-reduced-motion: reduce) {
     .site-nav-link,
     .site-footer nav a,
-    .landing-feature-card,
     .docs-nav-row,
     .docs-search-result {
       transition: none;

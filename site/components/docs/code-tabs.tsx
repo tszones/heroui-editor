@@ -4,6 +4,7 @@
 import { Tabs } from '@heroui/react';
 import type { ReactNode } from 'react';
 import { cn } from '../../lib/cn.ts';
+import { TabListContainer } from '../tab-list-container.tsx';
 
 export function CodeTabs({
   tabs,
@@ -22,7 +23,7 @@ export function CodeTabs({
       variant="secondary"
       className={cn('not-prose docs-code-tabs my-4 min-w-0 w-full', className)}
     >
-      <Tabs.ListContainer>
+      <TabListContainer>
         <Tabs.List aria-label={label}>
           {tabs.map((tab) => (
             <Tabs.Tab key={tab.id} id={tab.id}>
@@ -31,7 +32,7 @@ export function CodeTabs({
             </Tabs.Tab>
           ))}
         </Tabs.List>
-      </Tabs.ListContainer>
+      </TabListContainer>
       {tabs.map((tab) => (
         <Tabs.Panel key={tab.id} id={tab.id}>
           {tab.content}

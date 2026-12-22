@@ -7,18 +7,13 @@ export function FaqSection() {
   return (
     <section
       id="faq"
-      className="landing-section border-t border-separator py-16 sm:py-24"
+      className="landing-section landing-faq"
       aria-labelledby="faq-title"
     >
-      <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-        <div className="max-w-md">
-          <h2
-            id="faq-title"
-            className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl"
-          >
-            {t.faq.title}
-          </h2>
-        </div>
+      <div>
+        <h2 id="faq-title" className="landing-title landing-faq-title">
+          {t.faq.title}
+        </h2>
         <div className="min-w-0 border-b border-separator">
           {t.faq.items.map((item) => (
             <details

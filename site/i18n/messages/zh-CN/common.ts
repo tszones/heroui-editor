@@ -59,6 +59,7 @@ export const common = {
     },
     externalLabel: '{label}，在新标签页打开',
     documentation: '文档',
+    compare: '编辑器对比',
     examples: '示例',
     playground: 'Playground',
     templates: '模板',
@@ -112,6 +113,8 @@ export const common = {
     },
   },
   actions: {
+    scrollTabsBack: '向左滚动标签',
+    scrollTabsForward: '向右滚动标签',
     copy: '复制',
     copied: '已复制',
     copyFailed: '复制失败',

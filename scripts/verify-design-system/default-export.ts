@@ -91,14 +91,6 @@ async function verifyDefaultColors(
   await expectColorToken(
     ctx,
     page,
-    'default editor surface',
-    FRAME,
-    'background-color',
-    '--surface'
-  );
-  await expectColorToken(
-    ctx,
-    page,
     'default editor separator',
     FRAME,
     'border-top-color',

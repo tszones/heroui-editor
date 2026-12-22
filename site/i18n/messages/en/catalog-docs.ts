@@ -3,6 +3,11 @@ export const docMeta = {
     title: 'Introduction',
     description: 'A block editor built with Lexical, React Aria, and HeroUI.',
   },
+  compare: {
+    title: 'Compare editors',
+    description:
+      'How heroui-editor compares with nine other editors on features, price and size, and when to pick another one.',
+  },
   installation: {
     title: 'Installation',
     description:

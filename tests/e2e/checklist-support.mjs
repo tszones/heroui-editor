@@ -7,8 +7,7 @@ export async function checklistDomState(page, editor) {
         ? root
         : root.querySelector('[contenteditable="true"]');
       const scope =
-        root.closest('[data-example], .landing-demo, .playground-editor') ??
-        document;
+        root.closest('[data-example], .playground-editor') ?? document;
       return {
         items: [...editable.querySelectorAll('li[role="checkbox"]')].map(
           (li) => {
@@ -59,8 +58,7 @@ export async function checklistVisualState(page, editor) {
   return page.evaluate(
     (root) => {
       const scope =
-        root.closest('[data-example], .landing-demo, .playground-editor') ??
-        document;
+        root.closest('[data-example], .playground-editor') ?? document;
       return [...scope.querySelectorAll('[data-editor-checklist-visual]')].map(
         (visual) => {
           const rect = visual.getBoundingClientRect();

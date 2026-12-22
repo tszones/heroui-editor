@@ -4,6 +4,8 @@ import { Link } from 'wouter';
 const tokenPattern = /(`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
 const singleToken = /^(`[^`]+`|\[[^\]]+\]\([^)]+\))$/;
 const linkPattern = /^\[([^\]]+)\]\(([^)]+)\)$/;
+// Files such as /licenses/NOTICE.txt have one address in every language.
+const filePattern = /\.[a-z0-9]+$/i;
 
 function renderToken(
   token: string,
@@ -19,7 +21,7 @@ function renderToken(
   const match = linkPattern.exec(token);
   if (!match) return token;
   const [, label, href] = match;
-  if (href.startsWith('/') && !href.startsWith('//'))
+  if (/^\/(?!\/)/.test(href) && !filePattern.test(href))
     return (
       <Link key={key} href={href} className={linkClassName}>
         {label}

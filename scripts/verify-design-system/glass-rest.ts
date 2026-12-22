@@ -85,7 +85,7 @@ export async function verifyGlassDark(
   const page = await browser.newPage({
     viewport: { width: 1280, height: 900 },
   });
-  await page.goto(`${BASE}/?design-system=glass&scheme=dark`, {
+  await page.goto(`${BASE}/playground?design-system=glass&scheme=dark`, {
     waitUntil: 'networkidle',
   });
   await page.addStyleTag({ content: fixture });
@@ -115,6 +115,6 @@ export async function verifyGlassDark(
     'background-color',
     '--background'
   );
-  await shot(page, ctx, 'glass-dark-landing-desktop');
+  await shot(page, ctx, 'glass-dark-playground-desktop');
   await page.close();
 }

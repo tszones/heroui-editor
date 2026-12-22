@@ -97,10 +97,12 @@ async function verifySlashPointer(page, editor, menu, locale, size) {
 
 export async function verifySlashInteractions(browser, locale, size, report) {
   const { context, page, errors } = await newPage(browser, size);
-  await page.goto(baseUrl + locale.prefix + '/', {
+  await page.goto(baseUrl + locale.prefix + '/playground', {
     waitUntil: 'networkidle',
   });
-  const editor = page.locator('.landing-demo [contenteditable="true"]').first();
+  const editor = page
+    .locator('.playground-editor [contenteditable="true"]')
+    .first();
   await editor.waitFor();
   const menu = await openSlashAtEnd(page, editor);
   const options = await assertSlashMenuMarkup(menu, locale, size);
@@ -199,10 +201,12 @@ async function verifySlashThemeCase(
     preset,
     mode,
   });
-  await page.goto(baseUrl + locale.prefix + '/', {
+  await page.goto(baseUrl + locale.prefix + '/playground', {
     waitUntil: 'networkidle',
   });
-  const editor = page.locator('.landing-demo [contenteditable="true"]').first();
+  const editor = page
+    .locator('.playground-editor [contenteditable="true"]')
+    .first();
   await editor.waitFor();
   const menu = await openSlashAtEnd(page, editor);
   await assertSlashThemeStyle(menu, locale, preset, mode, size);

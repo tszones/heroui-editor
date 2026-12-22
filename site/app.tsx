@@ -159,7 +159,14 @@ function AppShell() {
               <Redirect to="/docs/blocks" />
             </Route>
             <Route path="/playground" component={PlaygroundPage} />
-            <Route path="/themes" component={ThemesPage} />
+            <Route path="/themes">
+              {/* One full screen from the start keeps the footer still. */}
+              <div className="min-h-[calc(100svh-4rem)]">
+                <Suspense fallback={<RouteLoading />}>
+                  <ThemesPage />
+                </Suspense>
+              </div>
+            </Route>
             <Route component={NotFoundPage} />
           </Switch>
         </Suspense>

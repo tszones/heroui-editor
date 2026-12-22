@@ -1,53 +1,31 @@
-/** Code snippets shown on the landing page, highlighted at build time. */
-export const landingSnippets = {
-  usage: {
-    lang: 'tsx',
-    code: `import { Editor } from 'heroui-editor';
-import { FormatToolbar } from './format-toolbar';
+/**
+ * The `formats` array shown on the landing page, highlighted at build time.
+ * The first lines are the ones in `site/registry/format-toolbar.tsx`; the
+ * extra entries start commented out so a visitor can switch them on.
+ */
+export const landingFormats = [
+  { format: 'bold', code: "['bold', Bold]," },
+  { format: 'italic', code: "['italic', Italic]," },
+  { format: 'underline', code: "['underline', Underline]," },
+  { format: 'code', code: "['code', Code]," },
+  { format: 'strikethrough', code: "['strikethrough', Strikethrough]," },
+  { format: 'highlight', code: "['highlight', Highlighter]," },
+] as const;
 
-export function Note() {
-  return (
-    <Editor
-      ariaLabel="Note"
-      toolbar={<FormatToolbar />}
-    />
-  );
-}`,
-  },
-  markdownShortcuts: {
-    lang: 'markdown',
-    code: `# Release notes
-- [x] Check the shortcuts
-/table ↵`,
-  },
-  toolbar: {
+/** Entries of the shipped registry file; the rest are optional additions. */
+export const shippedFormats = 4;
+
+export type LandingFormat = (typeof landingFormats)[number]['format'];
+
+export const landingSnippets = {
+  formats: {
     lang: 'tsx',
-    code: `<Editor
-  toolbar={<FormatToolbar />}
-  statusBar
-/>`,
-  },
-  stylesPreset: {
-    lang: 'css',
-    code: `@import "tailwindcss";
-@import "@heroui/styles";
-/* Optional: HeroUI Pro components/themes */
-/* @import "@heroui-pro/react/css"; */
-@import "heroui-editor/styles.css";`,
-  },
-  portable: {
-    lang: 'tsx',
-    code: `const markdown = exportMarkdown(editor);
-const json = editor.getEditorState().toJSON();
-importMarkdown(editor, markdown);`,
-  },
-  compose: {
-    lang: 'tsx',
-    code: `<Editor
-  mentions={[{ id: 'mina', name: 'Mina' }]}
-  textPatterns
-  embeds
-/>`,
+    code: [
+      '// Reorder these entries or remove a button to fit your app.',
+      'const formats = [',
+      ...landingFormats.map(({ code }) => `  ${code}`),
+      '] as const;',
+    ].join('\n'),
   },
 } as const;
 

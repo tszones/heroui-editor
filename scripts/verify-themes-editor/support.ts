@@ -1,7 +1,8 @@
 import type { Browser, BrowserContext, Page } from 'playwright';
 import { type Context, check } from '../verify-design-system/helpers.ts';
 
-export const base = 'http://127.0.0.1:5275';
+/** Set THEMES_URL to check a server that is already running. */
+export const base = process.env.THEMES_URL ?? 'http://127.0.0.1:5275';
 
 export const LIGHT_ACCENT = 'oklch(0.62 0.2 145)';
 export const LIGHT_BACKGROUND = 'oklch(0.965 0.02 145)';
@@ -110,26 +111,49 @@ export async function noOverflow(
   );
 }
 
-export async function revealDisclosure(page: Page, id: 'tokens' | 'css') {
-  const trigger = page.locator(`[data-themes-disclosure="${id}"]:visible`);
-  if ((await trigger.getAttribute('aria-expanded')) !== 'true')
-    await trigger.click();
+/** The code panel is a dialog; it covers the bar until it is closed. */
+export async function openPanel(page: Page, tab: 0 | 1 | 2) {
+  const panel = page.locator('.theme-panel');
+  if (!(await panel.isVisible())) {
+    await page.locator('.stage-tools button').last().click();
+    await panel.waitFor();
+  }
+  await panel.getByRole('tab').nth(tab).click();
+  return panel;
 }
 
-export async function fillToken(page: Page, label: string, value: string) {
-  await revealDisclosure(page, 'tokens');
-  await page
-    .getByLabel(label, { exact: true })
-    .locator('visible=true')
-    .fill(value);
+export async function closePanel(page: Page) {
+  await page.keyboard.press('Escape');
+  await page.locator('.theme-panel').waitFor({ state: 'detached' });
 }
 
-export async function choosePreview(
+export function variable(page: Page, token: string) {
+  return page.locator(`.theme-panel textarea[data-token="${token}"]`);
+}
+
+/** Fills variables in the panel and closes it. */
+export async function fillTokens(
   page: Page,
-  label: 'Light' | 'Dark' | 'System'
+  values: ReadonlyArray<readonly [string, string]>
 ) {
+  await openPanel(page, 1);
+  for (const [token, value] of values) await variable(page, token).fill(value);
+  await closePanel(page);
+}
+
+export async function chooseMode(page: Page, mode: 'light' | 'dark') {
   await page
-    .getByRole('group', { name: 'Preview' })
-    .getByRole('button', { name: label, exact: true })
+    .locator('.mode-switch button')
+    .nth(mode === 'light' ? 0 : 1)
     .click();
+  await waitResolved(page, mode);
+}
+
+/** The icon buttons at the end of the dock. */
+export async function dockAction(
+  page: Page,
+  action: 'undo' | 'redo' | 'random' | 'reset'
+) {
+  const at = ['undo', 'redo', 'random', 'reset'].indexOf(action);
+  await page.locator('.dock-actions button').nth(at).click();
 }

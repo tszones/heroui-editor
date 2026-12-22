@@ -31,12 +31,13 @@ async function loadChromium() {
   throw new Error('Playwright is unavailable. Set PLAYWRIGHT_MODULE.');
 }
 
-export async function launchBrowser() {
+export async function launchBrowser(options = {}) {
   const chromium = await loadChromium();
   return chromium.launch({
     channel: 'chrome',
     headless: true,
     args: ['--no-sandbox', '--disable-gpu'],
+    ...options,
   });
 }
 

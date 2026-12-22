@@ -1,0 +1,112 @@
+/* The components scene: three columns of loose editor parts. Unlayered for the
+ * same reason as themes-scenes.css. */
+@layer base {
+  .piece [contenteditable] > * {
+    margin-block: 0 !important;
+  }
+}
+
+.scene-components {
+  display: grid;
+  width: var(--column);
+  grid-template-columns: 18.5rem minmax(0, 1fr) 16rem;
+  align-items: start;
+  gap: 1.5rem;
+  margin-inline: auto;
+  padding: 0.25rem 0 2rem;
+}
+.piece-column {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.piece [data-editor-frame] {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.piece [data-editor-scroll] {
+  overflow: visible;
+}
+.piece [contenteditable] {
+  padding: 0;
+}
+.piece :is(.heroui-code-block, .heroui-editor-table) {
+  border-radius: var(--corner);
+  background: var(--surface);
+  box-shadow: var(--surface-shadow);
+}
+.piece:is([data-piece="poll"], [data-piece="review"])
+  .bg-surface-secondary\/40 {
+  border-radius: var(--corner);
+  background: var(--surface);
+  margin: 0;
+  padding: 1rem 1.25rem;
+}
+.piece[data-piece="list"] {
+  border-radius: var(--corner);
+  background: var(--surface);
+  box-shadow: var(--surface-shadow);
+  padding: 1.25rem 0.5rem;
+}
+.piece[data-piece="line"] {
+  position: relative;
+  padding-top: 3.75rem;
+}
+.piece[data-piece="line"] [contenteditable] {
+  font-size: 3rem;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+.piece-toolbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 1px solid var(--separator);
+  border-radius: calc(var(--radius) * 1.5);
+  background: var(--overlay);
+  box-shadow: var(--overlay-shadow);
+  color: var(--overlay-foreground);
+  padding: 0.25rem;
+}
+
+.piece[data-piece="lead"] {
+  border-radius: var(--corner);
+  background: var(--surface);
+  box-shadow: var(--surface-shadow);
+  padding: 1rem 1.25rem;
+}
+.piece .heroui-code-block {
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 1023px) {
+  .scene-components {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+  }
+  .scene-components > :first-child {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 767px) {
+  .scene-components {
+    grid-template-columns: minmax(0, 1fr);
+    width: calc(100% - var(--gutter) * 2);
+    padding-bottom: 1.5rem;
+  }
+  .scene-components > * {
+    grid-column: auto !important;
+    grid-row: auto !important;
+  }
+  .scene-components > :nth-child(2) {
+    order: -1;
+  }
+  .piece[data-piece="line"] [contenteditable] {
+    font-size: 2.5rem;
+  }
+}

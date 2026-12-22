@@ -8,9 +8,14 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { createContext, type Result } from './verify-design-system/helpers.ts';
+import { verifyCheckboxes } from './verify-themes-editor/checkbox.ts';
+import { verifyContrast } from './verify-themes-editor/contrast.ts';
 import { verifyDesktopSuite } from './verify-themes-editor/desktop.ts';
+import { verifyNoFlash } from './verify-themes-editor/flash.ts';
 import { verifyImportExportSuite } from './verify-themes-editor/import-export.ts';
+import { verifyLayout } from './verify-themes-editor/layout.ts';
 import { verifyLocalizationAndMobile } from './verify-themes-editor/localization.ts';
+import { verifyStage } from './verify-themes-editor/stage.ts';
 import { base } from './verify-themes-editor/support.ts';
 import { verifyThemeEntry } from './verify-themes-editor/theme-entry.ts';
 import { verifyThemeCompatibility } from './verify-themes-editor/themes-compat.ts';
@@ -52,26 +57,41 @@ function writeReport(artifacts: string, results: Result[]): number {
 const artifacts = join(root, '../../artifacts/themes-editor');
 mkdirSync(artifacts, { recursive: true });
 const ctx = createContext(artifacts);
-const server = await preview({
-  configFile: join(root, 'vite.config.ts'),
-  preview: { host: '127.0.0.1', port: 5275, strictPort: true },
-});
+const server = process.env.THEMES_URL
+  ? null
+  : await preview({
+      configFile: join(root, 'vite.config.ts'),
+      preview: { host: '127.0.0.1', port: 5275, strictPort: true },
+    });
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome',
   headless: true,
+  // Classic scrollbars take width, which is what overflow checks need.
+  ignoreDefaultArgs: ['--hide-scrollbars'],
 });
 
 try {
-  await verifyDesktopSuite(browser, ctx);
-  await verifyThemeEntry(browser, ctx);
-  await verifyImportExportSuite(browser, ctx);
-  await verifyThemeCompatibility(browser, ctx);
-  await verifyLocalizationAndMobile(browser, ctx);
+  // Counts single frames, so nothing else may compete for the machine.
+  await verifyNoFlash(browser, ctx);
+  // Each suite has its own browser context, so they can share the wait.
+  const suites = [
+    verifyDesktopSuite,
+    verifyThemeEntry,
+    verifyImportExportSuite,
+    verifyThemeCompatibility,
+    verifyLocalizationAndMobile,
+    verifyStage,
+    verifyLayout,
+    verifyCheckboxes,
+    verifyContrast,
+  ];
+  await Promise.all(suites.map((suite) => suite(browser, ctx)));
 } finally {
   await browser.close();
-  await new Promise<void>((resolve) =>
-    server.httpServer.close(() => resolve())
-  );
+  if (server)
+    await new Promise<void>((resolve) =>
+      server.httpServer.close(() => resolve())
+    );
 }
 
 const failed = writeReport(artifacts, ctx.results);

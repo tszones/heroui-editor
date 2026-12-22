@@ -1,4 +1,5 @@
-/*! HeroUI docs theme tokens, Apache-2.0. Captured 2026-12-17; see THIRD_PARTY_NOTICES.md. */
+/*! HeroUI docs theme tokens, Apache-2.0. Captured 2026-12-17; see THIRD_PARTY_NOTICES.md. Contrast
+ * adjusted 2026-12-22: text and button labels reach 4.5:1. */
 :where(html[data-theme="netflix-light"]) {
   --background: lab(96.4741% 2.38109 1.4551);
   --border: lab(88.3309% 2.38135 1.4554);
@@ -7,10 +8,10 @@
   --field-background: lab(99.9655% 1.18941 0.726581);
   --field-border: lab(88.3309% 2.38135 1.4554);
   --field-foreground: lab(8.32484% 2.39568 1.44957);
-  --field-placeholder: lab(47.8578% 4.78268 2.92984);
+  --field-placeholder: lab(43.4% 4.78268 2.92984);
   --foreground: lab(8.32484% 2.39568 1.44957);
   --link: lab(8.32484% 2.39568 1.44957);
-  --muted: lab(47.8578% 4.78268 2.92984);
+  --muted: lab(43.4% 4.78268 2.92984);
   --overlay: lab(99.9793% 0.713438 0.435734);
   --overlay-foreground: lab(8.32484% 2.39568 1.44957);
   --scrollbar: lab(84.9669% 2.38156 1.45552);
@@ -32,6 +33,7 @@
   --warning-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
   --danger: lab(38.0027% 61.07 47.0048);
   --danger-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
+  --accent-hover: color-mix(in oklab, var(--accent) 90%, oklch(0 0 0));
 }
 :where(html[data-theme="netflix-dark"]) {
   --background: lab(1.5372% 0.834934 0.464255);
@@ -66,4 +68,5 @@
   --warning-foreground: lab(2.99079% 4.14159 5.73255);
   --danger: lab(39.6002% 62.6301 50.8198);
   --danger-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
+  --accent-hover: color-mix(in oklab, var(--accent) 90%, oklch(0 0 0));
 }

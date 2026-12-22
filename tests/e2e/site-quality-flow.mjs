@@ -125,7 +125,7 @@ async function verifySeoNavigation(page) {
     .first()
     .click();
   await page.waitForURL((url) => url.pathname === '/');
-  await page.locator('.landing-demo').waitFor();
+  await page.locator('.landing-hero').waitFor();
   head = await readHead(page);
   assert(head.canonical === base + '/', 'home canonical after docs');
   assert(head.robots === '', 'home clears stale docs metadata');
@@ -171,7 +171,7 @@ async function verifySeoNavigation(page) {
   assert(head.robots === 'noindex', '404 robots noindex');
   await page.getByRole('link', { name: 'Home', exact: true }).click();
   await page.waitForURL((url) => url.pathname === '/');
-  await page.locator('.landing-demo').waitFor();
+  await page.locator('.landing-hero').waitFor();
   head = await readHead(page);
   assert(head.canonical === base + '/', 'home canonical after 404');
   assert(head.robots === '', 'home clears 404 noindex');
@@ -256,7 +256,7 @@ async function verifyLocaleAndThemeMatrix(page) {
           { preset, mode, locale }
         );
         await page.reload({ waitUntil: 'domcontentloaded' });
-        await page.locator('.landing-demo').waitFor();
+        await page.locator('.landing-hero').waitFor();
         await checkOverflow(
           page,
           `landing ${locale} ${preset} ${mode} ${width}`
@@ -269,7 +269,9 @@ async function verifyLocaleAndThemeMatrix(page) {
         assert(state.preset === preset, `landing preset ${preset}`);
         assert(state.resolved === mode, `landing resolved ${mode}`);
         assert(state.overflow <= 1, `landing overflow ${locale} ${width}`);
-        const playground = page.locator('.landing-demo a[href$="/playground"]');
+        const playground = page.locator(
+          '.landing-closing a[href$="/playground"]'
+        );
         assert((await playground.count()) === 1, 'one playground link');
         assert(
           new URL(await playground.getAttribute('href'), base).pathname ===
@@ -283,7 +285,7 @@ async function verifyLocaleAndThemeMatrix(page) {
           );
           await page.locator('h1').first().waitFor();
           await page.goBack();
-          await page.locator('.landing-demo').waitFor();
+          await page.locator('.landing-hero').waitFor();
         }
         await page.screenshot({
           path: `${output}landing-${locale}-${preset}-${mode}-${width}.png`,

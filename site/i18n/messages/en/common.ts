@@ -59,6 +59,7 @@ export const common = {
     },
     externalLabel: '{label}, opens in a new tab',
     documentation: 'Documentation',
+    compare: 'Compare editors',
     examples: 'Examples',
     playground: 'Playground',
     templates: 'Templates',
@@ -113,6 +114,8 @@ export const common = {
     },
   },
   actions: {
+    scrollTabsBack: 'Scroll tabs left',
+    scrollTabsForward: 'Scroll tabs right',
     copy: 'Copy',
     copied: 'Copied',
     copyFailed: 'Copy failed',

@@ -12,14 +12,12 @@ import { common } from './common.ts';
 import { docGroups, docs } from './docs.ts';
 import { exampleActions } from './example-actions.ts';
 import { home } from './home.ts';
-import { legal } from './legal.ts';
 import { pages } from './pages.ts';
 import { themes } from './themes.ts';
 
 export const zhCN = {
   ...common,
   agentContent,
-  legal,
   ...docs,
   ...home,
   ...pages,

@@ -6,6 +6,14 @@ export const controlSize = 16;
 export const markerOffset = (markerSize - controlSize) / 2;
 export const markerTop = 5;
 
+/**
+ * An empty box is only its border, and the field border of most themes is
+ * near 1.3:1 on white. Mixing the text colour in keeps it above 3:1 in light
+ * and dark. A theme without field borders still gets one here.
+ */
+export const emptyCheckboxBorder =
+  'border-[color-mix(in_oklab,var(--foreground)_60%,var(--background))] [border-width:max(1px,var(--border-width-field,1px))]';
+
 export interface ChecklistCheckboxVisualProps {
   checked: boolean;
   disabled: boolean;
@@ -40,7 +48,6 @@ export function ChecklistCheckboxVisual({
         'data-[focus-visible=true]:[&_[data-slot=checkbox-control]]:ring-2',
         'data-[focus-visible=true]:[&_[data-slot=checkbox-control]]:ring-focus',
         'data-[focus-visible=true]:[&_[data-slot=checkbox-control]]:ring-offset-0',
-        'data-[hovered=true]:[&_[data-slot=checkbox-control]]:border-field-border-hover',
         'data-[hovered=true]:[&_[data-slot=checkbox-control]]:before:bg-accent-hover'
       )}
       style={{
@@ -52,7 +59,9 @@ export function ChecklistCheckboxVisual({
     >
       <Checkbox isSelected={checked} isDisabled={disabled}>
         <Checkbox.Content>
-          <Checkbox.Control>
+          <Checkbox.Control
+            className={checked ? undefined : emptyCheckboxBorder}
+          >
             <Checkbox.Indicator />
           </Checkbox.Control>
         </Checkbox.Content>

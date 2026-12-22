@@ -5,7 +5,7 @@
  * change the bar's size, so content does not shift.
  *
  * Regular — page and large panels (html, docs sidebar/toc/search, playground
- * panels, themes drawer, admin, textarea, modal/drawer body): 16px track,
+ * panels, themes side panel, admin, textarea, modal/drawer body): 16px track,
  * 3px transparent inset, 10px thumb.
  * Thin — editor interior and dense inline code/tables: 12px track, the same
  * 3px inset, 6px thumb. Docs code cards and docs tables follow the thin size
@@ -44,8 +44,7 @@
     .playground-panel,
     .playground-code,
     .playground-table-wrap,
-    .themes-scene-switch,
-    .themes-drawer-body,
+    .panel-body,
     .landing-snippet,
     .heroui-code-block,
     [data-editor-scroll],

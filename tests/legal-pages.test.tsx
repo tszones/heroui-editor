@@ -4,6 +4,7 @@ import { Router } from 'wouter';
 import { SiteFooter } from '../site/components/site-footer.tsx';
 import { localeBase, locales, localizePath } from '../site/i18n/config.ts';
 import { messages } from '../site/i18n/messages/index.ts';
+import { legalMessages } from '../site/i18n/messages/legal.ts';
 import { SiteI18nProvider } from '../site/i18n/provider.tsx';
 import { agentFiles } from '../site/lib/agent-content.ts';
 import { assertMessageParity } from '../site/lib/i18n-check.ts';
@@ -72,7 +73,7 @@ for (const locale of locales) {
   ] as const) {
     test(`${locale}${route} renders the complete policy with accessible links`, () => {
       const kind = route === '/terms' ? 'terms' : 'privacy';
-      const copy = messages[locale].legal[kind];
+      const copy = legalMessages[locale][kind];
       const html = renderToStaticMarkup(
         <SiteI18nProvider locale={locale} path={route}>
           <Router
@@ -85,7 +86,7 @@ for (const locale of locales) {
         </SiteI18nProvider>
       );
       expect(html).toContain(copy.title);
-      expect(html).toContain(messages[locale].legal.updated);
+      expect(html).toContain(legalMessages[locale].updated);
       expect(html).toContain('<time dateTime="2026-12-21">');
       expect(html).toContain('href="mailto:support@tszones.com"');
       expect(html).toContain(`href="${localizePath(locale, '/terms')}"`);
@@ -119,8 +120,8 @@ for (const locale of locales) {
 test('legal messages have complete translations', () => {
   expect(assertMessageParity).not.toThrow();
   for (const kind of ['terms', 'privacy'] as const)
-    expect(messages.en.legal[kind].sections.map(({ id }) => id)).toEqual(
-      messages['zh-CN'].legal[kind].sections.map(({ id }) => id)
+    expect(legalMessages.en[kind].sections.map(({ id }) => id)).toEqual(
+      legalMessages['zh-CN'][kind].sections.map(({ id }) => id)
     );
 });
 

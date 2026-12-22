@@ -158,7 +158,7 @@ function checkArchive(host: string) {
   const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
   assert.equal(manifest.private, undefined);
   assert.deepEqual(manifest.publishConfig, { access: 'public' });
-  assert.equal(manifest.version, '0.1.1');
+  assert.equal(manifest.version, '0.1.2');
   assert.equal(manifest.author, 'Tszones');
   assert.deepEqual(manifest.bugs, {
     url: 'https://github.com/tszones/heroui-editor/issues',

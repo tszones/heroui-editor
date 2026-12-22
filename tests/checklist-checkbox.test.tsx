@@ -86,7 +86,7 @@ describe('HeroUI checklist data and theme', () => {
     expect(checked).toContain('text-muted');
     expect(checked).toContain('line-through');
     expect(unchecked).toContain('before:bg-field');
-    expect(unchecked).toContain('before:border-border');
+    expect(unchecked).toContain('before:border-[color-mix(');
   });
 
   test('exports the checklist overlay layer for custom composers', () => {

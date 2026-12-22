@@ -1,0 +1,36 @@
+import { Check, Copy } from 'lucide-react';
+import { Button } from 'react-aria-components';
+import { useMessages } from '../../i18n/provider.tsx';
+import { cn } from '../../lib/cn.ts';
+import { useCopyFeedback } from '../copy-button.tsx';
+
+export const installCommand = 'bun add heroui-editor';
+
+/** The install command is its own copy button. */
+export function CopyCommand({ className }: { className?: string }) {
+  const t = useMessages();
+  const { feedback, copy } = useCopyFeedback(() =>
+    navigator.clipboard.writeText(installCommand)
+  );
+  return (
+    <Button
+      className={cn('copy-command', className)}
+      aria-label={`${t.stage.copyInstall}: ${installCommand}`}
+      data-copied={feedback === 'copied' || undefined}
+      onPress={copy}
+    >
+      <code>{installCommand}</code>
+      <span className="copy-command-icon" aria-hidden="true">
+        <Copy strokeWidth={1.75} />
+        <Check strokeWidth={2} />
+      </span>
+      <span className="sr-only" aria-live="polite">
+        {feedback === 'copied'
+          ? t.actions.copiedClipboard
+          : feedback === 'failed'
+            ? t.actions.copyFailed
+            : ''}
+      </span>
+    </Button>
+  );
+}

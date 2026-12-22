@@ -16,6 +16,7 @@ import {
   Puzzle,
   Rocket,
   Route,
+  Scale,
   SquarePen,
   Terminal,
   TextSelect,
@@ -26,6 +27,7 @@ export type DocSlug = (typeof docCatalog)[number]['slug'];
 
 export const docIcons: Record<DocSlug, LucideIcon> = {
   introduction: BookOpen,
+  compare: Scale,
   installation: Terminal,
   'quick-start': Rocket,
   'source-registry': FileCode,

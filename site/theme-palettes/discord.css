@@ -1,4 +1,5 @@
-/*! HeroUI docs theme tokens, Apache-2.0. Captured 2026-12-17; see THIRD_PARTY_NOTICES.md. */
+/*! HeroUI docs theme tokens, Apache-2.0. Captured 2026-12-17; see THIRD_PARTY_NOTICES.md. Contrast
+ * adjusted 2026-12-22: text and button labels reach 4.5:1. */
 :where(html[data-theme="discord-light"]) {
   --background: lab(96.4802% 0.294536 -3.77709);
   --border: lab(88.3368% 0.296831 -3.77575);
@@ -7,10 +8,10 @@
   --field-background: lab(99.9689% 0.139833 -1.89307);
   --field-border: lab(88.3368% 0.296831 -3.77575);
   --field-foreground: lab(8.3252% 0.400759 -3.72167);
-  --field-placeholder: lab(47.862% 0.736445 -7.47436);
+  --field-placeholder: lab(43.4% 0.736445 -7.47436);
   --foreground: lab(8.3252% 0.400759 -3.72167);
   --link: lab(8.3252% 0.400759 -3.72167);
-  --muted: lab(47.862% 0.736445 -7.47436);
+  --muted: lab(43.4% 0.736445 -7.47436);
   --overlay: lab(99.9815% 0.0822842 -1.13689);
   --overlay-foreground: lab(8.3252% 0.400759 -3.72167);
   --scrollbar: lab(84.9728% 0.297874 -3.77514);
@@ -23,15 +24,16 @@
   --surface-secondary-foreground: lab(8.3252% 0.400759 -3.72167);
   --surface-tertiary: lab(92.6308% 0.465989 -5.65169);
   --surface-tertiary-foreground: lab(8.3252% 0.400759 -3.72167);
-  --accent: lab(48.1056% 29.074 -74.029);
+  --accent: oklch(0.562 0.209 273.85);
   --accent-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
-  --focus: lab(48.1056% 29.074 -74.029);
+  --focus: oklch(0.562 0.209 273.85);
   --success: lab(47.2824% -38.1826 23.3973);
   --success-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
   --warning: lab(91.679% -3.24094 68.0538);
   --warning-foreground: lab(3.12193% 0.227503 6.00824);
   --danger: lab(50.2258% 63.1771 37.9374);
   --danger-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
+  --accent-hover: color-mix(in oklab, var(--accent) 90%, oklch(0 0 0));
 }
 :where(html[data-theme="discord-dark"]) {
   --background: lab(1.53542% 0.169635 -1.42243);
@@ -57,13 +59,14 @@
   --surface-secondary-foreground: lab(98.9046% 0.294 -3.77748);
   --surface-tertiary: lab(15.4572% 0.634074 -5.56776);
   --surface-tertiary-foreground: lab(98.9046% 0.294 -3.77748);
-  --accent: lab(48.1056% 29.074 -74.029);
+  --accent: oklch(0.562 0.209 273.85);
   --accent-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
-  --focus: lab(48.1056% 29.074 -74.029);
+  --focus: oklch(0.562 0.209 273.85);
   --success: lab(85.6318% -59.561 39.0246);
   --success-foreground: lab(3.38077% -7.06568 4.11642);
   --warning: lab(91.679% -3.24094 68.0538);
   --warning-foreground: lab(3.12193% 0.227503 6.00824);
   --danger: lab(55.1864% 65.6913 39.45);
   --danger-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
+  --accent-hover: color-mix(in oklab, var(--accent) 90%, oklch(0 0 0));
 }

@@ -1,4 +1,5 @@
 import { Link } from 'wouter';
+import { legalMessages } from '../i18n/messages/legal.ts';
 import { useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
 
@@ -23,8 +24,9 @@ function LegalText({ text }: { text: string }) {
 }
 
 function LegalPage({ document }: { document: 'terms' | 'privacy' }) {
-  const { t } = useI18n();
-  const copy = t.legal[document];
+  const { locale } = useI18n();
+  const legal = legalMessages[locale];
+  const copy = legal[document];
   return (
     <article className="site-container max-w-3xl break-words py-12 text-foreground sm:py-20">
       <Seo title={copy.pageTitle} description={copy.description} />
@@ -33,7 +35,7 @@ function LegalPage({ document }: { document: 'terms' | 'privacy' }) {
           {copy.title}
         </h1>
         <p className="mt-4 text-sm">
-          <time dateTime="2026-12-21">{t.legal.updated}</time>
+          <time dateTime="2026-12-21">{legal.updated}</time>
         </p>
       </header>
       <div className="space-y-9">

@@ -1,0 +1,194 @@
+heroui-editor is made for React 19 apps that already use HeroUI 3 and Tailwind CSS 4. It
+needs HeroUI 3.2.9 or later, and includes comments and suggested changes for free. Many
+projects need something else, so this page also says when to pick another editor.
+
+Every cell in the license and feature tables links to its source. We checked them all on
+December 22, 2026.
+
+## When not to choose heroui-editor
+
+| Your project | Look at |
+| --- | --- |
+| Uses Vue, Angular or Svelte | [Tiptap](#tiptap), [CKEditor 5](#ckeditor-5) |
+| Uses React 18 | [BlockNote](#blocknote), [Tiptap](#tiptap), [Plate](#plate) |
+| Uses shadcn/ui instead of HeroUI | [Plate](#plate), [Shadcn Editor](#shadcn-editor) |
+| Needs several people typing in one document | [BlockNote](#blocknote), [Tiptap](#tiptap), [Plate](#plate) |
+| Needs image resizing or merged table cells | [BlockNote](#blocknote), [Tiptap](#tiptap), [Plate](#plate) |
+| Needs Word export | [Plate](#plate) for free, [Tiptap](#tiptap) or [CKEditor 5](#ckeditor-5) with a paid plan |
+| Shows saved documents on server-rendered pages | [BlockNote](#blocknote), [Tiptap](#tiptap), [Plate](#plate) |
+| Needs the smallest download | [Quill](#quill), [Lexical](#lexical) |
+| Needs a long track record or a support contract | [CKEditor 5](#ckeditor-5), [Tiptap](#tiptap) |
+
+heroui-editor is new: its first npm release was on December 21, 2026. The version is
+still below 1.0, so pin it and read the release notes before you update.
+
+## License, price and frameworks
+
+| Editor | License | Price | Works with | Release |
+| --- | --- | --- | --- | --- |
+| heroui-editor | [MIT](https://github.com/tszones/heroui-editor) | [Free](https://github.com/tszones/heroui-editor) | [React 19, HeroUI 3.2.9 or later, Tailwind CSS 4](/docs/installation) | [0.1.1, Dec 2026](https://www.npmjs.com/package/heroui-editor) |
+| HeroUI Pro | [Commercial](https://heroui.pro/pricing) | [From $299, one-time](https://heroui.pro/pricing) | [React, HeroUI 3](https://heroui.pro/docs/react/components/rich-text-editor) | [1.0.1](https://heroui.pro/docs/react/components/rich-text-editor) |
+| BlockNote | [MPL-2.0; XL packages GPL-3.0 or commercial](https://www.blocknotejs.org/pricing) | [Free; XL license $195 a month, billed yearly](https://www.blocknotejs.org/pricing) | [React 18 or 19](https://github.com/TypeCellOS/BlockNote/blob/main/packages/react/package.json) | [0.58.0, Dec 2026](https://www.npmjs.com/package/@blocknote/core) |
+| Tiptap | [MIT; paid features are separate](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md) | [Free; plans from $49 a month](https://tiptap.dev/pricing) | [React, Vue, plain JavaScript and more](https://tiptap.dev/docs/editor/getting-started/overview) | [3.35.3, Dec 2026](https://www.npmjs.com/package/@tiptap/core) |
+| Plate | [MIT](https://github.com/udecode/plate/blob/main/LICENSE) | [Free; Plate Plus is closed to new buyers](https://pro.platejs.org/pricing) | [React 18 or later, shadcn/ui](https://platejs.org/docs/installation) | [53.6.3, Dec 2026](https://www.npmjs.com/package/platejs) |
+| Lexical | [MIT](https://github.com/meta/lexical/blob/main/LICENSE) | [Free](https://github.com/meta/lexical/blob/main/LICENSE) | [Plain JavaScript, React bindings](https://lexical.dev/docs/intro) | [0.54.0, Dec 2026](https://www.npmjs.com/package/lexical) |
+| Shadcn Editor | [MIT](https://github.com/htmujahid/shadcn-editor/blob/main/LICENSE) | [Free](https://github.com/htmujahid/shadcn-editor/blob/main/LICENSE) | [React, shadcn/ui](https://github.com/htmujahid/shadcn-editor#readme) | [Copied source, no version](https://github.com/htmujahid/shadcn-editor#readme) |
+| Novel | [Apache-2.0](https://github.com/steven-tey/novel/blob/main/LICENSE) | [Free](https://github.com/steven-tey/novel/blob/main/LICENSE) | [React 18](https://github.com/steven-tey/novel/issues/472) | [1.0.2, Feb 2025](https://www.npmjs.com/package/novel) |
+| CKEditor 5 | [GPL 2+ or commercial](https://github.com/ckeditor/ckeditor5/blob/master/packages/ckeditor5/LICENSE.md) | [Free to 1,000 editor loads a month; plans from $160 a month](https://ckeditor.com/pricing/) | [React, Vue, Angular, Svelte, plain JavaScript](https://ckeditor.com/docs/ckeditor5/latest/getting-started/index.html) | [49.3.2, Dec 2026](https://www.npmjs.com/package/ckeditor5) |
+| Quill | [BSD-3-Clause](https://github.com/slab/quill/blob/main/LICENSE) | [Free](https://github.com/slab/quill/blob/main/LICENSE) | [Plain JavaScript](https://quilljs.com/docs/quickstart) | [2.0.3, Nov 2024](https://www.npmjs.com/package/quill) |
+
+## Features
+
+- **Free** means the feature comes with the free license. You may need your own server or
+  model.
+- **GPL or paid** means closed-source products need a commercial license.
+- **Demo code** means the Lexical playground has an example to copy, but the package has no
+  ready control.
+- **Not found** means the linked official page doesn’t mention it.
+
+| Feature | heroui-editor | HeroUI Pro | BlockNote | Tiptap | Plate |
+| --- | --- | --- | --- | --- | --- |
+| Ready-made toolbar | [Free](/docs/toolbar) | [Paid](https://heroui.pro/docs/react/components/rich-text-editor) | [Free](https://www.blocknotejs.org/docs/react/components/formatting-toolbar) | [Free](https://tiptap.dev/docs/ui-components/templates/simple-editor) | [Free](https://platejs.org/docs/toolbar) |
+| Slash menu | [Free](/docs/slash-menu) | [Paid](https://heroui.pro/docs/react/components/rich-text-editor) | [Free](https://www.blocknotejs.org/docs/react/components/suggestion-menus) | [Paid](https://tiptap.dev/docs/ui-components/components/slash-dropdown-menu) | [Free](https://platejs.org/docs/slash-command) |
+| Drag blocks | [Free](/docs/editor#block-gutter) | [Not found](https://heroui.pro/docs/react/components/rich-text-editor) | [Free](https://www.blocknotejs.org/docs/react/components/side-menu) | [Free](https://tiptap.dev/docs/editor/extensions/functionality/drag-handle) | [Free](https://platejs.org/docs/dnd) |
+| Resize columns, merge cells | [No](/docs/blocks#tables) | [Not found](https://heroui.pro/docs/react/components/rich-text-editor) | [Free](https://www.blocknotejs.org/docs/features/blocks/tables) | [Free](https://tiptap.dev/docs/editor/extensions/nodes/table) | [Free](https://platejs.org/docs/table) |
+| Resize images | [No](/docs/blocks#images) | [Not found](https://heroui.pro/docs/react/components/rich-text-editor) | [Free](https://www.blocknotejs.org/docs/features/blocks/embeds) | [Free](https://tiptap.dev/docs/editor/extensions/nodes/image) | [Free](https://platejs.org/docs/media) |
+| Comments | [Free](/docs/comments) | [Not found](https://heroui.pro/docs/react/components/rich-text-editor) | [Free](https://www.blocknotejs.org/docs/features/collaboration/comments) | [Paid](https://tiptap.dev/docs/comments/getting-started/overview) | [Free](https://platejs.org/docs/comment) |
+| Suggested changes | [Free](/docs/ai-diff) | [Not found](https://heroui.pro/docs/react/components/rich-text-editor) | [Coming soon](https://www.blocknotejs.org/) | [Paid](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | [Free](https://platejs.org/docs/suggestion) |
+| Compare versions | [No](/docs/roadmap) | [Not found](https://heroui.pro/docs/react/components/rich-text-editor) | [Free](https://github.com/TypeCellOS/BlockNote/releases/tag/v0.56.0) | [Paid](https://tiptap.dev/docs/collaboration/documents/snapshot-compare) | [Free](https://platejs.org/docs/examples/version-history) |
+| Real-time collaboration | [No](/docs/roadmap) | [Not found](https://heroui.pro/docs/react/components/rich-text-editor) | [Free](https://www.blocknotejs.org/docs/features/collaboration) | [Free](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [Free](https://platejs.org/docs/yjs) |
+| Markdown | [Free](/docs/markdown) | [Not found](https://heroui.pro/docs/react/components/rich-text-editor) | [Free](https://www.blocknotejs.org/docs/features/import/markdown) | [Free](https://tiptap.dev/docs/editor/markdown) | [Free](https://platejs.org/docs/markdown) |
+| Equations | [Free](/docs/blocks#equations-and-readings) | [Not found](https://heroui.pro/docs/react/components/rich-text-editor) | [Free](https://github.com/TypeCellOS/BlockNote/blob/main/packages/math-block/package.json) | [Free](https://tiptap.dev/docs/editor/extensions/nodes/mathematics) | [Free](https://platejs.org/docs/equation) |
+| Word or PDF export | [No](/docs/roadmap) | [Not found](https://heroui.pro/docs/react/components/rich-text-editor) | [GPL or paid](https://www.blocknotejs.org/docs/features/export/docx) | [Paid](https://tiptap.dev/docs/conversion/getting-started/overview) | [Free](https://platejs.org/docs/docx-io) |
+| Show saved content without the editor | [No](/docs/content-state) | [Not found](https://heroui.pro/docs/react/components/rich-text-editor) | [Free](https://www.blocknotejs.org/docs/features/server-processing) | [Free](https://tiptap.dev/docs/editor/api/utilities/static-renderer) | [Free](https://platejs.org/docs/static) |
+| AI writing | [Connect your own](/docs/ai-diff) | [Not found](https://heroui.pro/docs/react/components/rich-text-editor) | [GPL or paid](https://www.blocknotejs.org/docs/features/ai) | [Paid](https://tiptap.dev/docs/content-ai/getting-started/overview) | [Free](https://platejs.org/docs/ai) |
+
+| Feature | heroui-editor | Lexical | Shadcn Editor | Novel | CKEditor 5 | Quill |
+| --- | --- | --- | --- | --- | --- | --- |
+| Ready-made toolbar | [Free](/docs/toolbar) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) | [Free](https://github.com/htmujahid/shadcn-editor/tree/main/src/components/editor/plugins/toolbar) | [Selection menu only](https://github.com/steven-tey/novel/blob/main/packages/headless/src/components/editor-bubble.tsx) | [Free](https://ckeditor.com/docs/ckeditor5/latest/features/toolbar/toolbar.html) | [Free](https://quilljs.com/docs/modules/toolbar) |
+| Slash menu | [Free](/docs/slash-menu) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ComponentPickerPlugin) | [Free](https://github.com/htmujahid/shadcn-editor/tree/main/src/components/editor/plugins/component-picker) | [Free](https://novel.sh/docs/guides/tailwind/slash-command) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/slash-commands.html) | [Not found](https://quilljs.com/docs/modules) |
+| Drag blocks | [Free](/docs/editor#block-gutter) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/DraggableBlockPlugin) | [Free](https://github.com/htmujahid/shadcn-editor/tree/main/src/components/editor/plugins/draggable-block-plugin.tsx) | [Free](https://github.com/steven-tey/novel/blob/main/packages/headless/src/extensions/index.ts) | [Free](https://ckeditor.com/docs/ckeditor5/latest/features/drag-drop.html) | [Not found](https://quilljs.com/docs/modules) |
+| Resize columns, merge cells | [No](/docs/blocks#tables) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/TableCellResizer) | [Not found](https://github.com/htmujahid/shadcn-editor/tree/main/src/components/editor) | [No tables](https://github.com/steven-tey/novel/issues/376) | [Merge free, resize paid](https://ckeditor.com/docs/ckeditor5/latest/features/tables/tables-resize.html) | [Not documented](https://github.com/slab/quill/issues/117) |
+| Resize images | [No](/docs/blocks#images) | [Demo code](https://github.com/meta/lexical/blob/main/packages/lexical-playground/src/ui/ImageResizer.tsx) | [Free](https://github.com/htmujahid/shadcn-editor/blob/main/src/components/editor/nodes/image-node.tsx) | [Free](https://github.com/steven-tey/novel/blob/main/packages/headless/src/extensions/image-resizer.tsx) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/images/images-resizing.html) | [Not found](https://quilljs.com/docs/formats) |
+| Comments | [Free](/docs/comments) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/CommentPlugin) | [Free](https://github.com/htmujahid/shadcn-editor/tree/main/src/components/editor/extensions/comment.ts) | [Not found](https://github.com/steven-tey/novel#readme) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/comments/comments.html) | [Not found](https://quilljs.com/docs/modules) |
+| Suggested changes | [Free](/docs/ai-diff) | [Not found](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) | [Not found](https://github.com/htmujahid/shadcn-editor/tree/main/src/components/editor) | [Not found](https://github.com/steven-tey/novel#readme) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/track-changes/track-changes.html) | [Not found](https://quilljs.com/docs/modules) |
+| Compare versions | [No](/docs/roadmap) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/VersionsPlugin) | [Not found](https://github.com/htmujahid/shadcn-editor/tree/main/src/components/editor) | [Not found](https://github.com/steven-tey/novel#readme) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/revision-history/revision-history.html) | [Not found](https://quilljs.com/docs/modules) |
+| Real-time collaboration | [No](/docs/roadmap) | [Free](https://lexical.dev/docs/collaboration/react) | [Free](https://github.com/htmujahid/shadcn-editor/blob/main/src/components/collaboration/collab-editor.tsx) | [Not found](https://github.com/steven-tey/novel#readme) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/real-time-collaboration/real-time-collaboration.html) | [Not found](https://quilljs.com/docs/modules) |
+| Markdown | [Free](/docs/markdown) | [Free](https://lexical.dev/docs/packages/lexical-markdown) | [Free](https://github.com/htmujahid/shadcn-editor/blob/main/src/components/examples/editor-markdown-example.tsx) | [Free](https://github.com/steven-tey/novel/blob/main/packages/headless/src/extensions/index.ts) | [Free](https://ckeditor.com/docs/ckeditor5/latest/features/markdown.html) | [Not found](https://quilljs.com/docs/modules) |
+| Equations | [Free](/docs/blocks#equations-and-readings) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/EquationsExtension) | [Free](https://github.com/htmujahid/shadcn-editor/tree/main/src/components/editor/nodes/equation-node.tsx) | [Free](https://github.com/steven-tey/novel/blob/main/packages/headless/src/extensions/mathematics.ts) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/math-equations.html) | [Free](https://quilljs.com/docs/formats) |
+| Word or PDF export | [No](/docs/roadmap) | [Not found](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) | [Not found](https://github.com/htmujahid/shadcn-editor/tree/main/src/components/editor) | [Not found](https://github.com/steven-tey/novel#readme) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/converters/export-word.html) | [Not found](https://quilljs.com/docs/modules) |
+| Show saved content without the editor | [No](/docs/content-state) | [Free](https://lexical.dev/docs/packages/lexical-headless) | [Not found](https://github.com/htmujahid/shadcn-editor/tree/main/src/components/editor) | [Not found](https://github.com/steven-tey/novel#readme) | [Saves HTML](https://ckeditor.com/docs/ckeditor5/latest/getting-started/setup/getting-and-setting-data.html) | [Saves HTML](https://quilljs.com/docs/api) |
+| AI writing | [Connect your own](/docs/ai-diff) | [Not found](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) | [Free](https://github.com/htmujahid/shadcn-editor/tree/main/src/components/editor/extensions/ai.ts) | [Free](https://github.com/steven-tey/novel#readme) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/ai/ckeditor-ai-overview.html) | [Not found](https://quilljs.com/docs/modules) |
+
+## Download size
+
+| Editor | First load | Loaded when needed | Includes controls | Measured |
+| --- | --- | --- | --- | --- |
+| Quill | 62&nbsp;KB | — | Yes | quill 2.0.3 |
+| Lexical | 91&nbsp;KB | — | No | lexical, @lexical/react 0.54.0 |
+| Tiptap | 130&nbsp;KB | — | No | @tiptap/react, starter-kit 3.35.3 |
+| Plate | 165&nbsp;KB | — | No | platejs 53.6.1, @platejs/basic-nodes |
+| CKEditor 5 | 232&nbsp;KB | — | Yes | ckeditor5 49.3.2 |
+| HeroUI Pro | 247&nbsp;KB | — | Yes | @heroui-pro/react 1.0.1, Tiptap 3.35.3 |
+| Novel | 256&nbsp;KB | — | No | novel 1.0.2 |
+| heroui-editor | 353&nbsp;KB | 1041&nbsp;KB | Yes | heroui-editor 0.1.1 |
+| BlockNote | 365&nbsp;KB | 1076&nbsp;KB | Yes | @blocknote/react, mantine 0.58.0 |
+| Shadcn Editor | 592&nbsp;KB | 1696&nbsp;KB | Yes | editor-x, lexical 0.50.0 |
+
+First load is JavaScript plus CSS after minifying and gzip, without React itself. We
+bundled the smallest working setup of each editor with esbuild 0.28.2. An editor without
+controls grows once you add a toolbar and menus.
+
+If your app already uses HeroUI, heroui-editor adds 239 KB and the HeroUI Pro editor adds
+156 KB.
+
+## Editor by editor
+
+### HeroUI Pro
+
+- **Choose it** if you already have a HeroUI Pro license and need text formatting, links
+  and a slash menu. It downloads less and stores Tiptap JSON.
+- **Choose heroui-editor** if you need tables, images, comments or Markdown, or want an MIT
+  license.
+
+### BlockNote
+
+- **Choose it** for a finished Notion-style editor with live collaboration, on React 18 or
+  without HeroUI.
+- **Choose heroui-editor** if your app uses HeroUI and reviewers need to accept or reject
+  suggested changes today.
+
+### Tiptap
+
+- **Choose it** for the widest range of extensions, for Vue, or for a hosted service with
+  support.
+- **Choose heroui-editor** if you want a slash menu, comments and suggested changes in React
+  without a subscription.
+
+### Plate
+
+- **Choose it** if you use shadcn/ui. It covers more features for free than any other editor
+  here, and you own the interface code.
+- **Choose heroui-editor** if you use HeroUI and prefer one component you can render straight
+  away.
+
+### Lexical
+
+- **Choose it** if you want to design every control yourself. heroui-editor is built on it.
+- **Choose heroui-editor** if you want Lexical with the toolbar, menus, tables and comments
+  already built. You can still add your own [Lexical extensions](/docs/extensions).
+
+### Shadcn Editor
+
+- **Choose it** if you use shadcn/ui and want Lexical source code copied into your project.
+- **Choose heroui-editor** if you use HeroUI and want editor fixes through npm updates.
+
+### Novel
+
+- **Choose it** for a small Notion-style writing box in a React 18 app.
+- **Choose heroui-editor** if you need tables, comments or React 19.
+
+### CKEditor 5
+
+- **Choose it** for Word-like documents, page layout, support contracts, or a framework other
+  than React.
+- **Choose heroui-editor** if you want an MIT license with no usage limit or logo.
+
+### Quill
+
+- **Choose it** for simple formatting, a small download, or a page without React.
+- **Choose heroui-editor** if you need documented tables, comments or Markdown.
+
+## Move from Quill
+
+Read the HTML from Quill and import it once in the browser. Then save the document as
+[Lexical JSON](/docs/content-state#save-json).
+
+```ts
+import { importHtml } from 'heroui-editor';
+
+// Quill writes every space as &nbsp;. Turn them back so lines can wrap.
+const html = quill.getSemanticHTML().replaceAll('&nbsp;', ' ');
+
+importHtml(editor, html);
+```
+
+We tried this with Quill 2.0.3:
+
+| Content | Result |
+| --- | --- |
+| Headings, bold, italic, links | Kept |
+| Bulleted, numbered and nested lists | Kept |
+| Quotes, images, code blocks and their language | Kept |
+| Checklists | Become bulleted lists |
+| Centered text | Moves to the start |
+| Videos | Become links |
+
+Use `getSemanticHTML()`, not `quill.root.innerHTML`. The second one turns bulleted lists
+into numbered lists and loses nesting and code blocks. Keep a copy of your Quill data until
+you have checked the result.
+
+## Report a mistake
+
+Did a price or feature change? Tell us through [feedback](/feedback) and we’ll correct
+this page.

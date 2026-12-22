@@ -22,7 +22,7 @@ export async function verifyGlassLight(
   const page = await browser.newPage({
     viewport: { width: 1280, height: 900 },
   });
-  await page.goto(`${BASE}/?design-system=glass&scheme=light`, {
+  await page.goto(`${BASE}/playground?design-system=glass&scheme=light`, {
     waitUntil: 'networkidle',
   });
   await page.locator(FRAME).waitFor();

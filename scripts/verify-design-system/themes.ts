@@ -19,7 +19,7 @@ async function verifyBrutalism(browser: Browser, ctx: Context) {
   const page = await browser.newPage({
     viewport: { width: 1280, height: 900 },
   });
-  await page.goto(`${BASE}/?design-system=brutalism&scheme=light`, {
+  await page.goto(`${BASE}/playground?design-system=brutalism&scheme=light`, {
     waitUntil: 'networkidle',
   });
   await page.locator(FRAME).waitFor();
@@ -78,7 +78,7 @@ async function verifyBrutalism(browser: Browser, ctx: Context) {
     editorTransform === UPPER,
     editorTransform
   );
-  await shot(page, ctx, 'brutalism-light-landing-desktop');
+  await shot(page, ctx, 'brutalism-light-playground-desktop');
   await page.close();
 }
 
@@ -86,7 +86,7 @@ async function verifyMouve(browser: Browser, ctx: Context) {
   const page = await browser.newPage({
     viewport: { width: 1280, height: 900 },
   });
-  await page.goto(`${BASE}/?design-system=mouve&scheme=dark`, {
+  await page.goto(`${BASE}/playground?design-system=mouve&scheme=dark`, {
     waitUntil: 'networkidle',
   });
   await page.locator(FRAME).waitFor();
@@ -123,6 +123,11 @@ async function verifyMouve(browser: Browser, ctx: Context) {
     'border-radius',
     '18px'
   );
+  await shot(page, ctx, 'mouve-dark-playground-desktop');
+  // The playground has no primary button; the home page does.
+  await page.goto(`${BASE}/?design-system=mouve&scheme=dark`, {
+    waitUntil: 'networkidle',
+  });
   const primary = page.locator('.button--primary').first();
   await primary.waitFor();
   const shadow = await primary.evaluate(
@@ -134,7 +139,6 @@ async function verifyMouve(browser: Browser, ctx: Context) {
     shadow !== 'none' && shadow.length > 0,
     shadow
   );
-  await shot(page, ctx, 'mouve-dark-landing-desktop');
   await page.close();
 }
 

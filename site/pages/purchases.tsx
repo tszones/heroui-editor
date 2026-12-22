@@ -4,6 +4,7 @@ import { Link, Redirect } from 'wouter';
 import { LoadingIcon } from '../components/loading-icon.tsx';
 import { ProAccessSection } from '../components/pro-access.tsx';
 import { OrderCard } from '../components/purchase-order-card.tsx';
+import { TabListContainer } from '../components/tab-list-container.tsx';
 import { formatMessage, useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
 import {
@@ -129,7 +130,7 @@ export function PurchasesPage() {
         className="min-w-0 w-full"
         variant="secondary"
       >
-        <Tabs.ListContainer>
+        <TabListContainer>
           <Tabs.List aria-label={copy.title}>
             <Tabs.Tab id="orders" className="text-foreground">
               {copy.ordersTab}
@@ -140,7 +141,7 @@ export function PurchasesPage() {
               <Tabs.Indicator />
             </Tabs.Tab>
           </Tabs.List>
-        </Tabs.ListContainer>
+        </TabListContainer>
         <Tabs.Panel
           id="orders"
           shouldForceMount

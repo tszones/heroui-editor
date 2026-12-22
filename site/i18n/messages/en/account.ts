@@ -13,6 +13,7 @@ export const account = {
     githubNotConfigured: 'GitHub sign-in is not configured.',
     githubUnavailable: 'GitHub sign-in is unavailable.',
     signInFailed: 'Could not sign in. Try again.',
+    tooManyAttempts: 'Too many attempts. Wait a minute, then try again.',
     signUpFailed: 'Could not create the account.',
     sessionExpired: 'Sign in again to view purchases.',
     purchasesLoadFailed: 'Could not load purchases. Try again.',

@@ -57,7 +57,7 @@ async function verifyRouteLoading(browser) {
     await route.continue();
   });
   await page.goto(`${base}/`, { waitUntil: 'domcontentloaded' });
-  await page.locator('.landing-demo').waitFor();
+  await page.locator('.landing-hero').waitFor();
   await page.getByRole('link', { name: 'Sign in', exact: true }).click();
   await assertSpinnerVisible(page.locator('main'), 'route fallback');
   assert(

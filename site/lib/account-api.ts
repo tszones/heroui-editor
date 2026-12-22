@@ -27,6 +27,7 @@ export type AccountErrorCode =
   | 'githubNotConfigured'
   | 'githubUnavailable'
   | 'signInFailed'
+  | 'tooManyAttempts'
   | 'signUpFailed'
   | 'sessionExpired'
   | 'purchasesLoadFailed'
@@ -56,6 +57,7 @@ async function failureCode(
   response: Response,
   fallback: AccountErrorCode
 ): Promise<AccountErrorCode> {
+  if (response.status === 429) return 'tooManyAttempts';
   try {
     const body = (await response.json()) as {
       code?: string;

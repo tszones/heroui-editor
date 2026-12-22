@@ -18,6 +18,7 @@ import { landingCodePlugin } from './site/lib/landing-code-plugin.ts';
 import { rehypeExplicitHeadingIds } from './site/lib/rehype-heading-ids.ts';
 import { searchPlugin } from './site/lib/search-plugin.ts';
 import { themeHtmlPlugin } from './site/lib/theme-html-plugin.ts';
+import { themeStripsPlugin } from './site/lib/theme-strips.ts';
 
 function packageRoot(): string {
   return fileURLToPath(new URL('.', import.meta.url));
@@ -85,6 +86,7 @@ export default defineConfig({
     landingCodePlugin(),
     searchPlugin(),
     themeHtmlPlugin(),
+    themeStripsPlugin(packageRoot()),
     {
       enforce: 'pre',
       ...mdx({

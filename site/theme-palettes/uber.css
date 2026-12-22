@@ -1,4 +1,5 @@
-/*! HeroUI docs theme tokens, Apache-2.0. Captured 2026-12-17; see THIRD_PARTY_NOTICES.md. */
+/*! HeroUI docs theme tokens, Apache-2.0. Captured 2026-12-17; see THIRD_PARTY_NOTICES.md. Contrast
+ * adjusted 2026-12-22: text and button labels reach 4.5:1. */
 :where(html[data-theme="uber-light"]) {
   --background: lab(96.4804% 1.69086 0.0164032);
   --border: lab(88.3372% 1.69078 0.0164151);
@@ -7,10 +8,10 @@
   --field-background: lab(99.9686% 0.845879 0.00814199);
   --field-border: lab(88.3372% 1.69078 0.0164151);
   --field-foreground: lab(8.33199% 1.68557 0.0167966);
-  --field-placeholder: lab(47.8716% 3.37431 0.0333786);
+  --field-placeholder: lab(43.4% 3.37431 0.0333786);
   --foreground: lab(8.33199% 1.68557 0.0167966);
   --link: lab(8.33199% 1.68557 0.0167966);
-  --muted: lab(47.8716% 3.37431 0.0333786);
+  --muted: lab(43.4% 3.37431 0.0333786);
   --overlay: lab(99.9812% 0.507563 0.0048995);
   --overlay-foreground: lab(8.33199% 1.68557 0.0167966);
   --scrollbar: lab(84.9732% 1.69072 0.0164151);

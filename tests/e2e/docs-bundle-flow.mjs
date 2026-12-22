@@ -27,9 +27,7 @@ async function measureRequests(origin, path) {
   });
   await page.goto(`${origin}${path}`);
   await page
-    .locator(
-      path === '/' ? '.landing-demo [contenteditable]' : '.docs-prose h2[id]'
-    )
+    .locator(path === '/' ? 'h1' : '.docs-prose h2[id]')
     .first()
     .waitFor();
   await page.waitForLoadState('networkidle');

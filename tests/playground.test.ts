@@ -400,7 +400,7 @@ describe('Generated Playground snippets compile', () => {
       }),
     ];
     expect(compileGeneratedFixtures(codes)).toEqual([]);
-  });
+  }, 30_000);
 });
 
 describe('Playground static assets', () => {

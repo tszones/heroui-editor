@@ -3,11 +3,12 @@ import { check, shot } from '../verify-design-system/helpers.ts';
 import {
   base,
   type Ctx,
-  fillToken,
+  closePanel,
+  fillTokens,
   LIGHT_ACCENT,
   newTrackedContext,
   noOverflow,
-  revealDisclosure,
+  openPanel,
   tokenValue,
   waitToken,
 } from './support.ts';
@@ -18,8 +19,8 @@ async function verifyChineseDesktop(browser: Browser, ctx: Ctx) {
     await desktop.page.goto(`${base}/zh-CN/themes?scheme=light`, {
       waitUntil: 'networkidle',
     });
-    await desktop.page.locator('h1', { hasText: '设计系统' }).waitFor();
-    await revealDisclosure(desktop.page, 'tokens');
+    await desktop.page.locator('h1', { hasText: '主题' }).waitFor();
+    await openPanel(desktop.page, 1);
     check(
       ctx,
       'Chinese themes route renders localized UI',
@@ -28,6 +29,19 @@ async function verifyChineseDesktop(browser: Browser, ctx: Ctx) {
           1 &&
         (await desktop.page.evaluate(() => document.documentElement.lang)) ===
           'zh-CN'
+    );
+    await closePanel(desktop.page);
+    const english = await desktop.page
+      .locator('main button[aria-label^="Scroll tabs"]')
+      .count();
+    const translated = await desktop.page
+      .locator('main button[aria-label$="滚动标签"]')
+      .count();
+    check(
+      ctx,
+      'tab scroll buttons are named in Chinese',
+      english === 0 && translated === 2,
+      `${english} English, ${translated} Chinese`
     );
     const footerHref = await desktop.page
       .locator('footer.site-footer nav a', { hasText: '主题' })
@@ -38,9 +52,9 @@ async function verifyChineseDesktop(browser: Browser, ctx: Ctx) {
       footerHref === '/zh-CN/themes',
       footerHref ?? ''
     );
-    await fillToken(desktop.page, '强调色', LIGHT_ACCENT);
+    await fillTokens(desktop.page, [['--accent', LIGHT_ACCENT]]);
     await waitToken(desktop.page, '--accent', LIGHT_ACCENT);
-    check(ctx, 'Chinese labels edit tokens live', true);
+    check(ctx, 'variables edit live on the Chinese page', true);
     await noOverflow(desktop.page, 'zh-CN themes desktop', ctx);
     await shot(desktop.page, ctx, 'themes-zh-desktop');
     check(
@@ -59,21 +73,14 @@ async function verifyMobileLocale(
   ctx: Ctx,
   locale: string,
   path: string,
-  title: string,
-  accentLabel: string
+  title: string
 ) {
   const mobile = await newTrackedContext(browser, { width: 390, height: 900 });
   try {
     await mobile.page.goto(`${base}${path}`, { waitUntil: 'networkidle' });
     await mobile.page.locator('h1', { hasText: title }).waitFor();
     await noOverflow(mobile.page, `${locale} themes mobile`, ctx);
-    await mobile.page
-      .getByRole('button', {
-        name: locale === 'zh-CN' ? '主题设置' : 'Theme settings',
-        exact: true,
-      })
-      .click();
-    await fillToken(mobile.page, accentLabel, 'oklch(0.6 0.17 260)');
+    await fillTokens(mobile.page, [['--accent', 'oklch(0.6 0.17 260)']]);
     await waitToken(mobile.page, '--accent', 'oklch(0.6 0.17 260)');
     check(
       ctx,
@@ -100,15 +107,13 @@ export async function verifyLocalizationAndMobile(browser: Browser, ctx: Ctx) {
     ctx,
     'en',
     '/themes?scheme=light',
-    'Design System',
-    'Accent'
+    'Themes'
   );
   await verifyMobileLocale(
     browser,
     ctx,
     'zh-CN',
     '/zh-CN/themes?scheme=light',
-    '设计系统',
-    '强调色'
+    '主题'
   );
 }

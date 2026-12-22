@@ -18,6 +18,7 @@ export {
   formatOklch,
   hueFromSliderValue,
   hueSliderColor,
+  hueTrack,
   parseOklch,
   RADIUS_CHOICES,
   radiusEdit,

@@ -9,6 +9,7 @@
 @import "./theme-palettes/airbnb.css";
 @import "./theme-palettes/discord.css";
 @import "./theme-palettes/rabbit.css";
+@import "./theme-palettes/pro-contrast.css";
 /* Eleven official palette choices; legacy selections remain in persisted state. */
 @layer components {
   .theme-preset-grid {

@@ -17,6 +17,10 @@
 @import "@fontsource/geist-mono/400-italic.css";
 @import "@fontsource/geist-mono/500.css";
 @import "@fontsource/geist-mono/500-italic.css";
+/* Brutalism names these two families; without the files it fell back to system
+ * fonts. Browsers only download them while a rendered element uses them. */
+@import "@fontsource/anton/latin-400.css";
+@import "@fontsource/share-tech-mono/latin-400.css";
 @import "./docs-theme.css";
 @import "./docs.css";
 @import "./docs-controls.css";
@@ -36,8 +40,15 @@
 @import "./header-menus.css";
 @import "./components/docs/loading.css";
 @import "./docs/blocks-tables.css";
-@import "./pages/landing-demo.css";
 @import "./pages/landing.css";
+@import "./pages/landing-hero.css";
+@import "./pages/landing-poster.css";
+@import "./pages/landing-poster-document.css";
+@import "./pages/landing-scenes.css";
+@import "./pages/landing-review.css";
+@import "./pages/landing-source.css";
+@import "./pages/landing-pro.css";
+@import "./pages/landing-closing.css";
 @import "./pages/playground.css";
 @import "./pages/playground-content.css";
 /* Pill scrollbars only use theme variables, so they do not follow the slot. */

@@ -17,6 +17,13 @@ export const docCatalog = [
     description: 'A block editor built with Lexical, React Aria, and HeroUI.',
   },
   {
+    slug: 'compare',
+    group: 'Getting started',
+    title: 'Compare editors',
+    description:
+      'How heroui-editor compares with nine other editors on features, price and size, and when to pick another one.',
+  },
+  {
     slug: 'installation',
     group: 'Getting started',
     title: 'Installation',

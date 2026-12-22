@@ -3,14 +3,16 @@ import { check, shot } from '../verify-design-system/helpers.ts';
 import {
   base,
   type Ctx,
-  choosePreview,
+  chooseMode,
+  closePanel,
   DARK_ACCENT,
   DARK_BACKGROUND,
+  dockAction,
   LIGHT_ACCENT,
   LIGHT_RADIUS,
-  revealDisclosure,
+  openPanel,
   tokenValue,
-  waitResolved,
+  variable,
   waitToken,
 } from './support.ts';
 
@@ -29,19 +31,18 @@ async function verifySharedContext(
     if (message.type() === 'error') errors.push(message.text());
   });
   await page.goto(shareUrl, { waitUntil: 'networkidle' });
-  await page.locator('h1', { hasText: 'Design System' }).waitFor();
+  await page.locator('h1', { hasText: 'Themes' }).waitFor();
   await waitToken(page, '--accent', LIGHT_ACCENT);
-  await revealDisclosure(page, 'tokens');
+  await openPanel(page, 1);
   check(
     ctx,
     'fresh tab restores custom tokens from share link',
     (await tokenValue(page, '--accent')) === LIGHT_ACCENT &&
       (await tokenValue(page, '--radius')) === LIGHT_RADIUS &&
-      (await page.getByLabel('Accent', { exact: true }).inputValue()) ===
-        LIGHT_ACCENT
+      (await variable(page, '--accent').inputValue()) === LIGHT_ACCENT
   );
-  await choosePreview(page, 'Dark');
-  await waitResolved(page, 'dark');
+  await closePanel(page);
+  await chooseMode(page, 'dark');
   check(
     ctx,
     'share link restores dark token set too',
@@ -60,14 +61,16 @@ async function verifySharedContext(
 
 export async function verifyShareLink(browser: Browser, page: Page, ctx: Ctx) {
   await page.goto(`${base}/themes?scheme=light`, { waitUntil: 'networkidle' });
-  await page.locator('h1', { hasText: 'Design System' }).waitFor();
+  await page.locator('h1', { hasText: 'Themes' }).waitFor();
   await page.getByRole('button', { name: 'Copy link', exact: true }).click();
-  await page.getByText('Link copied', { exact: true }).waitFor();
+  await page.getByRole('status').getByText('Link copied').waitFor();
   const shareUrl = await page.evaluate(() => navigator.clipboard.readText());
   check(
     ctx,
-    'share link contains URL-safe custom theme parameter',
+    'share link carries the preset, the mode and URL-safe edits',
     shareUrl.startsWith(`${base}/themes?`) &&
+      shareUrl.includes('design-system=default') &&
+      shareUrl.includes('scheme=light') &&
       /^[A-Za-z0-9_-]+$/.test(
         new URL(shareUrl).searchParams.get('custom') ?? ''
       ),
@@ -77,13 +80,12 @@ export async function verifyShareLink(browser: Browser, page: Page, ctx: Ctx) {
 }
 
 export async function verifyReset(page: Page, ctx: Ctx) {
-  await choosePreview(page, 'Light');
-  await waitResolved(page, 'light');
-  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await chooseMode(page, 'light');
+  await dockAction(page, 'reset');
   await page.waitForFunction(
     () => !document.documentElement.dataset.customTheme
   );
-  await revealDisclosure(page, 'tokens');
+  await openPanel(page, 1);
   const afterResetAccent = await tokenValue(page, '--accent');
   check(
     ctx,
@@ -104,11 +106,24 @@ export async function verifyReset(page: Page, ctx: Ctx) {
   );
   check(
     ctx,
-    'reset clears localStorage and input values',
+    'reset clears localStorage and every edited mark',
     (await page.evaluate(() =>
       localStorage.getItem('heroui-editor-custom-theme')
-    )) === null &&
-      (await page.getByLabel('Accent', { exact: true }).inputValue()) === ''
+    )) === null && (await page.locator('.variable-value button').count()) === 44
   );
+  await closePanel(page);
+  await dockAction(page, 'undo');
+  await waitToken(page, '--accent', LIGHT_ACCENT);
+  check(ctx, 'undo brings the edits back after a reset', true);
+  await dockAction(page, 'redo');
+  await page.waitForFunction(
+    () => !document.documentElement.dataset.customTheme
+  );
+  await dockAction(page, 'random');
+  await page.waitForFunction(
+    () => document.documentElement.dataset.customTheme
+  );
+  check(ctx, 'random fills a whole theme', true);
+  await dockAction(page, 'reset');
   await shot(page, ctx, 'themes-reset-default');
 }

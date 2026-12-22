@@ -1,6 +1,7 @@
 import type { Plugin } from 'vite';
 import { locales } from '../i18n/config.ts';
 import { messages } from '../i18n/messages/index.ts';
+import { legalMessages } from '../i18n/messages/legal.ts';
 
 type Value = string | readonly Value[] | { [key: string]: Value };
 
@@ -65,6 +66,7 @@ export function assertMessageParity(): void {
   for (const locale of locales) {
     if (locale === 'en') continue;
     compare('messages', messages.en, messages[locale], errors);
+    compare('legal', legalMessages.en, legalMessages[locale], errors);
   }
   if (errors.length > 0)
     throw new Error(

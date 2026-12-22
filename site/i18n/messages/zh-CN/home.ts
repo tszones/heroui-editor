@@ -5,100 +5,82 @@ export const home = {
       '基于 HeroUI v3 和 Lexical 的 React 块编辑器。阅读快速开始、试用实时示例，并在项目中修改工具栏源码。',
   },
   hero: {
-    titleLine1: '自在书写，',
-    titleLine2: '融入 HeroUI。',
-    body: '基于 Lexical 的 React 块编辑器。用熟悉的快捷键书写，组织文档，再把控件改成你的样子。',
+    titleLine1: '自在书写',
+    titleLine2: '融入 HeroUI',
+    body: '开源的 React 块编辑器，跟随你的 HeroUI 主题。',
     primaryCta: '阅读快速开始',
-    secondaryCta: '浏览示例',
-    installNote: '已发布到 npm：heroui-editor。',
-    demoLoading: '正在加载编辑器演示',
+    editorLabel: '可编辑的标题',
   },
-  foundations: {
-    title: '建立在熟悉的基础之上。',
+  stage: {
+    pause: '暂停动画',
+    play: '播放动画',
+    copyInstall: '复制安装命令',
   },
-  features: {
-    title: '块、快捷键，以及可以自己改的源码。',
-    body: '组织文档、用键盘保持思路连贯，再把内容带入自己的应用。',
-    preview: {
-      task: '任务',
-      owner: '负责人',
-      mobileLayout: '移动端布局',
-      leo: 'Leo',
-      checkShortcuts: '检查快捷键',
-      checkmark: '✓',
+  poster: {
+    label: '同一份文档，五套 HeroUI 主题',
+    useTheme: '使用 {theme} 主题',
+    title: '春季版本已经准备好，可以发布了',
+    lead: [
+      'Mina 写完了更新日志，Leo 正在真机上测试',
+      '移动端布局',
+      '，周五会交付',
+      '最终文案',
+      '，然后开始录制演示。',
+    ],
+    columns: ['任务', '负责人', '状态', '截止', '备注'],
+    rows: [
+      ['更新日志', 'Mina', '已完成', '周一', '文档里已有链接'],
+      ['移动端布局', 'Leo', '进行中', '周三', '再看一眼表格'],
+      ['最终文案', 'Mina', '审阅中', '周五', '还剩两处修改'],
+    ],
+    checks: ['检查快捷键', '录制演示', '补一张截图'],
+    quote: '先发布小的改动，再写下改了什么。',
+  },
+  writing: {
+    titleBefore: '输入',
+    titleAfter: '接着往下写',
+    reset: '重新开始',
+    slash: {
+      label: '斜杠菜单',
+      heading: '发布周',
+      line: '每件事由谁负责，列在下面。',
+      table: [
+        ['任务', '负责人', '状态'],
+        ['更新日志', 'Mina', '已完成'],
+        ['移动端布局', 'Leo', '进行中'],
+      ],
     },
-    items: [
-      {
-        key: 'blocks',
-        title: '由块组成的文档',
-        body: '标题、列表、清单、引用、代码和分隔线。不止是纯文本的归宿。',
-      },
-      {
-        key: 'keyboard',
-        title: '双手不离键盘',
-        body: 'Markdown 快捷输入、斜杠命令和熟悉的格式快捷键，让思路不停顿。',
-      },
-      {
-        key: 'controls',
-        title: '控件出现在需要的地方',
-        body: '格式工具栏、选区工具栏和块边栏。按需选用合适的部分。',
-      },
-      {
-        key: 'theme',
-        title: '主题贯穿始终',
-        body: '从第一段到最后一级菜单，都使用 HeroUI 组件和 token，自带浅色与深色。',
-      },
-      {
-        key: 'portable',
-        title: '内容始终可迁移',
-        body: '保存 Lexical JSON，或通过 Markdown 和 HTML 导入导出文档。',
-      },
-      {
-        key: 'extend',
-        title: '为你的想法留空间',
-        body: '从 Editor 组件开始，再用 Lexical 扩展组合自己的控件。',
-      },
-    ],
+    edits: {
+      label: '改稿建议',
+      // [before→after] marks one suggested change.
+      lines: [
+        '这份[草稿→终稿]已经可以[送审并→]发布。',
+        '发布时间定在[周五→周一]。',
+      ],
+    },
+    diagram: {
+      label: 'Mermaid 图表',
+      nodes: ['起草', '审阅', '发布'],
+      typed: '法务',
+    },
   },
-  quickStart: {
-    title: '先装上，再改成你的。',
-    body: 'heroui-editor 已在 npm。先试写文档，再安装包，并在项目里改工具栏。',
-    guideLink: '阅读快速开始',
-    steps: [
-      {
-        title: '1. 试写一份文档',
-        body: '打开模板或实时示例，在浏览器中试用格式、Markdown、表格与导出。',
-      },
-      {
-        title: '2. 安装包',
-        body: '用 bun、npm、pnpm 或 yarn 安装 heroui-editor。样式和第一个 Editor 见安装说明。',
-      },
-      {
-        title: '3. 改工具栏',
-        body: '在源码注册表里看布局和工具栏文件。升级包不会覆盖你仓库里的这些文件。',
-      },
-    ],
+  source: {
+    titleLine1: '工具栏',
+    titleLine2: '就在你的仓库里',
+    linkLabel: '查看源码文件',
+    fileName: 'format-toolbar.tsx',
+    sample: '每一行都是一个按钮。',
+    toggle: '切换{name}',
+    moveUp: '上移{name}',
+    moveDown: '下移{name}',
   },
-  integration: {
-    title: '工具栏就在你的仓库里。',
-    body: '在 `format-toolbar.tsx` 里修改按钮。核心包负责选区、撤销和文档存储格式，升级包时你的文件保持原样。',
-    linkLabel: '查看这两个源码文件',
-    fileName: 'note.tsx',
-    note: 'React 19、Tailwind CSS v4 和开源的 HeroUI v3 组件。',
-  },
-  pricingBoundary: {
-    title: '开源核心，可选 Blocks Pro。',
-    body: '核心编辑器采用 MIT 许可，可免费使用。Blocks Pro 每位开发者一次性 $29，包含完整工作流源码、集成指南和测试。',
-    coreName: '编辑器核心',
-    free: '免费',
-    coreBody:
-      '在 MIT 许可下，可在商业应用中使用编辑器、转换功能和可编辑工具栏。从 npm 安装 heroui-editor。',
-    proName: 'Blocks Pro',
-    proPrice: '$29',
-    proPriceNote: '每位开发者一次性买断',
-    proBody:
-      '包含两套工作流的源码、集成指南和测试，以及 12 个月更新。购买后通过 heroui-editor-pro CLI 安装和更新。',
-    linkLabel: '查看定价与开放情况',
+  pro: {
+    title: 'Blocks Pro',
+    titleAfter: '做好的编辑器，直接给你源码',
+    priceNote: '每位开发者一次性买断',
+    preview: '试用预览',
+    details: '包含哪些内容',
+    flip: '翻转卡片',
   },
   faq: {
     title: '选用前，你可能想知道',
@@ -120,9 +102,10 @@ export const home = {
           'React 19、Tailwind CSS v4 和 HeroUI v3（`@heroui/react` 与 `@heroui/styles`）。编辑器使用 Lexical 0.54。严格的 TypeScript 项目可能需要在 lib 列表中加入 ES2023.Intl 和 ESNext.Disposable，详见[安装说明](/docs/installation)。',
       },
       {
-        question: '它与 Tiptap、BlockNote 或 Lexical 有什么区别？',
+        question:
+          '它与 Tiptap、BlockNote 或 HeroUI Pro 自带的编辑器有什么区别？',
         answer:
-          '它直接构建在 Lexical 之上，使用 HeroUI v3 控件和 React Aria 交互。这里的 Lexical 是文档引擎，不是另一层产品封装；Tiptap 和 BlockNote 各自引入了自己的扩展层和 UI 层。如果你的应用已经在用 Lexical 和 HeroUI，可以保留两者，只维护自己仓库里的工具栏源码。当前可用能力见[路线图](/docs/roadmap)。',
+          '它直接构建在 Lexical 之上，使用 HeroUI v3 控件和 React Aria 交互。这里的 Lexical 是文档引擎，不是另一层产品封装；Tiptap 和 BlockNote 各自引入了自己的扩展层和 UI 层。HeroUI Pro 自带 [Rich Text Editor](https://heroui.pro/docs/react/components/rich-text-editor)，它是基于 Tiptap 的可组合组件，保存 Tiptap JSON，需要 HeroUI Pro 许可。HeroUI Editor 采用 MIT 许可，保存 Lexical JSON，使用开源的 HeroUI 组件，工具栏源码放在你自己的仓库里。功能、价格、体积和什么时候该选别家，见[编辑器对比](/docs/compare)。',
       },
       {
         question: '可以商用吗？Blocks Pro 多了什么？',
@@ -136,33 +119,10 @@ export const home = {
       },
     ],
   },
-  agent: {
-    title: '在配合编码助手工作？',
-    body: '分享文档索引、安装 agent 技能，或用 CLI 离线打印指南和示例。',
-    aiToolsGuide: 'AI 工具指南',
-    agentSkill: 'Agent 技能',
-  },
   closing: {
-    title: '给下一个想法留出空间。',
-    body: '先在真实文档里试写，再了解如何融入你的 React 应用。',
-    primaryCta: '阅读快速开始',
-    secondaryCta: '浏览示例',
-  },
-  demo: {
-    title: '这份文档，交给你来改',
-    reset: '重置文档',
-    editorLabel: '交互式编辑器演示',
-    legend: '演示预设',
-    presets: {
-      checklist: '发布清单',
-      code: '代码与图表',
-    },
-    hints: {
-      checklist: '编辑表格单元格、勾选复选框，或输入 @Mina 和 /date。',
-      code: '修改高亮代码、更改 Mermaid 围栏语言，或输入 / 插入更多块。',
-    },
-    placeholder: '写点什么。输入 / 插入块。',
-    playground: '打开完整演练场',
-    templates: '模板',
+    title: '从一条命令开始',
+    quickStart: '快速开始',
+    playground: 'Playground',
+    agentSkill: 'Agent 技能',
   },
 };

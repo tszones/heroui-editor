@@ -136,15 +136,6 @@ test('document example loading shows no visible preparing copy', () => {
   expect(visible(html)).not.toContain('Preparing document output');
 });
 
-test('landing placeholder reserves space with a centered spinner', async () => {
-  const css = await Bun.file(
-    new URL('../site/pages/landing-demo.css', import.meta.url)
-  ).text();
-  expect(css).toContain('align-items: center');
-  expect(css).toContain('justify-content: center');
-  expect(css).not.toContain('display: block');
-});
-
 test('login form pending keeps its label, disables and shows a spinner', () => {
   const html = renderLocale(
     'en',

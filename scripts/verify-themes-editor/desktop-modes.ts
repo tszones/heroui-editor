@@ -1,23 +1,25 @@
 import type { Page } from 'playwright';
 import { check, shot } from '../verify-design-system/helpers.ts';
 import {
+  base,
   type Ctx,
-  choosePreview,
+  chooseMode,
   computed,
   DARK_ACCENT,
   DARK_BACKGROUND,
-  fillToken,
+  fillTokens,
   LIGHT_ACCENT,
   LIGHT_BACKGROUND,
+  openPanel,
   resolvedColor,
   tokenValue,
+  variable,
   waitResolved,
   waitToken,
 } from './support.ts';
 
 export async function verifyDarkMode(page: Page, ctx: Ctx) {
-  await choosePreview(page, 'Dark');
-  await waitResolved(page, 'dark');
+  await chooseMode(page, 'dark');
   await page.waitForFunction(
     () => document.documentElement.dataset.themeMode === 'dark'
   );
@@ -27,13 +29,16 @@ export async function verifyDarkMode(page: Page, ctx: Ctx) {
     (await tokenValue(page, '--accent')) !== LIGHT_ACCENT,
     await tokenValue(page, '--accent')
   );
+  await openPanel(page, 1);
   check(
     ctx,
-    'dark editing set auto-follows resolved mode',
-    (await page.getByLabel('Accent', { exact: true }).inputValue()) === ''
+    'the panel lists the values of the mode on screen',
+    (await variable(page, '--accent').inputValue()) !== LIGHT_ACCENT
   );
-  await fillToken(page, 'Accent', DARK_ACCENT);
-  await fillToken(page, 'Background', DARK_BACKGROUND);
+  await fillTokens(page, [
+    ['--accent', DARK_ACCENT],
+    ['--background', DARK_BACKGROUND],
+  ]);
   await waitToken(page, '--accent', DARK_ACCENT);
   check(
     ctx,
@@ -56,23 +61,7 @@ export async function verifyDarkMode(page: Page, ctx: Ctx) {
 }
 
 export async function verifyModeSeparation(page: Page, ctx: Ctx) {
-  await page
-    .getByRole('group', { name: 'Edit tokens' })
-    .getByRole('button', { name: 'Light', exact: true })
-    .click();
-  check(
-    ctx,
-    'light token set still has its own accent',
-    (await page.getByLabel('Accent', { exact: true }).inputValue()) ===
-      LIGHT_ACCENT
-  );
-  check(
-    ctx,
-    'light override is not active while dark is previewed',
-    (await tokenValue(page, '--accent')) === DARK_ACCENT
-  );
-  await choosePreview(page, 'Light');
-  await waitResolved(page, 'light');
+  await chooseMode(page, 'light');
   await waitToken(page, '--accent', LIGHT_ACCENT);
   check(
     ctx,
@@ -84,7 +73,14 @@ export async function verifyModeSeparation(page: Page, ctx: Ctx) {
 
 export async function verifySystemMode(page: Page, ctx: Ctx) {
   await page.emulateMedia({ colorScheme: 'dark' });
-  await choosePreview(page, 'System');
+  // The page switch is light or dark; following the system is in the header.
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'heroui-editor-theme',
+      JSON.stringify({ preset: 'default', mode: 'system' })
+    )
+  );
+  await page.goto(`${base}/themes`, { waitUntil: 'networkidle' });
   await waitResolved(page, 'dark');
   check(
     ctx,

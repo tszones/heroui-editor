@@ -3,10 +3,9 @@ import { check, shot } from '../verify-design-system/helpers.ts';
 import {
   base,
   type Ctx,
-  fillToken,
+  fillTokens,
   newTrackedContext,
   noOverflow,
-  revealDisclosure,
   tokenValue,
   waitToken,
 } from './support.ts';
@@ -22,17 +21,16 @@ async function verifyTheme(
     await page.goto(`${base}/themes?design-system=${theme}&scheme=${scheme}`, {
       waitUntil: 'networkidle',
     });
-    await page.locator('h1').waitFor();
-    await revealDisclosure(page, 'tokens');
+    await page.locator('.stage-name').waitFor();
     check(
       ctx,
       `themes page renders with ${theme} ${scheme}`,
-      (await page.locator('.themes-group').count()) === 6 &&
+      (await page.locator('.ribbon-strip').count()) === 14 &&
         (await page.evaluate(
           () => document.documentElement.dataset.themePreset
         )) === theme
     );
-    await fillToken(page, 'Accent', 'oklch(0.6 0.18 200)');
+    await fillTokens(page, [['--accent', 'oklch(0.6 0.18 200)']]);
     await waitToken(page, '--accent', 'oklch(0.6 0.18 200)');
     check(
       ctx,
@@ -56,4 +54,5 @@ export async function verifyThemeCompatibility(browser: Browser, ctx: Ctx) {
   await verifyTheme(browser, ctx, 'default', 'light');
   await verifyTheme(browser, ctx, 'glass', 'light');
   await verifyTheme(browser, ctx, 'brutalism', 'dark');
+  await verifyTheme(browser, ctx, 'mouve', 'light');
 }

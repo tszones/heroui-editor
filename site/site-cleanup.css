@@ -46,10 +46,6 @@
     outline-offset: 2px;
   }
 
-  .landing-steps {
-    box-shadow: none;
-  }
-
   /* Keep one frame around live previews instead of stacking an outer border and
  * an inset outline; code blocks stay flat inside the frame as well. */
   .docs-example-stage {

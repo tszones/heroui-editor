@@ -12,6 +12,7 @@ export const account = {
     githubNotConfigured: 'GitHub 登录尚未配置。',
     githubUnavailable: 'GitHub 登录暂不可用。',
     signInFailed: '无法登录，请重试。',
+    tooManyAttempts: '尝试次数过多，请等一分钟再试。',
     signUpFailed: '无法创建账号。',
     sessionExpired: '请重新登录以查看购买记录。',
     purchasesLoadFailed: '无法加载购买记录，请重试。',

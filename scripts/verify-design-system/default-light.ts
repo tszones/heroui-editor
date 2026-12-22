@@ -19,7 +19,9 @@ export async function verifyDefaultLight(
   const page = await browser.newPage({
     viewport: { width: 1280, height: 900 },
   });
-  await page.goto(`${BASE}/?scheme=light`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/playground?scheme=light`, {
+    waitUntil: 'networkidle',
+  });
   await page.locator(FRAME).waitFor();
   const html = page.locator('html');
   check(
@@ -47,7 +49,7 @@ export async function verifyDefaultLight(
     'border-radius',
     '12px'
   );
-  await shot(page, ctx, 'default-light-landing-desktop');
+  await shot(page, ctx, 'default-light-playground-desktop');
   await page.addStyleTag({ content: fixture });
   await page.waitForTimeout(100);
   await verifyDefaultExport(ctx, page);
@@ -64,6 +66,6 @@ export async function verifyDefaultLight(
     spacing > 0.5,
     await css(page, '.button', 'letter-spacing')
   );
-  await shot(page, ctx, 'default-export-light-landing-desktop');
+  await shot(page, ctx, 'default-export-light-playground-desktop');
   await page.close();
 }

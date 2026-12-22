@@ -64,7 +64,7 @@ export async function verifyGlassExport(
     ctx,
     page,
     'glass button radius',
-    '.landing-hero .button',
+    'main .button',
     'border-radius',
     '48px'
   );
@@ -116,7 +116,7 @@ export async function verifyGlassMenu(
     'background-color',
     '--overlay'
   );
-  await shot(page, ctx, 'glass-light-landing-slash-menu-desktop', false);
+  await shot(page, ctx, 'glass-light-playground-slash-menu-desktop', false);
   await page.keyboard.press('Escape');
   await page.locator(MENU).waitFor({ state: 'hidden' });
   await editor.locator('p').first().click();
@@ -151,5 +151,10 @@ export async function verifyGlassMenu(
     'background-color',
     '--overlay'
   );
-  await shot(page, ctx, 'glass-light-landing-floating-toolbar-desktop', false);
+  await shot(
+    page,
+    ctx,
+    'glass-light-playground-floating-toolbar-desktop',
+    false
+  );
 }

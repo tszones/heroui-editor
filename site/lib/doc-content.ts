@@ -4,6 +4,7 @@ import AiTools from '../docs/ai-tools.mdx';
 import Blocks from '../docs/blocks.mdx';
 import Commands from '../docs/commands.mdx';
 import Comments from '../docs/comments.mdx';
+import Compare from '../docs/compare.mdx';
 import ContentState from '../docs/content-state.mdx';
 import Editor from '../docs/editor.mdx';
 import Extensions from '../docs/extensions.mdx';
@@ -25,6 +26,7 @@ import ZhAiTools from '../docs/zh-CN/ai-tools.mdx';
 import ZhBlocks from '../docs/zh-CN/blocks.mdx';
 import ZhCommands from '../docs/zh-CN/commands.mdx';
 import ZhComments from '../docs/zh-CN/comments.mdx';
+import ZhCompare from '../docs/zh-CN/compare.mdx';
 import ZhContentState from '../docs/zh-CN/content-state.mdx';
 import ZhEditor from '../docs/zh-CN/editor.mdx';
 import ZhExtensions from '../docs/zh-CN/extensions.mdx';
@@ -46,6 +48,7 @@ import type { DocSlug } from './doc-icons.ts';
 
 const enContent: Record<DocSlug, MDXContent> = {
   introduction: Introduction,
+  compare: Compare,
   installation: Installation,
   'quick-start': QuickStart,
   'source-registry': SourceRegistry,
@@ -70,6 +73,7 @@ const enContent: Record<DocSlug, MDXContent> = {
 
 const zhContent: Record<DocSlug, MDXContent> = {
   introduction: ZhIntroduction,
+  compare: ZhCompare,
   installation: ZhInstallation,
   'quick-start': ZhQuickStart,
   'source-registry': ZhSourceRegistry,

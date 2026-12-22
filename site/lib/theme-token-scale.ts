@@ -1,6 +1,8 @@
 /**
  * Accent, type, and radius edits. Raw OKLCH stays in this allowlisted module.
  */
+
+import { labelled } from './theme-label.ts';
 import type { ThemeTokenMap, ThemeTokenMode } from './theme-token-defs.ts';
 import { defaultTokenValue } from './theme-token-values.ts';
 
@@ -107,37 +109,30 @@ export function fontEdit(stack: string): ThemeTokenMap {
   };
 }
 
-function inkFor(lightness: number): string {
-  return lightness > 0.68
-    ? formatOklch(0.2, 0.012, 285)
-    : formatOklch(0.99, 0, 0);
-}
-
 function accentTokens(
   mode: ThemeTokenMode,
   hue: number,
   lightness: number,
   chroma: number
 ): ThemeTokenMap {
-  const l = clamp(lightness, 0.4, 0.85);
   const c = clamp(chroma, 0.06, 0.2);
-  const dangerL = mode === 'dark' ? 0.62 : 0.55;
-  const successL = mode === 'dark' ? 0.7 : 0.52;
-  const warningL = mode === 'dark' ? 0.82 : 0.78;
+  const { l, ink, hover } = labelled(clamp(lightness, 0.4, 0.85), c, hue);
+  const danger = labelled(mode === 'dark' ? 0.62 : 0.55, 0.16, 25);
+  const success = labelled(mode === 'dark' ? 0.7 : 0.52, 0.13, 152);
+  const warning = labelled(mode === 'dark' ? 0.82 : 0.78, 0.12, 85);
   return {
     '--accent': formatOklch(l, c, hue),
-    '--accent-foreground': inkFor(l),
-    '--accent-hover':
-      'color-mix(in oklab, var(--accent) 90%, var(--accent-foreground) 10%)',
+    '--accent-foreground': formatOklch(ink, 0, 0),
+    '--accent-hover': `color-mix(in oklab, var(--accent) 90%, ${formatOklch(hover, 0, 0)})`,
     '--accent-soft': 'color-mix(in oklab, var(--accent) 15%, transparent)',
     '--focus': 'var(--accent)',
     '--link': 'var(--foreground)',
-    '--danger': formatOklch(dangerL, 0.16, 25),
-    '--danger-foreground': inkFor(dangerL),
-    '--success': formatOklch(successL, 0.13, 152),
-    '--success-foreground': inkFor(successL),
-    '--warning': formatOklch(warningL, 0.12, 85),
-    '--warning-foreground': inkFor(warningL),
+    '--danger': formatOklch(danger.l, 0.16, 25),
+    '--danger-foreground': formatOklch(danger.ink, 0, 0),
+    '--success': formatOklch(success.l, 0.13, 152),
+    '--success-foreground': formatOklch(success.ink, 0, 0),
+    '--warning': formatOklch(warning.l, 0.12, 85),
+    '--warning-foreground': formatOklch(warning.ink, 0, 0),
   };
 }
 
@@ -179,4 +174,12 @@ export function hueFromSliderValue(value: unknown, fallback: number): number {
     return Number.isFinite(hue) ? hue : fallback;
   }
   return fallback;
+}
+
+/** The hue wheel laid flat, in the same colour space the accent is stored in. */
+export function hueTrack(): string {
+  const stops = Array.from({ length: 13 }, (_, index) =>
+    formatOklch(0.7, 0.16, Math.min(index * 30, 359.9))
+  );
+  return `linear-gradient(to right, ${stops.join(', ')})`;
 }

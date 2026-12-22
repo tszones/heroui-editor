@@ -1,11 +1,6 @@
 import type { Browser } from 'playwright';
 import { check, shot } from '../verify-design-system/helpers.ts';
-import {
-  base,
-  type Ctx,
-  newTrackedContext,
-  revealDisclosure,
-} from './support.ts';
+import { base, type Ctx, newTrackedContext } from './support.ts';
 
 async function verifyEntryLocale(
   browser: Browser,
@@ -40,12 +35,10 @@ async function verifyEntryLocale(
       expectedHref
     );
     await page.locator('h1', { hasText: heading }).waitFor();
-    await revealDisclosure(page, 'tokens');
     check(
       ctx,
       `${locale} Edit theme opens /themes without 404`,
-      (await page.locator('.themes-group').count()) === 6 &&
-        (await page.locator('.themes-input').count()) >= 40
+      (await page.locator('.ribbon-strip').count()) === 14
     );
     await shot(page, ctx, `themes-entry-${locale}-navigated`, false);
     check(
@@ -67,7 +60,7 @@ export async function verifyThemeEntry(browser: Browser, ctx: Ctx) {
     '/docs/introduction',
     '/themes',
     'Edit theme',
-    'Design System'
+    'Themes'
   );
   await verifyEntryLocale(
     browser,
@@ -76,6 +69,6 @@ export async function verifyThemeEntry(browser: Browser, ctx: Ctx) {
     '/zh-CN/docs/introduction',
     '/zh-CN/themes',
     '编辑主题',
-    '设计系统'
+    '主题'
   );
 }

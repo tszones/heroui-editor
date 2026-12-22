@@ -1,117 +1,95 @@
-import { useState, useSyncExternalStore } from 'react';
-import { ThemePreview } from '../components/themes/theme-preview.tsx';
+import { Tabs } from '@heroui/react';
+import { lazy, Suspense, useState } from 'react';
 import {
-  SettingsButton,
-  ThemeSettingsDrawer,
-} from '../components/themes/theme-settings-chrome.tsx';
-import { ThemeStudioPanel } from '../components/themes/theme-studio-panel.tsx';
+  type SceneId,
+  StageBar,
+  sceneIds,
+} from '../components/theme-stage/stage-bar.tsx';
+import { StudioControls } from '../components/theme-stage/studio-controls.tsx';
+import { themeCss, themeLink } from '../components/theme-stage/theme-css.ts';
+import { ThemePanel } from '../components/theme-stage/theme-panel.tsx';
+import {
+  useCustomTheme,
+  useSelectedTheme,
+} from '../components/theme-stage/use-theme.ts';
 import { useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
-import type { ThemeTokenMode } from '../lib/theme-editor.ts';
-import {
-  getThemeServerSnapshot,
-  getThemeSnapshot,
-  subscribeTheme,
-  switchMode,
-} from '../lib/theme-store.ts';
-import '../components/themes/themes-controls.css';
-import './themes-examples.css';
-import './themes-preview.css';
-import './themes-studio.css';
+import { isEmptyCustomTheme } from '../lib/theme-editor.ts';
 import './themes.css';
-import './themes-stage.css';
-import './themes-fit.css';
+import './themes-dock.css';
+import './themes-panel.css';
+import './themes-pieces.css';
+import './themes-ribbon.css';
+import './themes-scenes.css';
 
-function StageActions({
-  panelOpen,
-  onTogglePanel,
-  onOpenDrawer,
-}: {
-  panelOpen: boolean;
-  onTogglePanel: () => void;
-  onOpenDrawer: () => void;
-}) {
-  const { t } = useI18n();
-  return (
-    <>
-      <SettingsButton
-        className="themes-desktop-only"
-        controls="themes-panel"
-        expanded={panelOpen}
-        label={panelOpen ? t.themes.closeSettings : t.themes.openSettings}
-        variant="primary"
-        onPress={onTogglePanel}
-      />
-      <SettingsButton
-        className="themes-mobile-only"
-        label={t.themes.openSettings}
-        onPress={onOpenDrawer}
-      />
-    </>
-  );
-}
+const loadReview = () => import('../components/theme-stage/review-scene.tsx');
+const loadComponents = () =>
+  import('../components/theme-stage/components-scene.tsx');
+
+const DocumentScene = lazy(async () => {
+  const module = await import('../components/theme-stage/document-scene.tsx');
+  // Fetched next, so the first switch does not open on an empty stage.
+  void loadReview();
+  void loadComponents();
+  return { default: module.DocumentScene };
+});
+const ReviewScene = lazy(async () => ({
+  default: (await loadReview()).ReviewScene,
+}));
+const ComponentsScene = lazy(async () => ({
+  default: (await loadComponents()).ComponentsScene,
+}));
+const scenes = {
+  document: DocumentScene,
+  review: ReviewScene,
+  components: ComponentsScene,
+};
 
 export function ThemesPage() {
   const { t } = useI18n();
-  const theme = useSyncExternalStore(
-    subscribeTheme,
-    getThemeSnapshot,
-    getThemeServerSnapshot
-  );
-  const [manualEditingMode, setManualEditingMode] =
-    useState<ThemeTokenMode | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-  const [panelOpen, setPanelOpen] = useState(true);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const resolvedMode: ThemeTokenMode =
-    theme.resolved === 'dark' ? 'dark' : 'light';
-  const editingMode = manualEditingMode ?? resolvedMode;
-  const panelProps = {
-    editingMode,
-    onEditingMode: setManualEditingMode,
-    onPreviewMode: (mode: typeof theme.mode) => {
-      setManualEditingMode(null);
-      switchMode(mode);
-    },
-    onMessage: setMessage,
-    message,
-  };
-
+  const { preset, mode } = useSelectedTheme();
+  const custom = useCustomTheme();
+  const [scene, setScene] = useState<SceneId>('document');
+  const [visited, setVisited] = useState<SceneId[]>(['document']);
+  const [panelOpen, setPanelOpen] = useState(false);
   return (
-    <div className="themes-page">
+    <>
       <Seo title={t.themes.metaTitle} description={t.themes.metaDescription} />
-      <div
-        className="themes-workspace"
-        data-panel-open={panelOpen || undefined}
+      <Tabs
+        className="studio"
+        selectedKey={scene}
+        onSelectionChange={(key) => {
+          const next = key as SceneId;
+          setScene(next);
+          setVisited((seen) => (seen.includes(next) ? seen : [...seen, next]));
+        }}
       >
-        <div className="themes-main">
-          <ThemePreview
-            actions={
-              <StageActions
-                panelOpen={panelOpen}
-                onTogglePanel={() => setPanelOpen((open) => !open)}
-                onOpenDrawer={() => setDrawerOpen(true)}
-              />
-            }
-          />
-        </div>
-        <aside
-          id="themes-panel"
-          className="themes-panel"
-          aria-label={t.themes.settings}
-          hidden={!panelOpen}
-        >
-          <ThemeStudioPanel {...panelProps} />
-        </aside>
-      </div>
-      <ThemeSettingsDrawer
-        label={t.themes.settings}
-        closeLabel={t.themes.closeSettings}
-        open={drawerOpen}
-        onOpenChange={setDrawerOpen}
-      >
-        <ThemeStudioPanel {...panelProps} />
-      </ThemeSettingsDrawer>
-    </div>
+        <StageBar
+          css={() => themeCss(preset, custom)}
+          link={() => themeLink({ preset, mode }, custom, window.location.href)}
+          edited={!isEmptyCustomTheme(custom)}
+          onOpenPanel={() => setPanelOpen(true)}
+        />
+        {sceneIds.map((id) => {
+          const Scene = scenes[id];
+          return (
+            // Visited scenes stay mounted, so typed text survives a switch.
+            <Tabs.Panel
+              key={id}
+              id={id}
+              className="stage"
+              shouldForceMount={visited.includes(id)}
+            >
+              <Suspense fallback={null}>
+                <Scene />
+              </Suspense>
+            </Tabs.Panel>
+          );
+        })}
+        <StudioControls />
+      </Tabs>
+      {/* Outside the tabs: they render their children twice to collect them. */}
+      <ThemePanel open={panelOpen} onOpenChange={setPanelOpen} />
+    </>
   );
 }

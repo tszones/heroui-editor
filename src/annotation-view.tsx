@@ -16,7 +16,33 @@ import {
   RubyNode,
 } from './annotation-nodes.tsx';
 import { type Entry, type Feedback, toggleVote } from './annotations.ts';
+import { emptyCheckboxBorder } from './checklist-checkbox-visual.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
+
+function PollOption({
+  label,
+  selected,
+  disabled,
+  toggle,
+}: {
+  label: string;
+  selected: boolean;
+  disabled: boolean;
+  toggle: () => void;
+}) {
+  return (
+    <Checkbox isSelected={selected} isDisabled={disabled} onChange={toggle}>
+      <Checkbox.Content>
+        <Checkbox.Control
+          className={selected ? undefined : emptyCheckboxBorder}
+        >
+          <Checkbox.Indicator />
+        </Checkbox.Control>
+        <Label className="wrap-anywhere">{label}</Label>
+      </Checkbox.Content>
+    </Checkbox>
+  );
+}
 
 function FeedbackView({
   item,
@@ -49,20 +75,13 @@ function FeedbackView({
       </div>
       {item.kind === 'poll' ? (
         item.options.map((label) => (
-          <Checkbox
+          <PollOption
             key={label}
-            isSelected={item.selected.includes(label)}
-            isDisabled={!editable}
-            onChange={() => update(toggleVote(item, label))}
-          >
-            <Checkbox.Content>
-              <Checkbox.Control>
-                <Checkbox.Indicator />
-              </Checkbox.Control>
-
-              <Label className="wrap-anywhere">{label}</Label>
-            </Checkbox.Content>
-          </Checkbox>
+            label={label}
+            selected={item.selected.includes(label)}
+            disabled={!editable}
+            toggle={() => update(toggleVote(item, label))}
+          />
         ))
       ) : (
         <div className="flex items-center gap-1">

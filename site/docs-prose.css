@@ -166,6 +166,7 @@
       calc(var(--spacing) * 2.5) 0;
     text-align: start;
     font-weight: 500;
+    word-break: keep-all;
     color: var(--foreground);
   }
 

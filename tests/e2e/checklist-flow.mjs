@@ -11,13 +11,15 @@ import {
   trackErrors,
 } from './support.mjs';
 
-const editorLabel = 'Interactive editor demo';
+const path = '/examples/custom-composition';
+const editorOf = (page) =>
+  page.locator('[data-example] [contenteditable="true"]').first();
 
-async function openLandingPage(context, baseUrl, options) {
+async function openChecklistPage(context, baseUrl, options) {
   const page = await context.newPage();
   const errors = trackErrors(page);
-  await page.goto(baseUrl + '/', { waitUntil: 'networkidle' });
-  const editor = page.getByRole('textbox', { name: editorLabel });
+  await page.goto(baseUrl + path, { waitUntil: 'networkidle' });
+  const editor = editorOf(page);
   await editor.waitFor();
   await page.waitForTimeout(250);
   const items = editor.locator('li[role="checkbox"]');
@@ -28,7 +30,7 @@ async function openLandingPage(context, baseUrl, options) {
 
 async function verifyPointerAndUndo(page, editor, items) {
   let state = await checklistState(page, editor);
-  assertVisualsAligned(state, 'landing');
+  assertVisualsAligned(state, 'example');
   assert(state.items[0].checked === 'true', 'first item starts checked');
   assert(state.items[1].checked === 'false', 'second item starts unchecked');
 
@@ -123,7 +125,7 @@ async function verifyTouchFlow(browser, baseUrl) {
     isMobile: true,
   });
   try {
-    const { page, editor, items, errors } = await openLandingPage(
+    const { page, editor, items, errors } = await openChecklistPage(
       touchContext,
       baseUrl
     );
@@ -174,7 +176,7 @@ export async function verifyChecklistFlow(browser, baseUrl) {
     viewport: { width: 1296, height: 900 },
   });
   try {
-    const { page, editor, items, errors } = await openLandingPage(
+    const { page, editor, items, errors } = await openChecklistPage(
       context,
       baseUrl
     );
@@ -198,13 +200,13 @@ export async function captureChecklistMatrix(browser, baseUrl, outputDir) {
   });
   const page = await context.newPage();
   const errors = trackErrors(page);
-  await page.goto(baseUrl + '/', { waitUntil: 'domcontentloaded' });
+  await page.goto(baseUrl + path, { waitUntil: 'domcontentloaded' });
   for (const preset of PRESETS) {
     for (const mode of MODES) {
       for (const size of SIZES) {
         await page.setViewportSize({ width: size.width, height: size.height });
         await applyStoredTheme(page, preset, mode);
-        const editor = page.getByRole('textbox', { name: editorLabel });
+        const editor = editorOf(page);
         await editor.waitFor();
         const list = editor.locator('ul[role="group"]').first();
         await list.scrollIntoViewIfNeeded();

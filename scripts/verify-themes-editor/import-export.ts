@@ -6,13 +6,14 @@ import { check, shot } from '../verify-design-system/helpers.ts';
 import {
   base,
   type Ctx,
-  choosePreview,
+  chooseMode,
+  closePanel,
   computed,
+  dockAction,
   newTrackedContext,
+  openPanel,
   resolvedColor,
-  revealDisclosure,
   tokenValue,
-  waitResolved,
   waitToken,
 } from './support.ts';
 
@@ -27,7 +28,7 @@ const fixtureGlass = readFileSync(
 );
 
 async function verifyDefaultImport(page: Page, ctx: Ctx) {
-  await revealDisclosure(page, 'css');
+  await openPanel(page, 2);
   await page
     .getByLabel('Import HeroUI CSS', { exact: true })
     .fill(fixtureDefault);
@@ -44,6 +45,7 @@ async function verifyDefaultImport(page: Page, ctx: Ctx) {
       (await tokenValue(page, '--font-heading')).includes('Export Heading'),
     await tokenValue(page, '--accent')
   );
+  await openPanel(page, 0);
   const customCss = await page
     .getByLabel('Custom CSS', { exact: true })
     .inputValue();
@@ -62,8 +64,8 @@ async function verifyDefaultImport(page: Page, ctx: Ctx) {
 }
 
 async function verifyDefaultDark(page: Page, ctx: Ctx) {
-  await choosePreview(page, 'Dark');
-  await waitResolved(page, 'dark');
+  await closePanel(page);
+  await chooseMode(page, 'dark');
   await waitToken(page, '--background', 'oklch(0.18 0.015 55)');
   check(
     ctx,
@@ -72,11 +74,11 @@ async function verifyDefaultDark(page: Page, ctx: Ctx) {
       (await tokenValue(page, '--spacing')) === '0.3125rem' &&
       (await tokenValue(page, '--font-sans')).includes('Export Body')
   );
-  await choosePreview(page, 'Light');
-  await waitResolved(page, 'light');
+  await chooseMode(page, 'light');
 }
 
 async function verifyExportRoundTrip(page: Page, ctx: Ctx) {
+  await openPanel(page, 0);
   const exported = await page
     .getByLabel('Export Web CSS', { exact: true })
     .inputValue();
@@ -91,13 +93,16 @@ async function verifyExportRoundTrip(page: Page, ctx: Ctx) {
       !exported.includes('data-theme-preset'),
     exported.slice(0, 120)
   );
-  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await closePanel(page);
+  await dockAction(page, 'reset');
   await page.waitForFunction(
     () => !document.documentElement.dataset.customTheme
   );
+  await openPanel(page, 2);
   await page.getByLabel('Import HeroUI CSS', { exact: true }).fill(exported);
   await page.getByRole('button', { name: 'Import', exact: true }).click();
   await waitToken(page, '--accent', 'oklch(0.55 0.19 32)');
+  await openPanel(page, 0);
   check(
     ctx,
     'exported CSS can be re-imported without loss',
@@ -110,7 +115,8 @@ async function verifyExportRoundTrip(page: Page, ctx: Ctx) {
 }
 
 async function verifyGlassUpload(page: Page, ctx: Ctx) {
-  await page.locator('input[type=file]').setInputFiles({
+  await openPanel(page, 2);
+  await page.locator('.theme-panel input[type=file]').setInputFiles({
     name: 'glass-with-import.css',
     mimeType: 'text/css',
     buffer: Buffer.from(
@@ -128,8 +134,8 @@ async function verifyGlassUpload(page: Page, ctx: Ctx) {
       )) === 'glass',
     await tokenValue(page, '--glass-blur')
   );
-  await choosePreview(page, 'Dark');
-  await waitResolved(page, 'dark');
+  await closePanel(page);
+  await chooseMode(page, 'dark');
   await waitToken(page, '--glass-blur', '36px');
   check(
     ctx,
@@ -138,6 +144,7 @@ async function verifyGlassUpload(page: Page, ctx: Ctx) {
       (await tokenValue(page, '--radius')) === '1rem'
   );
   await shot(page, ctx, 'themes-import-glass');
+  await openPanel(page, 0);
   const glassExport = await page
     .getByLabel('Export Web CSS', { exact: true })
     .inputValue();
@@ -151,15 +158,16 @@ async function verifyGlassUpload(page: Page, ctx: Ctx) {
 }
 
 async function verifyInvalidImport(page: Page, ctx: Ctx) {
+  await openPanel(page, 2);
   await page
     .getByLabel('Import HeroUI CSS', { exact: true })
     .fill('a { color: red');
   await page.getByRole('button', { name: 'Import', exact: true }).click();
-  await page.getByRole('alert').waitFor();
+  await page.locator('.theme-panel [role=alert]').waitFor();
   check(
     ctx,
     'invalid CSS import reports a readable error and keeps state',
-    (await page.getByRole('alert').innerText()) ===
+    (await page.locator('.theme-panel [role=alert]').innerText()) ===
       'Could not parse this CSS.' &&
       (await tokenValue(page, '--glass-blur')) === '36px'
   );
@@ -171,7 +179,7 @@ export async function verifyImportExportSuite(browser: Browser, ctx: Ctx) {
     await page.goto(`${base}/themes?scheme=light`, {
       waitUntil: 'networkidle',
     });
-    await page.locator('h1', { hasText: 'Design System' }).waitFor();
+    await page.locator('h1', { hasText: 'Themes' }).waitFor();
     await verifyDefaultImport(page, ctx);
     await verifyDefaultDark(page, ctx);
     await verifyExportRoundTrip(page, ctx);

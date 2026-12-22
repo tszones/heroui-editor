@@ -3,6 +3,11 @@ export const docMeta = {
     title: '简介',
     description: '用 Lexical、React Aria 和 HeroUI 构建的块编辑器。',
   },
+  compare: {
+    title: '编辑器对比',
+    description:
+      '从功能、价格和体积对比 heroui-editor 与另外九个编辑器，并说明什么时候该选别家。',
+  },
   installation: {
     title: '安装',
     description: '在 React 应用中安装核心包，并引入编辑器样式。',
