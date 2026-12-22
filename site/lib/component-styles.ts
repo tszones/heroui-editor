@@ -1,3 +1,6 @@
+import { type BlockStyleId, blockStyleGroups } from './block-style-groups.ts';
+import { panelGroups } from './panel-styles.ts';
+
 /** Copyable component styles by group. Every id is also a registry name. */
 export const styleGroups = [
   {
@@ -45,10 +48,14 @@ export const styleGroups = [
       'toolbar-swipe',
     ],
   },
+  ...panelGroups,
+  ...blockStyleGroups,
 ] as const;
 
 export type StyleGroupId = (typeof styleGroups)[number]['id'];
 export type StyleId = (typeof styleGroups)[number]['styles'][number];
+/** Toolbars and menus, which are drawn around the text. */
+export type ControlStyleId = Exclude<StyleId, BlockStyleId>;
 type StylesOf<Group extends StyleGroupId> = Extract<
   (typeof styleGroups)[number],
   { id: Group }
@@ -66,11 +73,20 @@ export function isStyleId(id: string): id is StyleId {
   return styleIds.some((style) => style === id);
 }
 
-/** Text of a sample. Words between brackets start out selected. */
+/**
+ * Text of a sample. Words between brackets start out selected. A line that
+ * starts with `## ` or `### ` is a heading.
+ */
 export interface StageDocument {
   heading?: string;
   body: readonly string[];
   checks?: readonly string[];
+  /** Words with a link. */
+  link?: { on: string; url: string };
+  /** Text the find panel looks for. */
+  query?: string;
+  /** Several threads, for the comment panels. */
+  comments?: readonly { on: string; text: string; author: string }[];
   /** Words that carry a comment, and its text. */
   comment?: { on: string; text: string; author: string };
   /** A pending change to review. */
@@ -78,4 +94,11 @@ export interface StageDocument {
 }
 
 /** Styles that need a text of their own; the rest share short samples. */
-export type StageDocumentId = 'hero' | 'review' | 'article' | 'phone' | 'wide';
+export type StageDocumentId =
+  | 'hero'
+  | 'review'
+  | 'article'
+  | 'phone'
+  | 'wide'
+  | 'link'
+  | 'guide';

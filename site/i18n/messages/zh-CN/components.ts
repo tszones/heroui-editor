@@ -1,10 +1,16 @@
 import type { en } from '../en/index.ts';
+import {
+  blockSamples,
+  blockStyleDescriptions,
+  blockStyleNames,
+} from './component-blocks.ts';
 import { componentDocuments } from './component-documents.ts';
+import { componentPanels } from './component-panels.ts';
 
 export const componentStyles: (typeof en)['componentStyles'] = {
   metaTitle: '组件 | HeroUI Editor',
   metaDescription:
-    'HeroUI Editor 的选中工具条、块类型菜单、斜杠菜单和顶部工具栏。每个款式都能在真实编辑器里试用，再把源码复制到你的项目。',
+    'HeroUI Editor 的工具条、菜单、面板、表格、代码块、提示块等款式。每个款式都能在真实编辑器里试用，再把源码复制到你的项目。',
   title: '选中文字，',
   titleAfter: '挑一款工具条。',
   chooser: '选中工具条款式',
@@ -13,13 +19,27 @@ export const componentStyles: (typeof en)['componentStyles'] = {
   copyInstall: '复制安装命令',
   code: '代码',
   install: '安装',
+  jump: componentPanels.jump,
   groups: {
+    ...componentPanels.groups,
     selectionToolbars: '选中工具条',
     blockMenus: '块类型菜单',
     slashMenus: '斜杠菜单',
     toolbars: '顶部工具栏',
+    tables: '表格',
+    codeBlocks: '代码块',
+    callouts: '提示块',
+    quotes: '引用',
+    checklists: '清单',
+    numberedLists: '编号列表',
+    dividers: '分隔线',
+    sections: '折叠段落',
+    images: '图片',
+    embeds: '链接和视频',
   },
   names: {
+    ...componentPanels.names,
+    ...blockStyleNames,
     'selection-toolbar-standard': '标准',
     'selection-toolbar-icon-menus': '图标下拉',
     'selection-toolbar-two-row': '双行直达',
@@ -47,6 +67,8 @@ export const componentStyles: (typeof en)['componentStyles'] = {
     'toolbar-swipe': '手机横滑',
   },
   descriptions: {
+    ...componentPanels.descriptions,
+    ...blockStyleDescriptions,
     'selection-toolbar-standard':
       '单行，写明当前块类型，窄屏时把次要操作收进菜单。',
     'selection-toolbar-icon-menus':
@@ -76,4 +98,5 @@ export const componentStyles: (typeof en)['componentStyles'] = {
     'toolbar-swipe': '适合手机，三页 44 像素的按钮，可以横向滑动。',
   },
   ...componentDocuments,
+  blockSamples,
 };

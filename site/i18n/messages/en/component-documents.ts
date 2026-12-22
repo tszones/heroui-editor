@@ -48,6 +48,49 @@ export const componentDocuments = {
         'Next time we start with the short example and leave the questions for the break.',
       ],
     },
+    link: {
+      body: [
+        'The new reading room opens on Monday. Desks can be booked in the visitor guide, and the lamps are already in place.',
+      ],
+      link: {
+        on: 'the visitor guide',
+        url: 'https://example.com/visit/reading-room',
+      },
+    },
+    guide: {
+      heading: 'Harbor guide',
+      body: [
+        'The harbor wakes up before the city does. Come early and bring something warm.',
+        '## The first hour',
+        'Boats leave the harbor before six. The market behind them opens at seven.',
+        '### Where to stand',
+        'The stone steps face east and stay dry in the wind.',
+        '## Breakfast',
+        'The corner bakery opens at eight. Ask for the bread with seeds.',
+        '### By the water',
+        'There are four benches along the harbor wall, two of them in the sun.',
+        '## The way back',
+        'The ferry runs every half hour. The last one leaves the harbor at dusk.',
+      ],
+      query: 'harbor',
+      comments: [
+        {
+          on: 'Come early',
+          text: 'How early? Before the first ferry?',
+          author: 'Mina',
+        },
+        {
+          on: 'opens at seven',
+          text: 'On Sundays it opens at nine.',
+          author: 'Leo',
+        },
+        {
+          on: 'four benches',
+          text: 'I counted five last week.',
+          author: 'Ada',
+        },
+      ],
+    },
   } satisfies Record<StageDocumentId, StageDocument>,
   samples: [
     {

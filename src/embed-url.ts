@@ -1,4 +1,4 @@
-import { isWebUrl } from './link-url.ts';
+import { isWebUrl } from './url-policy.ts';
 
 export interface MediaSource {
   provider: 'YouTube' | 'Figma' | 'X';

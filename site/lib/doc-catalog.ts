@@ -66,6 +66,20 @@ export const docCatalog = [
       'Seed a document, save Lexical JSON, and restore a saved state.',
   },
   {
+    slug: 'reader',
+    group: 'Guides',
+    title: 'Show saved documents',
+    description:
+      'Render saved documents without the editor, on a server or in the browser.',
+  },
+  {
+    slug: 'migrate-quill',
+    group: 'Guides',
+    title: 'Migrate from Quill',
+    description:
+      'Convert saved Quill documents in a script or in the browser, with a list of what was not carried over.',
+  },
+  {
     slug: 'uploads',
     group: 'Guides',
     title: 'Uploads',

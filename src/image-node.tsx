@@ -1,4 +1,3 @@
-import { Button } from '@heroui/react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { useLexicalNodeSelection } from '@lexical/react/useLexicalNodeSelection';
@@ -21,11 +20,11 @@ import {
   type SerializedLexicalNode,
   type SerializedPartial,
 } from 'lexical';
-import { Pencil, Trash2 } from 'lucide-react';
 import { type JSX, useState } from 'react';
-import { useEditorMessages } from './editor-messages.tsx';
+import { imageClasses } from './block-classes.ts';
+import { ImageActions } from './image-actions.tsx';
 import { ImageDialog } from './image-dialog.tsx';
-import { type EditorImage, imageSource } from './image-source.ts';
+import { type EditorImage, imageSize, imageSource } from './image-source.ts';
 import { ImageUnavailable } from './image-unavailable.tsx';
 
 export { ImageUnavailable } from './image-unavailable.tsx';
@@ -35,24 +34,33 @@ export type SerializedImageNode = SerializedLexicalNode & EditorImage;
 export class ImageNode extends DecoratorNode<JSX.Element> {
   __src: string;
   __altText: string;
+  __size: { width: number; height: number } | undefined;
 
   static getType() {
     return 'image';
   }
   static clone(node: ImageNode) {
-    return new ImageNode(node.__src, node.__altText, node.__key);
+    return new ImageNode(node.__src, node.__altText, node.__key, node.__size);
   }
-  constructor(src = '', altText = '', key?: NodeKey) {
+  constructor(
+    src = '',
+    altText = '',
+    key?: NodeKey,
+    size?: { width: number; height: number }
+  ) {
     super(key);
     const url = imageSource(src);
     if (!url) throw new TypeError('Invalid image source');
     this.__src = url;
     this.__altText = altText;
+    this.__size = size;
   }
   static importJSON(data: SerializedPartial<SerializedImageNode>) {
     return $createImageNode({
       src: data.src ?? '',
       altText: typeof data.altText === 'string' ? data.altText : '',
+      width: data.width,
+      height: data.height,
     }).updateFromJSON(data);
   }
   exportJSON(): SerializedImageNode {
@@ -69,6 +77,10 @@ export class ImageNode extends DecoratorNode<JSX.Element> {
               ? $createImageNode({
                   src,
                   altText: element.getAttribute('alt') ?? '',
+                  ...imageSize(
+                    element.getAttribute('width'),
+                    element.getAttribute('height')
+                  ),
                 })
               : null,
           };
@@ -77,22 +89,26 @@ export class ImageNode extends DecoratorNode<JSX.Element> {
     };
   }
   exportDOM(): DOMExportOutput {
-    const { src, altText } = this.getImage();
+    const { src, altText, width, height } = this.getImage();
     const element = document.createElement('img');
     element.setAttribute('src', src);
     element.alt = altText;
+    if (width && height) {
+      element.setAttribute('width', String(width));
+      element.setAttribute('height', String(height));
+    }
     return { element };
   }
   getImage(): EditorImage {
     const node = this.getLatest();
-    return { src: node.__src, altText: node.__altText };
+    return { src: node.__src, altText: node.__altText, ...node.__size };
   }
   isInline() {
     return false;
   }
   createDOM() {
     const wrapper = document.createElement('figure');
-    wrapper.className = 'relative my-3 first:mt-0 last:mb-0';
+    wrapper.className = imageClasses.figure;
     return wrapper;
   }
   updateDOM() {
@@ -109,8 +125,10 @@ export class ImageNode extends DecoratorNode<JSX.Element> {
   }
 }
 
-export function $createImageNode({ src, altText }: EditorImage) {
-  return $applyNodeReplacement(new ImageNode(src, altText));
+export function $createImageNode({ src, altText, width, height }: EditorImage) {
+  return $applyNodeReplacement(
+    new ImageNode(src, altText, undefined, imageSize(width, height))
+  );
 }
 
 /** A click selects the block so Lexical can copy, cut or delete it. */
@@ -136,44 +154,6 @@ export function registerImageSelection(editor: LexicalEditor) {
   );
 }
 
-function ImageActions({
-  edit,
-  remove,
-  alwaysVisible = false,
-}: {
-  edit: () => void;
-  remove: () => void;
-  alwaysVisible?: boolean;
-}) {
-  const { image } = useEditorMessages();
-  const hidden =
-    'pointer-fine:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 group-data-selected:opacity-100';
-  return (
-    <div
-      className={`absolute end-1 top-1 flex rounded-lg border border-separator bg-overlay p-0.5 text-overlay-foreground shadow-overlay ${alwaysVisible ? 'opacity-100' : hidden}`}
-    >
-      <Button
-        size="sm"
-        variant="ghost"
-        isIconOnly
-        aria-label={image.edit}
-        onPress={edit}
-      >
-        <Pencil className="size-4" />
-      </Button>
-      <Button
-        size="sm"
-        variant="ghost"
-        isIconOnly
-        aria-label={image.remove}
-        onPress={remove}
-      >
-        <Trash2 className="size-4" />
-      </Button>
-    </div>
-  );
-}
-
 export function ImageContent({
   image,
   failed,
@@ -189,9 +169,11 @@ export function ImageContent({
     <img
       src={image.src}
       alt={image.altText}
+      width={image.width}
+      height={image.height}
       draggable={false}
       referrerPolicy="no-referrer"
-      className="block h-auto max-w-full rounded-lg border border-separator"
+      className={imageClasses.img}
       onError={onFailed}
     />
   );
@@ -231,7 +213,7 @@ function ImageView({
   const change = changeImage(editor, nodeKey);
   return (
     <div
-      className="group relative w-fit min-w-20 max-w-full rounded-lg data-selected:outline-2 data-selected:outline-focus"
+      className={`${imageClasses.frame} data-selected:outline-2 data-selected:outline-focus`}
       data-selected={selected || undefined}
     >
       <ImageContent

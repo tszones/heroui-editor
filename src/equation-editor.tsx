@@ -6,50 +6,46 @@ import {
   Modal,
   TextField,
 } from '@heroui/react';
-import { useCallback, useState } from 'react';
+import { type ReactNode, useCallback, useState } from 'react';
+import { equationClasses } from './block-classes.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { maxLatexLength } from './equation-options.ts';
 
 export interface Equation {
   latex: string;
   inline: boolean;
 }
 
-/** MathML keeps the renderer independent of a second font or CSS bundle. */
+/** Drawn by the reader's own function, so both show the same formula. */
 export function EquationPreview({ latex, inline }: Equation) {
-  const render = useCallback(
+  const [drawn, setDrawn] = useState<Equation & { formula: ReactNode }>();
+  const load = useCallback(
     (element: HTMLSpanElement | null) => {
-      if (!element) return;
+      if (!element || !latex) return;
       let active = true;
-      element.textContent = latex;
-      element.removeAttribute('data-invalid');
-      if (latex && latex.length <= 4096) {
-        void import('katex')
-          .then(({ default: katex }) => {
-            if (active)
-              katex.render(latex, element, {
-                displayMode: !inline,
-                output: 'mathml',
-                trust: false,
-                throwOnError: true,
-                maxExpand: 500,
-                maxSize: 24,
-                strict: 'ignore',
-              });
-          })
-          .catch(() => {
-            if (!active) return;
-            element.textContent = latex;
-            element.dataset.invalid = 'true';
-          });
-      }
+      const show = (formula: ReactNode) => {
+        if (active) setDrawn({ latex, inline, formula });
+      };
+      void import('./reader-math.ts').then(
+        ({ renderMath }) => show(renderMath(latex, inline)),
+        () => show(null)
+      );
       return () => {
         active = false;
       };
     },
     [latex, inline]
   );
+  const current =
+    drawn?.latex === latex && drawn.inline === inline ? drawn : undefined;
   return (
-    <span ref={render} className="wrap-anywhere data-[invalid]:text-danger" />
+    <span
+      ref={load}
+      className={equationClasses.source}
+      data-invalid={current?.formula === null ? 'true' : undefined}
+    >
+      {current?.formula ?? latex}
+    </span>
   );
 }
 
@@ -80,7 +76,7 @@ export function EquationFields({
           value={latex}
           onChange={setLatex}
           isRequired
-          maxLength={4096}
+          maxLength={maxLatexLength}
         >
           <Label>{writing.latex}</Label>
           <Input className="font-mono" placeholder={writing.latexPlaceholder} />

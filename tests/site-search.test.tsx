@@ -90,7 +90,9 @@ test('fixed queries rank focused pages and exclude incidental body matches', () 
   );
   expect(searchDocs(zh, '评论').map(({ href }) => href)).toEqual([
     '/docs/comments',
+    '/docs/source-registry#link-find-outline-and-comment-panels',
     '/examples/comments',
+    '/components#commentPanels',
   ]);
   expect(searchDocs(en, 'sheet').map(({ href }) => href)).toEqual([
     '/blocks/sheet-editor',
@@ -143,7 +145,11 @@ test('search dialog labels results and uses the locale route', async () => {
   const commentsHtml = await dialogHtml('zh-CN', '评论');
   expect(
     [...commentsHtml.matchAll(/href="([^"]+)"/g)].map((match) => match[1])
-  ).toEqual(['/zh-CN/docs/comments', '/zh-CN/examples/comments']);
+  ).toEqual([
+    '/zh-CN/docs/comments',
+    '/zh-CN/examples/comments',
+    '/zh-CN/components#commentPanels',
+  ]);
 
   const empty = await dialogHtml('en', 'no-such-feature-23851');
   expect(empty).toContain('No pages found for “no-such-feature-23851”.');

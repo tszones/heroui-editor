@@ -1,6 +1,7 @@
-import type { LexicalEditor } from 'lexical';
+import type { LexicalEditor, NodeKey } from 'lexical';
 import { type RefObject, useCallback } from 'react';
 import type { useBlockHover } from './block-hover.ts';
+import { registerBlockKeys } from './block-keys.ts';
 import { useLatest } from './use-latest.ts';
 
 type HoverEvents = ReturnType<typeof useBlockHover>;
@@ -11,6 +12,7 @@ interface DragEvents {
 interface BlockEvents {
   hover: HoverEvents;
   drag: DragEvents;
+  openMenu: (keys: NodeKey[]) => void;
 }
 
 function bindFocusEvents(
@@ -21,8 +23,11 @@ function bindFocusEvents(
   element.addEventListener(
     'focusin',
     (event) => {
-      if (!(event.target as HTMLElement).closest('[data-block-gutter]'))
-        events.current.hover.onFocus();
+      if ((event.target as HTMLElement).closest('[data-block-gutter]')) return;
+      // The first click focuses the document before it moves the caret there.
+      setTimeout(() => {
+        if (!signal.aborted) events.current.hover.onFocus();
+      }, 0);
     },
     { signal }
   );
@@ -31,11 +36,9 @@ function bindFocusEvents(
     () => {
       const anchor = element.ownerDocument.getSelection()?.anchorNode;
       const active = element.ownerDocument.activeElement as HTMLElement | null;
-      if (
-        !active?.closest('[data-block-gutter]') &&
-        anchor &&
-        element.contains(anchor)
-      )
+      if (active?.closest('[data-block-gutter]')) return;
+      // Whole selected blocks have no caret.
+      if (anchor ? element.contains(anchor) : element.contains(active))
         events.current.hover.onFocus();
     },
     { signal }
@@ -65,7 +68,10 @@ function bindPointerEvents(
   element.addEventListener('pointerdown', activate, { signal });
   element.addEventListener(
     'pointerleave',
-    () => events.current.hover.onPointerLeave(),
+    (event) => {
+      // A finger leaves with every tap. Its block keeps the handle.
+      if (event.pointerType === 'mouse') events.current.hover.onPointerLeave();
+    },
     { signal }
   );
   // Capture native events so decorator portals and table cells share one path.
@@ -84,10 +90,9 @@ export function useGutterEvents(
   editor: LexicalEditor,
   container: RefObject<HTMLDivElement | null>,
   enabled: boolean,
-  hover: HoverEvents,
-  drag: DragEvents
+  handlers: BlockEvents
 ) {
-  const events = useLatest({ hover, drag });
+  const events = useLatest(handlers);
   return useCallback(
     (element: HTMLDivElement | null) => {
       container.current = element;
@@ -97,6 +102,10 @@ export function useGutterEvents(
       bindPointerEvents(element, events, controller.signal);
       const resize = new ResizeObserver(() => events.current.hover.refresh());
       resize.observe(element);
+      const unbindKeys = registerBlockKeys(editor, (keys) => {
+        events.current.hover.onFocus();
+        events.current.openMenu(keys);
+      });
       let frame = 0;
       const unbind = editor.registerUpdateListener(() => {
         cancelAnimationFrame(frame);
@@ -106,6 +115,7 @@ export function useGutterEvents(
         controller.abort();
         resize.disconnect();
         unbind();
+        unbindKeys();
         cancelAnimationFrame(frame);
         container.current = null;
       };

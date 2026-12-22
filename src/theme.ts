@@ -8,6 +8,7 @@ declare module 'lexical' {
     columns?: string;
     card?: string;
     collapsible?: string;
+    callout?: string;
   }
 }
 
@@ -39,13 +40,16 @@ export const editorTheme: EditorThemeClasses = {
   card: 'relative my-4 divide-y divide-separator rounded-lg border border-separator bg-surface-secondary/40 first:mt-0 last:mb-0',
   collapsible:
     'relative my-4 rounded-lg border border-separator first:mt-0 last:mb-0 [&>summary]:list-item [&>summary]:marker:text-muted',
+  callout:
+    'heroui-callout relative my-4 flex items-start gap-1.5 rounded-xl bg-(--callout-soft) p-2.5 text-foreground first:mt-0 last:mb-0 [&>[data-callout-head]]:contents [&>[data-callout-head]]:text-(--callout-soft-foreground) [&>[data-callout-body]]:min-w-0 [&>[data-callout-body]]:flex-1 [&>[data-callout-body]]:px-1 [&>[data-callout-body]]:py-0.5',
   splitLane: 'min-w-0 px-3 py-2 wrap-anywhere',
   list: {
     ul: 'm-0 mb-2 list-disc ps-5 last:mb-0',
     ol: 'm-0 mb-2 list-decimal ps-5 last:mb-0',
     listitem: 'relative',
     nested: {
-      listitem: 'list-none',
+      // This item only holds the nested list, so it has no checkbox of its own.
+      listitem: 'list-none ps-0! before:hidden! after:hidden!',
     },
     listitemChecked:
       'relative list-none ps-7 text-muted line-through decoration-muted/80 before:absolute before:start-0 before:top-[5px] before:size-[18px] before:rounded-md before:border before:border-accent before:bg-accent before:shadow-field before:transition-[background-color,border-color,box-shadow] before:duration-150 before:content-[""] hover:before:brightness-105 after:absolute after:start-[6px] after:top-[6px] after:h-[8px] after:w-[4px] after:rotate-45 after:rounded-xs after:border-e-2 after:border-b-2 after:border-accent-foreground after:content-[""] focus-visible:outline-none focus-visible:before:outline-2 focus-visible:before:outline-offset-2 focus-visible:before:outline-focus data-[editor-checklist-overlay=true]:before:invisible data-[editor-checklist-overlay=true]:after:invisible',

@@ -20,9 +20,11 @@ describe('the package runs in a new app without extra setup', () => {
   });
 
   test('styles.css carries every stylesheet of the package', () => {
+    // reader.css is the entry for pages that never load the editor.
+    const entries = ['styles.css', 'reader.css'];
     const entry = readFileSync(join(src, 'styles.css'), 'utf8');
     for (const file of readdirSync(src))
-      if (file.endsWith('.css') && file !== 'styles.css')
+      if (file.endsWith('.css') && !entries.includes(file))
         expect(entry).toContain(`@import "./${file}";`);
   });
 
@@ -62,9 +64,14 @@ describe('the package runs in a new app without extra setup', () => {
   });
 
   test('every entry can be imported from a server component', () => {
-    for (const entry of Object.values(manifest.exports)) {
+    // These run on the server, so they must not become client code.
+    const server = ['./migrate', './reader', './reader/code', './reader/math'];
+    for (const [name, entry] of Object.entries(manifest.exports)) {
       const code = readFileSync(join(src, '..', entry.import), 'utf8');
-      expect(code.startsWith("'use client';")).toBe(true);
+      expect({ name, client: code.startsWith("'use client';") }).toEqual({
+        name,
+        client: !server.includes(name),
+      });
     }
   });
 

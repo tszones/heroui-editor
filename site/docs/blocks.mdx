@@ -26,6 +26,7 @@ is the node factory or helper. Call node factories inside a Lexical editor updat
 | Numbered list | `1. ` | `$createListNode('number')` |
 | Checklist | `[] ` or `- [ ] ` | `$createListNode('check')` |
 | Quote | `> ` | `$createQuoteNode()` |
+| Callout | `/callout` or `> [!NOTE]` in Markdown | `$createEmptyCallout()` |
 | Pull quote | `/pull quote` or the block selector | `$createPullQuoteNode()` |
 | Code block | triple backtick + space | `$createCodeNode()` |
 | Divider | `---` + Enter | `insertHorizontalRule(editor)` |
@@ -117,6 +118,58 @@ edge controls while keeping Table actions available; they are also hidden in rea
 views. Tab and Shift + Tab move between cells. Wide tables scroll inside
 the document, preserving a readable minimum cell width rather than squeezing words into narrow columns. Long URLs wrap inside their cell. These editable tables are separate from the static reference tables in this guide. Column resizing and merged cells are not exposed by the editor UI; the editor does not create nested tables.
 
+## Block styles
+
+`blockStyles` lets writers change the look of one block at a time. Copy the
+styles you want from the source registry and list them; the first one is the default.
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { softCallout } from './callout-soft';
+import { terminalCode } from './code-terminal';
+import { gridTable } from './table-grid';
+import { zebraTable } from './table-zebra';
+
+<Editor
+  blockStyles={{
+    table: [gridTable, zebraTable],
+    code: [terminalCode],
+    callout: [softCallout],
+  }}
+/>;
+```
+
+Point at a block and choose **Block style**, or press Alt + F10 with the caret inside it.
+A choice applies to that block only and is one undo step. The switches work with every style:
+
+| Block | Switches |
+| --- | --- |
+| Table | Side header, Total row, Compact |
+| Code block | Wrap lines, Line numbers, Fold long code |
+
+`blockStyles` has a key for each kind of block: `table`, `code`, `callout`, `quote`, `check`,
+`number`, `divider`, `collapsible`, `image` and `embed`.
+
+The total row adds up columns in which at least half of the filled cells are numbers. It
+follows the cells, understands thousands separators and decimals, and skips other text.
+
+JSON and HTML keep the style, the switches and the title. Markdown keeps the content. If a
+document names a style your app does not list, the block shows your default style, all of
+its content stays, and the name is kept for the next save. An empty list offers the
+switches without styles. A block type you leave out has no panel, and `variants.table` and
+`codeBlockWrap` stay the defaults for blocks nobody changed.
+
+A style is an object with an `id`, a `label`, a `preview` and classes, plus an optional
+`Header`, `Footer` and `Controls`. They are drawn around the text and never become part of the
+document. An `embed` style can replace the whole preview with `View`. Keep the `id` once documents use it.
+
+## Callouts
+
+Type `/callout`. A callout holds paragraphs, lists and other blocks. Click its icon to pick
+another one or to change the tone. Backspace at the start removes the frame and keeps the
+text; Enter on an empty last line continues below it. `setCallout(editor, key, { tone, icon })`
+changes one from code. Markdown uses GitHub's alerts, such as `> [!WARNING]`.
+
 ## Images
 
 Type `/image` or choose **Insert image**. Enter an image URL and describe the image in
@@ -140,26 +193,76 @@ commands. Each control has its own page describing its behavior and configuratio
 
 ## Inserting and reordering blocks
 
-With `blockHandle` enabled, hover or tap a block to show its grip in the gutter. Open it
-to choose **Move up** / **Move down** or pick a block to insert below from the
-**Insert below** group. Every action carries its block icon, and the menu scrolls inside
-the viewport on short screens. You can also drag the grip or focus it and press Arrow Up
-or Arrow Down. From the document, press Alt + Shift + B to focus the grip, then Enter to
-open the menu. These actions operate on top-level blocks.
-The document and placeholder keep the same starting position and width when handles are
-toggled; list and paragraph indentation remain part of the document.
+With `blockHandle` enabled, a handle appears beside the block under the pointer, or the
+block you tap. Every block has one: a paragraph in a column, a line in a quote and each
+list item. An item takes everything nested under it along.
 
 <Preview example="block-gutter" />
 
-The gutter offers text blocks, editable regions, tables and images. To insert or move a text block from code,
-use the same helpers the gutter calls.
+Open the handle, or press Command / (Control / on Windows and Linux) while writing:
+
+- **Turn into** changes text, headings, lists, quotes, code and collapsible sections into
+  each other.
+- **Color** sets the text or highlight color of the whole block.
+- **Duplicate**, **Copy to clipboard**, **Move up** and **Move down**.
+- **Insert below** adds text, a list, an editable region, a table or an image.
+- **Delete** removes the block.
+
+Actions that do not apply are left out: a table has no color, and the first block cannot
+move up. Type in the search field to find an action on any level. On a phone the menu
+opens from the bottom of the screen. Each action is one step to undo.
+
+Drag the handle to reorder, or focus it and press Arrow Up or Arrow Down. Alt + Shift + B
+focuses the handle from the text. See [keyboard shortcuts](/docs/keyboard-shortcuts#blocks)
+for the rest.
+
+The document and placeholder keep the same starting position and width when handles are
+toggled.
+
+## Selecting whole blocks
+
+Press Escape while writing to select the block around the caret, or drag from the margin
+over several. The keyboard then works on whole blocks:
+
+- Arrow keys go to the next block, also into columns, sections and nested lists. Left and
+  right change the column.
+- Shift with the arrow keys, or Shift and a click, selects more. Command A (Control A)
+  selects all.
+- Delete, copy, cut, duplicate and move apply to everything that is selected. Pasted
+  content goes below. Tab and Shift + Tab nest list items.
+- Command / (Control /) opens the same menu for all of them, to convert or color them
+  together.
+- Enter goes back to the text. Escape once more leaves the editor.
+
+Undo brings back the content and the selection. Screen readers hear what is selected and
+where it moved. `blockSelection` turns this on or off by itself; by default it follows
+`blockHandle`. From code, use `selectBlocks`, `readBlockSelection` and
+`clearBlockSelection`.
+
+The same commands work from code. They take block keys, so they do not depend on where the
+caret is:
 
 ```ts
-import { insertBlockAfter, moveBlock } from 'heroui-editor';
+import {
+  convertBlocks,
+  duplicateBlocks,
+  insertBlockAfter,
+  moveBlock,
+  moveBlocksBy,
+  readSelectedBlockKeys,
+} from 'heroui-editor';
+
+const keys = readSelectedBlockKeys(editor);
+convertBlocks(editor, keys, 'h2');
+duplicateBlocks(editor, keys);
+moveBlocksBy(editor, keys, 'up');
 
 insertBlockAfter(editor, blockKey, 'h2');
 moveBlock(editor, blockKey, targetKey, 'before');
 ```
+
+For a menu with a look of your own, `useBlockMenu({ keys }, onImage)` returns the same
+groups of actions and a `run(id)` function. `searchBlockMenu(menu, query)` filters them.
 
 ## Creating blocks
 

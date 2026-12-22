@@ -1,10 +1,16 @@
 import type { StyleGroupId, StyleId } from '../../../lib/component-styles.ts';
+import {
+  blockSamples,
+  blockStyleDescriptions,
+  blockStyleNames,
+} from './component-blocks.ts';
 import { componentDocuments } from './component-documents.ts';
+import { componentPanels } from './component-panels.ts';
 
 export const componentStyles = {
   metaTitle: 'Components | HeroUI Editor',
   metaDescription:
-    'Selection toolbars, block type menus, slash menus and toolbars for HeroUI Editor. Try each style in a live editor, then copy its source into your project.',
+    'Toolbars, menus, panels, tables, code blocks, callouts and more for HeroUI Editor. Try each style in a live editor, then copy its source into your project.',
   title: 'Select text.',
   titleAfter: ' Pick a toolbar.',
   chooser: 'Selection toolbar style',
@@ -13,13 +19,27 @@ export const componentStyles = {
   copyInstall: 'Copy install command',
   code: 'Code',
   install: 'Install',
+  jump: componentPanels.jump,
   groups: {
+    ...componentPanels.groups,
     selectionToolbars: 'Selection toolbars',
     blockMenus: 'Block type menus',
     slashMenus: 'Slash menus',
     toolbars: 'Toolbars',
+    tables: 'Tables',
+    codeBlocks: 'Code blocks',
+    callouts: 'Callouts',
+    quotes: 'Quotes',
+    checklists: 'Checklists',
+    numberedLists: 'Numbered lists',
+    dividers: 'Dividers',
+    sections: 'Collapsible sections',
+    images: 'Images',
+    embeds: 'Links and videos',
   } satisfies Record<StyleGroupId, string>,
   names: {
+    ...componentPanels.names,
+    ...blockStyleNames,
     'selection-toolbar-standard': 'Standard',
     'selection-toolbar-icon-menus': 'Icon menus',
     'selection-toolbar-two-row': 'Two rows',
@@ -47,6 +67,8 @@ export const componentStyles = {
     'toolbar-swipe': 'Phone swipe',
   } satisfies Record<StyleId, string>,
   descriptions: {
+    ...componentPanels.descriptions,
+    ...blockStyleDescriptions,
     'selection-toolbar-standard':
       'One row that names the block type and folds extras into a menu on narrow screens.',
     'selection-toolbar-icon-menus':
@@ -91,4 +113,5 @@ export const componentStyles = {
       'Three pages of 44 px controls for phones that swipe sideways.',
   } satisfies Record<StyleId, string>,
   ...componentDocuments,
+  blockSamples,
 };

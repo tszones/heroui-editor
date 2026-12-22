@@ -2,6 +2,7 @@ export const agentContent = {
   exampleSource: '示例源码：{example}',
   note: '**说明**',
   warning: '**警告**',
+  migrateToolLink: '在浏览器里转换文档',
   documentExampleLink: '保存与恢复示例',
   blockGalleryLink: '在浏览器中查看块示例',
   examplesTitle: '公开示例',

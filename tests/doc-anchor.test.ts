@@ -28,6 +28,12 @@ function headingSlugs(slug: string): Set<string> {
   for (const line of source.split('\n')) {
     const match = line.match(/^#{2,3}\s+(.+?)\s*$/);
     if (!match) continue;
+    // `rehype-heading-ids` puts an explicit id in place of the slug.
+    const explicit = match[1].match(/\\?\{#([\w-]+)\}$/);
+    if (explicit) {
+      slugs.add(explicit[1]);
+      continue;
+    }
     const base = slugify(match[1]);
     const count = occurrences.get(base) ?? 0;
     occurrences.set(base, count + 1);

@@ -1,6 +1,21 @@
 export interface EditorImage {
   src: string;
   altText: string;
+  /** Natural size in pixels. The page keeps this space while the file loads. */
+  width?: number;
+  height?: number;
+}
+
+/** Both sides or neither: one side alone cannot reserve space. */
+export function imageSize(
+  width: unknown,
+  height: unknown
+): { width: number; height: number } | undefined {
+  const w = Math.round(Number(width));
+  const h = Math.round(Number(height));
+  return w > 0 && h > 0 && w <= 32767 && h <= 32767
+    ? { width: w, height: h }
+    : undefined;
 }
 
 /** The host decides where to store a file and returns the URL to persist. */

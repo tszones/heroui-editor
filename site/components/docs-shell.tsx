@@ -26,7 +26,7 @@ function useArticleHeadings(slug: string) {
 
     const collect = () => {
       const collected: Heading[] = Array.from(
-        container.querySelectorAll<HTMLHeadingElement>('h2[id], h3[id]')
+        container.querySelectorAll<HTMLHeadingElement>(pageHeadings)
       ).map((heading) => ({
         id: heading.id,
         text: heading.textContent?.replace(/#$/, '').trim() ?? '',
@@ -197,3 +197,6 @@ export function DocsShell({
     </div>
   );
 }
+
+/** A sample document on the page has headings of its own. */
+const pageHeadings = ':is(h2, h3)[id]:not([data-editor-reader] *)';

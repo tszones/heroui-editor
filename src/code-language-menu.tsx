@@ -1,7 +1,10 @@
 import { Button, Dropdown, Label } from '@heroui/react';
+import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import type { LexicalEditor, NodeKey } from 'lexical';
 import { Check, ChevronDown } from 'lucide-react';
 
+import { codeClasses } from './block-classes.ts';
+import { cn } from './cn.ts';
 import {
   codeLanguageLabel,
   codeLanguages,
@@ -9,7 +12,7 @@ import {
 } from './code-block.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 
-/** Change the grammar for the code block around the caret. */
+/** Changes the grammar of a code block. A read-only block shows it as text. */
 export function CodeLanguageMenu({
   editor,
   language,
@@ -22,8 +25,13 @@ export function CodeLanguageMenu({
   blockKey?: NodeKey;
   className?: string;
 }) {
+  const editable = useLexicalEditable();
   const { commands } = useEditorMessages();
   const current = language ? codeLanguageLabel(language) : commands.plainText;
+  if (blockKey && !editable)
+    return (
+      <span className={cn(codeClasses.language, className)}>{current}</span>
+    );
   return (
     <Dropdown>
       <Button

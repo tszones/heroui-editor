@@ -33,6 +33,15 @@ export const docMeta = {
     title: '内容与状态',
     description: '初始化文档、保存 Lexical JSON，并恢复已保存的状态。',
   },
+  reader: {
+    title: '显示保存的内容',
+    description: '不加载编辑器，直接在服务器或浏览器里显示保存的文档。',
+  },
+  'migrate-quill': {
+    title: '从 Quill 迁移',
+    description:
+      '用脚本或在浏览器里转换 Quill 保存的文档，并列出没带过来的内容。',
+  },
   uploads: {
     title: '上传',
     description: '用 uploadImage 接入图片上传，并了解存储方案与托管媒体 API。',

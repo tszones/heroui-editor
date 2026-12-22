@@ -1,0 +1,11 @@
+h1: 发布清单
+p: 先看{b|重点}，再看列表。
+- 核对{b|版本号}
+1. 打开[发布说明](https://example.com/release?id=1&lang=zh)
+2. 通知团队
+table
+  | 负责人 | 状态 |
+  | 小林 | {b|完成} |
+quote: 按计划推进。⏎按周同步。
+hr
+quote: 提示：{mark|先备份}。

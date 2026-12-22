@@ -37,6 +37,10 @@ export function ReviewDocument() {
 the composer. Click a thread quote to scroll to and select its first anchor; clicking a highlight
 or moving the caret into it activates the matching thread.
 
+`CommentsPanel` is one look. [Components](/components#commentPanels) has cards in the margin,
+a list with filters and a popover in the text. They go inside `Editor` and also resolve
+threads. If the commented words are deleted, the thread stays in the list, marked as lost.
+
 ## Programmatic API
 
 ```ts

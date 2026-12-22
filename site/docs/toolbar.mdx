@@ -92,6 +92,21 @@ The status bar stays at the end of the frame.
 
 <Preview example="toolbar-bottom" />
 
+### On a phone
+
+When the toolbar scrolls off the screen while you write, it rests above the
+on-screen keyboard until its own place is visible again. Add
+`interactive-widget=resizes-content` to the viewport tag of your page, so Chrome
+and Firefox on Android make the page shorter instead of covering it and the
+toolbar stays still while the page scrolls:
+
+```html
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
+/>
+```
+
 ## Hide the toolbar
 
 Use `toolbar={false}` for a compact input or a document reading view. The slash menu and

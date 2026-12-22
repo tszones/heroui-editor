@@ -133,8 +133,8 @@ export const exampleMeta = {
     description: 'Type / to insert a block, or keep typing to filter the list.',
   },
   'block-gutter': {
-    title: 'Block gutter',
-    description: 'Insert below a block, or drag the grip to reorder it.',
+    title: 'Block handle',
+    description: 'Convert, color, copy, move or drag a block by its handle.',
   },
   'floating-toolbar': {
     title: 'Floating toolbar',
@@ -149,6 +149,11 @@ export const exampleMeta = {
   'content-state': {
     title: 'Content state',
     description: 'Save a JSON snapshot, keep editing, then restore it.',
+  },
+  'document-reader': {
+    title: 'Show a saved document',
+    description:
+      'A published article drawn from its JSON, with a table of contents and no editor on the page.',
   },
   'read-only-editor': {
     title: 'Read only',

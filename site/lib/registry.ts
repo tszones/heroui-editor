@@ -3,6 +3,7 @@ import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { freeBlocks } from './block-catalog.ts';
 import { styleIds } from './component-styles.ts';
+import { requiredVersion } from './panel-styles.ts';
 import { publicExamplePath } from './public-examples.ts';
 import {
   editorFiles,
@@ -31,8 +32,12 @@ function usesIcons(id: string) {
   return readFileSync(file, 'utf8').includes("from 'lucide-react'");
 }
 
-/** Component styles build on parts the package exports since 0.2.0. */
-const isStyle = (id: string) => styleIds.some((style) => style === id);
+/** The first release with the parts a style is built from. */
+function requirement(id: string) {
+  return styleIds.some((style) => style === id)
+    ? `Requires heroui-editor ${requiredVersion(id)} or later. See `
+    : 'Requires the heroui-editor package. See ';
+}
 
 export function licensedSource(code: string) {
   return (
@@ -68,12 +73,7 @@ export function registryFiles(origin: string) {
     const item = {
       ...entry,
       dependencies: files.some(usesIcons) ? ['lucide-react'] : [],
-      docs:
-        (files.some(isStyle)
-          ? 'Requires heroui-editor 0.2.0 or later. See '
-          : 'Requires the heroui-editor package. See ') +
-        origin +
-        '/docs/installation',
+      docs: requirement(entry.name) + origin + '/docs/installation',
       files: files.map(registryFile),
     };
     resources.set(

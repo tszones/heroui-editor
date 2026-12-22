@@ -1,11 +1,15 @@
 import { useCallback, useRef, useState } from 'react';
 import { useMessages } from '../../i18n/provider.tsx';
+import { isBlockStyleId } from '../../lib/block-style-groups.ts';
 import type {
+  ControlStyleId,
   StageDocument,
   StageDocumentId,
   StyleId,
 } from '../../lib/component-styles.ts';
 import { queueMount } from '../../lib/mount-queue.ts';
+import { isPanelStyle } from '../../lib/panel-styles.ts';
+import { BlockStage } from './block-stage.tsx';
 import { StyleActions } from './style-actions.tsx';
 import { StageFrame, StyleStage } from './style-stage.tsx';
 
@@ -38,7 +42,7 @@ function useOnScreen() {
   return { isMounted, keep, ref };
 }
 
-const documents: Partial<Record<StyleId, StageDocumentId>> = {
+const documents: Partial<Record<ControlStyleId, StageDocumentId>> = {
   'selection-toolbar-review': 'review',
   'selection-toolbar-side-rail': 'article',
   'selection-toolbar-bottom-bar': 'phone',
@@ -49,19 +53,33 @@ const documents: Partial<Record<StyleId, StageDocumentId>> = {
   'toolbar-swipe': 'phone',
 };
 
-function useDocument(id: StyleId, index: number): StageDocument {
+const panelDocument = (id: string): StageDocumentId =>
+  id.startsWith('link') ? 'link' : 'guide';
+
+function useDocument(id: ControlStyleId, index: number): StageDocument {
   const { componentStyles: t } = useMessages();
-  const own = documents[id];
+  const own = isPanelStyle(id) ? panelDocument(id) : documents[id];
   if (own) return t.documents[own];
   const sample = t.samples[index % t.samples.length];
   // These open above the words, so nothing else is written there.
   return id.startsWith('selection-toolbar') ? { body: sample.body } : sample;
 }
 
+function ControlStage({ id, index }: { id: ControlStyleId; index: number }) {
+  return <StyleStage id={id} document={useDocument(id, index)} />;
+}
+
+function Stage({ id, index }: { id: StyleId; index: number }) {
+  return isBlockStyleId(id) ? (
+    <BlockStage id={id} />
+  ) : (
+    <ControlStage id={id} index={index} />
+  );
+}
+
 export function StyleCard({ id, index }: { id: StyleId; index: number }) {
   const { componentStyles: t } = useMessages();
   const { isMounted, keep, ref } = useOnScreen();
-  const document = useDocument(id, index);
   return (
     <article
       ref={ref}
@@ -70,7 +88,7 @@ export function StyleCard({ id, index }: { id: StyleId; index: number }) {
       onKeyDownCapture={keep}
       onPointerDownCapture={keep}
     >
-      {isMounted ? <StyleStage id={id} document={document} /> : <StageFrame />}
+      {isMounted ? <Stage id={id} index={index} /> : <StageFrame />}
       <div className="style-foot">
         <h3>{t.names[id]}</h3>
         <StyleActions id={id} />

@@ -1,0 +1,39 @@
+import { code } from './code.mjs';
+import { comments } from './comments.mjs';
+import { composition } from './composition.mjs';
+import { drag } from './drag.mjs';
+import { history } from './history.mjs';
+import { links } from './links.mjs';
+import { objects } from './objects.mjs';
+import { paste } from './paste.mjs';
+import { phoneKeyboard } from './phone-keyboard.mjs';
+import { rightToLeft } from './right-to-left.mjs';
+import { selection } from './selection.mjs';
+import { slash } from './slash.mjs';
+import { suggestions } from './suggestions.mjs';
+import { table } from './table.mjs';
+import { toolbar } from './toolbar.mjs';
+import { touch } from './touch.mjs';
+import { typing } from './typing.mjs';
+import { zoom } from './zoom.mjs';
+
+export const scenes = [
+  typing,
+  composition,
+  selection,
+  toolbar,
+  slash,
+  history,
+  paste,
+  drag,
+  table,
+  code,
+  links,
+  objects,
+  comments,
+  suggestions,
+  rightToLeft,
+  zoom,
+  touch,
+  phoneKeyboard,
+];

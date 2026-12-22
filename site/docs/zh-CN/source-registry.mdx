@@ -35,6 +35,75 @@ export function Note() {
 
 斜杠菜单传给 `slashMenu`，顶部工具栏传给 `toolbar`。文件里只有布局和控件，位置、选区和键盘行为留在核心包里，升级核心包就能得到改进。
 
+## 链接、查找、目录和评论面板 \{#link-find-outline-and-comment-panels}
+
+[组件](/components#links)页里还有面板，需要 `heroui-editor` 0.3.0 或更高版本。查找面板传给 `findPanel`，其他面板放在 `Editor` 里面，每一类选一款。
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { CommentMargin } from '@/components/editor/comment-margin';
+import { FindSidebar } from '@/components/editor/find-sidebar';
+import { LinkCard } from '@/components/editor/link-card';
+import { OutlineTree } from '@/components/editor/outline-tree';
+
+export function Review() {
+  return (
+    <Editor
+      ariaLabel="Review"
+      className="h-[40rem]"
+      comments
+      findPanel={<FindSidebar />}
+    >
+      <OutlineTree />
+      <LinkCard />
+      <CommentMargin />
+    </Editor>
+  );
+}
+```
+
+放在正文旁边的面板需要给编辑器设一个高度，正文才会在它旁边滚动。`LinkPicker` 先列出示例页面，传入自己的 `search` 后换成你的数据，每一项是 `{ url, title, detail }`。
+
+```tsx
+import { Editor, type LinkSearch } from 'heroui-editor';
+import { LinkPicker } from '@/components/editor/link-picker';
+
+const searchPages: LinkSearch = async (query, signal) => {
+  const response = await fetch(`/api/pages?q=${encodeURIComponent(query)}`, {
+    signal,
+  });
+  return response.json();
+};
+
+export function Wiki() {
+  return (
+    <Editor ariaLabel="Wiki">
+      <LinkPicker search={searchPages} />
+    </Editor>
+  );
+}
+```
+
+想从头写一款，可以从 `LinkPanel`、`FindPanel`、`useDocumentOutline` 或 `useComments` 开始，再用 `EditorPanel` 放到合适的位置。
+
+## 正文块款式 \{#block-styles}
+
+同一页还有表格、代码块、提示块、引用、清单、编号列表、分隔线、折叠段落、图片和链接的款式。每个文件导出一款，传给 `blockStyles`。它们需要 `heroui-editor` 0.3.0 或更高版本。
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { gridTable } from '@/components/editor/table-grid';
+import { zebraTable } from '@/components/editor/table-zebra';
+
+const blockStyles = { table: [gridTable, zebraTable] };
+
+export function Report() {
+  return <Editor ariaLabel="Report" blockStyles={blockStyles} />;
+}
+```
+
+写作者可以在文档里切换列出的款式，见[正文块款式](/docs/blocks#block-styles)。
+
 ## 做第一次修改 \{#make-your-first-change}
 
 打开 `format-toolbar.tsx`，从 `formats` 中移除 `['underline', Underline]` 条目，并删掉不再使用的图标导入。按钮会消失，但对应快捷键和已有的下划线文本仍然有效。调整数组顺序即可改变按钮顺序。

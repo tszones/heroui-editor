@@ -16,7 +16,7 @@ import {
   RubyNode,
 } from './annotation-nodes.tsx';
 import { type Entry, type Feedback, toggleVote } from './annotations.ts';
-import { emptyCheckboxBorder } from './checklist-checkbox-visual.tsx';
+import { emptyCheckboxBorder, feedbackClasses } from './block-classes.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 
 function PollOption({
@@ -56,11 +56,9 @@ function FeedbackView({
   const editable = useLexicalEditable();
   const { writing } = useEditorMessages();
   return (
-    <div className="my-3 flex flex-col gap-2 rounded-lg border border-separator bg-surface-secondary/40 p-3">
-      <div className="flex items-start justify-between gap-2">
-        <span className="whitespace-pre-wrap font-medium wrap-anywhere">
-          {item.text}
-        </span>
+    <div className={feedbackClasses.box}>
+      <div className={feedbackClasses.header}>
+        <span className={feedbackClasses.text}>{item.text}</span>
         {editable && (
           <Button
             size="sm"
@@ -84,7 +82,7 @@ function FeedbackView({
           />
         ))
       ) : (
-        <div className="flex items-center gap-1">
+        <div className={feedbackClasses.stars}>
           {[1, 2, 3, 4, 5].map((value) => (
             <Button
               key={value}
@@ -101,8 +99,8 @@ function FeedbackView({
               <Star
                 className={
                   item.rating >= value
-                    ? 'size-4 fill-current text-warning'
-                    : 'size-4 text-muted'
+                    ? feedbackClasses.starFilled
+                    : feedbackClasses.star
                 }
               />
             </Button>

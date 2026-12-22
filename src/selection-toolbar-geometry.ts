@@ -6,7 +6,7 @@ import {
 
 /**
  * Where the toolbar sits. `auto` is above the selection, below it when there
- * is no room or on a touch screen. `side` is a rail beside the document, and
+ * is no room, and at the bottom of the screen for touch. `side` is a rail beside the document, and
  * `dock` fills the visible bottom edge of the editor.
  */
 export type SelectionToolbarPlacement = 'auto' | 'below' | 'side' | 'dock';
@@ -32,8 +32,6 @@ export interface ToolbarPosition {
 
 const GAP = 8;
 const MARGIN = 8;
-/** Touch selections have drag handles below the text. */
-export const TOUCH_GAP = 28;
 /** Largest gap a toolbar may keep after the text under it changed height. */
 const HOLD_GAP = 44;
 
@@ -141,8 +139,28 @@ function dockPosition({
   };
 }
 
+/**
+ * On a phone the system puts its own Copy and Paste menu above the selection
+ * and handles below it, so the toolbar rests on the keyboard, out of their way.
+ */
+function screenPosition({
+  rect,
+  panel,
+  area,
+}: PlacementInput): ToolbarPosition {
+  const bottom = area.bottom - panel.height - MARGIN;
+  const covers = rect.bottom > bottom && rect.top < area.bottom;
+  const width = area.right - area.left;
+  return {
+    top: covers ? area.top + MARGIN : bottom,
+    left: area.left + Math.max(MARGIN, (width - panel.width) / 2),
+    side: covers ? 'below' : 'above',
+  };
+}
+
 export interface PlacementInput {
-  placement: SelectionToolbarPlacement;
+  /** `screen` is the bottom of the visible page, used for touch. */
+  placement: SelectionToolbarPlacement | 'screen';
   align: SelectionToolbarAlign;
   rect: DOMRect;
   panel: FloatingPanelSize;
@@ -153,6 +171,7 @@ export interface PlacementInput {
 }
 
 export function placeSelectionToolbar(input: PlacementInput): ToolbarPosition {
+  if (input.placement === 'screen') return screenPosition(input);
   if (input.placement === 'side') return sidePosition(input);
   if (input.placement === 'dock') return dockPosition(input);
   return floatPosition(input);
@@ -165,8 +184,10 @@ export function placeSelectionToolbar(input: PlacementInput): ToolbarPosition {
  */
 export function canHold(
   current: ToolbarPosition,
-  { rect, panel, area }: PlacementInput
+  input: PlacementInput
 ): boolean {
+  const { rect, panel, area } = input;
+  if (input.placement === 'screen') return false;
   if (current.side !== 'above' && current.side !== 'below') return false;
   const bottom = current.top + panel.height;
   const distance =

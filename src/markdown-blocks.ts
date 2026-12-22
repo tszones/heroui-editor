@@ -16,6 +16,7 @@ import {
   TableRowNode,
 } from '@lexical/table';
 import { $parseSerializedNode } from 'lexical';
+import { $isCodeGroupNode, CodeGroupNode } from './code-group-node.ts';
 import { ImageNode } from './image-node.tsx';
 import { imageSource } from './image-source.ts';
 import { markdownTransformers } from './markdown-transformers.ts';
@@ -126,6 +127,16 @@ export const tableTransformer: MultilineElementTransformer = {
   },
 };
 
+/** Markdown reads matched parentheses as part of an address. */
+function hasBalancedParentheses(url: string): boolean {
+  let depth = 0;
+  for (const character of url) {
+    if (character === '(') depth++;
+    else if (character === ')' && --depth < 0) return false;
+  }
+  return depth === 0;
+}
+
 /** A standalone image is a document block. Inline text links still use LINK. */
 export const imageTransformer: MultilineElementTransformer = {
   type: 'multiline-element',
@@ -150,12 +161,24 @@ export const imageTransformer: MultilineElementTransformer = {
     if (!(node instanceof ImageNode)) return null;
     const { src, altText } = node.getImage();
     const alt = altText.replace(/[[\]\\]/g, '\\$&').replace(/[\n\r]/g, ' ');
-    const url = src
-      .replaceAll(' ', '%20')
-      .replaceAll('(', '%28')
-      .replaceAll(')', '%29');
+    const spaced = src.replaceAll(' ', '%20');
+    const url = hasBalancedParentheses(spaced)
+      ? spaced
+      : spaced.replaceAll('(', '%28').replaceAll(')', '%29');
     return '![' + alt + '](' + url + ')';
   },
+};
+
+/** Markdown has no tabs, so grouped code becomes one fence after another. */
+export const codeGroupTransformer: ElementTransformer = {
+  type: 'element',
+  dependencies: [CodeGroupNode],
+  regExp: /^$/,
+  replace: () => false,
+  export: (node) =>
+    $isCodeGroupNode(node)
+      ? $convertToMarkdownString(markdownTransformers, node).trim()
+      : null,
 };
 
 /**

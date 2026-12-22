@@ -18,6 +18,47 @@ text** to apply Markdown rules to the source instead. Code blocks and inline cod
 the markers literal. Files and content copied inside the editor keep their normal paste
 behavior.
 
+## Paste from other apps
+
+Copy from Word, WPS, Google Docs, Notion, Feishu, Yuque, WeChat articles, GitHub, a
+spreadsheet or VS Code and paste. Headings, nested lists, to-dos, tables with merged cells,
+links, images and code blocks with their language arrive as editor blocks.
+
+| In the source | In the editor |
+| --- | --- |
+| Fonts, column widths, cell fills and default alignment | Removed, so the text follows your theme |
+| Colored words and highlighter | The closest theme color. The color of the whole page is removed |
+| Bold, italic, underline, strikethrough, sub- and superscript | Kept |
+| An image inside a sentence or list entry | Its own block. A numbered list continues after it |
+| Notion, Feishu and Yuque callouts | A quote |
+| Paragraphs in a monospace font, from Word or Google Docs | A code block |
+| Pictures from Word and WPS | Read from the RTF of the same copy, where the browser offers it |
+| One spreadsheet cell | Its text, without a table |
+| Tracking pixels, scripts and `javascript:` links | Removed |
+
+The same rules apply to HTML dropped from another window. Inside a code block the paste
+stays plain text. Nodes you register keep reading their own markup through `importDOM`.
+
+## Copy to other apps
+
+Each copy carries formatted HTML and plain text. The app you paste into picks one.
+
+| You select | Plain text |
+| --- | --- |
+| Part of one block | The words, without marks |
+| Several blocks with headings, lists, tables, links or formatting | Markdown |
+| Several unformatted paragraphs | The paragraphs as they are |
+
+In the HTML, theme colors and highlights become fixed colors, and to-dos start with ☑ or
+☐, so Word and LibreOffice show them. To write your own format, configure
+`GetClipboardDataExtension` from `@lexical/clipboard` in your extension.
+
+## What Markdown keeps
+
+Text that only looks like Markdown, such as a paragraph that starts with `- ` or a literal
+`==`, is escaped on export and comes back as the same text. Underline, text colors, fonts,
+merged cells and two-column blocks have no Markdown form. Save JSON to keep them.
+
 ## Input shortcuts
 
 <Preview example="keyboard-shortcuts" />

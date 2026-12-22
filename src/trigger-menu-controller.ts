@@ -3,9 +3,11 @@ import {
   $addUpdateTag,
   $getSelection,
   $isRangeSelection,
+  $setCompositionKey,
   HISTORY_PUSH_TAG,
   type LexicalEditor,
 } from 'lexical';
+import { composesEveryWord } from './ime.ts';
 import { readMenuPosition, sameMenuPosition } from './menu-position.ts';
 import {
   $readMenuSessionMatch,
@@ -127,7 +129,7 @@ export class TriggerMenuController {
   refresh = () => {
     const editor = this.editor;
     const match =
-      editor.isEditable() && !editor.isComposing()
+      editor.isEditable() && !(editor.isComposing() && !composesEveryWord())
         ? editor.getEditorState().read(() => $readMenuSessionMatch(this.menus))
         : null;
     if (!match) {
@@ -222,11 +224,13 @@ export class TriggerMenuController {
       !expected ||
       !this.snapshot?.items.includes(item) ||
       !this.editor.isEditable() ||
-      this.editor.isComposing()
+      (this.editor.isComposing() && !composesEveryWord())
     )
       return;
     this.close();
     this.editor.update(() => {
+      // Picking an item ends the word the keyboard was still composing.
+      $setCompositionKey(null);
       const match = $readMenuSessionMatch(this.menus);
       const selection = $getSelection();
       if (!sameTriggerMatch(match, expected) || !$isRangeSelection(selection))

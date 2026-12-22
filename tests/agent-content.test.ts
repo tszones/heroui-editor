@@ -320,7 +320,7 @@ test('llms-full identifies every resource without dropping markdown URLs', () =>
         path !== '/skills/heroui-editor/SKILL.md'
     )
     .map((path) => origin + path);
-  expect(markdownUrls).toHaveLength(138);
+  expect(markdownUrls).toHaveLength(144);
   for (const url of markdownUrls) expect(full).toContain(url);
 
   const guide = `URL: ${origin}/docs/comments.md\nLocale: en\nType: guide\n\n`;

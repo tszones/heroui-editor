@@ -1,18 +1,13 @@
 import { Checkbox } from '@heroui/react';
+import { emptyCheckboxBorder } from './block-classes.ts';
 import { cn } from './cn.ts';
+
+export { emptyCheckboxBorder } from './block-classes.ts';
 
 export const markerSize = 18;
 export const controlSize = 16;
 export const markerOffset = (markerSize - controlSize) / 2;
 export const markerTop = 5;
-
-/**
- * An empty box is only its border, and the field border of most themes is
- * near 1.3:1 on white. Mixing the text colour in keeps it above 3:1 in light
- * and dark. A theme without field borders still gets one here.
- */
-export const emptyCheckboxBorder =
-  'border-[color-mix(in_oklab,var(--foreground)_60%,var(--background))] [border-width:max(1px,var(--border-width-field,1px))]';
 
 export interface ChecklistCheckboxVisualProps {
   checked: boolean;

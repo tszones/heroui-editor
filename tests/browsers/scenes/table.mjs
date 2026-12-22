@@ -1,0 +1,132 @@
+import { ok, same } from '../editor-page.mjs';
+
+const markdown = 'Before\n\n| A | B |\n| --- | --- |\n| c | d |\n\nAfter';
+const cells = (t) =>
+  t.editor.evaluate((root) =>
+    [...root.querySelectorAll('tr')].map((row) =>
+      [...row.cells].map((cell) => cell.innerText.trim())
+    )
+  );
+
+export const table = {
+  id: 'table',
+  title: '表格',
+  tests: [
+    {
+      id: 'typing',
+      title: '点进格子打字，Tab 换格',
+      async run(t) {
+        await t.open({ markdown });
+        await t.click('c', 1);
+        await t.type('at');
+        await t.press('Tab');
+        await t.type('og');
+        const rows = await cells(t);
+        same(rows[1][0], 'cat', 'first cell');
+        ok(/^(dog|ogd)$/.test(rows[1][1]), `second cell is ${rows[1][1]}`);
+        await t.press('Shift+Tab', 'Shift+Tab');
+        await t.press('End');
+        await t.type('!');
+        same(
+          (await cells(t))[0][1].includes('!'),
+          true,
+          'Shift+Tab goes back a row'
+        );
+      },
+    },
+    {
+      id: 'insert',
+      title: '从斜杠菜单插入表格，直接打字',
+      async run(t) {
+        await t.open();
+        await t.clickStart();
+        await t.type('/table');
+        await t.page.getByRole('option', { name: /^Table/ }).waitFor();
+        await t.press('Enter');
+        await t.type('Name');
+        same((await cells(t))[0], ['Name', '', ''], 'first row');
+      },
+    },
+    {
+      id: 'cell-enter',
+      title: '格子里换行、删除，不破坏表格',
+      async run(t) {
+        await t.open({ markdown });
+        await t.click('d', 1);
+        await t.press('Enter');
+        await t.type('2');
+        await t.press(
+          'Backspace',
+          'Backspace',
+          'Backspace',
+          'Backspace',
+          'Backspace'
+        );
+        const rows = await cells(t);
+        same(rows.length, 2, 'rows');
+        same(rows[1], ['c', ''], 'second row');
+      },
+    },
+    {
+      id: 'drag-cells',
+      title: '拖选多个格子，清空内容',
+      alone: true,
+      only: (browser) => !browser.touch,
+      async run(t) {
+        await t.open({ markdown });
+        await t.drag(['A', 0], ['c', 1]);
+        await t.press('Delete');
+        same(
+          await cells(t),
+          [
+            ['', 'B'],
+            ['', 'd'],
+          ],
+          'cells'
+        );
+        same((await t.blocks())[0], 'Before', 'text before');
+        same((await t.blocks()).at(-1), 'After', 'text after');
+      },
+    },
+    {
+      id: 'hover-buttons',
+      title: '鼠标移到格子上，加一行、加一列',
+      only: (browser) => !browser.touch,
+      async run(t) {
+        await t.open({ markdown });
+        const point = await t.point('c', 1);
+        await t.page.mouse.move(point.x, point.y);
+        await t.page.getByRole('button', { name: 'Insert row below' }).click();
+        await t.settle();
+        same((await cells(t)).length, 3, 'rows');
+        const again = await t.point('c', 1);
+        await t.page.mouse.move(again.x, again.y);
+        await t.page
+          .getByRole('button', { name: 'Insert column right' })
+          .click();
+        await t.settle();
+        same((await cells(t))[0].length, 3, 'columns');
+      },
+    },
+    {
+      id: 'arrows',
+      title: '用方向键进出表格',
+      async run(t) {
+        await t.open({ markdown });
+        await t.click('Before', 3);
+        await t.press('ArrowDown');
+        await t.type('x');
+        ok(
+          (await cells(t))[0].join('').includes('x'),
+          'down does not enter the table'
+        );
+        await t.press('ArrowDown', 'ArrowDown');
+        await t.type('y');
+        ok(
+          (await t.blocks()).at(-1).includes('y'),
+          'down does not leave the table'
+        );
+      },
+    },
+  ],
+};

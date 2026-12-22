@@ -111,7 +111,9 @@ describe('production documentation search', () => {
     ]);
     expect(searchDocs(zh, '评论').map(({ href }) => href)).toEqual([
       '/docs/comments',
+      '/docs/source-registry#link-find-outline-and-comment-panels',
       '/examples/comments',
+      '/components#commentPanels',
     ]);
   });
 });

@@ -2,15 +2,16 @@
 @layer components {
   .poster-frame {
     display: flex;
-    width: min(75rem, 100vw - var(--landing-gutter) * 2);
+    --poster-width: min(75rem, 100vw - var(--landing-gutter) * 2);
+    width: var(--poster-width);
     flex-direction: column;
     align-items: flex-end;
     gap: 0.5rem;
     margin-top: 3rem;
-    /* Wider than the text column on purpose: it is the picture. */
-    position: relative;
-    left: 50%;
-    transform: translateX(-50%);
+    /* Wider than the text column on purpose: it is the picture. Centred by a
+       margin, because Firefox lets the page scroll to where a box was before
+       an offset and a transform moved it. */
+    margin-inline-start: calc(50% - var(--poster-width) / 2);
   }
 
   .poster {

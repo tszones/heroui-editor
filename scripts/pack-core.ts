@@ -85,7 +85,9 @@ export function coreManifest(
   }
   const { name, description, version, type, license } = source;
   const entries = Object.entries(source.exports).map(([key, entry]) => {
-    const base = entry.import.replace('./src/', './dist/').slice(0, -3);
+    const base = entry.import
+      .replace('./src/', './dist/')
+      .replace(/\.tsx?$/, '');
     return [key, { types: base + '.d.ts', import: base + '.js' }];
   });
   return {
@@ -115,6 +117,7 @@ export function coreManifest(
     exports: {
       ...Object.fromEntries(entries),
       './styles.css': './styles.css',
+      './reader.css': './dist/reader.css',
       './package.json': './package.json',
     },
     files: ['dist', 'src', 'styles.css', 'CHANGELOG.md'],

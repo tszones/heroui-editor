@@ -1,17 +1,19 @@
 import {
   CHECK_LIST,
   ELEMENT_TRANSFORMERS,
-  MULTILINE_ELEMENT_TRANSFORMERS,
   TEXT_FORMAT_TRANSFORMERS,
   TEXT_MATCH_TRANSFORMERS,
 } from '@lexical/markdown';
+import { calloutTransformer } from './callout-markdown.ts';
 import { embedTransformer } from './embed.ts';
 import { horizontalRuleTransformer } from './horizontal-rule.ts';
 import {
+  codeGroupTransformer,
   imageTransformer,
   splitTransformer,
   tableTransformer,
 } from './markdown-blocks.ts';
+import { codeTransformer } from './markdown-code.ts';
 import { displayMath, inlineMath } from './markdown-equation.ts';
 
 /**
@@ -23,14 +25,16 @@ import { displayMath, inlineMath } from './markdown-equation.ts';
  */
 export const markdownTransformers = [
   CHECK_LIST,
+  calloutTransformer,
   ...ELEMENT_TRANSFORMERS,
-  ...MULTILINE_ELEMENT_TRANSFORMERS,
+  codeTransformer,
   tableTransformer,
   imageTransformer,
   embedTransformer,
   displayMath,
   inlineMath,
   splitTransformer,
+  codeGroupTransformer,
   ...TEXT_FORMAT_TRANSFORMERS,
   ...TEXT_MATCH_TRANSFORMERS,
   horizontalRuleTransformer,

@@ -1,5 +1,4 @@
 import { expect, test } from 'bun:test';
-import { createEditor } from 'lexical';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { editorMessagesFor } from '../site/i18n/editor-messages.ts';
 import {
@@ -245,17 +244,18 @@ test('block gutter trigger and tooltip follow the custom hint', () => {
       messages={{ writing: { blockActionsHint: '块操作提示' } }}
     >
       <BlockGutter
-        editor={createEditor()}
-        hover={{ key: 'k', top: 0, height: 24, start: 0 }}
-        onMenuOpenChange={() => {}}
-        onImage={() => {}}
+        hover={{ key: 'k', top: 0, start: 0, nested: false }}
+        button={{ current: null }}
+        isOpen={false}
+        onOpen={() => {}}
+        onMove={() => {}}
         onDragStart={() => {}}
         onDragEnd={() => {}}
       />
     </EditorMessagesProvider>
   );
   expect(html).toContain('aria-label="块操作提示"');
-  expect(html).not.toContain('Block actions: insert or move');
+  expect(html).not.toContain('Block actions');
 });
 
 test('accessible table wrapper uses the message label', () => {

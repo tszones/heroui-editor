@@ -16,6 +16,10 @@ export const exampleActions = {
     restore: '恢复快照',
     liveJson: '实时 Lexical JSON',
   },
+  reader: {
+    contents: '目录',
+    stats: '{words} 字 · 约 {minutes} 分钟读完',
+  },
   markdown: {
     source: 'Markdown 原文',
     export: '导出 Markdown',

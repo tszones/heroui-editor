@@ -99,39 +99,84 @@ export function createCommentThread(
   return created;
 }
 
+/**
+ * Changes a thread on all of its markers; `null` removes them. Returns false
+ * when the thread has no marker in the document.
+ */
+export function updateCommentThread(
+  editor: LexicalEditor,
+  threadId: string,
+  change: (thread: CommentThread) => CommentThread | null,
+  tag = 'heroui-editor:comment-update'
+): boolean {
+  if (!editor.isEditable()) return false;
+  let found = false;
+  editor.update(
+    () => {
+      const marks = $commentMarks(threadId);
+      if (marks.length === 0) return;
+      found = true;
+      const thread = marks[0].getThread();
+      const next = change(thread);
+      for (const mark of marks) {
+        if (!next) $unwrapElement(mark);
+        else if (next !== thread) mark.setThread(next);
+      }
+    },
+    { discrete: true, tag }
+  );
+  return found;
+}
+
+export function withReply(
+  thread: CommentThread,
+  { id, author, content, timestamp }: CommentInput
+): CommentThread {
+  const entry = {
+    id: id ?? createEntityId('reply'),
+    author: author?.trim() || 'You',
+    content: content.trim(),
+    timestamp: timestamp ?? new Date().toISOString(),
+  };
+  return { ...thread, comments: [...thread.comments, entry] };
+}
+
 /** Appends a comment to every marker of the thread. */
 export function replyToComment(
   editor: LexicalEditor,
   threadId: string,
   input: CommentInput
 ): CommentThread | null {
-  if (!editor.isEditable()) return null;
-  const content = input.content.trim();
-  if (!content) return null;
+  if (!input.content.trim()) return null;
   let updated: CommentThread | null = null;
-  editor.update(
-    () => {
-      const marks = $commentMarks(threadId);
-      if (marks.length === 0) return;
-      const thread = marks[0].getThread();
-      const next: CommentThread = {
-        ...thread,
-        comments: [
-          ...thread.comments,
-          {
-            id: input.id ?? createEntityId('reply'),
-            author: input.author?.trim() || 'You',
-            content,
-            timestamp: input.timestamp ?? new Date().toISOString(),
-          },
-        ],
-      };
-      for (const mark of marks) mark.setThread(next);
-      updated = next;
+  updateCommentThread(
+    editor,
+    threadId,
+    (thread) => {
+      updated = withReply(thread, input);
+      return updated;
     },
-    { discrete: true, tag: 'heroui-editor:comment-reply' }
+    'heroui-editor:comment-reply'
   );
   return updated;
+}
+
+/** The thread with a placeholder for the comment, or null after the last one. */
+export function withoutComment(
+  thread: CommentThread,
+  commentId: string
+): CommentThread | null {
+  const isShown = (entry: CommentThread['comments'][number]) => !entry.deleted;
+  if (!thread.comments.some((e) => isShown(e) && e.id === commentId))
+    return thread;
+  if (!thread.comments.some((e) => isShown(e) && e.id !== commentId))
+    return null;
+  return {
+    ...thread,
+    comments: thread.comments.map((entry) =>
+      entry.id === commentId ? { ...entry, content: '', deleted: true } : entry
+    ),
+  };
 }
 
 /**
@@ -143,38 +188,16 @@ export function deleteComment(
   threadId: string,
   commentId: string
 ): CommentThread | null {
-  if (!editor.isEditable()) return null;
   let updated: CommentThread | null = null;
-  editor.update(
-    () => {
-      const marks = $commentMarks(threadId);
-      if (marks.length === 0) return;
-      const thread = marks[0].getThread();
-      if (
-        !thread.comments.some(
-          (entry) => !entry.deleted && entry.id === commentId
-        )
-      )
-        return;
-      const visible = thread.comments.filter(
-        (entry) => !entry.deleted && entry.id !== commentId
-      );
-      if (visible.length === 0) {
-        for (const mark of marks) $unwrapElement(mark);
-        return;
-      }
-      const next: CommentThread = {
-        ...thread,
-        comments: thread.comments.map((entry) =>
-          entry.id === commentId
-            ? { ...entry, content: '', deleted: true }
-            : entry
-        ),
-      };
-      for (const mark of marks) mark.setThread(next);
-      updated = next;
+  updateCommentThread(
+    editor,
+    threadId,
+    (thread) => {
+      const next = withoutComment(thread, commentId);
+      updated = next === thread ? null : next;
+      return next;
     },
-    { discrete: true, tag: 'heroui-editor:comment-delete' }
+    'heroui-editor:comment-delete'
   );
   return updated;
 }

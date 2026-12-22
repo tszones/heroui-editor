@@ -33,7 +33,7 @@ export const playground = {
     toolbar: '工具栏',
     slashMenu: '斜杠菜单',
     floatingToolbar: '浮动工具栏',
-    blockHandle: '块边栏',
+    blockHandle: '块把手',
     tableHoverActions: '表格悬停快捷操作',
     codeBlockWrap: '代码块自动换行',
     contextMenu: '块右键菜单',

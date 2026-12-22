@@ -82,7 +82,7 @@ export default function Example() {
 
 | `SelectionToolbar` prop | Values |
 | --- | --- |
-| `placement` | `auto` (above, or below near the top and on touch), `below`, `side`, `dock` (bottom of the screen) |
+| `placement` | `auto` (above, or below near the top), `below`, `side`, `dock` (bottom of the screen) |
 | `align` | `frame` (same place for every selection), or `start`, `center`, `end` of the selection |
 | `children` | Controls, or a function that receives the state below |
 
@@ -98,7 +98,10 @@ export default function Example() {
 
 `data-state`, `data-side` and `data-view` are on the element for styling, and
 `--selection-x` is the middle of the selection, for an arrow. Add `data-editor-overlay`
-to get an edge in dark themes and 40px controls on touch screens.
+to get an edge in dark themes and 44px controls on touch screens.
+
+On a touch screen `auto` and `below` rest above the on-screen keyboard, because the
+phone shows its own Copy and Paste menu next to the selected text.
 `EditorOverlayScope` sets `comments`, `commentAuthor`, `keepOpen` and `container` for
 every toolbar and slash menu below it.
 

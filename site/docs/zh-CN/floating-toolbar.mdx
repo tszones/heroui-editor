@@ -66,7 +66,7 @@ export default function Example() {
 
 | `SelectionToolbar` 属性 | 可选值 |
 | --- | --- |
-| `placement` | `auto`（在上方，靠近顶部或触屏时在下方）、`below`、`side`、`dock`（屏幕底部） |
+| `placement` | `auto`（在上方，靠近顶部时在下方）、`below`、`side`、`dock`（屏幕底部） |
 | `align` | `frame`（在编辑器里位置固定），或选区的 `start`、`center`、`end` |
 | `children` | 控件，或接收下面这份状态的函数 |
 
@@ -80,7 +80,9 @@ export default function Example() {
 | `openLink()`、`openComment()`、`openSuggestion()` | 把控件换成对应的输入框 |
 | `returnToEditor()` | 焦点回到正文，选区不变 |
 
-元素上有 `data-state`、`data-side` 和 `data-view` 供样式使用，`--selection-x` 是选区中点，可以用来画箭头。加上 `data-editor-overlay`，深色主题下会有清楚的边线，触屏上控件不小于 40px。`EditorOverlayScope` 为它里面的所有工具栏和斜杠菜单设置 `comments`、`commentAuthor`、`keepOpen` 和 `container`。
+元素上有 `data-state`、`data-side` 和 `data-view` 供样式使用，`--selection-x` 是选区中点，可以用来画箭头。加上 `data-editor-overlay`，深色主题下会有清楚的边线，触屏上控件不小于 44px。`EditorOverlayScope` 为它里面的所有工具栏和斜杠菜单设置 `comments`、`commentAuthor`、`keepOpen` 和 `container`。
+
+触屏上，`auto` 和 `below` 都停在软键盘上方，因为手机会在选中的文字旁边显示自己的复制、粘贴菜单。
 
 `FloatingToolbar` 就是默认工具栏，`start` 可以在块类型前面放你自己的控件。在自定义组合器里，把它们渲染在可编辑区域旁边即可。
 

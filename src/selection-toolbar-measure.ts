@@ -1,12 +1,11 @@
 import { createDOMRange } from '@lexical/selection';
 import { $isTableCellNode, $isTableSelection } from '@lexical/table';
 import { $getSelection, $isRangeSelection, type LexicalEditor } from 'lexical';
-import {
-  type Area,
-  type PlacementInput,
-  type SelectionToolbarAlign,
-  type SelectionToolbarPlacement,
-  TOUCH_GAP,
+import type {
+  Area,
+  PlacementInput,
+  SelectionToolbarAlign,
+  SelectionToolbarPlacement,
 } from './selection-toolbar-geometry.ts';
 
 function union(rects: DOMRect[]): DOMRect | null {
@@ -57,11 +56,17 @@ export function readSelectionRect(editor: LexicalEditor): DOMRect | null {
   });
 }
 
+/** Top of a toolbar resting on the on-screen keyboard, if there is one. */
+export const dockedTop = () =>
+  document
+    .querySelector('[data-toolbar-bar][data-docked]')
+    ?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY;
+
 const isPinned = (element: Element) =>
   /fixed|sticky/.test(getComputedStyle(element).position);
 
 const ownOverlays =
-  '[data-editor-overlay], [data-editor-floating-toolbar], [data-editor-slash-popover]';
+  '[data-editor-overlay], [data-editor-floating-toolbar], [data-editor-slash-popover], [data-docked]';
 
 /** Bottom edge of a host bar that stays at the top while the page scrolls. */
 function pinnedBottom(root: HTMLElement, top: number): number {
@@ -84,8 +89,8 @@ function pinnedBottom(root: HTMLElement, top: number): number {
   return bottom;
 }
 
-/** The screen without the host's fixed bar and the on-screen keyboard. */
-export function readScreenArea(root: HTMLElement): Area {
+/** The window without the host's fixed bar and the on-screen keyboard. */
+export function readWindowArea(root: HTMLElement): Area {
   const viewport = window.visualViewport;
   const top = viewport?.offsetTop ?? 0;
   const left = viewport?.offsetLeft ?? 0;
@@ -97,12 +102,20 @@ export function readScreenArea(root: HTMLElement): Area {
   };
 }
 
+/** The same without the editor's toolbar while that rests on the keyboard. */
+export function readScreenArea(root: HTMLElement): Area {
+  const area = readWindowArea(root);
+  return { ...area, bottom: Math.min(area.bottom, dockedTop()) };
+}
+
 /** Visible part of the document: its scroller, minus the editor's own toolbar. */
 export function readVisibleArea(
   root: HTMLElement,
-  panel: HTMLElement | null
+  panel: HTMLElement | null,
+  /** The panel takes the place of a toolbar resting on the keyboard. */
+  overDock = false
 ): Area {
-  const area = readScreenArea(root);
+  const area = overDock ? readWindowArea(root) : readScreenArea(root);
   const scroller = root.closest<HTMLElement>('[data-editor-scroll]');
   if (scroller)
     area.top = Math.max(area.top, scroller.getBoundingClientRect().top);
@@ -159,16 +172,23 @@ export function readPlacementInput(
   const floats = placement === 'auto' || placement === 'below';
   const frame = floats ? root : (root.closest('[data-editor-frame]') ?? root);
   return {
-    placement: placement === 'auto' && touch ? 'below' : placement,
+    placement: floats && touch ? 'screen' : placement,
     align,
     rect: local(rect),
     // Layout size: the opening animation scales the panel.
     panel: { width: panel.offsetWidth, height: panel.offsetHeight },
     area: box
-      ? { top: 0, left: 0, right: box.width, bottom: box.height }
-      : readVisibleArea(root, panel),
+      ? {
+          top: 0,
+          left: 0,
+          right: box.width,
+          bottom: touch
+            ? Math.min(box.height, readWindowArea(root).bottom - box.top)
+            : box.height,
+        }
+      : readVisibleArea(root, panel, touch),
     frame: local(frame.getBoundingClientRect()),
-    gap: touch ? TOUCH_GAP : 8,
+    gap: touch ? 28 : 8,
     rtl: getComputedStyle(root).direction === 'rtl',
   };
 }

@@ -1,13 +1,12 @@
 import { useLocale } from '@heroui/react';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { ContentEditable } from '@lexical/react/LexicalContentEditable';
-import {
-  type ReactNode,
-  useCallback,
-  useMemo,
-  useSyncExternalStore,
-} from 'react';
+import { type ReactNode, useMemo } from 'react';
+import { TableCaptions } from './block-caption.tsx';
 import { useBlockContextMenu } from './block-context-menu.tsx';
+import { BlockParts } from './block-parts.tsx';
+import { HostWrapContext } from './block-style-context.tsx';
+import { BlockStyleLayer } from './block-style-layer.tsx';
+import { CalloutHeads } from './callout-controls.tsx';
 import { ChecklistCheckboxLayer } from './checklist-checkboxes.tsx';
 import { cn } from './cn.ts';
 import { CodeBlockControls } from './code-controls.tsx';
@@ -23,15 +22,21 @@ import {
 import { EditorContent } from './editor-content.tsx';
 import { EditorDirection } from './editor-direction.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
+import { EditorPanelLayout } from './editor-panel.tsx';
 import { EditorStatusBar } from './editor-status-bar.tsx';
 import { CompactSurfaceProvider } from './editor-surface.tsx';
 import { EditorVariantsProvider } from './editor-variants.tsx';
-import { FindReplace } from './find-replace.tsx';
-import { watchWritingHighlights } from './writing-highlights.ts';
+import { FindPanelContext, FindReplace } from './find-replace.tsx';
+import { EditorOverlayScope } from './overlay-scope.tsx';
 import { WritingMenus } from './writing-menus.tsx';
+import {
+  useEditableAfterHydration,
+  useWritingSurface,
+} from './writing-surface.ts';
 
 type EditorFrameProps = Pick<
   EditorProps,
+  | 'blockSelection'
   | 'canvas'
   | 'className'
   | 'contentClassName'
@@ -44,6 +49,7 @@ type EditorFrameProps = Pick<
   | 'suggestionMenus'
   | 'comments'
   | 'commentAuthor'
+  | 'findPanel'
   | 'tableHoverActions'
   | 'codeBlockWrap'
   | 'toolbarPosition'
@@ -60,43 +66,10 @@ type EditorFrameProps = Pick<
   toolbar: NonNullable<EditorProps['toolbar']>;
 };
 
-function useWritingSurface(patterns: boolean, limit: number | undefined) {
-  const [editor] = useLexicalComposerContext();
-  return useCallback(
-    (element: HTMLDivElement | null) => {
-      if (!element) return;
-      return watchWritingHighlights(editor, patterns, limit);
-    },
-    [editor, patterns, limit]
-  );
-}
-
-const subscribeToHydration = () => () => {};
-
-/**
- * Server HTML must not accept typing: React would find text it did not render
- * and discard it. The ref opens the surface in the commit that attaches the
- * editor, so `onEditorReady` can already focus it.
- */
-function useEditableAfterHydration() {
-  const [editor] = useLexicalComposerContext();
-  const hydrated = useSyncExternalStore(
-    subscribeToHydration,
-    () => true,
-    () => false
-  );
-  const ref = useCallback(
-    (element: HTMLDivElement | null) => {
-      if (element && editor.isEditable()) element.contentEditable = 'true';
-    },
-    [editor]
-  );
-  return hydrated ? { ref } : { ref, contentEditable: false };
-}
-
 function DocumentSurface(props: EditorFrameProps) {
-  const { blockHandle, tableHoverActions, readOnly, textPatterns, maxLength } =
-    props;
+  const { blockHandle, tableHoverActions, readOnly } = props;
+  const { blockSelection = blockHandle } = props;
+  const { textPatterns, maxLength } = props;
   const bind = useWritingSurface(
     Boolean(textPatterns),
     characterLimit(maxLength)
@@ -108,6 +81,7 @@ function DocumentSurface(props: EditorFrameProps) {
   return (
     <EditorContent
       blockHandle={blockHandle && !readOnly}
+      blockSelection={blockSelection && !readOnly}
       tableHoverActions={Boolean(tableHoverActions) && !readOnly}
     >
       <div
@@ -131,6 +105,10 @@ function DocumentSurface(props: EditorFrameProps) {
         <ChecklistCheckboxLayer />
         <CodeBlockControls />
         <CodeBlockPreviews />
+        <TableCaptions />
+        <CalloutHeads />
+        <BlockParts />
+        <BlockStyleLayer />
       </div>
       {readOnly ? null : (
         <>
@@ -167,7 +145,8 @@ function frameClass(
     'flex min-w-0 flex-col overflow-hidden border border-separator',
     compact ? 'rounded-lg shadow-none' : 'rounded-xl shadow-surface',
     !codeBlockWrap &&
-      '[&_.heroui-code-block]:whitespace-pre! [&_.heroui-code-block]:[overflow-wrap:normal]!',
+      // A block with a wrap switch of its own is left alone.
+      '[&_.heroui-code-block:not([data-block-options*=wrap])]:whitespace-pre! [&_.heroui-code-block:not([data-block-options*=wrap])]:[overflow-wrap:normal]!',
     className
   );
 }
@@ -189,7 +168,9 @@ function CanvasRegion({
           {props.loadError}
         </p>
       ) : (
-        <DocumentSurface {...props} />
+        <HostWrapContext.Provider value={props.codeBlockWrap ?? true}>
+          <DocumentSurface {...props} />
+        </HostWrapContext.Provider>
       )}
     </div>
   );
@@ -216,40 +197,54 @@ export function EditorFrame(props: EditorFrameProps) {
   const toolbarNode = showToolbar ? (
     <EditorToolbarSlot toolbar={toolbar} position={position} />
   ) : null;
+  const findPanel = props.findPanel ?? true;
+  const frame = (rows: ReactNode) => (
+    <div
+      lang={locale}
+      dir={direction}
+      className={frameClass(compact, codeBlockWrap, props.className)}
+      data-editor-frame=""
+      data-editor-variant-table={variants.table}
+      data-editor-variant-heading={variants.heading}
+      data-editor-variant-floating-toolbar={variants.floatingToolbar}
+      data-editor-variant-slash-menu={variants.slashMenu}
+      data-toolbar-position={position}
+      data-toolbar-variant={toolbarVariantOf(toolbar, showToolbar)}
+      data-code-block-wrap={codeBlockWrap ? 'true' : 'false'}
+      data-readonly={readOnly || loadError ? 'true' : undefined}
+    >
+      {!loadError && !showToolbar ? (
+        <EditorChromePlate>
+          <FindReplace />
+        </EditorChromePlate>
+      ) : null}
+      {position === 'top' ? toolbarNode : null}
+      {rows}
+      {position === 'bottom' ? toolbarNode : null}
+      {(statusBar || limit !== undefined) && !loadError ? (
+        <EditorChromePlate>
+          <EditorStatusBar maxLength={limit} />
+        </EditorChromePlate>
+      ) : null}
+      {typeof findPanel === 'boolean' || loadError ? null : findPanel}
+      {props.children ? (
+        <EditorChromePlate>{props.children}</EditorChromePlate>
+      ) : null}
+    </div>
+  );
   return (
     <EditorVariantsProvider value={variants}>
       <CompactSurfaceProvider compact={compact}>
-        <div
-          lang={locale}
-          dir={direction}
-          className={frameClass(compact, codeBlockWrap, props.className)}
-          data-editor-frame=""
-          data-editor-variant-table={variants.table}
-          data-editor-variant-heading={variants.heading}
-          data-editor-variant-floating-toolbar={variants.floatingToolbar}
-          data-editor-variant-slash-menu={variants.slashMenu}
-          data-toolbar-position={position}
-          data-toolbar-variant={toolbarVariantOf(toolbar, showToolbar)}
-          data-code-block-wrap={codeBlockWrap ? 'true' : 'false'}
-          data-readonly={readOnly || loadError ? 'true' : undefined}
-        >
-          {!loadError && !showToolbar ? (
-            <EditorChromePlate>
-              <FindReplace />
-            </EditorChromePlate>
-          ) : null}
-          {position === 'top' ? toolbarNode : null}
-          <CanvasRegion {...props} canvas={canvas} />
-          {position === 'bottom' ? toolbarNode : null}
-          {(statusBar || limit !== undefined) && !loadError ? (
-            <EditorChromePlate>
-              <EditorStatusBar maxLength={limit} />
-            </EditorChromePlate>
-          ) : null}
-          {props.children ? (
-            <EditorChromePlate>{props.children}</EditorChromePlate>
-          ) : null}
-        </div>
+        <FindPanelContext.Provider value={findPanel}>
+          <EditorOverlayScope
+            comments={props.comments}
+            commentAuthor={props.commentAuthor}
+          >
+            <EditorPanelLayout render={frame}>
+              <CanvasRegion {...props} canvas={canvas} />
+            </EditorPanelLayout>
+          </EditorOverlayScope>
+        </FindPanelContext.Provider>
       </CompactSurfaceProvider>
     </EditorVariantsProvider>
   );

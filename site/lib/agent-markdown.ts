@@ -58,6 +58,10 @@ export function markdownLine(line: string, origin: string, locale: Locale) {
     const path = localizePath(locale, '/examples/content-state.md');
     return `[${copy.documentExampleLink}](${origin}${path})`;
   }
+  if (line === '<MigrateTool />') {
+    const path = localizePath(locale, '/docs/migrate-quill');
+    return `[${copy.migrateToolLink}](${origin}${path})`;
+  }
   if (line === '<BlockGallery />') {
     const path = localizePath(locale, '/docs/blocks') + '#block-examples';
     return `[${copy.blockGalleryLink}](${origin}${path})`;

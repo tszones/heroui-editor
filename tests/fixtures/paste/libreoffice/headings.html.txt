@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+	<title></title>
+	<meta name="generator" content="LibreOffice 26.2.7.3 (Linux)"/>
+	<meta name="created" content="2026-12-22T01:30:57.494310376"/>
+	<meta name="changed" content="00:00:00"/>
+	<meta name="" content=""/>
+</head>
+<body lang="en-US" dir="ltr"><h1><font face="Noto Serif CJK SC"><span lang="zh-CN">季度计划</span></font></h1>
+<p><font face="Noto Serif CJK SC"><span lang="zh-CN">本季度的<b>重点</b>是<i>交付</i>，<u>按时</u>上线，<strike>不做</strike>延期项。详见<a href="https://example.com/release?id=1&amp;lang=zh">发布说明</a>。</span></font></p>
+<h2><font face="Noto Serif CJK SC"><span lang="zh-CN">目标</span></font></h2>
+<p><font face="Noto Serif CJK SC"><span lang="zh-CN">第一段</span></font></p>
+<h3><font face="Noto Serif CJK SC"><span lang="zh-CN">范围</span></font></h3>
+<p><font face="Noto Serif CJK SC"><span lang="zh-CN"><i><b>粗斜体</b></i>和普通文字。</span></font></p>
+</body>
+</html>

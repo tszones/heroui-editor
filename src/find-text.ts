@@ -15,6 +15,7 @@ import {
 export interface SearchQuery {
   text: string;
   matchCase: boolean;
+  wholeWord?: boolean;
 }
 
 interface Span {
@@ -56,12 +57,25 @@ function matchLine(
   return matches;
 }
 
+const CJK =
+  '[\\p{sc=Han}\\p{sc=Hiragana}\\p{sc=Katakana}\\p{sc=Hangul}\\p{sc=Thai}]';
+/** Languages without spaces have no word edges to look for. */
+const WORD = `(?!${CJK})[\\p{L}\\p{M}\\p{N}_]`;
+
+function searchPattern({ text, matchCase, wholeWord }: SearchQuery) {
+  let source = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (wholeWord) {
+    const isWord = new RegExp(`^${WORD}`, 'u');
+    if (isWord.test(text)) source = `(?<!${WORD})${source}`;
+    if (isWord.test([...text].at(-1) ?? '')) source += `(?!${WORD})`;
+  }
+  return new RegExp(source, matchCase ? 'gu' : 'giu');
+}
+
 /** Search across inline marks and links, stopping at structural boundaries. */
-export function $findText({ text, matchCase }: SearchQuery): TextMatch[] {
-  if (!text || /[\r\n\t]/.test(text)) return [];
-  const literal = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const pattern = new RegExp(literal, matchCase ? 'gu' : 'giu');
-  return $matchText(pattern);
+export function $findText(query: SearchQuery): TextMatch[] {
+  if (!query.text || /[\r\n\t]/.test(query.text)) return [];
+  return $matchText(searchPattern(query));
 }
 
 /** Scan formatted runs with a global, nonempty pattern. */

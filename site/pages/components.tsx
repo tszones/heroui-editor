@@ -67,6 +67,13 @@ export function ComponentsPage() {
     <div className="landing-page styles-page">
       <Seo title={t.metaTitle} description={t.metaDescription} />
       <StylesHero />
+      <nav className="style-jump" aria-label={t.jump}>
+        {styleGroups.map(({ id }) => (
+          <a key={id} href={`#${id}`}>
+            {t.groups[id]}
+          </a>
+        ))}
+      </nav>
       {styleGroups.map((group) => (
         <section
           key={group.id}
@@ -76,7 +83,11 @@ export function ComponentsPage() {
           <h2 id={group.id} className="landing-title">
             {t.groups[group.id]}
           </h2>
-          <div className="style-grid" data-group={group.id}>
+          <div
+            className="style-grid"
+            data-group={group.id}
+            data-blocks={'block' in group || undefined}
+          >
             {group.styles.map((id, index) => (
               <StyleCard key={id} id={id} index={index} />
             ))}

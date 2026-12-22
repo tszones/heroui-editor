@@ -1,0 +1,150 @@
+Paste a document below, or open a `.json` file. The conversion runs in this browser tab and
+nothing is uploaded.
+
+<MigrateTool />
+
+## Convert a document
+
+`heroui-editor/migrate` takes what `quill.getContents()` returned: the Delta object, its `ops`
+array, or either one as a JSON string. It needs no browser, no editor and no copy of Quill.
+
+```ts
+import { fromQuill } from 'heroui-editor/migrate';
+
+const { state, notes } = fromQuill(delta);
+```
+
+Pass `state` to the editor, or save it. It is the same format as
+[Lexical JSON](/docs/content-state#save-json).
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor initialState={state} />;
+```
+
+## Convert a folder
+
+Put one Delta in each `.json` file. The script leaves the old files as they are and writes
+`migration-report.json` with everything you should check.
+
+```js
+// migrate-quill.mjs
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fromQuill } from 'heroui-editor/migrate';
+
+const [from = 'quill', to = 'converted'] = process.argv.slice(2);
+if (resolve(from) === resolve(to)) throw new Error('Use two folders');
+await mkdir(to, { recursive: true });
+
+const report = {};
+let done = 0;
+for (const name of await readdir(from)) {
+  if (!name.endsWith('.json')) continue;
+  try {
+    const { state, notes } = fromQuill(await readFile(join(from, name), 'utf8'));
+    await writeFile(join(to, name), JSON.stringify(state));
+    if (notes.length) report[name] = notes;
+    done += 1;
+  } catch (error) {
+    report[name] = { error: String(error) };
+  }
+}
+
+await writeFile('migration-report.json', JSON.stringify(report, null, 2));
+console.log(`${done} converted, ${Object.keys(report).length} to check`);
+```
+
+```bash
+node migrate-quill.mjs ./quill ./converted
+```
+
+## Convert a database column
+
+Write to a new column and keep the Delta until you have checked the result. Replace `db.query`
+with your own database client.
+
+```ts
+import { fromQuill } from 'heroui-editor/migrate';
+
+const rows = await db.query('select id, delta from posts where doc is null');
+
+for (const { id, delta } of rows) {
+  const { state, notes } = fromQuill(delta);
+  await db.query('update posts set doc = $1, doc_notes = $2 where id = $3', [
+    JSON.stringify(state),
+    JSON.stringify(notes),
+    id,
+  ]);
+}
+```
+
+## Images and your own formats
+
+Images with a relative address are not carried over, because the editor cannot tell where they
+are. `resolveUrl` gives them a full address. `convertEmbed` returns the text for one of your own
+Quill embeds, or the saved JSON of a [node you register](/docs/extensions).
+
+```ts
+const { state, notes } = fromQuill(delta, {
+  resolveUrl(url, kind) {
+    if (kind === 'image' && url.startsWith('uploads/'))
+      return 'https://cdn.example.com/' + url;
+  },
+  convertEmbed(name, value) {
+    if (name === 'hashtag') return '#' + value;
+  },
+});
+```
+
+## What is carried over
+
+| Quill | Result |
+| --- | --- |
+| Headings, quotes, alignment, indents, right-to-left text | Kept |
+| Bold, italic, underline, strike, inline code, superscript, subscript | Kept |
+| Colors, highlights, fonts, sizes | Kept. Black text and white backgrounds follow the theme |
+| Bulleted, numbered and nested lists, checklists | Kept |
+| Code blocks and their language | Kept |
+| Formulas, dividers | Kept |
+| Images | Kept, without their width, height or link |
+| YouTube videos | Kept as a player. Other videos become links |
+| Tables from Quill 2, `quill-better-table` and `quill-table-better` | Kept with merged cells and shading, without column widths and borders |
+| Mentions | Become text |
+| Other custom embeds and formats | Listed in `notes` |
+
+`notes` has one entry for each kind of content that was removed or changed. `value` is the
+complete original, and `at` lists every place it was in the Delta.
+
+```json
+{
+  "feature": "media-layout",
+  "result": "removed",
+  "value": { "width": "320" },
+  "at": ["ops[22]"],
+  "message": "The image or video was kept. Its size, position or link was not."
+}
+```
+
+We ran it on 76 Quill samples from public repositories, in Chinese, Polish, Portuguese and
+English. No text was lost, and every result opened in the editor. The largest one is 2.2 MB and took less than 0.1
+seconds.
+
+## If you saved HTML
+
+A Delta keeps more than HTML does. If HTML is all you have, import it once in the browser with
+[`importHtml`](/docs/content-state#import-and-export), then save the document as Lexical JSON.
+Checklists become bulleted lists, centered text moves to the start, and videos become links.
+
+```ts
+import { importHtml } from 'heroui-editor';
+
+// Quill writes every space as &nbsp;. Turn them back so lines can wrap.
+const html = quill.getSemanticHTML().replaceAll('&nbsp;', ' ');
+
+importHtml(editor, html);
+```
+
+Use `getSemanticHTML()`, not `quill.root.innerHTML`. The second one turns bulleted lists into
+numbered lists and loses nesting and code blocks.

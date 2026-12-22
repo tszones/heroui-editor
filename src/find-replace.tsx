@@ -9,7 +9,15 @@ import {
   ChevronUp,
   X,
 } from 'lucide-react';
-import { type KeyboardEvent, type RefObject, useRef, useState } from 'react';
+import {
+  createContext,
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject,
+  useContext,
+  useRef,
+  useState,
+} from 'react';
 
 import { useEditorMessages } from './editor-messages.tsx';
 import { closeFind, findSession } from './find-command.ts';
@@ -208,7 +216,16 @@ export function FindPanel({
   );
 }
 
+/** Set by `Editor` when the host brings its own panel or wants none. */
+export const FindPanelContext = createContext<ReactNode | boolean>(true);
+
+/** The default find bar. Renders nothing next to a panel of your own. */
 export function FindReplace() {
+  const panel = useContext(FindPanelContext);
+  return panel === true ? <FindBar /> : null;
+}
+
+function FindBar() {
   const session = useLexicalSubscription(findSession);
   return session ? (
     <FindPanel

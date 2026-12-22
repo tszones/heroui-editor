@@ -29,6 +29,7 @@
 @import "./docs-code.css";
 @import "./docs-prose.css";
 @import "./docs-examples.css";
+@import "./migrate-tool.css";
 @import "./docs-demo-controls.css";
 @import "./theme-switcher.css";
 @import "./theme-switcher-swatches.css";
@@ -51,6 +52,8 @@
 @import "./pages/landing-closing.css";
 @import "./pages/components.css";
 @import "./pages/components-grid.css";
+@import "./pages/components-panels.css";
+@import "./pages/components-blocks.css";
 @import "./pages/components-strip.css";
 @import "./pages/playground.css";
 @import "./pages/playground-content.css";

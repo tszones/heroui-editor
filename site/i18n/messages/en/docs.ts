@@ -88,6 +88,63 @@ export const docs = {
     resetControls: 'Reset controls',
     propertiesLabel: 'Example properties',
   },
+  migrateTool: {
+    source: 'Quill JSON',
+    openFile: 'Open file',
+    result: 'Result',
+    copyResult: 'Copy JSON',
+    notes: 'Not carried over',
+    copyNotes: 'Copy list',
+    allKept: 'Everything was carried over.',
+    removed: '{feature}: removed',
+    changed: '{feature}: changed',
+    times: '{count} times',
+    errors: {
+      json: 'This is not valid JSON.',
+      format:
+        'This is not a Quill document. Paste the result of quill.getContents().',
+    },
+    features: {
+      'block-format': 'Block format',
+      color: 'Color',
+      embed: 'Custom embed',
+      font: 'Font',
+      'font-size': 'Font size',
+      image: 'Image',
+      link: 'Link',
+      'media-layout': 'Image or video layout',
+      'table-layout': 'Table layout',
+      'text-format': 'Text format',
+      video: 'Video',
+    },
+    reasons: {
+      'block-format removed':
+        'The editor has no matching block format. The text was kept.',
+      'color changed':
+        'This was the old default color. The text now follows the theme.',
+      'color removed': 'This is not a color the editor can use.',
+      'embed changed': 'This custom embed is now plain text or a link.',
+      'embed removed': 'The editor has no block for this embed.',
+      'font removed': 'This is not a font name the editor can use.',
+      'font-size removed': 'This is not a font size the editor can use.',
+      'image removed':
+        'The address is not http(s), an absolute path or an embedded PNG, GIF, JPEG, WebP or AVIF file.',
+      'link changed': 'The address had no https://, so it was added.',
+      'link removed':
+        'The address is not allowed in a link. The text was kept.',
+      'media-layout removed':
+        'The image or video was kept. Its size, position or link was not.',
+      'table-layout changed':
+        'A cell was wider or taller than its table. It now ends at the edge.',
+      'table-layout removed':
+        'The table was kept. Its column widths and borders were not.',
+      'text-format removed':
+        'The editor has no matching text format. The text was kept.',
+      'video changed':
+        'This video is now a link, or lost its start time or playlist.',
+      'video removed': 'The address of this video is not allowed.',
+    },
+  },
   documentExample: {
     formatLabel: 'Document output format',
     preparing: 'Preparing document output…',

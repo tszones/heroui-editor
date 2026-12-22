@@ -118,8 +118,8 @@ export const exampleMeta = {
     description: '输入 / 插入块，继续输入即可筛选列表。',
   },
   'block-gutter': {
-    title: '块边栏',
-    description: '在块下方插入内容，或拖动把手调整顺序。',
+    title: '块把手',
+    description: '点开把手可以转换、上色、复制或移动块，也可以直接拖动。',
   },
   'floating-toolbar': {
     title: '浮动工具栏',
@@ -132,6 +132,10 @@ export const exampleMeta = {
   'content-state': {
     title: '内容状态',
     description: '保存 JSON 快照，继续编辑后再恢复。',
+  },
+  'document-reader': {
+    title: '显示已保存的文档',
+    description: '直接用 JSON 画出一篇已发布的文章，带目录，页面上没有编辑器。',
   },
   'read-only-editor': {
     title: '只读模式',

@@ -1,0 +1,137 @@
+在下面粘贴一份文档，或打开一个 `.json` 文件。转换在当前浏览器标签页里完成，不会上传任何内容。
+
+<MigrateTool />
+
+## 转换一份文档 \{#convert-a-document}
+
+`heroui-editor/migrate` 接收 `quill.getContents()` 的结果：Delta 对象、它的 `ops` 数组，或者两者的 JSON 字符串。它不需要浏览器、编辑器，也不需要安装 Quill。
+
+```ts
+import { fromQuill } from 'heroui-editor/migrate';
+
+const { state, notes } = fromQuill(delta);
+```
+
+把 `state` 传给编辑器，或者直接保存。它和 [Lexical JSON](/docs/content-state#save-json) 是同一种格式。
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor initialState={state} />;
+```
+
+## 转换一个文件夹 \{#convert-a-folder}
+
+每个 `.json` 文件放一份 Delta。脚本不会改动旧文件，并把需要检查的内容写进 `migration-report.json`。
+
+```js
+// migrate-quill.mjs
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fromQuill } from 'heroui-editor/migrate';
+
+const [from = 'quill', to = 'converted'] = process.argv.slice(2);
+if (resolve(from) === resolve(to)) throw new Error('Use two folders');
+await mkdir(to, { recursive: true });
+
+const report = {};
+let done = 0;
+for (const name of await readdir(from)) {
+  if (!name.endsWith('.json')) continue;
+  try {
+    const { state, notes } = fromQuill(await readFile(join(from, name), 'utf8'));
+    await writeFile(join(to, name), JSON.stringify(state));
+    if (notes.length) report[name] = notes;
+    done += 1;
+  } catch (error) {
+    report[name] = { error: String(error) };
+  }
+}
+
+await writeFile('migration-report.json', JSON.stringify(report, null, 2));
+console.log(`${done} converted, ${Object.keys(report).length} to check`);
+```
+
+```bash
+node migrate-quill.mjs ./quill ./converted
+```
+
+## 转换数据库里的一列 \{#convert-a-database-column}
+
+把结果写进新的一列，确认无误之前保留原来的 Delta。请把 `db.query` 换成你自己的数据库客户端。
+
+```ts
+import { fromQuill } from 'heroui-editor/migrate';
+
+const rows = await db.query('select id, delta from posts where doc is null');
+
+for (const { id, delta } of rows) {
+  const { state, notes } = fromQuill(delta);
+  await db.query('update posts set doc = $1, doc_notes = $2 where id = $3', [
+    JSON.stringify(state),
+    JSON.stringify(notes),
+    id,
+  ]);
+}
+```
+
+## 图片和自定义格式 \{#images-and-your-own-formats}
+
+相对地址的图片不会带过来，因为编辑器不知道它们在哪里。用 `resolveUrl` 给出完整地址。`convertEmbed` 可以为你自己的 Quill 嵌入返回一段文字，或返回[已注册节点](/docs/extensions)的保存 JSON。
+
+```ts
+const { state, notes } = fromQuill(delta, {
+  resolveUrl(url, kind) {
+    if (kind === 'image' && url.startsWith('uploads/'))
+      return 'https://cdn.example.com/' + url;
+  },
+  convertEmbed(name, value) {
+    if (name === 'hashtag') return '#' + value;
+  },
+});
+```
+
+## 哪些内容会带过来 \{#what-is-carried-over}
+
+| Quill | 结果 |
+| --- | --- |
+| 标题、引用、对齐、缩进、从右到左的文字 | 保留 |
+| 粗体、斜体、下划线、删除线、行内代码、上标、下标 | 保留 |
+| 文字颜色、高亮、字体、字号 | 保留。黑色文字和白色背景改为跟随主题 |
+| 无序、有序和嵌套列表，待办清单 | 保留 |
+| 代码块及其语言 | 保留 |
+| 公式、分隔线 | 保留 |
+| 图片 | 保留，但不带宽高和链接 |
+| YouTube 视频 | 保留为播放器，其他视频变成链接 |
+| Quill 2、`quill-better-table` 和 `quill-table-better` 的表格 | 保留，包括合并单元格和底色，但不带列宽和边框 |
+| 提及 | 变成文字 |
+| 其他自定义嵌入和格式 | 列在 `notes` 里 |
+
+`notes` 为每一种被去掉或改变的内容列一条。`value` 是完整的原始值，`at` 列出它在 Delta 里的每个位置。
+
+```json
+{
+  "feature": "media-layout",
+  "result": "removed",
+  "value": { "width": "320" },
+  "at": ["ops[22]"],
+  "message": "The image or video was kept. Its size, position or link was not."
+}
+```
+
+我们用公开仓库里的 76 份 Quill 样本试过，包括中文、波兰语、葡萄牙语和英语。没有丢失文字，每份结果都能在编辑器里打开。最大的一份有 2.2 MB，用时不到 0.1 秒。
+
+## 如果保存的是 HTML \{#if-you-saved-html}
+
+Delta 比 HTML 保留得更多。如果只有 HTML，可以在浏览器里用 [`importHtml`](/docs/content-state#import-and-export) 导入一次，再把文档保存为 Lexical JSON。待办清单会变成无序列表，居中的文字会回到行首，视频会变成链接。
+
+```ts
+import { importHtml } from 'heroui-editor';
+
+// Quill writes every space as &nbsp;. Turn them back so lines can wrap.
+const html = quill.getSemanticHTML().replaceAll('&nbsp;', ' ');
+
+importHtml(editor, html);
+```
+
+请用 `getSemanticHTML()`，不要用 `quill.root.innerHTML`。后者会把无序列表变成有序列表，并丢失嵌套和代码块。

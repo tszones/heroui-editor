@@ -73,6 +73,11 @@ function sharedNodeModulesRoot(): string {
   }
 }
 
+const prismGrammars =
+  'clike javascript markup markdown c css objectivec sql powershell python rust swift typescript java cpp bash json jsx tsx yaml'.split(
+    ' '
+  );
+
 /**
  * The site lives in `site/` and imports the package by name, so it doubles as a
  * consumer example. The alias is what makes that work without publishing.
@@ -125,10 +130,27 @@ export default defineConfig({
         replacement: join(packageRoot(), 'src/index.ts'),
       },
       {
-        find: /^heroui-editor\/(runtime|table)$/,
+        find: /^heroui-editor\/(runtime|table|migrate)$/,
         replacement: join(packageRoot(), 'src/$1.ts'),
       },
+      {
+        find: /^heroui-editor\/reader$/,
+        replacement: join(packageRoot(), 'src/reader.tsx'),
+      },
+      {
+        find: /^heroui-editor\/reader\/(code|math|mermaid)$/,
+        replacement: join(packageRoot(), 'src/reader-$1'),
+      },
       ...optionalProAliases(),
+    ],
+  },
+  optimizeDeps: {
+    // Grammars build on each other. Pre-bundling splits the ones the editor and
+    // the reader share into chunks and runs them out of order.
+    // The folder covers imports inside packages, the names cover our own files.
+    exclude: [
+      'prismjs/components',
+      ...prismGrammars.map((name) => `prismjs/components/prism-${name}.js`),
     ],
   },
   esbuild: {

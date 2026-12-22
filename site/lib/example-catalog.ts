@@ -1,20 +1,12 @@
-export const exampleCategories = [
-  'Writing',
-  'Formatting',
-  'Blocks',
-  'Document',
-] as const;
+import type { ExampleEntry } from './example-entry.ts';
 
-export type ExampleCategory = (typeof exampleCategories)[number];
+export {
+  type ExampleCategory,
+  type ExampleEntry,
+  exampleCategories,
+} from './example-entry.ts';
 
 export const defaultExampleId = 'basic-editor';
-
-export type ExampleEntry = {
-  id: string;
-  title: string;
-  description: string;
-  category: ExampleCategory;
-};
 
 /** Live examples that exist in `site/examples`. Disabled variants stay on their docs pages. */
 export const exampleCatalog: ExampleEntry[] = [
@@ -193,8 +185,8 @@ export const exampleCatalog: ExampleEntry[] = [
   },
   {
     id: 'block-gutter',
-    title: 'Block gutter',
-    description: 'Insert below a block, or drag the grip to reorder it.',
+    title: 'Block handle',
+    description: 'Convert, color, copy, move or drag a block by its handle.',
     category: 'Blocks',
   },
   {
@@ -215,6 +207,13 @@ export const exampleCatalog: ExampleEntry[] = [
     id: 'content-state',
     title: 'Content state',
     description: 'Save a JSON snapshot, keep editing, then restore it.',
+    category: 'Document',
+  },
+  {
+    id: 'document-reader',
+    title: 'Show a saved document',
+    description:
+      'A published article drawn from its JSON, with a table of contents and no editor on the page.',
     category: 'Document',
   },
   {

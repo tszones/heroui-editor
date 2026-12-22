@@ -1,3 +1,4 @@
+import { mergeRegister } from '@lexical/utils';
 import {
   COMMAND_PRIORITY_LOW,
   FORMAT_TEXT_COMMAND,
@@ -5,7 +6,10 @@ import {
   type LexicalEditor,
   type TextFormatType,
 } from 'lexical';
+import { registerAndroidDelete } from './android-delete.ts';
 import { registerBlockShortcuts } from './block-shortcuts.ts';
+import { registerIosDelete } from './ios-delete.ts';
+import { registerKeyboardPaste } from './keyboard-paste.ts';
 import { registerTableFormat } from './table-format.ts';
 
 interface FormatShortcut {
@@ -46,11 +50,12 @@ export function registerFormatShortcuts(editor: LexicalEditor): () => void {
     },
     COMMAND_PRIORITY_LOW
   );
-  const unregisterBlocks = registerBlockShortcuts(editor);
-  const unregisterTable = registerTableFormat(editor);
-  return () => {
-    unregister();
-    unregisterBlocks();
-    unregisterTable();
-  };
+  return mergeRegister(
+    unregister,
+    registerBlockShortcuts(editor),
+    registerTableFormat(editor),
+    registerIosDelete(editor),
+    registerAndroidDelete(editor),
+    registerKeyboardPaste(editor)
+  );
 }

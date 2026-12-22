@@ -21,6 +21,7 @@ import {
   blockSpecsById,
   textBlockSpecs,
 } from '../src/block-registry.ts';
+import { CalloutNode } from '../src/callout-node.ts';
 import { PullQuoteNode } from '../src/pull-quote-node.ts';
 import {
   $createSplitBlockNode,
@@ -40,6 +41,7 @@ function registryEditor() {
       PullQuoteNode,
       SplitBlockNode,
       SplitLaneNode,
+      CalloutNode,
     ],
     onError(error) {
       throw error;

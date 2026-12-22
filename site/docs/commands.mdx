@@ -23,6 +23,15 @@ export function formatSelection(editor: LexicalEditor): void {
 | Export | Signature | Behavior |
 | --- | --- | --- |
 | `applyBlockType` | `(editor, type: BlockType) => void` | Transform selected blocks; use list commands for lists |
+| `readSelectedBlockKeys` | `(editor) => NodeKey[]` | Keys of the blocks the selection touches, for the commands below |
+| `convertBlocks` | `(editor, keys, type: BlockType) => void` | Turn blocks into another type, `collapsible` included; tables and images stay |
+| `moveBlocksBy` | `(editor, keys, 'up' \| 'down') => void` | Move blocks one step, or out of the column, quote or item around them |
+| `duplicateBlocks` / `deleteBlocks` | `(editor, keys) => void` | Copy blocks below themselves, or remove them |
+| `paintBlocks` | `(editor, keys, { color, backgroundColor }) => void` | Color all text in the blocks; an empty value goes back to the theme |
+| `selectBlocks` | `(editor, keys) => void` | Select whole blocks instead of text |
+| `readBlockSelection` / `clearBlockSelection` | `(editor) => NodeKey[]` / `(editor) => void` | Read or end that selection |
+| `indentBlocks` | `(editor, keys, 'in' \| 'out') => void` | Nest list items under the item above, or take them out |
+| `copyBlocks` | `(editor, keys) => boolean` | Put blocks on the clipboard; call it from a click or key press |
 | `toggleInlineFormat` | `(editor, format: InlineFormat) => void` | Dispatch `FORMAT_TEXT_COMMAND` |
 | `clearInlineFormatting` | `(editor) => void` | Reset inline styles in a text range or at the caret, keeping links |
 | `insertTable` | `(editor, rows = 3, columns = 3)` | Insert a table with a header row and focus the first cell |

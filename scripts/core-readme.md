@@ -81,6 +81,20 @@ import { Editor, SelectionLinkButton, SelectionToolbar } from 'heroui-editor';
 
 Finished ones to try and copy: <https://heroui-editor.tszones.com/components>
 
+### Let writers pick the look of a block
+
+`blockStyles` lists the styles offered for tables, code blocks, callouts, quotes,
+lists, dividers, collapsible sections, images and links. The first is the default.
+Copy more from the page above; two come with the package:
+
+```tsx
+import { Editor, gridTable, plainCode } from 'heroui-editor';
+
+const blockStyles = { table: [gridTable], code: [plainCode] };
+
+<Editor ariaLabel="Note" blockStyles={blockStyles} />;
+```
+
 ## Public entries
 
 | Import | Use it for |
@@ -88,6 +102,10 @@ Finished ones to try and copy: <https://heroui-editor.tszones.com/components>
 | `heroui-editor` | `Editor` and the public document API |
 | `heroui-editor/runtime` | Lexical context and commands bound to this editor's Lexical instance |
 | `heroui-editor/table` | Table editing helpers |
+| `heroui-editor/migrate` | Convert documents saved by Quill, in a script or on a server |
+| `heroui-editor/reader` | `DocumentReader`: show saved documents without the editor, also in server components |
+| `heroui-editor/reader/math`, `/code`, `/mermaid` | Equations, code colors and diagrams for the reader |
+| `heroui-editor/reader.css` | Styles for pages that only show documents |
 | `heroui-editor/styles.css` | Editor styles and the Tailwind class scan |
 | `heroui-editor/package.json` | Package metadata |
 

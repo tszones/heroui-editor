@@ -22,6 +22,35 @@ function publicStyleManifest(): CoreManifestSource {
   return { ...source, dependencies };
 }
 
+const releaseExports = {
+  '.': { types: './dist/index.d.ts', import: './dist/index.js' },
+  './runtime': {
+    types: './dist/runtime.d.ts',
+    import: './dist/runtime.js',
+  },
+  './table': { types: './dist/table.d.ts', import: './dist/table.js' },
+  './migrate': {
+    types: './dist/migrate.d.ts',
+    import: './dist/migrate.js',
+  },
+  './reader': { types: './dist/reader.d.ts', import: './dist/reader.js' },
+  './reader/code': {
+    types: './dist/reader-code.d.ts',
+    import: './dist/reader-code.js',
+  },
+  './reader/math': {
+    types: './dist/reader-math.d.ts',
+    import: './dist/reader-math.js',
+  },
+  './reader/mermaid': {
+    types: './dist/reader-mermaid.d.ts',
+    import: './dist/reader-mermaid.js',
+  },
+  './styles.css': './styles.css',
+  './reader.css': './dist/reader.css',
+  './package.json': './package.json',
+};
+
 function expectManifestContract(source: CoreManifestSource) {
   const local = coreManifest(false, source);
   const release = coreManifest(true, source);
@@ -30,8 +59,8 @@ function expectManifestContract(source: CoreManifestSource) {
   expect('private' in release).toBe(false);
   expect(release.publishConfig).toEqual({ access: 'public' });
   expect(release.name).toBe('heroui-editor');
-  expect(release.version).toBe('0.2.1');
-  expect(local.version).toBe('0.2.1');
+  expect(release.version).toBe('0.3.0');
+  expect(local.version).toBe('0.3.0');
   expect(release.description).toContain('React 19');
   expect(release.keywords).toEqual([
     'block-editor',
@@ -54,16 +83,7 @@ function expectManifestContract(source: CoreManifestSource) {
     'git+https://github.com/tszones/heroui-editor.git'
   );
   expect(release.files).toEqual(['dist', 'src', 'styles.css', 'CHANGELOG.md']);
-  expect(release.exports).toEqual({
-    '.': { types: './dist/index.d.ts', import: './dist/index.js' },
-    './runtime': {
-      types: './dist/runtime.d.ts',
-      import: './dist/runtime.js',
-    },
-    './table': { types: './dist/table.d.ts', import: './dist/table.js' },
-    './styles.css': './styles.css',
-    './package.json': './package.json',
-  });
+  expect(release.exports).toEqual(releaseExports);
   expect(JSON.stringify(release)).not.toMatch(
     /catalog:|workspace:|file:|link:/
   );

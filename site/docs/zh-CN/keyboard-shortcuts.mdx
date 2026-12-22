@@ -27,6 +27,32 @@ macOS 使用 Command，Windows 和 Linux 使用 Control。这些快捷键会派�
 | 正文 | Command Option 0 | Control Alt 0 |
 | 标题 1 到 4 | Command Option 1 到 4 | Control Alt 1 到 4 |
 
+## 块操作 \{#blocks}
+
+需要启用 `blockHandle`。作用于光标所在的块，或选区经过的每一个块，按一次撤销就能还原。
+
+| 操作 | macOS | Windows / Linux |
+| --- | --- | --- |
+| 上移或下移 | Command Shift 上 / 下方向键 | Control Shift 上 / 下方向键 |
+| 复制一份 | Command D | Control D |
+| 打开块菜单 | Command / | Control / |
+| 聚焦把手 | Option Shift B | Alt Shift B |
+| 选中当前块 | Escape | Escape |
+
+选中整块后，上面的快捷键作用于所有选中的块，还可以用这些按键：
+
+| 按键 | 操作 |
+| --- | --- |
+| 上 / 下方向键 | 选中上一个 / 下一个块 |
+| 左 / 右方向键 | 选中旁边一栏的块 |
+| Home / End | 选中第一个 / 最后一个块 |
+| Shift + 上 / 下方向键 | 多选或少选一个块 |
+| Command A 或 Control A | 选中全部块 |
+| Tab / Shift + Tab | 增加 / 减少列表项嵌套 |
+| Backspace 或 Delete | 删除选中的块 |
+| Enter | 回到正文；选中图片时在下方写字 |
+| Escape | 离开编辑器 |
+
 ## 列表 \{#lists}
 
 | 操作 | 按键 |
@@ -53,6 +79,15 @@ macOS 使用 Command，Windows 和 Linux 使用 Control。这些快捷键会派�
 ## 图片与链接 \{#images-and-links}
 
 点击图片后按 Backspace 或 Delete 可以移除。Escape 会关闭图片对话框并取消正在进行的上传。要添加链接，请选中文字，然后用 Command V 或 Control V 粘贴单个 HTTP/HTTPS URL。
+
+编辑器里放了[链接面板](/docs/source-registry#link-find-outline-and-comment-panels)时，按 Command K 或 Control K 会为选中的文字或光标所在的链接打开它。
+
+## 面板 \{#panels}
+
+| 按键 | 操作 |
+| --- | --- |
+| F6 / Shift + F6 | 移到下一个 / 上一个打开的面板，最后回到正文 |
+| Escape | 先关打开的菜单，再关面板，然后回到正文 |
 
 ## 斜杠菜单 \{#slash-menu}
 
@@ -87,6 +122,6 @@ macOS 使用 Command，Windows 和 Linux 使用 Control。这些快捷键会派�
 
 ## 工具栏入口 \{#toolbar-access}
 
-选中文字后按 Alt + F10 可以进入选区工具栏，用方向键、Home 和 End 在控件间移动，按 Escape 回到正文。
+没有选中文字时，按 Alt + F10 打开光标所在块的[款式](/docs/blocks#block-styles)。选中文字后按 Alt + F10 可以进入选区工具栏，用方向键、Home 和 End 在控件间移动，按 Escape 回到正文。
 
 工具栏控件都有无障碍名称。撤销和重做也提供按钮，是否可用由 Lexical 历史状态决定。自定义控件可以派发相同的[命令](/docs/commands)。

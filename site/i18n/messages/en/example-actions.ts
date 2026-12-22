@@ -17,6 +17,10 @@ export const exampleActions = {
     restore: 'Restore snapshot',
     liveJson: 'Live Lexical JSON',
   },
+  reader: {
+    contents: 'Contents',
+    stats: '{words} words · {minutes} min read',
+  },
   markdown: {
     source: 'Markdown source',
     export: 'Export Markdown',

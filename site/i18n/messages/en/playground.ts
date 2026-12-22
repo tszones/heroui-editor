@@ -33,7 +33,7 @@ export const playground = {
     toolbar: 'Toolbar',
     slashMenu: 'Slash menu',
     floatingToolbar: 'Floating toolbar',
-    blockHandle: 'Block gutter',
+    blockHandle: 'Block handle',
     tableHoverActions: 'Table hover actions',
     codeBlockWrap: 'Code block wrapping',
     contextMenu: 'Block context menu',

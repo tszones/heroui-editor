@@ -12,6 +12,7 @@ import {
   type SerializedPartial,
 } from 'lexical';
 import { type JSX, useState } from 'react';
+import { equationClasses } from './block-classes.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import {
   type Equation,
@@ -118,8 +119,8 @@ function EquationView({
     );
   };
   const style = equation.inline
-    ? 'inline-block align-middle px-1'
-    : 'my-2 block w-full overflow-x-auto px-0 py-2 text-center';
+    ? equationClasses.inline
+    : equationClasses.block;
   if (!editable)
     return (
       <span className={style}>

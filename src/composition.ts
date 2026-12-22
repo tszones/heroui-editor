@@ -1,4 +1,24 @@
 /** Parts and hooks for toolbars and menus with a look of their own. */
+
+export { type BlockArea, measureAreas } from './block-boxes.ts';
+export { bindBlockMarquee } from './block-marquee.ts';
+export { searchBlockMenu } from './block-menu-filter.ts';
+export {
+  type BlockAction,
+  type BlockActionMenu,
+  type BlockActionSection,
+  type BlockMenuEntry,
+  isActionMenu,
+} from './block-menu-model.ts';
+export { MARK_BLOCKS_COMMAND } from './block-selection.ts';
+export { registerBlockSelection } from './block-selection-keys.ts';
+export {
+  CommentPopover,
+  type CommentPopoverProps,
+} from './comment-popover.tsx';
+export { CommentRail, type CommentRailProps } from './comment-rail.tsx';
+export { CommentReply, CommentTime } from './comment-reply.tsx';
+export type { CommentItem } from './comment-threads.ts';
 export {
   DocumentToolbar,
   type DocumentToolbarProps,
@@ -12,6 +32,26 @@ export {
   EditorOutlineMenu,
   EditorTableMenu,
 } from './document-toolbar-menus.tsx';
+export {
+  EditorPanel,
+  type EditorPanelProps,
+  type EditorPanelSide,
+} from './editor-panel.tsx';
+export type { FindResult } from './find-excerpt.ts';
+export { FindInput, ReplaceInput } from './find-inputs.tsx';
+export {
+  FindPanel,
+  type FindPanelProps,
+  type FindState,
+  useFind,
+} from './find-panel.tsx';
+export { openLink } from './link-command.ts';
+export {
+  LinkPanel,
+  type LinkPanelProps,
+  type LinkPanelState,
+} from './link-panel.tsx';
+export type { OutlineEntry } from './outline.ts';
 export { EditorOverlayScope } from './overlay-scope.tsx';
 export {
   SelectionToolbar,
@@ -45,10 +85,25 @@ export {
   SlashMenuSection,
 } from './slash-menu-parts.tsx';
 export { type SlashMenuState, useSlashMenu } from './slash-menu-state.tsx';
+export { type BlockMenuState, useBlockMenu } from './use-block-menu.ts';
 export {
   type BlockTypeGroup,
   type BlockTypeOption,
   type BlockTypes,
   useBlockTypes,
 } from './use-block-types.ts';
+export {
+  type CommentActions,
+  type CommentsState,
+  useComments,
+} from './use-comments.ts';
+export {
+  type DocumentOutline,
+  useDocumentOutline,
+} from './use-document-outline.ts';
+export {
+  type LinkSearch,
+  type LinkTarget,
+  useLinkSearch,
+} from './use-link-search.ts';
 export { type ColorOption, useTextColors } from './use-text-colors.ts';

@@ -2,6 +2,7 @@ export const agentContent = {
   exampleSource: 'Example source: {example}',
   note: '**Note**',
   warning: '**Warning**',
+  migrateToolLink: 'Convert a document in the browser',
   documentExampleLink: 'Save and restore example',
   blockGalleryLink: 'Block gallery in the browser',
   examplesTitle: 'Public examples',

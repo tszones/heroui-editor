@@ -2,11 +2,12 @@ import type { EditorProps } from 'heroui-editor';
 import type { ComponentType } from 'react';
 import type {
   BlockMenuStyleId,
+  ControlStyleId,
   DocumentToolbarStyleId,
   SlashStyleId,
-  StyleId,
   ToolbarStyleId,
 } from '../../lib/component-styles.ts';
+import { isPanelStyle } from '../../lib/panel-styles.ts';
 import {
   BlockMenuGrid,
   BlockMenuGridPanel,
@@ -48,6 +49,7 @@ import { IslandToolbar } from '../../registry/toolbar-island.tsx';
 import { LabeledToolbar } from '../../registry/toolbar-labeled.tsx';
 import { SwipeToolbar } from '../../registry/toolbar-swipe.tsx';
 import { OpenBlockMenu } from './open-block-menu.tsx';
+import { panelProps } from './panel-parts.tsx';
 
 const toolbars: Record<ToolbarStyleId, ComponentType> = {
   'selection-toolbar-standard': StandardSelectionToolbar,
@@ -105,11 +107,17 @@ const has = <Id extends string>(
 
 type StyleProps = Pick<
   EditorProps,
-  'floatingToolbar' | 'slashMenu' | 'toolbar' | 'toolbarPosition'
+  | 'children'
+  | 'findPanel'
+  | 'floatingToolbar'
+  | 'slashMenu'
+  | 'toolbar'
+  | 'toolbarPosition'
 >;
 
 /** The `Editor` props that put a style in place. */
-export function styleProps(id: StyleId): StyleProps {
+export function styleProps(id: ControlStyleId): StyleProps {
+  if (isPanelStyle(id)) return panelProps(id);
   if (has(toolbars, id)) {
     const Toolbar = toolbars[id];
     return { floatingToolbar: <Toolbar key={id} />, toolbar: false };

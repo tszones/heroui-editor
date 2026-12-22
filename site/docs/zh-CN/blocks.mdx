@@ -23,6 +23,7 @@
 | 有序列表 | `1. ` | `$createListNode('number')` |
 | 清单 | `[] ` 或 `- [ ] ` | `$createListNode('check')` |
 | 引用 | `> ` | `$createQuoteNode()` |
+| 提示块 | `/callout`，或 Markdown 的 `> [!NOTE]` | `$createEmptyCallout()` |
 | 突出引用 | `/pull quote` 或块选择器 | `$createPullQuoteNode()` |
 | 代码块 | 三个反引号 + 空格 | `$createCodeNode()` |
 | 分隔线 | `---` + Enter | `insertHorizontalRule(editor)` |
@@ -83,6 +84,45 @@ Markdown 没有双栏语法，因此导出时会把两栏写成连续的块。�
 
 点击单元格后，表格按钮会变成**表格操作**。可以在上方或下方插入行，在左右两侧插入列，切换当前行的表头样式，或者删除行、列和整张表格。悬停或聚焦单元格时，表格边缘会出现紧凑控件：行按钮在下方插入行或删除当前行，列按钮在右侧插入列或删除当前列。删除列会先打开 AlertDialog 确认，再应用修改；仅剩一列时删除列控件会禁用。设置 `tableHoverActions={false}` 可隐藏这些边缘控件，同时保留表格操作入口；只读视图中也会隐藏。Tab 和 Shift+Tab 在单元格间移动。宽表格会在文档内横向滚动，保留可读的单元格最小宽度，避免把单词挤进过窄的列；长网址会在单元格内换行。编辑器中的可编辑表格与本指南的静态参考表格相互独立。编辑界面暂不提供列宽拖动或合并单元格，也不支持嵌套表格。
 
+## 正文块款式 \{#block-styles}
+
+`blockStyles` 让写文档的人逐个更换块的样子。从源码注册表复制需要的款式，再列出来；第一款是默认款式。
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { softCallout } from './callout-soft';
+import { terminalCode } from './code-terminal';
+import { gridTable } from './table-grid';
+import { zebraTable } from './table-zebra';
+
+<Editor
+  blockStyles={{
+    table: [gridTable, zebraTable],
+    code: [terminalCode],
+    callout: [softCallout],
+  }}
+/>;
+```
+
+指向一个块，点击**块样式**；也可以把光标放进块里，按 Alt + F10。选择只影响这一个块，撤销一次就能还原。开关可以和任何款式搭配：
+
+| 块 | 开关 |
+| --- | --- |
+| 表格 | 左侧表头、合计行、紧凑 |
+| 代码块 | 自动换行、行号、折叠长代码 |
+
+每类块在 `blockStyles` 里有一个键：`table`、`code`、`callout`、`quote`、`check`、`number`、`divider`、`collapsible`、`image` 和 `embed`。
+
+一列里填了内容的单元格至少一半是数字时，合计行才会相加。它随单元格更新，认识千分位和小数，跳过其他文字。
+
+JSON 和 HTML 会保留款式、开关和标题，Markdown 只保留内容。文档用到了你没有列出的款式时，这个块按默认款式显示，内容全部保留，款式名也会继续保存。传空数组时只提供开关。没有列出的块类型不出现面板；没人改过的块继续使用 `variants.table` 和 `codeBlockWrap`。
+
+一款样式是一个对象，包含 `id`、`label`、`preview` 和 class，还可以带 `Header`、`Footer` 和 `Controls`。它们画在正文周围，不会写进文档。`embed` 款式可以用 `View` 换掉整个预览。文档用上以后，`id` 不要再改。
+
+## 提示块 \{#callouts}
+
+输入 `/callout`。提示块里可以放段落、列表和其他块。点击图标可以更换图标或语气。在开头按 Backspace 会去掉外框、保留文字；在最后的空行按 Enter 会回到提示块下方。代码里用 `setCallout(editor, key, { tone, icon })` 修改。Markdown 使用 GitHub 的写法，例如 `> [!WARNING]`。
+
 ## 图片 \{#images}
 
 输入 `/image` 或选择**插入图片**。填写图片 URL 和**替代文本**。可以在本站试试 `/icon-192.png`。将鼠标悬停在图片上，或聚焦其控件，即可修改 URL、描述或移除图片块。点击图片选中后，按 Backspace 或 Delete 删除。
@@ -97,18 +137,58 @@ Markdown 没有双栏语法，因此导出时会把两栏写成连续的块。�
 
 ## 插入与调整块顺序 \{#inserting-and-reordering-blocks}
 
-启用 `blockHandle` 后，悬停或轻点块即可显示边栏把手。打开把手菜单可选择 **Move up** / **Move down** 调整顺序，或从 **Insert below** 分组中选择要插入到下方的块。每个操作都带有对应的块图标，短视口下菜单会在视口内滚动。也可以拖动把手，或聚焦后按方向键上/下。在正文中按 Alt+Shift+B 可聚焦把手，再按 Enter 打开菜单。这些操作只作用于顶层块。开关把手时，正文与占位文字的起点及有效宽度保持一致；列表和段落自身的缩进仍保留在文档里。
+启用 `blockHandle` 后，指针所在的块（手机上是点到的块）旁边会出现一个把手。每个块都有自己的把手，分栏里的段落、引用里的一行、每个列表项也不例外。移动列表项时，它下面的内容会一起走。
 
 <Preview example="block-gutter" />
 
-边栏菜单提供文本块、可编辑区域、表格和图片。如果需要在代码中插入或移动文本块，可以调用与边栏相同的辅助函数。
+点开把手，或者在写字时按 Command /（Windows 和 Linux 按 Control /）：
+
+- **转换为**：正文、标题、列表、引用、代码和折叠区域可以互相转换。
+- **颜色**：设置整块的文字颜色或高亮颜色。
+- **复制一份**、**复制到剪贴板**、**上移**、**下移**。
+- **在下方插入**：插入正文、列表、可编辑区域、表格或图片。
+- **删除**：删掉这个块。
+
+用不上的操作不会出现：表格没有颜色，第一个块不能上移。在搜索框里输入，可以直接找到任何一层的操作。手机上，菜单从屏幕底部弹出。每个操作按一次撤销就能还原。
+
+拖动把手可以调整顺序；让把手获得焦点后，按上下方向键也可以。在正文中按 Alt + Shift + B 会聚焦把手。其余按键见[键盘快捷键](/docs/keyboard-shortcuts#blocks)。
+
+开关把手时，正文与占位文字的起点和宽度都不变。
+
+## 整块选择 \{#selecting-whole-blocks}
+
+写字时按 Escape，会选中光标所在的块；从页边空白处拖动，可以框选好几个。之后键盘就作用于整块：
+
+- 方向键换到下一个块，也能进入分栏、折叠区域和嵌套列表；左右方向键换栏。
+- Shift 加方向键，或按住 Shift 点击，可以多选；Command A（Control A）选中全部。
+- 删除、复制、剪切、复制一份和移动都作用于所有选中的块。粘贴的内容放在下面。Tab 和 Shift + Tab 调整列表项的层级。
+- Command /（Control /）打开同一个菜单，可以一起转换或上色。
+- Enter 回到正文；再按一次 Escape 会离开编辑器。
+
+撤销会同时恢复内容和选中状态。屏幕阅读器会读出选中了什么、移到了哪里。`blockSelection` 可以单独开关这项功能，默认与 `blockHandle` 一致。在代码里可以用 `selectBlocks`、`readBlockSelection` 和 `clearBlockSelection`。
+
+在代码里也能调用同样的命令。它们接收块的 key，不受光标位置影响：
 
 ```ts
-import { insertBlockAfter, moveBlock } from 'heroui-editor';
+import {
+  convertBlocks,
+  duplicateBlocks,
+  insertBlockAfter,
+  moveBlock,
+  moveBlocksBy,
+  readSelectedBlockKeys,
+} from 'heroui-editor';
+
+const keys = readSelectedBlockKeys(editor);
+convertBlocks(editor, keys, 'h2');
+duplicateBlocks(editor, keys);
+moveBlocksBy(editor, keys, 'up');
 
 insertBlockAfter(editor, blockKey, 'h2');
 moveBlock(editor, blockKey, targetKey, 'before');
 ```
+
+想自己做菜单外观时，`useBlockMenu({ keys }, onImage)` 会返回同样的分组操作和 `run(id)` 函数，`searchBlockMenu(menu, query)` 用来筛选。
 
 ## 创建块 \{#creating-blocks}
 

@@ -13,7 +13,29 @@ export function $matchRange(editor: LexicalEditor, match: TextMatch) {
   return createDOMRange(editor, start, first.from, end, last.to);
 }
 
-function revealMatch(range: Range, root: HTMLElement) {
+/** On a phone the panel can cover the lower part of the text. */
+function visibleBottom(box: DOMRect, panel: HTMLElement) {
+  const cover = panel.getBoundingClientRect();
+  const isSheet =
+    cover.width > box.width * 0.9 && cover.top > box.top + box.height / 4;
+  return isSheet ? Math.min(box.bottom, cover.top) : box.bottom;
+}
+
+/** A floating box over the match: move the text down until it shows. */
+function uncover(range: Range, root: HTMLElement, panel: HTMLElement) {
+  const viewport = root.closest<HTMLElement>('[data-editor-scroll]');
+  if (!viewport || panel.dataset.editorPanel !== 'float') return;
+  const rect = range.getBoundingClientRect();
+  const cover = panel.getBoundingClientRect();
+  if (rect.right < cover.left || rect.left > cover.right) return;
+  const distance = cover.bottom + 8 - rect.top;
+  if (distance <= 0 || rect.bottom < cover.top) return;
+  const missing = distance - viewport.scrollTop;
+  viewport.scrollTop -= distance;
+  if (missing > 0) viewport.style.paddingTop = `${missing}px`;
+}
+
+function revealMatch(range: Range, root: HTMLElement, panel: HTMLElement) {
   const viewport = root.closest<HTMLElement>('[data-editor-scroll]');
   if (!viewport) {
     range.startContainer.parentElement?.scrollIntoView({ block: 'nearest' });
@@ -21,8 +43,10 @@ function revealMatch(range: Range, root: HTMLElement) {
   }
   const rect = range.getBoundingClientRect();
   const box = viewport.getBoundingClientRect();
-  if (rect.top < box.top || rect.bottom > box.bottom) {
-    viewport.scrollTop += rect.top - box.top - (box.height - rect.height) / 2;
+  const bottom = visibleBottom(box, panel);
+  if (rect.top < box.top || rect.bottom > bottom) {
+    viewport.scrollTop +=
+      rect.top - box.top - (bottom - box.top - rect.height) / 2;
   }
   const cell = range.startContainer.parentElement?.closest('td, th');
   const scroller = cell?.closest('table')?.parentElement;
@@ -63,9 +87,10 @@ export function showMatches(
     .getEditorState()
     .read(() => matches.map((match) => $matchRange(editor, match)));
   const active = ranges[index];
-  if (active && panel.contains(root.ownerDocument.activeElement)) {
-    revealMatch(active, root);
-  }
+  const focused = root.ownerDocument.activeElement;
+  if (active && panel.contains(focused)) revealMatch(active, root, panel);
+  // Somebody writing in the text decides what is on the screen.
+  if (active && !root.contains(focused)) uncover(active, root, panel);
   const rest = ranges.filter(
     (range): range is Range => range !== null && range !== active
   );
@@ -76,6 +101,8 @@ export function showMatches(
     1
   );
   return () => {
+    const viewport = root.closest<HTMLElement>('[data-editor-scroll]');
+    if (viewport) viewport.style.paddingTop = '';
     clear();
     clearActive();
   };

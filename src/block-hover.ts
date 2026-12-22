@@ -1,67 +1,103 @@
-import { $getNearestNodeFromDOMNode, type LexicalEditor } from 'lexical';
+import {
+  $getNearestNodeFromDOMNode,
+  $isRootNode,
+  type LexicalEditor,
+} from 'lexical';
 import { type RefObject, useRef, useState } from 'react';
-import type { HoveredBlock } from './block-gutter.tsx';
+import {
+  type HandlePlace,
+  isBesideBlock,
+  placeHandle,
+} from './block-measure.ts';
+import { $isBlockSelection } from './block-selection.ts';
+import {
+  $blockAt,
+  $blockHolder,
+  $isBlockContainer,
+  $parentBlock,
+} from './block-tree.ts';
 
-/** Direct child of the editable root that contains `target`. */
-export function blockElementAt(
-  target: EventTarget | null,
-  root: HTMLElement | null
-): HTMLElement | null {
-  if (!root || !(target instanceof HTMLElement)) return null;
-
-  let element: HTMLElement | null = target;
-  while (element && element.parentElement !== root) {
-    if (element === root) return null;
-    element = element.parentElement;
-  }
-  return element;
+export interface BlockHit {
+  key: string;
+  /** Inside a column, a quote, a section or another list item. */
+  nested: boolean;
 }
 
-/** Lexical key for a block element, cached per DOM node. */
-export function useBlockKeys(editor: LexicalEditor) {
-  const cache = useRef(new WeakMap<HTMLElement, string>());
+export interface HoveredBlock extends BlockHit, HandlePlace {}
 
-  return (element: HTMLElement): string => {
-    const cached = cache.current.get(element);
-    if (cached) return cached;
+type Point = Pick<PointerEvent, 'clientX' | 'clientY'>;
 
-    // `$getNearestNodeFromDOMNode` needs the editor in context; without the
-    // option Lexical only sets the active state, not the active editor.
-    const key =
-      editor
-        .getEditorState()
-        .read(() => $getNearestNodeFromDOMNode(element)?.getKey(), {
-          editor,
-        }) ?? '';
-    if (key) cache.current.set(element, key);
-    return key;
+/** The innermost block around an element of the document. */
+function readBlock(
+  editor: LexicalEditor,
+  element: Node,
+  fromMargin: boolean
+): BlockHit | null {
+  return editor.getEditorState().read(
+    () => {
+      let block = $blockAt($getNearestNodeFromDOMNode(element));
+      // The margin beside a set of columns belongs to the whole set.
+      while (fromMargin && block) {
+        const holder = $blockHolder(block);
+        if ($isRootNode(holder) || !$isBlockContainer(holder)) break;
+        block = $parentBlock(block);
+      }
+      if (!block) return null;
+      return {
+        key: block.getKey(),
+        nested: !$isRootNode($blockHolder(block)),
+      };
+    },
+    // `$getNearestNodeFromDOMNode` needs the editor in context.
+    { editor }
+  );
+}
+
+/** Finds blocks under the pointer. Remembers elements until the next edit. */
+export function useBlockHit(editor: LexicalEditor) {
+  const cache = useRef({
+    state: editor.getEditorState(),
+    hits: new WeakMap<Node, BlockHit>(),
+  });
+  const find = (element: Node, fromMargin = false): BlockHit | null => {
+    if (fromMargin) return readBlock(editor, element, true);
+    const state = editor.getEditorState();
+    if (cache.current.state !== state)
+      cache.current = { state, hits: new WeakMap() };
+    const known = cache.current.hits.get(element);
+    if (known) return known;
+    const hit = readBlock(editor, element, false);
+    if (hit) cache.current.hits.set(element, hit);
+    return hit;
+  };
+  return (target: EventTarget | null, point: Point): BlockHit | null => {
+    const root = editor.getRootElement();
+    // Menus and toolbars render in portals. Hovering them changes nothing.
+    if (!root || !(target instanceof Node) || !root.contains(target))
+      return null;
+    if (target !== root) return find(target);
+    // In the margin, look at the same height inside the text column.
+    const box = root.getBoundingClientRect();
+    const middle = (box.left + box.right) / 2;
+    const start =
+      getComputedStyle(root).direction === 'rtl' ? box.right : box.left;
+    for (const x of [start + (middle - start) * 0.25, middle]) {
+      const inside: Element | null = root.ownerDocument.elementFromPoint(
+        x,
+        point.clientY
+      );
+      if (inside && inside !== root && root.contains(inside))
+        return find(inside, true);
+    }
+    return null;
   };
 }
 
-export function useMeasure(
-  containerRef: RefObject<HTMLDivElement | null>,
-  editor: LexicalEditor
-) {
-  return (element: HTMLElement) => {
-    const container = containerRef.current;
-    if (!container) return null;
-    const rect = element.getBoundingClientRect();
-    const containerRect = container.getBoundingClientRect();
-    return {
-      top: rect.top - containerRect.top + container.scrollTop,
-      height: rect.height,
-      // Use the document column, not the block's semantic list/paragraph indent.
-      start: (() => {
-        const root = editor.getRootElement();
-        if (!root) return 0;
-        const box = root.getBoundingClientRect();
-        return getComputedStyle(root).direction === 'rtl'
-          ? containerRect.right - box.right
-          : box.left - containerRect.left;
-      })(),
-    };
-  };
-}
+const sameHover = (a: HoveredBlock | null, b: HoveredBlock) =>
+  a?.key === b.key &&
+  a.top === b.top &&
+  a.start === b.start &&
+  a.nested === b.nested;
 
 export function useBlockHover({
   editor,
@@ -75,54 +111,63 @@ export function useBlockHover({
   isBlocked: () => boolean;
 }) {
   const [hover, setHover] = useState<HoveredBlock | null>(null);
-  const keyOf = useBlockKeys(editor);
-  const measure = useMeasure(containerRef, editor);
+  const hitAt = useBlockHit(editor);
 
-  const activate = (target: EventTarget | null) => {
-    if (!enabled || isBlocked() || !(target instanceof HTMLElement)) return;
-    if (target.closest('[data-block-gutter]')) return;
-
+  const place = (hit: BlockHit): HoveredBlock | null => {
     const root = editor.getRootElement();
-    // Menus and toolbars render in portals; ignore them so hovering a menu does
-    // not drop the block the gutter belongs to.
-    if (!root || !root.contains(target)) return;
-
-    const block = blockElementAt(
-      target === root ? root.firstElementChild : target,
-      root
+    const container = containerRef.current;
+    const element = editor.getElementByKey(hit.key);
+    if (!root || !container || !element) return null;
+    return { ...hit, ...placeHandle(element, root, container, hit.nested) };
+  };
+  const show = (hit: BlockHit | null) => {
+    const next = hit && place(hit);
+    if (next)
+      setHover((current) => (sameHover(current, next) ? current : next));
+  };
+  const onHandlePath = (point: Point) => {
+    const element = hover && editor.getElementByKey(hover.key);
+    const handle = containerRef.current?.querySelector<HTMLElement>(
+      '[data-block-gutter] button'
     );
-    if (!block) return;
-
-    const box = measure(block);
-    const key = keyOf(block);
-    if (!box || !key) return;
-
-    setHover((current) =>
-      current &&
-      current.key === key &&
-      current.top === box.top &&
-      current.height === box.height &&
-      current.start === box.start
-        ? current
-        : { key, ...box }
-    );
+    return Boolean(element && isBesideBlock(element, handle ?? null, point));
   };
 
   return {
     hover,
-    onPointerMove: (event: PointerEvent) => activate(event.target),
+    onPointerMove: (event: PointerEvent) => {
+      if (!enabled || isBlocked()) return;
+      const { target } = event;
+      if (target instanceof Element && target.closest('[data-block-gutter]'))
+        return;
+      const hit = hitAt(target, event);
+      if (hit?.key === hover?.key || !onHandlePath(event)) show(hit);
+    },
+    /** The block that holds the caret, or the one selected last. */
     onFocus: () => {
       const root = editor.getRootElement();
-      const anchor = root?.ownerDocument.getSelection()?.anchorNode;
-      const target =
-        anchor instanceof HTMLElement ? anchor : anchor?.parentElement;
-      activate(target && root?.contains(target) ? target : root);
+      if (!enabled || isBlocked() || !root) return;
+      const { _selection: selection } = editor.getEditorState();
+      const selected =
+        $isBlockSelection(selection) && editor.getElementByKey(selection.head);
+      if (selected) {
+        show(readBlock(editor, selected, false));
+        return;
+      }
+      const anchor = root.ownerDocument.getSelection()?.anchorNode;
+      if (anchor && anchor !== root && root.contains(anchor)) {
+        show(readBlock(editor, anchor, false));
+        return;
+      }
+      // The caret follows the focus. Until then a block under the finger stays.
+      const first = root.firstElementChild;
+      const hit = first && readBlock(editor, first, false);
+      setHover((current) => current ?? (hit && place(hit)));
     },
     refresh: () =>
       setHover((current) => {
-        const element = current && editor.getElementByKey(current.key);
-        const box = element && measure(element);
-        return current && box ? { key: current.key, ...box } : null;
+        const next = current && place(current);
+        return current && next && sameHover(current, next) ? current : next;
       }),
     onPointerLeave: () => {
       const container = containerRef.current;

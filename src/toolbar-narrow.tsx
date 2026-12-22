@@ -32,7 +32,10 @@ export function ToolbarNarrowLayout(props: ToolbarRailProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   useToolbarWheel(scrollRef);
   return (
-    <div className="hidden w-full min-w-0 @max-[30rem]/toolbar:flex @max-[30rem]/toolbar:flex-col">
+    <div
+      data-toolbar-narrow=""
+      className="hidden w-full min-w-0 @max-[30rem]/toolbar:flex @max-[30rem]/toolbar:flex-col"
+    >
       <ToolbarNarrowCore {...props} />
       <ToolbarNarrowOverflow {...props} scrollRef={scrollRef} />
     </div>

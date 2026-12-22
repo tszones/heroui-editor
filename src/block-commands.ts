@@ -12,7 +12,15 @@ import {
   SKIP_SCROLL_INTO_VIEW_TAG,
 } from 'lexical';
 
+import { $keepSelection } from './block-caret.ts';
+import {
+  $blockTypeOf,
+  $convertBlocks,
+  $isConvertible,
+} from './block-convert.ts';
+import { $endsBefore } from './block-range.ts';
 import { blockSpec, blockSpecs, supportsBlock } from './block-registry.ts';
+import { $isBlockSelection, $selectedBlocks } from './block-selection.ts';
 import type { BlockType, InlineFormat } from './blocks.ts';
 import { $insideSplitLane } from './split-block-keys.ts';
 
@@ -53,19 +61,6 @@ function $topLevelBlock(node: LexicalNode): LexicalNode {
   return $isRootOrShadowRoot(node) ? node : node.getTopLevelElementOrThrow();
 }
 
-/** A range that ends at the very start of a block does not include that block. */
-function endsBefore(point: PointType, block: LexicalNode): boolean {
-  if (point.offset !== 0) return false;
-  let node: LexicalNode = point.getNode();
-  while (!node.is(block)) {
-    if (node.getPreviousSibling()) return false;
-    const parent = node.getParent();
-    if (!parent) return false;
-    node = parent;
-  }
-  return true;
-}
-
 export interface SelectedBlocks {
   /** Type of the first block. */
   type: BlockType;
@@ -81,7 +76,7 @@ function $rangeBlocks(start: PointType, end: PointType): SelectedBlocks {
   const last = $topLevelBlock(end.getNode());
   const type = blockTypeOf(first);
   if (first.is(last)) return { type, mixed: false, single: true };
-  const lastIncluded = !endsBefore(end, last);
+  const lastIncluded = !$endsBefore(end, last);
   for (
     let block = first.getNextSibling();
     block;
@@ -98,6 +93,15 @@ function $rangeBlocks(start: PointType, end: PointType): SelectedBlocks {
 /** Block type under the selection, and whether it covers different types. */
 export function $readSelectedBlocks(): SelectedBlocks {
   const selection = $getSelection();
+  if ($isBlockSelection(selection)) {
+    const blocks = $selectedBlocks();
+    const types = blocks.filter($isConvertible).map($blockTypeOf);
+    return {
+      type: types[0] ?? 'paragraph',
+      mixed: new Set(types).size > 1,
+      single: blocks.length === 1,
+    };
+  }
   if (!$isRangeSelection(selection))
     return { type: 'paragraph', mixed: false, single: true };
   const { anchor, focus } = selection;
@@ -134,9 +138,13 @@ export function applyBlockType(editor: LexicalEditor, type: BlockType): void {
   if (!spec.transform && !spec.command) return;
   editor.update(
     () => {
+      const selection = $getSelection();
+      if ($isBlockSelection(selection)) {
+        $keepSelection(() => $convertBlocks($selectedBlocks(), type));
+        return;
+      }
       // Converting a lane's text would replace the whole split block.
       if ($insideSplitLane()) return;
-      const selection = $getSelection();
       if (!selection) return;
       if (type in listTypes) $insertList(listTypes[type]);
       else spec.transform?.(selection);

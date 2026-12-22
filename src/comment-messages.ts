@@ -18,6 +18,15 @@ export interface CommentMessages {
   threadLabel: string;
   goToComment: string;
   deleteCommentAria: string;
+  moreReplies: string;
+  resolve: string;
+  reopen: string;
+  open: string;
+  resolved: string;
+  all: string;
+  show: string;
+  none: string;
+  lost: string;
 }
 
 export const commentMessages: CommentMessages = {
@@ -40,4 +49,13 @@ export const commentMessages: CommentMessages = {
   threadLabel: 'Comment thread',
   goToComment: 'Go to comment on {quote}',
   deleteCommentAria: 'Delete comment by {author}',
+  moreReplies: '{count} more',
+  resolve: 'Resolve',
+  reopen: 'Reopen',
+  open: 'Open',
+  resolved: 'Resolved',
+  all: 'All',
+  show: 'Show comments',
+  none: 'No comments here.',
+  lost: 'The text was deleted',
 };

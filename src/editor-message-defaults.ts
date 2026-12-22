@@ -46,7 +46,16 @@ export const writing = {
   load: 'Load preview',
   remove: 'Remove',
   blockActions: 'Block actions',
-  blockActionsHint: 'Block actions: insert or move',
+  blockActionsHint: 'Block actions',
+  searchActions: 'Search actions',
+  anyBlock: 'Block',
+  blockSelected: '{block} selected',
+  blocksSelected: '{count} blocks selected',
+  blocksMoved: 'Moved to {position} of {count}',
+  back: 'Back',
+  turnInto: 'Turn into',
+  copyBlock: 'Copy to clipboard',
+  /** No longer shown. Kept so that existing translations still compile. */
   move: 'Move',
   moveUp: 'Move up',
   moveDown: 'Move down',
@@ -54,8 +63,8 @@ export const writing = {
   insertBlockBelow: 'Insert {block} below',
   table: 'Table',
   image: 'Image',
-  duplicateBlock: 'Duplicate block',
-  deleteBlock: 'Delete block',
+  duplicateBlock: 'Duplicate',
+  deleteBlock: 'Delete',
   removeLink: 'Remove link',
   overLimit: 'Over the limit',
   latex: 'LaTeX',
@@ -120,6 +129,11 @@ export const find = {
   close: 'Close find',
   matchCount: '{index} of {count}',
   noMatches: 'No matches',
+  wholeWord: 'Whole words',
+  results: 'Search results',
+  moreMatches: '{count} more matches',
+  replaceAllShort: 'All',
+  done: 'Done',
 };
 
 export const moreFormats = {
@@ -131,6 +145,11 @@ export const outline = {
   label: 'Outline',
   menuLabel: 'Document outline',
   untitled: 'Untitled heading',
+  empty: 'Add a heading to see it here.',
+  expand: 'Expand',
+  collapse: 'Collapse',
+  previous: 'Previous section',
+  next: 'Next section',
 };
 
 export const code = {
@@ -156,6 +175,7 @@ export const blocks = {
   quote: 'Quote',
   pullQuote: 'Pull quote',
   code: 'Code block',
+  callout: 'Callout',
   split: 'Two lanes',
   card: 'Card',
   columns: 'Three columns',
@@ -192,6 +212,7 @@ export const slash = {
   quote: 'Quote',
   pullQuote: 'Pull quote',
   code: 'Code block',
+  callout: 'Callout',
   split: 'Two lanes',
   columns: 'Three columns',
   card: 'Card',
@@ -225,6 +246,18 @@ export const link = {
   remove: 'Remove',
   cancel: 'Cancel',
   label: 'Link URL',
+  panel: 'Link',
+  text: 'Text',
+  visit: 'Open link',
+  copy: 'Copy link',
+  copied: 'Copied',
+  edit: 'Edit link',
+  invalid: 'Use a web address, an email address or a path starting with /.',
+  search: 'Search pages or paste a link',
+  pages: 'Pages',
+  noPages: 'No pages found',
+  searchFailed: 'Search failed. You can still paste a link.',
+  linkTo: 'Link to {url}',
 };
 
 export { commands } from './command-names.ts';

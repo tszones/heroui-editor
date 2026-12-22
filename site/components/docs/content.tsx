@@ -11,6 +11,7 @@ import { PmTabs } from '../docs/pm-tabs.tsx';
 import { Preview } from '../docs/preview.tsx';
 import { RegistryDemo } from '../docs/registry-demo.tsx';
 import { mdxComponents } from '../mdx.tsx';
+import { MigrateTool } from '../migrate/migrate-tool.tsx';
 import { BlockGallery } from '../showcase/block-gallery.tsx';
 
 const components = {
@@ -29,6 +30,7 @@ const components = {
   BlockGallery,
   Framework,
   Frameworks,
+  MigrateTool,
   PmTabs,
   Preview,
   RegistryDemo,

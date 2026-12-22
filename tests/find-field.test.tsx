@@ -5,17 +5,7 @@ import { FindField } from '../src/find-field.tsx';
 test('find field uses HeroUI TextField and Input', () => {
   const html = renderToStaticMarkup(
     <FindField
-      find={{
-        text: 'needle',
-        matchCase: false,
-        index: 0,
-        count: 0,
-        mark: () => () => {},
-        search: () => {},
-        toggle: () => {},
-        move: () => {},
-        replace: () => {},
-      }}
+      find={{ text: 'needle', search: () => {}, move: () => {} }}
       input={{ current: null }}
     />
   );

@@ -15,18 +15,23 @@ import {
   SKIP_DOM_SELECTION_TAG,
 } from 'lexical';
 import type { StageDocument } from '../../lib/component-styles.ts';
+import { isPanelStyle, type PanelStyleId } from '../../lib/panel-styles.ts';
+import { $addLink, preparePanel } from './panel-document.ts';
 
 const text = (value: string) => $createTextNode(value.replace(/[[\]]/g, ''));
 
+function $blockFor(line: string): ElementNode {
+  const [, marks, title] = /^(##|###) (.+)/.exec(line) ?? [];
+  if (!title) return $createParagraphNode().append(text(line));
+  return $createHeadingNode(marks === '##' ? 'h2' : 'h3').append(text(title));
+}
+
 /** Slash menus start from an open `/` on the last line. */
-export function $seedStage(
-  { heading, body, checks }: StageDocument,
-  slash: boolean
-) {
+export function $seedStage(document: StageDocument, slash: boolean) {
+  const { heading, body, checks } = document;
   const blocks: ElementNode[] = [];
   if (heading) blocks.push($createHeadingNode('h1').append(text(heading)));
-  for (const paragraph of body)
-    blocks.push($createParagraphNode().append(text(paragraph)));
+  for (const line of body) blocks.push($blockFor(line));
   if (checks)
     blocks.push(
       $createListNode('check').append(
@@ -39,6 +44,7 @@ export function $seedStage(
   $getRoot()
     .clear()
     .append(...blocks);
+  $addLink(document);
 }
 
 function $rangeOf(words: string): RangeSelection | null {
@@ -63,8 +69,9 @@ const selectedWords = ({ heading = '', body }: StageDocument) =>
 export function prepareStage(
   editor: LexicalEditor,
   document: StageDocument,
-  mode: 'select' | 'slash' | 'none'
+  mode: 'select' | 'slash' | 'none' | PanelStyleId
 ) {
+  if (isPanelStyle(mode)) return preparePanel(editor, document, mode, $rangeOf);
   const { change, comment } = document;
   editor.update(() => {
     // Neither may move the caret of the editor somebody is using.

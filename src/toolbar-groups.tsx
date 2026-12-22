@@ -19,6 +19,7 @@ import type { BlockType, InlineFormat } from './blocks.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { FindReplace } from './find-replace.tsx';
 import { insertHorizontalRule } from './horizontal-rule.ts';
+import { openLink } from './link-command.ts';
 import { LinkEditor } from './link-editor.tsx';
 import { captureSelection } from './link-url.ts';
 import { HistoryButtons, IconButton } from './toolbar-controls.tsx';
@@ -34,11 +35,7 @@ const inlineFormats: Array<{
   { format: 'bold', icon: Bold, shortcut: '⌘/Ctrl B' },
   { format: 'italic', icon: Italic, shortcut: '⌘/Ctrl I' },
   { format: 'underline', icon: Underline, shortcut: '⌘/Ctrl U' },
-  {
-    format: 'strikethrough',
-    icon: Strikethrough,
-    shortcut: '⌘/Ctrl ⇧ S',
-  },
+  { format: 'strikethrough', icon: Strikethrough, shortcut: '⌘/Ctrl ⇧ S' },
   { format: 'code', icon: Code, shortcut: '⌘/Ctrl E' },
 ];
 
@@ -101,6 +98,7 @@ function DocumentActions({
         label={commands.link}
         icon={Link2}
         onPress={() => {
+          if (!linkOpen && openLink(editor)) return;
           if (!linkOpen) linkSelection.current = captureSelection(editor);
           setLinkOpen((open) => !open);
         }}

@@ -11,6 +11,7 @@ import {
 import { cn } from './cn.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import * as portal from './floating-toolbar-portal.ts';
+import { openLink } from './link-command.ts';
 import { OverlayContext } from './overlay-scope.tsx';
 import {
   type SelectionToolbarState,
@@ -67,7 +68,9 @@ function useToolbarState(
       availableWidth,
       can: selectionTools(kind, comments, singleBlock),
       commentAuthor,
-      openLink: () => controller.show('link'),
+      openLink: () => {
+        if (!openLink(editor)) controller.show('link');
+      },
       openComment: () => controller.show('comment'),
       openSuggestion: () => controller.show('suggest'),
       returnToEditor: () => returnToEditor(editor),

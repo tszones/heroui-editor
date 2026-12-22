@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { dockedTop } from './selection-toolbar-measure.ts';
 
 /** Fixed menu geometry shared by the built-in slash and host trigger menus. */
 export function readMenuPosition(maxHeight?: number): CSSProperties | null {
@@ -7,8 +8,13 @@ export function readMenuPosition(maxHeight?: number): CSSProperties | null {
   const rect = selection.getRangeAt(0).getBoundingClientRect();
   const width = Math.min(264, window.innerWidth - 16);
   const left = Math.min(Math.max(rect.left, 8), window.innerWidth - width - 8);
-  const above = rect.top - 14;
-  const below = window.innerHeight - rect.bottom - 14;
+  // The part one can see: a phone keeps the window as tall under its keyboard.
+  const viewport = window.visualViewport;
+  const top = viewport?.offsetTop ?? 0;
+  const height = viewport?.height ?? window.innerHeight;
+  const bottom = Math.min(top + height, dockedTop());
+  const above = rect.top - top - 14;
+  const below = bottom - rect.bottom - 14;
   const limit =
     maxHeight === undefined ? Number.POSITIVE_INFINITY : Math.max(0, maxHeight);
   return below < (maxHeight ?? 320) && above > below

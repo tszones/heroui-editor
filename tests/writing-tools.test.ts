@@ -10,7 +10,8 @@ import {
   $isTextNode,
   createEditor,
 } from 'lexical';
-import { $targetBlock, runBlockAction } from '../src/block-context-menu.tsx';
+import { $menuTarget } from '../src/block-context-menu.tsx';
+import { runBlockAction } from '../src/block-run.ts';
 import {
   $readDocumentStats,
   characterLimit,
@@ -171,13 +172,14 @@ test('right-click actions use the target, preserve linked text, copy descendants
     { discrete: true }
   );
   const target = () =>
-    editor.read(() => $targetBlock($getRoot().getFirstDescendant()));
+    editor.read(() => $menuTarget($getRoot().getFirstDescendant()));
   const original = target();
   if (!original) throw new Error('Missing target');
+  expect(original.link).toBeDefined();
   runBlockAction(editor, original, 'removeLink');
   await Promise.resolve();
   expect(target()?.link).toBeUndefined();
-  runBlockAction(editor, original, 'duplicateBlock');
+  runBlockAction(editor, original, 'duplicate');
   await Promise.resolve();
   expect(editor.read(() => $getRoot().getTextContent())).toBe(
     'Docs\n\nDocs\n\nEnd'
@@ -185,15 +187,15 @@ test('right-click actions use the target, preserve linked text, copy descendants
   for (let i = 0; i < 3; i++) {
     const block = target();
     if (!block) throw new Error('Missing block');
-    runBlockAction(editor, block, 'deleteBlock');
+    runBlockAction(editor, block, 'delete');
     await Promise.resolve();
   }
   expect(editor.read(() => $getRoot().getFirstChild()?.getType())).toBe(
     'paragraph'
   );
   editor.setEditable(false);
-  const empty = editor.read(() => $targetBlock($getRoot().getFirstChild()));
-  if (empty) runBlockAction(editor, empty, 'duplicateBlock');
+  const empty = editor.read(() => $menuTarget($getRoot().getFirstChild()));
+  if (empty) runBlockAction(editor, empty, 'duplicate');
   await Promise.resolve();
   expect(editor.read(() => $getRoot().getChildrenSize())).toBe(1);
 });

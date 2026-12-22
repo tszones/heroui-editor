@@ -1,6 +1,7 @@
 import { createContext, type ReactNode, useContext, useMemo } from 'react';
 
 import type { BlockAlignment } from './block-format.ts';
+import { blockStyles, callout, calloutIcons } from './block-style-messages.ts';
 import type { BlockType, InlineFormat } from './blocks.ts';
 import { type CommentMessages, commentMessages } from './comment-messages.ts';
 import { type DiffMessages, diffMessages } from './diff-messages.ts';
@@ -41,17 +42,14 @@ export interface EditorMessages {
   comments: CommentMessages;
   diff: DiffMessages;
   blocks: Record<BlockType, string>;
+  blockStyles: typeof blockStyles;
+  callout: typeof callout;
+  calloutIcons: typeof calloutIcons;
   alignments: Record<BlockAlignment, string>;
   slash: Record<string, string>;
   slashHints: Record<string, string>;
   formats: Record<InlineFormat, string>;
-  link: {
-    placeholder: string;
-    apply: string;
-    remove: string;
-    cancel: string;
-    label: string;
-  };
+  link: typeof link;
   commands: {
     undo: string;
     redo: string;
@@ -99,6 +97,9 @@ export type EditorMessagesOverride = {
   comments?: Partial<EditorMessages['comments']>;
   diff?: Partial<EditorMessages['diff']>;
   blocks?: Partial<EditorMessages['blocks']>;
+  blockStyles?: Partial<EditorMessages['blockStyles']>;
+  callout?: Partial<EditorMessages['callout']>;
+  calloutIcons?: Partial<EditorMessages['calloutIcons']>;
   alignments?: Partial<EditorMessages['alignments']>;
   slash?: Record<string, string>;
   slashHints?: Record<string, string>;
@@ -120,6 +121,9 @@ export const defaultEditorMessages: EditorMessages = {
   comments: commentMessages,
   diff: diffMessages,
   blocks,
+  blockStyles,
+  callout,
+  calloutIcons,
   alignments,
   slash,
   slashHints,
@@ -139,6 +143,9 @@ export function resolveEditorMessages(
       string,
       string
     >,
+    blockStyles: { ...blockStyles, ...override.blockStyles },
+    callout: { ...callout, ...override.callout },
+    calloutIcons: { ...calloutIcons, ...override.calloutIcons },
     writing: { ...writing, ...override.writing },
     image: { ...image, ...override.image },
     table: { ...table, ...override.table },

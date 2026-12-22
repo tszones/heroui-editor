@@ -142,29 +142,7 @@ heroui-editor 还很新：2026 年 12 月 21 日才首次发布到 npm，版本�
 
 ## 从 Quill 迁移 \{#move-from-quill}
 
-在浏览器里读出 Quill 的 HTML，把 `&nbsp;` 换回普通空格（否则文字不能正常换行），导入一次，然后把文档存成 [Lexical JSON](/docs/content-state#save-json)。
-
-```ts
-import { importHtml } from 'heroui-editor';
-
-// Quill writes every space as &nbsp;. Turn them back so lines can wrap.
-const html = quill.getSemanticHTML().replaceAll('&nbsp;', ' ');
-
-importHtml(editor, html);
-```
-
-我们用 Quill 2.0.3 实际试过：
-
-| 内容 | 结果 |
-| --- | --- |
-| 标题、加粗、斜体、链接 | 保留 |
-| 无序、有序和嵌套列表 | 保留 |
-| 引用、图片、代码块及其语言 | 保留 |
-| 待办列表 | 变成无序列表 |
-| 居中文字 | 变成靠左 |
-| 视频 | 变成链接 |
-
-请用 `getSemanticHTML()`，不要用 `quill.root.innerHTML`。后者会把无序列表变成有序列表，还会丢掉嵌套和代码块。核对完结果之前，请留一份 Quill 原始数据。
+`heroui-editor/migrate` 可以在脚本、服务器或浏览器里转换 Quill 保存的文档。嵌套列表、待办清单、表格、颜色和图片都会保留，没带过来的内容会列成清单。[转换一份 Quill 文档](/docs/migrate-quill)。
 
 ## 指出错误 \{#report-a-mistake}
 

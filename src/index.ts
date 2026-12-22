@@ -7,11 +7,19 @@ export {
   RubyNode,
 } from './annotation-nodes.tsx';
 export type { Feedback, Poll, Review, Ruby } from './annotations.ts';
+export { copyBlocks } from './block-clipboard.ts';
 export {
   applyBlockType,
   clearInlineFormatting,
   toggleInlineFormat,
 } from './block-commands.ts';
+export {
+  convertBlocks,
+  deleteBlocks,
+  duplicateBlocks,
+  moveBlocksBy,
+  paintBlocks,
+} from './block-edit.ts';
 export {
   alignmentLabels,
   type BlockAlignment,
@@ -26,9 +34,17 @@ export {
   EditorAlignmentMenu,
   useAlignment,
 } from './block-format-controls.tsx';
+export { indentBlocks } from './block-indent.ts';
 export { insertBlockAfter, insertBlockAtSelection } from './block-insert.ts';
 export { type DropEdge, moveBlock, moveBlockBy } from './block-move.ts';
+export { readSelectedBlockKeys } from './block-range.ts';
 export { EditorBlockTypeMenu } from './block-select.tsx';
+export {
+  clearBlockSelection,
+  readBlockSelection,
+  selectBlocks,
+} from './block-selection.ts';
+export * from './block-styles.ts';
 export { type BlockType, blockLabels, type InlineFormat } from './blocks.ts';
 export { ChecklistCheckboxLayer } from './checklist-checkboxes.tsx';
 export { cn } from './cn.ts';
@@ -121,6 +137,7 @@ export { $createEquationNode, EquationNode } from './equation-node.tsx';
 export { closeFind, openFind } from './find-command.ts';
 export { FindReplace } from './find-replace.tsx';
 export { FloatingToolbar } from './floating-toolbar.tsx';
+export { headingAnchors } from './heading-anchors.ts';
 export { insertHorizontalRule } from './horizontal-rule.ts';
 export { insertImage } from './image-insert.tsx';
 export {

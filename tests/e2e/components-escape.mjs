@@ -77,7 +77,28 @@ async function checkSlashMenu(page, card, id) {
   return ['slash'];
 }
 
+/** One Escape leaves a panel and goes back to the text. */
+async function checkPanel(page, card, id) {
+  const panel = card.locator(
+    '[data-editor-panel]:visible, [data-editor-overlay]:visible'
+  );
+  await panel.first().waitFor();
+  await panel.first().locator('button:visible, input:visible').first().focus();
+  await page.keyboard.press('Escape');
+  const isBack = await until(() =>
+    card
+      .locator('[contenteditable="true"]')
+      .evaluate((text) => text.contains(document.activeElement))
+  );
+  assert(isBack, `${id}: Escape did not return to the text`);
+  return ['panel'];
+}
+
 const checks = {
+  links: checkPanel,
+  findPanels: checkPanel,
+  outlines: checkPanel,
+  commentPanels: checkPanel,
   selectionToolbars: checkTriggers,
   blockMenus: checkBlockMenu,
   slashMenus: checkSlashMenu,
@@ -111,13 +132,17 @@ async function checkGroup(browser, group, start) {
 
 const browser = await launchBrowser();
 try {
-  const counts = await Promise.all(
-    Object.keys(checks).flatMap((group) =>
-      [0, 1].map((start) => checkGroup(browser, group, start))
-    )
+  const queue = Object.keys(checks).flatMap((group) =>
+    [0, 1].map((start) => [group, start])
   );
+  const counts = [];
+  const worker = async () => {
+    for (let next = queue.shift(); next; next = queue.shift())
+      counts.push(await checkGroup(browser, ...next));
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
   const total = counts.reduce((sum, count) => sum + count, 0);
-  assert(total >= 25, `expected 25 styles, found ${total}`);
+  assert(total >= 37, `expected 37 styles, found ${total}`);
   console.log(`components-escape: ${total} styles passed`);
 } finally {
   await browser.close();

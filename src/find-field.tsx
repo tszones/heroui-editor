@@ -8,7 +8,7 @@ export function FindField({
   find,
   input,
 }: {
-  find: FindMatches;
+  find: Pick<FindMatches, 'text' | 'search' | 'move'>;
   input: RefObject<HTMLInputElement | null>;
 }) {
   const { find: labels } = useEditorMessages();

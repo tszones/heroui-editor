@@ -7,6 +7,7 @@ import type {
 } from 'lexical';
 import type { ReactElement, ReactNode } from 'react';
 
+import type { BlockStyles } from './block-style-model.ts';
 import type { EditorMessagesOverride } from './editor-messages.tsx';
 import type { EditorVariants } from './editor-variant-model.ts';
 import type { ImageUploader } from './image-source.ts';
@@ -53,14 +54,15 @@ export function resolveEditorCanvas(
   return value === 'surface' || value === 'transparent' ? value : 'background';
 }
 
-/** True when the host passed its own image node instead of the built-in one. */
-export function hostSuppliesImage(
-  nodes: ReadonlyArray<Klass<LexicalNode> | LexicalNodeReplacement> | undefined
+/** True when the host passed its own node in place of a built-in one. */
+export function hostSuppliesNode(
+  nodes: ReadonlyArray<Klass<LexicalNode> | LexicalNodeReplacement> | undefined,
+  type: string
 ): boolean {
   if (!nodes) return false;
   return nodes.some((entry) => {
     const klass = typeof entry === 'function' ? entry : entry.replace;
-    return klass.getType() === 'image';
+    return klass.getType() === type;
   });
 }
 
@@ -109,6 +111,11 @@ export interface EditorProps {
    * composer, usually built on `SelectionToolbar`.
    */
   floatingToolbar?: boolean | ReactElement;
+  /**
+   * Use the default find bar, turn find off, or render your own, usually
+   * built on `FindPanel`.
+   */
+  findPanel?: boolean | ReactElement;
   /** Offer a Comment action on the selection toolbar. */
   comments?: boolean;
   /** Author stored on new comment entries. Defaults to You. */
@@ -138,10 +145,22 @@ export interface EditorProps {
   equations?: boolean;
   /** Gutter controls for inserting and reordering the hovered block. */
   blockHandle?: boolean;
+  /**
+   * Escape or a drag beside the text selects whole blocks, to move, convert or
+   * delete them together. On by default where `blockHandle` is on.
+   */
+  blockSelection?: boolean;
   /** Compact insert/delete row and column controls on hovered or focused editable tables. */
   tableHoverActions?: boolean;
   /** Wrap long lines inside code blocks. Set false to keep lines on one line with horizontal scrolling. */
   codeBlockWrap?: boolean;
+  /**
+   * Styles the writer can pick per block, the default first. Copy style files
+   * from the registry, or use the built-in `gridTable` and `plainCode`. Blocks
+   * left out keep one look; an empty list offers the switches only. Keep the
+   * object stable between renders.
+   */
+  blockStyles?: BlockStyles;
   readOnly?: boolean;
   /** Enable file selection, paste and drop with application-owned storage. */
   uploadImage?: ImageUploader;

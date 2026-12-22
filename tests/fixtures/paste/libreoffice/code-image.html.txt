@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+	<title></title>
+	<meta name="generator" content="LibreOffice 26.2.7.3 (Linux)"/>
+	<meta name="created" content="2026-12-22T01:53:45.259239069"/>
+	<meta name="changed" content="00:00:00"/>
+	<meta name="" content=""/>
+</head>
+<body lang="en-US" dir="ltr"><p><font face="Noto Serif CJK SC"><span lang="zh-CN">运行
+</span></font><code>bun install</code> <font face="Noto Serif CJK SC"><span lang="zh-CN">后执行：</span></font></p>
+<pre>const a = 1;
+if (a) {
+  console.log(&quot;hi&quot;);
+}</pre><p>
+<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAKUlEQVRIie3NQQEAAATAQKTWnhL8bgF2GT3xWb3eAQAAAAAAAAAAwGELUDABt/yZ+oMAAAAASUVORK5CYII=" name="Image1" alt="图标" align="bottom" width="32" height="32" border="0"/>
+</p>
+<p><font face="Noto Serif CJK SC"><span lang="zh-CN">图片后的文字。</span></font></p>
+</body>
+</html>

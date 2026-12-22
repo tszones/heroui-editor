@@ -13,7 +13,9 @@ import Installation from '../docs/installation.mdx';
 import Introduction from '../docs/introduction.mdx';
 import KeyboardShortcuts from '../docs/keyboard-shortcuts.mdx';
 import Markdown from '../docs/markdown.mdx';
+import MigrateQuill from '../docs/migrate-quill.mdx';
 import QuickStart from '../docs/quick-start.mdx';
+import Reader from '../docs/reader.mdx';
 import Roadmap from '../docs/roadmap.mdx';
 import SlashMenu from '../docs/slash-menu.mdx';
 import SourceRegistry from '../docs/source-registry.mdx';
@@ -35,7 +37,9 @@ import ZhInstallation from '../docs/zh-CN/installation.mdx';
 import ZhIntroduction from '../docs/zh-CN/introduction.mdx';
 import ZhKeyboardShortcuts from '../docs/zh-CN/keyboard-shortcuts.mdx';
 import ZhMarkdown from '../docs/zh-CN/markdown.mdx';
+import ZhMigrateQuill from '../docs/zh-CN/migrate-quill.mdx';
 import ZhQuickStart from '../docs/zh-CN/quick-start.mdx';
+import ZhReader from '../docs/zh-CN/reader.mdx';
 import ZhRoadmap from '../docs/zh-CN/roadmap.mdx';
 import ZhSlashMenu from '../docs/zh-CN/slash-menu.mdx';
 import ZhSourceRegistry from '../docs/zh-CN/source-registry.mdx';
@@ -55,6 +59,8 @@ const enContent: Record<DocSlug, MDXContent> = {
   'ai-tools': AiTools,
   blocks: Blocks,
   'content-state': ContentState,
+  reader: Reader,
+  'migrate-quill': MigrateQuill,
   uploads: Uploads,
   markdown: Markdown,
   theming: Theming,
@@ -80,6 +86,8 @@ const zhContent: Record<DocSlug, MDXContent> = {
   'ai-tools': ZhAiTools,
   blocks: ZhBlocks,
   'content-state': ZhContentState,
+  reader: ZhReader,
+  'migrate-quill': ZhMigrateQuill,
   uploads: ZhUploads,
   markdown: ZhMarkdown,
   theming: ZhTheming,

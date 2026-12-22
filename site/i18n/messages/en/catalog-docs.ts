@@ -38,6 +38,16 @@ export const docMeta = {
     description:
       'Seed a document, save Lexical JSON, and restore a saved state.',
   },
+  reader: {
+    title: 'Show saved documents',
+    description:
+      'Render saved documents without the editor, on a server or in the browser.',
+  },
+  'migrate-quill': {
+    title: 'Migrate from Quill',
+    description:
+      'Convert saved Quill documents in a script or in the browser, with a list of what was not carried over.',
+  },
   uploads: {
     title: 'Uploads',
     description:

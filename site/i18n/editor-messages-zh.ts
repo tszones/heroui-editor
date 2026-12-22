@@ -1,5 +1,6 @@
 import type { EditorMessagesOverride } from 'heroui-editor';
 
+import { zhBlockStyleMessages } from './editor-messages-zh-blocks.ts';
 import { zhEditorWriting } from './editor-messages-zh-writing.ts';
 
 export const zhEditorMessages: EditorMessagesOverride = {
@@ -59,6 +60,11 @@ export const zhEditorMessages: EditorMessagesOverride = {
     close: '关闭查找',
     matchCount: '第 {index} 项，共 {count} 项',
     noMatches: '没有匹配项',
+    wholeWord: '整词匹配',
+    results: '查找结果',
+    moreMatches: '还有 {count} 项',
+    replaceAllShort: '全部',
+    done: '完成',
   },
   moreFormats: {
     label: '更多格式',
@@ -68,6 +74,11 @@ export const zhEditorMessages: EditorMessagesOverride = {
     label: '大纲',
     menuLabel: '文档大纲',
     untitled: '无标题',
+    empty: '添加标题后会显示在这里。',
+    expand: '展开',
+    collapse: '折叠',
+    previous: '上一节',
+    next: '下一节',
   },
   code: {
     copy: '复制',
@@ -98,6 +109,15 @@ export const zhEditorMessages: EditorMessagesOverride = {
     threadLabel: '评论线程',
     goToComment: '跳转到评论：{quote}',
     deleteCommentAria: '删除 {author} 的评论',
+    moreReplies: '还有 {count} 条',
+    resolve: '解决',
+    reopen: '重新打开',
+    open: '未解决',
+    resolved: '已解决',
+    all: '全部',
+    show: '显示评论',
+    none: '这里没有评论。',
+    lost: '原文已删除',
   },
   diff: {
     panelTitle: '建议修改',
@@ -129,11 +149,13 @@ export const zhEditorMessages: EditorMessagesOverride = {
     quote: '引用',
     pullQuote: '突出引用',
     code: '代码块',
+    callout: '提示块',
     split: '双栏',
     card: '卡片',
     columns: '三栏',
     collapsible: '折叠区',
   },
+  ...zhBlockStyleMessages,
   colors: {
     default: '默认',
     muted: '浅灰',
@@ -161,6 +183,7 @@ export const zhEditorMessages: EditorMessagesOverride = {
     quote: '引用',
     pullQuote: '突出引用',
     code: '代码块',
+    callout: '提示块',
     split: '双栏',
     columns: '三栏',
     card: '卡片',
@@ -190,6 +213,18 @@ export const zhEditorMessages: EditorMessagesOverride = {
     remove: '移除',
     cancel: '取消',
     label: '链接地址',
+    panel: '链接',
+    text: '文字',
+    visit: '打开链接',
+    copy: '复制链接',
+    copied: '已复制',
+    edit: '编辑链接',
+    invalid: '请填写网址、邮箱，或以 / 开头的路径。',
+    search: '搜索页面或粘贴链接',
+    pages: '页面',
+    noPages: '没有找到页面',
+    searchFailed: '搜索失败，仍然可以粘贴链接。',
+    linkTo: '链接到 {url}',
   },
   commands: {
     undo: '撤销',

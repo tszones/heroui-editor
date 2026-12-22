@@ -1,0 +1,3 @@
+$ bun install
+  12 packages installed
+    done in 1s

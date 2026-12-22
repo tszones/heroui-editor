@@ -37,7 +37,8 @@ unimplemented features explicitly.
 - Host-supplied mentions and completions, topic and placeholder highlights, and optional dictation
 - Clear inline formatting and link selected words by pasting a web address
 - Block alignment and indentation, driven by Lexical element properties
-- Block gutter for inserting below and reordering blocks (drag or Arrow Up/Down)
+- Block handle with a searchable menu to convert, color, duplicate, copy, move, insert and delete, plus drag to reorder
+- Whole-block selection with Escape and the arrow keys, or a drag from the margin
 - Markdown shortcuts and paste at the cursor, plus Markdown and HTML import/export
 - Word and character counts, optional overflow highlighting and a block context menu
 - Find and replace across inline formats, tables and code, as one undo step
@@ -584,9 +585,14 @@ src/            the package
   link-paste.ts      paste a URL at the caret or onto selected words
   markdown-paste.ts  insert Markdown at the caret or replace selected text
   block-format.ts    alignment and indent commands
-  block-gutter.tsx   hover gutter for insert below and reorder
+  block-tree.ts      what counts as a block, and the blocks around it
+  block-edit.ts      move, duplicate, delete, convert and color blocks
+  block-menu-model.ts  actions of the block menu, without a look
+  block-menu.tsx     block menu beside the handle, or from the bottom on phones
+  block-gutter.tsx   handle beside the hovered block
+  block-selection.ts whole blocks selected instead of text
   block-insert.ts    block factories and insert-after helper
-  block-move.ts      drag and keyboard reordering
+  block-move.ts      move one block next to another
   code-block.ts      code language attribute and language list
   code-highlight.ts  Prism highlighting and the unmanaged code header
   code-controls.tsx  language label and copy button for each code block

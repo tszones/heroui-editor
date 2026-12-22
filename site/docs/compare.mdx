@@ -161,32 +161,9 @@ If your app already uses HeroUI, heroui-editor adds 239 KB and the HeroUI Pro ed
 
 ## Move from Quill
 
-Read the HTML from Quill and import it once in the browser. Then save the document as
-[Lexical JSON](/docs/content-state#save-json).
-
-```ts
-import { importHtml } from 'heroui-editor';
-
-// Quill writes every space as &nbsp;. Turn them back so lines can wrap.
-const html = quill.getSemanticHTML().replaceAll('&nbsp;', ' ');
-
-importHtml(editor, html);
-```
-
-We tried this with Quill 2.0.3:
-
-| Content | Result |
-| --- | --- |
-| Headings, bold, italic, links | Kept |
-| Bulleted, numbered and nested lists | Kept |
-| Quotes, images, code blocks and their language | Kept |
-| Checklists | Become bulleted lists |
-| Centered text | Moves to the start |
-| Videos | Become links |
-
-Use `getSemanticHTML()`, not `quill.root.innerHTML`. The second one turns bulleted lists
-into numbered lists and loses nesting and code blocks. Keep a copy of your Quill data until
-you have checked the result.
+`heroui-editor/migrate` converts saved Quill documents in a script, on a server or in the
+browser. It keeps nested lists, checklists, tables, colors and images, and lists what was not
+carried over. [Convert a Quill document](/docs/migrate-quill).
 
 ## Report a mistake
 

@@ -1,6 +1,8 @@
 @import "./accent-text.css";
 @import "./editor-overlays.css";
 @import "./editor-variants.css";
+@import "./block-styles.css";
+@import "./code-styles.css";
 
 /* Tailwind v4 turns this into a variable on :root. The development check in
  * style-check.ts reads it to tell whether this file went through Tailwind. */
@@ -16,7 +18,9 @@
   :where(:root) {
     --accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
     --accent-soft-foreground: var(--accent);
+    --danger-soft: color-mix(in oklab, var(--danger) 15%, transparent);
     --danger-soft-foreground: var(--danger);
+    --success-soft: color-mix(in oklab, var(--success) 15%, transparent);
     --success-soft-foreground: var(--success);
     --warning-soft: color-mix(in oklab, var(--warning) 15%, transparent);
     --warning-soft-foreground: var(--warning);

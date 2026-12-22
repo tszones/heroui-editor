@@ -10,6 +10,7 @@ import {
 } from 'lexical';
 // Prism's JSX and TSX grammars build on the JavaScript and TypeScript
 // grammars loaded by @lexical/code-prism. Keep that import first.
+// `reader-code.ts` loads the same five.
 import 'prismjs/components/prism-bash.js';
 import 'prismjs/components/prism-json.js';
 import 'prismjs/components/prism-jsx.js';
@@ -49,12 +50,18 @@ export const codeFrameExtension: Configured<typeof DOMRenderExtension> =
           // flow, so a block without a diagram carries no extra line box.
           preview.style.display = 'contents';
           setDOMUnmanaged(preview, { captureSelection: true });
+          const footer = element.ownerDocument.createElement('span');
+          footer.contentEditable = 'false';
+          footer.dataset.codeFooter = '';
+          footer.style.display = 'contents';
+          setDOMUnmanaged(footer, { captureSelection: true });
           // `prepend` is also the HTMLRewriter method on the global Element
           // interface, so this DOM call is written as insertBefore.
           element.insertBefore(header, element.firstChild);
           // insertBefore with a null anchor is `append`, written this way because
           // the HTMLRewriter `Element` interface also declares `append`.
           element.insertBefore(preview, null);
+          element.insertBefore(footer, null);
           return element;
         },
         $getDOMSlot(_node, element, $next) {

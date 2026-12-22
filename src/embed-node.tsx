@@ -14,6 +14,12 @@ import {
 } from 'lexical';
 import { ExternalLink, Trash2 } from 'lucide-react';
 import { type JSX, useContext, useState } from 'react';
+import {
+  embedClasses,
+  embedFrameClass,
+  embedFrameProps,
+} from './block-classes.ts';
+import { useBlockStyle } from './block-style-context.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
 import {
   loadsEmbedByDefault,
@@ -83,7 +89,7 @@ export class EmbedNode extends DecoratorNode<JSX.Element> {
   }
   decorate() {
     return (
-      <MediaPreview
+      <EmbedView
         key={this.__source.url}
         source={this.__source}
         nodeKey={this.getKey()}
@@ -94,6 +100,24 @@ export class EmbedNode extends DecoratorNode<JSX.Element> {
 
 export function $createEmbedNode(url: string) {
   return $applyNodeReplacement(new EmbedNode(url));
+}
+
+/** The style's own drawing, or the preview below. */
+function EmbedView(props: { source: MediaSource; nodeKey: NodeKey }) {
+  const [editor] = useLexicalComposerContext();
+  const { source, nodeKey } = props;
+  const style = useBlockStyle(nodeKey);
+  const View = style?.block === 'embed' ? style.View : undefined;
+  return View ? (
+    <View
+      editor={editor}
+      blockKey={nodeKey}
+      url={source.url}
+      provider={source.provider}
+    />
+  ) : (
+    <MediaPreview {...props} />
+  );
 }
 
 function MediaPreview({
@@ -115,32 +139,28 @@ function MediaPreview({
       });
   };
   return (
-    <div className="my-3 overflow-hidden rounded-lg border border-separator bg-surface-secondary">
+    <div className={embedClasses.box}>
       {embeds && loaded && (
         <iframe
           title={source.provider}
-          className={
-            source.provider === 'X' ? 'h-96 w-full' : 'aspect-video w-full'
-          }
+          className={embedFrameClass(source.provider)}
           src={source.frame}
           loading={loadsEmbedByDefault(source) ? 'eager' : 'lazy'}
-          allowFullScreen
-          referrerPolicy="strict-origin"
-          sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
+          {...embedFrameProps}
         />
       )}
-      <div className="flex flex-col gap-2 p-2 sm:flex-row sm:items-center">
+      <div className={embedClasses.row}>
         <a
-          className="flex min-w-0 flex-1 items-center gap-2 px-1 text-sm text-(--accent-text) hover:underline"
+          className={embedClasses.link}
           href={source.url}
           target="_blank"
           rel="noopener noreferrer"
         >
           <ExternalLink className="size-4 shrink-0" />
-          <span className="min-w-0 break-all sm:truncate">{source.url}</span>
+          <span className={embedClasses.url}>{source.url}</span>
         </a>
-        {embeds || editable ? (
-          <div className="flex shrink-0 items-center justify-end gap-2">
+        {(embeds && !loaded) || editable ? (
+          <div className={embedClasses.actions}>
             {embeds && !loaded && (
               <Button
                 size="sm"

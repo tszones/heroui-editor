@@ -2,7 +2,11 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import { Editor, EditorOverlayScope } from 'heroui-editor';
 import { type ReactNode, useState } from 'react';
 import { useMessages } from '../../i18n/provider.tsx';
-import type { StageDocument, StyleId } from '../../lib/component-styles.ts';
+import type {
+  ControlStyleId,
+  StageDocument,
+} from '../../lib/component-styles.ts';
+import { isPanelStyle } from '../../lib/panel-styles.ts';
 import { $seedStage, prepareStage } from './style-document.ts';
 import { styleProps } from './style-parts.tsx';
 
@@ -10,7 +14,8 @@ const recentBlocks = ['h2', 'check', 'table', 'code'];
 
 type StageMode = Parameters<typeof prepareStage>[2];
 
-function modeOf(id: StyleId): StageMode {
+function modeOf(id: ControlStyleId): StageMode {
+  if (isPanelStyle(id)) return id;
   if (id.startsWith('slash-menu')) return 'slash';
   return id.startsWith('toolbar') ? 'none' : 'select';
 }
@@ -52,11 +57,12 @@ export function StyleStage({
   id,
   document,
 }: {
-  id: StyleId;
+  id: ControlStyleId;
   document: StageDocument;
 }) {
   const { componentStyles } = useMessages();
   const mode = modeOf(id);
+  const { children, ...parts } = styleProps(id);
   return (
     <StageFrame>
       {(stage) => (
@@ -73,8 +79,9 @@ export function StyleStage({
             comments
             contentClassName="style-document"
             seed={() => $seedStage(document, mode === 'slash')}
-            {...styleProps(id)}
+            {...parts}
           >
+            {children}
             <StageSetup document={document} mode={mode} />
           </Editor>
         </EditorOverlayScope>

@@ -12,6 +12,7 @@ import { useEditorMessages } from './editor-messages.tsx';
 import { useToolbarLayout } from './editor-toolbar.tsx';
 import { openFind } from './find-command.ts';
 import { useBuiltInImage, useImageInsertion } from './image-insert.tsx';
+import { openLink } from './link-command.ts';
 import { LinkEditor } from './link-editor.tsx';
 import { captureSelection } from './link-url.ts';
 import { onToolbarKeyDown, useToolbarWheel } from './toolbar-scroll.tsx';
@@ -70,6 +71,7 @@ export function DocumentToolbar({
     editor,
     isLinkOpen,
     toggleLink: () => {
+      if (!isLinkOpen && openLink(editor)) return;
       if (!isLinkOpen) linkSelection.current = captureSelection(editor);
       setLinkOpen(!isLinkOpen);
     },

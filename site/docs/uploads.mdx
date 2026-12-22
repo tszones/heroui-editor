@@ -7,14 +7,17 @@ it, the image dialog only accepts a URL.
 type ImageUploader = (file: File, signal: AbortSignal) => Promise<string>;
 ```
 
-The editor calls `uploadImage(file, signal)` from three entry points:
+The editor calls `uploadImage(file, signal)` from four entry points:
 
 - **Choose file** in the image dialog.
-- Dropping a single image file onto the editor.
-- Pasting a single image file when the clipboard contains no text.
+- Dropping image files onto the editor.
+- Pasting image files when the clipboard contains no text.
+- Pasting a document from Word, Google Docs or a web page that has pictures inside it.
 
-Each entry point opens the image dialog with the file attached. The upload starts only
-after you confirm the dialog. Cancel, closing the dialog or unmounting the editor aborts
+The first three open the image dialog with the file attached, one file after another. The
+upload starts only after you confirm the dialog. Pictures inside a pasted document upload
+straight away, without a dialog, and the document then stores the returned address. If that
+upload fails, the picture stays embedded in the document. Cancel, closing the dialog or unmounting the editor aborts
 `signal`; pass it to `fetch`, your storage SDK or `FileReader`. Only one upload runs per
 dialog.
 

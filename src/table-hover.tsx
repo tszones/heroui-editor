@@ -13,15 +13,24 @@ import type {
 import { TableHoverSession } from './table-hover-session.ts';
 
 /** Pointer, touch, keyboard and scroll tracking for the table hover controls. */
-export function useTableHover(editor: LexicalEditor, enabled: boolean) {
+export function useTableHover(
+  editor: LexicalEditor,
+  enabled: boolean,
+  selectsBlocks: boolean
+) {
   const [active, setActive] = useState<TableHoverSelection | null>(null);
   const bind = useCallback(
     (container: HTMLDivElement | null) => {
       if (!container || !enabled) return;
-      const session = new TableHoverSession(editor, container, setActive);
+      const session = new TableHoverSession(
+        editor,
+        container,
+        setActive,
+        selectsBlocks
+      );
       return session.start();
     },
-    [editor, enabled]
+    [editor, enabled, selectsBlocks]
   );
   return { active: enabled ? active : null, bind };
 }

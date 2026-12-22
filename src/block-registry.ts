@@ -33,6 +33,7 @@ import {
   Heading4,
   Heading5,
   Heading6,
+  Info,
   List,
   ListChecks,
   ListOrdered,
@@ -43,8 +44,13 @@ import {
   Rows2,
   TextQuote,
 } from 'lucide-react';
-
+import {
+  $createEmptyCallout,
+  $isCalloutNode,
+  CalloutNode,
+} from './callout-node.ts';
 import { $mergeIntoCodeBlock } from './code-block-convert.ts';
+import { $isCodeGroupNode } from './code-group-node.ts';
 import {
   $createPullQuoteNode,
   $isPullQuoteNode,
@@ -210,7 +216,16 @@ export const blockSpecs: BlockSpec[] = [
     surface: 'inline',
     create: () => $createCodeNode(),
     transform: $mergeIntoCodeBlock,
-    matches: (node) => $isCodeNode(node),
+    matches: (node) => $isCodeNode(node) || $isCodeGroupNode(node),
+  },
+  {
+    id: 'callout',
+    label: 'Callout',
+    hint: '!',
+    icon: Info,
+    surface: 'regions',
+    create: $createEmptyCallout,
+    matches: $isCalloutNode,
   },
   ...regionSpecs(),
 ];
@@ -229,6 +244,7 @@ export const textBlockSpecs = menuBlockSpecs.filter(
 
 /** Match menus and commands to the nodes registered by the host. */
 export function supportsBlock(editor: LexicalEditor, id: string): boolean {
+  if (id === 'callout') return editor.hasNodes([CalloutNode]);
   if (id === 'pullQuote') return editor.hasNodes([PullQuoteNode]);
   return (
     blockSpec(id)?.surface !== 'regions' || editor.hasNodes([SplitBlockNode])

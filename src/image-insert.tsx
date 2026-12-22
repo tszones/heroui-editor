@@ -8,7 +8,13 @@ import {
   type LexicalEditor,
   PASTE_COMMAND,
 } from 'lexical';
-import { createContext, useCallback, useContext, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useRef,
+  useState,
+} from 'react';
 import {
   $insertDocumentBlock,
   $restoreBlockSelection,
@@ -43,39 +49,50 @@ export function insertImage(
 export function useImageInsertion(editor: LexicalEditor) {
   const [request, setRequest] = useState<{
     selection: BaseSelection | null;
-    file?: File;
+    files: File[];
   } | null>(null);
+  const applied = useRef(false);
   const openImage = useCallback(
-    (selection = captureSelection(editor), file?: File) => {
-      if (editor.isEditable()) setRequest({ selection, file });
+    (selection = captureSelection(editor), ...files: File[]) => {
+      if (editor.isEditable()) setRequest({ selection, files });
     },
     [editor]
   );
   const imageDialog = request ? (
     <ImageDialog
-      initialFile={request.file}
+      key={request.files.length}
+      initialFile={request.files[0]}
       onApply={(image) => {
+        applied.current = true;
         insertImage(editor, image, request.selection);
         // Return to the new caret as the modal releases its focus scope.
         requestAnimationFrame(() => {
           if (editor.isEditable()) editor.focus();
         });
       }}
-      onClose={() => setRequest(null)}
+      onClose={() => {
+        const files = request.files.slice(1);
+        // Cancelling one picture also drops the ones waiting behind it.
+        const next = applied.current && files.length > 0;
+        applied.current = false;
+        setRequest(
+          next ? { selection: captureSelection(editor), files } : null
+        );
+      }}
     />
   ) : null;
   return { openImage, imageDialog };
 }
 
-/** Accept one image file. Leave rich clipboard content to Lexical's importer. */
+/** Accept image files. Leave rich clipboard content to Lexical's importer. */
 export function registerImageFiles(
   editor: LexicalEditor,
-  openImage: (selection: BaseSelection | null, file: File) => void
+  openImage: (selection: BaseSelection | null, ...files: File[]) => void
 ) {
   const accept = (files: File[]) => {
-    if (files.length !== 1 || !files[0]?.type.startsWith('image/'))
-      return false;
-    openImage($getSelection()?.clone() ?? null, files[0]);
+    const images = files.filter(({ type }) => type.startsWith('image/'));
+    if (images.length === 0) return false;
+    openImage($getSelection()?.clone() ?? null, ...images);
     return true;
   };
   return mergeRegister(

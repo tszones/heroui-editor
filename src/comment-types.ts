@@ -11,6 +11,8 @@ export interface CommentThread {
   quote: string;
   comments: CommentEntry[];
   createdAt: string;
+  /** Set once somebody marked the thread as done. */
+  resolved?: { author: string; timestamp: string };
 }
 
 let fallbackCounter = 0;
@@ -45,6 +47,14 @@ function readEntry(value: unknown): CommentEntry | null {
   };
 }
 
+function readResolved(value: unknown): CommentThread['resolved'] {
+  if (!value || typeof value !== 'object') return undefined;
+  const { author, timestamp } = value as Record<string, unknown>;
+  return typeof author === 'string' && typeof timestamp === 'string'
+    ? { author, timestamp }
+    : undefined;
+}
+
 /** Normalizes stored or imported threads. Invalid data is discarded. */
 export function readCommentThread(value: unknown): CommentThread | null {
   if (!value || typeof value !== 'object') return null;
@@ -61,11 +71,13 @@ export function readCommentThread(value: unknown): CommentThread | null {
     .map(readEntry)
     .filter((entry): entry is CommentEntry => entry !== null);
   if (comments.length === 0) return null;
+  const resolved = readResolved(thread.resolved);
   return {
     id: thread.id,
     quote: thread.quote,
     comments,
     createdAt: thread.createdAt,
+    ...(resolved ? { resolved } : {}),
   };
 }
 

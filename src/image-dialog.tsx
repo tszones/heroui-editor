@@ -1,22 +1,15 @@
 import { Button, Input, Label, Modal, TextField } from '@heroui/react';
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useRef,
-  useState,
-} from 'react';
+import { useContext, useRef, useState } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
-import {
-  type EditorImage,
-  type ImageUploader,
-  imageSource,
-} from './image-source.ts';
+import type { EditorImage } from './image-source.ts';
 import { ImageSubmitButton } from './image-submit-button.tsx';
+import {
+  type ImageDialogProps,
+  ImageUploadContext,
+  useImageSubmit,
+} from './use-image-submit.ts';
 
-export const ImageUploadContext = createContext<ImageUploader | undefined>(
-  undefined
-);
+export { ImageUploadContext } from './use-image-submit.ts';
 
 interface ImageSource {
   src: string;
@@ -96,61 +89,6 @@ function ImageSourceField({
       ) : null}
     </>
   );
-}
-
-function useImageSubmit({ onApply, onClose }: ImageDialogProps) {
-  const upload = useContext(ImageUploadContext);
-  const { image } = useEditorMessages();
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const request = useRef<AbortController | null>(null);
-  // React 19 releases the form ref on unmount, including editor resets.
-  const formRef = useCallback((form: HTMLFormElement | null) => {
-    if (form) return () => request.current?.abort();
-  }, []);
-
-  const cancel = () => {
-    request.current?.abort();
-    onClose();
-  };
-
-  async function submit(src: string, altText: string, file?: File) {
-    if (request.current) return;
-    setError('');
-    let value = src;
-    if (file && !upload) return;
-    if (file && upload) {
-      const controller = new AbortController();
-      request.current = controller;
-      setBusy(true);
-      try {
-        value = await upload(file, controller.signal);
-        if (controller.signal.aborted) return;
-      } catch {
-        if (!controller.signal.aborted) setError(image.uploadFailed);
-        return;
-      } finally {
-        request.current = null;
-        if (!controller.signal.aborted) setBusy(false);
-      }
-    }
-    const url = imageSource(value);
-    if (!url) {
-      setError(image.invalidUrl);
-      return;
-    }
-    onApply({ src: url, altText: altText.trim() });
-    onClose();
-  }
-
-  return { busy, error, setError, formRef, cancel, submit };
-}
-
-interface ImageDialogProps {
-  initial?: EditorImage;
-  initialFile?: File;
-  onApply: (image: EditorImage) => void;
-  onClose: () => void;
 }
 
 export function ImageDialog(props: ImageDialogProps) {

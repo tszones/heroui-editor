@@ -1,0 +1,29 @@
+import {
+  type BlockAction,
+  type BlockActionSection,
+  type BlockMenuEntry,
+  isActionMenu,
+} from './block-menu-model.ts';
+
+/** Every action that matches all words of the query, by group. */
+export function searchBlockMenu(
+  menu: BlockMenuEntry[][],
+  query: string
+): BlockActionSection[] {
+  const words = query.trim().toLowerCase().split(/\s+/);
+  const matches = ({ terms }: BlockAction) =>
+    words.every((word) => terms.includes(word));
+  const entries = menu.flat();
+  const own = entries.filter(
+    (entry): entry is BlockAction => !isActionMenu(entry)
+  );
+  const nested = entries.filter(isActionMenu).flatMap(({ label, sections }) =>
+    sections.map((section) => ({
+      label: section.label ?? label,
+      actions: section.actions.filter(matches),
+    }))
+  );
+  return [{ actions: own.filter(matches) }, ...nested].filter(
+    ({ actions }) => actions.length > 0
+  );
+}

@@ -28,6 +28,8 @@ export function ReviewDocument() {
 
 `CommentsPanel` 接收 `onEditorReady` 或 `useLexicalComposerContext` 返回的 `LexicalEditor`。面板可折叠、支持键盘操作，并且不必放在组合器内部。点击线程引用的原文会滚动并选中它的第一个锚点；点击高亮或把光标移入高亮，会激活对应线程。
 
+`CommentsPanel` 只是其中一种外观。[组件](/components#commentPanels)页里有页边卡片、带筛选的列表和正文里的弹出卡片，它们放在 `Editor` 里面，还可以把线程标为已解决。评论的原文被删掉后，线程仍在列表里，并标明原文已不在。
+
 ## 编程 API \{#programmatic-api}
 
 ```ts

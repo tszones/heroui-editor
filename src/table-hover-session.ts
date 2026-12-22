@@ -27,7 +27,9 @@ export class TableHoverSession {
   constructor(
     private readonly editor: LexicalEditor,
     private readonly container: HTMLElement,
-    private readonly setSelection: SetSelection
+    private readonly setSelection: SetSelection,
+    /** Escape in a cell selects the whole table. */
+    private readonly selectsBlocks = false
   ) {}
 
   start(): () => void {
@@ -223,8 +225,11 @@ export class TableHoverSession {
       event
     );
     if (!inOverlay && !inRoot) return;
-    event.preventDefault();
-    event.stopPropagation();
+    // The same key goes on to select the table as a block.
+    if (inOverlay || !this.selectsBlocks) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
     const cellKey = this.active.cellKey;
     this.dismissed = true;
     this.apply(null);

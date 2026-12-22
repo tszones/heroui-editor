@@ -61,6 +61,8 @@ export function SavedDocument({
 
 初始化时请在 `seed` 和恢复已保存状态之间二选一。要打开另一份没有历史记录的文档，请用文档相关的 React `key` 重新挂载实例。
 
+只需要显示文档的页面不用加载编辑器，见[显示保存的内容](/docs/reader)。
+
 ## 导入与导出 \{#import-and-export}
 
 包内提供四个辅助函数转换整份文档。Markdown 使用与输入规则相同的 transformer；HTML 使用已注册节点及其导入导出实现。自定义节点必须自行实现转换行为。

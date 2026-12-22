@@ -13,13 +13,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { registerAccessibleLists } from './accessible-lists.ts';
 import { FeedbackNode, RubyNode } from './annotation-nodes.tsx';
 import { registerAutoLink } from './auto-link.ts';
+import { BlockStylesContext, noStyles } from './block-style-context.tsx';
+import { blockStyleExtension } from './block-style-extension.ts';
+import { calloutExtension } from './callout-keys.ts';
 import { registerCheckListShortcut } from './check-list-shortcut.ts';
-import {
-  codeFrameExtension,
-  codeHighlightExtension,
-} from './code-highlight.ts';
+import { clipboardExtension } from './clipboard.ts';
+import { codeGroupExtension } from './code-group-node.ts';
 import { CommentMarkNode } from './comment-node.tsx';
-import { type EditorProps, hostSuppliesImage } from './editor-config.ts';
+import { type EditorProps, hostSuppliesNode } from './editor-config.ts';
 import { EditorFrame } from './editor-frame.tsx';
 import { useEditorLabelContext } from './editor-label.tsx';
 import { useEditorLifecycle } from './editor-lifecycle.ts';
@@ -41,7 +42,6 @@ import {
 } from './image-insert.tsx';
 import { ImageNode, registerImageSelection } from './image-node.tsx';
 import { InsertOptions } from './insert-options.ts';
-import { registerLinkPaste } from './link-paste.ts';
 import { registerMarkdownPaste } from './markdown-paste.ts';
 import { markdownTransformers } from './markdown-transformers.ts';
 import { PullQuoteNode } from './pull-quote-node.ts';
@@ -70,10 +70,10 @@ export const baseEditorExtension = defineExtension({
     HistoryExtension,
     ListExtension,
     CheckListExtension,
-    codeHighlightExtension,
-    codeFrameExtension,
+    blockStyleExtension,
     safeRenderingExtension,
     TableExtension,
+    clipboardExtension,
   ],
   nodes: [HorizontalRuleNode, ImageNode],
   theme: editorTheme,
@@ -90,7 +90,6 @@ export const baseEditorExtension = defineExtension({
       registerTabIndentation(editor),
       registerHorizontalRule(editor),
       registerImageSelection(editor),
-      registerLinkPaste(editor),
       registerMarkdownPaste(editor, rules),
       registerAccessibleLists(editor)
     );
@@ -100,7 +99,7 @@ export const baseEditorExtension = defineExtension({
 export const herouiEditorExtension = defineExtension({
   name: '@heroui-editor/core',
   namespace: 'heroui-editor',
-  dependencies: [baseEditorExtension],
+  dependencies: [baseEditorExtension, codeGroupExtension, calloutExtension],
   nodes: [
     EmbedNode,
     EquationNode,
@@ -125,10 +124,7 @@ export function Editor({
   dictation = false,
   embeds = false,
   emoji = true,
-  equations = !nodes?.some(
-    (node) =>
-      (typeof node === 'function' ? node : node.replace).getType() === 'formula'
-  ),
+  equations = !hostSuppliesNode(nodes, 'formula'),
   ...props
 }: EditorProps) {
   const insertOptions = useMemo(
@@ -149,22 +145,24 @@ export function Editor({
       nodes: [...nodes],
     });
   }, [extendedNodes, nodes]);
-  const builtInImage = !hostSuppliesImage(nodes);
+  const builtInImage = !hostSuppliesNode(nodes, 'image');
 
   const inner = (
-    <BuiltInImageContext.Provider value={builtInImage}>
-      <ImageUploadContext.Provider value={uploadImage}>
-        <InsertOptions.Provider value={insertOptions}>
-          <LexicalExtensionComposer
-            extension={extension}
-            contentEditable={null}
-          >
-            {uploadImage && !props.readOnly ? <ImageFiles /> : null}
-            <EditorShell {...props} />
-          </LexicalExtensionComposer>
-        </InsertOptions.Provider>
-      </ImageUploadContext.Provider>
-    </BuiltInImageContext.Provider>
+    <BlockStylesContext value={props.blockStyles ?? noStyles}>
+      <BuiltInImageContext.Provider value={builtInImage}>
+        <ImageUploadContext.Provider value={uploadImage}>
+          <InsertOptions.Provider value={insertOptions}>
+            <LexicalExtensionComposer
+              extension={extension}
+              contentEditable={null}
+            >
+              {uploadImage && !props.readOnly ? <ImageFiles /> : null}
+              <EditorShell {...props} />
+            </LexicalExtensionComposer>
+          </InsertOptions.Provider>
+        </ImageUploadContext.Provider>
+      </BuiltInImageContext.Provider>
+    </BlockStylesContext>
   );
   const content = messages ? (
     <EditorMessagesProvider messages={messages}>{inner}</EditorMessagesProvider>
@@ -178,9 +176,11 @@ export function Editor({
   );
 }
 
+/** Pasted and dropped image files, with the dialog that describes them. */
 function ImageFiles() {
   const [editor] = useLexicalComposerContext();
   const { openImage, imageDialog } = useImageInsertion(editor);
+
   useEffect(() => registerImageFiles(editor, openImage), [editor, openImage]);
   return imageDialog;
 }

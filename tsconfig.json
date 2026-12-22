@@ -29,6 +29,21 @@
       ],
       "heroui-editor/table": [
         "./src/table.ts"
+      ],
+      "heroui-editor/reader": [
+        "./src/reader.tsx"
+      ],
+      "heroui-editor/reader/code": [
+        "./src/reader-code.ts"
+      ],
+      "heroui-editor/reader/math": [
+        "./src/reader-math.ts"
+      ],
+      "heroui-editor/reader/mermaid": [
+        "./src/reader-mermaid.tsx"
+      ],
+      "heroui-editor/migrate": [
+        "./src/migrate.ts"
       ]
     }
   },

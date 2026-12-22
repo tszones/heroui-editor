@@ -5,48 +5,54 @@
  * utilities without hard-coded colors.
  */
 
-[data-editor-variant-table="striped"] .heroui-editor-table {
+[data-editor-variant-table="striped"]
+  .heroui-editor-table:where(:not([data-block-style])) {
   background: var(--surface);
   border-color: var(--separator);
   border-radius: calc(var(--radius) * 1.25);
   box-shadow: none;
 }
 
-[data-editor-variant-table="striped"] .heroui-editor-table :is(td, th) {
+[data-editor-variant-table="striped"]
+  .heroui-editor-table:where(:not([data-block-style]))
+  :is(td, th) {
   border-inline-end-color: transparent;
   background: transparent;
 }
 
 [data-editor-variant-table="striped"]
-  .heroui-editor-table
+  .heroui-editor-table:where(:not([data-block-style]))
   tr:nth-child(even)
   :is(td, th) {
   background: var(--surface-secondary);
 }
 
 [data-editor-variant-table="striped"]
-  .heroui-editor-table
+  .heroui-editor-table:where(:not([data-block-style]))
   tr:first-child
   :is(td, th) {
   background: var(--accent-soft);
   color: var(--accent-soft-foreground);
 }
 
-[data-editor-variant-table="minimal"] .heroui-editor-table {
+[data-editor-variant-table="minimal"]
+  .heroui-editor-table:where(:not([data-block-style])) {
   border-color: transparent;
   background: transparent;
   border-radius: 0;
   box-shadow: none;
 }
 
-[data-editor-variant-table="minimal"] .heroui-editor-table :is(td, th) {
+[data-editor-variant-table="minimal"]
+  .heroui-editor-table:where(:not([data-block-style]))
+  :is(td, th) {
   border-color: transparent;
   background: transparent;
   padding-inline: calc(var(--spacing) * 2);
 }
 
 [data-editor-variant-table="minimal"]
-  .heroui-editor-table
+  .heroui-editor-table:where(:not([data-block-style]))
   tr:first-child
   :is(td, th) {
   border-bottom: var(--border-width) solid var(--separator);
@@ -54,14 +60,17 @@
   color: var(--foreground);
 }
 
-[data-editor-variant-table="card"] .heroui-editor-table {
+[data-editor-variant-table="card"]
+  .heroui-editor-table:where(:not([data-block-style])) {
   border-color: transparent;
   background: var(--surface);
   border-radius: calc(var(--radius) * 2.75);
   box-shadow: var(--surface-shadow);
 }
 
-[data-editor-variant-table="card"] .heroui-editor-table :is(td, th) {
+[data-editor-variant-table="card"]
+  .heroui-editor-table:where(:not([data-block-style]))
+  :is(td, th) {
   border-inline-end-color: transparent;
   border-bottom-color: color-mix(in oklab, var(--separator) 80%, transparent);
   background: transparent;
@@ -69,7 +78,7 @@
 }
 
 [data-editor-variant-table="card"]
-  .heroui-editor-table
+  .heroui-editor-table:where(:not([data-block-style]))
   tr:first-child
   :is(td, th) {
   background: color-mix(in oklab, var(--surface-secondary) 70%, var(--surface));

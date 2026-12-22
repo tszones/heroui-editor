@@ -30,6 +30,34 @@ These change every selected block, keep the selection and undo in one step.
 | Text | Command Option 0 | Control Alt 0 |
 | Heading 1 to 4 | Command Option 1 to 4 | Control Alt 1 to 4 |
 
+## Blocks
+
+These need `blockHandle`. They apply to the block with the caret, or to every block the
+selection touches, and undo in one step.
+
+| Action | macOS | Windows / Linux |
+| --- | --- | --- |
+| Move up or down | Command Shift Arrow Up / Down | Control Shift Arrow Up / Down |
+| Duplicate | Command D | Control D |
+| Open the block menu | Command / | Control / |
+| Focus the handle | Option Shift B | Alt Shift B |
+| Select the block | Escape | Escape |
+
+With whole blocks selected, the shortcuts above apply to all of them, and these keys work
+too:
+
+| Key | Action |
+| --- | --- |
+| Arrow Up / Down | Select the previous / next block |
+| Arrow Left / Right | Select the block in the next column |
+| Home / End | Select the first / last block |
+| Shift + Arrow Up / Down | Select more or fewer blocks |
+| Command A or Control A | Select all blocks |
+| Tab / Shift + Tab | Nest / unnest list items |
+| Backspace or Delete | Delete the blocks |
+| Enter | Return to the text, or write below an image |
+| Escape | Leave the editor |
+
 ## Lists
 
 | Action | Keys |
@@ -62,6 +90,16 @@ paragraphs or line breaks.
 Click an image and press Backspace or Delete to remove it. Escape closes the image
 dialog and cancels an upload in progress. To add a link, select words and paste a
 single HTTP or HTTPS URL with Command V or Control V.
+
+With a [link panel](/docs/source-registry#link-find-outline-and-comment-panels) in the editor, Command K or Control K opens it for the selection or the link
+at the caret.
+
+## Panels
+
+| Key | Action |
+| --- | --- |
+| F6 / Shift + F6 | Move to the next / previous open panel, then back to the text |
+| Escape | Close the open menu, then the panel, and return to the text |
 
 ## Slash menu
 
@@ -97,7 +135,8 @@ Inline delimiters and import/export examples are covered in [Markdown](/docs/mar
 
 ## Toolbar access
 
-With text selected, Alt + F10 moves into the selection toolbar. Arrow keys, Home and End
+Without a selection, Alt + F10 opens the [styles](/docs/blocks#block-styles) of the block
+with the caret. With text selected, Alt + F10 moves into the selection toolbar. Arrow keys, Home and End
 move between its controls, and Escape goes back to the text.
 
 Toolbar controls have accessible names. Undo and redo are also available as

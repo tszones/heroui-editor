@@ -159,6 +159,13 @@ html[data-soften="fade"]::view-transition-old(root) {
     display: none;
   }
 
+  /* The keyboard is open: the text needs the little height that is left. */
+  @media (pointer: coarse) and (max-height: 520px) {
+    .studio:has([contenteditable="true"]:focus) .controls {
+      display: none;
+    }
+  }
+
   @media (max-width: 899px) {
     .studio {
       --gutter: calc(var(--spacing) * 4);

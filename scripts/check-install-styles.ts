@@ -1,20 +1,35 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { isBlockStyleId, styledBlock } from '../site/lib/block-style-groups.ts';
 import { type StyleId, styleIds } from '../site/lib/component-styles.ts';
+import { isPanelStyle } from '../site/lib/panel-styles.ts';
 import { registryCli, registryPath } from '../site/lib/registry-catalog.ts';
 import { runBun } from './run-bun.ts';
 
-/** The component a style file exports for the editor, not its bare panel. */
+/** What a style file exports for the editor, not its bare panel. */
 function componentName(source: string, id: StyleId) {
-  const names = [...source.matchAll(/export function (\w+)/g)]
+  const exported = isBlockStyleId(id)
+    ? /export const (\w+)/g
+    : /export function (\w+)/g;
+  const names = [...source.matchAll(exported)]
     .map(([, name]) => name)
     .filter((name) => !name.endsWith('Panel'));
   assert.equal(names.length, 1, id);
   return names[0];
 }
 
+function editorLine(id: StyleId, name: string) {
+  const panel = isPanelStyle(id);
+  if (panel && !id.startsWith('find-'))
+    return `<Editor comments ariaLabel="${id}"><${name} /></Editor>`;
+  const slot = panel ? `findPanel={<${name} />}` : slotProps(id, name);
+  return `<Editor ariaLabel="${id}" ${slot} />`;
+}
+
 function slotProps(id: StyleId, name: string) {
+  if (isBlockStyleId(id))
+    return `blockStyles={{ ${styledBlock(id)}: [${name}] }}`;
   if (id.startsWith('selection-toolbar'))
     return `floatingToolbar={<${name} />}`;
   if (id.startsWith('slash-menu')) return `slashMenu={<${name} />}`;
@@ -36,7 +51,7 @@ export async function addStyles(host: string, origin: string) {
     const name = componentName(source, id);
     return {
       line: `import { ${name} } from './widgets/editor/${id}';`,
-      editor: `<Editor ariaLabel="${id}" ${slotProps(id, name)} />`,
+      editor: editorLine(id, name),
     };
   });
   writeFileSync(

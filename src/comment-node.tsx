@@ -1,8 +1,11 @@
 import {
   $applyNodeReplacement,
+  $isRangeSelection,
+  type BaseSelection,
   type DOMExportOutput,
   type EditorConfig,
   ElementNode,
+  type LexicalNode,
   type NodeKey,
   type SerializedElementNode,
 } from 'lexical';
@@ -13,7 +16,7 @@ export type SerializedCommentMarkNode = SerializedElementNode & {
 };
 
 const markClass =
-  'heroui-comment-mark cursor-pointer rounded-sm bg-warning/12 px-0.5 text-foreground decoration-warning/60 decoration-1 underline underline-offset-2 box-decoration-clone data-[active=true]:bg-accent/15 data-[active=true]:decoration-accent';
+  'heroui-comment-mark cursor-pointer rounded-sm bg-warning/12 px-0.5 text-foreground decoration-warning/60 decoration-1 underline underline-offset-2 box-decoration-clone data-[active=true]:bg-accent/15 data-[active=true]:decoration-accent data-[resolved=true]:bg-transparent data-[resolved=true]:no-underline';
 
 /** Inline anchor for a comment thread. Every marker stores its thread snapshot. */
 export class CommentMarkNode extends ElementNode {
@@ -72,16 +75,27 @@ export class CommentMarkNode extends ElementNode {
     return false;
   }
 
+  /** Cutting exactly the commented words takes the comment along. */
+  extractWithChild(_child: LexicalNode, selection: BaseSelection): boolean {
+    return (
+      $isRangeSelection(selection) &&
+      selection.getTextContent().trim() === this.getTextContent().trim()
+    );
+  }
+
   createDOM(_config: EditorConfig): HTMLElement {
     const element = document.createElement('span');
     element.className = markClass;
     element.dataset.herouiCommentId = this.__thread.id;
+    if (this.__thread.resolved) element.dataset.resolved = 'true';
     return element;
   }
 
   updateDOM(prevNode: CommentMarkNode, element: HTMLElement): boolean {
     if (prevNode.__thread.id !== this.__thread.id) return true;
     element.dataset.herouiCommentId = this.__thread.id;
+    if (this.__thread.resolved) element.dataset.resolved = 'true';
+    else delete element.dataset.resolved;
     return false;
   }
 

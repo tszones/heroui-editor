@@ -1,12 +1,15 @@
+import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import {
-  type ComponentPropsWithoutRef,
+  type ComponentPropsWithRef,
   isValidElement,
   type ReactElement,
+  useCallback,
 } from 'react';
 
 import { cn } from './cn.ts';
 import type { ToolbarPosition } from './editor-config.ts';
 import { FindReplace } from './find-replace.tsx';
+import { dockOnKeyboard } from './keyboard-dock.ts';
 import { EditorToolbar, ToolbarLayoutProvider } from './toolbar.tsx';
 
 type ToolbarProp = boolean | 'compact' | ReactElement;
@@ -16,7 +19,7 @@ export function EditorChromePlate({
   children,
   className,
   ...rest
-}: ComponentPropsWithoutRef<'div'>) {
+}: ComponentPropsWithRef<'div'>) {
   return (
     <div
       {...rest}
@@ -37,14 +40,26 @@ export function EditorToolbarSlot({
   toolbar: ToolbarProp;
   position: ToolbarPosition;
 }) {
+  const [editor] = useLexicalComposerContext();
+  const attach = useCallback(
+    (bar: HTMLDivElement | null) => {
+      if (!bar?.parentElement) return;
+      return dockOnKeyboard(bar.parentElement, bar, () =>
+        editor.getRootElement()
+      );
+    },
+    [editor]
+  );
   return (
     <EditorChromePlate data-toolbar-slot="">
-      <ToolbarLayoutProvider
-        variant={toolbar === 'compact' ? 'compact' : 'full'}
-        position={position}
-      >
-        <ToolbarBody toolbar={toolbar} position={position} />
-      </ToolbarLayoutProvider>
+      <EditorChromePlate ref={attach} data-toolbar-bar="">
+        <ToolbarLayoutProvider
+          variant={toolbar === 'compact' ? 'compact' : 'full'}
+          position={position}
+        >
+          <ToolbarBody toolbar={toolbar} position={position} />
+        </ToolbarLayoutProvider>
+      </EditorChromePlate>
     </EditorChromePlate>
   );
 }

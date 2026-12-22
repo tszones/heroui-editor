@@ -61,6 +61,17 @@
 
 <Preview example="toolbar-bottom" />
 
+### 在手机上 \{#on-a-phone}
+
+写字时如果工具栏滚出了屏幕，它会停在软键盘上方，等原来的位置重新看得见再回去。建议在页面的 viewport 标签里加上 `interactive-widget=resizes-content`：安卓上的 Chrome 和 Firefox 会把页面缩短，而不是盖住页面，滚动时工具栏就不会移动：
+
+```html
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
+/>
+```
+
 ## 隐藏工具栏 \{#hide-the-toolbar}
 
 紧凑输入框或文档阅读视图可以使用 `toolbar={false}`。斜杠菜单和浮动工具栏是独立控件。

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+	<title></title>
+	<meta name="generator" content="LibreOffice 26.2.7.3 (Linux)"/>
+	<meta name="created" content="2026-12-22T01:30:57.522291238"/>
+	<meta name="changed" content="00:00:00"/>
+	<meta name="" content=""/>
+</head>
+<body lang="en-US" dir="ltr"><p><font face="Noto Serif CJK SC"><span lang="zh-CN">步骤如下：</span></font></p>
+<ol>
+	<li><p style="margin-bottom: 0in"><font face="Noto Serif CJK SC"><span lang="zh-CN">准备环境</span></font></p>
+	<ol>
+		<li><p style="margin-bottom: 0in"><font face="Noto Serif CJK SC"><span lang="zh-CN">安装依赖</span></font></p></li>
+		<li><p style="margin-bottom: 0in"><font face="Noto Serif CJK SC"><span lang="zh-CN">启动服务</span></font></p>
+		<ol>
+			<li><p style="margin-bottom: 0in"><font face="Noto Serif CJK SC"><span lang="zh-CN">检查端口</span></font></p></li>
+		</ol>
+	</ol>
+	<li><p><font face="Noto Serif CJK SC"><span lang="zh-CN">编写文档</span></font></p></li>
+</ol>
+<p><font face="Noto Serif CJK SC"><span lang="zh-CN">注意事项：</span></font></p>
+<ul>
+	<li><p style="margin-bottom: 0in"><font face="Noto Serif CJK SC"><span lang="zh-CN">苹果</span></font></p>
+	<ul>
+		<li><p style="margin-bottom: 0in"><font face="Noto Serif CJK SC"><span lang="zh-CN">红富士</span></font></p></li>
+	</ul>
+	<li><p><font face="Noto Serif CJK SC"><span lang="zh-CN">香蕉</span></font></p></li>
+</ul>
+</body>
+</html>

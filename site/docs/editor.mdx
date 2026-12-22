@@ -20,10 +20,13 @@ Open the [Playground](/playground?preset=full) to toggle the real props live and
 | `slashMenu` | `boolean \| ReactElement` | `true` | Enable the slash insert menu, or render your own |
 | `suggestionMenus` | `readonly SuggestionMenuDefinition[]` | — | [Host-defined trigger menus](/docs/slash-menu#custom-triggers) with sync or async items |
 | `floatingToolbar` | `boolean \| ReactElement` | `true` | Show formatting controls for selected text, or [your own](/docs/floating-toolbar#custom-composition) |
+| `findPanel` | `boolean \| ReactElement` | `true` | Use the default find bar, turn find off, or render [your own](/docs/source-registry#link-find-outline-and-comment-panels) |
 | `comments` | `boolean` | `false` | Offer a Comment action on the selection toolbar |
 | `commentAuthor` | `string` | `You` | Author stored on new comments |
-| `blockHandle` | `boolean` | `false` | Gutter controls to insert below and reorder the hovered block |
+| `blockHandle` | `boolean` | `false` | Handle beside each block, with a menu, shortcuts and drag to reorder |
+| `blockSelection` | `boolean` | `blockHandle` | Escape or a drag from the margin selects whole blocks |
 | `tableHoverActions` | `boolean` | `true` | Show insert/delete row and column controls on hovered or focused editable tables |
+| `blockStyles` | `BlockStyles` | — | Styles writers can pick per block. See [Block styles](/docs/blocks#block-styles) |
 | `codeBlockWrap` | `boolean` | `true` | Wrap long lines inside code blocks; set `false` for single lines with horizontal scrolling |
 | `statusBar` | `boolean` | `false` | Word and character counts below the document |
 | `maxLength` | nonnegative integer | — | Show a counter and highlight excess text without truncation |
@@ -31,7 +34,7 @@ Open the [Playground](/playground?preset=full) to toggle the real props live and
 | `completions` | `readonly string[]` | — | Suggest saved phrases after two letters |
 | `emoji` | `boolean` | `true` | Search the offline picker or type a colon and a name |
 | `textPatterns` | `boolean` | `false` | Highlight topics and bracketed placeholders |
-| `contextMenu` | `boolean` | `false` | Right-click for block actions and link removal |
+| `contextMenu` | `boolean` | `false` | Right-click for the block menu and link removal |
 | `embeds` | `boolean` | `false` | Insert media, recognize pasted URLs, load YouTube previews by default and keep Figma/X on request |
 | `equations` | `boolean` | automatic | Offer LaTeX insertion unless the host registers a `formula` node |
 | `extendedNodes` | `boolean` | `true` | Register the additional document nodes described below |
@@ -105,7 +108,7 @@ and copy the matching `variants` prop.
 Type `@` to find a person, `:wave` to find an emoji or `rel` for saved phrases in this example.
 Use the arrow keys and Enter to accept a suggestion. Mentions keep a stable ID in JSON,
 accessible with `$getMentionId(textNode)`. The visible name remains in plain text exports.
-Right-click a block to insert below, duplicate or delete it. Shift + right-click keeps the browser menu.
+Right-click a block for the [block menu](/docs/blocks#inserting-and-reordering-blocks). Shift + right-click keeps the browser menu.
 
 <Preview example="writing-tools" />
 
@@ -185,20 +188,22 @@ To arrange the exported [toolbar](/docs/toolbar), [slash menu](/docs/slash-menu)
 [floating toolbar](/docs/floating-toolbar) yourself, build a composer with
 `herouiEditorExtension`. See [extensions](/docs/extensions).
 
-## Block gutter
+## Block handle \{#block-gutter}
 
-`blockHandle` adds a gutter beside the hovered block: `+` inserts a block below it,
-and the grip reorders by drag or with Arrow Up and Arrow Down while it has focus. The
-gutter is off by default because it reserves space for both controls.
+`blockHandle` adds a handle beside the hovered block, including list items and blocks inside
+columns, quotes and sections. Click it for a menu that converts, colors, duplicates, copies,
+moves, inserts and deletes. Drag it, or press Arrow Up and Arrow Down while it has focus, to
+reorder. It is off by default because it reserves space in the margin.
 
 <Preview example="block-gutter" />
 
-The gutter only acts on top-level blocks. Nested content moves with its parent block.
-It is hidden in read-only mode. See [status bar](/docs/status-bar) for live document counts.
+See [inserting and reordering blocks](/docs/blocks#inserting-and-reordering-blocks) for every
+action. The handle is hidden in read-only mode. See [status bar](/docs/status-bar) for live
+document counts.
 
 ## Read-only views
 
-`readOnly` disables editing and hides the toolbars, slash menu, block gutter and image
+`readOnly` disables editing and hides the toolbars, slash menu, block handle and image
 actions. Tables and images stay visible. The editing surface takes focus with Tab, so
 document search still works: focus the view and press Command F or Control F.
 
@@ -206,3 +211,6 @@ document search still works: focus the view and press Command F or Control F.
 
 Use `seed` or a saved state to provide the document shown in a read-only view; see
 [content and state](/docs/content-state).
+
+A page that only shows documents does not need the editor. [Show saved documents](/docs/reader)
+draws the same result from the JSON, in about 17 KB.

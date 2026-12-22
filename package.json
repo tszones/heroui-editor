@@ -1,6 +1,6 @@
 {
   "name": "heroui-editor",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -24,6 +24,26 @@
     "./table": {
       "types": "./src/table.ts",
       "import": "./src/table.ts"
+    },
+    "./migrate": {
+      "types": "./src/migrate.ts",
+      "import": "./src/migrate.ts"
+    },
+    "./reader": {
+      "types": "./src/reader.tsx",
+      "import": "./src/reader.tsx"
+    },
+    "./reader/code": {
+      "types": "./src/reader-code.ts",
+      "import": "./src/reader-code.ts"
+    },
+    "./reader/math": {
+      "types": "./src/reader-math.ts",
+      "import": "./src/reader-math.ts"
+    },
+    "./reader/mermaid": {
+      "types": "./src/reader-mermaid.tsx",
+      "import": "./src/reader-mermaid.tsx"
     }
   },
   "files": [
@@ -40,6 +60,8 @@
     "test:e2e": "node tests/e2e/verify-comments-diff.mjs",
     "test:frameworks": "bun scripts/check-frameworks.ts",
     "patrol": "bun tests/e2e/site-patrol.mjs",
+    "test:android": "bun tests/android/run.mjs",
+    "test:browsers": "node tests/browsers/run.mjs",
     "test:install": "bun scripts/check-install.ts",
     "verify:design-system": "bun scripts/verify-design-system.ts",
     "verify:themes": "bun scripts/verify-themes-editor.ts"
@@ -48,6 +70,7 @@
     "@heroui/react": "^3.2.9",
     "@heroui/styles": "^3.2.9",
     "@internationalized/date": "^3.12.4",
+    "@lexical/clipboard": "^0.54.0",
     "@lexical/code": "^0.54.0",
     "@lexical/code-prism": "0.54.0",
     "@lexical/history": "^0.54.0",

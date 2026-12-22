@@ -41,7 +41,7 @@ export function registerFindShortcut(editor: LexicalEditor) {
   });
 }
 
-interface SearchSession {
+export interface SearchSession {
   id: number;
   text: string;
   replace: boolean;
@@ -64,7 +64,13 @@ function releaseSearch(editor: LexicalEditor) {
   if (activeEditor === editor) activeEditor = null;
 }
 
-export function findSession(editor: LexicalEditor) {
+export const findSession = (editor: LexicalEditor) => openSession(editor, true);
+
+/** For a gallery, where several panels stay open side by side. */
+export const sharedFindSession = (editor: LexicalEditor) =>
+  openSession(editor, false);
+
+function openSession(editor: LexicalEditor, isExclusive: boolean) {
   let id = 0;
   let current: SearchSession | null = null;
   return {
@@ -79,7 +85,7 @@ export function findSession(editor: LexicalEditor) {
             notify(null);
             return true;
           }
-          claimSearch(editor);
+          if (isExclusive) claimSearch(editor);
           if (current) {
             // Keep the query and the open panel; only take focus back.
             current = { ...current, focus: current.focus + 1 };
