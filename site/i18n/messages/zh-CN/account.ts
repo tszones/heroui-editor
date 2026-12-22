@@ -33,7 +33,7 @@ export const account = {
     login: {
       title: '登录',
       seoTitle: '登录 | HeroUI Editor',
-      description: '查看你的 Blocks Pro 购买记录和下载内容。',
+      description: '查看你的购买记录和下载内容。',
       submit: '登录',
       submitting: '正在登录…',
       newTo: '初次使用 HeroUI Editor？',
@@ -42,7 +42,7 @@ export const account = {
     register: {
       title: '创建账号',
       seoTitle: '创建账号 | HeroUI Editor',
-      description: '跟踪你的 Blocks Pro 购买记录和下载内容。',
+      description: '把购买记录和下载内容放在一处。',
       submit: '创建账号',
       submitting: '正在创建账号…',
       haveAccount: '已有账号？',
@@ -115,8 +115,6 @@ export const account = {
     loading: '正在加载购买记录…',
     tryAgain: '重试',
     noPurchasesTitle: '暂无购买记录',
-    noPurchasesBody: '结账完成后，Blocks Pro 的订单和下载内容会显示在这里。',
-    viewPricing: '查看定价',
     productName: 'HeroUI Editor Blocks Pro',
     preparingDownload: '正在准备下载…',
     downloadArchive: '下载压缩包',
@@ -161,6 +159,11 @@ export const account = {
     title: 'CLI 访问',
     licensed: '更新期至 {date}。',
     unlicensed: '没有有效的 Blocks Pro 购买。',
+    steps: [
+      '用购买 Blocks Pro 的账号登录。打开 `login` 输出的链接，或者[输入设备代码](/cli)。',
+      '再次运行 `install` 可以更新；加上 `--dir <new-directory>` 会保留改过的副本。',
+      '在 CI 里把下面创建的令牌设为 `HEROUI_EDITOR_PRO_TOKEN`，就不用运行 `login`。',
+    ],
     tokenTitle: '访问令牌',
     tokenHint: '新令牌只显示一次，请妥善保存。',
     nameLabel: '令牌名称',

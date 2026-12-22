@@ -5,8 +5,8 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link } from 'wouter';
 import {
-  localizedBlocks,
   localizedExamplesInSidebarOrder,
+  localizedTemplates,
 } from '../../i18n/localized-catalog.ts';
 import { formatMessage, useI18n } from '../../i18n/provider.tsx';
 import { cn } from '../../lib/cn.ts';
@@ -43,7 +43,7 @@ function pagerEntries(
   if (!examples && !template) return undefined;
   const entries = examples
     ? localizedExamplesInSidebarOrder(locale)
-    : localizedBlocks(locale);
+    : localizedTemplates(locale);
   return entries.map((entry) => ({ slug: entry.id, title: entry.title }));
 }
 

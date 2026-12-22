@@ -46,8 +46,9 @@ export function BlocksPage({ slug }: { slug?: string }) {
         <Seo
           title={`${t.templates.title} | HeroUI Editor`}
           description={t.templates.metaDescription}
+          noindex
         />
-        <TemplateIndex entries={entries} />
+        <TemplateIndex />
       </DocsShell>
     );
   }
@@ -60,6 +61,7 @@ export function BlocksPage({ slug }: { slug?: string }) {
           title={t.templates.pageTitle.replace('{title}', entry.title)}
           description={entry.description}
           type="article"
+          noindex
         />
         <Suspense fallback={<EmailWorkbenchLoading />}>
           <EmailWorkbench />
@@ -82,6 +84,7 @@ export function BlocksPage({ slug }: { slug?: string }) {
         title={t.templates.pageTitle.replace('{title}', entry.title)}
         description={entry.description}
         type="article"
+        noindex={entry.access === 'retired'}
       />
       <DocsBodyBoundary key={`${locale}:${entry.id}`} copy={t.docsLoading}>
         <Suspense fallback={<DocsLoading />}>

@@ -4,9 +4,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { locales, localizePath } from '../i18n/config.ts';
 import {
-  localizedBlocks,
   localizedDocCatalog,
   localizedExamples,
+  localizedTemplates,
 } from '../i18n/localized-catalog.ts';
 import { messages } from '../i18n/messages/index.ts';
 import { componentsMarkdown } from './agent-components.ts';
@@ -16,7 +16,6 @@ import { formatAgent, guide } from './agent-markdown.ts';
 import { mcpServerCard } from './agent-mcp.ts';
 import { playgroundMarkdown } from './agent-playground.ts';
 import { mcpResourcesPath, publicAgentResources } from './agent-tools.ts';
-import { proPrice } from './block-catalog.ts';
 import {
   appOnlyRoutes,
   browserRoutes,
@@ -24,6 +23,7 @@ import {
   legalRoutes,
   pageMarkdown,
   pageRoutes,
+  retiredRoutes,
   staticHeaders,
 } from './markdown-routes.ts';
 import { publicExampleIds, publicExamplePath } from './public-examples.ts';
@@ -47,7 +47,7 @@ export function publicSource(id: string) {
 
 function addSamples(files: Map<string, string>, origin: string) {
   const examples = localizedExamples('en');
-  const blocks = localizedBlocks('en');
+  const blocks = localizedTemplates('en');
   const lines = ['# Public examples'];
   for (const id of publicExampleIds) {
     const entry =
@@ -63,26 +63,20 @@ function addSamples(files: Map<string, string>, origin: string) {
   }
   files.set('/examples.md', lines.join('\n') + '\n');
   const copy = messages.en.agentContent;
-  const blockLines = [`# ${copy.blocksTitle}`];
   for (const entry of blocks) {
     const path = `/blocks/${entry.id}.md`;
-    const access =
-      entry.access === 'free'
-        ? formatAgent(copy.freeAccess, {
-            origin,
-            examplesPath: `/examples/${entry.id}.md`,
-            registryPath: registryPath(
-              entry.id as Parameters<typeof registryPath>[0]
-            ),
-          })
-        : formatAgent(copy.previewAccess, { planned: entry.planned ?? '' });
-    blockLines.push(`- [${entry.title}](${origin}${path}) — ${entry.access}`);
+    const access = formatAgent(copy.freeAccess, {
+      origin,
+      examplesPath: `/examples/${entry.id}.md`,
+      registryPath: registryPath(
+        entry.id as Parameters<typeof registryPath>[0]
+      ),
+    });
     files.set(
       path,
       `# ${entry.title}\n\n${entry.description}\n\n${access}\n\n[${copy.tryDemo}](${origin}/blocks/${entry.id})\n`
     );
   }
-  files.set('/blocks.md', blockLines.join('\n') + '\n');
 }
 
 function addSkill(files: Map<string, string>) {
@@ -130,7 +124,6 @@ function addIndex(files: Map<string, string>, origin: string) {
     `- [${copy.resourceExamples}](${origin}/examples.md)`,
     `- [${copy.resourcePlayground}](${origin}/playground.md)`,
     `- [${messages.en.header.nav.components}](${origin}/components.md)`,
-    `- [${copy.resourceBlocks}](${origin}/blocks.md)`,
     `- [${copy.resourcePricing}](${origin}/pricing.md)`,
     '',
     `## ${copy.guidesHeading}`,
@@ -167,6 +160,14 @@ function addIndex(files: Map<string, string>, origin: string) {
       ...exampleLocalizedRoutes,
     ]
       .flatMap((route) => [route + ' / 200', route + '/ ' + route + ' 301'])
+      .concat(
+        locales.flatMap((locale) =>
+          retiredRoutes.map(
+            (route) =>
+              `${localizePath(locale, route)}.md ${localizePath(locale, '/examples.md')} 301`
+          )
+        )
+      )
       .join('\n') + '\n'
   );
   files.set('/sitemap.xml', sitemap(origin));
@@ -191,7 +192,6 @@ export function agentFiles(origin: string) {
       messages.en.agentContent.pricingBody,
       {
         origin,
-        price: proPrice,
         guidePath: localizePath('en', '/docs/source-registry.md'),
       }
     )}\n`

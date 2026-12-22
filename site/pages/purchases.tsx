@@ -1,6 +1,6 @@
-import { Button, buttonVariants, Tabs } from '@heroui/react';
+import { Button, Tabs } from '@heroui/react';
 import { useCallback, useSyncExternalStore } from 'react';
-import { Link, Redirect } from 'wouter';
+import { Redirect } from 'wouter';
 import { LoadingIcon } from '../components/loading-icon.tsx';
 import { ProAccessSection } from '../components/pro-access.tsx';
 import { OrderCard } from '../components/purchase-order-card.tsx';
@@ -65,14 +65,6 @@ export function PurchaseList({ userId }: { userId: string }) {
     return (
       <div className="rounded-2xl border border-separator bg-surface p-6">
         <p className="font-medium">{copy.noPurchasesTitle}</p>
-        <Link
-          href="/pricing"
-          className={
-            buttonVariants({ size: 'sm', variant: 'secondary' }) + ' mt-4'
-          }
-        >
-          {copy.viewPricing}
-        </Link>
       </div>
     );
   return (

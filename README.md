@@ -143,19 +143,14 @@ explicitly through an instance captured by `onEditorReady`, for example on submi
 
 See the [installation guide](site/docs/installation.mdx) for TypeScript settings.
 
-### Install Blocks Pro
+### Blocks Pro (no longer sold)
 
 Blocks Pro **0.3.0** is a commercial source pack containing **Document Workspace**
-and **Flashcard Studio**, their integration guides and tests. Email Template Editor
-is a public preview and is not included in this release. The MIT editor core and
-free source registry remain separate.
+and **Flashcard Studio**. New purchases are closed. Existing buyers keep their
+orders, downloads, tokens and license terms (`blocks-pro-commercial-1`), and can
+find the same steps on `/purchases`.
 
-The license is **$29 once per developer** with source access, includes 12 months of
-updates, and lets you keep eligible versions indefinitely and ship multiple commercial
-apps. Reselling or redistributing the source is not permitted. The archive includes
-the commercial `LICENSE`; the current terms identifier is `blocks-pro-commercial-1`.
-
-After purchase, install with `heroui-editor-pro` (published on npm; current CLI release
+Buyers install with `heroui-editor-pro` (published on npm; current CLI release
 0.1.0):
 
 ```bash
@@ -396,7 +391,7 @@ The public, read-only Streamable HTTP MCP endpoint is
 [server card](https://heroui-editor.tszones.com/.well-known/mcp/server-card.json)
 comes from the same generated public Markdown, examples and registry as
 [llms.txt](https://heroui-editor.tszones.com/llms.txt). Free examples return complete
-TSX; Pro templates return only their published preview descriptions.
+TSX. Retired Pro previews are not listed.
 
 From this directory, run `bun scripts/agent.ts search "sheet editor"` for local
 search or `bun scripts/mcp.ts` for stdio MCP. From the monorepo root, use
@@ -414,7 +409,7 @@ See [AI tools](site/docs/ai-tools.mdx) for client configuration.
 ## Documentation
 
 The site includes a live editor and capability Playground at `/playground`,
-feature examples at `/examples/:slug`, templates at `/blocks`, pricing at `/pricing`,
+feature examples at `/examples/:slug`, free templates at `/blocks/:slug`, pricing at `/pricing`,
 the Design System editor at `/themes`, and the documentation. The footer links to
 `/terms` and `/privacy` (also `/zh-CN/terms` and `/zh-CN/privacy`), with localized
 SEO metadata and sitemap entries. [Legal messages](site/i18n/messages/en/legal.ts)
@@ -510,10 +505,10 @@ both editable files. The registry accepts explicit paths and appends the MIT not
 
 ### Templates and pricing
 
-Use [the block catalog](site/lib/block-catalog.ts) for the Templates index, sidebar and pricing.
-The `/blocks` index and `/blocks/:slug` details render inside the shared documentation shell, and the sidebar
-generates its single-column Templates group from the catalog: free items carry no badge, while Pro
-previews carry one compact `Pro` mark and a link to the purchase entry. Template bodies and demos
+Use [the block catalog](site/lib/block-catalog.ts) for templates. Entries with `access: 'free'` appear in
+the documentation sidebar, search, sitemap and agent files. Entries with `access: 'retired'` and the
+`/blocks` index stay reachable at their old URLs with a notice that Blocks Pro is no longer sold, are
+`noindex`, and appear nowhere else. `/pricing` lists what the free editor includes. Template bodies and demos
 load in a deferred `block-stage` chunk so the shell and title stay stable.
 Free compositions live in `site/examples/` and include their copyable React source.
 The build embeds the source of registered examples, free templates and explicitly listed
@@ -523,10 +518,7 @@ in that directory fail the build.
 Pro previews in `site/components/blocks/` are deliberately small public demos. Everything
 in this package, including those demos, can be exported with the repository. Keep private
 source packs and release archives outside this tree and the site's import graph.
-Both development and production builds show the one-time price and the purchase button.
-Checkout follows the ERP `site-settings.checkoutEnabled` switch (default `false`); while
-closed, pressing the button shows the localized not-available toast instead of creating
-an order. The editor API and stored documents have no plan dependency.
+The editor API and stored documents have no plan dependency.
 
 ### AI tools
 

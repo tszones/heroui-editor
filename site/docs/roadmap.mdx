@@ -1,7 +1,7 @@
 ## Where the project actually is
 
 This is an early build. The editor on this site is the real component, and it does the
-things listed below. Planned features are marked separately.
+things listed below. Features it does not have yet are marked separately.
 
 | Status     | Feature                                                        |
 | ---------- | -------------------------------------------------------------- |
@@ -29,33 +29,23 @@ things listed below. Planned features are marked separately.
 | Works      | Locale-aware direction and optional browser dictation |
 | Works      | Anchored comments with threads, replies, jump-to-highlight and deletion |
 | Works      | Reviewable insert/delete/replace suggestions with mock AI demo and final export |
-| Later      | Document version comparison                                    |
-| Later      | Collaborative editing (Yjs)                                     |
-| Not planned | A built-in theme that ignores your HeroUI tokens               |
-| Not planned | Dependency on license-gated packages                            |
+| Not yet    | Document version comparison                                    |
+| Not yet    | Collaborative editing (Yjs)                                     |
+| By design  | No built-in theme that ignores your HeroUI tokens               |
+| By design  | No dependency on license-gated packages                         |
 
-## Pricing and access
+## License
 
-The [Templates](/blocks) gallery includes free React source and public Pro previews;
-[Examples](/examples) collects the live editor demos. Blocks Pro is a commercial source
-pack for Document Workspace and Flashcard Studio, with 12 months of updates and
-perpetual use of eligible versions. Email Template Editor remains a public preview
-and is not included in the pack.
+The editor, toolbar source, templates and examples are MIT-licensed and free to use in
+commercial apps. [Pricing](/pricing) lists what is included.
 
-[Pricing](/pricing) lists the one-time per-developer license and purchase entry.
-Checkout availability follows the site’s checkout switch. After purchase, the
-[`heroui-editor-pro` CLI](/docs/installation#install-blocks-pro) checks your license
-and installs or updates eligible source releases. Public previews, the MIT source
-registry and MCP do not distribute paid source.
-
-## Planned scope
+## Current limits
 
 The [blocks guide](/docs/blocks) covers current document controls. Comments and
 suggestions stay in the document JSON; real-time shared editing and provider-backed AI
 still need external services. See [comments](/docs/comments) and
 [AI diff suggestions](/docs/ai-diff).
 
-These are planning categories, not release dates or APIs available in the current build.
 Current control behavior is documented under [Editor](/docs/editor),
 [toolbar](/docs/toolbar), [slash menu](/docs/slash-menu), and
 [floating toolbar](/docs/floating-toolbar).

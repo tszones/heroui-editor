@@ -20,8 +20,6 @@ export const docs = {
     pricing: '定价',
     aiTools: 'AI 工具',
     templates: '模板',
-    proBadge: 'Pro',
-    proPreviewNotice: 'Blocks Pro 预览',
   },
   mobileBar: {
     openMenu: '打开文档菜单',

@@ -36,20 +36,7 @@ test('installation guides publish heroui-editor with four package-manager comman
     expect(source).toContain('@heroui/styles');
     expect(source).toContain('heroui-editor/styles.css');
     expect(source).toContain('React 19');
-    expect(source).toContain('bunx heroui-editor-pro login');
-    expect(source).toContain('bunx heroui-editor-pro install');
-    expect(source).toContain('HEROUI_EDITOR_PRO_TOKEN');
-    expect(source).toContain('](/purchases)');
-    expect(source).toContain('Document Workspace');
-    expect(source).toContain('Flashcard Studio');
-    expect(source).toContain(
-      locale === 'en' ? '12 months of updates' : '12 个月更新'
-    );
-    expect(source).toContain(
-      locale === 'en'
-        ? 'Email Template Editor is a public preview and is not included'
-        : 'Email Template Editor 仅提供公开预览，不包含在包内'
-    );
+    expect(source).not.toMatch(/heroui-editor-pro|Blocks Pro|EDITOR_PRO_TOKEN/);
     expect(source).not.toMatch(
       /not published|尚未发布|private development|私有开发|planned package|没有公开/
     );

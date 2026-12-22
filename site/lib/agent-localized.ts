@@ -4,15 +4,14 @@ import { fileURLToPath } from 'node:url';
 import type { Locale } from '../i18n/config.ts';
 import { localizePath } from '../i18n/config.ts';
 import {
-  localizedBlocks,
   localizedDocCatalog,
   localizedExamples,
+  localizedTemplates,
 } from '../i18n/localized-catalog.ts';
 import { messages } from '../i18n/messages/index.ts';
 import { componentsMarkdown } from './agent-components.ts';
 import { formatAgent, guide } from './agent-markdown.ts';
 import { playgroundMarkdown } from './agent-playground.ts';
-import { proPrice } from './block-catalog.ts';
 import { publicExampleIds, publicExamplePath } from './public-examples.ts';
 import { registryPath } from './registry-catalog.ts';
 
@@ -52,7 +51,6 @@ function addPricing(
     localizePath(locale, '/pricing.md'),
     `# ${copy.pricingTitle}\n\n${formatAgent(copy.pricingBody, {
       origin,
-      price: proPrice,
       guidePath,
     })}\n`
   );
@@ -65,7 +63,7 @@ function addExamples(
 ) {
   const copy = messages[locale].agentContent;
   const examples = localizedExamples(locale);
-  const blocks = localizedBlocks(locale);
+  const blocks = localizedTemplates(locale);
   const lines = [`# ${copy.examplesTitle}`];
   for (const id of publicExampleIds) {
     const entry =
@@ -84,29 +82,21 @@ function addExamples(
 
 function addBlocks(files: Map<string, string>, origin: string, locale: Locale) {
   const copy = messages[locale].agentContent;
-  const lines = [`# ${copy.blocksTitle}`];
-  for (const entry of localizedBlocks(locale)) {
+  for (const entry of localizedTemplates(locale)) {
     const path = localizePath(locale, `/blocks/${entry.id}.md`);
-    lines.push(
-      `- [${entry.title}](${origin}${path}) — ${copy.access[entry.access]}`
-    );
-    const access =
-      entry.access === 'free'
-        ? formatAgent(copy.freeAccess, {
-            origin,
-            examplesPath: localizePath(locale, `/examples/${entry.id}.md`),
-            registryPath: registryPath(
-              entry.id as Parameters<typeof registryPath>[0]
-            ),
-          })
-        : formatAgent(copy.previewAccess, { planned: entry.planned ?? '' });
+    const access = formatAgent(copy.freeAccess, {
+      origin,
+      examplesPath: localizePath(locale, `/examples/${entry.id}.md`),
+      registryPath: registryPath(
+        entry.id as Parameters<typeof registryPath>[0]
+      ),
+    });
     const demoPath = localizePath(locale, `/blocks/${entry.id}`);
     files.set(
       path,
       `# ${entry.title}\n\n${entry.description}\n\n${access}\n\n[${copy.tryDemo}](${origin}${demoPath})\n`
     );
   }
-  files.set(localizePath(locale, '/blocks.md'), lines.join('\n') + '\n');
 }
 
 function addIndex(files: Map<string, string>, origin: string, locale: Locale) {
@@ -126,7 +116,6 @@ function addIndex(files: Map<string, string>, origin: string, locale: Locale) {
     `- [${copy.resourceExamples}](${link('/examples.md')})`,
     `- [${copy.resourcePlayground}](${link('/playground.md')})`,
     `- [${messages[locale].header.nav.components}](${link('/components.md')})`,
-    `- [${copy.resourceBlocks}](${link('/blocks.md')})`,
     `- [${copy.resourcePricing}](${link('/pricing.md')})`,
     '',
     `## ${copy.guidesHeading}`,

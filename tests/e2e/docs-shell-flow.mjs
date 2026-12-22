@@ -250,23 +250,18 @@ async function waitForDrawerSettled(page) {
 
 async function assertTemplatesNav(page, slug) {
   const links = page.locator('.docs-templates-links a');
-  assert((await links.count()) === 4, 'four catalog templates');
+  assert((await links.count()) === 2, 'two free templates');
   const hrefs = await links.evaluateAll((nodes) =>
     nodes.map((node) => new URL(node.href).pathname.replace(/^\/zh-CN/, ''))
   );
   assert(
     JSON.stringify(hrefs) ===
-      JSON.stringify([
-        '/blocks/click-to-edit',
-        '/blocks/sheet-editor',
-        '/blocks/flashcards',
-        '/blocks/workspace',
-      ]),
+      JSON.stringify(['/blocks/click-to-edit', '/blocks/sheet-editor']),
     'template order follows the block catalog'
   );
   assert(
-    (await page.locator('.docs-templates-links .docs-nav-pro').count()) === 2,
-    'only Pro previews have a Pro mark'
+    (await page.locator('.docs-templates-links .docs-nav-pro').count()) === 0,
+    'no template has a Pro mark'
   );
   const boxes = await links.evaluateAll((nodes) =>
     nodes.map((node) => {
@@ -278,14 +273,9 @@ async function assertTemplatesNav(page, slug) {
     boxes.every((box) => box.x === boxes[0].x),
     'templates are one aligned column'
   );
-  const groupLink = page.locator(
-    '.docs-sidebar .docs-nav-section:has(.docs-templates-links) > a'
-  );
   assert(
-    (await groupLink.count()) === 1 &&
-      (await groupLink.getAttribute('href')) === '/blocks' &&
-      (await groupLink.getAttribute('aria-current')) === null,
-    'Templates group links to the index and is not current on a detail page'
+    (await page.locator('.docs-sidebar a[href="/blocks"]').count()) === 0,
+    'sidebar no longer links to the retired templates index'
   );
   const active = page.locator('.docs-templates-links a[aria-current="page"]');
   assert(
@@ -318,29 +308,15 @@ async function assertTemplatesIndex(page) {
     'templates index canonical'
   );
   assert(
-    (await page.locator('.template-card').count()) === 4 &&
-      (await page.locator('.template-card .docs-nav-pro').count()) === 2,
-    'templates index lists four entries with two Pro previews'
-  );
-  const indexGroup = page.locator(
-    '.docs-sidebar .docs-nav-section:has(.docs-templates-links) > a'
+    (await page.locator('.template-card').count()) === 2 &&
+      (await page.locator('.template-card .docs-nav-pro').count()) === 0,
+    'templates index lists the two free templates'
   );
   assert(
-    (await indexGroup.getAttribute('aria-current')) === 'page' &&
-      (await page
-        .locator('.docs-templates-links a[aria-current="page"]')
-        .count()) === 0,
-    'Templates group is current on the index'
+    (await page.locator('.docs-page-trigger').count()) === 0 &&
+      (await page.locator('.docs-article a[href="/purchases"]').count()) === 1,
+    'templates index has no Markdown menu and links buyers to Purchases'
   );
-  await page.locator('.docs-page-actions .docs-page-trigger').click();
-  const pageMenu = page.getByRole('menu', { name: 'Page actions' });
-  await pageMenu.waitFor();
-  assert(
-    (await pageMenu.locator('a[href="/blocks.md"]').count()) === 1,
-    'templates index Copy page menu points at /blocks.md'
-  );
-  await page.keyboard.press('Escape');
-  await pageMenu.waitFor({ state: 'hidden' });
   await page.screenshot({ path: join(output, 'templates-index-1296.png') });
 }
 
@@ -394,8 +370,8 @@ async function templates() {
   await page.getByRole('dialog').waitFor();
   await waitForDrawerSettled(page);
   assert(
-    (await page.locator('.docs-drawer .docs-templates-links a').count()) === 4,
-    'mobile drawer includes templates'
+    (await page.locator('.docs-drawer .docs-templates-links a').count()) === 2,
+    'mobile drawer includes the free templates'
   );
   assert(
     (await page.locator('.docs-drawer .docs-section-switch').count()) === 0,

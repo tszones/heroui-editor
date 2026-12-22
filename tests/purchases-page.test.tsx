@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { Router } from 'wouter';
 import { ProAccessPanel } from '../site/components/pro-token-panel.tsx';
 import { SiteI18nProvider } from '../site/i18n/provider.tsx';
 import type { Purchase } from '../site/lib/account-api.ts';
@@ -64,7 +65,13 @@ for (const locale of ['en', 'zh-CN'] as const) {
     const render = (tokens: [] | null, tokenError: 'load' | null) =>
       renderToStaticMarkup(
         <SiteI18nProvider locale={locale} path="/purchases">
-          <ProAccessPanel {...props} tokens={tokens} tokenError={tokenError} />
+          <Router ssrPath="/purchases">
+            <ProAccessPanel
+              {...props}
+              tokens={tokens}
+              tokenError={tokenError}
+            />
+          </Router>
         </SiteI18nProvider>
       );
     expect(render([], null)).toContain(

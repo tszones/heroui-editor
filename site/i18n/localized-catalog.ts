@@ -38,10 +38,9 @@ export function localizedExamplesInSidebarOrder(locale: Locale) {
 
 export type LocalizedBlockEntry = {
   id: string;
-  access: 'free' | 'preview';
+  access: 'free' | 'retired';
   title: string;
   description: string;
-  planned?: string;
 };
 
 export function localizedBlocks(locale: Locale): LocalizedBlockEntry[] {
@@ -53,9 +52,13 @@ export function localizedBlocks(locale: Locale): LocalizedBlockEntry[] {
       access: entry.access,
       title: copy.title,
       description: copy.description,
-      ...('planned' in copy ? { planned: copy.planned } : {}),
     };
   });
+}
+
+/** The templates the site offers; retired demos only open by address. */
+export function localizedTemplates(locale: Locale): LocalizedBlockEntry[] {
+  return localizedBlocks(locale).filter((entry) => entry.access === 'free');
 }
 
 export function localizedRegistryMeta(locale: Locale, name: string) {

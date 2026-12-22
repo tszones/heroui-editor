@@ -1,131 +1,81 @@
 import { buttonVariants } from '@heroui/react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'wouter';
-import { PurchaseButton } from '../components/purchase-button.tsx';
-import {
-  type LocalizedBlockEntry,
-  localizedBlocks,
-} from '../i18n/localized-catalog.ts';
-import { useI18n } from '../i18n/provider.tsx';
+import { CommandLine } from '../components/command-line.tsx';
+import { InlineText } from '../components/inline-text.tsx';
+import { formatMessage, useMessages } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
-import { proPrice } from '../lib/block-catalog.ts';
 
-function BlockList({ entries }: { entries: readonly LocalizedBlockEntry[] }) {
-  return (
-    <ul className="divide-y divide-separator text-sm">
-      {entries.map((entry) => (
-        <li key={entry.id}>
-          <Link href={'/blocks/' + entry.id} className="group block py-4">
-            <span className="flex items-center justify-between gap-3 font-medium group-hover:underline">
-              {entry.title}
-              <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
+const supportEmail = 'support@tszones.com';
 
-function CorePlan() {
-  const { locale, t } = useI18n();
-  const freeBlocks = localizedBlocks(locale).filter(
-    (entry) => entry.access === 'free'
-  );
+function Included() {
+  const { pricing } = useMessages();
   return (
-    <section className="flex min-w-0 flex-col gap-4 border-t border-separator pt-5">
-      <h2 className="text-lg font-semibold">{t.pricing.core.name}</h2>
-      <p className="text-4xl font-semibold tracking-tight">
-        {t.pricing.core.price}
-      </p>
-      <p className="text-sm leading-6 text-muted">{t.pricing.core.body}</p>
-      <BlockList entries={freeBlocks} />
-      <div className="mt-2">
-        <Link
-          href="/docs/source-registry"
-          className={buttonVariants({ variant: 'secondary' })}
-        >
-          {t.pricing.core.cta}
-        </Link>
-      </div>
-    </section>
-  );
-}
-
-function ProPlan() {
-  const { locale, t } = useI18n();
-  const proPreviews = localizedBlocks(locale).filter(
-    (entry) => entry.access === 'preview'
-  );
-  return (
-    <section className="flex min-w-0 flex-col gap-4 border-t border-separator pt-5">
-      <h2 className="text-lg font-semibold">{t.pricing.pro.name}</h2>
-      <p className="flex flex-wrap items-baseline gap-x-2">
-        <span className="text-4xl font-semibold tracking-tight">
-          {proPrice}
-        </span>
-        <span className="text-sm text-muted">{t.pricing.pro.priceNote}</span>
-      </p>
-      <p className="text-sm leading-6 text-muted">{t.pricing.pro.body}</p>
-      <BlockList entries={proPreviews} />
-      <div className="mt-2 flex flex-wrap items-start gap-3">
-        <PurchaseButton />
-        <Link
-          href={'/blocks/' + proPreviews[0].id}
-          className={buttonVariants({ variant: 'secondary' })}
-        >
-          {t.pricing.pro.cta}
-        </Link>
-      </div>
+    <section aria-labelledby="included-title">
+      <h2 id="included-title" className="text-lg font-semibold">
+        {pricing.includedTitle}
+      </h2>
+      <ul className="mt-3 divide-y divide-separator border-y border-separator">
+        {pricing.included.map(({ title, body, href }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              className="group flex items-center justify-between gap-6 py-5"
+            >
+              <span>
+                <span className="block font-medium group-hover:underline group-hover:underline-offset-4">
+                  {title}
+                </span>
+                <span className="mt-1 block text-sm leading-6 text-muted">
+                  {body}
+                </span>
+              </span>
+              <ArrowRight
+                className="size-4 shrink-0 text-muted"
+                aria-hidden="true"
+              />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
 
 export function PricingPage() {
-  const { t } = useI18n();
+  const { pricing } = useMessages();
   return (
-    <div className="pricing-page site-container py-10 sm:py-14">
-      <Seo
-        title={t.pricing.pageTitle}
-        description={t.pricing.metaDescription}
-      />
-      <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-        {t.pricing.title}
-      </h1>
-      <div className="my-10 grid items-start gap-x-8 gap-y-10 md:grid-cols-2">
-        <CorePlan />
-        <ProPlan />
+    <div className="pricing-page site-container py-12 sm:py-20">
+      <Seo title={pricing.pageTitle} description={pricing.metaDescription} />
+      <div className="grid gap-x-16 gap-y-14 lg:grid-cols-2">
+        <div>
+          <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
+            {pricing.title}
+          </h1>
+          <p className="mt-5 max-w-md text-lg leading-8 text-muted">
+            {pricing.body}
+          </p>
+          <CommandLine
+            className="mt-8 max-w-md"
+            command="bun add heroui-editor"
+          />
+          <Link
+            href="/docs/quick-start"
+            className={buttonVariants({ size: 'lg' }) + ' mt-4'}
+          >
+            {pricing.cta}
+          </Link>
+          <p className="mt-8 text-sm leading-6 text-muted">
+            <InlineText
+              text={formatMessage(pricing.support, {
+                email: `[${supportEmail}](mailto:${supportEmail})`,
+              })}
+              linkClassName="text-foreground underline underline-offset-4"
+            />
+          </p>
+        </div>
+        <Included />
       </div>
-      <section className="max-w-3xl space-y-3 text-sm leading-6 text-muted">
-        <h2 className="text-lg font-semibold text-foreground">
-          {t.pricing.license.title}
-        </h2>
-        <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[8rem_1fr]">
-          <dt className="font-medium text-foreground">
-            {t.pricing.license.whoPays}
-          </dt>
-          <dd>{t.pricing.license.whoPaysBody}</dd>
-          <dt className="font-medium text-foreground">
-            {t.pricing.license.commercialUse}
-          </dt>
-          <dd>{t.pricing.license.commercialUseBody}</dd>
-          <dt className="font-medium text-foreground">
-            {t.pricing.license.updates}
-          </dt>
-          <dd>{t.pricing.license.updatesBody}</dd>
-          <dt className="font-medium text-foreground">
-            {t.pricing.license.support}
-          </dt>
-          <dd>
-            <a
-              href={`mailto:${t.pricing.license.supportEmail}`}
-              className="text-(--accent-text) underline underline-offset-4"
-            >
-              {t.pricing.license.supportEmail}
-            </a>
-          </dd>
-        </dl>
-      </section>
     </div>
   );
 }

@@ -20,6 +20,7 @@ import {
   pagePath,
 } from '../../lib/doc-links.ts';
 import type { DocPage } from '../../lib/doc-pages.ts';
+import { retiredRoutes } from '../../lib/markdown-routes.ts';
 import { useCopyFeedback } from '../copy-button.tsx';
 import { DocsPager } from './pager.tsx';
 
@@ -128,14 +129,8 @@ export function PageMenuItems({
   });
 }
 
-function PageActionsMenu({
-  title,
-  slug,
-  markdown,
-  template,
-  templateIndex,
-  examples,
-}: PageActionsProps) {
+function PageActionsMenu(props: PageActionsProps) {
+  const { title, markdown } = props;
   const t = useI18n().t;
   const { feedback, setFeedback, copy } = useCopyFeedback(async () => {
     const response = await fetch(markdown);
@@ -182,14 +177,7 @@ function PageActionsMenu({
             if (key === 'copy') void copy();
           }}
         >
-          <PageMenuItems
-            title={title}
-            slug={slug}
-            markdown={markdown}
-            template={template}
-            templateIndex={templateIndex}
-            examples={examples}
-          />
+          <PageMenuItems {...props} />
         </Dropdown.Menu>
       </Dropdown.Popover>
     </Dropdown>
@@ -208,10 +196,8 @@ export function DocsPageHeader({
   examples?: boolean;
 }) {
   const { locale } = useI18n();
-  const markdown = localizePath(
-    locale,
-    `${pagePath(page.slug, template, templateIndex, examples)}.md`
-  );
+  const path = pagePath(page.slug, template, templateIndex, examples);
+  const markdown = localizePath(locale, `${path}.md`);
   return (
     <section className="mb-6 flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
@@ -219,14 +205,16 @@ export function DocsPageHeader({
           {page.title}
         </h1>
         <div className="docs-page-actions">
-          <PageActionsMenu
-            title={page.title}
-            slug={page.slug}
-            markdown={markdown}
-            template={template}
-            templateIndex={templateIndex}
-            examples={examples}
-          />
+          {retiredRoutes.some((route) => route === path) ? null : (
+            <PageActionsMenu
+              title={page.title}
+              slug={page.slug}
+              markdown={markdown}
+              template={template}
+              templateIndex={templateIndex}
+              examples={examples}
+            />
+          )}
           <DocsPager
             slug={page.slug}
             compact

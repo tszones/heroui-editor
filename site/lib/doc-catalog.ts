@@ -159,8 +159,7 @@ export const docCatalog = [
     slug: 'roadmap',
     group: 'Project',
     title: 'Roadmap',
-    description:
-      'Current capabilities, planned blocks, and the project’s scope.',
+    description: 'What works today, current limits, and the project’s scope.',
   },
 ] as const satisfies readonly {
   slug: string;

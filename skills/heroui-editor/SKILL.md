@@ -24,7 +24,7 @@ For an existing editor, add just `format-toolbar` and pass `toolbar={<FormatTool
 2. Use the public `Editor` export with a height and an accessible `ariaLabel`. For a focused editor try `toolbar={false}`. For a custom composer read the `extensions` guide first.
 3. Restore serialized Lexical JSON through `initialState` on mount. Use `seed` only for new documents. There is no controlled `value` prop. When switching documents, finish pending writes and remount with a document key.
 4. Accept serialized state in `onChange`. Debounce network writes in the host, preserve unsaved changes on errors and keep stable custom nodes registered when restoring. Use Markdown and HTML for interchange. Two-lane layout requires JSON for a lossless round trip.
-5. Read the `content-state` example for snapshots, `click-to-edit` for local editing or `sheet-editor` for a cancellable drawer. Examples keep changes in memory. Pro previews are demonstrations only. Never infer access to an unreleased Pro feature or purchased source pack.
+5. Read the `content-state` example for snapshots, `click-to-edit` for local editing or `sheet-editor` for a cancellable drawer. Examples keep changes in memory.
 
 ## Verify
 

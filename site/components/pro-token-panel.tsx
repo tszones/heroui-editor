@@ -3,6 +3,7 @@ import { formatMessage, useI18n } from '../i18n/provider.tsx';
 import type { ProToken, ProTokenError } from '../lib/pro-tokens-api.ts';
 import { CommandLine } from './command-line.tsx';
 import { CopyButton } from './copy-button.tsx';
+import { InlineText } from './inline-text.tsx';
 import { LoadingButton } from './loading-button.tsx';
 import { LoadingIcon } from './loading-icon.tsx';
 import { ProTokenList } from './pro-token-list.tsx';
@@ -23,11 +24,22 @@ function formatDate(value: string, locale: string) {
 }
 
 function ProCommands() {
+  const { steps } = useI18n().t.account.proAccess;
   return (
     <div className="mt-4 space-y-2">
       {commands.map((command) => (
         <CommandLine key={command} command={command} />
       ))}
+      <ul className="list-disc space-y-1 ps-5 pt-2 text-sm leading-6 text-muted">
+        {steps.map((step) => (
+          <li key={step}>
+            <InlineText
+              text={step}
+              linkClassName="text-foreground underline underline-offset-4"
+            />
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

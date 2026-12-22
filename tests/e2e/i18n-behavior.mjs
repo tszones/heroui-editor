@@ -196,7 +196,7 @@ async function verifyHistoryNavigation(page, baseUrl) {
     'forward returns to pricing'
   );
   const heading = await page.locator('h1').first().innerText();
-  assert(heading === '定价', 'forward renders zh pricing');
+  assert(heading === '免费，开源', 'forward renders zh pricing');
 }
 
 async function verifyLanguageSwitchAndHistory(page, baseUrl) {

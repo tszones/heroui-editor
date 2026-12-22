@@ -1,7 +1,7 @@
 import type { Locale } from '../i18n/config.ts';
 import {
-  localizedBlocks,
   localizedExamples,
+  localizedTemplates,
 } from '../i18n/localized-catalog.ts';
 import { messages } from '../i18n/messages/index.ts';
 import { styleGroups } from './component-styles.ts';
@@ -80,7 +80,7 @@ export function buildSiteSearchIndex(
     },
     sections: [],
   }));
-  const templateEntries: DocSearchEntry<SiteSearchPage>[] = localizedBlocks(
+  const templateEntries: DocSearchEntry<SiteSearchPage>[] = localizedTemplates(
     locale
   ).map((entry) => ({
     page: {

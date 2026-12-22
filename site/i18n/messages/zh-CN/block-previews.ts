@@ -47,7 +47,7 @@ export const blockPreviews = {
     copyFailed: '无法写入剪贴板，请重试。',
     exportFailed: '导出失败，请重试。',
     invalid: '请填写正文，并确保各字段不超过长度限制。',
-    purchaseRequired: '导出此邮件需要购买 Blocks Pro。',
+    purchaseRequired: '仅买过 Blocks Pro 的账号可以导出。',
     variablesAction: '变量',
     variablesTitle: '示例值',
     seed: {
@@ -64,49 +64,6 @@ export const blockPreviews = {
         '需要帮助时可以阅读[模板指南](https://heroui-editor.tszones.com/zh-CN/docs/blocks)。',
         '谢谢，\n{{product}} 团队',
       ].join('\n\n'),
-    },
-  },
-  proOffer: {
-    availableToday: '当前预览中可用',
-    plannedFor: 'Blocks Pro 计划功能',
-    completeExample: '完整效果示例',
-    plannedNote: '（计划中）',
-    askOnIssues: '在 GitHub issues 提问',
-    releaseUpdates: '发布动态',
-    details: {
-      flashcards: {
-        today:
-          '分别填写卡片正反面，点击“测试卡片”，再点击“显示答案”。卡片始终可编辑，所有内容都留在当前浏览器中。',
-        sampleTitle: '闪卡审阅与导出示例',
-        sampleRows: [
-          ['已检查卡片', '12'],
-          ['标记重复卡片', '1'],
-          ['可导出到 Anki', '11'],
-        ],
-        sampleNote: '计划效果：批量审阅、重复检查，并一次导出一个 Anki 卡组。',
-      },
-      workspace: {
-        today: '在“专注”和“完整工具栏”之间切换，文字、选区和撤销历史保持不变。',
-        sampleTitle: '草稿恢复示例',
-        sampleRows: [
-          ['发现的已保存草稿', '3 分钟前'],
-          ['已恢复版本', '草稿 2'],
-          ['保存冲突检查', '未丢失修改'],
-        ],
-        sampleNote: '计划效果：恢复草稿并还原已保存版本，不丢失编辑内容。',
-      },
-      'email-editor': {
-        today:
-          '编辑主题、预抬头和正文，可使用 {{name}} 与 {{product}} 变量。输入时预览会同步更新；Blocks Pro 用户可导出 HTML 或纯文本。',
-        sampleTitle: '邮件导出示例',
-        sampleRows: [
-          ['已替换变量', '2'],
-          ['HTML 容器', '600px 表格'],
-          ['纯文本链接', '已保留'],
-        ],
-        sampleNote:
-          'Blocks Pro 效果：复制当前主题和正文对应的邮件安全 HTML 或纯文本。',
-      },
     },
   },
 };

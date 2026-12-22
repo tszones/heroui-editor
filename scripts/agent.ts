@@ -5,7 +5,7 @@ import {
 } from '../site/lib/agent-content.ts';
 import { agentPrompts } from '../site/lib/agent-prompts.ts';
 import { searchAgentFiles } from '../site/lib/agent-tools.ts';
-import { blockCatalog } from '../site/lib/block-catalog.ts';
+import { freeBlocks } from '../site/lib/block-catalog.ts';
 import { docCatalog } from '../site/lib/doc-catalog.ts';
 import { publicExampleIds } from '../site/lib/public-examples.ts';
 import { registryFiles } from '../site/lib/registry.ts';
@@ -24,7 +24,7 @@ export function agentCommand(args: string[]) {
       examples: publicExampleIds,
       registry: registryItems.map((item) => item.name),
       prompts: agentPrompts.map((prompt) => prompt.id),
-      blocks: blockCatalog.map(({ id, access }) => ({ id, access })),
+      blocks: freeBlocks.map(({ id, access }) => ({ id, access })),
     };
     return JSON.stringify(index, null, id ? undefined : 2);
   }

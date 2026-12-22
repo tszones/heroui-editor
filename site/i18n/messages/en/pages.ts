@@ -18,7 +18,6 @@ export const pages = {
     docsLink: 'Read the documentation',
     openPlayground: 'Open in Playground',
     blocksGuideLink: 'Blocks and formatting guide',
-    templatesLink: 'Browse templates',
     categories: {
       All: 'All',
       Writing: 'Writing',
@@ -29,54 +28,49 @@ export const pages = {
   },
   templates: {
     title: 'Templates',
-    description:
-      'Copy a free React component or try a preview of a Blocks Pro workflow.',
-    metaDescription:
-      'Free editor templates and public previews of Blocks Pro workflows.',
+    metaDescription: 'Free editor templates with React source.',
     pageTitle: '{title} | Templates | HeroUI Editor',
-    freeSource: 'Free source',
-    proPreviews: 'Pro previews',
-    plannedLabel: 'Planned',
-    backToTemplates: 'All templates',
     withCorePackage:
       'With the [core package](/docs/installation) installed, add this file from the [source registry](/docs/source-registry).',
-    seePricing: 'See pricing',
-    openPlayground: 'Open in Playground',
-    tryOtherPro: 'Try another Pro preview',
+    retired:
+      'Blocks Pro is no longer sold. If you bought it, download it from [Purchases](/purchases).',
   },
   pricing: {
     pageTitle: 'Pricing | HeroUI Editor',
-    title: 'Pricing',
-    description:
-      'Start with the free editor. Blocks Pro adds complete workflows you can adapt to your app.',
     metaDescription:
-      'The MIT editor core is free. Blocks Pro is $29 one-time per developer with both workflow source packs, guides and tests.',
-    core: {
-      name: 'Editor core',
-      price: 'Free',
-      body: 'Use the editor, conversions and editable toolbar in commercial apps under MIT. Install heroui-editor from npm.',
-      cta: 'Explore the free source',
-    },
-    pro: {
-      name: 'Blocks Pro',
-      priceNote: 'one-time payment per developer',
-      body: 'Source code, integration guides and tests for both workflows, with 12 months of updates. After purchase, install and update with the heroui-editor-pro CLI.',
-      cta: 'Try a Pro preview',
-    },
-    license: {
-      title: 'Blocks Pro license',
-      whoPays: 'Who pays',
-      whoPaysBody:
-        'One license per developer with source access. No fees per document or end user.',
-      commercialUse: 'Commercial use',
-      commercialUseBody:
-        'Ship multiple apps. You can’t resell or redistribute the source as a template.',
-      updates: 'Updates',
-      updatesBody:
-        'Includes 12 months of updates. Keep those versions indefinitely. No automatic renewal.',
-      support: 'Support',
-      supportEmail: 'support@tszones.com',
-    },
+      'HeroUI Editor is free and MIT-licensed: the React editor, its toolbar source, templates and examples, for personal and commercial apps.',
+    title: 'Free and open source',
+    body: 'MIT-licensed. Use it in personal and commercial apps, with no limit on users or documents.',
+    cta: 'Read the quick start',
+    includedTitle: 'What you get',
+    included: [
+      {
+        title: 'The editor',
+        body: 'Headings, lists, tables, code, images, diagrams, comments and suggested edits.',
+        href: '/docs/blocks',
+      },
+      {
+        title: 'Toolbar source',
+        body: 'A file in your project. Add, remove and reorder the buttons.',
+        href: '/docs/source-registry',
+      },
+      {
+        title: 'Your HeroUI theme',
+        body: 'Colors, radius and fonts come from your app, in light and dark.',
+        href: '/docs/theming',
+      },
+      {
+        title: 'Documents you own',
+        body: 'Save JSON in your own database. Import and export Markdown and HTML.',
+        href: '/docs/content-state',
+      },
+      {
+        title: 'Live examples',
+        body: 'Try each feature, then copy its React source.',
+        href: '/examples',
+      },
+    ],
+    support: 'License or integration question? Email {email}.',
   },
   account,
   playground,

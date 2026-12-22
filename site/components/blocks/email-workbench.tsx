@@ -5,6 +5,7 @@ import { LanguageSwitcher } from '../language-switcher.tsx';
 import { SiteBrand } from '../site-brand.tsx';
 import { ThemeSwitcher } from '../theme-toggle.tsx';
 import { EmailEditorPreview } from './email-editor-preview.tsx';
+import { RetiredNotice } from './retired-notice.tsx';
 import './email-workbench.css';
 
 export function EmailWorkbench() {
@@ -14,9 +15,9 @@ export function EmailWorkbench() {
       <header className="email-workbench-bar">
         <div className="email-workbench-start">
           <SiteBrand />
-          <Link href="/blocks" className="email-back">
+          <Link href="/examples" className="email-back">
             <ArrowLeft aria-hidden="true" className="size-3.5" />
-            {t.templates.title}
+            {t.examples.title}
           </Link>
         </div>
         <div className="email-workbench-end">
@@ -24,6 +25,7 @@ export function EmailWorkbench() {
           <ThemeSwitcher />
         </div>
       </header>
+      <RetiredNotice className="px-4 pt-4 text-center" />
       <EmailEditorPreview />
     </div>
   );

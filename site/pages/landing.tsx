@@ -8,7 +8,6 @@ import { CopyCommand } from '../components/landing/copy-command.tsx';
 import { DiagramScene } from '../components/landing/diagram-scene.tsx';
 import { EditsScene } from '../components/landing/edits-scene.tsx';
 import { HeroTitle } from '../components/landing/hero-title.tsx';
-import { ProSection } from '../components/landing/pro-section.tsx';
 import { SlashScene } from '../components/landing/slash-scene.tsx';
 import { SourceSection } from '../components/landing/source-section.tsx';
 import { ThemePoster } from '../components/landing/theme-poster.tsx';
@@ -63,7 +62,6 @@ export function LandingPage() {
       <HeroSection />
       <WritingSection />
       <SourceSection />
-      <ProSection />
       <FaqSection />
       <ClosingSection />
     </div>

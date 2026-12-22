@@ -205,8 +205,7 @@ the editor core adds no upload dependency.
 
 The official site and Playground can store images through the same-origin hosted media
 API for signed-in users. This is a hosted option for this site; a standalone hosted
-upload service or API key for external developers is not open yet and is planned for
-later. For your own deployment, use the HTTP endpoint, presigned upload or third-party
+upload service or API key for external developers is not available. For your own deployment, use the HTTP endpoint, presigned upload or third-party
 storage adapter above.
 
 | Request | Contract |
@@ -266,7 +265,7 @@ export const uploadHostedImage: ImageUploader = async (file, signal) => {
 
 The editor ships a built-in image block only. General attachments such as PDFs, archives
 or audio files are not a built-in block today, and `uploadImage` is for images only.
-Support for other attachments is planned separately; until then, use your own Lexical
+Use your own Lexical
 node or a link block for non-image files.
 
 ## Security checklist

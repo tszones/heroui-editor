@@ -10,18 +10,15 @@ export const blockMeta = {
   flashcards: {
     title: '闪卡编辑器',
     description: '分别编辑卡片正面和背面，然后测试卡片。',
-    planned: '批量审阅、缺失或重复卡片检查，以及 Anki 导出。',
   },
   workspace: {
     title: '文档工作区',
     description: '在专注写作和完整工具栏之间切换，不丢失编辑内容。',
-    planned: '草稿恢复、保存冲突处理和版本还原。',
   },
   'email-editor': {
     title: '邮件模板编辑器',
     description:
       '编辑邮件主题、预抬头和正文，支持变量与实时预览，并可导出 HTML 或纯文本。',
-    planned: '保存模板、品牌预设和发送服务接入。',
   },
 };
 

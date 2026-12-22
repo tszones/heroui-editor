@@ -25,7 +25,7 @@ test('FAQ lists the support channel last with a mailto link in English', () => {
   expect(html).toContain('href="mailto:support@tszones.com"');
   expect(html).toContain('>support@tszones.com</a>');
   expect(html).toContain(
-    'Email <a href="mailto:support@tszones.com" class="text-(--accent-text) underline underline-offset-4">support@tszones.com</a> for purchase, license or integration questions.'
+    'Email <a href="mailto:support@tszones.com" class="text-(--accent-text) underline underline-offset-4">support@tszones.com</a> for license or integration questions.'
   );
 });
 
@@ -37,6 +37,6 @@ test('FAQ lists the support channel last with a mailto link in Chinese', () => {
   expect(html).toContain('href="mailto:support@tszones.com"');
   expect(html).toContain('>support@tszones.com</a>');
   expect(html).toContain(
-    '购买、许可或接入问题请联系 <a href="mailto:support@tszones.com" class="text-(--accent-text) underline underline-offset-4">support@tszones.com</a>。'
+    '许可或接入问题请联系 <a href="mailto:support@tszones.com" class="text-(--accent-text) underline underline-offset-4">support@tszones.com</a>。'
   );
 });

@@ -47,7 +47,7 @@ export const blockPreviews = {
     copyFailed: 'Could not copy to clipboard. Try again.',
     exportFailed: 'Export failed. Try again.',
     invalid: 'Add a body and keep each field within its limit.',
-    purchaseRequired: 'Blocks Pro is required to export this email.',
+    purchaseRequired: 'Export only works for accounts that bought Blocks Pro.',
     variablesAction: 'Variables',
     variablesTitle: 'Example values',
     seed: {
@@ -64,52 +64,6 @@ export const blockPreviews = {
         'Read the [template guide](https://heroui-editor.tszones.com/docs/blocks) when you need a hand.',
         'Thanks,\nThe {{product}} team',
       ].join('\n\n'),
-    },
-  },
-  proOffer: {
-    availableToday: 'Available today in this preview',
-    plannedFor: 'Planned for Blocks Pro',
-    completeExample: 'Complete result example',
-    plannedNote: '(planned)',
-    askOnIssues: 'Ask on GitHub issues',
-    releaseUpdates: 'Release updates',
-    details: {
-      flashcards: {
-        today:
-          'Write both sides of a card, click Test card, then Show answer. The card stays editable and nothing leaves this browser.',
-        sampleTitle: 'Flashcard review and export sample',
-        sampleRows: [
-          ['Cards checked', '12'],
-          ['Duplicate card flagged', '1'],
-          ['Ready for Anki export', '11'],
-        ],
-        sampleNote:
-          'Planned result: batch review, duplicate check and one Anki deck export.',
-      },
-      workspace: {
-        today:
-          'Switch between Focus and Full toolbar. Your text, selection and undo history stay in place.',
-        sampleTitle: 'Draft recovery sample',
-        sampleRows: [
-          ['Saved draft found', '3 minutes ago'],
-          ['Restored version', 'Draft 2'],
-          ['Save conflict check', 'No changes lost'],
-        ],
-        sampleNote:
-          'Planned result: recover a draft and restore a saved version without losing edits.',
-      },
-      'email-editor': {
-        today:
-          'Edit the subject, preheader and body with {{name}} and {{product}}. The preview updates while you type; Blocks Pro members export the HTML or plain text.',
-        sampleTitle: 'Email export sample',
-        sampleRows: [
-          ['Variables resolved', '2'],
-          ['HTML container', '600px table'],
-          ['Plain text links', 'Preserved'],
-        ],
-        sampleNote:
-          'Blocks Pro result: copy email-safe HTML or plain text for the current subject and body.',
-      },
     },
   },
 };

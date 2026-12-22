@@ -130,30 +130,18 @@ async function verifyBoundaries() {
   await page.close();
 }
 
-async function assertTemplateSidebar(page, slug, notice) {
+async function assertTemplateSidebar(page, slug) {
   assert(
     await page.locator('.docs-sidebar').isVisible(),
     'template uses the shared docs sidebar'
   );
   const links = page.locator('.docs-templates-links a');
-  assert((await links.count()) === 4, 'all four catalog templates present');
+  assert((await links.count()) === 2, 'only the free templates are listed');
   assert(
-    (await page.locator('.docs-templates-links .docs-nav-pro').count()) === 2,
-    'only Pro previews carry the compact Pro mark'
-  );
-  const current = page.locator('.docs-templates-links a[aria-current="page"]');
-  assert(
-    (await current.count()) === 1 &&
-      (await current.getAttribute('href'))?.endsWith(`/blocks/${slug}`),
-    'active template is marked in the shared sidebar'
-  );
-  assert(
-    (
-      await page
-        .locator(`.docs-templates-links a[href$="/blocks/${slug}"]`)
-        .getAttribute('aria-label')
-    )?.includes(notice),
-    'Pro preview aria labels the Blocks Pro preview'
+    (await page
+      .locator(`.docs-templates-links a[href$="/blocks/${slug}"]`)
+      .count()) === 0,
+    'retired template stays out of the sidebar'
   );
 }
 
@@ -182,14 +170,14 @@ async function verifyTemplateBoundary() {
     .boundingBox();
   const sidebarBefore = await page.locator('.docs-sidebar').boundingBox();
   const proseBefore = await page.locator('.docs-prose').boundingBox();
-  await assertTemplateSidebar(page, 'flashcards', 'Blocks Pro preview');
+  await assertTemplateSidebar(page, 'flashcards');
   assert(
     !requests.some((url) => url.includes('search-dialog-')),
     'template shell keeps search lazy'
   );
   await page.screenshot({ path: join(output, 'template-pending.png') });
   await page.locator('.docs-body-loading').waitFor({ state: 'detached' });
-  await page.getByText('Buy Blocks Pro').first().waitFor();
+  await page.getByText('Blocks Pro is no longer sold.').first().waitFor();
   const titleAfter = await page
     .locator('.docs-article > section h1')
     .first()
@@ -212,17 +200,13 @@ async function verifyTemplateBoundary() {
     .getByRole('button', { name: /View code/ })
     .first()
     .waitFor();
-  assert(
-    (await page.locator('.docs-templates-links .docs-nav-pro').count()) === 2,
-    'free template keeps no badge'
-  );
   await page.goto(`${final}/zh-CN/blocks/workspace`);
   await page.locator('.docs-article > section h1').first().waitFor();
   assert(
     (await page.locator('.docs-sidebar').innerText()).includes('模板'),
     'Chinese templates group'
   );
-  await assertTemplateSidebar(page, 'workspace', 'Blocks Pro 预览');
+  await assertTemplateSidebar(page, 'workspace');
   assert(errors.length === 0, 'no uncaught errors on templates');
   results.push({
     test: 'template-boundary',

@@ -23,7 +23,7 @@ test('footer keeps every public link and groups them without new claims', () => 
   expect(html).toContain('>Resources<');
   expect(html).toContain('href="/examples"');
   expect(html).toContain('href="/playground"');
-  expect(html).toContain('href="/blocks"');
+  expect(html).not.toContain('/blocks');
   expect(html).toContain('href="/themes"');
   expect(html).toContain('href="/docs/introduction"');
   expect(html).toContain('href="/docs/ai-tools"');
@@ -50,9 +50,9 @@ test('Chinese footer uses the same groups and localized routes', () => {
   expect(html).toContain('编辑器代码采用 MIT 许可');
   expect(html).toContain('>产品<');
   expect(html).toContain('>资源<');
-  expect(html).toContain('>模板<');
+  expect(html).not.toContain('>模板<');
   expect(html).toContain('>主题<');
-  expect(html).toContain('href="/zh-CN/blocks"');
+  expect(html).not.toContain('/blocks');
   expect(html).toContain('href="/zh-CN/themes"');
   expect(html).toContain('href="/zh-CN/terms"');
   expect(html).toContain('href="/zh-CN/privacy"');
@@ -63,6 +63,4 @@ test('Chinese footer uses the same groups and localized routes', () => {
   expect(html).toContain('href="/licenses/NOTICE.txt"');
   expect(messages.en.footer.groups.product).toBe('Product');
   expect(messages['zh-CN'].footer.groups.product).toBe('产品');
-  expect(messages.en.footer.templates).toBe('Templates');
-  expect(messages['zh-CN'].footer.templates).toBe('模板');
 });

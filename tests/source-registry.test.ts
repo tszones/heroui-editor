@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { agentCommand } from '../scripts/agent.ts';
 import { agentFiles, siteOrigin } from '../site/lib/agent-content.ts';
-import { freeBlocks, proPreviews } from '../site/lib/block-catalog.ts';
+import { freeBlocks, retiredBlocks } from '../site/lib/block-catalog.ts';
 import { styleIds } from '../site/lib/component-styles.ts';
 import { registryFiles, registrySourcePath } from '../site/lib/registry.ts';
 import {
@@ -42,7 +42,7 @@ describe('Source registry', () => {
       );
     }
     for (const id of [
-      ...proPreviews.map(({ id }) => id),
+      ...retiredBlocks.map(({ id }) => id),
       '../index',
       'unlisted',
     ]) {

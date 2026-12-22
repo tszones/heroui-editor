@@ -74,17 +74,9 @@ export const home = {
     moveUp: 'Move {name} up',
     moveDown: 'Move {name} down',
   },
-  pro: {
-    title: 'Blocks Pro',
-    titleAfter: 'Finished editors, in source.',
-    priceNote: 'one-time, per developer',
-    preview: 'Try a preview',
-    details: 'What is included',
-    flip: 'Flip the card',
-  },
   faq: {
     title: 'Before you build with it',
-    body: 'Licensing, installation, stack and Blocks Pro.',
+    body: 'Licensing, installation and stack.',
     items: [
       {
         question: 'Is HeroUI Editor open source?',
@@ -108,14 +100,14 @@ export const home = {
           'It is built directly on Lexical with HeroUI v3 controls and React Aria interactions. Lexical is the document engine here, not a separate product layer; Tiptap and BlockNote each bring their own extension and UI layers. HeroUI Pro has its own [Rich Text Editor](https://heroui.pro/docs/react/components/rich-text-editor), a composable component built on Tiptap that stores Tiptap JSON and needs a HeroUI Pro license. HeroUI Editor is MIT-licensed, stores Lexical JSON, uses the open source HeroUI components and keeps the toolbar source in your repo. See the [comparison](/docs/compare) for features, prices, sizes and when to pick another editor.',
       },
       {
-        question: 'Can I use it commercially, and what does Blocks Pro add?',
+        question: 'Can I use it in a commercial app?',
         answer:
-          'The MIT core can be used in commercial apps. Blocks Pro is a one-time $29 license per developer for additional workflow source, integration guides and tests, with 12 months of updates. See [pricing](/pricing).',
+          'Yes. The editor, toolbar source and templates are MIT-licensed, with no limit on users or documents. See [what is included](/pricing).',
       },
       {
         question: 'How do I contact support?',
         answer:
-          'Email [support@tszones.com](mailto:support@tszones.com) for purchase, license or integration questions.',
+          'Email [support@tszones.com](mailto:support@tszones.com) for license or integration questions.',
       },
     ],
   },

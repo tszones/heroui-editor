@@ -15,7 +15,11 @@ import {
   previewEmailDocument,
 } from '../site/lib/email-document.ts';
 import { assertMessageParity } from '../site/lib/i18n-check.ts';
-import { browserRoutes, pageMarkdown } from '../site/lib/markdown-routes.ts';
+import {
+  appOnlyRoutes,
+  browserRoutes,
+  pageMarkdown,
+} from '../site/lib/markdown-routes.ts';
 import { EditorMessagesProvider } from '../src/editor-messages.tsx';
 
 function renderLocale(
@@ -34,9 +38,9 @@ function renderLocale(
   );
 }
 
-test('email editor preview is a Pro preview with localized copy and details', () => {
+test('email editor is a retired demo with localized copy and details', () => {
   const entry = blockCatalog.find((item) => item.id === 'email-editor');
-  expect(entry?.access).toBe('preview');
+  expect(entry?.access).toBe('retired');
   expect(messages.en.blockMeta['email-editor'].title).toBe(
     'Email template editor'
   );
@@ -149,8 +153,7 @@ test('purchase required stays an inline hint instead of a sales footer', () => {
     />
   );
   expect(html).toContain(copy.purchaseRequired);
-  expect(html).toContain('See pricing');
-  expect(html).toContain('href="/pricing"');
+  expect(html).not.toContain('/pricing');
   expect(html).not.toContain('Buy Blocks Pro');
   expect(html).not.toContain('Complete result example');
 });
@@ -158,8 +161,7 @@ test('purchase required stays an inline hint instead of a sales footer', () => {
 test('email workbench drops the docs shell and keeps language entry points', () => {
   const html = renderLocale('en', '/blocks/email-editor', <EmailWorkbench />);
   expect(html).toContain('data-email-workbench');
-  expect(html).toContain('href="/blocks"');
-  expect(html).toContain('Templates');
+  expect(html).toContain('href="/examples"');
   expect(html).toContain('data-email-sheet');
   expect(html).not.toContain('docs-sidebar');
   expect(html).not.toContain('docs-toc');
@@ -172,36 +174,30 @@ test('email workbench drops the docs shell and keeps language entry points', () 
     '/zh-CN/blocks/email-editor',
     <EmailWorkbench />
   );
-  expect(workbench).toContain('模板');
+  expect(workbench).toContain('Blocks Pro 已停售。');
   expect(workbench).toContain('email-sheet-label');
   expect(workbench).not.toContain('Blocks Pro 定价');
   expect(workbench).not.toContain('docs-sidebar');
 });
 
-test('templates index still links to the email editor in both locales', () => {
-  const enIndex = renderLocale(
-    'en',
-    '/blocks',
-    <TemplateIndex entries={localizedBlocks('en')} />
-  );
-  expect(enIndex).toContain('Email template editor');
-  expect(enIndex).toContain('href="/blocks/email-editor"');
-  expect(enIndex).not.toContain('Pro templates show public previews');
-  const zhIndex = renderLocale(
-    'zh-CN',
-    '/blocks',
-    <TemplateIndex entries={localizedBlocks('zh-CN')} />
-  );
-  expect(zhIndex).toContain('邮件模板编辑器');
-  expect(zhIndex).toContain('href="/zh-CN/blocks/email-editor"');
-  expect(zhIndex).not.toContain('Pro 模板展示 Blocks Pro 工作流的公开预览');
+test('templates index lists the free templates and says Pro is no longer sold', () => {
+  for (const [locale, prefix, notice] of [
+    ['en', '', 'Blocks Pro is no longer sold.'],
+    ['zh-CN', '/zh-CN', 'Blocks Pro 已停售。'],
+  ] as const) {
+    const html = renderLocale(locale, '/blocks', <TemplateIndex />);
+    expect(html).toContain(notice);
+    expect(html).toContain(`href="${prefix}/purchases"`);
+    expect(html).toContain(`href="${prefix}/blocks/click-to-edit"`);
+    expect(html).not.toContain('/blocks/email-editor');
+    expect(html).not.toMatch(/\$\d|\/pricing/);
+  }
 });
 
-test('email editor routes and markdown exist in both locales', () => {
-  expect(browserRoutes).toContain('/blocks/email-editor');
-  expect(browserRoutes).toContain('/zh-CN/blocks/email-editor');
-  expect(pageMarkdown('/blocks/email-editor')).toBe('/blocks/email-editor.md');
-  expect(pageMarkdown('/zh-CN/blocks/email-editor')).toBe(
-    '/zh-CN/blocks/email-editor.md'
-  );
+test('retired addresses stay open without Markdown or listings', () => {
+  for (const route of ['/blocks', '/blocks/email-editor']) {
+    expect(appOnlyRoutes).toContain(route);
+    expect(browserRoutes).not.toContain(route);
+    expect(pageMarkdown(route)).toBeUndefined();
+  }
 });

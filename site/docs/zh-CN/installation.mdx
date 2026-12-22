@@ -8,22 +8,7 @@
 
 安装包包含编译后的 ESM、TypeScript 类型声明、MIT 许可的 `src/` 源码和 Tailwind 入口。它会复用应用已有的 React 和 HeroUI 依赖。如果项目在 TypeScript 中显式列出了 `lib`，请同时加入 `ES2023.Intl` 和 `ESNext.Disposable`。
 
-[Playground](/playground?preset=full) 展示公开属性，[源码注册表](/docs/source-registry)提供可编辑的 MIT 工具栏、布局和免费模板源码。免费核心和可选的 Blocks Pro 见[定价](/pricing)。
-
-## 安装 Blocks Pro \{#install-blocks-pro}
-
-[购买 Blocks Pro](/pricing) 后，使用购买账号登录并安装源码包：
-
-```bash
-bunx heroui-editor-pro login
-bunx heroui-editor-pro install
-```
-
-打开 `login` 输出的链接，在浏览器中批准设备码。CLI 会检查许可、校验下载，并解压到 `heroui-editor-blocks-pro-<version>`。再次运行 `install` 可获取更新；用 `--dir <new-directory>` 保留已修改的副本。
-
-CI 中将 `HEROUI_EDITOR_PRO_TOKEN` 注入为机密变量，再运行同一安装命令。在[已购内容](/purchases)中管理和撤销 token。商业许可包含 12 个月更新，已获得的版本可永久保留。
-
-源码包包含 Document Workspace 和 Flashcard Studio。Email Template Editor 仅提供公开预览，不包含在包内。
+[Playground](/playground?preset=full) 展示公开属性，[源码注册表](/docs/source-registry)提供可编辑的 MIT 工具栏、布局和免费模板源码。
 
 ## 引入样式 \{#load-the-styles}
 

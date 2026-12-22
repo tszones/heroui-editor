@@ -63,7 +63,6 @@ describe('locale routing', () => {
         '/',
         '/examples',
         '/playground',
-        '/blocks',
         '/pricing',
         '/docs',
       ])
@@ -121,9 +120,7 @@ describe('message catalog parity', () => {
     expect(messages['zh-CN'].pager.next).toContain('{title}');
   });
 
-  test('footer and sidebar keep Templates and Examples', () => {
-    expect(messages.en.footer.templates).toBe('Templates');
-    expect(messages['zh-CN'].footer.templates).toBe('模板');
+  test('footer and sidebar keep Playground and Examples', () => {
     expect(messages.en.header.nav.playground).toBe('Playground');
     expect(messages['zh-CN'].header.nav.playground).toBe('Playground');
     expect(messages.en.footer.playground).toBe('Playground');
@@ -240,7 +237,8 @@ describe('bilingual static resources', () => {
   test('localized Markdown, redirects and headers exist for Chinese routes', () => {
     expect(files.has('/zh-CN/index.md')).toBe(true);
     expect(files.get('/zh-CN/docs/blocks.md')).toStartWith('# 块与格式\n');
-    expect(files.get('/zh-CN/pricing.md')).toContain('Blocks Pro');
+    expect(files.get('/zh-CN/pricing.md')).toContain('MIT 许可，免费使用');
+    expect(files.get('/zh-CN/pricing.md')).not.toContain('Blocks Pro');
     expect(files.get('/_redirects')).toContain('/zh-CN/docs/blocks / 200\n');
     expect(files.get('/_headers')).toContain(
       '/zh-CN/docs/blocks\n  Link: </zh-CN/docs/blocks.md>'

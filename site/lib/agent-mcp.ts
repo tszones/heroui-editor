@@ -51,17 +51,8 @@ export const agentToolDefinitions = [
   tool('get_guide', 'Read a published guide as Markdown.', { id, locale }, [
     'id',
   ]),
-  tool(
-    'list_examples',
-    'List public TSX examples and Pro preview descriptions.',
-    { locale }
-  ),
-  tool(
-    'get_example',
-    'Read complete public TSX, or only the published Pro preview description.',
-    { id, locale },
-    ['id']
-  ),
+  tool('list_examples', 'List public TSX examples.', { locale }),
+  tool('get_example', 'Read complete public TSX.', { id, locale }, ['id']),
   tool(
     'get_registry',
     'Read the public registry index or an item with its editable source.',

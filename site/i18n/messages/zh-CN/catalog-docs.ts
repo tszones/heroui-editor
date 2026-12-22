@@ -88,6 +88,6 @@ export const docMeta = {
   },
   roadmap: {
     title: '路线图',
-    description: '当前能力、计划中的块，以及项目边界。',
+    description: '现在能用的功能、当前限制，以及项目边界。',
   },
 };

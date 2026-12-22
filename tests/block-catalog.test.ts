@@ -5,7 +5,7 @@ import {
   blockCatalog,
   findBlock,
   freeBlocks,
-  proPreviews,
+  retiredBlocks,
 } from '../site/lib/block-catalog.ts';
 import { exampleCatalog } from '../site/lib/example-catalog.ts';
 import { publicExamplePath } from '../site/lib/public-examples.ts';
@@ -35,8 +35,8 @@ describe('Blocks and pricing', () => {
     }
   });
 
-  test('Pro previews and unknown files cannot be embedded as copyable TSX', () => {
-    for (const { id } of proPreviews) {
+  test('Retired demos and unknown files cannot be embedded as copyable TSX', () => {
+    for (const { id } of retiredBlocks) {
       expect(() => publicExamplePath(join(examples, id + '.tsx'))).toThrow(
         'Unregistered'
       );

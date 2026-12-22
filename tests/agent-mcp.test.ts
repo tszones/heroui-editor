@@ -85,23 +85,16 @@ test('stdio accepts a real SDK client without credentials', async () => {
   }
 }, 15000);
 
-test('Pro entries contain only published preview descriptions in both locales', () => {
+test('retired Pro previews are absent from tools in both locales', () => {
   for (const locale of ['en', 'zh-CN']) {
-    const entries = JSON.parse(
-      callAgentTool(resources, 'list_examples', { locale })
-    );
-    for (const id of ['flashcards', 'workspace']) {
+    const list = callAgentTool(resources, 'list_examples', { locale });
+    for (const id of ['flashcards', 'workspace', 'email-editor']) {
       expect(
-        entries.find((entry: { id: string }) => entry.id === id)?.access
-      ).toBe('preview');
-      const text = callAgentTool(resources, 'get_example', { id, locale });
-      expect(text).toBe(
-        files.get(`${locale === 'en' ? '' : '/zh-CN'}/blocks/${id}.md`) ?? ''
-      );
-      expect(text).not.toContain('```tsx');
-      expect(text).not.toMatch(
-        /FlashcardPreview|WorkspacePreview|export function|\.zip/
-      );
+        JSON.parse(list).some((entry: { id: string }) => entry.id === id)
+      ).toBe(false);
+      expect(() =>
+        callAgentTool(resources, 'get_example', { id, locale })
+      ).toThrow();
     }
   }
 });

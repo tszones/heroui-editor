@@ -105,7 +105,7 @@ async function verifyParts(locale, t, width) {
   const options = { viewport: { width, height: 900 }, hasTouch: width < 500 };
   const { context, page, errors } = await openPage(path, options);
   await verifyHeadline(page, t);
-  await verifyScenes(page, t);
+  await verifyScenes(page);
   await verifyStrip(page);
   assert(errors.length === 0, errors.join('\n'));
   report.push(`parts ${locale} ${width}`);

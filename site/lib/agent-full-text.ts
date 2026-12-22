@@ -7,7 +7,6 @@ function resourceType(path: string) {
   if (/^\/docs\/[^/]+\.md$/.test(local)) return 'guide';
   if (local === '/examples.md') return 'example-index';
   if (/^\/examples\/[^/]+\.md$/.test(local)) return 'example';
-  if (local === '/blocks.md') return 'template-index';
   if (/^\/blocks\/[^/]+\.md$/.test(local)) return 'template';
   if (local === '/playground.md') return 'playground';
   if (local === '/components.md') return 'component-index';

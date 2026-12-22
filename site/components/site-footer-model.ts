@@ -25,7 +25,6 @@ export function footerModel(t: Messages): {
         items: [
           item('/examples', t.footer.examples, 'route'),
           item('/playground', t.footer.playground, 'route'),
-          item('/blocks', t.footer.templates, 'route'),
           item('/themes', t.themes.nav, 'route'),
         ],
       },

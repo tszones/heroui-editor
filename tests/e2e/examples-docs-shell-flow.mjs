@@ -296,14 +296,14 @@ async function verifyDocsAndTemplateHeaderPager(page) {
         .getAttribute('href')) === '/blocks/sheet-editor',
     'template first page header pager keeps Next only'
   );
-  await page.goto(baseUrl + '/blocks/workspace', {
+  await page.goto(baseUrl + '/blocks/sheet-editor', {
     waitUntil: 'domcontentloaded',
   });
   await page.locator('.docs-article > section h1').first().waitFor();
   assert(
     (await headerPager()
-      .locator('a[aria-label="Previous page: Flashcard editor"]')
-      .getAttribute('href')) === '/blocks/flashcards' &&
+      .locator('a[aria-label="Previous page: Click to edit"]')
+      .getAttribute('href')) === '/blocks/click-to-edit' &&
       (await headerPager().locator('a[aria-label^="Next page"]').count()) === 0,
     'template last page header pager keeps Previous only'
   );

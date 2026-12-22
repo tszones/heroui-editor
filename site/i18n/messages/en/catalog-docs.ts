@@ -104,7 +104,6 @@ export const docMeta = {
   },
   roadmap: {
     title: 'Roadmap',
-    description:
-      'Current capabilities, planned blocks, and the project’s scope.',
+    description: 'What works today, current limits, and the project’s scope.',
   },
 };

@@ -14,20 +14,16 @@ export const blockMeta = {
   flashcards: {
     title: 'Flashcard editor',
     description: 'Edit the front and back independently, then test the card.',
-    planned:
-      'Batch review, checks for missing or duplicate cards and Anki export.',
   },
   workspace: {
     title: 'Document workspace',
     description:
       'Switch between focused writing and a full toolbar without losing your edits.',
-    planned: 'Draft recovery, save conflict handling and version restore.',
   },
   'email-editor': {
     title: 'Email template editor',
     description:
       'Edit the subject, preheader and body with variables, preview the email-safe layout, then export HTML or plain text.',
-    planned: 'Saved templates, brand presets and sending provider hooks.',
   },
 };
 

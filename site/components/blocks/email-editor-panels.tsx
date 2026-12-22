@@ -3,10 +3,8 @@ import { $convertFromMarkdownString } from '@lexical/markdown';
 import { Editor, exportMarkdown, markdownTransformers } from 'heroui-editor';
 import type { LexicalEditor } from 'lexical';
 import { useRef } from 'react';
-import { Link } from 'wouter';
 import type { Locale } from '../../i18n/config.ts';
 import type { Messages } from '../../i18n/messages/index.ts';
-import { useI18n } from '../../i18n/provider.tsx';
 import { emailPreviewVariables } from '../../lib/email-document.ts';
 
 export type EmailCopy = Messages['blockPreviews']['emailEditor'];
@@ -129,7 +127,6 @@ export function EmailExportActions({
   copy: EmailCopy;
   onCopy: (kind: EmailCopyKind) => void;
 }) {
-  const { t } = useI18n();
   return (
     <div className="email-actions-block" aria-busy={pending !== null}>
       <div className="email-actions">
@@ -152,15 +149,7 @@ export function EmailExportActions({
         <EmailVariableHint copy={copy} />
       </div>
       {purchaseRequired ? (
-        <output className="email-purchase">
-          {copy.purchaseRequired}{' '}
-          <Link
-            href="/pricing"
-            className="text-foreground underline underline-offset-4"
-          >
-            {t.templates.seePricing}
-          </Link>
-        </output>
+        <output className="email-purchase">{copy.purchaseRequired}</output>
       ) : null}
     </div>
   );

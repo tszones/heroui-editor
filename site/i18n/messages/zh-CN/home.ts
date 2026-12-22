@@ -74,17 +74,9 @@ export const home = {
     moveUp: '上移{name}',
     moveDown: '下移{name}',
   },
-  pro: {
-    title: 'Blocks Pro',
-    titleAfter: '做好的编辑器，直接给你源码',
-    priceNote: '每位开发者一次性买断',
-    preview: '试用预览',
-    details: '包含哪些内容',
-    flip: '翻转卡片',
-  },
   faq: {
     title: '选用前，你可能想知道',
-    body: '许可、安装、技术栈与 Blocks Pro。',
+    body: '许可、安装与技术栈。',
     items: [
       {
         question: 'HeroUI Editor 是开源的吗？',
@@ -108,14 +100,14 @@ export const home = {
           '它直接构建在 Lexical 之上，使用 HeroUI v3 控件和 React Aria 交互。这里的 Lexical 是文档引擎，不是另一层产品封装；Tiptap 和 BlockNote 各自引入了自己的扩展层和 UI 层。HeroUI Pro 自带 [Rich Text Editor](https://heroui.pro/docs/react/components/rich-text-editor)，它是基于 Tiptap 的可组合组件，保存 Tiptap JSON，需要 HeroUI Pro 许可。HeroUI Editor 采用 MIT 许可，保存 Lexical JSON，使用开源的 HeroUI 组件，工具栏源码放在你自己的仓库里。功能、价格、体积和什么时候该选别家，见[编辑器对比](/docs/compare)。',
       },
       {
-        question: '可以商用吗？Blocks Pro 多了什么？',
+        question: '可以用在商业应用里吗？',
         answer:
-          'MIT 许可的核心包可以用于商业应用。Blocks Pro 以每位开发者一次性 $29 的价格提供额外的工作流源码、集成指南和测试，并包含 12 个月更新。详见[定价](/pricing)。',
+          '可以。编辑器、工具栏源码和模板都采用 MIT 许可，不限用户数和文档数。具体内容见[定价](/pricing)。',
       },
       {
         question: '如何联系支持？',
         answer:
-          '购买、许可或接入问题请联系 [support@tszones.com](mailto:support@tszones.com)。',
+          '许可或接入问题请联系 [support@tszones.com](mailto:support@tszones.com)。',
       },
     ],
   },

@@ -56,27 +56,12 @@ function listResources(
   const pattern = new RegExp(
     `^${prefix}/${kind === 'guides' ? 'docs' : 'examples'}/([\\w-]+)\\.md$`
   );
-  const entries = [...files].flatMap(([path, content]) => {
+  return [...files].flatMap(([path, content]) => {
     const id = path.match(pattern)?.[1];
     return id
       ? [{ id, title: title(path, content), path, access: 'public' }]
       : [];
   });
-  if (kind === 'examples') {
-    for (const [path, content] of files) {
-      const id = path.match(
-        new RegExp(`^${prefix}/blocks/([\\w-]+)\\.md$`)
-      )?.[1];
-      if (id && !files.has(`${prefix}/examples/${id}.md`))
-        entries.push({
-          id,
-          title: title(path, content),
-          path,
-          access: 'preview',
-        });
-    }
-  }
-  return entries;
 }
 
 export function callAgentTool(

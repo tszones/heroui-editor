@@ -31,7 +31,7 @@ async function center(page, selector) {
     .evaluate((element) => element.scrollIntoView({ block: 'center' }));
 }
 
-export async function verifyScenes(page, t) {
+export async function verifyScenes(page) {
   await center(page, '.scene-slash');
   await page.waitForSelector('.slash-table[data-open]', { timeout: 6000 });
   await center(page, '.scene-edits');
@@ -56,15 +56,6 @@ export async function verifyScenes(page, t) {
   assert(
     Math.abs((await tools.count()) - before) === 1,
     'a line adds or removes its button'
-  );
-
-  await center(page, '.scene-card');
-  const card = page.getByRole('button', { name: t.pro.flip });
-  const flipped = await card.getAttribute('data-flipped');
-  await card.click();
-  assert(
-    (await card.getAttribute('data-flipped')) !== flipped,
-    'the flashcard flips'
   );
 }
 

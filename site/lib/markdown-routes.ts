@@ -1,5 +1,5 @@
 import { locales, localizePath } from '../i18n/config.ts';
-import { blockCatalog } from './block-catalog.ts';
+import { freeBlocks, retiredBlocks } from './block-catalog.ts';
 import { docCatalog } from './doc-catalog.ts';
 import { exampleCatalog } from './example-catalog.ts';
 
@@ -9,8 +9,7 @@ export const pageRoutes = [
   '/components',
   '/examples',
   '/playground',
-  '/blocks',
-  ...blockCatalog.map((block) => '/blocks/' + block.id),
+  ...freeBlocks.map((block) => '/blocks/' + block.id),
   ...docCatalog.map((page) => '/docs/' + page.slug),
 ];
 
@@ -39,6 +38,12 @@ export const browserRoutes = [
 // Public legal pages have HTML routes and sitemap entries, without Markdown.
 export const legalRoutes = ['/terms', '/privacy'];
 
+/** Old addresses that still open, without Markdown, sitemap or search. */
+export const retiredRoutes = [
+  '/blocks',
+  ...retiredBlocks.map((block) => '/blocks/' + block.id),
+];
+
 // Browser-only SPA routes that render app UI instead of Markdown docs. They
 // need index.html fallback rules in `_redirects`, but no Markdown alternate,
 // `_headers` Link rule or sitemap entry.
@@ -50,6 +55,7 @@ export const appOnlyRoutes = [
   '/admin',
   '/themes',
   '/feedback',
+  ...retiredRoutes,
 ];
 
 export function localizedPageRoutes(locale: (typeof locales)[number]) {

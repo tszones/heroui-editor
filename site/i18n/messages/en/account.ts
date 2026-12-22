@@ -34,7 +34,7 @@ export const account = {
     login: {
       title: 'Sign in',
       seoTitle: 'Sign in | HeroUI Editor',
-      description: 'Access your Blocks Pro purchases and downloads.',
+      description: 'Access your purchases and downloads.',
       submit: 'Sign in',
       submitting: 'Signing in…',
       newTo: 'New to HeroUI Editor?',
@@ -43,7 +43,7 @@ export const account = {
     register: {
       title: 'Create account',
       seoTitle: 'Create account | HeroUI Editor',
-      description: 'Track your Blocks Pro purchases and downloads.',
+      description: 'Keep your purchases and downloads in one place.',
       submit: 'Create account',
       submitting: 'Creating account…',
       haveAccount: 'Already have an account?',
@@ -116,9 +116,6 @@ export const account = {
     loading: 'Loading purchases…',
     tryAgain: 'Try again',
     noPurchasesTitle: 'No purchases yet',
-    noPurchasesBody:
-      'Orders and downloads for Blocks Pro will appear here after checkout.',
-    viewPricing: 'View pricing',
     productName: 'HeroUI Editor Blocks Pro',
     preparingDownload: 'Preparing download…',
     downloadArchive: 'Download archive',
@@ -163,6 +160,11 @@ export const account = {
     title: 'CLI access',
     licensed: 'Updates through {date}.',
     unlicensed: 'No active Blocks Pro purchase.',
+    steps: [
+      'Sign in with the account that bought Blocks Pro. Open the link `login` prints, or [enter the device code](/cli).',
+      'Run `install` again for updates. Add `--dir <new-directory>` to keep an edited copy.',
+      'In CI, set `HEROUI_EDITOR_PRO_TOKEN` to a token from below and skip `login`.',
+    ],
     tokenTitle: 'Access tokens',
     tokenHint: 'A new token is shown once. Store it somewhere safe.',
     nameLabel: 'Token name',

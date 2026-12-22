@@ -12,10 +12,12 @@ import {
 import { LoadingButton } from './loading-button.tsx';
 
 export function PurchaseButton({
+  label,
   size,
   fullWidth,
   className,
 }: {
+  label: string;
   size?: 'sm' | 'md' | 'lg';
   fullWidth?: boolean;
   className?: string;
@@ -61,7 +63,7 @@ export function PurchaseButton({
       <LoadingButton
         busy={pending}
         disabled={pending || !enabled}
-        label={t.checkout.buyBlocksPro}
+        label={label}
         statusLabel={t.checkout.buying}
         size={size}
         fullWidth={fullWidth}

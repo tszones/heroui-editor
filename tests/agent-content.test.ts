@@ -10,11 +10,7 @@ import {
   siteOrigin,
 } from '../site/lib/agent-content.ts';
 import { agentPrompts } from '../site/lib/agent-prompts.ts';
-import {
-  blockCatalog,
-  proPreviews,
-  proPrice,
-} from '../site/lib/block-catalog.ts';
+import { blockCatalog, retiredBlocks } from '../site/lib/block-catalog.ts';
 import { docCatalog } from '../site/lib/doc-catalog.ts';
 import { exampleCatalog } from '../site/lib/example-catalog.ts';
 import {
@@ -59,7 +55,7 @@ describe('Static documentation', () => {
     expect(files.has('/zh-CN/playground.md')).toBe(true);
     expect(full).not.toContain('pack:core');
     expect(full).not.toContain('../heroui-editor.tgz');
-    expect(full).toContain(proPrice);
+    expect(full).not.toMatch(/Blocks Pro|heroui-editor-pro|\$29(?!\d)|计划中/);
     expect(full).not.toContain('sales have not opened');
   });
 
@@ -80,26 +76,12 @@ describe('Static documentation', () => {
     for (const item of blockCatalog)
       expect(redirects).toContain(`/blocks/${item.id} / 200\n`);
     expect(redirects).not.toContain('*');
-    expect(redirects).not.toContain('.md ');
+    // Old Markdown addresses move on; no Markdown file is rewritten to HTML.
+    expect(redirects).not.toMatch(/\.md \S+ 200/);
+    for (const old of ['/blocks', '/blocks/flashcards'])
+      expect(redirects).toContain(`${old}.md /examples.md 301\n`);
     expect(files.get('/robots.txt')).toContain(origin + '/sitemap.xml');
   });
-});
-
-test('public Pro guides explain licensed CLI delivery in both languages', () => {
-  expect(full).not.toMatch(
-    /no\s+checkout or license check|没有结账流程或许可证校验/
-  );
-  for (const prefix of ['', '/zh-CN']) {
-    const installation = files.get(`${prefix}/docs/installation.md`) ?? '';
-    expect(installation).toContain('bunx heroui-editor-pro login');
-    expect(installation).toContain('bunx heroui-editor-pro install');
-    expect(installation).toContain('HEROUI_EDITOR_PRO_TOKEN');
-    for (const guide of ['roadmap', 'source-registry', 'ai-tools']) {
-      expect(files.get(`${prefix}/docs/${guide}.md`)).toContain(
-        'heroui-editor-pro'
-      );
-    }
-  }
 });
 
 test('localized app-only SPA routes get index fallbacks without Markdown resources', () => {
@@ -111,6 +93,10 @@ test('localized app-only SPA routes get index fallbacks without Markdown resourc
     '/admin',
     '/themes',
     '/feedback',
+    '/blocks',
+    '/blocks/flashcards',
+    '/blocks/workspace',
+    '/blocks/email-editor',
   ]);
   for (const locale of locales) {
     for (const route of appOnlyRoutes) {
@@ -119,7 +105,7 @@ test('localized app-only SPA routes get index fallbacks without Markdown resourc
       expect(redirects).toContain(`${path} / 200\n`);
       expect(redirects).toContain(`${path}/ ${path} 301\n`);
       expect(files.has(path + '.md')).toBe(false);
-      expect(files.get('/_headers')).not.toContain(`${path}\n  Link:`);
+      expect(files.get('/_headers')).not.toContain(`\n${path}\n  Link:`);
       expect(files.get('/sitemap.xml')).not.toContain(`${origin}${path}<`);
     }
   }
@@ -289,9 +275,11 @@ describe('Source boundaries', () => {
         publicSource(id).trimEnd()
       );
     }
-    for (const { id, planned } of proPreviews) {
+    for (const { id } of retiredBlocks) {
       expect(files.has(`/examples/${id}.md`)).toBe(false);
-      expect(files.get(`/blocks/${id}.md`)).toContain(planned);
+      expect(files.has(`/blocks/${id}.md`)).toBe(false);
+      expect(files.get('/sitemap.xml')).not.toContain(`/blocks/${id}<`);
+      expect(files.get('/llms.txt')).not.toContain(`/blocks/${id}`);
       expect(() => publicSource(id)).toThrow();
     }
     expect(full).not.toMatch(
@@ -332,7 +320,7 @@ test('llms-full identifies every resource without dropping markdown URLs', () =>
         path !== '/skills/heroui-editor/SKILL.md'
     )
     .map((path) => origin + path);
-  expect(markdownUrls).toHaveLength(146);
+  expect(markdownUrls).toHaveLength(138);
   for (const url of markdownUrls) expect(full).toContain(url);
 
   const guide = `URL: ${origin}/docs/comments.md\nLocale: en\nType: guide\n\n`;

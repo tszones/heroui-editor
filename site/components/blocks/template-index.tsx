@@ -1,83 +1,28 @@
 import { Link } from 'wouter';
 
-import type { LocalizedBlockEntry } from '../../i18n/localized-catalog.ts';
+import { localizedTemplates } from '../../i18n/localized-catalog.ts';
 import { useI18n } from '../../i18n/provider.tsx';
+import { RetiredNotice } from './retired-notice.tsx';
 
-function TemplateCard({ entry }: { entry: LocalizedBlockEntry }) {
-  const { t } = useI18n();
-  const preview = entry.access === 'preview';
-  const notice = preview ? t.shell.proPreviewNotice : undefined;
+export function TemplateIndex() {
+  const { locale } = useI18n();
   return (
-    <Link
-      href={'/blocks/' + entry.id}
-      className="template-card group flex min-h-24 flex-col gap-2 rounded-xl border border-separator bg-surface p-5 transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
-    >
-      <span className="flex items-start justify-between gap-3">
-        <span className="text-base font-medium text-foreground group-hover:underline group-hover:underline-offset-4">
-          {entry.title}
-        </span>
-        {preview ? (
-          <span className="docs-nav-pro shrink-0" title={notice}>
-            {t.shell.proBadge}
-          </span>
-        ) : null}
-      </span>
-    </Link>
-  );
-}
-
-function TemplateSection({
-  id,
-  title,
-  entries,
-}: {
-  id: string;
-  title: string;
-  entries: readonly LocalizedBlockEntry[];
-}) {
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h2
-        id={id}
-        className="text-xl font-semibold tracking-tight text-foreground"
-      >
-        {title}
-      </h2>
+    <div className="not-prose flex flex-col gap-8">
+      <RetiredNotice />
       <div className="grid gap-4 sm:grid-cols-2">
-        {entries.map((entry) => (
-          <TemplateCard key={entry.id} entry={entry} />
+        {localizedTemplates(locale).map((entry) => (
+          <Link
+            key={entry.id}
+            href={'/blocks/' + entry.id}
+            className="template-card group flex flex-col gap-2 rounded-xl border border-separator bg-surface p-5 transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
+          >
+            <h2 className="text-base font-medium text-foreground group-hover:underline group-hover:underline-offset-4">
+              {entry.title}
+            </h2>
+            <p className="text-sm leading-6 text-muted">{entry.description}</p>
+          </Link>
         ))}
       </div>
-    </section>
-  );
-}
-
-export function TemplateIndex({
-  entries,
-}: {
-  entries: readonly LocalizedBlockEntry[];
-}) {
-  const { t } = useI18n();
-  return (
-    <div className="not-prose flex flex-col gap-10">
-      <p className="text-sm text-muted">
-        <Link
-          href="/playground?preset=writing"
-          className="text-(--accent-text) underline underline-offset-4"
-        >
-          {t.templates.openPlayground}
-        </Link>
-      </p>
-      <TemplateSection
-        id="free-source"
-        title={t.templates.freeSource}
-        entries={entries.filter((entry) => entry.access === 'free')}
-      />
-      <TemplateSection
-        id="pro-previews"
-        title={t.templates.proPreviews}
-        entries={entries.filter((entry) => entry.access === 'preview')}
-      />
     </div>
   );
 }

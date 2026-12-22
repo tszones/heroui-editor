@@ -225,19 +225,8 @@ async function verifyBlocks(page, baseUrl, item) {
     `${indexPath} title`
   );
   assert(
-    (await page.locator('.template-card').count()) === 4,
-    `${indexPath} lists all templates`
-  );
-  assert(
-    (await page
-      .locator('.docs-templates-links a[aria-current="page"]')
-      .count()) === 0 &&
-      (await page
-        .locator(
-          '.docs-sidebar .docs-nav-section:has(.docs-templates-links) > a'
-        )
-        .getAttribute('aria-current')) === 'page',
-    `${indexPath} Templates group current state`
+    (await page.locator('.template-card').count()) === 2,
+    `${indexPath} lists the free templates`
   );
   assert(
     (await page.locator('.docs-browse-links a[href$="/blocks"]').count()) === 0,
@@ -266,10 +255,13 @@ async function verifyPricing(page, baseUrl, item) {
   await checkSeo(page, { lang: item.lang, path, enPath: '/pricing' });
   const text = await page.locator('.pricing-page').innerText();
   if (item.locale === 'zh-CN') {
-    assert(text.includes('定价') && text.includes('编辑器核心'), 'zh pricing');
+    assert(
+      text.includes('免费，开源') && !text.includes('Blocks Pro'),
+      'zh pricing'
+    );
   } else {
     assert(
-      text.includes('Editor core') && text.includes('Blocks Pro'),
+      text.includes('Free and open source') && !text.includes('Blocks Pro'),
       'en pricing'
     );
   }
