@@ -15,6 +15,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { isBlockAllowed } from './block-access.ts';
 import {
   $insertDocumentBlock,
   $restoreBlockSelection,
@@ -91,7 +92,7 @@ export function registerImageFiles(
 ) {
   const accept = (files: File[]) => {
     const images = files.filter(({ type }) => type.startsWith('image/'));
-    if (images.length === 0) return false;
+    if (images.length === 0 || !isBlockAllowed(editor, 'image')) return false;
     openImage($getSelection()?.clone() ?? null, ...images);
     return true;
   };

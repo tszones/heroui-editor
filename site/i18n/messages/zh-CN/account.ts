@@ -1,3 +1,5 @@
+import { access } from './account-access.ts';
+
 export const account = {
   signIn: '登录',
   accountMenuLabel: '{email} 的账号菜单',
@@ -50,6 +52,7 @@ export const account = {
       switchAction: '登录',
     },
   },
+  access,
   admin: {
     seoTitle: '后台 | HeroUI Editor',
     seoDescription: '注册用户与每日注册统计。',

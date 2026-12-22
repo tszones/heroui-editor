@@ -266,7 +266,7 @@ async function verifyLocaleSwitch(browser, width) {
     viewport: { width, height: 900 },
   });
   const page = await context.newPage();
-  const path = '/docs/theming?header=nav-cleanup#theme-presets-on-this-site';
+  const path = '/docs/theming?header=nav-cleanup#tokens-the-editor-uses';
   try {
     await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
     await (await docsLanguageTrigger(page, width)).click();

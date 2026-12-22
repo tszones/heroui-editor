@@ -32,6 +32,12 @@ export function UmamiAnalytics({
   const config = umamiConfig(scriptUrl, websiteId, production);
   if (!config) return null;
   return (
-    <script async data-website-id={config.websiteId} src={config.scriptUrl} />
+    <script
+      async
+      // One-time account links carry their token in the hash.
+      data-exclude-hash="true"
+      data-website-id={config.websiteId}
+      src={config.scriptUrl}
+    />
   );
 }

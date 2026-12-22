@@ -4,10 +4,8 @@ import { Router } from 'wouter';
 import { DocsSidebar } from '../site/components/docs/sidebar.tsx';
 import { localizedExamplesInSidebarOrder } from '../site/i18n/localized-catalog.ts';
 import { SiteI18nProvider } from '../site/i18n/provider.tsx';
-import {
-  exampleCatalog,
-  exampleCategories,
-} from '../site/lib/example-catalog.ts';
+import { exampleCatalog } from '../site/lib/example-catalog.ts';
+import { exampleCategories } from '../site/lib/example-entry.ts';
 
 function renderSidebar(
   locale: 'en' | 'zh-CN',

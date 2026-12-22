@@ -1,7 +1,11 @@
 import { layoutNames } from './layout-names.ts';
 import { textStyleNames } from './text-style-names.ts';
 
+export { alignments } from './alignment-names.ts';
+
 export const writing = {
+  document: 'Document',
+  placeholder: 'Write something. Type "/" to insert a block.',
   fontFamily: 'Font family',
   fontSize: 'Font size',
   ...textStyleNames,
@@ -190,13 +194,6 @@ export const colors = {
   warning: 'Amber',
   danger: 'Red',
   none: 'No highlight',
-};
-
-export const alignments = {
-  start: 'Align start',
-  center: 'Align center',
-  end: 'Align end',
-  justify: 'Justify',
 };
 
 export const slash = {

@@ -7,6 +7,7 @@ import {
   KEY_SPACE_COMMAND,
   type LexicalEditor,
 } from 'lexical';
+import { isBlockAllowed } from './block-access.ts';
 
 const bracketPattern = /^\[(\s|x)?\]$/;
 
@@ -19,6 +20,7 @@ export function registerCheckListShortcut(editor: LexicalEditor): () => void {
   return editor.registerCommand(
     KEY_SPACE_COMMAND,
     (event) => {
+      if (!isBlockAllowed(editor, 'check')) return false;
       const selection = $getSelection();
       if (!$isRangeSelection(selection) || !selection.isCollapsed()) {
         return false;

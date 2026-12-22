@@ -29,6 +29,10 @@ const releaseExports = {
     import: './dist/runtime.js',
   },
   './table': { types: './dist/table.d.ts', import: './dist/table.js' },
+  './locales/zh-CN': {
+    types: './dist/locales/zh-cn.d.ts',
+    import: './dist/locales/zh-cn.js',
+  },
   './migrate': {
     types: './dist/migrate.d.ts',
     import: './dist/migrate.js',
@@ -59,8 +63,8 @@ function expectManifestContract(source: CoreManifestSource) {
   expect('private' in release).toBe(false);
   expect(release.publishConfig).toEqual({ access: 'public' });
   expect(release.name).toBe('heroui-editor');
-  expect(release.version).toBe('0.4.0');
-  expect(local.version).toBe('0.4.0');
+  expect(release.version).toBe('0.5.0');
+  expect(local.version).toBe('0.5.0');
   expect(release.description).toContain('React 19');
   expect(release.keywords).toEqual([
     'block-editor',

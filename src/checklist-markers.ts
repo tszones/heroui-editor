@@ -7,11 +7,13 @@ import {
   useRef,
   useState,
 } from 'react';
+import { flushSync } from 'react-dom';
 import {
   markerOffset,
   markerSize,
   markerTop,
 } from './checklist-checkbox-visual.tsx';
+import { isMoving } from './motion.ts';
 
 const useIsomorphicLayoutEffect =
   typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -193,9 +195,11 @@ export function useChecklistMarkers(
     if (frameRef.current !== 0) return;
     frameRef.current = requestAnimationFrame(() => {
       frameRef.current = 0;
-      collect();
+      // Paint the marks in the same frame as the lines they belong to.
+      flushSync(collect);
+      if (isMoving(editor.getRootElement())) schedule();
     });
-  }, [collect]);
+  }, [collect, editor]);
 
   useIsomorphicLayoutEffect(() => {
     const root = editor.getRootElement();
@@ -215,10 +219,8 @@ export function useChecklistMarkers(
       setFocused
     );
     const unregisterUpdate = editor.registerUpdateListener(schedule);
-    const fontsReady =
-      typeof document.fonts?.ready?.then === 'function'
-        ? document.fonts.ready.then(schedule)
-        : undefined;
+    if (typeof document.fonts?.ready?.then === 'function')
+      void document.fonts.ready.then(schedule);
     return () => {
       stopLayout();
       stopInteraction();
@@ -228,7 +230,6 @@ export function useChecklistMarkers(
         cancelAnimationFrame(frameRef.current);
         frameRef.current = 0;
       }
-      void fontsReady;
     };
   }, [editor, editable, idOf, layerRef, schedule, setFocused, setHovered]);
 

@@ -1,8 +1,28 @@
 ## Render an editor
 
-Once the [installation setup](/docs/installation) is in place, import `Editor` and give it
-a height. The component creates its own Lexical instance and includes the formatting
-toolbar, slash menu, and floating toolbar.
+You need React 19, HeroUI v3 and Tailwind CSS v4. The
+[installation guide](/docs/installation) has complete files for Next.js, Vite, React Router,
+TanStack Start and Astro.
+
+<PmTabs packageName="heroui-editor @heroui/react @heroui/styles" />
+
+Add the styles to the stylesheet that Tailwind processes:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+Render the editor and give it a height:
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function Page() {
+  return <Editor ariaLabel="Note" className="h-72 w-full" />;
+}
+```
 
 <Preview example="basic-editor" />
 

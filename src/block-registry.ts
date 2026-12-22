@@ -20,7 +20,6 @@ import {
   $isParagraphNode,
   type BaseSelection,
   type LexicalCommand,
-  type LexicalEditor,
   type LexicalNode,
 } from 'lexical';
 import {
@@ -40,20 +39,11 @@ import {
   Quote,
   TextQuote,
 } from 'lucide-react';
-import {
-  $createEmptyCallout,
-  $isCalloutNode,
-  CalloutNode,
-} from './callout-node.ts';
+import { $createEmptyCallout, $isCalloutNode } from './callout-node.ts';
 import { $mergeIntoCodeBlock } from './code-block-convert.ts';
 import { $isCodeGroupNode } from './code-group-node.ts';
-import {
-  $createPullQuoteNode,
-  $isPullQuoteNode,
-  PullQuoteNode,
-} from './pull-quote-node.ts';
+import { $createPullQuoteNode, $isPullQuoteNode } from './pull-quote-node.ts';
 import { regionSpecs } from './region-specs.ts';
-import { SplitBlockNode } from './split-block.ts';
 
 /**
  * How a block is edited. The registry is the only place that knows this, so a
@@ -216,15 +206,6 @@ export const menuBlockSpecs = blockSpecs.filter((spec) => !spec.offMenu);
 export const textBlockSpecs = menuBlockSpecs.filter(
   (spec) => spec.transform !== undefined || spec.command !== undefined
 );
-
-/** Match menus and commands to the nodes registered by the host. */
-export function supportsBlock(editor: LexicalEditor, id: string): boolean {
-  if (id === 'callout') return editor.hasNodes([CalloutNode]);
-  if (id === 'pullQuote') return editor.hasNodes([PullQuoteNode]);
-  return (
-    blockSpec(id)?.surface !== 'regions' || editor.hasNodes([SplitBlockNode])
-  );
-}
 
 export function blockSpec(id: string): BlockSpec | undefined {
   return blockSpecsById.get(id);

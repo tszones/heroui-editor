@@ -47,6 +47,7 @@ export const common = {
       docs: '文档',
       playground: 'Playground',
       pricing: '定价',
+      pro: 'Pro',
     },
   },
   footer: {

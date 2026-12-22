@@ -11,6 +11,15 @@ const sources = readdirSync(src, { recursive: true, encoding: 'utf8' })
   .filter((file) => /\.tsx?$/.test(file) && !file.endsWith('.d.ts'))
   .map((file) => ({ file, code: readFileSync(join(src, file), 'utf8') }));
 
+// These run on the server or are plain text, so they must not become client code.
+const serverEntries = [
+  './locales/zh-CN',
+  './migrate',
+  './reader',
+  './reader/code',
+  './reader/math',
+];
+
 describe('the package runs in a new app without extra setup', () => {
   test('no module imports CSS, which Node cannot load during server rendering', () => {
     const importers = sources
@@ -64,13 +73,11 @@ describe('the package runs in a new app without extra setup', () => {
   });
 
   test('every entry can be imported from a server component', () => {
-    // These run on the server, so they must not become client code.
-    const server = ['./migrate', './reader', './reader/code', './reader/math'];
     for (const [name, entry] of Object.entries(manifest.exports)) {
       const code = readFileSync(join(src, '..', entry.import), 'utf8');
       expect({ name, client: code.startsWith("'use client';") }).toEqual({
         name,
-        client: !server.includes(name),
+        client: !serverEntries.includes(name),
       });
     }
   });

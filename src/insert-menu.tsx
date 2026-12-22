@@ -2,6 +2,7 @@ import { Button, Dropdown, Label } from '@heroui/react';
 import {
   $getSelection,
   $isRangeSelection,
+  $onUpdate,
   type BaseSelection,
   HISTORY_PUSH_TAG,
   type LexicalEditor,
@@ -15,6 +16,7 @@ import {
   RubyNode,
 } from './annotation-nodes.tsx';
 import type { Entry } from './annotations.ts';
+import { isBlockAllowed } from './block-access.ts';
 import {
   $insertDocumentBlock,
   $restoreBlockSelection,
@@ -76,7 +78,8 @@ export function useInsertMenu(editor: LexicalEditor) {
       insertActions
         .filter(
           ({ id }) =>
-            ({
+            isBlockAllowed(editor, id) &&
+            {
               date: true,
               dictation,
               emoji,
@@ -85,7 +88,7 @@ export function useInsertMenu(editor: LexicalEditor) {
               ruby,
               poll: feedback,
               review: feedback,
-            })[id]
+            }[id]
         )
         .map(
           ({ id, icon }) =>
@@ -95,10 +98,10 @@ export function useInsertMenu(editor: LexicalEditor) {
               label: writing[id],
               hint: id === 'emoji' ? ':' : '',
               run: (_editor, _openImage, selection) =>
-                setSession({ action: id, selection }),
+                $onUpdate(() => setSession({ action: id, selection })),
             }) satisfies SlashItem
         ),
-    [emoji, embeds, equations, writing, ruby, feedback, dictation]
+    [editor, emoji, embeds, equations, writing, ruby, feedback, dictation]
   );
   const close = () => setSession(null);
   const dialog = session && (
@@ -123,6 +126,7 @@ export function InsertMenu({ editor }: { editor: LexicalEditor }) {
   const { writing } = useEditorMessages();
   const { items, dialog, setSession } = useInsertMenu(editor);
   const saved = useRef<BaseSelection | null>(null);
+  if (items.length === 0) return null;
   return (
     <>
       <Dropdown

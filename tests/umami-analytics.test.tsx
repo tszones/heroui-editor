@@ -16,6 +16,8 @@ test('renders the Umami script only in production with both public values', () =
   expect(html).toContain('<script async');
   expect(html).toContain('data-website-id="fixture-website-id"');
   expect(html).toContain('src="https://umami.example.test/script.js"');
+  // One-time account links carry their token in the hash.
+  expect(html).toContain('data-exclude-hash="true"');
 });
 
 test('omits the Umami script outside production or with incomplete config', () => {

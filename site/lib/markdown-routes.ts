@@ -2,6 +2,7 @@ import { locales, localizePath } from '../i18n/config.ts';
 import { freeBlocks, retiredBlocks } from './block-catalog.ts';
 import { docCatalog } from './doc-catalog.ts';
 import { exampleCatalog } from './example-catalog.ts';
+import { offerOnSale } from './offer.ts';
 
 export const pageRoutes = [
   '/',
@@ -35,8 +36,13 @@ export const browserRoutes = [
   ),
 ];
 
-// Public legal pages have HTML routes and sitemap entries, without Markdown.
-export const legalRoutes = ['/terms', '/privacy'];
+// These have HTML routes and sitemap entries, without Markdown. The product
+// page joins them once its product is on sale.
+export const htmlOnlyRoutes = [
+  '/terms',
+  '/privacy',
+  ...(offerOnSale ? ['/pro'] : []),
+];
 
 /** Old addresses that still open, without Markdown, sitemap or search. */
 export const retiredRoutes = [
@@ -50,6 +56,10 @@ export const retiredRoutes = [
 export const appOnlyRoutes = [
   '/login',
   '/register',
+  '/forgot-password',
+  '/reset-password',
+  '/confirm-email',
+  '/account',
   '/purchases',
   '/cli',
   '/admin',

@@ -7,6 +7,7 @@ import type {
 } from 'lexical';
 import type { ReactElement, ReactNode } from 'react';
 
+import type { EditorBlock } from './block-access.ts';
 import type { BlockStyles } from './block-style-model.ts';
 import type { EditorMessagesOverride } from './editor-messages.tsx';
 import type { EditorVariants } from './editor-variant-model.ts';
@@ -139,6 +140,13 @@ export interface EditorProps {
   emoji?: boolean;
   /** Set false for hosts that can only persist the standard blocks and their own nodes. */
   extendedNodes?: boolean;
+  /**
+   * Blocks people can create, for example `['bullet', 'quote', 'code']`. Menus
+   * offer only these, and typing or pasting anything else gives plain text.
+   * Text is always available. Blocks already in a saved document stay. Omit to
+   * allow every block. Set at mount.
+   */
+  blocks?: readonly EditorBlock[];
   /** Allow media blocks and URL paste into an empty paragraph. YouTube previews load by default; Figma and X load on request. */
   embeds?: boolean;
   /** Hide equation insertion when the host supplies its own math workflow. */

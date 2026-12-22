@@ -1,6 +1,6 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { type ReactNode, useMemo } from 'react';
-import { supportsBlock } from './block-registry.ts';
+import { supportsBlock } from './block-support.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { useBuiltInImage, useImageInsertion } from './image-insert.tsx';
 import { useInsertMenu } from './insert-menu.tsx';

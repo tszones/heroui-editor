@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from 'react';
 import { useSearch } from 'wouter';
+import { useI18n } from '../i18n/provider.tsx';
 import { type AccountErrorCode, returnedSignInError } from './account-api.ts';
 import { githubSignIn, signInEmail, signUpEmail } from './auth-store.ts';
 
@@ -12,6 +13,7 @@ export function useAuthActions(
   retryUrl: string
 ) {
   const search = useSearch();
+  const { locale } = useI18n();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -26,7 +28,7 @@ export function useAuthActions(
     setPending('form');
     const result = isLogin
       ? await signInEmail(email, password)
-      : await signUpEmail(name, email, password);
+      : await signUpEmail(name, email, password, locale);
     if (!result.ok) {
       setError(result.error);
       setPending(null);

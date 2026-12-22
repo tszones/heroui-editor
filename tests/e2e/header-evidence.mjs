@@ -113,13 +113,13 @@ async function verifyLanguageAndSearch() {
   const page = await context.newPage();
   const errors = trackErrors(page);
   await page.goto(
-    baseUrl + '/docs/theming?header=verify#theme-presets-on-this-site'
+    baseUrl + '/docs/theming?header=verify#tokens-the-editor-uses'
   );
   const language = page.locator('.docs-controls .header-language-trigger');
   await language.click();
   await page.getByRole('menuitemradio', { name: '简体中文' }).click();
   await page.waitForURL(
-    '**/zh-CN/docs/theming?header=verify#theme-presets-on-this-site'
+    '**/zh-CN/docs/theming?header=verify#tokens-the-editor-uses'
   );
   assert(
     await page.evaluate(
@@ -130,9 +130,7 @@ async function verifyLanguageAndSearch() {
   await page.reload();
   await page.locator('.docs-controls .header-language-trigger').click();
   await page.getByRole('menuitemradio', { name: 'English' }).click();
-  await page.waitForURL(
-    '**/docs/theming?header=verify#theme-presets-on-this-site'
-  );
+  await page.waitForURL('**/docs/theming?header=verify#tokens-the-editor-uses');
   await language.focus();
   await page.keyboard.press('Enter');
   await page.keyboard.press('Escape');

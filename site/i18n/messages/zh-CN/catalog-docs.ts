@@ -52,8 +52,7 @@ export const docMeta = {
   },
   theming: {
     title: '主题',
-    description:
-      '使用 HeroUI token、浅色与深色模式，以及站点内置的四套主题预设。',
+    description: '沿用应用里的 HeroUI 颜色、字体和深色模式，或粘贴一套主题。',
   },
   extensions: {
     title: '扩展',

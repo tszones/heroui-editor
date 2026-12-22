@@ -13,7 +13,7 @@ export type SessionIdentity = {
   userId: string | null;
 };
 
-export type SessionQueryScope = 'auth' | 'purchases' | 'admin';
+export type SessionQueryScope = 'auth' | 'account' | 'purchases' | 'admin';
 
 export type SessionQueryTicket = {
   scope: SessionQueryScope;
@@ -28,6 +28,7 @@ type Identity = {
 
 const requestSeq: Record<SessionQueryScope, number> = {
   auth: 0,
+  account: 0,
   purchases: 0,
   admin: 0,
 };
@@ -115,6 +116,7 @@ export function resetSessionModuleForTests() {
   generation = 0;
   identity = { status: 'loading', userId: null };
   requestSeq.auth = 0;
+  requestSeq.account = 0;
   requestSeq.purchases = 0;
   requestSeq.admin = 0;
   setSessionFetchAdapterForTests();

@@ -132,8 +132,8 @@ async function missingEditorMessageFiles(
   const issues: I18nIssue[] = [];
   for (const locale of locales) {
     if (locale === defaultLocale) continue;
-    const name = editorMessageSources[locale];
-    if (!name) {
+    const rel = editorMessageSources[locale];
+    if (!rel) {
       issues.push({
         file: editorIssuePath(layout, EDITOR_INDEX),
         key: locale,
@@ -141,7 +141,6 @@ async function missingEditorMessageFiles(
       });
       continue;
     }
-    const rel = `site/i18n/${name}`;
     if (!(await pathExists(join(layout.packageRoot, rel))))
       issues.push({
         file: editorIssuePath(layout, rel),
@@ -156,9 +155,7 @@ function editorMessageFile(
   layout: EditorPackageLayout,
   locale: Locale
 ): string {
-  const name = editorMessageSources[locale];
-  const rel = name ? `site/i18n/${name}` : EDITOR_INDEX;
-  return editorIssuePath(layout, rel);
+  return editorIssuePath(layout, editorMessageSources[locale] ?? EDITOR_INDEX);
 }
 
 function hintAlias(id: string): string | undefined {

@@ -109,6 +109,42 @@ export const table = {
       },
     },
     {
+      id: 'swipe',
+      title: '手指划过表格只滚动页面，点一下格子才出现按钮',
+      // The other phone has no way to send a swipe.
+      only: (browser) => browser.touch && !browser.apple,
+      async run(t) {
+        await t.open({ markdown: `${markdown}\n\n${'Line\n\n'.repeat(60)}` });
+        const buttons = t.page.getByRole('button', {
+          name: 'Insert row below',
+        });
+        const cell = t.editor.locator('td').first();
+        const box = await cell.boundingBox();
+        const x = box.x + box.width / 2;
+        // Right below a border, so the finger is over another cell before the
+        // browser starts to scroll.
+        const y = box.y + 3;
+        const client = await t.page.context().newCDPSession(t.page);
+        const touch = (type, ...touchPoints) =>
+          client.send('Input.dispatchTouchEvent', { type, touchPoints });
+        await touch('touchStart', { x, y });
+        for (let step = 1; step <= 10; step++)
+          await touch('touchMove', { x, y: y - step * 18 });
+        await touch('touchEnd');
+        await t.settle();
+        const now = await cell.boundingBox();
+        ok(now.y < box.y - 40, `the text moves by ${box.y - now.y}px`);
+        const marked = await t.editor.evaluate(
+          (root) => root.querySelectorAll('td[class*="inset_0"]').length
+        );
+        same(marked, 0, 'selected cells');
+        same(await buttons.count(), 0, 'buttons after a swipe');
+        await cell.scrollIntoViewIfNeeded();
+        await t.tap('c', 1);
+        await buttons.waitFor();
+      },
+    },
+    {
       id: 'arrows',
       title: '用方向键进出表格',
       async run(t) {

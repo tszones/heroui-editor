@@ -21,7 +21,8 @@ import {
 import { $caretIn } from './block-caret.ts';
 import { $changeItemType } from './block-lists.ts';
 import { $pieceOf, $placePieces } from './block-place.ts';
-import { blockSpecs, supportsBlock } from './block-registry.ts';
+import { blockSpecs } from './block-registry.ts';
+import { supportsBlock } from './block-support.ts';
 import { $blocksByKey, type BlockNode } from './block-tree.ts';
 import type { BlockType } from './blocks.ts';
 

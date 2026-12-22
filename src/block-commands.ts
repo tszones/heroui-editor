@@ -19,8 +19,9 @@ import {
   $isConvertible,
 } from './block-convert.ts';
 import { $endsBefore } from './block-range.ts';
-import { blockSpec, blockSpecs, supportsBlock } from './block-registry.ts';
+import { blockSpec, blockSpecs } from './block-registry.ts';
 import { $isBlockSelection, $selectedBlocks } from './block-selection.ts';
+import { supportsBlock } from './block-support.ts';
 import type { BlockType, InlineFormat } from './blocks.ts';
 import { ensureSelection } from './ensure-selection.ts';
 import { $insideSplitLane } from './split-block-keys.ts';

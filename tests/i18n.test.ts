@@ -149,6 +149,8 @@ test('header links Components, Docs, Playground and Pricing in each locale', () 
       'docs',
       'playground',
       'pricing',
+      // Shown only while the paid editor is on sale.
+      'pro',
     ]);
     expect(messages[locale].header).not.toHaveProperty('moreMenu');
   }
@@ -277,7 +279,7 @@ describe('site document shell and editor labels', () => {
     expect(override?.commands?.undo).toBe('撤销');
     expect(override?.blocks?.h2).toBe('标题 2');
     expect(override?.diff?.acceptAll).toBe('全部接受');
-    expect(override?.comments?.confirmDeleteThread).toContain('线程');
+    expect(override?.comments?.confirmDeleteThread).toContain('讨论');
     expect(editorMessagesFor('en')).toBeUndefined();
   });
 

@@ -1,11 +1,5 @@
 import type { ExampleEntry } from './example-entry.ts';
 
-export {
-  type ExampleCategory,
-  type ExampleEntry,
-  exampleCategories,
-} from './example-entry.ts';
-
 export const defaultExampleId = 'basic-editor';
 
 /** Live examples that exist in `site/examples`. Disabled variants stay on their docs pages. */
@@ -34,6 +28,12 @@ export const exampleCatalog: ExampleEntry[] = [
     id: 'character-limit',
     title: 'Character limit',
     description: 'Edit the highlighted overflow to fit a short description.',
+    category: 'Document',
+  },
+  {
+    id: 'allowed-blocks',
+    title: 'Limited blocks',
+    description: 'A comment box that takes lists, quotes and code only.',
     category: 'Document',
   },
   {

@@ -102,6 +102,7 @@ const blockStyles = { table: [gridTable], code: [plainCode] };
 | `heroui-editor` | `Editor` and the public document API |
 | `heroui-editor/runtime` | Lexical context and commands bound to this editor's Lexical instance |
 | `heroui-editor/table` | Table editing helpers |
+| `heroui-editor/locales/zh-CN` | Every label in Simplified Chinese, for `messages` |
 | `heroui-editor/migrate` | Convert documents saved by Quill, in a script or on a server |
 | `heroui-editor/reader` | `DocumentReader`: show saved documents without the editor, also in server components |
 | `heroui-editor/reader/math`, `/code`, `/mermaid` | Equations, code colors and diagrams for the reader |

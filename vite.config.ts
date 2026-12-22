@@ -122,6 +122,13 @@ export default defineConfig({
     fs: {
       allow: [packageRoot(), sharedNodeModulesRoot()],
     },
+    proxy: {
+      // The trial is built from a private repository, so borrow the online one.
+      '^/(?:zh-CN/)?try(?:[/?]|$)': {
+        target: process.env.TRIAL_ORIGIN ?? 'https://heroui-editor.tszones.com',
+        changeOrigin: true,
+      },
+    },
   },
   resolve: {
     alias: [
@@ -132,6 +139,10 @@ export default defineConfig({
       {
         find: /^heroui-editor\/(runtime|table|migrate)$/,
         replacement: join(packageRoot(), 'src/$1.ts'),
+      },
+      {
+        find: 'heroui-editor/locales/zh-CN',
+        replacement: join(packageRoot(), 'src/locales/zh-cn.ts'),
       },
       {
         find: /^heroui-editor\/reader$/,

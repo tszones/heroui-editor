@@ -37,6 +37,23 @@ export const slash = {
       },
     },
     {
+      id: 'dialog',
+      title: '从菜单打开弹窗，直接打字就进输入框',
+      async run(t) {
+        await t.open({ markdown: 'Intro' });
+        await t.caretAtEnd();
+        await t.press('Enter');
+        await t.type('/image');
+        await t.page.getByRole('option', { name: /^Image/ }).waitFor();
+        await t.press('Enter');
+        const field = t.page.getByRole('dialog').getByRole('textbox').first();
+        await field.waitFor();
+        await t.page.waitForTimeout(400);
+        await t.type('/cat.png');
+        same(await field.inputValue(), '/cat.png', 'address');
+      },
+    },
+    {
       id: 'escape',
       title: '按 Esc 关掉，已打的字留着',
       async run(t) {

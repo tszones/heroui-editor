@@ -7,6 +7,7 @@ export {
   RubyNode,
 } from './annotation-nodes.tsx';
 export type { Feedback, Poll, Review, Ruby } from './annotations.ts';
+export { type EditorBlock, editorBlocks } from './block-access.ts';
 export { copyBlocks } from './block-clipboard.ts';
 export {
   applyBlockType,

@@ -48,7 +48,7 @@ unimplemented features explicitly.
 - Undo and redo, read-only mode, seeded documents
 - HeroUI formatting toolbar, slash insert menu, and floating selection toolbar
 - Light, dark, and system modes, eleven HeroUI docs palettes, a persistent Vibrant palette option, and compatibility with saved Glass, Brutalism, and Mouve themes
-- In-browser Design System editor at `/themes` (and `/zh-CN/themes`): a full-screen stage with document, review, and component scenes, every theme as a strip, and one row for accent, base, font, radius, undo, random, and reset. Copy CSS exports the whole theme; a side panel lists every variable and imports Web CSS. Custom themes persist locally, reset, and share through `?custom=` links. A share link is a preview on `/themes` until it is edited or saved, styles that load files from other hosts are dropped, and account pages (`/login`, `/register`, `/purchases`, `/cli`, `/admin`) always use the official theme
+- In-browser Design System editor at `/themes` (and `/zh-CN/themes`): a full-screen stage with document, review, and component scenes, every theme as a strip, and one row for accent, base, font, radius, undo, random, and reset. Copy CSS exports the whole theme; a side panel lists every variable and imports Web CSS. Custom themes persist locally, reset, and share through `?custom=` links. A share link is a preview on `/themes` until it is edited or saved, styles that load files from other hosts are dropped, and account pages (sign-in, password and email pages, `/account`, `/purchases`, `/cli`, `/admin`) always use the official theme
 
 For the full comparison with shadcn-editor's 60 examples, see [PARITY.md](PARITY.md).
 Real-time collaboration, provider-backed AI calls and chat remain outside this build.
@@ -109,7 +109,7 @@ open-source HeroUI default theme. The editor follows any official HeroUI Design 
 CSS export. Paste the export after the official imports or into
 [`site/design-system.css`](site/design-system.css), then activate names on `<html>` with the
 resolved `light`/`dark` class and `data-theme="<name>-light|dark"`. See
-[theming](site/docs/theming.mdx).
+[theming](site/docs/theming.mdx) and, for this site, [its themes](site/THEMES.md).
 
 The writing canvas follows `--background` and `--foreground`. Toolbar, status bar,
 borders, code blocks, tables, and menus keep their own tokens. Choose a card or a
@@ -428,7 +428,7 @@ category; the Browse group keeps Playground, Pricing and AI tools. The docs
 adapt the [official HeroUI v3 docs source](https://github.com/heroui-inc/heroui/tree/v3/apps/docs/src):
 its fluid sidebar/article/contents grid, typography, theme tokens, rounded controls,
 demo frames, and code panels. The site header, docs controls, and mobile drawer expose
-a persistent theme switcher (see `site/docs/theming.mdx`). Text uses Inter and code uses Geist Mono. The sidebar
+a persistent theme switcher (see `site/THEMES.md`). Text uses Inter and code uses Geist Mono. The sidebar
 appears from tablet width; below the desktop contents breakpoint, a sticky page-contents
 bar replaces the right column. Mobile navigation uses an accessible HeroUI drawer.
 Source revision, modifications, and Apache-2.0 attribution are recorded in
@@ -510,6 +510,13 @@ the documentation sidebar, search, sitemap and agent files. Entries with `access
 `/blocks` index stay reachable at their old URLs with a notice that Blocks Pro is no longer sold, are
 `noindex`, and appear nowhere else. `/pricing` lists what the free editor includes. Template bodies and demos
 load in a deferred `block-stage` chunk so the shell and title stay stable.
+
+[`/pro`](site/pages/pro.tsx) is the product page of the paid page editor. It exists only while
+[`offerOnSale`](site/lib/offer.ts) names a product: without a sale the address shows the 404 page, and the
+header, sitemap and `_redirects` leave it out. The dev server always opens it. The editor on that page is the online
+trial from `/try` in a same-origin frame, `?embed=page` for the visitor's own document and `?embed=tour` for the
+guided copy, whose steps the page starts through `window.playStep(name)`. Pictures in `site/public/pro/` stand in until
+the frame is ready, with reduced motion, and when no trial is uploaded. None of the paid source is in this repository.
 Free compositions live in `site/examples/` and include their copyable React source.
 The build embeds the source of registered examples, free templates and explicitly listed
 docs-only variants. Register new public examples before using them. Unlisted TSX files

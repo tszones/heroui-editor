@@ -1,16 +1,17 @@
 export const legal = {
-  updated: 'Last updated: December 21, 2026',
+  updated: 'Last updated: December 22, 2026',
+  products: '{product} and {retired}',
   terms: {
     title: 'Terms of Service',
     pageTitle: 'Terms of Service | HeroUI Editor',
     description:
-      'Terms for Blocks Pro purchases, developer seats, delivery, updates and refunds.',
+      'Terms for {product} purchases, developer seats, delivery, updates and refunds.',
     sections: [
       {
         id: 'scope',
         title: '1. Scope and independence',
         paragraphs: [
-          'These terms apply to paid Blocks Pro source packs and the site accounts and purchases used to access them. The free heroui-editor core remains licensed under MIT; these terms do not restrict your rights under that license.',
+          'These terms apply to paid {product} source packs and the site accounts and purchases used to access them. The free heroui-editor core remains licensed under MIT; these terms do not restrict your rights under that license.',
           'HeroUI Editor is an independent project. It is not affiliated with, endorsed by or sponsored by the HeroUI team. HeroUI and other third-party trademarks belong to their respective owners.',
         ],
       },
@@ -18,8 +19,8 @@ export const legal = {
         id: 'license',
         title: '2. Purchase and license',
         paragraphs: [
-          'A one-time purchase grants a non-exclusive, non-transferable license for one developer seat. Each developer who reads or modifies the Blocks Pro source needs a separate seat. You may use it in unlimited own and client products and deployments, including commercial products.',
-          'Your purchase includes Blocks Pro versions released within 12 months of the purchase date. Versions you receive remain usable perpetually under the license. Versions released after that period are not included. This is not a subscription and nothing renews automatically.',
+          'A one-time purchase grants a non-exclusive, non-transferable license for one developer seat. Each developer who reads or modifies the {product} source needs a separate seat. You may use it in unlimited own and client products and deployments, including commercial products.',
+          'Your purchase includes {product} versions released within 12 months of the purchase date. Versions you receive remain usable perpetually under the license. Versions released after that period are not included. This is not a subscription and nothing renews automatically.',
         ],
       },
       {
@@ -51,7 +52,7 @@ export const legal = {
         title: '6. Refunds',
         paragraphs: [
           'You may request a full refund within 14 days of purchase, without giving a reason. Email support@tszones.com to request it. Refunds are returned through Stripe to the original payment method; arrival time depends on Stripe and your bank.',
-          'After a refund, your license ends. You must stop using the Blocks Pro source and delete your copies. Access to paid downloads through the site and CLI or CI tokens is withdrawn.',
+          'After a refund, your license ends. You must stop using the {product} source and delete your copies. Access to paid downloads through the site and CLI or CI tokens is withdrawn.',
         ],
       },
       {
@@ -90,6 +91,7 @@ export const legal = {
         paragraphs: [
           'We store your email address and account profile. If you choose GitHub sign-in, this includes the name, avatar, provider identifiers and authentication information supplied by GitHub. For email registration, your login credential is stored only as a hash.',
           'Session records include expiry and authentication information, IP address and browser user agent, used for sign-in, security and abuse prevention.',
+          'We email you to confirm your address, reset your password or change your email. Each link works once; we store only its hash, its purpose, the address and its times. To limit how many emails are sent, we also store the time and keyed hashes of the recipient and visitor address.',
         ],
       },
       {
@@ -126,7 +128,7 @@ export const legal = {
         id: 'processors',
         title: '6. Service providers',
         paragraphs: [
-          'Cloudflare provides hosting, D1 database storage, R2 file storage and Email Routing. Stripe processes payments, refunds and disputes. GitHub processes sign-in only if you choose GitHub login. Our internal feedback and ERP system and email services process feedback and support correspondence.',
+          'Cloudflare provides hosting, D1 database storage, R2 file storage, Email Routing and delivery of account emails. Stripe processes payments, refunds and disputes. GitHub processes sign-in only if you choose GitHub login. Our internal feedback and ERP system and email services process feedback and support correspondence.',
           'We use self-hosted Umami at umami.tszones.com for aggregate page-view, referral and similar usage statistics. It is not used for advertising or cross-site tracking. Data is processed only as needed to provide these services or for other lawful purposes.',
         ],
       },
@@ -135,14 +137,14 @@ export const legal = {
         title: '7. Storage and retention',
         paragraphs: [
           'Account data is kept until account deletion. Order, payment and refund records are kept as needed for fulfillment, re-downloads, accounting, tax and disputes. Some records may need to remain after account deletion for legal obligations or disputes.',
-          'Feedback and support emails are kept as needed to handle them; you may request deletion of support emails. Token records are handled according to their active or revoked status and account deletion. Device authorization records have an expiry; expiry prevents their further use.',
+          'Feedback and support emails are kept as needed to handle them; you may request deletion of support emails. Token records are handled according to their active or revoked status and account deletion. Device authorization records have an expiry; expiry prevents their further use. Account email links expire after 30 minutes or one day, and expired records are removed after about 30 days. Records that limit emails are removed after about two days.',
         ],
       },
       {
         id: 'storage',
         title: '8. Cookies and browser storage',
         paragraphs: [
-          'The site uses session cookies necessary for authentication. Language, theme and demo-draft preferences are saved in your browser’s localStorage, not for advertising. We do not use advertising or tracking cookies. Stripe and GitHub handle their own cookies when you use their payment or sign-in pages.',
+          'The site uses session cookies necessary for authentication. Language, theme and demo-draft preferences are saved in your browser’s localStorage, not for advertising. An account link you open, and the page to return to after it, are kept in your browser until they are used. We do not use advertising or tracking cookies. Stripe and GitHub handle their own cookies when you use their payment or sign-in pages.',
         ],
       },
       {

@@ -2,7 +2,7 @@ import { Link } from 'wouter';
 
 import { localizedExamplesInSidebarOrder } from '../../i18n/localized-catalog.ts';
 import { useI18n } from '../../i18n/provider.tsx';
-import { exampleCategories } from '../../lib/example-catalog.ts';
+import { exampleCategories } from '../../lib/example-entry.ts';
 
 export function DocsExamplesNav({
   currentExample,

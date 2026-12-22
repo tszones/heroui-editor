@@ -3,6 +3,7 @@ import {
   $getSelection,
   $isRangeSelection,
   $isTextNode,
+  $onUpdate,
   $setSelection,
   type BaseSelection,
   type LexicalEditor,
@@ -68,7 +69,7 @@ export const slashItems: SlashItem[] = [
     label: 'Image',
     hint: '',
     icon: ImagePlus,
-    run: (_, openImage, selection) => openImage(selection),
+    run: (_, openImage, selection) => $onUpdate(() => openImage(selection)),
   },
   {
     id: 'divider',
@@ -94,6 +95,9 @@ export function filterSlashItems(
 }
 
 /**
+ * An item that opens a dialog waits with `$onUpdate`. The update below puts the
+ * caret into the text, and would take it back from the first field.
+ *
  * Clears the `/query` text, puts a fresh element selection on the block, and
  * runs the item. The old caret offset points into a removed text node, so it
  * must be replaced before `$setBlocksType` reads it.

@@ -1,3 +1,5 @@
+import { access } from './account-access.ts';
+
 export const account = {
   signIn: 'Sign in',
   accountMenuLabel: 'Account menu for {email}',
@@ -52,6 +54,7 @@ export const account = {
       switchAction: 'Sign in',
     },
   },
+  access,
   admin: {
     seoTitle: 'Admin | HeroUI Editor',
     seoDescription: 'Registered users and daily registrations.',

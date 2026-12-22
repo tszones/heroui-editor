@@ -2,6 +2,7 @@ import { useLexicalSubscription } from '@lexical/react/useLexicalSubscription';
 import { $getRoot, $isParagraphNode, type LexicalEditor } from 'lexical';
 
 import { cn } from './cn.ts';
+import { useEditorMessages } from './editor-messages.tsx';
 import { useCompactSurface } from './editor-surface.tsx';
 
 function $isEmptyDocument() {
@@ -24,12 +25,15 @@ function emptyDocument(editor: LexicalEditor) {
 }
 
 export function EditorPlaceholder({
-  text,
+  text: hostText,
   className,
 }: {
-  text: string;
+  /** Omit for the built-in prompt. An empty string shows nothing. */
+  text?: string;
   className?: string;
 }) {
+  const { writing } = useEditorMessages();
+  const text = hostText ?? writing.placeholder;
   const compact = useCompactSurface();
   const isEmpty = useLexicalSubscription(emptyDocument);
   if (!isEmpty || !text) return null;

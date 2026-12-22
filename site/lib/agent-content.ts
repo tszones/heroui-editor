@@ -20,7 +20,7 @@ import {
   appOnlyRoutes,
   browserRoutes,
   exampleDetailRoutes,
-  legalRoutes,
+  htmlOnlyRoutes,
   pageMarkdown,
   pageRoutes,
   retiredRoutes,
@@ -145,7 +145,7 @@ function addIndex(files: Map<string, string>, origin: string) {
   files.set('/llms.txt', links.join('\n') + '\n');
   files.set('/index.md', files.get('/llms.txt') ?? '');
   const appOnlyLocalizedRoutes = locales.flatMap((locale) =>
-    [...appOnlyRoutes, ...legalRoutes].map((route) =>
+    [...appOnlyRoutes, ...htmlOnlyRoutes].map((route) =>
       localizePath(locale, route)
     )
   );

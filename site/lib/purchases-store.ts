@@ -112,7 +112,7 @@ function saveBlob(blob: Blob, orderId: string) {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = `heroui-editor-blocks-pro-${orderId.slice(0, 8)}.zip`;
+  anchor.download = `heroui-editor-pro-${orderId.slice(0, 8)}.zip`;
   document.body.append(anchor);
   anchor.click();
   anchor.remove();

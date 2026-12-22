@@ -22,6 +22,7 @@ import { SiteI18nProvider, useI18n } from './i18n/provider.tsx';
 import { isAccountPath } from './lib/account-routes.ts';
 import { defaultExampleId } from './lib/example-catalog.ts';
 import { pageMarkdown } from './lib/markdown-routes.ts';
+import { proOffer } from './lib/pro-sale.ts';
 import { applyCustomTheme } from './lib/theme-module.ts';
 import { DocsPage } from './pages/docs.tsx';
 import { LandingPage } from './pages/landing.tsx';
@@ -69,6 +70,9 @@ const PricingPage = lazy(() =>
     default: module.PricingPage,
   }))
 );
+const ProPage = lazy(() =>
+  import('./pages/pro.tsx').then((module) => ({ default: module.ProPage }))
+);
 const LoginPage = lazy(() =>
   import('./pages/login.tsx').then((module) => ({
     default: module.LoginPage,
@@ -77,6 +81,26 @@ const LoginPage = lazy(() =>
 const RegisterPage = lazy(() =>
   import('./pages/register.tsx').then((module) => ({
     default: module.RegisterPage,
+  }))
+);
+const ForgotPasswordPage = lazy(() =>
+  import('./pages/forgot-password.tsx').then((module) => ({
+    default: module.ForgotPasswordPage,
+  }))
+);
+const ResetPasswordPage = lazy(() =>
+  import('./pages/reset-password.tsx').then((module) => ({
+    default: module.ResetPasswordPage,
+  }))
+);
+const ConfirmEmailPage = lazy(() =>
+  import('./pages/confirm-email.tsx').then((module) => ({
+    default: module.ConfirmEmailPage,
+  }))
+);
+const AccountPage = lazy(() =>
+  import('./pages/account.tsx').then((module) => ({
+    default: module.AccountPage,
   }))
 );
 const PurchasesPage = lazy(() =>
@@ -115,6 +139,17 @@ export function RouteLoading() {
   );
 }
 
+/** One full screen from the start keeps the footer still. */
+function ThemesRoute() {
+  return (
+    <div className="min-h-[calc(100svh-4rem)]">
+      <Suspense fallback={<RouteLoading />}>
+        <ThemesPage />
+      </Suspense>
+    </div>
+  );
+}
+
 function AppShell() {
   const [location] = useLocation();
   const markdown = pageMarkdown(location);
@@ -144,12 +179,25 @@ function AppShell() {
             <Route path="/blocks/:slug?">
               {(params) => <BlocksPage slug={params.slug} />}
             </Route>
-            <Route path="/pricing" component={PricingPage} />
+            <Route path="/pricing">
+              <PricingPage />
+            </Route>
+            {proOffer && (
+              <Route path="/pro">
+                <ProPage offer={proOffer} />
+              </Route>
+            )}
             <Route path="/feedback" component={FeedbackPage} />
-            <Route path="/terms" component={TermsPage} />
+            <Route path="/terms">
+              <TermsPage />
+            </Route>
             <Route path="/privacy" component={PrivacyPage} />
             <Route path="/login" component={LoginPage} />
             <Route path="/register" component={RegisterPage} />
+            <Route path="/forgot-password" component={ForgotPasswordPage} />
+            <Route path="/reset-password" component={ResetPasswordPage} />
+            <Route path="/confirm-email" component={ConfirmEmailPage} />
+            <Route path="/account" component={AccountPage} />
             <Route path="/purchases" component={PurchasesPage} />
             <Route path="/cli" component={CliPage} />
             <Route path="/admin" component={AdminPage} />
@@ -168,12 +216,7 @@ function AppShell() {
             <Route path="/components" component={ComponentsPage} />
             <Route path="/playground" component={PlaygroundPage} />
             <Route path="/themes">
-              {/* One full screen from the start keeps the footer still. */}
-              <div className="min-h-[calc(100svh-4rem)]">
-                <Suspense fallback={<RouteLoading />}>
-                  <ThemesPage />
-                </Suspense>
-              </div>
+              <ThemesRoute />
             </Route>
             <Route component={NotFoundPage} />
           </Switch>

@@ -49,7 +49,7 @@ async function expectPublicExportMissingPaths(): Promise<void> {
         message: 'missing locale message directory',
       },
       {
-        file: 'site/i18n/editor-messages-zh.ts',
+        file: 'src/locales/zh-cn.ts',
         key: 'zh-CN',
         message: 'missing EditorMessages file',
       },

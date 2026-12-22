@@ -5,6 +5,7 @@ import {
   type MultilineElementTransformer,
   TEXT_FORMAT_TRANSFORMERS,
   TEXT_MATCH_TRANSFORMERS,
+  type Transformer,
 } from '@lexical/markdown';
 import {
   $createTableNodeWithDimensions,
@@ -19,6 +20,7 @@ import { $parseSerializedNode } from 'lexical';
 import { $isCodeGroupNode, CodeGroupNode } from './code-group-node.ts';
 import { ImageNode } from './image-node.tsx';
 import { imageSource } from './image-source.ts';
+import { displayMath, inlineMath } from './markdown-equation.ts';
 import { markdownTransformers } from './markdown-transformers.ts';
 import {
   $isSplitBlockNode,
@@ -28,7 +30,17 @@ import {
 } from './split-block.ts';
 import { maxColumns, maxRows } from './table-insert.ts';
 
-const inline = [...TEXT_FORMAT_TRANSFORMERS, ...TEXT_MATCH_TRANSFORMERS];
+/**
+ * A cell keeps its pictures and formulas. Lists and headings stay as written,
+ * because other Markdown puts plain `-` and `1.` in cells.
+ */
+const cellTransformers = (): Transformer[] => [
+  imageTransformer,
+  displayMath,
+  inlineMath,
+  ...TEXT_FORMAT_TRANSFORMERS,
+  ...TEXT_MATCH_TRANSFORMERS,
+];
 
 /** Parse a pipe-delimited line without splitting escaped pipes inside cells. */
 function cells(line: string) {
@@ -94,7 +106,7 @@ export const tableTransformer: MultilineElementTransformer = {
             if (value)
               $convertFromMarkdownString(
                 value.replaceAll('<br>', '\n'),
-                inline,
+                cellTransformers(),
                 cell
               );
           });

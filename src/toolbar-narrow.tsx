@@ -14,11 +14,11 @@ import { HistoryButtons } from './toolbar-controls.tsx';
 import {
   FormatButtons,
   HistoryControls,
-  ListButtons,
   ToolbarDivider,
   ToolbarImageButton,
   ToolbarSearchButton,
 } from './toolbar-groups.tsx';
+import { ListButtons } from './toolbar-list-buttons.tsx';
 import type { ToolbarRailProps } from './toolbar-rail.tsx';
 import { useToolbarWheel } from './toolbar-scroll.tsx';
 

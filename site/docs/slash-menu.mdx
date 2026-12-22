@@ -10,25 +10,30 @@ Keyboard, ARIA and scrolling behavior do not change.
 
 ## Available blocks
 
-| Menu item | Result |
-| --- | --- |
-| Text | Paragraph |
-| Heading 1, Heading 2, Heading 3, Heading 4 | Heading at the selected level |
-| Bulleted list | Unordered list |
-| Numbered list | Ordered list |
-| Checklist | Check list item with a checkbox |
-| Quote | Quote block |
-| Code block | Fenced code block |
-| Table | Three rows and three columns with a header row |
-| Image | Open the image dialog |
-| Divider | Horizontal rule |
-| Pull quote | Display quote |
-| Two columns, Three columns, Card, Collapsible section | Editable regions with shared history |
-| Date and time, Emoji | Plain text at the saved caret |
-| Equation, Ruby annotation | A LaTeX expression or a reading above text |
-| Poll, Review | Document choices or a star rating with a review |
-| Embed | A YouTube, Figma or X link when `embeds` is on |
-| Dictation | Review a transcript when `dictation` is on |
+| Menu item | ID | Result |
+| --- | --- | --- |
+| Text | `paragraph` | Paragraph |
+| Heading 1, Heading 2, Heading 3, Heading 4 | `h1`, `h2`, `h3`, `h4` | Heading at the selected level |
+| Bulleted list | `bullet` | Unordered list |
+| Numbered list | `number` | Ordered list |
+| Checklist | `check` | Check list item with a checkbox |
+| Quote | `quote` | Quote block |
+| Code block | `code` | Fenced code block |
+| Callout | `callout` | Note with an icon and other blocks inside |
+| Table | `table` | Three rows and three columns with a header row |
+| Image | `image` | Open the image dialog |
+| Divider | `divider` | Horizontal rule |
+| Pull quote | `pullQuote` | Display quote |
+| Two columns, Three columns, Card, Collapsible section | `split`, `columns`, `card`, `collapsible` | Editable regions with shared history |
+| Date and time, Emoji | `date`, `emoji` | Plain text at the saved caret |
+| Equation, Ruby annotation | `equation`, `ruby` | A LaTeX expression or a reading above text |
+| Poll, Review | `poll`, `review` | Document choices or a star rating with a review |
+| Embed | `embed` | A YouTube, Figma or X link when `embeds` is on |
+| Dictation | `dictation` | Review a transcript when `dictation` is on |
+
+Dropping a block beside another makes columns with the ID `sideBySide`.
+
+To offer fewer blocks, pass their IDs to [`blocks`](/docs/editor#allowed-blocks).
 
 Choosing an item removes the `/query` text. Filtering matches the name, hint or ID. For instance, type `/date`, `/columns` or `/ruby`.
 Start a new paragraph outside a table to use `/table` or `/image`. See the

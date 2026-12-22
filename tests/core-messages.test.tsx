@@ -18,6 +18,7 @@ import { FindPanel } from '../src/find-replace.tsx';
 import { ImageFields, ImageForm } from '../src/image-dialog.tsx';
 import { ImageUnavailable } from '../src/image-node.tsx';
 import { LinkInput } from '../src/link-input.tsx';
+import { zhCN } from '../src/locales/zh-cn.ts';
 
 function leafKeys(value: unknown, prefix = ''): string[] {
   if (typeof value === 'string') return [prefix];
@@ -280,4 +281,18 @@ test('accessible table wrapper uses the message label', () => {
   expect(attributes.role).toBe('region');
   expect(attributes.tabindex).toBe('0');
   expect(attributes['data-scroll-shadow-mode']).toBe('auto');
+});
+
+test('the package ships Simplified Chinese, including the empty prompt', () => {
+  const html = renderToStaticMarkup(<Editor locale="zh-CN" messages={zhCN} />);
+  expect(html).toContain('写点什么，输入“/”可插入块。');
+  expect(html).toContain('aria-label="文档"');
+  expect(html).toContain('aria-label="加粗"');
+  expect(html).not.toMatch(/aria-label="[A-Z][a-z]/);
+  const own = renderToStaticMarkup(
+    <Editor messages={zhCN} placeholder="" ariaLabel="评论" />
+  );
+  expect(own).not.toContain('写点什么');
+  expect(own).toContain('aria-label="评论"');
+  expect(renderToStaticMarkup(<Editor />)).toContain('Write something. Type');
 });

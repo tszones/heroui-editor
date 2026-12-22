@@ -9,6 +9,7 @@ import { SiteI18nProvider } from '../site/i18n/provider.tsx';
 import { agentFiles } from '../site/lib/agent-content.ts';
 import { assertMessageParity } from '../site/lib/i18n-check.ts';
 import { pageMarkdown } from '../site/lib/markdown-routes.ts';
+import { pageOffer } from '../site/lib/offer.ts';
 import { PrivacyPage, TermsPage } from '../site/pages/legal.tsx';
 
 const policyPoints = {
@@ -87,7 +88,7 @@ for (const locale of locales) {
       );
       expect(html).toContain(copy.title);
       expect(html).toContain(legalMessages[locale].updated);
-      expect(html).toContain('<time dateTime="2026-12-21">');
+      expect(html).toContain('<time dateTime="2026-12-22">');
       expect(html).toContain('href="mailto:support@tszones.com"');
       expect(html).toContain(`href="${localizePath(locale, '/terms')}"`);
       expect(html).toContain(`href="${localizePath(locale, '/privacy')}"`);
@@ -101,7 +102,9 @@ for (const locale of locales) {
       for (const paragraph of copy.sections.flatMap(
         (section) => section.paragraphs
       ))
-        expect(plain).toContain(paragraph);
+        expect(plain).toContain(
+          paragraph.replaceAll('{product}', 'Blocks Pro')
+        );
       expect(plain).not.toMatch(
         /\$59|first 20|首批 20|2027-03-31|within 24 hours|24 小时/
       );
@@ -116,6 +119,23 @@ for (const locale of locales) {
     });
   }
 }
+
+test('the terms name the product on sale beside the retired one', () => {
+  for (const [locale, names] of [
+    ['en', 'HeroUI Editor Pro and Blocks Pro'],
+    ['zh-CN', 'HeroUI Editor Pro 和 Blocks Pro'],
+  ] as const) {
+    const html = renderToStaticMarkup(
+      <SiteI18nProvider locale={locale} path="/terms">
+        <Router base={localeBase(locale)} ssrPath="/terms">
+          <TermsPage onSale={pageOffer} />
+        </Router>
+      </SiteI18nProvider>
+    );
+    expect(html).toContain(names);
+    expect(html).not.toContain('{product}');
+  }
+});
 
 test('legal messages have complete translations', () => {
   expect(assertMessageParity).not.toThrow();

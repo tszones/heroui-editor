@@ -3,8 +3,10 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from 'wouter';
 import { CommandLine } from '../components/command-line.tsx';
 import { InlineText } from '../components/inline-text.tsx';
+import { ProOffer } from '../components/pro-offer.tsx';
 import { formatMessage, useMessages } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
+import { type Offer, offerOnSale } from '../lib/offer.ts';
 
 const supportEmail = 'support@tszones.com';
 
@@ -42,16 +44,33 @@ function Included() {
   );
 }
 
-export function PricingPage() {
+export function PricingPage({ offer = offerOnSale }: { offer?: Offer | null }) {
   const { pricing } = useMessages();
   return (
     <div className="pricing-page site-container py-12 sm:py-20">
-      <Seo title={pricing.pageTitle} description={pricing.metaDescription} />
-      <div className="grid gap-x-16 gap-y-14 lg:grid-cols-2">
+      <Seo
+        title={pricing.pageTitle}
+        description={
+          offer ? pricing.pro.metaDescription : pricing.metaDescription
+        }
+      />
+      {offer ? <ProOffer offer={offer} /> : null}
+      <div
+        className={
+          (offer ? 'mt-24 border-t border-separator pt-16 ' : '') +
+          'grid gap-x-16 gap-y-14 lg:grid-cols-2'
+        }
+      >
         <div>
-          <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-            {pricing.title}
-          </h1>
+          {offer ? (
+            <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+              {pricing.pro.freeTitle}
+            </h2>
+          ) : (
+            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
+              {pricing.title}
+            </h1>
+          )}
           <p className="mt-5 max-w-md text-lg leading-8 text-muted">
             {pricing.body}
           </p>
@@ -61,7 +80,7 @@ export function PricingPage() {
           />
           <Link
             href="/docs/quick-start"
-            className={buttonVariants({ size: 'lg' }) + ' mt-4'}
+            className={`${buttonVariants({ size: 'lg', variant: offer ? 'secondary' : 'primary' })} mt-4`}
           >
             {pricing.cta}
           </Link>

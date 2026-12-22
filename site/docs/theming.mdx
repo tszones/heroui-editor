@@ -1,165 +1,75 @@
-## The editor has no palette
+## Use your HeroUI theme \{#the-editor-has-no-palette}
 
-Every color, radius, shadow, font, and type detail in the document body and its controls
-resolves to a HeroUI variable. There is no `editor.css` with hardcoded greys, so any
-official HeroUI Design System Web CSS export or Pro theme can own the editor and the site:
+The editor has no colors of its own. It reads the HeroUI variables of your app, so a theme
+that works for your buttons works for the editor too. Put the theme after the imports:
 
 ```css
-/* src/styles.css */
 @import "tailwindcss";
 @import "@heroui/styles";
-/* Optional: only when using HeroUI Pro components or themes */
-/* @import "@heroui-pro/react/css"; */
-/* Official Design System / Pro theme export CSS goes here (optional) */
-```
+@import "heroui-editor/styles.css";
 
-Changing `--accent` recolors links, selections, and accent-driven controls. Links use
-`--accent-text`, a shade the editor derives so that a pale accent still reads as text. `--radius`,
-`--field-radius`, `--spacing`, `--font-sans`, `--font-heading`, `--font-mono`, `--text-*`,
-shadows, and surface tokens flow through the site and editor without per-component patches.
-
-The writing canvas follows `--background` and `--foreground` by default, so switching a
-palette or overriding `--background` changes the document. `canvas="surface"` keeps the
-card fill, and `canvas="transparent"` leaves that area unpainted. The toolbar, status
-bar, code blocks, tables, and menus keep their own tokens.
-
-Open `/themes` (or `/zh-CN/themes`), also linked from the theme menu’s **Edit theme**. The page is one stage in the current theme with three scenes of real editor content: a document, a review, and components. Every theme is a strip under the stage, and one row below it holds accent, base, font, radius, undo, random, and reset. **Copy CSS** copies the whole theme: all 44 variables for light and dark, plus your custom CSS. The code button opens a side panel with that CSS, every variable, and CSS import. Custom overrides are kept in `localStorage` (`heroui-editor-custom-theme`), reset back to the official theme, and travel with the preset and mode in a `?custom=` share link. Opening a share link previews the theme on `/themes`; your own saved theme is replaced only when you change or save it. Styles in a shared theme that load files from other sites are left out. Choosing an official preset clears custom overrides so the preset stylesheet applies cleanly.
-
-## Integrate an official Design System export
-
-The open source editor core only requires Tailwind and `@heroui/styles`. When your app uses
-HeroUI Pro components or Pro themes, add `@heroui-pro/react/css` in the official order and
-place the exported CSS after the official imports. On this site the export slot is
-[`site/design-system.css`](../../site/design-system.css), imported last so its variables
-and `@layer components` overrides win over the site’s own component styles. Leave the file
-empty to keep the official HeroUI default theme.
-
-Both official export shapes work:
-
-- **Default export** — selectors such as `:root`, `.light`, `.default`,
-  `[data-theme="light"]`, `[data-theme="default"]`, `.dark`, `[data-theme="dark"]`, plus
-  optional `--font-heading`, `--text-*` scales, `@font-face`, and `@layer components`
-  overrides. Use the default `light` / `dark` activation.
-- **Pro export** — selectors such as `html.glass-light`,
-  `html[data-theme="glass-light"]`, `html.glass-dark`, and
-  `html[data-theme="glass-dark"]`, with variables for `--radius`, `--field-radius`,
-  `--spacing`, colors, status tokens, shadows, `--background-gradient`, `--glass-blur`,
-  and component BEM overrides.
-
-```css
-/* site/design-system.css — paste the Web CSS export or import an official Pro theme */
-@import "@heroui-pro/react/themes/glass";
-
-html.glass-light,
-html[data-theme="glass-light"] {
-  --radius: 1rem;
-  --field-radius: 2rem;
-  --spacing: 0.234375rem;
+:root {
+  --accent: oklch(0.55 0.17 155);
+  --radius: 0.75rem;
 }
 ```
 
-### Activation contract
+`--accent` recolors links, selections and active controls. Fonts, spacing, radius, shadows and
+text sizes follow their own variables, listed [below](#tokens-the-editor-uses).
 
-The active theme lives on the root `<html>` element so every portal — `Popover`,
-`Dropdown`, `Modal`, `Toast`, and the editor’s floating toolbar and slash menu — inherits
-the same variables:
+[Theme editor](/themes) shows real documents in every theme. Change the accent, base color,
+font or radius there, then use **Copy CSS** and paste the result after the imports.
 
-- Light: `<html data-theme="<name>-light">`
-- Dark: `<html class="dark" data-theme="<name>-dark">` — both the `dark` class and the
-  data attribute are required.
-- Default HeroUI theme: `<html class="light" data-theme="light">` or
-  `<html class="dark" data-theme="dark">`.
+## Match the page background
 
-The site does not limit activation to its bundled presets. Activate any exported theme
-name in one of three ways:
-
-1. Set `DEFAULT_DESIGN_SYSTEM` in [`site/lib/design-system-config.ts`](../../site/lib/design-system-config.ts).
-2. Preview with a query parameter: `/?design-system=glass` or
-   `/?design-system=acme-design-system&scheme=dark`. `?theme=glass` also selects a theme
-   name when it is not `light` or `dark`.
-3. Call `updateTheme({ preset: 'acme-design-system' })` from `site/lib/theme-store.ts`,
-   or use the pure activation helpers in `site/lib/theme.ts`.
-
-The inline bootstrap script in `site/index.html` and `site/public/404.html` applies the
-stored preset/theme, legacy values such as `glass-light` or plain `light` / `dark`, and
-the current query before first paint. If an official `@font-face` or font variable is
-part of the export, load the font with the export; the site only ships Inter and Geist
-Mono as layered fallbacks in `site/defaults.css`, which exports override.
-
-## Theme presets on this site
-
-The design theme menu keeps the eleven HeroUI docs palettes: Default, Sky, Lavender, Mint,
-Netflix, Uber, Spotify, Coinbase, Airbnb, Discord, and Rabbit. Each supports light and
-dark appearance. Their captured tokens are scoped with low-specificity
-`:where(html[data-theme="<name>-light"])` selectors so an exported stylesheet still wins.
-
-Previously saved legacy selections now use the real official Pro themes instead of the
-site’s former approximations:
-
-| Preset      | Source                                                           |
-| ----------- | ---------------------------------------------------------------- |
-| `default`   | The HeroUI v3 default tokens                                     |
-| `glass`     | Official `@heroui-pro/react/themes/glass`, loaded on demand      |
-| `brutalism` | Official `@heroui-pro/react/themes/brutalism`, loaded on demand  |
-| `mouve`     | Official `@heroui-pro/react/themes/mouve`, loaded on demand      |
-
-The site loads those Pro stylesheets on demand in `site/lib/pro-themes.ts` instead of
-importing all three globally, because unscoped theme rules (for example Brutalism’s
-global heading transform) would leak into the default theme. The published editor core
-keeps no Pro runtime dependency, and `@heroui-pro/react` is optional rather than part of
-the default install. Install it separately with a HeroUI Pro license to enable Pro
-components and themes; when it is absent, the build resolves the optional Pro imports to
-empty placeholders and the site keeps the open-source HeroUI default theme.
-
-Choose a palette from the desktop header or mobile navigation drawer. The separate
-appearance button cycles **System → Dark → Light**. Vibrant palette applies the official
-soft semantic foreground rules for accent, success, warning, and danger colors. Preset,
-mode, and switch state persist in `localStorage` under `heroui-editor-theme`.
-
-`System` follows `prefers-color-scheme` and updates live when the operating system
-changes. The document canvas follows `--background` and `--foreground`. Menus, slash
-menu panels, floating toolbars, tables, images, code blocks, and portaled dialogs keep
-their own official tokens, including glass blur and background gradient surfaces.
-
-## How HeroUI resolves the theme
-
-HeroUI reads the resolved color-mode class and a data attribute. The site always sets the
-resolved `light` or `dark` class and uses the official `<name>-light` / `<name>-dark`
-attribute for named themes:
+The writing area uses `--background` and `--foreground`. Give the page the same two colors,
+or a dark editor ends up on a white page:
 
 ```html
-<!-- Default theme, dark appearance -->
-<html class="dark" data-theme="dark">
-
-<!-- Glass Pro theme, light appearance -->
-<html class="light glass-light" data-theme="glass-light">
-
-<!-- Any exported Pro theme, dark appearance -->
-<html class="dark acme-design-system-dark" data-theme="acme-design-system-dark">
+<body class="bg-background text-foreground">
 ```
 
-The `data-theme-preset`, `data-theme-mode`, and `data-theme-resolved` attributes mirror
-the same state for the switcher and tests; they do not replace the official activation
-contract. Because the resolved `light` or `dark` class is always present, HeroUI
-components, Shiki code tokens, and Mermaid diagrams follow the active theme without a
-second stylesheet.
+To put the editor on a card, set `canvas="surface"`. `canvas="transparent"` shows whatever is
+behind it.
 
-## Dark mode in an app
+## Dark mode \{#dark-mode-in-an-app}
+
+Set the class and the attribute together on `<html>`. Menus and dialogs open at the end of
+`body`, so a class further down does not reach them.
+
+```html
+<html class="dark" data-theme="dark">
+```
+
+Remove other dark-mode rules for the page background, such as the
+`prefers-color-scheme` block in the Next.js starter, or the two will disagree.
 
 <Preview example="custom-theme" />
 
-The same convention works in any app that renders the editor. Switch both the class and
-the attribute on the container or on `html`:
+## Use a Design System export \{#integrate-an-official-design-system-export}
+
+Paste a HeroUI Design System CSS export after the imports. Exports with `:root`, `.light` and
+`.dark` work as they are. A named theme also needs its name on `<html>`:
 
 ```html
-<div class="dark" data-theme="dark">
-  <!-- Editor inherits HeroUI dark tokens -->
-</div>
+<!-- Light -->
+<html class="light" data-theme="acme-light">
+
+<!-- Dark: the class and the attribute are both required -->
+<html class="dark" data-theme="acme-dark">
 ```
 
-Switch themes in the example above to see the editor inherit HeroUI colors without
-changing its content. The site’s theme switcher applies the same state across the page,
-including overlays portaled to `document.body`.
+HeroUI Pro themes need `@heroui-pro/react` and its license. The editor does not require it:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "@heroui-pro/react/css";
+@import "@heroui-pro/react/themes/glass";
+@import "heroui-editor/styles.css";
+```
+
+If the export names a font, load that font in your app.
 
 ## Tokens the editor uses
 
@@ -198,17 +108,14 @@ to that element so the color is worked out again there:
 </section>
 ```
 
-## Defining your own preset
+## Name your own theme \{#defining-your-own-preset}
 
-The recommended way to ship a custom theme is an official Design System export in the
-slot or an app stylesheet after the HeroUI imports. For a small preset, scope semantic
-variable overrides to the official `data-theme` contract and keep the resolved
-`light`/`dark` class so HeroUI base and derived tokens stay available:
+To switch between several themes, scope each one to a name:
 
 ```css
-/* src/styles.css */
 @import "tailwindcss";
 @import "@heroui/styles";
+@import "heroui-editor/styles.css";
 
 :where(html[data-theme="citrus-light"]) {
   --accent: oklch(0.53 0.17 62);
@@ -228,11 +135,8 @@ variable overrides to the official `data-theme` contract and keep the resolved
 }
 ```
 
-Activate it with `class="light citrus-light"` and `data-theme="citrus-light"` for light,
-or `class="dark citrus-dark"` and `data-theme="citrus-dark"` for dark. The site accepts
-the name through configuration, query, storage, or the runtime API; the switcher persists
-the preset and appearance as JSON under `heroui-editor-theme` and accepts legacy
-`light` / `dark` strings and legacy `<name>-light|dark` values.
+Turn it on with `<html class="light" data-theme="citrus-light">` or
+`<html class="dark" data-theme="citrus-dark">`. HeroUI fills in every variable you leave out.
 
 ## The theme map
 
@@ -271,28 +175,3 @@ export const brandEditor = defineExtension({
 
 Pass `brandEditor` to your own `LexicalExtensionComposer`. See
 [extensions](/docs/extensions) for the composition boundary.
-
-## Verify the integration
-
-After adding an export, run the package checks:
-
-```bash
-bun run typecheck
-bun run test
-bun run build
-bun run verify:design-system
-```
-
-The unit tests check the official import order, selector contracts, and activation with
-arbitrary names. The verification script loads the built site in Chrome with the default
-export fixture as well as the official Glass, Brutalism, and Mouve themes, and asserts
-computed colors, radius, field-radius, spacing, fonts, shadows, glass blur, editor
-controls, mobile routes, and the static 404 page. Screenshots and the report are written
-to `artifacts/design-system-compat/`.
-
-## What not to do
-
-Do not wrap the editor in a second design system or hard-code colors, radii, shadows, or
-font stacks in component CSS. If a control is missing or wrong, the fix belongs in the
-editor’s own components or in the export slot — otherwise the seam this project exists to
-remove comes straight back.

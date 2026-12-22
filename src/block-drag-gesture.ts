@@ -4,6 +4,7 @@ import { type Box, contentOffset } from './block-boxes.ts';
 import { readDraggedBlocks } from './block-drop.ts';
 import { $measureBlocks, type MeasuredBlock } from './block-snapshot.ts';
 import { type DropPlace, type DropSpot, findDropSpot } from './block-spot.ts';
+import { supportsBlock } from './block-support.ts';
 import { $heldBlocks } from './block-tree.ts';
 import { isPhoneLayout } from './platform.ts';
 
@@ -116,6 +117,7 @@ function createFinder(
           sides:
             Math.abs(across) >= SIDEWAYS &&
             !dragged.hasColumns &&
+            supportsBlock(editor, 'sideBySide') &&
             !isPhoneLayout(),
         },
         dragged

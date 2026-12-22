@@ -21,6 +21,11 @@ import {
 } from './editor-config.ts';
 import { EditorContent } from './editor-content.tsx';
 import { EditorDirection } from './editor-direction.tsx';
+import {
+  canvasToneClass,
+  frameClass,
+  toolbarVariantOf,
+} from './editor-frame-look.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { EditorPanelLayout } from './editor-panel.tsx';
 import { EditorStatusBar } from './editor-status-bar.tsx';
@@ -117,37 +122,6 @@ function DocumentSurface(props: EditorFrameProps) {
         </>
       )}
     </EditorContent>
-  );
-}
-
-function toolbarVariantOf(
-  toolbar: EditorFrameProps['toolbar'],
-  shown: boolean
-) {
-  if (!shown) return 'hidden';
-  if (toolbar === 'compact') return 'compact';
-  if (toolbar === true) return 'full';
-  return 'custom';
-}
-
-const canvasToneClass = {
-  background: 'bg-background text-foreground',
-  surface: 'bg-surface text-surface-foreground',
-  transparent: 'bg-transparent text-foreground',
-} as const satisfies Record<EditorCanvas, string>;
-
-function frameClass(
-  compact: boolean,
-  codeBlockWrap: boolean,
-  className: string | undefined
-) {
-  return cn(
-    'flex min-w-0 flex-col overflow-hidden border border-separator',
-    compact ? 'rounded-lg shadow-none' : 'rounded-xl shadow-surface',
-    !codeBlockWrap &&
-      // A block with a wrap switch of its own is left alone.
-      '[&_.heroui-code-block:not([data-block-options*=wrap])]:whitespace-pre! [&_.heroui-code-block:not([data-block-options*=wrap])]:[overflow-wrap:normal]!',
-    className
   );
 }
 

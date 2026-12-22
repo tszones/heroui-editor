@@ -23,6 +23,10 @@ export const exampleMeta = {
     title: '字符上限',
     description: '编辑高亮超出的部分，让内容符合简短描述的长度。',
   },
+  'allowed-blocks': {
+    title: '限制可用块',
+    description: '只能用列表、引用和代码块的简短输入框。',
+  },
   regions: {
     title: '卡片、分栏与折叠区',
     description: '用 Tab 在不同区域间切换，或点开折叠箭头查看答案。',

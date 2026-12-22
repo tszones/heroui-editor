@@ -60,7 +60,9 @@ export function OrderCard({
   return (
     <li className="rounded-xl border border-separator bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-        <h2 className="min-w-0 text-lg font-semibold">{copy.productName}</h2>
+        <h2 className="min-w-0 text-lg font-semibold">
+          {order.name ?? copy.productName}
+        </h2>
         <p className="text-sm font-medium text-foreground">{statusLabel}</p>
       </div>
       <dl className="mt-5 grid grid-cols-2 gap-4">

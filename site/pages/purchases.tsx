@@ -1,6 +1,7 @@
 import { Button, Tabs } from '@heroui/react';
 import { useCallback, useSyncExternalStore } from 'react';
 import { Redirect } from 'wouter';
+import { ConfirmEmailNotice } from '../components/confirm-email.tsx';
 import { LoadingIcon } from '../components/loading-icon.tsx';
 import { ProAccessSection } from '../components/pro-access.tsx';
 import { OrderCard } from '../components/purchase-order-card.tsx';
@@ -117,6 +118,7 @@ export function PurchasesPage() {
           {formatMessage(copy.ordersFor, { email: auth.user.email })}
         </p>
       </header>
+      <ConfirmEmailNotice next="/purchases" />
       <Tabs
         defaultSelectedKey="orders"
         className="min-w-0 w-full"

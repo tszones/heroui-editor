@@ -13,6 +13,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { registerAccessibleLists } from './accessible-lists.ts';
 import { FeedbackNode, RubyNode } from './annotation-nodes.tsx';
 import { registerAutoLink } from './auto-link.ts';
+import { blockLimitsExtension } from './block-limits.ts';
 import { BlockStylesContext, noStyles } from './block-style-context.tsx';
 import { blockStyleExtension } from './block-style-extension.ts';
 import { calloutExtension } from './callout-keys.ts';
@@ -34,6 +35,7 @@ import { EquationNode } from './equation-node.tsx';
 import { registerFindShortcut } from './find-command.ts';
 import { registerFormatShortcuts } from './format-shortcuts.ts';
 import { registerHorizontalRule } from './horizontal-rule.ts';
+import { useHostExtension } from './host-extension.ts';
 import { ImageUploadContext } from './image-dialog.tsx';
 import {
   BuiltInImageContext,
@@ -42,6 +44,7 @@ import {
 } from './image-insert.tsx';
 import { ImageNode, registerImageSelection } from './image-node.tsx';
 import { InsertOptions } from './insert-options.ts';
+import { typingRules } from './markdown-limits.ts';
 import { registerMarkdownPaste } from './markdown-paste.ts';
 import { markdownTransformers } from './markdown-transformers.ts';
 import { PullQuoteNode } from './pull-quote-node.ts';
@@ -66,6 +69,7 @@ export const baseEditorExtension = defineExtension({
   name: '@heroui-editor/base',
   namespace: 'heroui-editor/base',
   dependencies: [
+    blockLimitsExtension,
     RichTextExtension,
     HistoryExtension,
     ListExtension,
@@ -82,7 +86,7 @@ export const baseEditorExtension = defineExtension({
       (rule) => !('dependencies' in rule) || editor.hasNodes(rule.dependencies)
     );
     return mergeRegister(
-      registerMarkdownShortcuts(editor, rules),
+      registerMarkdownShortcuts(editor, typingRules(editor, rules)),
       registerAutoLink(editor),
       registerFormatShortcuts(editor),
       registerFindShortcut(editor),
@@ -120,6 +124,7 @@ export function Editor({
   messages,
   uploadImage,
   extendedNodes = true,
+  blocks,
   locale,
   dictation = false,
   embeds = false,
@@ -137,16 +142,11 @@ export function Editor({
     }),
     [extendedNodes, embeds, emoji, equations, dictation]
   );
-  const extension = useMemo(() => {
-    const base = extendedNodes ? herouiEditorExtension : baseEditorExtension;
-    if (!nodes || nodes.length === 0) return base;
-    return defineExtension({
-      name: '@heroui-editor/host',
-      dependencies: [base],
-      nodes: [...nodes],
-    });
-  }, [extendedNodes, nodes]);
-  const builtInImage = !hostSuppliesNode(nodes, 'image');
+  const base = extendedNodes ? herouiEditorExtension : baseEditorExtension;
+  const extension = useHostExtension(base, nodes, blocks);
+
+  const builtInImage =
+    !hostSuppliesNode(nodes, 'image') && (blocks?.includes('image') ?? true);
 
   const inner = (
     <BlockStylesContext value={props.blockStyles ?? noStyles}>
@@ -194,7 +194,7 @@ function EditorShell({
   tableHoverActions = true,
   codeBlockWrap = true,
   readOnly = false,
-  placeholder = 'Write something. Type "/" to insert a block.',
+  placeholder,
   ariaLabel,
   seed,
   initialState,
@@ -223,7 +223,7 @@ function EditorShell({
   return (
     <EditorFrame
       {...frame}
-      ariaLabel={ariaLabel ?? contextLabel ?? 'Document'}
+      ariaLabel={ariaLabel ?? contextLabel ?? messages.writing.document}
       blockHandle={blockHandle}
       tableHoverActions={tableHoverActions}
       codeBlockWrap={codeBlockWrap}

@@ -2,6 +2,7 @@ import { $isLinkNode, type LinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link';
 import {
   $getRoot,
   $getSelection,
+  $isNodeSelection,
   $isRangeSelection,
   $setSelection,
   type BaseSelection,
@@ -61,6 +62,8 @@ export function applyLink(
     // the command runs, or the link would be applied to nothing.
     editor.update(() => $setSelection(selection.clone()), { discrete: true });
   }
+  // A link holds words. Around whole selected blocks it would break the page.
+  if (editor.read(() => $isNodeSelection($getSelection()))) return;
   editor.dispatchCommand(TOGGLE_LINK_COMMAND, nextUrl);
 }
 

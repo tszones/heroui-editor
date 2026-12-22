@@ -4,6 +4,10 @@ import { stripLocale } from '../i18n/config.ts';
 export const accountRoutes = [
   '/login',
   '/register',
+  '/forgot-password',
+  '/reset-password',
+  '/confirm-email',
+  '/account',
   '/purchases',
   '/cli',
   '/admin',

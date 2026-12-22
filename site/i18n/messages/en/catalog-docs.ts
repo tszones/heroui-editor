@@ -61,7 +61,7 @@ export const docMeta = {
   theming: {
     title: 'Theming',
     description:
-      'Use HeroUI tokens, light and dark modes, and the four site theme presets.',
+      'Use your HeroUI colors, fonts and dark mode, or paste a theme.',
   },
   extensions: {
     title: 'Extensions',

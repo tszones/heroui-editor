@@ -1,6 +1,28 @@
 ## 渲染编辑器 \{#render-an-editor}
 
-完成[安装设置](/docs/installation)后，导入 `Editor` 并给它一个高度。组件会创建自己的 Lexical 实例，并自带格式工具栏、斜杠菜单和浮动工具栏。
+需要 React 19、HeroUI v3 和 Tailwind CSS v4。[安装指南](/docs/installation)里有 Next.js、Vite、React Router、TanStack Start 和 Astro 的完整文件。
+
+<PmTabs packageName="heroui-editor @heroui/react @heroui/styles" />
+
+在 Tailwind 处理的样式表里加入：
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+渲染编辑器，并给它一个高度：
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function Page() {
+  return <Editor ariaLabel="Note" className="h-72 w-full" />;
+}
+```
+
+界面默认是英文。包里自带中文，加上 `messages={zhCN}` 就行，见[界面语言](/docs/editor#language)。
 
 <Preview example="basic-editor" />
 

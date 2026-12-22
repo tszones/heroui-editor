@@ -1,9 +1,11 @@
+import type { Locale } from '../i18n/config.ts';
 import { sessionFetch } from './session-fetch.ts';
 
 export type SessionUser = {
   id: string;
   name: string;
   email: string;
+  emailVerified?: boolean;
   image?: string | null;
   /** Set by the Worker from HEROUI_ADMIN_EMAILS. Missing means not an admin. */
   isAdmin?: boolean;
@@ -11,6 +13,8 @@ export type SessionUser = {
 
 export type Purchase = {
   orderId: string;
+  /** The product, as it was sold. */
+  name?: string;
   version: string;
   terms: string;
   cents: number;
@@ -74,11 +78,15 @@ async function failureCode(
   }
 }
 
-async function postJson(path: string, body: unknown) {
+async function postJson(
+  path: string,
+  body: unknown,
+  headers: Record<string, string> = {}
+) {
   return sessionFetch(path, {
     method: 'POST',
     credentials: 'include',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...headers },
     body: JSON.stringify(body),
   });
 }
@@ -112,13 +120,15 @@ export async function signInWithEmail(
 export async function signUpWithEmail(
   name: string,
   email: string,
-  password: string
+  password: string,
+  locale: Locale
 ): Promise<Result> {
-  const response = await postJson('/api/auth/sign-up/email', {
-    name,
-    email,
-    password,
-  });
+  const response = await postJson(
+    '/api/auth/sign-up/email',
+    { name, email, password },
+    // The language of the confirmation email.
+    { 'x-site-locale': locale }
+  );
   if (response.ok) return { ok: true };
   return {
     ok: false,

@@ -1,6 +1,8 @@
 import { $isCodeNode } from '@lexical/code';
-import { $createLinkNode, $isLinkNode } from '@lexical/link';
+import { $createLinkNode, $isLinkNode, LinkNode } from '@lexical/link';
+import { mergeRegister } from '@lexical/utils';
 import {
+  $copyNode,
   $getSelection,
   $isRangeSelection,
   type LexicalEditor,
@@ -58,6 +60,22 @@ function $autoLinkTypedUrl(node: TextNode): void {
   if (atEnd) tail.select(tail.getTextContentSize(), tail.getTextContentSize());
 }
 
+/**
+ * A link holds words. Linking a selection that runs across a block picture or
+ * a formula would put that block inside the link, so it moves out again.
+ */
+function $keepBlocksOut(link: LinkNode): void {
+  const block = link.getChildren().find((child) => !child.isInline());
+  if (!block) return;
+  const after = block.getNextSiblings();
+  link.insertAfter(block);
+  if (after.length) block.insertAfter($copyNode(link).append(...after));
+  if (link.isEmpty()) link.remove();
+}
+
 export function registerAutoLink(editor: LexicalEditor): () => void {
-  return editor.registerNodeTransform(TextNode, $autoLinkTypedUrl);
+  return mergeRegister(
+    editor.registerNodeTransform(TextNode, $autoLinkTypedUrl),
+    editor.registerNodeTransform(LinkNode, $keepBlocksOut)
+  );
 }

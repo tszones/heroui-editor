@@ -2,6 +2,7 @@ import { Button, Dropdown, Label, NumberField, Popover } from '@heroui/react';
 import type { BaseSelection, LexicalEditor, NodeKey } from 'lexical';
 import { ChevronDown, Table2 } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { isBlockAllowed } from './block-access.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { captureSelection } from './link-url.ts';
 import {
@@ -119,6 +120,7 @@ export function TableControl({
   const selection = useRef<BaseSelection | null>(null);
   const [open, setOpen] = useState(false);
   if (cellKey) return <TableActions editor={editor} cellKey={cellKey} />;
+  if (!isBlockAllowed(editor, 'table')) return null;
   return (
     <Popover
       isOpen={open}

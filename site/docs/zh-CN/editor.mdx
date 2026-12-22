@@ -17,6 +17,7 @@
 | `toolbar` | `boolean \| 'compact' \| ReactElement` | `true` | 显示默认工具栏、简洁内置工具栏、隐藏，或传入自定义元素 |
 | `toolbarPosition` | `'top' \| 'bottom'` | `'top'` | 把内置或自定义工具栏放在文档上方或下方 |
 | `slashMenu` | `boolean \| ReactElement` | `true` | 启用斜杠插入菜单，或传入自己的菜单 |
+| `blocks` | `readonly EditorBlock[]` | 全部 | [允许创建的块](#allowed-blocks)，输入、粘贴和菜单都按它来 |
 | `suggestionMenus` | `readonly SuggestionMenuDefinition[]` | — | 支持同步或异步结果的[自定义触发菜单](/docs/slash-menu#custom-triggers) |
 | `floatingToolbar` | `boolean \| ReactElement` | `true` | 为选中文字显示格式控件，或传入[自己的工具条](/docs/floating-toolbar#custom-composition) |
 | `findPanel` | `boolean \| ReactElement` | `true` | 使用默认查找栏、关闭查找，或传入[自己的面板](/docs/source-registry#link-find-outline-and-comment-panels) |
@@ -46,7 +47,7 @@
 | `seed` | `() => void` | — | 在编辑器 update 中初始化空文档 |
 | `initialState` | `SerializedEditorState \| string \| null` | — | 挂载时显示的文档，存在时跳过 `seed` |
 | `nodes` | 稳定的节点数组 | — | 来自同一份包副本的额外节点 |
-| `messages` | 部分文案映射 | 英文 | 替换可见控件文字 |
+| `messages` | 部分文案映射 | 英文 | 替换可见控件文字，自带[简体中文](#language) |
 | `children` | `ReactNode` | — | 组合器内的插件 |
 | `onChange` | `(state: SerializedEditorState) => void` | — | 内容变化后的序列化状态 |
 | `onChangeDetails` | `(details: EditorChangeDetails) => void` | — | 可选的内容状态、文本、空文档判断及计数 |
@@ -93,6 +94,18 @@
 
 颜色来自当前主题。[Playground](/zh-CN/playground) 可以切换这四组，并复制对应的 `variants` 属性。
 
+## 限制可用块 \{#allowed-blocks}
+
+做评论框或简短输入框时，列出允许创建的块。工具栏、斜杠菜单、Markdown 快捷输入和粘贴都按这份列表来。
+
+<Preview example="allowed-blocks" />
+
+```tsx
+<Editor blocks={['bullet', 'number', 'quote', 'code']} />
+```
+
+正文始终可用。输入 `# ` 会原样留下；粘贴的标题和表格会变成文字，图片不会进来。已保存文档里原有的块保持不变。这份列表只在挂载时读取一次。ID 见[可用块](/docs/slash-menu#available-blocks)，粘贴的标题另有 `h5` 和 `h6`。限制只在浏览器里生效，保存前请在服务端再检查一遍文档。
+
 ## 写作工具 \{#writing-tools}
 
 在这个示例中输入 `@` 查找成员，输入 `:wave` 查找表情，输入 `rel` 查找常用语。使用方向键和 Enter 接受建议。提及会在 JSON 中保留稳定的 ID，可通过 `$getMentionId(textNode)` 读取。可见名称会保留在纯文本导出中。右键点击块会打开[块菜单](/docs/blocks#inserting-and-reordering-blocks)；按住 Shift 再右键则保留浏览器原生菜单。
@@ -101,7 +114,18 @@
 
 启用 `dictation` 后，可以通过**插入 → 语音输入**显式开始识别。浏览器可能会把音频发送给其语音服务。请在插入前停止并检查、编辑转写文本。关闭对话框会丢弃转写并停止识别。不支持语音识别的浏览器会显示不可用提示。
 
-设置 `locale` 可以控制方向，并通过 `messages` 提供翻译后的标签。未指定的编辑器标签会保持英文。下面的示例设置了阿拉伯语区域，并翻译了计数单位。
+## 界面语言 \{#language}
+
+`locale` 决定书写方向和日期格式，`messages` 替换界面上的文字。包里自带简体中文：
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { zhCN } from 'heroui-editor/locales/zh-CN';
+
+<Editor locale="zh-CN" messages={zhCN} />;
+```
+
+只想改几处文字，就展开对应的分组，例如 `messages={{ ...zhCN, writing: { ...zhCN.writing, placeholder: '写一条评论' } }}`。其他语言传入自己的分组即可，没写的文字保持英文。下面的示例设置了阿拉伯语，并翻译了计数单位。
 
 <Preview example="right-to-left" />
 

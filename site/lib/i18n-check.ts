@@ -2,8 +2,9 @@ import type { Plugin } from 'vite';
 import { locales } from '../i18n/config.ts';
 import { messages } from '../i18n/messages/index.ts';
 import { legalMessages } from '../i18n/messages/legal.ts';
+import { proMessages } from '../i18n/messages/pro.ts';
 
-type Value = string | readonly Value[] | { [key: string]: Value };
+type Value = string | boolean | readonly Value[] | { [key: string]: Value };
 
 function compare(
   path: string,
@@ -11,6 +12,10 @@ function compare(
   actual: Value,
   errors: string[]
 ): void {
+  if (typeof expected === 'boolean' || typeof actual === 'boolean') {
+    if (expected !== actual) errors.push(`${path}: expected ${expected}`);
+    return;
+  }
   if (typeof expected === 'string') {
     if (typeof actual !== 'string' || actual.trim().length === 0)
       errors.push(`${path}: missing or empty string`);
@@ -67,6 +72,7 @@ export function assertMessageParity(): void {
     if (locale === 'en') continue;
     compare('messages', messages.en, messages[locale], errors);
     compare('legal', legalMessages.en, legalMessages[locale], errors);
+    compare('pro', proMessages.en, proMessages[locale], errors);
   }
   if (errors.length > 0)
     throw new Error(

@@ -137,3 +137,17 @@ test('attempt defaults to a random UUID', async () => {
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
   );
 });
+
+test('an unconfirmed address is confirmed first and comes back to the purchase', async () => {
+  const answer = (code: string) =>
+    startCheckout({
+      locale: 'zh-CN',
+      returnPath: '/zh-CN/pricing?plan=page',
+      fetcher: fetcherFor(Response.json({ code }, { status: 403 })),
+    });
+  expect(await answer('email_unconfirmed')).toEqual({
+    kind: 'redirect',
+    url: '/zh-CN/confirm-email?next=%2Fzh-CN%2Fpricing%3Fplan%3Dpage',
+  });
+  expect(await answer('other')).toEqual({ kind: 'error' });
+});

@@ -66,6 +66,35 @@ export const objects = {
       },
     },
     {
+      id: 'checklist-glide',
+      title: '待办滑到新位置时，方框一直跟着文字',
+      async run(t) {
+        await t.open({ markdown: '- [ ] one\n- [ ] two' });
+        const gaps = await t.editor.evaluate(async (root) => {
+          const layer = document.querySelector('[data-editor-checklist-layer]');
+          const gap = () => {
+            const [item] = root.querySelectorAll('li[role="checkbox"]');
+            return (
+              layer.firstElementChild.getBoundingClientRect().top -
+              item.getBoundingClientRect().top
+            );
+          };
+          const before = gap();
+          const list = root.querySelector('ul');
+          // What a drop does: a new place, and a glide from the old one.
+          list.style.marginTop = '80px';
+          const glide = list.animate(
+            [{ transform: 'translateY(-80px)' }, { transform: 'none' }],
+            { duration: 180 }
+          );
+          await glide.finished;
+          for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+          return [before, gap()];
+        });
+        ok(Math.abs(gaps[0] - gaps[1]) < 1, `gaps ${gaps.join(' and ')}`);
+      },
+    },
+    {
       id: 'checklist',
       title: '点方框打勾，点文字放光标',
       async run(t) {

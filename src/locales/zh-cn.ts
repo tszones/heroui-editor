@@ -1,12 +1,10 @@
-import type { EditorMessagesOverride } from 'heroui-editor';
+import type { EditorMessagesOverride } from '../editor-messages.tsx';
 
-import {
-  zhBlockStyleMessages,
-  zhLayoutNames,
-} from './editor-messages-zh-blocks.ts';
-import { zhEditorWriting } from './editor-messages-zh-writing.ts';
+import { zhBlockNames, zhBlockStyleMessages } from './zh-cn-blocks.ts';
+import { zhEditorWriting } from './zh-cn-writing.ts';
 
-export const zhEditorMessages: EditorMessagesOverride = {
+/** Every editor label in Simplified Chinese, for the `messages` prop. */
+export const zhCN: EditorMessagesOverride = {
   writing: zhEditorWriting,
   image: {
     editTitle: '编辑图片',
@@ -101,15 +99,15 @@ export const zhEditorMessages: EditorMessagesOverride = {
     reply: '回复',
     cancel: '取消',
     delete: '删除',
-    deleteThread: '删除线程',
+    deleteThread: '删除讨论',
     confirmDelete: '删除这条评论？',
-    confirmDeleteThread: '删除这个线程及其高亮？',
+    confirmDeleteThread: '删除这个讨论及其高亮？',
     deleted: '评论已删除',
-    empty: '选中文字并选择“评论”来发起线程。',
+    empty: '选中文字并选择“评论”来发起讨论。',
     collapse: '折叠评论',
     expand: '展开评论',
     replyLabel: '回复评论',
-    threadLabel: '评论线程',
+    threadLabel: '评论',
     goToComment: '跳转到评论：{quote}',
     deleteCommentAria: '删除 {author} 的评论',
     moreReplies: '还有 {count} 条',
@@ -138,24 +136,7 @@ export const zhEditorMessages: EditorMessagesOverride = {
     suggest: '建议修改',
     suggestLabel: '建议的文字',
   },
-  blocks: {
-    paragraph: '正文',
-    h1: '标题 1',
-    h2: '标题 2',
-    h3: '标题 3',
-    h4: '标题 4',
-    h5: '标题 5',
-    h6: '标题 6',
-    bullet: '无序列表',
-    number: '有序列表',
-    check: '清单',
-    quote: '引用',
-    pullQuote: '突出引用',
-    code: '代码块',
-    callout: '提示块',
-    ...zhLayoutNames,
-    sideBySide: '分栏',
-  },
+  ...zhBlockNames,
   ...zhBlockStyleMessages,
   colors: {
     default: '默认',
@@ -171,29 +152,6 @@ export const zhEditorMessages: EditorMessagesOverride = {
     center: '居中对齐',
     end: '右对齐',
     justify: '两端对齐',
-  },
-  slash: {
-    paragraph: '正文',
-    h1: '标题 1',
-    h2: '标题 2',
-    h3: '标题 3',
-    h4: '标题 4',
-    bullet: '无序列表',
-    number: '有序列表',
-    check: '清单',
-    quote: '引用',
-    pullQuote: '突出引用',
-    code: '代码块',
-    callout: '提示块',
-    ...zhLayoutNames,
-    table: '表格',
-    image: '图片',
-    divider: '分隔线',
-  },
-  slashHints: {
-    split: '前 / 后',
-    card: '标题 / 正文',
-    collapsible: '折叠',
   },
   formats: {
     bold: '加粗',

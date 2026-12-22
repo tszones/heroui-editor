@@ -3,6 +3,7 @@ import { Menu } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useMessages } from '../i18n/provider.tsx';
+import { offerOnSale } from '../lib/offer.ts';
 import { useScrolled } from '../lib/use-scrolled.ts';
 import { AccountMenu } from './account-menu.tsx';
 import { DocsSearch } from './docs/search.tsx';
@@ -21,6 +22,7 @@ function useNavigation() {
     { href: '/docs/introduction', label: t.header.nav.docs },
     { href: '/components', label: t.header.nav.components },
     { href: '/playground', label: t.header.nav.playground },
+    ...(offerOnSale ? [{ href: '/pro', label: t.header.nav.pro }] : []),
     { href: '/pricing', label: t.header.nav.pricing },
   ];
 }

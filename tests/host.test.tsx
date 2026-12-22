@@ -8,7 +8,7 @@ import {
   DecoratorNode,
 } from 'lexical';
 import { renderToString } from 'react-dom/server';
-import { supportsBlock } from '../src/block-registry.ts';
+import { supportsBlock } from '../src/block-support.ts';
 import { $readDocumentStats } from '../src/document-stats.ts';
 import { Editor, type EditorProps } from '../src/editor.tsx';
 import { EmbedNode } from '../src/embed-node.tsx';

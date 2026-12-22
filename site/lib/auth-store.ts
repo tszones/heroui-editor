@@ -1,3 +1,4 @@
+import type { Locale } from '../i18n/config.ts';
 import {
   fetchSession,
   type SessionUser,
@@ -74,9 +75,10 @@ export async function signInEmail(email: string, password: string) {
 export async function signUpEmail(
   name: string,
   email: string,
-  password: string
+  password: string,
+  locale: Locale
 ) {
-  const result = await signUpWithEmail(name, email, password);
+  const result = await signUpWithEmail(name, email, password, locale);
   if (result.ok) await refreshAuth();
   return result;
 }

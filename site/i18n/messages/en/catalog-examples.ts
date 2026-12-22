@@ -24,6 +24,10 @@ export const exampleMeta = {
     title: 'Character limit',
     description: 'Edit the highlighted overflow to fit a short description.',
   },
+  'allowed-blocks': {
+    title: 'Limited blocks',
+    description: 'A comment box that takes lists, quotes and code only.',
+  },
   regions: {
     title: 'Cards, columns and collapsible sections',
     description:

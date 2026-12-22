@@ -30,6 +30,9 @@
       "heroui-editor/table": [
         "./src/table.ts"
       ],
+      "heroui-editor/locales/zh-CN": [
+        "./src/locales/zh-cn.ts"
+      ],
       "heroui-editor/reader": [
         "./src/reader.tsx"
       ],

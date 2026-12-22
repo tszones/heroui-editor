@@ -5,10 +5,10 @@ import {
   type BlockSpec,
   blockSpec,
   blockSpecs,
-  supportsBlock,
   textBlockSpecs,
 } from './block-registry.ts';
 import { blockShortcutLabel } from './block-shortcuts.ts';
+import { supportsBlock } from './block-support.ts';
 import type { BlockType } from './blocks.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { useApplePlatform } from './platform.ts';

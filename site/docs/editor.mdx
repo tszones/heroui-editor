@@ -18,6 +18,7 @@ Open the [Playground](/playground?preset=full) to toggle the real props live and
 | `toolbar` | `boolean \| 'compact' \| ReactElement` | `true` | Show the default toolbar, a short built-in toolbar, hide it, or pass a custom element |
 | `toolbarPosition` | `'top' \| 'bottom'` | `'top'` | Place the built-in or custom toolbar above or below the document |
 | `slashMenu` | `boolean \| ReactElement` | `true` | Enable the slash insert menu, or render your own |
+| `blocks` | `readonly EditorBlock[]` | all | [Blocks people can create](#allowed-blocks) by typing, pasting or choosing from a menu |
 | `suggestionMenus` | `readonly SuggestionMenuDefinition[]` | — | [Host-defined trigger menus](/docs/slash-menu#custom-triggers) with sync or async items |
 | `floatingToolbar` | `boolean \| ReactElement` | `true` | Show formatting controls for selected text, or [your own](/docs/floating-toolbar#custom-composition) |
 | `findPanel` | `boolean \| ReactElement` | `true` | Use the default find bar, turn find off, or render [your own](/docs/source-registry#link-find-outline-and-comment-panels) |
@@ -47,7 +48,7 @@ Open the [Playground](/playground?preset=full) to toggle the real props live and
 | `seed` | `() => void` | — | Initialize an empty document inside an editor update |
 | `initialState` | `SerializedEditorState \| string \| null` | — | Document shown on mount. Skips `seed` |
 | `nodes` | stable node array | — | Extra nodes from this package's Lexical copy |
-| `messages` | partial copy map | English | Replaces visible control text |
+| `messages` | partial copy map | English | Replaces visible control text. [Simplified Chinese](#language) is included |
 | `children` | `ReactNode` | — | Plugins inside the composer |
 | `onChange` | `(state: SerializedEditorState) => void` | — | Serialized state after a content change |
 | `onChangeDetails` | `(details: EditorChangeDetails) => void` | — | Optional state, text, emptiness and counts after a content change |
@@ -103,6 +104,23 @@ the list, and that group stays on `default`.
 Colors come from the active theme. The [Playground](/playground) can switch all four
 and copy the matching `variants` prop.
 
+## Allowed blocks
+
+For a comment box or a short field, list the blocks people may create. The toolbar,
+slash menu, Markdown shortcuts and paste all follow the list.
+
+<Preview example="allowed-blocks" />
+
+```tsx
+<Editor blocks={['bullet', 'number', 'quote', 'code']} />
+```
+
+Text is always available. Typing `# ` stays as typed. A pasted heading or table becomes
+text, and a pasted image is left out. Blocks already in a saved document stay as they are.
+The list is read once at mount. The IDs are in the
+[block table](/docs/slash-menu#available-blocks), plus `h5` and `h6` for pasted headings.
+The limit applies in the browser, so check the document again on your server before saving it.
+
 ## Writing tools
 
 Type `@` to find a person, `:wave` to find an emoji or `rel` for saved phrases in this example.
@@ -117,8 +135,22 @@ The browser may send audio to its speech service. Stop to review and edit the tr
 before inserting it. Closing the dialog discards the transcript and stops recognition.
 Browsers without speech recognition display an availability message.
 
-Set `locale` for direction and provide translated labels in `messages`. Unspecified editor
-labels stay in English. The example below sets the Arabic locale and translates the counts.
+## Language
+
+`locale` sets the writing direction and the format of dates. `messages` replaces the visible
+labels. Simplified Chinese comes with the package:
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { zhCN } from 'heroui-editor/locales/zh-CN';
+
+<Editor locale="zh-CN" messages={zhCN} />;
+```
+
+To change a few labels, spread the group you edit, for example
+`messages={{ ...zhCN, writing: { ...zhCN.writing, placeholder: '写一条评论' } }}`. For other
+languages pass your own groups; labels you leave out stay in English. The example below sets
+the Arabic locale and translates the counts.
 
 <Preview example="right-to-left" />
 

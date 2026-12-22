@@ -13,6 +13,7 @@ import {
   sameTableHoverLayout,
   type TableHoverSelection,
 } from './table-hover-measure.ts';
+import { stopTableSwipe } from './table-touch.ts';
 
 type SetSelection = (next: TableHoverSelection | null) => void;
 
@@ -130,11 +131,8 @@ export class TableHoverSession {
     this.dismissed = false;
     const key = tableCellKeyFor(this.editor, cell);
     if (!key) return;
-    if (this.active?.cellKey === key) {
-      this.refresh();
-      return;
-    }
-    this.apply(this.measure(key));
+    if (this.active?.cellKey === key) this.refresh();
+    else this.apply(this.measure(key));
   }
 
   private readonly onScroll = () => this.refresh();
@@ -142,6 +140,7 @@ export class TableHoverSession {
   private readonly onPointerEnter = () => this.cancelClear();
 
   private readonly onPointerMove = (event: PointerEvent) => {
+    if (stopTableSwipe(event)) return;
     if (!this.editor.isEditable()) {
       if (this.active) this.apply(null);
       return;
@@ -169,7 +168,8 @@ export class TableHoverSession {
     const cell = target.closest('td, th');
     if (cell) {
       this.cancelClear();
-      this.showCell(cell);
+      // A tap shows the controls once the caret is in the cell.
+      if (event.pointerType !== 'touch') this.showCell(cell);
       return;
     }
     if (this.active) this.apply(null);

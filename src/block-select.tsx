@@ -22,6 +22,8 @@ export function EditorBlockTypeMenu({ className }: { className?: string }) {
   const { apply, current, isDisabled, isMixed, label, options } =
     useBlockTypes();
   const Icon = current.icon;
+  // Text alone leaves nothing to choose.
+  if (options.length < 2) return null;
   return (
     <Dropdown>
       <Button

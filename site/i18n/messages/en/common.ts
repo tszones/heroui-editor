@@ -47,6 +47,7 @@ export const common = {
       docs: 'Docs',
       playground: 'Playground',
       pricing: 'Pricing',
+      pro: 'Pro',
     },
   },
   footer: {

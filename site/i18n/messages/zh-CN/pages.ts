@@ -36,6 +36,24 @@ export const pages = {
       'Blocks Pro 已停售。买过的用户可以在[购买记录](/purchases)里下载。',
   },
   pricing: {
+    pro: {
+      metaDescription:
+        'HeroUI Editor Pro 是 Notion 式的 React 文档页，带评论、历史版本、Word 和 PDF 导出。付一次钱，拿到全部源码。',
+      body: 'Notion 式的整页文档编辑器，交付 React 源码，直接用在你的 HeroUI 应用里。',
+      once: '每位开发者，一次付清',
+      buy: '购买',
+      trial: '在线试用',
+      picture: '在 HeroUI Editor Pro 里打开的发布计划',
+      freeTitle: '核心编辑器免费，开源',
+      included: [
+        '封面、图标、标题和目录',
+        '评论和修改建议',
+        '自动保存、断网草稿和历史版本',
+        '导出 Word、PDF 和 Markdown',
+        '手机、深色模式、中文和英文',
+        'React 源码，12 个月更新',
+      ],
+    },
     pageTitle: '定价 | HeroUI Editor',
     metaDescription:
       'HeroUI Editor 采用 MIT 许可，免费使用：React 编辑器、工具栏源码、模板和示例，个人和商业应用都可以用。',

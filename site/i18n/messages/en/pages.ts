@@ -36,6 +36,25 @@ export const pages = {
       'Blocks Pro is no longer sold. If you bought it, download it from [Purchases](/purchases).',
   },
   pricing: {
+    /** Shown while the page editor is on sale. */
+    pro: {
+      metaDescription:
+        'HeroUI Editor Pro is a Notion-style document page for React, with comments, version history, and Word and PDF export. One payment, full source.',
+      body: 'A Notion-style document page for your HeroUI app, delivered as React source.',
+      once: 'once, per developer',
+      buy: 'Buy',
+      trial: 'Try it online',
+      picture: 'A launch plan open in HeroUI Editor Pro',
+      freeTitle: 'The core editor is free and open source',
+      included: [
+        'Cover, icon, title and outline',
+        'Comments and suggested edits',
+        'Autosave, drafts and version history',
+        'Word, PDF and Markdown export',
+        'Phone, dark mode, English and Chinese',
+        'React source, 12 months of updates',
+      ],
+    },
     pageTitle: 'Pricing | HeroUI Editor',
     metaDescription:
       'HeroUI Editor is free and MIT-licensed: the React editor, its toolbar source, templates and examples, for personal and commercial apps.',

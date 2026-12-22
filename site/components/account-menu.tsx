@@ -1,5 +1,5 @@
 import { Button, buttonVariants, Dropdown, Label } from '@heroui/react';
-import { LayoutDashboard, LogOut, ReceiptText } from 'lucide-react';
+import { LayoutDashboard, LogOut, ReceiptText, Settings } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import { Link, useLocation } from 'wouter';
 import { type Locale, localizePath } from '../i18n/config.ts';
@@ -65,12 +65,14 @@ function handleAccountAction(
 ) {
   if (key === 'sign-out') {
     void signOut().then(() => {
-      if (location.startsWith('/purchases'))
+      if (['/purchases', '/account'].includes(location))
         window.location.assign(localizePath(locale, '/'));
     });
   }
   if (key === 'purchases')
     window.location.assign(localizePath(locale, '/purchases'));
+  if (key === 'account')
+    window.location.assign(localizePath(locale, '/account'));
   if (key === 'admin') window.location.assign(localizePath(locale, '/admin'));
 }
 
@@ -122,6 +124,13 @@ function SignedInAccountMenu({
           <Dropdown.Item id="purchases" textValue={t.account.purchases}>
             <ReceiptText aria-hidden="true" className="size-4" />
             <Label>{t.account.purchases}</Label>
+          </Dropdown.Item>
+          <Dropdown.Item
+            id="account"
+            textValue={t.account.access.settings.title}
+          >
+            <Settings aria-hidden="true" className="size-4" />
+            <Label>{t.account.access.settings.title}</Label>
           </Dropdown.Item>
           <Dropdown.Item id="sign-out" textValue={t.account.signOut}>
             <LogOut aria-hidden="true" className="size-4" />

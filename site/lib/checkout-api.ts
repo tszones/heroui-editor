@@ -42,12 +42,19 @@ export async function startCheckout(
       return { kind: 'disabled' };
     return { kind: 'error' };
   }
-  if (response.status === 401) {
-    const login = localizePath(options.locale, '/login');
-    return {
-      kind: 'redirect',
-      url: `${login}?next=${encodeURIComponent(options.returnPath)}`,
-    };
+  // Both pages lead back to the page with the purchase button.
+  const detour = (path: string): CheckoutOutcome => ({
+    kind: 'redirect',
+    url: `${localizePath(options.locale, path)}?next=${encodeURIComponent(options.returnPath)}`,
+  });
+  if (response.status === 401) return detour('/login');
+  if (response.status === 403) {
+    const body = (await response.json().catch(() => null)) as {
+      code?: unknown;
+    } | null;
+    return body?.code === 'email_unconfirmed'
+      ? detour('/confirm-email')
+      : { kind: 'error' };
   }
   if (response.status === 409)
     return {

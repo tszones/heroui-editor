@@ -1,6 +1,8 @@
-import type { EditorMessagesOverride } from 'heroui-editor';
+import type { EditorMessagesOverride } from '../editor-messages.tsx';
 
 export const zhEditorWriting: NonNullable<EditorMessagesOverride['writing']> = {
+  document: '文档',
+  placeholder: '写点什么，输入“/”可插入块。',
   fontFamily: '字体',
   fontSize: '字号',
   fontDefault: '默认字体',
