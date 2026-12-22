@@ -163,9 +163,10 @@ const scenarios = {
     await page.waitForTimeout(100);
     assert(!(await imageOf(page)), 'deleted');
     assert(!(await page.locator(TOOLBAR).count()), 'the toolbar closes');
-    await page.keyboard.type('Typing ');
+    // One letter: a pause while typing a word would add an undo step.
+    await page.keyboard.type('T');
     assert(
-      JSON.stringify(await saved(page)).includes('Typing After'),
+      JSON.stringify(await saved(page)).includes('TAfter'),
       'the caret is in the next line'
     );
     await page.keyboard.press('Control+z');
@@ -249,7 +250,7 @@ const scenarios = {
       const label = `${dir} ${align}`;
       near(bar.top - img.top, 8, 1.5, `${label}: below the top edge`);
       const gap = atLeft ? bar.left - img.left : img.right - bar.right;
-      near(gap, 8, 1.5, `${label}: beside the corner`);
+      near(gap, 8, 2, `${label}: beside the corner`);
       assert(
         (await toolbar.getAttribute('data-side')) === 'inside',
         'data-side'

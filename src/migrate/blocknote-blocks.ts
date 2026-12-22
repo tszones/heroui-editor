@@ -20,6 +20,7 @@ import {
   divider,
   equation,
   heading,
+  latexIn,
   paragraph,
   quote,
 } from './nodes.ts';
@@ -51,6 +52,13 @@ const own = new Set([
   'file',
   'math',
 ]);
+/** An empty formula is left out. One saved under another name is reported. */
+const hasWords = (props: Record<string, unknown>) =>
+  Object.entries(props).some(
+    ([name, value]) =>
+      typeof value === 'string' && isSet(value) && !/^(text|back)/.test(name)
+  );
+const isFormula = /^(?:math|equation|latex)(?:Block)?$|^blockMath$/i;
 /** A block that only holds other blocks, which keep their place. */
 const isFrame = (block: BlockNoteBlock) =>
   !own.has(block.type) && !plainText(block.content);
@@ -177,6 +185,7 @@ export class BlockNoteReader {
     at: string
   ): boolean {
     const { type, content } = block;
+    const latex = latexIn(props) ?? plainText(content).trim();
     if (depth && (own.has(type) || typeof props.code === 'string'))
       this.context.report.add('block-format changed', type, at);
     if (isRecord(content) && Array.isArray(content.rows)) {
@@ -204,10 +213,10 @@ export class BlockNoteReader {
     } else if (type === 'divider') this.out.add(divider());
     else if (isBlockNoteMedia(type))
       this.out.add(...readBlockNoteMedia(block, props, at, this.context));
-    else if (/^(?:math|equation|latex)(?:Block)?$|^blockMath$/i.test(type)) {
-      const latex = String(props.latex ?? props.formula ?? plainText(content));
-      if (latex.trim()) this.out.add(equation(latex, false));
-    } else return this.custom(block, props, colors, depth, at);
+    else if (isFormula.test(type) && latex)
+      this.out.add(equation(latex, false));
+    else if (!isFormula.test(type) || hasWords(props))
+      return this.custom(block, props, colors, depth, at);
     return false;
   }
 

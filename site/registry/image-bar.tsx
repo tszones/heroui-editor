@@ -56,6 +56,7 @@ function Bar() {
           variant="ghost"
           aria-label={labels.sizeOf.replace('{width}', String(width))}
           className={`${toggle} text-sm`}
+          isDisabled={!can.width}
           isSelected={image.displayWidth === width}
           onPress={() =>
             setWidth(image.displayWidth === width ? undefined : width)

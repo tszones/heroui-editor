@@ -123,7 +123,7 @@ describe('block type round trip', () => {
 });
 
 describe('block type inside composite blocks', () => {
-  test('a split block reads as split from inside a lane', () => {
+  test('a line in a lane reads as its own type', () => {
     const editor = paragraphEditor();
     selectText(editor);
     applyBlockType(editor, 'paragraph');
@@ -136,7 +136,7 @@ describe('block type inside composite blocks', () => {
         const lane = block.getFirstChild();
         const paragraph = $isElementNode(lane) ? lane.getFirstChild() : null;
         if ($isParagraphNode(paragraph)) paragraph.selectStart();
-        expect(readBlockType()).toBe('split');
+        expect(readBlockType()).toBe('paragraph');
       },
       { discrete: true }
     );

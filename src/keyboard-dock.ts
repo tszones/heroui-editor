@@ -1,11 +1,25 @@
 import { findCaret, scrollToCaret } from './caret-in-view.ts';
+import { isSticky } from './editor-view.ts';
 import { isTouchScreen } from './platform.ts';
-import { isTooShort, readWindowArea } from './selection-toolbar-measure.ts';
+import { isTooShort, readWindowArea } from './window-area.ts';
 
 const SPACE = 8;
 /** The browser scrolls for a while after the keyboard moved in. */
 const SETTLED = 160;
 const CONTROL = 'button, input, select, textarea, a[href]';
+
+/** Where the slot would be if its strip did not stick to the screen. */
+function restingPlace(slot: HTMLElement) {
+  const { top, height } = slot.getBoundingClientRect();
+  const strip = slot.closest('[data-editor-head], [data-editor-foot]');
+  if (!strip?.parentElement || !isSticky(strip))
+    return { top, bottom: top + height, height };
+  const natural =
+    strip.previousElementSibling?.getBoundingClientRect().bottom ??
+    strip.parentElement.getBoundingClientRect().top;
+  const shift = natural - strip.getBoundingClientRect().top;
+  return { top: top + shift, bottom: top + shift + height, height };
+}
 
 /**
  * On a phone the toolbar scrolls away as soon as the keyboard opens. While one
@@ -58,7 +72,8 @@ class KeyboardDock {
     this.size = new ResizeObserver(this.schedule);
     this.size.observe(bar);
     this.growth = new ResizeObserver(this.look);
-    this.schedule();
+    // This file can arrive after the keyboard did.
+    this.look();
   }
 
   destroy() {
@@ -127,7 +142,7 @@ class KeyboardDock {
     if (!root || !isTouchScreen() || !this.inUse(root)) return this.release();
     const area = readWindowArea(root);
     if (isTooShort(area)) return this.release();
-    const place = this.slot.getBoundingClientRect();
+    const place = restingPlace(this.slot);
     if (place.top >= area.top - 1 && place.bottom <= area.bottom + 1)
       return this.release();
     if (!this.docked) this.dock(place.height, root);

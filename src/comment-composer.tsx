@@ -1,8 +1,9 @@
-import { Button, Input, TextField } from '@heroui/react';
+import { Button, TextField } from '@heroui/react';
 import { useState } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import { isComposingKey } from './ime.ts';
 import { inlineField } from './inline-field.ts';
+import { Input } from './text-input.tsx';
 
 export function CommentComposer({
   onSubmit,
@@ -29,6 +30,7 @@ export function CommentComposer({
         <Input
           autoFocus
           type="text"
+          dir={value ? 'auto' : undefined}
           placeholder={comments.placeholder}
           className={inlineField.input}
           onKeyDown={(event) => {

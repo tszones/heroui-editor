@@ -1,8 +1,9 @@
-import { Button, Input, TextField, useLocale } from '@heroui/react';
+import { Button, TextField, useLocale } from '@heroui/react';
 import { ArrowUp } from 'lucide-react';
 import { useState } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import { isComposingKey } from './ime.ts';
+import { Input } from './text-input.tsx';
 
 /** One-line answer to a thread. Enter sends it. */
 export function CommentReply({
@@ -32,6 +33,7 @@ export function CommentReply({
       >
         <Input
           data-autofocus=""
+          dir={value ? 'auto' : undefined}
           placeholder={labels.replyPlaceholder}
           className="h-9 w-full pe-10 text-sm"
           onKeyDown={(event) => {
@@ -60,6 +62,8 @@ const steps = [
   ['day', 86_400_000],
   ['hour', 3_600_000],
   ['minute', 60_000],
+  // Under a minute it says "now". "This minute" is not what people write.
+  ['second', Number.POSITIVE_INFINITY],
 ] as const;
 
 /** When a comment was written: "2 hours ago", or the date after a week. */

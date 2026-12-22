@@ -1,4 +1,4 @@
-自己的块就是一个文件。登记一次，斜杠菜单、工具条、块手柄、复制粘贴、HTML、Markdown 和只读显示里就都有它。
+自己的块就是一个文件。登记一次，斜杠菜单、工具栏、块手柄、复制粘贴、HTML、Markdown 和只读显示里就都有它。
 
 <Preview example="own-blocks" />
 
@@ -104,6 +104,26 @@ import { DocumentReader } from 'heroui-editor/reader';
 
 `heroui-editor/extend` 不会加载编辑器，读者不用下载它。在 React 服务端组件里，把这段放进以 `'use client'` 开头的文件；服务器返回的内容里仍然有正文。
 
+### 一个块坏了 \{#when-one-block-fails}
+
+保存的文档里，字段可能不是你的代码以为的样子。抛错的块只影响它自己，在服务器上渲染也一样：页面其余部分照样出来，坏的块显示一行「Key number could not be shown.」，后面是它的文字和写在里面的内容。保存的字段不会改动，原因在控制台里。
+
+这一行默认是英文。要换成中文，传入 `messages={{ blockStyles: { failed: '{block}无法显示。' } }}`。
+
+### 文档是别人写的 \{#when-someone-else-wrote-the-document}
+
+保存的字段可能来自你不认识的人。编辑器和阅读页会检查 `data` 里每个字段的种类：文字还是文字，列表还是列表。列表和对象里面是什么、网址通向哪里，要由你的块来检查：
+
+- 网址看开头，只放行你认得的。React 会拒绝 `javascript:` 链接，但其他网址，链接和内嵌框架都照样打开。
+- 用到哪个字段就写哪个，不要把 `data` 整个展开到元素上。
+- 不要把字段交给 `dangerouslySetInnerHTML`。
+
+```tsx
+const isWeb = (url: string) => /^https?:\/\//i.test(url);
+
+isWeb(data.url) ? <a href={data.url}>{data.title}</a> : data.title;
+```
+
 ## 让人在块里写字 \{#let-people-write-in-it}
 
 设置 `content`，把 `children` 放在正文该在的位置。周围的东西光标都进不去。
@@ -129,12 +149,84 @@ export const definition = defineBlock({
 | --- | --- | --- |
 | `'text'` | 一段文字，可以加粗、加链接 | 在块下面开始新的一段 |
 | `'blocks'` | 段落、列表、图片和其他块 | 在最后的空行上按，离开这个块 |
+| `'items'` | 同一种[条目](#blocks-with-items) | 在最后的空行上按，开始下一条 |
 
 新块的光标落在最前面的东西上：可能是输入框，也可能是正文。按 Tab 从输入框走到正文，按 Esc 离开输入框。
 
 散开的文字要放进元素里，比如 `<h4>`。编辑器保护的是元素，`children` 旁边直接写的文字保护不到。
 
+## 一组条目 \{#blocks-with-items}
+
+步骤、问答、日期都是一条接一条的。先描述一条，再描述外面的块：
+
+```tsx
+const step = defineBlock({
+  type: 'shop-step',
+  label: 'Step',
+  icon: Footprints,
+  content: 'blocks',
+  title: 'What to do',
+  placeholder: 'How to do it',
+  data: {},
+  View: ({ index, children }) => (
+    <div className="flex gap-4">
+      <span>{index + 1}</span>
+      <div className="flex-1">{children}</div>
+    </div>
+  ),
+});
+
+export const steps = defineBlock({
+  type: 'shop-steps',
+  label: 'Steps',
+  icon: Footprints,
+  content: 'items',
+  item: step,
+  data: {},
+  View: ({ children }) => <div>{children}</div>,
+});
+```
+
+`extensions` 里只放 `steps`，条目会一起带上。在最后的空行上按回车是下一条，在空的条目里按回车离开这个块，在条目开头按退格并到上一条。条目可以拖动，别的内容拖到条目之间也会变成一条。条目写 `content: 'text'` 就只有一行字，比如按钮上的字。
+
+写了 `title`，第一行就是标题。在只读显示和 HTML 里，`View` 和 `toHtml` 还会拿到分开的标题和正文 `parts`，可以放进 `<details>`：
+
+```tsx
+View: ({ parts, children }) =>
+  parts ? (
+    <details>
+      <summary>{parts.title}</summary>
+      {parts.body}
+    </details>
+  ) : (
+    children
+  ),
+```
+
+条目知道自己是第几条（`index`）、一共几条（`count`），`parentData` 是外面那个块的字段。`contentClassName` 给装条目的元素加类名，比如排成网格。
+
 ## 加选项 \{#add-options}
+
+写了 `Toolbar`，光标在块里时上方会出现一排按钮，条目的在下方。按 Alt + F10 过去，按 Esc 回来。`BlockChoice` 是一排图标，按下其中一个：
+
+```tsx
+Toolbar: ({ data, update, addItem }) => (
+  <>
+    <BlockChoice
+      label="Look"
+      value={data.look}
+      options={[
+        { value: 'plain', label: 'Plain', icon: List },
+        { value: 'cards', label: 'Cards', icon: LayoutGrid },
+      ]}
+      onChange={(look) => update({ look })}
+    />
+    <Button size="sm" variant="ghost" onPress={addItem}>
+      Add step
+    </Button>
+  </>
+),
+```
 
 `Settings` 从块右上角的按钮打开：
 
@@ -171,7 +263,7 @@ fromText: {
 | `toHtml` | `exportHtml`、剪贴板、`renderDocumentHtml` | 用 `toText` 的文字 |
 | `toMarkdown` | `exportMarkdown` | 写成 `::key-number{"value":"42"}`，能再导入 |
 
-`toText` 和 `toMarkdown` 收到 `data`。`toHtml` 收到 `{ data, children }`，只返回普通元素，不能用 Hook，也不能写事件。
+`toText` 和 `toMarkdown` 收到 `data`。`toHtml` 收到 `{ data, children }`，只返回普通元素，不能用 Hook，也不能写事件。`lucide-react` 1.x 的图标里也有 Hook，这里请直接写 `<svg>`。
 
 写了 `toMarkdown` 就要配一个能读回同一行的 `fromText`。有 `content` 时，第二个参数是 Markdown 写法的正文，可以返回多行，给人看：
 
@@ -214,10 +306,14 @@ bunx --bun shadcn@4.21.4 add https://heroui-editor.tszones.com/r/block-poll.json
 | `label` | `string` 或 `{ en: 'Poll', 'zh-CN': '投票' }` | 菜单里的名字 |
 | `icon` | 图标组件 | `lucide-react` 的任意图标 |
 | `data` | 对象 | 新块的字段 |
-| `View` | 组件 | `data`、`update`、`remove`、`isEditable`、`isSelected`、`children` |
-| `content` | `'text'` 或 `'blocks'` | 让人在块里写字 |
+| `View` | 组件 | `data`、`update`、`remove`、`isEditable`、`isSelected`、`children`、`parts`、`index`、`count`、`parentData`、`addItem` |
+| `content` | `'text'`、`'blocks'` 或 `'items'` | 让人在块里写字 |
+| `title` | 文字 | 第一行是标题，空着时显示这句 |
+| `item` | 块 | `content: 'items'` 时，一条是什么 |
+| `contentClassName` | 函数 | 文字外面那个元素的类名 |
 | `placeholder` | 文字 | 正文为空时显示 |
 | `Settings` | 组件 | `data`、`update` |
+| `Toolbar` | 组件 | `data`、`update`、`remove`、`addItem`、`count` |
 | `keywords` | `string[]` | 菜单里还能用哪些词搜到 |
 | `hint` | `string` | 菜单行末尾的短说明 |
 | `group` | `'insert'`、`'text'` 或 `'layout'` | 放在斜杠菜单的哪一组 |

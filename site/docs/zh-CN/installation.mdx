@@ -1,6 +1,6 @@
 ## 把编辑器加进应用 \{#add-the-editor}
 
-`heroui-editor` 需要 React 19、HeroUI v3 和 Tailwind CSS v4。如果是已有项目，保留你的样式表，按下面的顺序补上缺少的导入即可。
+`heroui-editor` 需要 React 19、HeroUI v3 和 Tailwind CSS v4。如果是已有项目，保留你的样式表，按下面的顺序补上缺少的导入，再运行 `npx heroui-editor@latest doctor`。它会找出你原有样式里影响到编辑器的地方，比如 Next.js 模板自带的深色设置。
 
 <Frameworks>
 
@@ -181,11 +181,25 @@ import Note from '../components/note.tsx';
 
 ## 排查安装问题 \{#fix-setup}
 
+先在应用所在的文件夹里运行：
+
+```bash
+npx heroui-editor@latest doctor
+```
+
+它会说明哪里有问题、该改哪个文件的哪一行。它只读文件，不会发送任何内容。`--fix` 会先列出有把握的改动，再动手改；`--undo` 可以撤回。文字跟随系统语言，也可以用 `--lang zh` 或 `--lang en` 指定。脚本和 AI 编程助手可以用 [`--json`](/docs/ai-tools#check-a-project)。
+
+如果 npx 提示 `could not determine executable to run`，说明装的版本还没有这个命令，先更新 `heroui-editor`。
+
+如果它没有发现问题，再按你看到的现象查：
+
 | 你看到的 | 怎么处理 |
 | --- | --- |
 | 一列没有样式的图标，或控制台出现 `[heroui-editor] The editor styles are not loaded` | 按上面的顺序引入三个样式，并确认 Tailwind CSS v4 在运行：Vite 配置里有 `@tailwindcss/vite`，或 PostCSS 配置里有 `@tailwindcss/postcss`。新建的 Next.js 16 项目只为 Turbopack 配好了 Tailwind，用 `next build --webpack` 时也要加上这份 PostCSS 配置。Astro 的页面还需要有 `<head>`。 |
 | Astro 里编辑器显示出来了但打不了字，控制台提示 `does not provide an export named 'useSyncExternalStore'` | 像上面那样，在自己的 `.tsx` 文件里引入编辑器。Astro 的开发服务器不能从 `.astro` 页面直接加载它。 |
 | `Can't resolve '@heroui/styles'` | 在应用里安装 `@heroui/react` 和 `@heroui/styles`。pnpm 和 yarn 不会自动加上它们。 |
+| 用 `pnpm add` 装完后提示 `Cannot find module 'heroui-editor'` 或 `Can't resolve 'heroui-editor'` | pnpm 装到了空的占位包 `0.0.0-stage`。pnpm 11 起，不写版本号就会跳过发布不满 24 小时的版本。运行上面带版本号的 pnpm 命令。 |
+| `ERR_PNPM_NO_MATURE_MATCHING_VERSION` | 项目在 `pnpm-workspace.yaml` 里设了 `minimumReleaseAge`。等版本发布够久，或者把 `heroui-editor` 写进同一个文件的 `minimumReleaseAgeExclude`。 |
 | `"TextField" is not exported by "node_modules/@heroui/react/…"` | 应用里装的是 HeroUI v2。编辑器需要 `@heroui/react` v3。 |
 | `ERESOLVE unable to resolve dependency tree`，或 `Unknown at rule: @theme` | 应用里装的是 Tailwind CSS v3。编辑器需要 v4。 |
 | 深色页面上出现浅色工具栏 | 删掉脚手架 CSS 里的 `--background` 和 `--foreground`。HeroUI 已经为明暗两种模式设好了它们。 |

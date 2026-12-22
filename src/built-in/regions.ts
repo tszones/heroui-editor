@@ -1,6 +1,5 @@
 import { ChevronsUpDown, Columns2, Columns3, PanelTop } from 'lucide-react';
 import { defineNodeBlock } from '../define-node-block.ts';
-import { splitTransformer } from '../markdown-blocks.ts';
 import {
   $createSplitBlockNode,
   $isSplitBlockNode,
@@ -10,7 +9,7 @@ import {
 import { registerSplitBlock } from '../split-block-keys.ts';
 
 const layouts = [
-  ['split', 'Two columns', Columns2, 'front / back'],
+  ['split', 'Two columns', Columns2, 'side by side'],
   ['columns', 'Three columns', Columns3, ''],
   ['sideBySide', 'Columns', Columns2, ''],
   ['card', 'Card', PanelTop, 'title / body'],
@@ -30,7 +29,6 @@ export const regions = layouts.map(([layout, label, icon, hint]) =>
     nodes: [SplitBlockNode, SplitLaneNode],
     create: () => $createSplitBlockNode(layout),
     matches: (node) => $isSplitBlockNode(node) && node.getLayout() === layout,
-    markdown: [splitTransformer],
     register: registerSplitBlock,
   })
 );

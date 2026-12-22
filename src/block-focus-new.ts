@@ -1,15 +1,20 @@
 import {
+  $getNodeByKey,
   $isElementNode,
   type LexicalEditor,
   type LexicalNode,
   type NodeKey,
 } from 'lexical';
+import { definitionOf } from './block-node.ts';
 
 /** A block just inserted from a menu. The caret goes into what comes first. */
 const awaited = new WeakMap<LexicalEditor, NodeKey>();
 
 export function focusOnceShown(editor: LexicalEditor, key: NodeKey): void {
-  awaited.set(editor, key);
+  const node = $getNodeByKey(key);
+  // A block with items shows its first item, and that is where writing starts.
+  const item = definitionOf(node)?.item && $isElementNode(node);
+  awaited.set(editor, (item && node.getFirstChild()?.getKey()) || key);
 }
 
 /** Puts the caret into a new block: its text, or a field drawn before that. */
@@ -25,8 +30,11 @@ export function focusIfNew(
 ): void {
   if (awaited.get(editor) !== key) return;
   awaited.delete(editor);
-  const field = element.querySelector<HTMLElement>(
-    'input:not([type="hidden"]):not([disabled]), textarea:not([disabled])'
+  const fields = element.querySelectorAll<HTMLElement>(
+    'input:not([type="hidden"], [type="checkbox"], [type="radio"], [disabled]), textarea:not([disabled])'
+  );
+  const field = Array.from(fields).find(
+    (entry) => !entry.closest('[data-block-toolbar]')
   );
   const text = element.querySelector('[data-block-content]');
   const isAfterText =

@@ -22,8 +22,8 @@ export function RecipeDemo({ id, label }: { id: string; label: string }) {
   const Demo = demo(id);
   const [revision, setRevision] = useState(0);
   return (
-    <div className="not-prose docs-example-card docs-example my-6">
-      <div className="docs-example-stage">
+    <div className="not-prose docs-example-card my-6">
+      <div className="docs-example-card-header">
         <ExampleActions
           label={label}
           open={false}
@@ -31,12 +31,16 @@ export function RecipeDemo({ id, label }: { id: string; label: string }) {
           onReset={() => setRevision((value) => value + 1)}
           onToggle={() => undefined}
         />
-        <div className="docs-example-demo">
-          <Suspense fallback={<div className="min-h-96" />}>
-            <DemoLanguage key={revision}>
-              <Demo />
-            </DemoLanguage>
-          </Suspense>
+      </div>
+      <div className="docs-example">
+        <div className="docs-example-stage">
+          <div className="docs-example-demo">
+            <Suspense fallback={<div className="min-h-96" />}>
+              <DemoLanguage key={revision}>
+                <Demo />
+              </DemoLanguage>
+            </Suspense>
+          </div>
         </div>
       </div>
     </div>

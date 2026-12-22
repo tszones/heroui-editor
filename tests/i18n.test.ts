@@ -129,10 +129,11 @@ describe('message catalog parity', () => {
     expect(messages['zh-CN'].header.nav.playground).not.toBe('');
     expect(messages.en.footer.examples).toBe('Examples');
     expect(messages['zh-CN'].footer.examples).toBe('示例');
-    expect(messages.en.templates.title).toBe('Templates');
-    expect(messages['zh-CN'].templates.title).toBe('模板');
-    expect(messages.en.shell.templates).toBe('Templates');
-    expect(messages['zh-CN'].shell.templates).toBe('模板');
+    // "Templates" is the page in the header; the pages under /blocks are layouts.
+    expect(messages.en.templates.title).toBe('Layouts');
+    expect(messages['zh-CN'].templates.title).toBe('布局');
+    expect(messages.en.shell.layouts).toBe('Layouts');
+    expect(messages['zh-CN'].shell.layouts).toBe('布局');
     expect(messages.en.header.nav).not.toHaveProperty('blocks');
     expect(messages['zh-CN'].header.nav).not.toHaveProperty('blocks');
     expect(messages.en.shell).not.toHaveProperty('workflowBlocks');
@@ -142,11 +143,12 @@ describe('message catalog parity', () => {
   });
 });
 
-test('header links Components, Docs, Playground and Pricing in each locale', () => {
+test('header links Components, Docs, Templates, Playground and Pricing in each locale', () => {
   for (const locale of locales) {
     expect(Object.keys(messages[locale].header.nav)).toEqual([
       'components',
       'docs',
+      'templates',
       'playground',
       'pricing',
       // Shown only while the paid editor is on sale.

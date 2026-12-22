@@ -4,7 +4,9 @@ import {
   AlignRight,
   AlignVerticalJustifyCenter,
   ArrowDown,
+  ArrowDownNarrowWide,
   ArrowDownToLine,
+  ArrowDownWideNarrow,
   ArrowLeft,
   ArrowLeftToLine,
   ArrowRight,
@@ -20,6 +22,7 @@ import {
   PaintBucket,
   PanelLeft,
   PanelTop,
+  Pin,
   TableCellsMerge,
   TableCellsSplit,
   Trash2,
@@ -35,6 +38,7 @@ import {
   defaultEditorMessages,
   type EditorMessages,
 } from './editor-messages.tsx';
+import { mirrored as flipped } from './mirrored-icon.tsx';
 import type { TableFacts } from './table-facts.ts';
 import type { TableAction } from './table-operations.ts';
 import { highlightColors } from './text-style.ts';
@@ -50,13 +54,16 @@ const icons: Record<TableAction, LucideIcon> = {
   left: ArrowLeftToLine,
   right: ArrowRightToLine,
   header: PanelTop,
-  headerColumn: PanelLeft,
+  headerColumn: flipped(PanelLeft),
+  freezeColumn: Pin,
   duplicateRow: CopyPlus,
   duplicateColumn: CopyPlus,
   moveRowUp: ArrowUp,
   moveRowDown: ArrowDown,
   moveColumnLeft: ArrowLeft,
   moveColumnRight: ArrowRight,
+  sortAscending: ArrowDownNarrowWide,
+  sortDescending: ArrowDownWideNarrow,
   merge: TableCellsMerge,
   split: TableCellsSplit,
   clear: Eraser,
@@ -73,6 +80,9 @@ const mirrored: Partial<Record<TableAction, TableAction>> = {
 };
 
 export const english = defaultEditorMessages;
+
+const startIcon = flipped(AlignLeft);
+const endIcon = flipped(AlignRight);
 
 export function actions(
   { messages, facts }: TableMenuOptions,
@@ -93,6 +103,7 @@ export function actions(
           isDanger: id.startsWith('delete') || undefined,
           ...(id === 'header' ? { isActive: facts.headerRow } : {}),
           ...(id === 'headerColumn' ? { isActive: facts.headerColumn } : {}),
+          ...(id === 'freezeColumn' ? { isActive: facts.isFrozen } : {}),
         }
       );
     });
@@ -115,9 +126,9 @@ export function alignMenu({
   const { alignments, commands, table } = messages;
   const across = (
     [
-      ['start', AlignLeft],
+      ['start', startIcon],
       ['center', AlignCenter],
-      ['end', AlignRight],
+      ['end', endIcon],
     ] as const
   ).map(([value, icon]) =>
     menuAction(
@@ -145,7 +156,7 @@ export function alignMenu({
       { isActive: (facts.verticalAlign || 'top') === value }
     )
   );
-  return menu('align', commands.alignment, AlignLeft, [
+  return menu('align', commands.alignment, startIcon, [
     { actions: across },
     { label: table.verticalAlignment, actions: down },
   ]);

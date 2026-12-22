@@ -195,16 +195,16 @@ export default function AiDiffExample() {
         )}
       </div>
       <DemoActions editor={editor} onSuggest={suggest} onExport={showExport} />
-      <section aria-label={actions.finalExport} className="min-w-0">
-        <pre
-          data-testid="diff-export"
-          className={`max-h-48 overflow-auto rounded-lg border border-separator bg-surface-secondary/40 px-3 py-2 font-mono text-xs leading-5 whitespace-pre-wrap ${
-            output ? '' : 'text-muted'
-          }`}
-        >
-          {output}
-        </pre>
-      </section>
+      {output ? (
+        <section aria-label={actions.finalExport} className="min-w-0">
+          <pre
+            data-testid="diff-export"
+            className="max-h-48 overflow-auto rounded-lg border border-separator bg-surface-secondary/40 px-3 py-2 font-mono text-xs leading-5 whitespace-pre-wrap"
+          >
+            {output}
+          </pre>
+        </section>
+      ) : null}
     </div>
   );
 }

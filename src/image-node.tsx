@@ -16,11 +16,12 @@ import {
 import type { JSX } from 'react';
 import { captionHint, imageClasses } from './block-classes.ts';
 import { $adoptPlainCaption, $setCaptionContent } from './image-caption.ts';
-import { layOutFigure } from './image-figure.ts';
+import { $figureOf, layOutFigure } from './image-figure.ts';
 import { $exportImage } from './image-html.ts';
 import { imageConversions } from './image-html-import.ts';
 import { type ImageLayout, readImageLayout } from './image-layout.ts';
 import { captionSlot } from './image-query.ts';
+import { $rowOf, $splitRow } from './image-row.ts';
 import {
   type EditorImage,
   imageSize,
@@ -76,6 +77,8 @@ export class ImageNode extends DecoratorNode<JSX.Element> {
       displayWidth: data.displayWidth,
       align: data.align,
       link: data.link,
+      row: data.row,
+      rowShare: data.rowShare,
     }).updateFromJSON(data);
   }
   updateFromJSON(data: SerializedPartial<SerializedImageNode>): this {
@@ -107,6 +110,16 @@ export class ImageNode extends DecoratorNode<JSX.Element> {
     node.__layout = readImageLayout(next);
     return node;
   }
+  /** Asks to stand beside the image before it. */
+  isBeside(): boolean {
+    return this.getLatest().__layout.row === true;
+  }
+  /** The image after it takes over as the first of the row. */
+  remove(preserveEmptyParent?: boolean): void {
+    const row = $rowOf(this);
+    if (row.length > 1) $splitRow(row, (image) => image.is(this));
+    super.remove(preserveEmptyParent);
+  }
   isInline() {
     return false;
   }
@@ -125,11 +138,11 @@ export class ImageNode extends DecoratorNode<JSX.Element> {
     caption.className = `${imageClasses.caption} ${captionHint}`;
     figure.appendChild(frame);
     figure.appendChild(caption);
-    layOutFigure(figure, this.getImage());
+    layOutFigure(figure, $figureOf(this));
     return figure;
   }
-  updateDOM(previous: this, figure: HTMLElement) {
-    layOutFigure(figure, imageOf(this), imageOf(previous));
+  updateDOM(_previous: this, figure: HTMLElement) {
+    layOutFigure(figure, $figureOf(this));
     return false;
   }
   decorate() {

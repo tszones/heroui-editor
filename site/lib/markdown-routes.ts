@@ -8,6 +8,7 @@ export const pageRoutes = [
   '/',
   '/pricing',
   '/components',
+  '/templates',
   '/examples',
   '/playground',
   ...freeBlocks.map((block) => '/blocks/' + block.id),
@@ -149,6 +150,14 @@ const siteHeaders = [
   'X-Content-Type-Options: nosniff',
 ];
 
+/**
+ * File names in `/assets` carry a hash of the content, so a name never changes
+ * meaning. These rules only reach files that exist: the Worker answers for a
+ * missing one, and that answer must stay out of the caches.
+ */
+const hashedFiles =
+  '/assets/*\n  Cache-Control: public, max-age=31536000, immutable';
+
 /** Cloudflare Workers Static Assets allows at most 100 top-level rules. */
 export const maxHeaderRules = 100;
 
@@ -196,7 +205,12 @@ export function staticHeaders(paths: Iterable<string>) {
     );
   // Cloudflare joins a header set by two matching rules, so each name is only
   // written once per path.
-  const rules = ['/*\n  ' + siteHeaders.join('\n  '), ...links, ...content];
+  const rules = [
+    '/*\n  ' + siteHeaders.join('\n  '),
+    hashedFiles,
+    ...links,
+    ...content,
+  ];
   if (rules.length > maxHeaderRules)
     throw new Error(
       `Generated ${rules.length} _headers rules, exceeding Cloudflare's limit of ${maxHeaderRules}`

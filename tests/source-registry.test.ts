@@ -5,13 +5,18 @@ import { agentCommand } from '../scripts/agent.ts';
 import { agentFiles, siteOrigin } from '../site/lib/agent-content.ts';
 import { freeBlocks, retiredBlocks } from '../site/lib/block-catalog.ts';
 import { isStyleId, styleIds } from '../site/lib/component-styles.ts';
-import { registryFiles, registrySourcePath } from '../site/lib/registry.ts';
+import {
+  registryFiles,
+  registrySourcePath,
+  templatePackages,
+} from '../site/lib/registry.ts';
 import {
   installCommand,
   ownExtensions,
   registryItems,
   registryPath,
 } from '../site/lib/registry-catalog.ts';
+import { isTemplateId, templateIds } from '../site/lib/template-groups.ts';
 
 const root = join(import.meta.dir, '..');
 const origin = siteOrigin();
@@ -20,6 +25,7 @@ const names = [
   'basic-editor',
   'format-toolbar',
   ...styleIds,
+  ...templateIds,
   ...ownExtensions.map(({ id }) => id),
   ...freeBlocks.map(({ id }) => id),
 ];
@@ -83,9 +89,28 @@ describe('Registry files', () => {
       const icons = item.files.some(({ content }: { content: string }) =>
         content.includes("from 'lucide-react'")
       );
-      expect(item.dependencies).toEqual(icons ? ['lucide-react'] : []);
+      const isTemplate = isTemplateId(entry.name);
+      expect(item.dependencies).toEqual([
+        ...(isTemplate ? templatePackages : []),
+        ...(icons ? ['lucide-react'] : []),
+      ]);
+      // Only a template may be the first thing in a project.
+      expect(item.extends).toBe(isTemplate ? 'none' : undefined);
+      expect(Object.keys(item.css ?? {})).toEqual(
+        isTemplate
+          ? ['@import "@heroui/styles"', '@import "heroui-editor/styles.css"']
+          : []
+      );
     }
   });
+});
+
+test('a template asks for the HeroUI version the editor is built with', () => {
+  const { dependencies } = JSON.parse(
+    readFileSync(join(root, 'package.json'), 'utf8')
+  );
+  for (const name of ['@heroui/react', '@heroui/styles'])
+    expect(templatePackages).toContain(`${name}@${dependencies[name]}`);
 });
 
 describe('Source boundaries', () => {

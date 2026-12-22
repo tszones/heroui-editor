@@ -19,7 +19,6 @@ export {
   setBlockStyle,
 } from './block-style-commands.ts';
 export { useBlockStyle, useLocalizedText } from './block-style-context.tsx';
-export { BlockStyleButton } from './block-style-layer.tsx';
 export {
   type BlockOption,
   type BlockStyle,
@@ -38,13 +37,7 @@ export {
   type StyledBlock,
   type TableBlockStyle,
 } from './block-style-model.ts';
-export { openBlockStyles } from './block-style-tracker.ts';
-export {
-  CalloutChoices,
-  CalloutIcon,
-  useCallout,
-} from './callout-controls.tsx';
-export { type CalloutIconName, calloutIcons } from './callout-icons.ts';
+export type { CalloutIconName } from './callout-icons.ts';
 export { setCallout } from './callout-keys.ts';
 export {
   $createCalloutNode,
@@ -60,11 +53,20 @@ export {
   $isCodeGroupNode,
   CodeGroupNode,
 } from './code-group-node.ts';
-export { CodeHeader, CopyCodeButton } from './code-header.tsx';
-export { CodeLanguageMenu } from './code-language-menu.tsx';
 export { toggleCodeLinePrefix } from './code-line-prefix.ts';
 export { type CodeTab, useCodeTabs } from './code-tabs.ts';
+export {
+  BlockStyleButton,
+  CalloutIcon,
+  CodeHeader,
+  CodeLanguageMenu,
+  CopyCodeButton,
+  calloutIcons,
+  openBlockStyles,
+  useCallout,
+} from './document-exports.ts';
 export { EmbedRemoveButton } from './embed-remove.tsx';
+export { CalloutChoices } from './panels-on-demand.tsx';
 export { setSectionOpen, useSectionOpen } from './section-open.ts';
 export type { TableColumn } from './table-figures.ts';
 export { setFocusColumn } from './table-focus.ts';

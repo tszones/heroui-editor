@@ -1,15 +1,14 @@
 ## Try the mock AI review
 
-This example runs a local, deterministic “AI” rewrite with no model or API key. Pending
-deletions use a struck-through, muted style and pending insertions use a subtle success
-underline. Each suggestion has its own **Accept** and **Reject** actions; the side panel also
-provides **Accept all**, **Reject all** and a pending count, while **Undo** and **Redo** use
-Lexical history.
+The suggestions in this example are written in advance, so no model runs and no API key is
+needed. Choose **Suggest edits**: text to delete is dimmed and struck through, text to add has a
+green underline. **Accept** or **Reject** each suggestion, or use **Accept all** and
+**Reject all** in the panel, which also counts what is left. Undo works as usual.
 
 <Preview example="ai-diff" />
 
 After resolving suggestions, open the **Export** menu and choose Markdown, plain text or HTML
-to see the document without review metadata. Pending text stays editable: accepting an
+to see the document without any trace of the suggestions. Pending text stays editable: accepting an
 insertion keeps edits made inside it, and rejecting a deletion restores edits made inside the
 old text.
 
@@ -50,10 +49,10 @@ rejectAllSuggestions(editor);
 
 | Export | Behavior |
 | --- | --- |
-| `proposeDiff(editor, { oldText, newText, scope?, blockType?, id? })` | Proposes a text replace within one block, or a block replace when `scope: 'block'` is set |
-| `proposeDiff(editor, { edits, idPrefix? })` | Applies structured edits, one suggestion id per edit; returns created summaries |
-| `proposeEdits(editor, edits, idPrefix?)` | Same structured path when an array is already available |
-| `getPendingSuggestions(editor)` | Returns pending ids, change kinds, scopes, old/new text and block types in document order |
+| `proposeDiff(editor, { oldText, newText })` | Suggests replacing one piece of text within a block. `scope: 'block'` replaces the whole block; `blockType` and `id` are optional |
+| `proposeDiff(editor, { edits })` | Makes several suggestions at once, each with its own id, and returns them. `idPrefix` is optional |
+| `proposeEdits` | The same, taking the array directly |
+| `getPendingSuggestions` | Returns pending ids, change kinds, scopes, old/new text and block types in document order |
 | `acceptSuggestion` / `rejectSuggestion` | Resolves one pending suggestion; returns whether markers were found |
 | `acceptAllSuggestions` / `rejectAllSuggestions` | Resolves every pending suggestion in one undoable update; returns the count |
 | `SuggestionsPanel` | Pending list with previews, per-item Accept/Reject and global controls |

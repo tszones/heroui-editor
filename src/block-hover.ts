@@ -2,10 +2,12 @@ import {
   $getNearestNodeFromDOMNode,
   $isRootNode,
   type LexicalEditor,
+  type LexicalNode,
 } from 'lexical';
 import { type RefObject, useRef, useState } from 'react';
 import {
   type HandlePlace,
+  handleSize,
   isBesideBlock,
   placeHandle,
 } from './block-measure.ts';
@@ -16,16 +18,26 @@ import {
   $isBlockContainer,
   $parentBlock,
 } from './block-tree.ts';
+import { $isImageNode } from './image-query.ts';
 
 export interface BlockHit {
   key: string;
-  /** Inside a column, a quote, a section or another list item. */
+  /** Inside a column, a quote, a section or another list item, or in a row. */
   nested: boolean;
+  /** Another image is right before it, so the handle sits on the picture. */
+  onPicture?: boolean;
 }
 
 export interface HoveredBlock extends BlockHit, HandlePlace {}
 
+/** Px that bring a nested handle from beside an image into its corner. */
+const ONTO_PICTURE = { top: 6, start: handleSize.nested + 10 };
+
 type Point = Pick<PointerEvent, 'clientX' | 'clientY'>;
+
+/** Its row starts further left, so the margin is not its own. */
+const $isBesideImage = (block: LexicalNode): boolean =>
+  $isImageNode(block) && block.isBeside();
 
 /** The innermost block around an element of the document. */
 function readBlock(
@@ -45,7 +57,8 @@ function readBlock(
       if (!block) return null;
       return {
         key: block.getKey(),
-        nested: !$isRootNode($blockHolder(block)),
+        nested: !$isRootNode($blockHolder(block)) || $isBesideImage(block),
+        onPicture: $isBesideImage(block),
       };
     },
     // `$getNearestNodeFromDOMNode` needs the editor in context.
@@ -109,6 +122,21 @@ const sameHover = (a: HoveredBlock | null, b: HoveredBlock) =>
   a.start === b.start &&
   a.nested === b.nested;
 
+/** On a picture the handle sits in its corner instead of beside it. */
+function placeHover(
+  editor: LexicalEditor,
+  container: HTMLElement | null,
+  hit: BlockHit
+): HoveredBlock | null {
+  const root = editor.getRootElement();
+  const element = editor.getElementByKey(hit.key);
+  if (!root || !container || !element) return null;
+  const { top, start } = placeHandle(element, root, container, hit.nested);
+  if (!hit.onPicture) return { ...hit, top, start };
+  const onto = ONTO_PICTURE;
+  return { ...hit, top: top + onto.top, start: start + onto.start };
+}
+
 export function useBlockHover({
   editor,
   containerRef,
@@ -126,13 +154,8 @@ export function useBlockHover({
   const [hover, setHover] = useState<HoveredBlock | null>(null);
   const hitAt = useBlockHit(editor);
 
-  const place = (hit: BlockHit): HoveredBlock | null => {
-    const root = editor.getRootElement();
-    const container = containerRef.current;
-    const element = editor.getElementByKey(hit.key);
-    if (!root || !container || !element) return null;
-    return { ...hit, ...placeHandle(element, root, container, hit.nested) };
-  };
+  const place = (hit: BlockHit) =>
+    placeHover(editor, containerRef.current, hit);
   const show = (hit: BlockHit | null) => {
     const next = hit && place(hit);
     if (next)

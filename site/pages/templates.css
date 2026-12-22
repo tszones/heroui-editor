@@ -1,0 +1,75 @@
+/* Templates page: each one gets a screen of its own. */
+@layer components {
+  .templates-page .style-jump {
+    margin-top: 1.25rem;
+  }
+  .template-section {
+    padding-top: clamp(3.5rem, 7vw, 6rem);
+  }
+  /* Clear of the page header. */
+  .template-section h2 {
+    scroll-margin-top: 5.5rem;
+  }
+  .template-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .template-head .landing-title {
+    font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+  }
+
+  .template-stage {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    height: clamp(28rem, 100svh - 17rem, 38rem);
+    flex: none;
+    flex-direction: column;
+    overflow: hidden;
+    border-start-start-radius: var(--sheet-radius);
+    border-start-end-radius: var(--sheet-radius);
+    border-bottom: 1px solid var(--separator);
+  }
+
+  .style-card[data-group="comments"] .template-stage {
+    height: clamp(27rem, 100svh - 17rem, 36rem);
+  }
+
+  .templates-page .style-foot {
+    min-height: 4rem;
+    padding-block: 0.625rem;
+  }
+  .templates-page .style-actions {
+    flex: none;
+  }
+  .templates-page .template-size {
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    text-wrap: balance;
+    word-break: keep-all;
+  }
+
+  @media (max-width: 767px) {
+    .template-section {
+      padding-top: 2.5rem;
+    }
+    .template-stage {
+      height: clamp(26rem, 100svh - 13rem, 40rem);
+    }
+    /* The box to write in comes last here, so these scroll with the page. */
+    .style-card:is(
+        [data-group="comments"],
+        [data-group="emails"]
+      ) .template-stage {
+      height: auto;
+      min-height: 26rem;
+      overflow: clip;
+    }
+  }
+}

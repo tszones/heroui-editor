@@ -84,6 +84,18 @@ export function $selectCells(
     $setSelection($createTableSelectionFrom(table, from, to));
 }
 
+/** Selects the cells that are in a rectangle now. */
+export function $selectArea(
+  table: TableNode,
+  grid: TableGrid,
+  { rows, columns }: Pick<TableArea, 'rows' | 'columns'>
+): void {
+  const slots = slotsOf(grid);
+  const from = slots[rows.first]?.[columns.first]?.node;
+  const to = slots[rows.last]?.[columns.last]?.node;
+  if (from && to) $selectCells(table, from, to);
+}
+
 /**
  * Selects whole rows or columns. A merged cell that also covers other lines
  * stays out as long as something else is left to select.

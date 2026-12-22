@@ -22,6 +22,7 @@ export const docs = {
     pricing: '定价',
     aiTools: 'AI 工具',
     templates: '模板',
+    layouts: '布局',
   },
   mobileBar: {
     openMenu: '打开文档菜单',
@@ -74,6 +75,7 @@ export const docs = {
       docs: '文档',
       examples: '示例',
       templates: '模板',
+      layouts: '布局',
     },
   },
   examplesUi: {

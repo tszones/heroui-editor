@@ -14,12 +14,13 @@ import { EditorLanguageScope } from './editor-language-scope.tsx';
 import { useEditorLifecycle } from './editor-lifecycle.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { EditorPlaceholder } from './editor-placeholder.tsx';
+import { registerEmbedPaste } from './embed.ts';
 import { sortExtensions } from './extension-list.ts';
 import { FileUploadProvider } from './file-upload-provider.tsx';
 import { useHostExtension } from './host-extension.ts';
-import { ImageUploadContext } from './image-dialog.tsx';
 import { BuiltInImageContext } from './image-insert.tsx';
 import { ImageToolbarContext } from './image-options.ts';
+import { ImageUploadContext } from './image-upload-context.ts';
 import { InsertOptions } from './insert-options.ts';
 
 export type { EditorProps } from './editor-config.ts';
@@ -27,7 +28,6 @@ export {
   baseEditorExtension,
   herouiEditorExtension,
 } from './editor-extensions.ts';
-export { markdownTransformers } from './markdown-transformers.ts';
 
 const noExtensions: readonly EditorExtension[] = [];
 
@@ -49,6 +49,7 @@ export function Editor({
   const insertOptions = useMemo(
     () => ({
       embeds: extendedNodes && embeds,
+      registerEmbeds: extendedNodes && embeds ? registerEmbedPaste : undefined,
       emoji,
       dictation,
       equations: extendedNodes && equations,
@@ -115,8 +116,12 @@ function EditorShell({
   const messages = useEditorMessages();
   const [loadError, setLoadError] = useState<string | null>(null);
   const contextLabel = useEditorLabelContext();
+  const hasInitialState = initialState != null && initialState !== '';
+  // The document given loads after the first paint. The editor is empty until
+  // then, and its prompt would show through the text.
+  const [isLoaded, setLoaded] = useState(!hasInitialState && !seed);
   useEditorLifecycle({
-    hasInitialState: initialState != null && initialState !== '',
+    hasInitialState,
     initialState,
     loadError,
     loadErrorMessage: messages.commands.loadError,
@@ -125,6 +130,7 @@ function EditorShell({
     onEditorReady,
     readOnly,
     seed,
+    setLoaded,
     setLoadError,
   });
 
@@ -137,7 +143,7 @@ function EditorShell({
       codeBlockWrap={codeBlockWrap}
       floatingToolbar={floatingToolbar}
       loadError={loadError ? messages.commands.loadError : null}
-      placeholder={<EditorPlaceholder text={placeholder} />}
+      placeholder={isLoaded && <EditorPlaceholder text={placeholder} />}
       readOnly={readOnly}
       slashMenu={slashMenu}
       statusBar={statusBar}

@@ -1,5 +1,8 @@
 /* How wide and tall each style's sheet is on the components page. */
 @layer components {
+  .styles-page {
+    padding-bottom: clamp(4rem, 8vw, 7rem);
+  }
   .style-grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));

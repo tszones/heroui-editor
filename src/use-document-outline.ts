@@ -4,7 +4,7 @@ import { useContext, useState, useSyncExternalStore } from 'react';
 import type { OutlineEntry } from './outline.ts';
 import { readActiveHeading, scrollToHeading } from './outline-position.ts';
 import { isTouchScreen } from './platform.ts';
-import { returnToEditor } from './selection-toolbar-session.ts';
+import { returnToEditor } from './return-to-editor.ts';
 import { useOutline } from './use-outline.ts';
 
 /** Follows the heading at the top of the screen. */

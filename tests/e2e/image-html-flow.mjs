@@ -5,25 +5,17 @@
 import {
   captionText,
   documentOf,
+  editors,
+  equal,
   image,
+  io,
+  near,
   paragraph,
   runScenarios,
   saved,
 } from './image-support.mjs';
 import { assert, launchBrowser } from './support.mjs';
 
-const editors = (...blocks) => ({
-  editors: [{ state: documentOf(...blocks) }],
-});
-const equal = (actual, expected, message) => {
-  const [a, b] = [actual, expected].map((value) => JSON.stringify(value));
-  assert(a === b, `${message}: ${a} instead of ${b}`);
-};
-const io = (page, name, ...args) =>
-  page.evaluate(
-    ([method, rest]) => window.documentIo[method](window.editors[0], ...rest),
-    [name, args]
-  );
 const src = 'https://example.com/sea.jpg';
 
 /** Imports HTML and returns the images it became, without the defaults. */

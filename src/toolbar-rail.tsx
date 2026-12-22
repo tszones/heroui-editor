@@ -4,14 +4,14 @@ import { AlignmentMenu, IndentButtons } from './block-format-controls.tsx';
 import { EditorBlockTypeMenu } from './block-select.tsx';
 import { supportsBlock } from './block-support.ts';
 import { cn } from './cn.ts';
-import { CodeLanguageMenu } from './code-language-menu.tsx';
 import { CommandButtons, hasCommands } from './defined-commands.tsx';
+import { CodeLanguageMenu } from './document-parts-on-demand.tsx';
 import type { ToolbarVariant } from './editor-config.ts';
 import type { useEditorMessages } from './editor-messages.tsx';
 import { openFind } from './find-command.ts';
 import { FormatButtons } from './format-buttons.tsx';
 import { insertHorizontalRule } from './horizontal-rule.ts';
-import { InsertMenu } from './insert-menu.tsx';
+import { InsertMenu } from './insert-button.tsx';
 import { MoreFormats } from './more-formats.tsx';
 import { OutlineMenu } from './outline-menu.tsx';
 import { TableControl } from './table-control.tsx';
@@ -211,7 +211,7 @@ export function ToolbarRail(props: ToolbarRailProps) {
           <ToolbarRow
             className={cn(
               rowClassName,
-              'pointer-coarse:@max-[30rem]/toolbar:hidden'
+              '[@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:@max-[30rem]/toolbar:hidden'
             )}
           >
             <WritingItems {...props} />

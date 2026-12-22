@@ -60,9 +60,14 @@ function $openPlace(selection: RangeSelection): PointCaret<'next'> {
   for (;;) {
     const holder = caret.getParentAtCaret();
     if ($isRootOrShadowRoot(holder) || $isSplitLaneNode(holder)) return caret;
+    const item = caret.getNodeAtCaret();
     const next = $splitAtPointCaretNext(caret, { $shouldSplit: () => false });
     if (!next) return caret;
     caret = next;
+    // The entries that follow go on counting.
+    const rest = caret.getNodeAtCaret();
+    if ($isListItemNode(item) && $isListNode(rest) && item.getParent() === rest)
+      rest.setStart(item.getValue());
   }
 }
 

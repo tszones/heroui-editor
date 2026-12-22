@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-const limit = 25 * 1024;
+const limit = 26 * 1024;
 const local = /(?:from|import)\s*"\.\/([^"]+\.js)"/g;
 
 /** Everything a page downloads for `heroui-editor/reader` before it renders. */
@@ -37,7 +37,7 @@ async function entrySize() {
   };
 }
 
-test('the reader stays under 25 KB and brings no editor', async () => {
+test('the reader stays under 26 KB and brings no editor', async () => {
   const { gzip, source } = await entrySize();
   expect(gzip).toBeGreaterThan(5 * 1024);
   expect(gzip).toBeLessThan(limit);

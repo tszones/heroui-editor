@@ -1,4 +1,3 @@
-import { Button, Dropdown, Label } from '@heroui/react';
 import {
   $getSelection,
   $isRangeSelection,
@@ -7,21 +6,14 @@ import {
   HISTORY_PUSH_TAG,
   type LexicalEditor,
 } from 'lexical';
-import { Plus } from 'lucide-react';
-import { useContext, useMemo, useRef, useState } from 'react';
-import {
-  $createFeedbackNode,
-  $createRubyNode,
-  FeedbackNode,
-  RubyNode,
-} from './annotation-nodes.tsx';
+import { useContext, useMemo, useState } from 'react';
+import { $createFeedbackNode, $createRubyNode } from './annotation-nodes.tsx';
 import type { Entry } from './annotations.ts';
-import { isBlockAllowed } from './block-access.ts';
 import {
   $insertDocumentBlock,
   $restoreBlockSelection,
 } from './block-insert.ts';
-import { useCommandItems } from './defined-commands.tsx';
+import { useCommandItems } from './defined-menu-items.ts';
 import { definedSpecs } from './defined-specs.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { $createEmbedNode } from './embed-node.tsx';
@@ -32,20 +24,19 @@ import {
   fileItems,
   pickFiles,
 } from './file-commands.ts';
-import { type InsertAction, insertActions } from './insert-actions.ts';
+import type { InsertAction } from './insert-actions.ts';
 import { InsertDialog } from './insert-dialog.tsx';
-import { InsertOptions } from './insert-options.ts';
-import { captureSelection } from './link-url.ts';
 import { blockItem, type SlashItem } from './slash-menu-items.ts';
+import { useInsertActions } from './use-insert-actions.ts';
 
-interface Session {
+export interface InsertSession {
   action: InsertAction;
   selection: BaseSelection | null;
 }
 
 export function insertValue(
   editor: LexicalEditor,
-  session: Session,
+  session: InsertSession,
   value: string | Entry,
   inline = false
 ) {
@@ -111,61 +102,57 @@ function useFileItems(editor: LexicalEditor): SlashItem[] {
   );
 }
 
-/** Share actions, saved-caret handling and forms between the toolbar and slash menu. */
-export function useInsertMenu(editor: LexicalEditor) {
+/** Everything this editor can insert, for the toolbar and the slash menu. */
+export function useInsertItems(
+  editor: LexicalEditor,
+  open: (session: InsertSession) => void
+): SlashItem[] {
   const { writing } = useEditorMessages();
-  const { emoji, embeds, equations, dictation } = useContext(InsertOptions);
-  const ruby = editor.hasNode(RubyNode);
-  const feedback = editor.hasNode(FeedbackNode);
-  const [session, setSession] = useState<Session | null>(null);
   const own = useDefinedItems(editor);
   const commands = useCommandItems(editor);
-  const actions = useMemo(
-    () =>
-      insertActions
-        .filter(
-          ({ id }) =>
-            isBlockAllowed(editor, id) &&
-            {
-              date: true,
-              dictation,
-              emoji,
-              equation: equations,
-              embed: embeds,
-              ruby,
-              poll: feedback,
-              review: feedback,
-            }[id]
-        )
-        .map(
-          ({ id, icon }) =>
-            ({
-              id,
-              icon,
-              label: writing[id],
-              hint: id === 'emoji' ? ':' : '',
-              run: (_editor, _openImage, selection) =>
-                $onUpdate(() => setSession({ action: id, selection })),
-            }) satisfies SlashItem
-        ),
-    [editor, emoji, embeds, equations, writing, ruby, feedback, dictation]
-  );
   const files = useFileItems(editor);
-  const items = useMemo<SlashItem[]>(
-    () => [...own, ...commands, ...files, ...actions],
-    [own, commands, files, actions]
+  const actions = useInsertActions(editor);
+  return useMemo(
+    () => [
+      ...own,
+      ...commands,
+      ...files,
+      ...actions.map(
+        ({ id, icon }) =>
+          ({
+            id,
+            icon,
+            label: writing[id],
+            hint: id === 'emoji' ? ':' : '',
+            run: (_editor, _openImage, selection) =>
+              $onUpdate(() => open({ action: id, selection })),
+          }) satisfies SlashItem
+      ),
+    ],
+    [own, commands, files, actions, writing, open]
   );
+}
+
+/** The form of one action. It writes where the caret was. */
+export function InsertForm({
+  editor,
+  session,
+  close,
+}: {
+  editor: LexicalEditor;
+  session: InsertSession;
+  close: () => void;
+}) {
   // Read once: the document can change while the dialog is open, and the saved
   // selection then points at text that is gone.
   const selectedText = useMemo(
     () =>
-      session?.action === 'ruby'
+      session.action === 'ruby'
         ? editor.read(() => session.selection?.getTextContent())
         : undefined,
     [editor, session]
   );
-  const close = () => setSession(null);
-  const dialog = session && (
+  return (
     <InsertDialog
       action={session.action}
       selectedText={selectedText}
@@ -176,11 +163,23 @@ export function useInsertMenu(editor: LexicalEditor) {
       }}
     />
   );
+}
+
+export function useInsertMenu(editor: LexicalEditor) {
+  const [session, setSession] = useState<InsertSession | null>(null);
+  const items = useInsertItems(editor, setSession);
+  const dialog = session && (
+    <InsertForm
+      editor={editor}
+      session={session}
+      close={() => setSession(null)}
+    />
+  );
   return { items, dialog };
 }
 
 /** Slash items expect a caret in an update, which a toolbar button has lost. */
-function runInsert(
+export function runInsert(
   editor: LexicalEditor,
   item: SlashItem,
   saved: BaseSelection | null
@@ -191,52 +190,5 @@ function runInsert(
       item.run(editor, () => {}, $getSelection()?.clone() ?? null);
     },
     { tag: HISTORY_PUSH_TAG }
-  );
-}
-
-export function InsertMenu({ editor }: { editor: LexicalEditor }) {
-  const { writing } = useEditorMessages();
-  const { items, dialog } = useInsertMenu(editor);
-  const saved = useRef<BaseSelection | null>(null);
-  if (items.length === 0) return null;
-  return (
-    <>
-      <Dropdown
-        onOpenChange={(isOpen) => {
-          if (isOpen) saved.current = captureSelection(editor);
-        }}
-      >
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-8 gap-1 rounded-md px-1.5 text-sm"
-        >
-          <Plus className="size-4" />
-          {writing.insert}
-        </Button>
-        <Dropdown.Popover data-editor-overlay="">
-          <Dropdown.Menu
-            aria-label={writing.insert}
-            onAction={(key) => {
-              const item = items.find(({ id }) => id === key);
-              if (item) runInsert(editor, item, saved.current);
-            }}
-          >
-            {items.map(({ id, icon: Icon, label }) => (
-              <Dropdown.Item
-                key={id}
-                id={id}
-                textValue={label}
-                className="rounded-md"
-              >
-                <Icon className="size-4 text-muted" />
-                <Label>{label}</Label>
-              </Dropdown.Item>
-            ))}
-          </Dropdown.Menu>
-        </Dropdown.Popover>
-      </Dropdown>
-      {dialog}
-    </>
   );
 }

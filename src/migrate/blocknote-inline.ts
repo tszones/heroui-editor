@@ -1,6 +1,6 @@
 import { type Piece, type Run, readRuns } from './inline.ts';
 import { customEmbed } from './media.ts';
-import { equation, type TextMark, text } from './nodes.ts';
+import { equation, latexIn, type TextMark, text } from './nodes.ts';
 import { paletteColor, textStyle } from './style.ts';
 import { isRecord, type MigrationContext } from './types.ts';
 
@@ -113,12 +113,9 @@ export function readBlockNoteText(
   const readCustom = (item: Record<string, unknown>, here: string): Piece[] => {
     const name = String(item.type);
     const props = isRecord(item.props) ? item.props : {};
-    const latex = props.latex ?? props.formula ?? item.content;
+    const latex = latexIn(props) ?? latexIn(item);
     if (/^(?:inline)?(?:math|equation)(?:inline)?$/i.test(name)) {
-      if (typeof latex === 'string')
-        return latex.trim()
-          ? [{ nodes: [equation(latex, true)], at: here }]
-          : [];
+      if (latex) return [{ nodes: [equation(latex, true)], at: here }];
     }
     const { content } = item;
     const inside = content ? read(content, here + '.content') : [];

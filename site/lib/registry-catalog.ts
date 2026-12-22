@@ -1,6 +1,13 @@
 import { componentStyles } from '../i18n/messages/en/components.ts';
+import { templateStyles } from '../i18n/messages/en/templates.ts';
 import { freeBlocks } from './block-catalog.ts';
 import { styleIds } from './component-styles.ts';
+import { readyBlocks } from './ready-blocks.ts';
+import {
+  type TemplateId,
+  templateIds,
+  templateTitle,
+} from './template-groups.ts';
 
 export const registryCli = 'shadcn@4.21.4';
 /** Made with `defineBlock`, `defineCommand` and `defineTrigger`, to copy and change. */
@@ -35,6 +42,7 @@ export const ownExtensions = [
     title: 'Variables',
     description: 'Type {{ to choose a variable from a menu.',
   },
+  ...readyBlocks,
 ] as const;
 
 export const editorFiles = [
@@ -42,7 +50,54 @@ export const editorFiles = [
   'format-toolbar',
   ...ownExtensions.map(({ id }) => id),
   ...styleIds,
+  'composer-controls',
+  'composer-menus',
+  'comment-entry',
+  'issue-parts',
+  'changelog-release',
+  'changelog-editor',
+  'email-parts',
+  ...templateIds,
 ] as const;
+
+/** The page people read, and the page to write it on. */
+const changelogParts = [
+  'changelog-release',
+  'changelog-editor',
+  'composer-controls',
+];
+
+/** Parts a template is built from. They are installed along with it. */
+const menuParts = [
+  'composer-controls',
+  'composer-menus',
+  'emoji-grid',
+  'mention-list',
+];
+
+const templateParts: Record<TemplateId, readonly string[]> = {
+  'chat-input': ['composer-controls'],
+  'chat-input-line': ['composer-controls'],
+  'chat-input-channel': menuParts,
+  'comment-box': ['comment-entry', ...menuParts],
+  'comment-thread': ['comment-entry', 'composer-controls'],
+  'comment-plain': ['comment-entry', 'composer-controls'],
+  'issue-page': ['issue-parts'],
+  'issue-form': ['issue-parts', 'composer-controls'],
+  'issue-quick': ['issue-parts', 'composer-controls'],
+  'changelog-timeline': changelogParts,
+  'changelog-versions': changelogParts,
+  'changelog-list': changelogParts,
+  'email-reply': ['email-parts', 'composer-controls'],
+  'email-letter': ['email-parts', 'composer-controls'],
+  'email-split': ['email-parts', 'composer-controls'],
+};
+
+/** The template itself first, then its parts. */
+export const templateFiles = (id: TemplateId): readonly string[] => [
+  id,
+  ...templateParts[id],
+];
 
 /** Each address is self-contained so a local preview never pulls files from production. */
 export const registryItems = [
@@ -68,6 +123,13 @@ export const registryItems = [
     description: componentStyles.descriptions[id],
     type: 'registry:component',
     files: [id],
+  })),
+  ...templateIds.map((id) => ({
+    name: id,
+    title: templateTitle(id, templateStyles),
+    description: templateStyles.descriptions[id],
+    type: 'registry:block',
+    files: templateFiles(id),
   })),
   ...ownExtensions.map(({ id, title, description }) => ({
     name: id,

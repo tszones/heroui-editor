@@ -8,6 +8,7 @@ import {
   paintBlocks,
 } from '../src/block-edit.ts';
 import { indentBlocks } from '../src/block-indent.ts';
+import { $paintableText } from '../src/block-paint.ts';
 import { $blockRuns } from '../src/block-range.ts';
 import {
   $isBlockSelection,
@@ -22,6 +23,7 @@ import {
   $selectAllBlocks,
   $stepSelection,
 } from '../src/block-walk.ts';
+import { readSelectionState } from '../src/use-selection-state.ts';
 import { editorWith, flush, keysOf, read, text, undo } from './block-doc.ts';
 
 const page = `
@@ -337,4 +339,20 @@ describe('nesting list items', () => {
       expect(read(editor)).toBe(before);
     }
   });
+});
+
+test('a format counts as on once all text of the selected blocks has it', () => {
+  const editor = editorWith(page);
+  const italic = (...names: string[]) => {
+    select(editor, ...names);
+    return editor.getEditorState().read(() => readSelectionState().italic);
+  };
+  expect(italic('One')).toBe(false);
+  editor.update(() => {
+    const texts = $paintableText($blocksByKey(keysOf(editor, 'One')));
+    for (const node of texts) node.toggleFormat('italic');
+  });
+  flush(editor);
+  expect(italic('One')).toBe(true);
+  expect(italic('One', 'End')).toBe(false);
 });

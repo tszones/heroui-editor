@@ -23,6 +23,7 @@ export const zhImageMessages: EditorLanguage['image'] = {
   toolbar: '图片工具',
   resize: '图片宽度',
   originalSize: '原始大小',
+  sideBySide: '并排',
   textWidth: '正文宽度',
   wide: '加宽',
   fullWidth: '通栏',
@@ -39,6 +40,10 @@ export const zhImageMessages: EditorLanguage['image'] = {
   retry: '重试',
   keepCurrent: '保留原图',
   more: '更多图片工具',
+  enlarge: '放大图片',
+  previousImage: '上一张',
+  nextImage: '下一张',
+  closeImage: '关闭',
   sizeOf: '正文宽度的 {width}%',
   openImage: '在新标签页打开',
 };

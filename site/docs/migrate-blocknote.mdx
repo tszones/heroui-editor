@@ -109,13 +109,13 @@ const { state, notes } = fromBlockNote(blocks, {
 | Bulleted, numbered, check and nested lists | Kept |
 | Toggle lists and toggle headings | Kept as closed sections |
 | Images, tables and code under a list item | Moved to the start of the line. The list goes on after them |
-| Code blocks and their language, dividers, formulas | Kept |
+| Code blocks and their language, dividers, formulas, Mermaid diagrams | Kept |
 | Images | Kept with the caption as a line below, without their width |
 | YouTube videos | Kept as a player. Other videos become links |
 | Audio and files | Become links |
 | Tables | Kept with merged cells, header rows and columns, shading and column widths |
 | Columns | Kept, up to five, with equal widths |
-| Callouts and alerts | Kept. An icon the editor does not have is listed in `notes` |
+| Callouts, alerts and highlight blocks | Kept. An icon the editor does not have is listed in `notes` |
 | Mentions | Become text |
 | Your own blocks | The content is kept, the frame is listed in `notes` |
 

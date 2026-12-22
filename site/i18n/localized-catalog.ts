@@ -5,6 +5,7 @@ import { type DocGroup, docCatalog } from '../lib/doc-catalog.ts';
 import { exampleCatalog } from '../lib/example-catalog.ts';
 import { exampleCategories } from '../lib/example-entry.ts';
 import { registryItems } from '../lib/registry-catalog.ts';
+import { isTemplateId, templateTitle } from '../lib/template-groups.ts';
 import type { Locale } from './config.ts';
 import { messages } from './messages/index.ts';
 
@@ -77,13 +78,19 @@ export function localizedAgentPrompts(locale: Locale) {
 }
 
 export function localizedRegistryItems(locale: Locale) {
-  const { componentStyles, registryMeta } = messages[locale];
+  const { componentStyles, registryMeta, templateStyles } = messages[locale];
   return registryItems.map((item) => {
     if (isStyleId(item.name))
       return {
         ...item,
         title: componentStyles.names[item.name],
         description: componentStyles.descriptions[item.name],
+      };
+    if (isTemplateId(item.name))
+      return {
+        ...item,
+        title: templateTitle(item.name, templateStyles),
+        description: templateStyles.descriptions[item.name],
       };
     const { title, description } = registryMeta[item.name];
     return { ...item, title, description };

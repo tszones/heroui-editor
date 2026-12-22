@@ -1,3 +1,4 @@
+import { withItems } from './block-owner.ts';
 import type { BlockDefinition } from './define-block.ts';
 import type {
   CommandDefinition,
@@ -10,8 +11,10 @@ import type { NodeBlockDefinition } from './define-node-block.ts';
 export const blocksIn = (
   extensions: readonly EditorExtension[]
 ): BlockDefinition[] =>
-  extensions.filter(
-    (entry): entry is BlockDefinition => entry.kind === 'block'
+  withItems(
+    extensions.filter(
+      (entry): entry is BlockDefinition => entry.kind === 'block'
+    )
   );
 
 export function sortExtensions(extensions: readonly EditorExtension[]) {

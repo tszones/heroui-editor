@@ -1,5 +1,6 @@
 import type { LexicalEditor } from 'lexical';
 import type { TableElements } from './table-elements.ts';
+import { frozenCell, isFrozenCell } from './table-frozen.ts';
 import { type Axis, end, type TableGrid } from './table-grid.ts';
 import type { LineRange } from './table-lines.ts';
 
@@ -40,11 +41,34 @@ export function placeIn(
   });
 }
 
+type Sides = (element: HTMLElement) => [start: number, end: number];
+
+/** Reads a column that stays in view as if nothing had been scrolled. */
+function unscrolled(table: HTMLTableElement, sidesOf: Sides): Sides {
+  if (!frozenCell(table)) return sidesOf;
+  const [first] = sidesOf(table);
+  return (element) => {
+    const [start, stop] = sidesOf(element);
+    return isFrozenCell(element)
+      ? [first, first + stop - start]
+      : [start, stop];
+  };
+}
+
+/** Puts it where it stays, and ends what is scrolled under it at its edge. */
+function behindFrozen(columns: number[], clipStart: number): number[] {
+  const first = Math.max(columns[0], clipStart);
+  const stop = first + columns[1] - columns[0];
+  return columns.map((edge, index) =>
+    index === 0 ? first : Math.max(edge, stop)
+  );
+}
+
 /** Reads as few cells as the merged ones allow. */
 function columnEdges(
   editor: LexicalEditor,
   { size, cells }: TableGrid,
-  xOf: (element: HTMLElement) => [start: number, end: number]
+  sidesOf: Sides
 ): number[] {
   const edges = Array.from({ length: size[1] + 1 }, () => Number.NaN);
   let missing = edges.length;
@@ -54,7 +78,7 @@ function columnEdges(
     if (!Number.isNaN(edges[from]) && !Number.isNaN(edges[to])) continue;
     const element = cell.node && editor.getElementByKey(cell.node.getKey());
     if (!element) continue;
-    const [start, stop] = xOf(element);
+    const [start, stop] = sidesOf(element);
     for (const [column, x] of [
       [from, start],
       [to, stop],
@@ -74,10 +98,11 @@ export function $measureColumns(
   grid: TableGrid
 ): number[] {
   const isRtl = getComputedStyle(table).direction === 'rtl';
-  const edges = columnEdges(editor, grid, (element) => {
+  const sidesOf = unscrolled(table, (element) => {
     const { left, right } = element.getBoundingClientRect();
     return isRtl ? [-right, -left] : [left, right];
   });
+  const edges = columnEdges(editor, grid, sidesOf);
   return edges.slice(1).map((edge, column) => edge - edges[column]);
 }
 
@@ -95,7 +120,7 @@ export function $measureTable(
     const sides = [toPlace(left, top).x, toPlace(right, top).x];
     return [Math.min(...sides), Math.max(...sides)];
   };
-  const columns = columnEdges(editor, grid, xOf);
+  const edges = columnEdges(editor, grid, unscrolled(table, xOf));
   const rows: number[] = [];
   for (const row of grid.rows) {
     const element = row && editor.getElementByKey(row.getKey());
@@ -104,8 +129,11 @@ export function $measureTable(
     rows.push(toPlace(left, top).y);
     if (rows.length === grid.rows.length) rows.push(toPlace(left, bottom).y);
   }
-  if (columns.some(Number.isNaN) || columns.at(-1) === columns[0]) return null;
+  if (edges.some(Number.isNaN) || edges.at(-1) === edges[0]) return null;
   const [start, stop] = xOf(wrapper);
+  const columns = frozenCell(table)
+    ? behindFrozen(edges, start + wrapper.clientLeft)
+    : edges;
   return { rows, columns, clip: { start, end: stop }, isRtl };
 }
 

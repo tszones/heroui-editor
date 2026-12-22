@@ -22,6 +22,7 @@ import {
   $removeEmptyList,
   listOf,
 } from './block-lists.ts';
+import { definitionOf } from './block-node.ts';
 import { $openQuote, $settleQuote } from './block-quote.ts';
 import {
   $isBlockContainer,
@@ -55,6 +56,8 @@ export interface BlockPlace {
   side: 'before' | 'after' | 'inside';
   /** Paragraphs put between list items become items. */
   join?: boolean;
+  /** Images join the row of images of the target. */
+  beside?: boolean;
 }
 
 /** An empty node that holds the place while the blocks move there. */
@@ -171,6 +174,11 @@ export function $tidyHolder(holder: ElementNode | null): BlockNode | null {
     return holder.isAttached() ? null : $tidyHolder(outer);
   }
   if (!holder.isEmpty() || !$isBlockContainer(holder)) return null;
+  if (definitionOf(holder)?.item) {
+    const outer = holder.getParent();
+    holder.remove(true);
+    return $tidyHolder(outer);
+  }
   const columns = holder.getParent();
   if ($isSplitLaneNode(holder) && $isColumns(columns)) {
     const outer = columns.getParent();

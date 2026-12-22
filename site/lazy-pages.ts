@@ -18,6 +18,10 @@ export const ComponentsPage = lazy(async () => ({
   default: (await loadPart(() => import('./pages/components.tsx')))
     .ComponentsPage,
 }));
+export const TemplatesPage = lazy(async () => ({
+  default: (await loadPart(() => import('./pages/templates.tsx')))
+    .TemplatesPage,
+}));
 export const ExamplePage = lazy(async () => ({
   default: (await loadPart(() => import('./pages/examples.tsx'))).ExamplePage,
 }));

@@ -2,14 +2,18 @@ import { Button, Modal } from '@heroui/react';
 import { Code } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { useMessages } from '../../i18n/provider.tsx';
-import type { StyleId } from '../../lib/component-styles.ts';
+import { isStyleId } from '../../lib/component-styles.ts';
 import type { ExampleSource } from '../../lib/example-types.ts';
-import { installCommand } from '../../lib/registry-catalog.ts';
+import {
+  installCommand,
+  type RegistryName,
+} from '../../lib/registry-catalog.ts';
 import { styleUsage } from '../../lib/style-usage.ts';
 import { CodeBlock } from '../code-block.tsx';
 import { CommandLine } from '../command-line.tsx';
 import { ExampleCode } from '../docs/example-code.tsx';
 import { InlineText } from '../inline-text.tsx';
+import type { StyleFile } from './style-actions.tsx';
 
 const sources = import.meta.glob<ExampleSource>('../../registry/*.tsx', {
   query: '?registry-source',
@@ -25,15 +29,27 @@ function Step({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function StyleSource({ id, source }: { id: StyleId; source: ExampleSource }) {
+/** What the install command writes, in the order people read it. */
+type SourceFile = { id: string; source: ExampleSource };
+
+function SourceSteps({
+  id,
+  files,
+  usage,
+  setup,
+}: {
+  id: RegistryName;
+  files: readonly SourceFile[];
+  usage?: string;
+  setup: string;
+}) {
   const { componentStyles: t } = useMessages();
-  const usage = styleUsage(id, source.code);
   return (
     <>
       <Step title={t.install}>
         <CommandLine command={installCommand(id, window.location.origin)} />
         <p className="docs-code-note">
-          <InlineText text={t.setup} />
+          <InlineText text={setup} />
         </p>
       </Step>
       {usage ? (
@@ -42,20 +58,46 @@ function StyleSource({ id, source }: { id: StyleId; source: ExampleSource }) {
         </Step>
       ) : null}
       <Step title={t.source}>
-        <ExampleCode source={source} fileName={`${id}.tsx`} />
+        {files.map((file) => (
+          <ExampleCode
+            key={file.id}
+            source={file.source}
+            fileName={`${file.id}.tsx`}
+          />
+        ))}
       </Step>
     </>
   );
 }
 
-/** Shows what a style consists of before anything is copied. */
-export function StyleCodeButton({ id }: { id: StyleId }) {
+/** Shows what an install command writes before anything is copied. */
+export function SourceButton({
+  id,
+  name,
+  files: names,
+  usage,
+  setup,
+}: {
+  id: RegistryName;
+  name: string;
+  files: readonly string[];
+  /** Gets the source of the first file. */
+  usage: (source: string) => string | undefined;
+  /** What a new project needs before the command. */
+  setup: string;
+}) {
   const { componentStyles: t } = useMessages();
   const [isOpen, setOpen] = useState(false);
-  const [source, setSource] = useState<ExampleSource>();
-  const name = t.names[id];
+  const [files, setFiles] = useState<readonly SourceFile[]>([]);
   const open = async () => {
-    setSource(await sources[`../../registry/${id}.tsx`]());
+    setFiles(
+      await Promise.all(
+        names.map(async (file) => ({
+          id: file,
+          source: await sources[`../../registry/${file}.tsx`](),
+        }))
+      )
+    );
     setOpen(true);
   };
   return (
@@ -81,11 +123,34 @@ export function StyleCodeButton({ id }: { id: StyleId }) {
               <Modal.CloseTrigger />
             </Modal.Header>
             <Modal.Body>
-              {source ? <StyleSource id={id} source={source} /> : null}
+              {files.length > 0 ? (
+                <SourceSteps
+                  id={id}
+                  files={files}
+                  usage={usage(files[0].source.code)}
+                  setup={setup}
+                />
+              ) : null}
             </Modal.Body>
           </Modal.Dialog>
         </Modal.Container>
       </Modal.Backdrop>
     </>
+  );
+}
+
+/** Shows what a style consists of before anything is copied. */
+export function StyleCodeButton({ file, name, usage }: StyleFile) {
+  const { setup } = useMessages().componentStyles;
+  return (
+    <SourceButton
+      id={file}
+      name={name}
+      files={[file]}
+      usage={(source) =>
+        usage ?? (isStyleId(file) ? styleUsage(file, source) : undefined)
+      }
+      setup={setup}
+    />
   );
 }

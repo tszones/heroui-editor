@@ -3,10 +3,8 @@ import {
   type PlacementInput,
   placeSelectionToolbar,
 } from '../src/selection-toolbar-geometry.ts';
-import {
-  readPlacementInput,
-  readVisibleArea,
-} from '../src/selection-toolbar-measure.ts';
+import { readPlacementInput } from '../src/selection-toolbar-measure.ts';
+import { readVisibleArea } from '../src/window-area.ts';
 
 const rect = (top: number, height: number) =>
   ({

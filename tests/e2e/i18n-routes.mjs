@@ -228,7 +228,7 @@ async function verifyBlocks(page, baseUrl, item) {
   await checkSeo(page, { lang: item.lang, path: indexPath, enPath: '/blocks' });
   assert(
     (await page.locator(article).innerText()) ===
-      (item.locale === 'zh-CN' ? '模板' : 'Templates'),
+      (item.locale === 'zh-CN' ? '布局' : 'Layouts'),
     `${indexPath} title`
   );
   assert(

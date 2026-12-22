@@ -7,6 +7,7 @@ import {
 import { componentDocuments } from './component-documents.ts';
 import { componentItems } from './component-items.ts';
 import { componentPanels } from './component-panels.ts';
+import { componentReady } from './component-ready.ts';
 
 export const componentStyles = {
   metaTitle: 'Editor toolbars and slash menus for React | HeroUI Editor',
@@ -120,5 +121,6 @@ export const componentStyles = {
   } satisfies Record<StyleId, string>,
   ...componentDocuments,
   items: componentItems,
+  ready: componentReady,
   blockSamples,
 };

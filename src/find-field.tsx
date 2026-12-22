@@ -1,7 +1,8 @@
-import { Input, TextField } from '@heroui/react';
+import { TextField } from '@heroui/react';
 import type { RefObject } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import { isComposingKey } from './ime.ts';
+import { Input } from './text-input.tsx';
 import type { FindMatches } from './use-find-matches.ts';
 
 export function FindField({

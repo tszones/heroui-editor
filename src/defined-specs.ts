@@ -1,6 +1,7 @@
 import type { LexicalEditor, LexicalNode } from 'lexical';
 import { definedBlocks, definitionOf } from './block-node.ts';
 import { $createDefinedBlock } from './block-node-class.tsx';
+import { holdsBlocks, ownerOf } from './block-owner.ts';
 import type { BlockSpec } from './block-spec.ts';
 import type { BlockDefinition, BlockGroup } from './define-block.ts';
 import type { NodeBlockDefinition } from './define-node-block.ts';
@@ -20,15 +21,15 @@ const specs = new WeakMap<BlockDefinition, DefinedSpec>();
 function specOf(definition: BlockDefinition): DefinedSpec {
   const current = specs.get(definition);
   if (current) return current;
-  const { type, label, hint, icon, content, isHidden, keywords } = definition;
+  const { type, label, hint, icon, keywords } = definition;
   const terms = everyText(label);
   const spec: DefinedSpec = {
     id: type,
     label: terms[0],
     hint,
     icon,
-    surface: content === 'blocks' ? 'regions' : 'custom',
-    offMenu: isHidden,
+    surface: holdsBlocks(definition) ? 'regions' : 'custom',
+    offMenu: definition.isHidden || ownerOf(definition) !== undefined,
     create: () => $createDefinedBlock(definition),
     matches: (node: LexicalNode) => definitionOf(node) === definition,
     group: definition.group ?? 'insert',

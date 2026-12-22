@@ -26,7 +26,8 @@ links, images and code blocks with their language arrive as editor blocks.
 
 | In the source | In the editor |
 | --- | --- |
-| Fonts, column widths, cell fills and default alignment | Removed, so the text follows your theme |
+| Fonts, cell fills and default alignment | Removed, so the text follows your theme |
+| Column widths | Kept when the columns differ. Columns of one width fill the page |
 | Colored words and highlighter | The closest theme color. The color of the whole page is removed |
 | Bold, italic, underline, strikethrough, sub- and superscript | Kept |
 | An image inside a sentence or list entry | Its own block. A numbered list continues after it |
@@ -34,6 +35,7 @@ links, images and code blocks with their language arrive as editor blocks.
 | Paragraphs in a monospace font, from Word or Google Docs | A code block |
 | Pictures from Word and WPS | Read from the RTF of the same copy, where the browser offers it |
 | One spreadsheet cell | Its text, without a table |
+| Several cells, pasted into a table | Overwrite its cells, and add rows and columns when needed |
 | Tracking pixels, scripts and `javascript:` links | Removed |
 
 The same rules apply to HTML dropped from another window. Inside a code block the paste
@@ -48,6 +50,7 @@ Each copy carries formatted HTML and plain text. The app you paste into picks on
 | Part of one block | The words, without marks |
 | Several blocks with headings, lists, tables, links or formatting | Markdown |
 | Several unformatted paragraphs | The paragraphs as they are |
+| Several table cells | A line for each row, with tabs between the columns |
 
 In the HTML, theme colors and highlights become fixed colors, and to-dos start with ☑ or
 ☐, so Word and LibreOffice show them. To write your own format, configure
@@ -58,6 +61,9 @@ In the HTML, theme colors and highlights become fixed colors, and to-dos start w
 Text that only looks like Markdown, such as a paragraph that starts with `- ` or a literal
 `==`, is escaped on export and comes back as the same text. Underline, text colors, fonts,
 merged cells and two-column blocks have no Markdown form. Save JSON to keep them.
+
+Reference links, `[guide][doc]` with a `[doc]: https://…` line, become ordinary links. Footnotes
+stay as text and are saved unchanged.
 
 ## Input shortcuts
 
@@ -195,8 +201,8 @@ An image can have a link around it, and its title is the caption:
 [![Boats at dusk](/harbour.jpg "The old harbour")](https://example.com/story)
 ```
 
-Markdown has no width or alignment for images, and formatting inside a caption becomes
-plain text. To keep all of it, write those images as HTML. `importMarkdown` reads them
+Markdown has no width, alignment or rows for images, and formatting inside a caption
+becomes plain text. To keep all of it, write those images as HTML. `importMarkdown` reads them
 back.
 
 ```ts
@@ -208,7 +214,7 @@ Markdown uses the first row as the header. These parts of a table do not fit:
 | In the document | In Markdown |
 | --- | --- |
 | Merged cells | The text goes in the first cell. The others are empty, so columns stay in line |
-| Column widths, table width | Left out |
+| Column widths, table width, a frozen column | Left out |
 | Background, alignment | Left out |
 | A header column, or no header row | The first row is the header |
 

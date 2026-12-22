@@ -1,21 +1,13 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import {
-  type ReactNode,
-  useContext,
-  useId,
-  useMemo,
-  useSyncExternalStore,
-} from 'react';
+import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useEditorMessages } from './editor-messages.tsx';
 import { useOverlayRoot } from './fullscreen.tsx';
 import type { MenuSessionRule } from './menu-session-rules.ts';
-import { OverlayContext } from './overlay-scope.tsx';
 import type { SlashItem } from './slash-menu-items.ts';
 import { TriggerMenuPanel } from './slash-menu-panel.tsx';
 import { SlashMenuProvider } from './slash-menu-state.tsx';
-import { TriggerMenuController } from './trigger-menu-controller.ts';
 import type { SuggestionMenusProps } from './trigger-menu-types.ts';
+import { useMenuController } from './use-menu-controller.ts';
 
 /** Host-defined trigger menus. Render inside a Lexical composer or use Editor.suggestionMenus. */
 export function SuggestionMenus({ menus, disabled }: SuggestionMenusProps) {
@@ -28,24 +20,6 @@ type MenuSessionProps = {
   /** Replaces the panel of the slash menu. */
   children?: ReactNode;
 };
-
-/** One active rule owns keyboard, async requests, focus and ARIA. */
-export function useMenuController(menus: readonly MenuSessionRule[]) {
-  const { keepOpen } = useContext(OverlayContext);
-  const [editor] = useLexicalComposerContext();
-  const id = `editor-suggestions-${useId()}`;
-  const controller = useMemo(
-    () => new TriggerMenuController(editor, menus, id),
-    [editor, menus, id]
-  );
-  controller.keepOpen = keepOpen;
-  const state = useSyncExternalStore(
-    controller.subscribe,
-    controller.getSnapshot,
-    controller.getServerSnapshot
-  );
-  return { controller, editor, id, state };
-}
 
 export function MenuSession({
   menus,

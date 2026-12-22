@@ -1,4 +1,4 @@
-不改编辑器源码，就能加菜单项、工具条按钮、快捷键和触发字符。它们和[自己的块](/docs/your-own-block)放在同一个 `extensions` 数组里。
+不改编辑器源码，就能加菜单项、工具栏按钮、快捷键和触发字符。它们和[自己的块](/docs/your-own-block)放在同一个 `extensions` 数组里。
 
 <Preview example="own-commands" />
 
@@ -32,10 +32,10 @@ export function Notes() {
 | `places` | 出现在哪 |
 | --- | --- |
 | `'menu'` | 斜杠菜单和「插入」菜单，默认就是它 |
-| `'toolbar'` | 正文上方的工具条 |
-| `'selection'` | 选中文字旁边的工具条 |
+| `'toolbar'` | 正文上方的工具栏 |
+| `'selection'` | 选中文字旁边的工具栏 |
 
-写 `places: []` 就只留快捷键。用自己的工具条时，把 `heroui-editor` 的 `<CommandButtons />` 放在按钮该在的位置。
+写 `places: []` 就只留快捷键。用自己的工具栏时，把 `heroui-editor` 的 `<CommandButtons />` 放在按钮该在的位置。
 
 ## `run` 能做什么 \{#what-run-can-do}
 

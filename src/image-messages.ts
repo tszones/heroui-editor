@@ -19,6 +19,7 @@ export const image = {
   toolbar: 'Image tools',
   resize: 'Image width',
   originalSize: 'Original size',
+  sideBySide: 'Side by side',
   textWidth: 'Text width',
   wide: 'Wide',
   fullWidth: 'Full width',
@@ -35,6 +36,10 @@ export const image = {
   retry: 'Try again',
   keepCurrent: 'Keep current',
   more: 'More image tools',
+  enlarge: 'Enlarge image',
+  previousImage: 'Previous image',
+  nextImage: 'Next image',
+  closeImage: 'Close',
   sizeOf: '{width}% of the text width',
   openImage: 'Open in a new tab',
   // Not shown any more. Kept so that existing translations still type-check.

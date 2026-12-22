@@ -2,12 +2,15 @@ import type { LexicalEditor, NodeKey } from 'lexical';
 import { type RefObject, useCallback } from 'react';
 import type { useBlockHover } from './block-hover.ts';
 import { registerBlockKeys } from './block-keys.ts';
+import { readPicture } from './image-query.ts';
 import { useLatest } from './use-latest.ts';
 
 type HoverEvents = ReturnType<typeof useBlockHover>;
 interface BlockEvents {
   hover: HoverEvents;
   openMenu: (keys: NodeKey[]) => void;
+  /** An image is its own handle, for a mouse. */
+  onPressImage: (event: PointerEvent, key: NodeKey) => void;
 }
 
 function bindFocusEvents(
@@ -15,14 +18,18 @@ function bindFocusEvents(
   events: RefObject<BlockEvents>,
   signal: AbortSignal
 ) {
+  // The first click focuses the document before it moves the caret there.
+  const followCaret = () =>
+    setTimeout(() => {
+      if (!signal.aborted) events.current.hover.onFocus();
+    }, 0);
+  // Somebody may be writing already when the block controls arrive.
+  if (element.contains(element.ownerDocument.activeElement)) followCaret();
   element.addEventListener(
     'focusin',
     (event) => {
       if ((event.target as HTMLElement).closest('[data-block-gutter]')) return;
-      // The first click focuses the document before it moves the caret there.
-      setTimeout(() => {
-        if (!signal.aborted) events.current.hover.onFocus();
-      }, 0);
+      followCaret();
     },
     { signal }
   );
@@ -53,6 +60,7 @@ function bindFocusEvents(
 }
 
 function bindPointerEvents(
+  editor: LexicalEditor,
   element: HTMLElement,
   events: RefObject<BlockEvents>,
   signal: AbortSignal
@@ -67,7 +75,16 @@ function bindPointerEvents(
     },
     { signal }
   );
-  element.addEventListener('pointerdown', activate, { signal });
+  element.addEventListener(
+    'pointerdown',
+    (event) => {
+      activate(event);
+      const image =
+        event.pointerType !== 'touch' && readPicture(editor, event.target);
+      if (image) events.current.onPressImage(event, image);
+    },
+    { signal }
+  );
   element.addEventListener(
     'pointerleave',
     (event) => {
@@ -92,7 +109,7 @@ export function useGutterEvents(
       if (!element || !enabled) return;
       const controller = new AbortController();
       bindFocusEvents(element, events, controller.signal);
-      bindPointerEvents(element, events, controller.signal);
+      bindPointerEvents(editor, element, events, controller.signal);
       const resize = new ResizeObserver(() => events.current.hover.refresh());
       resize.observe(element);
       const unbindKeys = registerBlockKeys(editor, (keys) => {

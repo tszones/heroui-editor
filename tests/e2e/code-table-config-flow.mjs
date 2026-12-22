@@ -59,7 +59,7 @@ async function verifyNoWrapLive(page, report, shared) {
     .click();
   await page.waitForTimeout(120);
   const copied = await page.evaluate(() => navigator.clipboard.readText());
-  assert(copied.includes('longLine'), 'copy button copies no-wrap source');
+  assert(copied.includes('reviewers'), 'copy button copies no-wrap source');
   const exported = await readExport(page);
   assert(
     exported.json.codeBlockWrap === false,
@@ -114,12 +114,12 @@ async function verifyColumnMenu(page) {
   await openColumnMenu(page);
   const table = await tableInfo(page);
   assert(
-    table.dialogs === 0 && table.columns === 2 && table.activeInMenu,
+    table.dialogs === 0 && table.columns === 3 && table.activeInMenu,
     'the handle opens a menu that has the focus'
   );
   await shot(page, 'desktop-column-menu');
   await page.keyboard.press('Escape');
-  await expectColumns(page, 2, 'Escape closes the menu and changes nothing');
+  await expectColumns(page, 3, 'Escape closes the menu and changes nothing');
   assert(
     (await tableInfo(page)).activeInEditor,
     'Escape puts the focus back in the editor'
@@ -129,11 +129,14 @@ async function verifyColumnMenu(page) {
 async function verifyDeleteAndLastColumn(page, report) {
   await openColumnMenu(page);
   await deleteColumn(page).click();
-  await expectColumns(page, 1, 'a column goes at once, without a question');
+  await expectColumns(page, 2, 'a column goes at once, without a question');
   await page.keyboard.press('Control+z');
-  await expectColumns(page, 2, 'one undo brings the column back');
+  await expectColumns(page, 3, 'one undo brings the column back');
   await page.keyboard.press('Control+Shift+z');
-  await expectColumns(page, 1, 'redo removes it again');
+  await expectColumns(page, 2, 'redo removes it again');
+  await openColumnMenu(page);
+  await deleteColumn(page).click();
+  await expectColumns(page, 1, 'a second column goes the same way');
   await openColumnMenu(page);
   assert(
     (await deleteColumn(page).count()) === 0,
@@ -141,14 +144,16 @@ async function verifyDeleteAndLastColumn(page, report) {
   );
   await page.keyboard.press('Escape');
   await page.keyboard.press('Control+z');
-  await expectColumns(page, 2, 'undo restores the table');
+  await expectColumns(page, 2, 'undo brings back the second column');
+  await page.keyboard.press('Control+z');
+  await expectColumns(page, 3, 'undo restores the table');
   report.checks.push(
     'column menu: focus, Escape, delete without a dialog, one undo step, last column kept'
   );
 }
 
 async function verifyTableHoverToggle(context, page, report, shared) {
-  await toggleSwitch(page, 'Table hover actions', false);
+  await toggleSwitch(page, 'Table handles', false);
   await hoverFirstCell(page);
   assert(
     (await tableInfo(page)).overlays === 0,
@@ -171,7 +176,7 @@ async function verifyTableHoverToggle(context, page, report, shared) {
   await open(sharedPage, shared.tableOffUrl);
   assert(
     !(await sharedPage
-      .getByRole('switch', { name: 'Table hover actions', exact: true })
+      .getByRole('switch', { name: 'Table handles', exact: true })
       .isChecked()),
     'share URL restores tableHoverActions false'
   );
@@ -184,7 +189,7 @@ async function verifyTableHoverToggle(context, page, report, shared) {
   await sharedPage.close();
   await page.bringToFront();
   await page.waitForTimeout(160);
-  await toggleSwitch(page, 'Table hover actions', true);
+  await toggleSwitch(page, 'Table handles', true);
   await hoverFirstCell(page);
   assert(
     (await tableInfo(page)).overlays === 2,

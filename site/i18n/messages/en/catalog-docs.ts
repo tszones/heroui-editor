@@ -40,7 +40,7 @@ export const docMeta = {
   'content-state': {
     title: 'Content and state',
     description:
-      'Seed a document, save Lexical JSON, and restore a saved state.',
+      'Set the first content, save the document as JSON, and open it again.',
   },
   reader: {
     title: 'Show saved documents',
@@ -75,12 +75,11 @@ export const docMeta = {
   uploads: {
     title: 'Uploads',
     description:
-      'Connect image uploads with uploadImage, storage options and the hosted media API.',
+      'Send images to your own server, S3-compatible storage or a third-party service.',
   },
   markdown: {
     title: 'Markdown',
-    description:
-      'Input shortcuts and Markdown conversion with the editor’s transformers.',
+    description: 'Type and paste Markdown, import it and export it.',
   },
   theming: {
     title: 'Theming',
@@ -100,41 +99,39 @@ export const docMeta = {
   extensions: {
     title: 'Extensions',
     description:
-      'Understand the root extension and compose a custom Lexical editor.',
+      'What an extension is, how to add a block, and how to build your own editor.',
   },
   editor: {
     title: 'Editor',
-    description:
-      'The editor component, its props, callbacks, and composition boundary.',
+    description: 'Every Editor prop and callback, and what each one does.',
   },
   toolbar: {
     title: 'Toolbar',
-    description:
-      'Block selection, tables, images, inline formats, history, links and dividers.',
+    description: 'Which buttons the toolbar has, and how to use your own.',
   },
   'slash-menu': {
     title: 'Slash menu',
     description: 'Insert a block by typing / at the start of a paragraph.',
   },
   'floating-toolbar': {
-    title: 'Floating toolbar',
+    title: 'Selection toolbar',
     description:
       'Format selected text and apply links from the selection toolbar.',
   },
   'status-bar': {
     title: 'Status bar',
     description:
-      'Live word and character counts for the editor and custom composers.',
+      'Show word and character counts below the editor, or set a limit.',
   },
   'ai-diff': {
-    title: 'AI diff suggestions',
+    title: 'AI suggestions',
     description:
-      'Review pending insert, delete and replace suggestions with Accept, Reject and Undo.',
+      'Turn AI edits into suggestions, and accept or reject them one by one.',
   },
   comments: {
     title: 'Comments',
     description:
-      'Anchor comment threads to selected text and review them in a collapsible panel.',
+      'Comment on selected text, then reply and resolve in a side panel.',
   },
   commands: {
     title: 'Commands and helpers',
@@ -143,12 +140,15 @@ export const docMeta = {
   },
   'keyboard-shortcuts': {
     title: 'Keyboard shortcuts',
-    description:
-      'Inline formatting keys, insert-menu controls, and Markdown triggers.',
+    description: 'Keys for formats and menus, and Markdown you can type.',
   },
   ...apiMeta,
   roadmap: {
     title: 'Roadmap',
-    description: 'What works today, current limits, and the project’s scope.',
+    description: 'What is missing, and what works today.',
+  },
+  changelog: {
+    title: 'Changelog',
+    description: 'What is new, changed and fixed in each version.',
   },
 };

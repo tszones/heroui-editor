@@ -10,7 +10,6 @@ test('the original toolbar renders on the server and can still be disabled', () 
   expect(html).toContain('aria-label="Outline"');
   const hidden = renderToStaticMarkup(<Editor toolbar={false} />);
   expect(hidden).not.toContain('aria-label="Formatting"');
-  expect(hidden).toContain('aria-label="Selection formatting"');
 });
 
 test('the copied toolbar runs inside the editor with translated labels', () => {
@@ -61,7 +60,9 @@ test('narrow screens pin bold, lists and undo before the scrolling overflow', ()
   expect(core).toContain('aria-label="Undo"');
   expect(core).toContain('aria-label="Redo"');
   expect(core).not.toContain('aria-label="Insert table"');
-  expect(html).toContain('pointer-coarse:@max-[30rem]/toolbar:flex');
+  expect(html).toContain(
+    '[@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:@max-[30rem]/toolbar:flex'
+  );
   expect(html).toContain('scroll-shadow');
   const compact = renderToStaticMarkup(<Editor toolbar="compact" />);
   expect(compact).not.toContain('data-toolbar-core=""');

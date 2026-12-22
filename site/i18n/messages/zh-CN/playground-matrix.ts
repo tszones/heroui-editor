@@ -26,7 +26,7 @@ export const playgroundMatrix = [
     capability: '编辑控件',
     status: 'configurable',
     detail:
-      'toolbar（完整、简洁或隐藏）、toolbarPosition（顶部或底部）、slashMenu、floatingToolbar、blockHandle、tableHoverActions、contextMenu 与 statusBar。variants 改变表格、标题、浮动工具栏和斜杠菜单的外观。查找替换始终可用。',
+      'toolbar（完整、简洁或隐藏）、toolbarPosition（顶部或底部）、slashMenu、floatingToolbar、blockHandle、tableHoverActions、contextMenu 与 statusBar。variants 改变表格、标题、选区工具栏和斜杠菜单的外观。查找替换始终可用。',
   },
   {
     key: 'writing',
@@ -40,7 +40,7 @@ export const playgroundMatrix = [
     capability: '评论',
     status: 'configurable',
     detail:
-      'comments 开启选区评论操作；CommentsPanel 由本页作为应用组合渲染。评论线程留在文档中，不需要后端。',
+      'comments 打开选中文字后的评论按钮，评论面板是本页放的 CommentsPanel。评论存在文档里，不需要后端。',
   },
   {
     key: 'suggestions',
@@ -57,10 +57,10 @@ export const playgroundMatrix = [
   },
   {
     key: 'tables',
-    capability: '表格悬停快捷操作',
+    capability: '表格行列手柄',
     status: 'configurable',
     detail:
-      'tableHoverActions 在可编辑表格上提供紧凑的“在下方插入行”“删除行”“在右侧插入列”“删除列”按钮。删除列前会打开 AlertDialog 确认，仅剩一列时删除列按钮会禁用。工具栏中的表格操作仍然可用，只读视图中这些悬停控件会隐藏。',
+      'tableHoverActions 在可编辑的表格上显示行列手柄、插入圆点和可以拖的列边线。关掉以后，表格菜单仍然可用。',
   },
   {
     key: 'toolbarSource',

@@ -15,11 +15,14 @@ source document shows, never from what the importer returns.
 | `google-sheets`, `notion`, `feishu`, `yuque` | Structure of real copies from public pages, with the text replaced |
 | `google-docs` | Structure of the samples in the Lexical test suite (MIT) |
 | `word`, `word-mac`, `excel` | Structure of the samples in the Microsoft RoosterJS test suite (MIT) |
-| `libreoffice` | Exported by LibreOffice 26.2 with the filter it uses for the clipboard |
+| `libreoffice` | Exported by LibreOffice 26.2 with the filter it uses for the clipboard; `widths` by Calc |
 | `wechat` | Written from the published article structure, then copied in Chrome |
 | `safari` | Copied in WebKit from a web page, with the styles removed |
 | `wps` | Written from descriptions of its Word-like output; not yet checked against WPS |
 | `markdown` | Plain text |
 | `plain-text` | Plain text without any Markdown |
+
+`widths` is `merged` or `table` with columns of different widths, written the way each
+source writes them.
 
 Not taken from a real copy: the list level and code block markup in `yuque`.

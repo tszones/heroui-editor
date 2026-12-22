@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@heroui/react';
+import { Button, useLocale } from '@heroui/react';
 import {
   EditorPanel,
   useDocumentStats,
@@ -14,6 +14,7 @@ const STEP = 50;
 /** A goal in words. The bar along the top fills while you write. */
 export function StatusGoal({ goal: first = 100 }: { goal?: number }) {
   const { status: labels } = useEditorMessages();
+  const { locale } = useLocale();
   const { words } = useDocumentStats();
   const [goal, setGoal] = useState(first);
   const share = Math.min(1, words / goal);
@@ -24,8 +25,12 @@ export function StatusGoal({ goal: first = 100 }: { goal?: number }) {
       className="relative flex shrink-0 items-center gap-1 border-b border-separator bg-surface py-1.5 ps-4 pe-2 text-surface-foreground"
     >
       <output className="flex flex-1 items-center gap-2 text-sm tabular-nums">
-        <span className="text-xl font-semibold">{words.toLocaleString()}</span>
-        <span className="text-muted">/ {goal.toLocaleString()}</span>
+        <span dir="ltr" className="flex items-center gap-2">
+          <span className="text-xl font-semibold">
+            {words.toLocaleString(locale)}
+          </span>
+          <span className="text-muted">/ {goal.toLocaleString(locale)}</span>
+        </span>
         {share === 1 ? (
           <span className="grid size-5 place-items-center rounded-full bg-foreground text-background">
             <Check aria-label={labels.reached} className="size-3.5" />

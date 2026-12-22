@@ -1,8 +1,11 @@
+import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { type NodeKey, setDOMUnmanaged } from 'lexical';
 import { useCallback } from 'react';
+import { contentClass } from './block-data.ts';
 import { TextStop } from './block-fields.tsx';
 import { bodyOf, frameOf } from './block-node-dom.ts';
-import type { LocalizedText } from './localized-text.ts';
+import type { BlockDefinition } from './define-block.ts';
+import { useBlockPlace } from './use-block-place.ts';
 import { useLocalizedText } from './use-localized-text.ts';
 
 /** Moving an element drops the caret in it, so put it back where it was. */
@@ -49,13 +52,24 @@ function closeSurroundings(frame: Element, slot: Element): void {
 export function BlockBody({
   host,
   blockKey,
-  placeholder = '',
+  definition,
+  data,
 }: {
   host: Element;
   blockKey: NodeKey;
-  placeholder?: LocalizedText;
+  definition: BlockDefinition;
+  data: object;
 }) {
-  const hint = useLocalizedText()(placeholder);
+  const text = useLocalizedText();
+  const hint = text(definition.placeholder ?? '');
+  const titleHint = text(definition.title ?? '');
+  const [editor] = useLexicalComposerContext();
+  const { parentData } = useBlockPlace(editor, blockKey);
+  const className = contentClass(definition, data, parentData) ?? '';
+  const paint = useCallback(() => {
+    const body = bodyOf(host);
+    if (body) body.className = className;
+  }, [host, className]);
   const attach = useCallback(
     (slot: HTMLDivElement | null) => {
       const [body, frame] = [bodyOf(host), frameOf(host)];
@@ -63,6 +77,10 @@ export function BlockBody({
       if (hint) {
         body.dataset.placeholder = '';
         body.style.setProperty('--block-placeholder', JSON.stringify(hint));
+      }
+      if (titleHint) {
+        body.dataset.title = '';
+        body.style.setProperty('--block-title', JSON.stringify(titleHint));
       }
       moveWithCaret(body, slot);
       closeSurroundings(frame, slot);
@@ -75,11 +93,13 @@ export function BlockBody({
         moveWithCaret(body, host);
       };
     },
-    [host, hint]
+    [host, hint, titleHint]
   );
   return (
-    <div ref={attach} className="contents">
-      <TextStop blockKey={blockKey} />
+    <div ref={paint} className="contents">
+      <div ref={attach} className="contents">
+        <TextStop blockKey={blockKey} />
+      </div>
     </div>
   );
 }

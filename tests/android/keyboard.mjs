@@ -70,7 +70,7 @@ export class Keyboard {
         if (upper !== shifted) points.push(this.special('shift'));
         points.push(this.find(char.toLowerCase(), letters));
       } else {
-        points.push(this.special('symbols'), 60, this.find(char, symbols), 60);
+        points.push(this.special('symbols'), 150, this.find(char, symbols), 60);
         points.push(this.special('symbols'));
       }
       before += char;

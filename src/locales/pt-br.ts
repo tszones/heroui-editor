@@ -23,7 +23,7 @@ export const ptBR: EditorMessagesOverride = {
     previousMatch: 'Ocorrência anterior',
     nextMatch: 'Próxima ocorrência',
     toggleReplace: 'Mostrar ou ocultar Substituir',
-    close: 'Fechar busca',
+    close: 'Fechar pesquisa',
     matchCount: '{index} de {count}',
     noMatches: 'Nenhuma ocorrência',
     wholeWord: 'Palavras inteiras',
@@ -58,7 +58,7 @@ export const ptBR: EditorMessagesOverride = {
     success: 'Verde',
     warning: 'Âmbar',
     danger: 'Vermelho',
-    none: 'Sem realce',
+    none: 'Sem cor',
   },
   floatingToolbar: { label: 'Formatação da seleção' },
   alignments: {

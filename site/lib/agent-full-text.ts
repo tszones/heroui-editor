@@ -10,6 +10,7 @@ function resourceType(path: string) {
   if (/^\/blocks\/[^/]+\.md$/.test(local)) return 'template';
   if (local === '/playground.md') return 'playground';
   if (local === '/components.md') return 'component-index';
+  if (local === '/templates.md') return 'template-index';
   if (local === '/pricing.md') return 'pricing';
   if (local === '/index.md') return 'index';
   if (local.endsWith('/SKILL.md')) return 'skill';

@@ -144,7 +144,7 @@ try {
     {
       position: 'last',
       slug: 'custom-composition',
-      title: ['Custom composition', '自定义组合'],
+      title: ['Build your own', '自己搭编辑器'],
     },
   ];
   for (const locale of ['en', 'zh-CN']) {

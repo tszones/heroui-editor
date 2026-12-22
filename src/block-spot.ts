@@ -1,9 +1,13 @@
 import type { NodeKey } from 'lexical';
-import type { Box } from './block-boxes.ts';
+import { around, type Box, middle } from './block-boxes.ts';
 import type { MeasuredBlock } from './block-snapshot.ts';
 import { type BlockRow, blockRows, listPlace } from './block-spot-list.ts';
+import { imageSpot, joinImages } from './block-spot-row.ts';
 
-/** `start` and `end` put the blocks into a column beside the target. */
+/**
+ * `start` and `end` put the blocks into a column beside the target, or images
+ * into the row of an image.
+ */
 export interface DropPlace {
   target: NodeKey;
   side: 'before' | 'after' | 'inside' | 'start' | 'end';
@@ -20,7 +24,7 @@ export interface DropSpot {
 /** What is being dragged. `lines` are paragraphs, maybe mixed with items. */
 export interface DraggedBlocks {
   keys: ReadonlySet<NodeKey>;
-  kind: 'items' | 'lines' | 'other';
+  kind: 'items' | 'lines' | 'images' | 'other';
 }
 
 export interface DragPoint {
@@ -48,15 +52,6 @@ const BEFORE = 40;
 const BETWEEN = 28;
 /** Moving a block this far in, in px, puts it into a quote. */
 const INSET = 24;
-
-const middle = (a: number, b: number) => (a + b) / 2;
-
-const around = (boxes: Box[]): Box => ({
-  top: Math.min(...boxes.map((box) => box.top)),
-  bottom: Math.max(...boxes.map((box) => box.bottom)),
-  left: Math.min(...boxes.map((box) => box.left)),
-  right: Math.max(...boxes.map((box) => box.right)),
-});
 
 /** The space between two rows, or nothing when the blocks are there already. */
 function gapSpot(
@@ -198,16 +193,19 @@ function spotIn(
   point: DragPoint,
   dragged: DraggedBlocks
 ): DropSpot | null {
-  const rows = blockRows(level.blocks, dragged.keys);
+  const blocks = joinImages(level.blocks, dragged.keys);
+  const rows = blockRows(blocks, dragged.keys);
   const found = rows.findIndex(({ block }) => point.y < block.box.bottom);
   const index = found === -1 ? rows.length : found;
   const row = rows[index];
   const gap = (at: number) => gapSpot(level, rows, at, point, dragged);
   if (!row || row.dragged || point.y < row.block.box.top) return gap(index);
 
-  const side = sideSpot(level, row, point, dragged);
-  if (side !== undefined) return side;
   const { block } = row;
+  const beside = imageSpot(block, point, dragged);
+  if (beside !== undefined) return beside;
+  const side = block.images ? undefined : sideSpot(level, row, point, dragged);
+  if (side !== undefined) return side;
   const { top, bottom } = block.box;
   if (block.kind === 'columns') {
     if (point.y > top + EDGE && point.y < bottom - EDGE)

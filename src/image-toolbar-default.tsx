@@ -9,6 +9,7 @@ import {
   ImageLinkButton,
   ImageOpenLinkButton,
   ImageReplaceButton,
+  ImageRowButton,
   ImageStyleButton,
 } from './image-toolbar-controls.tsx';
 import {
@@ -19,7 +20,7 @@ import {
 import { ToolbarDivider } from './toolbar-groups.tsx';
 
 /** Below this width the lesser controls move into menus. */
-const FULL_WIDTH = 668;
+const FULL_WIDTH = 702;
 
 function AllControls() {
   const { can } = useImageToolbar();
@@ -28,8 +29,9 @@ function AllControls() {
       <ImageAlignButtons />
       {can.align ? <ToolbarDivider /> : null}
       <ImageWidthMenu />
+      <ImageRowButton />
       <ImageStyleButton />
-      <ToolbarDivider />
+      {can.width || can.row || can.style ? <ToolbarDivider /> : null}
       <ImageCaptionButton />
       <ImageAltButton />
       <ImageLinkButton />

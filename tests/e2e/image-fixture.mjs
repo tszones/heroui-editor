@@ -14,6 +14,7 @@ import {
 } from 'heroui-editor';
 import { zhCN } from 'heroui-editor/locales/zh-CN';
 import { DocumentReader } from 'heroui-editor/reader';
+import { ImageLightbox } from 'heroui-editor/reader/lightbox';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { figureImage } from '../../site/registry/image-figure.tsx';
@@ -75,7 +76,11 @@ function App() {
         'div',
         { key: index, style },
         reader
-          ? React.createElement(DocumentReader, { document: state })
+          ? React.createElement(DocumentReader, {
+              document: state,
+              lightbox: ImageLightbox,
+              dir,
+            })
           : React.createElement(Editor, {
               ariaLabel: `Editor ${index + 1}`,
               locale: dir === 'rtl' ? 'ar' : zh ? 'zh-CN' : 'en',

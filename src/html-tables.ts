@@ -1,6 +1,8 @@
 import { $createTableCellNode, TableCellHeaderStates } from '@lexical/table';
 import { $getEditor, isHTMLElement } from 'lexical';
 
+import { normalizeWidths } from './html-table-widths.ts';
+
 const defaults = ['width', 'text-align', 'background-color'];
 
 /** What Lexical writes for a header cell without its own width or fill. */
@@ -39,28 +41,13 @@ function writeHeaderScope(table: HTMLTableElement): void {
     }
 }
 
-/** Widths of columns replace those of cells, which stay behind when one moves. */
-function removeCellWidths(table: HTMLTableElement): void {
-  const columns = Array.from(
-    table.querySelectorAll<HTMLElement>(':scope > colgroup > col')
-  );
-  const hasWidths = columns.every(
-    (column) =>
-      column.style.width.endsWith('px') ||
-      /^\d+$/.test(column.getAttribute('width') ?? '')
-  );
-  if (columns.length === 0 || !hasWidths) return;
-  for (const row of table.rows)
-    for (const cell of row.cells) cell.style.removeProperty('width');
-}
-
 export function $normalizeTables(document: Document): void {
   const tables = document.querySelectorAll('table');
   const written = tables.length > 0 ? $defaultStyle() : null;
   for (const table of tables) {
     writeHeaderScope(table);
-    removeCellWidths(table);
     for (const row of table.rows)
       for (const cell of row.cells) if (written) removeDefaults(cell, written);
+    normalizeWidths(table);
   }
 }

@@ -32,6 +32,10 @@ export function readBlockNoteCustom(
   const words = plainText(content);
   const code = typeof props.code === 'string' ? props.code : '';
   const written = typeof props.text === 'string' ? props.text : '';
+  if (/^mermaid/i.test(type) && (words || code)) {
+    if (depth) context.report.add('block-format changed', type, at);
+    return [codeBlock(words || code, 'mermaid')];
+  }
   if (!(words || code || written || children?.length)) {
     context.report.add('embed removed', { [type]: props }, at);
     return [];

@@ -56,9 +56,29 @@ function labelTable(wrapper: AccessibleElement, label: string) {
     wrapper.setAttribute('data-scroll-shadow-mode', 'auto');
 }
 
+/**
+ * Firefox gives the focus to the box around a table when a cell is clicked, and
+ * the shortcuts of the document would not work there. Other browsers move it on
+ * by themselves. The Tab key still reaches the box.
+ */
+function keepFocus(root: HTMLElement): () => void {
+  const events = new AbortController();
+  const onPress = () =>
+    setTimeout(() => {
+      const { activeElement } = root.ownerDocument;
+      if (!activeElement || activeElement === root) return;
+      if (!root.isContentEditable || !root.contains(activeElement)) return;
+      if (activeElement.matches('div:has(> table)'))
+        root.focus({ preventScroll: true });
+    });
+  root.addEventListener('mousedown', onPress, { signal: events.signal });
+  return () => events.abort();
+}
+
 export function registerAccessibleLists(editor: LexicalEditor): () => void {
   let rootObserver: MutationObserver | undefined;
   let sizes: ResizeObserver | undefined;
+  let release: (() => void) | undefined;
   let scheduled = false;
   const schedule = (root: HTMLElement) => {
     if (scheduled) return;
@@ -75,7 +95,10 @@ export function registerAccessibleLists(editor: LexicalEditor): () => void {
     rootObserver = undefined;
     sizes?.disconnect();
     sizes = undefined;
+    release?.();
+    release = undefined;
     if (!root) return;
+    release = keepFocus(root);
     if (typeof ResizeObserver !== 'undefined') {
       sizes = new ResizeObserver(() => schedule(root));
       sizes.observe(root);

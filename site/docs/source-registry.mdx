@@ -71,7 +71,7 @@ export function Note() {
 }
 ```
 
-`BasicEditor` accepts [Editor props](/docs/editor). It turns off the floating toolbar
+`BasicEditor` accepts [Editor props](/docs/editor). It turns off the selection toolbar
 by default. For an existing `Editor`, install just `format-toolbar` and pass
 `toolbar={<FormatToolbar />}`. Each toolbar reads the selection of its own editor.
 
@@ -123,7 +123,8 @@ export function Review() {
 }
 ```
 
-Panels beside the text need a height on the editor, so the text scrolls next to them.
+Panels stay next to the text whether the editor or the page scrolls. With a bar at the top
+of your page, see [height and scrolling](/docs/editor#page-scroll).
 `LinkPicker` lists sample pages until you pass your own `search`, which returns
 `{ url, title, detail }` items.
 
@@ -214,7 +215,7 @@ or `EmptyDocument`.
 
 ## Image toolbars and upload progress
 
-These [components](/components#imagePanels) need `heroui-editor` 0.7.0 or later. Pass an image
+These [components](/components#imagePanels) need `heroui-editor` 0.8.0 or later. Pass an image
 toolbar to `imageToolbar` and put an upload style inside `Editor`.
 
 ```tsx
@@ -261,6 +262,112 @@ export function Report() {
 ```
 
 Writers switch between the listed styles in the document. See [block styles](/docs/blocks#block-styles).
+
+## Free templates
+
+[Templates](/templates) are whole parts of an app: a chat input, comments, an issue, a
+changelog and an email reply, each with several looks. One command writes the template with its parts and
+adds `heroui-editor`, HeroUI and their styles, so it can be the first thing in a project.
+
+A new app comes with a stylesheet that sets colors of its own, under names HeroUI uses too.
+Keep only `@import "tailwindcss";` in `app/globals.css` or `src/index.css`. Then, in Next.js,
+`init` installs the template and creates `components.json`:
+
+```bash
+bunx --bun shadcn@4.21.4 init https://heroui-editor.tszones.com/r/chat-input.json
+```
+
+If you have a `components.json`, write `add` instead of `init`. A new Vite app first needs
+Tailwind CSS and the `@/*` path:
+
+```bash
+bun add tailwindcss @tailwindcss/vite
+```
+
+```ts
+// vite.config.ts
+import { fileURLToPath } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
+});
+```
+
+```json
+// tsconfig.json, tsconfig.app.json
+{
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] }
+  }
+}
+```
+
+Then run the same command. Templates hand over what was written in `onSend`:
+
+```tsx
+'use client';
+
+import { ChatInput } from '@/components/editor/chat-input';
+
+export function Chat() {
+  return (
+    <main className="mx-auto w-full max-w-2xl p-6">
+      <ChatInput
+        draft="chat"
+        onSend={async ({ markdown }, signal) => {
+          const response = await fetch('/api/chat', {
+            method: 'POST',
+            body: markdown,
+            signal,
+          });
+          if (!response.ok) throw new Error('Not sent');
+        }}
+      />
+    </main>
+  );
+}
+```
+
+A message has `document` for `DocumentReader`, `markdown` for a language model, plain
+`text`, the `id` of everybody it mentions, and its `attachments`. Return a promise and the
+input shows Stop until it settles; `signal` aborts when somebody presses it. Reject, and the
+text comes back. `draft` keeps unsent text in the browser under that name. Pass `upload` to
+store files; without it they stay in the browser and arrive as `File` objects.
+
+## Complete blocks
+
+[Buttons](/r/block-buttons.json), [steps](/r/block-steps.json),
+[timeline](/r/block-timeline.json) and [questions](/r/block-faq.json) are finished blocks,
+one file each. Try every look on the [components page](/components#blocks). They need
+`heroui-editor` 0.8.0 or later. Pass them to the editor and to the reader:
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { DocumentReader } from 'heroui-editor/reader';
+import { faq } from '@/components/editor/block-faq';
+import { steps } from '@/components/editor/block-steps';
+
+const extensions = [steps, faq];
+
+export function Guide({ content }: { content: string }) {
+  return (
+    <>
+      <Editor ariaLabel="Guide" extensions={extensions} initialState={content} />
+      <DocumentReader document={content} extensions={extensions} />
+    </>
+  );
+}
+```
+
+Type `/steps`, then a title. Enter goes to the text below it, and Enter on an empty line starts
+the next step. Enter in an empty step ends the block. The buttons above a block change its look
+and add an item. Alt + F10 goes there without a mouse, and Escape goes back.
 
 ## Blocks of your own
 

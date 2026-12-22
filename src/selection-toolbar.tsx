@@ -14,22 +14,22 @@ import { useEditorMessages } from './editor-messages.tsx';
 import * as portal from './floating-toolbar-portal.ts';
 import { openLink } from './link-command.ts';
 import { OverlayContext } from './overlay-scope.tsx';
+import { ToolbarField } from './panels-on-demand.tsx';
+import { returnToEditor } from './return-to-editor.ts';
 import {
   type SelectionToolbarState,
   StateContext,
   selectionTools,
 } from './selection-toolbar-context.tsx';
 import { SelectionToolbarController } from './selection-toolbar-controller.ts';
-import { ToolbarField } from './selection-toolbar-field.tsx';
 import type {
   SelectionToolbarAlign,
   SelectionToolbarPlacement,
 } from './selection-toolbar-geometry.ts';
 import { moveFocus } from './selection-toolbar-keyboard.ts';
-import {
-  returnToEditor,
-  type SelectionToolbarOptions,
-  type SelectionToolbarSnapshot,
+import type {
+  SelectionToolbarOptions,
+  SelectionToolbarSnapshot,
 } from './selection-toolbar-session.ts';
 import { useEditorSelector } from './use-editor-selector.ts';
 

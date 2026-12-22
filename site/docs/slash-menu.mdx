@@ -129,7 +129,7 @@ composer, put the element inside `<SlashMenu>`.
 
 <Preview example="slash-menu-disabled" />
 
-This leaves the default toolbar, floating toolbar, and Markdown shortcuts available.
+This leaves the default toolbar, selection toolbar, and Markdown shortcuts available.
 
 ## Custom triggers
 
@@ -140,7 +140,7 @@ Pass a stable `suggestionMenus` array to `Editor`. Type `#` or `$` in this examp
 
 ```tsx
 import { Editor, type SuggestionMenuDefinition } from 'heroui-editor';
-import { $getSelection, $isRangeSelection } from 'lexical';
+import { $getSelection, $isRangeSelection } from 'heroui-editor/runtime';
 
 const menus: readonly SuggestionMenuDefinition[] = [{
   trigger: '#',

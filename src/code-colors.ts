@@ -1,0 +1,37 @@
+import './prism-global.ts';
+import { CodePrismExtension, PrismTokenizer } from '@lexical/code-prism';
+import type { LexicalEditor } from 'lexical';
+import { keepCodeSelection } from './code-caret.ts';
+// Prism's JSX and TSX grammars build on the JavaScript and TypeScript
+// grammars loaded by @lexical/code-prism. Keep that import first.
+// `reader-code.ts` loads the same five.
+import 'prismjs/components/prism-bash.js';
+import 'prismjs/components/prism-json.js';
+import 'prismjs/components/prism-jsx.js';
+import 'prismjs/components/prism-tsx.js';
+import 'prismjs/components/prism-yaml.js';
+
+const config = {
+  disabled: false,
+  // A bare Markdown fence must stay bare when exported again.
+  tokenizer: { ...PrismTokenizer, defaultLanguage: null },
+};
+
+/**
+ * Starts `CodePrismExtension` on an editor that already runs. Lexical exports
+ * the coloring only as part of that extension; the version is pinned, and
+ * `code-colors.test.ts` covers the two members used here. Its keyboard half is
+ * `CodeIndentExtension`, which the editor has from the beginning.
+ */
+export function registerCodeColors(editor: LexicalEditor): () => void {
+  const { build, register } = CodePrismExtension;
+  if (!build || !register) return () => {};
+  const output = build(editor, config, {} as Parameters<typeof build>[2]);
+  let stop = () => {};
+  keepCodeSelection(editor, () => {
+    stop = register(editor, config, {
+      getOutput: () => output,
+    } as Parameters<typeof register>[2]);
+  });
+  return stop;
+}

@@ -38,7 +38,8 @@ function ContentBlock({
       <BlockBody
         host={host}
         blockKey={blockKey}
-        placeholder={definition.placeholder}
+        definition={definition}
+        data={data}
       />
     </DefinedBlock>
   ) : null;

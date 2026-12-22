@@ -28,7 +28,7 @@ test('the default canvas follows background and foreground tokens', () => {
   const slot = openingTag(html, 'data-toolbar-slot=""');
 
   expect(frame).toContain('border-separator');
-  expect(frame).toContain('overflow-hidden');
+  expect(frame).toContain('overflow-clip');
   expect(frame).toContain('min-w-0');
   expect(frame).toContain('shadow-surface');
   expect(frame).not.toContain('bg-surface');

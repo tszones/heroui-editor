@@ -25,8 +25,8 @@ import {
   registerToolbarCommands,
   watchPanel,
 } from './selection-toolbar-listeners.ts';
-import { isOutOfView } from './selection-toolbar-measure.ts';
 import { isShortcut } from './shortcuts.tsx';
+import { isOutOfView } from './window-area.ts';
 
 /** Decides when the image toolbar is open and where it sits. */
 export class ImageToolbarController {
@@ -199,6 +199,12 @@ export class ImageToolbarController {
     if (!root || !panel || !key || !picture) return this.close();
     if (this.pressed || this.dismissed || !focus.isInside())
       return this.close();
+    if (root.closest('[data-block-dragging]')) return this.close();
+    // A dropped image glides to its place first.
+    if (figure?.getAnimations().length) {
+      this.schedule();
+      return this.close();
+    }
     this.watch(picture);
     const rect = pictureAndCaption(picture);
     if (isOutOfView(root, rect, options.keepOpen)) return this.close();

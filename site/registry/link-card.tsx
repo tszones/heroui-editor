@@ -58,7 +58,7 @@ function Card({ link }: { link: LinkPanelState }) {
         onClick={link.visit}
       >
         <Globe aria-hidden="true" className="size-4 shrink-0 text-muted" />
-        <span className="min-w-0">
+        <span dir="ltr" className="min-w-0">
           <span className="block truncate text-sm font-medium">
             {host || link.url}
           </span>

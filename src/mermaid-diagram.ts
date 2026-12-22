@@ -6,15 +6,11 @@
  * scratch element at a time.
  */
 import type { MermaidConfig } from 'mermaid';
-import { isMermaidColor, surfaceColor } from './mermaid-color.ts';
-
-export const mermaidLanguage = 'mermaid';
-
-export function isMermaidLanguage(
-  language: string | null | undefined
-): boolean {
-  return language === mermaidLanguage;
-}
+import {
+  type DiagramColors,
+  diagramColors,
+  diagramTokens,
+} from './mermaid-color.ts';
 
 type MermaidApi = typeof import('mermaid')['default'];
 
@@ -40,22 +36,38 @@ function loadMermaid(): Promise<MermaidApi> {
 
 export function diagramThemeVariables(
   font: string,
-  edgeLabelBackground: string | null
+  colors: DiagramColors | null
 ): Record<string, string> {
-  const variables: Record<string, string> = {
-    fontFamily: font,
-    fontSize: '13px',
+  const variables = { fontFamily: font, fontSize: '13px' };
+  if (!colors) return variables;
+  const { background, surface, node, border, text, line, slices } = colors;
+  return {
+    ...variables,
+    background,
+    primaryColor: node,
+    primaryBorderColor: border,
+    primaryTextColor: text,
+    textColor: text,
+    lineColor: line,
+    edgeLabelBackground: background,
+    clusterBkg: surface,
+    clusterBorder: border,
+    noteBkgColor: surface,
+    noteBorderColor: border,
+    noteTextColor: text,
+    pieStrokeColor: background,
+    pieOuterStrokeColor: background,
+    pieOpacity: '1',
+    ...Object.fromEntries(
+      slices.map((color, index) => [`pie${index + 1}`, color])
+    ),
   };
-  if (edgeLabelBackground && isMermaidColor(edgeLabelBackground)) {
-    variables.edgeLabelBackground = edgeLabelBackground;
-  }
-  return variables;
 }
 
 export function diagramConfig(
   theme: DiagramTheme,
   font: string,
-  edgeLabelBackground: string | null
+  colors: DiagramColors | null
 ): MermaidConfig {
   return {
     startOnLoad: false,
@@ -74,34 +86,28 @@ export function diagramConfig(
     ],
     // Mermaid would otherwise draw its own error graphic into the page.
     suppressErrorRendering: true,
-    theme: theme === 'dark' ? 'dark' : 'default',
-    // The font and a resolved edge-label surface travel from the host; diagram
-    // colors stay Mermaid's own palette so the editor keeps one token set.
-    themeVariables: diagramThemeVariables(font, edgeLabelBackground),
+    // `base` is the only Mermaid theme that takes colors. A host without the
+    // theme tokens gets Mermaid's own palette.
+    theme: colors ? 'base' : theme === 'dark' ? 'dark' : 'default',
+    themeVariables: {
+      ...diagramThemeVariables(font, colors),
+      darkMode: theme === 'dark',
+    },
   };
 }
 
-let configured: {
-  theme: DiagramTheme;
-  font: string;
-  edgeLabelBackground: string | null;
-} | null = null;
+let configured = '';
 
 async function configuredMermaid(
   theme: DiagramTheme,
   font: string,
-  edgeLabelBackground: string | null
+  colors: DiagramColors | null
 ): Promise<MermaidApi> {
   const mermaid = await loadMermaid();
-  if (
-    configured?.theme === theme &&
-    configured.font === font &&
-    configured.edgeLabelBackground === edgeLabelBackground
-  ) {
-    return mermaid;
-  }
-  mermaid.initialize(diagramConfig(theme, font, edgeLabelBackground));
-  configured = { theme, font, edgeLabelBackground };
+  const next = JSON.stringify([theme, font, colors]);
+  if (configured === next) return mermaid;
+  mermaid.initialize(diagramConfig(theme, font, colors));
+  configured = next;
   return mermaid;
 }
 
@@ -111,13 +117,12 @@ export function diagramTheme(): DiagramTheme {
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 }
 
-/** Snapshot key for React: changes when the mode or the surface token changes. */
+/** Snapshot key for React: changes when the mode or a theme token changes. */
 export function diagramThemeSnapshot(): string {
   if (typeof document === 'undefined') return 'light';
-  const token = getComputedStyle(document.documentElement)
-    .getPropertyValue('--surface-secondary')
-    .trim();
-  return `${diagramTheme()}|${token}`;
+  const style = getComputedStyle(document.documentElement);
+  const tokens = diagramTokens.map((name) => style.getPropertyValue(name));
+  return [diagramTheme(), ...tokens].join('|');
 }
 
 const themeListeners = new Set<() => void>();
@@ -173,6 +178,13 @@ export function diagramErrorMessage(error: unknown): string {
 
 const parseError = /^Parse error on line \d+/;
 
+/** The writer chose a theme inside the diagram, so its colors stay as they are. */
+export function picksTheme(diagram: string): boolean {
+  return /^\s*(?:---\n[\s\S]*?\btheme\s*:[\s\S]*?\n---|%%\{[\s\S]*?\btheme['"]?\s*:)/.test(
+    diagram
+  );
+}
+
 let renderCount = 0;
 let pending: Promise<unknown> = Promise.resolve();
 
@@ -194,7 +206,7 @@ export function renderDiagram(
       const mermaid = await configuredMermaid(
         diagramTheme(),
         font?.trim() ? font : 'inherit',
-        surfaceColor(host)
+        picksTheme(diagram) ? null : diagramColors(host)
       );
       renderCount += 1;
       const { svg } = await mermaid.render(

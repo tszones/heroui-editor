@@ -10,7 +10,7 @@ import {
 import { createPortal } from 'react-dom';
 import { cn } from './cn.ts';
 import { registerPanel } from './editor-panel-focus.ts';
-import { returnToEditor } from './selection-toolbar-session.ts';
+import { returnToEditor } from './return-to-editor.ts';
 import { useLatest } from './use-latest.ts';
 
 /**
@@ -34,16 +34,17 @@ function Slot({
     (element: HTMLElement | null) => onElement(side, element),
     [side, onElement]
   );
+  if (side !== 'float')
+    return <div ref={ref} data-editor-slot={side} className="contents" />;
+  // The inner box is the part of the text one can see.
   return (
-    <div
-      ref={ref}
-      data-editor-slot={side}
-      className={
-        side === 'float'
-          ? 'pointer-events-none absolute inset-0 z-30 empty:hidden *:pointer-events-auto'
-          : 'contents'
-      }
-    />
+    <div className="pointer-events-none absolute inset-0 z-30 has-[>:empty]:hidden">
+      <div
+        ref={ref}
+        data-editor-slot={side}
+        className="sticky top-(--editor-view-top) h-full max-h-(--editor-view-height) *:pointer-events-auto"
+      />
+    </div>
   );
 }
 
@@ -53,10 +54,15 @@ function Slot({
  */
 export function EditorPanelLayout({
   children,
+  head,
+  foot,
   render,
 }: {
   /** The writing area. */
   children: ReactNode;
+  /** Bars above and below it, which stay on the screen. */
+  head: ReactNode;
+  foot: ReactNode;
   /** Everything that may hold a panel, around the finished rows. */
   render: (rows: ReactNode) => ReactNode;
 }) {
@@ -75,14 +81,20 @@ export function EditorPanelLayout({
     <SlotsContext.Provider value={slots}>
       {render(
         <>
-          {slot('top')}
+          <div data-editor-head="">
+            {head}
+            {slot('top')}
+          </div>
           <div className="relative flex min-h-0 min-w-0 flex-1 has-[[data-editor-panel]]:[container:editor/inline-size]">
             {slot('start')}
             {children}
             {slot('end')}
             {slot('float')}
           </div>
-          {slot('bottom')}
+          <div data-editor-foot="">
+            {slot('bottom')}
+            {foot}
+          </div>
         </>
       )}
     </SlotsContext.Provider>

@@ -1,6 +1,7 @@
 import { $createListItemNode, $isListItemNode } from '@lexical/list';
 import {
   $createNodeSelection,
+  $createParagraphNode,
   $getSelection,
   $setSelection,
   createCommand,
@@ -12,6 +13,7 @@ import {
 } from 'lexical';
 import { $blockRange } from './block-range.ts';
 import { $blocksByKey, $nestingItems, type BlockNode } from './block-tree.ts';
+import { $insertNodesAt } from './paste-insert.ts';
 
 // Lexical exports this class as a type only.
 const LexicalNodeSelection = $createNodeSelection().constructor as new (
@@ -38,16 +40,15 @@ export class BlockSelection extends LexicalNodeSelection {
     return new BlockSelection(new Set(this._nodes), this.anchor, this.head);
   }
 
-  /** Below the last block. Lexical fails there when that is a list entry. */
+  /** Goes below the last block, at the same level. */
   override insertNodes(nodes: LexicalNode[]): void {
     const last = $blocksByKey(this._nodes).at(-1);
-    if (!$isListItemNode(last)) {
-      super.insertNodes(nodes);
-      return;
-    }
-    const entry = $createListItemNode();
-    ($nestingItems(last).at(-1) ?? last).insertAfter(entry, false);
-    entry.select().insertNodes(nodes);
+    if (!last) return;
+    const isItem = $isListItemNode(last);
+    const line = isItem ? $createListItemNode() : $createParagraphNode();
+    const end = isItem ? ($nestingItems(last).at(-1) ?? last) : last;
+    end.insertAfter(line, false);
+    $insertNodesAt(nodes, line.select());
   }
 }
 

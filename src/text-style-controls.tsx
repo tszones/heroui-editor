@@ -1,17 +1,16 @@
-import { Button, Dropdown, Label, Tooltip } from '@heroui/react';
+import { Button, Dropdown, Tooltip } from '@heroui/react';
 import type { LexicalEditor } from 'lexical';
 import {
   Baseline,
   CaseSensitive,
-  Check,
   ChevronDown,
   Highlighter,
   Type,
 } from 'lucide-react';
 import { cn } from './cn.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { TextStyleList } from './panels-on-demand.tsx';
 import {
-  applyTextStyle,
   type ColorName,
   currentHighlight,
   fontFamilies,
@@ -49,23 +48,6 @@ function useStyleLabels(property: keyof TextStyleState) {
           : writing[option.name as keyof typeof writing],
     })),
   };
-}
-
-function Swatch({
-  property,
-  value,
-}: {
-  property: keyof TextStyleState;
-  value: string;
-}) {
-  const fallback = property === 'color' ? 'var(--foreground)' : 'transparent';
-  return (
-    <span
-      aria-hidden
-      className="size-3.5 rounded-sm border border-separator"
-      style={{ background: value || fallback }}
-    />
-  );
 }
 
 /** One text style as a menu. The trigger is an icon, or the current value. */
@@ -112,37 +94,13 @@ export function TextStyleMenu({
         <Tooltip.Content>{label}</Tooltip.Content>
       </Tooltip>
       <Dropdown.Popover data-editor-overlay="">
-        <Dropdown.Menu
-          aria-label={label}
-          onAction={(key) =>
-            applyTextStyle(editor, {
-              [property]: key === 'default' ? '' : String(key),
-            })
-          }
-        >
-          {options.map((option) => (
-            <Dropdown.Item
-              key={option.id || 'default'}
-              id={option.id || 'default'}
-              textValue={option.label}
-              className="rounded-md"
-            >
-              {color ? <Swatch property={property} value={option.id} /> : null}
-              <Label
-                style={
-                  property === 'fontFamily'
-                    ? { fontFamily: option.id }
-                    : undefined
-                }
-              >
-                {option.label}
-              </Label>
-              {selected === option.id ? (
-                <Check className="ms-auto size-4" />
-              ) : null}
-            </Dropdown.Item>
-          ))}
-        </Dropdown.Menu>
+        <TextStyleList
+          editor={editor}
+          property={property}
+          selected={selected}
+          label={label}
+          options={options}
+        />
       </Dropdown.Popover>
     </Dropdown>
   );

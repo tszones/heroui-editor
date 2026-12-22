@@ -48,7 +48,7 @@ export const arBlocks = {
     video: 'فيديو',
     file: 'ملف',
   },
-  slashHints: { split: 'وجه / ظهر', card: 'عنوان / نص', collapsible: 'طي' },
+  slashHints: { split: 'جنبًا إلى جنب', card: 'عنوان / نص', collapsible: 'طي' },
   blockStyles: {
     open: 'نمط الكتلة',
     sideHeader: 'عمود العناوين',
@@ -108,17 +108,17 @@ export const arBlocks = {
     delete: 'حذف',
     deleteThread: 'حذف المحادثة',
     confirmDelete: 'هل تريد حذف هذا التعليق؟',
-    confirmDeleteThread: 'هل تريد حذف هذه المحادثة وتمييزها؟',
+    confirmDeleteThread: 'هل تريد حذف هذه المحادثة وإزالة تمييز النص؟',
     deleted: 'تم حذف التعليق',
     empty: 'حدِّد نصًا واختر "تعليق" لبدء محادثة.',
-    collapse: 'تصغير التعليقات',
+    collapse: 'طي التعليقات',
     expand: 'توسيع التعليقات',
     replyLabel: 'الرد على التعليق',
     threadLabel: 'محادثة التعليقات',
     goToComment: 'الانتقال إلى التعليق على "{quote}"',
     deleteCommentAria: 'حذف تعليق {author}',
     moreReplies:
-      '{count, plural, zero {ما مِن ردود أخرى} one {رد آخر} two {ردّان آخران} few {# ردود أخرى} many {# ردًا آخر} other {# رد آخر}}',
+      '{count, plural, zero {لا توجد ردود أخرى} one {رد آخر} two {ردّان آخران} few {# ردود أخرى} many {# ردًا آخر} other {# رد آخر}}',
     resolve: 'حل',
     reopen: 'إعادة الفتح',
     open: 'مفتوحة',
@@ -132,7 +132,7 @@ export const arBlocks = {
   diff: {
     panelTitle: 'التغييرات المقترحة',
     pending:
-      '{count, plural, zero {ما مِن اقتراحات معلّقة} one {اقتراح معلّق واحد} two {اقتراحان معلّقان} few {# اقتراحات معلّقة} many {# اقتراحًا معلّقًا} other {# اقتراح معلّق}}',
+      '{count, plural, zero {لا توجد اقتراحات معلّقة} one {اقتراح معلّق واحد} two {اقتراحان معلّقان} few {# اقتراحات معلّقة} many {# اقتراحًا معلّقًا} other {# اقتراح معلّق}}',
     accept: 'قبول',
     reject: 'رفض',
     acceptAll: 'قبول الكل',

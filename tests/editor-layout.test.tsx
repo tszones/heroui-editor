@@ -47,7 +47,8 @@ test('a bottom toolbar follows the document and stays before the status bar', ()
   const bar = html.match(/<div[^>]*data-editor-toolbar=""[^>]*>/)?.[0];
   expect(bar).toContain('border-t');
   expect(bar).not.toContain('border-b');
-  expect(html).toContain('data-editor-floating-toolbar');
+  // The menus arrive with the first touch of the text.
+  expect(html).not.toContain('data-editor-floating-toolbar');
 });
 
 test('a custom toolbar uses the same position and hides in read-only mode', () => {
@@ -98,8 +99,8 @@ test('the compact toolbar keeps core controls and drops secondary chrome', () =>
   expect(html).toContain('py-2');
   expect(html).not.toContain('py-4');
   expect(html).toContain('flex-nowrap');
-  expect(html).toContain('overflow-x-auto');
-  expect(html).toContain('overflow-hidden');
+  expect(html).toContain('overflow-x-clip');
+  expect(html).toContain('overflow-clip');
   expect(html).toContain('min-w-0');
   expect(at(html, 'data-editor-toolbar=""')).toBeLessThan(
     at(html, 'contentEditable')
@@ -119,7 +120,6 @@ test('hiding the toolbar keeps find above the document even when position is bot
   );
   expect(html).not.toContain('data-editor-toolbar=""');
   expect(html).not.toContain('aria-label="Formatting"');
-  expect(html).toContain('aria-label="Selection formatting"');
   expect(html).toContain('data-toolbar-variant="hidden"');
   expect(html).toContain('contentEditable');
 });

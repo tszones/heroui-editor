@@ -33,8 +33,11 @@ function writeCellWidths(table: HTMLTableElement): void {
   if (widths.length === 0 || !widths.every((width) => width > 0)) return;
   for (const [cell, column] of cellColumns(table)) {
     const own = widths.slice(column, column + cell.colSpan);
+    if (own.length === 0) continue;
     const width = own.reduce((sum, value) => sum + value, 0);
-    if (width > 0) cell.style.width = `${width}px`;
+    cell.style.width = `${width}px`;
+    // LibreOffice reads the attribute only, and takes it for one column.
+    if (cell.colSpan === 1) cell.width = String(Math.round(width));
   }
 }
 

@@ -22,6 +22,7 @@ export const docs = {
     pricing: 'Pricing',
     aiTools: 'AI tools',
     templates: 'Templates',
+    layouts: 'Layouts',
   },
   mobileBar: {
     openMenu: 'Open documentation menu',
@@ -74,6 +75,7 @@ export const docs = {
       docs: 'Documentation',
       examples: 'Example',
       templates: 'Template',
+      layouts: 'Layout',
     },
   },
   examplesUi: {

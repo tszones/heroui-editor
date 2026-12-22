@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@heroui/react';
+import { Button, useLocale } from '@heroui/react';
 import {
   EditorPanel,
   type SaveDocument,
@@ -25,6 +25,7 @@ const icons: Record<SaveStatus, typeof Check> = {
 /** A row below the text: saving on one side, the counts on the other. */
 export function StatusLine({ save = saveLocally }: { save?: SaveDocument }) {
   const { status: labels } = useEditorMessages();
+  const { locale } = useLocale();
   const { words, characters } = useDocumentStats();
   const { status, save: saveNow } = useSaveState(save);
   const Icon = icons[status];
@@ -47,10 +48,13 @@ export function StatusLine({ save = saveLocally }: { save?: SaveDocument }) {
         </Button>
       ) : null}
       <span className="ms-auto tabular-nums">
-        {labels.words.replace('{count}', words.toLocaleString())}
+        {labels.words.replace('{count}', words.toLocaleString(locale))}
       </span>
       <span className="tabular-nums @max-md:hidden">
-        {labels.characters.replace('{count}', characters.toLocaleString())}
+        {labels.characters.replace(
+          '{count}',
+          characters.toLocaleString(locale)
+        )}
       </span>
       <span className="tabular-nums">
         {labels.minutes.replace(

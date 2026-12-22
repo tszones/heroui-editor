@@ -9,7 +9,7 @@ type Settings = Record<string, unknown>;
 
 const plain = (name: string) => name.toLowerCase().replace(/[^a-z]/g, '');
 const generic =
-  /^(?:custom)?(?:callout|admonition|alert|infobox|notice|panel)(?:block|box|container)?$/;
+  /^(?:custom)?(?:callout|admonition|alert|infobox|notice|panel|highlight(?=b))(?:block|box|container)?$/;
 const frames: [FrameKind, RegExp][] = [
   ['callout', generic],
   [

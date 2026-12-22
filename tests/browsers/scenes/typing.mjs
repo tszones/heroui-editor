@@ -44,6 +44,22 @@ export const typing = {
       },
     },
     {
+      id: 'early-shortcuts',
+      title: '写作部分下载完之前打的 Markdown 符号',
+      async run(t) {
+        const arrive = await t.openEarly();
+        await t.clickStart();
+        await t.type('## Plan');
+        await t.press('Enter');
+        await t.type('- **one** item');
+        same(await t.blocks(), ['## Plan', '- **one** item'], 'before');
+        arrive();
+        await t.editor.locator('h2').waitFor();
+        await t.type('!');
+        same(await t.markdown(), '## Plan\n\n- **one** item!', 'after');
+      },
+    },
+    {
       id: 'markdown-shortcuts',
       title: '用 Markdown 符号起头',
       async run(t) {

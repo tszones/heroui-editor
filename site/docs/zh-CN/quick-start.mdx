@@ -1,10 +1,10 @@
-## 渲染编辑器 \{#render-an-editor}
+## 放一个编辑器 \{#render-an-editor}
 
 需要 React 19、HeroUI v3 和 Tailwind CSS v4。[安装指南](/docs/installation)里有 Next.js、Vite、React Router、TanStack Start 和 Astro 的完整文件。
 
 <PmTabs packageName="heroui-editor @heroui/react @heroui/styles" />
 
-在 Tailwind 处理的样式表里加入：
+在引入 Tailwind 的那个 CSS 文件里加上：
 
 ```css
 @import "tailwindcss";
@@ -12,7 +12,7 @@
 @import "heroui-editor/styles.css";
 ```
 
-渲染编辑器，并给它一个高度：
+放一个编辑器，给它一个高度：
 
 ```tsx
 import { Editor } from 'heroui-editor';
@@ -26,34 +26,36 @@ export default function Page() {
 
 <Preview example="basic-editor" />
 
-用 `onChange` 接收序列化后的 Lexical JSON。何时保存、保存到哪里由你的应用决定；编辑器本身不会发送网络请求。完整的保存与恢复示例见[内容与状态](/docs/content-state)。
+不给高度时，编辑器跟着正文变长，由[整页滚动](/docs/editor#page-scroll)。
 
-## 添加初始内容 \{#add-initial-content}
+内容一变，`onChange` 就会给你一份 JSON。什么时候保存、存到哪里，由你的应用决定，编辑器自己不会联网。完整的保存和恢复见[内容与状态](/docs/content-state)。
 
-用 `seed` 创建初始文档。它只会在编辑器为空时、于 Lexical update 中运行，因此可以直接在回调里调用节点工厂。
+## 放初始内容 \{#add-initial-content}
+
+用 `seed` 写初始内容。它只在文档为空时运行一次，里面可以直接用 `$createParagraphNode()` 这类函数。
 
 <Preview example="seeded-editor" />
 
 保存文档的方式见[内容与状态](/docs/content-state)。`Editor` 没有受控的 `value` 属性。
 
-## 选择编辑控件 \{#choose-the-editing-controls}
+## 选择要哪些控件 \{#choose-the-editing-controls}
 
-如果想调整单个按钮，可以[添加工具栏源码](/docs/source-registry)，然后在应用里修改 `formats` 列表，`onChange` 和 `initialState` 保持不变即可。
+只想增减几个按钮，就把[工具栏的源码](/docs/source-registry)复制到项目里，改 `formats` 列表，别的都不用动。
 
 每个控件都可以单独关闭。隐藏工具栏后，Markdown 快捷输入仍然可用。
 
 <Preview example="plain-editor" />
 
-## 渲染只读文档 \{#render-a-read-only-document}
+## 只读显示 \{#render-a-read-only-document}
 
-用 `readOnly` 禁止编辑文档。格式工具栏、斜杠菜单和浮动工具栏会自动隐藏，因此阅读视图不需要额外属性。
+加上 `readOnly` 就只能看、不能改，工具栏和菜单会自动隐藏。只显示文档、完全不需要编辑时，用[更小的阅读组件](/docs/reader)。
 
 <Preview example="read-only-editor" />
 
-## 继续构建 \{#continue-building}
+## 接下来 \{#continue-building}
 
-- [内容与状态](/docs/content-state)：保存与恢复 JSON。
-- [块与格式](/docs/blocks)：支持的文档内容。
-- [主题](/docs/theming)：HeroUI token 和深色模式。
-- [Editor 参考](/docs/editor)：全部属性与回调列表。
-- [示例](/examples)：汇总所有可交互演示和可复制的 React 源码。
+- [内容与状态](/docs/content-state)：保存文档，下次再打开。
+- [块与格式](/docs/blocks)：文档里可以放什么。
+- [主题](/docs/theming)：颜色、字体和深色模式。
+- [Editor 组件](/docs/editor)：全部属性和回调。
+- [示例](/examples)：每个功能都能直接试，源码可以复制。

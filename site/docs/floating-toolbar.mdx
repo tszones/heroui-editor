@@ -1,25 +1,19 @@
 ## Format a selection
 
-Select text in an editable document to show the floating toolbar. Its first control
+Select text and the selection toolbar opens above it. Its first control
 changes the block type; the rest covers inline formats, text and background color,
 alignment, links and, with `comments`, comments. Controls that do not fit move into **More**.
 
 <Preview example="floating-toolbar" />
 
-The preview starts with sample text. Select a few words to try the toolbar; use
-[`seed`](/docs/content-state) to supply your own initial content.
-
-The toolbar is enabled by default. It is hidden for a collapsed caret and is omitted
-when `Editor` is read-only. It follows the page while you scroll and hides once the
+The toolbar is on by default and does not appear when `Editor` is read-only. It follows the page while you scroll and hides once the
 selection leaves the document's visible area or passes under a fixed bar of your page.
 In a code block or a range of table cells it keeps only the actions that work there.
-`variants.floatingToolbar` can be `pill` or `minimal`. `default` keeps this panel.
-The link field, comments and keyboard behavior do not change.
+Set `variants.floatingToolbar` to `pill` or `minimal` to change how it looks.
 
 ## Apply a link
 
-Select text, choose the link action, and enter a URL. The input preserves the selected
-range while it has focus, then applies the link to that range. You can also
+Select text, choose the link button and enter an address. You can also
 [paste a web address](/docs/blocks#links) directly onto the selected words.
 
 Bare domains are prefixed with `https://`; relative paths and fragment URLs are retained.
@@ -30,7 +24,7 @@ controls in [commands and helpers](/docs/commands).
 
 <Preview example="floating-toolbar-disabled" />
 
-The fixed toolbar and slash menu remain available. To hide all three controls, set
+The top toolbar and slash menu stay. To hide all three, set
 `toolbar`, `slashMenu`, and `floatingToolbar` to `false`.
 
 ## Custom composition

@@ -1,5 +1,8 @@
+import * as blockEditor from '../api/text/block-editor.ts';
+import * as blockItems from '../api/text/block-items.ts';
 import * as blockStyles from '../api/text/block-styles.ts';
 import * as blocks from '../api/text/blocks.ts';
+import * as composer from '../api/text/composer.ts';
 import * as content from '../api/text/content.ts';
 import * as editor from '../api/text/editor.ts';
 import * as editorWords from '../api/text/editor-words.ts';
@@ -33,8 +36,11 @@ const wordFiles: Record<string, WordFile> = {
   images,
   listNumbering,
   window,
+  blockEditor,
+  blockItems,
   blockStyles,
   blocks,
+  composer,
   content,
   editorWords,
   editor,
@@ -73,6 +79,7 @@ export const apiWords = {
 const describedBy: Record<string, string> = {
   EditorMessagesOverride: 'EditorMessages',
   DiffReviewPanel: 'SuggestionsPanel',
+  BlockEditor: 'Editor',
 };
 
 /** The most exact words first: this entry, the type it comes from, any. */

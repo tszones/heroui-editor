@@ -9,8 +9,8 @@ import {
 import { cn } from './cn.ts';
 import type { ToolbarPosition } from './editor-config.ts';
 import { FindReplace } from './find-replace.tsx';
-import { dockOnKeyboard } from './keyboard-dock.ts';
 import { EditorToolbar, ToolbarLayoutProvider } from './toolbar.tsx';
+import { dockOnKeyboard } from './writing-on-demand.tsx';
 
 type ToolbarProp = boolean | 'compact' | ReactElement;
 

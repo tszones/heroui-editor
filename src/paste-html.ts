@@ -1,7 +1,4 @@
-import {
-  ClipboardImportExtension,
-  type ImportMimeTypeFunction,
-} from '@lexical/clipboard';
+import type { ImportMimeTypeFunction } from '@lexical/clipboard';
 import { $isCodeNode } from '@lexical/code';
 import { $generateNodesFromDOM } from '@lexical/html';
 import {
@@ -9,7 +6,6 @@ import {
   $getEditor,
   $isRangeSelection,
   type BaseSelection,
-  configExtension,
 } from 'lexical';
 import { $normalizeTables } from './html-tables.ts';
 import { $importCallouts } from './paste-callouts.ts';
@@ -63,7 +59,13 @@ function $insertIntoCode(
   return true;
 }
 
-const $importHtml: ImportMimeTypeFunction = (html, selection, $next, data) => {
+/** Also handles HTML dropped from another window. */
+export const $importHtml: ImportMimeTypeFunction = (
+  html,
+  selection,
+  $next,
+  data
+) => {
   try {
     const editor = $getEditor();
     const document = new DOMParser().parseFromString(html, 'text/html');
@@ -81,8 +83,3 @@ const $importHtml: ImportMimeTypeFunction = (html, selection, $next, data) => {
     return $next();
   }
 };
-
-/** Also handles HTML dropped from another window. */
-export const pasteHtmlExtension = configExtension(ClipboardImportExtension, {
-  $importMimeType: { 'text/html': [$importHtml] },
-});

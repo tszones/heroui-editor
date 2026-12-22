@@ -4,16 +4,14 @@ import { writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { createServer } from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { DrivenPage } from './driven-page.mjs';
 import { Keyboard, Mouse } from './webdriver-input.mjs';
-import { Locator } from './webdriver-locator.mjs';
 
 /**
  * Real Safari speaks WebDriver and not Playwright's protocol. This offers the
  * part of Playwright's interface the scenes use on top of `safaridriver`, which
  * every Mac has.
  */
-
-const TIMEOUT = 10_000;
 
 /**
  * One connection per call: `safaridriver` closes idle ones, and a call that
@@ -72,52 +70,9 @@ class Session {
   }
 }
 
-class Page {
-  constructor(session, { viewport, touch }) {
-    this.session = session;
-    this.viewport = viewport;
-    this.listeners = [];
-    this.keyboard = new Keyboard(session);
-    this.mouse = new Mouse(session, touch ? 'touch' : 'mouse');
-    this.touchscreen = { tap: (x, y) => this.mouse.click(x, y) };
-    this.root = new Locator(this, []);
-  }
-
-  locator(css) {
-    return this.root.locator(css);
-  }
-  getByRole(role, options) {
-    return this.root.getByRole(role, options);
-  }
-  getByText(value, options) {
-    return this.root.getByText(value, options);
-  }
-  on(kind, listener) {
-    if (kind === 'pageerror') this.listeners.push(listener);
-  }
-  /** WebDriver sends no events, so the page keeps its own list. */
-  async collectErrors() {
-    const errors = await this.evaluate(() => window.pageErrors ?? []);
-    for (const error of errors) for (const tell of this.listeners) tell(error);
-  }
+class Page extends DrivenPage {
   goto(url) {
     return this.session.send('POST', '/url', { url });
-  }
-  evaluate(work, arg) {
-    return this.session.evaluate(work, arg);
-  }
-  async waitForFunction(work, arg) {
-    const end = Date.now() + TIMEOUT;
-    while (!(await this.evaluate(work, arg))) {
-      if (Date.now() > end) throw new Error(`Timeout ${TIMEOUT}ms: ${work}`);
-      await sleep(50);
-    }
-  }
-  waitForTimeout(time) {
-    return sleep(time);
-  }
-  viewportSize() {
-    return this.viewport;
   }
   async screenshot({ path }) {
     const image = await this.session.send('GET', '/screenshot');
@@ -138,11 +93,6 @@ class Page {
       });
     }
     await this.measure();
-  }
-  /** The size the page really has, when nobody can choose it. */
-  async measure() {
-    const inner = await this.evaluate(() => [innerWidth, innerHeight]);
-    this.viewport = { width: inner[0], height: inner[1] };
   }
 }
 
@@ -171,8 +121,8 @@ async function startDriver() {
 }
 
 /** On a new Mac the first start of Safari can take longer than its driver waits. */
-async function openSession(base, capabilities) {
-  const wanted = { alwaysMatch: { browserName: 'safari', ...capabilities } };
+async function openSession(base) {
+  const wanted = { alwaysMatch: { browserName: 'safari' } };
   for (let left = 3; ; left -= 1) {
     try {
       return await new Session(base).send('POST', '/session', {
@@ -186,9 +136,9 @@ async function openSession(base, capabilities) {
 
 /** Stands in for Playwright's browser types. */
 export const safari = {
-  async launch({ capabilities, touch = false }) {
+  async launch() {
     const { driver, base } = await startDriver();
-    const opened = await openSession(base, capabilities).catch((error) => {
+    const opened = await openSession(base).catch((error) => {
       driver.kill();
       throw error;
     });
@@ -203,9 +153,12 @@ export const safari = {
           setDefaultTimeout() {},
           setDefaultNavigationTimeout() {},
           async newPage() {
-            const page = new Page(session, { viewport, touch });
-            if (touch) await page.measure();
-            else await page.resize();
+            const page = new Page(session, {
+              viewport,
+              keyboard: new Keyboard(session),
+              mouse: new Mouse(session),
+            });
+            await page.resize();
             return page;
           },
           async close() {

@@ -165,14 +165,20 @@ export class Phone {
   /** Where the page ends on the screen; the address bar moves only its top. */
   async measure() {
     const frame = await this.sh(
-      'dumpsys window displays | grep -oE "init=[0-9]+x[0-9]+|cur=[0-9]+x[0-9]+" | tail -1; dumpsys window | grep -oE "type=navigationBars[^}]*frame=\\[[0-9]+,[0-9]+\\]" | head -1'
+      'dumpsys window displays | grep -oE "init=[0-9]+x[0-9]+|cur=[0-9]+x[0-9]+" | tail -1; dumpsys window | grep -oE "type=navigationBars[^}]*frame=\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]"'
     );
     const [, width, height] = frame.match(/=(\d+)x(\d+)/).map(Number);
-    const bar = frame.match(/navigationBars[^[]*\[(\d+),(\d+)\]/);
+    // After a turn the bar of the old position stays in the list.
+    const bars = frame.matchAll(
+      /navigationBars[^[]*\[(\d+),(\d+)\]\[(\d+),(\d+)\]/g
+    );
+    const bar = [...bars].find(
+      ([, , top, , bottom]) => Number(bottom) === height && Number(top) > 0
+    );
     this.screen = { width, height };
     this.left = 0;
     this.density = Number((await this.sh('wm density')).match(/(\d+)\s*$/)[1]);
-    this.bottom = bar && Number(bar[2]) > 0 ? Number(bar[2]) : height;
+    this.bottom = bar ? Number(bar[2]) : height;
   }
 
   /** From the layout viewport to the screen. */
@@ -200,8 +206,15 @@ export class Phone {
     await this.sh(
       `settings put system accelerometer_rotation 0; settings put system user_rotation ${rotation}`
     );
-    await wait(2000);
-    await this.measure();
+    // A busy phone reports the old bars for a while after it has turned.
+    for (let left = 20; left > 0; left -= 1) {
+      await wait(500);
+      await this.measure();
+      const { width, height } = this.screen;
+      const turned = rotation % 2 === (width > height ? 1 : 0);
+      if (turned && this.bottom <= height && this.bottom > height * 0.8) break;
+    }
+    await wait(1000);
   }
 
   tap(x, y) {
@@ -225,6 +238,24 @@ export class Phone {
       await wait(400);
     }
     throw new Error(`the system shows no "${name}"`);
+  }
+
+  /** A finger that rests before it lets go; a swipe can end too early. */
+  async drag(from, to) {
+    const middle = [
+      Math.round((from.x + to.x) / 2),
+      Math.round((from.y + to.y) / 2),
+    ];
+    const steps = [
+      `DOWN ${from.x} ${from.y}`,
+      `MOVE ${middle.join(' ')}`,
+      `MOVE ${to.x} ${to.y}`,
+      `MOVE ${to.x} ${to.y}`,
+      `UP ${to.x} ${to.y}`,
+    ];
+    await this.sh(
+      steps.map((step) => `input motionevent ${step}`).join('; sleep 0.25; ')
+    );
   }
 
   async tapPage(x, y) {

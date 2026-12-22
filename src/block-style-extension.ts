@@ -37,8 +37,9 @@ import { SplitLaneNode } from './split-block.ts';
 import { $renderTableCaption } from './table-caption.ts';
 import { $renderTableFigures, totalsOf } from './table-figures.ts';
 import { $isFocusCell } from './table-focus.ts';
+import { $renderFrozenColumn } from './table-frozen.ts';
 import { withCellWidths } from './table-html.ts';
-import { $renderTableWidths } from './table-widths.ts';
+import { $renderTableWidths } from './table-widths-render.ts';
 
 const lines = new WeakMap<LexicalEditor, CodeLines>();
 const totalLabels = new WeakMap<LexicalEditor, string>();
@@ -56,6 +57,7 @@ function $renderTable(
   });
   $renderTableCaption(editor, table, element);
   $renderTableWidths(table, element);
+  $renderFrozenColumn(table, element);
 }
 
 function $render(

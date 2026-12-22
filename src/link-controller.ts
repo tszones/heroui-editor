@@ -15,7 +15,7 @@ import {
   $sessionForSelection,
   type LinkSession,
 } from './link-session.ts';
-import { returnToEditor } from './selection-toolbar-session.ts';
+import { returnToEditor } from './return-to-editor.ts';
 
 const OPEN_DELAY = 250;
 const CLOSE_DELAY = 250;

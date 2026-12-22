@@ -1,6 +1,6 @@
 import { $isLinkNode } from '@lexical/link';
 import { $isHeadingNode } from '@lexical/rich-text';
-import { $isTableCellNode, $isTableNode } from '@lexical/table';
+import { $isTableCellNode, $isTableNode, type TableNode } from '@lexical/table';
 import {
   $isElementNode,
   $isTextNode,
@@ -8,7 +8,9 @@ import {
   type LexicalNode,
   type TextFormatType,
 } from 'lexical';
+import { $readBlockLook } from './block-style-state.ts';
 import { $walkNodes } from './selection-text.ts';
+import { minColumnWidth } from './table-widths.ts';
 
 /** Browsers write the default alignment on every copied block. */
 const defaultAlignments = new Set(['left', 'start', 'justify']);
@@ -35,6 +37,20 @@ function $dropImpliedFormat(parent: ElementNode, format: TextFormatType) {
       if (text.hasFormat(format)) text.toggleFormat(format);
 }
 
+/**
+ * Columns of one width are what every application starts with, and the table
+ * fills the page here. Somebody set the others.
+ */
+function $keepChosenWidths(table: TableNode): void {
+  if ($readBlockLook(table).options.fitContent === true) return;
+  const widths = table
+    .getColWidths()
+    ?.map((width) => Math.max(minColumnWidth, Math.round(width)));
+  const isChosen =
+    widths !== undefined && Math.max(...widths) > Math.min(...widths) * 1.05;
+  table.setColWidths(isChosen ? widths : undefined);
+}
+
 function $cleanFormat(node: LexicalNode): void {
   if ($isTextNode(node)) {
     const style = node.getStyle();
@@ -45,10 +61,10 @@ function $cleanFormat(node: LexicalNode): void {
   if (defaultAlignments.has(node.getFormatType())) node.setFormat('');
   if ($isHeadingNode(node)) $dropImpliedFormat(node, 'bold');
   if ($isLinkNode(node)) $dropImpliedFormat(node, 'underline');
-  // Widths and fills are measured for a page of another size and color.
-  if ($isTableNode(node)) node.setColWidths(undefined);
+  if ($isTableNode(node)) $keepChosenWidths(node);
   if ($isTableCellNode(node)) {
     node.setWidth(undefined);
+    // Fills are chosen for a page of another color.
     node.setBackgroundColor(keepThemeColor(node.getBackgroundColor()));
     node.setVerticalAlign(undefined);
   }

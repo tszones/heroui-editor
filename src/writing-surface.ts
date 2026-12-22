@@ -1,6 +1,6 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import { useCallback, useSyncExternalStore } from 'react';
-import { watchWritingHighlights } from './writing-highlights.ts';
+import { useCallback } from 'react';
+import { documentParts } from './document-parts-store.ts';
 
 /** Marks patterns and text over the limit while the surface is mounted. */
 export function useWritingSurface(
@@ -10,33 +10,24 @@ export function useWritingSurface(
   const [editor] = useLexicalComposerContext();
   return useCallback(
     (element: HTMLDivElement | null) => {
-      if (!element) return;
-      return watchWritingHighlights(editor, patterns, limit);
+      if (!element || (!patterns && limit === undefined)) return;
+      let clear: (() => void) | undefined;
+      const mark = () => {
+        const state = documentParts.read();
+        if ('module' in state)
+          clear ??= state.module.watchWritingHighlights(
+            editor,
+            patterns,
+            limit
+          );
+      };
+      const stop = documentParts.subscribe(mark);
+      mark();
+      return () => {
+        stop();
+        clear?.();
+      };
     },
     [editor, patterns, limit]
   );
-}
-
-const subscribeToHydration = () => () => {};
-
-/**
- * Server HTML must not accept typing: React would find text it did not render
- * and discard it. The ref opens the surface in the commit that attaches the
- * editor, so `onEditorReady` can already focus it.
- */
-export function useEditableAfterHydration() {
-  const [editor] = useLexicalComposerContext();
-  const hydrated = useSyncExternalStore(
-    subscribeToHydration,
-    () => true,
-    () => false
-  );
-  const ref = useCallback(
-    (element: HTMLDivElement | null) => {
-      if (element && editor.isEditable()) element.contentEditable = 'true';
-    },
-    [editor]
-  );
-  const text = { ref, ariaMultiline: true };
-  return hydrated ? text : { ...text, contentEditable: false };
 }

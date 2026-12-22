@@ -6,13 +6,13 @@ import {
   type SerializedLexicalNode,
 } from 'lexical';
 import type { JSX } from 'react';
-import { AnnotationView } from './annotation-view.tsx';
 import {
   type Feedback,
   feedbackText,
   type Ruby,
   readFeedback,
 } from './annotations.ts';
+import { AnnotationView } from './document-parts-on-demand.tsx';
 
 export class RubyNode extends DecoratorNode<JSX.Element> {
   __data: Ruby;

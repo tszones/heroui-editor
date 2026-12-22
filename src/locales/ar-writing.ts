@@ -51,7 +51,7 @@ export const arWriting = {
     includeTime: 'تضمين الوقت',
     emoji: 'رموز تعبيرية',
     searchEmoji: 'البحث عن رمز تعبيري',
-    noResults: 'ما مِن نتائج',
+    noResults: 'لا توجد نتائج',
     suggestions: 'اقتراحات',
     equation: 'معادلة',
     inline: 'معادلة ضمن النص',

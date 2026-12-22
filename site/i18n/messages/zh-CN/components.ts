@@ -7,6 +7,7 @@ import {
 import { componentDocuments } from './component-documents.ts';
 import { componentItems } from './component-items.ts';
 import { componentPanels } from './component-panels.ts';
+import { componentReady } from './component-ready.ts';
 
 export const componentStyles: (typeof en)['componentStyles'] = {
   metaTitle: 'React 编辑器工具栏和斜杠菜单组件 | HeroUI Editor',
@@ -104,5 +105,6 @@ export const componentStyles: (typeof en)['componentStyles'] = {
   },
   ...componentDocuments,
   items: componentItems,
+  ready: componentReady,
   blockSamples,
 };

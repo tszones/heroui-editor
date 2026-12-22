@@ -1,0 +1,18 @@
+/**
+ * What a document needs once it shows certain blocks or somebody selects text,
+ * also when it is read-only: the parts of code blocks and callouts, formulas
+ * and votes, marks in the text, and the clipboard formats of other applications.
+ * One file, because every further one splits the first download into more
+ * pieces. Load it through `document-parts-store.ts`, never directly.
+ */
+export { AnnotationView } from './annotation-view.tsx';
+export { CalloutHead } from './callout-controls.tsx';
+export { CodeFoldBar, CodeHeader } from './code-header.tsx';
+export { CodeLanguageMenu } from './code-language-menu.tsx';
+export { portableHtml } from './copy-html.ts';
+export { $selectionText } from './copy-text.ts';
+export { $copyWholeBlock } from './copy-whole.ts';
+export { EquationView } from './equation-view.tsx';
+export { $importHtml } from './paste-html.ts';
+export { TableHeaderPin } from './use-pinned-table-header.tsx';
+export { watchWritingHighlights } from './writing-highlights.ts';

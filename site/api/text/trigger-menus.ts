@@ -75,7 +75,7 @@ export const zh: Record<string, string> = {
     '一个选项，高亮的那个带 `data-active`。同一项可以出现两次，比如在「最近」和它自己的组里。',
   'TriggerMenuOption.item': '代表哪一项。',
   ToolbarRow:
-    '一行工具条，不会出现滚动条。用鼠标时，放不下的按钮收进最后的菜单；触屏时左右滑动，两边渐隐。',
+    '一行工具栏，不会出现滚动条。用鼠标时，放不下的按钮收进最后的菜单；触屏时左右滑动，两边渐隐。',
   ToolbarItem: '放在一起的几个按钮：要么都在行里，要么都在菜单里。',
   'ToolbarItem.name': '在这一行里的名字，不能重复。',
   'ToolbarItem.priority':

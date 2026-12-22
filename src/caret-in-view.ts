@@ -1,6 +1,6 @@
 import type { LexicalEditor } from 'lexical';
 import { isTouchScreen } from './platform.ts';
-import { readWindowArea } from './selection-toolbar-measure.ts';
+import { readWindowArea } from './window-area.ts';
 
 const SPACE = 8;
 /** One look after a burst of keys; the browser may scroll by itself first. */
@@ -28,12 +28,16 @@ type Caret = NonNullable<ReturnType<typeof findCaret>>;
  * scroll. Margins narrow it down to the caret: a paragraph can be taller than
  * what the keyboard leaves free.
  */
-export function scrollToCaret({ line, top, bottom }: Caret, room = 0) {
+export function scrollToCaret(
+  { line, top, bottom }: Caret,
+  room = 0,
+  behavior: ScrollBehavior = 'smooth'
+) {
   const box = line.getBoundingClientRect();
   const { scrollMarginTop, scrollMarginBottom } = line.style;
   line.style.scrollMarginTop = `${box.top - top}px`;
   line.style.scrollMarginBottom = `${bottom - box.bottom + room}px`;
-  line.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  line.scrollIntoView({ block: 'nearest', behavior });
   line.style.scrollMarginTop = scrollMarginTop;
   line.style.scrollMarginBottom = scrollMarginBottom;
 }

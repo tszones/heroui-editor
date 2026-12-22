@@ -90,6 +90,8 @@ function readImage(
     displayWidth: widthOf(figure, img),
     align: alignOf(figure, img),
     link: linkOf(img, src),
+    row: figure?.getAttribute('data-image-row') === 'next',
+    rowShare: figure?.getAttribute('data-image-share'),
   });
   const { width, height } = img.style;
   return {

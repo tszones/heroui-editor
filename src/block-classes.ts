@@ -6,14 +6,19 @@
  * (or its own size), so a quarter-width image stays readable. The caption is
  * centred under the image and wraps at its width, or at 16rem under a small one.
  * It is editable on its own, so the browser would frame it while it has focus.
+ *
+ * Images of a row share the line: 2px of each are its border, and a hair is left
+ * so that rounding never wraps the last one. On a phone they stand below each
+ * other.
  */
 export const imageClasses = {
   figure:
-    'relative my-3 flex flex-col items-start first:mt-0 last:mb-0 data-[image-align=center]:items-center data-[image-align=end]:items-end',
+    'relative my-3 flex flex-col items-start first:mt-0 last:mb-0 data-[image-align=center]:items-center data-[image-align=end]:items-end sm:data-image-row:inline-flex sm:data-image-row:w-[calc((100%-2px-var(--row-gaps)*(0.5rem+2px))*var(--row-share)+1.94px)] sm:data-image-row:my-3 sm:data-image-row:align-top sm:data-[image-row=next]:ms-2',
   frame:
-    'group relative w-fit min-w-20 max-w-full rounded-lg [[data-image-width]>&]:min-w-0 max-sm:[--image-floor:12rem] [[data-image-width]>&]:w-[max(var(--image-width),min(100%,var(--image-natural,12rem),var(--image-floor,0px)))]',
-  img: 'block h-auto max-w-full rounded-lg border border-separator [[data-image-width]_&]:w-full',
+    'group relative w-fit min-w-20 max-w-full rounded-lg [:is([data-image-width],[data-image-row])>&]:min-w-0 max-sm:[--image-floor:12rem] [[data-image-width]>&]:w-[max(var(--image-width),min(100%,var(--image-natural,12rem),var(--image-floor,0px)))] [[data-image-row]>&]:w-full',
+  img: 'block h-auto max-w-full rounded-lg border border-separator [[data-image-width]_&]:w-full [[data-image-row]_&]:w-full',
   link: 'block rounded-lg',
+  zoom: 'block w-full cursor-zoom-in rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
   caption:
     'mt-2 w-fit min-w-[min(100%,var(--image-width,var(--image-natural,100%)))] max-w-[max(var(--image-width,var(--image-natural,100%)),min(100%,16rem))] text-center text-sm leading-6 text-muted wrap-anywhere empty:hidden *:outline-none [[data-image-align=start]>&]:text-start [[data-image-align=end]>&]:text-end',
 };

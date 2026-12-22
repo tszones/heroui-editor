@@ -1,4 +1,5 @@
 import {
+  $getNearestNodeFromDOMNode,
   $getNodeByKey,
   $getSelection,
   $getSlot,
@@ -9,6 +10,7 @@ import {
   $isRangeSelection,
   type BaseSelection,
   type ElementNode,
+  type LexicalEditor,
   type LexicalNode,
   type NodeKey,
 } from 'lexical';
@@ -31,6 +33,19 @@ export function $getImageNode(key: NodeKey): ImageNode | null {
 export function $getCaption(node: LexicalNode): ElementNode | null {
   const caption = $isImageNode(node) ? $getSlot(node, captionSlot) : null;
   return $isElementNode(caption) ? caption : null;
+}
+
+/** The image whose picture is at this place of the page. */
+export function readPicture(
+  editor: LexicalEditor,
+  target: EventTarget | null
+): NodeKey | null {
+  const picture = target instanceof Element && target.closest('figure img');
+  if (!picture) return null;
+  return editor.read(() => {
+    const node = $getNearestNodeFromDOMNode(picture);
+    return $isImageNode(node) ? node.getKey() : null;
+  });
 }
 
 /** The image whose caption holds this node. */

@@ -2,7 +2,7 @@ export const agentPrompts = [
   {
     id: 'setup',
     title: 'Add an editor',
-    text: 'Start with the heroui-editor skill or the installation guide. Check this project for React 19, HeroUI v3, Tailwind v4 and Lexical 0.54. heroui-editor is published on npm; install it with the host package manager only if the manifest does not already list it. Read the installation and quick-start guides. Add an accessible editor using the existing design tokens. Verify keyboard editing and dark mode.',
+    text: 'Start with the heroui-editor skill or the installation guide. Check this project for React 19, HeroUI v3, Tailwind v4 and Lexical 0.54. heroui-editor is published on npm; install it with the host package manager only if the manifest does not already list it, and with pnpm name the version. Read the installation and quick-start guides. Add an accessible editor using the existing design tokens. Run `npx heroui-editor@latest doctor --json` and resolve what it reports. Verify keyboard editing and dark mode.',
   },
   {
     id: 'toolbar',

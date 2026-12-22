@@ -8,21 +8,21 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 
-const coarse = '(pointer: coarse)';
+import { isTouchScreen } from './platform.ts';
 
 function subscribe(change: () => void) {
-  const query = window.matchMedia(coarse);
-  query.addEventListener('change', change);
-  return () => query.removeEventListener('change', change);
+  const queries = ['(pointer: coarse)', '(hover: none)'].map((query) =>
+    window.matchMedia(query)
+  );
+  for (const query of queries) query.addEventListener('change', change);
+  return () => {
+    for (const query of queries) query.removeEventListener('change', change);
+  };
 }
 
 /** A finger swipes the row; a mouse gets a menu for what does not fit. */
 export function useCoarsePointer() {
-  return useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(coarse).matches,
-    () => false
-  );
+  return useSyncExternalStore(subscribe, isTouchScreen, () => false);
 }
 
 export interface FitEntry {

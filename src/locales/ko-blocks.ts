@@ -48,7 +48,7 @@ export const koBlocks = {
     video: '동영상',
     file: '파일',
   },
-  slashHints: { split: '앞 / 뒤', card: '제목 / 본문', collapsible: '접기' },
+  slashHints: { split: '나란히', card: '제목 / 본문', collapsible: '접기' },
   blockStyles: {
     open: '블록 스타일',
     sideHeader: '머리글 열',
@@ -139,7 +139,7 @@ export const koBlocks = {
     insert: '삽입',
     delete: '삭제',
     replace: '바꾸기',
-    old: '이전',
+    old: '이전 텍스트',
     next: '새 텍스트',
     suggest: '수정 제안',
     suggestLabel: '제안할 텍스트',

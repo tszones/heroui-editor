@@ -7,7 +7,7 @@ function $seed() {
     .append(
       $createParagraphNode().append(
         $createTextNode(
-          'Select a few words in this sentence to open the floating toolbar.'
+          'Select a few words in this sentence to open the selection toolbar.'
         )
       ),
       $createParagraphNode().append(

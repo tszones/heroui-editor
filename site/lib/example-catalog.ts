@@ -100,20 +100,20 @@ export const exampleCatalog: ExampleEntry[] = [
   },
   {
     id: 'plain-editor',
-    title: 'Plain editor',
+    title: 'No toolbar',
     description:
-      'No toolbar, slash menu, or floating toolbar. Markdown shortcuts still work.',
+      'No toolbar, slash menu, or selection toolbar. Markdown shortcuts still work.',
     category: 'Writing',
   },
   {
     id: 'compact-editor',
-    title: 'Compact editor',
+    title: 'Short note field',
     description: 'A short note field. Select text to format it, or type /.',
     category: 'Writing',
   },
   {
     id: 'simple-editor',
-    title: 'Simple editor',
+    title: 'Short toolbar',
     description: 'A short formatting toolbar above the note.',
     category: 'Writing',
   },

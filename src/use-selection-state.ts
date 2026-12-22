@@ -16,10 +16,11 @@ import {
   type BlockAlignment,
   type BlockFormat,
 } from './block-format.ts';
+import { $sharedBlockFormats } from './block-text-formats.ts';
 import type { BlockType, InlineFormat } from './blocks.ts';
 import { $readCodeLanguage } from './code-block.ts';
 import { $readLinkUrl } from './link-url.ts';
-import { $selectedCell } from './table.ts';
+import { $selectedCell } from './table-insert.ts';
 import {
   $readTextStyle,
   emptyTextStyle,
@@ -91,12 +92,11 @@ export function readSelectionState(): SelectionState {
   const tableCellKey = $selectedCell()?.getKey() ?? null;
   if ($isTableSelection(selection))
     return { ...emptySelection, ...$readCells(selection), tableCellKey };
-  if (!$isRangeSelection(selection))
-    return {
-      ...emptySelection,
-      kind: $isNodeSelection(selection) ? 'node' : 'none',
-      tableCellKey,
-    };
+  if (!$isRangeSelection(selection)) {
+    const kind = $isNodeSelection(selection) ? 'node' : 'none';
+    // Whole blocks are a selection of nodes, and they have text to format.
+    return { ...emptySelection, ...$sharedBlockFormats(), kind, tableCellKey };
+  }
 
   const format: BlockFormat = $readBlockFormat();
   const textStyle = $readTextStyle();

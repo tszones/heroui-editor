@@ -6,8 +6,8 @@ const snapPoints = [25, 50, 75, 100];
 const HOLD = 6;
 /** From here to `HOLD` the image catches up with the pointer again. */
 const RELEASE = 16;
-/** Smallest width a pointer can still grab on both sides. */
-const SMALLEST = 48;
+/** Smallest width in pixels that a pointer can still grab on both sides. */
+export const smallestGrab = 48;
 
 export interface ResizeBounds {
   /** Text width in pixels. */
@@ -25,17 +25,23 @@ export interface ResizeResult {
 }
 
 export function smallestPercent({ column, floor = 0 }: ResizeBounds): number {
-  const pixels = Math.max((column * smallestImageWidth) / 100, SMALLEST, floor);
+  const pixels = Math.max(
+    (column * smallestImageWidth) / 100,
+    smallestGrab,
+    floor
+  );
   return Math.min(100, Math.ceil((pixels / column) * 1000) / 10);
 }
 
+/** Targets closer than this would pull the same width two ways. */
+export const targetGap = 2 * RELEASE;
+
 /**
- * Pulls a width towards the nearest quarter. The result never jumps: it rests
- * on the point, then moves a little faster than the pointer until both agree.
+ * Pulls a width towards the nearest target. The result never jumps: it rests on
+ * the target, then moves a little faster than the pointer until both agree.
  */
-export function pullToSnap(width: number, column: number): number {
-  for (const point of snapPoints) {
-    const target = (column * point) / 100;
+export function pullTo(width: number, targets: readonly number[]): number {
+  for (const target of targets) {
     const distance = width - target;
     const size = Math.abs(distance);
     if (size >= RELEASE) continue;
@@ -45,6 +51,12 @@ export function pullToSnap(width: number, column: number): number {
   }
   return width;
 }
+
+export const pullToSnap = (width: number, column: number): number =>
+  pullTo(
+    width,
+    snapPoints.map((point) => (column * point) / 100)
+  );
 
 /** Width under the pointer, in the percent that will be saved. */
 export function resizeTo(width: number, bounds: ResizeBounds): ResizeResult {
@@ -71,9 +83,13 @@ export function resist(beyond: number, limit = 10): number {
 export function stepWidth(
   key: string,
   percent: number,
-  { rtl, smallest }: { rtl: boolean; smallest: number }
+  {
+    rtl,
+    smallest,
+    largest = 100,
+  }: { rtl: boolean; smallest: number; largest?: number }
 ): number | undefined {
-  const clamp = (value: number) => Math.min(100, Math.max(smallest, value));
+  const clamp = (value: number) => Math.min(largest, Math.max(smallest, value));
   const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
   const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
   if (key === forward || key === 'ArrowUp')
@@ -83,7 +99,7 @@ export function stepWidth(
   if (key === 'PageUp') return clamp(Math.floor(percent / 10) * 10 + 10);
   if (key === 'PageDown') return clamp(Math.ceil(percent / 10) * 10 - 10);
   if (key === 'Home') return smallest;
-  if (key === 'End') return 100;
+  if (key === 'End') return largest;
   return undefined;
 }
 

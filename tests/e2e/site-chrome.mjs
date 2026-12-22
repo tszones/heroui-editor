@@ -181,7 +181,7 @@ async function verifyDesktopHeader(page, locale) {
         'a[href$="/examples"], a[href$="/blocks"], a[href$="/docs/ai-tools"]'
       )
       .count()) === 0,
-    'Header has no Examples, Templates or AI tools entry'
+    'Header has no Examples, Layouts or AI tools entry'
   );
   await verifyHeaderLinks(header);
   await verifyLanguageMenu(page, header, locale);

@@ -38,6 +38,21 @@ export class EditorPage {
       }, source);
   }
 
+  /** Open an empty document as on a slow connection. Returns what ends the wait. */
+  async openEarly(scene) {
+    let arrive;
+    const arrival = new Promise((done) => {
+      arrive = done;
+    });
+    // Name and hash only: `writing-exports-….js` belongs to the first download.
+    const late = /\/(?:writing|document-parts)-[\w-]{8}\.js$/;
+    await this.page.route(late, (route) =>
+      arrival.then(() => route.continue())
+    );
+    await this.open({ ...scene, early: true });
+    return arrive;
+  }
+
   /** Click the empty document. */
   async clickStart() {
     if (this.touch) await this.editor.tap({ position: { x: 40, y: 24 } });
@@ -110,6 +125,16 @@ export class EditorPage {
     return this.page.evaluate(() => String(getSelection()));
   }
 
+  /** Where the browser's own selection is on the screen. */
+  selectionBox() {
+    return this.page.evaluate(() => {
+      const { top, bottom } = getSelection()
+        .getRangeAt(0)
+        .getBoundingClientRect();
+      return { top, bottom };
+    });
+  }
+
   /** Page position just before `offset` inside the first occurrence of `text`. */
   async point(text, offset = 0) {
     const point = await this.editor.evaluate(
@@ -177,6 +202,10 @@ export class EditorPage {
   async drag([fromText, fromOffset], [toText, toOffset]) {
     const from = await this.point(fromText, fromOffset);
     const to = await this.point(toText, toOffset);
+    if (this.page.mouse.drag) {
+      await this.page.mouse.drag(from, to);
+      return this.settle();
+    }
     await this.page.mouse.move(from.x, from.y);
     await this.page.mouse.down();
     await this.page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, {
@@ -213,7 +242,9 @@ export class EditorPage {
   }
 
   async caretAtEnd() {
-    await this.editor.focus();
+    // A phone opens its keyboard for a finger, not for a script.
+    if (this.browser.screenKeyboard) await this.clickStart();
+    else await this.editor.focus();
     await this.press('Control+End');
   }
 

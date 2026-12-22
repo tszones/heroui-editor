@@ -1,11 +1,14 @@
 import type { LexicalEditor, NodeKey } from 'lexical';
 import type { Point } from './block-drag-gesture.ts';
 import { $blocksByKey, $nestingItems } from './block-tree.ts';
+import { isMotionReduced } from './motion.ts';
 
 /** Blocks shown under the pointer. The rest is a number. */
 const SHOWN = 3;
 /** Px from the pointer, so the place below it stays in view. */
 const HELD = { x: 14, y: 12 };
+/** Px a picture takes in the ghost at most. */
+const PICTURE = { width: 200, height: 96 };
 /** Ms the ghost takes to close most of the distance to the pointer. */
 const LAG = 40;
 
@@ -17,9 +20,6 @@ const cutClass =
   '[mask-image:linear-gradient(to_bottom,black_60%,transparent)]';
 const countClass =
   'absolute -end-2 -top-2 min-w-5 rounded-full bg-accent px-1.5 text-center text-xs font-medium leading-5 text-accent-foreground tabular-nums';
-
-export const isMotionReduced = (): boolean =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** The elements of each block, with what is nested under a list item. */
 export function blockElements(
@@ -36,15 +36,32 @@ export function blockElements(
   );
 }
 
+/** A picture as large as fits in the card, without its place in the text. */
+function copyPicture(picture: HTMLImageElement): HTMLElement {
+  const { width, height } = picture.getBoundingClientRect();
+  const scale = Math.min(1, PICTURE.width / width, PICTURE.height / height);
+  const copy = picture.cloneNode() as HTMLImageElement;
+  copy.className = 'rounded';
+  copy.style.width = `${width * scale}px`;
+  copy.style.height = `${height * scale}px`;
+  return copy;
+}
+
 function copyOf(element: HTMLElement): HTMLElement {
+  const picture = element.querySelector<HTMLImageElement>(
+    ':scope > [data-image-frame] img'
+  );
+  if (picture) return copyPicture(picture);
   const copy = element.cloneNode(true) as HTMLElement;
   for (const part of [copy, ...copy.querySelectorAll<HTMLElement>('*')]) {
     part.removeAttribute('id');
     part.removeAttribute('data-editor-checklist-overlay');
   }
-  // These would load again.
-  for (const frame of copy.querySelectorAll('iframe, video, audio'))
-    frame.remove();
+  // Frames would load again, and the controls of an image belong to it.
+  for (const part of copy.querySelectorAll(
+    'iframe, video, audio, [data-image-handle], [data-image-ring]'
+  ))
+    part.remove();
   return copy;
 }
 

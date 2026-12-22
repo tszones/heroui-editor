@@ -23,6 +23,7 @@ import {
 } from 'lexical';
 import { mentionsBlock } from './defined-markdown.ts';
 import { externalClipboardData } from './link-paste.ts';
+import { inlineReferences } from './markdown-references.ts';
 import { $insertPastedNodes } from './paste-insert.ts';
 
 // Skip plain prose before parsing. The resulting nodes decide whether to take over.
@@ -58,7 +59,7 @@ function $parseFragment(
   $setSelection(null);
   try {
     return $generateNodesFromMarkdownString(
-      source.replace(/\r\n?/g, '\n'),
+      inlineReferences(source.replace(/\r\n?/g, '\n')),
       rules
     );
   } catch {

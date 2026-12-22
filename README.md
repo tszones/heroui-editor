@@ -17,9 +17,12 @@ bun add heroui-editor @heroui/react @heroui/styles
 
 ```bash
 npm install heroui-editor @heroui/react @heroui/styles
-pnpm add heroui-editor @heroui/react @heroui/styles
+pnpm add "heroui-editor@$(npm view heroui-editor version)" @heroui/react @heroui/styles
 yarn add heroui-editor @heroui/react @heroui/styles
 ```
+
+With pnpm 11 and later, keep the version in the command. Without it, pnpm skips versions
+published in the last 24 hours and can install `0.0.0-stage`, an empty placeholder.
 
 </details>
 
@@ -45,6 +48,7 @@ It needs React 19, HeroUI v3 and Tailwind CSS v4. The
 [installation guide](https://heroui-editor.tszones.com/docs/installation) has the exact
 files for Next.js, Vite, React Router, TanStack Start and Astro, and
 [explains common setup errors](https://heroui-editor.tszones.com/docs/installation#fix-setup).
+If the editor does not show or looks wrong, `npx heroui-editor@latest doctor` names the cause, file and line.
 To try the editor without installing anything, [open the Vite example in StackBlitz](https://stackblitz.com/github/tszones/heroui-editor/tree/main/examples/vite?file=src/app.tsx).
 
 ## What it does
@@ -139,7 +143,7 @@ repository is built.
 - Mermaid code blocks render the diagram under the editable source, with parse errors
   reported inline and the library loaded on demand
 - Tables with movable column widths, merged cells, header rows and columns, and handles to select, move, duplicate, insert and delete rows and columns (`tableHoverActions`)
-- Visual `variants` for tables (`default`, `striped`, `minimal`, `card`), headings (`default`, `editorial`, `compact`), the floating toolbar (`default`, `pill`, `minimal`) and the slash menu (`default`, `compact`, `spacious`). Unknown values fall back to the current appearance
+- Visual `variants` for tables (`default`, `striped`, `minimal`, `card`), headings (`default`, `editorial`, `compact`), the selection toolbar (`default`, `pill`, `minimal`) and the slash menu (`default`, `compact`, `spacious`). Unknown values fall back to the current appearance
 - Image blocks with alt text, URL insertion and an optional application upload handler
 - Bold, italic, underline, strikethrough, inline code, highlight, subscript and superscript
 - Font family, size, text color and highlight color with theme defaults
@@ -164,7 +168,6 @@ repository is built.
 - Light, dark, and system modes, eleven HeroUI docs palettes, a persistent Vibrant palette option, and compatibility with saved Glass, Brutalism, and Mouve themes
 - In-browser Design System editor at `/themes` (and `/zh-CN/themes`): a full-screen stage with document, review, and component scenes, every theme as a strip, and one row for accent, base, font, radius, undo, random, and reset. Copy CSS exports the whole theme; a side panel lists every variable and imports Web CSS. Custom themes persist locally, reset, and share through `?custom=` links. A share link is a preview on `/themes` until it is edited or saved, styles that load files from other hosts are dropped, and account pages (sign-in, password and email pages, `/account`, `/purchases`, `/cli`, `/admin`) always use the official theme
 
-For the full comparison with shadcn-editor's 60 examples, see [PARITY.md](PARITY.md).
 Real-time collaboration, provider-backed AI calls and chat remain outside this build.
 
 ## Setup details
@@ -302,7 +305,7 @@ truncating it. Media previews need a separate click. Set `dictation` to offer br
 speech recognition with a start button and transcript review. Supply `locale` for text
 direction and `messages` for translated labels. Message groups cover the writing
 controls, image and table dialogs, find/replace, more formats, outline, code controls,
-comment actions, block gutter, floating toolbar and accessible table region, so both
+comment actions, block gutter, selection toolbar and accessible table region, so both
 visible copy and aria names can be localized (omitted keys keep English defaults).
 
 Use `extendedNodes={false}` if your storage schema cannot accept the additional document
@@ -391,14 +394,15 @@ for a row and a column handle, dots that insert, and column edges to drag; set
 `tableHoverActions={false}` to hide them while keeping the menus. Deleting takes effect at
 once and undo restores it. Type `/image` to insert an image. Drag its edge to resize it, type
 while it is selected to write a caption, and use its toolbar for alignment, width, alt text
-and a link; `imageToolbar` replaces that toolbar. Applications can supply
+and a link; `imageToolbar` replaces that toolbar. Drop an image beside another to make a row
+of up to four. In a read-only editor a click enlarges the picture. Applications can supply
 `uploadImage(file, signal)` to accept image files by dialog, paste and drop. Files show at
 once and upload behind the picture. Return a durable URL and respect the abort signal.
 The landing editor and image example read small local files as data URLs for the demo.
 
 Use Lexical JSON to save a document. HTML supports tables and images, and Markdown
 handles pipe tables with a header row and standalone images with a link and a caption
-(`exportMarkdown(editor, { images: 'html' })` also keeps their width and alignment); imported tables larger than
+(`exportMarkdown(editor, { images: 'html' })` also keeps their width, alignment and rows); imported tables larger than
 the interactive 100-row by 20-column limit are rejected before nodes are built. Links
 accept only http(s), mailto, tel, sms and site-relative `/` or `#` destinations: unsafe
 schemes are rejected on input, removed from imported content and stripped on export.
@@ -540,7 +544,7 @@ The documentation starts at
 | --- | --- |
 | Getting started | Introduction, installation, quick start, source registry, AI tools |
 | Guides | Blocks and formatting, content and state, Markdown, theming, extensions |
-| Components | Editor, toolbar, slash menu, floating toolbar, status bar, AI diff suggestions, comments |
+| Components | Editor, toolbar, slash menu, selection toolbar, status bar, AI suggestions, comments |
 | Reference | Commands and helpers, keyboard shortcuts |
 | Project | Roadmap |
 

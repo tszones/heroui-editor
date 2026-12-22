@@ -1,6 +1,5 @@
 import {
   Button,
-  Input,
   Label,
   Modal,
   TextArea,
@@ -10,6 +9,7 @@ import {
 import { useState } from 'react';
 import { type Entry, parseOptions, validOptions } from './annotations.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { Input } from './text-input.tsx';
 
 interface Props {
   kind: Entry['kind'];

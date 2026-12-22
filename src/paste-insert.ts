@@ -2,20 +2,17 @@ import { $insertGeneratedNodes } from '@lexical/clipboard';
 import { $isListItemNode, $isListNode } from '@lexical/list';
 import {
   $findMatchingParent,
-  $isDecoratorNode,
-  $isElementNode,
   $isParagraphNode,
   $isRangeSelection,
   type BaseSelection,
   COMMAND_PRIORITY_EDITOR,
   type LexicalEditor,
   type LexicalNode,
+  type RangeSelection,
   SELECTION_INSERT_CLIPBOARD_NODES_COMMAND,
 } from 'lexical';
 import { $insertBlocks } from './block-split.ts';
-
-export const $isBlock = (node: LexicalNode) =>
-  ($isElementNode(node) || $isDecoratorNode(node)) && !node.isInline();
+import { $isBlock } from './is-block.ts';
 
 /** Text and paragraphs continue the sentence; list entries join a list. */
 function $continuesText(anchor: LexicalNode, nodes: LexicalNode[]): boolean {
@@ -24,6 +21,16 @@ function $continuesText(anchor: LexicalNode, nodes: LexicalNode[]): boolean {
   return (
     nodes.every($isListNode) && !!$findMatchingParent(anchor, $isListItemNode)
   );
+}
+
+/** Text goes on where the caret is, and blocks stand on their own. */
+export function $insertNodesAt(
+  nodes: LexicalNode[],
+  selection: RangeSelection
+): void {
+  if ($continuesText(selection.anchor.getNode(), nodes))
+    selection.insertNodes(nodes);
+  else $insertBlocks(nodes, selection);
 }
 
 /**

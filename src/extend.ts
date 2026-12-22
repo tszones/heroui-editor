@@ -1,9 +1,17 @@
 /** Blocks, commands and triggers of your own, for `Editor` and `DocumentReader`. Does not load the editor. */
 export {
+  BlockChoice,
+  type BlockChoiceOption,
+  type BlockChoiceProps,
+} from './block-choice.tsx';
+export {
   type BlockDefinition,
   type BlockGroup,
+  type BlockHtmlProps,
   type BlockOptions,
+  type BlockParts,
   type BlockSettingsProps,
+  type BlockToolbarProps,
   type BlockViewProps,
   defineBlock,
 } from './define-block.ts';

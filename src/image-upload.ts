@@ -7,6 +7,7 @@ import {
   type NodeKey,
   SKIP_DOM_SELECTION_TAG,
 } from 'lexical';
+import { CONTINUED_EDIT_TAG } from './editor-history.ts';
 import { removeImage } from './image-commands.ts';
 import { measureImage } from './image-measure.ts';
 import { $getImageNode } from './image-query.ts';
@@ -16,17 +17,9 @@ import {
   imageSource,
   pendingImageSource,
 } from './image-source.ts';
+import type { ImageUploadTask as Task } from './image-upload-task.ts';
+import { registerFileStore } from './unstored-files.ts';
 import type { ImageUpload, ImageUploadItem } from './use-image-upload.ts';
-
-interface Task extends ImageUpload {
-  file: File;
-  upload: ImageUploader;
-  controller: AbortController;
-  /** Stopped because the image was deleted. Undo starts it again. */
-  removed?: boolean;
-  /** Taken off the list. Undo may still need its address. */
-  dismissed?: boolean;
-}
 
 /**
  * Files on their way to the host, by image. They stay out of the document:
@@ -39,7 +32,13 @@ export class ImageUploads {
   /** Set while the host stores files and the document can be changed. */
   uploader: ImageUploader | undefined;
 
-  constructor(private readonly editor: LexicalEditor) {}
+  private readonly tellComposer: () => void;
+
+  constructor(private readonly editor: LexicalEditor) {
+    this.tellComposer = registerFileStore(editor, () =>
+      this.list().some(({ status }) => status !== 'done')
+    );
+  }
 
   get = (key: NodeKey): ImageUpload | undefined => this.tasks.get(key);
 
@@ -173,6 +172,7 @@ export class ImageUploads {
     this.editor.update(() => $getImageNode(key)?.setImage(stored), {
       tag: [
         push ? HISTORY_PUSH_TAG : HISTORY_MERGE_TAG,
+        CONTINUED_EDIT_TAG,
         SKIP_DOM_SELECTION_TAG,
       ],
     });
@@ -224,6 +224,7 @@ export class ImageUploads {
   private emit() {
     this.items = null;
     for (const notify of this.listeners) notify();
+    this.tellComposer();
   }
 }
 

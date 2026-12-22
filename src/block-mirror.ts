@@ -8,9 +8,14 @@ export const mirrorBox = (box: Box): Box => ({
   right: -box.left,
 });
 
+/** The same block in a page that runs the other way. */
 export const mirror = (block: MeasuredBlock): MeasuredBlock => ({
   ...block,
   box: mirrorBox(block.box),
+  image: block.image && {
+    ...block.image,
+    picture: mirrorBox(block.image.picture),
+  },
   inner: block.inner.map(mirror),
   lanes: block.lanes.map((lane) => ({
     ...lane,

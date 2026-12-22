@@ -17,7 +17,7 @@ export const docMeta = {
   },
   'quick-start': {
     title: '快速开始',
-    description: '渲染编辑器、添加初始内容，并监听内容变化。',
+    description: '放一个编辑器，写好初始内容，再拿到用户的改动。',
   },
   'source-registry': {
     title: '组件源码',
@@ -35,7 +35,7 @@ export const docMeta = {
   },
   'content-state': {
     title: '内容与状态',
-    description: '初始化文档、保存 Lexical JSON，并恢复已保存的状态。',
+    description: '给编辑器放初始内容，把文档存成 JSON，下次再打开。',
   },
   reader: {
     title: '显示保存的内容',
@@ -68,11 +68,11 @@ export const docMeta = {
   },
   uploads: {
     title: '上传',
-    description: '用 uploadImage 接入图片上传，并了解存储方案与托管媒体 API。',
+    description: '把图片传到自己的服务器、S3 兼容存储或第三方服务。',
   },
   markdown: {
     title: 'Markdown',
-    description: '使用编辑器的转换器输入快捷写法并导入导出 Markdown。',
+    description: '用 Markdown 写法输入和粘贴，也能导入和导出。',
   },
   theming: {
     title: '主题',
@@ -84,51 +84,55 @@ export const docMeta = {
   },
   'your-own-commands': {
     title: '自己的命令',
-    description: '加菜单项、工具条按钮、快捷键和触发字符。',
+    description: '加菜单项、工具栏按钮、快捷键和触发字符。',
   },
   extensions: {
     title: '扩展',
-    description: '理解根扩展，并组合自定义的 Lexical 编辑器。',
+    description: '扩展是什么，怎么加新的块，怎么自己搭编辑器。',
   },
   editor: {
     title: 'Editor 组件',
-    description: '编辑器组件、属性、回调与组合边界。',
+    description: 'Editor 有哪些属性和回调，各自怎么用。',
   },
   toolbar: {
     title: '工具栏',
-    description: '块选择、表格、图片、行内格式、历史、链接和分隔线。',
+    description: '工具栏里有哪些按钮，怎么换成你自己的。',
   },
   'slash-menu': {
     title: '斜杠菜单',
     description: '在段落开头输入 / 插入块。',
   },
   'floating-toolbar': {
-    title: '浮动工具栏',
-    description: '在选区工具栏中格式化选中文字并添加链接。',
+    title: '选区工具栏',
+    description: '选中文字后出现的工具栏，用来改格式、加链接。',
   },
   'status-bar': {
     title: '状态栏',
-    description: '为编辑器和自定义组合提供实时字数和字符统计。',
+    description: '在编辑器下方显示字数和字符数，也可以限制长度。',
   },
   'ai-diff': {
-    title: 'AI 差异建议',
-    description: '审阅待处理的插入、删除和替换建议，支持接受、拒绝和撤销。',
+    title: 'AI 建议',
+    description: '把 AI 的修改变成一条条建议，逐条接受或拒绝。',
   },
   comments: {
     title: '评论',
-    description: '把评论线程锚定到选中文字，并在可折叠面板中审阅。',
+    description: '给选中的文字写评论，在旁边的面板里回复和处理。',
   },
   commands: {
     title: '命令与辅助函数',
-    description: '格式化块与文本，插入表格、图片和分隔线，并管理链接。',
+    description: '用代码改格式、加链接，插入表格、图片和分隔线。',
   },
   'keyboard-shortcuts': {
     title: '键盘快捷键',
-    description: '行内格式快捷键、插入菜单控制键和 Markdown 触发符。',
+    description: '改格式、用菜单的按键，还有 Markdown 写法。',
   },
   ...apiMeta,
   roadmap: {
     title: '路线图',
-    description: '现在能用的功能、当前限制，以及项目边界。',
+    description: '还没有什么，现在能用什么。',
+  },
+  changelog: {
+    title: '更新日志',
+    description: '每个版本新增、改动和修复了什么。',
   },
 };

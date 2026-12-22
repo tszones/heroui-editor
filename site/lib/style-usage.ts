@@ -38,18 +38,6 @@ function editorProps(id: StyleId, name: string): string | undefined {
   return undefined;
 }
 
-/** Panels that stay in place need a height, so the text scrolls next to them. */
-const staysInPlace: readonly string[] = [
-  'find-bar',
-  'find-dock',
-  'find-sidebar',
-  'outline-tree',
-  'outline-lines',
-  'outline-bar',
-  'comment-margin',
-  'comment-sidebar',
-];
-
 /** What to write after installing a style. The path matches the install command. */
 export function styleUsage(id: StyleId, source: string): string | undefined {
   const name = styleExport(source);
@@ -57,7 +45,6 @@ export function styleUsage(id: StyleId, source: string): string | undefined {
   const isChild = isPanelStyle(id) && !/^(find|color|image)-/.test(id);
   const props = [
     'ariaLabel="Note"',
-    staysInPlace.includes(id) ? 'className="h-[40rem]"' : undefined,
     editorProps(id, name),
     // Without it a pasted link stays a link.
     id.startsWith('embed-') ? 'embeds' : undefined,

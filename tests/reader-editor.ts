@@ -18,6 +18,21 @@ function collectNodes(
   for (const dependency of dependencies) collectNodes(dependency, found);
 }
 
+/** Node classes by type, from extensions and from a plain list. */
+export function nodeTypes(
+  extensions: readonly AnyLexicalExtensionArgument[],
+  nodes: Iterable<LexicalNodeConfig> = []
+): Map<string, LexicalNodeConfig> {
+  const found = new Set<LexicalNodeConfig>(nodes);
+  for (const extension of extensions) collectNodes(extension, found);
+  return new Map(
+    [...found].map((node) => [
+      ('replace' in node ? node.replace : node).getType(),
+      node,
+    ])
+  );
+}
+
 /** Every node the real editor registers. */
 export function extensionNodes(): LexicalNodeConfig[] {
   const nodes = new Set<LexicalNodeConfig>();

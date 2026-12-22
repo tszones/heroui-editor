@@ -1,4 +1,5 @@
 import { $generateJSONFromSelectedNodes } from '@lexical/clipboard';
+import { $isTableSelection } from '@lexical/table';
 import {
   $findMatchingParent,
   $isElementNode,
@@ -7,6 +8,7 @@ import {
   type LexicalEditor,
   type LexicalNode,
 } from 'lexical';
+import { $selectedCellsText } from './copy-cells.ts';
 import { exportJsonMarkdown } from './document-io.ts';
 
 interface JsonNode {
@@ -51,15 +53,22 @@ function withoutImageData(node: JsonNode): JsonNode {
     : node;
 }
 
+/** Everything in a document with one table is its rows, without the table. */
+const inTable = (nodes: JsonNode[]): JsonNode[] =>
+  nodes.length > 0 && nodes.every(({ type }) => type === 'tablerow')
+    ? [{ type: 'table', version: 1, children: nodes }]
+    : nodes;
+
 /**
  * Markdown for a selection over several blocks, or null when plain text says
  * the same. Part of one block stays plain: people copy a word or a command to
- * use it, not its marks.
+ * use it, not its marks. Selected cells are for a spreadsheet.
  */
-export function $selectionMarkdown(
+export function $selectionText(
   editor: LexicalEditor,
   selection: BaseSelection | null
 ): string | null {
+  if ($isTableSelection(selection)) return $selectedCellsText(selection);
   if (!$isRangeSelection(selection)) return null;
   const start = $blockOf(selection.anchor.getNode());
   const end = $blockOf(selection.focus.getNode());
@@ -69,7 +78,7 @@ export function $selectionMarkdown(
   const root = {
     type: 'root',
     version: 1,
-    children: nodes
+    children: inTable(nodes)
       .map(withoutImageData)
       .map((node) => (inlineTypes.has(node.type) ? paragraph([node]) : node)),
   };

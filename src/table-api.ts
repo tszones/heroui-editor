@@ -1,6 +1,11 @@
 /** What a host can do with tables. */
-export { insertTable } from './table.ts';
-export { type CellStyle, setCellStyle } from './table-cells-edit.ts';
-export { editTable, getSelectedCell } from './table-edit.ts';
+export type { CellStyle } from './table-cells-edit.ts';
+export {
+  editTable,
+  getSelectedCell,
+  setCellStyle,
+  setTableWidths,
+} from './table-exports.ts';
+export { insertTable } from './table-insert.ts';
 export type { TableAction } from './table-operations.ts';
-export { setTableWidths, type TableWidths } from './table-widths.ts';
+export type { TableWidths } from './table-widths.ts';

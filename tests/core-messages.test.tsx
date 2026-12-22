@@ -14,7 +14,8 @@ import {
   EditorMessagesProvider,
   resolveEditorMessages,
 } from '../src/editor-messages.tsx';
-import { FindPanel } from '../src/find-replace.tsx';
+import { FindBar } from '../src/find-bar.tsx';
+import { FloatingToolbar } from '../src/floating-toolbar.tsx';
 import { ImageFields, ImageForm } from '../src/image-dialog.tsx';
 import { ImageUnavailable } from '../src/image-unavailable.tsx';
 import { LinkInput } from '../src/link-input.tsx';
@@ -134,7 +135,8 @@ test('editor SSR renders custom core labels and aria names', () => {
         },
       }}
     >
-      <FindPanel text="needle" replace focus={0} />
+      <FloatingToolbar comments />
+      <FindBar text="needle" replace focus={0} />
     </Editor>
   );
   for (const text of [

@@ -12,6 +12,7 @@ import {
   type NodeKey,
   SKIP_DOM_SELECTION_TAG,
 } from 'lexical';
+import { holdsBlocks } from './block-owner.ts';
 import type { BlockDefinition } from './define-block.ts';
 import { CONTINUED_EDIT_TAG } from './editor-history.ts';
 
@@ -39,11 +40,11 @@ export const $isDefinedNode = (
   node: LexicalNode | null | undefined
 ): node is DefinedNode => definitionOf(node) !== null;
 
-/** Holds paragraphs, lists and other blocks. */
+/** Holds paragraphs, lists and other blocks, or items. */
 export const $isDefinedContainer = (
   node: LexicalNode | null | undefined
 ): node is ElementNode & DefinedNode =>
-  $isElementNode(node) && definitionOf(node)?.content === 'blocks';
+  $isElementNode(node) && holdsBlocks(definitionOf(node));
 
 export const $dataOf = (node: DefinedNode): object => node.getLatest().__data;
 

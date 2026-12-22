@@ -40,7 +40,7 @@ const zh = buildSiteSearchIndex(
   createDocSearchIndex(localizedDocCatalog('zh-CN'), sources('zh-CN'))
 );
 
-test('search keeps documentation results and adds examples and templates', () => {
+test('search keeps documentation results and adds examples and layouts', () => {
   expect(searchDocs(en, 'mermaid')[0]).toMatchObject({
     href: '/docs/blocks#mermaid-diagrams',
     kind: 'docs',
@@ -58,13 +58,13 @@ test('search keeps documentation results and adds examples and templates', () =>
     href: '/examples/right-to-left',
   });
   expect(
-    searchDocs(en, 'sheet').find((hit) => hit.kind === 'templates')
+    searchDocs(en, 'sheet').find((hit) => hit.kind === 'layouts')
   ).toMatchObject({
     title: 'Sheet editor',
     href: '/blocks/sheet-editor',
   });
   expect(
-    searchDocs(zh, '侧边面板').find((hit) => hit.kind === 'templates')
+    searchDocs(zh, '侧边面板').find((hit) => hit.kind === 'layouts')
   ).toMatchObject({
     title: '侧边面板编辑器',
     href: '/blocks/sheet-editor',
@@ -94,6 +94,7 @@ test('fixed queries rank focused pages and exclude incidental body matches', () 
     '/examples/comments',
     '/components#commentPanels',
     '/docs/source-registry#link-find-outline-and-comment-panels',
+    '/templates#comments',
     '/docs/api-review',
   ]);
   expect(searchDocs(en, 'sheet').map(({ href }) => href)).toEqual([
@@ -128,9 +129,9 @@ async function dialogHtml(locale: 'en' | 'zh-CN', query: string) {
 test('search dialog labels results and uses the locale route', async () => {
   const zhHtml = await dialogHtml('zh-CN', '侧边面板');
   expect(zhHtml).toContain('侧边面板编辑器');
-  expect(zhHtml).toContain('>模板<');
+  expect(zhHtml).toContain('>布局<');
   expect(zhHtml).toContain('href="/zh-CN/blocks/sheet-editor"');
-  expect(zhHtml).toContain('data-kind="templates"');
+  expect(zhHtml).toContain('data-kind="layouts"');
   expect(zhHtml).not.toContain('试试搜索');
   expect(
     [...zhHtml.matchAll(/href="([^"]+)"/g)].map((match) => match[1])
@@ -153,6 +154,7 @@ test('search dialog labels results and uses the locale route', async () => {
     '/zh-CN/docs/store-comments',
     '/zh-CN/examples/comments',
     '/zh-CN/components#commentPanels',
+    '/zh-CN/templates#comments',
     '/zh-CN/docs/api-review',
   ]);
 

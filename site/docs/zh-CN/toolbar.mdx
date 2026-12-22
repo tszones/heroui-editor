@@ -1,61 +1,61 @@
 ## 默认工具栏 \{#default-toolbar}
 
-`Editor` 默认在文档上方渲染 `EditorToolbar`。工具栏包含块选择器、表格与图片控件、八种行内格式、对齐、缩进、撤销、重做、链接编辑器、分隔线操作和文档搜索。工具栏始终是一行：编辑器太窄放不下时，最不常用的控件收进最右边的**更多工具**，变宽后再放回来；触屏上左右滑动。按 Tab 或左右方向键在按钮间移动。**插入**菜单里有日期、表情、公式、注音、投票和评分，插在光标原来的位置。媒体预览和语音输入需要另外开启。
+正文上方默认就有工具栏：块类型、表格、图片、文字格式、对齐、缩进、撤销重做、链接、分隔线和查找都在里面。它始终是一行：编辑器太窄放不下时，最不常用的控件收进最右边的**更多工具**，变宽后再放回来；触屏上左右滑动。按 Tab 或左右方向键在按钮间移动。**插入**菜单里有日期、表情、公式、注音、投票和评分。嵌入媒体和语音输入要另外开启。
 
-**字体**、**字号**、**文字颜色**和**高亮颜色**会把行内样式写到选中的字符上。字号用 rem，颜色用 HeroUI 的主题变量，所以会跟着你的主题变。选空选项就恢复默认。
+**字体**、**字号**、**文字颜色**和**高亮颜色**改的是选中的文字。颜色取自 HeroUI 主题，换主题时跟着变。选默认就恢复原样。
 
-点击行内代码旁边的**更多格式**可以设置高亮、下标、上标或**清除格式**。选中下面几个字符，试着切换下标和上标；应用其中一个会移除另一个。
+行内代码旁边的**更多格式**里有高亮、下标、上标和**清除格式**。选中下面几个字试试；下标和上标只能选一个。
 
 <Preview example="inline-formats" />
 
 ## 表格与图片 \{#tables-and-images}
 
-**插入表格**可以设置行列数量。光标在表格内时，同一个按钮会变成**表格操作**。**插入图片**会打开图片来源和替代文本对话框。可以在块指南中试用[表格](/docs/blocks#tables)和[图片](/docs/blocks#images)。
+**插入表格**时先选几行几列；光标在表格里时，这个按钮变成**表格操作**。**插入图片**可以填网址或选文件，再写替代文本。可以试用[表格](/docs/blocks#tables)和[图片](/docs/blocks#images)。
 
 ## 对齐与缩进 \{#alignment-and-indentation}
 
-把光标放在段落或列表项中，然后使用对齐和缩进控件。缩进为 0 时减少缩进按钮会禁用。
+对光标所在的段落或列表项起作用。没有缩进时，减少缩进的按钮是灰的。
 
 <Preview example="block-formatting" />
 
 ### 大纲 \{#outline}
 
-大纲按钮会列出顶层标题及其级别。选择标题会把光标移到该标题并滚动到可见位置。文档没有标题时按钮禁用。
+大纲按钮列出文档里的标题，点一个就跳过去。没有标题时按钮是灰的。
 
 ### 查找与替换 \{#find-and-replace}
 
-点击搜索按钮、按 Command F（macOS）或 Control F（Windows/Linux）可以在文档上方打开查找栏。展开后会显示替换当前匹配项或全部匹配项的操作。替换是一次可撤销的操作，并会保留修改文字周围的链接和格式。匹配项使用 CSS Custom Highlight API 绘制。不支持该 API 的浏览器仍可查找、计数和跳转，只是不会显示绘制高亮。
+点搜索按钮，或按 Command F（macOS）、Control F（Windows/Linux），正文上方会出现查找栏，展开后可以替换一处或全部。替换不会丢掉周围的链接和格式，撤销一次就能还原。很旧的浏览器里也能查找和跳转，只是不会标出所有匹配的文字。
 
 <Preview example="find-replace" />
 
 ### 代码控件 \{#code-controls}
 
-光标位于代码块内时，工具栏会用语言菜单替换块选择器。每个代码块还有独立头部，包含它自己的语言菜单和复制按钮，因此即使光标在别处也能修改语言。
+光标在代码块里时，块类型的位置换成语言菜单。每个代码块顶上也有自己的语言菜单和复制按钮。
 
 | 控件 | 命令 | 说明 |
 | --- | --- | --- |
-| 对齐菜单 | `FORMAT_ELEMENT_COMMAND` | 起始、居中、末尾、两端对齐或清除 |
-| 减少 / 增加缩进 | `OUTDENT_CONTENT_COMMAND` / `INDENT_CONTENT_COMMAND` | 缩进为 0 时减少缩进禁用 |
-| 代码语言 | `CodeNode.setLanguage` | 可在代码块工具栏和每个代码块头部使用 |
-| 查找与替换 | `openFind(editor, replace?)` | 匹配范围不跨块或换行 |
+| 对齐菜单 | `FORMAT_ELEMENT_COMMAND` | 左、中、右、两端对齐，或恢复默认 |
+| 减少 / 增加缩进 | `OUTDENT_CONTENT_COMMAND` / `INDENT_CONTENT_COMMAND` | 没有缩进时不能再减少 |
+| 代码语言 | `CodeNode.setLanguage` | 工具栏和代码块顶上都能改 |
+| 查找与替换 | `openFind(editor, replace?)` | 不会跨段落或换行匹配 |
 
 ## 代码语言 \{#code-language}
 
-点击代码块内部会显示工具栏语言菜单，也可以直接打开块头部语言菜单。选择语法后会立即对代码块分词；**纯文本**会移除高亮和 `data-language` 属性。头部与复制行为见[代码块](/docs/blocks#code-blocks)。
+选好语言，代码立刻上色；选**纯文本**就去掉颜色。更多见[代码块](/docs/blocks#code-blocks)。
 
 <Preview example="code-block" />
 
-编程控制方式见[命令与辅助函数](/docs/commands)，文档模型见[块](/docs/blocks)。
+用代码控制见[命令与辅助函数](/docs/commands)。
 
 ## 简洁工具栏 \{#compact-toolbar}
 
-`toolbar="compact"` 保留行内格式、链接、撤销、重做和查找。外框去掉阴影，并使用更紧的内边距。斜杠菜单、浮动工具栏和状态栏仍然可用。
+`toolbar="compact"` 只留文字格式、链接、撤销重做和查找，外框没有阴影，留白更少。斜杠菜单、选区工具栏和状态栏照常能用。
 
 <Preview example="simple-editor" />
 
 ## 工具栏位置 \{#toolbar-position}
 
-`toolbarPosition` 默认为 `top`。`bottom` 把内置或自定义工具栏放在文档之后，因此 Tab 顺序与页面一致。查找栏留在文档旁边。状态栏仍在外框末尾。
+`toolbarPosition` 默认是 `top`，设为 `bottom` 就放到正文下面，自己写的工具栏也一样。
 
 <Preview example="toolbar-top" />
 
@@ -74,13 +74,13 @@
 
 ## 隐藏工具栏 \{#hide-the-toolbar}
 
-紧凑输入框或文档阅读视图可以使用 `toolbar={false}`。斜杠菜单和浮动工具栏是独立控件。
+小输入框用不上工具栏时，设 `toolbar={false}`。斜杠菜单和选区工具栏不受影响。
 
 <Preview example="compact-editor" />
 
 ## 替换工具栏 \{#replace-the-toolbar}
 
-通过[组件源码](/docs/source-registry)把 `format-toolbar.tsx` 添加到项目，保留现有组合器并把工具栏作为元素传入。
+通过[组件源码](/docs/source-registry)把 `format-toolbar.tsx` 添加到项目，其他代码不用动，把工具栏作为元素传给 `Editor`。
 
 ```tsx
 import { Editor } from 'heroui-editor';
@@ -91,7 +91,7 @@ export function Note() {
 }
 ```
 
-编辑器仍会处理键盘搜索，并在只读模式下隐藏自定义控件。在工具栏内使用 `useEditorMessages()` 可以读取宿主传入的标签。
+查找的快捷键照常能用，只读时你的工具栏也会自动隐藏。工具栏里用 `useEditorMessages()` 读取翻译好的文字。
 
 ### 选一款现成的样子 \{#choose-a-finished-look}
 
@@ -137,7 +137,7 @@ export default function Example() {
 }
 ```
 
-`className` 控制工具栏这一行，`frameClassName` 控制它的外层，包括在旁边展开的输入框。`useDocumentToolbar()` 返回 `editor`、`isLinkOpen`、`toggleLink()`、`openFind()`，以及 `openImage()`；宿主自己处理图片插入时没有 `openImage()`。`EditorInsertMenu`、`EditorTableMenu`、`EditorOutlineMenu`、`EditorMoreFormatsMenu` 和 `EditorFontMenu` 是可以直接放进去的现成菜单。
+`className` 控制工具栏这一行，`frameClassName` 控制它的外层，包括在旁边展开的输入框。`useDocumentToolbar()` 返回 `editor`、`isLinkOpen`、`toggleLink()`、`openFind()`，以及 `openImage()`；你自己处理图片插入时，就没有 `openImage()`。`EditorInsertMenu`、`EditorTableMenu`、`EditorOutlineMenu`、`EditorMoreFormatsMenu` 和 `EditorFontMenu` 是可以直接放进去的现成菜单。
 
 ### 让长工具栏保持一行 \{#keep-a-long-toolbar-on-one-row}
 
@@ -181,15 +181,15 @@ export function MyToolbar() {
 
 ## 使用自定义布局 \{#use-a-custom-layout}
 
-`EditorToolbar` 也可以导出，在自己的 Lexical 组合器中使用。它从上下文读取编辑器。可选的 `variant`（`full` 或 `compact`）和 `position`（`top` 或 `bottom`）与 `Editor` 的属性一致；省略时为顶部的完整工具栏。放在 `Editor` 外部的兄弟节点无法访问 `Editor` 内部创建的组合器。
+自己用 Lexical 搭编辑器时，可以直接放 `EditorToolbar`。可选的 `variant`（`full` 或 `compact`）和 `position`（`top` 或 `bottom`）与 `Editor` 的属性一致；省略时为顶部的完整工具栏。它不能放在 `Editor` 外面，那里找不到编辑器实例。
 
 <Preview example="custom-composition" />
 
-这个示例自己管理外框和编辑控件，可以按需添加占位文案、变更监听和只读行为；默认组合中这些由 `Editor` 提供。
+占位文字、监听变化和只读，`Editor` 会替你处理，自己搭时要自己写。
 
 ## 构建自己的控件 \{#build-your-own-controls}
 
-`EditorToggleButton`、`EditorActionButton` 和 `EditorCommandButton` 是公开的工具栏控件。把它们放进 `toolbar={...}`，或放在同一个组合器的子树里。它们使用 HeroUI 按钮，带 `aria-label` 和 `aria-pressed`，编辑器只读时会禁用。放在组合器外会抛出错误。
+`EditorToggleButton`、`EditorActionButton` 和 `EditorCommandButton` 是现成的按钮。把它们放进 `toolbar={...}`，或放在同一个编辑器里面。它们使用 HeroUI 按钮，带 `aria-label` 和 `aria-pressed`，编辑器只读时会禁用。放在编辑器外面会报错。
 
 `useEditorSelector()` 只读取编辑器快照里的一个字段，并且只在这个值变化时重新渲染。需要整份选区时仍可使用 `useSelectionState()`。
 
@@ -226,4 +226,4 @@ export function Note() {
 }
 ```
 
-`label` 会覆盖该按钮的文案。不传时使用 `messages`，没有对应文案则回退到英文。`EditorCommandButton` 接收 `label`、`onCommand`，以及可选的 `isActive` / `isDisabled`，用来做内置格式之外的命令。
+`label` 换掉按钮的文字，不传就用 `messages` 里的，再没有就用英文。`EditorCommandButton` 接收 `label`、`onCommand`，以及可选的 `isActive` / `isDisabled`，用来做内置格式之外的命令。

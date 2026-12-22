@@ -8,19 +8,44 @@ import {
 } from './block-classes.ts';
 import { loadsEmbedByDefault, parseEmbed } from './embed-url.ts';
 import { imageFigure, readImageLayout } from './image-layout.ts';
+import { rowAround, rowPlace } from './image-row-math.ts';
 import { imageSize, imageSource, pendingImageSource } from './image-source.ts';
 import { StaticCheckbox } from './reader-checkbox.tsx';
 import { EmbedOnRequest } from './reader-embed.tsx';
 import { StaticEmbed } from './reader-embed-static.tsx';
-import { stringOf } from './reader-json.ts';
+import { type ReaderNode, stringOf } from './reader-json.ts';
 import type { Render } from './reader-scope.ts';
 import { editorTheme } from './theme.ts';
+
+function savedLayout(image: ReaderNode) {
+  const { displayWidth, align, link, row, rowShare } = image;
+  return readImageLayout({ displayWidth, align, link, row, rowShare });
+}
+
+/** The place of an image in its row, from what is saved. */
+function readerRowPlace(node: ReaderNode, parent: ReaderNode) {
+  const blocks = parent.children ?? [];
+  const imageAt = (index: number) =>
+    blocks[index]?.type === 'image' ? blocks[index] : null;
+  const row = rowAround(node, {
+    before: (image) => imageAt(blocks.indexOf(image) - 1),
+    after: (image) => imageAt(blocks.indexOf(image) + 1),
+    isBeside: (image) => image.row === true,
+  });
+  return rowPlace(
+    row.map((image) => ({
+      ...imageSize(image.width, image.height),
+      ...savedLayout(image),
+    })),
+    row.indexOf(node)
+  );
+}
 
 /**
  * `width` and `height` let the browser keep the space before the file loads.
  * Without a usable address the description and the caption are still shown.
  */
-export const renderImage: Render = ({ node, children }) => {
+export const renderImage: Render = ({ node, parent, children, scope }) => {
   const saved = stringOf(node.src);
   const src = saved === pendingImageSource ? null : imageSource(saved);
   const alt = stringOf(node.altText);
@@ -32,9 +57,12 @@ export const renderImage: Render = ({ node, children }) => {
       </>
     ) : null;
   const size = imageSize(node.width, node.height);
-  const { displayWidth, align, link } = node;
-  const layout = readImageLayout({ displayWidth, align, link });
-  const { attributes, style } = imageFigure({ ...layout, ...size });
+  const layout = savedLayout(node);
+  const { attributes, style } = imageFigure(
+    { ...layout, ...size },
+    readerRowPlace(node, parent)
+  );
+  const { lightbox: Lightbox } = scope.options;
   const picture = (
     <img
       src={src}
@@ -62,6 +90,10 @@ export const renderImage: Render = ({ node, children }) => {
           >
             {picture}
           </a>
+        ) : Lightbox && scope.interactive ? (
+          <Lightbox alt={alt} labels={scope.messages.image}>
+            {picture}
+          </Lightbox>
         ) : (
           picture
         )}

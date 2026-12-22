@@ -139,7 +139,10 @@ export function DocumentStyleToolbar() {
             <ToolbarItem name={group[0][0]} priority={priority}>
               {group.map(([command, Icon]) => (
                 <EditorToggleButton key={command} command={command}>
-                  <Icon aria-hidden="true" className="size-4" />
+                  <Icon
+                    aria-hidden="true"
+                    className={`size-4 ${command.startsWith('align') ? 'rtl:-scale-x-100' : ''}`}
+                  />
                 </EditorToggleButton>
               ))}
             </ToolbarItem>

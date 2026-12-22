@@ -115,6 +115,7 @@ describe('production documentation search', () => {
       '/examples/comments',
       '/components#commentPanels',
       '/docs/source-registry#link-find-outline-and-comment-panels',
+      '/templates#comments',
       '/docs/api-review',
     ]);
     // A guide comes before the reference, unless the name is typed in full.

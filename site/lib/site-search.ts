@@ -7,8 +7,10 @@ import { messages } from '../i18n/messages/index.ts';
 import { styleGroups } from './component-styles.ts';
 import type { DocPage } from './doc-pages.ts';
 import type { DocSearchEntry } from './doc-search.ts';
+import { readyCards } from './ready-blocks.ts';
+import { templateGroups } from './template-groups.ts';
 
-export type SearchKind = 'docs' | 'examples' | 'templates';
+export type SearchKind = 'docs' | 'examples' | 'templates' | 'layouts';
 
 export type SiteSearchPage = {
   slug: string;
@@ -31,15 +33,47 @@ type IndexedDoc = {
 
 /** One entry per group on the components page. */
 function componentEntries(locale: Locale): DocSearchEntry<SiteSearchPage>[] {
-  const { groups, names } = messages[locale].componentStyles;
-  return styleGroups.map(({ id, styles }) => ({
+  const { groups, names, ready } = messages[locale].componentStyles;
+  const blocks: DocSearchEntry<SiteSearchPage> = {
+    page: {
+      slug: 'blocks',
+      title: ready.group,
+      description: Object.values(ready.names).join(', '),
+      kind: 'examples',
+      path: '/components#blocks',
+      keywords: readyCards.map(({ id }) => id).join(' '),
+      titleWeight: 8,
+    },
+    sections: [],
+  };
+  const styled = styleGroups.map(
+    ({ id, styles }): DocSearchEntry<SiteSearchPage> => ({
+      page: {
+        slug: id,
+        title: groups[id],
+        description: styles.map((style) => names[style]).join(', '),
+        kind: 'examples',
+        path: `/components#${id}`,
+        keywords: styles.join(' '),
+        titleWeight: 8,
+      },
+      sections: [],
+    })
+  );
+  return [blocks, ...styled];
+}
+
+/** One entry per group on the templates page. */
+function freeTemplateEntries(locale: Locale): DocSearchEntry<SiteSearchPage>[] {
+  const { groups, names } = messages[locale].templateStyles;
+  return templateGroups.map(({ id, looks }) => ({
     page: {
       slug: id,
       title: groups[id],
-      description: styles.map((style) => names[style]).join(', '),
-      kind: 'examples',
-      path: `/components#${id}`,
-      keywords: styles.join(' '),
+      description: looks.map((look) => names[look]).join(', '),
+      kind: 'templates',
+      path: `/templates#${id}`,
+      keywords: looks.join(' '),
       titleWeight: 8,
     },
     sections: [],
@@ -87,7 +121,7 @@ export function buildSiteSearchIndex(
       slug: entry.id,
       title: entry.title,
       description: entry.description,
-      kind: 'templates',
+      kind: 'layouts',
       path: `/blocks/${entry.id}`,
       keywords: entry.id,
       titleWeight: 8,
@@ -98,6 +132,7 @@ export function buildSiteSearchIndex(
     ...docEntries,
     ...exampleEntries,
     ...componentEntries(locale),
+    ...freeTemplateEntries(locale),
     ...templateEntries,
   ];
 }

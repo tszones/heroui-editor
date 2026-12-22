@@ -2,9 +2,9 @@ import type { BaseSelection, LexicalEditor } from 'lexical';
 
 import { useState } from 'react';
 import { cn } from './cn.ts';
-import { LinkInput } from './link-input.tsx';
 import { applyLink } from './link-url.ts';
-import { returnToEditor } from './selection-toolbar-session.ts';
+import { LinkInput } from './panels-on-demand.tsx';
+import { returnToEditor } from './return-to-editor.ts';
 
 /** The link row beside the toolbar buttons, opened from the link button. */
 export function LinkEditor({

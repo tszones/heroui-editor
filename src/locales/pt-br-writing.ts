@@ -43,9 +43,11 @@ export const ptBRWriting = {
     stopListening: 'Parar digitação por voz',
     transcript: 'Transcrição',
     word: 'palavra',
-    words: '{count, plural, one {# palavra} other {# palavras}}',
+    words:
+      '{count, plural, =0 {# palavras} one {# palavra} other {# palavras}}',
     character: 'caractere',
-    characters: '{count, plural, one {# caractere} other {# caracteres}}',
+    characters:
+      '{count, plural, =0 {# caracteres} one {# caractere} other {# caracteres}}',
     includeTime: 'Incluir hora',
     emoji: 'Emoji',
     searchEmoji: 'Pesquisar emoji',
@@ -68,7 +70,7 @@ export const ptBRWriting = {
     blocksMoved: 'Movido para a posição {position} de {count}',
     back: 'Voltar',
     turnInto: 'Transformar em',
-    copyBlock: 'Copiar para a área de transferência',
+    copyBlock: 'Copiar',
     move: 'Mover',
     moveUp: 'Mover para cima',
     moveDown: 'Mover para baixo',

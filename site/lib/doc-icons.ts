@@ -14,6 +14,7 @@ import {
   FileJson,
   FileSearch,
   Globe,
+  History,
   Images,
   ImageUp,
   Keyboard,
@@ -97,4 +98,5 @@ export const docIcons: Record<DocSlug, LucideIcon> = {
   'api-reader': FileSearch,
   'api-nodes': Workflow,
   roadmap: Route,
+  changelog: History,
 };

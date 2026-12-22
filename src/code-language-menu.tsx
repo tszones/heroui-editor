@@ -1,16 +1,13 @@
-import { Button, Dropdown, Label } from '@heroui/react';
+import { Button, Dropdown } from '@heroui/react';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import type { LexicalEditor, NodeKey } from 'lexical';
-import { Check, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 
 import { codeClasses } from './block-classes.ts';
 import { cn } from './cn.ts';
-import {
-  codeLanguageLabel,
-  codeLanguages,
-  setCodeLanguage,
-} from './code-block.ts';
+import { codeLanguageLabel } from './code-block.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { CodeLanguageList } from './panels-on-demand.tsx';
 
 /** Changes the grammar of a code block. A read-only block shows it as text. */
 export function CodeLanguageMenu({
@@ -44,32 +41,11 @@ export function CodeLanguageMenu({
         <ChevronDown className="size-3.5 shrink-0 text-muted" />
       </Button>
       <Dropdown.Popover data-editor-overlay="">
-        <Dropdown.Menu
-          aria-label={commands.codeLanguage}
-          onAction={(key) => {
-            const value = key === 'plain' ? null : (key as string);
-            setCodeLanguage(editor, value, blockKey);
-          }}
-        >
-          {codeLanguages.map((entry) => {
-            const key = entry.value ?? 'plain';
-            const isActive = (language ?? null) === entry.value;
-            const label = entry.label;
-            return (
-              <Dropdown.Item
-                key={key}
-                id={key}
-                textValue={label}
-                className="rounded-md"
-              >
-                <Label>{label}</Label>
-                {isActive ? (
-                  <Check className="ms-auto size-3.5 text-(--accent-text)" />
-                ) : null}
-              </Dropdown.Item>
-            );
-          })}
-        </Dropdown.Menu>
+        <CodeLanguageList
+          editor={editor}
+          language={language}
+          blockKey={blockKey}
+        />
       </Dropdown.Popover>
     </Dropdown>
   );

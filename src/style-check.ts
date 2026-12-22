@@ -1,7 +1,8 @@
 // Bundlers replace this expression, so production builds drop the check.
 declare const process: { env: { NODE_ENV?: string } };
 
-const guide = 'https://heroui-editor.tszones.com/docs/installation#fix-setup';
+const help =
+  'Run "npx heroui-editor doctor" to find the file and line, or see https://heroui-editor.tszones.com/docs/installation#fix-setup';
 let reported = false;
 
 export function missingStyles(read: (name: string) => string) {
@@ -20,7 +21,7 @@ export function checkStyles() {
     const problem = missingStyles((name) => root.getPropertyValue(name));
     if (!problem || reported) return;
     reported = true;
-    console.error(`[heroui-editor] ${problem} ${guide}`);
+    console.error(`[heroui-editor] ${problem} ${help}`);
   }, 1500);
   return () => clearTimeout(timer);
 }

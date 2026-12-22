@@ -33,12 +33,14 @@ function markerPosition(
   layer: DOMRect
 ): Pick<ChecklistMarker, 'left' | 'top'> {
   const rect = item.getBoundingClientRect();
-  const rtl = getComputedStyle(item).direction === 'rtl';
+  const { direction, paddingTop } = getComputedStyle(item);
+  const rtl = direction === 'rtl';
+  const padding = Number.parseFloat(paddingTop) || 0;
   return {
     left: rtl
       ? rect.right - layer.left - markerSize + markerOffset
       : rect.left - layer.left + markerOffset,
-    top: rect.top - layer.top + markerTop + markerOffset,
+    top: rect.top - layer.top + padding + markerTop + markerOffset,
   };
 }
 

@@ -14,7 +14,7 @@ import {
   KEY_TAB_COMMAND,
   type LexicalEditor,
 } from 'lexical';
-import { selectsBlocks } from './block-selection-keys.ts';
+import { selectsBlocks } from './block-escape.ts';
 import { stepPast } from './focus-step.ts';
 import { isComposingKey } from './ime.ts';
 import { controlOf, controlsOf } from './text-controls.ts';

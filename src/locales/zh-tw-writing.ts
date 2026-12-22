@@ -3,7 +3,7 @@ import type { EditorMessagesOverride } from '../editor-messages.tsx';
 export const zhTWWriting = {
   writing: {
     document: '文件',
-    placeholder: '開始輸入，按「/」插入區塊。',
+    placeholder: '開始輸入，或按「/」插入區塊。',
     fontFamily: '字型',
     fontSize: '字型大小',
     fontDefault: '預設字型',
@@ -22,7 +22,7 @@ export const zhTWWriting = {
     insert: '插入',
     edit: '編輯',
     ruby: '注音標示',
-    baseText: '本文',
+    baseText: '基本文字',
     reading: '讀音',
     removeReading: '移除讀音',
     review: '評價',
@@ -30,7 +30,7 @@ export const zhTWWriting = {
     rating: '星等',
     poll: '投票',
     question: '問題',
-    choices: '選項，每行一個',
+    choices: '選項（每行一個）',
     choiceHelp: '請填寫 2 到 12 個不同的選項。',
     date: '日期與時間',
     dictation: '語音輸入',

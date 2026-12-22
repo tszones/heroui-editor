@@ -25,7 +25,7 @@ import {
   BLOCKS_DELETED_TAG,
   BLOCKS_DUPLICATED_TAG,
   BLOCKS_MOVED_TAG,
-} from './block-edit.ts';
+} from './block-edit-tags.ts';
 import type { InlineFormat } from './blocks.ts';
 import { isInitializationUpdate } from './editor-history.ts';
 import type { EditorMessages } from './editor-messages.tsx';

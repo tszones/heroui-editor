@@ -15,7 +15,7 @@ export function DocsTemplatesNav({
   const { locale, t } = useI18n();
   return (
     <div className="docs-nav-section">
-      <span className="docs-nav-group">{t.shell.templates}</span>
+      <span className="docs-nav-group">{t.shell.layouts}</span>
       <div className="docs-templates-links">
         {localizedTemplates(locale).map((entry) => (
           <Link

@@ -3,11 +3,11 @@ import type { RefObject } from 'react';
 import { useRef } from 'react';
 import { AlignmentMenu, IndentButtons } from './block-format-controls.tsx';
 import { EditorBlockTypeMenu } from './block-select.tsx';
-import { CodeLanguageMenu } from './code-language-menu.tsx';
 import { CommandButtons } from './defined-commands.tsx';
+import { CodeLanguageMenu } from './document-parts-on-demand.tsx';
 import { openFind } from './find-command.ts';
 import { FormatButtons } from './format-buttons.tsx';
-import { InsertMenu } from './insert-menu.tsx';
+import { InsertMenu } from './insert-button.tsx';
 import { MoreFormats } from './more-formats.tsx';
 import { OutlineMenu } from './outline-menu.tsx';
 import { TableControl } from './table-control.tsx';
@@ -34,7 +34,7 @@ export function ToolbarNarrowLayout(props: ToolbarRailProps) {
   return (
     <div
       data-toolbar-narrow=""
-      className="hidden w-full min-w-0 flex-col pointer-coarse:@max-[30rem]/toolbar:flex"
+      className="hidden w-full min-w-0 flex-col [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:@max-[30rem]/toolbar:flex"
     >
       <ToolbarNarrowCore {...props} />
       <ToolbarNarrowOverflow {...props} scrollRef={scrollRef} />
@@ -64,6 +64,26 @@ function ToolbarNarrowCore({
       <ListButtons editor={editor} block={selection.block} />
       <HistoryButtons editor={editor} canUndo={canUndo} canRedo={canRedo} />
     </ScrollShadow>
+  );
+}
+
+/** Text styles, alignment and indent. */
+function StyleControls({
+  editor,
+  selection,
+}: Pick<ToolbarRailProps, 'editor' | 'selection'>) {
+  return (
+    <>
+      <div className="flex shrink-0 items-center gap-0.5">
+        <TextStyleControls editor={editor} selection={selection} />
+        <MoreFormats editor={editor} selection={selection} />
+      </div>
+      <ToolbarDivider />
+      <div className="flex shrink-0 items-center gap-0.5">
+        <AlignmentMenu editor={editor} alignment={selection.alignment} />
+        <IndentButtons editor={editor} indent={selection.indent} />
+      </div>
+    </>
   );
 }
 
@@ -131,15 +151,7 @@ function ToolbarNarrowOverflow({
         />
       </div>
       <ToolbarDivider />
-      <div className="flex shrink-0 items-center gap-0.5">
-        <TextStyleControls editor={editor} selection={selection} />
-        <MoreFormats editor={editor} selection={selection} />
-      </div>
-      <ToolbarDivider />
-      <div className="flex shrink-0 items-center gap-0.5">
-        <AlignmentMenu editor={editor} alignment={selection.alignment} />
-        <IndentButtons editor={editor} indent={selection.indent} />
-      </div>
+      <StyleControls editor={editor} selection={selection} />
       <ToolbarDivider />
       <HistoryControls
         editor={editor}

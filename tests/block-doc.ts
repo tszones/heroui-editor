@@ -69,6 +69,7 @@ import { registerSplitBlock } from '../src/split-block-keys.ts';
  * Documents as text, one block per line, two spaces per level:
  *   text, # text, - item, 1. item, [ ] item, > quote, ``` code
  *   <hr>, <table>, <image>
+ *   <image> A, and <image> +B for one that stands beside it
  *   <toggle> title, <card> title with body blocks below
  *   <columns>, <sideBySide> or <split> with one `|` line per column
  *   > with blocks below it is a quote that holds blocks
@@ -142,8 +143,11 @@ function $block(line: Line): LexicalNode {
   if (text === '<callout>')
     return $createCalloutNode().append(...$build(children));
   if (text === '<hr>') return $createHorizontalRuleNode();
-  if (text === '<image>')
-    return $createImageNode({ src: '/icon-192.png', altText: 'Mark' });
+  if (text.startsWith('<image>')) {
+    const [, beside, altText] = /^<image> ?(\+?)(.*)$/.exec(text) ?? [];
+    const row = beside ? true : undefined;
+    return $createImageNode({ src: '/icon-192.png', altText, row });
+  }
   if (text === '<table>') return $createTableNodeWithDimensions(1, 2);
   if (text === '_') return $createParagraphNode();
   if (text.startsWith('``` '))
@@ -212,7 +216,10 @@ function $print(node: LexicalNode, pad: string): string[] {
   const inner = `${pad}  `;
   if ($isListNode(node)) return $printList(node, pad);
   if ($isHorizontalRuleNode(node)) return [`${pad}<hr>`];
-  if (node instanceof ImageNode) return [`${pad}<image>`];
+  if (node instanceof ImageNode) {
+    const name = `${node.isBeside() ? '+' : ''}${node.getImage().altText}`;
+    return [`${pad}<image> ${name}`.trimEnd()];
+  }
   if ($isTableNode(node)) return [`${pad}<table>`];
   if (!$isElementNode(node)) return [`${pad}?? ${node.getType()}`];
   const text = node.getTextContent();

@@ -7,8 +7,13 @@ const toolbar = '[data-editor-floating-toolbar][data-state="open"]';
 async function clearOfTheSystem(t) {
   for (let left = 25; left > 0 && !(await t.box(toolbar)); left -= 1)
     await wait(200);
-  // It opens at half its size.
+  // It opens at half its size, then the page may slide to make room.
   await wait(300);
+  for (let left = 15; left > 0; left -= 1) {
+    const [bar, caret] = [await t.box(toolbar), await t.caret()];
+    if (bar && bar.top > caret.bottom + 24) break;
+    await wait(200);
+  }
   const [bar, view, caret] = [
     await t.box(toolbar),
     await t.view(),
@@ -20,8 +25,11 @@ async function clearOfTheSystem(t) {
     `toolbar ends at ${bar.bottom}, keyboard starts at ${view.bottom}`
   );
   ok(bar.left >= 0 && bar.right <= view.right, 'the toolbar leaves the screen');
-  // Copy and Paste sits above the words, its handles below them.
-  ok(bar.top > caret.bottom + 30, 'the toolbar covers the handles');
+  // Copy and Paste sits above the words, its handles hang 22 px below them.
+  ok(
+    bar.top > caret.bottom + 24,
+    `the toolbar covers the handles: it starts ${bar.top - caret.bottom} px below`
+  );
 }
 
 export const selection = {
@@ -52,9 +60,10 @@ export const selection = {
         const handle = await t.phone.toScreen(left - 6, bottom + 10);
         const word = await t.point('first', 0);
         const dp = t.keyboard.unit;
-        await t.phone.sh(
-          `input swipe ${handle.x} ${handle.y} ${Math.round(word.x - 5 * dp)} ${Math.round(word.y + 20 * dp)} 900`
-        );
+        await t.phone.drag(handle, {
+          x: Math.round(word.x - 5 * dp),
+          y: Math.round(word.y + 20 * dp),
+        });
         await wait(900);
         same(await t.selected(), 'first draft', 'selection after dragging');
         await t.phone.tapSystem('Copy');
@@ -138,11 +147,13 @@ export const selection = {
       async run(t) {
         await t.open({ markdown: plan });
         await t.longPress('draft', 2);
+        await clearOfTheSystem(t);
         const from = await t.point('draft', 5);
         const to = await t.point('letter', 6);
         const drop = Math.round(18 * t.keyboard.unit);
-        await t.phone.sh(
-          `input swipe ${from.x + 10} ${from.y + drop + 12} ${to.x + 10} ${to.y + drop + 12} 900`
+        await t.phone.drag(
+          { x: from.x + 10, y: from.y + drop + 12 },
+          { x: to.x + 10, y: to.y + drop + 12 }
         );
         await wait(1200);
         same((await t.selected()).trim(), 'draft of the letter', 'selection');

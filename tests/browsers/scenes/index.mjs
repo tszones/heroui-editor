@@ -3,10 +3,12 @@ import { code } from './code.mjs';
 import { comments } from './comments.mjs';
 import { composition } from './composition.mjs';
 import { drag } from './drag.mjs';
+import { finger } from './finger.mjs';
 import { history } from './history.mjs';
 import { keyboard } from './keyboard.mjs';
 import { links } from './links.mjs';
 import { objects } from './objects.mjs';
+import { pageScroll } from './page-scroll.mjs';
 import { paste } from './paste.mjs';
 import { phoneKeyboard } from './phone-keyboard.mjs';
 import { rightToLeft } from './right-to-left.mjs';
@@ -38,10 +40,12 @@ export const scenes = [
   suggestions,
   rightToLeft,
   zoom,
+  pageScroll,
   touch,
   phoneKeyboard,
   keyboard,
   announcements,
   shortcuts,
   screenKeyboard,
+  finger,
 ];

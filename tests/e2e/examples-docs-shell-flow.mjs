@@ -166,15 +166,15 @@ async function verifySectionSwitch(page) {
     (await page.locator('.docs-sidebar nav[data-section="docs"]').count()) ===
       1 &&
       (await page.locator('.docs-sidebar .docs-templates-links').count()) === 1,
-    'docs sidebar starts with Templates and docs groups'
+    'docs sidebar starts with Layouts and docs groups'
   );
   const trigger = page.locator('.docs-sidebar [data-slot="select-trigger"]');
   await trigger.click();
   const options = page.locator('[data-slot="select-popover"] [role="option"]');
   await options.first().waitFor();
   await options.nth(1).click();
-  await page.waitForURL('**/examples/basic-editor');
-  await waitForExample(page, 'Editor');
+  await page.waitForURL('**/examples');
+  await page.getByRole('heading', { level: 1, name: 'Examples' }).waitFor();
   assert(
     (await page
       .locator('.docs-sidebar nav[data-section="examples"]')

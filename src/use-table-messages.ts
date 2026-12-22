@@ -16,6 +16,11 @@ function messageFor(
     const { rows, columns } = event;
     return formatMessage(copy.cellsMerged, { rows, columns }, locale);
   }
+  if (event.type === 'sorted') {
+    const { column, descending } = event;
+    const sorted = descending ? copy.sortedDescending : copy.sortedAscending;
+    return formatMessage(sorted, { column }, locale);
+  }
   const { position, count } = event;
   const moved = event.axis === 0 ? copy.rowMoved : copy.columnMoved;
   return formatMessage(moved, { position, count }, locale);

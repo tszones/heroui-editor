@@ -33,7 +33,10 @@ export default function ContentStateExample() {
     <div className="flex flex-col gap-3">
       <Editor
         seed={$seed}
-        onEditorReady={setEditor}
+        onEditorReady={(ready) => {
+          setEditor(ready);
+          setCurrent(ready.getEditorState().toJSON());
+        }}
         onChange={setCurrent}
         className="h-56"
       />

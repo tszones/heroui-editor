@@ -146,7 +146,6 @@ async function verifyDeepLinksAndEntries(browser, report) {
   for (const [route, expected] of [
     ['/docs/introduction', '/playground?preset=full'],
     ['/zh-CN/docs/editor', '/zh-CN/playground?preset=full'],
-    ['/blocks', '/playground?preset=writing'],
   ]) {
     await page.goto(baseUrl + route, { waitUntil: 'domcontentloaded' });
     await page.locator('h1').first().waitFor();
@@ -178,9 +177,7 @@ async function verifyDeepLinksAndEntries(browser, report) {
     errors.length === 0,
     'deep link console errors: ' + errors.join(' ; ')
   );
-  report.checks.push(
-    'deep links, docs/examples/templates entries and legacy routes verified'
-  );
+  report.checks.push('deep links, docs entries and legacy routes verified');
   await context.close();
 }
 

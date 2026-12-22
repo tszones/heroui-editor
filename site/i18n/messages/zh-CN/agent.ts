@@ -14,6 +14,9 @@ export const agentContent = {
   pricingBody:
     'HeroUI Editor 和它的[可编辑工具栏]({origin}{guidePath})采用 MIT 许可，免费使用，也可用于商业应用。',
   indexTitle: 'HeroUI Editor',
+  installHeading: '安装',
+  installPnpm:
+    '用 pnpm 11 以上时写明版本号。不写的话，pnpm 会跳过发布不满 24 小时的版本，可能装到空的占位包 0.0.0-stage。',
   indexIntro:
     'HeroUI Editor 是面向 HeroUI v3、Tailwind v4 和 Lexical 0.54 的 React 19 块编辑器。MIT 核心已以 heroui-editor 发布到 npm。',
   resourceHome: '首页',

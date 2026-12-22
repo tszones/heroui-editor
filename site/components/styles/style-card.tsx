@@ -1,4 +1,3 @@
-import { useCallback, useRef, useState } from 'react';
 import { useMessages } from '../../i18n/provider.tsx';
 import { isBlockStyleId } from '../../lib/block-style-groups.ts';
 import type {
@@ -7,7 +6,6 @@ import type {
   StageDocumentId,
   StyleId,
 } from '../../lib/component-styles.ts';
-import { mountNearby } from '../../lib/mount-queue.ts';
 import { isPanelStyle } from '../../lib/panel-styles.ts';
 import { installCommand } from '../../lib/registry-catalog.ts';
 import { PUBLIC_SITE_ORIGIN } from '../../lib/site-origin.ts';
@@ -15,20 +13,7 @@ import { WithoutScript } from '../without-script.tsx';
 import { BlockStage } from './block-stage.tsx';
 import { StyleActions } from './style-actions.tsx';
 import { StageFrame, StyleStage } from './style-stage.tsx';
-
-/** Mounts near the screen. It can leave again unless somebody typed in it. */
-function useNearScreen() {
-  const [isMounted, setMounted] = useState(false);
-  const used = useRef(false);
-  const ref = useCallback((element: HTMLElement | null) => {
-    if (!element) return;
-    return mountNearby(element, { setMounted, isUsed: () => used.current });
-  }, []);
-  const keep = () => {
-    used.current = true;
-  };
-  return { isMounted, keep, ref };
-}
+import { useNearScreen } from './use-near-screen.ts';
 
 const documents: Partial<Record<ControlStyleId, StageDocumentId>> = {
   'selection-toolbar-review': 'review',
@@ -108,7 +93,7 @@ export function StyleCard({ id, index }: { id: StyleId; index: number }) {
       )}
       <div className="style-foot">
         <h3>{t.names[id]}</h3>
-        <StyleActions id={id} />
+        <StyleActions file={id} name={t.names[id]} />
       </div>
       <WithoutScript
         text={t.descriptions[id]}

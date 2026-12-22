@@ -58,7 +58,7 @@ export const es: EditorMessagesOverride = {
     success: 'Verde',
     warning: 'Ámbar',
     danger: 'Rojo',
-    none: 'Sin resaltado',
+    none: 'Sin color',
   },
   floatingToolbar: { label: 'Formato de la selección' },
   alignments: {

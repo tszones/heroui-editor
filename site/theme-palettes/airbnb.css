@@ -27,10 +27,10 @@
   --accent: oklch(0.569 0.2 22.37);
   --accent-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
   --focus: oklch(0.569 0.2 22.37);
-  --success: lab(49.5709% -29.7813 -11.8674);
+  --success: lab(48% -29.2 -11.6);
   --success-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
   --warning: lab(62.4633% 57.2971 59.6257);
-  --warning-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
+  --warning-foreground: lab(2.8% 7 5.5);
   --danger: lab(44.8892% 55.2116 50.9648);
   --danger-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
   --accent-hover: color-mix(in oklab, var(--accent) 90%, oklch(0 0 0));
@@ -63,7 +63,7 @@
   --accent-foreground: oklch(0.12 0 0);
   --focus: lab(61.8867% 63.7655 33.4925);
   --success: lab(61.0118% -39.7785 -4.08925);
-  --success-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
+  --success-foreground: lab(3.3% -5.7 -0.6);
   --warning: lab(79.0176% 20.0681 81.185);
   --warning-foreground: lab(2.99767% 4.06538 6.05824);
   --danger: lab(44.8892% 55.2116 50.9648);

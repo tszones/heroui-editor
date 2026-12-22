@@ -14,6 +14,16 @@ export interface BlockArea extends Box {
   key: NodeKey;
 }
 
+export const middle = (a: number, b: number) => (a + b) / 2;
+
+/** The smallest box that holds all of them. */
+export const around = (boxes: Box[]): Box => ({
+  top: Math.min(...boxes.map((box) => box.top)),
+  bottom: Math.max(...boxes.map((box) => box.bottom)),
+  left: Math.min(...boxes.map((box) => box.left)),
+  right: Math.max(...boxes.map((box) => box.right)),
+});
+
 const edges = ({ top, bottom, left, right }: DOMRect): Box => ({
   top,
   bottom,

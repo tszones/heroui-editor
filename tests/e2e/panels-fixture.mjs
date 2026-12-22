@@ -4,6 +4,9 @@ import * as api from 'heroui-editor';
 import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+import { loadDocumentParts } from '../../src/document-parts-store.ts';
+import { loadPanels } from '../../src/panels-on-demand.tsx';
+import { loadWriting } from '../../src/writing-on-demand.tsx';
 import '/styles.css';
 
 /**
@@ -114,6 +117,7 @@ function Fixture() {
 const style = document.createElement('style');
 style.textContent = `.fixture-fixed{height:${Number(query.get('height'))}px}`;
 document.head.append(style);
+await Promise.all([loadWriting(), loadPanels(), loadDocumentParts()]);
 createRoot(document.getElementById('fixture')).render(
   React.createElement(Fixture)
 );

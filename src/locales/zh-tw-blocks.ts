@@ -48,7 +48,7 @@ export const zhTWBlocks = {
     video: '影片',
     file: '檔案',
   },
-  slashHints: { split: '前 / 後', card: '標題 / 內文', collapsible: '摺疊' },
+  slashHints: { split: '並排', card: '標題 / 內文', collapsible: '摺疊' },
   blockStyles: {
     open: '區塊樣式',
     sideHeader: '標題欄',
@@ -116,7 +116,7 @@ export const zhTWBlocks = {
     replyLabel: '回覆留言',
     threadLabel: '留言討論串',
     goToComment: '前往「{quote}」的留言',
-    deleteCommentAria: '刪除{author}的留言',
+    deleteCommentAria: '刪除 {author} 的留言',
     moreReplies: '還有 {count} 則',
     resolve: '解決',
     reopen: '重新開啟',

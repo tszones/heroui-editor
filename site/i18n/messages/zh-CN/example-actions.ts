@@ -8,9 +8,6 @@ export const exampleActions = {
     html: 'HTML',
     finalExport: '最终导出',
   },
-  comments: {
-    reset: '重置示例文档',
-  },
   contentState: {
     save: '保存快照',
     restore: '恢复快照',

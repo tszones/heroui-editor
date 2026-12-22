@@ -141,6 +141,32 @@ test('one session switches between slash, built-in suggestions and custom trigge
   dispose();
 });
 
+test('a menu that React lets go of and takes back is open again', () => {
+  const { editor, controller, dispose } = setup();
+  // Only an editor with a root closes its menu on the way out.
+  const element: Partial<HTMLElement> = Object.assign(new EventTarget(), {
+    getAttribute: () => null,
+    setAttribute() {},
+    removeAttribute() {},
+  });
+  const root = element as HTMLElement;
+  write(editor, '/head');
+  const registerRootListener = editor.registerRootListener.bind(editor);
+  editor.registerRootListener = (listener) => {
+    listener(root, null);
+    const stop = registerRootListener(listener);
+    return () => {
+      stop();
+      listener(null, root);
+    };
+  };
+  dispose();
+  controller.subscribe(() => {})();
+  const again = controller.subscribe(() => {});
+  expect(controller.getSnapshot()?.items[0]?.title).toBe('Heading');
+  again();
+});
+
 test('slash keeps paragraph, root, length and caret restrictions; suggestions work in headings/lists', () => {
   const { editor, controller, dispose } = setup();
   for (const value of ['Before /head', '/' + 'a'.repeat(24)]) {

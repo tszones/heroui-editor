@@ -2,16 +2,15 @@ import { $isCodeNode } from '@lexical/code';
 import { $isLinkNode } from '@lexical/link';
 import {
   $addUpdateTag,
-  $createTextNode,
   $getSelection,
-  $getState,
   $isRangeSelection,
-  $setState,
-  createState,
   HISTORY_PUSH_TAG,
   type TextNode,
 } from 'lexical';
 import type { EditorProps } from './editor-config.ts';
+import { $markMention } from './mention.ts';
+
+export { $getMentionId } from './mention.ts';
 
 export type SuggestionSources = Pick<
   EditorProps,
@@ -121,26 +120,11 @@ export function $suggestionMatch(text: string, sources: SuggestionSources) {
   };
 }
 
-const mentionId = createState('mentionId', {
-  parse: (value) => (typeof value === 'string' ? value : ''),
-});
-
-/** Read the application identifier from a mention, independent of its display name. */
-export function $getMentionId(node: TextNode) {
-  return $getState(node, mentionId) || null;
-}
-
 /** The typeahead plugin has already split just the matched part out of the text. */
 export function $acceptSuggestion(node: TextNode, item: Suggestion) {
   $addUpdateTag(HISTORY_PUSH_TAG);
   node.setTextContent(item.text);
   if (item.mentionId) {
-    $setState(node, mentionId, item.mentionId);
-    node.setMode('token');
-    const space = $createTextNode(' ')
-      .setFormat(node.getFormat())
-      .setStyle(node.getStyle());
-    node.insertAfter(space);
-    space.selectEnd();
+    $markMention(node, item.mentionId);
   } else node.selectEnd();
 }

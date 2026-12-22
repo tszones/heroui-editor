@@ -7,6 +7,7 @@ import {
   type ReaderFeatures,
   type ReaderOptions,
 } from 'heroui-editor/reader';
+import { ImageLightbox } from 'heroui-editor/reader/lightbox';
 import type { SerializedEditorState } from 'lexical';
 import { Suspense, use, useMemo } from 'react';
 
@@ -28,7 +29,12 @@ export default function DocumentReaderExample() {
   // KaTeX and Mermaid load only because this article uses them.
   const features = useMemo(() => loadReaderFeatures(article), [article]);
   const { words, minutes } = documentStats(article);
-  const options = { document: article, messages, idPrefix: 'article-' };
+  const options = {
+    document: article,
+    messages,
+    idPrefix: 'article-',
+    lightbox: ImageLightbox,
+  };
 
   return (
     <div className="h-[36rem] overflow-y-auto overscroll-contain rounded-xl border border-separator bg-background">

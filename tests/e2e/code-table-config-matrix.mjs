@@ -33,7 +33,7 @@ async function zhFlow(browser, report) {
     assert(text.includes(copy), `Chinese menu copy ${copy}`);
   await shot(page, 'zh-column-menu');
   await page.keyboard.press('Escape');
-  await expectColumns(page, 2, 'Escape closes the Chinese menu');
+  await expectColumns(page, 3, 'Escape closes the Chinese menu');
   assert(
     errors.length === 0,
     'Chinese flow console errors: ' + errors.join(' ; ')
@@ -133,7 +133,7 @@ async function mobileMenuCase(page) {
   assert(fits, 'the menu fits a phone');
   await shot(page, 'mobile-column-menu');
   await page.keyboard.press('Escape');
-  await expectColumns(page, 2, 'the menu closes and changes nothing');
+  await expectColumns(page, 3, 'the menu closes and changes nothing');
 }
 
 async function mobileFlow(browser, report, shared) {

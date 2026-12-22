@@ -1,6 +1,7 @@
 import type { EditorLanguage } from '../editor-messages.tsx';
 
 import { zhBlockStyleMessages, zhLayoutNames } from './zh-cn-blocks.ts';
+import { zhComposerMessages } from './zh-cn-composer.ts';
 import { zhImageMessages } from './zh-cn-image.ts';
 import { zhInsertMessages } from './zh-cn-insert.ts';
 import { zhPanelMessages } from './zh-cn-panels.ts';
@@ -53,6 +54,7 @@ export const zhCN: EditorLanguage = {
   floatingToolbar: {
     label: '选中文本格式',
   },
+  composer: zhComposerMessages,
   comments: {
     add: '评论',
     panelTitle: '评论',
@@ -127,7 +129,7 @@ export const zhCN: EditorLanguage = {
     success: '绿色',
     warning: '橙色',
     danger: '红色',
-    none: '无高亮',
+    none: '无颜色',
   },
   alignments: {
     start: '左对齐',
@@ -158,7 +160,7 @@ export const zhCN: EditorLanguage = {
     divider: '分隔线',
   },
   slashHints: {
-    split: '前 / 后',
+    split: '并排',
     card: '标题 / 正文',
     collapsible: '折叠',
   },
@@ -212,6 +214,11 @@ export const zhCN: EditorLanguage = {
     diagram: '图表',
     diagramError: '图表错误',
     loadError: '无法打开此文档，编辑已禁用。',
+    partLoading: '正在加载…',
+    partFailed:
+      '这一部分没能加载，请检查网络后重试。如果还是打不开，请先保存内容，再刷新页面。',
+    retry: '重试',
+    dismiss: '关闭',
     scrollLeft: '向左滚动工具栏',
     scrollRight: '向右滚动工具栏',
     blockType: '块类型',

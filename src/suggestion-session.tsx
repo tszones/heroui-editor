@@ -9,8 +9,8 @@ import {
   type TriggerMenuMatch,
 } from './trigger-menu-match.ts';
 import type { SuggestionMenuItem } from './trigger-menu-types.ts';
-import { useMenuController } from './trigger-menus.tsx';
 import { useLatest } from './use-latest.ts';
+import { useMenuController } from './use-menu-controller.ts';
 
 /** Finds items for the typed text; stop work when `signal` aborts. */
 export type TriggerMenuSearch<Item> = (
@@ -56,6 +56,7 @@ export function SuggestionSession<Item extends { id: string }>({
   titleOf,
   $insert,
   ariaLabel,
+  startOfLine = false,
   children,
 }: {
   trigger: string;
@@ -64,6 +65,8 @@ export function SuggestionSession<Item extends { id: string }>({
   /** Runs in an update, with the typed characters already removed. */
   $insert: (item: Item) => void;
   ariaLabel: string;
+  /** @default false */
+  startOfLine?: boolean;
   children: (state: TriggerMenuState<Item>) => ReactNode;
 }) {
   const [editor] = useLexicalComposerContext();
@@ -72,6 +75,7 @@ export function SuggestionSession<Item extends { id: string }>({
     const rule: MenuSessionRule = {
       trigger,
       ariaLabel,
+      startOfLine,
       hideWhenEmpty: true,
       keepItems: true,
       selectOnTab: true,
@@ -89,7 +93,7 @@ export function SuggestionSession<Item extends { id: string }>({
       },
     };
     return [rule];
-  }, [trigger, ariaLabel, options]);
+  }, [trigger, ariaLabel, startOfLine, options]);
   const { controller, state } = useMenuController(menus);
   const claim = useCallback(
     (element: HTMLElement | null) =>

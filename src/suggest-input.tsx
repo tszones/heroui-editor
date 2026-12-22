@@ -1,8 +1,9 @@
-import { Button, Input, TextField } from '@heroui/react';
+import { Button, TextField } from '@heroui/react';
 import { useState } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import { isComposingKey } from './ime.ts';
 import { inlineField } from './inline-field.ts';
+import { Input } from './text-input.tsx';
 
 /** Edits a copy of the selected words and hands back the proposed text. */
 export function SuggestInput({

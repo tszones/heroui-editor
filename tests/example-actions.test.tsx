@@ -54,7 +54,6 @@ describe('gallery example actions', () => {
     expect(html).toContain('建议修改');
     expect(html).toContain('>导出<');
     expect(html).toContain('aria-label="撤销"');
-    expect(html).toContain('重置示例文档');
     expect(buttonLabels(html)).toEqual(
       expect.arrayContaining(['标题 2', '正文', '加粗'])
     );
@@ -68,7 +67,6 @@ describe('gallery example actions', () => {
     expect(html).toContain('自定义文档');
     expect(html).toContain('最简自定义文档');
     expect(html).not.toContain('Suggest edits');
-    expect(html).not.toContain('Reset example document');
     expect(html).not.toContain('>Heading 2<');
     expect(html).not.toContain('Save snapshot');
     expect(html).not.toContain('Use dark theme');
@@ -81,7 +79,6 @@ describe('gallery example actions', () => {
     expect(html).toContain('Suggest edits');
     expect(html).toContain('>Export<');
     expect(html).toContain('aria-label="Undo"');
-    expect(html).toContain('Reset example document');
     expect(buttonLabels(html)).toEqual(
       expect.arrayContaining(['Heading 2', 'Text', 'Bold'])
     );
@@ -90,7 +87,6 @@ describe('gallery example actions', () => {
     expect(html).toContain('Use dark theme');
     expect(html).toContain('Custom document');
     expect(html).not.toContain('建议修改');
-    expect(html).not.toContain('重置示例文档');
     expect(html).not.toContain('保存快照');
     expect(html).not.toContain('使用深色主题');
   });

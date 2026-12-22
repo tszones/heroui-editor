@@ -8,11 +8,11 @@ import {
   $insertDocumentBlock,
   $restoreBlockSelection,
 } from './block-insert.ts';
-import { ImageDialog } from './image-dialog.tsx';
 import { insertImageFile } from './image-files.ts';
 import { $createImageNode } from './image-node.tsx';
 import type { NewImage } from './image-source.ts';
 import { captureSelection } from './link-url.ts';
+import { ImageDialog } from './panels-on-demand.tsx';
 
 /** False when the host replaced the built-in image node. */
 export const BuiltInImageContext = createContext(true);

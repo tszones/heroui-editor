@@ -35,7 +35,7 @@ export function BlockGutter({
   return (
     <div
       data-block-gutter
-      className={`absolute z-20 flex touch-none select-none justify-center [-webkit-touch-callout:none] ${hover.nested ? '' : 'w-8'} ${isDragging ? 'opacity-0' : ''}`}
+      className={`absolute z-20 flex touch-none select-none justify-center [-webkit-touch-callout:none] ${hover.nested ? '' : 'w-8'} ${hover.onPicture ? 'rounded-md bg-overlay shadow-overlay' : ''} ${isDragging ? 'opacity-0' : ''}`}
       style={{ insetInlineStart: hover.start, top: hover.top }}
       onPointerDownCapture={(event) => onPointerDown(event.nativeEvent)}
     >

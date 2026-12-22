@@ -12,7 +12,7 @@ export const zhBlockStyleMessages = {
   blockStyles: {
     settings: '{block}选项',
     failed: '{block}无法显示。',
-    open: '块样式',
+    open: '块款式',
     sideHeader: '左侧表头',
     totals: '合计行',
     compact: '紧凑',

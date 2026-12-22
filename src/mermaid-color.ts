@@ -40,12 +40,60 @@ export function resolveMermaidColor(
   return isMermaidColor(result) ? result : null;
 }
 
-/** Resolves the host surface token to a real color, or null for Mermaid's palette. */
-export function surfaceColor(host: HTMLElement): string | null {
+/** What a diagram is drawn with, taken from the host theme. */
+export interface DiagramColors {
+  /** Behind the diagram and its edge labels. */
+  background: string;
+  surface: string;
+  /** Boxes: a light tint of the accent, with a darker line around them. */
+  node: string;
+  border: string;
+  text: string;
+  line: string;
+  slices: string[];
+}
+
+/** Theme tokens that change how a diagram looks. */
+export const diagramTokens = [
+  '--surface-secondary',
+  '--surface',
+  '--accent',
+  '--foreground',
+  '--muted',
+] as const;
+
+/** Accent shares for pie slices, which need more contrast than boxes do. */
+const sliceShares = [70, 55, 42, 31, 22, 15, 9, 4];
+
+/** Resolves the host theme to real colors, or null for Mermaid's own palette. */
+export function diagramColors(host: HTMLElement): DiagramColors | null {
   const view = host.ownerDocument.defaultView;
   if (!view) return null;
-  const token = view
-    .getComputedStyle(host)
-    .getPropertyValue('--surface-secondary');
-  return resolveMermaidColor(token, host);
+  const style = view.getComputedStyle(host);
+  const [background, surface, accent, text, muted] = diagramTokens.map((name) =>
+    style.getPropertyValue(name).trim()
+  );
+  const tint = (share: number) =>
+    `color-mix(in oklab, ${accent} ${share}%, ${surface})`;
+  const values = [
+    background,
+    surface,
+    tint(12),
+    `color-mix(in oklab, ${text} 30%, ${tint(12)})`,
+    text,
+    muted,
+    ...sliceShares.map(tint),
+  ].map((value) => resolveMermaidColor(value, host));
+  const known = values.filter((value) => value !== null);
+  if (known.length < values.length) return null;
+  const [back, front, node, border, label, line, ...slices] = known;
+  return {
+    background: back,
+    surface: front,
+    node,
+    border,
+    text: label,
+    line,
+    slices,
+  };
 }

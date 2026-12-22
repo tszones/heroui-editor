@@ -1,6 +1,6 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useContext, useMemo } from 'react';
-import { useTriggerMenus } from './defined-commands.tsx';
+import { useTriggerMenus } from './defined-menu-items.ts';
 import type { EditorProps } from './editor-config.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { FloatingToolbar } from './floating-toolbar.tsx';

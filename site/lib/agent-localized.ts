@@ -9,8 +9,8 @@ import {
   localizedTemplates,
 } from '../i18n/localized-catalog.ts';
 import { messages } from '../i18n/messages/index.ts';
-import { componentsMarkdown } from './agent-components.ts';
-import { formatAgent, guide } from './agent-markdown.ts';
+import { componentsMarkdown, templatesMarkdown } from './agent-components.ts';
+import { formatAgent, guide, installCommands } from './agent-markdown.ts';
 import { playgroundMarkdown } from './agent-playground.ts';
 import { publicExampleIds, publicExamplePath } from './public-examples.ts';
 import { registryPath } from './registry-catalog.ts';
@@ -37,6 +37,10 @@ function addGuides(files: Map<string, string>, origin: string, locale: Locale) {
   files.set(
     localizePath(locale, '/components.md'),
     componentsMarkdown(locale, origin)
+  );
+  files.set(
+    localizePath(locale, '/templates.md'),
+    templatesMarkdown(locale, origin)
   );
 }
 
@@ -107,6 +111,10 @@ function addIndex(files: Map<string, string>, origin: string, locale: Locale) {
     '',
     `> ${copy.indexIntro}`,
     '',
+    `## ${copy.installHeading}`,
+    '',
+    installCommands('heroui-editor @heroui/react @heroui/styles', copy),
+    '',
     `## ${copy.resourcesHeading}`,
     '',
     `- [${copy.resourceHome}](${link('/')})`,
@@ -117,6 +125,7 @@ function addIndex(files: Map<string, string>, origin: string, locale: Locale) {
     `- [${copy.resourcePlayground}](${link('/playground.md')})`,
     `- [${copy.resourceThemes}](${link('/themes')})`,
     `- [${messages[locale].header.nav.components}](${link('/components.md')})`,
+    `- [${messages[locale].header.nav.templates}](${link('/templates.md')})`,
     `- [${copy.resourcePricing}](${link('/pricing.md')})`,
     '',
     `## ${copy.guidesHeading}`,

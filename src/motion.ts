@@ -14,3 +14,6 @@ export function isMoving(root: HTMLElement | null): boolean {
         effect?.getComputedTiming().endTime !== Number.POSITIVE_INFINITY
     );
 }
+
+export const isMotionReduced = (): boolean =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;

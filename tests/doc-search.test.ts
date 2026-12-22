@@ -19,6 +19,16 @@ describe('documentation search', () => {
     ['Find and replace', '/docs/toolbar#find-and-replace', 'Find and replace'],
     ['mention', '/docs/editor#writing-tools', 'Writing tools'],
     ['embed', '/docs/blocks#media-previews', 'Media previews'],
+    [
+      'bubble menu',
+      '/docs/floating-toolbar#format-a-selection',
+      'Format a selection',
+    ],
+    [
+      'floating toolbar',
+      '/docs/floating-toolbar#format-a-selection',
+      'Format a selection',
+    ],
   ])('%s prioritizes its feature guide and section', (query, href, sectionTitle) => {
     expect(searchDocs(index, query)[0]).toMatchObject({ href, sectionTitle });
   });

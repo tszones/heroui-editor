@@ -10,12 +10,6 @@ import {
   type ListType,
 } from '@lexical/list';
 import {
-  CHECK_LIST,
-  ORDERED_LIST,
-  QUOTE,
-  UNORDERED_LIST,
-} from '@lexical/markdown';
-import {
   $createHeadingNode,
   $createQuoteNode,
   $isHeadingNode,
@@ -40,9 +34,7 @@ import {
   Quote,
 } from 'lucide-react';
 import { defineNodeBlock } from '../define-node-block.ts';
-import { headingTransformer } from '../heading-levels.ts';
 import { listIcon, mirrored } from '../mirrored-icon.tsx';
-import { quoteTransformer } from '../quote-markdown.ts';
 
 export const paragraph = defineNodeBlock({
   type: 'paragraph',
@@ -75,7 +67,6 @@ export const headings = levels.map(([tag, icon], index) =>
     convert: (selection) =>
       $setBlocksType(selection, () => $createHeadingNode(tag)),
     matches: (node) => $isHeadingNode(node) && node.getTag() === tag,
-    markdown: [headingTransformer],
   })
 );
 
@@ -95,7 +86,6 @@ export const bulletedList = defineNodeBlock({
   icon: mirrored(List),
   ...list('bullet'),
   command: INSERT_UNORDERED_LIST_COMMAND,
-  markdown: [UNORDERED_LIST],
 });
 
 export const numberedList = defineNodeBlock({
@@ -105,7 +95,6 @@ export const numberedList = defineNodeBlock({
   icon: listIcon(ListOrdered),
   ...list('number'),
   command: INSERT_ORDERED_LIST_COMMAND,
-  markdown: [ORDERED_LIST],
 });
 
 export const checklist = defineNodeBlock({
@@ -115,7 +104,6 @@ export const checklist = defineNodeBlock({
   icon: listIcon(ListChecks),
   ...list('check'),
   command: INSERT_CHECK_LIST_COMMAND,
-  markdown: [CHECK_LIST],
 });
 
 export const quote = defineNodeBlock({
@@ -126,5 +114,4 @@ export const quote = defineNodeBlock({
   nodes: [QuoteNode],
   create: () => $createQuoteNode(),
   convert: (selection) => $setBlocksType(selection, () => $createQuoteNode()),
-  markdown: [quoteTransformer, QUOTE],
 });

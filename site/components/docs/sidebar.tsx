@@ -98,6 +98,9 @@ function DocsSidebarHeader({
       <nav aria-label={t.shell.siteLabel} className="docs-site-links">
         <span className="docs-nav-group">{t.shell.browse}</span>
         <div className="docs-browse-links">
+          <Link href="/templates" className="docs-nav-row" onClick={onNavigate}>
+            {t.shell.templates}
+          </Link>
           <Link
             href="/playground"
             className="docs-nav-row"

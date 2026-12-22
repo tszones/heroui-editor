@@ -21,6 +21,7 @@ function useNavigation() {
   return [
     { href: '/docs/introduction', label: t.header.nav.docs },
     { href: '/components', label: t.header.nav.components },
+    { href: '/templates', label: t.header.nav.templates },
     { href: '/playground', label: t.header.nav.playground },
     ...(offerOnSale ? [{ href: '/pro', label: t.header.nav.pro }] : []),
     { href: '/pricing', label: t.header.nav.pricing },

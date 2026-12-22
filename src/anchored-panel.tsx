@@ -15,11 +15,9 @@ import {
   type SelectionToolbarAlign,
   type ToolbarPosition,
 } from './selection-toolbar-geometry.ts';
-import {
-  isOutOfView,
-  readPlacementInput,
-} from './selection-toolbar-measure.ts';
+import { readPlacementInput } from './selection-toolbar-measure.ts';
 import { useLatest } from './use-latest.ts';
+import { isOutOfView } from './window-area.ts';
 
 /** `over` covers the words, for editing them in place. */
 export type AnchoredPlacement = 'above' | 'below' | 'over';

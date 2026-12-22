@@ -8,20 +8,27 @@ export {
 } from './annotation-nodes.tsx';
 export type { Feedback, Poll, Review, Ruby } from './annotations.ts';
 export { type EditorBlock, editorBlocks } from './block-access.ts';
-export { copyBlocks } from './block-clipboard.ts';
 export {
   applyBlockType,
   clearInlineFormatting,
   toggleInlineFormat,
 } from './block-commands.ts';
-export { dropBlocks } from './block-drop.ts';
 export {
+  clearBlockSelection,
   convertBlocks,
+  copyBlocks,
   deleteBlocks,
+  dropBlocks,
   duplicateBlocks,
+  indentBlocks,
+  moveBlock,
+  moveBlockBy,
   moveBlocksBy,
   paintBlocks,
-} from './block-edit.ts';
+  readBlockSelection,
+  readSelectedBlockKeys,
+  selectBlocks,
+} from './block-exports.ts';
 export {
   alignmentLabels,
   type BlockAlignment,
@@ -36,16 +43,9 @@ export {
   EditorAlignmentMenu,
   useAlignment,
 } from './block-format-controls.tsx';
-export { indentBlocks } from './block-indent.ts';
 export { insertBlockAfter, insertBlockAtSelection } from './block-insert.ts';
-export { type DropEdge, moveBlock, moveBlockBy } from './block-move.ts';
-export { readSelectedBlockKeys } from './block-range.ts';
+export type { DropEdge } from './block-move.ts';
 export { EditorBlockTypeMenu } from './block-select.tsx';
-export {
-  clearBlockSelection,
-  readBlockSelection,
-  selectBlocks,
-} from './block-selection.ts';
 export type { DropPlace } from './block-spot.ts';
 export * from './block-styles.ts';
 export { type BlockType, blockLabels, type InlineFormat } from './blocks.ts';
@@ -59,15 +59,7 @@ export {
 } from './code-block.ts';
 export { CodeBlockControls } from './code-controls.tsx';
 export { EditorColorMenu } from './color-menu.tsx';
-export {
-  type CommentInput,
-  type CreateCommentInput,
-  createCommentThread,
-  deleteComment,
-  deleteCommentThread,
-  readCommentThreads,
-  replyToComment,
-} from './comment-commands.ts';
+export type { CommentInput, CreateCommentInput } from './comment-commands.ts';
 export {
   $createCommentMarkNode,
   $isCommentMarkNode,
@@ -83,6 +75,26 @@ export {
 } from './comment-ui.ts';
 export * from './composition.ts';
 export {
+  $getMentionId,
+  applyTextStyle,
+  createCommentThread,
+  deleteComment,
+  deleteCommentThread,
+  exportHtml,
+  exportHtmlSource,
+  exportMarkdown,
+  exportText,
+  fontFamilies,
+  importHtml,
+  importMarkdown,
+  markdownTransformers,
+  proposeDiff,
+  proposeEdits,
+  proposeSelectionEdit,
+  readCommentThreads,
+  replyToComment,
+} from './document-exports.ts';
+export {
   type DocumentStats,
   useDocumentStats,
 } from './document-stats.ts';
@@ -91,7 +103,6 @@ export {
   Editor,
   type EditorProps,
   herouiEditorExtension,
-  markdownTransformers,
 } from './editor.tsx';
 export type {
   EditorCanvas,
@@ -132,7 +143,6 @@ export { $createEquationNode, EquationNode } from './equation-node.tsx';
 export * from './file-api.ts';
 export { closeFind, openFind } from './find-command.ts';
 export { FindReplace } from './find-replace.tsx';
-export { FloatingToolbar } from './floating-toolbar.tsx';
 export {
   FullscreenButton,
   type FullscreenState,
@@ -150,12 +160,7 @@ export {
 } from './image-node.tsx';
 export type { EditorImage, ImageUploader, NewImage } from './image-source.ts';
 export { applyLink, isWebUrl, normalizeUrl } from './link-url.ts';
-export {
-  $createPullQuoteNode,
-  $isPullQuoteNode,
-  PullQuoteNode,
-} from './pull-quote-node.ts';
-export { SlashMenu } from './slash-menu.tsx';
+export * from './pull-quote-exports.ts';
 export {
   $createSplitBlockNode,
   $splitLanes,
@@ -186,11 +191,6 @@ export {
   SuggestionsPanel as DiffReviewPanel,
 } from './suggestion-panel.tsx';
 export {
-  proposeDiff,
-  proposeEdits,
-  proposeSelectionEdit,
-} from './suggestion-propose.ts';
-export {
   $readPendingSuggestions,
   acceptAll,
   acceptAllSuggestions,
@@ -211,13 +211,8 @@ export type {
   SuggestionSummary,
   TextDiffInput,
 } from './suggestion-types.ts';
-export { $getMentionId } from './suggestions.ts';
 export * from './table-api.ts';
-export {
-  applyTextStyle,
-  fontFamilies,
-  type TextStyleState,
-} from './text-style.ts';
+export type { TextStyleState } from './text-style.ts';
 export { editorTheme } from './theme.ts';
 export { EditorToolbar } from './toolbar.tsx';
 export {
@@ -231,7 +226,6 @@ export type {
   SuggestionMenuItem,
   SuggestionMenusProps,
 } from './trigger-menu-types.ts';
-export { SuggestionMenus } from './trigger-menus.tsx';
 export { useEditorSelector } from './use-editor-selector.ts';
 export { useMessageFormat } from './use-message-format.ts';
 export {
@@ -239,3 +233,8 @@ export {
   type SelectionState,
   useSelectionState,
 } from './use-selection-state.ts';
+export {
+  FloatingToolbar,
+  SlashMenu,
+  SuggestionMenus,
+} from './writing-exports.ts';

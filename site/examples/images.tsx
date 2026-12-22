@@ -33,6 +33,27 @@ function $seed() {
         align: 'center',
         caption: 'The same paragraph in three widths',
       }),
+      $createParagraphNode(),
+      $createImageNode({
+        src: '/samples/hills.webp',
+        altText: 'Green hills under a low sun',
+        width: 1280,
+        height: 720,
+      }),
+      $createImageNode({
+        src: '/samples/lake.webp',
+        altText: 'Two sailing boats on a lake',
+        width: 720,
+        height: 960,
+        row: true,
+      }),
+      $createImageNode({
+        src: '/samples/dunes.webp',
+        altText: 'Sand dunes in the afternoon',
+        width: 960,
+        height: 960,
+        row: true,
+      }),
       $createParagraphNode()
     );
 }
@@ -43,7 +64,8 @@ export default function ImagesExample() {
       seed={$seed}
       uploadImage={readLocalImage}
       placeholder=""
-      className="h-112"
+      blockHandle
+      className="h-144"
     />
   );
 }

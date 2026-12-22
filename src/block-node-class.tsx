@@ -1,5 +1,7 @@
+import { $createHeadingNode } from '@lexical/rich-text';
 import {
   $createParagraphNode,
+  $isElementNode,
   DecoratorNode,
   ElementNode,
   type Klass,
@@ -20,6 +22,8 @@ import {
   exportBlock,
   importBlock,
 } from './block-node-dom.ts';
+import { holdsBlocks } from './block-owner.ts';
+import { $placeOf } from './block-place-of.ts';
 import type { BlockDefinition } from './define-block.ts';
 import { DefinedBlock } from './defined-block.tsx';
 
@@ -84,7 +88,7 @@ function plainClass(definition: BlockDefinition): NodeClass {
 
 /** A block with text: Lexical keeps the text, React draws what is around it. */
 function contentClass(definition: BlockDefinition): NodeClass {
-  const holdsBlocks = definition.content === 'blocks';
+  const isContainer = holdsBlocks(definition);
   return class DefinedContentNode extends ElementNode {
     __data: object;
 
@@ -113,7 +117,7 @@ function contentClass(definition: BlockDefinition): NodeClass {
       return importBlock(definition, DefinedContentNode.create);
     }
     exportDOM() {
-      return exportBlock(definition, this.getLatest().__data);
+      return exportBlock(definition, this.getLatest().__data, $placeOf(this));
     }
     createDOM(): HTMLElement {
       return createContentHost(definition);
@@ -131,10 +135,10 @@ function contentClass(definition: BlockDefinition): NodeClass {
       return blockText(definition, __data, super.getTextContent());
     }
     isShadowRoot(): boolean {
-      return holdsBlocks;
+      return isContainer;
     }
     canBeEmpty(): boolean {
-      return !holdsBlocks;
+      return !isContainer;
     }
     canIndent(): false {
       return false;
@@ -145,7 +149,7 @@ function contentClass(definition: BlockDefinition): NodeClass {
       return paragraph;
     }
     collapseAtStart(): boolean {
-      if (holdsBlocks) return false;
+      if (isContainer) return false;
       const paragraph = $createParagraphNode();
       paragraph.append(...this.getChildren());
       this.replace(paragraph);
@@ -175,7 +179,9 @@ export function $createDefinedBlock(
   data?: object
 ): DefinedNode {
   const node = nodeClassOf(definition).create({ ...definition.data, ...data });
-  if (definition.content === 'blocks' && node instanceof ElementNode)
-    node.append($createParagraphNode());
+  if (!$isElementNode(node)) return node;
+  if (definition.item) node.append($createDefinedBlock(definition.item));
+  else if (definition.title) node.append($createHeadingNode('h3'));
+  else if (definition.content === 'blocks') node.append($createParagraphNode());
   return node;
 }

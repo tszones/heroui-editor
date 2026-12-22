@@ -1,6 +1,6 @@
 import type { LexicalEditor } from 'lexical';
 import { readOutline } from './outline.ts';
-import { readVisibleArea } from './selection-toolbar-measure.ts';
+import { readVisibleArea } from './window-area.ts';
 
 /** Space kept above a heading after jumping to it. */
 const GAP = 16;

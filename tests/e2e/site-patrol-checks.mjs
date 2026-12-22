@@ -90,14 +90,35 @@ async function step(name, action) {
   }
 }
 
+/** Runs in the page: the Bold button of the toolbar next to the selection. */
+function nearestButton({ bar, bold }) {
+  const text = getSelection()?.getRangeAt(0).getBoundingClientRect();
+  const away = (button) => {
+    const box = button.closest('[role="toolbar"]').getBoundingClientRect();
+    return (
+      Math.max(text.top - box.bottom, box.top - text.bottom, 0) +
+      Math.max(text.left - box.right, box.left - text.right, 0)
+    );
+  };
+  const [nearest] = [
+    ...document.querySelectorAll(
+      `[role="toolbar"][aria-label="${bar}"] [aria-label="${bold}"]`
+    ),
+  ]
+    .filter((button) => button.checkVisibility({ visibilityProperty: true }))
+    .sort((left, right) => away(left) - away(right));
+  return nearest && away(nearest) < 120 ? nearest : null;
+}
+
 async function boldLine(page, locale, line) {
   await page.keyboard.press('Shift+Home');
   await step('bold from the selection toolbar', async () => {
-    const bold = page
-      .getByRole('toolbar', { name: locale.bar, exact: true })
-      .filter({ visible: true })
-      .getByRole('button', { name: locale.bold, exact: true });
-    await bold.last().click({ timeout: 5000 });
+    // The components page shows a dozen of these toolbars: use the one that
+    // belongs to this selection, not the last one on the page.
+    const bold = await page.waitForFunction(nearestButton, locale, {
+      timeout: 5000,
+    });
+    await bold.asElement().click({ timeout: 5000 });
     await line.locator('strong, b').first().waitFor({ timeout: 5000 });
   });
 }

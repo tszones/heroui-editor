@@ -6,7 +6,7 @@ React server component, so the text is in the page before any JavaScript runs.
 
 | | `heroui-editor/reader` | `<Editor readOnly>` |
 | --- | --- | --- |
-| JavaScript, gzip | 17 KB | 414 KB |
+| JavaScript, gzip | 20 KB | 309 KB |
 | Text in the server response | Yes | No |
 | Lexical | Not loaded | Loaded |
 
@@ -66,6 +66,22 @@ To choose yourself, import them one by one:
 
 Used on a server, `math` and `highlight` send no JavaScript to the reader. `highlight` is
 for code that came from another source without colors.
+
+## Enlarge images
+
+Pass `ImageLightbox` and a click on a picture opens it large. The arrow keys or a swipe go
+to the next picture of the document, Escape goes back. A picture with a link follows the
+link instead.
+
+```tsx
+import { DocumentReader } from 'heroui-editor/reader';
+import { ImageLightbox } from 'heroui-editor/reader/lightbox';
+
+<DocumentReader document={content} lightbox={ImageLightbox} />
+```
+
+It adds 2 KB. The viewer, 51 KB, loads when somebody points at a picture or opens one. It
+is a HeroUI modal, so it follows your theme.
 
 ## Table of contents
 
@@ -139,6 +155,7 @@ text it holds.
 | `idPrefix` | `string` | | Put before every heading id |
 | `lang`, `dir`, `className` | `string` | | Set on the outer element |
 | `math`, `highlight`, `diagram` | | | See [above](#equations-diagrams-and-code) |
+| `lightbox` | | | See [Enlarge images](#enlarge-images) |
 
 Comments never appear in the output.
 

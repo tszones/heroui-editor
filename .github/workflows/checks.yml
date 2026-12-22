@@ -110,12 +110,13 @@ jobs:
           path: browser-report
           retention-days: 7
 
-  # Intel Macs: the same Safari, and GitHub often has no Apple Silicon to spare.
+  # Not an Intel Mac, although GitHub has more of those: Safari refuses its
+  # driver there, and the simulator is ten times slower.
   safari:
     name: Safari on macOS
     if: ${{ !contains(github.ref_name, '-only-') || contains(github.ref_name, '-safari') }}
     needs: build
-    runs-on: macos-26-intel
+    runs-on: macos-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -140,7 +141,7 @@ jobs:
     name: Safari on an iPhone
     if: ${{ !contains(github.ref_name, '-only-') || contains(github.ref_name, '-ios') }}
     needs: build
-    runs-on: macos-26-intel
+    runs-on: macos-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -158,7 +159,13 @@ jobs:
           xcrun simctl boot 'iPhone 17'
           open -a Simulator
           xcrun simctl bootstatus 'iPhone 17'
-      - run: sudo safaridriver --enable
+      # Touches and types on the simulator's screen, which Safari's driver cannot.
+      - name: Get axe
+        run: |
+          curl -fsSL -o axe.tar.gz "https://github.com/cameroncooke/AXe/releases/download/v2.3.0/AXe-macOS-v2.3.0-universal.tar.gz"
+          echo "30ce35792b98bf65374383ff68c764a55241402b4948f8bf660b156ddcb0357a  axe.tar.gz" | shasum -a 256 -c
+          mkdir ../axe && tar xzf axe.tar.gz -C ../axe
+          echo "$(cd ../axe && pwd)" >> "$GITHUB_PATH"
       - run: node tests/browsers/run.mjs --page build/page --browser ios --scene=$SCENES
       - if: always()
         uses: actions/upload-artifact@v7

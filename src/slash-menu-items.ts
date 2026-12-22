@@ -18,7 +18,7 @@ import type { BlockSpec } from './block-spec.ts';
 import { divider } from './built-in/divider.ts';
 import { insertHorizontalRule } from './horizontal-rule.ts';
 import { searchText } from './search-text.ts';
-import { insertTable } from './table.ts';
+import { insertTable } from './table-insert.ts';
 
 type OpenImage = (selection: BaseSelection | null) => void;
 
@@ -125,7 +125,7 @@ export function runSlashItem(
       const node = selection.anchor.getNode();
       if (!$isTextNode(node)) return;
 
-      const block = node.getTopLevelElementOrThrow();
+      const block = node.getParentOrThrow();
       block.clear();
       const next = $createRangeSelection();
       next.anchor.set(block.getKey(), 0, 'element');

@@ -203,8 +203,8 @@ async function verifyTemplateBoundary() {
   await page.goto(`${final}/zh-CN/blocks/workspace`);
   await page.locator('.docs-article > section h1').first().waitFor();
   assert(
-    (await page.locator('.docs-sidebar').innerText()).includes('模板'),
-    'Chinese templates group'
+    (await page.locator('.docs-sidebar').innerText()).includes('布局'),
+    'Chinese layouts group'
   );
   await assertTemplateSidebar(page, 'workspace');
   assert(errors.length === 0, 'no uncaught errors on templates');

@@ -203,7 +203,7 @@
   }
   .slash-table[data-open] > div {
     clip-path: inset(0);
-    transition: clip-path 760ms var(--glide) calc(var(--row) * 110ms);
+    transition: clip-path 400ms var(--glide) calc(var(--row) * 50ms);
   }
   .slash-table span {
     overflow: hidden;

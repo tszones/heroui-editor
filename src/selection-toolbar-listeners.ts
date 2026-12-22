@@ -38,7 +38,7 @@ export function listen({ down, up, focus, view, key }: Listeners): () => void {
 export function registerToolbarCommands(
   editor: LexicalEditor,
   handlers: {
-    update: () => void;
+    update: (change: { tags: ReadonlySet<string> }) => void;
     editable: () => void;
     key: (event: KeyboardEvent) => boolean;
     escape: (event: KeyboardEvent) => boolean;

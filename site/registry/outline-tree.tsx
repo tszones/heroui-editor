@@ -90,7 +90,7 @@ export function OutlineTree() {
       role="navigation"
       side="start"
       aria-label={labels.menuLabel}
-      className={`relative shrink-0 bg-surface text-surface-foreground @xl/editor:w-60 @xl/editor:border-e @xl/editor:border-separator @max-xl/editor:absolute @max-xl/editor:start-0 @max-xl/editor:z-30 ${isOpen ? '@max-xl/editor:inset-y-0 @max-xl/editor:w-72 @max-xl/editor:max-w-[85%] @max-xl/editor:shadow-overlay' : '@max-xl/editor:top-1 @max-xl/editor:bg-transparent'}`}
+      className={`sticky top-(--editor-view-top) max-h-(--editor-view-height) shrink-0 bg-surface text-surface-foreground @xl/editor:w-60 @xl/editor:border-e @xl/editor:border-separator @max-xl/editor:z-30 @max-xl/editor:self-start ${isOpen ? '@max-xl/editor:-me-[min(18rem,85%)] @max-xl/editor:h-(--editor-view-height) @max-xl/editor:w-[min(18rem,85%)] @max-xl/editor:shadow-overlay' : '@max-xl/editor:-me-12 @max-xl/editor:w-12 @max-xl/editor:bg-transparent @max-xl/editor:pt-1'}`}
       onClose={() => setOpen(false)}
     >
       <Button

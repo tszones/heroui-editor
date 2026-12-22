@@ -20,14 +20,22 @@ export interface ImageToolbarState {
     /** The page has room past the text on both sides. */
     bleed: boolean;
     download: boolean;
+    /** Another image is next to it, and the page is wide enough for a row. */
+    row: boolean;
     /** The host offers `blockStyles` for images. */
     style: boolean;
     /** The host stores files, so a picture can come from the device. */
     upload: boolean;
+    /** False in a row: there the pictures share the width. */
+    width: boolean;
   };
   setAlign: (align: ImageAlign) => void;
   /** Nothing goes back to the size of the file. */
   setWidth: (width: ImageWidth | undefined) => void;
+  /** Stands beside other images. */
+  isInRow: boolean;
+  /** Puts it beside the image next to it, or the row below each other. */
+  toggleRow: () => void;
   hasCaption: boolean;
   /** Puts the caret in the caption, making one first if needed. */
   editCaption: () => void;

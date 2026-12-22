@@ -21,17 +21,23 @@ type StandIns = Map<string, string>;
 const blockStart =
   /^(\s*)(?:[-+](?=\s|$|-{2,}\s*$)|#(?=#{0,5}(?:\s|$))|[>|]|\d+[.)](?=\s|$)|\$(?=\$))/;
 
+/** The start of a footnote, `[^1]:`. Escaped, its marks lose their note. */
+const footnoteStart = /^ {0,3}\[\^[^\s[\]]+\](?=:)/;
+const footnote = 'footnote]';
+
 /** A backslash at the end of inline code, where nothing can be escaped. */
 const codeBackslash = 'code\\';
 const escapes: Record<string, string> = {
   '=': '&#61;',
   '\\': '&#92;',
   [codeBackslash]: '\\',
+  [footnote]: ']',
 };
 const literals = [
   '=',
   '\\',
   codeBackslash,
+  footnote,
   '-',
   '+',
   '#',
@@ -75,7 +81,8 @@ function protectLineStart(line: JsonNode[], standIns: StandIns): void {
   const text = line
     .map((node) => (isPlainText(node) ? node.text : '\uFFFC'))
     .join('');
-  const match = blockStart.exec(text);
+  const note = footnoteStart.exec(text);
+  const match = note ?? blockStart.exec(text);
   if (!match) return;
   let offset = match[0].length - 1;
   for (const node of line) {
@@ -84,7 +91,7 @@ function protectLineStart(line: JsonNode[], standIns: StandIns): void {
     if (literal !== undefined) {
       node.text =
         node.text.slice(0, offset) +
-        (standIns.get(literal) ?? literal) +
+        (standIns.get(note ? footnote : literal) ?? literal) +
         node.text.slice(offset + 1);
       return;
     }

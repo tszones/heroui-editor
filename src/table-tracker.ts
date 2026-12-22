@@ -8,6 +8,7 @@ import {
 
 import { hasCells } from './block-focus.ts';
 import { isTouchScreen } from './platform.ts';
+import { tableElements } from './table-elements.ts';
 import {
   $findSpot,
   type Pointed,
@@ -15,7 +16,7 @@ import {
   type TablePin,
   type TableSpot,
 } from './table-spot.ts';
-import { stopTableSwipe } from './table-touch.ts';
+import { scrollTableAlong, stopTableSwipe } from './table-touch.ts';
 
 /** Ms the tools stay after the pointer left the table. */
 const LINGER = 160;
@@ -42,6 +43,18 @@ export class TableTracker {
     return () => this.watchers.delete(notify);
   };
   readonly read = () => this.spot;
+
+  /** Ref of the layer with the tools, which would keep the wheel to itself. */
+  readonly layer = (element: HTMLElement | null) => {
+    if (!element) return;
+    const onWheel = (event: WheelEvent) => {
+      const { editor, spot } = this;
+      const elements = spot && tableElements(editor, spot.table);
+      if (elements) scrollTableAlong(elements.wrapper, event);
+    };
+    element.addEventListener('wheel', onWheel, { passive: false });
+    return () => element.removeEventListener('wheel', onWheel);
+  };
 
   /** Keeps the tools in place while a menu is open or something is dragged. */
   hold(

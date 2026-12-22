@@ -1,5 +1,4 @@
 import { HistoryExtension } from '@lexical/history';
-import { registerMarkdownShortcuts } from '@lexical/markdown';
 import { TableExtension } from '@lexical/table';
 import { mergeRegister } from '@lexical/utils';
 import { defineExtension } from 'lexical';
@@ -12,14 +11,11 @@ import { registerCheckListShortcut } from './check-list-shortcut.ts';
 import { clipboardExtension } from './clipboard.ts';
 import { codeGroupExtension } from './code-group-node.ts';
 import { CommentMarkNode } from './comment-node.tsx';
-import { markdownRules } from './defined-markdown.ts';
 import { registerFindShortcut } from './find-command.ts';
 import { registerFormatShortcuts } from './format-shortcuts.ts';
 import { ImageNode, imageCaptionExtension } from './image-node.tsx';
 import { registerImages } from './image-register.ts';
 import { numberedListExtension } from './list-numbering-extension.ts';
-import { typingRules } from './markdown-limits.ts';
-import { registerMarkdownPaste } from './markdown-paste.ts';
 import { richTextExtension } from './rich-text.ts';
 import { safeRenderingExtension } from './safe-rendering.ts';
 import {
@@ -29,10 +25,18 @@ import {
 import { registerTabIndentation } from './tab-indentation.ts';
 import { registerTableArrows } from './table-arrows.ts';
 import { editorTheme } from './theme.ts';
+import { registerWritingOnDemand } from './writing-on-demand.tsx';
 
 /**
- * The editor's root extension. Markdown input rules live here so every consumer
- * gets `# `, `- `, `> `, and `` ` `` shortcuts without wiring them again.
+ * The editor's root extension: nodes, and what a page needs before anybody
+ * touches the text. The rest is downloaded the first time it is used:
+ * - `writing.tsx`: Markdown while typing and pasting, menus, hover controls
+ * - `document-parts.tsx`: code headers, callout icons, equations, copying
+ * - `code-part.ts`: code colors and diagrams, with the first code block
+ * - `panels.tsx`: dialogs, forms and the find bar, or anything else with a
+ *   text field in it
+ *
+ * Every consumer still gets `# `, `- ` and `> ` shortcuts.
  */
 export const baseEditorExtension = defineExtension({
   name: '@heroui-editor/base',
@@ -50,12 +54,9 @@ export const baseEditorExtension = defineExtension({
   ],
   nodes: [...divider.nodes, ImageNode],
   theme: editorTheme,
-  register: (editor) => {
-    const rules = markdownRules(editor).filter(
-      (rule) => !('dependencies' in rule) || editor.hasNodes(rule.dependencies)
-    );
-    return mergeRegister(
-      registerMarkdownShortcuts(editor, typingRules(editor, rules)),
+  register: (editor) =>
+    mergeRegister(
+      registerWritingOnDemand(editor),
       registerAutoLink(editor),
       registerFormatShortcuts(editor),
       registerFindShortcut(editor),
@@ -64,10 +65,8 @@ export const baseEditorExtension = defineExtension({
       registerTableArrows(editor),
       divider.register(editor),
       registerImages(editor),
-      registerMarkdownPaste(editor, rules),
       registerAccessibleLists(editor)
-    );
-  },
+    ),
 });
 
 export const herouiEditorExtension = defineExtension({

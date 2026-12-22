@@ -8,7 +8,9 @@ import {
   SKIP_SCROLL_INTO_VIEW_TAG,
 } from 'lexical';
 import { useCallback, useSyncExternalStore } from 'react';
+import { CONTINUED_EDIT_TAG } from './editor-history.ts';
 import { type FileUploader, UploadError } from './file-source.ts';
+import { registerFileStore } from './unstored-files.ts';
 import { UploadedNode } from './uploaded-node.ts';
 
 /** `offline` starts again by itself once the browser is back online. */
@@ -45,6 +47,7 @@ export interface UploadOptions {
 interface UploadStore {
   tasks: Map<string, UploadTask>;
   listeners: Set<() => void>;
+  tellComposer: () => void;
 }
 
 const stores = new WeakMap<LexicalEditor, UploadStore>();
@@ -52,7 +55,11 @@ const stores = new WeakMap<LexicalEditor, UploadStore>();
 function storeOf(editor: LexicalEditor): UploadStore {
   let store = stores.get(editor);
   if (!store) {
-    store = { tasks: new Map(), listeners: new Set() };
+    const tasks: UploadStore['tasks'] = new Map();
+    const tellComposer = registerFileStore(editor, () =>
+      hasUnstored(editor, tasks)
+    );
+    store = { tasks, listeners: new Set(), tellComposer };
     stores.set(editor, store);
   }
   return store;
@@ -60,7 +67,9 @@ function storeOf(editor: LexicalEditor): UploadStore {
 
 function report(editor: LexicalEditor, task: UploadTask, next: Upload) {
   task.upload = next;
-  for (const listener of storeOf(editor).listeners) listener();
+  const { listeners, tellComposer } = storeOf(editor);
+  for (const listener of listeners) listener();
+  tellComposer();
 }
 
 function $uploadedNodes(id: string): UploadedNode[] {
@@ -72,6 +81,15 @@ function $uploadedNodes(id: string): UploadedNode[] {
   };
   visit($getRoot());
   return found;
+}
+
+/** A file whose block has been deleted does not count. */
+function hasUnstored(editor: LexicalEditor, tasks: UploadStore['tasks']) {
+  const open = [...tasks].filter(([, { upload }]) => upload.status !== 'done');
+  if (open.length === 0) return false;
+  return editor
+    .getEditorState()
+    .read(() => open.some(([id]) => $uploadedNodes(id).length > 0));
 }
 
 /**
@@ -91,6 +109,7 @@ export function settleUpload(editor: LexicalEditor, id: string) {
     {
       tag: [
         HISTORY_MERGE_TAG,
+        CONTINUED_EDIT_TAG,
         SKIP_DOM_SELECTION_TAG,
         SKIP_SCROLL_INTO_VIEW_TAG,
       ],

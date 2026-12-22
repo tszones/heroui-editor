@@ -6,13 +6,12 @@ import {
   type LexicalEditor,
 } from 'lexical';
 import { isEditingArea } from './editing-area.ts';
-import { $selectMatch, type TextMatch } from './find-text.ts';
 
-/** The match a panel stopped at, once somebody searched or moved. */
-const found = new WeakMap<LexicalEditor, TextMatch>();
+/** Selects the match a panel stopped at, once somebody searched or moved. */
+const found = new WeakMap<LexicalEditor, () => void>();
 
-export function setFound(editor: LexicalEditor, match?: TextMatch) {
-  if (match) found.set(editor, match);
+export function setFound(editor: LexicalEditor, $select?: () => void) {
+  if ($select) found.set(editor, $select);
   else found.delete(editor);
 }
 
@@ -26,10 +25,10 @@ export function openFind(editor: LexicalEditor, replace = false) {
 
 /** Closes the panel. Writing goes on at the match it stopped at. */
 export function closeFind(editor: LexicalEditor) {
-  const match = found.get(editor);
+  const $select = found.get(editor);
   editor.dispatchCommand(FIND_COMMAND, 'close');
   if (editor.isEditable()) {
-    if (match) editor.update(() => $selectMatch(match));
+    if ($select) editor.update($select);
     editor.focus();
   } else editor.getRootElement()?.focus({ preventScroll: true });
 }

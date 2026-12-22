@@ -63,6 +63,16 @@ function readLanguage(block: Element): string | null {
   return null;
 }
 
+/** Code blocks read `data-language`. Most HTML has a `language-*` class. */
+export function labelCode(document: Document): void {
+  for (const block of document.body.querySelectorAll(
+    'pre:not([data-language])'
+  )) {
+    const language = readLanguage(block);
+    if (language) block.setAttribute('data-language', language);
+  }
+}
+
 export function replaceWithCode(
   block: Element,
   text: string,

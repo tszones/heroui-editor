@@ -19,6 +19,18 @@ export interface ReaderFeatures {
   math?: (latex: string, inline: boolean) => ReactNode;
   /** Draws Mermaid code blocks. See `heroui-editor/reader/mermaid`. */
   diagram?: ComponentType<ReaderDiagramProps>;
+  /** Opens pictures large. See `heroui-editor/reader/lightbox`. */
+  lightbox?: ComponentType<ReaderLightboxProps>;
+}
+
+/** Goes around every picture without a link. */
+export interface ReaderLightboxProps {
+  alt: string;
+  labels: Pick<
+    EditorMessages['image'],
+    'enlarge' | 'previousImage' | 'nextImage' | 'closeImage'
+  >;
+  children: ReactNode;
 }
 
 export interface ReaderDiagramProps {
@@ -47,6 +59,8 @@ export type ReaderMessages = {
   >;
   writing?: Partial<Pick<EditorMessages['writing'], 'load' | 'rating'>>;
   table?: Partial<Pick<EditorMessages['table'], 'label'>>;
+  blockStyles?: Partial<Pick<EditorMessages['blockStyles'], 'failed'>>;
+  image?: Partial<ReaderLightboxProps['labels']>;
 };
 
 export interface ReaderOptions extends ReaderFeatures {

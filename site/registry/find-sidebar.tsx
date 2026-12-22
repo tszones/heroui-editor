@@ -94,7 +94,7 @@ export function FindSidebar() {
   return (
     <FindPanel
       side="end"
-      className="relative w-72 shrink-0 border-s border-separator bg-surface text-surface-foreground @max-xl/editor:absolute @max-xl/editor:inset-x-0 @max-xl/editor:bottom-0 @max-xl/editor:z-30 @max-xl/editor:h-3/5 @max-xl/editor:w-full @max-xl/editor:border-s-0 @max-xl/editor:border-t"
+      className="sticky top-(--editor-view-top) max-h-(--editor-view-height) w-72 shrink-0 border-s border-separator bg-surface text-surface-foreground @max-xl/editor:top-auto @max-xl/editor:bottom-(--editor-view-bottom) @max-xl/editor:z-30 @max-xl/editor:-ms-[100%] @max-xl/editor:h-[calc(var(--editor-view-height)*0.6)] @max-xl/editor:w-full @max-xl/editor:self-end @max-xl/editor:border-s-0 @max-xl/editor:border-t"
     >
       {(find) => (
         // Out of the flow, so a long list never makes the editor taller.

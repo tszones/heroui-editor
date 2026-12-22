@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { createEditor } from 'lexical';
 import { CalendarDays } from 'lucide-react';
+import { builtInItems } from '../src/built-in-types.ts';
 import {
   parseShortcut,
   type Shortcut,
@@ -14,7 +15,9 @@ import {
   type TriggerOptions,
 } from '../src/define-command.ts';
 import { triggerMenu } from '../src/defined-trigger-menu.tsx';
+import { insertActions } from '../src/insert-actions.ts';
 import { localizedText } from '../src/localized-text.ts';
+import { slashItems } from '../src/slash-menu-items.ts';
 
 const base: CommandOptions = {
   id: 'today',
@@ -140,4 +143,9 @@ describe('mistakes are explained', () => {
       defineTrigger({ trigger: '{ {', label: 'More', items })
     ).toThrow('without spaces');
   });
+});
+
+test('the ids a command cannot use are those of the menus', () => {
+  const ids = [...slashItems, ...insertActions].map(({ id }) => id as string);
+  expect([...new Set(ids)].sort()).toEqual([...builtInItems].sort());
 });

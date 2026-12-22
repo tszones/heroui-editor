@@ -17,9 +17,12 @@ bun add heroui-editor @heroui/react @heroui/styles
 
 ```bash
 npm install heroui-editor @heroui/react @heroui/styles
-pnpm add heroui-editor @heroui/react @heroui/styles
+pnpm add heroui-editor@{version} @heroui/react @heroui/styles
 yarn add heroui-editor @heroui/react @heroui/styles
 ```
+
+With pnpm 11 and later, keep the version in the command. Without it, pnpm skips versions
+published in the last 24 hours and can install `0.0.0-stage`, an empty placeholder.
 
 </details>
 
@@ -45,6 +48,7 @@ It needs React 19, HeroUI v3 and Tailwind CSS v4. The
 [installation guide](https://heroui-editor.tszones.com/docs/installation) has the exact
 files for Next.js, Vite, React Router, TanStack Start and Astro, and
 [explains common setup errors](https://heroui-editor.tszones.com/docs/installation#fix-setup).
+If the editor does not show or looks wrong, `npx heroui-editor@latest doctor` names the cause, file and line.
 To try the editor without installing anything, [open the Vite example in StackBlitz](https://stackblitz.com/github/tszones/heroui-editor/tree/main/examples/vite?file=src/app.tsx).
 
 ## What it does
@@ -133,6 +137,7 @@ const blockStyles = { table: [gridTable], code: [plainCode] };
 | `heroui-editor` | `Editor` and the public document API |
 | `heroui-editor/runtime` | Lexical context and commands bound to this editor's Lexical instance |
 | `heroui-editor/table` | Table editing helpers |
+| `heroui-editor/blocks` | `BlockEditor`: a smaller editor with only the blocks you import |
 | `heroui-editor/locales/*` | The editor in another language, for `messages`: `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ar` |
 | `heroui-editor/migrate` | Convert documents saved by Quill, Tiptap, ProseMirror, BlockNote, Editor.js, Slate or Plate, in a script or on a server |
 | `heroui-editor/reader` | `DocumentReader`: show saved documents without the editor, also in server components |

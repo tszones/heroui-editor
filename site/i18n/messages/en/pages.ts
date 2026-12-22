@@ -27,10 +27,11 @@ export const pages = {
     },
   },
   templates: {
-    title: 'Templates',
-    metaTitle: 'React editor templates | HeroUI Editor',
-    metaDescription: 'Free editor templates with React source.',
-    pageTitle: '{title}: React template | HeroUI Editor',
+    title: 'Layouts',
+    metaTitle: 'React editor layouts | HeroUI Editor',
+    metaDescription:
+      'Two ways to place an editor in a page, with React source.',
+    pageTitle: '{title}: React layout | HeroUI Editor',
     withCorePackage:
       'With the [core package](/docs/installation) installed, add this file from the [source registry](/docs/source-registry).',
     retired:

@@ -18,6 +18,7 @@ import { pages } from './pages.ts';
 import { playgroundDocument } from './playground-document.ts';
 import { recipeDemo } from './recipe-demos.ts';
 import { searchTitles } from './search-titles.ts';
+import { templateStyles } from './templates.ts';
 import { themes } from './themes.ts';
 
 export const zhCN = {
@@ -29,6 +30,7 @@ export const zhCN = {
   playgroundDocument,
   ...themes,
   componentStyles,
+  templateStyles,
   docMeta,
   searchTitles,
   exampleCategories,

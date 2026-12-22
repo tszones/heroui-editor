@@ -5,6 +5,9 @@ import { allBlockStyles } from '../../site/components/styles/block-style-set.ts'
 import { editorMessagesFor } from '../../site/i18n/editor-messages.ts';
 import { $selectedBlocks } from '../../src/block-selection.ts';
 import { exportHtml, importHtml } from '../../src/document-io.ts';
+import { loadDocumentParts } from '../../src/document-parts-store.ts';
+import { loadPanels } from '../../src/panels-on-demand.tsx';
+import { loadWriting } from '../../src/writing-on-demand.tsx';
 import { $write, read } from '../block-doc.ts';
 import '/styles.css';
 
@@ -97,6 +100,8 @@ if (query.has('height')) {
   style.textContent = `.fixture-frame{height:${Number(query.get('height'))}px}`;
   document.head.append(style);
 }
+// The checks press keys at once; a person would be a second behind.
+await Promise.all([loadWriting(), loadPanels(), loadDocumentParts()]);
 createRoot(document.getElementById('fixture')).render(
   React.createElement(
     'main',

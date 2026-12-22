@@ -1,4 +1,4 @@
-import { Button, Checkbox, Label } from '@heroui/react';
+import { Button } from '@heroui/react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import {
@@ -9,40 +9,15 @@ import {
 } from 'lexical';
 import { Pencil, Star } from 'lucide-react';
 import { useState } from 'react';
-import { AnnotationDialog } from './annotation-dialog.tsx';
 import {
   $createRubyNode,
   FeedbackNode,
   RubyNode,
 } from './annotation-nodes.tsx';
 import { type Entry, type Feedback, toggleVote } from './annotations.ts';
-import { emptyCheckboxBorder, feedbackClasses } from './block-classes.ts';
+import { feedbackClasses } from './block-classes.ts';
 import { useEditorMessages } from './editor-messages.tsx';
-
-function PollOption({
-  label,
-  selected,
-  disabled,
-  toggle,
-}: {
-  label: string;
-  selected: boolean;
-  disabled: boolean;
-  toggle: () => void;
-}) {
-  return (
-    <Checkbox isSelected={selected} isDisabled={disabled} onChange={toggle}>
-      <Checkbox.Content>
-        <Checkbox.Control
-          className={selected ? undefined : emptyCheckboxBorder}
-        >
-          <Checkbox.Indicator />
-        </Checkbox.Control>
-        <Label className="wrap-anywhere">{label}</Label>
-      </Checkbox.Content>
-    </Checkbox>
-  );
-}
+import { AnnotationDialog, PollOption } from './panels-on-demand.tsx';
 
 function FeedbackView({
   item,

@@ -38,6 +38,14 @@ export const quote = (children: JsonNode[], look?: BlockLook): JsonNode =>
 export const lineBreak = (): JsonNode => ({ type: 'linebreak', version: 1 });
 export const divider = (): JsonNode => ({ type: 'horizontalrule', version: 1 });
 
+/** Where the source of a formula is saved: every editor has its own name. */
+export function latexIn(values: Record<string, unknown>) {
+  const names = ['latex', 'formula', 'expression', 'equation', 'tex', 'value'];
+  const found = [...names, 'content'].map((name) => values[name]);
+  return found.find((value) => typeof value === 'string' && value.trim()) as
+    | string
+    | undefined;
+}
 export const equation = (latex: string, inline: boolean): JsonNode => ({
   type: 'equation',
   version: 1,

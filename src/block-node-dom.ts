@@ -6,6 +6,7 @@ import {
 } from 'lexical';
 import { parseBlockData } from './block-data.ts';
 import { blockMarkup } from './block-html.tsx';
+import type { ItemPlace } from './block-owner.ts';
 import type { BlockDefinition } from './define-block.ts';
 import { elementsToHtml } from './reader-html.ts';
 
@@ -41,18 +42,28 @@ export function createContentHost(definition: BlockDefinition): HTMLElement {
 /** HTML for the clipboard and `exportHtml`. */
 export function exportBlock(
   definition: BlockDefinition,
-  data: object
+  data: object,
+  place?: ItemPlace
 ): DOMExportOutput {
   const holdsText = (definition.content ?? 'none') !== 'none';
   const html = elementsToHtml(
-    blockMarkup(definition, data, holdsText ? [] : null)
+    blockMarkup(definition, data, holdsText ? [] : null, place)
   );
   const parsed = new DOMParser().parseFromString(html, 'text/html');
   const [element] = parsed.body.querySelectorAll<HTMLElement>('[data-block]');
   document.adoptNode(element);
   // `toHtml` may leave its children out. The text must not get lost with them.
   const body = element.querySelector('[data-block-content]') ?? element;
-  return { element, append: (child) => body.appendChild(child) };
+  const title = element.querySelector('[data-block-title]');
+  return {
+    element,
+    append: (content) => {
+      // The first block of a fragment is the title.
+      const first = title && content.firstChild;
+      if (first) title.appendChild(first);
+      body.appendChild(content);
+    },
+  };
 }
 
 type Create = (saved: Record<string, unknown>) => LexicalNode;
@@ -60,7 +71,12 @@ type Create = (saved: Record<string, unknown>) => LexicalNode;
 /** Leaves only the writer's text, so labels in the markup are not read as text. */
 function keepContent(element: HTMLElement): void {
   const body = element.querySelector('[data-block-content]');
-  element.replaceChildren(...(body ? Array.from(body.childNodes) : []));
+  const title = element.querySelector('[data-block-title]');
+  // Blocks inside this one have titles of their own.
+  const own = body?.contains(title) ? null : title;
+  element.replaceChildren(
+    ...[own, body].flatMap((part) => Array.from(part?.childNodes ?? []))
+  );
 }
 
 export function importBlock(

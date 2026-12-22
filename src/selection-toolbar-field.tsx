@@ -5,11 +5,9 @@ import { useEditorMessages } from './editor-messages.tsx';
 import { LinkInput } from './link-input.tsx';
 import { $readLinkUrl, applyLink } from './link-url.ts';
 import { OverlayContext } from './overlay-scope.tsx';
+import { returnToEditor } from './return-to-editor.ts';
 import type { SelectionToolbarController } from './selection-toolbar-controller.ts';
-import {
-  returnToEditor,
-  type SelectionToolbarSnapshot,
-} from './selection-toolbar-session.ts';
+import type { SelectionToolbarSnapshot } from './selection-toolbar-session.ts';
 import { SuggestInput } from './suggest-input.tsx';
 import { proposeSelectionEdit } from './suggestion-propose.ts';
 

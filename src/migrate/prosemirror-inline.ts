@@ -1,6 +1,6 @@
 import type { Piece } from './inline.ts';
 import { customEmbed, image, type LinkTarget, video } from './media.ts';
-import { equation, lineBreak, type TextMark, text } from './nodes.ts';
+import { equation, latexIn, lineBreak, type TextMark, text } from './nodes.ts';
 import { textStyle, themeHighlight } from './style.ts';
 import { isRecord, type JsonNode, type MigrationContext } from './types.ts';
 
@@ -145,13 +145,8 @@ function readableText(
 const plainText = (node: ProseMirrorNode): string =>
   (node.text ?? '') + (node.content ?? []).map(plainText).join('');
 
-export const latexOf = (node: ProseMirrorNode) => {
-  const { latex, value, formula, content } = attributesOf(node);
-  const source = [latex, value, formula, content].find(
-    (entry) => typeof entry === 'string'
-  );
-  return String(source ?? plainText(node));
-};
+export const latexOf = (node: ProseMirrorNode) =>
+  latexIn(attributesOf(node)) ?? plainText(node);
 
 /** An image, a player or any other node without text of its own. */
 export function readMedia(

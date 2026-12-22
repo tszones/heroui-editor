@@ -15,6 +15,13 @@ export const readerMessageDefaults = {
   },
   writing: { load: 'Load preview', rating: 'Rating' },
   table: { label: 'Table' },
+  blockStyles: { failed: '{block} could not be shown.' },
+  image: {
+    enlarge: 'Enlarge image',
+    previousImage: 'Previous image',
+    nextImage: 'Next image',
+    closeImage: 'Close',
+  },
 };
 
 export type ResolvedReaderMessages = typeof readerMessageDefaults;
@@ -28,5 +35,7 @@ export function resolveReaderMessages(
     commands: { ...base.commands, ...messages.commands },
     writing: { ...base.writing, ...messages.writing },
     table: { ...base.table, ...messages.table },
+    blockStyles: { ...base.blockStyles, ...messages.blockStyles },
+    image: { ...base.image, ...messages.image },
   };
 }

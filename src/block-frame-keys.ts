@@ -24,7 +24,9 @@ function $caretBlock(selection: RangeSelection, $is: Is) {
   let block: LexicalNode = selection.anchor.getNode();
   while (block.getParent() && !$is(block.getParent())) {
     const parent: LexicalNode | null = block.getParent();
-    if (!parent) return null;
+    // A table cell or a block with text in between has the caret, not this one.
+    if (!parent || ($isElementNode(parent) && parent.isShadowRoot()))
+      return null;
     block = parent;
   }
   const frame = block.getParent();
@@ -37,7 +39,10 @@ function $unwrap(frame: ElementNode) {
   frame.remove();
 }
 
-function $isAtStart(selection: RangeSelection, block: LexicalNode): boolean {
+export function $isAtStart(
+  selection: RangeSelection,
+  block: LexicalNode
+): boolean {
   if (selection.anchor.offset !== 0) return false;
   let node: LexicalNode | null = selection.anchor.getNode();
   while (node && !node.is(block)) {
@@ -78,7 +83,7 @@ function $onEnter($is: Is): boolean {
 }
 
 /** A frame always holds blocks: loose text gets a paragraph around it. */
-function $normalize(frame: ElementNode) {
+export function $normalizeFrame(frame: ElementNode) {
   if (frame.isEmpty()) {
     frame.append($createParagraphNode());
     return;
@@ -111,7 +116,7 @@ export function registerFrameKeys(
     $isElementNode(node) && node instanceof klass;
   return mergeRegister(
     editor.registerNodeTransform(klass, (node) => {
-      if ($is(node)) $normalize(node);
+      if ($is(node)) $normalizeFrame(node);
     }),
     editor.registerCommand(
       KEY_BACKSPACE_COMMAND,

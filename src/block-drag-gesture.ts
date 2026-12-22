@@ -1,12 +1,11 @@
-import { $getRoot, type LexicalEditor, type NodeKey } from 'lexical';
+import type { LexicalEditor, NodeKey } from 'lexical';
 import { type AutoScroll, createAutoScroll } from './auto-scroll.ts';
 import { contentOffset } from './block-boxes.ts';
 import { readDraggedBlocks } from './block-drop.ts';
 import { mirror, mirrorBox } from './block-mirror.ts';
-import { $measureBlocks, type MeasuredBlock } from './block-snapshot.ts';
+import { $measureDocument, type MeasuredBlock } from './block-snapshot.ts';
 import { type DropPlace, type DropSpot, findDropSpot } from './block-spot.ts';
 import { supportsBlock } from './block-support.ts';
-import { $heldBlocks } from './block-tree.ts';
 import { isPhoneLayout } from './platform.ts';
 
 /** Px a mouse moves before a press on the handle turns into a drag. */
@@ -71,9 +70,7 @@ function createFinder(
   const isRtl = getComputedStyle(root).direction === 'rtl';
   const toStart = isRtl ? -1 : 1;
   const measure = () => {
-    const blocks = editor.read(() =>
-      $measureBlocks(editor, container, $heldBlocks($getRoot()))
-    );
+    const blocks = editor.read(() => $measureDocument(editor, container, keys));
     return isRtl ? blocks.map(mirror) : blocks;
   };
   let blocks: MeasuredBlock[] | null = measure();

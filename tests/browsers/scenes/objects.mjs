@@ -160,6 +160,36 @@ export const objects = {
       },
     },
     {
+      id: 'checklist-tap-area',
+      title: '手指点方框周围 44 像素内都能打勾，不会点到别的行',
+      only: (browser) => browser.touch,
+      async run(t) {
+        await t.open({ markdown: '- [ ] one\n- [ ] two\n- [ ] three' });
+        const box = t.page.locator('[data-editor-checklist-visual]').nth(1);
+        await box.waitFor();
+        const { x, y, width, height } = await box.boundingBox();
+        const [left, top] = [x + width / 2, y + height / 2];
+        let checked = false;
+        for (const [across, down] of [
+          [0, 0],
+          [-20, -20],
+          [18, -20],
+          [-20, 20],
+          [18, 20],
+        ]) {
+          await t.page.touchscreen.tap(left + across, top + down);
+          // Two taps in a row on one box count as a double tap.
+          await t.page.waitForTimeout(700);
+          checked = !checked;
+          same(
+            await t.markdown(),
+            `- [ ] one\n- [${checked ? 'x' : ' '}] two\n- [ ] three`,
+            `tap at ${across}, ${down}`
+          );
+        }
+      },
+    },
+    {
       id: 'find',
       title: '查找并全部替换',
       async run(t) {
@@ -257,6 +287,31 @@ export const objects = {
         await t.type('X');
         const text = await t.editor.innerText();
         ok(text.includes('hiddenXbelow'), `text is ${text}`);
+      },
+    },
+    {
+      id: 'picture-fits',
+      title: '打开带图片的文档，不多出滚动条',
+      context: { viewport: { width: 390, height: 844 } },
+      async run(t) {
+        const picture = {
+          ...{ type: 'image', version: 1, src: '/photo.png', altText: 'Photo' },
+          ...{ width: 320, height: 90 },
+        };
+        const root = element('root', [line('above'), picture, line('below')]);
+        const initialState = JSON.stringify({ root });
+        // A placeholder that goes away makes Safari lay the page out again.
+        await t.open({
+          props: { className: '', placeholder: null, initialState },
+        });
+        const [content, view] = await t.editor.evaluate((node) => {
+          const area = node.closest('[data-editor-scroll]');
+          return [
+            [area.scrollWidth, area.scrollHeight],
+            [area.clientWidth, area.clientHeight],
+          ];
+        });
+        same(content, view, 'size of the document and its frame');
       },
     },
   ],

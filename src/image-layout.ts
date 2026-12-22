@@ -12,6 +12,10 @@ export interface ImageLayout {
   displayWidth?: ImageWidth;
   align?: ImageAlign;
   link?: string;
+  /** Stands beside the image before it. */
+  row?: true;
+  /** Percent of its row. Without it the pictures of a row are equally high. */
+  rowShare?: number;
 }
 
 export const smallestImageWidth = 5;
@@ -38,15 +42,20 @@ export function readImageLayout(source: {
   displayWidth?: unknown;
   align?: unknown;
   link?: unknown;
+  row?: unknown;
+  rowShare?: unknown;
 }): ImageLayout {
   const displayWidth = readImageWidth(source.displayWidth);
   const align = readImageAlign(source.align);
   const link =
     typeof source.link === 'string' ? normalizeUrl(source.link) : null;
+  const share = readImageWidth(source.rowShare);
   return {
     ...(displayWidth !== undefined && { displayWidth }),
     ...(align && { align }),
     ...(link && { link }),
+    ...(source.row === true && { row: true }),
+    ...(typeof share === 'number' && { rowShare: share }),
   };
 }
 
@@ -61,30 +70,43 @@ export const imagePercent = (width: ImageWidth | undefined): number =>
 
 export interface ImageFigure {
   attributes: Record<
-    'data-image-width' | 'data-image-align',
+    'data-image-width' | 'data-image-align' | 'data-image-row',
     string | undefined
   >;
-  style: Record<'--image-width' | '--image-natural', string | undefined>;
+  style: Record<
+    '--image-width' | '--image-natural' | '--row-share' | '--row-gaps',
+    string | undefined
+  >;
 }
 
-/** What `imageClasses` reads. The editor and the reader write the same. */
-export function imageFigure({
-  displayWidth,
-  align,
-  width,
-}: ImageLayout & { width?: number }): ImageFigure {
+/**
+ * What `imageClasses` reads. The editor and the reader write the same. In a row
+ * the width comes from the row; the image keeps its own for when it leaves.
+ */
+export function imageFigure(
+  { displayWidth, align, width }: ImageLayout & { width?: number },
+  place?: { index: number; count: number; share: number }
+): ImageFigure {
+  const own = place ? undefined : displayWidth;
   return {
     attributes: {
-      'data-image-width':
-        displayWidth === undefined ? undefined : String(displayWidth),
-      'data-image-align': align,
+      'data-image-width': own === undefined ? undefined : String(own),
+      'data-image-align': place ? undefined : align,
+      'data-image-row': place && (place.index === 0 ? 'first' : 'next'),
     },
     style: {
-      '--image-width':
-        displayWidth === undefined
+      '--image-width': place
+        ? '100%'
+        : own === undefined
           ? undefined
-          : `${imagePercent(displayWidth)}%`,
+          : `${imagePercent(own)}%`,
       '--image-natural': width ? `${width}px` : undefined,
+      '--row-share': place && rowShareStyle(place.share),
+      '--row-gaps': place && String(place.count - 1),
     },
   };
 }
+
+/** Rounded down, so the shares of a row never add up to more than the row. */
+export const rowShareStyle = (share: number): string =>
+  String(Math.floor(share * 1e5) / 1e5);

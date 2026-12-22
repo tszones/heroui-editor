@@ -2,6 +2,12 @@ import { elementsToHtml } from './reader-html.ts';
 import { renderReader } from './reader-render.tsx';
 import type { DocumentReaderProps, ReaderOptions } from './reader-types.ts';
 
+export {
+  type EmailOptions,
+  type EmailQuote,
+  renderEmailHtml,
+} from './email-html.ts';
+export { renderEmailText } from './email-text.ts';
 export type { PendingExportMode } from './export-projection.ts';
 export { headingAnchors } from './heading-anchors.ts';
 export { loadReaderFeatures } from './reader-features.ts';
@@ -22,6 +28,7 @@ export type {
   ReaderBlockProps,
   ReaderDiagramProps,
   ReaderFeatures,
+  ReaderLightboxProps,
   ReaderMessages,
   ReaderOptions,
 } from './reader-types.ts';
@@ -34,7 +41,7 @@ export function DocumentReader({ document, ...options }: DocumentReaderProps) {
   return renderReader(document, options, true);
 }
 
-/** The same output as an HTML string, for feeds, emails and static files. */
+/** The same output as an HTML string, for feeds and static files. */
 export function renderDocumentHtml(
   document: unknown,
   options: ReaderOptions = {}

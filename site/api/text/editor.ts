@@ -50,21 +50,21 @@ export const en: Record<string, string> = {
 
 export const zh: Record<string, string> = {
   Editor:
-    '带工具条、菜单和快捷键的编辑器。这几页里的其他东西，要么放在它里面，要么作用在它给你的实例上。',
+    '带工具栏、菜单和快捷键的编辑器。这几页里的其他东西，要么放在它里面，要么作用在它给你的实例上。',
   'Editor.contentClassName': '正文区域的样式类。',
   'Editor.canvas':
     '正文的底色。默认跟随主题的 `--background`；想要卡片的样子用 `surface`，想透出后面的背景用 `transparent`。',
   'Editor.variants':
-    '表格、选中文字的工具条、标题和斜杠菜单的样子。没写的保持默认，颜色跟随主题。',
+    '表格、选区工具栏、标题和斜杠菜单的样子。没写的保持默认，颜色跟随主题。',
   'Editor.toolbar':
-    '完整工具条、精简工具条（`compact`）、不要工具条，或者换成你自己的。',
-  'Editor.toolbarPosition': '工具条放在正文上面还是下面。',
+    '完整工具栏、精简工具栏（`compact`）、不要工具栏，或者换成你自己的。',
+  'Editor.toolbarPosition': '工具栏放在正文上面还是下面。',
   'Editor.slashMenu':
     '默认的斜杠菜单、关掉，或者换成你自己的（一般用 `SlashMenuPopover` 搭）。每次打开菜单时才挂载。',
   'Editor.suggestionMenus':
     '你自己的触发菜单。数组在多次渲染之间要保持同一个。',
   'Editor.floatingToolbar':
-    '选中文字时的工具条：默认的、关掉，或者换成你自己的（一般用 `SelectionToolbar` 搭）。',
+    '选区工具栏：默认的、关掉，或者换成你自己的（一般用 `SelectionToolbar` 搭）。',
   'Editor.findPanel':
     '默认的查找条、关掉查找，或者换成你自己的（一般用 `FindPanel` 搭）。',
   'Editor.comments': '选中文字时可以写评论。',
@@ -145,15 +145,15 @@ export const zh: Record<string, string> = {
     '选中的是什么：`cells` 是几个单元格，`node` 是图片或嵌入内容，`code` 是代码块里的文字。',
   useEditorSelector:
     '只在你选的那个值变化时重新渲染。返回数字、字符串这类简单值；要返回对象就给 `isEqual`，否则会不停渲染。',
-  EditorControlState: '工具条需要的状态，`useEditorSelector` 从这里取值。',
+  EditorControlState: '工具栏需要的状态，`useEditorSelector` 从这里取值。',
   'EditorControlState.selection': '选中的是什么。',
   'EditorControlState.canUndo': '可以撤销。',
   'EditorControlState.canRedo': '可以重做。',
   'EditorControlState.editable': '只读时为 false。',
   useEditorEditable: '文档可以修改时为 true。',
   EditorCanvas: '正文区域的底色。',
-  ToolbarPosition: '工具条在正文的哪一边。',
-  ToolbarVariant: '`full` 是完整的自带工具条，`compact` 是精简版。',
+  ToolbarPosition: '工具栏在正文的哪一边。',
+  ToolbarVariant: '`full` 是完整的自带工具栏，`compact` 是精简版。',
 };
 
 export const defaults: Record<string, string> = {

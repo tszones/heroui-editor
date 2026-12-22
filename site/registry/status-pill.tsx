@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from '@heroui/react';
 import {
   EditorPanel,
   type SaveDocument,
@@ -23,12 +24,13 @@ const dots = {
 /** One number in the corner. Press it for the next one. */
 export function StatusPill({ save = saveLocally }: { save?: SaveDocument }) {
   const { status: labels } = useEditorMessages();
+  const { locale } = useLocale();
   const { words, characters } = useDocumentStats();
   const { status, save: saveNow } = useSaveState(save);
   const [shown, setShown] = useState(0);
   const counts = [
-    labels.words.replace('{count}', words.toLocaleString()),
-    labels.characters.replace('{count}', characters.toLocaleString()),
+    labels.words.replace('{count}', words.toLocaleString(locale)),
+    labels.characters.replace('{count}', characters.toLocaleString(locale)),
     labels.minutes.replace(
       '{count}',
       String(Math.max(1, Math.round(words / 230)))

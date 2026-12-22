@@ -1,7 +1,7 @@
 import type { LexicalEditor } from 'lexical';
 import { registerViewportDismiss } from './viewport-dismiss.ts';
 
-type AriaRoot = Pick<
+export type AriaRoot = Pick<
   HTMLElement,
   'getAttribute' | 'setAttribute' | 'removeAttribute'
 >;

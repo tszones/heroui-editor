@@ -6,6 +6,7 @@ import {
   defaultEditorVariants,
   Editor,
   editorTheme,
+  FloatingToolbar,
   resolveEditorVariants,
 } from '../src/index.ts';
 
@@ -33,7 +34,11 @@ test('unknown variant values fall back per group', () => {
 });
 
 test('the default editor marks every variant group as default', () => {
-  const html = renderToStaticMarkup(<Editor />);
+  const html = renderToStaticMarkup(
+    <Editor>
+      <FloatingToolbar />
+    </Editor>
+  );
   expect(html).toContain('data-editor-variant-table="default"');
   expect(html).toContain('data-editor-variant-heading="default"');
   expect(html).toContain('data-editor-variant-floating-toolbar="default"');
@@ -57,7 +62,9 @@ test('combined variants are reflected and illegal values do not leak', () => {
         heading: 'editorial',
         slashMenu: 'spacious',
       }}
-    />
+    >
+      <FloatingToolbar />
+    </Editor>
   );
   expect(html).toContain('data-editor-variant-table="card"');
   expect(html).toContain('data-editor-variant-heading="editorial"');

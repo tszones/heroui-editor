@@ -31,7 +31,7 @@ export const common = {
   },
   shareImage: {
     home: 'HeroUI Editor 首页：可以直接编辑的标题，下面是同一份文档的多套主题。',
-    components: 'HeroUI Editor 的一款工具栏样式，下面是可以直接试用的文档。',
+    components: 'HeroUI Editor 的一款工具栏，下面是可以直接试用的文档。',
     themes: 'HeroUI 主题工作台：左侧是文档，旁边可以调颜色、圆角和字体。',
     playground: 'HeroUI Editor 的 Playground：文档旁边是每项功能的开关。',
     docs: 'HeroUI Editor 文档，带目录和可以直接编辑的示例。',
@@ -55,6 +55,7 @@ export const common = {
     nav: {
       components: '组件',
       docs: '文档',
+      templates: '模板',
       playground: 'Playground',
       pricing: '定价',
       pro: 'Pro',

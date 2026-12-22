@@ -132,7 +132,7 @@ html[data-soften="fade"]::view-transition-old(root) {
     display: none;
   }
   .stage > * {
-    animation: scene-in 420ms var(--glide) both;
+    animation: scene-in 320ms var(--glide) both;
   }
   @keyframes scene-in {
     from {

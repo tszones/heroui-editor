@@ -58,6 +58,11 @@ function $selectImage() {
 
 function openLinkPanel(editor: LexicalEditor) {
   const link = editor.getRootElement()?.querySelector('a');
+  // On a slow computer the text is not editable yet, and then a browser
+  // follows the link: the whole page would leave for the sample's address.
+  link?.addEventListener('click', (event) => event.preventDefault(), {
+    once: true,
+  });
   link?.dispatchEvent(
     new MouseEvent('click', {
       bubbles: true,

@@ -1,15 +1,39 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import {
+  checkChangelog,
+  formatChangelogReport,
+} from '../site/lib/changelog-page.ts';
 import { checkLocales, formatLocaleReport } from './locale-check.ts';
 import { stageCore } from './pack-core.ts';
-import { runBun } from './run-bun.ts';
+import { runBun, runTool } from './run-bun.ts';
+
+const publicRepository = 'tszones/heroui-editor';
+
+/**
+ * Asks GitHub to create the release now. Without `gh` or a network the hourly
+ * run of the same workflow does it, so this never fails a publish.
+ */
+async function requestReleaseNotes(): Promise<string> {
+  try {
+    await runTool(
+      'gh',
+      ...['workflow', 'run', 'release-notes.yml'],
+      ...['--repo', publicRepository]
+    );
+    return `GitHub release: https://github.com/${publicRepository}/releases\n`;
+  } catch {
+    return 'GitHub release: created within the hour by release-notes.yml\n';
+  }
+}
 
 if (import.meta.main) {
   const args = process.argv.slice(2).filter((arg) => arg !== '--');
   const dryRun = args.includes('--dry-run');
   const publishArgs = args.filter((arg) => arg !== '--dry-run');
   process.stdout.write(`${formatLocaleReport(await checkLocales())}\n`);
+  process.stdout.write(`${formatChangelogReport(checkChangelog())}\n`);
   const staged = await stageCore({ publicRelease: true });
   try {
     const manifest = JSON.parse(
@@ -54,6 +78,7 @@ if (import.meta.main) {
         tarball
       );
       process.stdout.write(output);
+      process.stdout.write(await requestReleaseNotes());
     }
   } finally {
     staged.cleanup();

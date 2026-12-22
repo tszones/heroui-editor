@@ -49,7 +49,7 @@ export const esBlocks = {
     file: 'Archivo',
   },
   slashHints: {
-    split: 'cara / dorso',
+    split: 'lado a lado',
     card: 'título / texto',
     collapsible: 'plegar',
   },
@@ -67,7 +67,7 @@ export const esBlocks = {
     fileName: 'Nombre del archivo',
     tableTitle: 'Título de la tabla',
     source: 'Fuente',
-    settings: 'Opciones de {block}',
+    settings: 'Opciones: {block}',
     failed: 'No se pudo mostrar: {block}.',
   },
   callout: {

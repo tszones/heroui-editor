@@ -8,6 +8,11 @@ import {
 } from 'lexical';
 import { $caretIn, $caretInCopy, $keepSelection } from './block-caret.ts';
 import { $convertBlocks } from './block-convert.ts';
+import {
+  BLOCKS_DELETED_TAG,
+  BLOCKS_DUPLICATED_TAG,
+  BLOCKS_MOVED_TAG,
+} from './block-edit-tags.ts';
 import { $paintBlocks, type BlockPaint } from './block-paint.ts';
 import {
   $copyPiece,
@@ -28,14 +33,14 @@ import {
   type BlockNode,
 } from './block-tree.ts';
 import type { BlockType } from './blocks.ts';
+import {
+  $alongRow,
+  $copyAroundRows,
+  $placeAroundRows,
+} from './image-row-move.ts';
 import { $isSplitBlockNode } from './split-block.ts';
 
 export type MoveDirection = 'up' | 'down';
-
-/** Mark what an update did to whole blocks, so that it can be read out. */
-export const BLOCKS_MOVED_TAG = 'heroui-editor:blocks-moved';
-export const BLOCKS_DELETED_TAG = 'heroui-editor:blocks-deleted';
-export const BLOCKS_DUPLICATED_TAG = 'heroui-editor:blocks-duplicated';
 
 /** One change to the blocks behind `keys`, and one step to undo. */
 export function editBlocks(
@@ -63,7 +68,9 @@ export function $moveBlocks(
   let placed: BlockNode[] = [];
   $keepSelection(() => {
     const holders = blocks.map((block) => block.getParent());
-    placed = $placePieces(blocks.map($pieceOf), place);
+    placed = $placeAroundRows(blocks, place, (at) =>
+      $placePieces(blocks.map($pieceOf), at)
+    );
     holders.forEach($tidyHolder);
     return placed;
   });
@@ -102,7 +109,7 @@ export function moveBlocks(
   $place: () => BlockPlace | null
 ): void {
   editBlocks(editor, keys, (blocks) => {
-    const place = $place();
+    const place = $alongRow(blocks, $place());
     if (place) $moveBlocks(blocks, place);
   });
 }
@@ -113,7 +120,7 @@ export function moveBlocksBy(
   direction: MoveDirection
 ): void {
   editBlocks(editor, keys, (blocks) => {
-    const place = $stepPlace(blocks, direction);
+    const place = $alongRow(blocks, $stepPlace(blocks, direction));
     if (place) $moveBlocks(blocks, place);
   });
 }
@@ -125,9 +132,11 @@ export function duplicateBlocks(
 ): void {
   editBlocks(editor, keys, (blocks) => {
     $addUpdateTag(BLOCKS_DUPLICATED_TAG);
-    const copies = $placePieces(
-      blocks.map((block) => $copyPiece($pieceOf(block))),
-      { target: blocks[blocks.length - 1], side: 'after' }
+    const copies = $copyAroundRows(blocks, (place) =>
+      $placePieces(
+        blocks.map((block) => $copyPiece($pieceOf(block))),
+        place
+      )
     );
     if ($isBlockSelection($getSelection())) $selectBlocks(copies);
     else $caretInCopy(blocks[0], copies[0]);

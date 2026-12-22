@@ -1,18 +1,25 @@
-import { imageFigure } from './image-layout.ts';
-import type { EditorImage } from './image-source.ts';
+import { type ImageFigure, imageFigure } from './image-layout.ts';
+import type { ImageNode } from './image-node.tsx';
+import { $rowPlace } from './image-row.ts';
+
+export const $figureOf = (image: ImageNode): ImageFigure =>
+  imageFigure(image.getImage(), $rowPlace(image));
+
+const written = new WeakMap<HTMLElement, ImageFigure>();
 
 /**
- * Writes the width and alignment the shared classes read. With `previous` it
- * writes only what changed: a finished upload must not reset the width of an
- * image that is being resized.
+ * Writes the width and place the shared classes read. It writes only what
+ * changed: a finished upload must not reset an image that is being resized.
+ * `again` puts everything back after a drag that was given up.
  */
 export function layOutFigure(
   figure: HTMLElement,
-  image: EditorImage,
-  previous?: EditorImage
+  next: ImageFigure,
+  { again = false } = {}
 ): void {
-  const { attributes, style } = imageFigure(image);
-  const before = previous && imageFigure(previous);
+  const before = again ? undefined : written.get(figure);
+  written.set(figure, next);
+  const { attributes, style } = next;
   for (const name of Object.keys(attributes) as (keyof typeof attributes)[]) {
     const value = attributes[name];
     if (before && before.attributes[name] === value) continue;

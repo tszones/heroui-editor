@@ -1,15 +1,7 @@
-import { createContext, useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import { measureImage } from './image-measure.ts';
-import {
-  type EditorImage,
-  type ImageUploader,
-  imageSource,
-} from './image-source.ts';
-
-export const ImageUploadContext = createContext<ImageUploader | undefined>(
-  undefined
-);
+import { type EditorImage, imageSource } from './image-source.ts';
 
 export interface ImageDialogProps {
   onApply: (image: EditorImage) => void;

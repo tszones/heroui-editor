@@ -10,9 +10,9 @@ import {
   diagramConfig,
   diagramErrorMessage,
   diagramThemeVariables,
-  isMermaidLanguage,
-  mermaidLanguage,
+  picksTheme,
 } from '../src/mermaid-diagram.ts';
+import { isMermaidLanguage, mermaidLanguage } from '../src/mermaid-language.ts';
 
 function codeEditor() {
   return createEditor({
@@ -96,24 +96,48 @@ describe('Mermaid theme colors', () => {
     expect(isMermaidColor(['hsl', '(220 10% 95%)'].join(''))).toBe(true);
   });
 
-  test('omits an unparsed edge label surface instead of leaking var()', () => {
+  test('keeps the palette of Mermaid when the host has no theme', () => {
     expect(diagramThemeVariables('Inter', null)).toEqual({
       fontFamily: 'Inter',
       fontSize: '13px',
     });
-    expect(diagramThemeVariables('Inter', 'var(--surface-secondary)')).toEqual({
-      fontFamily: 'Inter',
-      fontSize: '13px',
+    expect(diagramConfig('light', 'Inter', null).theme).toBe('default');
+    expect(diagramConfig('dark', 'Inter', null).theme).toBe('dark');
+  });
+
+  test('draws boxes, lines and labels with the host theme', () => {
+    const colors = {
+      background: 'rgb(1, 1, 1)',
+      surface: 'rgb(2, 2, 2)',
+      node: 'rgb(3, 3, 3)',
+      border: 'rgb(4, 4, 4)',
+      text: 'rgb(5, 5, 5)',
+      line: 'rgb(6, 6, 6)',
+      slices: ['rgb(7, 7, 7)', 'rgb(8, 8, 8)'],
+    };
+    const config = diagramConfig('dark', 'Inter', colors);
+    expect(config.theme).toBe('base');
+    expect(config.themeVariables).toMatchObject({
+      darkMode: true,
+      primaryColor: colors.node,
+      primaryBorderColor: colors.border,
+      primaryTextColor: colors.text,
+      lineColor: colors.line,
+      edgeLabelBackground: colors.background,
+      pie1: colors.slices[0],
+      pie2: colors.slices[1],
     });
   });
 
-  test('passes a resolved surface color to Mermaid', () => {
-    const resolved = ['#', 'efeff0'].join('');
-    expect(diagramThemeVariables('Inter', resolved)).toEqual({
-      fontFamily: 'Inter',
-      fontSize: '13px',
-      edgeLabelBackground: resolved,
-    });
+  test('leaves a diagram alone that names its own theme', () => {
+    expect(picksTheme('graph TD\nA[theme: dark]-->B')).toBe(false);
+    expect(picksTheme('%%{init: {"theme": "forest"}}%%\ngraph TD\nA-->B')).toBe(
+      true
+    );
+    expect(
+      picksTheme('---\nconfig:\n  theme: forest\n---\ngraph TD\nA-->B')
+    ).toBe(true);
+    expect(picksTheme('---\ntitle: Plan\n---\ngraph TD\nA-->B')).toBe(false);
   });
 });
 

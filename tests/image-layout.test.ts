@@ -46,13 +46,9 @@ describe('saved layout', () => {
   });
 
   test('an image without layout writes nothing to the page', () => {
-    expect(imageFigure({})).toEqual({
-      attributes: {
-        'data-image-width': undefined,
-        'data-image-align': undefined,
-      },
-      style: { '--image-width': undefined, '--image-natural': undefined },
-    });
+    const { attributes, style } = imageFigure({});
+    for (const value of [...Object.values(attributes), ...Object.values(style)])
+      expect(value).toBeUndefined();
   });
 });
 

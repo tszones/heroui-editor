@@ -1,7 +1,7 @@
 import {
   $getSelection,
+  $isElementNode,
   $isRangeSelection,
-  $isRootOrShadowRoot,
   $setSelection,
   type ElementFormatType,
   type ElementNode,
@@ -11,6 +11,7 @@ import {
   OUTDENT_CONTENT_COMMAND,
   SKIP_SCROLL_INTO_VIEW_TAG,
 } from 'lexical';
+import { $standingBlock } from './block-tree.ts';
 import { ensureSelection } from './ensure-selection.ts';
 
 /** Block-level alignment. It lives on the element, not on the text run. */
@@ -69,10 +70,8 @@ export function $readBlockFormat(): BlockFormat {
   if (!$isRangeSelection(selection)) return { alignment: null, indent: 0 };
 
   const anchor = selection.anchor.getNode();
-  const block = $isRootOrShadowRoot(anchor)
-    ? anchor
-    : anchor.getTopLevelElementOrThrow();
-
+  const block = $standingBlock(anchor);
+  if (!$isElementNode(block)) return { alignment: null, indent: 0 };
   return readElementFormat(block);
 }
 

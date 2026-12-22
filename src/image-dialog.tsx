@@ -1,21 +1,10 @@
-import {
-  Button,
-  Input,
-  Label,
-  Modal,
-  TextField,
-  useLocale,
-} from '@heroui/react';
+import { Button, Label, Modal, TextField, useLocale } from '@heroui/react';
 import { useContext, useRef, useState } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import { ImageSubmitButton } from './image-submit-button.tsx';
-import {
-  type ImageDialogProps,
-  ImageUploadContext,
-  useImageSubmit,
-} from './use-image-submit.ts';
-
-export { ImageUploadContext } from './use-image-submit.ts';
+import { ImageUploadContext } from './image-upload-context.ts';
+import { Input } from './text-input.tsx';
+import { type ImageDialogProps, useImageSubmit } from './use-image-submit.ts';
 
 interface ImageSource {
   src: string;

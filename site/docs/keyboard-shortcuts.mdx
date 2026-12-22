@@ -136,6 +136,7 @@ paragraphs or line breaks.
 | Key | Action | Where |
 | --- | --- | --- |
 | Arrow Up / Down | Select the image, then go through its caption | Text next to an image |
+| Arrow Left / Right | Select the image beside it | Image in a row selected |
 | Any letter | Write the caption | Image selected |
 | Enter | Continue below the image | Image selected or in a caption |
 | Shift + Enter | Add a line | In a caption |
@@ -144,9 +145,13 @@ paragraphs or line breaks.
 | Tab | Go to the width control | Image selected |
 | Arrow Left / Right / Page Up / Page Down | Change the width by 1% or 10% | Width control |
 | Home / End | Smallest width / text width | Width control |
+| Arrow Left / Right | Give one image more room, the other less | Line between two images of a row |
 | Alt + F10 | Go to the image toolbar, Escape goes back | Image selected |
 | Command K / Control K | Open the link field of the image | Image selected |
 | Escape | Put the old width back | While dragging |
+| Enter | Enlarge the image | Image, read-only |
+| Arrow Left / Right | Show the previous / next image | Enlarged image |
+| Escape | Close the enlarged image | Enlarged image |
 
 ## Links
 
@@ -218,6 +223,8 @@ The toolbar is one stop for Tab and remembers the control you used last.
 
 With text selected, Alt + F10 moves into the selection toolbar instead, which takes the
 same keys. In a block with [styles](/docs/blocks#block-styles), it opens the styles.
+In a block with buttons of its own, such as [steps](/docs/source-registry#complete-blocks), it
+goes to them.
 
 Custom controls can dispatch the same [commands](/docs/commands).
 

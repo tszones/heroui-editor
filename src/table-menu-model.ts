@@ -31,11 +31,13 @@ const lineActions = {
   row: [
     ['above', 'below'],
     ['duplicateRow', 'moveRowUp', 'moveRowDown'],
+    [],
     ['deleteRow'],
   ],
   column: [
     ['left', 'right'],
     ['duplicateColumn', 'moveColumnLeft', 'moveColumnRight'],
+    ['sortAscending', 'sortDescending'],
     ['deleteColumn'],
   ],
 } as const satisfies Record<string, readonly (readonly TableAction[])[]>;
@@ -46,19 +48,23 @@ function lineGroups(
   options: TableMenuOptions
 ): BlockMenuEntry[][] {
   const { facts } = options;
-  const [insert, move, remove] = lineActions[kind];
+  const [insert, move, sort, remove] = lineActions[kind];
   const isFirst =
     kind === 'row' ? facts.rows.first === 0 : facts.columns.first === 0;
   return [
     actions(options, insert),
     actions(options, move),
+    actions(options, sort),
     [
       ...(kind === 'column' ? widthMenu(options) : []),
       ...lookMenus(options),
       ...actions(options, ['clear']),
     ],
     isFirst
-      ? actions(options, [kind === 'row' ? 'header' : 'headerColumn'])
+      ? actions(
+          options,
+          kind === 'row' ? ['header'] : ['headerColumn', 'freezeColumn']
+        )
       : [],
     actions(options, remove),
   ];
@@ -82,7 +88,7 @@ function tableMenu(options: TableMenuOptions): BlockActionMenu[] {
   return menu('table', table.label, Table2, [
     {
       actions: [
-        ...actions(options, ['header', 'headerColumn']),
+        ...actions(options, ['header', 'headerColumn', 'freezeColumn']),
         menuAction(
           'table:full',
           table.fullWidth,

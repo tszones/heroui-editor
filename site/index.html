@@ -192,6 +192,33 @@
         );
       })();
     </script>
+    <script id="early-press">
+      // Buttons are on the page before the app can answer them, for seconds on a
+      // slow phone. Remember the last one pressed and press it again once it works.
+      (() => {
+        let pressed = null;
+        let timer = 0;
+        const works = (button) =>
+          Object.keys(button).some((key) => key.startsWith('__reactProps'));
+        const retry = (until) => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            if (!pressed?.isConnected || Date.now() > until) pressed = null;
+            else if (!works(pressed)) retry(until);
+            else pressed.click();
+          }, 50);
+        };
+        addEventListener(
+          'click',
+          ({ target }) => {
+            const button = target.closest?.('#root button');
+            pressed = button && !works(button) ? button : null;
+            if (pressed) retry(Date.now() + 8000);
+          },
+          true
+        );
+      })();
+    </script>
   </head>
   <body class="bg-background font-sans text-foreground antialiased">
     <div id="root"></div>

@@ -1,12 +1,12 @@
-import { Button, Input, TextField } from '@heroui/react';
+import { Button, TextField } from '@heroui/react';
 import { useState } from 'react';
-
 import { useEditorMessages } from './editor-messages.tsx';
 import { isComposingKey } from './ime.ts';
 import { inlineField } from './inline-field.ts';
+import { Input } from './text-input.tsx';
 
 /**
- * Inline URL editor used by the toolbar and the floating toolbar. It never
+ * Inline URL editor used by the toolbar and the selection toolbar. It never
  * relies on form submission: clicking Apply and pressing Enter do the same
  * thing, and the caller keeps the selection to apply the URL to.
  */

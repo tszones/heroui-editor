@@ -42,6 +42,7 @@ import {
   PurchasesPage,
   RegisterPage,
   ResetPasswordPage,
+  TemplatesPage,
   TermsPage,
   ThemesPage,
 } from './lazy-pages.ts';
@@ -154,6 +155,7 @@ function AppShell() {
               {(params) => <DocsPage slug={params.slug} />}
             </Route>
             <Route path="/components" component={ComponentsPage} />
+            <Route path="/templates" component={TemplatesPage} />
             <Route path="/playground" component={PlaygroundPage} />
             <Route path="/themes">
               <ThemesRoute />

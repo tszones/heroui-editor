@@ -38,6 +38,22 @@ export const registryMeta = {
     description:
       'Inline formatting and history buttons for an existing editor.',
   },
+  'block-buttons': {
+    title: 'Buttons',
+    description: 'One or more buttons that open a link.',
+  },
+  'block-steps': {
+    title: 'Steps',
+    description: 'Numbered steps with a title and any content below it.',
+  },
+  'block-timeline': {
+    title: 'Timeline',
+    description: 'Dates with a title and any content: history or changelog.',
+  },
+  'block-faq': {
+    title: 'Questions and answers',
+    description: 'Questions whose answers readers can open one by one.',
+  },
   'block-product': {
     title: 'Product card',
     description: 'Search a shop and keep the product in the document.',

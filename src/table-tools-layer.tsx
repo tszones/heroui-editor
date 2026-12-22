@@ -58,7 +58,7 @@ export function TableSelectionFrame({ spot }: { spot: TableSpot }) {
 /** Rows or columns that are dragged, and the line they would land on. */
 export function TableDragLayer({
   boxes,
-  drag: { axis, range, ghost, offset, target },
+  drag: { axis, range, ghost, scrolled, offset, target },
 }: {
   boxes: TableBoxes;
   drag: LineDrag;
@@ -83,7 +83,10 @@ export function TableDragLayer({
       <div
         data-table-ghost
         aria-hidden
-        ref={(element) => element?.replaceChildren(ghost)}
+        ref={(element) => {
+          element?.replaceChildren(ghost);
+          if (element) element.scrollLeft = scrolled;
+        }}
         className="pointer-events-none absolute z-10 overflow-hidden rounded-md bg-surface opacity-85 shadow-overlay ring-1 ring-accent"
         style={place(from + offset, to - from)}
       />

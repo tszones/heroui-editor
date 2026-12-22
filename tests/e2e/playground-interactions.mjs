@@ -50,7 +50,7 @@ async function verifyEditAndChrome(page) {
   assert(widthClosed > widthOpen, 'collapsing panel widens editor');
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   assert(await page.locator('.playground-panel').isVisible(), 'panel reopens');
-  await setSwitch(page, 'Extended document nodes', false);
+  await setSwitch(page, 'Columns, cards and more', false);
   await page.waitForTimeout(250);
   assert(
     (await editor.innerText()).includes('EDITMARK'),
@@ -66,7 +66,7 @@ async function verifyEditAndChrome(page) {
     config.comments === false && config.embeds === false,
     'gated fields off'
   );
-  await setSwitch(page, 'Extended document nodes', true);
+  await setSwitch(page, 'Columns, cards and more', true);
   await page.waitForTimeout(250);
   assert(
     (await editor.innerText()).includes('EDITMARK'),
@@ -98,17 +98,18 @@ async function verifyUndoAndKeyboard(page) {
 
 async function verifyCopiesAndShare(page, context) {
   const configBlock = page.locator('.playground-export-block').first();
-  await configBlock.getByRole('button', { name: 'Copy config' }).click();
+  await configBlock.getByRole('button', { name: 'Copy JSON' }).click();
   await page.waitForTimeout(120);
   const clipboardConfig = JSON.parse(
     await page.evaluate(() => navigator.clipboard.readText())
   );
-  assert(clipboardConfig.emoji === false, 'Copy config matches state');
+  assert(clipboardConfig.emoji === false, 'Copy JSON matches state');
   assert(
     (await configBlock.locator('button').innerText()).includes('Copied'),
-    'Copy config feedback'
+    'Copy JSON feedback'
   );
-  await page.getByRole('button', { name: 'Copy JSX' }).click();
+  const codeBlock = page.locator('.playground-export-block').last();
+  await codeBlock.getByRole('button', { name: 'Copy code' }).click();
   await page.waitForTimeout(120);
   const code = await page.evaluate(() => navigator.clipboard.readText());
   assert(code.includes("import { Editor } from 'heroui-editor'"), 'JSX import');
@@ -118,7 +119,7 @@ async function verifyCopiesAndShare(page, context) {
     'no install command'
   );
   const npmNote = await page.locator('.playground-npm-note').innerText();
-  assert(npmNote.includes('heroui-editor'), 'npm status notice present');
+  assert(npmNote.includes('Install the package'), 'install notice present');
   assert(!/heroui-editor@\d/.test(npmNote), 'npm notice is not version-pinned');
   assert(
     !npmNote.toLowerCase().includes('not published'),

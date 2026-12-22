@@ -43,7 +43,7 @@ function Replace() {
 }
 
 function Details() {
-  const { image, remove, returnToEditor, setAltText, setWidth } =
+  const { can, image, remove, returnToEditor, setAltText, setWidth } =
     useImageToolbar();
   const { image: labels } = useEditorMessages();
   const [alt, setAlt] = useState(image.altText);
@@ -88,24 +88,26 @@ function Details() {
           }}
         />
       </TextField>
-      <Slider
-        aria-label={labels.resize}
-        minValue={5}
-        maxValue={100}
-        step={5}
-        value={draft ?? width}
-        onChange={(value) => setDraft(Number(value))}
-        onChangeEnd={(value) => {
-          setWidth(Number(value));
-          setDraft(undefined);
-        }}
-        className="w-full px-1"
-      >
-        <Slider.Track>
-          <Slider.Fill />
-          <Slider.Thumb />
-        </Slider.Track>
-      </Slider>
+      {can.width ? (
+        <Slider
+          aria-label={labels.resize}
+          minValue={5}
+          maxValue={100}
+          step={5}
+          value={draft ?? width}
+          onChange={(value) => setDraft(Number(value))}
+          onChangeEnd={(value) => {
+            setWidth(Number(value));
+            setDraft(undefined);
+          }}
+          className="w-full px-1"
+        >
+          <Slider.Track>
+            <Slider.Fill />
+            <Slider.Thumb />
+          </Slider.Track>
+        </Slider>
+      ) : null}
       <div className="flex justify-between gap-2">
         <Replace />
         <ImageStyleButton />

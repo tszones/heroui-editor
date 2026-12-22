@@ -58,6 +58,7 @@ export const common = {
     nav: {
       components: 'Components',
       docs: 'Docs',
+      templates: 'Templates',
       playground: 'Playground',
       pricing: 'Pricing',
       pro: 'Pro',

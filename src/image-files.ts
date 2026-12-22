@@ -14,6 +14,7 @@ import {
   $restoreBlockSelection,
 } from './block-insert.ts';
 import { $createImageNode, type ImageNode } from './image-node.tsx';
+import { $arrangeInserted } from './image-row.ts';
 import { pendingImageSource } from './image-source.ts';
 import { imageUploads } from './image-upload.ts';
 
@@ -27,14 +28,16 @@ function $insertFiles(
   const { uploader } = uploads;
   if (!uploader || !editor.isEditable()) return false;
   $addUpdateTag(HISTORY_PUSH_TAG);
-  let last: ImageNode | undefined;
+  const images: ImageNode[] = [];
   for (const file of files) {
     const image = $createImageNode({ src: pendingImageSource, altText });
+    const last = images.at(-1);
     if (last) last.insertAfter(image);
     else $insertDocumentBlock(image);
-    last = image;
+    images.push(image);
     uploads.start(image.getKey(), file, uploader, false);
   }
+  $arrangeInserted(images);
   return true;
 }
 

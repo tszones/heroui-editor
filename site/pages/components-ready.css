@@ -1,0 +1,51 @@
+/* The blocks to copy: how much room each look needs. */
+@layer components {
+  .style-grid[data-group="blocks"] .style-stage {
+    height: 25rem;
+  }
+  .style-card:is(
+      [data-style="buttons-start"],
+      [data-style="buttons-center"],
+      [data-style="buttons-fill"]
+    )
+    .style-stage {
+    height: 11rem;
+  }
+  .style-card:is(
+      [data-style="buttons-fill"],
+      [data-style="steps-check"],
+      [data-style="timeline-across"],
+      [data-style="faq-cards"],
+      [data-style="ready-article"]
+    ) {
+    grid-column: 1 / -1;
+  }
+  .style-card[data-style="timeline-across"] .style-stage {
+    height: 16rem;
+  }
+  .style-card[data-style="faq-cards"] .style-stage {
+    height: 20rem;
+  }
+  .style-card[data-style="ready-article"] .style-stage {
+    height: 46rem;
+  }
+
+  @media (max-width: 767px) {
+    .style-card:is([data-style="buttons-start"], [data-style="buttons-fill"])
+      .style-stage,
+    .style-card[data-style="buttons-center"] .style-stage {
+      height: 15rem;
+    }
+    .style-card[data-style="faq-cards"] .style-stage {
+      height: 30rem;
+    }
+  }
+}
+
+/* The toolbar of a block needs room above the first line. */
+.style-grid[data-group="blocks"] .style-document {
+  padding-top: 3.75rem;
+}
+.style-card[data-style="ready-article"] .style-document {
+  padding: 2rem clamp(1.25rem, 8vw, 7rem);
+}

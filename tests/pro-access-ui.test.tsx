@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
 import { ProAccessPanel } from '../site/components/pro-token-panel.tsx';
 import { SiteI18nProvider } from '../site/i18n/provider.tsx';
+import { proCliVersion } from '../site/lib/pro-cli.ts';
 import type { ProToken } from '../site/lib/pro-tokens-api.ts';
 import { CliCodeForm } from '../site/pages/cli.tsx';
 
@@ -26,6 +27,15 @@ const token: ProToken = {
   lastUsedAt: null,
   revokedAt: null,
 };
+
+test('the pnpm commands name the version of the command line in this repository', async () => {
+  const manifest = Bun.file(
+    new URL('../../heroui-editor-pro-cli/package.json', import.meta.url)
+  );
+  // The public copy of this package comes without the command line.
+  if (!(await manifest.exists())) return;
+  expect((await manifest.json()).version).toBe(proCliVersion);
+});
 
 test('CLI authorization form shows a short error and never a token', () => {
   const html = render(
@@ -82,7 +92,7 @@ test('purchase access panel shows commands and a one-time token outside the list
   expect(html).toContain('npx heroui-editor-pro login');
   expect(html).toContain('npx heroui-editor-pro add');
   expect(html).not.toContain('bunx ');
-  expect(html).not.toContain('pnpm dlx');
+  expect(html).toContain(`pnpm dlx heroui-editor-pro@${proCliVersion}<`);
   expect(html).toContain('Updates through');
   expect(html).toContain(revealed);
   expect(html).toContain('Build');

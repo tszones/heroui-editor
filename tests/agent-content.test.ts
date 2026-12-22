@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { version } from '../package.json';
 import { agentCommand } from '../scripts/agent.ts';
 import { locales, localizePath } from '../site/i18n/config.ts';
 import {
@@ -22,6 +23,7 @@ import {
   redirectRoutes,
 } from '../site/lib/markdown-routes.ts';
 import { publicExampleIds } from '../site/lib/public-examples.ts';
+import { headersFor } from './support/static-headers.ts';
 
 const origin = siteOrigin();
 const files = agentFiles(origin);
@@ -49,7 +51,10 @@ describe('Static documentation', () => {
     expect(full).toContain('```tsx');
     expect(full).toContain('bun add heroui-editor');
     expect(full).toContain('published on npm');
-    expect(full).not.toMatch(/heroui-editor@\d/);
+    // Filled in from package.json, so it cannot go out of date.
+    expect(full.replaceAll(`heroui-editor@${version}`, '')).not.toMatch(
+      /heroui-editor@\d/
+    );
     expect(full).not.toMatch(/not published/i);
     expect(full).not.toMatch(/尚未发布/);
     expect(full).not.toMatch(/private development/i);
@@ -163,122 +168,6 @@ test('localized example detail routes have pages and static Markdown', () => {
     const index = localizePath(locale, '/examples');
     expect(redirects).toContain(`${index}/ ${index} 301\n`);
     expect(files.get('/sitemap.xml')).toContain(`${origin}${index}<`);
-  }
-});
-
-function parseHeaderRules(source: string) {
-  const rules = new Map<string, string[]>();
-  let current: string | undefined;
-  for (const line of source.split('\n')) {
-    if (!line) continue;
-    if (line.startsWith(' ')) {
-      if (!current) throw new Error('Indented header before a rule path');
-      rules.get(current)?.push(line.trim());
-      continue;
-    }
-    if (rules.has(line)) throw new Error('Duplicate _headers rule: ' + line);
-    current = line;
-    rules.set(line, []);
-  }
-  return rules;
-}
-
-/** `*` is any text and `:name` one path segment, as Cloudflare reads them. */
-function matchHeaderRule(pattern: string, path: string) {
-  const source = pattern
-    .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-    .replace(/:([a-z]\w*)/gi, '(?<$1>[^/]+)')
-    .replace('*', '.*');
-  return path.match(new RegExp(`^${source}$`));
-}
-
-function headersFor(path: string) {
-  const headers = new Map<string, string>();
-  const rules = [...parseHeaderRules(files.get('/_headers') ?? '')].sort(
-    ([left], [right]) => (left < right ? -1 : left > right ? 1 : 0)
-  );
-  for (const [pattern, lines] of rules) {
-    const match = matchHeaderRule(pattern, path);
-    if (!match) continue;
-    for (const line of lines) {
-      if (line.startsWith('! ')) {
-        headers.delete(line.slice(2));
-        continue;
-      }
-      const separator = line.indexOf(':');
-      const value = line
-        .slice(separator + 1)
-        .replace(/:([a-z]\w*)/gi, (text, name) => match.groups?.[name] ?? text);
-      headers.set(line.slice(0, separator).trim(), value.trim());
-    }
-  }
-  return headers;
-}
-
-test('_headers stays below the Cloudflare 100-rule limit', () => {
-  const source = files.get('/_headers') ?? '';
-  const rules = parseHeaderRules(source);
-  // Leave headroom below Cloudflare Workers Static Assets' 100-rule ceiling.
-  expect(rules.size).toBeLessThanOrEqual(60);
-  expect(rules.size).toBeLessThanOrEqual(100);
-  for (const [pattern, lines] of rules) {
-    expect(pattern).not.toMatch(/^\/docs\/\*$/);
-    for (const line of [pattern, ...lines])
-      expect(line.length).toBeLessThan(2000);
-  }
-});
-
-test('every static response carries the site-wide headers once', () => {
-  const rules = parseHeaderRules(files.get('/_headers') ?? '');
-  const names = (rules.get('/*') ?? []).map((line) => line.split(':')[0]);
-  expect(names).toContain('Strict-Transport-Security');
-  for (const path of ['/', '/cli', '/zh-CN/login', '/docs/introduction']) {
-    const headers = headersFor(path);
-    expect(headers.get('Content-Security-Policy')).toContain(
-      "frame-ancestors 'self'"
-    );
-    expect(headers.get('X-Content-Type-Options')).toBe('nosniff');
-  }
-  // Cloudflare joins repeated headers with a comma.
-  for (const [pattern, lines] of rules)
-    if (pattern !== '/*')
-      for (const line of lines) expect(names).not.toContain(line.split(':')[0]);
-});
-
-test('static agent resources declare exact Content-Type and nosniff', () => {
-  for (const path of [
-    '/docs/introduction.md',
-    '/zh-CN/docs/blocks.md',
-    '/examples/basic-editor.md',
-    '/blocks/click-to-edit.md',
-    '/skills/heroui-editor/SKILL.md',
-  ]) {
-    expect(headersFor(path).get('Content-Type')).toBe(
-      'text/markdown; charset=utf-8'
-    );
-    expect(headersFor(path).get('X-Content-Type-Options')).toBe('nosniff');
-  }
-  for (const path of ['/llms.txt', '/llms-full.txt', '/robots.txt']) {
-    expect(headersFor(path).get('Content-Type')).toBe(
-      'text/plain; charset=utf-8'
-    );
-    expect(headersFor(path).get('X-Content-Type-Options')).toBe('nosniff');
-  }
-  for (const path of [
-    '/r/registry.json',
-    '/.well-known/agent-skills/index.json',
-  ]) {
-    expect(headersFor(path).get('Content-Type')).toBe(
-      'application/json; charset=utf-8'
-    );
-    expect(headersFor(path).get('X-Content-Type-Options')).toBe('nosniff');
-  }
-  expect(headersFor('/sitemap.xml').get('Content-Type')).toBe(
-    'application/xml; charset=utf-8'
-  );
-  // Extension rules must not turn HTML routes into Markdown responses.
-  for (const path of ['/docs/introduction', '/zh-CN/docs/blocks', '/']) {
-    expect(headersFor(path).get('Content-Type')).toBeUndefined();
   }
 });
 

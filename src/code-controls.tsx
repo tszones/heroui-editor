@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { useBlockStyle } from './block-style-context.tsx';
 import { type CodeBlockChrome, codeBlockChrome } from './code-chrome.ts';
 import { CodeGroupNode } from './code-group-node.ts';
-import { CodeFoldBar, CodeHeader } from './code-header.tsx';
+import { CodeFoldBar, CodeHeader } from './document-parts-on-demand.tsx';
 import { useNodeSlots } from './use-node-slots.ts';
 
 function BlockHeader({

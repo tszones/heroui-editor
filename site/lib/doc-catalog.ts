@@ -69,7 +69,7 @@ export const docCatalog = [
     group: 'Guides',
     title: 'Content and state',
     description:
-      'Seed a document, save Lexical JSON, and restore a saved state.',
+      'Set the first content, save the document as JSON, and open it again.',
   },
   {
     slug: 'reader',
@@ -118,14 +118,13 @@ export const docCatalog = [
     group: 'Guides',
     title: 'Uploads',
     description:
-      'Connect image uploads with uploadImage, storage options and the hosted media API.',
+      'Send images to your own server, S3-compatible storage or a third-party service.',
   },
   {
     slug: 'markdown',
     group: 'Guides',
     title: 'Markdown',
-    description:
-      'Input shortcuts and Markdown conversion with the editor’s transformers.',
+    description: 'Type and paste Markdown, import it and export it.',
   },
   {
     slug: 'theming',
@@ -153,21 +152,19 @@ export const docCatalog = [
     group: 'Guides',
     title: 'Extensions',
     description:
-      'Understand the root extension and compose a custom Lexical editor.',
+      'What an extension is, how to add a block, and how to build your own editor.',
   },
   {
     slug: 'editor',
     group: 'Components',
     title: 'Editor',
-    description:
-      'The editor component, its props, callbacks, and composition boundary.',
+    description: 'Every Editor prop and callback, and what each one does.',
   },
   {
     slug: 'toolbar',
     group: 'Components',
     title: 'Toolbar',
-    description:
-      'Block selection, tables, images, inline formats, history, links and dividers.',
+    description: 'Which buttons the toolbar has, and how to use your own.',
   },
   {
     slug: 'slash-menu',
@@ -178,7 +175,7 @@ export const docCatalog = [
   {
     slug: 'floating-toolbar',
     group: 'Components',
-    title: 'Floating toolbar',
+    title: 'Selection toolbar',
     description:
       'Format selected text and apply links from the selection toolbar.',
   },
@@ -187,21 +184,21 @@ export const docCatalog = [
     group: 'Components',
     title: 'Status bar',
     description:
-      'Live word and character counts for the editor and custom composers.',
+      'Show word and character counts below the editor, or set a limit.',
   },
   {
     slug: 'ai-diff',
     group: 'Components',
-    title: 'AI diff suggestions',
+    title: 'AI suggestions',
     description:
-      'Review pending insert, delete and replace suggestions with Accept, Reject and Undo.',
+      'Turn AI edits into suggestions, and accept or reject them one by one.',
   },
   {
     slug: 'comments',
     group: 'Components',
     title: 'Comments',
     description:
-      'Anchor comment threads to selected text and review them in a collapsible panel.',
+      'Comment on selected text, then reply and resolve in a side panel.',
   },
   {
     slug: 'commands',
@@ -214,15 +211,20 @@ export const docCatalog = [
     slug: 'keyboard-shortcuts',
     group: 'Reference',
     title: 'Keyboard shortcuts',
-    description:
-      'Inline formatting keys, insert-menu controls, and Markdown triggers.',
+    description: 'Keys for formats and menus, and Markdown you can type.',
   },
   ...apiReferencePages,
   {
     slug: 'roadmap',
     group: 'Project',
     title: 'Roadmap',
-    description: 'What works today, current limits, and the project’s scope.',
+    description: 'What is missing, and what works today.',
+  },
+  {
+    slug: 'changelog',
+    group: 'Project',
+    title: 'Changelog',
+    description: 'What is new, changed and fixed in each version.',
   },
 ] as const satisfies readonly {
   slug: string;

@@ -1,5 +1,6 @@
 import type { LexicalEditor } from 'lexical';
-import { returnToEditor } from './selection-toolbar-session.ts';
+import { returnToEditor } from './return-to-editor.ts';
+import { focusFirstControl } from './selection-toolbar-keyboard.ts';
 
 interface FocusState {
   open: boolean;
@@ -33,6 +34,15 @@ export class SelectionToolbarFocus {
     event.preventDefault();
     event.stopPropagation();
     returnToEditor(this.editor);
+  };
+
+  /** Alt F10 goes from the text to the toolbar. */
+  onShortcut = (event: KeyboardEvent) => {
+    if (event.key !== 'F10' || !event.altKey || !this.state().open)
+      return false;
+    event.preventDefault();
+    focusFirstControl(this.panel);
+    return true;
   };
 
   /** Menus are portalled, so the trigger tells whether one is open. */

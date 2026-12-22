@@ -17,11 +17,11 @@ import { removeLink, saveLink } from './link-edit.ts';
 import { caretRect, type LinkSession, linkRect } from './link-session.ts';
 import { normalizeUrl } from './link-url.ts';
 import { OverlayContext } from './overlay-scope.tsx';
+import { returnToEditor } from './return-to-editor.ts';
 import {
   $selectionRange,
   readSelectionRect,
 } from './selection-toolbar-measure.ts';
-import { returnToEditor } from './selection-toolbar-session.ts';
 import { copyText } from './write-clipboard.ts';
 
 export interface LinkPanelState {

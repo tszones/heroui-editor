@@ -22,7 +22,7 @@ export const fr: EditorMessagesOverride = {
     matchCase: 'Respecter la casse',
     previousMatch: 'Résultat précédent',
     nextMatch: 'Résultat suivant',
-    toggleReplace: 'Afficher ou masquer Remplacer',
+    toggleReplace: 'Afficher ou masquer le remplacement',
     close: 'Fermer la recherche',
     matchCount: '{index} sur {count}',
     noMatches: 'Aucun résultat',
@@ -61,7 +61,7 @@ export const fr: EditorMessagesOverride = {
     success: 'Vert',
     warning: 'Ambre',
     danger: 'Rouge',
-    none: 'Aucun surlignage',
+    none: 'Aucune couleur',
   },
   floatingToolbar: { label: 'Mise en forme de la sélection' },
   alignments: {

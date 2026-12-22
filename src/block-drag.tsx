@@ -3,13 +3,10 @@ import { type RefObject, useRef, useState } from 'react';
 import type { Box } from './block-boxes.ts';
 import { trackBlockDrag } from './block-drag-gesture.ts';
 import { dropBlocks } from './block-drop.ts';
-import {
-  type BlockGhost,
-  createBlockGhost,
-  isMotionReduced,
-} from './block-ghost.ts';
+import { type BlockGhost, createBlockGhost } from './block-ghost.ts';
 import { fadeBlocks, readPlaces, settleBlocks } from './block-settle.ts';
 import type { DropPlace } from './block-spot.ts';
+import { isMotionReduced } from './motion.ts';
 
 const sameLine = (a: Box | null, b: Box | null) =>
   a === b ||
@@ -19,6 +16,37 @@ const sameLine = (a: Box | null, b: Box | null) =>
     a.bottom === b.bottom &&
     a.left === b.left &&
     a.right === b.right);
+
+/** What moved away may let other blocks grow and push this one off the screen. */
+function reveal(container: HTMLElement, element: HTMLElement | null) {
+  if (!element) return;
+  const frame = container.getBoundingClientRect();
+  const { top, bottom } = element.getBoundingClientRect();
+  const end = Math.min(frame.bottom, window.innerHeight);
+  if (bottom <= Math.max(frame.top, 0) || top >= end)
+    element.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+}
+
+/**
+ * Letting go after a drag also counts as a click where the pointer is by then,
+ * which would take the selection from the dragged image.
+ */
+function swallowClick(page: Document) {
+  const events = new AbortController();
+  const options = { capture: true, signal: events.signal };
+  const stop = () => events.abort();
+  page.addEventListener(
+    'click',
+    (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      stop();
+    },
+    options
+  );
+  page.addEventListener('pointerdown', stop, options);
+  page.addEventListener('keydown', stop, options);
+}
 
 /** Drops the blocks and lets them glide from the ghost to their new place. */
 async function dropFrom(
@@ -32,6 +60,7 @@ async function dropFrom(
   const from = ghost.places();
   ghost.remove();
   const placed = dropBlocks(editor, keys, place);
+  if (placed[0]) reveal(container, editor.getElementByKey(placed[0]));
   if (isMotionReduced()) return;
   for (const [index, key] of placed.entries()) {
     const box = from[Math.min(index, from.length - 1)];
@@ -67,6 +96,7 @@ export function useBlockDrag(
     dragged.current = false;
     const container = containerRef.current;
     if (!container || event.button !== 0 || !event.isPrimary) return;
+    const isOnHandle = !editor.getRootElement()?.contains(event.target as Node);
     let ghost: BlockGhost | null = null;
     let unfade = () => {};
     trackBlockDrag(editor, container, event, {
@@ -87,6 +117,7 @@ export function useBlockDrag(
       },
       onEnd(keys, place) {
         active.current = false;
+        if (!isOnHandle) swallowClick(container.ownerDocument);
         setLine(null);
         container.toggleAttribute('data-block-dragging', false);
         unfade();

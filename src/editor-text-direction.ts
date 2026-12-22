@@ -1,12 +1,3 @@
-import { $isCodeNode } from '@lexical/code';
-import { $isListNode, ListNode } from '@lexical/list';
-import { HeadingNode, QuoteNode } from '@lexical/rich-text';
-import {
-  $isTableCellNode,
-  $isTableNode,
-  $isTableRowNode,
-  TableNode,
-} from '@lexical/table';
 import {
   $getNodeByKey,
   $getRoot,
@@ -18,18 +9,10 @@ import {
   type LexicalNode,
   mergeRegister,
   type NodeKey,
-  ParagraphNode,
   RootNode,
   TextNode,
 } from 'lexical';
-import { CalloutNode } from './callout-node.ts';
-import { $isCodeGroupNode } from './code-group-node.ts';
-import { PullQuoteNode } from './pull-quote-node.ts';
-import {
-  $isSplitBlockNode,
-  $isSplitLaneNode,
-  SplitBlockNode,
-} from './split-block.ts';
+import type { SplitBlockNode } from './split-block.ts';
 import {
   type DirectionKind,
   type DirectionTree,
@@ -40,17 +23,39 @@ import {
 const isBlock = (node: LexicalNode): node is ElementNode =>
   $isElementNode(node) && !node.isInline();
 
+/**
+ * By type, not by class: an editor made of a few blocks would otherwise carry
+ * tables, code and columns only to ask whether it has them.
+ */
+const kinds: Record<string, DirectionKind> = {
+  code: 'none',
+  'code-group': 'none',
+  table: 'grid',
+  tablerow: 'inside',
+  tablecell: 'inside',
+  'split-lane': 'inside',
+};
+
 function kindOf(node: ElementNode): DirectionKind {
-  if ($isCodeNode(node) || $isCodeGroupNode(node)) return 'none';
-  if ($isTableNode(node)) return 'grid';
-  if ($isSplitBlockNode(node)) {
-    const layout = node.getLayout();
+  const type = node.getType();
+  if (type === 'split') {
+    const layout = (node as SplitBlockNode).getLayout();
     return layout === 'split' || layout === 'columns' ? 'grid' : 'text';
   }
-  if ($isTableRowNode(node) || $isTableCellNode(node) || $isSplitLaneNode(node))
-    return 'inside';
-  return 'text';
+  return kinds[type] ?? 'text';
 }
+
+/** Blocks whose own change can give them another direction. */
+const settled = [
+  'paragraph',
+  'heading',
+  'quote',
+  'pull-quote',
+  'list',
+  'table',
+  'callout',
+  'split',
+];
 
 function $someText(
   node: LexicalNode,
@@ -67,7 +72,7 @@ const nodes: DirectionTree<ElementNode> = {
   kind: kindOf,
   blocks: (node) =>
     // Items follow their list, so the markers stay in one line.
-    $isListNode(node) ? [] : node.getChildren().filter(isBlock),
+    node.getType() === 'list' ? [] : node.getChildren().filter(isBlock),
   someText: $someText,
   direction: (node) => node.getDirection(),
   setDirection: (node, direction) => {
@@ -113,16 +118,9 @@ export function registerTextDirection(
     for (const block of blocks)
       if (block?.isAttached()) $settleBlock(block, base);
   };
-  const blocks = [
-    ParagraphNode,
-    HeadingNode,
-    QuoteNode,
-    PullQuoteNode,
-    ListNode,
-    TableNode,
-    CalloutNode,
-    SplitBlockNode,
-  ].filter((klass) => editor.hasNodes([klass]));
+  const blocks = settled.flatMap(
+    (type) => editor._nodes.get(type)?.klass ?? []
+  );
   editor.update($settle, { tag: HISTORY_MERGE_TAG });
   return mergeRegister(
     editor.registerNodeTransform(TextNode, collect),

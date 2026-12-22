@@ -1,15 +1,15 @@
 import {
   $getSelection,
+  $isParagraphNode,
   $isRangeSelection,
-  $isRootNode,
-  $isRootOrShadowRoot,
   $isTextNode,
 } from 'lexical';
+import { $isBlockContainer } from './block-tree.ts';
 import type { MenuSessionRule } from './menu-session-rules.ts';
 import { filterSlashItems, type SlashItem } from './slash-menu-items.ts';
 import type { TriggerMenuMatch } from './trigger-menu-match.ts';
 
-/** Slash commands retain their root paragraph, length and end-of-text restrictions. */
+/** A `/` that starts a paragraph, with the caret at the end of a short text. */
 export function $readSlashMatch(
   menu: MenuSessionRule
 ): TriggerMenuMatch | null {
@@ -17,14 +17,8 @@ export function $readSlashMatch(
   if (!$isRangeSelection(selection) || !selection.isCollapsed()) return null;
   const anchor = selection.anchor.getNode();
   if (!$isTextNode(anchor)) return null;
-  const block = $isRootOrShadowRoot(anchor)
-    ? null
-    : anchor.getTopLevelElementOrThrow();
-  if (
-    !block ||
-    block.getType() !== 'paragraph' ||
-    !$isRootNode(block.getParent())
-  )
+  const block = anchor.getParent();
+  if (!$isParagraphNode(block) || !$isBlockContainer(block.getParent()))
     return null;
   const text = block.getTextContent();
   if (text.length > 24 || !text.startsWith('/')) return null;

@@ -23,7 +23,9 @@ export function frameClass(
   className: string | undefined
 ) {
   return cn(
-    'flex min-w-0 flex-col overflow-hidden border border-separator',
+    // `clip` lets the bars stick to the page. It needs the zero minimum height
+    // that `hidden` has by itself.
+    'flex min-h-0 min-w-0 flex-col overflow-clip border border-separator',
     compact ? 'rounded-lg shadow-none' : 'rounded-xl shadow-surface',
     !codeBlockWrap &&
       // A block with a wrap switch of its own is left alone.

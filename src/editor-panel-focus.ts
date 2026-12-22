@@ -1,6 +1,6 @@
 import type { LexicalEditor } from 'lexical';
 import { isComposingKey } from './ime.ts';
-import { returnToEditor } from './selection-toolbar-session.ts';
+import { returnToEditor } from './return-to-editor.ts';
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';

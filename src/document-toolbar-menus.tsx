@@ -1,4 +1,4 @@
-import { InsertMenu } from './insert-menu.tsx';
+import { InsertMenu } from './insert-button.tsx';
 import { MoreFormats } from './more-formats.tsx';
 import { OutlineMenu } from './outline-menu.tsx';
 import { TableControl } from './table-control.tsx';

@@ -6,9 +6,14 @@ import {
   $isRootNode,
   $isTextNode,
   type BaseSelection,
+  type LexicalEditor,
   type LexicalNode,
   type PointType,
 } from 'lexical';
+import {
+  type ClipboardFormats,
+  readBlockClipboard,
+} from './block-clipboard.ts';
 
 function $reaches(point: PointType, edge: 'start' | 'end'): boolean {
   const start = point.getNode();
@@ -31,9 +36,7 @@ function $reaches(point: PointType, edge: 'start' | 'end'): boolean {
  * what is inside such a block and leaves the block out, so a table would paste
  * as loose rows. Lists keep themselves, and a paragraph is just its text.
  */
-export function $wholeBlock(
-  selection: BaseSelection | null
-): LexicalNode | null {
+function $wholeBlock(selection: BaseSelection | null): LexicalNode | null {
   if (!$isRangeSelection(selection) || selection.isCollapsed()) return null;
   const root = $getRoot();
   const block = root.getFirstChild();
@@ -43,4 +46,13 @@ export function $wholeBlock(
     ? [selection.focus, selection.anchor]
     : [selection.anchor, selection.focus];
   return $reaches(start, 'start') && $reaches(end, 'end') ? block : null;
+}
+
+/** The clipboard formats of that block, itself included. */
+export function $copyWholeBlock(
+  editor: LexicalEditor,
+  selection: BaseSelection | null
+): ClipboardFormats | null {
+  const block = $wholeBlock(selection);
+  return block && readBlockClipboard(editor, [block.getKey()]);
 }

@@ -34,7 +34,7 @@ const MAC = {
 };
 
 /** "Control+Shift+End" as the keys to hold and the key to press on a Mac. */
-function macKeys(shortcut) {
+export function macKeys(shortcut) {
   const parts = shortcut.split('+');
   const shift = parts.includes('Shift');
   const plain = parts.filter((part) => part !== 'Shift').join('+');
@@ -43,9 +43,8 @@ function macKeys(shortcut) {
 }
 
 export class Mouse {
-  constructor(session, pointerType) {
+  constructor(session) {
     this.session = session;
-    this.pointerType = pointerType;
     this.at = [0, 0];
   }
 
@@ -54,8 +53,8 @@ export class Mouse {
       actions: [
         {
           type: 'pointer',
-          id: this.pointerType,
-          parameters: { pointerType: this.pointerType },
+          id: 'mouse',
+          parameters: { pointerType: 'mouse' },
           actions,
         },
       ],
@@ -81,6 +80,25 @@ export class Mouse {
   }
   up() {
     return this.perform([{ type: 'pointerUp', button: 0 }]);
+  }
+  /** Safari selects text only when one call holds the whole drag. */
+  drag(from, to) {
+    this.at = [to.x, to.y];
+    const move = ({ x, y }, duration) => ({
+      type: 'pointerMove',
+      duration,
+      origin: 'viewport',
+      x: Math.round(x),
+      y: Math.round(y),
+    });
+    const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+    return this.perform([
+      move(from, 15),
+      { type: 'pointerDown', button: 0 },
+      move(middle, 100),
+      move(to, 100),
+      { type: 'pointerUp', button: 0 },
+    ]);
   }
   click(x, y, { clickCount = 1 } = {}) {
     this.at = [x, y];

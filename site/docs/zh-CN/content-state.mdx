@@ -1,26 +1,26 @@
 ## 实时文档输出 \{#live-document-output}
 
-编辑文档，并在 JSON、Markdown 和 HTML 之间切换，查看同一份状态的不同输出。
+改几个字，再切换 JSON、Markdown 和 HTML，看同一份文档的三种输出。
 
 <DocumentExample />
 
 ## 初始内容 \{#initial-content}
 
-`Editor` 是非受控编辑器。每个挂载实例最多运行一次 `seed`，且只在根节点为空或仅包含一个空段落时、于 update 内运行。即使没有文字，图片或表格也会被视为已有内容。更改回调函数不会重置已经通过 seed 创建的文档。
+用 `seed` 写入初始内容。它只在文档还空着时运行一次，之后换一个函数也不会重置文档。文档里有图片或表格就不算空。
 
 <Preview example="seeded-editor" />
 
-`seed` 必须保持同步。远程数据请在挂载编辑器前加载，或者在数据就绪后通过编辑器实例恢复保存的状态。
+`seed` 里不能等待请求。要从服务器取内容，先取回来再渲染 `Editor`，或者用下面的方法打开保存过的文档。
 
 ## 保存 JSON \{#save-json}
 
 想存进 Postgres，照着[存进数据库](/docs/save-to-a-database)做。
 
-编辑笔记并保存快照，再做一次修改，然后恢复保存的版本。下面的 JSON 会随编辑实时更新；本示例中的快照只保存在内存中。
+先保存一次快照，改几个字，再恢复。下面的 JSON 会跟着更新，快照刷新页面后就没有了。
 
 <Preview example="content-state" />
 
-`onChange` 接收已转换为普通 JSON 的 `SerializedEditorState`，可以直接存入 JSON 列，或编码为字符串保存。
+`onChange` 给你的是普通 JSON，可以直接存进数据库的 JSON 列，也可以转成字符串保存。
 
 ```tsx
 import { Editor } from 'heroui-editor';
@@ -35,11 +35,11 @@ export function Document({
 }
 ```
 
-`Editor` 会跳过仅选区变化的更新，也会跳过应用 `initialState` 的那次更新。网络写入请在应用持久化层里做防抖，并处理失败情况。传入 `initialState` 可以打开已保存的文档；如果传入字符串，会按序列化状态解析。
+只移动光标或刚打开文档时，`onChange` 不会触发。每改一个字都会触发一次，所以写服务器时要等用户停下来再发，并处理失败。打开保存过的文档，把 JSON 或 JSON 字符串传给 `initialState`。
 
 ## 恢复已保存文档 \{#restore-a-saved-document}
 
-通过 `onEditorReady` 获取 Lexical 实例，再解析并应用保存的状态。下面的示例假设组件挂载前 JSON 已经加载完成。
+编辑器已经在页面上时，用 `onEditorReady` 拿到的实例换掉内容。下面假设 JSON 已经取回来了。
 
 ```tsx
 import { Editor } from 'heroui-editor';
@@ -61,13 +61,13 @@ export function SavedDocument({
 }
 ```
 
-初始化时请在 `seed` 和恢复已保存状态之间二选一。要打开另一份没有历史记录的文档，请用文档相关的 React `key` 重新挂载实例。
+`seed` 和保存过的内容只用一个。切换到另一份文档时，给 `Editor` 换一个 `key`，撤销记录就不会串到新文档里。
 
 只需要显示文档的页面不用加载编辑器，见[显示保存的内容](/docs/reader)。
 
 ## 导入与导出 \{#import-and-export}
 
-包内提供四个辅助函数转换整份文档。Markdown 使用与输入规则相同的 transformer；HTML 使用已注册节点及其导入导出实现。自定义节点必须自行实现转换行为。
+四个函数用来转换整份文档。自己写的节点要自己实现 Markdown 和 HTML 的转换。
 
 ```ts
 import {
@@ -86,15 +86,15 @@ importMarkdown(editor, markdown);
 importHtml(editor, html);
 ```
 
-两个导入函数都会在一次 update 中替换根内容，且不会改动历史记录，因此导入操作和其他编辑一样可以撤销。
+两个导入函数都会换掉整份内容，撤销一次就能还原。
 
-导出的 HTML 根据编辑器主题生成，因此带有与编辑器相同的一套 Tailwind 类，并用 `<span style="white-space: pre-wrap">` 包裹文本。如果输出要交给 CMS 或邮件，请在序列化层中去掉这些类名。
+导出的 HTML 带有编辑器的 Tailwind 类名，文字外面包着 `<span style="white-space: pre-wrap">`。要交给 CMS 或邮件时，把类名去掉。
 
-`importHtml` 使用 `DOMParser`，因此只能在浏览器中运行。需要支持 SSR 时，请在服务端解析并发送 Lexical JSON。
+`importHtml` 只能在浏览器里运行。服务端渲染时，请直接用 Lexical JSON。
 
 ## 打开别人写的文档 \{#documents-from-other-people}
 
-保存的文档可以在文字上带任意行内 CSS。编辑器和 `exportHtml` 只渲染其中用来排版文字的部分：
+保存的文档里，文字可能带着任意 CSS。编辑器和 `exportHtml` 只认其中排版文字的部分：
 
 - 保留颜色、渐变、字体、字重、装饰线和大小写。
 - 尺寸、间距和内边距在限度内保留：字号最大 128px，内边距最大 16px。
@@ -104,6 +104,6 @@ importHtml(editor, html);
 
 ## 文档兼容性 \{#document-compatibility}
 
-保存的 JSON 依赖已注册的 Lexical 节点。如果文档包含表格和图片，接收端编辑器应使用 `herouiEditorExtension`，或注册兼容的表格、行、单元格和 `ImageNode` 类。JSON 会保留表头标记，以及图片的宽度、对齐、链接、图注和替代文本。外部图片 URL 必须对读者保持可访问。
+打开这份 JSON 的编辑器，要认识里面用到的节点。用 `Editor` 或 `herouiEditorExtension` 都可以；自己搭的编辑器要注册表格和 `ImageNode` 等节点。图片的宽度、对齐、链接、图注和替代文本都会保存。图片本身存的是网址，网址失效，图片就看不到了。
 
-[Markdown](/docs/markdown) 适合内容交换，但无法保留 Lexical JSON 的全部细节。需要重新打开完整编辑器文档结构时，请保存 JSON。
+[Markdown](/docs/markdown) 适合和别的软件交换内容，但会丢一些格式。要原样打开，就保存 JSON。

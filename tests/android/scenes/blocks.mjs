@@ -75,13 +75,19 @@ export const blocks = {
       async run(t) {
         await t.open(doc);
         const { x, y } = await grip(t, 'Alpha');
+        await t.phone.sh(
+          `input motionevent DOWN ${x} ${y}; sleep 0.5; input motionevent MOVE ${x} ${y}`
+        );
+        // Selecting a block puts the keyboard away and the page slides back.
+        await t.still();
         const to = await t.point('Gamma', 2);
         const below = to.y + Math.round(10 * t.keyboard.unit);
-        const steps = [`DOWN ${x} ${y}`];
-        const middle = Math.round((y + below) / 2);
-        for (const place of [y, middle, below, below])
-          steps.push(`MOVE ${place === y ? x : to.x} ${place}`);
-        steps.push(`UP ${to.x} ${below}`);
+        const steps = [
+          `MOVE ${to.x} ${Math.round((y + below) / 2)}`,
+          `MOVE ${to.x} ${below}`,
+          `MOVE ${to.x} ${below}`,
+          `UP ${to.x} ${below}`,
+        ];
         await t.phone.sh(
           steps.map((step) => `input motionevent ${step}`).join('; sleep 0.4; ')
         );

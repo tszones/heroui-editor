@@ -1,10 +1,10 @@
-## 试用模拟 AI 审阅 \{#try-the-mock-ai-review}
+## 先试一遍 \{#try-the-mock-ai-review}
 
-这个示例会在本地执行确定性的“AI”改写，不调用模型，也不需要 API key。待处理的删除用带删除线的弱化样式显示，待处理的插入用低调的成功下划线标出。每条建议都有独立的**接受**和**拒绝**操作；侧边面板还提供**全部接受**、**全部拒绝**和待处理数量，而**撤销**和**重做**使用 Lexical 历史记录。
+示例里的建议是事先写好的，不调用模型，也不需要 API key。点**建议修改**后，要删的文字变淡并划掉，要加的文字带绿色下划线。每条建议都能单独**接受**或**拒绝**，面板里还能**全部接受**、**全部拒绝**，并显示还剩几条。处理错了，照常撤销。
 
 <Preview example="ai-diff" />
 
-处理完建议后，打开**导出**菜单并选择 Markdown、纯文本或 HTML，即可查看不含审阅元数据的文档。待处理文字仍可编辑：接受插入会保留在插入文本中所做的修改，拒绝删除则会恢复在旧文本中所做的修改。
+处理完以后，在**导出**里选 Markdown、纯文本或 HTML，导出的文档里没有任何建议的痕迹。还没处理的文字也能直接改：接受时，用的是你改过的新文字；拒绝时，留下的是你改过的旧文字。
 
 ## 编程 API \{#programmatic-api}
 
@@ -43,56 +43,56 @@ rejectAllSuggestions(editor);
 
 | 导出 | 行为 |
 | --- | --- |
-| `proposeDiff(editor, { oldText, newText, scope?, blockType?, id? })` | 在单个块内提出文本替换，或在设置 `scope: 'block'` 时提出整块替换 |
-| `proposeDiff(editor, { edits, idPrefix? })` | 应用结构化修改，每条修改生成一个建议 ID，并返回创建的摘要 |
-| `proposeEdits(editor, edits, idPrefix?)` | 已有数组时走同一套结构化处理 |
-| `getPendingSuggestions(editor)` | 按文档顺序返回待处理 ID、变更类型、范围、新旧文本和块类型 |
-| `acceptSuggestion` / `rejectSuggestion` | 处理一条待处理建议；返回是否找到了对应标记 |
-| `acceptAllSuggestions` / `rejectAllSuggestions` | 在一次可撤销的 update 中处理全部待处理建议，并返回数量 |
-| `SuggestionsPanel` | 显示待处理列表、预览、单条接受/拒绝以及全局操作 |
-| `$readPendingSuggestions` | 供自定义面板在编辑器读取阶段调用的读取辅助函数 |
+| `proposeDiff(editor, { oldText, newText })` | 建议把一段文字换成另一段，只在一个块里找。加上 `scope: 'block'` 就换掉整块，还可以传 `blockType` 和 `id` |
+| `proposeDiff(editor, { edits })` | 一次提多条建议，每条有自己的 ID，返回建好的建议列表。`idPrefix` 可以给 ID 加前缀 |
+| `proposeEdits` | 和上一行一样，直接传数组 |
+| `getPendingSuggestions` | 按正文顺序列出还没处理的建议：ID、改动类型、范围、新旧文字和块类型 |
+| `acceptSuggestion` / `rejectSuggestion` | 接受或拒绝一条建议，返回有没有找到它 |
+| `acceptAllSuggestions` / `rejectAllSuggestions` | 一次处理完所有建议，返回处理了几条。撤销一次就全部还原 |
+| `SuggestionsPanel` | 建议面板：列表、预览、逐条处理和全部处理 |
+| `$readPendingSuggestions` | 自己写面板时，在 `editor.read` 里读出建议 |
 
-面板也以 `DiffReviewPanel` 名称导出。`acceptAll` 和 `rejectAll` 是全局处理函数的短别名。
+`DiffReviewPanel` 是 `SuggestionsPanel` 的另一个名字，`acceptAll` 和 `rejectAll` 是全部处理那两个函数的短名。
 
-## 建议模型 \{#suggestion-model}
+## 建议怎么存 \{#suggestion-model}
 
-待处理文本使用 `SuggestionMarkNode`，带有 `suggestionId`、`change`（`insert`、`delete`、`replace`）、`scope`（`text`、`block`）和 `role`（`insert`、`delete`）。整块建议使用 `SuggestionBlockNode`，包含 `suggestionId`、`change` 和目标 `blockType`。替换操作的删除与插入标记共享同一个 ID。`SuggestionSummary.status` 在生效期间为 `pending`；处理后会移除标记并生成最终内容，因此接受或拒绝状态由文档和撤销历史体现，而不是保留休眠标记。
+一段文字的建议存成 `SuggestionMarkNode`，带 `suggestionId`、`change`（`insert`、`delete`、`replace`）、`scope`（`text`、`block`）和 `role`（`insert`、`delete`）。整块的建议存成 `SuggestionBlockNode`，带 `suggestionId`、`change` 和要换成的 `blockType`。替换会有一删一加两处标记，用同一个 ID。`SuggestionSummary.status` 只会是 `pending`：处理完，标记就去掉了，文档里不再记录当时是接受还是拒绝。
 
-### 支持矩阵 \{#support-matrix}
+### 哪些内容能提建议 \{#support-matrix}
 
 | 目标 | 插入 | 删除 | 替换 | 说明 |
 | --- | --- | --- | --- | --- |
-| 段落 / 标题文本 | 支持 | 支持 | 支持 | 单个块内的行内范围 |
-| 段落块 | 支持 | 支持 | 支持 | 可转换为标题、引用或列表 |
-| 标题 1–4 | 支持 | 支持 | 支持 | 可改变级别或转换为段落、列表 |
-| 引用 | 支持 | 支持 | 支持 | 可转换为标题、段落或列表 |
-| 无序 / 有序 / 清单项 | 支持 | 支持 | 支持 | 块插入会创建一个列表项 |
-| 表格、代码块、图片、嵌入媒体、公式、分栏/区域、注音、反馈 | 不支持 | 不支持 | 不支持 | 提议返回 `[]`，文档保持不变 |
+| 段落 / 标题文本 | 支持 | 支持 | 支持 | 只在一个块里 |
+| 整个段落 | 支持 | 支持 | 支持 | 可以改成标题、引用或列表 |
+| 标题 1–4 | 支持 | 支持 | 支持 | 可以改级别，或改成段落、列表 |
+| 引用 | 支持 | 支持 | 支持 | 可以改成标题、段落或列表 |
+| 无序 / 有序 / 清单项 | 支持 | 支持 | 支持 | 插入时新增一个列表项 |
+| 表格、代码块、图片、嵌入媒体、公式、分栏/区域、注音、反馈 | 不支持 | 不支持 | 不支持 | 返回 `[]`，文档不变 |
 
-### 冲突与编辑规则 \{#conflict-and-editing-rules}
+### 找不到、重叠和改动 \{#conflict-and-editing-rules}
 
-- 目标按第一个匹配的受支持块中的精确文本查找（整块操作则按整块文本）。找不到目标或无实际变化的修改会返回 `[]`。
-- 与任何待处理建议范围重叠的提议，或针对已有待处理标记的块的提议，会被安全忽略：返回 `[]` 并保留原文。相邻提议可以存在。
-- 标记之外的原文不会被移动。待处理标记中的内容仍可编辑；接受时使用当前插入标记的内容，拒绝时使用当前删除标记的内容。通过普通编辑删除标记只会移除该建议对应的一侧；随后的处理会基于剩余标记继续，不会留下悬空节点。
-- 从编辑器复制文本时，会复制当前显示内容（包括待处理区域）。导出始终使用下面的投影规则，而不是把两侧文本拼接在一起。
+- 要改的文字必须和正文一字不差，取第一处匹配；改整块时，比对的是整块文字。找不到，或改完和原来一样，都返回 `[]`。
+- 和还没处理的建议重叠时，新的建议不会生效，返回 `[]`，原文不变。两条建议紧挨着没有问题。
+- 建议之外的文字不受影响。如果手动删掉了建议里新加或要删的那一半，剩下的一半仍然可以照常接受或拒绝。
+- 从编辑器里复制，得到的是眼前看到的内容，新旧文字都在。导出则按下面的规则只留一份。
 
-## 持久化与导出 \{#persistence-and-export}
+## 保存与导出 \{#persistence-and-export}
 
-Lexical JSON 会保留待处理的 `SuggestionMarkNode` / `SuggestionBlockNode` 标记及其 ID、角色、变更类型和目标块类型，因此 `initialState` 可以恢复待审阅内容并在之后继续处理。已处理内容是普通文档 JSON。
+没处理的建议会一起存进 Lexical JSON。下次传给 `initialState`，可以接着处理。处理过的内容和普通正文没有区别。
 
-`exportMarkdown`、`exportHtml` 和 `exportText` 接受 `{ pending?: 'final' | 'baseline' }`，默认值为 `'final'`，避免把新旧文本混进同一份草稿：
+`exportMarkdown`、`exportHtml` 和 `exportText` 用 `pending` 决定没处理的建议怎么算，新旧文字不会同时出现：
 
-- `final` 把待处理建议视为已接受：省略被删除的旧文本和待处理删除，包含插入文本，把建议块转换为真实的段落、标题、引用或列表 Markdown/HTML。这是默认值。
-- `baseline` 把待处理建议视为已拒绝：保留旧文本并省略待处理插入，适合比较修改前后的草稿。
+- `final`（默认）：当作全部接受，导出改完的样子。
+- `baseline`：当作全部拒绝，导出改之前的样子，适合拿来对比。
 
-两种模式都会移除评论标记，并且不会输出建议或评论元数据。接受/拒绝后的结果会作为已处理文档导出，不带特殊选项。
+两种导出都不带评论和建议的标记。
 
-## 历史与处理 \{#history-and-resolution}
+## 撤销 \{#history-and-resolution}
 
-提出建议、处理单条建议或处理全部建议都是普通的 Lexical update。内置 History 扩展让它们都可以撤销；**全部接受**和**全部拒绝**各自作为一次 update 运行，因此一次撤销就能还原整批操作。重做会恢复同样的结果，不会复制标记，也不会留下空块。
+提出建议、处理一条、处理全部，都能撤销和重做。**全部接受**和**全部拒绝**各算一步，撤销一次就能整批还原。
 
-## 以后接入真实模型 \{#connecting-a-real-model-later}
+## 接入真实的模型 \{#connecting-a-real-model-later}
 
 完整的代码见[接上自己的 AI](/docs/connect-your-ai)，从请求模型到显示建议都有。
 
-把模型输出转换为结构化修改或新旧字符串，再交给 `proposeDiff`。优先使用当前文档中的精确目标文本；如果模型返回过时或不存在的文本，提议会被安全跳过。本包不会调用任何 AI 服务商、保存密钥或执行实时协作。
+把模型的输出整理成新旧两段文字，或者一组修改，交给 `proposeDiff`。让模型照抄正文里的原句；它给的句子在正文里找不到时，这条建议会跳过，不会改坏文档。`heroui-editor` 本身不调用任何 AI 服务，也不保存密钥。

@@ -1,13 +1,10 @@
-import type { Browser, Context } from './helpers.ts';
+import type { Context } from './helpers.ts';
 import {
   check,
-  css,
   expectColorToken,
   expectContains,
-  expectTokenContains,
   expectTokenLength,
   expectValue,
-  shot,
   token,
 } from './helpers.ts';
 

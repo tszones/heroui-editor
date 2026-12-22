@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import manifest from '../package.json';
 import { nameExports } from './named-exports.ts';
 import { runBun } from './run-bun.ts';
+import { splitImports } from './split-imports.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const require = createRequire(import.meta.url);
@@ -39,6 +40,10 @@ const heroUiPeers: Record<string, string> = {
   'react-aria': '^3.47.0',
   'react-aria-components': '^1.16.0',
 };
+
+// One file without imports, outside `dist`: Tailwind scans `dist` for class
+// names, and no entry of the package leads here.
+const command = 'bin/heroui-editor.js';
 
 // The oldest release that `check-frameworks.ts vite-min` builds and types in.
 const heroUi = '^3.0.0';
@@ -122,7 +127,8 @@ export function coreManifest(
       './reader.css': './dist/reader.css',
       './package.json': './package.json',
     },
-    files: ['dist', 'src', 'styles.css', 'CHANGELOG.md'],
+    bin: { [name]: './' + command },
+    files: ['dist', 'src', 'bin', 'styles.css', 'CHANGELOG.md'],
     ...(release ? { publishConfig: { access: 'public' } } : {}),
     dependencies,
     peerDependencies,
@@ -160,7 +166,16 @@ export async function stageCore(options: { publicRelease?: boolean } = {}) {
       '--outDir',
       join(dir, 'dist')
     );
+    splitImports(join(dir, 'dist'));
     copyStyles(join(root, 'src'), join(dir, 'dist'));
+    await runBun(
+      root,
+      'build',
+      'doctor/main.ts',
+      '--target=node',
+      '--minify',
+      '--outfile=' + join(dir, command)
+    );
     for (const { import: source } of Object.values(manifest.exports)) {
       const entry = join(
         dir,
@@ -180,7 +195,7 @@ export async function stageCore(options: { publicRelease?: boolean } = {}) {
     );
     copyFileSync(join(root, 'LICENSE'), join(dir, 'LICENSE'));
     copyFileSync(join(root, 'CHANGELOG.md'), join(dir, 'CHANGELOG.md'));
-    copyFileSync(join(root, 'scripts/core-readme.md'), join(dir, 'README.md'));
+    writeFileSync(join(dir, 'README.md'), coreReadme());
     cpSync(join(root, 'src'), join(dir, 'src'), { recursive: true });
     return {
       dir,
@@ -190,6 +205,12 @@ export async function stageCore(options: { publicRelease?: boolean } = {}) {
     rmSync(dir, { recursive: true, force: true });
     throw error;
   }
+}
+
+/** The page on npm. pnpm needs the version, see tests/pnpm-commands.test.ts. */
+export function coreReadme() {
+  const text = readFileSync(join(root, 'scripts/core-readme.md'), 'utf8');
+  return text.replaceAll('{version}', manifest.version);
 }
 
 export async function packCore(

@@ -40,6 +40,63 @@ export const touch = {
       },
     },
     {
+      id: 'room-for-handles',
+      title: '小屏上长按靠近键盘的词，工具条不盖住系统的选择柄',
+      only,
+      async run(t) {
+        const more = Array.from({ length: 12 }, (_, at) => `Line ${at}`);
+        await t.open({
+          markdown: ['Plan', 'Write the draft today', ...more].join('\n\n'),
+          props: { className: '' },
+        });
+        await t.tap('draft', 2);
+        await selectNatively(t, 'draft');
+        await t.toolbar.waitFor();
+        // The keyboard comes up: the word is on the last line above it.
+        const word = await t.selectionBox();
+        const { width } = t.page.viewportSize();
+        await t.page.setViewportSize({
+          width,
+          height: Math.ceil(word.bottom) + 64,
+        });
+        await t.page.waitForTimeout(900);
+        const [bar, words] = [
+          await t.toolbar.boundingBox(),
+          await t.selectionBox(),
+        ];
+        ok(
+          bar.y > words.bottom + 24,
+          `the toolbar starts ${bar.y - words.bottom} px below the word`
+        );
+        same((await t.selectedText()).trim(), 'draft', 'selection');
+      },
+    },
+    {
+      id: 'phone-on-its-side',
+      title: '手机横过来，键盘上方只剩两三行，正在写的那行看得见',
+      only,
+      async run(t) {
+        const lines = Array.from({ length: 24 }, (_, at) => `Line ${at}`);
+        await t.open({
+          markdown: lines.join('\n\n'),
+          props: { className: '' },
+        });
+        await t.page.setViewportSize({ width: 640, height: 300 });
+        await t.tap('Line 5', 4);
+        await t.page.setViewportSize({ width: 640, height: 46 });
+        await t.type(' now');
+        await t.page.waitForTimeout(500);
+        const [caret, bar] = [
+          await t.selectionBox(),
+          await t.page.locator('[data-editor-head]').boundingBox(),
+        ];
+        ok(
+          caret.top >= Math.max(0, bar.y + bar.height) && caret.bottom <= 46,
+          `the caret is at ${caret.top}-${caret.bottom}, the toolbar ends at ${bar.y + bar.height}`
+        );
+      },
+    },
+    {
       id: 'select-word',
       title: '用系统的选词手柄选中一个词，工具条出现且不超出屏幕',
       only,

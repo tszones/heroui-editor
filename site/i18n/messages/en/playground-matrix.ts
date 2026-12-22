@@ -26,7 +26,7 @@ export const playgroundMatrix = [
     capability: 'Editing controls',
     status: 'configurable',
     detail:
-      'toolbar (full, compact or hidden), toolbarPosition (top or bottom), slashMenu, floatingToolbar, blockHandle, tableHoverActions, contextMenu and statusBar. variants changes the table, heading, floating toolbar and slash menu appearance. Find and replace stays available.',
+      'toolbar (full, compact or hidden), toolbarPosition (top or bottom), slashMenu, floatingToolbar, blockHandle, tableHoverActions, contextMenu and statusBar. variants changes the table, heading, selection toolbar and slash menu appearance. Find and replace stays available.',
   },
   {
     key: 'writing',
@@ -58,10 +58,10 @@ export const playgroundMatrix = [
   },
   {
     key: 'tables',
-    capability: 'Table hover actions',
+    capability: 'Table handles',
     status: 'configurable',
     detail:
-      'tableHoverActions adds compact insert row below, delete row, insert column right and delete column controls on editable tables. Deleting a column opens an AlertDialog for confirmation, and the delete-column button is disabled when only one column remains. Table actions in the toolbar stay available, and the hover controls hide in read-only views.',
+      'tableHoverActions shows the row and column handles, the insert dots and the column edges you can drag, on editable tables. The table menus stay available without it.',
   },
   {
     key: 'toolbarSource',

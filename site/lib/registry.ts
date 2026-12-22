@@ -5,12 +5,14 @@ import { freeBlocks } from './block-catalog.ts';
 import { styleIds } from './component-styles.ts';
 import { requiredVersion } from './panel-styles.ts';
 import { publicExamplePath } from './public-examples.ts';
+import { readyBlocks } from './ready-blocks.ts';
 import {
   editorFiles,
   ownExtensions,
   registryItems,
   registryPath,
 } from './registry-catalog.ts';
+import { isTemplateId } from './template-groups.ts';
 
 const site = fileURLToPath(new URL('../', import.meta.url));
 const license = join(site, '../LICENSE');
@@ -33,8 +35,32 @@ function usesIcons(id: string) {
   return readFileSync(file, 'utf8').includes("from 'lucide-react'");
 }
 
+/**
+ * A style belongs to an editor that is there already. A template can be the
+ * first thing in a project, so it brings the packages and their styles. With
+ * `extends: none`, `shadcn init` leaves out its own theme, whose variables have
+ * the names of HeroUI's and other meanings.
+ */
+const templateHost = {
+  extends: 'none',
+  css: {
+    '@import "@heroui/styles"': {},
+    '@import "heroui-editor/styles.css"': {},
+  },
+};
+/** These files are written for the newest editor, which is on npm before them. */
+export const templatePackages = [
+  '@heroui/react@^3.2.9',
+  '@heroui/styles@^3.2.9',
+  'heroui-editor',
+];
+
 /** The first release with the parts a style is built from. */
 function requirement(id: string) {
+  if (isTemplateId(id))
+    return 'In a new app, keep only the imports in your stylesheet: its starter colors would replace those of HeroUI. Every template: ';
+  if (readyBlocks.some((block) => block.id === id))
+    return 'Requires heroui-editor 0.8.0 or later. See ';
   if (ownExtensions.some((block) => block.id === id))
     return 'Requires heroui-editor 0.7.0 or later. See ';
   return styleIds.some((style) => style === id)
@@ -71,12 +97,19 @@ function registryJson(data: object) {
 export function registryFiles(origin: string) {
   const resources = new Map<string, string>();
   const items = registryItems.map(({ files, ...entry }) => {
-    // The host installs HeroUI and the heroui-editor package itself. Never ask
-    // a package manager to resolve the registry files' imports as dependencies.
+    // Next to an editor, the host has chosen the versions of HeroUI and
+    // heroui-editor. Only a template names them.
     const item = {
       ...entry,
-      dependencies: files.some(usesIcons) ? ['lucide-react'] : [],
-      docs: requirement(entry.name) + origin + '/docs/installation',
+      ...(isTemplateId(entry.name) ? templateHost : {}),
+      dependencies: [
+        ...(isTemplateId(entry.name) ? templatePackages : []),
+        ...(files.some(usesIcons) ? ['lucide-react'] : []),
+      ],
+      docs:
+        requirement(entry.name) +
+        origin +
+        (isTemplateId(entry.name) ? '/templates' : '/docs/installation'),
       files: files.map(registryFile),
     };
     resources.set(

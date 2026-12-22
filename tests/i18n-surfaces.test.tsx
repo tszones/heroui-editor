@@ -41,7 +41,7 @@ describe('slash menu localization', () => {
     expect(items.find((item) => item.id === 'collapsible')?.label).toBe(
       '折叠区'
     );
-    expect(items.find((item) => item.id === 'split')?.hint).toBe('前 / 后');
+    expect(items.find((item) => item.id === 'split')?.hint).toBe('并排');
     expect(items.find((item) => item.id === 'card')?.hint).toBe('标题 / 正文');
     expect(items.find((item) => item.id === 'collapsible')?.hint).toBe('折叠');
     expect(idsFor('表格')).toEqual(['table']);
@@ -49,7 +49,7 @@ describe('slash menu localization', () => {
     expect(idsFor('table')).toContain('table');
     expect(idsFor('image')).toContain('image');
     expect(idsFor('three columns')).toContain('columns');
-    expect(idsFor('front / back')).toContain('split');
+    expect(idsFor('side by side')).toContain('split');
     expect(idsFor('title / body')).toContain('card');
     expect(idsFor('toggle')).toContain('collapsible');
   });
@@ -62,7 +62,7 @@ describe('slash menu localization', () => {
       'Three columns'
     );
     expect(items.find((item) => item.id === 'split')?.hint).toBe(
-      'front / back'
+      'side by side'
     );
     expect(idsFor('table', resolveEditorMessages())).toContain('table');
     expect(idsFor('表格', resolveEditorMessages())).not.toContain('table');

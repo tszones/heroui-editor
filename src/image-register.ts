@@ -9,6 +9,7 @@ import { registerImageFiles } from './image-files.ts';
 import { registerImageKeys } from './image-keys.ts';
 import { $liftImage } from './image-lift.ts';
 import { ImageNode } from './image-node.tsx';
+import { registerImageRows } from './image-row-view.ts';
 import {
   registerHiddenCaret,
   registerImageSelection,
@@ -28,6 +29,7 @@ export function registerImages(editor: LexicalEditor): () => void {
     registerEmptyCaptions(editor),
     registerImageFiles(editor),
     imageUploads(editor).register(),
+    registerImageRows(editor),
     editor.registerRootListener((root) => (root ? watchBleed(root) : undefined))
   );
 }

@@ -1,19 +1,30 @@
 import {
   $createNodeSelection,
   $getNearestNodeFromDOMNode,
+  $getSelection,
   $isParagraphNode,
+  $isRangeSelection,
   $setSelection,
   CLICK_COMMAND,
+  COMMAND_PRIORITY_HIGH,
   COMMAND_PRIORITY_LOW,
   defineExtension,
+  KEY_DOWN_COMMAND,
   type LexicalEditor,
   type LexicalNode,
   mergeRegister,
 } from 'lexical';
 import { registerEnterWatch } from './block-enter.ts';
-import { registerFrameKeys } from './block-frame-keys.ts';
-import { definedBlocks, definitionOf } from './block-node.ts';
+import { $normalizeFrame, registerFrameKeys } from './block-frame-keys.ts';
+import { registerItemKeys } from './block-item-keys.ts';
+import { registerItems } from './block-items.ts';
+import {
+  $isDefinedContainer,
+  definedBlocks,
+  definitionOf,
+} from './block-node.ts';
 import { nodeClassOf } from './block-node-class.tsx';
+import { ownerOf, withItems } from './block-owner.ts';
 import { nodesOf, unique } from './built-in/index.ts';
 import type { BlockDefinition } from './define-block.ts';
 import type { NodeBlockDefinition } from './define-node-block.ts';
@@ -38,6 +49,23 @@ function $selectOnClick({ target }: MouseEvent): boolean {
   return true;
 }
 
+/** Alt+F10 goes to the toolbar of the block, or of the item with the caret. */
+function $enterToolbar(editor: LexicalEditor, event: KeyboardEvent): boolean {
+  if (event.key !== 'F10' || !event.altKey) return false;
+  const selection = $getSelection();
+  if ($isRangeSelection(selection) && !selection.isCollapsed()) return false;
+  const shown = editor
+    .getRootElement()
+    ?.querySelectorAll('[data-block-toolbar][data-shown]');
+  const target = Array.from(shown ?? [])
+    .at(-1)
+    ?.querySelector<HTMLElement>('input, button:not([disabled])');
+  if (!target) return false;
+  event.preventDefault();
+  target.focus();
+  return true;
+}
+
 /** Lexical's HTML import puts a block without text into a paragraph. */
 function $liftOut(node: LexicalNode): void {
   const parent = node.getParent();
@@ -47,14 +75,29 @@ function $liftOut(node: LexicalNode): void {
 }
 
 function register(editor: LexicalEditor): () => void {
-  const classes = (kind: BlockDefinition['content']) =>
+  const classes = (kind: BlockDefinition['content'] | 'item') =>
     definedBlocks(editor)
-      .filter(({ content = 'none' }) => content === kind)
+      .filter(
+        (block) =>
+          (ownerOf(block) ? 'item' : (block.content ?? 'none')) === kind
+      )
       .map(nodeClassOf);
   return mergeRegister(
     registerEnterWatch(editor),
     editor.registerCommand(CLICK_COMMAND, $selectOnClick, COMMAND_PRIORITY_LOW),
+    editor.registerCommand(
+      KEY_DOWN_COMMAND,
+      (event) => $enterToolbar(editor, event),
+      COMMAND_PRIORITY_HIGH
+    ),
+    registerItemKeys(editor),
     ...classes('blocks').map((klass) => registerFrameKeys(editor, klass)),
+    ...classes('item').map((klass) =>
+      editor.registerNodeTransform(klass, (node) => {
+        if ($isDefinedContainer(node)) $normalizeFrame(node);
+      })
+    ),
+    registerItems(editor),
     ...classes('none').map((klass) =>
       editor.registerNodeTransform(klass, $liftOut)
     ),
@@ -85,10 +128,11 @@ function checkNames(
 
 /** The Lexical side of `extensions`: nodes, keys and selection. */
 export function definedExtension(
-  definitions: readonly BlockDefinition[],
+  passed: readonly BlockDefinition[],
   taken: ReadonlySet<string>,
   own: readonly NodeBlockDefinition[] = []
 ) {
+  const definitions = withItems(passed);
   checkNames([...definitions, ...own], taken);
   return defineExtension({
     name: '@heroui-editor/extensions',

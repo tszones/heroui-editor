@@ -5,9 +5,6 @@ import * as playwright from 'playwright';
 
 const base = process.env.BASE_URL ?? 'http://127.0.0.1:5273';
 export const engine = process.env.BROWSER ?? 'chromium';
-const fixture = fileURLToPath(
-  new URL('./defined-block-fixture.html', import.meta.url)
-);
 export const browser = await playwright[engine].launch();
 const context = await browser.newContext({
   viewport: { width: 1000, height: 1100 },
@@ -16,7 +13,7 @@ const context = await browser.newContext({
   }),
 });
 export const page = await context.newPage();
-page.setDefaultTimeout(15_000);
+page.setDefaultTimeout(Number(process.env.WAIT ?? 15_000));
 export const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
 page.on('console', (entry) => {
@@ -39,7 +36,10 @@ export const until = async (check, message) => {
 };
 export const has = async (type) => (await types()).includes(type);
 
-export async function open(query = '') {
+export async function open(query = '', name = 'defined-block') {
+  const fixture = fileURLToPath(
+    new URL(`./${name}-fixture.html`, import.meta.url)
+  );
   await page.goto(`${base}/@fs${fixture}${query}`);
   await editor.waitFor({ timeout: 40_000 });
   await editor.click();
@@ -56,7 +56,9 @@ export async function insert(name, type) {
 export async function run(checks) {
   let failed = 0;
   try {
+    const only = process.env.ONLY && process.env.ONLY.split(',');
     for (const [name, check] of Object.entries(checks)) {
+      if (only && !only.includes(name)) continue;
       errors.length = 0;
       try {
         await check();

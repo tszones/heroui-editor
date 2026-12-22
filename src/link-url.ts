@@ -7,11 +7,16 @@ import {
   $setSelection,
   type BaseSelection,
   type LexicalEditor,
+  type LexicalNode,
 } from 'lexical';
 import { $walkNodes } from './selection-text.ts';
 import { normalizeUrl } from './url-policy.ts';
 
 export { isWebUrl, normalizeUrl } from './url-policy.ts';
+
+/** True for a code block, without loading what draws one. */
+export const $isCodeBlock = (node: LexicalNode | null) =>
+  node?.getType() === 'code';
 
 /** URL of the link the caret sits in, if any. Must run inside a read/update. */
 export function $readLinkUrl(): string | null {

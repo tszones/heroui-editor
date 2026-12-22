@@ -8,6 +8,17 @@ const cells = (t) =>
     )
   );
 
+/** Resolves once `target` has stayed in one place for a moment. */
+async function scrollEnd(target) {
+  let last;
+  for (let still = 0; still < 3; ) {
+    const { y } = await target.boundingBox();
+    still = y === last ? still + 1 : 0;
+    last = y;
+    await target.page().waitForTimeout(50);
+  }
+}
+
 export const table = {
   id: 'table',
   title: '表格',
@@ -139,7 +150,10 @@ export const table = {
         );
         same(marked, 0, 'selected cells');
         same(await handles.count(), 0, 'handles after a swipe');
+        // The page keeps gliding, and a tap then only stops it.
+        await scrollEnd(cell);
         await cell.scrollIntoViewIfNeeded();
+        await scrollEnd(cell);
         await t.tap('c', 1);
         await handles.waitFor();
       },

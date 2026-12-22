@@ -14,6 +14,7 @@ export const zh: Record<string, string> = {
   'SaveState.status': '现在是哪一步。',
   'SaveState.savedAt': '上次存好的时间（毫秒）。还没存过时没有。',
   'SaveState.save': '马上保存，失败后也用它重试。',
+  'SaveState.touch': '正文旁边的东西改了，比如标题：停一会儿后一起保存。',
   SaveStateOptions: '什么时候保存。',
   'SaveStateOptions.delay': '停下多少毫秒后保存。',
   SaveDocument: '把文档存起来。抛出错误就算失败，可以重试。',

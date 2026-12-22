@@ -228,7 +228,9 @@ function details(name: string, symbol: ts.Symbol, reader: Context) {
 export function readApi(root: string, entries: Record<string, string>) {
   const { program, checker, names } = publicSymbols(root, entries);
   const exported = new Set([...names.values()].map(({ symbol }) => symbol));
-  const code = { checker, source: join(root, 'src/'), exported };
+  // TypeScript names files with forward slashes on Windows too.
+  const source = join(root, 'src/').replaceAll('\\', '/');
+  const code = { checker, source, exported };
   const reader = { ...code, defaults: readDefaults(program, code) };
   return [...names]
     .map(([name, { symbol, from }]): ApiEntry => {

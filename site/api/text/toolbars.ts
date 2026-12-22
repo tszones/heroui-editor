@@ -52,18 +52,18 @@ export const en: Record<string, string> = {
 export const zh: Record<string, string> = {
   'SelectionTools.cells': '选中了表格里的几个单元格。',
   EditorToolbar:
-    '自带的工具条。按钮的状态跟着选区走，用键盘操作时也对。`variant` 和 `position` 可以盖过 `Editor` 的设置。',
+    '自带的工具栏。按钮的状态跟着选区走，用键盘操作时也对。`variant` 和 `position` 可以盖过 `Editor` 的设置。',
   'EditorToolbar.variant': '完整版还是精简版。',
   'EditorToolbar.position': '在正文的哪一边。',
   DocumentToolbar:
-    '不带样子的固定工具条：方向键移动、左右滚动、链接输入框和图片对话框都有。里面放什么、长什么样由你决定。不用 `Editor` 时，还要自己放 `FindReplace`。',
-  'DocumentToolbar.frameClassName': '包住工具条和旁边输入框的那层的样式类。',
+    '不带样子的固定工具栏：方向键移动、左右滚动、链接输入框和图片对话框都有。里面放什么、长什么样由你决定。不用 `Editor` 时，还要自己放 `FindReplace`。',
+  'DocumentToolbar.frameClassName': '包住工具栏和旁边输入框的那层的样式类。',
   'DocumentToolbar.children': '你的按钮和分组。',
   useDocumentToolbar:
     '需要输入框或对话框的操作，给 `DocumentToolbar` 里的按钮用。',
   DocumentToolbarState: '会打开输入框或对话框的操作。',
   'DocumentToolbarState.isLinkOpen': '链接输入框正开着。',
-  'DocumentToolbarState.toggleLink': '打开或收起工具条旁边的链接输入框。',
+  'DocumentToolbarState.toggleLink': '打开或收起工具栏旁边的链接输入框。',
   'DocumentToolbarState.openImage':
     '打开图片对话框。你的程序自己插入图片时没有这一项。',
   'DocumentToolbarState.openFind': '打开查找和替换。',
@@ -89,7 +89,7 @@ export const zh: Record<string, string> = {
     '显示为按下。一个值，或者按编辑器状态算出来的函数。',
   'EditorCommandButton.isDisabled': '一个值，或者按编辑器状态算出来的函数。',
   'EditorCommandButton.tooltip': '提示里的文字。',
-  EditorBlockTypeMenu: '切换选中块的类型，两种工具条都用它。',
+  EditorBlockTypeMenu: '切换选中块的类型，两种工具栏都用它。',
   EditorFontMenu: '字体或字号菜单，按钮上显示现在的值。',
   'EditorFontMenu.property': '改字体还是字号。',
   EditorColorMenu: '文字颜色和底色，在同一个面板里。',
@@ -99,26 +99,26 @@ export const zh: Record<string, string> = {
   EditorTableMenu: '插入表格；光标在表格里时，用来增删行列。',
   EditorOutlineMenu: '跳到某个标题。',
   SelectionToolbar:
-    '不带样子的选中文字工具条：选中文字时出现，自动选位置，跟着页面滚动，处理键盘，需要时换成链接或评论输入框。用 `className` 定样子，里面放什么由你决定。',
-  'SelectionToolbar.children': '里面的按钮，也可以是函数，参数是工具条的状态。',
+    '不带样子的选区工具栏：选中文字时出现，自动选位置，跟着页面滚动，处理键盘，需要时换成链接或评论输入框。用 `className` 定样子，里面放什么由你决定。',
+  'SelectionToolbar.children': '里面的按钮，也可以是函数，参数是工具栏的状态。',
   'SelectionToolbar.placement': '放在哪里。',
   'SelectionToolbar.align': '和什么对齐。',
   SelectionToolbarAlign: '`auto` 和 `below` 时，水平方向和什么对齐。',
   SelectionToolbarPlacement:
     '`auto` 在选区上面，放不下就在下面，触屏时在屏幕底部；`side` 在正文旁边；`dock` 占满编辑器看得见的底边。',
   useSelectionToolbar: '外层 `SelectionToolbar` 的状态和操作。',
-  SelectionToolbarState: '工具条的状态，以及从它能做什么。',
-  'SelectionToolbarState.isOpen': '工具条正显示着。',
+  SelectionToolbarState: '工具栏的状态，以及从它能做什么。',
+  'SelectionToolbarState.isOpen': '工具栏正显示着。',
   'SelectionToolbarState.side': '最后放在了哪里。',
   'SelectionToolbarState.availableWidth':
-    '工具条能用的宽度（像素），不够时少放几个按钮。',
+    '工具栏能用的宽度（像素），不够时少放几个按钮。',
   'SelectionToolbarState.can': '对现在的选区能做哪些事。',
   'SelectionToolbarState.commentAuthor': '新评论署的名字。',
   'SelectionToolbarState.openLink': '按钮换成链接输入框。',
   'SelectionToolbarState.openComment': '按钮换成评论输入框。',
   'SelectionToolbarState.openSuggestion': '按钮换成输入框，用来建议新的写法。',
   'SelectionToolbarState.returnToEditor': '焦点回到正文，选区不变。',
-  SelectionToolbarSide: '工具条最后放在了哪里。',
+  SelectionToolbarSide: '工具栏最后放在了哪里。',
   SelectionTools:
     '对选区能做哪些事。代码块不能加文字格式，选中几个单元格时不能加链接。',
   'SelectionTools.block': '换块类型。',
@@ -132,7 +132,7 @@ export const zh: Record<string, string> = {
   SelectionCommentButton: '打开评论输入框。没开评论时不显示。',
   SelectionMoreMenu: '没有单独按钮的格式，加上清除格式。',
   'SelectionMoreMenu.formats': '菜单里有哪些格式。',
-  FloatingToolbar: '自带的选中文字工具条。',
+  FloatingToolbar: '自带的选区工具栏。',
   'FloatingToolbar.comments': '加上评论按钮。',
   'FloatingToolbar.commentAuthor':
     '新评论署的名字。不写就是「你」，跟随编辑器的语言。',

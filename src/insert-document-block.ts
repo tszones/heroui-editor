@@ -4,12 +4,24 @@ import {
   $getSelection,
   $isParagraphNode,
   $isRangeSelection,
+  $isTextNode,
   $setSelection,
   type BaseSelection,
   type LexicalNode,
+  type PointType,
 } from 'lexical';
 import { $insertBlock } from './block-split.ts';
 import { $selectedCaption } from './image-query.ts';
+import { $rowOf } from './image-row.ts';
+
+/** The text can get shorter while a dialog is open, for example by an undo. */
+function $keepInText(point: PointType): void {
+  const node = point.getNode();
+  const size = $isTextNode(node)
+    ? node.getTextContentSize()
+    : node.getChildrenSize();
+  if (point.offset > size) point.set(point.key, size, point.type);
+}
 
 /** Resolve the saved caret before testing which blocks can be inserted here. */
 export function $restoreBlockSelection(saved?: BaseSelection | null) {
@@ -19,7 +31,10 @@ export function $restoreBlockSelection(saved?: BaseSelection | null) {
     $getNodeByKey(saved.anchor.key)?.isAttached() &&
     $getNodeByKey(saved.focus.key)?.isAttached()
   ) {
-    $setSelection(saved.clone());
+    const selection = saved.clone();
+    $keepInText(selection.anchor);
+    $keepInText(selection.focus);
+    $setSelection(selection);
   }
   if (!$getSelection()) {
     // A document ending in a table must not default to its last cell.
@@ -36,7 +51,7 @@ export function $insertDocumentBlock(node: LexicalNode) {
   // A caption holds one line of text, so the block goes below its image.
   const inCaption = $selectedCaption(selection);
   if (inCaption) {
-    inCaption.image.insertAfter(node);
+    $rowOf(inCaption.image).at(-1)?.insertAfter(node);
     return;
   }
   if ($isRangeSelection(selection) && selection.isCollapsed()) {

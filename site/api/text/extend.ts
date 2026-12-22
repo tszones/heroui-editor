@@ -30,7 +30,7 @@ export const en: Record<string, string> = {
 
 export const zh: Record<string, string> = {
   defineBlock:
-    '在一个地方写好一种块。结果放进 `extensions`，斜杠菜单、工具条、块手柄、复制粘贴、HTML、Markdown 和 `DocumentReader` 里就都有它。',
+    '在一个地方写好一种块。结果放进 `extensions`，斜杠菜单、工具栏、块手柄、复制粘贴、HTML、Markdown 和 `DocumentReader` 里就都有它。',
   BlockOptions: '交给 `defineBlock` 的内容。',
   BlockDefinition:
     '一种块，放进 `Editor` 和 `DocumentReader` 的 `extensions`。',
@@ -58,7 +58,7 @@ export const zh: Record<string, string> = {
     '写成一行 `fromText` 读得懂的 Markdown。不写就存成 `::type{"field":"value"}`，读回来一模一样。带 `content` 的块会拿到 Markdown 格式的正文，可以返回好几行。',
   'BlockBase.upgrade': '把旧版本存下的字段换成现在的字段。',
   'ContentBlock.content':
-    '作者能在块里写什么：`text` 是一段文字，`blocks` 可以有段落、列表等等。不写就没有可以打字的地方。',
+    '作者能在块里写什么：`text` 是一段文字，`blocks` 可以有段落、列表等等，`items` 是同一种条目排在一起。不写就没有可以打字的地方。',
   'ContentBlock.placeholder': '还没写字时显示的提示。',
   'ContentBlock.toText':
     '块的纯文本，导出文字、搜索和数字数时用。没有 `content` 的块必须写；有的话只写正文以外的文字，比如 `data` 里的标题。',
@@ -70,17 +70,16 @@ export const zh: Record<string, string> = {
   'BlockViewProps.isEditable':
     '能不能编辑。只读的编辑器和 `DocumentReader` 里是 false。',
   'BlockViewProps.isSelected': '选中的是不是这个块本身，而不是周围的文字。',
-  'BlockViewProps.children':
-    '写字的地方。`content` 是 `text` 或 `blocks` 时才有。',
+  'BlockViewProps.children': '写字的地方。写了 `content` 才有。',
   BlockSettingsProps: '块的 `Settings` 拿到的内容。',
   'BlockSettingsProps.data': '这个块的字段。',
   'BlockSettingsProps.update': '改几个字段。',
 
-  defineCommand: '菜单项、工具条按钮和快捷键，点哪个都运行同一段代码。',
+  defineCommand: '菜单项、工具栏按钮和快捷键，点哪个都运行同一段代码。',
   CommandOptions: '交给 `defineCommand` 的内容。',
   CommandDefinition: '一个命令，放进 `Editor` 的 `extensions`。',
   CommandPlace:
-    '命令出现在哪里。`menu` 是斜杠菜单和「插入」菜单，`toolbar` 是工具条，`selection` 是选中文字时的工具条。',
+    '命令出现在哪里。`menu` 是斜杠菜单和「插入」菜单，`toolbar` 是工具栏，`selection` 是选区工具栏。',
   'CommandOptions.id': '用小写字母、数字和短横线，例如 `insert-date`。',
   'CommandOptions.label':
     "一段文字，或者每种语言各写一个：`{ en: 'Date', 'zh-CN': '日期' }`。",
@@ -139,8 +138,8 @@ export const zh: Record<string, string> = {
   'NodeBlockOptions.register': '登记按键和命令，返回清理用的函数。',
 
   CommandButtons:
-    '`extensions` 里那些命令的按钮。自带的工具条已经有了，自己搭工具条时把它放进去。',
-  'CommandButtons.place': '显示哪一处的命令：工具条的，还是选中文字时的。',
+    '`extensions` 里那些命令的按钮。自带的工具栏已经有了，自己搭工具栏时把它放进去。',
+  'CommandButtons.place': '显示哪一处的命令：工具栏的，还是选中文字时的。',
   EmbedRemoveButton: '删掉一个链接预览。只读的文档里不显示。',
   'EmbedRemoveButton.blockKey': '要删掉的链接预览。',
   'EmbedRemoveButton.provider': '读屏软件会念的服务名，例如 YouTube。',

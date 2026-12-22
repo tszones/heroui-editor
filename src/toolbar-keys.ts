@@ -10,7 +10,7 @@ import {
   useCallback,
 } from 'react';
 import { isTabbing, stepPast } from './focus-step.ts';
-import { returnToEditor } from './selection-toolbar-session.ts';
+import { returnToEditor } from './return-to-editor.ts';
 import { revealToolbarControl } from './toolbar-scroll.tsx';
 
 /** Fields need these keys themselves. */

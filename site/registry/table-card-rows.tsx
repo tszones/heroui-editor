@@ -25,7 +25,7 @@ export const cardRowsTable: BlockStyleOf<'table'> = {
     '[&_[data-table-total]]:border-t-0',
     '@max-xl:[&_table]:flex @max-xl:[&_table]:flex-col',
     '@max-xl:[&_:is(tr,td,[data-table-totals],[data-table-totals]>div,[data-table-total])]:block',
-    '@max-xl:[&_colgroup]:hidden',
+    '@max-xl:[&_colgroup]:hidden @max-xl:[&_table]:[--table-fill:transparent]',
     '@max-xl:[&_tr:first-of-type]:mb-2 @max-xl:[&_tr:first-of-type]:flex @max-xl:[&_tr:first-of-type]:gap-3 @max-xl:[&_tr:first-of-type]:overflow-x-auto',
     '@max-xl:[&_tr:first-of-type>th]:min-w-0 @max-xl:[&_tr:first-of-type>th]:text-start!',
     '@max-xl:[&_:is(tr:not(:first-of-type),[data-table-totals])]:mb-2 @max-xl:[&_:is(tr:not(:first-of-type),[data-table-totals])]:rounded-xl @max-xl:[&_:is(tr:not(:first-of-type),[data-table-totals])]:border @max-xl:[&_:is(tr:not(:first-of-type),[data-table-totals])]:border-separator @max-xl:[&_:is(tr:not(:first-of-type),[data-table-totals])]:bg-surface @max-xl:[&_:is(tr:not(:first-of-type),[data-table-totals])]:py-1.5',

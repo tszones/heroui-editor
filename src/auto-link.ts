@@ -1,4 +1,3 @@
-import { $isCodeNode } from '@lexical/code';
 import { $createLinkNode, $isLinkNode, LinkNode } from '@lexical/link';
 import { mergeRegister } from '@lexical/utils';
 import {
@@ -9,7 +8,7 @@ import {
   TextNode,
 } from 'lexical';
 
-import { isWebUrl } from './link-url.ts';
+import { $isCodeBlock, isWebUrl } from './link-url.ts';
 
 /**
  * A web address the writer just closed with a space. Matching the space keeps
@@ -35,7 +34,7 @@ function $autoLinkTypedUrl(node: TextNode): void {
   if (!isWebUrl(url)) return;
 
   const parent = node.getParent();
-  if ($isLinkNode(parent) || $isCodeNode(parent)) return;
+  if ($isLinkNode(parent) || $isCodeBlock(parent)) return;
 
   const urlEnd = text.length - 1;
   const urlStart = urlEnd - url.length;

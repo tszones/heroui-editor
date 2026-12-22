@@ -27,10 +27,10 @@ export const pages = {
     },
   },
   templates: {
-    title: '模板',
-    metaTitle: 'React 编辑器模板 | HeroUI Editor',
-    metaDescription: '附带 React 源码的免费编辑器模板。',
-    pageTitle: '{title}：React 模板 | HeroUI Editor',
+    title: '布局',
+    metaTitle: 'React 编辑器布局 | HeroUI Editor',
+    metaDescription: '编辑器放进页面的两种方式，附 React 源码。',
+    pageTitle: '{title}：React 布局 | HeroUI Editor',
     withCorePackage:
       '安装[核心包](/docs/installation)后，从[组件源码](/docs/source-registry)添加这个文件。',
     retired:

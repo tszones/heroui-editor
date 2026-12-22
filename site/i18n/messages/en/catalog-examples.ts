@@ -97,16 +97,16 @@ export const exampleMeta = {
       'Start at any number, use letters, and continue the previous list.',
   },
   'plain-editor': {
-    title: 'Plain editor',
+    title: 'No toolbar',
     description:
-      'No toolbar, slash menu, or floating toolbar. Markdown shortcuts still work.',
+      'No toolbar, slash menu, or selection toolbar. Markdown shortcuts still work.',
   },
   'compact-editor': {
-    title: 'Compact editor',
+    title: 'Short note field',
     description: 'A short note field. Select text to format it, or type /.',
   },
   'simple-editor': {
-    title: 'Simple editor',
+    title: 'Short toolbar',
     description: 'A short formatting toolbar above the note.',
   },
   'toolbar-top': {
@@ -177,7 +177,7 @@ export const exampleMeta = {
     description: 'Convert, color, copy, move or drag a block by its handle.',
   },
   'floating-toolbar': {
-    title: 'Floating toolbar',
+    title: 'Selection toolbar',
     description:
       'Select text and format it in place, without the fixed toolbar.',
   },
@@ -187,8 +187,13 @@ export const exampleMeta = {
       'Import a Markdown string and export the live document back out.',
   },
   'content-state': {
-    title: 'Content state',
+    title: 'Save and restore',
     description: 'Save a JSON snapshot, keep editing, then restore it.',
+  },
+  'block-editor': {
+    title: 'Only the blocks you need',
+    description:
+      'Headings, lists and links in an editor a third smaller. Import another block to add it.',
   },
   'document-reader': {
     title: 'Show a saved document',
@@ -210,8 +215,8 @@ export const exampleMeta = {
     description: 'Drive block type and inline format from your own buttons.',
   },
   'custom-composition': {
-    title: 'Custom composition',
+    title: 'Build your own',
     description:
-      'Assemble the toolbar, slash menu, and floating toolbar yourself.',
+      'Assemble the toolbar, slash menu, and selection toolbar yourself.',
   },
 };

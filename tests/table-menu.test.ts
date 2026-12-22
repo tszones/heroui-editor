@@ -43,6 +43,8 @@ function open(
 const ids = (menu: ReturnType<typeof open>['menu']) =>
   menu.map((group) => group.map(({ id }) => id));
 
+const options = { locale: 'en', resizeWithKeys: () => {} };
+
 test('the menu of a row and of a column', () => {
   expect(ids(open('row', 4).menu)).toEqual([
     ['above', 'below'],
@@ -53,8 +55,9 @@ test('the menu of a row and of a column', () => {
   expect(ids(open('column', 0).menu)).toEqual([
     ['left', 'right'],
     ['duplicateColumn', 'moveColumnRight'],
+    ['sortAscending', 'sortDescending'],
     ['width', 'align', 'fill', 'clear'],
-    ['headerColumn'],
+    ['headerColumn', 'freezeColumn'],
     ['deleteColumn'],
   ]);
 });
@@ -106,7 +109,7 @@ test('alignment, background and width run on all selected cells', () => {
   const { editor } = open('cells', 4);
   const keys = cellKeys(editor);
   selectCells(editor, keys[3], keys[7]);
-  const run = (id: string) => runTableAction(editor, keys[3], id, () => {});
+  const run = (id: string) => runTableAction(editor, keys[3], id, options);
   run('align:center');
   run('valign:middle');
   run('fill:warning');
@@ -130,13 +133,13 @@ test('alignment, background and width run on all selected cells', () => {
 
 test('full width is a switch that is saved with the table', () => {
   const { editor, key } = open('cells', 4);
-  const options = () =>
+  const saved = () =>
     (savedTable(editor) as { $?: { blockOptions?: unknown } } | null)?.$
       ?.blockOptions;
-  runTableAction(editor, key, 'table:full', () => {});
-  expect(options()).toEqual({ fitContent: true });
-  runTableAction(editor, key, 'table:full', () => {});
-  expect(options()).toEqual({ fitContent: false });
+  runTableAction(editor, key, 'table:full', options);
+  expect(saved()).toEqual({ fitContent: true });
+  runTableAction(editor, key, 'table:full', options);
+  expect(saved()).toEqual({ fitContent: false });
 });
 
 test('names follow the screen where the first column is on the right', () => {

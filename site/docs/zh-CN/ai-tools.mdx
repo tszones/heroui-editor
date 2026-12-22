@@ -1,6 +1,6 @@
 ## MCP 接入 \{#mcp}
 
-`https://heroui-editor.tszones.com/mcp` · Streamable HTTP · 免登录、无需 API key
+`https://heroui-editor.tszones.com/mcp` · Streamable HTTP · 不用登录，也不用 API key
 
 ```json
 {
@@ -20,9 +20,92 @@
 | `get_guide` | `id`，可选 `locale` |
 | `list_examples` | 可选 `locale` |
 | `get_example` | `id`，可选 `locale` |
-| `get_registry` | 可选 `id`；省略时返回索引 |
+| `get_registry` | 可选 `id`，不填就返回索引 |
 
-[服务卡片](/.well-known/mcp/server-card.json) · [文档索引](/llms.txt) · [全文文档](/llms-full.txt) · [源码索引](/r/registry.json) · [免费示例](/examples.md)
+[服务卡片](/.well-known/mcp/server-card.json) · [文档索引](/llms.txt) · [全部文档](/llms-full.txt) · [源码索引](/r/registry.json) · [免费示例](/examples.md)
+
+## 检查项目 \{#check-a-project}
+
+```bash
+npx heroui-editor@latest doctor --json
+```
+
+它读取项目，说明编辑器为什么装不上、不显示或样子不对。不会改动文件，也不会发送任何内容。加上 `--fix` 会改好有把握的问题，`--undo` 可以撤回。
+
+```json
+{
+  "schemaVersion": 1,
+  "version": "0.7.0",
+  "ok": false,
+  "projects": [
+    {
+      "path": ".",
+      "framework": "next",
+      "packageManager": "npm",
+      "versions": {
+        "heroui-editor": "0.7.0",
+        "react": "19.2.0",
+        "@heroui/react": "3.2.9",
+        "@heroui/styles": null,
+        "tailwindcss": "4.3.5"
+      },
+      "problems": [
+        {
+          "id": "heroui-missing",
+          "severity": "error",
+          "title": "@heroui/styles is not installed",
+          "message": "The editor uses the HeroUI of your app and does not bring its own.",
+          "fix": "Run: npm install @heroui/styles@latest",
+          "file": "package.json",
+          "line": 11,
+          "fixable": false
+        }
+      ]
+    }
+  ],
+  "changed": [],
+  "docs": "https://heroui-editor.tszones.com/docs/installation#fix-setup"
+}
+```
+
+- 有 `error` 时 `ok` 是 `false`；只有 `warning` 时仍是 `true`。
+- `file` 相对于运行命令的文件夹。`line` 可能是 `null`。
+- `fixable` 表示 `--fix` 能不能改好。用了 `--fix` 之后，`changed` 列出每个文件删掉（`-`）和加上（`+`）的行，`problems` 是剩下的问题。
+- `framework` 是 `next`、`vite`、`react-router`、`tanstack-start`、`astro` 或 `unknown`。
+- 无法检查时，输出里 `ok` 是 `false`，并用 `error` 说明原因，没有 `projects`。`--undo` 用 `restored` 列出恢复的文件。
+- 退出码：没有错误是 0，有错误是 1，无法检查是 2。
+
+以后可能增加字段和 `id`。改名或删除时 `schemaVersion` 会变大。
+
+| `id` | 意思 |
+| --- | --- |
+| `not-installed` | 应用的 package.json 里没有 heroui-editor |
+| `wrong-place` | 它写在仓库最上层的 package.json 里，用它的却是下面的应用 |
+| `not-downloaded` | package.json 里写了，但依赖还没有安装 |
+| `empty-package` | pnpm 装到了没有代码的占位包 `0.0.0-stage` |
+| `editor-version` | 这个版本的编辑器在这个框架里启动不了 |
+| `react-version` | React 低于 19 |
+| `react-dom-version` | react 和 react-dom 的版本不一样 |
+| `heroui-missing` | 没有安装 @heroui/react 或 @heroui/styles |
+| `heroui-version` | HeroUI 不是 3 |
+| `tailwind-missing` | 没有安装 Tailwind CSS |
+| `tailwind-version` | Tailwind CSS 低于 4 |
+| `tailwind-not-running` | 构建时没有用上 Tailwind CSS |
+| `duplicate-react` | 应用和编辑器各用了一份 React |
+| `duplicate-lexical` | Lexical 也有两份；只有同一个文件里都用到时才算错误，另一个编辑器需要自己那份时不提示 |
+| `styles-missing` | 少了一个样式导入 |
+| `styles-order` | 样式导入的顺序不对 |
+| `styles-not-loaded` | 没有页面加载带有这些导入的样式文件 |
+| `styles-in-script` | 编辑器的样式是在脚本里导入的，不在样式文件里 |
+| `styles-prefix` | Tailwind CSS 开了类名前缀 |
+| `colors-overridden` | 一部分 HeroUI 颜色跟着电脑变，其余的不变 |
+| `colors-shared-names` | shadcn/ui 的颜色变量和 HeroUI 重名，意思不同 |
+| `page-rules` | 写给所有按钮、标题或元素的样式也改到了编辑器 |
+| `starter-styles` | 还留着模板自带的演示样式 |
+| `component-too-new` | 复制来的组件需要更新的编辑器 |
+| `astro-direct-import` | `.astro` 页面直接导入了编辑器 |
+| `astro-client` | Astro 页面上的组件没有写 `client:` 指令 |
+| `astro-head` | Astro 页面没有 `<head>` |
 
 ## 安装技能 \{#install-the-skill}
 
@@ -38,36 +121,20 @@ curl -fsSL https://heroui-editor.tszones.com/install | sh
 .cursor/skills/heroui-editor/SKILL.md
 ```
 
-## 已检出仓库 \{#with-a-checkout}
-
-在编辑器目录运行：
+## 在仓库里运行 \{#run-it-from-the-repository}
 
 ```bash
+git clone https://github.com/tszones/heroui-editor
+cd heroui-editor
+bun install
 bun scripts/agent.ts search "sheet editor"
-bun scripts/agent.ts list --json
 bun scripts/agent.ts docs editor
 bun scripts/agent.ts example sheet-editor
 bun scripts/agent.ts registry basic-editor
 bun scripts/agent.ts prompt persist
-bun scripts/agent.ts skill
-bun scripts/mcp.ts
 ```
 
-在 monorepo 根目录运行：
-
-```bash
-bun packages/heroui-editor/scripts/mcp.ts
-```
-
-将 stdio 命令交给 MCP 客户端启动；直接在终端运行时，它会等待客户端请求。
-
-## 未检出仓库 \{#without-a-checkout}
-
-[MCP](https://heroui-editor.tszones.com/mcp) · [llms.txt](/llms.txt)
-
-`get_example` 返回完整公开 TSX。
-
-`heroui-editor` 已发布到 npm：`bun add heroui-editor @heroui/react @heroui/styles`。
+`bun scripts/agent.ts list --json` 列出它能输出的全部内容。`bun scripts/mcp.ts` 是同一个 MCP 服务的 stdio 版本，由你的 MCP 客户端启动。
 
 ## 复制提示词 \{#copy-a-prompt}
 

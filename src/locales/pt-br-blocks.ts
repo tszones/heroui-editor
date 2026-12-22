@@ -49,7 +49,7 @@ export const ptBRBlocks = {
     file: 'Arquivo',
   },
   slashHints: {
-    split: 'frente / verso',
+    split: 'lado a lado',
     card: 'título / texto',
     collapsible: 'recolher',
   },
@@ -134,7 +134,8 @@ export const ptBRBlocks = {
   },
   diff: {
     panelTitle: 'Alterações sugeridas',
-    pending: '{count, plural, one {# pendente} other {# pendentes}}',
+    pending:
+      '{count, plural, =0 {# pendentes} one {# pendente} other {# pendentes}}',
     accept: 'Aceitar',
     reject: 'Rejeitar',
     acceptAll: 'Aceitar tudo',

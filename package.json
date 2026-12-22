@@ -1,6 +1,6 @@
 {
   "name": "heroui-editor",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -28,6 +28,10 @@
     "./table": {
       "types": "./src/table.ts",
       "import": "./src/table.ts"
+    },
+    "./blocks": {
+      "types": "./src/block-editor-entry.ts",
+      "import": "./src/block-editor-entry.ts"
     },
     "./locales/zh-CN": {
       "types": "./src/locales/zh-cn.ts",
@@ -84,6 +88,10 @@
     "./reader/mermaid": {
       "types": "./src/reader-mermaid.tsx",
       "import": "./src/reader-mermaid.tsx"
+    },
+    "./reader/lightbox": {
+      "types": "./src/reader-lightbox.tsx",
+      "import": "./src/reader-lightbox.tsx"
     }
   },
   "files": [
@@ -91,19 +99,21 @@
   ],
   "scripts": {
     "dev": "vite --config vite.config.ts --port 5273 --strictPort",
-    "build": "vite build --config vite.config.ts --manifest && bun scripts/prerender.ts",
+    "build": "NODE_OPTIONS=--max-old-space-size=6144 vite build --config vite.config.ts --manifest && bun scripts/prerender.ts",
     "preview": "vite preview --config vite.config.ts --port 5273 --strictPort",
     "api": "bun scripts/generate-api.ts",
-    "typecheck": "bun scripts/check-types.ts tsc --noEmit && tsc -p tsconfig.test.json",
+    "typecheck": "bun scripts/check-types.ts tsc --noEmit && tsc -p tsconfig.test.json && tsc -p scripts/tsconfig.core.json --noEmit",
     "pack:core": "bun scripts/pack-core.ts",
     "publish:core": "bun scripts/publish-core.ts",
     "test": "bun test --parallel=6 --timeout 60000 ./tests ./site",
+    "size": "NODE_ENV=production bun scripts/measure-size.ts",
     "test:e2e": "node tests/e2e/verify-comments-diff.mjs",
     "test:frameworks": "bun scripts/check-frameworks.ts",
     "patrol": "bun tests/e2e/site-patrol.mjs",
     "test:android": "bun tests/android/run.mjs",
     "test:browsers": "node tests/browsers/run.mjs",
     "check:locales": "bun scripts/check-locales.ts",
+    "check:changelog": "bun scripts/check-changelog.ts",
     "test:install": "bun scripts/check-install.ts",
     "test:recipes": "bun scripts/check-recipes.ts",
     "verify:design-system": "bun scripts/verify-design-system.ts",

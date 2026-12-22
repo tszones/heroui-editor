@@ -32,7 +32,7 @@ test('the loaded path still renders an image with its source and alt text', () =
     <ImagePicture
       image={broken}
       src={broken.src}
-      linked={false}
+      readOnly={false}
       onFailed={() => {}}
     />
   );
@@ -50,10 +50,25 @@ test('a linked image opens the link safely in a new tab', () => {
     <ImagePicture
       image={{ ...broken, link: 'https://example.com/a' }}
       src={broken.src}
-      linked
+      readOnly
       onFailed={() => {}}
     />
   );
   expect(html).toContain('href="https://example.com/a"');
   expect(html).toContain('rel="noopener noreferrer"');
+  expect(html).not.toContain('<button');
+});
+
+test('a picture that is only read opens large', () => {
+  const picture = (readOnly: boolean) =>
+    renderToStaticMarkup(
+      <ImagePicture
+        image={broken}
+        src={broken.src}
+        readOnly={readOnly}
+        onFailed={() => {}}
+      />
+    );
+  expect(picture(true)).toContain('aria-label="Enlarge image: Guest demo"');
+  expect(picture(false)).not.toContain('<button');
 });

@@ -9,11 +9,24 @@ import {
 } from '../i18n/localized-catalog.ts';
 import { messages } from '../i18n/messages/index.ts';
 import { apiPageIn, apiReference } from './api-reference.ts';
+import { changelogText } from './changelog-page.ts';
 import { isStyleId } from './component-styles.ts';
+import { isOwnPackage, pnpmAdd } from './pnpm-command.ts';
 import { publicExampleIds } from './public-examples.ts';
 import { recipeFence, recipePath } from './recipe-files.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
+
+/** An assistant runs what it reads here, so pnpm gets its own command. */
+export function installCommands(
+  packages: string,
+  copy: { installPnpm: string }
+) {
+  const shell = (command: string) => '```bash\n' + command + '\n```';
+  const usual = shell('bun add ' + packages);
+  if (!isOwnPackage(packages)) return usual;
+  return [usual, copy.installPnpm, shell(pnpmAdd(packages))].join('\n\n');
+}
 
 export function formatAgent(
   template: string,
@@ -82,6 +95,7 @@ export function markdownLine(line: string, origin: string, locale: Locale) {
       .map(({ title, text }) => `### ${title}\n\n${text}`)
       .join('\n\n');
   }
+  if (line === '<Changelog />') return changelogText(locale);
   const api = apiPageIn(line);
   if (api) return apiReference(api, locale);
   const recipe = recipePath(line);
@@ -105,7 +119,7 @@ export function markdownLine(line: string, origin: string, locale: Locale) {
     return `[${copy.blockGalleryLink}](${origin}${path})`;
   }
   const install = line.match(/^<PmTabs packageName="([\w.:/@ -]+)" \/>$/)?.[1];
-  if (install) return ['```bash', 'bun add ' + install, '```'].join('\n');
+  if (install) return installCommands(install, copy);
   const framework = line.match(/^<Framework id="[\w-]+" label="([^"]+)">$/);
   if (framework) return '### ' + framework[1];
   // Wrappers that only lay out the page.

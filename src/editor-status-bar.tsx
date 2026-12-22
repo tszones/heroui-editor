@@ -18,14 +18,19 @@ export function EditorStatusBar({ maxLength }: { maxLength?: number } = {}) {
         <span>{formatCount(words, writing.word, writing.words, locale)}</span>
         <span className={over ? 'font-medium text-danger' : undefined}>
           {over && <output>{writing.overLimit} </output>}
-          {limit === undefined
-            ? formatCount(
-                characters,
-                writing.character,
-                writing.characters,
-                locale
-              )
-            : `${number.format(characters)} / ${number.format(limit)}`}
+          {limit === undefined ? (
+            formatCount(
+              characters,
+              writing.character,
+              writing.characters,
+              locale
+            )
+          ) : (
+            // Right to left, "13 / 5" would turn into "5 / 13".
+            <bdi dir="ltr">
+              {`${number.format(characters)} / ${number.format(limit)}`}
+            </bdi>
+          )}
         </span>
       </span>
     </div>

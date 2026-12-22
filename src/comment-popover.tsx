@@ -8,7 +8,7 @@ import { type ReactNode, useCallback, useState } from 'react';
 import { AnchoredPanel, type AnchoredPanelProps } from './anchored-panel.tsx';
 import type { CommentItem } from './comment-threads.ts';
 import { useEditorMessages } from './editor-messages.tsx';
-import { returnToEditor } from './selection-toolbar-session.ts';
+import { returnToEditor } from './return-to-editor.ts';
 import { type CommentsState, useComments } from './use-comments.ts';
 
 function markRect(editor: LexicalEditor, id: string): DOMRect | null {

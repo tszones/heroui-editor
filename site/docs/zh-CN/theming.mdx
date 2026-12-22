@@ -72,7 +72,7 @@ HeroUI Pro 主题需要 `@heroui-pro/react` 和相应许可，编辑器本身不
 | `--background` / `--foreground` | 默认文档画布 |
 | `--muted` | 引用、占位符和次要文字 |
 | `--surface` / `--surface-secondary` | 可选卡片画布、工具栏底、代码块、表头 |
-| `--overlay` | 菜单、斜杠菜单、浮动工具栏、对话框 |
+| `--overlay` | 菜单、斜杠菜单、选区工具栏、对话框 |
 | `--default` / `--separator` / `--border` | 行内代码、分隔线、输入框与控件轮廓 |
 | `--radius` / `--field-radius` | 框架、控件、行内代码和块 |
 | `--spacing` | 控件尺寸、间距与文档节奏 |
@@ -138,7 +138,7 @@ export const editorTheme: EditorThemeClasses = {
 };
 ```
 
-自定义组合器可以定义依赖 `herouiEditorExtension` 的扩展，并提供修改后的主题映射。现成的 `Editor` 不接受 theme 或 extension 属性；请通过 HeroUI 变量和类名属性调整样式：
+`Editor` 没有 theme 或 extension 属性，用 HeroUI 变量和类名调整样式。自己搭编辑器时，可以写一个依赖 `herouiEditorExtension` 的扩展，换掉主题里的类名：
 
 ```ts
 import { editorTheme, herouiEditorExtension } from 'heroui-editor';
@@ -154,4 +154,4 @@ export const brandEditor = defineExtension({
 });
 ```
 
-把 `brandEditor` 传给自己的 `LexicalExtensionComposer`。组合边界见[扩展](/docs/extensions)。
+把 `brandEditor` 传给自己的 `LexicalExtensionComposer`。怎么自己搭编辑器，见[扩展](/docs/extensions#compose-your-own-editor)。

@@ -26,6 +26,26 @@ const textsOf = (value: unknown): string[] => {
   return [text, content, rows, cells, children].flatMap(textsOf);
 };
 
+test('formulas, diagrams and highlight blocks that an app added itself', () => {
+  const formula = 'E = mc^2';
+  const inline = { type: 'inlineMath', props: { expression: formula } };
+  const chart = 'flowchart TD\nA --> B';
+  const { state, notes } = fromBlockNote([
+    block('math', undefined, { expression: formula, autoEdit: false }),
+    block('paragraph', [inline]),
+    block('mermaid', chart),
+    block('highlightBlock', 'Careful', { icon: '💡' }),
+    block('math', undefined, { source: formula }),
+    block('math', undefined, { expression: '', textAlignment: 'left' }),
+  ]);
+  const saved = JSON.stringify(state);
+  expect(saved.split(`"latex":"${formula}"`)).toHaveLength(3);
+  expect(saved).toContain('"language":"mermaid"');
+  expect(words(state)).toContain('Careful');
+  expect(saved).toContain('"type":"callout"');
+  expect(notes.flatMap((note) => note.at)).toEqual(['[4]']);
+});
+
 describe('published BlockNote documents', () => {
   for (const [name, { doc }] of Object.entries({ happy, noat, standard })) {
     test(name + ' loads as it was converted, with all its text', () => {

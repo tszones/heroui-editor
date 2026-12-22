@@ -9,10 +9,10 @@ import {
   localizedTemplates,
 } from '../i18n/localized-catalog.ts';
 import { messages } from '../i18n/messages/index.ts';
-import { componentsMarkdown } from './agent-components.ts';
+import { componentsMarkdown, templatesMarkdown } from './agent-components.ts';
 import { setLlmsFull } from './agent-full-text.ts';
 import { addLocalizedResources } from './agent-localized.ts';
-import { formatAgent, guide } from './agent-markdown.ts';
+import { formatAgent, guide, installCommands } from './agent-markdown.ts';
 import { mcpServerCard } from './agent-mcp.ts';
 import { playgroundMarkdown } from './agent-playground.ts';
 import { mcpResourcesPath, publicAgentResources } from './agent-tools.ts';
@@ -112,6 +112,10 @@ function addIndex(files: Map<string, string>, origin: string) {
     '',
     `> ${copy.indexIntro}`,
     '',
+    `## ${copy.installHeading}`,
+    '',
+    installCommands('heroui-editor @heroui/react @heroui/styles', copy),
+    '',
     `## ${copy.resourcesHeading}`,
     '',
     `- [${copy.resourceHome}](${origin}/)`,
@@ -122,6 +126,7 @@ function addIndex(files: Map<string, string>, origin: string) {
     `- [${copy.resourcePlayground}](${origin}/playground.md)`,
     `- [${copy.resourceThemes}](${origin}/themes)`,
     `- [${messages.en.header.nav.components}](${origin}/components.md)`,
+    `- [${messages.en.header.nav.templates}](${origin}/templates.md)`,
     `- [${copy.resourcePricing}](${origin}/pricing.md)`,
     '',
     `## ${copy.guidesHeading}`,
@@ -158,6 +163,7 @@ export function agentFiles(origin: string) {
     files.set(`/docs/${page.slug}.md`, guide(page, origin, 'en'));
   files.set('/playground.md', playgroundMarkdown('en', origin));
   files.set('/components.md', componentsMarkdown('en', origin));
+  files.set('/templates.md', templatesMarkdown('en', origin));
   addLocalizedResources(files, origin, 'zh-CN');
   files.set(
     '/pricing.md',

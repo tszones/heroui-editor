@@ -34,10 +34,16 @@ export function runTableAction(
   editor: LexicalEditor,
   cellKey: NodeKey,
   id: string,
-  resizeWithKeys: (table: NodeKey, column: number) => void
+  {
+    locale,
+    resizeWithKeys,
+  }: {
+    locale: string;
+    resizeWithKeys: (table: NodeKey, column: number) => void;
+  }
 ): void {
   if (isAction(id)) {
-    editTable(editor, cellKey, id);
+    editTable(editor, cellKey, id, { locale });
     return;
   }
   const facts = readTableFacts(editor, cellKey);

@@ -219,3 +219,16 @@ export async function runScenarios(launch, scenarios) {
   }
   if (failures.length) process.exitCode = 1;
 }
+
+export const editors = (...blocks) => ({
+  editors: [{ state: documentOf(...blocks) }],
+});
+export const equal = (actual, expected, message) => {
+  const [a, b] = [actual, expected].map((value) => JSON.stringify(value));
+  assert(a === b, `${message}: ${a} instead of ${b}`);
+};
+export const io = (page, name, ...args) =>
+  page.evaluate(
+    ([method, rest]) => window.documentIo[method](window.editors[0], ...rest),
+    [name, args]
+  );

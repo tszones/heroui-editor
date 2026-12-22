@@ -4,7 +4,7 @@
 
 | | `heroui-editor/reader` | `<Editor readOnly>` |
 | --- | --- | --- |
-| JavaScript（gzip） | 17 KB | 414 KB |
+| JavaScript（gzip） | 20 KB | 309 KB |
 | 服务器返回的页面里有正文 | 有 | 没有 |
 | Lexical | 不加载 | 加载 |
 
@@ -58,6 +58,19 @@ export default async function ArticlePage() {
 | `diagram={MermaidDiagram}` | `heroui-editor/reader/mermaid` | 4 KB，画图时再加载 Mermaid | 浏览器 |
 
 `math` 和 `highlight` 在服务器上运行时，不会给读者增加 JavaScript。`highlight` 用于从别处导入、没有颜色信息的代码。
+
+## 看大图 \{#enlarge-images}
+
+传入 `ImageLightbox` 后，点图片就能看大图。用方向键或左右滑动看文档里的下一张，按 Escape 返回。带链接的图片仍然打开链接。
+
+```tsx
+import { DocumentReader } from 'heroui-editor/reader';
+import { ImageLightbox } from 'heroui-editor/reader/lightbox';
+
+<DocumentReader document={content} lightbox={ImageLightbox} />
+```
+
+它增加 2 KB。看图的窗口有 51 KB，等有人指向或点开图片时才加载。窗口是 HeroUI 的弹窗，跟随你的主题。
 
 ## 目录 \{#table-of-contents}
 
@@ -116,7 +129,7 @@ const { words, characters, minutes } = documentStats(content);
 | `document` | 对象、字符串或 `null` | | 编辑器保存的 JSON |
 | `extensions` | 数组 | | [自己的块](/docs/your-own-block#show-it-to-readers) |
 | `components` | 对象 | | 各节点类型使用的组件 |
-| `variants` | 对象 | | 编辑器里使用的 `table` 和 `heading` 样式 |
+| `variants` | 对象 | | 编辑器里使用的 `table` 和 `heading` 款式 |
 | `messages` | 对象 | 英文 | 复制按钮、语言名称等文案 |
 | `pending` | `'final' \| 'baseline'` | `'final'` | 修改建议按接受还是按拒绝显示 |
 | `embeds` | `boolean` | `false` | 加载媒体预览。Figma 和 X 需要点一下才加载 |
@@ -124,6 +137,7 @@ const { words, characters, minutes } = documentStats(content);
 | `idPrefix` | `string` | | 加在每个标题 `id` 前面 |
 | `lang`、`dir`、`className` | `string` | | 设置在最外层元素上 |
 | `math`、`highlight`、`diagram` | | | 见[上文](#equations-diagrams-and-code) |
+| `lightbox` | | | 见[看大图](#enlarge-images) |
 
 评论不会出现在结果里。
 

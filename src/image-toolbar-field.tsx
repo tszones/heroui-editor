@@ -13,6 +13,8 @@ interface FieldProps {
   initial: string;
   submit: string;
   type?: 'text' | 'url';
+  /** The prompt is an address too, so it also reads left to right. */
+  dir?: 'ltr';
   /** An empty value can be submitted. */
   allowEmpty?: boolean;
   /** Returns a message when the value cannot be used. */
@@ -39,7 +41,7 @@ function InlineField(props: FieldProps) {
   };
   return (
     <div className="flex w-full flex-col gap-1">
-      <div className="flex w-full items-center gap-1.5">
+      <div className="flex w-full flex-wrap items-center justify-end gap-1.5">
         <TextField
           value={value}
           onChange={(next) => {
@@ -47,11 +49,13 @@ function InlineField(props: FieldProps) {
             setError('');
           }}
           isInvalid={error !== ''}
-          className="min-w-0 flex-1"
+          className="min-w-44 flex-1"
         >
           <Input
             autoFocus
             type={props.type ?? 'text'}
+            // Addresses read left to right, also while they are typed.
+            dir={props.type === 'url' && value ? 'ltr' : props.dir}
             aria-label={props.label}
             placeholder={props.placeholder}
             className="w-full pointer-coarse:h-11"
@@ -143,6 +147,7 @@ function ReplaceField() {
   return (
     <InlineField
       type="url"
+      dir="ltr"
       label={labels.urlLabel}
       placeholder={labels.urlPlaceholder}
       initial=""

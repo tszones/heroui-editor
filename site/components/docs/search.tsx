@@ -5,6 +5,7 @@ import { Button, Modal } from '@heroui/react';
 import { Search } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 import { useI18n } from '../../i18n/provider.tsx';
+import { onSearchShortcut } from '../../lib/search-shortcut.ts';
 import { loadPart } from '../../lib/stale-build.ts';
 import { LoadingIcon } from '../loading-icon.tsx';
 import { DocsBodyBoundary } from './loading.tsx';
@@ -33,9 +34,11 @@ export function DocsSearch() {
     if (open) setActivated(true);
     else setQuery('');
   };
+  const [shortcut] = useState(() => onSearchShortcut(() => changeOpen(true)));
   return (
     <Modal isOpen={isOpen} onOpenChange={changeOpen}>
       <Button
+        ref={shortcut}
         isIconOnly
         size="sm"
         variant="ghost"

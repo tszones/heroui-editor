@@ -1,14 +1,5 @@
-/** Everything in the package's public API that reads or changes a document as a whole. */
-export {
-  type ExportOptions,
-  exportHtml,
-  exportMarkdown,
-  exportText,
-  importHtml,
-  importMarkdown,
-  type MarkdownExportOptions,
-} from './document-io.ts';
-export { exportHtmlSource } from './html-source.ts';
+/** The rest of the public API for whole documents; `document-exports.ts` has the functions that load on demand. */
+export type { ExportOptions, MarkdownExportOptions } from './document-io.ts';
 export {
   $getListNumbering,
   $setListNumbering,

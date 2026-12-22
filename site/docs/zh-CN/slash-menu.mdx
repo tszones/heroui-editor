@@ -2,7 +2,7 @@
 
 试着输入 `/heading` 或 `/list` 筛选可用块。
 
-`Editor` 默认启用该菜单，在只读模式下会隐藏。`variants.slashMenu` 可以是 `compact` 或 `spacious`。`default` 保持当前菜单。键盘、ARIA 和滚动行为不变。
+它默认开启，只读时不出现。`variants.slashMenu` 设为 `compact` 或 `spacious` 可以换行距。
 
 <Preview example="slash-menu" />
 
@@ -34,7 +34,7 @@
 
 想少给几种块，把 ID 传给 [`blocks`](/docs/editor#allowed-blocks)。
 
-选择某项后会删除 `/query` 文本。筛选会匹配名称、提示和 ID，例如可以输入 `/date`、`/columns` 或 `/ruby`。要在表格外使用 `/table` 或 `/image`，请先新建段落。行列与图片操作见[块指南](/docs/blocks#tables)。
+选好以后，输入的 `/` 和文字会自动去掉。按名称、提示或 ID 都能找到，比如 `/date`、`/columns`、`/ruby`。行列与图片操作见[块指南](/docs/blocks#tables)。
 
 ## 键盘交互 \{#keyboard-interaction}
 
@@ -45,13 +45,10 @@
 | Enter | 插入高亮的结果 |
 | Escape | 关闭菜单 |
 
-点击结果也可以插入。在已有段落中间输入 `/` 不会打开菜单。斜杠菜单只匹配根节点下
-不超过 24 个字符、光标位于末尾的段落。Tab 关闭菜单并保留正常焦点或缩进行为。
+也可以直接点。菜单只在 `/` 是一段的开头时出现，在一句话中间输入 `/` 就只是一个斜杠。
 
-斜杠菜单、内置建议和自定义触发符共用一个活动菜单会话。开始 IME 输入、失焦、外部点击
-和外部滚动会关闭菜单，列表内部滚动保持打开。Escape 保留原文字，同一匹配在查询或光标
-变化前保持关闭。IME 输入期间菜单快捷键不吞键。内置提及、表情和单词补全保留方向键
-循环切换和 Tab 接受行为；Shift+Enter 换行。
+用拼音也能搜：打 `/标题` 时，选好字菜单就出现。点别处或滚动页面会关掉菜单；按 Escape 关掉后，
+输入的文字会留下，继续打字菜单会再出现。提及、表情和常用语的列表还可以按 Tab 接受。
 
 ## 自己做一个菜单 \{#build-your-own-menu}
 
@@ -113,24 +110,24 @@ export default function Example() {
 | `active` | 高亮项，可以用来做预览 |
 | `select(id)`、`close()` | 插入某一项；关闭菜单并保留文字 |
 
-`--slash-menu-height` 和 `--slash-menu-width` 是可用空间。在自定义组合器里，把元素放进 `<SlashMenu>`。
+`--slash-menu-height` 和 `--slash-menu-width` 是可用空间。自己用 Lexical 搭编辑器时，把元素放进 `<SlashMenu>`。
 
 ## 关闭菜单 \{#disable-the-menu}
 
 <Preview example="slash-menu-disabled" />
 
-关闭后，默认工具栏、浮动工具栏和 Markdown 快捷输入仍然可用。
+关闭后，默认工具栏、选区工具栏和 Markdown 快捷输入仍然可用。
 
 ## 自定义触发符 \{#custom-triggers}
 
-向 `Editor` 传入稳定的 `suggestionMenus` 数组。示例中可输入 `#` 或 `$`；
-`/`、`@M` 和 `rel` 仍使用内置行为。
+用 `suggestionMenus` 加自己的触发符，数组要定义在组件外面。示例里试试输入 `#` 或 `$`，
+原有的 `/`、`@M` 和 `rel` 照常能用。
 
 <Preview example="suggestion-menus" />
 
 ```tsx
 import { Editor, type SuggestionMenuDefinition } from 'heroui-editor';
-import { $getSelection, $isRangeSelection } from 'lexical';
+import { $getSelection, $isRangeSelection } from 'heroui-editor/runtime';
 
 const menus: readonly SuggestionMenuDefinition[] = [{
   trigger: '#',
@@ -149,30 +146,26 @@ const menus: readonly SuggestionMenuDefinition[] = [{
 <Editor suggestionMenus={menus} />
 ```
 
-`items({ query, editor, signal })` 返回数组或 Promise，由宿主负责筛选和排序。
+`items({ query, editor, signal })` 返回数组或 Promise，筛选和排序由你来做。
 每项包含 `title`、`command(editor)`，以及可选的 `id`、`description`、`icon`（React 内容）。
-查询变化、关闭或卸载时会中止 `signal`；即使数据源忽略中止，旧结果也不会覆盖新查询。
-同步异常和 Promise 拒绝会显示空状态。
+继续输入或关掉菜单时，`signal` 会中止；慢到的旧结果不会盖掉新的。出错时显示「没有结果」。
 
 | 选项 | 行为 |
 | --- | --- |
-| `trigger` | 不含空白的非空字面量，支持单字符或 `::` 等字符串 |
-| `startOfLine` | 只在块首或换行符后匹配，默认 `false` |
-| `allowedPrefixes` | 触发符前允许的字符，默认空白或 `(`；`null` 允许任意字符，`[]` 只允许块首 |
-| `allowSpaces` | 允许查询含空格，不允许换行，默认 `false` |
-| `maxHeight` | 菜单最大像素高度，同时受视口可用空间限制 |
-| `ariaLabel`、`emptyContent` | 默认使用 `messages.writing.suggestions` 和 `messages.writing.noResults` |
-| `disabled` | 单独禁用此菜单定义 |
-| `onSelect({ item, query, editor })` | 覆盖 `item.command`；在同一次 Lexical 更新中，先移除触发符到光标的文字，再调用 |
-| `renderItem({ item, query, active, editor })` | 自定义选项内容，保留 ListBox、键盘和 ARIA；请勿嵌套交互控件 |
+| `trigger` | 触发的字符，一个或几个都可以，比如 `#`、`::`，不能有空格 |
+| `startOfLine` | 只在一行开头触发，默认 `false` |
+| `allowedPrefixes` | 触发符前面可以是什么字符，默认空格或 `(`；`null` 不限制，`[]` 表示只能在开头 |
+| `allowSpaces` | 搜索的文字里可以有空格，默认 `false` |
+| `maxHeight` | 菜单最高多少像素，屏幕放不下时会更矮 |
+| `ariaLabel`、`emptyContent` | 菜单的无障碍名称，和没有结果时显示的内容 |
+| `disabled` | 只关掉这一个菜单 |
+| `onSelect({ item, query, editor })` | 代替 `item.command`。调用前，触发符和搜索的文字已经去掉 |
+| `renderItem({ item, query, active, editor })` | 自己画每一项，键盘照常能用。里面不要再放按钮 |
 
-匹配限制在同一块内，可跨相邻行内格式；链接、代码、token 节点、非折叠选区、只读状态和
-IME 输入不触发。先选结束位置最靠近光标的触发符，再比较触发符长度，最后按声明顺序选择。
-启用自定义 `/` 定义会替换内置斜杠菜单；其他自定义匹配只在触发符匹配时优先于内置提及、表情和补全。
+链接和代码里不会触发。几个触发符同时符合时，取离光标最近的，再取最长的。自己定义了 `/`，就会换掉
+内置的斜杠菜单。
 
-方向键切换高亮，Enter 选择，Escape 关闭且保留文字。Tab 和 Shift+Tab 关闭菜单并保留
-编辑器正常的焦点或缩进行为。导航和选择时焦点留在编辑器中。列表内部滚动保持打开；
-外部滚动、调整窗口、失焦或外部点击关闭菜单。查询变化后可重新打开。
+按键和斜杠菜单一样：方向键移动，Enter 选择，Escape 关闭并留下文字。
 
 ## 变量 \{#variables}
 
@@ -197,13 +190,13 @@ const html = exportHtmlSource(editor, {
 
 `prepare` 拿到的是副本，编辑器里的模板不会变。填入的内容只当作文字，不会当作 HTML。模板本身导出成 HTML 时写的是 `{{name}}`；想在 Markdown 里也这样，就让每个变量返回 `{{${id}}}`。
 
-## 自定义组合 \{#custom-composition}
+## 自己搭编辑器时 \{#custom-composition}
 
-`SlashMenu` 保留固定内置块列表。宿主菜单可在 Lexical 组合器内使用公开组件：
+`SlashMenu` 里是固定的内置块。要加自己的菜单，把下面的组件放进 `LexicalExtensionComposer`：
 
 ```tsx
 <SuggestionMenus menus={menus} disabled={false} />
 ```
 
-通过 `Editor.suggestionMenus` 自动协调内置菜单；手工组合时请勿为同一触发符挂载多个菜单。
-组合器边界见[扩展](/docs/extensions)，块操作见[命令与辅助函数](/docs/commands)。
+用 `Editor` 的 `suggestionMenus` 时，菜单之间不会冲突；自己搭时，同一个触发符只放一个菜单。
+怎么搭编辑器见[扩展](/docs/extensions)，块操作见[命令与辅助函数](/docs/commands)。

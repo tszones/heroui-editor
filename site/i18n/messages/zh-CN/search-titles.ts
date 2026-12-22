@@ -58,7 +58,7 @@ export const searchTitles: typeof en = {
     uploads: {
       title: 'React 编辑器图片上传',
       description:
-        '用 uploadImage 接入自己的存储或托管媒体 API，文件不符合要求时给出清楚的提示。',
+        '用 uploadImage 把图片传到自己的服务器、R2 或 S3，文件不符合要求时给出清楚的提示。',
     },
     markdown: {
       title: 'Markdown 导入、导出和快捷输入',
@@ -90,7 +90,7 @@ export const searchTitles: typeof en = {
         '输入 / 插入标题、列表、表格等内容，继续输入可以筛选，用键盘就能选中。',
     },
     'floating-toolbar': {
-      title: '选中文字时出现的浮动工具栏',
+      title: '选中文字时出现的选区工具栏',
       description:
         '选中文字就地设置格式或添加链接。这一页说明怎样开启它、怎样自己组合。',
     },
@@ -123,6 +123,10 @@ export const searchTitles: typeof en = {
       title: '路线图：已有能力和后续计划',
       description:
         'HeroUI Editor 现在能做什么、计划增加哪些块、哪些不在范围内。',
+    },
+    changelog: {
+      title: '更新日志：每个版本有什么变化',
+      description: 'heroui-editor 在 npm 上每个版本的新功能、改动和修复。',
     },
   },
 };

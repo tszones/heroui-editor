@@ -40,8 +40,13 @@ export class FileNode extends UploadedNode {
     );
   }
   constructor(src = '', name = '', upload = '', size?: number, key?: NodeKey) {
-    super(src, name, upload, key);
+    super(fileSource(src), name, upload, key);
     this.__size = size;
+  }
+  /** An address that may not be opened changes nothing. */
+  override setSource(src: string): this {
+    const checked = fileSource(src);
+    return checked ? super.setSource(checked) : this;
   }
   static importJSON(data: SerializedPartial<SerializedFileNode>) {
     return $createFileNode(

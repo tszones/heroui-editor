@@ -21,18 +21,20 @@ function Menu() {
   const isWide = image.displayWidth === 100;
   return (
     <div className="flex gap-1">
-      <Button
-        isIconOnly
-        aria-label={isWide ? labels.originalSize : labels.textWidth}
-        className="size-9 min-w-9 rounded-full bg-foreground text-background"
-        onPress={() => setWidth(isWide ? undefined : 100)}
-      >
-        {isWide ? (
-          <Minimize2 aria-hidden="true" className="size-4" />
-        ) : (
-          <Maximize2 aria-hidden="true" className="size-4" />
-        )}
-      </Button>
+      {can.width ? (
+        <Button
+          isIconOnly
+          aria-label={isWide ? labels.originalSize : labels.textWidth}
+          className="size-9 min-w-9 rounded-full bg-foreground text-background"
+          onPress={() => setWidth(isWide ? undefined : 100)}
+        >
+          {isWide ? (
+            <Minimize2 aria-hidden="true" className="size-4" />
+          ) : (
+            <Maximize2 aria-hidden="true" className="size-4" />
+          )}
+        </Button>
+      ) : null}
       <Dropdown>
         <Button
           isIconOnly

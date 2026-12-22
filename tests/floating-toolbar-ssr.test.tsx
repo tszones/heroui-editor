@@ -1,10 +1,14 @@
 import { expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Editor } from '../src/index.ts';
+import { Editor, FloatingToolbar } from '../src/index.ts';
 
 test('floating toolbar renders hidden on the server without a document', () => {
   expect(typeof document).toBe('undefined');
-  const html = renderToStaticMarkup(<Editor toolbar={false} />);
+  const html = renderToStaticMarkup(
+    <Editor toolbar={false} floatingToolbar={false}>
+      <FloatingToolbar />
+    </Editor>
+  );
   const toolbar = html.match(
     /<div[^>]*data-editor-floating-toolbar[^>]*>/
   )?.[0];

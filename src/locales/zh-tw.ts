@@ -22,7 +22,7 @@ export const zhTW: EditorMessagesOverride = {
     matchCase: '大小寫需相符',
     previousMatch: '上一個相符項目',
     nextMatch: '下一個相符項目',
-    toggleReplace: '顯示或隱藏取代',
+    toggleReplace: '顯示或隱藏取代欄位',
     close: '關閉尋找',
     matchCount: '第 {index} 個，共 {count} 個',
     noMatches: '找不到相符項目',
@@ -52,12 +52,12 @@ export const zhTW: EditorMessagesOverride = {
   },
   colors: {
     default: '預設',
-    muted: '淡灰色',
+    muted: '灰色',
     accent: '強調色',
     success: '綠色',
     warning: '橙色',
     danger: '紅色',
-    none: '無醒目顯示',
+    none: '無色彩',
   },
   floatingToolbar: { label: '選取文字的格式' },
   alignments: {

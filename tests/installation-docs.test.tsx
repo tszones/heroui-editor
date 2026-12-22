@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { problemTexts } from '../doctor/messages.ts';
 import { installGuide } from '../scripts/install-guide.ts';
 import { coreManifest } from '../scripts/pack-core.ts';
 import { PmTabs } from '../site/components/docs/pm-tabs.tsx';
@@ -43,7 +44,7 @@ test('each framework installs HeroUI and loads the styles in order', () => {
   const [starter] = guide;
   for (const file of ['README.md', 'scripts/core-readme.md']) {
     const readme = read(file);
-    for (const command of ['npm install', 'pnpm add', 'yarn add', 'bun add'])
+    for (const command of ['npm install', 'yarn add', 'bun add'])
       expect(readme).toContain(`${command} ${packages}\n`);
     for (const { code } of starter.files) expect(readme).toContain(code);
   }
@@ -128,4 +129,21 @@ test('the docs only name import paths the package has', () => {
       .map(([, path]) => `${file}: ${path}`)
   );
   expect(unknown).toEqual([]);
+});
+
+test('the documented problems are the ones the doctor command reports', () => {
+  for (const [page, language] of [
+    ['site/docs/ai-tools.mdx', 'en'],
+    ['site/docs/zh-CN/ai-tools.mdx', 'zh'],
+  ] as const) {
+    const rows = [...read(page).matchAll(/^\| `([a-z-]+)` \| .+ \|$/gm)];
+    const ids = Object.keys(problemTexts[language]);
+    expect(rows.map(([, id]) => id).filter((id) => id !== 'search')).toEqual(
+      expect.arrayContaining(ids)
+    );
+  }
+  for (const source of Object.values(sources))
+    expect(source.split('{#fix-setup}').at(-1)).toContain(
+      '```bash\nnpx heroui-editor@latest doctor\n```'
+    );
 });

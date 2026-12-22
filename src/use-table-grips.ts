@@ -1,6 +1,7 @@
 import type { LexicalEditor, NodeKey } from 'lexical';
 import { type RefObject, useRef, useState } from 'react';
 
+import { focusDocument } from './block-focus.ts';
 import type { Axis } from './table-grid.ts';
 import { dragLines, type LineDrag } from './table-line-drag.ts';
 import { moveLines, selectLines } from './table-line-edit.ts';
@@ -102,7 +103,11 @@ export function useTableGrips({ editor, tracker, containerRef }: GripOptions) {
     const lines = { axis, range: linesAt(spot, axis) };
     dragLines(editor, container, tracker, spot, lines, event, {
       onChange(next) {
-        if (!next) endedAt.current = performance.now();
+        if (!next) {
+          endedAt.current = performance.now();
+          // The handle had the focus and is not drawn during a drag.
+          requestAnimationFrame(() => focusDocument(editor));
+        }
         setDrag(next);
       },
       onDrop: (...drop) => moveLines(editor, spot.table, ...drop),

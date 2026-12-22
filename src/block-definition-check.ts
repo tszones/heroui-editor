@@ -32,6 +32,8 @@ function unsavable(value: unknown, path: string): string | null {
   return null;
 }
 
+const contents: readonly string[] = ['none', 'text', 'blocks', 'items'];
+
 function problemOf(options: BlockOptions<object>): string | null {
   const { type, label, icon, data, View, content, toText, fromText } = options;
   if (typeof type !== 'string' || !/^[a-z][a-z0-9-]*$/.test(type))
@@ -50,8 +52,15 @@ function problemOf(options: BlockOptions<object>): string | null {
     return `"${wrong}" cannot be saved. Use text, numbers, true or false, null, lists and plain objects.`;
   if (typeof View !== 'function')
     return '"View" is missing. Add the component that shows the block, for example View: ({ data }) => <p>{data.question}</p>.';
-  if (content !== undefined && !['none', 'text', 'blocks'].includes(content))
-    return `"content" is "${content}". Use "text", "blocks" or leave it out.`;
+  if (content !== undefined && !contents.includes(content))
+    return `"content" is "${content}". Use "text", "blocks", "items" or leave it out.`;
+  if (
+    content === 'items' &&
+    !/^(text|blocks)$/.test(options.item?.content ?? '')
+  )
+    return '"item" is missing. With content: "items", pass what one item is, for example item: defineBlock({ type: "step", content: "blocks", … }).';
+  if (options.title && content !== 'blocks')
+    return '"title" needs content: "blocks".';
   if ((content ?? 'none') === 'none' && typeof toText !== 'function')
     return '"toText" is missing. Return the block as text, for example toText: (data) => data.question.';
   if (fromText && !(fromText.pattern instanceof RegExp))

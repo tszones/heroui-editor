@@ -127,7 +127,7 @@ test('server card and Worker snapshot describe only the existing public corpus',
     name: 'heroui-editor',
     version: manifest.version,
   });
-  expect(manifest.version).toBe('0.7.0');
+  expect(manifest.version).toBe('0.8.0');
   expect(card.tools).toEqual(agentToolDefinitions);
   expect(new Map(JSON.parse(files.get(mcpResourcesPath) ?? ''))).toEqual(
     resources

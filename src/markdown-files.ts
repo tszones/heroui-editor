@@ -5,7 +5,7 @@ import { $createFileNode, FileNode } from './file-node.tsx';
 import { fileSource, videoSource } from './file-source.ts';
 import { $createVideoNode, VideoNode } from './video-node.tsx';
 
-const escapeText = (text: string) => text.replace(/[[\]\\]/g, '\\$&');
+const escapeText = (text: string) => text.replace(/[[\]\\<]/g, '\\$&');
 const escapeUrl = (url: string) =>
   url.replaceAll(' ', '%20').replaceAll('(', '%28').replaceAll(')', '%29');
 
@@ -27,7 +27,7 @@ export const fileTransformer: MultilineElementTransformer = {
     const src = isVideo ? videoSource(url) : fileSource(url);
     if (!src || !hasFileNode($getEditor(), isVideo ? VideoNode : FileNode))
       return null;
-    const name = text.replace(/\\([[\]\\])/g, '$1');
+    const name = text.replace(/\\([[\]\\<])/g, '$1');
     rootNode.append(
       isVideo
         ? $createVideoNode({

@@ -24,7 +24,7 @@ import { exportMarkdown, importMarkdown } from '../src/document-io.ts';
 import { Editor, type EditorProps } from '../src/editor.tsx';
 import { acceptsFiles, fileItems } from '../src/file-commands.ts';
 import { $createFileNode } from '../src/file-node.tsx';
-import { headingTransformer } from '../src/heading-levels.ts';
+import { headingTransformer } from '../src/heading-markdown.ts';
 import { $createImageNode } from '../src/image-node.tsx';
 import { insertActions } from '../src/insert-actions.ts';
 import { typingRules } from '../src/markdown-limits.ts';

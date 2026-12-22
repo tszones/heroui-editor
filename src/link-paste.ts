@@ -1,4 +1,3 @@
-import { $isCodeNode } from '@lexical/code';
 import { $createLinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link';
 import {
   $addUpdateTag,
@@ -12,7 +11,7 @@ import {
   PASTE_COMMAND,
   PASTE_TAG,
 } from 'lexical';
-import { $readLinkUrl, isWebUrl } from './link-url.ts';
+import { $isCodeBlock, $readLinkUrl, isWebUrl } from './link-url.ts';
 
 export function $pasteWebUrl(editor: LexicalEditor, url: string) {
   if (!editor.isEditable() || !isWebUrl(url)) return false;
@@ -20,7 +19,7 @@ export function $pasteWebUrl(editor: LexicalEditor, url: string) {
   if (!$isRangeSelection(selection) || selection.hasFormat('code'))
     return false;
   const anchor = selection.anchor.getNode();
-  if ($isCodeNode(anchor) || $isCodeNode(anchor.getParent())) return false;
+  if ($isCodeBlock(anchor) || $isCodeBlock(anchor.getParent())) return false;
   if (selection.isCollapsed()) {
     if ($readLinkUrl()) return false;
     const link = $createLinkNode(url).append($createTextNode(url));

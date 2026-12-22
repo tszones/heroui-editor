@@ -199,6 +199,11 @@ export async function handleUpload(
 Request runtime. Supply the signed-in user id and your storage `put` function from your
 own auth and storage layer.
 
+Files you write to disk need a route that reads them back. In production, Next.js serves
+only the files that were in `public/` when you ran `next build`, so an image saved there
+later works in development and returns 404 once deployed. Save uploads outside `public/`,
+or in object storage as below.
+
 ## S3-compatible presigned uploads
 
 [Store images in S3 or R2](/docs/store-images) has the complete files for a Next.js app. Every
@@ -252,66 +257,6 @@ Supabase Storage, Cloudinary, UploadThing and similar services work through the 
 adapter. Call their SDK or upload API inside `uploadImage`, forward the abort signal when
 the provider supports it, and return the public URL. Keep the provider SDK in your app:
 the editor core adds no upload dependency.
-
-## Hosted media API
-
-The official site and Playground can store images through the same-origin hosted media
-API for signed-in users. This is a hosted option for this site; a standalone hosted
-upload service or API key for external developers is not available. For your own deployment, use the HTTP endpoint, presigned upload or third-party
-storage adapter above.
-
-| Request | Contract |
-| --- | --- |
-| `POST /api/media` | Same-origin request with a Better Auth session. Send `multipart/form-data` with one `file` field. |
-| `GET /api/media/<key>` | Public image read with immutable caching, the stored `Content-Type` and `X-Content-Type-Options: nosniff`. `HEAD` is supported. |
-
-`POST /api/media` accepts one image up to 5 MiB: `image/png`, `image/jpeg`,
-`image/webp`, `image/gif` or `image/avif`. SVG is rejected. Each user has a 50 MiB total
-storage limit. A successful upload returns `201` JSON:
-
-```json
-{
-  "id": "8f14e45f-ceea-467a-9f6b-1d6a0e4b7c21",
-  "key": "images/2026/8f14e45f-ceea-467a-9f6b-1d6a0e4b7c21.webp",
-  "url": "/api/media/images/2026/8f14e45f-ceea-467a-9f6b-1d6a0e4b7c21.webp",
-  "mime": "image/webp",
-  "size": 48213
-}
-```
-
-Errors return JSON `{ error }` with status `400`, `401`, `403`, `413` (file too large),
-`415` (unsupported type or SVG), `429` (storage quota exceeded) or `503` (storage
-unavailable). Returned URLs are root-relative `/api/media/<key>` paths, so the same
-origin serves them.
-
-```ts
-import type { ImageUploader } from 'heroui-editor';
-
-export const uploadHostedImage: ImageUploader = async (file, signal) => {
-  const body = new FormData();
-  body.append('file', file);
-  const response = await fetch('/api/media', {
-    method: 'POST',
-    body,
-    signal,
-    credentials: 'same-origin',
-  });
-  if (!response.ok) {
-    const payload = (await response.json().catch(() => ({}))) as {
-      error?: string;
-    };
-    throw new Error(payload.error ?? `Upload failed (${response.status})`);
-  }
-  const media = (await response.json()) as {
-    id: string;
-    key: string;
-    url: string;
-    mime: string;
-    size: number;
-  };
-  return media.url;
-};
-```
 
 ## Videos and files
 

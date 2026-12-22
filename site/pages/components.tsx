@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { EditorLanguageMenu } from '../components/editor-language.tsx';
+import { ReadyGallery } from '../components/styles/ready-gallery.tsx';
 import { StyleActions } from '../components/styles/style-actions.tsx';
 import { StyleCard } from '../components/styles/style-card.tsx';
 import { StyleStage } from '../components/styles/style-stage.tsx';
@@ -8,6 +9,7 @@ import { StyleThumbnail } from '../components/styles/style-thumbnail.tsx';
 import { useMessages } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
 import { styleGroups, type ToolbarStyleId } from '../lib/component-styles.ts';
+import { readyCards } from '../lib/ready-blocks.ts';
 
 const [toolbars] = styleGroups;
 
@@ -52,6 +54,10 @@ function StylesHero() {
       </h1>
       <div className="style-tools">
         <nav aria-label={t.jump} className="style-jump">
+          <a href="#blocks">
+            {t.ready.group}
+            <span>{readyCards.length}</span>
+          </a>
           {styleGroups.map(({ id, styles }) => (
             <a key={id} href={`#${id}`}>
               {t.groups[id]}
@@ -65,7 +71,7 @@ function StylesHero() {
         <StyleStage id={selected} document={t.documents.hero} />
         <div className="style-foot">
           <p>{t.names[selected]}</p>
-          <StyleActions id={selected} />
+          <StyleActions file={selected} name={t.names[selected]} />
         </div>
       </div>
       <StyleStrip selected={selected} onSelect={setSelected} />
@@ -79,6 +85,7 @@ export function ComponentsPage() {
     <div className="landing-page styles-page">
       <Seo title={t.metaTitle} description={t.metaDescription} />
       <StylesHero />
+      <ReadyGallery />
       {styleGroups.map((group) => (
         <section
           key={group.id}

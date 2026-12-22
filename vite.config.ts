@@ -13,6 +13,7 @@ import { defineConfig } from 'vite';
 
 import { agentAssets } from './site/lib/agent-assets.ts';
 import { apiPlugin } from './site/lib/api-plugin.ts';
+import { changelogPlugin } from './site/lib/changelog-page.ts';
 import { exampleSource } from './site/lib/example-source.ts';
 import { noTimeLimit } from './site/lib/highlight.ts';
 import { i18nCheckPlugin } from './site/lib/i18n-check.ts';
@@ -93,6 +94,7 @@ export default defineConfig({
     searchPlugin(),
     themeHtmlPlugin(),
     themeStripsPlugin(packageRoot()),
+    changelogPlugin(),
     recipeFiles(),
     apiPlugin(),
     {
@@ -145,6 +147,10 @@ export default defineConfig({
         find: /^heroui-editor\/(runtime|table|migrate)$/,
         replacement: join(packageRoot(), 'src/$1.ts'),
       },
+      {
+        find: /^heroui-editor\/blocks$/,
+        replacement: join(packageRoot(), 'src/block-editor-entry.ts'),
+      },
       ...['zh-CN', 'zh-TW', 'ja', 'ko', 'es', 'fr', 'de', 'pt-BR', 'ar'].map(
         (tag) => ({
           find: `heroui-editor/locales/${tag}`,
@@ -159,7 +165,7 @@ export default defineConfig({
         replacement: join(packageRoot(), 'src/reader.tsx'),
       },
       {
-        find: /^heroui-editor\/reader\/(code|math|mermaid)$/,
+        find: /^heroui-editor\/reader\/(code|math|mermaid|lightbox)$/,
         replacement: join(packageRoot(), 'src/reader-$1'),
       },
       ...optionalProAliases(),

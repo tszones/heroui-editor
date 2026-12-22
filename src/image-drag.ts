@@ -1,4 +1,5 @@
 import type { ImageWidth } from './image-layout.ts';
+import { followPointer } from './image-pointer.ts';
 import {
   type ResizeBounds,
   type ResizeSide,
@@ -12,7 +13,7 @@ export interface ResizeTarget {
 }
 
 /** Width between the paddings. */
-function innerWidth(element: Element): number {
+export function innerWidth(element: Element): number {
   const { paddingLeft, paddingRight } = getComputedStyle(element);
   return (
     element.clientWidth -
@@ -56,6 +57,12 @@ export function floatingSide(figure: HTMLElement): ResizeSide | undefined {
   return float === 'inline-end' || float === end ? 'start' : 'end';
 }
 
+/** Past the end the grip follows the pointer a little. */
+export function moveGrip(handle: HTMLElement, beyond?: number): void {
+  if (beyond === undefined) handle.style.removeProperty('--grip-x');
+  else handle.style.setProperty('--grip-x', `${resist(beyond).toFixed(1)}px`);
+}
+
 export interface ImageDrag extends ResizeTarget {
   side: ResizeSide;
   /** Both edges move, so the image grows twice as fast as the pointer. */
@@ -75,57 +82,27 @@ export function startImageDrag(
   drag: ImageDrag
 ): void {
   const { figure, side, centered } = drag;
-  const { pointerId, clientX: pressedAt } = event;
   const bounds = readBounds(drag);
   const from = shownWidth(drag);
   const rtl = getComputedStyle(figure).direction === 'rtl';
   const outward = (side === 'end') === rtl ? -1 : 1;
-  const events = new AbortController();
-  const options = { signal: events.signal };
   let percent: number | undefined;
 
-  const move = (next: PointerEvent) => {
-    if (next.pointerId === pointerId) follow(next.clientX);
-  };
-  const follow = (x: number) => {
-    const travel = (x - pressedAt) * outward;
-    if (percent === undefined && travel === 0) return;
-    const next = resizeTo(from + travel * (centered ? 2 : 1), bounds);
-    percent = next.percent;
-    figure.setAttribute('data-image-width', String(percent));
-    if (centered) figure.setAttribute('data-image-align', 'center');
-    figure.style.setProperty('--image-width', `${percent}%`);
-    const grip = resist(next.beyond / (centered ? 2 : 1)) * outward;
-    handle.style.setProperty('--grip-x', `${grip.toFixed(1)}px`);
-    drag.onMove(percent, next.snapped);
-  };
-  const end = (width: number | undefined) => {
-    if (events.signal.aborted) return;
-    events.abort();
-    handle.style.removeProperty('--grip-x');
-    drag.onEnd(width);
-  };
-  const cancel = () => end(undefined);
-
-  handle.setPointerCapture(pointerId);
-  handle.addEventListener('pointermove', move, options);
-  handle.addEventListener(
-    'pointerup',
-    (up) => {
-      if (up.pointerId === pointerId) end(percent);
+  followPointer(handle, event, {
+    onTravel: (pixels) => {
+      if (percent === undefined && pixels === 0) return;
+      const travel = pixels * outward * (centered ? 2 : 1);
+      const next = resizeTo(from + travel, bounds);
+      percent = next.percent;
+      figure.setAttribute('data-image-width', String(percent));
+      if (centered) figure.setAttribute('data-image-align', 'center');
+      figure.style.setProperty('--image-width', `${percent}%`);
+      moveGrip(handle, (next.beyond / (centered ? 2 : 1)) * outward);
+      drag.onMove(percent, next.snapped);
     },
-    options
-  );
-  handle.addEventListener('pointercancel', cancel, options);
-  handle.addEventListener('lostpointercapture', cancel, options);
-  window.addEventListener(
-    'keydown',
-    (key) => {
-      if (key.key !== 'Escape') return;
-      key.preventDefault();
-      key.stopPropagation();
-      cancel();
+    onEnd: (kept) => {
+      moveGrip(handle);
+      drag.onEnd(kept ? percent : undefined);
     },
-    { ...options, capture: true }
-  );
+  });
 }

@@ -1,6 +1,7 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import type { LexicalEditor, SerializedEditorState } from 'lexical';
 import { useState, useSyncExternalStore } from 'react';
+import { isInitializationUpdate } from './editor-history.ts';
 
 /** Stores the document. Rejecting shows the failed state with a retry. */
 export type SaveDocument = (
@@ -19,12 +20,14 @@ interface SaveSnapshot {
 export interface SaveState extends SaveSnapshot {
   /** Saves now, also after a failure. */
   save: () => void;
+  /** Something next to the text changed, such as a title: save after the pause. */
+  touch: () => void;
 }
 
 const initial: SaveSnapshot = { status: 'saved' };
 
 /** Saves after a pause in typing, one request at a time. */
-class SaveStore {
+export class SaveStore {
   private snapshot = initial;
   private notify = () => {};
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -41,10 +44,10 @@ class SaveStore {
   subscribe = (notify: () => void) => {
     this.notify = notify;
     const unregister = this.editor.registerUpdateListener(
-      ({ dirtyElements, dirtyLeaves, prevEditorState }) => {
-        const isEdit = dirtyElements.size > 0 || dirtyLeaves.size > 0;
+      ({ dirtyElements, dirtyLeaves, prevEditorState, tags }) => {
         // The document that was opened is saved already.
-        if (isEdit && !prevEditorState.isEmpty()) this.changed();
+        if (prevEditorState.isEmpty() || isInitializationUpdate(tags)) return;
+        if (dirtyElements.size > 0 || dirtyLeaves.size > 0) this.touch();
       }
     );
     return () => {
@@ -55,12 +58,12 @@ class SaveStore {
     };
   };
 
-  private changed() {
+  touch = () => {
     if (!this.options.save) return;
     clearTimeout(this.timer);
     this.timer = setTimeout(this.save, this.options.delay);
     this.publish({ ...this.snapshot, status: 'waiting' });
-  }
+  };
 
   save = async () => {
     const { save } = this.options;
@@ -109,5 +112,5 @@ export function useSaveState(
     store.getSnapshot,
     store.getServerSnapshot
   );
-  return { ...snapshot, save: store.save };
+  return { ...snapshot, save: store.save, touch: store.touch };
 }

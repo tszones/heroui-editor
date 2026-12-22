@@ -1,7 +1,12 @@
 import type { LexicalEditor } from 'lexical';
 
 import { extentOf, type TableBoxes } from './table-boxes.ts';
-import { type Axis, end, type TableGrid } from './table-grid.ts';
+import {
+  type Axis,
+  end,
+  type PlacedCell,
+  type TableGrid,
+} from './table-grid.ts';
 import type { LineRange } from './table-lines.ts';
 import { editorTheme } from './theme.ts';
 
@@ -18,6 +23,19 @@ function copyCell(cell: HTMLElement): HTMLElement {
   return copy;
 }
 
+/** Cells that lie in some rows or columns with all they cover, in page order. */
+export const cellsInside = (
+  grid: TableGrid,
+  axis: Axis,
+  range: LineRange
+): PlacedCell[] =>
+  grid.cells
+    .filter(
+      (cell) =>
+        cell.start[axis] >= range.first && end(cell, axis) <= range.last + 1
+    )
+    .sort((a, b) => a.start[0] - b.start[0] || a.start[1] - b.start[1]);
+
 /**
  * A copy of the rows or columns that are dragged, as a table of its own. The
  * real cells stay in the document, so the caret and the text are not touched.
@@ -28,7 +46,7 @@ export function createLineGhost(
   { grid, boxes }: { grid: TableGrid; boxes: TableBoxes },
   axis: Axis,
   range: LineRange
-): HTMLElement {
+): HTMLTableElement {
   const ghost = source.cloneNode(false) as HTMLTableElement;
   ghost.removeAttribute('data-table-widths');
   ghost.setAttribute('aria-hidden', 'true');
@@ -36,23 +54,19 @@ export function createLineGhost(
   const other = axis === 0 ? boxes.columns : boxes.rows;
   const [width, height] =
     axis === 0
-      ? [other[other.length - 1] - other[0], to - from]
+      ? [source.offsetWidth, to - from]
       : [to - from, other[other.length - 1] - other[0]];
   ghost.style.cssText += `;width:${width}px;height:${height}px;table-layout:auto`;
-  const inside = grid.cells
-    .filter(
-      (cell) =>
-        cell.start[axis] >= range.first && end(cell, axis) <= range.last + 1
-    )
-    .sort((a, b) => a.start[0] - b.start[0] || a.start[1] - b.start[1]);
   let row: HTMLTableRowElement | null = null;
   let line = -1;
-  for (const { node, start } of inside) {
+  for (const { node, start } of cellsInside(grid, axis, range)) {
     const element = node && editor.getElementByKey(node.getKey());
     if (!element) continue;
     if (!row || line !== start[0]) {
       row = ghost.insertRow();
       line = start[0];
+      if (element.parentElement?.hasAttribute('data-covered'))
+        row.setAttribute('data-covered', '');
     }
     row.appendChild(copyCell(element));
   }

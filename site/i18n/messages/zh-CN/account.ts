@@ -188,7 +188,8 @@ export const account = {
     unlicensed: '没有有效的购买。',
     steps: [
       '用购买时的账号登录。打开 `login` 输出的链接，或者[输入设备代码](/cli)。',
-      '在应用的文件夹里运行 `add`，更新时再运行一次。`install` 下载源码和示例。',
+      '在应用的文件夹里运行 `add`，有新版本时运行 `update`。`install` 下载源码和示例。',
+      '用 pnpm 时，两条命令都以 `pnpm dlx heroui-editor-pro@{version}` 开头。不写版本号，pnpm 可能会装旧版本。',
       '在 CI 里把下面创建的令牌设为 `HEROUI_EDITOR_PRO_TOKEN`，就不用运行 `login`。',
     ],
     tokenTitle: '访问令牌',

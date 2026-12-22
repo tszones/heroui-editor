@@ -9,28 +9,27 @@ import {
   canHold,
   placeSelectionToolbar,
 } from './selection-toolbar-geometry.ts';
-import { focusFirstControl } from './selection-toolbar-keyboard.ts';
 import {
   listen,
   registerToolbarCommands,
   watchPanel,
 } from './selection-toolbar-listeners.ts';
 import {
-  isOutOfView,
-  isTooShort,
   readPlacementInput,
   readSelectionRect,
-  readWindowArea,
 } from './selection-toolbar-measure.ts';
+import { HandleRoom } from './selection-toolbar-room.ts';
 import {
   canFormat,
   closed,
+  DismissedSelection,
   type SelectionToolbarOptions,
   type SelectionToolbarSnapshot,
   type SelectionToolbarView,
   sameSnapshot,
   selectionSignature,
 } from './selection-toolbar-session.ts';
+import { isOutOfView, isTooShort, readWindowArea } from './window-area.ts';
 
 /**
  * Decides when the selection toolbar is open and where it sits. One instance
@@ -39,12 +38,13 @@ import {
 export class SelectionToolbarController {
   private snapshot = closed;
   private readonly focus: SelectionToolbarFocus;
+  private readonly room: HandleRoom;
   private notify = () => {};
   private dragging = false;
   /** Selection the toolbar was last placed for. */
   private placedFor = '';
-  /** Selection dismissed with Escape. */
-  private dismissed = '';
+  /** Dismissed with Escape, or left behind by a paste. */
+  private readonly dismissed = new DismissedSelection();
   private frame = 0;
   private settle = 0;
 
@@ -55,6 +55,10 @@ export class SelectionToolbarController {
     this.focus = new SelectionToolbarFocus(editor, () => ({
       ...this.snapshot,
       keepOpen: this.options.keepOpen,
+    }));
+    this.room = new HandleRoom(editor, this.focus, () => ({
+      ...this.options,
+      open: this.snapshot.open,
     }));
   }
 
@@ -97,7 +101,7 @@ export class SelectionToolbarController {
     const unregister = registerToolbarCommands(this.editor, {
       update: this.onUpdate,
       editable: this.schedule,
-      key: this.onEditorKey,
+      key: this.focus.onShortcut,
       escape: this.onEscape,
       link: this.onLink,
     });
@@ -107,6 +111,7 @@ export class SelectionToolbarController {
       unregister();
       cancelAnimationFrame(this.frame);
       window.clearTimeout(this.settle);
+      this.room.stop();
       this.frame = 0;
       paintSelection(this.editor, false);
       this.snapshot = closed;
@@ -128,7 +133,7 @@ export class SelectionToolbarController {
     if (!root?.contains(event.target)) return;
     // A press starts a new selection, so wait until the pointer is released.
     this.dragging = true;
-    this.dismissed = '';
+    this.dismissed.clear();
     this.close();
   };
 
@@ -140,28 +145,20 @@ export class SelectionToolbarController {
     window.setTimeout(this.schedule, 0);
   };
 
-  private onUpdate = () => {
-    if (isTouchScreen() && !this.snapshot.open) {
-      // Dragging the native handles sends no pointer events to the page.
-      window.clearTimeout(this.settle);
-      this.settle = window.setTimeout(this.schedule, 220);
-      return;
-    }
-    this.schedule();
+  private onUpdate = ({ tags }: { tags: ReadonlySet<string> }) => {
+    if (this.snapshot.open) return this.schedule();
+    this.dismissed.keepPasted(this.editor, tags);
+    if (!isTouchScreen()) return this.schedule();
+    // Dragging the native handles sends no pointer events to the page.
+    window.clearTimeout(this.settle);
+    this.settle = window.setTimeout(this.schedule, 220);
   };
 
   /** Follow the page exactly; only a change of block type holds the toolbar. */
   private onViewport = () => {
     this.placedFor = '';
     this.schedule();
-  };
-
-  private onEditorKey = (event: KeyboardEvent) => {
-    if (event.key !== 'F10' || !event.altKey || !this.snapshot.open)
-      return false;
-    event.preventDefault();
-    focusFirstControl(this.focus.panel);
-    return true;
+    this.room.viewChanged();
   };
 
   private onLink = () => {
@@ -175,7 +172,7 @@ export class SelectionToolbarController {
   private onEscape = (event: KeyboardEvent) => {
     if (!this.snapshot.open || isComposingKey(event)) return false;
     event.preventDefault();
-    this.dismissed = selectionSignature(this.editor);
+    this.dismissed.keep(this.editor);
     this.close();
     return true;
   };
@@ -183,8 +180,7 @@ export class SelectionToolbarController {
   private wantsOpen(): boolean {
     if (this.dragging || !canFormat(this.editor) || !this.focus.isInside())
       return false;
-    if (selectionSignature(this.editor) !== this.dismissed) this.dismissed = '';
-    return !this.dismissed;
+    return !this.dismissed.isCurrent(this.editor);
   }
 
   schedule = () => {
@@ -218,6 +214,7 @@ export class SelectionToolbarController {
         ? current
         : placeSelectionToolbar(input);
     this.placedFor = signature;
+    if (!this.snapshot.open) this.room.wait();
     this.publish({
       ...this.snapshot,
       open: true,

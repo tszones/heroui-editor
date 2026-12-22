@@ -7,6 +7,7 @@ import type { Messages } from '../../i18n/messages/index.ts';
 import { formatMessage, useI18n } from '../../i18n/provider.tsx';
 import { exampleLabel } from '../../lib/example-label.ts';
 import type { PreviewOptions } from '../../lib/example-options.ts';
+import { useExampleReset } from '../../lib/example-storage.ts';
 import type { ExampleSource } from '../../lib/example-types.ts';
 import { DemoLanguage } from '../editor-language.tsx';
 import { ExampleActions, ExampleControls } from './example-controls.tsx';
@@ -90,7 +91,7 @@ export function ExamplePreview({
 }) {
   const { locale, t } = useI18n();
   const { Demo, source } = getExample(example);
-  const [revision, setRevision] = useState(0);
+  const [revision, reset] = useExampleReset(example);
   const [open, setOpen] = useState(false);
   const [codeOpen, setCodeOpen] = useState(false);
   const [values, setValues] = useState<PreviewOptions>({ ...source.controls });
@@ -113,7 +114,7 @@ export function ExamplePreview({
             label={label}
             open={open}
             ownLanguage={example === 'right-to-left'}
-            onReset={() => setRevision((value) => value + 1)}
+            onReset={reset}
             onToggle={() => setOpen((value) => !value)}
           />
         }

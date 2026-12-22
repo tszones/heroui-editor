@@ -19,7 +19,7 @@ export const apiMeta = {
   },
   'api-media': {
     title: '图片、视频和附件',
-    description: '插入图片、视频和附件，查看上传进度，搭自己的图片工具条。',
+    description: '插入图片、视频和附件，查看上传进度，搭自己的图片工具栏。',
   },
   'api-extend': {
     title: '自己的块和命令',
@@ -27,13 +27,13 @@ export const apiMeta = {
       '加一种块、一个菜单项、一个快捷键，或者输入时打开的菜单，每样只写一个地方。',
   },
   'api-block-styles': {
-    title: '块样式的零件',
+    title: '块款式的零件',
     description: '让写的人给一个块选不同的样子，用现成的零件拼出来。',
   },
   'api-toolbars': {
-    title: '工具条和菜单',
+    title: '工具栏和菜单',
     description:
-      '用现成的按钮、菜单和面板，搭自己的工具条、选中文字工具条和斜杠菜单。',
+      '用现成的按钮、菜单和面板，搭自己的工具栏、选区工具栏和斜杠菜单。',
   },
   'api-review': {
     title: '审阅',

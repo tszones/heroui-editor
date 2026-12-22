@@ -8,7 +8,7 @@ import { importMarkdown } from './document-io.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { EditorPanel } from './editor-panel.tsx';
 import { $isEmptyDocument } from './empty-document.ts';
-import { returnToEditor } from './selection-toolbar-session.ts';
+import { returnToEditor } from './return-to-editor.ts';
 
 export interface EmptyDocumentActions {
   /** Turns the first line into this kind of block and starts writing. */

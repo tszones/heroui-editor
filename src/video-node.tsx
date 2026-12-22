@@ -48,8 +48,13 @@ export class VideoNode extends UploadedNode {
     layout: VideoLayout = {},
     key?: NodeKey
   ) {
-    super(src, name, upload, key);
+    super(videoSource(src), name, upload, key);
     this.__layout = layout;
+  }
+  /** An address that may not be loaded changes nothing. */
+  override setSource(src: string): this {
+    const checked = videoSource(src);
+    return checked ? super.setSource(checked) : this;
   }
   static importJSON(data: SerializedPartial<SerializedVideoNode>) {
     return $createVideoNode(

@@ -16,6 +16,8 @@ import { $normalizeTables } from './html-tables.ts';
 import { figureTransformer } from './image-markdown-figure.ts';
 import { $sanitizeLinks } from './link-url.ts';
 import { protectLiterals } from './markdown-literals.ts';
+import { inlineReferences } from './markdown-references.ts';
+import { labelCode } from './paste-code.ts';
 import { $wrapLooseText } from './root-blocks.ts';
 import { removeOversizedTables } from './table-insert.ts';
 
@@ -69,7 +71,7 @@ export function exportJsonMarkdown(
 export function importMarkdown(editor: LexicalEditor, source: string): void {
   editor.update(
     () => {
-      $convertFromMarkdownString(source, [
+      $convertFromMarkdownString(inlineReferences(source), [
         figureTransformer,
         ...markdownRules(editor),
       ]);
@@ -107,6 +109,7 @@ export function exportText(
 export function importHtml(editor: LexicalEditor, source: string): void {
   const dom = new DOMParser().parseFromString(source, 'text/html');
   removeOversizedTables(dom);
+  labelCode(dom);
 
   editor.update(
     () => {

@@ -3,9 +3,10 @@ import { Editor } from 'heroui-editor';
 import { $createTextNode, $getRoot } from 'lexical';
 
 const diagram = `flowchart LR
-  A[Fence language] --> B{mermaid?}
-  B -->|yes| C[Diagram under the source]
-  B -->|no| D[Prism highlighting]`;
+  A[Draft] --> B{Ready?}
+  B -->|yes| C[Publish]
+  B -->|not yet| D[Revise]
+  D --> A`;
 
 function $seed() {
   $getRoot()

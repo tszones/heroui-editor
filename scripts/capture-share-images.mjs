@@ -2,7 +2,7 @@
  * Redraws `site/public/share/*.png` from the running site.
  *
  *   bun run build && bun run preview
- *   node scripts/capture-share-images.mjs http://localhost:5273
+ *   node scripts/capture-share-images.mjs http://localhost:5273 [docs-zh-CN …]
  *
  * Each image is a headline above a real screenshot, so rerun it after a visible
  * redesign of one of these pages.
@@ -51,11 +51,19 @@ const pages = {
     path: '/docs/quick-start',
     title: { en: 'Add an editor to React', 'zh-CN': '给 React 加一个编辑器' },
     crop: '[data-example="seeded-editor"] .docs-example-demo > *',
-    prepare: async (page) => {
+    prepare: async (page, locale) => {
       await page
         .locator('[data-example="seeded-editor"] [contenteditable] p')
         .first()
         .click();
+      if (locale === 'zh-CN') {
+        // The example itself is in English in both languages.
+        await page.keyboard.press('ControlOrMeta+a');
+        await page.keyboard.press('Backspace');
+        await page.keyboard.type('# 春季版本发布说明');
+        await page.keyboard.press('Enter');
+        await page.keyboard.type('先发布小的改动，再写下改了什么。');
+      }
       await page.keyboard.press('End');
       await page.keyboard.press('Enter');
       await page.keyboard.type('/');
@@ -120,7 +128,7 @@ async function capture(kind, locale) {
   const target = page.locator(crop).first();
   // Near the top, so menus open downwards into the picture.
   await target.evaluate((element) => element.scrollIntoView());
-  await prepare?.(page);
+  await prepare?.(page, locale);
   await page.waitForTimeout(1500);
   const { x, y, width } = await target.boundingBox();
   const shot = await page.screenshot({
@@ -141,9 +149,12 @@ async function capture(kind, locale) {
   await page.close();
 }
 
+const only = process.argv.slice(3);
 await Promise.all(
   Object.keys(pages).flatMap((kind) =>
-    ['en', 'zh-CN'].map((locale) => capture(kind, locale))
+    ['en', 'zh-CN']
+      .filter((locale) => !only.length || only.includes(`${kind}-${locale}`))
+      .map((locale) => capture(kind, locale))
   )
 );
 await browser.close();

@@ -44,8 +44,7 @@ test('panels go where the editor takes them', () => {
     styleUsage(id, source(id));
   expect(usage('find-sidebar')).toContain('findPanel={<FindSidebar />}');
   expect(usage('comment-margin')).toContain(
-    `  className="h-[40rem]"
-  comments
+    `  comments
 >
   <CommentMargin />
 </Editor>`
@@ -62,7 +61,7 @@ test('styles for embeds turn embeds on', () => {
     expect(styleUsage(id, source(id)), id).toContain('  embeds\n');
 });
 
-test('bars above the text stay while it scrolls', () => {
-  for (const id of ['find-bar', 'find-dock', 'outline-bar'] as const)
-    expect(styleUsage(id, source(id)), id).toContain('className="h-[40rem]"');
+test('panels need no height of the editor', () => {
+  for (const id of ['find-bar', 'outline-tree', 'comment-sidebar'] as const)
+    expect(styleUsage(id, source(id)), id).not.toContain('className');
 });

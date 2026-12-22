@@ -1,15 +1,13 @@
-import { Button, Dropdown, Label, Tooltip } from '@heroui/react';
+import { Button, Dropdown, Tooltip } from '@heroui/react';
 import type { LexicalEditor } from 'lexical';
 import {
   AlignCenter,
   AlignJustify,
   AlignLeft,
   AlignRight,
-  Check,
   IndentDecrease,
   IndentIncrease,
   type LucideIcon,
-  RemoveFormatting,
 } from 'lucide-react';
 
 import {
@@ -21,11 +19,12 @@ import {
 } from './block-format.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { mirrored } from './mirrored-icon.tsx';
+import { AlignmentList } from './panels-on-demand.tsx';
 import { useEditorComposer, useEditorSelector } from './use-editor-selector.ts';
 
 const iconClassName = 'size-4';
 
-const alignmentIcons: Record<BlockAlignment, LucideIcon> = {
+export const alignmentIcons: Record<BlockAlignment, LucideIcon> = {
   start: mirrored(AlignLeft),
   center: AlignCenter,
   end: mirrored(AlignRight),
@@ -79,8 +78,8 @@ export function AlignmentMenu({
   editor: LexicalEditor;
   alignment: BlockAlignment | null;
 }) {
-  const { alignments, commands } = useEditorMessages();
-  const ActiveIcon = alignment ? alignmentIcons[alignment] : AlignLeft;
+  const { alignments } = useEditorMessages();
+  const ActiveIcon = alignmentIcons[alignment ?? 'start'];
   const activeLabel = alignment ? alignments[alignment] : alignments.start;
 
   return (
@@ -95,44 +94,7 @@ export function AlignmentMenu({
         <ActiveIcon className={iconClassName} />
       </Button>
       <Dropdown.Popover data-editor-overlay="">
-        <Dropdown.Menu
-          aria-label={commands.alignment}
-          onAction={(key) => {
-            const value = key === 'reset' ? null : (key as BlockAlignment);
-            setBlockAlignment(editor, value);
-          }}
-        >
-          {blockAlignments.map((value) => {
-            const Icon = alignmentIcons[value];
-            const isActive = alignment === value;
-            return (
-              <Dropdown.Item
-                key={value}
-                id={value}
-                textValue={alignments[value]}
-                className="rounded-md"
-              >
-                <Icon className="size-4 text-muted" />
-                <Label>{alignments[value]}</Label>
-                {isActive ? (
-                  <Check className="ms-auto size-3.5 text-(--accent-text)" />
-                ) : null}
-              </Dropdown.Item>
-            );
-          })}
-          <Dropdown.Item
-            key="reset"
-            id="reset"
-            textValue={commands.defaultAlignment}
-            className="rounded-md"
-          >
-            <RemoveFormatting className="size-4 text-muted" />
-            <Label>{commands.defaultAlignment}</Label>
-            {alignment === null ? (
-              <Check className="ms-auto size-3.5 text-(--accent-text)" />
-            ) : null}
-          </Dropdown.Item>
-        </Dropdown.Menu>
+        <AlignmentList editor={editor} alignment={alignment} />
       </Dropdown.Popover>
     </Dropdown>
   );

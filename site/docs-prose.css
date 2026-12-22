@@ -183,6 +183,26 @@
     vertical-align: top;
   }
 
+  /* On phones, tables with several columns scroll sideways. Give them a width
+   * to share out by content, so that no column is down to a word per line. */
+  @media (width < 40rem) {
+    .docs-prose table:has(th:nth-child(3)):not(.not-prose *) {
+      min-width: 28rem;
+    }
+
+    .docs-prose table:has(th:nth-child(4)):not(.not-prose *) {
+      min-width: 36rem;
+    }
+
+    /* The explanation: beside one column, or at the end of a list of options. */
+    .docs-prose :is(th, td):last-child:nth-child(2):not(.not-prose *),
+    .docs-prose
+      table:has(td:first-child > code)
+      :is(th, td):last-child:not(.not-prose *) {
+      min-width: 14rem;
+    }
+  }
+
   .docs-prose figure:not(.not-prose *) {
     margin-block: 1.25em;
   }

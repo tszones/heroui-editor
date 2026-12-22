@@ -124,7 +124,7 @@
     stroke-width: 1.5;
   }
   .diagram-node-new {
-    animation: diagram-pop 520ms var(--spring);
+    animation: diagram-pop 360ms var(--spring);
   }
 
   @keyframes diagram-pop {

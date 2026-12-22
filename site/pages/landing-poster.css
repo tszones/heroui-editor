@@ -41,9 +41,8 @@
     color: var(--foreground);
     clip-path: inset(0 0 0 var(--left));
     font-family: var(--font-sans);
-    transition: clip-path 900ms var(--glide);
-    animation: poster-cut 1000ms var(--glide) calc(var(--index) * 90ms)
-      backwards;
+    transition: clip-path 400ms var(--glide);
+    animation: poster-cut 400ms var(--glide) calc(var(--index) * 40ms) backwards;
     user-select: none;
   }
 
@@ -74,7 +73,7 @@
     bottom: 1.125rem;
     left: 0;
     transform: translateX(calc(var(--center) - 50%));
-    transition: transform 900ms var(--glide);
+    transition: transform 400ms var(--glide);
     white-space: nowrap;
   }
   .poster-strip[data-active] > span {

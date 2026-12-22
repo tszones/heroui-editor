@@ -21,7 +21,8 @@
 
   .site-header-inner.is-scrolled {
     isolation: isolate;
-    max-width: 48rem;
+    /* Every link in English next to Sign in needs 51rem, and 54rem with Pro. */
+    max-width: 56rem;
     height: calc(var(--spacing) * 14);
     gap: calc(var(--spacing) * 3);
     border-radius: min(999px, calc(var(--radius) * 4));

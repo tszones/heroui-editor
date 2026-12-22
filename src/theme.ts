@@ -95,7 +95,7 @@ export const editorTheme: EditorThemeClasses = {
     variable: 'text-(--accent-text)',
   },
   tableScrollableWrapper:
-    'heroui-editor-table scroll-shadow scroll-shadow--horizontal scroll-shadow--fade [--scroll-shadow-size:24px] my-4 min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-lg border border-separator bg-surface [scrollbar-width:thin] [&_tr:last-child_td]:border-b-0 [&_tr:last-child_th]:border-b-0 first:mt-0 last:mb-0 pointer-coarse:mt-6!',
+    'heroui-editor-table scroll-shadow scroll-shadow--horizontal scroll-shadow--fade [--scroll-shadow-size:24px] my-4 min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-lg border border-separator bg-surface [--table-fill:var(--surface)] [scrollbar-width:thin] [&_tr:last-child_td]:border-b-0 [&_tr:last-child_th]:border-b-0 first:mt-0 last:mb-0 pointer-coarse:mt-6!',
   table: 'w-full border-separate border-spacing-0 text-sm leading-6',
   tableCell:
     'relative min-w-32 max-w-96 border-b border-e border-separator px-3 py-3 text-start align-top [overflow-wrap:anywhere] last:border-e-0',

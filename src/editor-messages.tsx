@@ -5,6 +5,7 @@ import type { BlockAlignment } from './block-format.ts';
 import { blockStyles, callout, calloutIcons } from './block-style-messages.ts';
 import type { BlockType, InlineFormat } from './blocks.ts';
 import { commentMessages } from './comment-messages.ts';
+import { composerMessages } from './composer-messages.ts';
 import { diffMessages } from './diff-messages.ts';
 import {
   alignments,
@@ -41,6 +42,7 @@ const english = {
   colors,
   floatingToolbar,
   comments: commentMessages,
+  composer: composerMessages,
   diff: diffMessages,
   blocks,
   blockStyles,

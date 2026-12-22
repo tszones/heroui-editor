@@ -7,6 +7,7 @@ import {
 } from '@lexical/table';
 import { mergeRegister } from '@lexical/utils';
 import {
+  $getRoot,
   $getSelection,
   $isRangeSelection,
   $setSelection,
@@ -19,6 +20,7 @@ import {
 } from 'lexical';
 
 import { isBlockMenuKey } from './block-keys.ts';
+import { isApplePlatform } from './platform.ts';
 import { $areaOf } from './table-area.ts';
 import { $clearCells } from './table-cells.ts';
 import { $readGrid } from './table-grid.ts';
@@ -54,6 +56,27 @@ const isTyping = ({
 function $writeInFirst(selection: TableSelection): void {
   const cell = $getTableCellNodeFromLexicalNode(selection.anchor.getNode());
   cell?.select(0, cell.getChildrenSize());
+}
+
+/** The keys to an end of the document, where the caret would follow them. */
+function documentEnd(event: KeyboardEvent): 'start' | 'end' | null {
+  const { key, ctrlKey, metaKey, altKey, shiftKey } = event;
+  if (altKey || shiftKey || ctrlKey === metaKey) return null;
+  const [start, end] = isApplePlatform()
+    ? ['ArrowUp', 'ArrowDown']
+    : ['Home', 'End'];
+  if (isApplePlatform() !== metaKey) return null;
+  return key === start ? 'start' : key === end ? 'end' : null;
+}
+
+/** Selected cells have no caret for the browser to move. */
+function $leaveCells(event: KeyboardEvent): boolean {
+  const end = documentEnd(event);
+  if (!end) return false;
+  event.preventDefault();
+  if (end === 'start') $getRoot().selectStart();
+  else $getRoot().selectEnd();
+  return true;
 }
 
 /** Delete, typing and the menu shortcut while the caret or cells are in a table. */
@@ -94,8 +117,9 @@ export function registerTableKeys(
           openMenu(cell.getKey());
           return true;
         }
-        if (isCells && isTyping(event)) $writeInFirst(selection);
-        return false;
+        if (!isCells) return false;
+        if (isTyping(event)) $writeInFirst(selection);
+        return $leaveCells(event);
       },
       COMMAND_PRIORITY_CRITICAL
     )

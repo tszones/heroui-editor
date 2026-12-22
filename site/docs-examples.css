@@ -20,10 +20,6 @@
     background: var(--background);
   }
 
-  .docs-prose > .docs-example-card:first-of-type .docs-example-stage {
-    min-height: 340px;
-  }
-
   .docs-example-card {
     min-width: 0;
   }

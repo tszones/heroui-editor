@@ -4,6 +4,7 @@ import {
   AlignLeft,
   AlignRight,
   Captions,
+  Columns2,
   Download,
   ExternalLink,
   Link2,
@@ -64,7 +65,7 @@ export const alignIcons: Record<ImageAlign, LucideIcon> = {
   end: AlignRight,
 };
 
-/** Start, center and end. Hidden for images that fill the page. */
+/** Start, center and end. Hidden where the image has no space beside it. */
 export function ImageAlignButtons({ className }: { className?: string }) {
   const { alignments } = useEditorMessages();
   const { image, can, setAlign } = useImageToolbar();
@@ -83,6 +84,21 @@ export function ImageAlignButtons({ className }: { className?: string }) {
 
 interface ControlProps {
   className?: string;
+}
+
+/** Side by side with its neighbor. Renders nothing without one. */
+export function ImageRowButton(props: ControlProps) {
+  const { image: labels } = useEditorMessages();
+  const { can, isInRow, toggleRow } = useImageToolbar();
+  return can.row ? (
+    <ToolButton
+      {...props}
+      icon={Columns2}
+      label={labels.sideBySide}
+      isSelected={isInRow}
+      onPress={toggleRow}
+    />
+  ) : null;
 }
 
 /** Puts the caret in the caption. */

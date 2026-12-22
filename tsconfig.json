@@ -29,6 +29,9 @@
       "heroui-editor/table": [
         "./src/table.ts"
       ],
+      "heroui-editor/blocks": [
+        "./src/block-editor-entry.ts"
+      ],
       "heroui-editor/locales/zh-CN": [
         "./src/locales/zh-cn.ts"
       ],
@@ -68,12 +71,16 @@
       "heroui-editor/reader/mermaid": [
         "./src/reader-mermaid.tsx"
       ],
+      "heroui-editor/reader/lightbox": [
+        "./src/reader-lightbox.tsx"
+      ],
       "heroui-editor/migrate": [
         "./src/migrate.ts"
       ]
     }
   },
   "include": [
+    "doctor",
     "src",
     "site",
     "examples/recipes",

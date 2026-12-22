@@ -1,19 +1,29 @@
 /** Parts and hooks for toolbars and menus with a look of their own. */
 
-export { type BlockArea, measureAreas } from './block-boxes.ts';
-export { type BlockDragEvents, trackBlockDrag } from './block-drag-gesture.ts';
-export { bindBlockMarquee } from './block-marquee.ts';
-export { searchBlockMenu } from './block-menu-filter.ts';
+export type { BlockArea } from './block-boxes.ts';
+export type { BlockDragEvents } from './block-drag-gesture.ts';
 export {
-  type BlockAction,
-  type BlockActionMenu,
-  type BlockActionSection,
-  type BlockMenuEntry,
+  bindBlockMarquee,
   isActionMenu,
+  MARK_BLOCKS_COMMAND,
+  measureAreas,
+  registerBlockSelection,
+  searchBlockMenu,
+  trackBlockDrag,
+  useBlockMenu,
+} from './block-exports.ts';
+export type {
+  BlockAction,
+  BlockActionMenu,
+  BlockActionSection,
+  BlockMenuEntry,
 } from './block-menu-model.ts';
-export { MARK_BLOCKS_COMMAND } from './block-selection.ts';
-export { registerBlockSelection } from './block-selection-keys.ts';
 export type { DropSpot } from './block-spot.ts';
+export {
+  CommandMenu,
+  type CommandMenuState,
+  type EditorCommand,
+} from './command-menu.tsx';
 export {
   CommentPopover,
   type CommentPopoverProps,
@@ -40,16 +50,8 @@ export {
   type EditorPanelProps,
   type EditorPanelSide,
 } from './editor-panel.tsx';
-export {
-  type EmojiGroup,
-  type EmojiItem,
-  EmojiMenu,
-  type EmojiMenuState,
-} from './emoji-menu.tsx';
-export {
-  EmptyDocument,
-  type EmptyDocumentActions,
-} from './empty-document-panel.tsx';
+export type { EmojiGroup, EmojiItem, EmojiMenuState } from './emoji-menu.tsx';
+export type { EmptyDocumentActions } from './empty-document-panel.tsx';
 export type { FindResult } from './find-excerpt.ts';
 export { FindInput, ReplaceInput } from './find-inputs.tsx';
 export {
@@ -77,6 +79,7 @@ export {
   ImageLinkButton,
   ImageOpenLinkButton,
   ImageReplaceButton,
+  ImageRowButton,
   ImageStyleButton,
 } from './image-toolbar-controls.tsx';
 export {
@@ -84,17 +87,17 @@ export {
   ImageMoreMenu,
   ImageWidthMenu,
 } from './image-toolbar-menus.tsx';
+export type { ImageLightboxState } from './image-zoom.tsx';
 export { openLink } from './link-command.ts';
 export {
   LinkPanel,
   type LinkPanelProps,
   type LinkPanelState,
 } from './link-panel.tsx';
-export {
-  MentionMenu,
-  type MentionMenuState,
-  type MentionSearch,
-  type MentionTarget,
+export type {
+  MentionMenuState,
+  MentionSearch,
+  MentionTarget,
 } from './mention-menu.tsx';
 export type { OutlineEntry } from './outline.ts';
 export { EditorOverlayScope } from './overlay-scope.tsx';
@@ -105,20 +108,11 @@ export {
   type SaveStatus,
   useSaveState,
 } from './save-state.ts';
-export {
-  SelectionToolbar,
-  type SelectionToolbarProps,
-} from './selection-toolbar.tsx';
-export {
-  type SelectionToolbarState,
-  type SelectionTools,
-  useSelectionToolbar,
+export type { SelectionToolbarProps } from './selection-toolbar.tsx';
+export type {
+  SelectionToolbarState,
+  SelectionTools,
 } from './selection-toolbar-context.tsx';
-export {
-  SelectionCommentButton,
-  SelectionLinkButton,
-  SelectionMoreMenu,
-} from './selection-toolbar-controls.tsx';
 export type {
   SelectionToolbarAlign,
   SelectionToolbarPlacement,
@@ -130,20 +124,12 @@ export type {
   SlashMenuGroupId,
   SlashMenuItem,
 } from './slash-menu-groups.ts';
-export {
-  SlashMenuList,
-  SlashMenuList as TriggerMenuList,
-  SlashMenuOption,
-  SlashMenuOption as TriggerMenuOption,
-  type SlashMenuOptionProps as TriggerMenuOptionProps,
-  SlashMenuPopover,
-  SlashMenuPopover as TriggerMenuPopover,
-  type SlashMenuPopoverProps as TriggerMenuPopoverProps,
-  SlashMenuSection,
-  SlashMenuSection as TriggerMenuSection,
-  type SlashMenuSectionProps as TriggerMenuSectionProps,
+export type {
+  SlashMenuOptionProps as TriggerMenuOptionProps,
+  SlashMenuPopoverProps as TriggerMenuPopoverProps,
+  SlashMenuSectionProps as TriggerMenuSectionProps,
 } from './slash-menu-parts.tsx';
-export { type SlashMenuState, useSlashMenu } from './slash-menu-state.tsx';
+export type { SlashMenuState } from './slash-menu-state.tsx';
 export type {
   TriggerMenuSearch,
   TriggerMenuState,
@@ -154,7 +140,7 @@ export {
   ToolbarRow,
   ToolbarSeparator,
 } from './toolbar-row.tsx';
-export { type BlockMenuState, useBlockMenu } from './use-block-menu.ts';
+export type { BlockMenuState } from './use-block-menu.ts';
 export {
   type BlockTypeGroup,
   type BlockTypeOption,
@@ -170,6 +156,7 @@ export {
   type DocumentOutline,
   useDocumentOutline,
 } from './use-document-outline.ts';
+export { useImageLightbox } from './use-image-lightbox.ts';
 export {
   type ImageUploadItem,
   type ImageUploadsOptions,
@@ -182,3 +169,22 @@ export {
   useLinkSearch,
 } from './use-link-search.ts';
 export { type ColorOption, useTextColors } from './use-text-colors.ts';
+export {
+  EmojiMenu,
+  EmptyDocument,
+  MentionMenu,
+  SelectionCommentButton,
+  SelectionLinkButton,
+  SelectionMoreMenu,
+  SelectionToolbar,
+  SlashMenuList,
+  SlashMenuOption,
+  SlashMenuPopover,
+  SlashMenuSection,
+  TriggerMenuList,
+  TriggerMenuOption,
+  TriggerMenuPopover,
+  TriggerMenuSection,
+  useSelectionToolbar,
+  useSlashMenu,
+} from './writing-exports.ts';

@@ -14,6 +14,7 @@ import {
   moveBlocksBy,
 } from '../src/block-edit.ts';
 import { $selectBlocks } from '../src/block-selection.ts';
+import { insertTable } from '../src/table-insert.ts';
 import { editorWith, flush, keysOf, read, text, undo } from './block-doc.ts';
 
 type Editor = ReturnType<typeof editorWith>;
@@ -291,4 +292,21 @@ describe('converting', () => {
       '# A\n<table>\n# B'
     );
   });
+});
+
+test('a table goes in although the text got shorter under its dialog', () => {
+  const editor = editorWith('Some long text');
+  editor.update(() => $getRoot().selectEnd(), { discrete: true });
+  const saved = editor.read(() => $getSelection()?.clone());
+  editor.update(
+    () => {
+      const [line] = $getRoot().getAllTextNodes();
+      line.setTextContent('Some');
+      line.select(0, 0);
+    },
+    { discrete: true }
+  );
+  insertTable(editor, 1, 1, saved);
+  flush(editor);
+  expect(read(editor).split('\n').slice(0, 2)).toEqual(['Some', '<table>']);
 });

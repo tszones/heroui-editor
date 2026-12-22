@@ -8,6 +8,7 @@ import { imageClasses } from './block-classes.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { type EditorImage, pendingImageSource } from './image-source.ts';
 import { ImageUnavailable } from './image-unavailable.tsx';
+import { ImageZoom } from './image-zoom.tsx';
 import { type ImageUpload, useImageUpload } from './use-image-upload.ts';
 
 /** Resizing and upload controls: only a document with an image loads them. */
@@ -34,18 +35,20 @@ export function imageElements(editor: LexicalEditor, key: NodeKey) {
   return { figure, frame };
 }
 
+/** While it is only read, a picture follows its link or opens large. */
 export function ImagePicture({
   image,
   src,
   onFailed,
-  linked,
+  readOnly,
 }: {
   image: EditorImage;
   /** Missing for a moment while a local file is measured. */
   src: string | undefined;
   onFailed: () => void;
-  linked: boolean;
+  readOnly: boolean;
 }) {
+  const { image: labels } = useEditorMessages();
   const picture = (
     <img
       src={src}
@@ -58,7 +61,8 @@ export function ImagePicture({
       onError={onFailed}
     />
   );
-  return linked ? (
+  if (!readOnly) return picture;
+  return image.link ? (
     <a
       href={image.link}
       target="_blank"
@@ -68,7 +72,9 @@ export function ImagePicture({
       {picture}
     </a>
   ) : (
-    picture
+    <ImageZoom alt={image.altText} labels={labels}>
+      {picture}
+    </ImageZoom>
   );
 }
 
@@ -121,7 +127,7 @@ export function ImageView({
         <ImagePicture
           image={{ ...image, width: shown.width, height: shown.height }}
           src={src}
-          linked={!editable && image.link !== undefined}
+          readOnly={!editable}
           onFailed={() => setBroken(src ?? null)}
         />
       )}

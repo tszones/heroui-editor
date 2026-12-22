@@ -18,13 +18,23 @@ import {
 import { $isBlankCaption, $removeCaption } from './image-caption.ts';
 import { $collapsed, $isAtEdge, $isOnEdgeLine } from './image-caret.ts';
 import { $continueAfter, $selectImage } from './image-commands.ts';
+import type { ImageNode } from './image-node.tsx';
 import {
   $getCaption,
   $isImageNode,
   $selectedCaption,
   $selectedImage,
 } from './image-query.ts';
+import { $rowOf } from './image-row.ts';
 import { isComposingKey } from './ime.ts';
+
+/** The images on the same line. On a phone a row stands below each other. */
+function $onLine(editor: LexicalEditor, image: ImageNode): ImageNode[] {
+  const topOf = (node: ImageNode) =>
+    editor.getElementByKey(node.getKey())?.offsetTop;
+  const top = topOf(image);
+  return $rowOf(image).filter((member) => topOf(member) === top);
+}
 
 function $down(editor: LexicalEditor): boolean {
   const image = $selectedImage();
@@ -33,9 +43,14 @@ function $down(editor: LexicalEditor): boolean {
     next.selectStart();
     return true;
   }
+  const line = image ? $onLine(editor, image) : [];
+  if (line.length > 1) {
+    $leaveDown(line[line.length - 1]);
+    return true;
+  }
   const current = $collapsed() && $selectedCaption();
   if (!current || !$isOnEdgeLine(editor, current.caption, 'last')) return false;
-  $leaveDown(current.image);
+  $leaveDown($onLine(editor, current.image).at(-1) ?? current.image);
   return true;
 }
 
@@ -46,7 +61,19 @@ function $leaveDown(image: LexicalNode) {
   else $continueAfter(image);
 }
 
+/** From a row to the block above all of it. */
+function $upFromRow(editor: LexicalEditor, image: ImageNode): boolean {
+  const line = $onLine(editor, image);
+  if (line.length < 2) return false;
+  const above = line[0].getPreviousSibling();
+  if ($isImageNode(above)) $selectImage(above);
+  else line[0].selectPrevious();
+  return true;
+}
+
 function $up(editor: LexicalEditor): boolean {
+  const image = $selectedImage();
+  if (image) return $upFromRow(editor, image);
   const selection = $collapsed();
   if (!selection) return false;
   const current = $selectedCaption(selection);
@@ -68,12 +95,20 @@ function $up(editor: LexicalEditor): boolean {
 }
 
 function $sideways(editor: LexicalEditor, key: 'left' | 'right'): boolean {
-  const selection = $collapsed();
-  const current = selection && $selectedCaption(selection);
-  if (!current) return false;
   const root = editor.getRootElement();
   const rtl = root ? getComputedStyle(root).direction === 'rtl' : false;
   const backward = (key === 'left') !== rtl;
+  const image = $selectedImage();
+  if (image) {
+    const row = $rowOf(image);
+    const index = row.findIndex((member) => member.is(image));
+    const next = row[index + (backward ? -1 : 1)];
+    if (next) $selectImage(next);
+    return Boolean(next);
+  }
+  const selection = $collapsed();
+  const current = selection && $selectedCaption(selection);
+  if (!current) return false;
   if (!$isAtEdge(selection, current.caption, backward ? 'start' : 'end'))
     return false;
   if (backward) $selectImage(current.image);

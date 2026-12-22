@@ -1,7 +1,7 @@
 import { Button, Tooltip } from '@heroui/react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { defineExtension, type LexicalEditor } from 'lexical';
-import { useMemo } from 'react';
+import { builtInItems } from './built-in-types.ts';
 import { parseShortcut, shortcutId } from './command-check.ts';
 import { runCommand } from './command-context.ts';
 import {
@@ -13,12 +13,7 @@ import type {
   CommandPlace,
   TriggerDefinition,
 } from './define-command.ts';
-import { triggerMenu } from './defined-trigger-menu.tsx';
-import { insertActions } from './insert-actions.ts';
-import { everyText } from './localized-text.ts';
 import { useApplePlatform } from './platform.ts';
-import { type SlashItem, slashItems } from './slash-menu-items.ts';
-import type { SuggestionMenuDefinition } from './trigger-menu-types.ts';
 import { useLocalizedText } from './use-localized-text.ts';
 
 interface Own {
@@ -29,12 +24,8 @@ interface Own {
 const known = new WeakMap<LexicalEditor, Own>();
 const none: Own = { commands: [], triggers: [] };
 
-const builtInIds = new Set<string>(
-  [...slashItems, ...insertActions].map(({ id }) => id)
-);
-
 function checkNames({ commands, triggers }: Own): void {
-  const used = commands.find(({ id }) => builtInIds.has(id));
+  const used = commands.find(({ id }) => builtInItems.has(id));
   if (used)
     throw new Error(
       `Editor: the command "${used.id}" has the id of a built-in menu item. Give it another id.`
@@ -66,45 +57,16 @@ export function commandExtension(own: Own) {
   });
 }
 
-const commandsAt = (editor: LexicalEditor, place: CommandPlace) =>
+export const triggersOf = (editor: LexicalEditor) =>
+  (known.get(editor) ?? none).triggers;
+
+export const commandsAt = (editor: LexicalEditor, place: CommandPlace) =>
   (known.get(editor) ?? none).commands.filter(({ places = ['menu'] }) =>
     places.includes(place)
   );
 
 export const hasCommands = (editor: LexicalEditor, place: CommandPlace) =>
   commandsAt(editor, place).length > 0;
-
-/** For the slash menu and the Insert menu. */
-export function useCommandItems(editor: LexicalEditor): SlashItem[] {
-  const text = useLocalizedText();
-  const apple = useApplePlatform();
-  return useMemo(
-    () =>
-      commandsAt(editor, 'menu').map((command) => ({
-        id: command.id,
-        label: text(command.label),
-        hint: command.shortcut ? shortcutLabel(command.shortcut, apple) : '',
-        icon: command.icon,
-        group: command.group ?? 'insert',
-        aliases: [...everyText(command.label), ...(command.keywords ?? [])],
-        run: () => runCommand(editor, command),
-      })),
-    [editor, text, apple]
-  );
-}
-
-export function useTriggerMenus(
-  editor: LexicalEditor
-): SuggestionMenuDefinition[] {
-  const text = useLocalizedText();
-  return useMemo(
-    () =>
-      (known.get(editor) ?? none).triggers.map((definition) =>
-        triggerMenu(editor, definition, text)
-      ),
-    [editor, text]
-  );
-}
 
 /**
  * Buttons of the commands in `extensions`. The built-in toolbars have them; put

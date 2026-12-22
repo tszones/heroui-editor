@@ -16,12 +16,11 @@ export const exampleMeta = {
   },
   'writing-tools': {
     title: '提及与补全建议',
-    description:
-      '用 @ 提及成员、用 : 插入表情、用 rel 补全常用语。右键点击块可执行操作。',
+    description: '输入 @ 提到某人，输入 : 找表情，输入 rel 补全常用语。',
   },
   'character-limit': {
     title: '字符上限',
-    description: '编辑高亮超出的部分，让内容符合简短描述的长度。',
+    description: '超出上限的文字会标出来，删到不超为止。',
   },
   'allowed-blocks': {
     title: '限制可用块',
@@ -50,7 +49,7 @@ export const exampleMeta = {
   },
   'right-to-left': {
     title: '从右到左书写',
-    description: '使用阿拉伯语区域设置，并为显示的控件提供翻译文案。',
+    description: '阿拉伯语文档，文字和控件都从右往左排。',
   },
   tables: {
     title: '表格',
@@ -86,16 +85,16 @@ export const exampleMeta = {
     description: '从任意数字开始，使用字母，或接着上一个列表编号。',
   },
   'plain-editor': {
-    title: '纯编辑器',
+    title: '没有工具栏',
     description:
-      '没有工具栏、斜杠菜单和浮动工具栏，Markdown 快捷输入仍然有效。',
+      '没有工具栏、斜杠菜单和选区工具栏，Markdown 快捷输入仍然有效。',
   },
   'compact-editor': {
-    title: '紧凑编辑器',
+    title: '备注输入框',
     description: '简短备注输入框。选中文字即可格式化，或输入 / 插入块。',
   },
   'simple-editor': {
-    title: '简洁编辑器',
+    title: '简短工具栏',
     description: '备注上方是一条简短的格式工具栏。',
   },
   'toolbar-top': {
@@ -120,23 +119,23 @@ export const exampleMeta = {
   },
   'code-block': {
     title: '代码块',
-    description: '带语言标记的围栏代码块。',
+    description: '选好语言，代码自动上色。',
   },
   mermaid: {
     title: 'Mermaid 图表',
-    description: 'mermaid 代码块会在输入时于源码下方渲染图表。',
+    description: '在代码块里写 Mermaid，图表就画在下面。',
   },
   'ai-diff': {
     title: 'AI 建议（模拟）',
-    description: '生成可审阅的模拟 AI 修改，逐条接受或拒绝，再导出最终稿。',
+    description: '逐条接受或拒绝事先写好的 AI 修改，再导出改完的文章。',
   },
   comments: {
     title: '评论',
-    description: '选中文字发起线程，然后回复、跳转到高亮位置，或确认后删除。',
+    description: '选中文字写评论，再回复、跳到原文，或者删除。',
   },
   'find-replace': {
     title: '查找与替换',
-    description: '跨格式、表格和代码搜索，然后替换单个或全部匹配项。',
+    description: '在正文、表格和代码里查找，替换一处或全部替换。',
   },
   'own-blocks': {
     title: '自己的块',
@@ -148,7 +147,7 @@ export const exampleMeta = {
   },
   'suggestion-menus': {
     title: '自定义建议菜单',
-    description: '用 # 选择主题，用 $ 获取异步币种建议。',
+    description: '输入 # 选话题，输入 $ 选币种。',
   },
   'slash-menu': {
     title: '斜杠菜单',
@@ -159,16 +158,21 @@ export const exampleMeta = {
     description: '点开把手可以转换、上色、复制或移动块，也可以直接拖动。',
   },
   'floating-toolbar': {
-    title: '浮动工具栏',
-    description: '选中文字就地格式化，无需固定工具栏。',
+    title: '选区工具栏',
+    description: '选中文字，工具栏就出现在旁边。',
   },
   markdown: {
     title: 'Markdown',
     description: '导入 Markdown 文本，并把当前文档重新导出。',
   },
   'content-state': {
-    title: '内容状态',
+    title: '保存与恢复',
     description: '保存 JSON 快照，继续编辑后再恢复。',
+  },
+  'block-editor': {
+    title: '只装需要的块',
+    description:
+      '只有标题、列表和链接，下载量小三分之一。想要别的块，再引入一个就行。',
   },
   'document-reader': {
     title: '显示已保存的文档',
@@ -176,18 +180,18 @@ export const exampleMeta = {
   },
   'read-only-editor': {
     title: '只读模式',
-    description: '格式保持可见，禁止编辑，但文字仍可复制。',
+    description: '能看、能复制，不能改。',
   },
   'keyboard-shortcuts': {
     title: '键盘快捷键',
-    description: '隐藏工具栏，使用 Markdown 触发符和常用格式快捷键。',
+    description: '没有工具栏，全用快捷键和 Markdown 写法。',
   },
   commands: {
     title: '命令',
     description: '通过自己的按钮控制块类型和行内格式。',
   },
   'custom-composition': {
-    title: '自定义组合',
-    description: '自行组合工具栏、斜杠菜单和浮动工具栏。',
+    title: '自己搭编辑器',
+    description: '工具栏、斜杠菜单和选区工具栏都由你自己摆放。',
   },
 };

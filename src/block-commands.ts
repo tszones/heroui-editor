@@ -2,7 +2,6 @@ import { $insertList, type ListType } from '@lexical/list';
 import {
   $getSelection,
   $isRangeSelection,
-  $isRootOrShadowRoot,
   $isTextNode,
   FORMAT_TEXT_COMMAND,
   HISTORY_PUSH_TAG,
@@ -17,12 +16,15 @@ import {
   $blockTypeOf,
   $convertBlocks,
   $isConvertible,
+  $isTextBlock,
 } from './block-convert.ts';
-import { $endsBefore } from './block-range.ts';
+import { $endsBefore, $selectionBlocks } from './block-range.ts';
 import { blockSpec, blockSpecs } from './block-registry.ts';
 import { $isBlockSelection, $selectedBlocks } from './block-selection.ts';
 import { supportsBlock } from './block-support.ts';
+import { $standingBlock } from './block-tree.ts';
 import type { BlockType, InlineFormat } from './blocks.ts';
+import { $isCodeGroupNode } from './code-group-node.ts';
 import { definedSpec } from './defined-specs.ts';
 import { ensureSelection } from './ensure-selection.ts';
 import { $selectedCaption } from './image-query.ts';
@@ -63,23 +65,19 @@ function blockTypeOf(block: LexicalNode): BlockType {
   return 'paragraph';
 }
 
-function $topLevelBlock(node: LexicalNode): LexicalNode {
-  return $isRootOrShadowRoot(node) ? node : node.getTopLevelElementOrThrow();
-}
-
 export interface SelectedBlocks {
   /** Type of the first block. */
   type: BlockType;
   /** The blocks have different types. */
   mixed: boolean;
-  /** The selection starts and ends in the same top-level block. */
+  /** The selection starts and ends in the same block. A list is one block. */
   single: boolean;
 }
 
 /** The first block of a range spanning several blocks, and whether they differ. */
 function $rangeBlocks(start: PointType, end: PointType): SelectedBlocks {
-  const first = $topLevelBlock(start.getNode());
-  const last = $topLevelBlock(end.getNode());
+  const first = $standingBlock(start.getNode());
+  const last = $standingBlock(end.getNode());
   const type = blockTypeOf(first);
   if (first.is(last)) return { type, mixed: false, single: true };
   const lastIncluded = !$endsBefore(end, last);
@@ -113,7 +111,7 @@ export function $readSelectedBlocks(): SelectedBlocks {
   const { anchor, focus } = selection;
   if (selection.isCollapsed())
     return {
-      type: blockTypeOf($topLevelBlock(anchor.getNode())),
+      type: blockTypeOf($standingBlock(anchor.getNode())),
       mixed: false,
       single: true,
     };
@@ -126,6 +124,9 @@ export function $readSelectedBlocks(): SelectedBlocks {
 export function readBlockType(): BlockType {
   return $readSelectedBlocks().type;
 }
+
+const $isPlainBlock = (block: LexicalNode) =>
+  $isTextBlock(block) || $isCodeGroupNode(block);
 
 const listTypes: Record<string, ListType> = {
   bullet: 'bullet',
@@ -150,9 +151,17 @@ export function applyBlockType(editor: LexicalEditor, type: BlockType): void {
         $keepSelection(() => $convertBlocks($selectedBlocks(), type));
         return;
       }
-      // Converting a lane's text would replace the whole split block, and a
-      // caption is always one line of text.
-      if ($insideSplitLane() || $selectedCaption()) return;
+      // A caption is always one line of text.
+      if ($selectedCaption()) return;
+      const blocks = $selectionBlocks();
+      const isInLane = $insideSplitLane();
+      if (isInLane || blocks.some($isCodeGroupNode)) {
+        // Lexical would replace all columns, or put code into a list. A title
+        // keeps its type.
+        if (!isInLane || blocks.every($isPlainBlock))
+          $keepSelection(() => $convertBlocks(blocks, type));
+        return;
+      }
       if (!selection) return;
       if (type in listTypes) $insertList(listTypes[type]);
       else if (spec.transform) spec.transform(selection);

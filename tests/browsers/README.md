@@ -10,7 +10,7 @@ bun run test:browsers --repeat 2               # 每个用例跑两遍，找不�
 
 结果在 `browser-report/`（`--out` 可改）：`report.md` 是表格，`results.json` 是明细，失败的用例各有一张截图。第一次运行前装浏览器：`bunx playwright install firefox webkit`；Chrome 和 Edge 用系统里装好的。
 
-在 Mac 上还会多跑一个真 Safari（第一次先运行 `sudo safaridriver --enable`）。iPhone 模拟器要先开着，再写 `--browser ios`。
+在 Mac 上还会多跑一个真 Safari（第一次先运行 `sudo safaridriver --enable`）。iPhone 模拟器要先开着，装好 [axe](https://github.com/cameroncooke/AXe)，再写 `--browser ios`。
 
 ## 在 GitHub 上跑
 
@@ -35,4 +35,4 @@ bun run test:browsers --repeat 2               # 每个用例跑两遍，找不�
 - **Firefox**：Playwright 自带的版本，不是系统里装的那个。
 - **Android 和 iPhone 尺寸**：手机尺寸加触摸事件，不是真手机，没有屏幕键盘。
 - **真 Safari**：Playwright 接不上，用系统自带的 `safaridriver`。`webdriver*.mjs` 把场景用到的那部分 Playwright 接口接到它上面。没有组字接口，所以中文组字测不了。快捷键按 Mac 的习惯换：Control 换成 Command，Home 换成 Command+←。
-- **iPhone 模拟器**：苹果的 iOS 系统和里面的 Safari，会弹出屏幕键盘。字是直接送进页面的，不是一个个点屏幕键盘，所以自动更正和联想测不到。点一下时光标落在词尾，要放到词中间得拖动光标；测试里用设置选区代替这一步。
+- **iPhone 模拟器**：苹果的 iOS 系统和里面的 Safari，会弹出屏幕键盘。`axe` 在模拟器屏幕上真的点和按键（`simulator*.mjs`），页面自己向测试程序要下一步要做的事、把结果送回来（`page-line.mjs`）。不用 Safari 自带的驱动：它点一下弹不出键盘，按键也变不成字。按键算外接键盘，不是一个个点屏幕键盘，所以自动更正和联想测不到。轻点时光标落在词的边上，要放到词中间得拖动光标；测试里用设置选区代替这一步。

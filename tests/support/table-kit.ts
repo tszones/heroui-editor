@@ -80,8 +80,7 @@ interface TableLook {
   widths?: number[];
 }
 
-/** Puts one table in the document, one text line above and one below. */
-export function $writeTable(
+export function $createTable(
   rows: readonly (readonly CellSource[])[],
   { headerRow = false, widths }: TableLook = {}
 ): TableNode {
@@ -92,7 +91,15 @@ export function $writeTable(
       $createTableRowNode().append(...row.map((text) => $cell(text, header)))
     );
   }
-  if (widths) table.setColWidths(widths);
+  return widths ? table.setColWidths(widths) : table;
+}
+
+/** Puts one table in the document, one text line above and one below. */
+export function $writeTable(
+  rows: readonly (readonly CellSource[])[],
+  look?: TableLook
+): TableNode {
+  const table = $createTable(rows, look);
   const line = (text: string) =>
     $createParagraphNode().append($createTextNode(text));
   $getRoot().clear().append(line('above'), table, line('below'));

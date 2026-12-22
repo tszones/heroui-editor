@@ -8,6 +8,7 @@ import { FileLink } from './file-link.tsx';
 import { type EditorVideo, videoWidths } from './file-source.ts';
 import { IconAction, UploadCard } from './upload-card.tsx';
 import { useFileBlock } from './use-file-block.ts';
+import { usePercent } from './use-percent.ts';
 import { VideoNode } from './video-node.tsx';
 
 function WidthMenu({
@@ -18,15 +19,16 @@ function WidthMenu({
   onChange: (width: number) => void;
 }) {
   const { files } = useEditorMessages();
+  const percent = usePercent();
   return (
     <Dropdown>
       <Button
         size="sm"
         variant="ghost"
-        aria-label={`${files.width}: ${width}%`}
+        aria-label={`${files.width}: ${percent(width)}`}
         className="px-2 tabular-nums"
       >
-        {width}%
+        {percent(width)}
       </Button>
       <Dropdown.Popover data-editor-overlay="" className="min-w-28">
         <Dropdown.Menu
@@ -39,9 +41,9 @@ function WidthMenu({
             <Dropdown.Item
               key={value}
               id={String(value)}
-              textValue={`${value}%`}
+              textValue={percent(value)}
             >
-              <Label>{value}%</Label>
+              <Label>{percent(value)}</Label>
               <Dropdown.ItemIndicator />
             </Dropdown.Item>
           ))}

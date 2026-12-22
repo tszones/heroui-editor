@@ -111,6 +111,33 @@ import { DocumentReader } from 'heroui-editor/reader';
 server component, put this in a file that starts with `'use client'`; the text is still in
 the server response.
 
+### When one block fails
+
+A saved document can hold fields your code does not expect. A block that throws an error
+affects only itself, also when a server renders the page: the rest of the page is sent, and
+the block shows one line, “Key number could not be shown.”, then its text and what was typed
+inside. The saved fields stay as they are, and the console has the error.
+
+The line is in English. For another language, pass
+`messages={{ blockStyles: { failed: '{block}无法显示。' } }}`.
+
+### When someone else wrote the document
+
+Saved fields can come from a person you do not know. The editor and the reader check the kind of
+each field in `data`: text stays text and a list stays a list. Your block has to check what is
+inside a list or an object, and where an address leads:
+
+- Allow an address by how it starts. React refuses `javascript:` links, but a frame or a link still
+  opens any other page.
+- Name the fields you use. Do not spread `data` into an element.
+- Do not pass a field to `dangerouslySetInnerHTML`.
+
+```tsx
+const isWeb = (url: string) => /^https?:\/\//i.test(url);
+
+isWeb(data.url) ? <a href={data.url}>{data.title}</a> : data.title;
+```
+
 ## Let people write in it
 
 Set `content` and put `children` where the text goes. Everything around it stays out of
@@ -137,6 +164,7 @@ export const definition = defineBlock({
 | --- | --- | --- |
 | `'text'` | One paragraph with bold, links and so on | Starts a paragraph below the block |
 | `'blocks'` | Paragraphs, lists, images and other blocks | On an empty last line, leaves the block |
+| `'items'` | [Items](#blocks-with-items) of one kind | On an empty last line, starts the next item |
 
 The caret of a new block starts in whatever comes first: a field, or the text. Tab goes from the
 fields to the text, and Escape leaves a field.
@@ -144,7 +172,84 @@ fields to the text, and Escape leaves a field.
 Put loose text in an element, such as `<h4>`. The editor protects elements from typing, not
 bare text beside `children`.
 
+## Blocks with items
+
+Steps, questions and dates repeat. Describe one item, then the block around it:
+
+```tsx
+const step = defineBlock({
+  type: 'shop-step',
+  label: 'Step',
+  icon: Footprints,
+  content: 'blocks',
+  title: 'What to do',
+  placeholder: 'How to do it',
+  data: {},
+  View: ({ index, children }) => (
+    <div className="flex gap-4">
+      <span>{index + 1}</span>
+      <div className="flex-1">{children}</div>
+    </div>
+  ),
+});
+
+export const steps = defineBlock({
+  type: 'shop-steps',
+  label: 'Steps',
+  icon: Footprints,
+  content: 'items',
+  item: step,
+  data: {},
+  View: ({ children }) => <div>{children}</div>,
+});
+```
+
+Pass only `steps` to `extensions`; the item comes along. Enter on an empty last line starts the
+next item, Enter in an empty item leaves the block, and Backspace at the start joins an item
+with the one above. Items can be dragged, and whatever is dropped between them becomes one. An
+item with `content: 'text'` holds a single line, such as the label of a button.
+
+`title` makes the first line a heading. In the reader and in HTML, `View` and `toHtml` also get
+the title and the rest as `parts`, for example for `<details>`:
+
+```tsx
+View: ({ parts, children }) =>
+  parts ? (
+    <details>
+      <summary>{parts.title}</summary>
+      {parts.body}
+    </details>
+  ) : (
+    children
+  ),
+```
+
+An item knows its `index`, the `count` and, in `parentData`, the fields of the block around it.
+`contentClassName` puts classes on the element that holds the items, such as a grid.
+
 ## Add options
+
+`Toolbar` puts buttons above the block while the writer is in it, and below an item. Alt + F10
+goes there and Escape goes back. `BlockChoice` is a row of icons with one pressed:
+
+```tsx
+Toolbar: ({ data, update, addItem }) => (
+  <>
+    <BlockChoice
+      label="Look"
+      value={data.look}
+      options={[
+        { value: 'plain', label: 'Plain', icon: List },
+        { value: 'cards', label: 'Cards', icon: LayoutGrid },
+      ]}
+      onChange={(look) => update({ look })}
+    />
+    <Button size="sm" variant="ghost" onPress={addItem}>
+      Add step
+    </Button>
+  </>
+),
+```
 
 `Settings` opens from a button at the corner of the block:
 
@@ -187,7 +292,8 @@ return.
 | `toMarkdown` | `exportMarkdown` | `::key-number{"value":"42"}`, which imports again |
 
 `toText` and `toMarkdown` get `data`. `toHtml` gets `{ data, children }` and returns plain
-elements: no hooks, no event handlers.
+elements: no hooks, no event handlers. The icons of `lucide-react` 1.x call a hook too, so draw an
+`<svg>` there.
 
 If you write `toMarkdown`, add a `fromText` that reads the same line. With `content`, the second
 argument is the text as Markdown. Return as many lines as you like, for people to read:
@@ -234,10 +340,14 @@ bunx --bun shadcn@4.21.4 add https://heroui-editor.tszones.com/r/block-poll.json
 | `label` | `string` or `{ en: 'Poll', 'zh-CN': '投票' }` | Name in menus |
 | `icon` | Icon component | Any icon from `lucide-react` |
 | `data` | object | Fields of a new block |
-| `View` | component | `data`, `update`, `remove`, `isEditable`, `isSelected`, `children` |
-| `content` | `'text'` or `'blocks'` | Lets people write in the block |
+| `View` | component | `data`, `update`, `remove`, `isEditable`, `isSelected`, `children`, `parts`, `index`, `count`, `parentData`, `addItem` |
+| `content` | `'text'`, `'blocks'` or `'items'` | Lets people write in the block |
+| `title` | text | Makes the first line a heading. Shown while it is empty |
+| `item` | block | What one item is, with `content: 'items'` |
+| `contentClassName` | function | Classes of the element around the text |
 | `placeholder` | text | Shown while the text is empty |
 | `Settings` | component | `data`, `update` |
+| `Toolbar` | component | `data`, `update`, `remove`, `addItem`, `count` |
 | `keywords` | `string[]` | More words that find it in menus |
 | `hint` | `string` | Short note at the end of the menu row |
 | `group` | `'insert'`, `'text'` or `'layout'` | Section of the slash menu |

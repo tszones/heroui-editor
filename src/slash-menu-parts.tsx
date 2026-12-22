@@ -11,7 +11,7 @@ import { cn } from './cn.ts';
 import { useOverlayRoot } from './fullscreen.tsx';
 import { useMenuSurface } from './menu-surface-context.tsx';
 import { OverlayContext } from './overlay-scope.tsx';
-import { returnToEditor } from './selection-toolbar-session.ts';
+import { returnToEditor } from './return-to-editor.ts';
 import type { SlashMenuPlacement } from './slash-menu-geometry.ts';
 import { revealOption, SlashMenuSurface } from './slash-menu-surface.ts';
 

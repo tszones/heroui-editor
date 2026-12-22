@@ -1,9 +1,27 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { checkBlockOptions } from './block-definition-check.ts';
+import { rememberOwner } from './block-owner.ts';
 import type { LocalizedText } from './localized-text.ts';
 
-export interface BlockViewProps<Data> {
+/** The text of a block with a `title`, in two pieces. */
+export interface BlockParts {
+  title: ReactNode;
+  /** Undefined when there is only a title. */
+  body?: ReactNode;
+}
+
+/** Where a block is among others. Only for `items`. */
+interface BlockPlace {
+  /** An item: its place among the items, from 0. */
+  index: number;
+  /** How many items there are, for the item and for the block around it. */
+  count: number;
+  /** An item: the fields of the block around it. */
+  parentData: Readonly<Record<string, unknown>>;
+}
+
+export interface BlockViewProps<Data> extends BlockPlace {
   data: Data;
   /** Changes some fields. One undo step; quick changes are taken together. */
   update: (patch: Partial<Data>) => void;
@@ -13,8 +31,15 @@ export interface BlockViewProps<Data> {
   isEditable: boolean;
   /** The block itself is selected, not text around it. */
   isSelected: boolean;
-  /** Where the writer types. Set when `content` is `text` or `blocks`. */
+  /** Where the writer types. Set when the block has `content`. */
   children?: ReactNode;
+  /**
+   * Set for a block with a `title` where nobody writes: the title and the rest
+   * apart, for example for `<details>`. Show either these or `children`.
+   */
+  parts?: BlockParts;
+  /** Adds an item after the one with the caret, or at the end. */
+  addItem: () => void;
 }
 
 export interface BlockSettingsProps<Data> {
@@ -22,8 +47,19 @@ export interface BlockSettingsProps<Data> {
   update: (patch: Partial<Data>) => void;
 }
 
+export type BlockToolbarProps<Data> = Pick<
+  BlockViewProps<Data>,
+  'data' | 'update' | 'remove' | 'index' | 'count' | 'parentData' | 'addItem'
+>;
+
 /** Part of the slash menu a block is listed in. */
 export type BlockGroup = 'text' | 'insert' | 'layout';
+
+export interface BlockHtmlProps<Data>
+  extends Pick<
+    BlockViewProps<Data>,
+    'data' | 'children' | 'parts' | 'index' | 'count' | 'parentData'
+  > {}
 
 interface BlockBase<Data extends object> {
   /** Saved in documents, so keep it once documents use it. For example `poll`. */
@@ -41,6 +77,8 @@ interface BlockBase<Data extends object> {
   View(props: BlockViewProps<Data>): ReactNode;
   /** Options shown in a popover, opened from the corner of the block. */
   Settings?(props: BlockSettingsProps<Data>): ReactNode;
+  /** Buttons above the block while the writer is in it, or below an item. */
+  Toolbar?(props: BlockToolbarProps<Data>): ReactNode;
   /** More words that find the block in the slash menu. */
   keywords?: readonly string[];
   /** Short note at the end of the menu row. */
@@ -55,7 +93,7 @@ interface BlockBase<Data extends object> {
    * Markup for exported HTML, where nothing is interactive: no hooks and no
    * event handlers. Put `children` where the text goes. Defaults to `toText`.
    */
-  toHtml?(props: { data: Data; children?: ReactNode }): ReactNode;
+  toHtml?(props: BlockHtmlProps<Data>): ReactNode;
   /** Reads HTML from other places. Return null to leave the element alone. */
   fromHtml?: {
     /** For example `a` or `blockquote`. */
@@ -85,6 +123,9 @@ interface BlockBase<Data extends object> {
 interface PlainBlock<Data> {
   content?: 'none';
   placeholder?: never;
+  title?: never;
+  contentClassName?: never;
+  item?: never;
   /** The block as text, for plain-text export, search and word counts. */
   toText(data: Data): string;
 }
@@ -95,12 +136,40 @@ interface ContentBlock<Data> {
   content: 'text' | 'blocks';
   /** Shown while the text is empty. */
   placeholder?: LocalizedText;
+  /**
+   * For `blocks`: the first line is a heading, and this is shown while it is
+   * empty. Enter goes from there to the text below.
+   */
+  title?: LocalizedText;
+  /** Classes of the element around the text, for example a grid for items. */
+  contentClassName?(
+    props: Pick<BlockViewProps<Data>, 'data' | 'parentData'>
+  ): string | undefined;
+  item?: never;
   /** Text next to what the writer typed, such as a title in `data`. */
   toText?(data: Data): string;
 }
 
+/** A row of blocks of one kind, such as steps. Enter adds the next one. */
+interface ItemsBlock<Data> {
+  content: 'items';
+  /**
+   * What each item is: the result of `defineBlock` with a `content` of `text`
+   * or `blocks`. It comes along, so leave it out of `extensions`.
+   */
+  item: BlockDefinition;
+  /** Classes of the element around the text, for example a grid for items. */
+  contentClassName?(
+    props: Pick<BlockViewProps<Data>, 'data' | 'parentData'>
+  ): string | undefined;
+  placeholder?: never;
+  title?: never;
+  /** Text next to that of the items. */
+  toText?(data: Data): string;
+}
+
 export type BlockOptions<Data extends object> = BlockBase<Data> &
-  (PlainBlock<Data> | ContentBlock<Data>);
+  (PlainBlock<Data> | ContentBlock<Data> | ItemsBlock<Data>);
 
 /** A block to pass to `Editor` and `DocumentReader` in `extensions`. */
 export type BlockDefinition<Data extends object = object> =
@@ -115,5 +184,7 @@ export function defineBlock<Data extends object>(
   options: BlockOptions<Data>
 ): BlockDefinition<Data> {
   checkBlockOptions(options);
-  return { ...options, kind: 'block' };
+  const definition: BlockDefinition<Data> = { ...options, kind: 'block' };
+  if (definition.item) rememberOwner(definition.item, definition);
+  return definition;
 }

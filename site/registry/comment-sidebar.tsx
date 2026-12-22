@@ -86,7 +86,9 @@ function Thread({ thread, comments }: ThreadProps) {
             className="shrink-0 text-xs text-muted"
           />
         </span>
-        <span className="block wrap-anywhere">{first.content}</span>
+        <span dir="auto" className="block wrap-anywhere">
+          {first.content}
+        </span>
       </button>
       {replies.map(({ id, author, content }) => (
         <p key={id} className="mt-1.5 flex gap-1.5 text-sm">
@@ -95,7 +97,7 @@ function Thread({ thread, comments }: ThreadProps) {
             className="mt-0.5 size-3.5 shrink-0 text-muted rtl:-scale-x-100"
           />
           <span className="min-w-0 wrap-anywhere">
-            <span className="font-medium">{author}</span> {content}
+            <span className="font-medium">{author}</span> <bdi>{content}</bdi>
           </span>
         </p>
       ))}
@@ -125,7 +127,7 @@ export function CommentSidebar() {
     <EditorPanel
       side="end"
       aria-label={labels.panelTitle}
-      className="relative w-76 shrink-0 border-s border-separator bg-surface text-surface-foreground @max-xl/editor:absolute @max-xl/editor:inset-x-0 @max-xl/editor:bottom-0 @max-xl/editor:z-30 @max-xl/editor:h-1/2 @max-xl/editor:w-full @max-xl/editor:border-s-0 @max-xl/editor:border-t"
+      className="sticky top-(--editor-view-top) max-h-(--editor-view-height) w-76 shrink-0 border-s border-separator bg-surface text-surface-foreground @max-xl/editor:top-auto @max-xl/editor:bottom-(--editor-view-bottom) @max-xl/editor:z-30 @max-xl/editor:-ms-[100%] @max-xl/editor:h-[calc(var(--editor-view-height)*0.5)] @max-xl/editor:w-full @max-xl/editor:self-end @max-xl/editor:border-s-0 @max-xl/editor:border-t"
     >
       <div className="absolute inset-0 flex flex-col">
         <ToggleButtonGroup

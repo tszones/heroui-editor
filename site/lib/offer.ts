@@ -21,7 +21,7 @@ export const offer = {
 export const pageOffer = {
   product: 'heroui-editor-pro',
   name: 'HeroUI Editor Pro',
-  version: '1.0.0',
+  version: '1.0.1',
   terms: 'heroui-editor-pro-commercial-1',
   cents: 2900,
   currency: 'usd',

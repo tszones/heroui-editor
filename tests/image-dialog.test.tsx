@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ImageFields, ImageUploadContext } from '../src/image-dialog.tsx';
+import { ImageFields } from '../src/image-dialog.tsx';
+import { ImageUploadContext } from '../src/image-upload-context.ts';
 
 test('image file picker uses a HeroUI button triggering a hidden native input', () => {
   const html = renderToStaticMarkup(

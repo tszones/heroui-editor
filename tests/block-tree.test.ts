@@ -1,8 +1,15 @@
 import { expect, test } from 'bun:test';
+import {
+  $createListItemNode,
+  $createListNode,
+  type ListType,
+} from '@lexical/list';
 import { $isTableNode } from '@lexical/table';
-import { $getRoot, $isElementNode } from 'lexical';
+import { $createTextNode, $getRoot, $isElementNode } from 'lexical';
+import { deleteBlocks } from '../src/block-edit.ts';
+import { selectBlocks } from '../src/block-selection.ts';
 import { $allBlocks, $blockAt } from '../src/block-tree.ts';
-import { editorWith } from './block-doc.ts';
+import { editorWith, flush, keysOf } from './block-doc.ts';
 
 test('a table is one block, whatever part of it is asked for', () => {
   const editor = editorWith('Above\n<table>\nBelow');
@@ -25,4 +32,32 @@ test('a table is one block, whatever part of it is asked for', () => {
     ]);
     expect($allBlocks().every($isElementNode)).toBe(true);
   });
+});
+
+test('entries of two nested lists that follow no entry are all blocks', () => {
+  const editor = editorWith('_');
+  editor.update(
+    () => {
+      const nested = (type: ListType, name: string) =>
+        $createListItemNode().append(
+          $createListNode(type).append(
+            $createListItemNode().append($createTextNode(name))
+          )
+        );
+      const list = $createListNode('bullet').append(
+        nested('check', 'One'),
+        nested('bullet', 'Two')
+      );
+      $getRoot().clear().append(list);
+    },
+    { discrete: true }
+  );
+  const names = () =>
+    editor.read(() => $allBlocks().map((block) => block.getTextContent()));
+  expect(names()).toEqual(['One', 'Two']);
+  const [first] = keysOf(editor, 'One');
+  selectBlocks(editor, [first]);
+  deleteBlocks(editor, [first]);
+  flush(editor);
+  expect(names()).toEqual(['Two']);
 });

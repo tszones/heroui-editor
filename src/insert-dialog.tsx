@@ -1,7 +1,6 @@
 import {
   Button,
   Checkbox,
-  Input,
   Label,
   Modal,
   TextField,
@@ -16,6 +15,7 @@ import { parseEmbed } from './embed-url.ts';
 import { EquationFields } from './equation-editor.tsx';
 import type { InsertAction } from './insert-actions.ts';
 import { emojiList } from './suggestions.ts';
+import { Input } from './text-input.tsx';
 
 type Submit = (value: string, inline?: boolean) => void;
 

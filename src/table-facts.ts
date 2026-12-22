@@ -30,6 +30,8 @@ export interface TableFacts {
   background: string | null;
   fit: boolean;
   hasWidths: boolean;
+  /** The first column stays in view. */
+  isFrozen: boolean;
   /** The first column is on the right. */
   isRtl: boolean;
 }
@@ -70,6 +72,7 @@ export function readTableFacts(
       background: shared(nodes.map((node) => node.getBackgroundColor() ?? '')),
       fit: $readTableWidths(table).fit,
       hasWidths: table.getColWidths() !== undefined,
+      isFrozen: table.getFrozenColumns() > 0,
       isRtl: element !== null && getComputedStyle(element).direction === 'rtl',
     };
   });

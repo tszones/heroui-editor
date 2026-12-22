@@ -1,5 +1,4 @@
-import { HEADING } from '@lexical/markdown';
-import { $getEditor, type LexicalEditor } from 'lexical';
+import type { LexicalEditor } from 'lexical';
 import { createContext, type RefObject } from 'react';
 
 export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
@@ -29,16 +28,7 @@ export function headingLevelsOf(
   return settings.get(editor)?.current ?? defaultHeadingLevels;
 }
 
-/**
- * Typing `## ` makes a heading of an offered level. Without the setting every
- * level works, and import and paste always keep all six.
- */
-export const headingTransformer: typeof HEADING = {
-  ...HEADING,
-  replace: (parent, children, match, isImport) => {
-    const offered = settings.get($getEditor())?.current;
-    if (!isImport && offered && !offersBlock(`h${match[1].length}`, offered))
-      return false;
-    return HEADING.replace(parent, children, match, isImport);
-  },
-};
+/** What the prop says, or nothing when an editor was not given any levels. */
+export const chosenLevelsOf = (
+  editor: LexicalEditor
+): readonly HeadingLevel[] | undefined => settings.get(editor)?.current;

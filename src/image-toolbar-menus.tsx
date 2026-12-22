@@ -2,6 +2,7 @@ import { Button, Dropdown, Label } from '@heroui/react';
 import {
   Check,
   ChevronDown,
+  Columns2,
   Download,
   Ellipsis,
   ExternalLink,
@@ -19,6 +20,7 @@ import {
 } from './image-layout.ts';
 import { useImageToolbar } from './image-toolbar-context.ts';
 import { alignIcons, imageButtonClass } from './image-toolbar-controls.tsx';
+import { usePercent } from './use-percent.ts';
 
 const itemClass = 'rounded-md pointer-coarse:min-h-11!';
 
@@ -59,6 +61,10 @@ export function ImageAlignMenu({ className }: { className?: string }) {
   );
 }
 
+const CheckMark = () => (
+  <Check className="ms-auto size-3.5 text-(--accent-text)" />
+);
+
 function ChoiceItem({
   id,
   label,
@@ -71,9 +77,7 @@ function ChoiceItem({
   return (
     <Dropdown.Item id={id} textValue={label} className={itemClass}>
       <Label>{label}</Label>
-      {isActive ? (
-        <Check className="ms-auto size-3.5 text-(--accent-text)" />
-      ) : null}
+      {isActive ? <CheckMark /> : null}
     </Dropdown.Item>
   );
 }
@@ -87,10 +91,14 @@ const widthChoices = {
 type WidthChoice = keyof typeof widthChoices;
 const widthNames = Object.keys(widthChoices) as WidthChoice[];
 
-/** Original size, text width, and wider ones where the page has room. */
+/**
+ * Original size, text width, and wider ones where the page has room. Hidden in a
+ * row, where the pictures share the width.
+ */
 export function ImageWidthMenu({ className }: { className?: string }) {
   const { image: labels } = useEditorMessages();
   const { image, can, setWidth } = useImageToolbar();
+  if (!can.width) return null;
   const names: Record<WidthChoice, string> = {
     original: labels.originalSize,
     text: labels.textWidth,
@@ -104,7 +112,8 @@ export function ImageWidthMenu({ className }: { className?: string }) {
   const preset = widthNames.find(
     (choice) => widthChoices[choice] === displayWidth
   );
-  const current = preset ? names[preset] : `${displayWidth}%`;
+  const percent = usePercent();
+  const current = preset ? names[preset] : percent(Number(displayWidth));
   return (
     <Dropdown>
       <Button
@@ -141,17 +150,18 @@ export function ImageWidthMenu({ className }: { className?: string }) {
   );
 }
 
-/** Alt text, open link, replace and download in one menu, for a narrow toolbar. */
+/** Alt text, row, open link, replace and download in one menu, for a narrow toolbar. */
 export function ImageMoreMenu({ className }: { className?: string }) {
   const { image: labels, blockStyles } = useEditorMessages();
-  const { image, can, show, openLink, openStyles, download } =
-    useImageToolbar();
-  const items: [string, LucideIcon, () => void, boolean][] = [
+  const toolbar = useImageToolbar();
+  const { image, can, show, isInRow } = toolbar;
+  const items: [string, LucideIcon, () => void, boolean, boolean?][] = [
     [labels.altLabel, TextSearch, () => show('alt'), true],
-    [blockStyles.open, Palette, openStyles, can.style],
-    [labels.openLink, ExternalLink, openLink, image.link !== undefined],
+    [blockStyles.open, Palette, toolbar.openStyles, can.style],
+    [labels.sideBySide, Columns2, toolbar.toggleRow, can.row, isInRow],
+    [labels.openLink, ExternalLink, toolbar.openLink, Boolean(image.link)],
     [labels.replace, RefreshCw, () => show('replace'), true],
-    [labels.download, Download, download, can.download],
+    [labels.download, Download, toolbar.download, can.download],
   ];
   return (
     <Dropdown>
@@ -166,7 +176,7 @@ export function ImageMoreMenu({ className }: { className?: string }) {
       </Button>
       <Dropdown.Popover data-editor-overlay="" placement="bottom end">
         <Dropdown.Menu aria-label={labels.more}>
-          {items.map(([label, Icon, onAction, shown]) =>
+          {items.map(([label, Icon, onAction, shown, isOn]) =>
             shown ? (
               <Dropdown.Item
                 key={label}
@@ -180,6 +190,7 @@ export function ImageMoreMenu({ className }: { className?: string }) {
                   className="size-4 text-muted rtl:-scale-x-100"
                 />
                 <Label>{label}</Label>
+                {isOn ? <CheckMark /> : null}
               </Dropdown.Item>
             ) : null
           )}

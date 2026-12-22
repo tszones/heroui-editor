@@ -7,6 +7,7 @@ import {
   checkLocale,
   checkLocales,
   formatLocaleReport,
+  shippedLocales,
 } from '../scripts/locale-check.ts';
 import { formatCount, formatMessage } from '../src/message-format.ts';
 
@@ -19,6 +20,26 @@ describe('languages the package ships', () => {
     expect(reports.flatMap(({ problems }) => problems)).toEqual([]);
     const missing = reports.filter(({ untranslated }) => untranslated.length);
     if (missing.length) console.warn(formatLocaleReport(missing));
+  });
+
+  test('a line never breaks before French punctuation or a percent sign', async () => {
+    const leaves = (value: unknown): string[] =>
+      typeof value === 'string'
+        ? [value]
+        : Object.values(value ?? {}).flatMap(leaves);
+    for (const { tag, messages } of await shippedLocales())
+      for (const text of leaves(messages)) {
+        expect(`${tag} ${text}`).not.toMatch(/ %/);
+        if (tag === 'fr') expect(text).not.toMatch(/[^,] [:;?!»]|« /);
+      }
+  });
+
+  test('counts of the status styles need no plural', async () => {
+    // Projects have copies of these styles that only replace `{count}`, so a
+    // plural template would be on screen as it is written.
+    for (const { tag, messages } of await shippedLocales())
+      for (const [key, text] of Object.entries(messages.status ?? {}))
+        expect(`${tag} ${key} ${text}`).not.toContain(', plural,');
   });
 
   test('a label without a translation is listed, not an error', () => {

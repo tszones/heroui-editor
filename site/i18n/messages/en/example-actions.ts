@@ -9,9 +9,6 @@ export const exampleActions = {
     html: 'HTML',
     finalExport: 'Final export',
   },
-  comments: {
-    reset: 'Reset example document',
-  },
   contentState: {
     save: 'Save snapshot',
     restore: 'Restore snapshot',

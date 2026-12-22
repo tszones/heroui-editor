@@ -4,7 +4,6 @@ import { useContext, useEffect, useRef } from 'react';
 import { registerDocumentChanges } from './editor-changes.ts';
 import type { EditorProps } from './editor-config.ts';
 import { applyInitialState, applySeed } from './editor-history.ts';
-import { registerEmbedPaste } from './embed.ts';
 import { InsertOptions } from './insert-options.ts';
 import { checkStyles } from './style-check.ts';
 import { useLatest } from './use-latest.ts';
@@ -19,18 +18,20 @@ type EditorLifecycleOptions = {
   onEditorReady?: (editor: LexicalEditor) => void;
   readOnly: boolean;
   seed?: () => void;
+  setLoaded: (loaded: boolean) => void;
   setLoadError: (message: string | null) => void;
 };
 
+// Embeds arrive through the context: not every editor has them.
 function useEditorEditability(editor: LexicalEditor, editable: boolean) {
-  const { embeds } = useContext(InsertOptions);
+  const { registerEmbeds } = useContext(InsertOptions);
   useEffect(() => {
     editor.setEditable(editable);
   }, [editor, editable]);
 
   useEffect(() => {
-    if (editable && embeds) return registerEmbedPaste(editor);
-  }, [editor, editable, embeds]);
+    if (editable) return registerEmbeds?.(editor);
+  }, [editor, editable, registerEmbeds]);
 }
 
 /** Bridges the imperative Lexical editor to React props. */
@@ -44,6 +45,7 @@ export function useEditorLifecycle({
   onEditorReady,
   readOnly,
   seed,
+  setLoaded,
   setLoadError,
 }: EditorLifecycleOptions) {
   const [editor] = useLexicalComposerContext();
@@ -60,7 +62,8 @@ export function useEditorLifecycle({
     if (hasInitialState || !seed || seeded.current) return;
     seeded.current = true;
     applySeed(editor, seed);
-  }, [editor, hasInitialState, seed]);
+    setLoaded(true);
+  }, [editor, hasInitialState, seed, setLoaded]);
 
   const initialStateRef = useRef(initialState);
   useEffect(() => {
@@ -71,7 +74,8 @@ export function useEditorLifecycle({
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : loadErrorMessage);
     }
-  }, [editor, loadErrorMessage, setLoadError]);
+    setLoaded(true);
+  }, [editor, loadErrorMessage, setLoaded, setLoadError]);
 
   const callbacksRef = useLatest({ onChange, onChangeDetails });
   useEffect(

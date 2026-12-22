@@ -9,9 +9,11 @@ import {
   type NodeKey,
   SKIP_SCROLL_INTO_VIEW_TAG,
 } from 'lexical';
+import { CONTINUED_EDIT_TAG } from './editor-history.ts';
 import { $ensureCaption, $removeCaption } from './image-caption.ts';
 import type { ImageNode } from './image-node.tsx';
 import { $getImageNode } from './image-query.ts';
+import { $rowOf } from './image-row.ts';
 import type { EditorImage } from './image-source.ts';
 
 export function $selectImage(image: ImageNode): void {
@@ -20,13 +22,14 @@ export function $selectImage(image: ImageNode): void {
   $setSelection(selection);
 }
 
-/** The writing line below: an empty one that is there already, or a new one. */
+/** The writing line below the image or its row: an empty one that is there already, or a new one. */
 export function $continueAfter(image: ImageNode): void {
-  const next = image.getNextSibling();
+  const last = $rowOf(image).at(-1) ?? image;
+  const next = last.getNextSibling();
   if ($isParagraphNode(next) && next.isEmpty()) next.selectStart();
   else {
     const paragraph = $createParagraphNode();
-    image.insertAfter(paragraph);
+    last.insertAfter(paragraph);
     paragraph.selectStart();
   }
 }
@@ -48,6 +51,7 @@ export function changeImage(
       discrete: true,
       tag: [
         merge ? HISTORY_MERGE_TAG : HISTORY_PUSH_TAG,
+        CONTINUED_EDIT_TAG,
         SKIP_SCROLL_INTO_VIEW_TAG,
       ],
     }

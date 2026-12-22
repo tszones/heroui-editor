@@ -18,6 +18,8 @@ export const cardWallTable: BlockStyleOf<'table'> = {
     </BlockStylePreview>
   ),
   className: [
+    // A frozen column means nothing among cards.
+    '[--table-fill:transparent]',
     '[&_table]:grid [&_table]:grid-cols-[repeat(auto-fill,minmax(min(13rem,100%),1fr))] [&_table]:gap-3',
     '[&_colgroup]:hidden [&_caption]:col-span-full',
     '[&_:is(tr,td,th)]:border-0 [&_:is(td,th)]:min-w-0 [&_:is(td,th)]:max-w-none [&_:is(td,th)]:py-1 [&_th]:bg-transparent',

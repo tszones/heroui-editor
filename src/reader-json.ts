@@ -5,6 +5,7 @@ import {
   projectRootChildren,
 } from './export-projection.ts';
 import { blocksIn } from './extension-list.ts';
+import { isTooDeep } from './json-depth.ts';
 import { definitionIn, markDefined } from './reader-defined.tsx';
 
 /** One saved node. Fields come from storage, so read them with a type check. */
@@ -52,6 +53,8 @@ function readNodes(children: unknown[], depth: number): ReaderNode[] {
     if (!isRecord(child) || typeof child.type !== 'string') continue;
     const { children: inside, $slots, ...fields } = child;
     const node: ReaderNode = { ...fields, type: child.type };
+    for (const name of Object.keys(fields))
+      if (isTooDeep(fields[name])) node[name] = undefined;
     if (Array.isArray(inside))
       node.children =
         depth < maxDepth

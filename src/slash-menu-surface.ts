@@ -1,5 +1,4 @@
 import type { LexicalEditor } from 'lexical';
-import { readScreenArea } from './selection-toolbar-measure.ts';
 import {
   type MenuDirection,
   nextOption,
@@ -8,6 +7,7 @@ import {
   type SlashMenuSide,
 } from './slash-menu-geometry.ts';
 import type { TriggerMenuMatch } from './trigger-menu-match.ts';
+import { readScreenArea } from './window-area.ts';
 
 export interface SlashSurfaceOptions {
   placement: SlashMenuPlacement;

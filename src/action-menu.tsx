@@ -8,7 +8,7 @@ import { SheetMenu } from './block-menu-sheet.tsx';
 import { usePhoneLayout } from './platform.ts';
 
 const panelClassName =
-  'flex w-60 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-separator bg-overlay p-0 text-overlay-foreground shadow-overlay [backdrop-filter:blur(var(--glass-blur,0px))] motion-reduce:data-[entering=true]:animate-none motion-reduce:data-[exiting=true]:animate-none';
+  'flex w-68 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-separator bg-overlay p-0 text-overlay-foreground shadow-overlay [backdrop-filter:blur(var(--glass-blur,0px))] motion-reduce:data-[entering=true]:animate-none motion-reduce:data-[exiting=true]:animate-none';
 
 function Flyout({
   entry,

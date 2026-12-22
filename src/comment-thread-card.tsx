@@ -1,16 +1,11 @@
-import {
-  AlertDialog,
-  Button,
-  Input,
-  TextField,
-  useLocale,
-} from '@heroui/react';
+import { AlertDialog, Button, TextField, useLocale } from '@heroui/react';
 import { useState } from 'react';
 import { cn } from './cn.ts';
 import type { CommentEntry, CommentThread } from './comment-types.ts';
 import type { EditorMessages } from './editor-messages.tsx';
 import { isComposingKey } from './ime.ts';
 import { formatMessage } from './message-format.ts';
+import { Input } from './text-input.tsx';
 
 type Labels = EditorMessages['comments'];
 type Confirm = { kind: 'comment'; id: string } | { kind: 'thread' } | null;
@@ -47,7 +42,7 @@ function CommentEntryRow({
       {entry.deleted ? (
         <p className="text-xs italic text-muted">{labels.deleted}</p>
       ) : (
-        <p className="whitespace-pre-wrap wrap-anywhere text-sm">
+        <p dir="auto" className="whitespace-pre-wrap wrap-anywhere text-sm">
           {entry.content}
         </p>
       )}
@@ -136,7 +131,7 @@ function ReplyForm({
         className="min-w-0 flex-1"
       >
         <Input
-          type="text"
+          dir={value ? 'auto' : undefined}
           placeholder={labels.replyPlaceholder}
           className="w-full"
           onKeyDown={(event) => {

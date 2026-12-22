@@ -3,7 +3,6 @@ import type { Browser, Context } from './helpers.ts';
 import {
   check,
   expectColorToken,
-  expectContains,
   expectTokenContains,
   expectValue,
   shot,

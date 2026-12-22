@@ -1,10 +1,11 @@
 import { once } from 'node:events';
 import { connect, createServer } from 'node:net';
 import { chromium, devices, firefox, webkit } from 'playwright';
+import { phone } from './simulator.mjs';
 import { safari } from './webdriver.mjs';
 
 const desktop = { viewport: { width: 1280, height: 900 } };
-const phone = ({ defaultBrowserType: _, ...device }) => device;
+const phoneSize = ({ defaultBrowserType: _, ...device }) => device;
 
 /**
  * Only WebKit with a window hands clipboard contents to the page. Give it a
@@ -90,14 +91,11 @@ export const browsers = {
   ios: {
     title: 'Safari on an iPhone (simulator)',
     platforms: ['darwin'],
-    type: safari,
-    launch: {
-      touch: true,
-      capabilities: { platformName: 'iOS', 'safari:useSimulator': true },
-    },
+    type: phone,
+    launch: {},
     apple: true,
     jobs: 1,
-    noIme: 'safaridriver 没有组字接口',
+    noIme: '模拟器只收得到按键，没有组字接口',
     macKeys: true,
     // A tap puts the caret at the edge of a word, like on every iPhone.
     tapsWords: true,
@@ -109,7 +107,7 @@ export const browsers = {
     title: 'Chrome, phone size and touch',
     type: chromium,
     launch: { channel: 'chrome' },
-    context: phone(devices['Pixel 7']),
+    context: phoneSize(devices['Pixel 7']),
     touch: true,
     ime: chromiumComposition,
   },
@@ -120,7 +118,7 @@ export const browsers = {
     apple: true,
     platform: 'iPhone',
     clipboard: false,
-    context: phone(devices['iPhone 15']),
+    context: phoneSize(devices['iPhone 15']),
     touch: true,
   },
 };

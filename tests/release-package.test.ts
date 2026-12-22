@@ -29,6 +29,10 @@ const releaseExports = {
     import: './dist/runtime.js',
   },
   './table': { types: './dist/table.d.ts', import: './dist/table.js' },
+  './blocks': {
+    types: './dist/block-editor-entry.d.ts',
+    import: './dist/block-editor-entry.js',
+  },
   './extend': { types: './dist/extend.d.ts', import: './dist/extend.js' },
   './locales/zh-CN': {
     types: './dist/locales/zh-cn.d.ts',
@@ -83,6 +87,10 @@ const releaseExports = {
     types: './dist/reader-mermaid.d.ts',
     import: './dist/reader-mermaid.js',
   },
+  './reader/lightbox': {
+    types: './dist/reader-lightbox.d.ts',
+    import: './dist/reader-lightbox.js',
+  },
   './styles.css': './styles.css',
   './reader.css': './dist/reader.css',
   './package.json': './package.json',
@@ -96,8 +104,8 @@ function expectManifestContract(source: CoreManifestSource) {
   expect('private' in release).toBe(false);
   expect(release.publishConfig).toEqual({ access: 'public' });
   expect(release.name).toBe('heroui-editor');
-  expect(release.version).toBe('0.7.0');
-  expect(local.version).toBe('0.7.0');
+  expect(release.version).toBe('0.8.0');
+  expect(local.version).toBe('0.8.0');
   expect(release.description).toContain('React 19');
   expect(release.keywords).toEqual([
     'block-editor',
@@ -119,7 +127,14 @@ function expectManifestContract(source: CoreManifestSource) {
   expect(release.repository.url).toBe(
     'git+https://github.com/tszones/heroui-editor.git'
   );
-  expect(release.files).toEqual(['dist', 'src', 'styles.css', 'CHANGELOG.md']);
+  expect(release.files).toEqual([
+    'dist',
+    'src',
+    'bin',
+    'styles.css',
+    'CHANGELOG.md',
+  ]);
+  expect(release.bin).toEqual({ 'heroui-editor': './bin/heroui-editor.js' });
   expect(release.exports).toEqual(releaseExports);
   expect(JSON.stringify(release)).not.toMatch(
     /catalog:|workspace:|file:|link:/

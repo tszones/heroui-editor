@@ -6,6 +6,7 @@ import { $exportImage } from './image-html.ts';
 import { hasImageLayout } from './image-layout.ts';
 import { ImageNode } from './image-node.tsx';
 import { $isImageNode } from './image-query.ts';
+import { $rowPlace } from './image-row.ts';
 
 /** An image Markdown cannot describe, as one line of HTML. */
 export const figureTransformer: MultilineElementTransformer = {
@@ -23,7 +24,8 @@ export const figureTransformer: MultilineElementTransformer = {
   },
   export(node) {
     if (!$isImageNode(node)) return null;
-    if (!hasImageLayout(node.getImage()) && !$filledCaption(node)) return null;
+    const isPlain = !hasImageLayout(node.getImage()) && !$filledCaption(node);
+    if (isPlain && !$rowPlace(node)) return null;
     // A line break inside an attribute would end the line, and a table reads
     // `<br>` as one between blocks of a cell.
     return $exportImage(node, $getEditor())

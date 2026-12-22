@@ -3,17 +3,23 @@ import {
   documentExcerpt,
   documentOutline,
   documentStats,
+  type EmailOptions,
+  type EmailQuote,
   type ExcerptOptions,
   loadReaderFeatures,
   type PendingExportMode,
   type ReaderBlockProps,
   type ReaderDiagramProps,
   type ReaderInput,
+  type ReaderLightboxProps,
   type ReaderMessages,
   type ReaderOptions,
   renderDocumentHtml,
+  renderEmailHtml,
+  renderEmailText,
 } from 'heroui-editor/reader';
 import { highlightCode } from 'heroui-editor/reader/code';
+import { ImageLightbox } from 'heroui-editor/reader/lightbox';
 import { renderMath } from 'heroui-editor/reader/math';
 import { MermaidDiagram } from 'heroui-editor/reader/mermaid';
 import { save, show } from './your-app.ts';
@@ -70,6 +76,19 @@ export function DiagramSource({ source, label }: ReaderDiagramProps) {
 }
 // #endregion
 
+// #region ImageLightbox
+export function ArticleWithPictures({ content }: { content: ReaderInput }) {
+  return <DocumentReader document={content} lightbox={ImageLightbox} />;
+}
+// #endregion
+
+// #region ReaderLightboxProps
+/** Your own component for the `lightbox` option. */
+export function PictureWithTitle({ alt, children }: ReaderLightboxProps) {
+  return <span title={alt}>{children}</span>;
+}
+// #endregion
+
 // #region ReaderMessages
 const messages: ReaderMessages = { code: { copy: 'Kopieren' } };
 
@@ -112,3 +131,22 @@ export function Contents({ content }: { content: ReaderInput }) {
   ));
 }
 // #endregion
+
+export function mail(content: ReaderInput) {
+  // #region EmailQuote
+  const quote: EmailQuote = {
+    intro: 'On May 3, Aiko Sato wrote:',
+    text: 'Hi, one cable is missing.',
+  };
+  // #endregion
+  // #region EmailOptions
+  const options: EmailOptions = { signature: 'Mina Park\nLamp & Co.', quote };
+  // #endregion
+  // #region renderEmailHtml
+  const html = renderEmailHtml(content, options);
+  // #endregion
+  // #region renderEmailText
+  const text = renderEmailText(content, options);
+  // #endregion
+  save({ html, text });
+}

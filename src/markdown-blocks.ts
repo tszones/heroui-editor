@@ -1,7 +1,5 @@
 import {
   $convertFromMarkdownString,
-  $convertToMarkdownString,
-  type ElementTransformer,
   type MultilineElementTransformer,
   TEXT_FORMAT_TRANSFORMERS,
   TEXT_MATCH_TRANSFORMERS,
@@ -16,20 +14,13 @@ import {
   TableNode,
   TableRowNode,
 } from '@lexical/table';
-import { $isCodeGroupNode, CodeGroupNode } from './code-group-node.ts';
+import { $getEditor } from 'lexical';
 import { embedTransformer } from './embed.ts';
 import { horizontalRuleTransformer } from './horizontal-rule.ts';
 import { imageTransformer } from './image-markdown.ts';
 import { figureTransformer } from './image-markdown-figure.ts';
 import { codeTransformer } from './markdown-code.ts';
 import { displayMath, inlineMath } from './markdown-equation.ts';
-import { $markdownRules } from './markdown-rules.ts';
-import {
-  $isSplitBlockNode,
-  $isSplitLaneNode,
-  SplitBlockNode,
-  SplitLaneNode,
-} from './split-block.ts';
 import { $readGrid, slotsOf } from './table-grid.ts';
 import { maxColumns, maxRows } from './table-insert.ts';
 
@@ -37,17 +28,23 @@ import { maxColumns, maxRows } from './table-insert.ts';
  * A cell keeps its pictures, formulas and code. Lists and headings stay as written,
  * because other Markdown puts plain `-` and `1.` in cells.
  */
-const cellTransformers = (divided: boolean): Transformer[] => [
-  ...(divided ? [horizontalRuleTransformer] : []),
-  codeTransformer,
-  figureTransformer,
-  embedTransformer,
-  imageTransformer,
-  displayMath,
-  inlineMath,
-  ...TEXT_FORMAT_TRANSFORMERS,
-  ...TEXT_MATCH_TRANSFORMERS,
-];
+const $cellTransformers = (divided: boolean): Transformer[] => {
+  const editor = $getEditor();
+  return [
+    // An editor made of a few blocks may have tables without these.
+    ...[
+      ...(divided ? [horizontalRuleTransformer] : []),
+      codeTransformer,
+      figureTransformer,
+      embedTransformer,
+      imageTransformer,
+      displayMath,
+      inlineMath,
+    ].filter((rule) => editor.hasNodes(rule.dependencies)),
+    ...TEXT_FORMAT_TRANSFORMERS,
+    ...TEXT_MATCH_TRANSFORMERS,
+  ];
+};
 
 const fence = /^(`{3,})[^\n]*\n[\s\S]*?\n\1$/gm;
 
@@ -119,7 +116,7 @@ export const tableTransformer: MultilineElementTransformer = {
             if (divided && !lines[0]) lines.shift();
             $convertFromMarkdownString(
               lines.join('\n'),
-              cellTransformers(divided),
+              $cellTransformers(divided),
               cell
             );
           });
@@ -151,36 +148,5 @@ export const tableTransformer: MultilineElementTransformer = {
       rows[0].map(() => '---')
     );
     return rows.map((row) => '| ' + row.join(' | ') + ' |').join('\n');
-  },
-};
-
-/** Markdown has no tabs, so grouped code becomes one fence after another. */
-export const codeGroupTransformer: ElementTransformer = {
-  type: 'element',
-  dependencies: [CodeGroupNode],
-  regExp: /^$/,
-  replace: () => false,
-  export: (node) =>
-    $isCodeGroupNode(node)
-      ? $convertToMarkdownString($markdownRules(), node).trim()
-      : null,
-};
-
-/**
- * Split blocks export their lanes as consecutive blocks. Markdown has no
- * two-lane syntax, so importing the result gives two normal text blocks.
- */
-export const splitTransformer: ElementTransformer = {
-  type: 'element',
-  dependencies: [SplitBlockNode, SplitLaneNode],
-  regExp: /^$/,
-  replace: () => false,
-  export: (node) => {
-    if (!$isSplitBlockNode(node)) return null;
-    const lanes = node.getChildren().filter($isSplitLaneNode);
-    return lanes
-      .map((lane) => $convertToMarkdownString($markdownRules(), lane).trim())
-      .filter((text) => text.length > 0)
-      .join('\n\n');
   },
 };

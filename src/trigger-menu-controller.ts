@@ -19,6 +19,7 @@ import {
 import type { SlashMenuSurface } from './slash-menu-surface.ts';
 import { registerTriggerMenuCommands } from './trigger-menu-commands.ts';
 import {
+  type AriaRoot,
   clearMenuAria,
   registerMenuRoot,
   registerMenuViewport,
@@ -87,6 +88,8 @@ export class TriggerMenuController {
     return () => {
       this.subscribed = false;
       unregister();
+      // Letting go of the root closed the menu; nobody dismissed it.
+      this.dismissed = null;
       this.request?.abort();
       this.request = null;
       this.publish(null);
@@ -99,12 +102,7 @@ export class TriggerMenuController {
     if (this.subscribed) this.notify();
   }
 
-  syncAria(
-    root: Pick<
-      HTMLElement,
-      'getAttribute' | 'setAttribute' | 'removeAttribute'
-    > | null = this.editor.getRootElement()
-  ) {
+  syncAria(root: AriaRoot | null = this.editor.getRootElement()) {
     if (!root) return;
     const state = this.snapshot;
     if (!state) return clearMenuAria(root, this.id);

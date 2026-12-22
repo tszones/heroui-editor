@@ -51,8 +51,10 @@
 @import "./pages/landing-closing.css";
 @import "./pages/components.css";
 @import "./pages/components-grid.css";
+@import "./pages/templates.css";
 @import "./pages/components-panels.css";
 @import "./pages/components-blocks.css";
+@import "./pages/components-ready.css";
 @import "./pages/components-strip.css";
 @import "./pages/playground.css";
 @import "./pages/playground-content.css";
@@ -90,6 +92,14 @@
   html {
     scrollbar-gutter: stable;
     background-color: var(--background);
+  }
+
+  /* The bars of the site: toolbars of tall editors stop below them. */
+  html:has(.site-header) {
+    --editor-sticky-top: 5rem;
+  }
+  .docs-article {
+    --editor-sticky-top: 6rem;
   }
 
   /* A phone on its side with the keyboard open is shorter than the padding,

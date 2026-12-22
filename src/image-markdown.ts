@@ -29,7 +29,7 @@ const unescape = (text: string) => text.replace(/\\([[\]\\"'])/g, '$1');
 /**
  * A standalone image is a document block. Inline text links still use LINK.
  * `[![alt](src "caption")](link)`: the title is the caption as plain text.
- * Width and alignment have no Markdown form, so they are lost.
+ * Width, alignment and rows have no Markdown form, so they are lost.
  */
 export const imageTransformer: MultilineElementTransformer = {
   type: 'multiline-element',

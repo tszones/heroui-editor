@@ -15,6 +15,7 @@ import source from '../package.json';
 import { registryFiles } from '../site/lib/registry.ts';
 import { registryCli, registryPath } from '../site/lib/registry-catalog.ts';
 import { addBlocks } from './check-install-blocks.ts';
+import { checkDoctor } from './check-install-doctor.ts';
 import { createHost } from './check-install-host.ts';
 import { addStyles } from './check-install-styles.ts';
 import { packCore } from './pack-core.ts';
@@ -41,6 +42,7 @@ function checkArchive(host: string) {
     'CHANGELOG.md',
     'LICENSE',
     'README.md',
+    'bin',
     'dist',
     'package.json',
     'src',
@@ -153,8 +155,9 @@ try {
   await runBun(host, 'run', 'tsc', '--noEmit');
   await runBun(host, 'run', 'src/read-blocks.tsx');
   await runBun(host, 'run', 'vite', 'build');
+  await checkDoctor(host, 'index.css');
   process.stdout.write(
-    'Verified the archive, registry paths, local toolbar edits, diff, every component style, blocks from one file, types and build.\n'
+    'Verified the archive, registry paths, local toolbar edits, diff, every component style, blocks from one file, types, build and doctor.\n'
   );
   if (keep) process.stdout.write('Kept ' + host + '\n');
 } finally {

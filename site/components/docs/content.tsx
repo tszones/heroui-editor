@@ -21,7 +21,7 @@ const components = {
   table: (props: ComponentProps<'table'>) => (
     // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to reach wide tables.
     <div className="docs-table-scroll my-6 overflow-x-auto" tabIndex={0}>
-      <table className="max-sm:[&_:is(th,td):last-child]:min-w-56" {...props} />
+      <table {...props} />
     </div>
   ),
   h2: (props: ComponentProps<'h2'>) => <MdxHeading level={2} {...props} />,

@@ -4,22 +4,20 @@ import {
   type ListItemNode,
   type ListNode,
 } from '@lexical/list';
-import {
-  $isTableCellNode,
-  $isTableNode,
-  $isTableRowNode,
-} from '@lexical/table';
+import { $isHeadingNode } from '@lexical/rich-text';
 import {
   $getNodeByKey,
   $getRoot,
   $isDecoratorNode,
   $isElementNode,
   $isRootNode,
+  $isRootOrShadowRoot,
   type DecoratorNode,
   type ElementNode,
   type LexicalNode,
   type NodeKey,
 } from 'lexical';
+import { definitionOf } from './block-node.ts';
 import {
   $isSplitBlockNode,
   $isSplitLaneNode,
@@ -47,6 +45,15 @@ export function $isTitledBlock(
 export const $isTitleLane = (lane: SplitLaneNode): boolean =>
   lane.getLatest().__lane === 'first' && $isTitledBlock(lane.getParent());
 
+/** By name: the table package is large, and most editors have no tables. */
+const tableTypes = new Set(['table', 'tablerow', 'tablecell']);
+
+/** The heading that a block from `extensions` starts with belongs to it too. */
+const $isOwnTitle = (node: LexicalNode): boolean =>
+  $isHeadingNode(node) &&
+  !node.getPreviousSibling() &&
+  definitionOf(node.getParent())?.title !== undefined;
+
 /**
  * Holds blocks of its own: the document, a column, the body of a card, a quote
  * with blocks in it, or a host node that is a shadow root. A table is one block.
@@ -58,11 +65,22 @@ export function $isBlockContainer(
   if ($isSplitLaneNode(node)) return !$isTitleLane(node);
   if (!$isElementNode(node) || !node.isShadowRoot()) return false;
   // Lexical counts all three parts of a table as shadow roots.
-  return !(
-    $isTableNode(node) ||
-    $isTableRowNode(node) ||
-    $isTableCellNode(node)
-  );
+  return !tableTypes.has(node.getType());
+}
+
+/**
+ * The block around a node, as the document, a column or a quote holds it. A list
+ * is one block here. What holds blocks itself comes back unchanged.
+ */
+export function $standingBlock(node: LexicalNode): LexicalNode {
+  let block = node;
+  for (;;) {
+    const holder: LexicalNode | null = block.getParent();
+    if (!holder || $isRootOrShadowRoot(block) || $isBlockContainer(block))
+      return block;
+    if ($isRootOrShadowRoot(holder) || $isBlockContainer(holder)) return block;
+    block = holder;
+  }
 }
 
 /** Lexical nests a list inside an extra item that has no text of its own. */
@@ -86,11 +104,14 @@ export function $nestingItems(item: LexicalNode): ListItemNode[] {
 /** The items of a list, without what is nested under them. */
 export function $listBlocks(list: ListNode): ListItemNode[] {
   const items: ListItemNode[] = [];
+  let hasOwner = false;
   for (const child of list.getChildren()) {
     if (!$isListItemNode(child)) continue;
-    if (!$isNestingItem(child)) items.push(child);
-    // Items nested under nothing count as one level up.
-    else if (items.length === 0) items.push(...$nestedBlocks(child));
+    if (!$isNestingItem(child)) {
+      items.push(child);
+      hasOwner = true;
+      // Items nested under nothing count as one level up.
+    } else if (!hasOwner) items.push(...$nestedBlocks(child));
   }
   return items;
 }
@@ -104,6 +125,7 @@ export function $heldBlocks(holder: LexicalNode): BlockNode[] {
     return $nestingItems(holder).flatMap($nestedBlocks);
   if (!$isBlockContainer(holder)) return [];
   return holder.getChildren().flatMap((child): BlockNode[] => {
+    if ($isOwnTitle(child)) return [];
     if ($isListNode(child)) return $listBlocks(child);
     return $isElementNode(child) || $isDecoratorNode(child) ? [child] : [];
   });
@@ -152,6 +174,7 @@ export function $blockAt(node: LexicalNode | null): BlockNode | null {
       break;
     }
     if (!$isElementNode(current) && !$isDecoratorNode(current)) break;
+    if ($isOwnTitle(current)) break;
     block = current;
     if (!$isSplitBlockNode(current) && !$isBlockContainer(current)) break;
   }

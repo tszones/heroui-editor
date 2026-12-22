@@ -169,7 +169,7 @@ export function renderReader(
       className={cn(
         editorTheme.root,
         imageBleed,
-        'text-base leading-7 whitespace-pre-wrap wrap-break-word text-foreground',
+        'text-base leading-7 [font-synthesis:style_weight] whitespace-pre-wrap wrap-break-word text-foreground',
         options.className
       )}
       data-editor-reader

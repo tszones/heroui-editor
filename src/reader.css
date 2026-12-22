@@ -5,5 +5,6 @@
 @import "./accent-text.css";
 @import "./editor-variants.css";
 @import "./block-styles.css";
+@import "./table-styles.css";
 @source "./reader*.{js,ts,tsx}";
-@source "./{theme,block-classes,diagram-preview,diagram-svg}.{js,ts,tsx}";
+@source "./{theme,block-classes,diagram-preview,diagram-svg,image-zoom,image-lightbox}.{js,ts,tsx}";

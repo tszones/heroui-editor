@@ -21,6 +21,7 @@ import {
 } from 'lexical';
 import { $caretIn, $writeBelow } from './block-caret.ts';
 import { deleteBlocks } from './block-edit.ts';
+import { claimEscape } from './block-escape.ts';
 import { registerBlockFocus, revealSelected } from './block-focus.ts';
 import { $canIndent, indentBlocks } from './block-indent.ts';
 import { $paintableText } from './block-paint.ts';
@@ -136,16 +137,10 @@ function indentSelected(editor: LexicalEditor, direction: 'in' | 'out') {
   };
 }
 
-const selecting = new WeakSet<LexicalEditor>();
-
-/** Tells whether Escape selects the block with the caret. */
-export const selectsBlocks = (editor: LexicalEditor) => selecting.has(editor);
-
 /** Escape selects blocks, and the keyboard then works on whole blocks. */
 export function registerBlockSelection(editor: LexicalEditor): () => void {
-  selecting.add(editor);
   return mergeRegister(
-    () => selecting.delete(editor),
+    claimEscape(editor),
     editor.registerCommand(
       KEY_DOWN_COMMAND,
       (event) => $onBlockKey(editor, event),

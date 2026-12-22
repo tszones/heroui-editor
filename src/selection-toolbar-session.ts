@@ -1,10 +1,9 @@
 import {
   $getSelection,
   $isRangeSelection,
-  $setSelection,
   type BaseSelection,
   type LexicalEditor,
-  SKIP_SCROLL_INTO_VIEW_TAG,
+  PASTE_TAG,
 } from 'lexical';
 import { getEditorControlSnapshot } from './editor-control-store.ts';
 import type { ToolbarPosition } from './selection-toolbar-geometry.ts';
@@ -54,24 +53,6 @@ export function sameSnapshot(
   );
 }
 
-/** Put the caret back in the document without moving the selection or page. */
-export function returnToEditor(editor: LexicalEditor): void {
-  const root = editor.getRootElement();
-  // Focus may put the browser's caret at the start, and Lexical would read that.
-  const kept =
-    root && document.activeElement !== root
-      ? editor.read(() => $getSelection()?.clone() ?? null)
-      : null;
-  root?.focus({ preventScroll: true });
-  editor.update(
-    () => {
-      const selection = kept ?? $getSelection();
-      if (selection) $setSelection(selection.clone());
-    },
-    { tag: SKIP_SCROLL_INTO_VIEW_TAG }
-  );
-}
-
 /** Text or cells are selected, and nothing is being composed. */
 export function canFormat(editor: LexicalEditor): boolean {
   if (!editor.isEditable() || editor.isComposing()) return false;
@@ -92,4 +73,24 @@ export function selectionSignature(editor: LexicalEditor): string {
     const { anchor, focus } = selection;
     return `${anchor.key}:${anchor.offset}:${focus.key}:${focus.offset}`;
   });
+}
+
+/** The selection the toolbar stays closed for, until another one is made. */
+export class DismissedSelection {
+  private signature = '';
+
+  keep(editor: LexicalEditor) {
+    this.signature = selectionSignature(editor);
+  }
+  /** Pasted cells are selected to show what was written, not to format it. */
+  keepPasted(editor: LexicalEditor, tags: ReadonlySet<string>) {
+    if (tags.has(PASTE_TAG)) this.keep(editor);
+  }
+  clear() {
+    this.signature = '';
+  }
+  isCurrent(editor: LexicalEditor): boolean {
+    if (selectionSignature(editor) !== this.signature) this.clear();
+    return this.signature !== '';
+  }
 }

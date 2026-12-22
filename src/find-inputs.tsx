@@ -1,8 +1,9 @@
-import { Input, TextField } from '@heroui/react';
+import { TextField } from '@heroui/react';
 import type { KeyboardEvent } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import { useFind, useFindField } from './find-panel.tsx';
 import { isComposingKey } from './ime.ts';
+import { Input } from './text-input.tsx';
 
 function onEnter(event: KeyboardEvent, run: (backward: boolean) => void) {
   if (isComposingKey(event) || event.key !== 'Enter') return;

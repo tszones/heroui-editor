@@ -19,7 +19,8 @@ const tickets: Record<string, { title: string; status: 'open' | 'done' }> = {
   'TICKET-102': { title: 'Search in long documents', status: 'open' },
 };
 
-const linkOf = (id: string) => `https://example.com/tickets/${id}`;
+const linkOf = (id: string) =>
+  `https://example.com/tickets/${encodeURIComponent(id)}`;
 
 function TicketView({ data, isSelected }: BlockViewProps<{ id: string }>) {
   const text = useLocalizedText();

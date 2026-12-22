@@ -40,8 +40,8 @@ export const LOCALES = [
     comments: {
       add: '评论',
       placeholder: '写下评论',
-      deleteThread: '删除线程',
-      question: '删除这个线程及其高亮？',
+      deleteThread: '删除讨论',
+      question: '删除这个讨论及其高亮？',
       cancel: '取消',
       confirm: '删除',
     },
@@ -64,6 +64,16 @@ export async function newPage(browser, size, theme) {
   const page = await context.newPage();
   const errors = trackErrors(page);
   return { context, page, errors };
+}
+
+/** Ready once the diagram is drawn: it moves the text below it. */
+export async function openPlayground(page, locale) {
+  await page.goto(baseUrl + locale.prefix + '/playground');
+  const editor = page
+    .locator('.playground-editor [contenteditable="true"]')
+    .first();
+  await editor.locator('svg[id^="heroui-mermaid"]').waitFor();
+  return editor;
 }
 
 export async function openSlashAtEnd(page, editor) {

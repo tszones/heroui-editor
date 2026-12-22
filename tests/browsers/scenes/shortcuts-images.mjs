@@ -1,5 +1,6 @@
 import { ok, same } from '../editor-page.mjs';
 import { focused, walk } from '../screen-reader.mjs';
+import { rowChecks } from './shortcuts-image-rows.mjs';
 
 const image = (t) => t.editor.getByRole('img', { name: 'Photo' });
 const handle = (t) => t.page.locator('[data-image-handle]').first();
@@ -32,6 +33,7 @@ async function grip(t) {
 
 export const imageChecks = {
   images: {
+    ...rowChecks,
     async 'Select the image, then go through its caption'(t, [up, down]) {
       await select(t);
       await t.type('Cap');

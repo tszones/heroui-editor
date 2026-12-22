@@ -1,6 +1,5 @@
-import { Checkbox } from '@heroui/react';
-import { emptyCheckboxBorder } from './block-classes.ts';
 import { cn } from './cn.ts';
+import { StaticCheckbox } from './reader-checkbox.tsx';
 
 export { emptyCheckboxBorder } from './block-classes.ts';
 
@@ -19,7 +18,7 @@ export interface ChecklistCheckboxVisualProps {
 }
 
 /**
- * The HeroUI checkbox that paints a Lexical checklist marker. The item itself
+ * The HeroUI checkbox look that paints a Lexical checklist marker. The item itself
  * remains the single accessible checkbox and owns Lexical's click, touch,
  * keyboard and undo behavior; this visual is hidden from assistive technology
  * and never takes pointer events or focus.
@@ -52,15 +51,7 @@ export function ChecklistCheckboxVisual({
         height: controlSize,
       }}
     >
-      <Checkbox isSelected={checked} isDisabled={disabled}>
-        <Checkbox.Content>
-          <Checkbox.Control
-            className={checked ? undefined : emptyCheckboxBorder}
-          >
-            <Checkbox.Indicator />
-          </Checkbox.Control>
-        </Checkbox.Content>
-      </Checkbox>
+      <StaticCheckbox picture checked={checked} disabled={disabled} />
     </span>
   );
 }

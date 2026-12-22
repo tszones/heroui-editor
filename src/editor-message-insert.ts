@@ -50,7 +50,7 @@ export const slash = {
 
 /** Short markers that contain words. Symbol hints such as `#` stay on the item. */
 export const slashHints = {
-  split: 'front / back',
+  split: 'side by side',
   card: 'title / body',
   collapsible: 'toggle',
 };

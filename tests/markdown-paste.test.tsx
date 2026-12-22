@@ -17,8 +17,12 @@ import {
 } from 'lexical';
 import { renderToString } from 'react-dom/server';
 import { exportMarkdown } from '../src/document-io.ts';
+import { loadDocumentParts } from '../src/document-parts-store.ts';
 import { Editor, type EditorProps } from '../src/editor.tsx';
 import { ImageNode, type SerializedImageNode } from '../src/image-node.tsx';
+import { loadWriting } from '../src/writing-on-demand.tsx';
+
+await Promise.all([loadWriting(), loadDocumentParts()]);
 
 function setup(props: EditorProps = {}) {
   const instances: LexicalEditor[] = [];

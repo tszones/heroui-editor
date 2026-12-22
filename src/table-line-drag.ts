@@ -18,6 +18,8 @@ export interface LineDrag {
   range: LineRange;
   /** A copy of the cells. */
   ghost: HTMLElement;
+  /** How far the table is scrolled sideways. */
+  scrolled: number;
   /** Px from where the lines came from. */
   offset: number;
   /** The line they would go before. Null leaves everything as it is. */
@@ -35,7 +37,9 @@ export function nearestTarget(
   let best: number | null = null;
   let least = Math.min(distance(first), distance(last + 1));
   for (const target of targets) {
-    if (distance(target) >= least) continue;
+    // Columns scrolled under one that stays all end where the last of them does.
+    if (distance(target) > least) continue;
+    if (best === null && distance(target) === least) continue;
     least = distance(target);
     best = target;
   }
@@ -67,6 +71,7 @@ function lift(
           axis,
           range,
           ghost: createLineGhost(editor, element, drawn, axis, range),
+          scrolled: element.parentElement?.scrollLeft ?? 0,
           offset: 0,
           target: null,
         },

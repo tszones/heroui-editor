@@ -63,7 +63,7 @@ function SearchResults({
         {matches.map((page) => {
           const Icon =
             page.icon ??
-            (page.kind === 'templates' ? LayoutTemplate : SquarePen);
+            (page.kind === 'examples' ? SquarePen : LayoutTemplate);
           return (
             <Link
               key={page.href}

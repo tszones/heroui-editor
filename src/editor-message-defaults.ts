@@ -156,7 +156,7 @@ export const colors = {
   success: 'Green',
   warning: 'Amber',
   danger: 'Red',
-  none: 'No highlight',
+  none: 'No color',
 };
 
 export const formats = {

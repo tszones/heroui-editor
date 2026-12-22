@@ -1,14 +1,18 @@
+import { $isListItemNode, $isListNode } from '@lexical/list';
 import { mergeRegister } from '@lexical/utils';
 import {
   $createParagraphNode,
   $getSelection,
   $isRangeSelection,
+  $isTextNode,
   COMMAND_PRIORITY_LOW,
   INSERT_LINE_BREAK_COMMAND,
   INSERT_PARAGRAPH_COMMAND,
   type LexicalEditor,
+  type LexicalNode,
   type ParagraphNode,
 } from 'lexical';
+import { $replaceItem } from './block-lists.ts';
 import { $isSplitLaneNode, SplitLaneNode } from './split-block.ts';
 
 /**
@@ -46,12 +50,35 @@ function $openLine(): boolean {
   return true;
 }
 
+/** Enter in an empty entry ends a list. Lexical only does this at the root. */
+function $leaveList(): boolean {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection) || !selection.isCollapsed()) return false;
+  const node = selection.anchor.getNode();
+  const item: LexicalNode | null = $isListItemNode(node)
+    ? node
+    : node.getParent();
+  if (!$isListItemNode(item)) return false;
+  const list = item.getParent();
+  if (item.getTextContent().trim() || !$isSplitLaneNode(list?.getParent()))
+    return false;
+  if (!item.getChildren().every($isTextNode)) return false;
+  const line = $createParagraphNode();
+  const hasMore = item.getNextSibling() !== null;
+  const number = item.getValue();
+  $replaceItem(item, line);
+  const rest = line.getNextSibling();
+  if (hasMore && $isListNode(rest)) rest.setStart(number);
+  line.select();
+  return true;
+}
+
 export function registerLaneLines(editor: LexicalEditor): () => void {
   return mergeRegister(
     editor.registerNodeTransform(SplitLaneNode, $keepLines),
     editor.registerCommand(
       INSERT_PARAGRAPH_COMMAND,
-      $openLine,
+      () => $openLine() || $leaveList(),
       COMMAND_PRIORITY_LOW
     ),
     editor.registerCommand(

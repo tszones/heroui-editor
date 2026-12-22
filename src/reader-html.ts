@@ -47,12 +47,19 @@ function styleText(style: Record<string, unknown>): string {
     .join(';');
 }
 
-/** Browsers skip spaces and control characters in front of the scheme. */
-const isScript = (value: unknown) =>
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: browsers do the same.
-  /^[\u0000-\u0020]*j[\s]*a[\s]*v[\s]*a[\s]*s[\s]*c[\s]*r[\s]*i[\s]*p[\s]*t[\s]*:/i.test(
-    String(value)
+const addresses = /^(?:href|xlink:href|src|poster|data|action|formaction)$/;
+
+/** Browsers skip these in front of the scheme, and the last three everywhere. */
+// biome-ignore lint/suspicious/noControlCharactersInRegex: browsers do the same.
+const skipped = /^[\u0000-\u0020]+|[\t\n\r]/g;
+const runsCode = (value: unknown) =>
+  /^(?:(?:java|vb)script:|data:(?:text\/(?:html|xml)|application\/(?:xhtml\+)?xml))/i.test(
+    String(value).replace(skipped, '')
   );
+
+/** Fields of a document may be spread into an element. React refuses the same. */
+const isAttribute = (name: string) =>
+  /^[a-z_][\w:.-]*$/i.test(name) && !/^on/i.test(name);
 
 function attribute(name: string, value: unknown): string {
   if (name === 'style') {
@@ -60,9 +67,8 @@ function attribute(name: string, value: unknown): string {
     return css ? ` style="${escape(css)}"` : '';
   }
   const label = attributeName(name);
-  // React refuses these as well.
-  if (/^(?:href|src|action|formaction)$/.test(label) && isScript(value))
-    return '';
+  if (!isAttribute(name)) return '';
+  if (addresses.test(label) && runsCode(value)) return '';
   const spelled = /^(?:aria|data)-/.test(name);
   if (value === true) return spelled ? ` ${label}="true"` : ` ${label}=""`;
   if (value === false && !spelled) return '';

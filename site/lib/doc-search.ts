@@ -25,11 +25,15 @@ export type DocSearchResult<T extends SearchPage> = T & {
   sectionTitle?: string;
 };
 
-// Feature names whose guide uses a broader heading.
+// Names people type that the guide does not use, and features under a broader heading.
 const sectionAliases: Record<string, string> = {
   'commands#history': 'undo redo',
   'editor#writing-tools': 'mention mentions completion completions',
   'blocks#media-previews': 'embed embeds',
+  'blocks#dragging-blocks': 'drag and drop 拖拽',
+  'floating-toolbar#format-a-selection':
+    'floating toolbar bubble menu popup 浮动工具栏 气泡菜单 悬浮工具栏',
+  'theming#dark-mode-in-an-app': 'dark theme night mode 暗色 暗黑 夜间模式',
 };
 
 function normalize(text: string) {

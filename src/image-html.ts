@@ -1,8 +1,10 @@
 import { $appendNodeToHTML } from '@lexical/html';
 import type { LexicalEditor } from 'lexical';
 import { $filledCaption } from './image-caption.ts';
-import { hasImageLayout, imagePercent } from './image-layout.ts';
+import { hasImageLayout, imagePercent, rowShareStyle } from './image-layout.ts';
 import type { ImageNode } from './image-node.tsx';
+import { $rowPlace } from './image-row.ts';
+import type { RowPlace } from './image-row-math.ts';
 import type { EditorImage } from './image-source.ts';
 
 const margins = {
@@ -10,6 +12,26 @@ const margins = {
   center: 'margin-inline:auto',
   end: 'margin-inline:auto 0',
 };
+
+/** Space between two images of a row, in px. */
+const GAP = 8;
+
+/**
+ * Images beside each other. On less than 30rem each takes the whole line: the
+ * factor makes the difference to 30rem huge there and negative everywhere else.
+ * The negative margin keeps the last one on the line when a page adds spaces.
+ */
+function rowStyle({ index, count, share }: RowPlace): string {
+  const width = `(100% - ${(count - 1) * GAP}px)*${rowShareStyle(share)}`;
+  const before = `min(${GAP}px,max(0px,(100% - 30rem)*999))`;
+  return [
+    'display:inline-block',
+    'vertical-align:top',
+    `width:calc(${width})`,
+    'min-width:min(100%,max(3rem,(30rem - 100%)*999))',
+    `margin-inline:${index === 0 ? 0 : before} ${index === count - 1 ? '-1rem' : 0}`,
+  ].join(';');
+}
 
 function imageElement(image: EditorImage): HTMLElement {
   const element = document.createElement('img');
@@ -34,16 +56,23 @@ export function $exportImage(
   const image = node.getImage();
   const caption = $filledCaption(node);
   const picture = imageElement(image);
-  if (!hasImageLayout(image) && !caption) return picture;
-  const { displayWidth, align, link } = image;
-  const sized = displayWidth !== undefined;
+  const place = $rowPlace(node);
+  if (!hasImageLayout(image) && !caption && !place) return picture;
+  const { displayWidth, align, link, rowShare } = image;
+  const sized = displayWidth !== undefined || place !== undefined;
   const width = sized ? `${imagePercent(displayWidth)}%` : 'fit-content';
   const figure = document.createElement('figure');
-  figure.setAttribute('data-image-width', sized ? String(displayWidth) : '');
+  figure.setAttribute('data-image-width', String(displayWidth ?? ''));
   if (align) figure.setAttribute('data-image-align', align);
+  if (place) {
+    figure.setAttribute('data-image-row', place.index === 0 ? 'first' : 'next');
+    if (rowShare) figure.setAttribute('data-image-share', String(rowShare));
+  }
   figure.setAttribute(
     'style',
-    `width:${width};max-width:100%;${margins[align ?? 'start']}`
+    place
+      ? rowStyle(place)
+      : `width:${width};max-width:100%;${margins[align ?? 'start']}`
   );
   picture.setAttribute(
     'style',

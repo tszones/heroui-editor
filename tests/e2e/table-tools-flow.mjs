@@ -105,6 +105,63 @@ async function checkMenus() {
   await context.close();
 }
 
+async function checkSort() {
+  const { page, errors, context } = await openTables(browser);
+  const before = await read(page);
+  await openGrip(page, 'Owner 2', 'column');
+  await choose(page, 'Sort descending');
+  const [head, ...rows] = before;
+  assertEqual(await read(page), [head, ...rows.reverse()], 'descending');
+  assertEqual(
+    await live(page),
+    'Sorted by column 2, descending',
+    'what is said'
+  );
+  await openGrip(page, 'Owner 2', 'column');
+  await choose(page, 'Sort ascending');
+  assertEqual(await read(page), before, 'ascending');
+  await undo(page, 2);
+  assertEqual(await read(page), before, 'two undo steps');
+  step('a column sorts the rows');
+  assertEqual(errors, [], 'errors');
+  await context.close();
+}
+
+/** Rows of numbers are often sorted right after they were pasted. */
+async function checkPaste() {
+  const { page, errors, context } = await openTables(browser);
+  const toolbar = page.locator(
+    '[data-editor-floating-toolbar][data-state="open"]'
+  );
+  await click(page, 'Owner 1');
+  await page.evaluate(() => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', '10\ta\n30\tb\n20\tc');
+    const event = new ClipboardEvent('paste', {
+      bubbles: true,
+      cancelable: true,
+    });
+    // Firefox leaves the data of a constructed event out.
+    Object.defineProperty(event, 'clipboardData', { value: clipboardData });
+    document.activeElement.dispatchEvent(event);
+  });
+  await page.waitForTimeout(400);
+  assertEqual(await toolbar.count(), 0, 'the toolbar covers the handles');
+  await openGrip(page, 'Owner', 'column');
+  await choose(page, 'Sort descending');
+  assertEqual(
+    column(await read(page), 1),
+    ['Owner', '30', '20', '10'],
+    'sorted'
+  );
+  await click(page, '30');
+  await page.keyboard.press('Shift+ArrowDown');
+  await toolbar.waitFor();
+  step('pasted cells leave the handles free');
+  assertEqual(errors, [], 'errors');
+  await context.close();
+}
+
 async function checkMove() {
   const { page, errors, context } = await openTables(browser);
   const before = await read(page);
@@ -141,8 +198,9 @@ async function checkMove() {
   await hover(page, 'Task 2');
   assertEqual(await marked.count(), 0, 'the handle of another column is not');
   assertEqual(await page.getByRole('menu').count(), 0, 'a drag opens no menu');
-  await undo(page);
-  assertEqual(await read(page), before, 'one undo');
+  await page.keyboard.press('Control+z');
+  await settle(page);
+  assertEqual(await read(page), before, 'the keyboard undoes a moved column');
   await hover(page, 'Owner 3');
   const row = await gripCenter(page, 'row');
   const { y } = await boxOf(page, 'Task 1');
@@ -159,6 +217,9 @@ async function checkMove() {
     ['Task', 'Task 3', 'Task 1', 'Task 2'],
     'rows'
   );
+  await page.keyboard.press('Control+z');
+  await settle(page);
+  assertEqual(await read(page), before, 'the keyboard undoes a moved row');
   step('dragging a column and a row');
   assertEqual(errors, [], 'errors');
   await context.close();
@@ -212,6 +273,40 @@ async function checkKeyboard() {
     'cells stay selected'
   );
   step('Shift and arrows select, Delete clears');
+  assertEqual(errors, [], 'errors');
+  await context.close();
+}
+
+/** The keys to both ends of a document work the same with cells selected. */
+async function checkEnds() {
+  const { page, errors, context } = await openTables(browser, {
+    query: { size: '40x3', box: '320px' },
+  });
+  const textbox = page.locator('[role=textbox]');
+  await page.evaluate(() => window.tables.addLines('First line', 'Last line'));
+  for (const [keys, written] of [
+    ['Control+End', 'Last line!'],
+    ['Control+Home', '!First line'],
+  ]) {
+    await click(page, 'Owner 20');
+    await page.keyboard.press('Shift+ArrowDown');
+    await settle(page);
+    assertEqual(await frames(page), 1, 'cells');
+    await page.keyboard.press(keys);
+    await settle(page);
+    assertEqual(await frames(page), 0, `${keys} lets the cells go`);
+    await page.keyboard.type('!');
+    const line = textbox.locator('p', { hasText: written });
+    await line.first().waitFor();
+    const isShown = await line.first().evaluate((element) => {
+      const { top, bottom } = element.getBoundingClientRect();
+      const box = element.closest('[role=textbox]').parentElement;
+      const area = box.getBoundingClientRect();
+      return top >= area.top - 1 && bottom <= area.bottom + 1;
+    });
+    assertEqual(isShown, true, `${keys} scrolls there`);
+  }
+  step('Control with Home and End leaves selected cells');
   assertEqual(errors, [], 'errors');
   await context.close();
 }
@@ -300,9 +395,12 @@ const checks = [
   checkTouch,
   checkInsert,
   checkMenus,
+  checkSort,
+  checkPaste,
   checkMove,
   checkMerge,
   checkKeyboard,
+  checkEnds,
   checkQuiet,
 ];
 let failures = 0;

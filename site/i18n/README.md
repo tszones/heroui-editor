@@ -70,7 +70,7 @@ The architecture keeps additional locales additive.
   search alias. It reads `site/` and `src/` from the editor package root, so the
   same check works in this monorepo and in the public export. A missing key
   fails with the file and key path.
-- Slash-menu labels and word hints (`front / back`, `title / body`, `toggle`)
+- Slash-menu labels and word hints (`side by side`, `title / body`, `toggle`)
   come from `EditorMessages.slash` / `slashHints`. Search matches the visible
   label and the English alias. Symbol hints such as `#` stay untranslated.
 - `CommentsPanel` and `SuggestionsPanel` read `EditorMessagesProvider`, so

@@ -12,7 +12,7 @@ styles. Leave the file empty to keep the HeroUI default theme.
 ## Activation contract
 
 The active theme lives on the root `<html>` element so every portal — `Popover`,
-`Dropdown`, `Modal`, `Toast`, and the editor’s floating toolbar and slash menu — inherits
+`Dropdown`, `Modal`, `Toast`, and the editor’s selection toolbar and slash menu — inherits
 the same variables:
 
 - Light: `<html data-theme="<name>-light">`
@@ -69,7 +69,7 @@ mode, and switch state persist in `localStorage` under `heroui-editor-theme`.
 
 `System` follows `prefers-color-scheme` and updates live when the operating system
 changes. The document canvas follows `--background` and `--foreground`. Menus, slash
-menu panels, floating toolbars, tables, images, code blocks, and portaled dialogs keep
+menu panels, selection toolbars, tables, images, code blocks, and portaled dialogs keep
 their own official tokens, including glass blur and background gradient surfaces.
 
 ## How HeroUI resolves the theme

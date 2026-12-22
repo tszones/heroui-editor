@@ -92,7 +92,7 @@ function Card({
  */
 export function CommentMargin() {
   return (
-    <CommentRail className="relative w-68 shrink-0 overflow-hidden px-3 @max-2xl/editor:absolute @max-2xl/editor:inset-x-0 @max-2xl/editor:bottom-0 @max-2xl/editor:z-30 @max-2xl/editor:w-full @max-2xl/editor:overflow-visible @max-2xl/editor:pb-3 @max-2xl/editor:**:data-comment-card:static! @max-2xl/editor:**:data-comment-card:not-data-active:hidden @max-2xl/editor:**:data-comment-rail:transform-none!">
+    <CommentRail className="relative w-68 shrink-0 overflow-hidden px-3 @max-2xl/editor:sticky @max-2xl/editor:bottom-(--editor-view-bottom) @max-2xl/editor:z-30 @max-2xl/editor:-ms-[100%] @max-2xl/editor:w-full @max-2xl/editor:self-end @max-2xl/editor:overflow-visible @max-2xl/editor:pb-3 @max-2xl/editor:**:data-comment-card:static! @max-2xl/editor:**:data-comment-card:not-data-active:hidden @max-2xl/editor:**:data-comment-rail:transform-none!">
       {(thread, comments) => <Card thread={thread} comments={comments} />}
     </CommentRail>
   );

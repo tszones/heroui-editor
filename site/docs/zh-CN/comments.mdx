@@ -1,10 +1,10 @@
 ## 试试评论流程 \{#try-the-comments-flow}
 
-选中文字，在浮动工具栏选择**评论**并发表。选区会变成带锚点的高亮，侧边面板中会出现对应线程。该示例把文档保存到当前浏览器的 `localStorage`，因此刷新页面会同时恢复文字和评论线程。
+选中一段文字，在选区工具栏点**评论**，写好后发表。这段文字会高亮，旁边的面板里多出一条讨论。示例把文档存在当前浏览器的 `localStorage` 里，刷新后文字和讨论都还在。
 
 <Preview example="comments" />
 
-每个线程都会把引用的原文、作者、时间戳、回复和 `deleted` 标记保存在评论标记的 Lexical JSON 中。删除单条评论时，如果还有其他评论，会保留“评论已删除”占位；删除最后一条可见评论或删除整个线程时，则移除线程并还原锚点标记。使用**重置示例文档**可以清空已保存的草稿。
+每条讨论引用的原文、作者、时间、回复和 `deleted` 标记，都跟着高亮存在 Lexical JSON 里。删掉其中一条评论，原处会留一句“评论已删除”；删掉最后一条评论或整条讨论，高亮也一起去掉。点示例右上角的重置按钮，会清掉存下来的草稿。
 
 ## 启用工具栏操作 \{#enable-the-toolbar-action}
 
@@ -26,9 +26,9 @@ export function ReviewDocument() {
 }
 ```
 
-`CommentsPanel` 接收 `onEditorReady` 或 `useLexicalComposerContext` 返回的 `LexicalEditor`。面板可折叠、支持键盘操作，并且不必放在组合器内部。点击线程引用的原文会滚动并选中它的第一个锚点；点击高亮或把光标移入高亮，会激活对应线程。
+把 `onEditorReady` 或 `useLexicalComposerContext` 给的 `LexicalEditor` 传给 `CommentsPanel`，面板放在 `Editor` 外面也能用。它可以折叠，也能全程用键盘操作。点讨论里引用的原文，会滚到正文里的那一处并选中；点高亮或把光标移进去，对应的讨论会亮起来。
 
-`CommentsPanel` 只是其中一种外观。[组件](/components#commentPanels)页里有页边卡片、带筛选的列表和正文里的弹出卡片，它们放在 `Editor` 里面，还可以把线程标为已解决。评论的原文被删掉后，线程仍在列表里，并标明原文已不在。
+`CommentsPanel` 只是其中一种外观。[组件](/components#commentPanels)页里有页边卡片、带筛选的列表和正文里的弹出卡片，它们放在 `Editor` 里面，还可以把讨论标为已解决。评论的原文被删掉后，讨论仍在列表里，并标明原文已不在。
 
 ## 编程 API \{#programmatic-api}
 
@@ -40,7 +40,7 @@ import {
   readCommentThreads,
   replyToComment,
 } from 'heroui-editor';
-import { $getSelection } from 'lexical';
+import { $getSelection } from 'heroui-editor/runtime';
 
 // Pass a saved selection when a control took focus away from the text.
 const selection = editor
@@ -60,18 +60,18 @@ const threads = readCommentThreads(editor);
 
 | 导出 | 行为 |
 | --- | --- |
-| `createCommentThread` | 用 `CommentMarkNode` 标记包裹选中文字并保存线程 |
-| `replyToComment` | 向线程的每个标记追加一条评论 |
-| `deleteComment` | 还有其他评论时保留删除占位；删除最后一条可见评论时移除整个线程 |
-| `deleteCommentThread` | 还原所有锚点标记并删除线程 |
-| `readCommentThreads` | 按文档顺序读取去重后的线程 |
-| `CommentsPanel` | 可折叠线程面板，包含回复、跳转、删除确认和 aria 标签 |
-| `focusCommentThread` | 选中第一个锚点、滚动到可见位置并激活对应线程 |
+| `createCommentThread` | 给选中的文字加上 `CommentMarkNode` 高亮，并存下这条讨论 |
+| `replyToComment` | 在讨论里加一条回复 |
+| `deleteComment` | 删除一条评论，原处留一句“评论已删除”；删的是最后一条时，整条讨论一起去掉 |
+| `deleteCommentThread` | 删除整条讨论，并去掉它的高亮 |
+| `readCommentThreads` | 按正文里的先后顺序读出所有讨论，不重复 |
+| `CommentsPanel` | 可以折叠的讨论面板，能回复、跳到原文，删除前会确认，带 aria 标签 |
+| `focusCommentThread` | 滚到原文并选中，同时亮起对应的讨论 |
 
 ## 存储与导出 \{#storage-and-export}
 
 想把评论存进自己的数据库，照着[保存评论](/docs/store-comments)做。
 
-Lexical JSON 会保留带线程数据的 `heroui-comment-mark` 节点，因此可以保存 `onChange` 返回的 JSON，并通过 `initialState` 恢复。重叠选区会安全嵌套或拆分标记。修改标记内的文字时，线程仍锚定到剩余文字；移除所有标记后，线程会从文档中删除。
+讨论存在 Lexical JSON 的 `heroui-comment-mark` 节点里。存下 `onChange` 返回的 JSON，下次传给 `initialState`，讨论就都回来了。几段评论的文字可以互相重叠。改动高亮里的文字，讨论仍跟着剩下的文字；高亮全部去掉后，讨论也从文档里消失。
 
-Markdown、HTML 和纯文本导出会移除标记投影，只保留文档文字——评论 ID、作者和回复都不会混入内容。`exportMarkdown` 和 `exportText` 无需传入额外选项即可继续使用。
+导出成 Markdown、HTML 或纯文本时只留正文，评论的 ID、作者和回复都不会混进去。`exportMarkdown` 和 `exportText` 不用多传选项。

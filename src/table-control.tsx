@@ -1,65 +1,13 @@
-import { Button, Label, NumberField, Popover } from '@heroui/react';
+import { Button, Popover } from '@heroui/react';
 import type { BaseSelection, LexicalEditor, NodeKey } from 'lexical';
 import { ChevronDown, Table2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { isBlockAllowed } from './block-access.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { captureSelection } from './link-url.ts';
-import { insertTable, maxColumns, maxRows } from './table.ts';
-import { useTableMenu } from './use-table-menu.tsx';
-
-function TableSize({
-  onInsert,
-}: {
-  onInsert: (rows: number, columns: number) => void;
-}) {
-  const { table } = useEditorMessages();
-  const [rows, setRows] = useState(3);
-  const [columns, setColumns] = useState(3);
-  return (
-    <form
-      className="flex flex-col gap-3"
-      onSubmit={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        if (rows && columns) onInsert(rows, columns);
-      }}
-    >
-      <div className="flex gap-3">
-        {(
-          [
-            [table.rows, rows, maxRows, setRows],
-            [table.columns, columns, maxColumns, setColumns],
-          ] as const
-        ).map(([name, value, max, setValue]) => (
-          <NumberField
-            key={name}
-            className="w-30"
-            minValue={1}
-            maxValue={max}
-            value={value}
-            onChange={setValue}
-          >
-            <Label>{name}</Label>
-            <NumberField.Group>
-              <NumberField.DecrementButton className="w-9" />
-              <NumberField.Input className="px-0 text-center tabular-nums" />
-              <NumberField.IncrementButton className="w-9" />
-            </NumberField.Group>
-          </NumberField>
-        ))}
-      </div>
-      <Button
-        size="sm"
-        type="submit"
-        isDisabled={!rows || !columns}
-        className="rounded-md"
-      >
-        {table.insert}
-      </Button>
-    </form>
-  );
-}
+import { TableSize } from './panels-on-demand.tsx';
+import { insertTable } from './table-insert.ts';
+import { TableCellMenu } from './writing-on-demand.tsx';
 
 function TableActions({
   editor,
@@ -70,7 +18,7 @@ function TableActions({
 }) {
   const { table } = useEditorMessages();
   const button = useRef<HTMLButtonElement>(null);
-  const menu = useTableMenu(editor);
+  const [menu, setMenu] = useState({ asked: 0, isOpen: false });
   return (
     <>
       <Button
@@ -79,17 +27,25 @@ function TableActions({
         variant="secondary"
         aria-label={table.actions}
         aria-haspopup="menu"
-        aria-expanded={menu.session !== null}
+        aria-expanded={menu.isOpen}
         className="gap-1 rounded-md px-2"
         onPress={() =>
-          menu.open({ kind: 'cells', cell: cellKey }, button.current)
+          setMenu(({ asked }) => ({ asked: asked + 1, isOpen: true }))
         }
       >
         <Table2 className="size-4 shrink-0" />
         <span>{table.actions}</span>
         <ChevronDown className="size-3 shrink-0" />
       </Button>
-      {menu.element}
+      {menu.asked ? (
+        <TableCellMenu
+          editor={editor}
+          cell={cellKey}
+          anchor={button}
+          asked={menu.asked}
+          onClosed={() => setMenu(({ asked }) => ({ asked, isOpen: false }))}
+        />
+      ) : null}
     </>
   );
 }

@@ -1,7 +1,9 @@
 @import "./accent-text.css";
 @import "./editor-overlays.css";
+@import "./editor-view.css";
 @import "./editor-variants.css";
 @import "./block-styles.css";
+@import "./table-styles.css";
 @import "./code-styles.css";
 @import "./defined-blocks.css";
 

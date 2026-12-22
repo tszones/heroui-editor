@@ -1,53 +1,9 @@
-import {
-  Button,
-  Checkbox,
-  Input,
-  Label,
-  Modal,
-  TextField,
-} from '@heroui/react';
-import { type ReactNode, useCallback, useState } from 'react';
-import { equationClasses } from './block-classes.ts';
+import { Button, Checkbox, Label, Modal, TextField } from '@heroui/react';
+import { useState } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import { maxLatexLength } from './equation-options.ts';
-
-export interface Equation {
-  latex: string;
-  inline: boolean;
-}
-
-/** Drawn by the reader's own function, so both show the same formula. */
-export function EquationPreview({ latex, inline }: Equation) {
-  const [drawn, setDrawn] = useState<Equation & { formula: ReactNode }>();
-  const load = useCallback(
-    (element: HTMLSpanElement | null) => {
-      if (!element || !latex) return;
-      let active = true;
-      const show = (formula: ReactNode) => {
-        if (active) setDrawn({ latex, inline, formula });
-      };
-      void import('./reader-math.ts').then(
-        ({ renderMath }) => show(renderMath(latex, inline)),
-        () => show(null)
-      );
-      return () => {
-        active = false;
-      };
-    },
-    [latex, inline]
-  );
-  const current =
-    drawn?.latex === latex && drawn.inline === inline ? drawn : undefined;
-  return (
-    <span
-      ref={load}
-      className={equationClasses.source}
-      data-invalid={current?.formula === null ? 'true' : undefined}
-    >
-      {current?.formula ?? latex}
-    </span>
-  );
-}
+import { type Equation, EquationPreview } from './equation-preview.tsx';
+import { Input } from './text-input.tsx';
 
 export function EquationFields({
   insert,
@@ -80,6 +36,8 @@ export function EquationFields({
         >
           <Label>{writing.latex}</Label>
           <Input
+            // LaTeX reads left to right; the prompt follows the language.
+            dir={latex ? 'ltr' : undefined}
             className="font-mono"
             placeholder={writing.latexPlaceholder}
             autoFocus

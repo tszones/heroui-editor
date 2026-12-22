@@ -56,7 +56,7 @@ export const searchTitles = {
     uploads: {
       title: 'Image uploads in a React editor',
       description:
-        'Connect uploadImage to your own storage or to the hosted media API, and show a clear error when a file is refused.',
+        'Send images to your own server, R2 or S3 with uploadImage, and show a clear error when a file is refused.',
     },
     markdown: {
       title: 'Markdown import, export and shortcuts',
@@ -89,7 +89,7 @@ export const searchTitles = {
         'Type / to insert a heading, list, table or any other block. Filter by typing and choose with the keyboard.',
     },
     'floating-toolbar': {
-      title: 'Floating toolbar on text selection',
+      title: 'Selection toolbar on text selection',
       description:
         'Select text to format it or add a link without leaving the line. How to turn it on and compose it.',
     },
@@ -122,6 +122,11 @@ export const searchTitles = {
       title: 'Roadmap: what works and what comes next',
       description:
         'What HeroUI Editor does today, which blocks are planned and what stays out of scope.',
+    },
+    changelog: {
+      title: 'Changelog: what is new in each version',
+      description:
+        'New features, changes and fixes in every version of heroui-editor on npm.',
     },
   },
 };

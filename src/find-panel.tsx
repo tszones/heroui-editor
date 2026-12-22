@@ -109,7 +109,7 @@ function useFindState(
 ) {
   const [editor] = useLexicalComposerContext();
   const editable = useLexicalEditable();
-  const find = useFindMatches(editor, session.text);
+  const find = useFindMatches(editor, session.text, session.focus);
   const [isReplacing, setReplacing] = useState(session.replace);
   const [replacement, setReplacement] = useState('');
   const { state, matches } = find;

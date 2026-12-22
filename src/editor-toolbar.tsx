@@ -13,6 +13,7 @@ import { useEditorMessages } from './editor-messages.tsx';
 import { FullscreenButton, useFullscreen } from './fullscreen.tsx';
 import { useBuiltInImage, useImageInsertion } from './image-insert.tsx';
 import { useLinkField } from './link-field.ts';
+import { warmPanels } from './panels-on-demand.tsx';
 import { ToolbarOverlays } from './toolbar-groups.tsx';
 import { ToolbarRail } from './toolbar-rail.tsx';
 import { useSelectionState } from './use-selection-state.ts';
@@ -102,6 +103,8 @@ export function EditorToolbar({
     <div
       ref={frame}
       data-editor-toolbar=""
+      onPointerEnter={warmPanels}
+      onFocusCapture={warmPanels}
       data-toolbar-variant={variant}
       data-toolbar-position={position}
       className={cn(

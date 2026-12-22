@@ -19,7 +19,7 @@ export const zh: Record<string, string> = {
     '加在每个 id 前面，一页显示多篇文档时用。`DocumentReader` 也写同样的 `idPrefix`，复制的链接在那边也能打开。',
   'HeadingLinkOptions.url': '复制哪个网址。不写就是当前页面加 `#` 和 id。',
   'Editor.fullscreen':
-    '工具条多一个按钮，也可以按 Alt+Shift+F，让编辑器铺满窗口。按 Esc 回到原处。',
+    '工具栏多一个按钮，也可以按 Alt+Shift+F，让编辑器铺满窗口。按 Esc 回到原处。',
   'Editor.headingLevels':
     '菜单、快捷键和输入 `#` 时能用哪几级标题。文档里已有的其他级别不变。',
   'Editor.headingLinks':

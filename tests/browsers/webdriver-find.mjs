@@ -12,7 +12,7 @@ function isSeen(element) {
 /** What a screen reader could reach. */
 function isExposed(element) {
   return (
-    !element.closest('[aria-hidden=true],[inert]') &&
+    !element.closest('[aria-hidden=true]') &&
     getComputedStyle(element).visibility !== 'hidden' &&
     element.getClientRects().length > 0
   );

@@ -31,7 +31,7 @@ export interface ToolbarPosition {
 }
 
 const GAP = 8;
-const MARGIN = 8;
+export const MARGIN = 8;
 /** Largest gap a toolbar may keep after the text under it changed height. */
 const HOLD_GAP = 44;
 

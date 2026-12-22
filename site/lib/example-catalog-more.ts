@@ -63,7 +63,7 @@ export const moreExamples: ExampleEntry[] = [
   },
   {
     id: 'floating-toolbar',
-    title: 'Floating toolbar',
+    title: 'Selection toolbar',
     description:
       'Select text and format it in place, without the fixed toolbar.',
     category: 'Blocks',
@@ -77,8 +77,15 @@ export const moreExamples: ExampleEntry[] = [
   },
   {
     id: 'content-state',
-    title: 'Content state',
+    title: 'Save and restore',
     description: 'Save a JSON snapshot, keep editing, then restore it.',
+    category: 'Document',
+  },
+  {
+    id: 'block-editor',
+    title: 'Only the blocks you need',
+    description:
+      'Headings, lists and links in an editor a third smaller. Import another block to add it.',
     category: 'Document',
   },
   {
@@ -143,9 +150,9 @@ export const moreExamples: ExampleEntry[] = [
   },
   {
     id: 'custom-composition',
-    title: 'Custom composition',
+    title: 'Build your own',
     description:
-      'Assemble the toolbar, slash menu, and floating toolbar yourself.',
+      'Assemble the toolbar, slash menu, and selection toolbar yourself.',
     category: 'Document',
   },
 ];

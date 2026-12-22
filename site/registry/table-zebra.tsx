@@ -22,7 +22,7 @@ export const zebraTable: BlockStyleOf<'table'> = {
     </BlockStylePreview>
   ),
   className: [
-    'max-h-120 overflow-y-auto rounded-xl bg-surface mask-none!',
+    'max-h-120 overflow-y-auto rounded-xl bg-surface mask-none! [--table-fill:var(--surface)]',
     '[&_:is(td,th)]:border-0',
     '[&_tr:nth-of-type(even)]:bg-surface-secondary [&_tr:nth-of-type(even)>*]:bg-surface-secondary',
     '[&_tr:nth-of-type(odd)>th]:bg-surface',

@@ -12,14 +12,24 @@ import {
   SuggestionsPanel,
 } from 'heroui-editor';
 import type { LexicalEditor, SerializedEditorState } from 'lexical';
-import { useState } from 'react';
+import {
+  type ComponentType,
+  type ReactElement,
+  type ReactNode,
+  useState,
+} from 'react';
 import { createRoot } from 'react-dom/client';
 import { EmojiList } from '../../../site/registry/emoji-list.tsx';
+import { loadDocumentParts } from '../../../src/document-parts-store.ts';
+import { loadPanels } from '../../../src/panels-on-demand.tsx';
+import { loadWriting } from '../../../src/writing-on-demand.tsx';
 import '../../../site/styles.css';
 
 /** What a scene asks for, passed in the query string. */
 interface Scene {
   markdown?: string;
+  /** A long guide of this many sections, too much for the query string. */
+  sections?: number;
   /** A saved document, for what Markdown cannot describe. */
   document?: SerializedEditorState;
   props?: Partial<EditorProps>;
@@ -28,6 +38,12 @@ interface Scene {
   theme?: 'dark';
   panel?: 'comments' | 'suggestions' | 'notes' | 'emoji';
   edits?: DiffEdit[];
+  /** Show the editor before the parts it loads on demand are there. */
+  early?: boolean;
+  /** Who scrolls: the editor, the page, or a box around the editor. */
+  layout?: 'fixed' | 'page' | 'box' | 'header';
+  /** Panels from `site/registry`, by file name. */
+  panels?: string[];
 }
 
 declare global {
@@ -56,6 +72,88 @@ async function labels() {
 
 window.scene = { markdown: () => '', state: null };
 
+const line = (index: number) =>
+  `Paragraph ${index} of the harbor guide. The boats leave early and the market opens behind them, long before the first visitors walk along the pier.`;
+
+/** Every third section says "needle"; some have a table, a picture or a checklist. */
+function guide(sections: number): string {
+  return Array.from({ length: sections }, (_, index) => {
+    const first = index * 5 + 1;
+    return [
+      `## Section ${index + 1}`,
+      line(first),
+      line(first + 1) + (index % 3 === 0 ? ' needle' : ''),
+      index % 6 === 2
+        ? '| Name | Price |\n| --- | --- |\n| Bread | 4 |\n| Fish | 9 |'
+        : index % 6 === 4
+          ? '![Photo](/photo.png)'
+          : line(first + 2),
+      index % 7 === 3 ? '- [ ] one task\n- [x] done task' : line(first + 3),
+      line(first + 4),
+    ].join('\n\n');
+  }).join('\n\n');
+}
+
+const files = import.meta.glob<Record<string, ComponentType>>(
+  '../../../site/registry/*.tsx'
+);
+
+/** The component a panel file is named after: `find-bar` has `FindBar`. */
+async function loadPanel(id: string): Promise<ReactElement> {
+  const file = await files[`../../../site/registry/${id}.tsx`]();
+  const name = id.replaceAll('-', '');
+  const Panel = Object.entries(file).find(
+    ([key]) => key.toLowerCase() === name
+  )?.[1];
+  if (!Panel) throw new Error(`No component in ${id}.tsx`);
+  return <Panel key={id} />;
+}
+
+const panels = await Promise.all(
+  (scene.panels ?? []).map(async (id) => ({ id, panel: await loadPanel(id) }))
+);
+const findPanel = panels.find(({ id }) => id.startsWith('find-'))?.panel;
+const otherPanels = panels
+  .filter(({ id }) => !id.startsWith('find-'))
+  .map(({ panel }) => panel);
+
+/** The ways a host places an editor. */
+function Layout({ children }: { children: ReactNode }) {
+  const { layout } = scene;
+  if (layout === 'box')
+    return (
+      <div className="h-dvh p-4">
+        <div
+          data-box=""
+          className="mx-auto h-full max-w-3xl overflow-y-auto border border-border p-4"
+        >
+          {children}
+        </div>
+      </div>
+    );
+  return (
+    <>
+      {layout === 'header' && (
+        <header
+          data-host-header=""
+          className="sticky top-0 z-10 flex h-16 items-center border-b border-border bg-overlay px-4"
+        >
+          Host
+        </header>
+      )}
+      <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4">
+        {children}
+      </main>
+    </>
+  );
+}
+
+// An editor in a box of its own has to ignore the bar of the page.
+document.documentElement.style.setProperty(
+  '--editor-sticky-top',
+  scene.layout === 'header' || scene.layout === 'box' ? '4rem' : '0px'
+);
+
 function Panels({ editor }: { editor: LexicalEditor }) {
   const { edits, panel } = scene;
   return (
@@ -76,12 +174,13 @@ function Panels({ editor }: { editor: LexicalEditor }) {
 
 function App({ messages }: { messages?: EditorMessagesOverride }) {
   const [editor, setEditor] = useState<LexicalEditor | null>(null);
-  const markdown = scene.markdown;
+  const markdown = scene.sections ? guide(scene.sections) : scene.markdown;
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4">
+    <Layout>
       <Editor
         ariaLabel="Document"
-        className="h-96"
+        className={scene.layout && scene.layout !== 'fixed' ? '' : 'h-96'}
+        findPanel={findPanel}
         placeholder="Write something"
         seed={
           markdown === undefined
@@ -106,6 +205,7 @@ function App({ messages }: { messages?: EditorMessagesOverride }) {
             <button type="button">Note</button>
           </EditorPanel>
         )}
+        {otherPanels}
       </Editor>
       {editor && <Panels editor={editor} />}
       <div id="source" />
@@ -115,13 +215,19 @@ function App({ messages }: { messages?: EditorMessagesOverride }) {
         rows={3}
         className="border"
       />
-    </main>
+    </Layout>
   );
 }
 
-const root = document.getElementById('app');
-if (scene.theme === 'dark') document.documentElement.classList.add('dark');
-if (root)
-  labels().then((messages) =>
-    createRoot(root).render(<App messages={messages} />)
-  );
+async function start() {
+  const root = document.getElementById('app');
+  if (scene.theme === 'dark') document.documentElement.classList.add('dark');
+  const messages = await labels();
+  // The scenes start typing at once; a person would be a second behind.
+  if (!scene.early)
+    await Promise.all([loadWriting(), loadPanels(), loadDocumentParts()]);
+  if (root) createRoot(root).render(<App messages={messages} />);
+}
+
+// Not awaited here: the parts import this file and would wait for it in turn.
+void start();

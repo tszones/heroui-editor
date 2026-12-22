@@ -15,7 +15,7 @@
 
 <div className="docs-block-reference" role="region" aria-label="块参考表" tabIndex={0}>
 
-| 块 | 输入方式 | 编程创建 |
+| 块 | 怎么输入 | 用代码创建 |
 | --- | --- | --- |
 | 段落 | — | `$createParagraphNode()` |
 | 标题 1–4 | `# `、`## `、`### `、`#### ` | `$createHeadingNode('h2')` |
@@ -139,7 +139,7 @@ editor.update(() => {
 
 ## 双栏 \{#two-lanes}
 
-输入 `/two columns`，或在斜杠菜单中选择**双栏**。这个块会并排渲染两个可编辑区域（窄屏下上下堆叠）。两栏仍属于同一份文档：共享撤销历史、剪贴板和一份 JSON 数据。按 Tab 将光标移到下一栏，按 Shift+Tab 返回；在栏首按 Backspace，光标会移到前一栏，不会删掉分栏。
+输入 `/two columns`，或在斜杠菜单中选择**双栏**。两栏并排显示，窄屏上变成一上一下。两栏在同一份文档里，撤销、复制和保存都和别的块一样。按 Tab 到下一栏，按 Shift+Tab 返回；在栏首按 Backspace，光标会移到前一栏，不会删掉分栏。
 
 光标在栏里时，块选择器不可用，因为转换会替换掉整个双栏。加粗、链接等行内格式照常可用。
 
@@ -147,7 +147,7 @@ Markdown 没有分栏语法，导出时两栏的内容会一前一后写出来�
 
 ## 卡片、分栏与折叠区 \{#cards-columns-and-collapsible-sections}
 
-这些布局的按键和双栏一样。使用 `$splitLanes(block)` 可以访问全部区域，包括第三栏。卡片包含可编辑的标题和正文。在折叠区中，点击展开箭头可以收起正文；在摘要上按 Tab 可以重新展开。JSON 和 HTML 会保留布局和展开状态，Markdown 按顺序写入其中内容。
+这些布局的按键和双栏一样。用 `$splitLanes(block)` 取出所有栏。卡片有标题和正文，都能编辑。折叠区点箭头收起；光标在标题里时按 Tab 会重新展开。JSON 和 HTML 会保留布局和展开状态，Markdown 只把里面的内容依次写出来。
 
 把一个块拖到另一个旁边，会生成没有边框的 `sideBySide` 分栏。它和 `columns` 都可以有二到五栏，用 `getLaneCount()` 读取栏数。
 
@@ -155,47 +155,51 @@ Markdown 没有分栏语法，导出时两栏的内容会一前一后写出来�
 
 ## 媒体预览 \{#media-previews}
 
-启用 `embeds` 后，可以通过**插入 → 嵌入媒体**插入受支持的 HTTPS 链接，或把它粘贴到空的顶层段落中。在正文中或选中文字上粘贴时，仍按普通链接处理。节点只保存规范化后的链接；启用 `embeds` 时 YouTube 预览默认加载，Figma 和 X 则在读者选择**加载预览**后创建第三方 iframe。能否播放取决于服务提供方和宿主页面的 frame 策略。
+打开 `embeds` 后，用**插入 → 嵌入媒体**添加 YouTube、Figma 或 X 的链接，也可以直接粘贴到空行里。粘贴到句子中间或选中的文字上，还是普通链接。YouTube 会直接显示播放器；Figma 和 X 要等读者点**加载预览**，才会连到对方网站。文档里只存链接。能不能播放，还要看对方网站和你页面的 frame 设置。
 
 <Preview example="embeds" />
 
 ## 公式与读音 \{#equations-and-readings}
 
-使用**插入 → 公式**添加独立公式，或勾选**行内公式**把它插入句子中。点击公式可以编辑 LaTeX 或移除公式。预览会按需加载 KaTeX 并渲染 MathML；如果渲染失败，源码仍然可见。
+用**插入 → 公式**添加单独一行的公式，勾选**行内公式**就插在句子里。点公式可以修改或移除。用到公式时才会加载 KaTeX；LaTeX 写错了，就原样显示源码。
 
 <Preview example="equations" />
 
-选中文字后选择**插入 → 注音标注**即可添加读音。点击标注可以修改，选择**移除读音**会恢复正文。
+选中文字，再选**插入 → 注音标注**，就能加上读音。点标注可以修改；**移除读音**只去掉读音，文字还在。
 
 <Preview example="annotations" />
 
 ## 投票与评分 \{#polls-and-reviews}
 
-输入问题和 2 到 12 个互不相同的选项，每行一个。切换选项即可在当前文档中记录回答。修改选项文字会清除旧选项对应的选择。评分由一段文字和 1 到 5 颗星组成，再点一次选中的星星就能清除。两种操作都支持撤销。编辑器不会跨用户收集投票。
+投票要写一个问题和 2 到 12 个选项，每行一个，不能重复。点选项就是投票，结果存在这份文档里；改了选项的文字，原来投给它的票会清掉。评分是一段文字加 1 到 5 颗星，再点一次同一颗星就清除。两种都能撤销。编辑器不会汇总多个人的投票。
 
 <Preview example="feedback" />
 
 ## 表格 \{#tables}
 
-在新行输入 `/table` 可创建带表头的三行三列表格。要选择尺寸，请点击块选择器旁边的**插入表格**，行列范围分别为 1–100 行和 1–20 列。`variants.table` 可以是 `striped`、`minimal` 或 `card`；`default` 保持当前网格。
+在新行输入 `/table`，得到一个带表头的三行三列表格。想选大小，点块选择器旁边的**插入表格**，最多 100 行、20 列。`variants.table` 设置表格的样子：`default` 是网格，还有 `striped`、`minimal` 和 `card`。
 
 <Preview example="tables" />
 
 鼠标移到表格上，或者把光标放进去，行和列各出现一个手柄。
 
 - **点手柄**：选中整行或整列，并打开菜单，可以插入、复制、移动、对齐、设置背景色、清空或删除。
+- **升序排列**和**降序排列**在列的菜单里，按这一列给各行排序。数字、日期和文字各按各的方式比较，表头不动，空单元格排在最后。
 - **拖手柄**：移动这一行或这一列。被合并单元格连在一起的几行会一起移动。
 - **点表格边上的圆点**：在那里插入一行或一列。
 - **拖列的边线**：改变列宽。双击边线，宽度会贴合文字。
 - **拖过几个单元格**，或者按住 Shift 再按方向键，可以同时选中它们。右键可以**合并单元格**、**拆分单元格**、设置对齐和背景色。
+- **冻结首列**在列的菜单里，左右滚动时第一列留在原处。
 
 工具栏的**表格操作**里有同样的功能，也可以按 `Ctrl+/`（Mac 上是 `Cmd+/`）打开。每个操作按一次撤销就能还原。手机上点一下单元格就会出现手柄，菜单从屏幕底部弹出；选中一列后，可以拖它右边的把手改列宽。
 
-新表格会占满正文宽度。关掉**表格 → 铺满页面**，表格就只有各列加起来那么宽。放不下的宽表格在文档内左右滚动。
+新表格会占满正文宽度。关掉**表格 → 铺满页面**，表格就只有各列加起来那么宽。放不下的宽表格在文档内左右滚动。长表格往下滚时，表头行留在上面，不用设置。
+
+从电子表格复制单元格，把光标放进一格再粘贴：从这一格开始覆盖，行列不够时自动增加。选中多个单元格后粘贴一格或一行文字，会填满选中的每一格。合并的单元格保持合并；从编辑器复制出去，粘贴到电子表格里也一样。
 
 设置 `tableHoverActions={false}` 可以隐藏手柄、圆点和可拖的边线，菜单仍然可用。只读文档里都不会出现。
 
-JSON 和 HTML 会保留合并单元格、列宽和对齐，[Markdown](/docs/markdown#tables-and-images) 存不下这些。想自己做控件，见[表格命令](/docs/commands#tables-and-images)。
+JSON 和 HTML 会保留合并单元格、列宽、对齐和冻结的首列，[Markdown](/docs/markdown#tables-and-images) 存不下这些。想自己做控件，见[表格命令](/docs/commands#tables-and-images)。
 
 ## 正文块款式 \{#block-styles}
 
@@ -217,7 +221,7 @@ import { zebraTable } from './table-zebra';
 />;
 ```
 
-指向一个块，点击**块样式**；也可以把光标放进块里，按 Alt + F10。选择只影响这一个块，撤销一次就能还原。开关可以和任何款式搭配：
+指向一个块，点击**块款式**；也可以把光标放进块里，按 Alt + F10。选择只影响这一个块，撤销一次就能还原。开关可以和任何款式搭配：
 
 | 块 | 开关 |
 | --- | --- |
@@ -230,7 +234,7 @@ import { zebraTable } from './table-zebra';
 
 JSON 和 HTML 会保留款式、开关和标题，Markdown 只保留内容。文档用到了你没有列出的款式时，这个块按默认款式显示，内容全部保留，款式名也会继续保存。传空数组时只提供开关。没有列出的块类型不出现面板；没人改过的块继续使用 `variants.table` 和 `codeBlockWrap`。
 
-一款样式是一个对象，包含 `id`、`label`、`preview` 和 class，还可以带 `Header`、`Footer` 和 `Controls`。它们画在正文周围，不会写进文档。`embed` 款式可以用 `View` 换掉整个预览。文档用上以后，`id` 不要再改。
+一个款式是一个对象，包含 `id`、`label`、`preview` 和 class，还可以带 `Header`、`Footer` 和 `Controls`。它们画在正文周围，不会写进文档。`embed` 款式可以用 `View` 换掉整个预览。文档用上以后，`id` 不要再改。给整张表格铺了底色的款式，再用 `[--table-fill:var(--surface)]` 写明是哪种颜色，冻结的首列就画在这层底色上。
 
 ## 提示块 \{#callouts}
 
@@ -238,16 +242,18 @@ JSON 和 HTML 会保留款式、开关和标题，Markdown 只保留内容。文
 
 ## 图片 \{#images}
 
-输入 `/image`、选择 **Insert image**，或者直接拖入、粘贴图片文件。文件会马上显示，在后台上传，上传时可以继续写字、改大小、写图注。
+输入 `/image`、选择**插入图片**，或者直接拖入、粘贴图片文件。文件会马上显示，在后台上传，上传时可以继续写字、改大小、写图注。
 
 <Preview example="images" />
 
 - **改大小**：拖动图片边上的竖条。旁边会显示占正文宽度的百分比，到 25、50、75、100% 附近会停住。拖一次就是一步撤销。
 - **图注**：选中图片直接打字。图注可以加粗、加链接。回车到图片下面继续写，Shift + 回车在图注里换行。
-- **工具条**：选中图片后可以对齐、设置宽度，修改图注、替代文字和链接，也可以替换、下载或删除。
+- **工具栏**：选中图片后可以对齐、设置宽度，修改图注、替代文字和链接，也可以替换、下载或删除。
 - **替代文字**：没有写描述的图片，指针移上去会显示一个小的 **ALT** 按钮。
+- **并排**：把图片放到另一张图片的左边或右边。一行最多四张，高度自动一致。拖动两张图之间的竖条，可以让其中一张大一些。一次拖入好几个文件，会自动排成行。
+- **移动**：用鼠标直接拖图片，用手指拖图片的把手，两种都需要开启 `blockHandle`。没有开启时，工具栏里的**并排**仍然可以排成一行。
 
-**Wide**（加宽）和 **Full width**（通栏）会超出正文，正文两侧有空白时才会出现，比如设置 `className="[--editor-column:42rem]"`。在手机上图片至少保持 12rem 宽，所以四分之一宽的图也看得清。
+**Wide**（加宽）和 **Full width**（通栏）会超出正文，正文两侧有空白时才会出现，比如设置 `className="[--editor-column:42rem]"`。在手机上图片至少保持 12rem 宽，所以四分之一宽的图也看得清；并排的图片会改成上下排。
 
 ### 用代码插入图片 \{#insert-an-image-from-code}
 
@@ -271,12 +277,49 @@ insertImage(editor, {
 | `link` | 网址、邮箱或站内路径 | 没有链接 |
 | `caption` | 文字 | 没有图注 |
 | `width`、`height` | 文件的像素大小 | 文件加载完时页面会移动 |
+| `row` | `true` 表示和前一张图片排在同一行 | 单独一行 |
+| `rowShare` | 5 到 100，占这一行的百分比，这一行的每张图片都要写 | 图片高度一致 |
 
 不认识的值和 `javascript:` 这类链接会被去掉。
 
-### 自己的图片工具条 \{#your-own-image-toolbar}
+一行里的图片就是前后相连的普通图片：
 
-`imageToolbar={false}` 会隐藏工具条。想换样子，就传入 `ImageToolbar`，写自己的类名和按钮。位置、键盘操作和输入框仍由它负责。
+```ts
+import { $createImageNode } from 'heroui-editor';
+
+const row = [
+  $createImageNode({ src: '/hills.jpg', altText: 'Green hills' }),
+  $createImageNode({ src: '/lake.jpg', altText: 'Boats on a lake', row: true }),
+];
+```
+
+图片在行里时，自己的 `displayWidth` 和 `align` 仍然留着，离开这一行后继续使用。
+
+### 看大图 \{#enlarge-an-image}
+
+编辑器只读时，点图片会看大图。用方向键或左右滑动，可以看文档里的下一张；按 Escape 返回。带链接的图片会打开链接。已发布的页面用[只读显示](/docs/reader#enlarge-images)也能做到。
+
+编辑时也想看大图，就在[正文块款式](#block-styles)的 `Footer` 里调用 `useImageLightbox`：
+
+```tsx
+import { useImageLightbox } from 'heroui-editor';
+
+export function EnlargeButton() {
+  const { open, element } = useImageLightbox();
+  return (
+    <>
+      <button type="button" onClick={({ currentTarget }) => open(currentTarget)}>
+        Enlarge
+      </button>
+      {element}
+    </>
+  );
+}
+```
+
+### 自己的图片工具栏 \{#your-own-image-toolbar}
+
+`imageToolbar={false}` 会隐藏工具栏。想换样子，就传入 `ImageToolbar`，写自己的类名和按钮。位置、键盘操作和输入框仍由它负责。
 
 ```tsx
 import {
@@ -311,9 +354,9 @@ export default function CustomImageToolbar() {
 }
 ```
 
-其他按钮有 `ImageAlignButtons`、`ImageAltButton`、`ImageLinkButton`、`ImageOpenLinkButton`、`ImageStyleButton`、`ImageReplaceButton`、`ImageDownloadButton` 和 `ImageMoreMenu`（在手机上收起替代文字、替换和下载）。`useImageToolbar` 给出这张图片和全部操作，例如 `setAlign`、`setWidth`、`setAltText`、`setLink`、`editCaption` 和 `remove`。
+其他按钮有 `ImageAlignButtons`、`ImageAltButton`、`ImageLinkButton`、`ImageOpenLinkButton`、`ImageStyleButton`、`ImageRowButton`、`ImageReplaceButton`、`ImageDownloadButton` 和 `ImageMoreMenu`（在手机上收起替代文字、替换和下载）。`useImageToolbar` 给出这张图片和全部操作，例如 `setAlign`、`setWidth`、`setAltText`、`setLink`、`toggleRow`、`editCaption` 和 `remove`。暂时用不上的按钮不会显示：旁边有别的图片时才有 `ImageRowButton`，图片在行里时没有宽度和对齐。自己写按钮时，可以用 `can` 判断。
 
-`placement="inside"` 把工具条放在图片里面的上角，左右由 `align="start"` 或 `align="end"` 决定。图片太小放不下时，工具条在图片外面。用 `data-[side=inside]:` 单独设置它在图片里时的样子。
+`placement="inside"` 把工具栏放在图片里面的上角，左右由 `align="start"` 或 `align="end"` 决定。图片太小放不下时，工具栏在图片外面。用 `data-[side=inside]:` 单独设置它在图片里时的样子。
 
 上面的示例把小文件存在文档里。正式应用请给 [Editor](/docs/editor) 传入 `uploadImage(file, signal)`，返回长期有效的地址。存储方式和服务端校验见[上传](/docs/uploads)。
 
@@ -327,7 +370,7 @@ export default function CustomImageToolbar() {
 
 ## 编辑控件 \{#editing-controls}
 
-[工具栏](/docs/toolbar)、[斜杠菜单](/docs/slash-menu)和[浮动工具栏](/docs/floating-toolbar)为这些块与格式命令提供了入口。每个控件都有独立页面说明其行为和配置方式。
+这些块和格式可以从[工具栏](/docs/toolbar)、[斜杠菜单](/docs/slash-menu)和[选区工具栏](/docs/floating-toolbar)里选。
 
 ## 插入与调整块顺序 \{#inserting-and-reordering-blocks}
 
@@ -402,7 +445,7 @@ dropBlocks(editor, keys, { target: targetKey, side: 'end' });
 
 ## 创建块 \{#creating-blocks}
 
-在 update 中按需追加节点：
+在 `editor.update()` 里添加节点：
 
 ```ts
 import { $createHeadingNode, $createQuoteNode } from '@lexical/rich-text';
@@ -429,11 +472,11 @@ function seed() {
 <Editor seed={seed} />;
 ```
 
-`seed` 只会在文档为空时运行一次，并且处于编辑器 update 内。不要在 update 之外调用，否则以 `$` 开头的工厂函数会抛错。
+`seed` 只在文档为空时运行一次。`$` 开头的函数只能写在 `seed` 或 `editor.update()` 里，写在别处会报错。
 
-## 转换选区 \{#transforming-the-selection}
+## 转换选中的块 \{#transforming-the-selection}
 
-工具栏不会通过粘贴 HTML 来插入块，而是替换选中的块，这样才能保留格式标记和嵌套结构：
+用 `$setBlocksType` 替换选中的块，里面的格式和链接都会保留：
 
 ```ts
 import { $setBlocksType } from '@lexical/selection';
@@ -454,7 +497,7 @@ editor.update(() => {
 });
 ```
 
-列表通过命令处理，以便嵌套和缩进继续正常工作：
+列表要用命令，嵌套和缩进才不会乱：
 
 ```ts
 editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined);
@@ -463,33 +506,33 @@ editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined);
 
 ## 代码块 \{#code-blocks}
 
-输入三个反引号和空格，或选择**代码块**，然后从工具栏或块头部的语言菜单中选择语言。编辑器会在输入时用 Prism 对代码分词，关键字、字符串和注释会保持对应颜色。选择**纯文本**会关闭分词。块头部的**复制**会复制源码，不包含语言标签，并保留空行与缩进。
+输入三个反引号和空格，或选**代码块**，再从工具栏或代码块顶部选语言。边写边高亮；选**纯文本**就不高亮。顶部的**复制**只复制代码，空行和缩进都保留。
 
 <Preview example="code-block" />
 
-语言是文档属性：保存在代码节点上，随 JSON 持久化，并写入 Markdown 代码围栏。未指定语言创建的块（包括只有裸 Markdown 围栏的导入内容）会保持纯文本，直到你选择语言。
+语言跟着文档一起保存，导出 Markdown 时写在三个反引号后面。没有指定语言的代码块是纯文本。
 
-代码块默认自动换行长行。设置 `codeBlockWrap={false}` 可保持单行并横向滚动；两种模式下列语言菜单、Prism 高亮与复制按钮都保持可用，且该设置可实时切换，无需重新挂载编辑器。
+长行默认自动换行。设置 `codeBlockWrap={false}` 后不换行，左右滚动。这个设置可以随时改。
 
-语法颜色来自 `editorTheme.codeHighlight`，它把 Prism 的 token 名称映射到 HeroUI token 类。Prism 会同步加载语法定义，因此这些定义会进入打包产物；即使应用不渲染代码块，也只会承担一次这部分体积。
+语法颜色取自你的 HeroUI 主题，对应关系写在 `editorTheme.codeHighlight` 里。各语言的语法规则会打进你的包里，不用代码块也会占这部分体积。
 
 ## Mermaid 图表 \{#mermaid-diagrams}
 
-把代码块的语言选为 **Mermaid**，或从 Markdown 导入 ` ```mermaid ` 围栏。源码保持可编辑，图表会根据同一份文本在下方渲染，因此修改图表就是修改文档，而不是操作另一个独立对象。复制和 Markdown 导出仍然读取原始围栏内容。
+把代码块的语言选为 **Mermaid**，或从 Markdown 导入 ` ```mermaid ` 代码块。图画在代码下方，改代码，图就跟着变。复制和导出 Markdown 得到的都是代码。
 
 <Preview example="mermaid" />
 
-- 停止输入 350 ms 后才会重新渲染，因此 Mermaid 不会在每次按键时运行。
-- Mermaid 本身按需导入：没有图表的文档不会下载它。
-- 图表无效时不会修改源码，而是在下方显示解析错误。
-- 颜色来自 Mermaid 自带的浅色和深色配色，并跟随文档主题；块传递字体，并把宿主的连线标签背景 token 解析成真实颜色，编辑器仍然只维护一套 token。
-- 图表是代码文本旁边的不可编辑兄弟节点，因此不会进入文档 JSON、Markdown 围栏、HTML 导出或查找替换。
+- 停止输入 350 毫秒后才重画。
+- 文档里没有图，就不会下载 Mermaid。
+- 写错了，代码不会变，下面显示错在哪里。
+- 方框、连线、文字的颜色和字体都取自你的 HeroUI 主题，浅色深色都跟着变。图里自己写了 Mermaid 主题的，按图里写的来。
+- 文档里只存代码，不存画出来的图。导出和查找也只看代码。
 
 ## 对齐与缩进 \{#alignment-and-indentation}
 
 <Preview example="block-formatting" />
 
-对齐和缩进是元素属性，不属于文本格式。它们保存在块节点上（Lexical JSON 中的 `format` 和 `indent`），因此保存并重新加载后仍然有效，对标题或列表项与对段落的作用方式相同。
+对齐和缩进作用于整个块，段落、标题和列表项都一样。它们存在 Lexical JSON 的 `format` 和 `indent` 里，重新打开还在。
 
 ```ts
 import { indentBlock, outdentBlock, setBlockAlignment } from 'heroui-editor';
@@ -500,11 +543,11 @@ indentBlock(editor);
 outdentBlock(editor);
 ```
 
-工具栏的对齐菜单和缩进按钮会派发同样的命令，`useSelectionState()` 也会向自定义控件暴露当前块的 `alignment` 和 `indent`。Lexical 会把对齐写成 `text-align` 样式，把缩进写成元素上的 `padding-inline-start`，两者都不需要额外的主题类。
+工具栏的对齐菜单和缩进按钮用的也是这些函数。写自己的控件时，从 `useSelectionState()` 读当前块的 `alignment` 和 `indent`。
 
 ## 读取当前块 \{#reading-the-current-block}
 
-工具栏控件需要知道光标所在的块。这个 hook 会把相关信息暴露为普通 React 状态，块下拉菜单也读取同一份数据：
+`useSelectionState()` 告诉你光标在哪种块里、有哪些格式。工具栏的块菜单用的也是它：
 
 ```ts
 const { selection, canUndo, canRedo } = useSelectionState();
@@ -516,7 +559,7 @@ selection.codeLanguage; // string | null, inside a code block
 
 ## 链接 \{#links}
 
-选中文字并粘贴一个 HTTP 或 HTTPS URL，即可把这些文字保留为链接标签。光标处于普通位置时粘贴 URL，会插入一个以地址为标签的链接。包含 URL 的句子仍按普通粘贴处理。代码块中的地址保持为文本。
+选中文字再粘贴网址，这些文字就变成链接。没有选中文字时，粘贴网址会插入一个显示网址的链接。粘贴含网址的整句话，按普通粘贴处理；代码块里的网址还是文字。
 
 <Preview example="link-paste" />
 
@@ -527,9 +570,9 @@ editor.dispatchCommand(TOGGLE_LINK_COMMAND, 'https://heroui.com');
 editor.dispatchCommand(TOGGLE_LINK_COMMAND, null); // remove
 ```
 
-以纯文本形式输入或粘贴 `[text](https://example.com)` 可以插入链接。[粘贴 Markdown](/docs/markdown#paste-markdown) 还支持带格式的文本和块。
+输入或粘贴 `[文字](https://example.com)` 也会变成链接，见[粘贴 Markdown](/docs/markdown#paste-markdown)。
 
-包内导出了 `applyLink` 和 `normalizeUrl`，供需要与界面保持一致规范化逻辑的调用方使用，详见[命令与辅助函数](/docs/commands)。
+想和编辑器用同一套网址检查，用 `applyLink` 和 `normalizeUrl`，见[命令与辅助函数](/docs/commands#links)。
 
 ## 行内格式 \{#inline-formats}
 
@@ -546,21 +589,21 @@ editor.dispatchCommand(TOGGLE_LINK_COMMAND, null); // remove
 | 下标 | 更多格式 | `text.format & IS_SUBSCRIPT` |
 | 上标 | 更多格式 | `text.format & IS_SUPERSCRIPT` |
 
-点击行内代码旁边的**更多格式**可以高亮文字，或设置下标、上标。**清除格式**会重置选中文本的样式，但保留链接和块结构。没有选区时，它会重置接下来输入文字的样式。
+高亮、下标和上标在行内代码旁边的**更多格式**里。**清除格式**去掉选中文字的格式，链接和块类型不变；没有选中文字时，接下来输入的文字不再带格式。
 
-每个开关都会用不同格式参数派发同一个命令：
+这些按钮用的是同一个命令，只是格式不同：
 
 ```ts
 editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold');
 ```
 
 <Callout>
-  格式是文本节点的标记位。Lexical JSON 会保留这些标记；Markdown 转换支持[Markdown 指南](/docs/markdown)中列出的格式。
+  Lexical JSON 会保留全部格式。Markdown 能保留哪些，见 [Markdown](/docs/markdown#format-limits)。
 </Callout>
 
-## 每个块的主题类 \{#theme-classes-per-block}
+## 每种块的样式 \{#theme-classes-per-block}
 
-块的外观是 `editorTheme` 中的类名字符串，由 Tailwind 构建解析：
+每种块长什么样，由 `editorTheme` 里的 Tailwind 类名决定：
 
 ```ts
 export const editorTheme: EditorThemeClasses = {
@@ -573,16 +616,8 @@ export const editorTheme: EditorThemeClasses = {
 };
 ```
 
-自定义组合器可以依赖 `herouiEditorExtension` 并覆盖主题映射。现成的 `Editor` 通过 HeroUI 变量和类名属性设置样式，没有 custom-extension 属性。详见[主题](/docs/theming)。
+`Editor` 用 HeroUI 变量和类名调整样式。自己搭编辑器时，可以依赖 `herouiEditorExtension`，再换掉主题里的类名，见[主题](/docs/theming)。
 
 ## 添加新块 \{#adding-a-block}
 
-分三步，第三步最容易被忽略：
-
-1. 创建节点类（`TextNode`、元素子类，或用于 React 内容的装饰节点）；
-2. 通过负责该块的扩展完成注册；
-3. 添加入口：Markdown 触发符、工具栏项或斜杠命令；如果需要往返转换，还要加一个 Markdown transformer。
-
-没有入口的块只会增加打包体积，因此不会被合并进来。
-
-扩展模型见[扩展](/docs/extensions)。上面的块示例以及各组件页面展示了每个受支持控件的实际用法。
+写节点类、注册、加入口，三步见[扩展](/docs/extensions#adding-a-block)。

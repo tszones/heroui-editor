@@ -7,7 +7,7 @@ import {
   type LexicalNode,
   RootNode,
 } from 'lexical';
-import { $isBlock } from './paste-insert.ts';
+import { $isBlock } from './is-block.ts';
 
 const $isSpace = (node: LexicalNode) =>
   $isLineBreakNode(node) ||

@@ -182,7 +182,7 @@ async function verifyLastExample(page, baseUrl, pass) {
   await page.goto(`${baseUrl}/examples/custom-composition`, {
     waitUntil: 'domcontentloaded',
   });
-  await waitForExample(page, 'Custom composition');
+  await waitForExample(page, 'Build your own');
   assert(
     (await bottomLink(page, 'Next example').count()) === 0,
     'last example has no bottom Next link'

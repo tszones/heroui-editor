@@ -10,7 +10,7 @@ import {
 import type { LexicalEditor } from 'lexical';
 import { isBlockAllowed } from './block-access.ts';
 import { embedTransformer } from './embed.ts';
-import { headingTransformer } from './heading-levels.ts';
+import { headingTransformer } from './heading-markdown.ts';
 import { horizontalRuleTransformer } from './horizontal-rule.ts';
 import { displayMath, inlineMath } from './markdown-equation.ts';
 

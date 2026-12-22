@@ -223,23 +223,32 @@ Point at a table, or put the caret in it, to get a handle for the row and one fo
 
 - **Click a handle** to select the whole row or column and open its menu: insert, duplicate,
   move, align, fill, clear or delete.
+- **Sort ascending** and **Sort descending** in a column's menu put the rows in order. Numbers,
+  dates and text each sort their own way, the header stays, and empty cells go last.
 - **Drag a handle** to move the row or column. Rows held together by a merged cell move together.
 - **Click a dot** at the edge of the table to insert a row or column there.
 - **Drag a column edge** to change the width. Double-click it to fit the text.
 - **Drag across cells**, or press Shift with an arrow key, to select them. Right-click for
   **Merge cells**, **Split cell**, alignment and background.
+- **Freeze first column** in a column's menu keeps it in place while the others scroll past.
 
 The same actions are in **Table actions** in the toolbar, and `Ctrl+/` (`Cmd+/` on a Mac) opens
 them from the keyboard. Every action is one undo step. On a phone, tap a cell to get the
 handles. The menu opens from the bottom, and a selected column has a grip for its width.
 
 A new table fills the page. **Table → Full width** switches to a table that ends with its
-columns. Wide tables scroll inside the document.
+columns. Wide tables scroll inside the document. The header row of a long table stays at the
+top while you scroll its rows; no setting is needed.
+
+Copy cells from a spreadsheet and paste them with the caret in a cell. They overwrite the
+cells from there on, and the table gets the rows and columns it is short of. With several
+cells selected, one copied cell or a line of text fills them all. Merged cells stay merged,
+and copies from the editor paste into a spreadsheet the same way.
 
 Set `tableHoverActions={false}` to hide the handles, dots and column edges. The menus stay.
 Read-only documents show none of them.
 
-JSON and HTML keep merged cells, widths and alignment. [Markdown](/docs/markdown#tables-and-images)
+JSON and HTML keep merged cells, widths, alignment and the frozen column. [Markdown](/docs/markdown#tables-and-images)
 has no place for them. To build your own controls, see [Table commands](/docs/commands#tables-and-images).
 
 ## Block styles
@@ -286,6 +295,8 @@ switches without styles. A block type you leave out has no panel, and `variants.
 A style is an object with an `id`, a `label`, a `preview` and classes, plus an optional
 `Header`, `Footer` and `Controls`. They are drawn around the text and never become part of the
 document. An `embed` style can replace the whole preview with `View`. Keep the `id` once documents use it.
+A table style that fills the whole table also sets `[--table-fill:var(--surface)]` to that color.
+A frozen first column is drawn on it.
 
 ## Callouts
 
@@ -310,10 +321,16 @@ in the meantime.
   and link. You can also replace, download or remove it there.
 - **Alt text**: an image without a description shows a small **ALT** button while you
   point at it.
+- **Side by side**: drop an image on the left or right edge of another one. Up to four
+  stand in a row, equally high. Drag the line between two to give one more room. Several
+  files dropped at once form rows by themselves.
+- **Move**: drag the picture with the mouse, or its handle with a finger. Both need
+  `blockHandle`. Without it, **Side by side** in the toolbar still makes a row.
 
 **Wide** and **Full width** go past the text. They appear when the editor has room beside
 the text column, for example with `className="[--editor-column:42rem]"`. On a phone an
-image keeps at least 12rem, so a quarter-width image stays readable.
+image keeps at least 12rem, so a quarter-width image stays readable, and the images of a
+row stand below each other.
 
 ### Insert an image from code
 
@@ -337,8 +354,48 @@ insertImage(editor, {
 | `link` | A web address, an email address or a path | No link |
 | `caption` | Text | No caption |
 | `width`, `height` | Size of the file in pixels | The page moves when the file loads |
+| `row` | `true` stands beside the image before it | On its own line |
+| `rowShare` | 5 to 100, in percent of the row, on every image of it | Equally high images |
 
 Unknown values and links such as `javascript:` are dropped.
+
+The images of a row are ordinary images that follow each other:
+
+```ts
+import { $createImageNode } from 'heroui-editor';
+
+const row = [
+  $createImageNode({ src: '/hills.jpg', altText: 'Green hills' }),
+  $createImageNode({ src: '/lake.jpg', altText: 'Boats on a lake', row: true }),
+];
+```
+
+An image in a row keeps its `displayWidth` and `align` for when it leaves.
+
+### Enlarge an image
+
+In a read-only editor, a click on a picture opens it large. The arrow keys or a swipe go to
+the next picture of the document, Escape goes back. A picture with a link follows the link.
+Published pages can do the same with [the reader](/docs/reader#enlarge-images).
+
+To open it while editing, call `useImageLightbox` in the `Footer` of a
+[block style](#block-styles):
+
+```tsx
+import { useImageLightbox } from 'heroui-editor';
+
+export function EnlargeButton() {
+  const { open, element } = useImageLightbox();
+  return (
+    <>
+      <button type="button" onClick={({ currentTarget }) => open(currentTarget)}>
+        Enlarge
+      </button>
+      {element}
+    </>
+  );
+}
+```
 
 ### Your own image toolbar
 
@@ -379,10 +436,13 @@ export default function CustomImageToolbar() {
 ```
 
 The other controls are `ImageAlignButtons`, `ImageAltButton`, `ImageLinkButton`,
-`ImageOpenLinkButton`, `ImageStyleButton`, `ImageReplaceButton`, `ImageDownloadButton` and `ImageMoreMenu`,
-which holds alt text, replace and download on phones. `useImageToolbar`
-returns the image and every action, such as `setAlign`, `setWidth`, `setAltText`,
-`setLink`, `editCaption` and `remove`.
+`ImageOpenLinkButton`, `ImageStyleButton`, `ImageRowButton`, `ImageReplaceButton`,
+`ImageDownloadButton` and `ImageMoreMenu`, which holds alt text, replace and download on
+phones. `useImageToolbar` returns the image and every action, such as `setAlign`,
+`setWidth`, `setAltText`, `setLink`, `toggleRow`, `editCaption` and `remove`. A button that
+has no use right now renders nothing: `ImageRowButton` needs another image next to it, and
+in a row the width and alignment controls go away. For controls of your own, `can` says the
+same.
 
 `placement="inside"` puts the toolbar in a top corner of the picture, chosen with
 `align="start"` or `align="end"`. Pictures too small to hold it get it outside. Style
@@ -409,7 +469,7 @@ files safely.
 ## Editing controls
 
 The [toolbar](/docs/toolbar), [slash menu](/docs/slash-menu), and
-[floating toolbar](/docs/floating-toolbar) provide entry points for these block and format
+[selection toolbar](/docs/floating-toolbar) provide entry points for these block and format
 commands. Each control has its own page describing its behavior and configuration.
 
 ## Inserting and reordering blocks
@@ -606,9 +666,8 @@ separate object. Copy and the Markdown export still see the fence.
 - Rendering settles 350 ms after you stop typing, so Mermaid never runs per keystroke.
 - Mermaid itself is imported on demand: a document without a diagram downloads none of it.
 - An invalid diagram leaves the source alone and prints the parse error under it.
-- Colors come from Mermaid's own light and dark palettes and follow the document theme; the
-  block passes the font and resolves the host edge-label surface to a real color, so the
-  editor keeps a single token set.
+- Boxes, lines and text take their colors and font from your HeroUI theme, in light and dark.
+  A diagram that names a Mermaid theme of its own keeps that one.
 - The diagram is a non-editable sibling of the code text, so it never enters the document
   JSON, the Markdown fence, the HTML export or find and replace.
 
@@ -719,14 +778,5 @@ custom-extension prop. See [theming](/docs/theming).
 
 ## Adding a block
 
-Three steps, and the third one is the one people skip:
-
-1. node class (a `TextNode` or element subclass, or a decorator node for React content);
-2. registration, through the extension that owns the block;
-3. an entry point: markdown trigger, toolbar item, or slash command — plus a markdown
-   transformer if the block should round-trip.
-
-A block without an entry point is dead weight in the bundle, so it does not get merged.
-
-See [extensions](/docs/extensions) for the extension model. The block examples above
-and the component pages show each supported control in use.
+Write the node class, register it, and add a way to insert it. See
+[Extensions](/docs/extensions#adding-a-block).

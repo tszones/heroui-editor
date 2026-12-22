@@ -3,16 +3,16 @@ import { ContentEditable } from '@lexical/react/LexicalContentEditable';
 import { type ReactNode, useMemo } from 'react';
 import { TableCaptions } from './block-caption.tsx';
 import { imageBleed } from './block-classes.ts';
-import { useBlockContextMenu } from './block-context-menu.tsx';
 import { BlockParts } from './block-parts.tsx';
 import { HostWrapContext } from './block-style-context.tsx';
 import { BlockStyleLayer } from './block-style-layer.tsx';
-import { CalloutHeads } from './callout-controls.tsx';
+import { CalloutHeads } from './callout-heads.tsx';
 import { ChecklistCheckboxLayer } from './checklist-checkboxes.tsx';
 import { cn } from './cn.ts';
 import { CodeBlockControls } from './code-controls.tsx';
 import { CodeBlockPreviews } from './code-previews.tsx';
 import { characterLimit } from './document-stats.ts';
+import { useEditableAfterHydration } from './editable-after-hydration.ts';
 import { EditorChromePlate, EditorToolbarSlot } from './editor-chrome.tsx';
 import {
   type EditorCanvas,
@@ -37,11 +37,8 @@ import { FullscreenLayer, FullscreenProvider } from './fullscreen.tsx';
 import { HeadingLevelsProvider } from './heading-levels-provider.tsx';
 import { HeadingLinks } from './heading-links.tsx';
 import { EditorOverlayScope } from './overlay-scope.tsx';
-import { WritingMenus } from './writing-menus.tsx';
-import {
-  useEditableAfterHydration,
-  useWritingSurface,
-} from './writing-surface.ts';
+import { BlockContextMenu, WritingMenus } from './writing-on-demand.tsx';
+import { useWritingSurface } from './writing-surface.ts';
 
 function DocumentSurface(props: EditorFrameProps) {
   const { blockHandle, tableHoverActions, readOnly } = props;
@@ -52,28 +49,28 @@ function DocumentSurface(props: EditorFrameProps) {
     characterLimit(maxLength)
   );
   const editable = useEditableAfterHydration();
-  const context = useBlockContextMenu();
   const { table } = useEditorMessages();
-  const showMenu = props.contextMenu && !readOnly;
   return (
     <EditorContent
       blockHandle={blockHandle && !readOnly}
       blockSelection={blockSelection && !readOnly}
       tableHoverActions={Boolean(tableHoverActions) && !readOnly}
     >
+      {/* Without the clip Safari can open a document that has a picture with a
+          scrollbar it does not need, and lays the text out under it. */}
       <div
         ref={bind}
-        className="relative mx-auto grid min-h-full w-full max-w-[var(--editor-column,100%)] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(max-content,auto)]"
+        className="relative mx-auto grid min-h-full w-full max-w-[var(--editor-column,100%)] overflow-y-clip grid-cols-[minmax(0,1fr)] grid-rows-[minmax(max-content,auto)]"
       >
         <EditorDocumentLanguage />
         <ContentEditable
           {...editable}
-          onContextMenu={showMenu ? context.onContextMenu : undefined}
           aria-label={props.ariaLabel}
           data-table-label={table.label}
           className={cn(
             // Fills the frame, so a click below the text works. Lexical warns about flex.
-            'ps-8 pe-4 text-base leading-7 outline-none sm:pe-5',
+            // Chinese fonts have no italics, and some apps turn synthetic ones off.
+            'ps-8 pe-4 text-base leading-7 [font-synthesis:style_weight] outline-none sm:pe-5',
             props.toolbar === 'compact' ? 'py-2' : 'py-4',
             imageBleed,
             props.contentClassName
@@ -91,7 +88,7 @@ function DocumentSurface(props: EditorFrameProps) {
       </div>
       {readOnly ? null : (
         <>
-          {showMenu && context.menu}
+          {props.contextMenu ? <BlockContextMenu /> : null}
           <WritingMenus {...props} />
         </>
       )}
@@ -125,7 +122,11 @@ function CanvasRegion({
 }
 
 export function EditorFrame(props: EditorFrameProps) {
-  const frame = <Frame {...props} />;
+  const frame = (
+    <HeadingLevelsProvider levels={props.headingLevels}>
+      <Frame {...props} />
+    </HeadingLevelsProvider>
+  );
   if (!props.fullscreen) return frame;
   return <FullscreenProvider>{frame}</FullscreenProvider>;
 }
@@ -167,14 +168,7 @@ function Frame(props: EditorFrameProps) {
       data-code-block-wrap={codeBlockWrap ? 'true' : 'false'}
       data-readonly={readOnly || loadError ? 'true' : undefined}
     >
-      {!loadError && !showToolbar ? (
-        <EditorChromePlate>
-          <FindReplace />
-        </EditorChromePlate>
-      ) : null}
-      {position === 'top' ? toolbarNode : null}
       {rows}
-      {position === 'bottom' ? toolbarNode : null}
       {(statusBar || limit !== undefined) && !loadError ? (
         <EditorChromePlate>
           <EditorStatusBar maxLength={limit} />
@@ -190,18 +184,29 @@ function Frame(props: EditorFrameProps) {
   return (
     <EditorVariantsProvider value={variants}>
       <CompactSurfaceProvider compact={compact}>
-        <HeadingLevelsProvider levels={props.headingLevels}>
-          <FindPanelContext.Provider value={findPanel}>
-            <EditorOverlayScope
-              comments={props.comments}
-              commentAuthor={props.commentAuthor}
+        <FindPanelContext.Provider value={findPanel}>
+          <EditorOverlayScope
+            comments={props.comments}
+            commentAuthor={props.commentAuthor}
+          >
+            <EditorPanelLayout
+              render={frame}
+              head={
+                <>
+                  {!loadError && !showToolbar ? (
+                    <EditorChromePlate>
+                      <FindReplace />
+                    </EditorChromePlate>
+                  ) : null}
+                  {position === 'top' ? toolbarNode : null}
+                </>
+              }
+              foot={position === 'bottom' ? toolbarNode : null}
             >
-              <EditorPanelLayout render={frame}>
-                <CanvasRegion {...props} canvas={canvas} />
-              </EditorPanelLayout>
-            </EditorOverlayScope>
-          </FindPanelContext.Provider>
-        </HeadingLevelsProvider>
+              <CanvasRegion {...props} canvas={canvas} />
+            </EditorPanelLayout>
+          </EditorOverlayScope>
+        </FindPanelContext.Provider>
       </CompactSurfaceProvider>
     </EditorVariantsProvider>
   );

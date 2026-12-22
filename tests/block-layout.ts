@@ -13,11 +13,36 @@ import { $measureBlocks, type MeasuredBlock } from '../src/block-snapshot.ts';
 import { type DropSpot, findDropSpot } from '../src/block-spot.ts';
 import { $heldBlocks, $isTitledBlock } from '../src/block-tree.ts';
 import { $isCalloutNode } from '../src/callout-node.ts';
+import type { ImageNode } from '../src/image-node.tsx';
+import { $isImageNode } from '../src/image-query.ts';
+import { $rowOf } from '../src/image-row.ts';
 import { $isSplitBlockNode, $splitLanes } from '../src/split-block.ts';
 import { editorWith, keysOf, read, text, undo } from './block-doc.ts';
 
 export const LINE = 30;
 export const GAP = 10;
+
+const element = (box: Box) => ({
+  getBoundingClientRect: () => box as DOMRect,
+});
+
+/** Images beside each other are equally wide. */
+function $shareLine(image: ImageNode, { left, right, ...line }: Box) {
+  const row = $rowOf(image);
+  const width = (right - left + GAP) / row.length;
+  return row.map((member, index): [ImageNode, Box] => {
+    const start = left + index * width;
+    return [member, { ...line, left: start, right: start + width - GAP }];
+  });
+}
+
+const container = {
+  ...element({ top: 0, left: 0, right: 0, bottom: 0 }),
+  scrollLeft: 0,
+  scrollTop: 0,
+  clientLeft: 0,
+  clientTop: 0,
+};
 
 /**
  * Lays a document out without a browser: 1000 px wide, 30 px for every line,
@@ -30,6 +55,11 @@ export function layOut(editor: LexicalEditor): MeasuredBlock[] {
   const $stack = (nodes: LexicalNode[], area: Omit<Box, 'bottom'>): number => {
     let { top } = area;
     for (const [index, node] of nodes.entries()) {
+      if ($isImageNode(node) && node.isBeside()) {
+        const line = { ...area, top: top - LINE, bottom: top };
+        for (const [image, box] of $shareLine(node, line)) put(image, box);
+        continue;
+      }
       if (index > 0 && !$isListItemNode(node)) top += GAP;
       top = $place(node, { ...area, top });
     }
@@ -76,21 +106,14 @@ export function layOut(editor: LexicalEditor): MeasuredBlock[] {
     return bottom;
   };
 
-  const element = (box: Box) => ({
-    getBoundingClientRect: () => box as DOMRect,
-  });
   const page = {
     getElementByKey: (key: string) => {
       const box = boxes.get(key);
-      return box ? ({ ...element(box), tagName: 'DIV' } as HTMLElement) : null;
+      const parts = { tagName: 'DIV', querySelector: () => null };
+      return box
+        ? ({ ...element(box), ...parts } as Partial<HTMLElement> as HTMLElement)
+        : null;
     },
-  };
-  const container = {
-    ...element({ top: 0, left: 0, right: 0, bottom: 0 }),
-    scrollLeft: 0,
-    scrollTop: 0,
-    clientLeft: 0,
-    clientTop: 0,
   };
   return editor.getEditorState().read(() => {
     $stack($getRoot().getChildren(), { left: 0, right: 1000, top: 0 });

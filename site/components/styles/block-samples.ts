@@ -1,4 +1,5 @@
 import type { StyledBlock } from 'heroui-editor';
+import { version } from '../../../package.json';
 import type { blockSamples } from '../../i18n/messages/en/component-blocks.ts';
 import { change, query, terminal, words } from './sample-code.ts';
 
@@ -119,7 +120,7 @@ const codeSamples: Record<string, (id: string) => Json> = {
     look(
       group(
         named(code('bun add heroui-editor', 'bash'), 'Bun'),
-        named(code('pnpm add heroui-editor', 'bash'), 'pnpm'),
+        named(code(`pnpm add heroui-editor@${version}`, 'bash'), 'pnpm'),
         named(code('npm install heroui-editor', 'bash'), 'npm')
       ),
       id

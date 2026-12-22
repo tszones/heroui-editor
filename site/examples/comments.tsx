@@ -1,10 +1,7 @@
-import { Button } from '@heroui/react';
 import { $convertFromMarkdownString } from '@lexical/markdown';
 import { CommentsPanel, Editor, markdownTransformers } from 'heroui-editor';
 import type { LexicalEditor, SerializedEditorState } from 'lexical';
 import { useState } from 'react';
-
-import { useExampleActions } from './use-example-actions.ts';
 
 const STORAGE_KEY = 'heroui-editor-comments-example';
 
@@ -37,7 +34,7 @@ function $seed() {
       '',
       'The draft is ready for review.',
       '',
-      'Select a few words, choose Comment in the floating toolbar, then reply or click a thread to jump to its highlight.',
+      'Select a few words, choose Comment in the selection toolbar, then reply or click a thread to jump to its highlight.',
       '',
       '- Draft the changelog',
       '- Share the release notes',
@@ -47,54 +44,29 @@ function $seed() {
 }
 
 export default function CommentsExample() {
-  const resetLabel = useExampleActions().comments.reset;
   const [editor, setEditor] = useState<LexicalEditor | null>(null);
-  const [initial, setInitial] = useState<SerializedEditorState | null>(
-    readStoredState
-  );
-  const [revision, setRevision] = useState(0);
+  const [initial] = useState(readStoredState);
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
-      <div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <Editor
-          key={revision}
-          comments
-          commentAuthor="Mina"
-          seed={$seed}
-          initialState={initial}
-          onEditorReady={setEditor}
-          onChange={saveState}
-          className="h-[28rem] min-w-0"
+    <div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <Editor
+        comments
+        commentAuthor="Mina"
+        seed={$seed}
+        initialState={initial}
+        onEditorReady={setEditor}
+        onChange={saveState}
+        className="h-[28rem] min-w-0"
+      />
+      {editor ? (
+        <CommentsPanel
+          editor={editor}
+          author="Mina"
+          className="min-w-0 lg:max-h-[28rem] lg:overflow-y-auto"
         />
-        {editor ? (
-          <CommentsPanel
-            editor={editor}
-            author="Mina"
-            className="min-w-0 lg:max-h-[28rem] lg:overflow-y-auto"
-          />
-        ) : (
-          <div className="min-h-24 rounded-xl border border-dashed border-separator" />
-        )}
-      </div>
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 rounded-md px-2 text-xs text-muted"
-          onPress={() => {
-            try {
-              localStorage.removeItem(STORAGE_KEY);
-            } catch {
-              // Storage is optional.
-            }
-            setInitial(null);
-            setRevision((value) => value + 1);
-          }}
-        >
-          {resetLabel}
-        </Button>
-      </div>
+      ) : (
+        <div className="min-h-24 rounded-xl border border-dashed border-separator" />
+      )}
     </div>
   );
 }

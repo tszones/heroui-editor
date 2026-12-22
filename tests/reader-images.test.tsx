@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { $getRoot } from 'lexical';
+import { renderToStaticMarkup } from 'react-dom/server';
 import {
   documentOf,
   image,
@@ -9,8 +10,9 @@ import {
   text,
 } from '../site/reader/json-blocks.ts';
 import { pendingImageSource } from '../src/image-source.ts';
-import { renderDocumentHtml } from '../src/reader.tsx';
+import { DocumentReader, renderDocumentHtml } from '../src/reader.tsx';
 import { readReaderDocument } from '../src/reader-json.ts';
+import { ImageLightbox } from '../src/reader-lightbox.tsx';
 import { textOf } from '../src/reader-text-content.ts';
 import { fullEditor } from './reader-editor.ts';
 
@@ -99,4 +101,24 @@ test('captions count as text, like in the editor', () => {
   const inEditor = editor.read(() => $getRoot().getTextContent());
   expect(textOf(readReaderDocument(saved).nodes)).toBe(inEditor);
   expect(inEditor).toBe('One\n\nTwo\n\nThree');
+});
+
+test('pictures open large only when the page adds the viewer', () => {
+  const saved = documentOf(photo(), photo({ link: 'https://a.test/b' }));
+  const page = renderToStaticMarkup(
+    <DocumentReader
+      document={saved}
+      lightbox={ImageLightbox}
+      messages={{ image: { enlarge: '放大图片' } }}
+    />
+  );
+  expect(page.match(/<button/g)).toHaveLength(1);
+  expect(page).toContain('aria-label="放大图片: A"');
+  expect(
+    renderToStaticMarkup(<DocumentReader document={saved} />)
+  ).not.toContain('<button');
+  // A button in a feed or an email would do nothing.
+  expect(renderDocumentHtml(saved, { lightbox: ImageLightbox })).not.toContain(
+    '<button'
+  );
 });

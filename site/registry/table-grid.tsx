@@ -19,7 +19,7 @@ export const gridTable: BlockStyleOf<'table'> = {
     </BlockStylePreview>
   ),
   className: [
-    'rounded-lg border border-separator bg-surface',
+    'rounded-lg border border-separator bg-surface [--table-fill:var(--surface)]',
     '[&_tr:last-child>*]:border-b-0',
   ].join(' '),
 };

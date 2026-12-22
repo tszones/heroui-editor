@@ -23,9 +23,9 @@ import type {
 } from './image-toolbar-session.ts';
 import { useImageToolbarState } from './image-toolbar-state.ts';
 import { OverlayContext } from './overlay-scope.tsx';
+import { returnToEditor } from './return-to-editor.ts';
 import type { SelectionToolbarAlign } from './selection-toolbar-geometry.ts';
 import { moveFocus } from './selection-toolbar-keyboard.ts';
-import { returnToEditor } from './selection-toolbar-session.ts';
 
 function useController(options: ImageToolbarOptions) {
   const [editor] = useLexicalComposerContext();

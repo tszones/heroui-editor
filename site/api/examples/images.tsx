@@ -9,10 +9,12 @@ import {
   ImageCaptionButton,
   ImageDeleteButton,
   ImageDownloadButton,
+  type ImageLightboxState,
   ImageLinkButton,
   ImageMoreMenu,
   ImageOpenLinkButton,
   ImageReplaceButton,
+  ImageRowButton,
   ImageStyleButton,
   ImageToolbar,
   type ImageToolbarPlacement,
@@ -23,6 +25,7 @@ import {
   imageBox,
   insertImage,
   type NewImage,
+  useImageLightbox,
   useImageToolbar,
   useImageUploads,
 } from 'heroui-editor';
@@ -87,6 +90,15 @@ export const allTools = (
 );
 // #endregion
 
+// #region ImageRowButton
+export const rowTools = (
+  <ImageToolbar className="bg-overlay p-1">
+    <ImageRowButton />
+    <ImageWidthMenu />
+  </ImageToolbar>
+);
+// #endregion
+
 // #region ImageMoreMenu
 export const shortTools = (
   <ImageToolbar className="bg-overlay p-1">
@@ -136,6 +148,21 @@ export const useRecentUploads = (editor: LexicalEditor) =>
 // #region ImageUploadItem
 export const uploadText = ({ name, status, progress = 0 }: ImageUploadItem) =>
   status === 'uploading' ? `${name} ${Math.round(progress * 100)}%` : name;
+// #endregion
+
+// #region useImageLightbox ImageLightboxState
+/** Place it in the `Footer` of an image style. */
+export function EnlargeButton() {
+  const { open, element }: ImageLightboxState = useImageLightbox();
+  return (
+    <>
+      <button type="button" onClick={(event) => open(event.currentTarget)}>
+        Enlarge
+      </button>
+      {element}
+    </>
+  );
+}
 // #endregion
 
 // #region imageBox

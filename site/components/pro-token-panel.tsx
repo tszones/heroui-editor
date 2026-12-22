@@ -1,5 +1,6 @@
 import { Input, Label, TextField } from '@heroui/react';
 import { formatMessage, useI18n } from '../i18n/provider.tsx';
+import { proCliVersion } from '../lib/pro-cli.ts';
 import type { ProToken, ProTokenError } from '../lib/pro-tokens-api.ts';
 import { CommandLine } from './command-line.tsx';
 import { CopyButton } from './copy-button.tsx';
@@ -30,7 +31,7 @@ function ProCommands() {
         {steps.map((step) => (
           <li key={step}>
             <InlineText
-              text={step}
+              text={formatMessage(step, { version: proCliVersion })}
               linkClassName="text-foreground underline underline-offset-4"
             />
           </li>

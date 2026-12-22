@@ -27,11 +27,11 @@ import {
   blockOptions,
 } from './block-style-model.ts';
 import type { StyleTarget } from './block-style-tracker.ts';
-import { CalloutChoices } from './callout-controls.tsx';
+import { CalloutChoices } from './callout-choices.tsx';
 import { CodeGroupNode } from './code-group-node.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { mirrored } from './mirrored-icon.tsx';
-import { returnToEditor } from './selection-toolbar-session.ts';
+import { returnToEditor } from './return-to-editor.ts';
 import { useBlockOptions } from './use-block-options.ts';
 
 const optionIcons: Record<BlockOption, LucideIcon> = {

@@ -82,7 +82,7 @@ export const zh: Record<string, string> = {
   EditorPanelSide:
     '面板的位置：正文上面或下面一行、旁边一栏，或者用 `className` 自己定位、浮在正文上面。',
   EditorOverlayScope:
-    '里面所有选中文字工具条和斜杠菜单的共同设置，复制来的样式就不用再传属性。',
+    '里面所有选区工具栏和斜杠菜单的共同设置，复制来的款式就不用再传属性。',
   'EditorOverlayScope.comments': '选中文字时可以写评论，`Editor` 会设置它。',
   'EditorOverlayScope.commentAuthor':
     '新评论署的名字。不写就是「你」，跟随编辑器的语言。',

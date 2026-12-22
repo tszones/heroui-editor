@@ -1,13 +1,15 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { $getNodeByKey, type LexicalEditor, PASTE_TAG } from 'lexical';
 import { useCallback, useContext } from 'react';
-import { ImageUploadContext } from './image-dialog.tsx';
+import { useBuiltInImage } from './image-insert.tsx';
 import { ImageNode } from './image-node.tsx';
 import {
   type ImageUploader,
   imageSource,
   pendingImageSource,
 } from './image-source.ts';
+import { imageUploads } from './image-upload.ts';
+import { ImageUploadContext } from './image-upload-context.ts';
 
 const embedded = /^data:(image\/([a-z]+));base64,(.+)$/i;
 
@@ -74,9 +76,11 @@ export function registerPastedImageUploads(
 }
 
 /** Connects the host's `uploadImage` while the editor is on the page. */
-export function PastedImageUploads() {
+export function ImageUploads() {
   const [editor] = useLexicalComposerContext();
   const upload = useContext(ImageUploadContext);
+  // Hosts pass a new function on most renders; the next file uses the latest.
+  imageUploads(editor).uploader = useBuiltInImage() ? upload : undefined;
   const bind = useCallback(
     (element: HTMLElement | null) =>
       element && upload

@@ -2,31 +2,38 @@
  * Apache-2.0; modified for HeroUI Editor. See ../../../THIRD_PARTY_NOTICES.md.
  */
 import { useMessages } from '../../i18n/provider.tsx';
+import { isOwnPackage, pnpmAdd } from '../../lib/pnpm-command.ts';
 import { CommandLine } from '../command-line.tsx';
+import { WithoutScript } from '../without-script.tsx';
 import { CodeTabs } from './code-tabs.tsx';
 
 const managers = [
-  { id: 'bun', label: 'bun', command: 'bun add heroui-editor' },
-  { id: 'npm', label: 'npm', command: 'npm install heroui-editor' },
-  { id: 'pnpm', label: 'pnpm', command: 'pnpm add heroui-editor' },
-  { id: 'yarn', label: 'yarn', command: 'yarn add heroui-editor' },
+  { id: 'bun', command: (packages: string) => `bun add ${packages}` },
+  { id: 'npm', command: (packages: string) => `npm install ${packages}` },
+  { id: 'pnpm', command: pnpmAdd },
+  { id: 'yarn', command: (packages: string) => `yarn add ${packages}` },
 ];
 
 export function PmTabs({ packageName }: { packageName: string }) {
   const t = useMessages();
   return (
-    <CodeTabs
-      label={t.pmTabs.label}
-      defaultTab="bun"
-      className="docs-install"
-      tabs={managers.map((manager) => ({
-        ...manager,
-        content: (
-          <CommandLine
-            command={manager.command.replace('heroui-editor', packageName)}
-          />
-        ),
-      }))}
-    />
+    <>
+      <CodeTabs
+        label={t.pmTabs.label}
+        defaultTab="bun"
+        className="docs-install"
+        tabs={managers.map(({ id, command }) => ({
+          id,
+          label: id,
+          content: <CommandLine command={command(packageName)} />,
+        }))}
+      />
+      {isOwnPackage(packageName) ? (
+        <WithoutScript
+          text={t.agentContent.installPnpm}
+          code={pnpmAdd(packageName)}
+        />
+      ) : null}
+    </>
   );
 }

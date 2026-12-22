@@ -1,5 +1,181 @@
 # Changelog
 
+## 0.8.0
+
+- The editor opens faster: the first download is 23% smaller, and `BlockEditor`
+  carries only the blocks you import.
+- Free templates to copy: a chat box, comments, issue descriptions, a changelog
+  and a mail reply.
+- Images stand side by side, and a click enlarges them for readers.
+- Four more blocks: buttons, steps, a timeline, and questions with answers.
+- `npx heroui-editor@latest doctor` finds out why the editor does not install, show or
+  look right.
+
+### Added
+
+- `heroui-editor/blocks`: `BlockEditor` carries only the blocks you import. With
+  headings, lists and links it is a third smaller than `Editor` and saves the
+  same JSON.
+- `heroui-editor/blocks`: `useComposer` turns `BlockEditor` into a box that sends.
+  Enter or Ctrl+Enter sends, the Enter that picks a word in a Chinese or
+  Japanese input method never does, unsent text survives a reload, and what
+  could not be sent comes back. `useAttachments` takes files from a button, the
+  clipboard and by drag and drop, with progress and retry.
+- `CommandMenu` offers your commands for `/` at the start of a line.
+- `setMarkdown(editor, text)` fills an open editor from Markdown, for example with
+  a template, and puts the cursor on the first empty line. One undo restores
+  what was there.
+- `useTaskProgress` counts the checked and open tasks of the document while it
+  changes.
+- `useSaveState` returns `touch`, for a title or another field that is saved
+  together with the document.
+- `heroui-editor/reader`: `renderEmailHtml` and `renderEmailText` turn a saved
+  document into a mail that looks right in mail programs, with a signature and
+  the quoted original. Files, videos and embeds become links. They run without
+  React.
+- In a column, card or section, `# `, `- `, `> `, ` ``` ` and the other Markdown
+  marks work while typing, and so do `/`, the block types of the toolbar and
+  Ctrl+Alt+1. The toolbar shows the type of the line there. Enter in an empty
+  list entry ends the list.
+- `/` also opens in callouts and in quotes that hold blocks.
+- An editor without a height grows with its text while the page scrolls. The
+  toolbar, the find panel, the outline and the comments now stay on the screen.
+  With a bar of your own at the top of the page, set its height once:
+  `--editor-sticky-top: 4rem`. The outline, "next" in the find panel and links to
+  a heading stop below it.
+- Four blocks to copy, each in three looks that writers switch in the text:
+  buttons, steps, a timeline, and questions with answers.
+- `defineBlock` takes `content: 'items'` for blocks that repeat, such as steps.
+  Enter adds an item, Backspace joins two, and items can be dragged. `title`
+  makes the first line of a block a heading, and readers and HTML get it apart
+  from the rest in `parts`.
+- `Toolbar` puts buttons above a block while the writer is in it. Alt+F10 goes
+  there. `BlockChoice` is a row of icons for it. `contentClassName` lays out the
+  text of a block, for example as a grid.
+- Images side by side: drop one on the edge of another, up to four in a row and
+  equally high. Drag the line between two to share the width another way. A phone
+  shows them below each other. `ImageRowButton` does it from the toolbar.
+- With `blockHandle`, drag an image by the picture itself.
+- A click enlarges a picture in a read-only editor, and the arrow keys or a swipe
+  go to the next one. `DocumentReader` does it with `lightbox={ImageLightbox}`
+  from `heroui-editor/reader/lightbox`, and `useImageLightbox` from a control of
+  your own.
+- Tables: sort the rows by a column. Numbers, dates and text each sort their own
+  way, and rows joined by a merged cell stay together.
+- Tables: the header row of a long table stays at the top while its rows scroll,
+  and **Freeze first column** keeps the first column in place. Copy `table-grid`,
+  `table-zebra`, `table-card-rows` and `table-card-wall` again so that column has
+  the color of the style.
+- Tables: cells pasted into a table overwrite it from the caret on and add the
+  rows and columns that are missing. One cell fills every selected cell.
+- Pasted tables keep their column widths when the columns differ.
+- `npx heroui-editor@latest doctor` says why the editor does not install, show or look
+  right, and which file and line to change. It checks package versions, style
+  imports, theme colors, copied components and pages in Next.js, Vite, React
+  Router, TanStack Start and Astro. It only reads files and sends nothing. `--fix`
+  makes the changes that are certain, `--undo` takes them back, `--json` is for
+  scripts and coding assistants. Nothing of it is loaded by the editor.
+
+### Changed
+
+- The first download is 23% smaller: 309 instead of 401 KB in a Vite app, gzip
+  and without React. Menus, dialogs, code headers and colors now arrive in
+  the background, before they are needed. A notice says so when one of them
+  cannot be loaded.
+- Menus that only appear while writing are no longer in server-rendered HTML.
+- `BlockEditor` with code blocks loads their header and preview when a document
+  has one.
+- Finding starts at the lines on the screen, or at the selected words, and no
+  longer jumps to the top of the document.
+- The frame of the editor clips its content with `overflow: clip` instead of
+  `overflow: hidden`.
+- Copy `find-sidebar`, `outline-tree`, `comment-sidebar` and `comment-margin`
+  again to keep them next to the text while the page scrolls.
+- Mermaid diagrams use the colors of your HeroUI theme, in light and dark. They
+  had Mermaid's own purple boxes. A diagram that names a Mermaid theme keeps it.
+- Several copied cells are plain text with tabs, as from a spreadsheet.
+- The eight languages added in 0.7.0 were read again next to pictures of the
+  screens. About 130 labels now use the words people know from Google Docs,
+  Word and Notion. No native speaker has checked them yet.
+- The first color in the text and table color menus is called "No color", and
+  two columns have the hint "side by side" in the slash menu.
+- A comment you just wrote says "now" instead of "this minute".
+- Percentages follow the language: "40 %" in French, German and Spanish.
+
+### Fixed
+
+- A block made with `defineBlock` that fails takes nothing with it when
+  `DocumentReader` runs on a server: the rest of the page is sent, and the block
+  shows one line, its text and what was typed inside. Before, saved fields its
+  code did not expect ended the whole page.
+- The same goes for `upgrade` and for components inside `toHtml`. When `upgrade`
+  fails, saving the document again keeps the old fields.
+- `DocumentReader` and `renderDocumentHtml` open documents whose fields are nested
+  very deeply. Such a field is left out.
+- Names of files and videos lose invisible characters that turn the direction of
+  text, and `exportMarkdown` escapes `<` in them.
+- `setSource` of a file or a video ignores an address that may not be opened, as
+  the upload already did.
+- HTML made with `toHtml` leaves out addresses and attributes that run code.
+- `useSaveState` no longer saves a document that was only opened.
+- The address of an uploaded picture, file or video is saved as soon as the
+  upload ends. `onChange` was not told, so a page closed right after a slow
+  upload kept an empty picture. The same goes for a width set with the arrow keys.
+- Pasting or inserting while a list entry or a block in a column is selected puts
+  the new blocks below it, at the same place. A numbered list goes on counting
+  after blocks that split it.
+- The find and replace fields no longer log an accessibility warning when they
+  open.
+- The slash menu and mentions stay below a fixed bar at the top of the page.
+- On a touch screen the box of a checklist item takes taps within 44 pixels.
+- On a phone a selection toolbar inside a container that is still below the screen
+  stays in the container.
+- The text of the `callout-banner` style reaches a contrast of 4.5:1 in every
+  tone. Copy it again to get this.
+- An editor that opens with a document no longer shows its prompt on top of the
+  first line for a moment.
+- Enter in a field in front of the text of your own block goes to that text.
+- Backspace at the start of a table cell or a nested block no longer takes the
+  callout around it away.
+- With whole blocks selected, the format buttons show which formats are on. They
+  changed the text but never looked pressed.
+- Every entry can be selected, dragged and deleted in a list that starts with two
+  nested lists. Deleting the first one used to report an error and do nothing.
+- The insert dialogs for tables, images and formulas work after an undo made the
+  text shorter while they were open. They used to report an error.
+- Choosing a list or a heading with the cursor in code tabs turns the tabs into
+  that block. A list used to swallow the code.
+- Images inside a list, a heading or a quote stand on their own, also in table
+  cells and in documents saved before. Markdown left them out.
+- A lettered list with an image in it keeps its letters when it is pasted.
+- Undo and typing work right after a row or column is dragged.
+- `Ctrl+Home` and `Ctrl+End`, or `Cmd` with the up and down arrows, work while
+  table cells are selected.
+- In Firefox the find shortcut works after a click in a table.
+- Reference links in Markdown, `[guide][doc]` with a `[doc]: https://…` line, are
+  read as links. Saving used to escape the address line, which broke the link.
+- Footnotes survive a Markdown round trip.
+- Italic Chinese, Japanese and Korean text is slanted in apps that set
+  `font-synthesis: none`. The button seemed to do nothing there.
+- `importHtml` keeps the language of a code block from its `language-*` class.
+- `heroui-editor/migrate` keeps BlockNote and Tiptap formulas saved as `expression`,
+  `equation` or `tex`. They were missing from the result without a note. Mermaid
+  blocks from BlockNote stay diagrams, and highlight blocks become callouts.
+- Opening a document with a picture in Safari no longer adds a scrollbar the
+  document does not need.
+- Phones that come with a pen get the phone toolbar in older versions of Chrome
+  too, with lists and undo in reach. Link fields, comment fields and the buttons
+  of code blocks are 44 px high there.
+- On a small phone the selection toolbar no longer lies on the handles of the
+  selection. The page makes room when it opens.
+- With a phone on its side, the line you write stays in sight in an editor that
+  grows with its text.
+- In right-to-left languages, alignment icons point the same way as the text,
+  "13 / 5" over the limit no longer reads as "5 / 13", and web addresses, LaTeX
+  and comments in another language keep their own direction.
+- Longer languages no longer lose text: the replace field of find and of an
+  image, the bar of a failed upload and the block menu have room for it.
+
 ## 0.7.0
 
 ### Added
@@ -146,6 +322,16 @@
 
 ## 0.6.0
 
+- Tables work like in a spreadsheet: drag a column edge, select and merge cells,
+  and move whole rows and columns.
+- The editor speaks eight more languages, and right-to-left writing works in the
+  text and in every menu.
+- Type `@` to mention somebody and `:` to add an emoji.
+- Documents saved with Tiptap, BlockNote, Editor.js, Slate or Plate can be
+  converted.
+- On a phone, the line you are writing stays in sight above the keyboard.
+- Clicking the empty space below the text places the cursor.
+
 Every existing prop, `variants` value, export and saved document keeps working.
 A menu or panel you do not import adds nothing to your bundle.
 
@@ -261,6 +447,11 @@ A menu or panel you do not import adds nothing to your bundle.
 
 ## 0.5.1
 
+- Next.js apps that build with webpack work again.
+- Copying a document that is only a table or a section keeps it whole.
+- "Next" and "previous" in the find panel bring the match into view.
+- The down arrow leaves a table with a total row.
+
 ### Fixed
 
 - Next.js apps that build with webpack can render `<Editor>` from a server
@@ -284,7 +475,16 @@ A menu or panel you do not import adds nothing to your bundle.
   Copy `code-bare` again to get this, `table-card-rows` for a total row that
   stays below the cards in a narrow editor, and `link-picker` for a link that
   only opens while the editor is read-only.
+
 ## 0.5.0
+
+- You decide which blocks people can create, for example only lists, quotes and
+  code in a comment box.
+- The whole editor is available in Simplified Chinese.
+- Headings, tables and images can be pasted into an empty column, card or
+  section without an error.
+- Dialogs opened from the slash menu accept typing at once.
+- On a touch screen, a swipe over a table scrolls the page.
 
 Every existing prop, `variants` value, export and saved document keeps working.
 
@@ -316,6 +516,12 @@ Every existing prop, `variants` value, export and saved document keeps working.
   and while a dropped block glides to its place.
 
 ## 0.4.0
+
+- Drag a block beside another one to put them in columns, up to five. On a
+  phone, hold the handle for a moment first.
+- Toolbar buttons work before anyone clicked into the text.
+- Switching the language no longer clears what somebody wrote. If you let people
+  switch, update from 0.2.1 or 0.3.0.
 
 Every existing prop, `variants` value, export and saved document keeps working.
 
@@ -356,6 +562,17 @@ Every existing prop, `variants` value, export and saved document keeps working.
 - The dialogs for equations, embeds, dates and emoji focus their first field.
 
 ## 0.3.0
+
+- One table, quote, list, callout or code block can get its own look.
+- A handle beside each block opens a menu to turn it into something else, move,
+  duplicate, color or delete it.
+- Pasting from Word, Google Docs, Notion and spreadsheets keeps headings, lists,
+  tables and images.
+- Saved documents can be shown without loading the editor, in about 17 KB.
+- Comment threads can be resolved, and a thread comes back when you undo the
+  deletion of its words.
+- On a phone, the toolbar sits above the keyboard and the buttons are larger.
+- Documents saved with Quill can be converted.
 
 Every existing prop, `variants` value, export and saved document keeps working.
 A panel or reader you do not import adds nothing to your bundle.

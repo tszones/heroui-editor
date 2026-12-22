@@ -1,3 +1,4 @@
+import { useLocale } from '@heroui/react';
 import type { LexicalEditor, NodeKey } from 'lexical';
 import { type RefObject, useMemo, useRef, useState } from 'react';
 
@@ -61,6 +62,7 @@ export function useTableMenu(
 ) {
   const [session, setSession] = useState<TableMenuSession | null>(null);
   const [isOpen, setOpen] = useState(false);
+  const { locale } = useLocale();
   const point = useRef<HTMLSpanElement>(null);
   const anchor = useRef<HTMLElement | null>(null);
 
@@ -88,7 +90,7 @@ export function useTableMenu(
         isOpen={isOpen}
         onAction={(id) => {
           close(id);
-          runTableAction(editor, session.cell, id, resizeWithKeys);
+          runTableAction(editor, session.cell, id, { locale, resizeWithKeys });
         }}
         onClose={close}
       />

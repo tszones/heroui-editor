@@ -190,7 +190,8 @@ export const account = {
     unlicensed: 'No active purchase.',
     steps: [
       'Sign in with the account that bought it. Open the link `login` prints, or [enter the device code](/cli).',
-      'Run `add` in your app’s folder, and again for updates. `install` downloads the source and an example.',
+      'Run `add` in your app’s folder, and `update` for a new version. `install` downloads the source and an example.',
+      'With pnpm, begin both with `pnpm dlx heroui-editor-pro@{version}`. Without the number pnpm can take an old version.',
       'In CI, set `HEROUI_EDITOR_PRO_TOKEN` to a token from below and skip `login`.',
     ],
     tokenTitle: 'Access tokens',

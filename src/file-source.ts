@@ -57,9 +57,12 @@ function webOrRootUrl(value: unknown, data: RegExp): string {
 export const fileSource = (value: unknown) => webOrRootUrl(value, fileData);
 export const videoSource = (value: unknown) => webOrRootUrl(value, videoData);
 
+/** These turn the direction of text, so `exe` could be shown as `pdf`. */
+const turns = /[\u202A-\u202E\u2066-\u2069]/g;
+
 export function fileName(value: unknown): string {
   return typeof value === 'string'
-    ? value.replace(/\s+/g, ' ').trim().slice(0, 255)
+    ? value.replace(turns, '').replace(/\s+/g, ' ').trim().slice(0, 255)
     : '';
 }
 

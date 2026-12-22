@@ -13,6 +13,9 @@ import { readBlockSelection, selectBlocks } from './block-selection.ts';
 import { registerBlockSelection } from './block-selection-keys.ts';
 import { useBlockSelectionLayer } from './block-selection-layer.tsx';
 import { useImageInsertion } from './image-insert.tsx';
+import { selectImage } from './image-selection.ts';
+import { useLatest } from './use-latest.ts';
+import { useScrollArea } from './use-scroll-area.ts';
 
 function drawMarquee(element: HTMLElement | null, area: Box | null): void {
   if (!element) return;
@@ -63,8 +66,18 @@ function useSelectionEvents(
   };
 }
 
+/** An image that is dragged ends up selected, with its toolbar, as after a click. */
+function selectDragged(
+  editor: LexicalEditor,
+  keys: NodeKey[],
+  selection: boolean
+) {
+  if (keys.length === 1 && selectImage(editor, keys[0])) return;
+  if (selection) selectBlocks(editor, keys);
+}
+
 /** The handle with its menu, whole selected blocks, and dragging. */
-export function useBlockTools(
+function useBlockTools(
   editor: LexicalEditor,
   containerRef: RefObject<HTMLDivElement | null>,
   { handle, selection }: { handle: boolean; selection: boolean }
@@ -82,7 +95,7 @@ export function useBlockTools(
   };
   const drag = useBlockDrag(editor, containerRef, {
     keysOf,
-    onStart: (keys) => selection && selectBlocks(editor, keys),
+    onStart: (keys) => selectDragged(editor, keys, selection),
     onEnd: () => focusDocument(editor),
     onSettled: () => {
       hover.refresh();
@@ -99,6 +112,7 @@ export function useBlockTools(
   const bindGutter = useGutterEvents(editor, containerRef, handle, {
     hover,
     openMenu: (keys) => menu.open({ keys }),
+    onPressImage: (event, key) => drag.press(event, key),
   });
   const openMenu = (key: NodeKey) => {
     const keys = keysOf(key);
@@ -141,4 +155,42 @@ export function useBlockTools(
       </>
     ),
   };
+}
+
+/** Block controls over the scroll area. Render them inside it. */
+export function BlockTools({
+  editor,
+  handle,
+  selection,
+}: {
+  editor: LexicalEditor;
+  handle: boolean;
+  selection: boolean;
+}) {
+  const area = useRef<HTMLDivElement>(null);
+  const { bind, onScroll, element } = useBlockTools(editor, area, {
+    handle,
+    selection,
+  });
+  const scroll = useLatest(onScroll);
+  const attach = useCallback(
+    (container: HTMLDivElement) => {
+      area.current = container;
+      const unbind = bind(container);
+      const refresh = () => scroll.current();
+      container.addEventListener('scroll', refresh, { passive: true });
+      return () => {
+        container.removeEventListener('scroll', refresh);
+        unbind();
+        area.current = null;
+      };
+    },
+    [bind, scroll]
+  );
+  return (
+    <>
+      <span ref={useScrollArea(attach)} hidden />
+      {element}
+    </>
+  );
 }

@@ -16,6 +16,8 @@ import {
   $isWithinBlock,
   type BlockNode,
 } from './block-tree.ts';
+import { $isImageNode } from './image-query.ts';
+import { $rowBeside } from './image-row-move.ts';
 
 /** What decides where the blocks behind `keys` can go. */
 export function readDraggedBlocks(
@@ -30,7 +32,9 @@ export function readDraggedBlocks(
             (block) => $isListItemNode(block) || $isParagraphNode(block)
           )
         ? 'lines'
-        : 'other';
+        : blocks.every($isImageNode)
+          ? 'images'
+          : 'other';
     return {
       keys: new Set(blocks.map((block) => block.getKey())),
       kind,
@@ -41,9 +45,16 @@ export function readDraggedBlocks(
 
 function $openPlace(
   target: LexicalNode,
-  { side, join }: DropPlace
+  { side, join }: DropPlace,
+  blocks: BlockNode[]
 ): BlockPlace | null {
   if (side === 'start' || side === 'end') {
+    if ($rowBeside(blocks, target))
+      return {
+        target,
+        side: side === 'start' ? 'before' : 'after',
+        beside: true,
+      };
     const column = $addColumn(target, side);
     return column && { target: column, side: 'inside' };
   }
@@ -66,7 +77,7 @@ export function dropBlocks(
     const target = $getNodeByKey(drop.target);
     if (!target?.isAttached()) return;
     if (blocks.some((block) => $isWithinBlock(target, block))) return;
-    const place = $openPlace(target, drop);
+    const place = $openPlace(target, drop, blocks);
     if (place) placed = $moveBlocks(blocks, place);
   });
   // The page has to show the result before the next frame.

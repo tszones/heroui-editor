@@ -47,10 +47,13 @@ const keepsText = new Set<TableAction>([
   'right',
   'header',
   'headerColumn',
+  'freezeColumn',
   'moveRowUp',
   'moveRowDown',
   'moveColumnLeft',
   'moveColumnRight',
+  'sortAscending',
+  'sortDescending',
   'merge',
   'split',
 ]);
@@ -126,4 +129,17 @@ test('any twenty steps leave a whole table, and undo returns through each one', 
 
 test('a wide copy keeps clear of a merged cell that grew beside it', () => {
   check(1018);
+});
+
+test('a row whose own cells are all gone goes too', () => {
+  const editor = createTableEditor();
+  writeTable(editor, [
+    ['Item', '2x1:First quarter'],
+    ['1x2:East', '120', '130'],
+    ['140', '150'],
+    ['Total', '2x1:540'],
+  ]);
+  editTable(editor, cellKeys(editor)[1], 'deleteColumn');
+  snapshot(editor);
+  expect(readTable(editor)).toEqual([['Item'], ['East'], ['Total']]);
 });

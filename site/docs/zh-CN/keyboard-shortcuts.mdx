@@ -122,6 +122,7 @@ macOS 使用 Command，Windows 和 Linux 使用 Control。这些快捷键和工�
 | 按键 | 操作 | 位置 |
 | --- | --- | --- |
 | 上 / 下方向键 | 选中图片，再经过它的图注 | 图片旁边的文字 |
+| 左 / 右方向键 | 选中旁边那张 | 选中并排的图片时 |
 | 任意文字 | 写图注 | 选中图片时 |
 | Enter | 到图片下面继续写 | 选中图片，或在图注里 |
 | Shift + Enter | 换行 | 图注里 |
@@ -130,9 +131,13 @@ macOS 使用 Command，Windows 和 Linux 使用 Control。这些快捷键和工�
 | Tab | 到调整宽度的竖条 | 选中图片时 |
 | 左 / 右方向键 / Page Up / Page Down | 宽度改变 1% 或 10% | 宽度竖条 |
 | Home / End | 最小宽度 / 正文宽度 | 宽度竖条 |
-| Alt + F10 | 进入图片工具条，按 Escape 返回 | 选中图片时 |
+| 左 / 右方向键 | 一张变宽，另一张变窄 | 并排的两张图之间的竖条 |
+| Alt + F10 | 进入图片工具栏，按 Escape 返回 | 选中图片时 |
 | Command K / Control K | 打开图片的链接输入框 | 选中图片时 |
 | Escape | 恢复原来的宽度 | 拖动时 |
+| Enter | 看大图 | 只读时，焦点在图片上 |
+| 左 / 右方向键 | 上一张 / 下一张 | 看大图时 |
+| Escape | 关闭大图 | 看大图时 |
 
 ## 链接 \{#links}
 
@@ -198,9 +203,9 @@ macOS 使用 Command，Windows 和 Linux 使用 Control。这些快捷键和工�
 | Home / End | 第一个 / 最后一个控件 |
 | Escape | 先关提示，再回到正文 |
 
-选中文字后按 Alt + F10，会进入选区工具栏，按键相同。光标在有[款式](/docs/blocks#block-styles)的块里时，会打开款式面板。
+选中文字后按 Alt + F10，会进入选区工具栏，按键相同。光标在有[款式](/docs/blocks#block-styles)的块里时，会打开款式面板。光标在自带按钮的块里（比如[步骤](/docs/source-registry#complete-blocks)）时，会到那排按钮。
 
-自定义控件可以派发相同的[命令](/docs/commands)。
+自己写的控件可以调用同样的[命令](/docs/commands)。
 
 ## 屏幕阅读器 \{#screen-readers}
 

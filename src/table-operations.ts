@@ -6,11 +6,11 @@ import {
   type TableCellNode,
   type TableNode,
 } from '@lexical/table';
-import { $getEditor, $getSelection } from 'lexical';
+import { $getSelection } from 'lexical';
 
 import { $selectSlot, type TableArea } from './table-area.ts';
 import { $clearCells, $isEmptyCell } from './table-cells.ts';
-import { TABLE_EVENT_COMMAND, type TableEvent } from './table-events.ts';
+import { $announce } from './table-events.ts';
 import {
   $repairTable,
   $writeGrid,
@@ -29,6 +29,7 @@ import {
   removeLines,
   reorderLines,
 } from './table-lines.ts';
+import { sortRows } from './table-sort.ts';
 
 export const tableActions = {
   above: 'Insert row above',
@@ -37,12 +38,15 @@ export const tableActions = {
   right: 'Insert column right',
   header: 'Toggle header row',
   headerColumn: 'Toggle header column',
+  freezeColumn: 'Toggle frozen first column',
   duplicateRow: 'Duplicate row',
   duplicateColumn: 'Duplicate column',
   moveRowUp: 'Move row up',
   moveRowDown: 'Move row down',
   moveColumnLeft: 'Move column left',
   moveColumnRight: 'Move column right',
+  sortAscending: 'Sort ascending',
+  sortDescending: 'Sort descending',
   merge: 'Merge cells',
   split: 'Split cell',
   clear: 'Clear contents',
@@ -60,6 +64,8 @@ export interface TableEdit {
   grid: TableGrid;
   cell: TableCellNode;
   area: TableArea;
+  /** Language for sorting. The browser's own when left out. */
+  locale?: string;
 }
 
 const linesOf = ({ area }: TableEdit, axis: Axis): LineRange =>
@@ -121,10 +127,6 @@ function nextTarget(edit: TableEdit, axis: Axis, forward: boolean) {
     : targets.findLast((target) => target < range.first);
 }
 
-/** Tells people who cannot see the table. */
-const $announce = (event: TableEvent) =>
-  $getEditor().dispatchCommand(TABLE_EVENT_COMMAND, event);
-
 const move = (axis: Axis, forward: boolean) => ({
   can: (edit: TableEdit) => nextTarget(edit, axis, forward) !== undefined,
   $run(edit: TableEdit) {
@@ -174,12 +176,20 @@ export const tableOperations: Record<
   right: insert(1, true),
   header: toggleHeader(0),
   headerColumn: toggleHeader(1),
+  freezeColumn: {
+    can: ({ grid }) => grid.size[1] > 1,
+    $run: ({ table }) => {
+      table.setFrozenColumns(table.getFrozenColumns() > 0 ? 0 : 1);
+    },
+  },
   duplicateRow: duplicate(0),
   duplicateColumn: duplicate(1),
   moveRowUp: move(0, false),
   moveRowDown: move(0, true),
   moveColumnLeft: move(1, false),
   moveColumnRight: move(1, true),
+  sortAscending: sortRows(false),
+  sortDescending: sortRows(true),
   merge: {
     can: ({ area }) => area.cells.length > 1,
     $run({ table, area }) {

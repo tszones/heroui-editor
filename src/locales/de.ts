@@ -61,7 +61,7 @@ export const de: EditorMessagesOverride = {
     success: 'Grün',
     warning: 'Orange',
     danger: 'Rot',
-    none: 'Keine Markierung',
+    none: 'Keine Farbe',
   },
   floatingToolbar: { label: 'Auswahl formatieren' },
   alignments: {
@@ -76,7 +76,7 @@ export const de: EditorMessagesOverride = {
     underline: 'Unterstrichen',
     strikethrough: 'Durchgestrichen',
     code: 'Code im Text',
-    highlight: 'Markieren',
+    highlight: 'Markierung',
     subscript: 'Tiefgestellt',
     superscript: 'Hochgestellt',
   },

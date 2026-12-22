@@ -1,0 +1,32 @@
+# Creates the GitHub release of a version once it is on npm, with notes from
+# CHANGELOG.md. A run that finds nothing new changes nothing.
+name: Release notes
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release-notes
+
+jobs:
+  release:
+    name: Create missing releases
+    if: github.repository == 'tszones/heroui-editor'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+      - run: bun scripts/github-releases.ts
+        env:
+          GH_TOKEN: ${{ github.token }}

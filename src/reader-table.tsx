@@ -5,6 +5,7 @@ import type { ReaderNode } from './reader-json.ts';
 import type { Render } from './reader-scope.ts';
 import { blockStyle, safeCssValue } from './reader-style.ts';
 import { captionOf } from './reader-text-content.ts';
+import { coveredRows } from './table-frozen.ts';
 import { editorTheme } from './theme.ts';
 
 const span = (value: unknown) =>
@@ -21,6 +22,9 @@ function fitsContent(node: ReaderNode): boolean {
   return state?.blockOptions?.fitContent === true;
 }
 
+/** Whether the first column stays in view while the others scroll. */
+const isFrozen = (node: ReaderNode) => positive(node.frozenColumnCount, 0) > 0;
+
 export const renderTable: Render = ({ node, children, scope }) => {
   const widths = Array.isArray(node.colWidths) ? node.colWidths : [];
   const caption = captionOf(node);
@@ -36,6 +40,7 @@ export const renderTable: Render = ({ node, children, scope }) => {
       <table
         className={editorTheme.table}
         data-table-widths={widths.length ? '' : undefined}
+        data-lexical-frozen-column={isFrozen(node) ? 'true' : undefined}
         dir={directionOf(node)}
       >
         {caption ? <caption>{caption}</caption> : null}
@@ -52,8 +57,19 @@ export const renderTable: Render = ({ node, children, scope }) => {
   );
 };
 
-export const renderTableRow: Render = ({ node, children }) => (
-  <tr dir={directionOf(node)} style={{ height: pixels(node.height) }}>
+/** Whether a cell from above takes the place of the first one in a row. */
+function isCovered({ children: rows = [] }: ReaderNode, row: number): boolean {
+  return coveredRows(
+    rows.map(({ children = [] }) => span(children[0]?.rowSpan))
+  )[row];
+}
+
+export const renderTableRow: Render = ({ node, parent, index, children }) => (
+  <tr
+    dir={directionOf(node)}
+    style={{ height: pixels(node.height) }}
+    data-covered={isFrozen(parent) && isCovered(parent, index) ? '' : undefined}
+  >
     {children}
   </tr>
 );

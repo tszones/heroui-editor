@@ -1,0 +1,87 @@
+/*
+ * An editor without a height grows with its text, and the page or a box of the
+ * host scrolls it. Toolbars and panels stay on the screen then. A host with a
+ * bar of its own at the top sets `--editor-sticky-top` to the height of it.
+ *
+ * `editor-view.ts` measures the strips and sets `data-editor-scrolls` on an
+ * editor that scrolls by itself, where nothing here has to stick.
+ */
+[data-editor-frame] {
+  --editor-bar-top: var(--editor-sticky-top, 0px);
+  /* `sticky` stops at the padding of a box that scrolls, not at its edge. */
+  --editor-view-top: calc(
+    var(--editor-bar-top) +
+    var(--editor-head, 0px) -
+    var(--editor-box-top, 0px)
+  );
+  --editor-view-bottom: calc(
+    var(--editor-foot, 0px) -
+    var(--editor-box-bottom, 0px)
+  );
+  --editor-view-height: calc(
+    var(--editor-scrollport, 100dvh) -
+    var(--editor-bar-top) -
+    var(--editor-head, 0px) -
+    var(--editor-foot, 0px)
+  );
+  /* Handles and buttons over the text stay below a bar of the host. */
+  isolation: isolate;
+}
+[data-editor-frame][data-editor-scrolls] {
+  --editor-view-top: auto;
+  --editor-view-bottom: auto;
+  --editor-view-height: 100%;
+}
+[data-editor-head],
+[data-editor-foot] {
+  position: sticky;
+  z-index: 40;
+  flex-shrink: 0;
+  min-width: 0;
+}
+[data-editor-head] {
+  top: calc(var(--editor-bar-top) - var(--editor-box-top, 0px));
+}
+[data-editor-foot] {
+  bottom: calc(0px - var(--editor-box-bottom, 0px));
+}
+[data-editor-scrolls] > :is([data-editor-head], [data-editor-foot]) {
+  position: static;
+}
+/* On a phone the toolbar rests on the keyboard; its empty place scrolls away. */
+:is([data-editor-head], [data-editor-foot]):has([data-docked]) {
+  position: static;
+}
+/* On its side a phone has two or three lines left above the keyboard. */
+@media (max-height: 10rem) {
+  [data-editor-head],
+  [data-editor-foot] {
+    position: static;
+  }
+}
+[data-editor-frame]:has([data-docked]) {
+  isolation: auto;
+}
+[data-editor-frame]:has([data-editor-head] [data-docked]) {
+  --editor-head: 0px !important;
+}
+[data-editor-frame]:has([data-editor-foot] [data-docked]) {
+  --editor-foot: 0px !important;
+}
+/* Links to a heading, and the outline, stop below the bars. */
+[data-editor-frame]:not([data-editor-scrolls])
+  [data-lexical-editor]
+  > :is(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-top: calc(
+    var(--editor-bar-top) +
+    var(--editor-head, 0px) +
+    1rem
+  );
+}
+
+@media print {
+  [data-editor-head],
+  [data-editor-foot] {
+    position: static;
+  }
+}

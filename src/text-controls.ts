@@ -9,7 +9,7 @@ import { $selectionBlocks } from './block-range.ts';
 import { $isBlockSelection, $selectBlocks } from './block-selection.ts';
 import { $blockAt } from './block-tree.ts';
 import { isTabbing, stepPast, tabbableIn } from './focus-step.ts';
-import { returnToEditor } from './selection-toolbar-session.ts';
+import { returnToEditor } from './return-to-editor.ts';
 
 /** A button or a field inside the text, such as the language of a code block. */
 export function controlOf(

@@ -1,4 +1,7 @@
 export const en: Record<string, string> = {
+  EmailOptions: 'What goes below the text of a mail.',
+  'EmailOptions.quote': 'The mail that gets answered.',
+  'EmailQuote.text': 'Its text, without formatting.',
   'DocumentReader.document':
     'The saved document, as an object or as JSON text.',
   'ReaderOptions.className': 'Classes for the element around the document.',
@@ -20,6 +23,12 @@ export const en: Record<string, string> = {
   'ReaderMessages.commands': 'Plain text and diagrams.',
   'ReaderMessages.writing': 'The load button of embeds, and ratings.',
   'ReaderMessages.table': 'Name of tables for screen readers.',
+  'ReaderMessages.blockStyles':
+    'The line in place of a block of yours that failed.',
+  'ReaderMessages.image': 'The large view of pictures.',
+  'ReaderLightboxProps.alt': 'What the picture shows.',
+  'ReaderLightboxProps.labels': 'Names of the buttons.',
+  'ReaderLightboxProps.children': 'The picture as it stands in the text.',
   ExcerptOptions: 'Options of `documentExcerpt`.',
   'ExcerptOptions.pending':
     'Suggestions still open: the proposed text (`final`) or the old text (`baseline`).',
@@ -34,6 +43,17 @@ export const en: Record<string, string> = {
 };
 
 export const zh: Record<string, string> = {
+  renderEmailHtml:
+    '一封邮件的正文，放进发信服务的 `html`。不需要 React，也不靠样式表，因为邮箱会把样式表去掉。',
+  renderEmailText:
+    '和 `renderEmailHtml` 同一封邮件的纯文字版，给不显示 HTML 的邮箱。',
+  EmailOptions: '正文下面放什么。',
+  'EmailOptions.signature': '签名，几行纯文字。',
+  'EmailOptions.quote': '要回复的那封邮件。',
+  EmailQuote: '要回复的那封邮件。',
+  'EmailQuote.intro': '原文上面的一行，比如“5 月 3 日，Aiko 写道：”。',
+  'EmailQuote.text': '原文，不带格式。',
+  'EmailQuote.html': '有它时代替 `text` 发出去。邮箱显示时会自己清理。',
   DocumentReader:
     '不用编辑器就能显示保存的文档。在服务器、React 服务器组件和浏览器里都能用，内容损坏了也不会报错。',
   'DocumentReader.document': '保存的文档，对象或 JSON 文字都行。',
@@ -57,6 +77,8 @@ export const zh: Record<string, string> = {
     '画公式，写错的公式返回 null，用 `heroui-editor/reader/math`。',
   'ReaderFeatures.diagram':
     '画 Mermaid 图，用 `heroui-editor/reader/mermaid`。',
+  'ReaderFeatures.lightbox':
+    '点图片放大看，用 `heroui-editor/reader/lightbox`。',
   ReaderInput: '能显示的内容：文档对象、它的 JSON 文字，或者还没有内容。',
   ReaderBlockProps: '你自己的块收到的参数。',
   'ReaderBlockProps.node': '保存的节点，评论和修改建议已经处理好。',
@@ -82,11 +104,18 @@ export const zh: Record<string, string> = {
   'ReaderDiagramProps.source': 'Mermaid 文字。',
   'ReaderDiagramProps.label': '给读屏软件的名字。',
   'ReaderDiagramProps.errorLabel': '写错时显示的文字。',
+  ImageLightbox: '放大看文档里的图片，能一张接一张地翻。',
+  ReaderLightboxProps: '包住每一张没有链接的图片。',
+  'ReaderLightboxProps.alt': '图片里是什么。',
+  'ReaderLightboxProps.labels': '几个按钮的名字。',
+  'ReaderLightboxProps.children': '正文里的那张图片。',
   ReaderMessages: '分组和编辑器的 `messages` 一样，一份翻译两边都能用。',
   'ReaderMessages.code': '代码块的复制按钮。',
   'ReaderMessages.commands': '纯文字和图。',
   'ReaderMessages.writing': '嵌入内容的加载按钮，和评分。',
   'ReaderMessages.table': '表格给读屏软件的名字。',
+  'ReaderMessages.blockStyles': '你自己的块出错时显示的那一行。',
+  'ReaderMessages.image': '看大图时的几个按钮。',
   renderDocumentHtml:
     '同样的内容，输出成 HTML 文字，用在订阅源、邮件和静态文件里。',
   ReaderOptions:
@@ -125,5 +154,6 @@ export const defaults: Record<string, string> = {
   'ReaderFeatures.highlight': '',
   'ReaderFeatures.math': '',
   'ReaderFeatures.diagram': '',
+  'ReaderFeatures.lightbox': '',
   'ExcerptOptions.pending': "'final'",
 };

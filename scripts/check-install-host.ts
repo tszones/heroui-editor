@@ -96,6 +96,8 @@ function writeApp(write: (file: string, content: string) => void) {
     'main.tsx',
     `import { createRoot } from 'react-dom/client';
     import { Editor } from 'heroui-editor';
+    import { DocumentReader } from 'heroui-editor/reader';
+    import { ImageLightbox } from 'heroui-editor/reader/lightbox';
     import { OwnBlocks } from './src/own-blocks';
     import { Styles } from './src/styles';
     import { BasicEditor } from './src/widgets/editor/basic-editor';
@@ -115,6 +117,7 @@ function writeApp(write: (file: string, content: string) => void) {
             }}
             onChange={() => {}}
           />
+          <DocumentReader document={null} lightbox={ImageLightbox} />
           <OwnBlocks />
           <Styles />
         </>

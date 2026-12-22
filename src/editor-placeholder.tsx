@@ -42,9 +42,10 @@ export function EditorPlaceholder({
     <p
       data-editor-placeholder
       className={cn(
-        'pointer-events-none absolute inset-x-0 top-0 pe-4 text-base leading-7 text-muted sm:pe-5',
-        compact ? 'py-2' : 'py-4',
-        'ps-8',
+        'pointer-events-none absolute inset-x-0 top-0 text-muted',
+        // Takes the place of the text, so classes for the text fit here too.
+        '[:where(&)]:ps-8 [:where(&)]:pe-4 [:where(&)]:text-base [:where(&)]:leading-7 sm:[:where(&)]:pe-5',
+        compact ? '[:where(&)]:py-2' : '[:where(&)]:py-4',
         className
       )}
     >

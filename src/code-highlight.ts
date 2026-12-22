@@ -1,21 +1,16 @@
-import './prism-global.ts';
-import { CodeNode } from '@lexical/code';
-import { CodePrismExtension, PrismTokenizer } from '@lexical/code-prism';
+import { CodeIndentExtension, CodeNode } from '@lexical/code';
 import { DOMRenderExtension, domOverride } from '@lexical/html';
+import { mergeRegister } from '@lexical/utils';
 import {
   type AnyLexicalExtension,
   configExtension,
+  defineExtension,
+  type LexicalEditor,
   type LexicalExtensionConfig,
   setDOMUnmanaged,
 } from 'lexical';
-// Prism's JSX and TSX grammars build on the JavaScript and TypeScript
-// grammars loaded by @lexical/code-prism. Keep that import first.
-// `reader-code.ts` loads the same five.
-import 'prismjs/components/prism-bash.js';
-import 'prismjs/components/prism-json.js';
-import 'prismjs/components/prism-jsx.js';
-import 'prismjs/components/prism-tsx.js';
-import 'prismjs/components/prism-yaml.js';
+import { codePart } from './code-on-demand.ts';
+import { registerPlainCode } from './plain-code.ts';
 
 // Keep the public declaration expressible without Lexical's private build types.
 type Configured<E extends AnyLexicalExtension> = [
@@ -23,11 +18,50 @@ type Configured<E extends AnyLexicalExtension> = [
   ...Partial<LexicalExtensionConfig<E>>[],
 ];
 
-export const codeHighlightExtension: Configured<typeof CodePrismExtension> =
-  configExtension(CodePrismExtension, {
-    // A bare Markdown fence must stay bare when exported again.
-    tokenizer: { ...PrismTokenizer, defaultLanguage: null },
-  });
+/** Downloads the colors when the first code block appears. */
+function registerColorsOnDemand(editor: LexicalEditor): () => void {
+  let stopColors: (() => void) | null = null;
+  let wanted = false;
+  // Without colors the code stays readable and editable. The next edit, or the
+  // network coming back, asks again.
+  const start = () => {
+    if (wanted) void codePart.start();
+  };
+  const attach = () => {
+    const state = codePart.read();
+    if (wanted && 'module' in state)
+      stopColors ??= state.module.registerCodeColors(editor);
+  };
+  const stopListening = codePart.listen(attach);
+  const stopWatching = editor.registerMutationListener(
+    CodeNode,
+    (mutations) => {
+      for (const change of mutations.values()) {
+        if (change === 'destroyed') continue;
+        wanted = true;
+        start();
+        attach();
+        return;
+      }
+    },
+    { skipInitialization: false }
+  );
+  if (typeof window !== 'undefined') window.addEventListener('online', start);
+  return () => {
+    stopWatching();
+    stopListening();
+    stopColors?.();
+    if (typeof window !== 'undefined')
+      window.removeEventListener('online', start);
+  };
+}
+
+export const codeHighlightExtension = defineExtension({
+  name: '@heroui-editor/code-colors',
+  dependencies: [CodeIndentExtension],
+  register: (editor) =>
+    mergeRegister(registerPlainCode(editor), registerColorsOnDemand(editor)),
+});
 
 // Keep controls outside the child list that Lexical edits and serializes.
 // CodeNode.exportDOM creates its own <pre>, without these slots.

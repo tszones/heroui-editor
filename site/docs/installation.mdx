@@ -1,6 +1,6 @@
 ## Add the editor
 
-`heroui-editor` runs on React 19, HeroUI v3 and Tailwind CSS v4. In an existing project, keep your stylesheet and add the imports it is missing, in the order shown.
+`heroui-editor` runs on React 19, HeroUI v3 and Tailwind CSS v4. In an existing project, keep your stylesheet and add the imports it is missing, in the order shown. Then run `npx heroui-editor@latest doctor`. It finds rules of your own that also change the editor, such as the dark colors in the Next.js starter.
 
 <Frameworks>
 
@@ -181,11 +181,25 @@ Continue with the [quick start](/docs/quick-start) to save a document, or [add t
 
 ## Fix setup
 
+Run this in the folder of your app first:
+
+```bash
+npx heroui-editor@latest doctor
+```
+
+It says what is wrong and which file and line to change. It only reads files and sends nothing. `--fix` lists the changes it is certain about and makes them, `--undo` takes them back. The text follows the language of your system; `--lang en` or `--lang zh` picks one. For scripts and coding assistants there is [`--json`](/docs/ai-tools#check-a-project).
+
+If npx answers `could not determine executable to run`, the installed version is older than this command. Update `heroui-editor` first.
+
+If the command finds nothing, look for what you see here:
+
 | What you see | What to do |
 | --- | --- |
 | A column of plain icons, or `[heroui-editor] The editor styles are not loaded` in the console | Load the three imports in the order above and check that Tailwind CSS v4 runs: `@tailwindcss/vite` in the Vite config, or `@tailwindcss/postcss` in the PostCSS config. A new Next.js 16 project sets Tailwind up for Turbopack only, so `next build --webpack` needs that PostCSS config too. In Astro, the page also needs a `<head>`. |
 | The editor shows in Astro but takes no typing, and the console says `does not provide an export named 'useSyncExternalStore'` | Import the editor in a `.tsx` file of your own, as above. The Astro dev server cannot load it straight from an `.astro` page. |
 | `Can't resolve '@heroui/styles'` | Install `@heroui/react` and `@heroui/styles` in the app. pnpm and yarn do not add them for you. |
+| `Cannot find module 'heroui-editor'` or `Can't resolve 'heroui-editor'` after `pnpm add` | pnpm installed `0.0.0-stage`, an empty placeholder. pnpm 11 and later skip versions published in the last 24 hours unless you name one. Run the pnpm command above, which has the version. |
+| `ERR_PNPM_NO_MATURE_MATCHING_VERSION` | The project sets `minimumReleaseAge` in `pnpm-workspace.yaml`. Wait until the version is old enough, or list `heroui-editor` under `minimumReleaseAgeExclude` there. |
 | `"TextField" is not exported by "node_modules/@heroui/react/…"` | The app has HeroUI v2. The editor needs `@heroui/react` v3. |
 | `ERESOLVE unable to resolve dependency tree`, or `Unknown at rule: @theme` | The app has Tailwind CSS v3. The editor needs v4. |
 | A light toolbar on a dark page | Remove `--background` and `--foreground` from the starter's CSS. HeroUI sets both, for light and dark. |

@@ -31,6 +31,22 @@ export const registryMeta = {
     title: '格式工具栏',
     description: '为现有编辑器提供行内格式和历史按钮。',
   },
+  'block-buttons': {
+    title: '按钮',
+    description: '一个或几个按钮，按下打开链接。',
+  },
+  'block-steps': {
+    title: '步骤',
+    description: '带编号的步骤，每步有标题，下面放什么都行。',
+  },
+  'block-timeline': {
+    title: '时间线',
+    description: '日期、标题和内容，写历程或更新记录。',
+  },
+  'block-faq': {
+    title: '常见问题',
+    description: '一问一答，读者可以逐条打开。',
+  },
   'block-product': {
     title: '商品卡片',
     description: '搜索商店，把选中的商品留在文档里。',
@@ -45,7 +61,7 @@ export const registryMeta = {
   },
   'command-today': {
     title: '今天',
-    description: '插入日期的菜单项、工具条按钮和快捷键。',
+    description: '插入日期的菜单项、工具栏按钮和快捷键。',
   },
   'trigger-variables': {
     title: '变量',
@@ -64,7 +80,7 @@ export const registryMeta = {
 export const agentPromptsMeta = {
   setup: {
     title: '添加编辑器',
-    text: '先看 heroui-editor 技能或安装说明。检查项目是否已有 React 19、HeroUI v3、Tailwind v4 和 Lexical 0.54。heroui-editor 已发布到 npm；只有宿主 manifest 里还没有它时，才用宿主的包管理器安装。阅读安装和快速开始，用现有设计 token 加上可访问的编辑器，并验证键盘编辑和深色模式。',
+    text: '先看 heroui-editor 技能或安装说明。检查项目是否已有 React 19、HeroUI v3、Tailwind v4 和 Lexical 0.54。heroui-editor 已发布到 npm；只有宿主 manifest 里还没有它时，才用宿主的包管理器安装，用 pnpm 时写明版本号。阅读安装和快速开始，用现有设计 token 加上可访问的编辑器，并验证键盘编辑和深色模式。',
   },
   toolbar: {
     title: '自定义工具栏',
