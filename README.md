@@ -12,6 +12,12 @@ through a shadcn registry. The Playground at `/playground` (and
 `/zh-CN/playground`) documents every real public prop and marks source-level and
 unimplemented features explicitly.
 
+## Demo
+
+- [19-second product tour](https://github.com/tszones/heroui-editor/releases/download/demo-2026-12-22/landing-promo.mp4) — floating selection toolbar, slash commands, Markdown tables, code and Mermaid diagrams, light and dark themes.
+- [28-second setup walkthrough](https://github.com/tszones/heroui-editor/releases/download/demo-2026-12-22/demo-30s.mp4) — a new project, `bun add heroui-editor`, a 10-line `App.tsx`, and a first edit.
+- Posters: [light](https://github.com/tszones/heroui-editor/releases/download/demo-2026-12-22/landing-poster.jpg), [dark](https://github.com/tszones/heroui-editor/releases/download/demo-2026-12-22/landing-poster-dark.jpg). [All demo files](https://github.com/tszones/heroui-editor/releases/tag/demo-2026-12-22).
+
 ## Features
 
 - Headings H1–H3, paragraphs, bulleted, numbered, and check lists with real HeroUI Checkbox markers, quotes, dividers
