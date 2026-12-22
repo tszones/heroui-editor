@@ -1,0 +1,202 @@
+Version 0.9 gives every part of the API one name and one way to call it. Your code keeps
+working when you update: the old names are still there, your code editor strikes them
+through, and the browser console names the replacement once in development. Version 0.10
+removes them.
+
+Saved documents, the entry points and the style sheets stay the same.
+
+## Editor props
+
+| Before | Now |
+| --- | --- |
+| `ariaLabel` | `aria-label` |
+| `initialState` | `defaultValue`, which also takes Markdown |
+| `floatingToolbar` | `selectionToolbar` |
+| `onChangeDetails` | the second argument of `onChange` |
+| `variants={{ floatingToolbar }}` | `variants={{ selectionToolbar }}` |
+| `messages={{ floatingToolbar, diff }}` | `messages={{ selectionToolbar, suggestions }}` |
+
+```tsx
+// Before
+<Editor
+  ariaLabel="Note"
+  initialState={saved}
+  onChange={save}
+  onChangeDetails={({ isEmpty, wordCount }) => setStatus(isEmpty, wordCount)}
+/>;
+
+// Now
+<Editor
+  aria-label="Note"
+  defaultValue={saved}
+  onChange={(state, { isEmpty, words }) => {
+    save(state);
+    setStatus(isEmpty, words);
+  }}
+/>;
+```
+
+The counts are called `words` and `characters`, as in `useDocumentStats`. They were
+`wordCount` and `characterCount`.
+
+## Toolbar buttons
+
+`EditorButton` replaces three buttons. With a `command` it brings its own icon, label and
+pressed state; for anything else pass `label`, an icon and `onPress`, which was `onAction`
+or `onCommand`.
+
+```tsx
+// Before
+<EditorToggleButton command="heading-1" />;
+<EditorActionButton action="undo" />;
+<EditorCommandButton label="Sign" onCommand={sign}><PenLine /></EditorCommandButton>;
+
+// Now
+<EditorButton command="h1" />;
+<EditorButton command="undo" />;
+<EditorButton label="Sign" onPress={sign}><PenLine /></EditorButton>;
+```
+
+Commands use the block names of the rest of the API:
+
+| Before | Now |
+| --- | --- |
+| `heading-1` to `heading-6` | `h1` to `h6` |
+| `blockquote` | `quote` |
+| `bulletList`, `orderedList`, `checkList` | `bullet`, `number`, `check` |
+| `strike` | `strikethrough` |
+
+## Components
+
+| Before | Now |
+| --- | --- |
+| `FloatingToolbar` | `EditorSelectionToolbar` |
+| `SlashMenu` | `EditorSlashMenu` |
+| `FindReplace` | `EditorFindPanel` |
+| `DiffReviewPanel` | `SuggestionsPanel` |
+| `SlashMenuPopover`, `SlashMenuList`, `SlashMenuOption`, `SlashMenuSection` | `TriggerMenuPopover`, `TriggerMenuList`, `TriggerMenuOption`, `TriggerMenuSection`, which also fit `@` and `:` menus |
+| `labels` on `CommentsPanel` and `SuggestionsPanel` | `messages` |
+
+## Functions
+
+Reading starts with `get`, changing with `set`.
+
+| Before | Now |
+| --- | --- |
+| `applyBlockType` | `setBlockType` |
+| `applyTextStyle` | `setTextStyle` |
+| `applyLink` | `setLink` |
+| `setBlockOption` | `setBlockSwitch` |
+| `readBlockText` | `getBlockText` |
+| `readCodeSource` | `getCodeSource` |
+| `readBlockSelection` | `getBlockSelection` |
+| `readSelectedBlockKeys` | `getSelectedBlockKeys` |
+| `readCommentThreads` | `getCommentThreads` |
+| `$readPendingSuggestions` | `$getPendingSuggestions` |
+| `moveBlocksBy` | `moveBlocks` |
+| `moveBlockBy(editor, key, direction)` | `moveBlocks(editor, [key], direction)` |
+| `moveBlock(editor, key, target, side)` | `dropBlocks(editor, [key], { target, side })` |
+| `acceptAll`, `rejectAll` | `acceptAllSuggestions`, `rejectAllSuggestions` |
+| `proposeDiff` | [`proposeEdits`](#suggest-changes) |
+| `editorBlocks` | `blockIds` |
+| `floatingToolbarEditorVariants` | `selectionToolbarEditorVariants` |
+
+Optional arguments moved into an object with names:
+
+| Before | Now |
+| --- | --- |
+| `insertTable(editor, 3, 4)` | `insertTable(editor, { rows: 3, columns: 4 })` |
+| `openFind(editor, true)` | `openFind(editor, { replace: true })` |
+| `insertImage(editor, image, selection)` | `insertImage(editor, image, { selection })` |
+| `applyLink(editor, url, selection)` | `setLink(editor, url, { selection })` |
+| `proposeSelectionEdit(editor, text, selection)` | `proposeSelectionEdit(editor, text, { selection })` |
+| `proposeEdits(editor, edits, 'ai')` | `proposeEdits(editor, edits, { idPrefix: 'ai' })` |
+| `useDocumentOutline(editor)` | `useDocumentOutline({ editor })` |
+
+## Suggest changes
+
+`proposeEdits` takes a list, and each edit says what it does.
+
+```ts
+// Before
+proposeDiff(editor, { oldText: 'teh', newText: 'the' });
+proposeDiff(editor, { oldText: 'Old paragraph', newText: 'New one', scope: 'block' });
+
+// Now
+proposeEdits(editor, [
+  { type: 'replace', targetText: 'teh', text: 'the' },
+  { type: 'replaceBlock', targetText: 'Old paragraph', text: 'New one' },
+]);
+```
+
+An empty `newText` deleted the text. That is `delete`, or `deleteBlock` for a whole block.
+
+## Menus of your own
+
+`defineTrigger` replaces `suggestionMenus` on `Editor`. The word suggestion now only means a
+change waiting for approval.
+
+```tsx
+// Before
+const menus = [
+  {
+    trigger: '#',
+    ariaLabel: 'Topics',
+    items: () => [{ title: 'News', command: () => $insert('News') }],
+  },
+];
+<Editor suggestionMenus={menus} />;
+
+// Now
+const extensions = [
+  defineTrigger({
+    trigger: '#',
+    label: 'Topics',
+    items: () => [
+      { title: 'News', run: ({ insertText }) => insertText('News') },
+    ],
+  }),
+];
+<Editor extensions={extensions} />;
+```
+
+Import `defineTrigger` from `heroui-editor/extend`. In a composer of your own,
+`<TriggerMenus triggers={extensions} />` replaces `<SuggestionMenus menus={menus} />`.
+`run` also gets `editor`, for changes that need `editor.update`.
+
+## Types
+
+| Before | Now |
+| --- | --- |
+| `EditorBlock` | `BlockId` |
+| `BlockOption` | `BlockSwitch` |
+| `DiffEdit` | `SuggestedEdit` |
+| `DiffBlockType` | `SuggestedBlockType` |
+| `DiffInput`, `TextDiffInput`, `EditsDiffInput` | `SuggestedEdit` |
+| `SuggestionMenuDefinition`, `SuggestionMenuItem` | `TriggerOptions`, `TriggerItem` from `heroui-editor/extend` |
+| `SuggestionMenuContext`, `SuggestionMenusProps` | not needed: `defineTrigger` types its functions |
+| `DropEdge` | `DropPlace['side']` |
+| `FloatingToolbarEditorVariant` | `SelectionToolbarEditorVariant` |
+| `EditorFormatCommand`, `EditorToolbarAction` | `EditorButtonCommand` |
+
+## One import path per name
+
+Three names could be imported from two places.
+
+| Name | Import from |
+| --- | --- |
+| `insertTable`, `editTable` | `heroui-editor`, no longer `heroui-editor/table` |
+| `headingAnchors` | `heroui-editor/reader`, no longer `heroui-editor` |
+
+## No longer part of the API
+
+Version 0.10 stops exporting these parts of the editor itself.
+
+| Export | Instead |
+| --- | --- |
+| `blockLabels`, `alignmentLabels` | `useEditorMessages()`, which follows the language |
+| `EditorLabelProvider` | `aria-label` on each editor |
+| `MARK_BLOCKS_COMMAND` | `selectBlocks` and `clearBlockSelection` |
+| `resolveEditorVariants`, `defaultEditorVariants` | `variants` on `Editor` |
+| `$splitLaneText`, `$escapeLaneStart`, `$moveBetweenLanes` | `registerSplitBlock` |
+| `cn` | your own class name helper |

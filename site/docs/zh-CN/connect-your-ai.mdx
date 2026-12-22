@@ -1,0 +1,60 @@
+点**给出修改建议**，再逐条接受或拒绝。回答还没写完，前面的修改就已经一条条出现了。演示里播放的是事先存好的回答；放到你的应用里，由你自己的模型来写。
+
+<RecipeDemo id="connect-your-ai" label="带修改建议的正文" />
+
+## 选一个模型 \{#choose-your-model}
+
+HeroUI Editor 不提供模型，也不经手你的密钥。由你的服务器直接联系你选的服务商，只要它支持 OpenAI 的对话格式就行，现在大多数都支持。从一个按[安装](/docs/installation)配好的 Next.js 应用开始，在 `.env.local` 里加三行：
+
+```bash
+AI_BASE_URL=https://api.openai.com/v1
+AI_API_KEY=
+AI_MODEL=
+```
+
+| 服务商 | `AI_BASE_URL` |
+| --- | --- |
+| DeepSeek | `https://api.deepseek.com/v1` |
+| 通义千问（阿里云百炼） | `https://dashscope.aliyuncs.com/compatible-mode/v1` |
+| OpenAI | `https://api.openai.com/v1` |
+| Anthropic | `https://api.anthropic.com/v1` |
+| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` |
+| Ollama，跑在自己电脑上 | `http://localhost:11434/v1` |
+
+`AI_MODEL` 填服务商模型列表里的名字。用 Ollama 时，密钥随便填几个字就行。
+
+## 复制这些文件 \{#copy-the-files}
+
+向模型提问，收到多少就往下传多少：
+
+<RecipeFile path="lib/split-lines.ts" />
+
+<RecipeFile path="lib/ask-model.ts" />
+
+给模型的要求。它每行只写一处修改，所以第一处很快就能显示，不用等全部写完：
+
+<RecipeFile path="app/api/revise/route.ts" />
+
+在浏览器里，每收到完整的一行，就在正文里标出一处修改建议：
+
+<RecipeFile path="lib/ask-for-edits.ts" />
+
+编辑器、输入框和建议列表。界面文字集中在开头的 `english` 里，换成中文就行：
+
+<RecipeFile path="components/ai-editor.tsx" />
+
+<RecipeFile path="app/ai/page.tsx" />
+
+## 试一试 \{#try-it}
+
+打开 `/ai`，粘贴一段有错字的文字，按 **Suggest changes**。没有点接受之前，正文不会变；全部接受以后反悔了，撤销一次就能回来。
+
+按钮旁边的要求可以随便改，比如“语气亲切一点”“把术语解释清楚”。
+
+修改建议是文档的一部分。`AiEditor` 能收 `Editor` 的属性，像[存进数据库](/docs/save-to-a-database)那样传 `defaultValue` 和 `onChange`，正文和建议就会一起存下来。
+
+## 容易踩的坑 \{#common-mistakes}
+
+- **有些建议没有出现。** 模型引用的原文和正文对不上，`proposeEdits` 会跳过这一条。模型越小越容易这样，先换大一点的模型，再考虑改要求。
+- **建议全部挤在最后一起出现。** 服务器和浏览器之间有一层把回答攒齐了才放行，多半是开了压缩的代理。给 `/api/revise` 关掉就好。
+- **账单比预想的高。** `/api/revise` 是公开的网址，每调用一次都要花钱。在里面确认用户已经登录，并限制 `text` 的长度。

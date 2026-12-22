@@ -1,0 +1,208 @@
+## 试试转换 \{#try-the-conversion}
+
+在编辑器里选中一个词，然后把 `**important**` 作为纯文本粘贴进去，这个词会变成加粗的 **important**。撤销可以恢复原来的词。你也可以导出文档，编辑它的 Markdown 源码后再导入。
+
+<Preview example="markdown" />
+
+## 粘贴 Markdown \{#paste-markdown}
+
+直接把 Markdown 粘贴到编辑器里，会在光标处插入内容或替换选区。行内格式会保留在段落中；标题、列表、引用、表格和围栏代码块会保持各自独立的块结构。一次撤销可以还原整次粘贴。
+
+编辑器会读取 `text/markdown`，或从纯文本中识别 Markdown。如果剪贴板同时包含 HTML 和纯文本，会优先保留 HTML 格式。使用**以纯文本粘贴**则改为对纯文本应用 Markdown 规则。代码块和行内代码中的标记会保持字面形式。编辑器内部复制的文件和内容仍按普通粘贴行为处理。
+
+## 从其他软件粘贴 \{#paste-from-other-apps}
+
+从 Word、WPS、Google 文档、Notion、飞书、语雀、微信公众号文章、GitHub、电子表格或 VS Code 复制内容，直接粘贴即可。标题、嵌套列表、待办、带合并单元格的表格、链接、图片和带语言的代码块都会变成编辑器里对应的块。
+
+| 来源里的内容 | 粘贴后 |
+| --- | --- |
+| 字体、列宽、单元格底色和默认对齐 | 去掉，文字跟随你的主题 |
+| 标了颜色或荧光笔的文字 | 换成最接近的主题色；整页统一的文字颜色会去掉 |
+| 加粗、斜体、下划线、删除线、上下标 | 保留 |
+| 句子或列表项里的图片 | 单独成块，有序列表的编号会接着往下数 |
+| Notion、飞书、语雀的高亮块 | 变成引用 |
+| Word 或 Google 文档里用等宽字体写的段落 | 变成代码块 |
+| Word 和 WPS 里的图片 | 从同一次复制的 RTF 里读取，前提是浏览器提供这种格式 |
+| 电子表格里的单个单元格 | 只留文字，不带表格 |
+| 追踪像素、脚本和 `javascript:` 链接 | 去掉 |
+
+从其他窗口拖进来的 HTML 也按同样的规则处理。在代码块里粘贴时只保留纯文本。你自己注册的节点仍然通过 `importDOM` 读取各自的标记。
+
+## 复制到其他软件 \{#copy-to-other-apps}
+
+每次复制都会同时带上有格式的 HTML 和纯文本，由粘贴的目标软件选用其中一种。
+
+| 选中的内容 | 纯文本里是什么 |
+| --- | --- |
+| 一个块里的一部分 | 只有文字，不带标记 |
+| 多个块，含标题、列表、表格、链接或格式 | Markdown |
+| 多个没有格式的段落 | 原样的段落文字 |
+
+HTML 里的主题色和高亮会写成固定颜色，待办前面会加上 ☑ 或 ☐，在 Word 和 LibreOffice 里也看得到。要输出自己的格式，在扩展里配置 `@lexical/clipboard` 的 `GetClipboardDataExtension`。
+
+## Markdown 能保留什么 \{#what-markdown-keeps}
+
+有些文字只是看起来像 Markdown，例如以 `- ` 开头的段落，或正文里的 `==`。导出时会转义，再导入还是同样的文字。下划线、文字颜色、字体、合并单元格和双栏块没有对应的 Markdown 写法，需要保留时请保存 JSON。
+
+## 输入快捷写法 \{#input-shortcuts}
+
+<Preview example="keyboard-shortcuts" />
+
+根扩展会自动注册 Markdown 快捷输入。块级触发符从段落开头开始生效；行内分隔符用于包裹段落内的文字。
+
+| 输入 | 结果 |
+| --- | --- |
+| `# `、`## `、`### `、`#### ` | 标题 1、2、3、4 |
+| `- ` | 无序列表 |
+| `1. ` | 有序列表 |
+| `[] ` 或 `- [ ] ` | 清单 |
+| `> ` | 引用 |
+| 三个反引号后接空格 | 代码块 |
+| `---` 后按 Enter | 分隔线 |
+| `**文本**` | 加粗 |
+| `*文本*` | 斜体 |
+| `~~文本~~` | 删除线 |
+| `==文本==` | 高亮 |
+| 用反引号包裹文字 | 行内代码 |
+| `[文本](https://example.com)` | 链接 |
+
+编程创建块的方式见[块与格式](/docs/blocks)，格式快捷键见[键盘快捷键](/docs/keyboard-shortcuts)。
+
+## 导出 Markdown \{#export-markdown}
+
+包内封装了转换逻辑，调用方不需要自行传入 transformer：
+
+```ts
+import { exportMarkdown } from 'heroui-editor';
+
+const source = exportMarkdown(editor);
+```
+
+如果需要直接使用转换器，请从实时 Lexical 状态读取，并传入包内的 `markdownTransformers`，其中包含清单和分隔线的 transformer。
+
+```ts
+import { $convertToMarkdownString } from '@lexical/markdown';
+import { markdownTransformers } from 'heroui-editor';
+import type { LexicalEditor } from 'lexical';
+
+export function exportMarkdown(editor: LexicalEditor): string {
+  return editor.getEditorState().read(() =>
+    $convertToMarkdownString(markdownTransformers),
+  );
+}
+```
+
+上面的实时示例就是用这个辅助函数生成 Markdown 输出。
+
+## 导入 Markdown \{#import-markdown}
+
+`importMarkdown` 会在编辑器 update 中转换内容并替换根节点。适合在打开文档或响应明确的导入操作时使用：
+
+```ts
+import { importMarkdown } from 'heroui-editor';
+
+importMarkdown(editor, '## Release notes\n\n- [x] Shipped\n- [ ] Planned');
+```
+
+也可以手动在编辑器 update 中用同一组 transformer 转换：
+
+```ts
+import { $convertFromMarkdownString } from '@lexical/markdown';
+import { markdownTransformers } from 'heroui-editor';
+import type { LexicalEditor } from 'lexical';
+
+export function importMarkdown(editor: LexicalEditor, source: string): void {
+  editor.update(() => {
+    $convertFromMarkdownString(source, markdownTransformers);
+  });
+}
+```
+
+`Editor` 没有 `markdown` 属性。需要从 Markdown 初始化时，请通过 `onEditorReady` 获取实例并处理。
+
+## 编辑源代码 \{#edit-the-source}
+
+这个示例在写作、Markdown 和 HTML 之间切换。只有一个文件，复制过去就能用。
+
+<Preview example="source-view" />
+
+只有改过源代码，文档才会变，所以只看一眼不会丢任何内容。编辑器一直保留在页面里，撤销可以回到修改之前。
+
+`exportHtmlSource` 输出给人看的 HTML：每个块一行，不带类名。`importHtml` 能把它读回同一份文档。
+
+```ts
+import { exportHtmlSource, importHtml } from 'heroui-editor';
+
+const source = exportHtmlSource(editor);
+importHtml(editor, source);
+```
+
+改过的源代码会替换整份文档。两种格式能保存的内容不一样：
+
+| 内容 | Markdown | HTML |
+| --- | --- | --- |
+| 标题、列表、清单、引用、代码、链接、公式 | 保留 | 保留 |
+| 表格 | 保留；只有第一行还是表头，列宽和合并的单元格会丢 | 保留 |
+| 图片、视频和附件 | 保留；图片的宽高会丢 | 保留 |
+| 文字颜色和背景色、对齐、下划线、上标、下标 | 丢失 | 保留 |
+| 分栏、卡片、折叠区、突出引用 | 变成普通的块 | 保留 |
+| 注音、投票、评分 | 变成文字或清单 | 保留 |
+| 评论 | 丢失 | 丢失 |
+| 建议的修改 | 视为接受 | 视为接受 |
+
+文档里有颜色或分栏时，只提供 HTML 就好。想完整保存，请同时保存 [Lexical JSON](/zh-CN/docs/content-state)。
+
+## 表格与图片 \{#tables-and-images}
+
+支持带表头分隔行、每行单元格数量一致的管道表格。图片需要单独占一行。下面的源码可以直接在上面的实时示例中运行。
+
+```md
+| Task | Owner |
+| --- | --- |
+| **Review** | Mina |
+
+![Document icon](/icon-192.png)
+```
+
+图片外面可以加链接，标题就是图注：
+
+```md
+[![Boats at dusk](/harbour.jpg "The old harbour")](https://example.com/story)
+```
+
+Markdown 不能表示图片的宽度和对齐，图注里的格式也会变成纯文字。想全部保留，可以把这些图片写成 HTML。`importMarkdown` 能读回来。
+
+```ts
+const markdown = exportMarkdown(editor, { images: 'html' });
+```
+
+Markdown 会把第一行当作表头。表格里这些内容存不进去：
+
+| 文档里 | Markdown 里 |
+| --- | --- |
+| 合并单元格 | 文字放在第一格，其余留空，各列仍然对齐 |
+| 列宽、表格宽度 | 不保留 |
+| 背景色、对齐 | 不保留 |
+| 左侧表头，或没有表头行 | 第一行成为表头 |
+
+需要保留时请用 JSON 或 HTML。
+
+## 公式与媒体 \{#equations-and-media}
+
+把行内表达式写在 `\(` 和 `\)` 之间，或把单行独立公式包在双美元符号中。显式分隔符不会误伤货币金额。使用包含服务商标签的独立链接可以导入嵌入内容，普通链接仍然是链接。
+
+```md
+The radius is \(r\).
+
+$$A = \pi r^2$$
+
+[Embed YouTube](https://www.youtube.com/watch?v=M7lc1UVf-VE)
+```
+
+Markdown 会把区域写成连续的块，把注音写成正文文字，把投票写成清单，把评分写成带评分的文字。导出的 HTML 使用语义标记或 data 属性保留这些节点。媒体在 HTML 中导出为链接，公式导出为 LaTeX，因此重新导入该 HTML 时不会执行服务方的标记。
+
+## 格式限制 \{#format-limits}
+
+高亮使用 `==text==` 写法。下划线、下标和上标会按普通文本导出。任意节点属性或应用自定义元数据也可能丢失。保存编辑器状态请使用 [Lexical JSON](/docs/content-state)。
+
+快捷输入、粘贴和整文档转换共用同一组 transformer。自己组装数组时顺序很重要：`CHECK_LIST` 要放在 `ELEMENT_TRANSFORMERS` 前面，否则无序列表 transformer 会先抢走 `- [ ] item`。

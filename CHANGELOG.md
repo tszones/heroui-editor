@@ -1,0 +1,571 @@
+# Changelog
+
+## 0.9.0
+
+This release gives every part of the API one name and one way to call it. Your code
+keeps working: the old names are still there, and the console names the replacement
+once in development. Version 0.10 removes them.
+[Upgrade to 0.9](https://heroui-editor.tszones.com/docs/upgrade-0-9) lists every
+change. Saved documents, entry points and the style sheets stay the same.
+
+### Added
+
+- `EditorButton` is the one button for toolbars. With a `command` it brings its icon,
+  label and pressed state; with `label` and `onPress` it runs your code.
+- `defaultValue` takes what `onChange` gave you, the same as a JSON string, or
+  Markdown.
+- `onChange` receives the text, the counts and `isEmpty` as its second argument. They
+  are only worked out when you read them.
+- `TriggerMenus` shows menus made with `defineTrigger` in a Lexical composer of your
+  own.
+- `usePendingSuggestions` returns the suggestions nobody has decided on.
+- `useDocumentStats`, `useDocumentOutline`, `useComments` and the panels accept
+  `editor: null` until the editor is ready. `useSaveState` takes `editor` too, for a
+  status outside `Editor`.
+- `documentStats` from `heroui-editor/reader` has `isEmpty`.
+- A development message names the right prop, value or import when one is wrong,
+  including an address from `uploadImage` that a page cannot load.
+
+### Changed
+
+- `aria-label`, `defaultValue` and `selectionToolbar` replace `ariaLabel`,
+  `initialState` and `floatingToolbar` on `Editor`.
+- Functions that read start with `get`, and those that change something with `set`.
+- `SuggestionsPanel`, `EditorFindPanel`, `EditorSlashMenu` and
+  `EditorSelectionToolbar` are the new names of four components.
+- `defineTrigger` replaces `suggestionMenus`.
+- A size in the `className` of a toolbar button now replaces the default size.
+
+### Fixed
+
+- In a menu opened by typing, a mouse that rests on it no longer moves the highlight
+  away from the option chosen with the arrow keys.
+- The `@` and `:` menus stay clear of a sticky page header, as the slash menu does.
+- `useSaveState` no longer saves a document that `seed` has just filled.
+
+## 0.7.0
+
+### Added
+
+- `defineBlock` adds a block of your own in one file: menus, editing, options,
+  copy and paste, HTML, Markdown and the read-only view. Pass it to `extensions`
+  on `Editor` and `DocumentReader`. Import it from `heroui-editor/extend`.
+- Three blocks to copy: a product card, a poll and a ticket number that becomes
+  a card.
+- `defineCommand` adds a menu item, a toolbar button and a shortcut that run your
+  code. `defineTrigger` opens a menu of yours after characters such as `{{`.
+  Both go into `extensions`. `CommandButtons` shows the buttons in a toolbar of
+  your own.
+- `defineNodeBlock` puts a Lexical node class of yours into the menus, the block
+  handle and Markdown. The editor's own blocks are written with it.
+- `EmbedRemoveButton` removes a link preview from a style of your own.
+- Numbered lists can start at any number, use `a`, `A`, `i` or `I`, and continue
+  the list before them. The settings are in the block menu and the right-click
+  menu of a numbered list; typing `a. ` or `i. ` works too. HTML,
+  `DocumentReader` and lists pasted from Word, WPS and Google Docs keep them.
+  `openListNumbering(editor, key)` opens the settings from your own button.
+- `prepare` changes a copy of the document on its way through `exportHtml`,
+  `exportHtmlSource`, `exportMarkdown` and `exportText`. The new variables
+  example uses it to write a real name in place of a placeholder.
+- `exportHtmlSource` writes HTML for people to read and edit, with one block per
+  line and no class names. A new example switches between writing, Markdown and
+  HTML.
+- `fullscreen` lets the editor fill the window, with a toolbar button and
+  `Alt+Shift+F`. Escape goes back and the page returns to where it was.
+  `FullscreenButton` and `useFullscreen` do the same in a custom toolbar.
+- `headingLinks` gives headings the same ids as `DocumentReader`, a button that
+  copies the link to a section, and opens the section named in the address. Its
+  `idPrefix` matches the one on `DocumentReader`.
+- `headingLevels` chooses the heading levels in the menus, for the shortcuts and
+  for typing `#`. The default stays 1 to 4; `Ctrl+Alt+5` and `6` work once those
+  levels are offered.
+- Videos and files. Pass `uploadFile` to add them to the menus, by drop and by
+  paste, with progress, cancel, retry and a restart after a lost connection. A
+  video has four widths; a file is a card with its name, size and a download.
+  `DocumentReader`, Markdown and HTML include both. `getPendingUploads(editor)`
+  counts the files still on their way, to ask before a page closes. With `blocks`,
+  list `video` and `file` to offer them.
+- Resize an image by dragging its edge, with a finger or with the arrow keys. It
+  shows the percentage and rests on 25, 50, 75 and 100%.
+- Captions with formatting and links: select an image and type.
+- A toolbar for the selected image: alignment, width, caption, alt text, link,
+  replace, download and delete. Pass `imageToolbar` to hide it or to use your own,
+  built from `ImageToolbar`, `useImageToolbar` and the `Image…` controls.
+  `placement="inside"` puts it in a corner of the picture.
+- `uploadImage` receives `onProgress` as its third argument, and the image shows the
+  percentage. `useImageUploads(editor)` returns every upload of an editor as `items`,
+  with `retry` and `dismiss`. `dismissAfter` empties the list once all are done.
+- Copy three image toolbars and three upload progress styles from
+  [Components](https://heroui-editor.tszones.com/components#imagePanels).
+- `insertImage` and `$createImageNode` take `displayWidth`, `align`, `link` and
+  `caption`.
+- `exportMarkdown(editor, { images: 'html' })` keeps the width and alignment of
+  images. `importMarkdown` reads them back.
+- Captions, widths and links from WordPress, Notion and Word are kept.
+- Command K or Control K opens the link field of the toolbar when the editor has
+  no link panel. Alt F10 goes to the toolbar when no text is selected.
+- A screen reader hears what a shortcut or a menu did: undo and redo, formatting,
+  a new block type, inserted, duplicated and deleted blocks, list levels and the
+  current search match. The words are in `messages.announcements`.
+- Toolbar buttons tell a screen reader their shortcut, and tooltips show the one
+  for the system in use.
+- The tables, emoji, image, file, numbering and screen reader texts are translated
+  in all nine languages next to English.
+
+### Changed
+
+- Chosen, dropped and pasted image files appear at once and upload behind the
+  picture, several at a time. The dialog no longer waits for the upload, and
+  `uploadImage` is called without a confirmation first. A failed upload can be
+  tried again on the image.
+- The `figure` and `side` image styles show the image's own caption, with
+  formatting and links, and follow its width. Captions typed in 0.3.0 and 0.4.0
+  move there when a document opens. Copy `image-figure.tsx` and `image-side.tsx`
+  again to resize images that use them.
+- A toolbar is one stop for Tab and remembers the control used last. Arrow keys,
+  Home and End move inside it, and Escape goes back to the text. Every button was
+  a stop before.
+- Tab leaves the text without stopping at the buttons inside it. With a block
+  selected, Tab goes to the buttons of that block first. After Escape, Tab also
+  leaves lists, tables and code.
+- A second Escape moves the focus to the frame around the text instead of nowhere.
+  Enter goes back to the block.
+- Closing find selects the match in the text.
+- A table is a stop for Tab only while it scrolls sideways.
+
+### Fixed
+
+- On a phone, scrolling a page with several editors is smoother. A selection
+  toolbar inside a container looked for a header of the page in every frame.
+- On touch screens the buttons of code blocks, lists and link previews are at
+  least 44 px.
+- `DocumentReader` and `renderDocumentHtml` leave out links that would run a
+  script.
+- An image with the `side` style can be clicked where text flows around it.
+- Pictures in pasted or imported tables are images like any other. They can be
+  resized, and Markdown keeps them.
+- Backspace, Delete and other keys on a button inside the text, such as Copy code,
+  no longer change the text at the caret.
+- Headings are announced in the editor's language instead of always in English.
+- Search no longer announces a count for every letter typed.
+- In Safari the editor becomes shorter again after you delete lines, instead of
+  leaving empty space to scroll through.
+- The reply field in the comments panel has its own name for screen readers, so the
+  browser console no longer warns about a missing label.
+- `renderDocumentHtml` writes numbers such as `lineHeight: 1.6` or `fontWeight: 700` in the
+  `style` of your own components without `px`, as React does.
+
+## 0.6.2
+
+### Changed
+
+- Callouts pasted from Notion and Feishu become callouts, in the tone that fits
+  their color. They stay quotes in editors without the callout block.
+
+### Fixed
+
+- Typing beside an image at the end of a column starts a paragraph. The text used
+  to be missing from the Markdown. Enter there stays in the column.
+- The editor stays when the document changes under the open dialog for ruby
+  annotations. It used to disappear.
+- Dividers and embeds in a table cell survive a Markdown round trip.
+- Inserting an inline formula while a list entry is selected as a block puts it
+  in a new entry below instead of reporting an error.
+- Dragging another block while the last one still glides to its place no longer
+  reports an error.
+- Deleting a selected code block right after giving it tabs works.
+- The slash menu stays open while a Chinese pinyin keyboard splits the letters,
+  as in `/q u o`.
+- On a phone the selection toolbar shows its comment button and last menu without
+  swiping. The block type is an icon there.
+
+## 0.6.1
+
+### Fixed
+
+- Typing in the search field of a table menu no longer crashes the page. In
+  0.6.0 the second letter could take down the whole React tree, with everything
+  that was not saved yet.
+
+## 0.6.0
+
+Every existing prop, `variants` value, export and saved document keeps working.
+A menu or panel you do not import adds nothing to your bundle.
+
+### Added
+
+- `MentionMenu` and `EmojiMenu` open while somebody types `@` or `:`. Build the
+  look with `TriggerMenuPopover`, `TriggerMenuList` and `TriggerMenuOption`; people
+  and pages come from your `search`, also from a server. About 115 emoji can be
+  found by English and Chinese names.
+- `useSaveState(save, { delay })` saves after a pause in typing and tells whether
+  it worked.
+- `EmptyDocument` offers something to start from while the document is empty.
+- `SlashMenuPopover` can sit along the bottom edge with `placement="bottom"`.
+- Tables: drag a column edge to change its width, or double-click it to fit the
+  text. A table fills the page or ends with its columns.
+- Tables: select cells by dragging or with Shift and the arrow keys, then merge,
+  split, align, fill or clear them together.
+- Tables: a handle for each row and column selects it, drags it to another place
+  and opens a menu to insert, duplicate, move, format and delete.
+- `editTable`, `setCellStyle`, `setTableWidths` and `getSelectedCell`.
+- `ToolbarRow`, `ToolbarItem` and `ToolbarSeparator` keep a toolbar of your own on
+  one row: what does not fit moves into a menu, the lowest `priority` first.
+- `heroui-editor/migrate`: `fromTiptap`, `fromBlockNote`, `fromEditorJs` and
+  `fromSlate` convert saved Tiptap, ProseMirror, BlockNote, Editor.js, Slate and
+  Plate documents, next to `fromQuill`. Callouts, columns and collapsible
+  sections stay what they were.
+- The editor in eight more languages: Traditional Chinese, Japanese, Korean,
+  Spanish, French, German, Brazilian Portuguese and Arabic. Each is its own
+  import, for example `heroui-editor/locales/ja`, and `messages={ja}` is all it
+  takes: dates, numbers, plurals and shortcut names follow it.
+- Right-to-left writing. Each block follows its own letters, in the editor and
+  in `DocumentReader`, and the interface follows its language: menus, the block
+  handle, list and undo icons, and the arrow keys inside tables.
+- `EditorLanguage`, a type that reports every missing label of your own
+  language, and `useMessageFormat` to fill labels in your own controls.
+- `bun run check:locales` lists the labels a shipped language still shows in
+  English.
+- Tables converted from every format, also by `fromQuill`, keep their column
+  widths.
+
+### Changed
+
+- Row and column handles replace the insert and delete buttons at the edge of a
+  table. Deleting a column no longer asks first; undo restores it.
+- Tables leave less space above them.
+- Markdown keeps the columns of a table with merged cells in line.
+- HTML gives each cell the width of its column.
+- Toolbars no longer scroll sideways with a mouse. In a narrow editor the
+  controls you need least move into **More tools** at the end of the row. On a
+  touch screen the row still swipes, now without a scroll bar.
+- The two-row toolbar for narrow editors appears on touch screens only.
+- `EditorMessagesProvider` also switches dates, numbers and direction when the
+  labels name their language.
+- An English paragraph in an Arabic editor now starts on the left.
+- Copies of `find-sidebar` and `comment-margin` made before this version need
+  the new one to show counts in Spanish, French, German, Portuguese or Arabic.
+
+### Fixed
+
+- On a phone the link, comment and suggestion fields of the selection toolbar
+  take a full row and are 44 px high, so a whole address is readable. On larger
+  screens they are wider too.
+- In dark mode every floating menu and panel has the same raised color. Some
+  used the color of the cards below them.
+- Buttons in a toolbar no longer look pressed in a theme that blurs what is
+  behind a button, such as Glass.
+- Pressing a button that then disappears, like **Try again**, no longer drops
+  the keyboard focus out of the panel.
+- Clicking the empty space below the text places the cursor. Until now only the
+  lines that already held text could be clicked, so the middle of an empty
+  editor did nothing.
+- After suggesting new words for the selected text, the cursor stays behind them.
+  It used to get lost, and the console reported an `IndexSizeError`.
+- The comment, suggestion and link fields no longer log an accessibility warning
+  on every key.
+- "Insert column left" and the arrow keys go to the column one sees in a
+  right-to-left table.
+- Suggested changes show the name of a block instead of its ID.
+- The caret no longer stops in the hidden text of a closed section, where typing
+  could not be seen. In Firefox, Ctrl+End did this in a document that ends with a
+  closed section; the arrow keys did it in every browser.
+- Backspace in the line below a closed section opens the section, so the line it
+  joins stays in view. On iPhone and iPad this deleted the hidden text.
+- In Firefox, typing works after a click on a section title and an arrow key out
+  of it. The editor used to lose the focus.
+- On a phone the line you start with Enter stays in sight. In a short document it
+  could end up behind the on-screen keyboard or the toolbar resting on it. A tap
+  just beside a button of that toolbar no longer puts the keyboard away.
+- Pressing Enter before a word is confirmed no longer removes the line on a slow
+  phone.
+- With a phone on its side, the toolbars leave the few lines above the keyboard
+  to the text.
+- Phones and tablets that come with a pen get the touch layout in older versions
+  of Chrome too.
+- Pasting or inserting headings, tables, lists or images in a column, card or
+  section keeps them in the column that has the cursor. In 0.5.0 they landed
+  outside, sometimes with an extra empty set of columns.
+- Lists, headings, images and code inside a quote survive a Markdown round trip,
+  and so does code in a table cell.
+- Cutting or deleting the last block beside a paragraph in a quote no longer
+  reports an error and does nothing.
+- Blocks copied in the editor and pasted into a list stand between its entries
+  instead of inside one.
+- Code tabs turned into a list or a quote become text blocks first.
+- `DocumentReader` and `renderDocumentHtml` show columns made by dropping a block
+  beside another as in the editor: side by side, without a frame. 0.4.0 and
+  0.5.0 put them in a box with two columns.
+- Blocks copied or cut whole go below the block with the caret. A paragraph used
+  to be added to the end of the text there.
+- A page with a table no longer redraws all the time while nobody touches it.
+  Version 0.5.0 looked for moving blocks in every frame and took the edge shadow
+  of a table for one.
+
+## 0.5.1
+
+### Fixed
+
+- Next.js apps that build with webpack can render `<Editor>` from a server
+  component. Versions from 0.2.1 stopped there with `unsupported to use "export
+  *" in a client boundary`.
+- Selecting everything and copying keeps the block when it is the only one in the
+  document. A table used to disappear on paste, a collapsible section lost its
+  frame, and quotes, code and callouts turned into plain text.
+- The caret leaves a table with a total row when you press the down arrow.
+- Code blocks and checklists keep their style, file name and switches when pasted
+  as rich text.
+- `Alt+F10` also opens the styles from a title, file name or tab name. The panel
+  stays open while you pick a style for an image or an embed with the keyboard.
+- "Decrease indent" returns to the text when there is nothing to decrease.
+- With `keepOpen`, the find and link shortcuts move to their field. Typing used
+  to replace the selected words.
+- "Next" and "previous" in the find panel scroll the page when the editor has no
+  height of its own. The count changed, but the match stayed out of sight.
+- `Alt+F10` focuses the first style when the block has none of those on offer.
+- On a phone the controls of the "No fill" code style have a row of their own.
+  Copy `code-bare` again to get this, `table-card-rows` for a total row that
+  stays below the cards in a narrow editor, and `link-picker` for a link that
+  only opens while the editor is read-only.
+## 0.5.0
+
+Every existing prop, `variants` value, export and saved document keeps working.
+
+### Added
+
+- `blocks` lists the blocks people can create, for example
+  `['bullet', 'quote', 'code']` for a comment box. Menus, Markdown shortcuts and
+  paste follow it. Omit it to keep every block. `editorBlocks` exports the IDs.
+- `heroui-editor/locales/zh-CN` has every label of the editor in Simplified
+  Chinese: `<Editor locale="zh-CN" messages={zhCN} />`.
+
+### Fixed
+
+- Pasting headings, tables or images into an empty column, card, section or
+  callout no longer reports an error and scrambles the content.
+- Adding a link to a selection that includes an image or a formula leaves them
+  outside the link.
+- Images and formulas in table cells survive a Markdown round trip.
+- Dialogs opened from the slash menu, such as the ones for images and equations,
+  accept typing at once. The cursor used to stay in the text.
+- The empty prompt and the default accessible name follow `messages`. They were
+  always in English.
+- On touch screens a swipe over a table only scrolls. It no longer selects cells,
+  and the row and column buttons appear after a tap in a cell.
+- The selection toolbar opens above the first line of a document that scrolls with
+  the page. It opened below and covered the next line, and near the end of the
+  window it could cover the selected words.
+- Checkboxes move together with their text when something above changes height
+  and while a dropped block glides to its place.
+
+## 0.4.0
+
+Every existing prop, `variants` value, export and saved document keeps working.
+
+### Added
+
+- Drag blocks in and out of columns, quotes, sections and lists. Dropping a block
+  beside another puts them in columns, and an empty column goes away. On a
+  phone, hold the handle for a moment to drag.
+- `dropBlocks`, and `trackBlockDrag` for a drag of
+  your own.
+
+### Changed
+
+- Columns can hold two to five columns, saved as `lanes` when it is not the
+  default. The new `sideBySide` layout has no border. 0.3.0 and earlier keep the
+  text of such documents but show them as two or three columns.
+- The handle follows the pointer instead of using native drag events, so
+  `dragstart` and `drop` no longer fire for blocks.
+- The two-column block is called "Two columns" in the slash menu, with an icon
+  that shows columns. It was "Two lanes".
+
+### Fixed
+
+- Changing `messages` or `locale` from nothing to a language, or back, no longer
+  starts the editor again and loses the text. 0.2.1 and 0.3.0 did.
+- Pasting a heading, a table or a divider into an empty list no longer reports an
+  error and scrambles the content. The blocks take the place of the empty entry.
+- Toolbar buttons work before anyone clicked into the text. They start at the
+  first block; until now they did nothing.
+- Clicking a slash menu entry works while focus is outside the text, for example
+  in your own search field.
+- Closing a block type menu keeps the selected words, also when the text never
+  had focus. The toolbar used to disappear.
+- In a narrow window the default selection toolbar shrinks its block type button
+  and then scrolls. Buttons used to hang out over its edge.
+- A selection toolbar or slash menu with `keepOpen` no longer closes when its
+  words scroll out of view, and leaves text elsewhere on the page selectable.
+- The dialogs for equations, embeds, dates and emoji focus their first field.
+
+## 0.3.0
+
+Every existing prop, `variants` value, export and saved document keeps working.
+A panel or reader you do not import adds nothing to your bundle.
+
+### Added
+
+- `blockStyles` gives writers a choice of looks for one block at a time: tables,
+  code blocks, callouts, quotes, checklists, numbered lists, dividers,
+  collapsible sections, images and link previews. Each style is a file in your
+  project. The choice is one undo step and is kept in JSON and HTML.
+- Switches for tables (side header, total row, compact) and code blocks (wrap,
+  line numbers, fold), which work with every style.
+- Callouts with an icon, a tone and any blocks inside. Type `/callout`. Markdown
+  uses GitHub's alerts.
+- Code groups: tabs with several versions of a snippet, or code with its result.
+- `Alt+F10` opens the styles of the current block.
+- Parts and hooks to build your own styles, such as `BlockCaption`, `CodeHeader`,
+  `useTableColumns` and `useCallout`.
+- `heroui-editor/reader`: `DocumentReader` shows a saved document without the
+  editor, on a server or in the browser, in about 17 KB. `renderDocumentHtml`
+  returns the same result as a string.
+- `heroui-editor/migrate`: `fromQuill` converts saved Quill documents without a
+  browser or an editor, and lists everything that was not carried over.
+- `documentOutline`, `documentExcerpt` and `documentStats` for a table of
+  contents, a summary and the reading time.
+- `heroui-editor/reader/math`, `/code` and `/mermaid` add equations, code colors
+  and diagrams. `loadReaderFeatures` loads only the ones a document uses.
+- Inserted images save their width and height, so pages keep the space while the
+  image loads. Older documents open as before.
+- Pasting from Word, WPS, Google Docs, Notion, Feishu, Yuque, WeChat articles,
+  GitHub, spreadsheets and VS Code keeps headings, nested lists, to-dos, tables,
+  images and code, without the fonts and colors of the source.
+- Copying several formatted blocks writes Markdown as the plain text.
+- Several image files can be pasted or dropped at once.
+- Pictures inside pasted content go to `uploadImage` straight away. Until now an
+  upload started only from the image dialog.
+- `findPanel` turns find off or renders your own panel, built on `FindPanel`,
+  `FindInput`, `ReplaceInput` and `useFind`. Results carry their sentence and
+  heading, so a panel can list them.
+- Find can match whole words, in Chinese text too.
+- `LinkPanel` for a link card, an inline bar or a picker, `openLink` to open it
+  from your own button, and `useLinkSearch` for pages the host provides.
+  `Ctrl+K` (`Cmd+K` on a Mac) opens it.
+- `useDocumentOutline` returns the headings, the current one and `goTo`.
+- `CommentRail` lines threads up with their words, `CommentPopover` opens one in
+  the text, and `useComments` gives a list to filter. `CommentReply` and
+  `CommentTime` are the shared pieces.
+- Comment threads can be resolved. A thread whose words were deleted stays in the
+  list, marked as lost, and returns when the deletion is undone.
+- `EditorPanel` places a panel above, below, beside or over the text. F6 moves
+  between the text and open panels, and Escape closes one layer at a time.
+- The block handle opens a searchable menu: turn into, color, duplicate, copy to
+  clipboard, move, insert below and delete. On phones it opens from the bottom.
+- Handles for list items and for blocks inside columns, quotes and sections.
+- `Ctrl+Shift+↑` and `Ctrl+Shift+↓` move a block, `Ctrl+D` duplicates it and
+  `Ctrl+/` opens its menu (`Cmd` on a Mac). They need `blockHandle`.
+- Escape, or a drag from the margin, selects whole blocks. Arrow keys, Shift and
+  the block shortcuts then work on all of them, and undo restores the selection.
+  `blockSelection` turns it off; it follows `blockHandle` by default.
+- `selectBlocks`, `readBlockSelection`, `clearBlockSelection` and `indentBlocks`.
+- `convertBlocks`, `moveBlocksBy`, `duplicateBlocks`, `deleteBlocks`,
+  `paintBlocks`, `copyBlocks` and `readSelectedBlockKeys`, and `useBlockMenu`
+  for a menu of your own.
+
+### Changed
+
+- A read-only code block shows its language as text instead of a disabled menu.
+- Equations keep thin spaces (`\,`), which the editor used to drop.
+- A read-only embed no longer leaves an empty row under the link.
+- Finding in a long document waits for a pause in typing.
+- The right-click menu shows the same actions as the handle.
+- `moveBlock` and `insertBlockAfter` also work inside columns, quotes, sections
+  and lists.
+- On touch screens the selection toolbar rests above the on-screen keyboard,
+  clear of the phone's own Copy and Paste menu. While you write, a toolbar that
+  scrolled off the screen rests there too.
+- Buttons in toolbars and menus are at least 44px on touch screens.
+
+### Fixed
+
+- Text that looks like Markdown, such as `- ` at the start of a paragraph, a
+  literal `==` or an escaped `\\(x\\)`, survives a Markdown round trip.
+- `importHtml` accepts text that no paragraph surrounds.
+- An HTML round trip no longer adds a fixed fill and width to table cells.
+- A checklist inside another list no longer shows an extra empty checkbox.
+- Printing follows page breaks, and long documents are no longer cut off.
+- Tables and code are laid out correctly in right-to-left documents.
+- In Chrome on Android tablets and in "Desktop site" mode, backspace deletes one
+  character instead of two, and picking a suggested word keeps the text after it.
+- Text of several lines from the clipboard of an on-screen keyboard arrives
+  whole, not only its first line.
+- Holding a finger on a word selects it. The block menu no longer opens over the
+  selection, where the next tap could delete the block.
+- The slash menu and other suggestion menus stay above the on-screen keyboard.
+- On Android the slash, mention and emoji menus stay open and filter while you
+  type. Android keyboards compose every word, which used to close them.
+- The block handle appears next to the block you click first, not next to the
+  first block of the document.
+- On an iPhone, select all and delete no longer leaves an empty heading.
+
+## 0.2.1
+
+- Production builds open in Vite, React Router, TanStack Start and Astro. Up to
+  0.2.0 they showed a blank page or failed on `Prism is not defined` and
+  `Unknown file extension ".css"`.
+- Works with every HeroUI v3 release, from 3.0.0. It used to ask for 3.2.9.
+- Next.js needs no `'use client'` line around the editor.
+- The editor follows the locale and direction of the app's `I18nProvider`, also
+  when the app uses another release of React Aria.
+- Text typed before a server-rendered page finished loading is no longer lost.
+  The editor accepts typing once it is ready.
+- A development message says what to do when the editor styles are missing.
+- All styles now come from `heroui-editor/styles.css`. An app that left that
+  import out has to add it.
+
+## 0.2.0
+
+Every existing prop, `variants` value, export and saved document keeps working.
+
+### Added
+
+- `floatingToolbar`, `slashMenu` and `toolbar` accept an element, so the look of
+  each can live in your project.
+- Unstyled parts that keep position, selection, focus and keyboard behavior in
+  the package: `SelectionToolbar` with its link, comment and more controls,
+  `SlashMenuPopover`, `SlashMenuList`, `SlashMenuSection`, `SlashMenuOption`, and
+  `DocumentToolbar` with its insert, table, outline, font and format menus.
+- Hooks for your own controls: `useSelectionToolbar`, `useSlashMenu`,
+  `useDocumentToolbar`, `useBlockTypes` and `useTextColors`.
+- `EditorOverlayScope` sets the container for overlays, comment defaults and the
+  recent blocks a slash menu can show.
+- Heading 4 in every menu, the `####` shortcut, Markdown and HTML. Headings 5
+  and 6 are kept when a document is imported.
+- `Ctrl+Alt+0` to `4` (`Cmd+Option+0` to `4` on a Mac) sets text or a heading.
+
+### Changed
+
+- The default selection toolbar starts with the block type, and adds color,
+  alignment, link and comment. What does not fit moves into the more menu.
+- The selection toolbar opens when the pointer is released, goes below the text
+  near the top edge, and shows only what works for the selection.
+- Changing the block type converts every selected block, keeps the selection and
+  the inline formatting, and is undone in one step.
+- Escape returns focus from the toolbar to the text.
+- Unchecked boxes in checklists and polls have a border you can see in every
+  theme, in light and dark mode.
+- Links, topics and accent-colored code stay readable when the theme's accent is
+  very light or very dark. Inline links are always underlined. Set
+  `--accent-text` to choose the color yourself.
+
+### Fixed
+
+- The slash menu no longer closes by itself after typing `/` at the end of a long
+  document on a slow device.
+- Formatting a range of table cells reaches every cell, also when the first one
+  holds a heading or a list.
+
+### Security
+
+- Text styles saved in a document can only change the text itself. A document
+  from someone else can no longer cover or restyle the page around the editor.
+- Links that open a new window and Mermaid diagrams are checked more strictly.
+
+## 0.1.1
+
+- Fixed a clean install that could not find the package's own CSS.
+
+## 0.1.0
+
+- First release.

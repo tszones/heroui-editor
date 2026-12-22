@@ -1,0 +1,10 @@
+h1: 发布清单 {align center}
+p: 先看{b|重点}，再看列表。
+- 核对{b|版本号}
+1. 打开[发布说明](https://example.com/release?id=1&lang=zh)
+2. 通知团队
+table
+  | 负责人 {align center} | 状态 {align center} |
+  | 小林 {align center} | {b|完成} {align center} |
+quote: 按计划推进。
+p: H{sub|2}O 与 x{sup|2}，{mark|高亮}。

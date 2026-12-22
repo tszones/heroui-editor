@@ -1,0 +1,96 @@
+不改编辑器源码，就能加菜单项、工具条按钮、快捷键和触发字符。它们和[自己的块](/docs/your-own-block)放在同一个 `extensions` 数组里。
+
+<Preview example="own-commands" />
+
+按 `Ctrl+Shift+L`（Mac 上是 `⌘⇧L`）插入日期，或者输入 `{{`。
+
+## 带快捷键的菜单项 \{#a-menu-item-with-a-shortcut}
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { defineCommand } from 'heroui-editor/extend';
+import { CalendarDays } from 'lucide-react';
+
+const today = defineCommand({
+  id: 'today',
+  label: 'Today',
+  icon: CalendarDays,
+  shortcut: 'Mod+Shift+L',
+  places: ['menu', 'toolbar'],
+  run: ({ insertText }) => insertText(new Date().toLocaleDateString()),
+});
+
+const extensions = [today];
+
+export function Notes() {
+  return <Editor extensions={extensions} />;
+}
+```
+
+`Mod` 在 Mac 上是 Command，其他系统是 Control。编辑器或浏览器已经在用的快捷键会报错说明，不会悄悄顶掉。
+
+| `places` | 出现在哪 |
+| --- | --- |
+| `'menu'` | 斜杠菜单和「插入」菜单，默认就是它 |
+| `'toolbar'` | 正文上方的工具条 |
+| `'selection'` | 选中文字旁边的工具条 |
+
+写 `places: []` 就只留快捷键。用自己的工具条时，把 `heroui-editor` 的 `<CommandButtons />` 放在按钮该在的位置。
+
+## `run` 能做什么 \{#what-run-can-do}
+
+| | |
+| --- | --- |
+| `insertText(text)` | 在光标处写字，选中的文字会被替换 |
+| `insertBlock(block, data)` | 插入一个自己的块 |
+| `selectedText` | 选中的文字 |
+| `editor` | Lexical 编辑器，做其他事情时用 |
+
+`run` 可以等服务器返回。结果写在那时光标所在的位置，每次插入都能一步撤销。
+
+```tsx
+const translate = defineCommand({
+  id: 'translate',
+  label: 'Translate',
+  icon: Languages,
+  places: ['selection'],
+  run: async ({ selectedText, insertText }) => {
+    const response = await fetch('/api/translate', {
+      method: 'POST',
+      body: selectedText,
+    });
+    if (response.ok) insertText(await response.text());
+  },
+});
+```
+
+## 打开菜单的字符 \{#characters-that-open-a-menu}
+
+```tsx
+import { defineTrigger } from 'heroui-editor/extend';
+
+const variables = defineTrigger({
+  trigger: '{{',
+  label: 'Variables',
+  items: ({ query }) =>
+    ['name', 'company', 'order']
+      .filter((name) => name.includes(query))
+      .map((name) => ({
+        title: name,
+        run: ({ insertText }) => insertText(`{{${name}}}`),
+      })),
+});
+```
+
+执行 `run` 之前，触发字符和后面输入的字已经去掉。`items` 可以是异步的，把 `signal` 交给 `fetch`，过时的搜索就会停下。`/` 用来打开斜杠菜单，要往里加内容请用 `defineCommand`。`@` 选人用 [`mentions`](/docs/editor) 属性。
+
+| 字段 | 类型 | |
+| --- | --- | --- |
+| `trigger` | `string` | 一个或几个字符 |
+| `label` | 文字 | 菜单的名字，读屏软件会念 |
+| `items` | 函数 | 每一项有 `title`、`description`、`icon` 和 `run` |
+| `startOfLine` | `boolean` | 只在行首生效 |
+| `allowSpaces` | `boolean` | 输入空格后菜单不关 |
+| `allowedPrefixes` | `string[]` 或 `null` | 触发字符前面可以是哪些字符。默认是空格或 `(`，`null` 表示不限 |
+| `renderItem` | 函数 | 自己画一行，拿到 `item`、`query` 和 `isActive` |
+| `emptyContent` | 文字或元素 | 没找到时显示什么 |

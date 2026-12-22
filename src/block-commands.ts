@@ -1,0 +1,163 @@
+import { $insertList, type ListType } from '@lexical/list';
+import {
+  $getSelection,
+  $isRangeSelection,
+  $isRootOrShadowRoot,
+  $isTextNode,
+  FORMAT_TEXT_COMMAND,
+  HISTORY_PUSH_TAG,
+  type LexicalEditor,
+  type LexicalNode,
+  type PointType,
+  SKIP_SCROLL_INTO_VIEW_TAG,
+} from 'lexical';
+
+import { $keepSelection } from './block-caret.ts';
+import {
+  $blockTypeOf,
+  $convertBlocks,
+  $isConvertible,
+} from './block-convert.ts';
+import { $endsBefore } from './block-range.ts';
+import { blockSpec, blockSpecs } from './block-registry.ts';
+import { $isBlockSelection, $selectedBlocks } from './block-selection.ts';
+import { supportsBlock } from './block-support.ts';
+import type { BlockType, InlineFormat } from './blocks.ts';
+import { definedSpec } from './defined-specs.ts';
+import { ensureSelection } from './ensure-selection.ts';
+import { $selectedCaption } from './image-query.ts';
+import { $insideSplitLane } from './split-block-keys.ts';
+
+export function toggleInlineFormat(
+  editor: LexicalEditor,
+  format: InlineFormat
+): void {
+  if (!editor.isEditable()) return;
+  ensureSelection(editor);
+  editor.dispatchCommand(FORMAT_TEXT_COMMAND, format);
+}
+
+/** Clear only the selected characters. Keep links and block structure intact. */
+export function clearInlineFormatting(editor: LexicalEditor): void {
+  if (!editor.isEditable()) return;
+  editor.update(
+    () => {
+      const selection = $getSelection();
+      if (!$isRangeSelection(selection)) return;
+      if (!selection.isCollapsed()) {
+        for (const node of selection.extract()) {
+          if ($isTextNode(node)) node.setFormat(0).setStyle('');
+        }
+      }
+      selection.setFormat(0);
+      selection.setStyle('');
+    },
+    { tag: HISTORY_PUSH_TAG }
+  );
+}
+
+function blockTypeOf(block: LexicalNode): BlockType {
+  for (const spec of blockSpecs) {
+    if (spec.matches(block)) return spec.id;
+  }
+  return 'paragraph';
+}
+
+function $topLevelBlock(node: LexicalNode): LexicalNode {
+  return $isRootOrShadowRoot(node) ? node : node.getTopLevelElementOrThrow();
+}
+
+export interface SelectedBlocks {
+  /** Type of the first block. */
+  type: BlockType;
+  /** The blocks have different types. */
+  mixed: boolean;
+  /** The selection starts and ends in the same top-level block. */
+  single: boolean;
+}
+
+/** The first block of a range spanning several blocks, and whether they differ. */
+function $rangeBlocks(start: PointType, end: PointType): SelectedBlocks {
+  const first = $topLevelBlock(start.getNode());
+  const last = $topLevelBlock(end.getNode());
+  const type = blockTypeOf(first);
+  if (first.is(last)) return { type, mixed: false, single: true };
+  const lastIncluded = !$endsBefore(end, last);
+  for (
+    let block = first.getNextSibling();
+    block;
+    block = block.getNextSibling()
+  ) {
+    const isLast = block.is(last);
+    if ((!isLast || lastIncluded) && blockTypeOf(block) !== type)
+      return { type, mixed: true, single: false };
+    if (isLast) break;
+  }
+  return { type, mixed: false, single: false };
+}
+
+/** Block type under the selection, and whether it covers different types. */
+export function $readSelectedBlocks(): SelectedBlocks {
+  const selection = $getSelection();
+  if ($isBlockSelection(selection)) {
+    const blocks = $selectedBlocks();
+    const types = blocks.filter($isConvertible).map($blockTypeOf);
+    return {
+      type: types[0] ?? 'paragraph',
+      mixed: new Set(types).size > 1,
+      single: blocks.length === 1,
+    };
+  }
+  if (!$isRangeSelection(selection))
+    return { type: 'paragraph', mixed: false, single: true };
+  const { anchor, focus } = selection;
+  if (selection.isCollapsed())
+    return {
+      type: blockTypeOf($topLevelBlock(anchor.getNode())),
+      mixed: false,
+      single: true,
+    };
+  return selection.isBackward()
+    ? $rangeBlocks(focus, anchor)
+    : $rangeBlocks(anchor, focus);
+}
+
+/** Reads the type of the first selected block. Must run inside `editor.read`. */
+export function readBlockType(): BlockType {
+  return $readSelectedBlocks().type;
+}
+
+const listTypes: Record<string, ListType> = {
+  bullet: 'bullet',
+  number: 'number',
+  check: 'check',
+};
+
+/**
+ * Applies a block type to every block in the selection. The selected text,
+ * its inline formatting and the scroll position stay as they were, and one
+ * undo brings the previous blocks back.
+ */
+export function setBlockType(editor: LexicalEditor, type: BlockType): void {
+  const spec = blockSpec(type) ?? definedSpec(editor, type);
+  if (!spec || !editor.isEditable() || !supportsBlock(editor, type)) return;
+  if (!spec.transform && !spec.command) return;
+  ensureSelection(editor);
+  editor.update(
+    () => {
+      const selection = $getSelection();
+      if ($isBlockSelection(selection)) {
+        $keepSelection(() => $convertBlocks($selectedBlocks(), type));
+        return;
+      }
+      // Converting a lane's text would replace the whole split block, and a
+      // caption is always one line of text.
+      if ($insideSplitLane() || $selectedCaption()) return;
+      if (!selection) return;
+      if (type in listTypes) $insertList(listTypes[type]);
+      else if (spec.transform) spec.transform(selection);
+      else if (spec.command) editor.dispatchCommand(spec.command, undefined);
+    },
+    { tag: [HISTORY_PUSH_TAG, SKIP_SCROLL_INTO_VIEW_TAG] }
+  );
+}

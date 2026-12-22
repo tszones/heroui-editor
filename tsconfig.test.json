@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node", "mdx", "bun"]
+  },
+  "include": [
+    "tests/**/*.ts",
+    "tests/**/*.tsx",
+    "site/**/*.test.ts",
+    "site/**/*.test.tsx",
+    "site/**/*.d.ts",
+    "server/**/*.d.ts"
+  ],
+  "exclude": ["node_modules", "dist"]
+}

@@ -1,0 +1,64 @@
+Paste a picture or drop a file on the editor. The demo keeps it in this page. With the files below it goes straight from the browser to your bucket, and the document only stores its address.
+
+<RecipeDemo id="store-images" label="Post with images" />
+
+## Set up the bucket
+
+Start from a Next.js app that follows [installation](/docs/installation), and add a small package that signs requests for S3 and everything compatible with it:
+
+<PmTabs packageName="aws4fetch" />
+
+1. Make the images readable for everybody. On R2, connect a domain to the bucket. On S3, allow `s3:GetObject` for `images/*` or put CloudFront in front.
+2. Create an access key that can write to this bucket and nothing else.
+3. Paste these rules into the bucket's CORS settings, with the address of your own site. S3 and R2 take the same text:
+
+<RecipeFile path="cors.json" />
+
+Then add the bucket to `.env.local`. For S3:
+
+```bash
+S3_BUCKET_URL=https://my-bucket.s3.eu-central-1.amazonaws.com
+S3_PUBLIC_URL=https://my-bucket.s3.eu-central-1.amazonaws.com
+S3_REGION=eu-central-1
+S3_ACCESS_KEY_ID=
+S3_SECRET_ACCESS_KEY=
+```
+
+For R2, where the region is always `auto`:
+
+```bash
+S3_BUCKET_URL=https://ACCOUNT_ID.r2.cloudflarestorage.com/my-bucket
+S3_PUBLIC_URL=https://images.example.com
+S3_REGION=auto
+S3_ACCESS_KEY_ID=
+S3_SECRET_ACCESS_KEY=
+```
+
+## Copy the files
+
+The server never sees the picture. It checks the type and size, picks a name and returns an address that takes exactly this file:
+
+<RecipeFile path="lib/storage.ts" />
+
+<RecipeFile path="app/api/images/route.ts" />
+
+The browser asks for that address and sends the file there:
+
+<RecipeFile path="lib/upload-image.ts" />
+
+<RecipeFile path="app/images/page.tsx" />
+
+Any other `Editor` takes the same `uploadImage`, including the ones that [save to a database](/docs/save-to-a-database) or [save by themselves](/docs/autosave).
+
+## Try it
+
+Open `/images` and paste a screenshot. It shows up at once and uploads while you keep writing. Then a new file is under `images/` in your bucket, and the document holds its address, which starts with `S3_PUBLIC_URL`.
+
+Drop a file over 10 MB on the editor: the picture says that the upload failed and offers **Try again** and **Remove image**. Pictures inside text that you paste from Word or Google Docs are uploaded too.
+
+## Common mistakes
+
+- **The upload fails and the console mentions CORS.** The bucket does not know your site. `AllowedOrigins` needs the exact address, with `https://` and the port, and no slash at the end.
+- **The upload works, but the picture stays empty.** Open its address in a private window. An error there means the bucket is not readable for everybody yet, or `S3_PUBLIC_URL` points to the wrong place.
+- **A saved picture is empty when the note opens again.** The note was saved while the picture was still on its way. [Autosave](/docs/autosave) stores the address as soon as the upload is done. With a **Save** button, wait until [no upload is running](/docs/uploads#your-own-list-of-uploads).
+- **Strangers fill your bucket.** `/api/images` is a public address. Check the signed-in user before you call `createUpload`.

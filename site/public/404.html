@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en" class="light" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" href="/icon.png" sizes="256x256" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Page not found — HeroUI Editor</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        /* This file does not load the design-system stylesheet, so each token
+         * falls back to the HeroUI default. The aliases have names of their own:
+         * a token that refers to itself is a cycle and loses its fallback. */
+        --page-bg: var(--background, light-dark(#f5f5f5, #060607));
+        --page-fg: var(--foreground, light-dark(#18181b, #fcfcfc));
+        --page-muted: var(--muted, light-dark(#66666f, #9f9fa9));
+        --page-default: var(--default, light-dark(#ebebec, #27272a));
+        --page-accent: var(--accent, light-dark(#0070d5, #0485f7));
+        --page-accent-fg: var(--accent-foreground, light-dark(#fcfcfc, #060606));
+        --page-radius: var(--radius, 0.5rem);
+        --page-font: var(--font-sans, Inter, system-ui, sans-serif);
+        font-family: var(--page-font);
+      }
+      * { box-sizing: border-box; }
+      body {
+        min-height: 100dvh;
+        margin: 0;
+        background: var(--page-bg);
+        color: var(--page-fg);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      /* The same row, width and margins as the header of every other page. */
+      [data-404-lang] { max-width: 67rem; margin-inline: auto; padding-inline: 1.5rem; }
+      [data-404-lang][hidden] { display: none; }
+      header { display: flex; height: 4rem; align-items: center; gap: 1.25rem; font-size: 0.875rem; }
+      header a { color: var(--page-muted); font-weight: 500; text-decoration: none; transition: color 150ms ease; }
+      header a:hover { color: var(--page-fg); }
+      header a.brand { display: flex; align-items: center; gap: 0.5rem; margin-inline-end: auto; color: var(--page-fg); font-weight: 600; }
+      header img { width: 1.75rem; height: 1.75rem; border-radius: var(--page-radius); }
+      main { display: flex; min-height: 65vh; flex-direction: column; justify-content: center; }
+      main p { margin: 0; color: var(--page-muted); font-size: 0.875rem; }
+      h1 { margin: 1.25rem 0 0; font-size: 1.875rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.025em; }
+      main nav { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+      main nav a {
+        display: inline-flex;
+        height: 2.5rem;
+        align-items: center;
+        border-radius: calc(var(--page-radius) * 3);
+        background: var(--page-default);
+        padding-inline: 1rem;
+        color: var(--page-fg);
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-decoration: none;
+      }
+      main nav a.primary { background: var(--page-accent); color: var(--page-accent-fg); }
+      main nav a:hover { opacity: 0.9; }
+      a:focus-visible { outline: 2px solid var(--page-accent); outline-offset: 2px; border-radius: var(--page-radius); }
+      @media (max-width: 767px) {
+        [data-404-lang] { padding-inline: 1rem; }
+        header a:not(.brand) { display: none; }
+        main nav a { height: 2.75rem; }
+      }
+    </style>
+    <script>
+      (() => {
+        try {
+          const root = document.documentElement;
+          const presets = __HEROUI_THEME_PRESETS__;
+          const modes = ['light', 'dark', 'system'];
+          const named = __HEROUI_THEME_NAMED_CLASSES__;
+          const configured = __HEROUI_DESIGN_SYSTEM_DEFAULT__;
+          const valid = (value) =>
+            typeof value === 'string' &&
+            /^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$/i.test(value.trim());
+          const normalize = (value) => {
+            const name = typeof value === 'string' ? value.trim() : '';
+            return valid(name) ? name : null;
+          };
+          let preset = 'default';
+          let mode = 'system';
+          let hasStored = false;
+          const raw = localStorage.getItem('heroui-editor-theme');
+          if (raw === 'light' || raw === 'dark' || raw === 'system') {
+            hasStored = true;
+            mode = raw;
+          } else if (raw) {
+            hasStored = true;
+            if (raw.trimStart().startsWith('{')) {
+              const saved = JSON.parse(raw);
+              if (saved && valid(saved.preset)) preset = saved.preset;
+              if (saved && modes.includes(saved.mode)) mode = saved.mode;
+            } else {
+              const variant = raw.match(/^(.+)-(light|dark)$/);
+              if (variant && valid(variant[1])) {
+                preset = variant[1];
+                mode = variant[2];
+              } else if (presets.includes(raw)) {
+                preset = raw;
+              } else if (modes.includes(raw)) {
+                mode = raw;
+              }
+            }
+          }
+          const params = new URLSearchParams(window.location.search);
+          const queryTheme = params.get('theme');
+          const queryPreset = params.get('design-system') ?? (queryTheme && !modes.includes(queryTheme) ? queryTheme : null);
+          const queryMode = params.get('scheme') ?? (queryTheme && modes.includes(queryTheme) ? queryTheme : null);
+          if (queryPreset !== null) {
+            const name = normalize(queryPreset);
+            if (name) preset = name;
+          } else if (!hasStored && normalize(configured)) {
+            preset = normalize(configured);
+          }
+          if (queryMode !== null && modes.includes(queryMode)) mode = queryMode;
+          const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+          const resolved = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
+          const previous = root.dataset.themePreset;
+          const cleanup = [...named];
+          if (previous && !named.includes(previous))
+            cleanup.push(previous, previous + '-light', previous + '-dark');
+          root.classList.remove(...cleanup);
+          root.classList.add(resolved);
+          if (preset !== 'default') root.classList.add(preset, preset + '-' + resolved);
+          root.dataset.theme = preset === 'default' ? resolved : preset + '-' + resolved;
+          root.dataset.themePreset = preset;
+          root.dataset.themeMode = mode;
+          root.dataset.themeResolved = resolved;
+          root.style.colorScheme = resolved;
+          try {
+            const rawCustom = localStorage.getItem('heroui-editor-custom-theme');
+            if (rawCustom) {
+              const custom = JSON.parse(rawCustom);
+              const values = custom && custom[resolved];
+              if (values && typeof values === 'object') {
+                for (const name of Object.keys(values)) {
+                  const value = values[name];
+                  if (/^--[a-zA-Z0-9_-]+$/.test(name) && typeof value === 'string' && value.length > 0 && value.length <= 2000 && !/[;{}<>]/.test(value))
+                    root.style.setProperty(name, value);
+                }
+              }
+              if (typeof custom?.customCss === 'string' && custom.customCss.trim()) {
+                const style = document.createElement('style');
+                style.id = 'heroui-editor-custom-css';
+                style.textContent = custom.customCss
+                  .replace(/<\/?style[^>]*>/gi, '')
+                  .replace(/@import\s+(?:url\(\s*)?(?:"[^"]*"|'[^']*'|[^;\s]+)\s*\)?\s*;?/gi, '');
+                document.head.append(style);
+              }
+            }
+          } catch {
+            /* keep the active theme if stored custom tokens are unavailable */
+          }
+        } catch {
+          /* keep the system theme */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div data-404-lang="en">
+      <header>
+        <a class="brand" href="/">
+          <img src="/icon.png" width="28" height="28" alt="" />
+          HeroUI Editor
+        </a>
+        <a href="/docs/introduction">Docs</a>
+        <a href="/components">Components</a>
+        <a href="/playground">Playground</a>
+        <a href="/pricing">Pricing</a>
+      </header>
+      <main>
+        <p>404</p>
+        <h1>This page could not be found.</h1>
+        <nav aria-label="Recovery links">
+          <a class="primary" href="/">Home</a>
+          <a href="/docs/introduction">Documentation</a>
+          <a href="/examples">Examples</a>
+        </nav>
+      </main>
+    </div>
+    <div data-404-lang="zh-CN" lang="zh-CN" hidden>
+      <header>
+        <a class="brand" href="/zh-CN">
+          <img src="/icon.png" width="28" height="28" alt="" />
+          HeroUI Editor
+        </a>
+        <a href="/zh-CN/docs/introduction">文档</a>
+        <a href="/zh-CN/components">组件</a>
+        <a href="/zh-CN/playground">Playground</a>
+        <a href="/zh-CN/pricing">定价</a>
+      </header>
+      <main>
+        <p>404</p>
+        <h1>找不到这个页面。</h1>
+        <nav aria-label="返回链接">
+          <a class="primary" href="/zh-CN">返回首页</a>
+          <a href="/zh-CN/docs/introduction">查看文档</a>
+          <a href="/zh-CN/examples">浏览示例</a>
+        </nav>
+      </main>
+    </div>
+    <noscript>
+      <p><a href="/zh-CN">简体中文</a></p>
+    </noscript>
+    <script>
+      (() => {
+        try {
+          const path = window.location.pathname;
+          const stored = localStorage.getItem('heroui-editor-locale');
+          const zh =
+            path === '/zh-CN' ||
+            path.startsWith('/zh-CN/') ||
+            stored === 'zh-CN';
+          const root = document.documentElement;
+          root.lang = zh ? 'zh-CN' : 'en';
+          document.title = zh
+            ? '页面未找到 — HeroUI Editor'
+            : 'Page not found — HeroUI Editor';
+          const target = zh ? 'zh-CN' : 'en';
+          for (const block of document.querySelectorAll('[data-404-lang]')) {
+            block.hidden = block.getAttribute('data-404-lang') !== target;
+          }
+        } catch {
+          /* keep the English 404 */
+        }
+      })();
+    </script>
+  </body>
+</html>

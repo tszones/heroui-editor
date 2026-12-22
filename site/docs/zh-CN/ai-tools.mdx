@@ -1,0 +1,74 @@
+## MCP 接入 \{#mcp}
+
+`https://heroui-editor.tszones.com/mcp` · Streamable HTTP · 免登录、无需 API key
+
+```json
+{
+  "mcpServers": {
+    "heroui-editor": {
+      "type": "http",
+      "url": "https://heroui-editor.tszones.com/mcp"
+    }
+  }
+}
+```
+
+| 工具 | 输入 |
+| --- | --- |
+| `search` | `query`，可选 `limit`（1–20） |
+| `list_guides` | 可选 `locale`（`en` 或 `zh-CN`） |
+| `get_guide` | `id`，可选 `locale` |
+| `list_examples` | 可选 `locale` |
+| `get_example` | `id`，可选 `locale` |
+| `get_registry` | 可选 `id`；省略时返回索引 |
+
+[服务卡片](/.well-known/mcp/server-card.json) · [文档索引](/llms.txt) · [全文文档](/llms-full.txt) · [源码索引](/r/registry.json) · [免费示例](/examples.md)
+
+## 安装技能 \{#install-the-skill}
+
+```bash
+curl -fsSL https://heroui-editor.tszones.com/install | sh
+```
+
+[技能源码](/skills/heroui-editor/SKILL.md)
+
+```text
+.agents/skills/heroui-editor/SKILL.md
+.claude/skills/heroui-editor/SKILL.md
+.cursor/skills/heroui-editor/SKILL.md
+```
+
+## 已检出仓库 \{#with-a-checkout}
+
+在编辑器目录运行：
+
+```bash
+bun scripts/agent.ts search "sheet editor"
+bun scripts/agent.ts list --json
+bun scripts/agent.ts docs editor
+bun scripts/agent.ts example sheet-editor
+bun scripts/agent.ts registry basic-editor
+bun scripts/agent.ts prompt persist
+bun scripts/agent.ts skill
+bun scripts/mcp.ts
+```
+
+在 monorepo 根目录运行：
+
+```bash
+bun packages/heroui-editor/scripts/mcp.ts
+```
+
+将 stdio 命令交给 MCP 客户端启动；直接在终端运行时，它会等待客户端请求。
+
+## 未检出仓库 \{#without-a-checkout}
+
+[MCP](https://heroui-editor.tszones.com/mcp) · [llms.txt](/llms.txt)
+
+`get_example` 返回完整公开 TSX。
+
+`heroui-editor` 已发布到 npm：`bun add heroui-editor @heroui/react @heroui/styles`。
+
+## 复制提示词 \{#copy-a-prompt}
+
+<AgentPrompts />

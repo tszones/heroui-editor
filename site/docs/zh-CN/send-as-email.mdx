@@ -1,0 +1,42 @@
+改一改左边的文字，看看旁边的邮件。网页上的大部分样式在邮件里都不起作用，所以每个标题、列表和表格都把样式写在自己身上。
+
+<RecipeDemo id="send-as-email" label="正文和邮件" />
+
+## 复制这些文件 \{#copy-the-files}
+
+最后那个路由显示的是[存进数据库](/docs/save-to-a-database)里保存的笔记。其他文件拿到任何一份保存好的文档都能用，不用再装别的包。
+
+每种内容块在邮件里长什么样，颜色和字号都在这里改：
+
+<RecipeFile path="lib/email-blocks.tsx" />
+
+第一个标题用作邮件主题：
+
+<RecipeFile path="lib/describe-document.ts" />
+
+正文外面的框架，最宽 600 像素：
+
+<RecipeFile path="lib/note-email.ts" />
+
+<RecipeFile path="app/emails/[id]/route.ts" />
+
+图片如果存的是 `/photo.png` 这种站内地址，要在前面补上网站的网址。写进 `.env.local`：
+
+```bash
+SITE_URL=https://example.com
+```
+
+服务器上也要设。不设的话，这些图片会指向 `http://localhost:3000`。
+
+## 试一试 \{#try-it}
+
+打开 `/emails/welcome`，就能看到这篇笔记变成邮件的样子。要发出去，在服务器上调用 `renderNoteEmail(note.content)`，把得到的 `subject` 和 `html` 交给 Resend、Postmark、Nodemailer，或者你正在用的发信服务。
+
+群发之前，先给自己发一封，用手机和 Outlook 各看一遍。
+
+## 容易踩的坑 \{#common-mistakes}
+
+- **收到的邮件没有样式。** 单独调用 `renderDocumentHtml`，用的是网页上的 class，邮箱会把它们去掉。要传 `components: emailBlocks`。
+- **图片不显示。** 直接存在正文里的图片，Gmail 不会显示。先[把图片传到存储桶](/docs/store-images)，邮件里放一个谁都能打开的地址。
+- **谁都能看到邮件内容。** `/emails/[id]` 是公开的网址，什么笔记都能打开。在里面确认用户已经登录，发信调通以后也可以删掉它。
+- **邮件末尾被截断。** HTML 超过 100 KB 左右，Gmail 就会折叠后面的内容。长文章只发开头，再放一个链接指向[发布的页面](/docs/publish-a-page)。

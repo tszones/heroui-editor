@@ -1,0 +1,61 @@
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useLayoutEffect,
+} from 'react';
+
+import { type Locale, localeHtmlLang } from './config.ts';
+import { type Messages, messages } from './messages/index.ts';
+
+export type I18nContextValue = {
+  locale: Locale;
+  t: Messages;
+  /** Unprefixed site path, for example `/docs/introduction`. */
+  path: string;
+};
+
+const defaultValue: I18nContextValue = {
+  locale: 'en',
+  t: messages.en,
+  path: '/',
+};
+
+const SiteI18nContext = createContext<I18nContextValue>(defaultValue);
+
+export function SiteI18nProvider({
+  locale,
+  path,
+  children,
+}: Omit<I18nContextValue, 't'> & { children: ReactNode }) {
+  useLayoutEffect(() => {
+    if (typeof document === 'undefined') return;
+    const lang = localeHtmlLang[locale];
+    if (document.documentElement.lang !== lang)
+      document.documentElement.lang = lang;
+    if (document.documentElement.dir !== 'ltr')
+      document.documentElement.dir = 'ltr';
+  }, [locale]);
+  return (
+    <SiteI18nContext.Provider value={{ locale, t: messages[locale], path }}>
+      {children}
+    </SiteI18nContext.Provider>
+  );
+}
+
+export function useI18n(): I18nContextValue {
+  return useContext(SiteI18nContext);
+}
+
+export function useMessages(): Messages {
+  return useContext(SiteI18nContext).t;
+}
+
+export function formatMessage(
+  template: string,
+  values: Record<string, string | number>
+): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
+    key in values ? String(values[key]) : match
+  );
+}

@@ -1,0 +1,7 @@
+[
+  {
+    "AllowedOrigins": ["http://localhost:3000", "https://example.com"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["content-type"]
+  }
+]

@@ -1,0 +1,6 @@
+code -
+  > def add(a, b):
+  >     # 求和
+  >     return a + b
+  > 
+  > print(add(1, 2))

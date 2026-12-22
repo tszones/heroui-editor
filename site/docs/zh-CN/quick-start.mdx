@@ -1,0 +1,59 @@
+## 渲染编辑器 \{#render-an-editor}
+
+需要 React 19、HeroUI v3 和 Tailwind CSS v4。[安装指南](/docs/installation)里有 Next.js、Vite、React Router、TanStack Start 和 Astro 的完整文件。
+
+<PmTabs packageName="heroui-editor @heroui/react @heroui/styles" />
+
+在 Tailwind 处理的样式表里加入：
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+渲染编辑器，并给它一个高度：
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function Page() {
+  return <Editor aria-label="Note" className="h-72 w-full" />;
+}
+```
+
+界面默认是英文。包里自带中文，加上 `messages={zhCN}` 就行，见[界面语言](/docs/editor#language)。
+
+<Preview example="basic-editor" />
+
+用 `onChange` 接收序列化后的 Lexical JSON。何时保存、保存到哪里由你的应用决定；编辑器本身不会发送网络请求。完整的保存与恢复示例见[内容与状态](/docs/content-state)。
+
+## 添加初始内容 \{#add-initial-content}
+
+用 `seed` 创建初始文档。它只会在编辑器为空时、于 Lexical update 中运行，因此可以直接在回调里调用节点工厂。
+
+<Preview example="seeded-editor" />
+
+保存文档的方式见[内容与状态](/docs/content-state)。`Editor` 没有受控的 `value` 属性。
+
+## 选择编辑控件 \{#choose-the-editing-controls}
+
+如果想调整单个按钮，可以[添加工具栏源码](/docs/source-registry)，然后在应用里修改 `formats` 列表，`onChange` 和 `defaultValue` 保持不变即可。
+
+每个控件都可以单独关闭。隐藏工具栏后，Markdown 快捷输入仍然可用。
+
+<Preview example="plain-editor" />
+
+## 渲染只读文档 \{#render-a-read-only-document}
+
+用 `readOnly` 禁止编辑文档。格式工具栏、斜杠菜单和浮动工具栏会自动隐藏，因此阅读视图不需要额外属性。
+
+<Preview example="read-only-editor" />
+
+## 继续构建 \{#continue-building}
+
+- [内容与状态](/docs/content-state)：保存与恢复 JSON。
+- [块与格式](/docs/blocks)：支持的文档内容。
+- [主题](/docs/theming)：HeroUI token 和深色模式。
+- [Editor 参考](/docs/editor)：全部属性与回调列表。
+- [示例](/examples)：汇总所有可交互演示和可复制的 React 源码。

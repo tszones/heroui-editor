@@ -1,0 +1,96 @@
+/* One document cut across five themes. Each layer carries its own tokens. */
+@layer components {
+  .poster-frame {
+    display: flex;
+    --poster-width: min(75rem, 100vw - var(--landing-gutter) * 2);
+    width: var(--poster-width);
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    margin-top: 3rem;
+    /* Wider than the text column on purpose: it is the picture. Centred by a
+       margin, because Firefox lets the page scroll to where a box was before
+       an offset and a transform moved it. */
+    margin-inline-start: calc(50% - var(--poster-width) / 2);
+  }
+
+  .poster {
+    position: relative;
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    border-radius: var(--sheet-radius);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent),
+      var(--poster-shadow, 0 0 0 0 transparent);
+    container-type: inline-size;
+    isolation: isolate;
+    text-align: start;
+  }
+
+  /* A foreground shadow would glow on dark pages, so those go without. */
+  html[data-theme-resolved="light"] .poster {
+    --poster-shadow: 0 2.5rem 5rem -3rem
+      color-mix(in oklab, var(--foreground) 42%, transparent);
+  }
+
+  .poster-layer {
+    grid-area: 1 / 1;
+    background: var(--background);
+    color: var(--foreground);
+    clip-path: inset(0 0 0 var(--left));
+    font-family: var(--font-sans);
+    transition: clip-path 900ms var(--glide);
+    animation: poster-cut 1000ms var(--glide) calc(var(--index) * 90ms)
+      backwards;
+    user-select: none;
+  }
+
+  .poster-layer:first-child {
+    animation: none;
+  }
+
+  @keyframes poster-cut {
+    from {
+      clip-path: inset(0 0 0 100%);
+    }
+  }
+
+  /* Full size and clipped: moving a strip never moves a box. */
+  .poster-strip {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 var(--right) 0 var(--left));
+    color: var(--foreground);
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .poster-strip > span {
+    position: absolute;
+    bottom: 1.125rem;
+    left: 0;
+    transform: translateX(calc(var(--center) - 50%));
+    transition: transform 900ms var(--glide);
+    white-space: nowrap;
+  }
+  .poster-strip[data-active] > span {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+  .landing-page .poster-strip:focus-visible {
+    outline: none;
+  }
+  .poster-strip:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: 6px calc(var(--right) + 6px) 6px calc(var(--left) + 6px);
+    border: 3px solid var(--accent);
+    border-radius: calc(var(--radius) * 1.5);
+  }
+}

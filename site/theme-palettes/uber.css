@@ -1,0 +1,70 @@
+/*! HeroUI docs theme tokens, Apache-2.0. Captured 2026-12-17; see THIRD_PARTY_NOTICES.md. Contrast
+ * adjusted 2026-12-22: text and button labels reach 4.5:1. */
+:where(html[data-theme="uber-light"]) {
+  --background: lab(96.4804% 1.69086 0.0164032);
+  --border: lab(88.3372% 1.69078 0.0164151);
+  --default: lab(92.9772% 1.69083 0.0164032);
+  --default-foreground: lab(8.32068% 1.98755 0.0199288);
+  --field-background: lab(99.9686% 0.845879 0.00814199);
+  --field-border: lab(88.3372% 1.69078 0.0164151);
+  --field-foreground: lab(8.33199% 1.68557 0.0167966);
+  --field-placeholder: lab(43.4% 3.37431 0.0333786);
+  --foreground: lab(8.33199% 1.68557 0.0167966);
+  --link: lab(8.33199% 1.68557 0.0167966);
+  --muted: lab(43.4% 3.37431 0.0333786);
+  --overlay: lab(99.9812% 0.507563 0.0048995);
+  --overlay-foreground: lab(8.33199% 1.68557 0.0167966);
+  --scrollbar: lab(84.9732% 1.69072 0.0164151);
+  --segment: lab(99.9372% 1.69095 0.0164032);
+  --segment-foreground: lab(8.33199% 1.68557 0.0167966);
+  --separator: lab(90.6572% 1.69081 0.0164151);
+  --surface: lab(99.9686% 0.845879 0.00814199);
+  --surface-foreground: lab(8.33199% 1.68557 0.0167966);
+  --surface-secondary: lab(94.3842% 2.53519 0.0247002);
+  --surface-secondary-foreground: lab(8.33199% 1.68557 0.0167966);
+  --surface-tertiary: lab(92.6326% 2.53516 0.0246882);
+  --surface-tertiary-foreground: lab(8.33199% 1.68557 0.0167966);
+  --accent: lab(0% 0 0);
+  --accent-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
+  --focus: lab(0% 0 0);
+  --success: lab(58.8535% -50.5816 28.902);
+  --success-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
+  --warning: lab(82.0399% 15.1446 68.3653);
+  --warning-foreground: lab(3.02059% 3.23047 5.81889);
+  --danger: lab(48.0952% 71.9614 40);
+  --danger-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
+}
+:where(html[data-theme="uber-dark"]) {
+  --background: lab(1.53986% 0.576176 0.00572205);
+  --border: lab(16.4172% 1.68724 0.0166714);
+  --default: lab(15.7212% 1.68712 0.0166833);
+  --default-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
+  --field-background: lab(8.26916% 3.35804 0.0345916);
+  --field-border: lab(16.4172% 1.68724 0.0166714);
+  --field-foreground: lab(98.9048% 1.69089 0.0164032);
+  --field-placeholder: lab(65.6544% 3.37657 0.0331879);
+  --foreground: lab(98.9048% 1.69089 0.0164032);
+  --link: lab(98.9048% 1.69089 0.0164032);
+  --muted: lab(65.6544% 3.37657 0.0331879);
+  --overlay: lab(8.26916% 3.35804 0.0345916);
+  --overlay-foreground: lab(98.9048% 1.69089 0.0164032);
+  --scrollbar: lab(65.7172% 1.69033 0.016439);
+  --segment: lab(29.9196% 1.68873 0.0165701);
+  --segment-foreground: lab(98.9048% 1.69089 0.0164032);
+  --separator: lab(12.9372% 1.68664 0.0167161);
+  --surface: lab(8.26916% 3.35804 0.0345916);
+  --surface-foreground: lab(98.9048% 1.69089 0.0164032);
+  --surface-secondary: lab(13.7178% 2.52609 0.0253677);
+  --surface-secondary-foreground: lab(98.9048% 1.69089 0.0164032);
+  --surface-tertiary: lab(15.4694% 2.52676 0.0253141);
+  --surface-tertiary-foreground: lab(98.9048% 1.69089 0.0164032);
+  --accent: lab(98.2368% 0 0);
+  --accent-foreground: lab(3.04863% 0 0);
+  --focus: lab(98.2368% 0 0);
+  --success: lab(61.2875% -42.6079 20.6316);
+  --success-foreground: lab(3.32512% -6.0714 2.83498);
+  --warning: lab(86.3863% 8.18515 58.2522);
+  --warning-foreground: lab(3.0578% 1.93711 5.48627);
+  --danger: lab(63.8145% 59.3094 31.9551);
+  --danger-foreground: lab(2.78605% 9.71824 3.20981);
+}

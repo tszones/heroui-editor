@@ -1,0 +1,102 @@
+Add menu items, toolbar buttons, shortcuts and trigger characters without changing the editor.
+They go into the same `extensions` array as [your own blocks](/docs/your-own-block).
+
+<Preview example="own-commands" />
+
+Press `Ctrl+Shift+L` (`⌘⇧L` on a Mac) for the date, or type `{{`.
+
+## A menu item with a shortcut
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { defineCommand } from 'heroui-editor/extend';
+import { CalendarDays } from 'lucide-react';
+
+const today = defineCommand({
+  id: 'today',
+  label: 'Today',
+  icon: CalendarDays,
+  shortcut: 'Mod+Shift+L',
+  places: ['menu', 'toolbar'],
+  run: ({ insertText }) => insertText(new Date().toLocaleDateString()),
+});
+
+const extensions = [today];
+
+export function Notes() {
+  return <Editor extensions={extensions} />;
+}
+```
+
+`Mod` is Command on a Mac and Control elsewhere. A shortcut the editor or the browser already
+uses is refused with a message, so nothing is replaced by accident.
+
+| `places` | Shows it in |
+| --- | --- |
+| `'menu'` | The slash menu and the Insert menu. This is the default |
+| `'toolbar'` | The toolbar above the text |
+| `'selection'` | The toolbar next to selected text |
+
+With `places: []` only the shortcut runs it. In a toolbar of your own, put
+`<CommandButtons />` from `heroui-editor` where the buttons go.
+
+## What `run` can do
+
+| | |
+| --- | --- |
+| `insertText(text)` | Types at the caret, in place of the selected text |
+| `insertBlock(block, data)` | Adds one of your blocks |
+| `selectedText` | The selected text |
+| `editor` | The Lexical editor, for everything else |
+
+`run` can wait for a server. The result goes where the caret is by then, and each insertion is
+one undo step.
+
+```tsx
+const translate = defineCommand({
+  id: 'translate',
+  label: 'Translate',
+  icon: Languages,
+  places: ['selection'],
+  run: async ({ selectedText, insertText }) => {
+    const response = await fetch('/api/translate', {
+      method: 'POST',
+      body: selectedText,
+    });
+    if (response.ok) insertText(await response.text());
+  },
+});
+```
+
+## Characters that open a menu
+
+```tsx
+import { defineTrigger } from 'heroui-editor/extend';
+
+const variables = defineTrigger({
+  trigger: '{{',
+  label: 'Variables',
+  items: ({ query }) =>
+    ['name', 'company', 'order']
+      .filter((name) => name.includes(query))
+      .map((name) => ({
+        title: name,
+        run: ({ insertText }) => insertText(`{{${name}}}`),
+      })),
+});
+```
+
+The trigger and the typed words are removed before `run`. `items` may be async; pass its
+`signal` to `fetch` so that old searches stop. `/` opens the slash menu, so add to it with
+`defineCommand`. For people after `@`, use the [`mentions`](/docs/editor) prop.
+
+| Field | Type | |
+| --- | --- | --- |
+| `trigger` | `string` | One or more characters |
+| `label` | text | Name of the menu for screen readers |
+| `items` | function | Items with `title`, `description`, `icon` and `run` |
+| `startOfLine` | `boolean` | Only at the start of a line |
+| `allowSpaces` | `boolean` | Keep the menu open after a space |
+| `allowedPrefixes` | `string[]` or `null` | Characters that may stand before the trigger. Default: a space or `(`; `null` allows any |
+| `renderItem` | function | Draws a row from `item`, `query` and `isActive` |
+| `emptyContent` | text or element | Shown when nothing was found |

@@ -1,0 +1,272 @@
+自己的块就是一个文件。登记一次，斜杠菜单、工具条、块手柄、复制粘贴、HTML、Markdown 和只读显示里就都有它。
+
+<Preview example="own-blocks" />
+
+输入 `/`，选「商品卡片」或「快速投票」；也可以输入 `TICKET-101` 再按空格。
+
+## 第一个块 \{#your-first-block}
+
+这个块显示一个数字和一句说明。存成 `key-number.tsx`：
+
+```tsx
+'use client';
+
+import { Input } from '@heroui/react';
+import { defineBlock } from 'heroui-editor/extend';
+import { Hash } from 'lucide-react';
+
+export const keyNumber = defineBlock({
+  type: 'key-number',
+  label: 'Key number',
+  icon: Hash,
+  data: { value: '', caption: '' },
+
+  View({ data, update, isEditable }) {
+    if (!isEditable)
+      return (
+        <p className="rounded-xl bg-surface p-4">
+          <strong className="text-3xl">{data.value}</strong> {data.caption}
+        </p>
+      );
+    return (
+      <div className="flex gap-2 rounded-xl bg-surface p-4">
+        <Input
+          aria-label="Number"
+          value={data.value}
+          onChange={({ target }) => update({ value: target.value })}
+        />
+        <Input
+          aria-label="Caption"
+          value={data.caption}
+          onChange={({ target }) => update({ caption: target.value })}
+        />
+      </div>
+    );
+  },
+
+  toText: (data) => `${data.value} ${data.caption}`,
+});
+```
+
+交给编辑器。数组要写在组件外面，因为换一个新数组就会重建编辑器：
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { keyNumber } from './key-number';
+
+const extensions = [keyNumber];
+
+export function Article() {
+  return <Editor extensions={extensions} />;
+}
+```
+
+在正文里输入 `/key`，按回车。撤销、拖动和复制都已经能用。
+
+`data` 是新块的字段，字段的类型也由它推出来。字段和 `type` 存在一起，这个块保存成
+`{ "type": "key-number", "value": "42", "caption": "个国家" }`。
+`type` 前面加上产品名，比如 `shop-price`，以后编辑器增加新块也不会重名。
+
+## 保存和导出 \{#save-and-export}
+
+有自己的块也还是原来的用法：`onChange` 给你整篇文档的 JSON，`defaultValue` 再打开它，`exportHtml`、`exportMarkdown`、`exportText` 收 `onEditorReady` 给的编辑器。
+
+```tsx
+import { Editor, exportMarkdown } from 'heroui-editor';
+import type { LexicalEditor } from 'lexical';
+
+const editor = useRef<LexicalEditor>(null);
+
+<Editor
+  extensions={extensions}
+  defaultValue={article.content}
+  onChange={(content) => save(content)}
+  onEditorReady={(ready) => {
+    editor.current = ready;
+  }}
+/>;
+<Button onPress={() => editor.current && download(exportMarkdown(editor.current))}>
+  Export
+</Button>;
+```
+
+更多见[内容和状态](/docs/content-state)。
+
+## 给读者看 \{#show-it-to-readers}
+
+把同一个数组交给 `DocumentReader`，它会用 `isEditable` 为 `false` 的 `View` 来显示：
+
+```tsx
+import { DocumentReader } from 'heroui-editor/reader';
+
+<DocumentReader document={article.content} extensions={extensions} />;
+```
+
+`heroui-editor/extend` 不会加载编辑器，读者不用下载它。在 React 服务端组件里，把这段放进以 `'use client'` 开头的文件；服务器返回的内容里仍然有正文。
+
+## 让人在块里写字 \{#let-people-write-in-it}
+
+设置 `content`，把 `children` 放在正文该在的位置。周围的东西光标都进不去。
+
+```tsx
+export const definition = defineBlock({
+  type: 'definition',
+  label: 'Definition',
+  icon: BookOpen,
+  content: 'blocks',
+  placeholder: 'What does it mean?',
+  data: { term: '' },
+  View: ({ data, children }) => (
+    <section className="rounded-xl border border-separator p-4">
+      <h4 className="font-semibold">{data.term}</h4>
+      {children}
+    </section>
+  ),
+});
+```
+
+| `content` | 能放什么 | 按回车 |
+| --- | --- | --- |
+| `'text'` | 一段文字，可以加粗、加链接 | 在块下面开始新的一段 |
+| `'blocks'` | 段落、列表、图片和其他块 | 在最后的空行上按，离开这个块 |
+
+新块的光标落在最前面的东西上：可能是输入框，也可能是正文。按 Tab 从输入框走到正文，按 Esc 离开输入框。
+
+散开的文字要放进元素里，比如 `<h4>`。编辑器保护的是元素，`children` 旁边直接写的文字保护不到。
+
+## 加选项 \{#add-options}
+
+`Settings` 从块右上角的按钮打开：
+
+```tsx
+Settings({ data, update }) {
+  return (
+    <Button onPress={() => update({ isLarge: !data.isLarge })}>
+      {data.isLarge ? 'Small' : 'Large'}
+    </Button>
+  );
+},
+```
+
+## 把文字变成块 \{#turn-text-into-the-block}
+
+`fromText` 管打字、粘贴和导入 Markdown。整行都要符合规则。打字时按回车就变成块；按空格也会，除非后面还可以继续写：`/EVENT: (.+)/` 会等到回车。`read` 返回字段，返回 `null` 表示不动这一行。
+
+```tsx
+fromText: {
+  pattern: /TICKET-\d+/,
+  read: ([id]) => ({ id }),
+},
+```
+
+`fromHtml` 管粘贴和导入的 HTML：写上 `tag`，返回字段；返回 `null` 表示不动这个元素。
+
+## 决定导出的样子 \{#choose-what-an-export-looks-like}
+
+不写这些，自己的编辑器和只读显示也不会丢内容。它们决定别的程序看到什么。
+
+| 字段 | 用在哪 | 不写时 |
+| --- | --- | --- |
+| `toText` | 纯文本、字数、查找 | 没有 `content` 时必须写；有 `content` 时只算正文，不算字段 |
+| `toHtml` | `exportHtml`、剪贴板、`renderDocumentHtml` | 用 `toText` 的文字 |
+| `toMarkdown` | `exportMarkdown` | 写成 `::key-number{"value":"42"}`，能再导入 |
+
+`toText` 和 `toMarkdown` 收到 `data`。`toHtml` 收到 `{ data, children }`，只返回普通元素，不能用 Hook，也不能写事件。
+
+写了 `toMarkdown` 就要配一个能读回同一行的 `fromText`。有 `content` 时，第二个参数是 Markdown 写法的正文，可以返回多行，给人看：
+
+```tsx
+toMarkdown: ({ title }, text) => `### ${title}\n\n${text}`,
+```
+
+## 请求数据 \{#load-data}
+
+像商品卡片那样，在事件里请求，再把读者需要的内容存进 `data`。这样商店连不上时文档里照样有这个商品，导出时也带着它的名字。
+
+## 以后改字段 \{#change-the-fields-later}
+
+旧文档保持原来保存的样子。缺的字段用 `data` 里的值。改了字段名，就在 `upgrade` 里读旧名字：
+
+```tsx
+data: { amount: 0 },
+upgrade: (saved) => ({ amount: Number(saved.amount ?? saved.value) }),
+```
+
+不要改 `type`，编辑器靠它在旧文档里认出这个块。
+
+## 复制现成的块 \{#copy-a-complete-block}
+
+| 块 | 演示了什么 |
+| --- | --- |
+| [商品卡片](/r/block-product.json) | 搜自己的接口，把结果存下来 |
+| [快速投票](/r/block-poll.json) | 正文、一组字段和选项放在一起 |
+| [工单](/r/block-ticket.json) | 输入编号变成卡片 |
+
+```bash
+bunx --bun shadcn@4.21.4 add https://heroui-editor.tszones.com/r/block-poll.json
+```
+
+## 全部字段 \{#every-field}
+
+| 字段 | 类型 | |
+| --- | --- | --- |
+| `type` | `string` | 小写字母、数字和短横线，会存进文档 |
+| `label` | `string` 或 `{ en: 'Poll', 'zh-CN': '投票' }` | 菜单里的名字 |
+| `icon` | 图标组件 | `lucide-react` 的任意图标 |
+| `data` | 对象 | 新块的字段 |
+| `View` | 组件 | `data`、`update`、`remove`、`isEditable`、`isSelected`、`children` |
+| `content` | `'text'` 或 `'blocks'` | 让人在块里写字 |
+| `placeholder` | 文字 | 正文为空时显示 |
+| `Settings` | 组件 | `data`、`update` |
+| `keywords` | `string[]` | 菜单里还能用哪些词搜到 |
+| `hint` | `string` | 菜单行末尾的短说明 |
+| `group` | `'insert'`、`'text'` 或 `'layout'` | 放在斜杠菜单的哪一组 |
+| `isHidden` | `boolean` | 不放进菜单 |
+| `className` | `string` | 外层元素的 class |
+| `toText`、`toHtml`、`toMarkdown` | 函数 | 导出 |
+| `fromText`、`fromHtml` | 对象 | 打字、粘贴和导入 |
+| `upgrade` | 函数 | 读旧文档的字段 |
+
+`View` 里的文字要分语言，就用 `heroui-editor/extend` 的 `useLocalizedText()`。
+
+## 出了问题 \{#when-something-is-wrong}
+
+缺了什么、该怎么写，`defineBlock` 会在 TypeScript 和控制台里说清楚。
+
+| 看到的情况 | 怎么办 |
+| --- | --- |
+| 光标乱跳，或者重新渲染后不能撤销 | 把 `extensions` 数组移到组件外面 |
+| 文档里出现「……无法显示」 | `View` 抛了错，控制台里有原因 |
+| 文档打不开 | 里面有一种块没放进 `extensions` |
+| 正文不见了 | 设了 `content`，但 `View` 没有渲染 `children` |
+| `data` 的类型是 `never[]` | 给列表写上类型：`[] as string[]` |
+
+## 已经写过 Lexical 节点 \{#coming-from-your-own-lexical-node}
+
+想换成 `defineBlock`：`type` 和字段名保持不变，把组件移进 `View`，再从 `nodes` 里去掉那个类，旧文档照常打开。
+
+想留着节点类：用 `defineNodeBlock` 描述它，放进 `extensions`。它会出现在菜单和块手柄里，你的 Markdown 规则在打字、粘贴、导入和导出时都生效。编辑器自带的提示块、分栏、引用和列表就是这样写的。
+
+```tsx
+import { defineNodeBlock } from 'heroui-editor/extend';
+
+export const banner = defineNodeBlock({
+  type: 'shop-banner',
+  label: 'Banner',
+  icon: Flag,
+  nodes: [BannerNode],
+  create: () => $createBannerNode(),
+  markdown: [bannerTransformer],
+});
+```
+
+| 字段 | 用处 |
+| --- | --- |
+| `nodes` | 这种块的类，后面跟只在它里面出现的类 |
+| `create` | 菜单插入的空块 |
+| `matches` | 几种块共用一个类时，用来区分 |
+| `convert` 或 `command` | 把选中的文字变成这种块 |
+| `markdown` | Lexical 的 Markdown 规则 |
+| `register` | 按键和命令，返回清理函数 |
+
+`DocumentReader` 不能运行 Lexical 类，要在 `components` 里按存下来的类型给它一个组件。`nodes` 的用法不变。

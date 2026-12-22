@@ -1,0 +1,74 @@
+## Usage
+
+Show a live word and character count below the document with `statusBar`. The count
+updates as you write and works in read-only documents too.
+
+<Preview example="seeded-editor" />
+
+## Character limit
+
+Pass `maxLength={48}` to show the counter even when `statusBar` is off. Excess text stays
+editable. The CSS Custom Highlight API paints the overflow where supported. Applications
+can use `useDocumentStats` to decide whether to accept a submission.
+
+<Preview example="character-limit" />
+
+The counter ignores line breaks, counts spaces, and uses `Intl.Segmenter` for graphemes
+when available. Without it, the fallback counts Unicode code points. Decorators contribute
+their text representation to the count. Only text leaves can receive painted highlights.
+
+## Custom composition
+
+`EditorStatusBar` is also exported for a custom Lexical composer. It accepts `maxLength`
+and must share the composer that owns the document.
+
+```tsx
+import { ContentEditable } from '@lexical/react/LexicalContentEditable';
+import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
+import { EditorStatusBar, herouiEditorExtension } from 'heroui-editor';
+
+export function CustomEditor() {
+  return (
+    <LexicalExtensionComposer extension={herouiEditorExtension} contentEditable={null}>
+      <ContentEditable aria-label="Document" className="min-h-48 p-4 outline-none" />
+      <EditorStatusBar />
+    </LexicalExtensionComposer>
+  );
+}
+```
+
+## Read the counts in your own UI
+
+Use `useDocumentStats()` when the counts belong elsewhere in your
+interface:
+
+```tsx
+import { useDocumentStats } from 'heroui-editor';
+
+export function WordCount() {
+  const { words, characters } = useDocumentStats();
+  return <span>{words} words, {characters} characters</span>;
+}
+```
+
+Render it among the children of `Editor`. Outside, pass the instance from `onEditorReady`.
+Until there is one, `null` counts as an empty document:
+
+```tsx
+import { useState } from 'react';
+import { Editor, useDocumentStats } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+
+export function Note() {
+  const [editor, setEditor] = useState<LexicalEditor | null>(null);
+  const { words, isEmpty } = useDocumentStats({ editor });
+  return (
+    <>
+      <Editor aria-label="Note" onEditorReady={setEditor} />
+      <button type="button" disabled={isEmpty}>Publish {words} words</button>
+    </>
+  );
+}
+```
+
+See [extensions](/docs/extensions) for the full custom-composition boundary.

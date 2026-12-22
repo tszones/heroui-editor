@@ -1,0 +1,74 @@
+## MCP
+
+`https://heroui-editor.tszones.com/mcp` · Streamable HTTP · No login or API key
+
+```json
+{
+  "mcpServers": {
+    "heroui-editor": {
+      "type": "http",
+      "url": "https://heroui-editor.tszones.com/mcp"
+    }
+  }
+}
+```
+
+| Tool | Input |
+| --- | --- |
+| `search` | `query`, optional `limit` (1–20) |
+| `list_guides` | optional `locale` (`en` or `zh-CN`) |
+| `get_guide` | `id`, optional `locale` |
+| `list_examples` | optional `locale` |
+| `get_example` | `id`, optional `locale` |
+| `get_registry` | optional `id`; omit for the index |
+
+[Server card](/.well-known/mcp/server-card.json) · [Documentation index](/llms.txt) · [Full text](/llms-full.txt) · [Source registry](/r/registry.json) · [Free examples](/examples.md)
+
+## Install the skill
+
+```bash
+curl -fsSL https://heroui-editor.tszones.com/install | sh
+```
+
+[Skill source](/skills/heroui-editor/SKILL.md)
+
+```text
+.agents/skills/heroui-editor/SKILL.md
+.claude/skills/heroui-editor/SKILL.md
+.cursor/skills/heroui-editor/SKILL.md
+```
+
+## With a checkout
+
+From the editor directory:
+
+```bash
+bun scripts/agent.ts search "sheet editor"
+bun scripts/agent.ts list --json
+bun scripts/agent.ts docs editor
+bun scripts/agent.ts example sheet-editor
+bun scripts/agent.ts registry basic-editor
+bun scripts/agent.ts prompt persist
+bun scripts/agent.ts skill
+bun scripts/mcp.ts
+```
+
+From the monorepo root:
+
+```bash
+bun packages/heroui-editor/scripts/mcp.ts
+```
+
+Configure your MCP client to launch the stdio command; it waits for client requests when run in a terminal.
+
+## Without a checkout
+
+[MCP](https://heroui-editor.tszones.com/mcp) · [llms.txt](/llms.txt)
+
+`get_example` returns complete public TSX.
+
+`heroui-editor` is published on npm: `bun add heroui-editor @heroui/react @heroui/styles`.
+
+## Copy a prompt
+
+<AgentPrompts />

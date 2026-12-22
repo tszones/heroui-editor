@@ -1,0 +1,9 @@
+<p>运行 <code>bun install</code> 后执行：</p>
+<pre><code class="language-jsx">const a = 1;
+if (a) {
+  console.log(&quot;hi&quot;);
+}
+</code></pre>
+<p><img src="https://heroui-editor.tszones.com/icon-192.png" alt="图标"></p>
+<p>图片后的文字。</p>
+<!-- notionvc: 9a08b452-1a50-4a47-91e7-c3499916e0a9 -->

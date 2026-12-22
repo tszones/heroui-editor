@@ -1,0 +1,231 @@
+## 默认工具栏 \{#default-toolbar}
+
+`Editor` 默认在文档上方渲染 `EditorToolbar`。工具栏包含块选择器、表格与图片控件、八种行内格式、对齐、缩进、撤销、重做、链接编辑器、分隔线操作和文档搜索。工具栏始终是一行：编辑器太窄放不下时，最不常用的控件收进最右边的**更多工具**，变宽后再放回来；触屏上左右滑动。按 Tab 或左右方向键在按钮间移动。**插入**菜单里有日期、表情、公式、注音、投票和评分，插在光标原来的位置。媒体预览和语音输入需要另外开启。
+
+**字体**、**字号**、**文字颜色**和**高亮颜色**会把行内样式写到选中的字符上。字号用 rem，颜色用 HeroUI 的主题变量，所以会跟着你的主题变。选空选项就恢复默认。
+
+点击行内代码旁边的**更多格式**可以设置高亮、下标、上标或**清除格式**。选中下面几个字符，试着切换下标和上标；应用其中一个会移除另一个。
+
+<Preview example="inline-formats" />
+
+## 表格与图片 \{#tables-and-images}
+
+**插入表格**可以设置行列数量。光标在表格内时，同一个按钮会变成**表格操作**。**插入图片**会打开图片来源和替代文本对话框。可以在块指南中试用[表格](/docs/blocks#tables)和[图片](/docs/blocks#images)。
+
+## 对齐与缩进 \{#alignment-and-indentation}
+
+把光标放在段落或列表项中，然后使用对齐和缩进控件。缩进为 0 时减少缩进按钮会禁用。
+
+<Preview example="block-formatting" />
+
+### 大纲 \{#outline}
+
+大纲按钮会列出顶层标题及其级别。选择标题会把光标移到该标题并滚动到可见位置。文档没有标题时按钮禁用。
+
+### 查找与替换 \{#find-and-replace}
+
+点击搜索按钮、按 Command F（macOS）或 Control F（Windows/Linux）可以在文档上方打开查找栏。展开后会显示替换当前匹配项或全部匹配项的操作。替换是一次可撤销的操作，并会保留修改文字周围的链接和格式。匹配项使用 CSS Custom Highlight API 绘制。不支持该 API 的浏览器仍可查找、计数和跳转，只是不会显示绘制高亮。
+
+<Preview example="find-replace" />
+
+### 代码控件 \{#code-controls}
+
+光标位于代码块内时，工具栏会用语言菜单替换块选择器。每个代码块还有独立头部，包含它自己的语言菜单和复制按钮，因此即使光标在别处也能修改语言。
+
+| 控件 | 命令 | 说明 |
+| --- | --- | --- |
+| 对齐菜单 | `FORMAT_ELEMENT_COMMAND` | 起始、居中、末尾、两端对齐或清除 |
+| 减少 / 增加缩进 | `OUTDENT_CONTENT_COMMAND` / `INDENT_CONTENT_COMMAND` | 缩进为 0 时减少缩进禁用 |
+| 代码语言 | `CodeNode.setLanguage` | 可在代码块工具栏和每个代码块头部使用 |
+| 查找与替换 | `openFind(editor, replace?)` | 匹配范围不跨块或换行 |
+
+## 代码语言 \{#code-language}
+
+点击代码块内部会显示工具栏语言菜单，也可以直接打开块头部语言菜单。选择语法后会立即对代码块分词；**纯文本**会移除高亮和 `data-language` 属性。头部与复制行为见[代码块](/docs/blocks#code-blocks)。
+
+<Preview example="code-block" />
+
+编程控制方式见[命令与辅助函数](/docs/commands)，文档模型见[块](/docs/blocks)。
+
+## 简洁工具栏 \{#compact-toolbar}
+
+`toolbar="compact"` 保留行内格式、链接、撤销、重做和查找。外框去掉阴影，并使用更紧的内边距。斜杠菜单、浮动工具栏和状态栏仍然可用。
+
+<Preview example="simple-editor" />
+
+## 工具栏位置 \{#toolbar-position}
+
+`toolbarPosition` 默认为 `top`。`bottom` 把内置或自定义工具栏放在文档之后，因此 Tab 顺序与页面一致。查找栏留在文档旁边。状态栏仍在外框末尾。
+
+<Preview example="toolbar-top" />
+
+<Preview example="toolbar-bottom" />
+
+### 在手机上 \{#on-a-phone}
+
+写字时如果工具栏滚出了屏幕，它会停在软键盘上方，等原来的位置重新看得见再回去。手机横放时，键盘上方只剩两三行，工具栏就不停在那里。建议在页面的 viewport 标签里加上 `interactive-widget=resizes-content`：安卓上的 Chrome 和 Firefox 会把页面缩短，而不是盖住页面，滚动时工具栏就不会移动：
+
+```html
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
+/>
+```
+
+## 隐藏工具栏 \{#hide-the-toolbar}
+
+紧凑输入框或文档阅读视图可以使用 `toolbar={false}`。斜杠菜单和浮动工具栏是独立控件。
+
+<Preview example="compact-editor" />
+
+## 替换工具栏 \{#replace-the-toolbar}
+
+通过[组件源码](/docs/source-registry)把 `format-toolbar.tsx` 添加到项目，保留现有组合器并把工具栏作为元素传入。
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { FormatToolbar } from './format-toolbar';
+
+export function Note() {
+  return <Editor aria-label="Note" toolbar={<FormatToolbar />} />;
+}
+```
+
+编辑器仍会处理键盘搜索，并在只读模式下隐藏自定义控件。在工具栏内使用 `useEditorMessages()` 可以读取宿主传入的标签。
+
+### 选一款现成的样子 \{#choose-a-finished-look}
+
+[组件](/components)页有六款工具栏可以直接试用和复制，从一行放下全部工具，到角落里的一小条。每款都是一个文件，建立在 `DocumentToolbar` 上。它只有行为，没有外观：方向键、链接输入框和图片对话框都由它处理。
+
+```tsx
+'use client';
+
+import {
+  DocumentToolbar,
+  Editor,
+  EditorBlockTypeMenu,
+  EditorInsertMenu,
+  EditorButton,
+  useDocumentToolbar,
+} from 'heroui-editor';
+import { Bold } from 'lucide-react';
+
+function LinkButton() {
+  const { isLinkOpen, toggleLink } = useDocumentToolbar();
+  return (
+    <button type="button" aria-expanded={isLinkOpen} onClick={toggleLink}>
+      Link
+    </button>
+  );
+}
+
+function MyToolbar() {
+  return (
+    <DocumentToolbar className="flex items-center gap-1 border-b border-separator p-1">
+      <EditorBlockTypeMenu />
+      <EditorButton command="bold">
+        <Bold aria-hidden="true" className="size-4" />
+      </EditorButton>
+      <LinkButton />
+      <EditorInsertMenu />
+    </DocumentToolbar>
+  );
+}
+
+export default function Example() {
+  return <Editor toolbar={<MyToolbar />} />;
+}
+```
+
+`className` 控制工具栏这一行，`frameClassName` 控制它的外层，包括在旁边展开的输入框。`useDocumentToolbar()` 返回 `editor`、`isLinkOpen`、`toggleLink()`、`openFind()`，以及 `openImage()`；宿主自己处理图片插入时没有 `openImage()`。`EditorInsertMenu`、`EditorTableMenu`、`EditorOutlineMenu`、`EditorMoreFormatsMenu` 和 `EditorFontMenu` 是可以直接放进去的现成菜单。
+
+### 让长工具栏保持一行 \{#keep-a-long-toolbar-on-one-row}
+
+把控件放进 `ToolbarRow`。用鼠标时，放不下的项会收进这一行末尾的菜单，`priority` 最小的先收；触屏上这一行可以左右滑动，边缘会淡出。需要放在一起的几个按钮可以写在同一项里。
+
+```tsx
+import {
+  DocumentToolbar,
+  EditorAlignmentMenu,
+  EditorBlockTypeMenu,
+  EditorButton,
+  ToolbarItem,
+  ToolbarRow,
+  ToolbarSeparator,
+} from 'heroui-editor';
+import { Bold } from 'lucide-react';
+
+export function MyToolbar() {
+  return (
+    <DocumentToolbar>
+      <ToolbarRow className="gap-1 p-1">
+        <ToolbarItem name="block" priority={3}>
+          <EditorBlockTypeMenu />
+        </ToolbarItem>
+        <ToolbarSeparator />
+        <ToolbarItem name="bold" priority={2}>
+          <EditorButton command="bold">
+            <Bold aria-hidden="true" className="size-4" />
+          </EditorButton>
+        </ToolbarItem>
+        <ToolbarItem name="alignment" priority={1}>
+          <EditorAlignmentMenu />
+        </ToolbarItem>
+      </ToolbarRow>
+    </DocumentToolbar>
+  );
+}
+```
+
+同一行里每个 `name` 只用一次。菜单会重新渲染收进去的项，需要一直保留的状态请放在 `ToolbarItem` 外面。
+
+## 使用自定义布局 \{#use-a-custom-layout}
+
+`EditorToolbar` 也可以导出，在自己的 Lexical 组合器中使用。它从上下文读取编辑器。可选的 `variant`（`full` 或 `compact`）和 `position`（`top` 或 `bottom`）与 `Editor` 的属性一致；省略时为顶部的完整工具栏。放在 `Editor` 外部的兄弟节点无法访问 `Editor` 内部创建的组合器。
+
+<Preview example="custom-composition" />
+
+这个示例自己管理外框和编辑控件，可以按需添加占位文案、变更监听和只读行为；默认组合中这些由 `Editor` 提供。
+
+## 构建自己的控件 \{#build-your-own-controls}
+
+`EditorButton` 是工具条按钮。放进 `toolbar={...}`、`selectionToolbar={...}`，或 `Editor` 里面的任何位置。它自带无障碍名称和提示，会显示当前是否生效，文档只读时自动禁用。
+
+- 写 `command`，执行编辑器已有的功能，图标和名称都自带：`<EditorButton command="bold" />`。可用的有各种文字格式、`paragraph`、`h1` 到 `h4`、`quote`、`bullet`、`number`、`check`、`codeBlock`、`align-start` 等对齐方式、`undo`、`redo` 和 `clearFormatting`。
+- 写 `label` 和 `onPress(editor)`，执行你自己的代码。
+
+`useEditorSelector()` 只读取编辑器快照里的一个字段，并且只在这个值变化时重新渲染。需要整份选区时仍可使用 `useSelectionState()`。
+
+```tsx
+import {
+  Editor,
+  EditorButton,
+  useEditorSelector,
+} from 'heroui-editor';
+
+function CompactToolbar() {
+  const bold = useEditorSelector((state) => state.selection.bold);
+  return (
+    <div className="flex gap-1">
+      <EditorButton command="bold" label={bold ? 'Bold on' : 'Bold'} />
+      <EditorButton command="undo" />
+      <EditorButton command="redo" />
+    </div>
+  );
+}
+
+export function Note() {
+  return (
+    <Editor
+      aria-label="Note"
+      messages={{
+        commands: { redo: '重做', undo: '撤销' },
+        formats: { bold: '加粗' },
+      }}
+      toolbar={<CompactToolbar />}
+    />
+  );
+}
+```
+
+`label` 会覆盖该按钮的文案。不传时使用 `messages`，没有对应文案则回退到英文。`isActive` 和 `isDisabled` 可以是布尔值，也可以是读取编辑器状态的函数，例如 `isActive={(state) => state.selection.bold}`。子元素会替换图标。

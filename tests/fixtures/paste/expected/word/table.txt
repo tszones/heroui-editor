@@ -1,0 +1,7 @@
+p: 数据如下：
+table
+  | 项目 {align center} | {cols 2} 第一季度 {align center} |
+  | {rows 2} 华东 {align center} | 120 {align center} | 130 {align center} |
+  | 140 {align center} | 150 {align center} |
+  | {b|合计} {align center} | {cols 2} 540 {align center} |
+p: 以上为初稿。

@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+
+@source "../src";
+@source "../site/registry";
+@source "./block-styles-fixture.tsx";

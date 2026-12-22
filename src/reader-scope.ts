@@ -1,0 +1,22 @@
+import type { ReactNode } from 'react';
+import type { ReaderNode } from './reader-json.ts';
+import type { ResolvedReaderMessages } from './reader-messages.ts';
+import type { ReaderOptions } from './reader-types.ts';
+
+export interface ReaderScope {
+  options: ReaderOptions;
+  messages: ResolvedReaderMessages;
+  ids: Map<ReaderNode, string>;
+  /** False for an HTML string, where nothing would react to a press. */
+  interactive: boolean;
+}
+
+export interface RenderInput {
+  node: ReaderNode;
+  parent: ReaderNode;
+  index: number;
+  children: ReactNode;
+  scope: ReaderScope;
+}
+
+export type Render = (input: RenderInput) => ReactNode;

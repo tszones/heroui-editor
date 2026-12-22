@@ -1,0 +1,17 @@
+<h1>发布清单</h1>
+<p>先看<strong>重点</strong>，再看列表。</p>
+<ul>
+<li>核对<strong>版本号</strong></li>
+</ul>
+<ol>
+<li>打开<a href="https://example.com/release?id=1&amp;lang=zh">发布说明</a></li>
+<li>通知团队</li>
+</ol>
+<blockquote>
+<p>按计划推进。</p>
+</blockquote>
+<hr>
+<p>&lt;aside&gt;<br>
+💡 提示：先备份。</p>
+<p>&lt;/aside&gt;</p>
+<!-- notionvc: 9a08b452-1a50-4a47-91e7-c3499916e0a9 -->

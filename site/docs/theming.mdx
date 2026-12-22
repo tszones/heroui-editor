@@ -1,0 +1,177 @@
+## Use your HeroUI theme \{#the-editor-has-no-palette}
+
+The editor has no colors of its own. It reads the HeroUI variables of your app, so a theme
+that works for your buttons works for the editor too. Put the theme after the imports:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+:root {
+  --accent: oklch(0.55 0.17 155);
+  --radius: 0.75rem;
+}
+```
+
+`--accent` recolors links, selections and active controls. Fonts, spacing, radius, shadows and
+text sizes follow their own variables, listed [below](#tokens-the-editor-uses).
+
+[Theme editor](/themes) shows real documents in every theme. Change the accent, base color,
+font or radius there, then use **Copy CSS** and paste the result after the imports.
+
+## Match the page background
+
+The writing area uses `--background` and `--foreground`. Give the page the same two colors,
+or a dark editor ends up on a white page:
+
+```html
+<body class="bg-background text-foreground">
+```
+
+To put the editor on a card, set `canvas="surface"`. `canvas="transparent"` shows whatever is
+behind it.
+
+## Dark mode \{#dark-mode-in-an-app}
+
+Set the class and the attribute together on `<html>`. Menus and dialogs open at the end of
+`body`, so a class further down does not reach them.
+
+```html
+<html class="dark" data-theme="dark">
+```
+
+Remove other dark-mode rules for the page background, such as the
+`prefers-color-scheme` block in the Next.js starter, or the two will disagree.
+
+<Preview example="custom-theme" />
+
+## Use a Design System export \{#integrate-an-official-design-system-export}
+
+Paste a HeroUI Design System CSS export after the imports. Exports with `:root`, `.light` and
+`.dark` work as they are. A named theme also needs its name on `<html>`:
+
+```html
+<!-- Light -->
+<html class="light" data-theme="acme-light">
+
+<!-- Dark: the class and the attribute are both required -->
+<html class="dark" data-theme="acme-dark">
+```
+
+HeroUI Pro themes need `@heroui-pro/react` and its license. The editor does not require it:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "@heroui-pro/react/css";
+@import "@heroui-pro/react/themes/glass";
+@import "heroui-editor/styles.css";
+```
+
+If the export names a font, load that font in your app.
+
+## Tokens the editor uses
+
+| Token          | Where it appears                                         |
+| -------------- | -------------------------------------------------------- |
+| `--accent`     | Selection and accent-driven controls                     |
+| `--accent-text` | Links, hashtags, and accent colors in code              |
+| `--background` / `--foreground` | Document canvas by default |
+| `--muted`      | Quotes, placeholders, secondary text                     |
+| `--surface` / `--surface-secondary` | Optional card canvas, toolbar plate, code blocks, table headers |
+| `--overlay`    | Menus, slash menu, floating toolbar, dialogs             |
+| `--default`    | Inline code background, pressed toolbar buttons          |
+| `--separator` / `--border` | Block boundaries, dividers, input outlines     |
+| `--radius` / `--field-radius` | Frame, controls, inline code, and blocks     |
+| `--spacing`    | Control sizes, gaps, and document rhythm                 |
+| `--surface-shadow` / `--overlay-shadow` / `--field-shadow` | Cards, floating panels, fields |
+| `--glass-blur` / `--background-gradient` | Glass theme surfaces and page background       |
+| `--font-sans` / `--font-heading` / `--font-mono` | Body, headings, code and metadata        |
+| `--text-*`     | Prose, headings, and editor block typography             |
+
+## Accent as text
+
+An accent is made to sit behind a label, so many are too pale for a link. The editor derives
+`--accent-text` from `--accent` and `--background`: it darkens the accent on a light page and
+lightens it on a dark one, only as far as 4.5:1 needs. An accent that already passes stays as
+it is. On a mid-tone page no tint is readable, so links turn nearly black or white and keep
+their underline.
+
+You do not need to set it. To pick the color yourself, define it on `:root`. When part of the
+page has its own `--accent` or `--background` without a `data-theme`, add `data-accent-text`
+to that element so the color is worked out again there:
+
+```html
+<section data-accent-text style="--background: white">
+  <!-- Editor on a sheet that stays white in dark mode -->
+</section>
+```
+
+## Name your own theme \{#defining-your-own-preset}
+
+To switch between several themes, scope each one to a name:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+:where(html[data-theme="citrus-light"]) {
+  --accent: oklch(0.53 0.17 62);
+  --accent-foreground: oklch(0.99 0.01 90);
+  --background: oklch(0.975 0.012 92);
+  --surface: oklch(0.995 0.005 92);
+  --radius: 0.75rem;
+  --border: oklch(0.88 0.025 92);
+}
+
+:where(html[data-theme="citrus-dark"]) {
+  --accent: oklch(0.78 0.15 72);
+  --accent-foreground: oklch(0.18 0.03 70);
+  --background: oklch(0.16 0.015 80);
+  --surface: oklch(0.21 0.02 80);
+  --radius: 0.75rem;
+}
+```
+
+Turn it on with `<html class="light" data-theme="citrus-light">` or
+`<html class="dark" data-theme="citrus-dark">`. HeroUI fills in every variable you leave out.
+
+## The theme map
+
+Lexical applies classes through a theme object. The default map lives in the package and
+is plain Tailwind plus HeroUI tokens:
+
+```ts
+export const editorTheme: EditorThemeClasses = {
+  paragraph: 'relative m-0 mb-2 last:mb-0',
+  heading: {
+    h1: 'relative mb-3 mt-6 text-3xl font-semibold [font-family:var(--font-heading,var(--font-sans))]',
+    h2: 'relative mb-2.5 mt-6 text-2xl font-semibold [font-family:var(--font-heading,var(--font-sans))]',
+  },
+  quote: 'relative my-4 border-s-2 border-separator ps-4 text-muted',
+  code: 'relative my-4 block rounded-lg border border-separator bg-surface-secondary px-4 py-3',
+};
+```
+
+For a custom composer, define an extension that depends on `herouiEditorExtension` and
+provide a modified theme map. The ready-made `Editor` does not accept a theme or extension
+prop; use HeroUI variables and its class-name props for that component.
+
+```ts
+import { editorTheme, herouiEditorExtension } from 'heroui-editor';
+import { defineExtension } from 'lexical';
+
+export const brandEditor = defineExtension({
+  name: 'acme/editor',
+  dependencies: [herouiEditorExtension],
+  theme: {
+    ...editorTheme,
+    paragraph: 'relative m-0 mb-3 last:mb-0',
+  },
+});
+```
+
+Pass `brandEditor` to your own `LexicalExtensionComposer`. See
+[extensions](/docs/extensions) for the composition boundary.

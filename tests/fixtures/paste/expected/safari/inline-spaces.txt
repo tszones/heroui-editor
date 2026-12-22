@@ -1,0 +1,2 @@
+h2: Plan
+p: Read {b|this} [page](https://example.com/a) for 10␣km

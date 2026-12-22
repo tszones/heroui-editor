@@ -1,0 +1,207 @@
+@layer components {
+  .playground-export,
+  .playground-matrix {
+    min-width: 0;
+    border-top: 1px solid var(--separator);
+    padding-top: 1.5rem;
+  }
+
+  .playground-section-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .playground-section-head h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .playground-npm-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-sm, 0.8125rem);
+    line-height: 1.6;
+  }
+
+  .playground-npm-note code {
+    color: var(--foreground);
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  .playground-share-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .playground-share-url {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    border: 1px solid var(--separator);
+    border-radius: var(--radius);
+    background: var(--surface-secondary);
+    padding: 0.35rem 0.6rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs, 0.75rem);
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .playground-export-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .playground-export-block {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .playground-export-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 2rem;
+  }
+
+  .playground-export-head h3 {
+    margin: 0;
+    font-size: var(--text-sm, 0.875rem);
+    font-weight: 600;
+  }
+
+  .playground-export-note {
+    margin: 0;
+  }
+
+  .playground-code {
+    margin: 0;
+    max-height: 22rem;
+    min-width: 0;
+    overflow: auto;
+    border: 1px solid var(--separator);
+    border-radius: calc(var(--radius) * 1.5);
+    background: var(--surface-secondary);
+    padding: 0.85rem 0.95rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs, 0.78rem);
+    line-height: 1.65;
+    tab-size: 2;
+  }
+
+  .playground-code:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .playground-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--separator);
+    border-radius: calc(var(--radius) * 1.5);
+  }
+
+  .playground-table {
+    width: 100%;
+    min-width: 620px;
+    border-collapse: collapse;
+    font-size: var(--text-sm, 0.8125rem);
+    line-height: 1.55;
+  }
+
+  .playground-table th,
+  .playground-table td {
+    padding: 0.7rem 0.85rem;
+    text-align: start;
+    vertical-align: top;
+    border-bottom: 1px solid var(--separator);
+  }
+
+  .playground-table thead th {
+    color: var(--muted);
+    font-size: var(--text-xs, 0.75rem);
+    font-weight: 600;
+  }
+
+  .playground-table tbody th {
+    width: 20%;
+    font-weight: 600;
+  }
+
+  .playground-table tbody td:nth-child(2) {
+    width: 17%;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .playground-table tbody tr:last-child th,
+  .playground-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .playground-drawer {
+    width: min(92vw, 390px);
+    max-width: 390px;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    background: var(--background);
+    padding: 0;
+  }
+
+  .playground-drawer-body {
+    padding: 1rem;
+  }
+
+  .playground-dropdown {
+    min-width: 12rem;
+  }
+
+  .playground-desktop-only {
+    display: inline-flex;
+  }
+
+  .playground-mobile-only {
+    display: none;
+  }
+
+  @media (max-width: 1023px) {
+    .playground-desktop-only {
+      display: none;
+    }
+
+    .playground-mobile-only {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .playground-page {
+      padding-top: 1.75rem;
+    }
+
+    .playground-editor {
+      height: min(62dvh, 560px);
+      min-height: 360px;
+    }
+
+    .playground-export-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

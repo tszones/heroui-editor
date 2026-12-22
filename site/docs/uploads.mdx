@@ -1,0 +1,423 @@
+## How uploads work
+
+Pass `uploadImage` to `Editor` to let people choose, drop or paste image files. Without
+it, the image dialog only accepts a URL.
+
+```ts
+type ImageUploader = (
+  file: File,
+  signal: AbortSignal,
+  onProgress?: (fraction: number) => void
+) => Promise<string>;
+```
+
+The editor calls `uploadImage(file, signal)` for every image file that is
+
+- chosen in the image dialog, or as the replacement for an image,
+- dropped onto the editor,
+- pasted, when the clipboard contains no text,
+- inside a document pasted from Word, Google Docs or a web page.
+
+The image appears at once, from the local file, and the upload runs behind it. Several
+files upload at the same time and keep their order. Writing, resizing and captions work
+during an upload. Deleting the image or unmounting the editor aborts `signal`; pass it to
+`fetch`, your storage SDK or `FileReader`. Undoing the deletion starts the upload again.
+A picture inside a pasted document stays embedded in it when its upload fails.
+
+The returned string becomes the image block's `src`. Use an `http://` or `https://` URL
+without embedded credentials, or a root-relative path such as `/uploads/photo.webp`.
+Base64 `data:` URLs are accepted only for the raster types the block supports and are
+intended for local demos.
+
+Call `onProgress` with a number from 0 to 1 to show a percentage on the image. `fetch`
+does not report how much it has sent, so this needs `XMLHttpRequest` or a storage SDK
+that reports progress. Without it, the image says that it is uploading.
+
+If the upload is rejected, or the returned string is not an accepted image address, the
+image says so and offers **Try again** and **Remove image**. A failed replacement offers
+the image from before.
+
+The document never contains the address of the local file. A document saved during an
+upload holds a transparent pixel in its place. Opened again, that image says that the
+upload did not finish and can be replaced; the [reader](/docs/reader) leaves it out.
+
+The editor stores the address, the size of the file, the alt text and the layout.
+Alt text is written in the editor; `uploadImage` receives only the file and signal.
+Removing an image block does not delete the stored file. Clean up unused objects with your
+storage lifecycle or a background job.
+
+### Your own list of uploads
+
+`useImageUploads(editor)` returns `items`, every image upload since the editor opened.
+Each has the `key` of its image, the file `name`, `status` (`'uploading'`, `'failed'` or
+`'done'`), `progress` and `preview`, the address of the picture to show. `retry(key)` sends the file of a failed upload
+again. `dismiss(key)` takes an upload off the list. If it is not done yet, it also stops: a
+new image leaves the document, and a replaced one shows its old picture again. `useImageUploads(editor, { dismissAfter: 2500 })`
+empties the list that many milliseconds after the last upload is done.
+
+```tsx
+import { Button } from '@heroui/react';
+import { useImageUploads } from 'heroui-editor';
+import type { LexicalEditor } from 'lexical';
+
+export function UploadList({ editor }: { editor: LexicalEditor }) {
+  const { items, retry, dismiss } = useImageUploads(editor);
+  return items.map(({ key, name, status, progress = 0 }) => (
+    <div key={key}>
+      {name} {status === 'uploading' ? `${Math.round(progress * 100)}%` : status}
+      {status === 'failed' ? (
+        <Button size="sm" onPress={() => retry(key)}>
+          Try again
+        </Button>
+      ) : null}
+      <Button size="sm" variant="ghost" onPress={() => dismiss(key)}>
+        {status === 'done' ? 'Hide' : 'Cancel'}
+      </Button>
+    </div>
+  ));
+}
+```
+
+[Upload styles](/components#uploads) to copy: a file list, one line for all files, and
+thumbnails.
+
+## Local data URLs
+
+The [images example](/docs/blocks#images) reads small files in the browser and keeps the
+data URL inside the document. This is useful for demos and offline drafts, not for
+production content: every image increases the saved JSON size and is uploaded again with
+the document.
+
+```tsx
+import { Editor, type ImageUploader } from 'heroui-editor';
+
+/** Keeps small images inside the document. No files leave the browser. */
+export const readLocalImage: ImageUploader = (file, signal) =>
+  new Promise((resolve, reject) => {
+    if (file.size > 2 * 1024 * 1024) {
+      reject(new Error('Choose an image up to 2 MB.'));
+      return;
+    }
+    const reader = new FileReader();
+    const cancel = () => reader.abort();
+    signal.throwIfAborted();
+    signal.addEventListener('abort', cancel, { once: true });
+    reader.onloadend = () => {
+      signal.removeEventListener('abort', cancel);
+      if (typeof reader.result === 'string') resolve(reader.result);
+      else reject(reader.error ?? signal.reason);
+    };
+    reader.readAsDataURL(file);
+  });
+
+export default function ImagesExample() {
+  return <Editor uploadImage={readLocalImage} className="h-80" />;
+}
+```
+
+## Your own HTTP endpoint
+
+Upload the file through your own endpoint and return the URL from its JSON response.
+The multipart field name is entirely up to your backend; the editor only needs the
+returned URL. Authenticate the request, enforce size and type limits on the server, and
+store the object under a random key.
+
+```ts
+import type { ImageUploader } from 'heroui-editor';
+
+export const uploadImage: ImageUploader = async (file, signal) => {
+  const body = new FormData();
+  body.append('file', file);
+  const response = await fetch('/api/upload', {
+    method: 'POST',
+    body,
+    signal,
+    credentials: 'same-origin',
+  });
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => ({}))) as {
+      error?: string;
+    };
+    throw new Error(payload.error ?? `Upload failed (${response.status})`);
+  }
+  const { url } = (await response.json()) as { url: string };
+  return url;
+};
+```
+
+```ts
+async function hasImageSignature(file: File) {
+  const bytes = new Uint8Array(await file.slice(0, 32).arrayBuffer());
+  const text = (start: number, end: number) =>
+    String.fromCharCode(...bytes.slice(start, end));
+  if (bytes[0] === 0x89 && text(1, 4) === 'PNG') return true;
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return true;
+  if (text(0, 4) === 'GIF8') return true;
+  if (text(0, 4) === 'RIFF' && text(8, 12) === 'WEBP') return true;
+  if (text(4, 8) === 'ftyp' && text(8, 32).includes('avif')) return true;
+  return false;
+}
+
+export async function handleUpload(
+  request: Request,
+  options: {
+    userId: string | null;
+    put: (key: string, file: File) => Promise<string>;
+  }
+): Promise<Response> {
+  if (!options.userId) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  const form = await request.formData();
+  const file = form.get('file');
+  if (!(file instanceof File)) {
+    return Response.json({ error: 'Missing file' }, { status: 400 });
+  }
+  const allowed = new Set([
+    'image/png',
+    'image/jpeg',
+    'image/webp',
+    'image/gif',
+    'image/avif',
+  ]);
+  if (!allowed.has(file.type)) {
+    return Response.json({ error: 'Unsupported image type' }, { status: 415 });
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    return Response.json({ error: 'File too large' }, { status: 413 });
+  }
+  if (!(await hasImageSignature(file))) {
+    return Response.json({ error: 'Invalid image data' }, { status: 415 });
+  }
+  const key = crypto.randomUUID();
+  const url = await options.put(key, file);
+  return Response.json({ url }, { status: 201 });
+}
+```
+
+`handleUpload` is a Fetch API handler you can call from a Cloudflare Worker or any Web
+Request runtime. Supply the signed-in user id and your storage `put` function from your
+own auth and storage layer.
+
+## S3-compatible presigned uploads
+
+[Store images in S3 or R2](/docs/store-images) has the complete files for a Next.js app. Every
+name for images, videos and files is in the [API reference](/docs/api-media).
+
+For R2, S3 or MinIO, let the browser upload directly to object storage with a short-lived
+presigned `PUT` URL. Your server authenticates the user, validates the requested
+content type and size, chooses a random object key and signs the upload. The browser
+never holds long-lived storage credentials.
+
+```ts
+import type { ImageUploader } from 'heroui-editor';
+
+export const uploadImage: ImageUploader = async (file, signal) => {
+  const response = await fetch('/api/uploads/presign', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      filename: file.name,
+      contentType: file.type,
+      size: file.size,
+    }),
+    signal,
+    credentials: 'same-origin',
+  });
+  if (!response.ok) throw new Error(`Presign failed (${response.status})`);
+  const { uploadUrl, publicUrl } = (await response.json()) as {
+    uploadUrl: string;
+    publicUrl: string;
+  };
+  const upload = await fetch(uploadUrl, {
+    method: 'PUT',
+    headers: { 'Content-Type': file.type },
+    body: file,
+    signal,
+  });
+  if (!upload.ok) throw new Error(`Upload failed (${upload.status})`);
+  return publicUrl;
+};
+```
+
+The signing endpoint should return `{ uploadUrl, publicUrl }`: the presigned PUT URL for
+a specific key, content type and expiry, and the public URL or custom domain URL saved in
+the document. Sign on the server with your storage SDK and keep bucket credentials out of
+client code. Configure bucket CORS to allow `PUT` and the `Content-Type` header from your
+site origin.
+
+## Third-party storage
+
+Supabase Storage, Cloudinary, UploadThing and similar services work through the same
+adapter. Call their SDK or upload API inside `uploadImage`, forward the abort signal when
+the provider supports it, and return the public URL. Keep the provider SDK in your app:
+the editor core adds no upload dependency.
+
+## Hosted media API
+
+The official site and Playground can store images through the same-origin hosted media
+API for signed-in users. This is a hosted option for this site; a standalone hosted
+upload service or API key for external developers is not available. For your own deployment, use the HTTP endpoint, presigned upload or third-party
+storage adapter above.
+
+| Request | Contract |
+| --- | --- |
+| `POST /api/media` | Same-origin request with a Better Auth session. Send `multipart/form-data` with one `file` field. |
+| `GET /api/media/<key>` | Public image read with immutable caching, the stored `Content-Type` and `X-Content-Type-Options: nosniff`. `HEAD` is supported. |
+
+`POST /api/media` accepts one image up to 5 MiB: `image/png`, `image/jpeg`,
+`image/webp`, `image/gif` or `image/avif`. SVG is rejected. Each user has a 50 MiB total
+storage limit. A successful upload returns `201` JSON:
+
+```json
+{
+  "id": "8f14e45f-ceea-467a-9f6b-1d6a0e4b7c21",
+  "key": "images/2026/8f14e45f-ceea-467a-9f6b-1d6a0e4b7c21.webp",
+  "url": "/api/media/images/2026/8f14e45f-ceea-467a-9f6b-1d6a0e4b7c21.webp",
+  "mime": "image/webp",
+  "size": 48213
+}
+```
+
+Errors return JSON `{ error }` with status `400`, `401`, `403`, `413` (file too large),
+`415` (unsupported type or SVG), `429` (storage quota exceeded) or `503` (storage
+unavailable). Returned URLs are root-relative `/api/media/<key>` paths, so the same
+origin serves them.
+
+```ts
+import type { ImageUploader } from 'heroui-editor';
+
+export const uploadHostedImage: ImageUploader = async (file, signal) => {
+  const body = new FormData();
+  body.append('file', file);
+  const response = await fetch('/api/media', {
+    method: 'POST',
+    body,
+    signal,
+    credentials: 'same-origin',
+  });
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => ({}))) as {
+      error?: string;
+    };
+    throw new Error(payload.error ?? `Upload failed (${response.status})`);
+  }
+  const media = (await response.json()) as {
+    id: string;
+    key: string;
+    url: string;
+    mime: string;
+    size: number;
+  };
+  return media.url;
+};
+```
+
+## Videos and files
+
+Pass `uploadFile` to let people add their own videos and files. It adds **Video** and
+**File** to the slash menu and the insert menus, and accepts files that are dropped or
+pasted into the text. Without it, none of these appear and no upload code is downloaded.
+
+```ts
+type FileUploader = (
+  file: File,
+  signal: AbortSignal,
+  onProgress: (fraction: number) => void
+) => Promise<string>;
+```
+
+There is no dialog. The upload starts as soon as a file is chosen, a card in the text
+shows its progress, and writing can continue. Several files can upload at the same time.
+Call `onProgress` with a number from 0 to 1. `fetch` cannot report upload progress, so
+this uploader uses `XMLHttpRequest`:
+
+```ts
+import { type FileUploader, UploadError } from 'heroui-editor';
+
+export const uploadFile: FileUploader = (file, signal, onProgress) =>
+  new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    if (file.size > 200 * 1024 * 1024) {
+      reject(new UploadError('Choose a file up to 200 MB.'));
+      return;
+    }
+    const body = new FormData();
+    body.append('file', file);
+    const request = new XMLHttpRequest();
+    request.open('POST', '/api/files');
+    request.responseType = 'json';
+    request.upload.onprogress = ({ loaded, total }) =>
+      onProgress(loaded / total);
+    request.onload = () => {
+      if (request.status === 201) resolve(request.response.url);
+      else reject(new Error(`Upload failed (${request.status})`));
+    };
+    request.onerror = () => reject(new Error('Network error'));
+    request.onabort = () => reject(signal.reason);
+    signal.addEventListener('abort', () => request.abort(), { once: true });
+    request.send(body);
+  });
+```
+
+<Preview example="files" />
+
+### When an upload fails
+
+The card stays in place with **Try again** and **Remove**. Throw an `UploadError` to
+show your own reason, such as a size limit; any other error shows a general message.
+If the connection drops, the upload starts again when the browser is back online.
+**Cancel** removes the card and aborts `signal`.
+
+A document saved during an upload keeps an empty card, and readers do not see it. Check
+for unfinished uploads, images included, before you publish or close the page:
+
+```ts
+import { getPendingUploads } from 'heroui-editor';
+
+if (getPendingUploads(editor) > 0) {
+  // Ask the writer to wait.
+}
+```
+
+### Accepted addresses
+
+Return an `http://` or `https://` URL without embedded credentials, or a root-relative
+path such as `/files/plan.pdf`. Any other address, including `javascript:`, is rejected
+on upload, on import and when a saved document opens. `data:` URLs work for MP4, WebM,
+Ogg and QuickTime videos and for `application/octet-stream` files. They are meant for
+local demos.
+
+A browser can only play the formats it supports. MP4 with H.264 is the safest choice.
+When a video cannot be played, a download link takes its place.
+
+### Serving files
+
+- Send `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff` with every
+  file that is not a video. An uploaded HTML or SVG file must never open as a page on
+  your site.
+- Include the original filename in `Content-Disposition`. Browsers ignore the name in the
+  document when the file comes from another origin.
+- Support range requests for videos, so that people can skip ahead. Safari needs them to
+  play a video at all.
+- Add the origin of your videos to the page's CSP `media-src`.
+
+## Security checklist
+
+- Keep cloud storage keys, service tokens and signing secrets on the server. Never send
+  them to the browser; sign presigned uploads with a short expiry and a fixed key prefix.
+- Validate both the declared MIME type and the file's magic bytes on the server. Do not
+  trust `file.type`, the filename or its extension, and reject SVG.
+- Enforce the size limit and per-user quota on the server; check them in the client only
+  for fast feedback.
+- Generate unguessable random keys. Never use the original filename as the storage path.
+- Serve uploaded files with immutable caching, `X-Content-Type-Options: nosniff` and an
+  image `Content-Type`. Do not serve user uploads as HTML or JavaScript.
+- Add your media origin to the page's CSP `img-src`. Allow `data:` only where local
+  previews need it.
+- Write meaningful alt text for informative images. Uploading does not generate alt text,
+  and `uploadImage` does not receive the alt field.
+- Forward the abort signal to the upload request and remove abandoned uploads so deleted
+  or cancelled files do not pile up.
+- Restrict bucket CORS to your site origin, `PUT` and `Content-Type`; keep bucket listing
+  private.

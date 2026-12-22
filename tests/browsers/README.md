@@ -1,0 +1,38 @@
+# 真实浏览器测试
+
+用真实的按键、鼠标、触摸和输入法组字，在每个浏览器里走一遍编辑器的各组场景，最后得到一张「浏览器 × 场景」的表。它比单元测试慢得多，所以是单独一条命令，不在每次提交时跑。只有打字、组字、选区、撤销和手机键盘这几组会在 CI 里用 Chrome 跑一遍（[browsers-smoke.test.ts](../browsers-smoke.test.ts)）。
+
+```bash
+bun run test:browsers                          # 这台电脑上能跑的浏览器全跑
+bun run test:browsers --browser chrome --scene paste   # 只跑一个浏览器的一组场景，多组用逗号隔开
+bun run test:browsers --repeat 2               # 每个用例跑两遍，找不稳定的
+```
+
+结果在 `browser-report/`（`--out` 可改）：`report.md` 是表格，`results.json` 是明细，失败的用例各有一张截图。第一次运行前装浏览器：`bunx playwright install firefox webkit`；Chrome 和 Edge 用系统里装好的。
+
+在 Mac 上还会多跑一个真 Safari（第一次先运行 `sudo safaridriver --enable`）。iPhone 模拟器要先开着，再写 `--browser ios`。
+
+## 在 GitHub 上跑
+
+推到公开仓库的 `check/<名字>` 分支，[checks.yml](../../.github/workflows/checks.yml) 就会在 GitHub 的机器上把 Linux、Windows、macOS 和 iPhone 模拟器各跑一遍，再测九个框架和空项目安装。每个浏览器的表在那次运行的附件里。分支名里写 `-only-safari-ios` 就只跑这两项。公开仓库用标准机器不收费。
+
+## 改了编辑器以后
+
+改到选区、输入法、剪贴板、拖动或触屏时跑相关的那组场景。上线前跑全套。
+
+## 加一个用例
+
+在 `scenes/` 里对应的文件加一项。`t` 是 [editor-page.mjs](editor-page.mjs) 里的操作：`open` 打开一份文档，`click`、`drag`、`select`、`press`、`type` 都走浏览器的真实输入，`markdown()` 和 `blocks()` 读结果。
+
+- 不要直接改编辑器状态，那样测不出浏览器的差别。
+- 用到剪贴板、按住鼠标或组字的用例加 `alone: true`。这些东西整个浏览器只有一份，并行会互相抢。
+- 某个浏览器确实测不了时，用 `skip` 返回原因，它会写进表里。
+
+## 每个浏览器怎么测的
+
+- **中文组字**：Chrome 和 Edge 用 `Input.imeSetComposition`；Firefox 用它自己的 `nsITextInputProcessor`。两种都产生可信的组字事件，但不经过系统输入法。
+- **WebKit**：Playwright 的 WebKit 和 Safari 用同一个内核，剪贴板、字体和输入法不同，也没有组字接口。它通过不代表 Safari 一定没问题。
+- **Firefox**：Playwright 自带的版本，不是系统里装的那个。
+- **Android 和 iPhone 尺寸**：手机尺寸加触摸事件，不是真手机，没有屏幕键盘。
+- **真 Safari**：Playwright 接不上，用系统自带的 `safaridriver`。`webdriver*.mjs` 把场景用到的那部分 Playwright 接口接到它上面。没有组字接口，所以中文组字测不了。快捷键按 Mac 的习惯换：Control 换成 Command，Home 换成 Command+←。
+- **iPhone 模拟器**：苹果的 iOS 系统和里面的 Safari，会弹出屏幕键盘。字是直接送进页面的，不是一个个点屏幕键盘，所以自动更正和联想测不到。点一下时光标落在词尾，要放到词中间得拖动光标；测试里用设置选区代替这一步。

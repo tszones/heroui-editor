@@ -1,0 +1,39 @@
+@layer components {
+  .docs-block-reference {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border: 1px solid var(--separator);
+    border-radius: calc(var(--radius) * 1);
+  }
+
+  .docs-block-reference:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .docs-block-reference table {
+    min-width: 40rem;
+  }
+
+  .docs-block-reference :is(th, td) {
+    min-width: 8rem;
+    padding-inline: 0.875rem;
+  }
+
+  .docs-block-reference :is(th, td):nth-child(2) {
+    min-width: 12rem;
+  }
+
+  .docs-block-reference :is(th, td):nth-child(3) {
+    min-width: 20rem;
+  }
+
+  .docs-block-reference th {
+    background: var(--surface-secondary);
+  }
+
+  .docs-block-reference td:last-child code {
+    white-space: nowrap;
+  }
+}

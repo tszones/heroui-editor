@@ -1,0 +1,229 @@
+## Try the shortcuts
+
+Type in the editor below to try the shortcuts on this page.
+
+<Preview example="keyboard-shortcuts" />
+
+## Moving around
+
+| Action | macOS | Windows / Linux |
+| --- | --- | --- |
+| Leave the text | Tab / Shift Tab | Tab / Shift Tab |
+| Go to the toolbar | Option F10 | Alt F10 |
+| Go back to the text | Escape | Escape |
+
+Tab passes the buttons inside the text, so a long document is one stop. Lists, tables,
+columns and code use Tab themselves. Press Escape first, and Tab leaves those too.
+
+With `blockHandle`, Escape selects the block. Tab then goes to the buttons of that block,
+such as Copy code, and after them out of the text. In a list it still nests. A second
+Escape moves the focus to the frame around the text. From there Enter goes back to the
+block and Tab goes on.
+
+## Inline formatting
+
+Use Command on macOS and Control on Windows or Linux. These shortcuts do the same as the
+toolbar buttons.
+
+| Action | macOS | Windows / Linux |
+| --- | --- | --- |
+| Bold | Command B | Control B |
+| Italic | Command I | Control I |
+| Underline | Command U | Control U |
+| Strikethrough | Command Shift S | Control Shift S |
+| Inline code | Command E | Control E |
+| Link | Command K | Control K |
+
+A collapsed caret applies the format to subsequently typed text. See
+[More formatting](/docs/blocks#inline-formats) for highlight, subscript, superscript and
+clearing styles.
+
+## Undo
+
+| Action | macOS | Windows / Linux |
+| --- | --- | --- |
+| Undo | Command Z | Control Z |
+| Redo | Command Shift Z | Control Shift Z or Control Y |
+
+## Block type
+
+These change every selected block, keep the selection and undo in one step.
+
+| Action | macOS | Windows / Linux |
+| --- | --- | --- |
+| Text | Command Option 0 | Control Alt 0 |
+| Heading 1 to 4 | Command Option 1 to 4 | Control Alt 1 to 4 |
+| Heading 5 and 6, when [`headingLevels`](/docs/blocks#heading-levels) has them | Command Option 5 to 6 | Control Alt 5 to 6 |
+
+## Blocks
+
+These need `blockHandle`. They apply to the block with the caret, or to every block the
+selection touches, and undo in one step.
+
+| Action | macOS | Windows / Linux |
+| --- | --- | --- |
+| Move up or down | Command Shift Arrow Up / Down | Control Shift Arrow Up / Down |
+| Duplicate | Command D | Control D |
+| Open the block menu | Command / | Control / |
+| Focus the handle | Option Shift B | Alt Shift B |
+| Select the block | Escape | Escape |
+
+With whole blocks selected, the shortcuts above apply to all of them, and these keys work
+too:
+
+| Key | Action |
+| --- | --- |
+| Arrow Up / Down | Select the previous / next block |
+| Arrow Left / Right | Select the block in the next column |
+| Home / End | Select the first / last block |
+| Shift + Arrow Up / Down | Select more or fewer blocks |
+| Command A or Control A | Select all blocks |
+| Tab / Shift + Tab | Nest / unnest list items |
+| Backspace or Delete | Delete the blocks |
+| Enter | Return to the text, or write below an image |
+| Escape | Leave the editor |
+
+Escape also cancels a drag.
+
+## Lists
+
+| Action | Keys |
+| --- | --- |
+| Nest the list item | Tab |
+| Unnest the list item | Shift + Tab |
+
+## Checklists
+
+| Key | Action |
+| --- | --- |
+| Arrow Left | Go to the checkbox, from the start of its line |
+| Space | Check or uncheck |
+| Arrow Up / Down | Go to the previous / next checkbox |
+| Escape | Go back to the text |
+
+## Tables, columns and code
+
+| Key | Action |
+| --- | --- |
+| Tab / Shift + Tab | Next / previous cell |
+| Shift + Arrow Up / Down / Left / Right | Select cells |
+| Delete or Backspace | Empty the selected cells |
+| Command / or Control / | Open the table menu |
+| Tab / Shift + Tab | Next / previous column |
+| Tab / Shift + Tab | Indent / unindent a line of code |
+
+Typing over selected cells replaces the first one. For the width of a column, open the table
+menu and choose **Column width**, then **Resize with arrow keys**: hold Shift for single
+pixels, Enter keeps the width and Escape drops it.
+
+## Search and replace
+
+Command F or Control F opens document search. Control H (Windows and Linux) or
+Command Option F (macOS) opens it with the replace row. Search matches across bold, links
+and other inline formats, and inside tables and code blocks; it does not match across
+paragraphs or line breaks.
+
+| Key | Action |
+| --- | --- |
+| Enter / Shift + Enter | Next / previous match |
+| Escape | Close the find bar and select the match in the text |
+| Command F or Control F | Select the search text again |
+
+<Preview example="find-replace" />
+
+## Images
+
+| Key | Action | Where |
+| --- | --- | --- |
+| Arrow Up / Down | Select the image, then go through its caption | Text next to an image |
+| Any letter | Write the caption | Image selected |
+| Enter | Continue below the image | Image selected or in a caption |
+| Shift + Enter | Add a line | In a caption |
+| Backspace | Close the caption and select the image | In an empty caption |
+| Backspace / Delete | Remove the image | Image selected |
+| Tab | Go to the width control | Image selected |
+| Arrow Left / Right / Page Up / Page Down | Change the width by 1% or 10% | Width control |
+| Home / End | Smallest width / text width | Width control |
+| Alt + F10 | Go to the image toolbar, Escape goes back | Image selected |
+| Command K / Control K | Open the link field of the image | Image selected |
+| Escape | Put the old width back | While dragging |
+
+## Links
+
+Command K or Control K opens the link field for the selected words or the link at the
+caret, or the [link panel](/docs/source-registry#link-find-outline-and-comment-panels)
+if the editor has one. You can also select words and paste a single HTTP or HTTPS URL.
+
+With [`headingLinks`](/docs/blocks#links-to-headings), Alt + Shift + K (Option Shift K on
+macOS) copies the link to the section around the caret.
+
+## Panels
+
+| Key | Action |
+| --- | --- |
+| F6 / Shift + F6 | Move to the next / previous open panel, then back to the text |
+| Escape | Close the open menu, then the panel, and return to the text |
+
+## Slash menu
+
+Type `/` at the start of a paragraph to open the insert menu. Type a block name to filter.
+
+| Key | Action |
+| --- | --- |
+| Arrow Down / Up | Move through the results |
+| Enter | Choose the highlighted block |
+| Escape | Close the menu |
+
+See [slash menu](/docs/slash-menu) for available items and configuration.
+
+## Menus that open while typing
+
+Type `@` or `:` after a space, then part of a name.
+
+| Key | Action |
+| --- | --- |
+| Arrow keys | Move through the results |
+| Enter or Tab | Insert the highlighted one |
+| Escape | Close the menu and keep the typed text |
+
+## Markdown triggers
+
+Type these at the start of a paragraph. The trailing space activates the shortcut,
+except for a divider, which uses Enter.
+
+| Trigger | Block |
+| --- | --- |
+| `# ` | Heading 1 |
+| `## ` | Heading 2 |
+| `### ` | Heading 3 |
+| `#### ` | Heading 4 |
+| `- ` | Bulleted list |
+| `1. ` | Numbered list |
+| `[] `, `[x] `, or `- [ ] ` | Checklist |
+| `> ` | Quote |
+| Three backticks + Space | Code block |
+| `---` + Enter | Divider |
+
+Inline delimiters and import/export examples are covered in [Markdown](/docs/markdown).
+
+## Toolbar access
+
+The toolbar is one stop for Tab and remembers the control you used last.
+
+| Key | Action |
+| --- | --- |
+| Arrow Left / Right | Previous / next control |
+| Home / End | First / last control |
+| Escape | Close the tooltip, then go back to the text |
+
+With text selected, Alt + F10 moves into the selection toolbar instead, which takes the
+same keys. In a block with [styles](/docs/blocks#block-styles), it opens the styles.
+
+Custom controls can dispatch the same [commands](/docs/commands).
+
+## Screen readers
+
+Every control has a name, and buttons with a shortcut tell what it is. The editor also
+says what a shortcut did, such as "Bold on", "Changed to Heading 2", "Moved to 2 of 5",
+"Undone" or "3 of 12" while searching. Typing is not announced, because the screen reader
+reads it already. The words are in `messages.announcements`, so you can translate them.

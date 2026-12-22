@@ -1,0 +1,93 @@
+## Try the comments flow
+
+Select text, choose **Comment** in the floating toolbar, and post. The selection becomes an anchored
+highlight and a thread appears in the side panel. The example stores its document in this
+browser’s `localStorage`, so a refresh restores both the text and its threads.
+
+<Preview example="comments" />
+
+Each thread keeps its quote, author, timestamp, replies and a `deleted` flag in the Lexical JSON
+on its comment marks. Deleting one comment keeps a “Comment deleted” placeholder while other
+comments remain; deleting the last visible comment or the whole thread removes the thread and
+unwraps its anchor marks. Use **Reset example document** to clear the stored draft.
+
+## Enable the toolbar action
+
+Set `comments` on `Editor`. `commentAuthor` is stored on new comments and defaults to `You`.
+The action appears only when the selection is non-empty and the editor is editable.
+
+```tsx
+import { CommentsPanel, Editor } from 'heroui-editor';
+import type { LexicalEditor } from 'lexical';
+import { useState } from 'react';
+
+export function ReviewDocument() {
+  const [editor, setEditor] = useState<LexicalEditor | null>(null);
+  return (
+    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <Editor comments commentAuthor="Mina" onEditorReady={setEditor} />
+      {editor ? <CommentsPanel editor={editor} author="Mina" /> : null}
+    </div>
+  );
+}
+```
+
+`CommentsPanel` takes the `LexicalEditor` returned by `onEditorReady` or
+`useLexicalComposerContext`. It is collapsible, keyboard operable and does not need to sit inside
+the composer. Click a thread quote to scroll to and select its first anchor; clicking a highlight
+or moving the caret into it activates the matching thread.
+
+`CommentsPanel` is one look. [Components](/components#commentPanels) has cards in the margin,
+a list with filters and a popover in the text. They go inside `Editor` and also resolve
+threads. If the commented words are deleted, the thread stays in the list, marked as lost.
+
+## Programmatic API
+
+```ts
+import {
+  createCommentThread,
+  deleteComment,
+  deleteCommentThread,
+  getCommentThreads,
+  replyToComment,
+} from 'heroui-editor';
+import { $getSelection } from 'lexical';
+
+// Pass a saved selection when a control took focus away from the text.
+const selection = editor
+  .getEditorState()
+  .read(() => $getSelection()?.clone() ?? null);
+const thread = createCommentThread(editor, {
+  content: 'Tighten this sentence.',
+  author: 'Mina',
+  selection,
+});
+
+replyToComment(editor, thread!.id, { content: 'Done.', author: 'Leo' });
+deleteComment(editor, thread!.id, thread!.comments[0].id);
+deleteCommentThread(editor, thread!.id);
+const threads = getCommentThreads(editor);
+```
+
+| Export | Behavior |
+| --- | --- |
+| `createCommentThread` | Wraps the selected text in `CommentMarkNode` markers and stores the thread |
+| `replyToComment` | Appends a comment to every marker of the thread |
+| `deleteComment` | Keeps a deleted placeholder while other comments remain; removes the thread when it was the last visible comment |
+| `deleteCommentThread` | Unwraps all anchor marks and removes the thread |
+| `getCommentThreads` | Reads unique threads in document order |
+| `CommentsPanel` | Collapsible thread panel with reply, jump, confirm-to-delete and aria labels |
+| `focusCommentThread` | Selects the first anchor, scrolls it into view and activates its thread |
+
+## Storage and export
+
+To keep the comments in your own database, follow [Store comments](/docs/store-comments).
+
+Lexical JSON keeps `heroui-comment-mark` nodes with their thread data, so save the JSON from
+`onChange` and restore it through `defaultValue`. Overlapping selections nest or split markers
+safely. Editing text inside a marker keeps the thread anchored to the remaining text; removing
+all markers removes the thread from the document.
+
+Markdown, HTML and plain-text exports project markers away and keep only the document text — no
+comment ids, authors or replies are mixed into the content. `exportMarkdown` and `exportText`
+continue to work without passing any options.

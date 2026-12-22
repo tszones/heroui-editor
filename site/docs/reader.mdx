@@ -1,0 +1,193 @@
+A published article, a help page or a comment does not need an editor. `DocumentReader`
+draws the JSON the editor saved, with the same look as the read-only editor. It works in a
+React server component, so the text is in the page before any JavaScript runs.
+
+<Preview example="document-reader" />
+
+| | `heroui-editor/reader` | `<Editor readOnly>` |
+| --- | --- | --- |
+| JavaScript, gzip | 17 KB | 414 KB |
+| Text in the server response | Yes | No |
+| Lexical | Not loaded | Loaded |
+
+Sizes leave out React. Equations, diagrams and extra code coloring are separate and load
+only when you ask for them.
+
+## Show a document
+
+[Publish a page](/docs/publish-a-page) has the complete page, with contents and a share description.
+
+Pass the JSON from `onChange`, as an object or as the string you stored.
+
+```tsx
+import { DocumentReader } from 'heroui-editor/reader';
+
+export default async function ArticlePage() {
+  const article = await loadArticle();
+  return <DocumentReader document={article.content} lang={article.lang} />;
+}
+```
+
+Pages that also load `heroui-editor/styles.css` need nothing else. Pages without the editor
+can import the smaller stylesheet instead:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/reader.css";
+```
+
+Colors, radius and fonts come from your HeroUI theme, in light and dark mode.
+
+## Equations, diagrams and code
+
+Code saved by the editor already carries its colors. Equations show their LaTeX source and
+Mermaid blocks show their code until you add the function that draws them.
+`loadReaderFeatures` reads the document and loads only what it uses. A plain article loads
+nothing, and if a file fails to download the source text stays.
+
+```tsx
+import { DocumentReader, loadReaderFeatures } from 'heroui-editor/reader';
+
+export default async function ArticlePage() {
+  const { content } = await loadArticle();
+  const features = await loadReaderFeatures(content);
+  return <DocumentReader document={content} {...features} />;
+}
+```
+
+To choose yourself, import them one by one:
+
+| Option | Import | Adds, gzip | Runs on |
+| --- | --- | --- | --- |
+| `math={renderMath}` | `heroui-editor/reader/math` | 75 KB | Server or browser |
+| `highlight={highlightCode}` | `heroui-editor/reader/code` | 21 KB | Server or browser |
+| `diagram={MermaidDiagram}` | `heroui-editor/reader/mermaid` | 4 KB, then Mermaid on demand | Browser |
+
+Used on a server, `math` and `highlight` send no JavaScript to the reader. `highlight` is
+for code that came from another source without colors.
+
+## Table of contents
+
+Every heading gets an `id` made from its text, in any language. `documentOutline` returns
+the same ids.
+
+```tsx
+import { DocumentReader, documentOutline } from 'heroui-editor/reader';
+
+<nav>
+  {documentOutline(content).map(({ id, level, text }) => (
+    <a key={id} href={`#${id}`} data-level={level}>
+      {text}
+    </a>
+  ))}
+</nav>
+<DocumentReader document={content} />
+```
+
+When two documents share a page, give each its own `idPrefix`, on both the component and
+`documentOutline`.
+
+## Excerpt and reading time
+
+```ts
+import { documentExcerpt, documentStats } from 'heroui-editor/reader';
+
+const description = documentExcerpt(content, { length: 160 });
+const { words, characters, minutes, isEmpty } = documentStats(content);
+```
+
+The excerpt skips headings, code, tables and embeds, and ends at a whole word. Counts match
+the editor’s status bar. Reading time assumes 230 words a minute, and 400 characters a
+minute for Chinese, Japanese and Korean.
+
+## Replace a block
+
+`components` takes a component for any node type. `original` is what the reader would have
+drawn, `children` is the content inside it, and `node` is the saved JSON.
+
+```tsx
+<DocumentReader
+  document={content}
+  components={{
+    image: ({ node, original }) => (
+      <a href={String(node.src)}>{original}</a>
+    ),
+    'product-card': ({ node }) => <ProductCard id={String(node.productId)} />,
+  }}
+/>
+```
+
+[Block styles](/docs/source-registry#block-styles) stay in the editor. The reader shows callouts, code groups
+and titles, and draws tables and code in the default look.
+
+A block the reader does not know, such as a custom node you have not listed here, shows the
+text it holds.
+
+## Options
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `document` | object, string or `null` | | Saved editor JSON |
+| `extensions` | array | | [Your own blocks](/docs/your-own-block#show-it-to-readers) |
+| `components` | object | | Your component per node type |
+| `variants` | object | | The `table` and `heading` styles you use in the editor |
+| `messages` | object | English | Copy button, language names and labels |
+| `pending` | `'final' \| 'baseline'` | `'final'` | Show suggested edits as accepted or as rejected |
+| `embeds` | `boolean` | `false` | Load media previews. Figma and X wait for a click |
+| `codeBlockWrap` | `boolean` | `true` | Wrap long code lines |
+| `idPrefix` | `string` | | Put before every heading id |
+| `lang`, `dir`, `className` | `string` | | Set on the outer element |
+| `math`, `highlight`, `diagram` | | | See [above](#equations-diagrams-and-code) |
+
+Comments never appear in the output.
+
+## Images wider than the text
+
+**Wide** and **Full width** images stay as wide as the text until the page says how much
+room there is beside it:
+
+```css
+.page {
+  container-type: inline-size;
+}
+
+.page > .article {
+  max-width: 42rem;
+  margin-inline: auto;
+  --editor-bleed-start: calc((100cqw - 100%) / 2);
+  --editor-bleed-end: calc((100cqw - 100%) / 2);
+}
+```
+
+```tsx
+<div className="page">
+  <DocumentReader document={content} className="article" />
+</div>
+```
+
+## HTML for feeds and email
+
+Mail apps need the styles inside the markup. [Send as an email](/docs/send-as-email) does that.
+
+`renderDocumentHtml` returns the same result as a string. It works in a Next.js route
+handler. Buttons that need JavaScript are left out.
+
+```ts
+import { renderDocumentHtml } from 'heroui-editor/reader';
+
+const html = renderDocumentHtml(content);
+```
+
+The markup uses the same classes as the page. Functions in `components` must not use hooks
+or be client components here.
+
+## Safety
+
+- Links and images accept the same addresses as the editor. `javascript:` and other unsafe
+  addresses are dropped, and the text stays.
+- No part of a document becomes raw HTML. Inline styles keep only colors and fonts.
+- Damaged JSON, wrong field types and very deep nesting never throw. What can be read is
+  shown.
+- Images load as they come near the screen and keep their space when the size was saved.
+  The editor saves the size of images inserted from this version on.

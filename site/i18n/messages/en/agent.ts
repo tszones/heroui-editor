@@ -1,0 +1,37 @@
+export const agentContent = {
+  exampleSource: 'Example source: {example}',
+  note: '**Note**',
+  warning: '**Warning**',
+  migrateToolLink: 'Convert a document in the browser',
+  recipeDemoLink: 'Open the live demo',
+  documentExampleLink: 'Save and restore example',
+  blockGalleryLink: 'Block gallery in the browser',
+  examplesTitle: 'Public examples',
+  freeAccess:
+    '[Free TSX source]({origin}{examplesPath}) · [Install from the registry]({origin}{registryPath})',
+  tryDemo: 'Try the demo',
+  pricingTitle: 'Pricing',
+  pricingBody:
+    'HeroUI Editor and its [editable toolbar]({origin}{guidePath}) are free under the MIT license, including for commercial apps.',
+  indexTitle: 'HeroUI Editor',
+  indexIntro:
+    'HeroUI Editor is a React 19 block editor for HeroUI v3, Tailwind v4 and Lexical 0.54. The MIT-licensed core is published on npm as heroui-editor.',
+  resourceHome: 'Homepage',
+  resourceSkill: 'Agent skill',
+  resourceFull: 'Full documentation',
+  resourceRegistry: 'Source registry',
+  resourceExamples: 'Free source examples',
+  resourcePricing: 'Pricing',
+  resourcePlayground: 'Playground',
+  resourceThemes: 'HeroUI theme generator',
+  playgroundUsage:
+    'Open /playground (or /zh-CN/playground). Deep links accept ?preset=writing|full|minimal|comments|readonly|compact|toolbar-top|toolbar-bottom, ?enable=comma-separated capability keys, and ?config=<base64url JSON>. The page generates the same config JSON and minimal TSX snippet it displays.',
+  guidesHeading: 'Guides',
+  resourcesHeading: 'Resources',
+  zhHeading: '中文文档',
+  zhIntro:
+    'HeroUI Editor 是面向 HeroUI v3、Tailwind v4 和 Lexical 0.54 的 React 19 块编辑器。MIT 核心已以 heroui-editor 发布到 npm。',
+  playgroundTitle: 'Playground',
+  playgroundIntro:
+    'Try every public Editor prop in a live document, then copy the matching config JSON or minimal TSX. Install heroui-editor from npm; read the installation guide before integrating.',
+};

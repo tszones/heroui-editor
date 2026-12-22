@@ -1,0 +1,197 @@
+/* The document every poster layer repeats. All sizes are em, so layers align. */
+@layer components {
+  .poster-document {
+    padding: 1.5em 3.2em 4.6em;
+    font-size: calc(100cqw / 75);
+    line-height: 1.5;
+  }
+
+  .poster-tools {
+    display: flex;
+    justify-content: space-between;
+    border-radius: calc(var(--radius) * 1.5);
+    background: var(--surface);
+    box-shadow: var(--surface-shadow);
+    padding: 0.4em;
+  }
+  .poster-tools > span {
+    display: flex;
+    gap: 0.2em;
+  }
+  .poster-tools i {
+    display: grid;
+    width: 2.2em;
+    height: 2.2em;
+    place-items: center;
+    border-radius: var(--radius);
+  }
+  .poster-tools i[data-on] {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  .poster-tools svg {
+    width: 1.1em;
+    height: 1.1em;
+  }
+
+  .poster-title {
+    height: 1.2em;
+    margin-top: 0.42em;
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-size: 4.1em;
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .poster-layer[data-strip^="brutalism"] .poster-title {
+    font-weight: 400;
+    letter-spacing: -0.005em;
+  }
+  /* Share Tech Mono runs wider than Inter; this keeps words on their marks. */
+  .poster-layer[data-strip^="brutalism"]
+  :is(.poster-lead, .poster-table, li, blockquote) {
+    letter-spacing: -0.073em;
+  }
+  .poster-layer[data-strip^="brutalism"]:lang(zh) .poster-title {
+    letter-spacing: -0.045em;
+  }
+  .poster-layer[data-strip^="brutalism"]:lang(zh)
+    :is(.poster-lead, .poster-table, li, blockquote) {
+    letter-spacing: -0.005em;
+  }
+
+  .poster-lead {
+    height: 1.6em;
+    margin-top: 0.7em;
+    font-size: 1.25em;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+  .poster-lead u {
+    color: var(--accent-text);
+    text-underline-offset: 0.2em;
+  }
+  .poster-lead mark {
+    border-radius: calc(var(--radius) * 0.5);
+    background: color-mix(in oklab, var(--warning) 36%, transparent);
+    color: inherit;
+    padding: 0.05em 0.2em;
+  }
+
+  .poster-table {
+    overflow: hidden;
+    margin-top: 1.6em;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 1.5);
+    background: var(--surface);
+  }
+  .poster-table > div {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .poster-table > div + div {
+    border-top: 1px solid var(--separator);
+  }
+  .poster-table > div:first-child {
+    background: var(--surface-secondary);
+    font-weight: 600;
+  }
+  .poster-table span {
+    overflow: hidden;
+    padding: 0.72em 1em;
+    white-space: nowrap;
+  }
+  .poster-table span + span {
+    border-inline-start: 1px solid var(--separator);
+  }
+
+  .poster-row {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 1fr;
+    align-items: center;
+    gap: 2.5em;
+    margin-top: 1.8em;
+  }
+  .poster-row li {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    padding-block: 0.28em;
+    white-space: nowrap;
+  }
+  .poster-row li i {
+    display: grid;
+    width: 1.2em;
+    height: 1.2em;
+    place-items: center;
+    /* The same border as the editor's own empty checkbox. */
+    border: 1px solid
+      color-mix(in oklab, var(--foreground) 60%, var(--background));
+    border-radius: calc(var(--radius) * 0.6);
+    background: var(--surface);
+  }
+  .poster-row li svg {
+    width: 0.8em;
+    height: 0.8em;
+  }
+  .poster-row li[data-done] {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+  .poster-row li[data-done] i {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  .poster-row blockquote {
+    color: var(--muted);
+    font-size: 1.25em;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .poster-row pre {
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) * 1.5);
+    background: var(--surface);
+    padding: 0.9em 1.1em;
+    font-family: var(--font-mono);
+    font-size: 0.95em;
+  }
+  .poster-row pre b {
+    color: var(--accent-text);
+    font-weight: 500;
+  }
+
+  @media (max-width: 767px) {
+    .poster-strip > span {
+      opacity: 0;
+    }
+    .poster-strip[data-active] > span {
+      opacity: 1;
+    }
+    .poster-document {
+      padding: 1em 1em 4em;
+      font-size: calc(100cqw / 32);
+    }
+    /* Fonts wrap a paragraph differently, which would break the strips. */
+    .poster-lead,
+    .poster-tools > span:is(:nth-child(3), :nth-child(5)),
+    .poster-table span:nth-child(n + 4),
+    .poster-row :is(blockquote, pre) {
+      display: none;
+    }
+    .poster-table > div {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .poster-title {
+      height: 2.4em;
+      font-size: 2.9em;
+      white-space: normal;
+    }
+    .poster-row {
+      grid-template-columns: 1fr;
+    }
+  }
+}

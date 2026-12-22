@@ -1,0 +1,212 @@
+# The checks that need more than one system: every browser, every framework
+# starter and an install into an empty project. They run for `check/**` branches;
+# `check/name-only-safari-install` runs just those two jobs.
+name: Checks
+
+on:
+  push:
+    branches: ['check/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  BUN_VERSION: 1.5.0
+  NODE_VERSION: 24
+  # Only these scenes, like `typing,paste/plain`; empty runs all of them.
+  SCENES: ''
+  # Lets the scenes reach Firefox's own input method.
+  MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1'
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: bun install
+      - name: Build the page the browsers open and the package the starters install
+        run: |
+          node tests/browsers/build-page.mjs "$PWD/build/page" &
+          page=$!
+          bun scripts/pack-core.ts build-core.tgz
+          wait $page
+          mv build-core.tgz build/core.tgz
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build
+          path: build
+          retention-days: 1
+
+  browsers:
+    name: ${{ matrix.browsers }} on ${{ matrix.system }}
+    if: ${{ !contains(github.ref_name, '-only-') || contains(github.ref_name, '-browsers') }}
+    needs: build
+    runs-on: ${{ matrix.system }}-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Two browsers share a machine: an account gets 20 machines at a time.
+          - { system: ubuntu, browsers: 'chrome,firefox', download: firefox }
+          - { system: ubuntu, browsers: 'webkit,iphone', download: webkit }
+          - { system: windows, browsers: 'chrome,firefox', download: firefox }
+          - { system: windows, browsers: 'edge,android' }
+    steps:
+      # Windows would check every file out with other line ends than it has.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: build
+          path: build
+      # Only Playwright, one folder up: the scenes need nothing else.
+      - run: npm install --prefix .. "playwright@$(node -p "require('./package.json').devDependencies.playwright")"
+      - if: matrix.download
+        run: |
+          if [ ${{ matrix.system }} = ubuntu ]; then
+            # A package server sometimes stops answering for ten minutes.
+            echo 'Acquire::http::Timeout "10"; Acquire::https::Timeout "10"; Acquire::Retries "3";' |
+              sudo tee /etc/apt/apt.conf.d/99-short-wait
+          fi
+          for attempt in 1 2 3; do
+            timeout 150 npx --prefix .. playwright install --with-deps ${{ matrix.download }} && exit 0
+            [ ${{ matrix.system }} = ubuntu ] && sudo pkill apt-get || true
+          done
+          exit 1
+      - name: Run the scenes
+        run: |
+          scenes="node tests/browsers/run.mjs --page build/page --browser ${{ matrix.browsers }} --scene=$SCENES"
+          if [ ${{ matrix.system }} = ubuntu ]; then
+            # Only a WebKit window hands clipboard contents to the page.
+            xvfb-run -a -s '-screen 0 1400x1000x24' bash -c "WEBKIT_DISPLAY=\$DISPLAY $scenes"
+          else
+            $scenes
+          fi
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browsers-${{ matrix.system }}-${{ strategy.job-index }}
+          path: browser-report
+          retention-days: 7
+
+  # Intel Macs: the same Safari, and GitHub often has no Apple Silicon to spare.
+  safari:
+    name: Safari on macOS
+    if: ${{ !contains(github.ref_name, '-only-') || contains(github.ref_name, '-safari') }}
+    needs: build
+    runs-on: macos-26-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: build
+          path: build
+      - run: npm install --prefix .. "playwright@$(node -p "require('./package.json').devDependencies.playwright")"
+      - run: sudo safaridriver --enable
+      - run: node tests/browsers/run.mjs --page build/page --browser safari --scene=$SCENES
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browsers-macos-safari
+          path: browser-report
+          retention-days: 7
+
+  ios:
+    name: Safari on an iPhone
+    if: ${{ !contains(github.ref_name, '-only-') || contains(github.ref_name, '-ios') }}
+    needs: build
+    runs-on: macos-26-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: build
+          path: build
+      - run: npm install --prefix .. "playwright@$(node -p "require('./package.json').devDependencies.playwright")"
+      - name: Start an iPhone that shows its own keyboard
+        run: |
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          xcrun simctl boot 'iPhone 17'
+          open -a Simulator
+          xcrun simctl bootstatus 'iPhone 17'
+      - run: sudo safaridriver --enable
+      - run: node tests/browsers/run.mjs --page build/page --browser ios --scene=$SCENES
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browsers-macos-ios
+          path: browser-report
+          retention-days: 7
+
+  frameworks:
+    name: ${{ matrix.starters }}
+    if: ${{ !contains(github.ref_name, '-only-') || contains(github.ref_name, '-frameworks') }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        starters:
+          - next next-webpack vite
+          - next-15 react-router tanstack-start
+          - react-router-7 astro vite-min
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: build
+          path: build
+      - run: npm install --prefix .. "playwright@$(node -p "require('./package.json').devDependencies.playwright")"
+      - run: bun scripts/check-frameworks.ts --package build/core.tgz ${{ matrix.starters }}
+
+  install:
+    name: Install in an empty project
+    if: ${{ !contains(github.ref_name, '-only-') || contains(github.ref_name, '-install') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: bun install
+      - run: bun run test:install

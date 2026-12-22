@@ -1,0 +1,75 @@
+import { DRAG_DROP_PASTE } from '@lexical/rich-text';
+import { eventFiles, mergeRegister } from '@lexical/utils';
+import {
+  $addUpdateTag,
+  type BaseSelection,
+  COMMAND_PRIORITY_LOW,
+  HISTORY_PUSH_TAG,
+  type LexicalEditor,
+  PASTE_COMMAND,
+} from 'lexical';
+import { isBlockAllowed } from './block-access.ts';
+import {
+  $insertDocumentBlock,
+  $restoreBlockSelection,
+} from './block-insert.ts';
+import { $createImageNode, type ImageNode } from './image-node.tsx';
+import { pendingImageSource } from './image-source.ts';
+import { imageUploads } from './image-upload.ts';
+
+/** Shows the files at once and uploads them behind the pictures. */
+function $insertFiles(
+  editor: LexicalEditor,
+  files: readonly File[],
+  altText = ''
+): boolean {
+  const uploads = imageUploads(editor);
+  const { uploader } = uploads;
+  if (!uploader || !editor.isEditable()) return false;
+  $addUpdateTag(HISTORY_PUSH_TAG);
+  let last: ImageNode | undefined;
+  for (const file of files) {
+    const image = $createImageNode({ src: pendingImageSource, altText });
+    if (last) last.insertAfter(image);
+    else $insertDocumentBlock(image);
+    last = image;
+    uploads.start(image.getKey(), file, uploader, false);
+  }
+  return true;
+}
+
+export function insertImageFile(
+  editor: LexicalEditor,
+  file: File,
+  altText: string,
+  selection: BaseSelection | null
+): void {
+  editor.update(() => {
+    $restoreBlockSelection(selection);
+    $insertFiles(editor, [file], altText);
+  });
+}
+
+/** Accepts image files. Leaves rich clipboard content to Lexical's importer. */
+export function registerImageFiles(editor: LexicalEditor): () => void {
+  const $accept = (files: File[]) => {
+    const images = files.filter(({ type }) => type.startsWith('image/'));
+    if (images.length === 0 || !isBlockAllowed(editor, 'image')) return false;
+    return $insertFiles(editor, images);
+  };
+  return mergeRegister(
+    editor.registerCommand(DRAG_DROP_PASTE, $accept, COMMAND_PRIORITY_LOW),
+    editor.registerCommand(
+      PASTE_COMMAND,
+      (event) => {
+        if (!imageUploads(editor).uploader) return false;
+        const [, files, hasText] = eventFiles(event);
+        if (hasText || !$accept(files)) return false;
+        // Suppress the browser's own image insertion.
+        event.preventDefault();
+        return true;
+      },
+      COMMAND_PRIORITY_LOW
+    )
+  );
+}

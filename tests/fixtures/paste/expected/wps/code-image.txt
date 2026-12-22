@@ -1,0 +1,8 @@
+p: 运行 {code|bun install} 后执行：
+code -
+  > const a = 1;
+  > if (a) {
+  >   console.log("hi");
+  > }
+image:  <data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAACXBIWXMAAA>
+p: 图片后的文字。

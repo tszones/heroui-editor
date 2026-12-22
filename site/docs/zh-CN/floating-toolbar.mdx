@@ -1,0 +1,132 @@
+## 格式化选区 \{#format-a-selection}
+
+在可编辑文档中选中文字，选区的上方会显示浮动工具栏。最左边切换块类型，其余是行内格式、文字色和背景色、对齐、链接，启用 `comments` 后还有评论。放不下的操作收进**更多**。
+
+<Preview example="floating-toolbar" />
+
+预览自带示例文字。选中几个词即可试用浮动工具栏；使用 [`seed`](/docs/content-state) 可以提供自己的初始内容。
+
+浮动工具栏默认启用。光标折叠时不会显示，`Editor` 只读时也会隐藏。滚动页面时它跟着选区走；选区离开文档的可见区域，或滚到你页面的固定顶栏下面时，它会一起隐藏。在代码块或表格单元格选区里，只保留可用的操作。`variants.selectionToolbar` 可以是 `pill` 或 `minimal`。`default` 保持当前面板。链接输入、评论和键盘行为不变。
+
+## 添加链接 \{#apply-a-link}
+
+选中文字，点击链接操作并输入 URL。输入框聚焦期间会保留选中的范围，确认后把链接应用到该范围。你也可以直接把网址[粘贴](/docs/blocks#links)到选中的文字上。
+
+裸域名会自动补上 `https://`；相对路径和片段 URL 保持原样。链接输入框还提供移除操作。自定义控件可以使用[命令与辅助函数](/docs/commands)里的同一组辅助函数。
+
+## 关闭浮动工具栏 \{#disable-the-toolbar}
+
+<Preview example="floating-toolbar-disabled" />
+
+固定工具栏和斜杠菜单仍然可用。要同时隐藏这三个控件，请把 `toolbar`、`slashMenu` 和 `selectionToolbar` 都设为 `false`。
+
+## 自定义组合 \{#custom-composition}
+
+给 `selectionToolbar` 传一个元素就能替换默认工具栏。请基于 `SelectionToolbar` 来写：它只有行为、没有样子，负责在选中文字时出现、选择上下方、跟随页面、处理键盘，以及切换到链接和评论输入框。你的文件只管布局、颜色和放哪些控件。
+
+```tsx
+'use client';
+
+import {
+  Editor,
+  EditorBlockTypeMenu,
+  EditorButton,
+  SelectionLinkButton,
+  SelectionToolbar,
+} from 'heroui-editor';
+import { Bold } from 'lucide-react';
+
+function MyToolbar() {
+  return (
+    <SelectionToolbar
+      placement="auto"
+      align="center"
+      data-editor-overlay=""
+      className="flex gap-0.5 rounded-xl border border-separator bg-overlay p-1 shadow-overlay"
+    >
+      {({ can }) => (
+        <>
+          {can.block ? <EditorBlockTypeMenu /> : null}
+          {can.inline ? (
+            <EditorButton command="bold">
+              <Bold aria-hidden="true" className="size-4" />
+            </EditorButton>
+          ) : null}
+          <SelectionLinkButton />
+        </>
+      )}
+    </SelectionToolbar>
+  );
+}
+
+export default function Example() {
+  return <Editor selectionToolbar={<MyToolbar />} />;
+}
+```
+
+| `SelectionToolbar` 属性 | 可选值 |
+| --- | --- |
+| `placement` | `auto`（在上方，靠近顶部时在下方）、`below`、`side`、`dock`（屏幕底部） |
+| `align` | `frame`（在编辑器里位置固定），或选区的 `start`、`center`、`end` |
+| `children` | 控件，或接收下面这份状态的函数 |
+
+工具栏内部的组件可以用 `useSelectionToolbar()` 读取同一份状态。
+
+| 状态 | 含义 |
+| --- | --- |
+| `can` | `block`、`inline`、`color`、`align`、`link`、`comment`、`suggest`：当前选区能用哪些操作 |
+| `availableWidth` | 可用宽度（像素），不够时少放几个控件 |
+| `side`、`isOpen` | `above`、`below` 或 `side`；是否可见 |
+| `openLink()`、`openComment()`、`openSuggestion()` | 把控件换成对应的输入框 |
+| `returnToEditor()` | 焦点回到正文，选区不变 |
+
+元素上有 `data-state`、`data-side` 和 `data-view` 供样式使用，`--selection-x` 是选区中点，可以用来画箭头。加上 `data-editor-overlay`，深色主题下会有清楚的边线，触屏上控件不小于 44px。`EditorOverlayScope` 为它里面的所有工具栏和斜杠菜单设置 `comments`、`commentAuthor`、`keepOpen` 和 `container`。
+
+触屏上，`auto` 和 `below` 都停在软键盘上方，因为手机会在选中的文字旁边显示自己的复制、粘贴菜单。
+
+`EditorSelectionToolbar` 就是默认工具栏，`start` 可以在块类型前面放你自己的控件。在自定义组合器里，把它们渲染在可编辑区域旁边即可。
+
+## 块类型、对齐和颜色 \{#block-type-alignment-and-color}
+
+这些 hook 负责读取和修改选区，控件里不用写 Lexical 代码。修改块类型时选区不变；跨多个块也只算一步撤销。
+
+```tsx
+import { useBlockTypes } from 'heroui-editor';
+
+function Headings() {
+  const { options, apply } = useBlockTypes([
+    'paragraph',
+    'h1',
+    'h2',
+  ]);
+  return options.map(({ id, label, isActive }) => (
+    <button
+      key={id}
+      type="button"
+      aria-pressed={isActive}
+      onClick={() => apply(id)}
+    >
+      {label}
+    </button>
+  ));
+}
+```
+
+| Hook | 返回 |
+| --- | --- |
+| `useBlockTypes(types?)` | `options`、`current`、`isMixed`、`label`、`isDisabled`、`apply(type)` |
+| `useAlignment()` | `options`、`icon`、`apply(value)`、`indent()`、`outdent()` |
+| `useTextColors()` | 文字色和背景色、当前颜色，以及设置方法 |
+| `useSelectionState()` | 已启用的格式、块类型、链接和选区类别 |
+
+`EditorBlockTypeMenu`、`EditorAlignmentMenu`、`EditorColorMenu`、`SelectionLinkButton`、`SelectionCommentButton` 和 `SelectionMoreMenu` 是基于它们做好的控件。
+
+## 键盘 \{#keyboard}
+
+| 按键 | 操作 |
+| --- | --- |
+| Alt + F10 | 进入工具栏 |
+| 方向键、Home、End | 在控件之间移动 |
+| Escape | 关闭打开的菜单；焦点在控件上时回到正文 |
+
+自定义组合示例见[工具栏](/docs/toolbar)，不打开面板使用格式快捷键的方式见[键盘快捷键](/docs/keyboard-shortcuts)。

@@ -1,0 +1,153 @@
+## Get the editor instance
+
+`onEditorReady` receives the `LexicalEditor` used by `Editor`. A custom control inside a
+Lexical composer can instead use `useLexicalComposerContext()`.
+
+The helpers below operate on the current selection. Keep or restore that selection when
+moving focus to an external control.
+
+## Blocks and inline formats
+
+<Preview example="commands" />
+
+```ts
+import { setBlockType, toggleInlineFormat } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+
+export function formatSelection(editor: LexicalEditor): void {
+  setBlockType(editor, 'h2');
+  toggleInlineFormat(editor, 'bold');
+}
+```
+
+| Export | Signature | Behavior |
+| --- | --- | --- |
+| `setBlockType` | `(editor, type: BlockType) => void` | Transform selected blocks; use list commands for lists |
+| `getSelectedBlockKeys` | `(editor) => NodeKey[]` | Keys of the blocks the selection touches, for the commands below |
+| `convertBlocks` | `(editor, keys, type: BlockType) => void` | Turn blocks into another type, `collapsible` included; tables and images stay |
+| `moveBlocks` | `(editor, keys, 'up' \| 'down') => void` | Move blocks one step, or out of the column, quote or item around them |
+| `dropBlocks` | `(editor, keys, { target, side }) => NodeKey[]` | Put blocks `before`, `after` or `inside` a block, or beside it with `start` / `end`, which makes columns |
+| `duplicateBlocks` / `deleteBlocks` | `(editor, keys) => void` | Copy blocks below themselves, or remove them |
+| `paintBlocks` | `(editor, keys, { color, backgroundColor }) => void` | Color all text in the blocks; an empty value goes back to the theme |
+| `selectBlocks` | `(editor, keys) => void` | Select whole blocks instead of text |
+| `getBlockSelection` / `clearBlockSelection` | `(editor) => NodeKey[]` / `(editor) => void` | Read or end that selection |
+| `indentBlocks` | `(editor, keys, 'in' \| 'out') => void` | Nest list items under the item above, or take them out |
+| `copyBlocks` | `(editor, keys) => boolean` | Put blocks on the clipboard; call it from a click or key press |
+| `toggleInlineFormat` | `(editor, format: InlineFormat) => void` | Dispatch `FORMAT_TEXT_COMMAND` |
+| `clearInlineFormatting` | `(editor) => void` | Reset inline styles in a text range or at the caret, keeping links |
+| `insertTable` | `(editor, rows = 3, columns = 3)` | Insert a table with a header row and focus the first cell |
+| `editTable` | `(editor, cell, action: TableAction) => void` | Insert, move, merge, split or delete around a cell, as one undo step |
+| `setCellStyle` | `(editor, cell, { align, verticalAlign, background }) => void` | Align or fill the selected cells |
+| `setTableWidths` | `(editor, cell, { widths, fit }) => void` | Set the column widths; `fit` ends the table with its columns |
+| `getSelectedCell` | `(editor) => NodeKey \| null` | The cell the caret is in |
+| `insertImage` | `(editor, { src, altText, displayWidth?, align?, link?, caption? })` | Insert an image; see [its fields](/docs/blocks#insert-an-image-from-code) |
+| `setTextStyle` | `(editor, patch)` | Set font family, size, color or background on a range |
+| `$getMentionId` | `(textNode)` | Read a mention ID or `null` in an editor read or update |
+| `parseEmbed` | `(url)` | Validate a provider URL and return a canonical source or `null` |
+| `insertHorizontalRule` | `(editor) => void` | Dispatch the divider insertion command |
+| `setBlockAlignment` | `(editor, alignment \| null) => void` | Align the selected blocks; `null` clears it |
+| `indentBlock` / `outdentBlock` | `(editor) => void` | Change the selected blocks' indent level |
+| `setCodeLanguage` | `(editor, language \| null) => void` | Write the language on the code block around the caret; it also re-tokenizes the block |
+| `openFind` | `(editor, replace = false) => void` | Open document search, optionally with the replace row |
+| `closeFind` | `(editor) => void` | Close it and return focus to the document |
+| `importMarkdown` / `exportMarkdown` | `(editor, source)` / `(editor, options?)` | Convert the whole document; `options.pending` chooses `final` (default) or `baseline` projection, and `images: 'html'` keeps [image widths](/docs/markdown#tables-and-images) |
+| `exportText` | `(editor, options?)` | Final plain-text projection without review metadata |
+| `importHtml` / `exportHtml` | `(editor, source)` / `(editor, options?)` | Parse or serialize HTML with the same pending projection options |
+| `useDocumentStats` | `({ editor }?) => { words, characters, isEmpty }` | Live counts. Outside `Editor`, pass the instance from `onEditorReady`, or `null` until there is one |
+
+The block registry supplies `BlockType` IDs. `setBlockType` supports `paragraph`, `h1`,
+`h2`, `h3`, `h4`, `quote`, `pullQuote`, `code`, `bullet`, `number` and `check`. Use
+`insertBlockAtSelection(editor, id)` to insert `split`, `columns`, `card` or `collapsible`. `InlineFormat` is `bold`, `italic`, `underline`, `strikethrough`, `code`,
+`highlight`, `subscript` or `superscript`.
+Both types are exported from `heroui-editor`.
+
+`BlockAlignment` is `start`, `center`, `end`, or `justify`. For names in the editor's own
+language, read `useEditorMessages()`. `codeLanguages` lists the languages the toolbar offers, and
+`codeLanguageLabel` resolves a stored value to its label.
+
+## Tables and images
+
+```ts
+import { insertImage, insertTable } from 'heroui-editor';
+
+// Use these from separate controls at the current caret.
+const addTable = () => insertTable(editor, 4, 2);
+const addLogo = () => insertImage(editor, { src: '/logo.png', altText: 'Company logo' });
+```
+
+```ts
+import { editTable, getSelectedCell, setTableWidths, setCellStyle } from 'heroui-editor';
+
+const cell = getSelectedCell(editor);
+if (cell) {
+  editTable(editor, cell, 'merge');
+  setCellStyle(editor, cell, { align: 'center', background: 'var(--surface-secondary)' });
+  setTableWidths(editor, cell, { widths: [120, 240, 160], fit: false });
+}
+```
+
+`editTable` and `setCellStyle` work on the selected cells, or on the given cell when nothing else
+is selected. `TableAction` is `above`, `below`, `left`, `right`, `header`, `headerColumn`,
+`duplicateRow`, `duplicateColumn`, `moveRowUp`, `moveRowDown`, `moveColumnLeft`,
+`moveColumnRight`, `merge`, `split`, `clear`, `deleteRow`, `deleteColumn` or `deleteTable`.
+Widths are pixels, one for each column; `null` lets columns follow their text.
+
+`insertTable` accepts whole numbers from 1 to 100 rows and 1 to 20 columns. Invalid sizes
+throw a `RangeError`. To [seed an image](/docs/editor) inside a Lexical update, use
+`$createImageNode({ src, altText })`.
+
+## Links
+
+```ts
+import { setLink, normalizeUrl } from 'heroui-editor';
+
+normalizeUrl('heroui.com'); // 'https://heroui.com'
+normalizeUrl('/docs'); // '/docs'
+normalizeUrl('#details'); // '#details'
+
+setLink(editor, 'https://heroui.com');
+setLink(editor, null); // remove the link
+```
+
+`setLink(editor, url, selection?)` accepts a captured Lexical `BaseSelection` when a
+control needs to restore a range before applying the command. Passing `null` removes the
+link; an empty or invalid URL leaves the document unchanged. `normalizeUrl` trims input,
+prefixes bare hosts with `https://`, and allows only `http`, `https`, `mailto`, `tel`,
+`sms`, site-relative paths starting with a single `/`, and `#` fragments. It returns an
+empty string for other schemes such as `javascript:`, `data:`, `vbscript:`, `file:`,
+`blob:` or `ftp:`, protocol-relative `//` URLs, and control-character obfuscation.
+Imported and exported links follow the same policy.
+
+## History
+
+Undo and redo use Lexical’s built-in commands. Their available states are returned by
+`useSelectionState()` inside a composer.
+
+```ts
+import { REDO_COMMAND, UNDO_COMMAND } from 'heroui-editor/runtime';
+
+editor.dispatchCommand(UNDO_COMMAND, undefined);
+editor.dispatchCommand(REDO_COMMAND, undefined);
+```
+
+## Other exports
+
+The API reference lists every export, starting with [the editor](/docs/api-editor).
+
+| Export | Use |
+| --- | --- |
+| `herouiEditorExtension` | Root extension for custom composers |
+| `editorTheme` | Lexical theme map built from HeroUI tokens |
+| `markdownTransformers` | Shared input and conversion transformers, including checklists, dividers, tables and images |
+| `EditorStatusBar` | Word and character counts, for use below a custom composer |
+| `EditorFindPanel` | The search bar, for a toolbar you assemble yourself |
+| `CodeBlockControls` | Language and copy headers for code blocks in a custom composer |
+| `useDocumentStats` | The same counts as a hook, without the markup |
+| `useEditorMessages` | Host labels for custom controls in the composer |
+| `useSelectionState` | Selection formats, block type, link URL, and history availability |
+| `SelectionState` | Type of the `selection` value returned by the hook |
+| `cn` | Merge the package’s class-name inputs |
+
+See [extensions](/docs/extensions), [theming](/docs/theming),
+[Markdown](/docs/markdown), [comments](/docs/comments) and
+[AI diff suggestions](/docs/ai-diff) for those integration paths.

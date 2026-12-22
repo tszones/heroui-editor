@@ -1,0 +1,157 @@
+## 用你自己的 HeroUI 主题 \{#the-editor-has-no-palette}
+
+编辑器没有自己的颜色，它直接读应用里的 HeroUI 变量。按钮用什么主题，编辑器就跟着用什么主题。把主题写在导入后面：
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+:root {
+  --accent: oklch(0.55 0.17 155);
+  --radius: 0.75rem;
+}
+```
+
+`--accent` 决定链接、选区和选中控件的颜色。字体、间距、圆角、阴影和字号各有对应的变量，见[下面的表格](#tokens-the-editor-uses)。
+
+[主题编辑器](/themes)用真实文档展示每个主题。在那里改强调色、基底、字体或圆角，点**复制 CSS**，再粘贴到导入后面。
+
+## 页面背景要一致 \{#match-the-page-background}
+
+写作区用的是 `--background` 和 `--foreground`。页面也要用这两个颜色，否则深色编辑器会落在白色页面上：
+
+```html
+<body class="bg-background text-foreground">
+```
+
+想把编辑器放在卡片上，设置 `canvas="surface"`；`canvas="transparent"` 会透出后面的内容。
+
+## 深色模式 \{#dark-mode-in-an-app}
+
+在 `<html>` 上同时设置类和属性。菜单和对话框会挂到 `body` 末尾，写在里层元素上的类管不到它们。
+
+```html
+<html class="dark" data-theme="dark">
+```
+
+其他控制页面深色背景的规则要删掉，比如 Next.js 初始模板里的 `prefers-color-scheme`，否则两边会不一致。
+
+<Preview example="custom-theme" />
+
+## 使用 Design System 导出 \{#integrate-an-official-design-system-export}
+
+把 HeroUI Design System 导出的 CSS 粘贴到导入后面。用 `:root`、`.light` 和 `.dark` 的导出可以直接生效；带名字的主题还要把名字写到 `<html>` 上：
+
+```html
+<!-- Light -->
+<html class="light" data-theme="acme-light">
+
+<!-- Dark: the class and the attribute are both required -->
+<html class="dark" data-theme="acme-dark">
+```
+
+HeroUI Pro 主题需要 `@heroui-pro/react` 和相应许可，编辑器本身不需要它：
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "@heroui-pro/react/css";
+@import "@heroui-pro/react/themes/glass";
+@import "heroui-editor/styles.css";
+```
+
+导出里如果指定了字体，请在应用里加载它。
+
+## 编辑器使用的 token \{#tokens-the-editor-uses}
+
+| Token | 使用位置 |
+| --- | --- |
+| `--accent` | 选区和高亮控件 |
+| `--accent-text` | 链接、话题标签和代码里的强调色 |
+| `--background` / `--foreground` | 默认文档画布 |
+| `--muted` | 引用、占位符和次要文字 |
+| `--surface` / `--surface-secondary` | 可选卡片画布、工具栏底、代码块、表头 |
+| `--overlay` | 菜单、斜杠菜单、浮动工具栏、对话框 |
+| `--default` / `--separator` / `--border` | 行内代码、分隔线、输入框与控件轮廓 |
+| `--radius` / `--field-radius` | 框架、控件、行内代码和块 |
+| `--spacing` | 控件尺寸、间距与文档节奏 |
+| `--surface-shadow` / `--overlay-shadow` / `--field-shadow` | 卡片、浮层和输入框阴影 |
+| `--glass-blur` / `--background-gradient` | Glass 主题的模糊与页面背景 |
+| `--font-sans` / `--font-heading` / `--font-mono` | 正文、标题、代码和元信息 |
+| `--text-*` | 正文、标题和编辑器块排版 |
+
+## 强调色当文字用 \{#accent-as-text}
+
+强调色通常是给按钮做底色的，很多都太浅，直接拿来写链接会看不清。编辑器会从 `--accent` 和 `--background` 推算出 `--accent-text`：浅色页面上加深，深色页面上提亮，只调到 4.5:1 为止。本来就看得清的强调色保持原样。背景是中间调时，什么颜色都不够清楚，链接会变成接近黑色或白色，并保留下划线。
+
+一般不用管它。想自己指定颜色，就在 `:root` 上定义。如果页面里某一块有自己的 `--accent` 或 `--background`，又没有 `data-theme`，给那个元素加上 `data-accent-text`，颜色会在那里重新推算：
+
+```html
+<section data-accent-text style="--background: white">
+  <!-- Editor on a sheet that stays white in dark mode -->
+</section>
+```
+
+## 给自己的主题起名字 \{#defining-your-own-preset}
+
+要在几套主题之间切换，就给每套主题一个名字：
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+:where(html[data-theme="citrus-light"]) {
+  --accent: oklch(0.53 0.17 62);
+  --accent-foreground: oklch(0.99 0.01 90);
+  --background: oklch(0.975 0.012 92);
+  --surface: oklch(0.995 0.005 92);
+  --radius: 0.75rem;
+  --border: oklch(0.88 0.025 92);
+}
+
+:where(html[data-theme="citrus-dark"]) {
+  --accent: oklch(0.78 0.15 72);
+  --accent-foreground: oklch(0.18 0.03 70);
+  --background: oklch(0.16 0.015 80);
+  --surface: oklch(0.21 0.02 80);
+  --radius: 0.75rem;
+}
+```
+
+用 `<html class="light" data-theme="citrus-light">` 或 `<html class="dark" data-theme="citrus-dark">` 启用。没写的变量由 HeroUI 补齐。
+
+## 主题映射 \{#the-theme-map}
+
+Lexical 通过主题对象应用类名。默认映射位于包内，只使用 Tailwind 和 HeroUI token：
+
+```ts
+export const editorTheme: EditorThemeClasses = {
+  paragraph: 'relative m-0 mb-2 last:mb-0',
+  heading: {
+    h1: 'relative mb-3 mt-6 text-3xl font-semibold [font-family:var(--font-heading,var(--font-sans))]',
+    h2: 'relative mb-2.5 mt-6 text-2xl font-semibold [font-family:var(--font-heading,var(--font-sans))]',
+  },
+  quote: 'relative my-4 border-s-2 border-separator ps-4 text-muted',
+  code: 'relative my-4 block rounded-lg border border-separator bg-surface-secondary px-4 py-3',
+};
+```
+
+自定义组合器可以定义依赖 `herouiEditorExtension` 的扩展，并提供修改后的主题映射。现成的 `Editor` 不接受 theme 或 extension 属性；请通过 HeroUI 变量和类名属性调整样式：
+
+```ts
+import { editorTheme, herouiEditorExtension } from 'heroui-editor';
+import { defineExtension } from 'lexical';
+
+export const brandEditor = defineExtension({
+  name: 'acme/editor',
+  dependencies: [herouiEditorExtension],
+  theme: {
+    ...editorTheme,
+    paragraph: 'relative m-0 mb-3 last:mb-0',
+  },
+});
+```
+
+把 `brandEditor` 传给自己的 `LexicalExtensionComposer`。组合边界见[扩展](/docs/extensions)。

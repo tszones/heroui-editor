@@ -1,0 +1,30 @@
+<html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns:m="http://schemas.microsoft.com/office/2004/12/omml" xmlns="http://www.w3.org/TR/REC-html40"><head><meta http-equiv=Content-Type content="text/html; charset=utf-8"><meta name=ProgId content=Word.Document><meta name=Generator content="Microsoft Word 15"><meta name=Originator content="Microsoft Word 15"><link rel=File-List href="file:///C:/Users/me/AppData/Local/Temp/msohtmlclip1/01/clip_filelist.xml"><!--[if gte mso 9]><xml><w:WordDocument><w:View>Normal</w:View></w:WordDocument></xml><![endif]--><style><!--
+@font-face {font-family:Wingdings; panose-1:5 0 0 0 0 0 0 0 0 0;}
+p.MsoNormal, li.MsoNormal, div.MsoNormal {mso-style-parent:""; margin:0cm; text-align:justify; font-size:10.5pt; font-family:等线;}
+h1 {mso-style-link:"标题 1 字符"; mso-outline-level:1; font-size:22.0pt; font-weight:bold;}
+h2 {mso-outline-level:2; font-size:16.0pt; font-weight:bold;}
+a:link, span.MsoHyperlink {color:#0563C1; text-decoration:underline;}
+p.MsoListParagraph, p.MsoListParagraphCxSpFirst, p.MsoListParagraphCxSpMiddle, p.MsoListParagraphCxSpLast {margin-left:21.0pt; font-size:10.5pt;}
+@list l0:level1 {mso-level-number-format:decimal; mso-level-text:"%1."; text-indent:-18.0pt;}
+@list l0:level2 {mso-level-number-format:alpha-lower; mso-level-text:"%2)"; text-indent:-18.0pt;}
+@list l0:level3 {mso-level-number-format:roman-lower; mso-level-text:"%3."; text-indent:-9.0pt;}
+@list l1:level1 {mso-level-number-format:bullet; mso-level-text:\F0B7; font-family:Symbol;}
+@list l1:level2 {mso-level-number-format:bullet; mso-level-text:o; font-family:"Courier New";}
+--></style></head><body lang=ZH-CN link="#0563C1" style='tab-interval:21.0pt'><!--StartFragment-->
+
+<p class=MsoNormal><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>运行</span> <span lang=EN-US style='font-family:Consolas'>bun install</span> <span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>后执行：</span><span lang=EN-US><o:p></o:p></span></p>
+
+<p class=MsoNormal><span lang=EN-US style='font-family:Consolas'>const a = 1;</span><span lang=EN-US><o:p></o:p></span></p>
+
+<p class=MsoNormal><span lang=EN-US style='font-family:Consolas'>if (a) {</span><span lang=EN-US><o:p></o:p></span></p>
+
+<p class=MsoNormal><span lang=EN-US style='font-family:Consolas'><span style='mso-spacerun:yes'>&nbsp; </span>console.log(&quot;hi&quot;);</span><span lang=EN-US><o:p></o:p></span></p>
+
+<p class=MsoNormal><span lang=EN-US style='font-family:Consolas'>}</span><span lang=EN-US><o:p></o:p></span></p>
+
+<p class=MsoNormal><!--[if gte vml 1]><v:shape id="图片_x0020_1" type="#_x0000_t75" style='width:96pt;height:96pt'><v:imagedata src="file:///C:/Users/me/AppData/Local/Temp/msohtmlclip1/01/clip_image001.png" o:title=""/></v:shape><![endif]--><![if !vml]><img width=128 height=128 src="file:///C:/Users/me/AppData/Local/Temp/msohtmlclip1/01/clip_image001.png" alt="图标" v:shapes="图片_x0020_1"><![endif]><span lang=EN-US><o:p></o:p></span></p>
+
+<p class=MsoNormal><span
+style='font-family:等线;mso-ascii-theme-font:minor-latin'>图片后的文字。</span><span lang=EN-US><o:p></o:p></span></p><!--EndFragment--></body></html>

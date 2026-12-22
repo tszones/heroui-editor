@@ -1,0 +1,35 @@
+Press **Send** with both fields empty to see the errors. Then write something and send it.
+
+<RecipeDemo id="submit-with-a-form" label="Contact form" />
+
+## Copy the files
+
+Start from a Next.js app that follows [installation](/docs/installation). There is nothing else to install.
+
+The form and the server share the limit and the shape of an answer:
+
+<RecipeFile path="lib/contact.ts" />
+
+The form keeps the latest document and adds it to the other fields when somebody presses **Send**:
+
+<RecipeFile path="components/contact-form.tsx" />
+
+The server checks everything again, because anybody can call it without your form:
+
+<RecipeFile path="app/contact/actions.ts" />
+
+The page connects the two:
+
+<RecipeFile path="app/contact/page.tsx" />
+
+## Try it
+
+Open `/contact` and press **Send**. Both fields show an error. Fill in one, send again, and it keeps its text while the other still complains. Once both are right, the page shows the message the way the server received it.
+
+`message` is the document as a JSON string. [Save it to a database](/docs/save-to-a-database), or show it on any page with [`DocumentReader`](/docs/reader).
+
+## Common mistakes
+
+- **The fields are empty after an error.** React clears a form after its `action` runs. This form uses `onSubmit` with `startTransition` instead, so the text stays.
+- **The second Send does nothing.** You marked a field with `isInvalid` yourself, and the browser refuses to submit as long as it is there. Hand the errors to `validationErrors` on `Form` instead, as above: an error goes away once somebody changes the field and leaves it.
+- **An empty message gets through.** An empty editor still sends JSON, so the string is never empty. Count what a person can read, with `documentStats`. `maxLength` on the editor only shows a counter.

@@ -1,0 +1,3 @@
+table
+  | {i|标记} | [发布说明](https://example.com/release?id=1&lang=zh) |
+  | 数量 {align center} | {b|3} 件 {align center} |

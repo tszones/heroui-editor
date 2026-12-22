@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+	<title></title>
+	<meta name="generator" content="LibreOffice 26.2.7.3 (Linux)"/>
+	<meta name="created" content="2026-12-22T01:30:57.545501174"/>
+	<meta name="changed" content="00:00:00"/>
+	<meta name="" content=""/>
+</head>
+<body lang="en-US" dir="ltr"><h1><font face="Noto Serif CJK SC"><span lang="zh-CN">发布清单</span></font></h1>
+<p><font face="Noto Serif CJK SC"><span lang="zh-CN">先看<b>重点</b>，再看列表。</span></font></p>
+<ul>
+	<li><p><font face="Noto Serif CJK SC"><span lang="zh-CN">核对<b>版本号</b></span></font></p></li>
+</ul>
+<ol>
+	<li><p style="margin-bottom: 0in"><font face="Noto Serif CJK SC"><span lang="zh-CN">打开<a href="https://example.com/release?id=1&amp;lang=zh">发布说明</a></span></font></p></li>
+	<li><p><font face="Noto Serif CJK SC"><span lang="zh-CN">通知团队</span></font></p></li>
+</ol>
+<table width="98" cellpadding="2" cellspacing="1">
+	<col width="50"/>
+	<col width="35"/>
+	<tr>
+		<td width="50" style="border-top: 1px double #808080; border-bottom: 1px double #808080; border-left: 1px double #808080; border-right: 1px double #808080; padding: 0.02in"><p>
+			<font face="Noto Serif CJK SC"><span lang="zh-CN">负责人</span></font></p>
+		</td>
+		<td width="35" style="border-top: 1px double #808080; border-bottom: 1px double #808080; border-left: 1px double #808080; border-right: 1px double #808080; padding: 0.02in"><p>
+			<font face="Noto Serif CJK SC"><span lang="zh-CN">状态</span></font></p>
+		</td>
+	</tr>
+	<tr>
+		<td width="50" style="border-top: none; border-bottom: 1px double #808080; border-left: 1px double #808080; border-right: 1px double #808080; padding-top: 0in; padding-bottom: 0.02in; padding-left: 0.02in; padding-right: 0.02in"><p>
+			<font face="Noto Serif CJK SC"><span lang="zh-CN">小林</span></font></p>
+		</td>
+		<td width="35" style="border-top: none; border-bottom: 1px double #808080; border-left: 1px double #808080; border-right: 1px double #808080; padding-top: 0in; padding-bottom: 0.02in; padding-left: 0.02in; padding-right: 0.02in"><p>
+			<font face="Noto Serif CJK SC"><span lang="zh-CN"><b>完成</b></span></font></p>
+		</td>
+	</tr>
+</table>
+<blockquote><font face="Noto Serif CJK SC"><span lang="zh-CN">按计划推进。</span></font></blockquote>
+<p>H<sub>2</sub>O <font face="Noto Serif CJK SC"><span lang="zh-CN">与
+</span></font>x<sup>2</sup><font face="Noto Serif CJK SC"><span lang="zh-CN">，<span style="background: #ffff00">高亮</span>。</span></font></p>
+</body>
+</html>

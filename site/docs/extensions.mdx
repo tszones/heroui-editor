@@ -1,0 +1,187 @@
+## Extensions are the unit
+
+Lexical 0.54 replaced the plugin bag with extensions: one object that declares the nodes it
+needs, the theme it applies, and the behavior it registers. The editor has exactly one root
+extension, and everything else is a dependency of it.
+
+The default `herouiEditorExtension` depends on a base extension for text, history,
+lists, code, tables, links, dividers and images. It adds the region, pull quote, media,
+equation, ruby and feedback nodes. `Editor` registers only the base and host nodes when
+`extendedNodes={false}`. The registration step filters Markdown rules for typing and
+paste by available node types. Insert menus use the same editor to decide which blocks to offer.
+
+```ts
+export const baseEditorExtension = defineExtension({
+  name: '@heroui-editor/base',
+  namespace: 'heroui-editor/base',
+  dependencies: [
+    RichTextExtension,   // paragraphs, headings, quotes
+    HistoryExtension,    // undo and redo
+    ListExtension,       // bulleted and numbered lists
+    CheckListExtension,  // checkboxes
+    codeHighlightExtension, // fenced code with syntax highlighting
+    codeFrameExtension,     // language label, copy control and diagram slot
+    imageCaptionExtension,  // captions inside the figure
+    safeRenderingExtension, // LinkExtension, plus a filter for saved inline CSS
+    TableExtension,         // cells, selection and Tab navigation
+    clipboardExtension,     // pasting from and copying to other apps
+  ],
+  nodes: [...divider.nodes, ImageNode],
+  theme: editorTheme,
+  register: (editor) => {
+    const rules = markdownTransformers.filter(
+      (rule) => !('dependencies' in rule) || editor.hasNodes(rule.dependencies)
+    );
+    return mergeRegister(
+      registerMarkdownShortcuts(editor, rules),
+      registerAutoLink(editor),
+      registerFormatShortcuts(editor),                 // Ctrl/⌘ B, I, U, ⇧S, E
+      registerFindShortcut(editor),
+      registerCheckListShortcut(editor),
+      registerTabIndentation(editor),
+      divider.register(editor),                        // INSERT_HORIZONTAL_RULE_COMMAND
+      registerImages(editor),                          // selection, keys, captions, files
+      registerLinkPaste(editor),
+      registerMarkdownPaste(editor, rules),
+    );
+  },
+});
+
+export const herouiEditorExtension = defineExtension({
+  name: '@heroui-editor/core',
+  namespace: 'heroui-editor',
+  dependencies: [baseEditorExtension],
+  nodes: nodesOf(extendedBlocks),   // callouts, columns, quotes, embeds, equations …
+  register: (editor) =>
+    mergeRegister(...keysOf(extendedBlocks).map((register) => register(editor))),
+});
+```
+
+`register` runs once, after the editor exists and before the initial state is set. It
+returns a cleanup function, which is how Lexical knows what to tear down.
+
+## What each extension buys
+
+| Extension          | Nodes it registers                | Behavior                          |
+| ------------------ | --------------------------------- | --------------------------------- |
+| `RichTextExtension` | `HeadingNode`, `QuoteNode`, `ParagraphNode` | Enter/backspace handling, heading input rules |
+| `HistoryExtension`  | —                                 | Undo stack, `CAN_UNDO_COMMAND` / `CAN_REDO_COMMAND` |
+| `ListExtension`     | `ListNode`, `ListItemNode`        | List commands, indentation, markdown list rules |
+| `codeHighlightExtension` | `CodeNode`, `CodeHighlightNode` | Fenced code input and Prism highlighting |
+| `LinkExtension`     | `LinkNode`                        | Link attributes, `ToggleLink` command |
+| `TableExtension` | `TableNode`, `TableRowNode`, `TableCellNode` | Table structure, selection and navigation |
+| `ImageNode` | `ImageNode` | A block image with alt text, width, alignment, link and caption |
+| `HorizontalRuleNode`| `HorizontalRuleNode`              | Divider block; command registered by `registerHorizontalRule` |
+
+Check lists keep Lexical's `ListItemNode` data and editing behavior while their markers are painted by the real HeroUI `Checkbox` component. The list item stays the single accessible checkbox, so keyboard, touch, undo and read-only behavior are unchanged.
+
+## Markdown input rules
+
+The transformers include checklists, dividers, pipe tables, standalone images, media links and math. Import
+the shared array for conversion instead of assembling another copy:
+
+```ts
+import { markdownTransformers } from 'heroui-editor';
+```
+
+`## ` becomes a heading, `- ` a bulleted list, `1. ` a numbered list, `> ` a quote, and
+backticks apply inline code. See [Markdown](/docs/markdown) for full import and export
+examples and the format limits.
+
+## Compose your own editor
+
+To change only the toolbar, use the [source registry](/docs/source-registry) and pass
+`toolbar={<FormatToolbar />}` to `Editor`. The full composer example below also needs
+matching versions of `lexical` and `@lexical/react`. Use `heroui-editor/runtime` for
+the shared context and commands whenever possible.
+
+<Preview example="custom-composition" />
+
+`Editor` uses `herouiEditorExtension` internally. Its `extensions` prop takes
+[your own blocks](/docs/your-own-block) and [commands](/docs/your-own-commands), not Lexical
+extensions. Pass a stable `nodes` array to
+register extra Lexical nodes, and render plugins as `children`.
+For a different layout, use the exported extension with `LexicalExtensionComposer`; see
+[toolbar](/docs/toolbar) for a complete example.
+
+When you build the composer yourself, put `ChecklistCheckboxLayer` inside the `relative`
+container around `ContentEditable`, and checklists use the HeroUI `Checkbox`. Without it
+they still work: CSS draws the box, and clicks, Space, touch and read-only mode behave the
+same.
+
+```tsx
+import { ContentEditable } from '@lexical/react/LexicalContentEditable';
+import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
+import { ChecklistCheckboxLayer, herouiEditorExtension } from 'heroui-editor';
+
+export function CustomEditor() {
+  return (
+    <LexicalExtensionComposer extension={herouiEditorExtension} contentEditable={null}>
+      <div className="relative">
+        <ContentEditable aria-label="Document" className="min-h-48 p-4 outline-none" />
+        <ChecklistCheckboxLayer />
+      </div>
+    </LexicalExtensionComposer>
+  );
+}
+```
+
+<Preview example="bare-composition" />
+
+This one has no `ChecklistCheckboxLayer`, so CSS draws the boxes.
+
+For additional behavior or a custom theme, define an application extension that depends
+on the existing root extension:
+
+```ts
+import { herouiEditorExtension } from 'heroui-editor';
+import { defineExtension } from 'lexical';
+
+export const applicationEditorExtension = defineExtension({
+  name: 'application/editor',
+  dependencies: [herouiEditorExtension],
+});
+```
+
+Pass that extension to your own composer. Custom composition also owns the placeholder,
+change subscriptions, and read-only handling supplied by the default `Editor`.
+
+## Adding a block
+
+Write it in one file with `defineBlock`. See [your own block](/docs/your-own-block).
+
+A Lexical node class of your own still works. Pass it in `nodes`, add a transformer if it
+should survive Markdown, and add a button or menu item that inserts it.
+
+## Commands, not props
+
+The toolbar never reaches into the document directly. It dispatches Lexical commands,
+which means keyboard shortcuts and buttons take the same code path:
+
+```ts
+editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold');
+editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined);
+```
+
+Block transforms go through `$setBlocksType` inside an update, because they replace the
+selected blocks rather than toggle an attribute:
+
+```ts
+editor.update(() => {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection)) return;
+  $setBlocksType(selection, () => $createHeadingNode('h2'));
+});
+```
+
+## Reading state back
+
+Toolbar pressed states come from `useSelectionState`, which subscribes to document and
+selection changes and mirrors the current formats into React state:
+
+```ts
+const { selection, canUndo, canRedo } = useSelectionState();
+```
+
+The hook must run within the composer. Its state is also available to custom controls;
+see [commands and helpers](/docs/commands).

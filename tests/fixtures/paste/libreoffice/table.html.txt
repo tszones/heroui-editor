@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+	<title></title>
+	<meta name="generator" content="LibreOffice 26.2.7.3 (Linux)"/>
+	<meta name="created" content="2026-12-22T01:30:57.570501262"/>
+	<meta name="changed" content="00:00:00"/>
+	<meta name="" content=""/>
+</head>
+<body lang="en-US" dir="ltr"><p><font face="Noto Serif CJK SC"><span lang="zh-CN">数据如下：</span></font></p>
+<table width="114" cellpadding="2" cellspacing="1">
+	<col width="34"/>
+	<col width="30"/>
+	<col width="32"/>
+	<tr>
+		<td width="34" style="border-top: 1px double #808080; border-bottom: 1px double #808080; border-left: 1px double #808080; border-right: 1px double #808080; padding: 0.02in"><p>
+			<font face="Noto Serif CJK SC"><span lang="zh-CN">项目</span></font></p>
+		</td>
+		<td colspan="2" width="67" style="border-top: 1px double #808080; border-bottom: 1px double #808080; border-left: 1px double #808080; border-right: 1px double #808080; padding: 0.02in"><p>
+			<font face="Noto Serif CJK SC"><span lang="zh-CN">第一季度</span></font></p>
+		</td>
+	</tr>
+	<tr>
+		<td rowspan="2" width="34" style="border-top: none; border-bottom: 1px double #808080; border-left: 1px double #808080; border-right: 1px double #808080; padding-top: 0in; padding-bottom: 0.02in; padding-left: 0.02in; padding-right: 0.02in"><p>
+			<font face="Noto Serif CJK SC"><span lang="zh-CN">华东</span></font></p>
+		</td>
+		<td width="30" style="border-top: none; border-bottom: 1px double #808080; border-left: 1px double #808080; border-right: 1px double #808080; padding-top: 0in; padding-bottom: 0.02in; padding-left: 0.02in; padding-right: 0.02in"><p>
+			120</p>
+		</td>
+		<td width="32" style="border-top: none; border-bottom: 1px double #808080; border-left: 1px double #808080; border-right: 1px double #808080; padding-top: 0in; padding-bottom: 0.02in; padding-left: 0.02in; padding-right: 0.02in"><p>
+			130</p>
+		</td>
+	</tr>
+	<tr>
+		<td width="30" style="border-top: none; border-bottom: 1px double #808080; border-left: 1px double #808080; border-right: 1px double #808080; padding-top: 0in; padding-bottom: 0.02in; padding-left: 0.02in; padding-right: 0.02in"><p>
+			140</p>
+		</td>
+		<td width="32" style="border-top: none; border-bottom: 1px double #808080; border-left: 1px double #808080; border-right: 1px double #808080; padding-top: 0in; padding-bottom: 0.02in; padding-left: 0.02in; padding-right: 0.02in"><p>
+			150</p>
+		</td>
+	</tr>
+	<tr>
+		<td width="34" style="border-top: none; border-bottom: 1px double #808080; border-left: 1px double #808080; border-right: 1px double #808080; padding-top: 0in; padding-bottom: 0.02in; padding-left: 0.02in; padding-right: 0.02in"><p>
+			<font face="Noto Serif CJK SC"><span lang="zh-CN"><b>合计</b></span></font></p>
+		</td>
+		<td colspan="2" width="67" style="border-top: none; border-bottom: 1px double #808080; border-left: 1px double #808080; border-right: 1px double #808080; padding-top: 0in; padding-bottom: 0.02in; padding-left: 0.02in; padding-right: 0.02in"><p>
+			540</p>
+		</td>
+	</tr>
+</table>
+<p><font face="Noto Serif CJK SC"><span lang="zh-CN">以上为初稿。</span></font></p>
+</body>
+</html>

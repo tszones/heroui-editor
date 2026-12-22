@@ -1,0 +1,151 @@
+/*! @license HeroUI documentation portions: Copyright 2025 NextUI Inc.
+ * Apache-2.0; modified for HeroUI Editor. See ../THIRD_PARTY_NOTICES.md.
+ */
+@layer theme, base, components, utilities;
+
+@import "tailwindcss";
+@import "./defaults.css";
+@import "@heroui/styles";
+/* Default Inter import is the wght axis, normal only. Italic is a separate
+ * variable face (weights 100–900); without it, font-style:italic cannot slant.
+ * Geist Mono ships static faces, so code comments need the 400/500 italic
+ * files that match the normal weights already loaded. */
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/inter/wght-italic.css";
+@import "@fontsource/geist-mono/400.css";
+@import "@fontsource/geist-mono/400-italic.css";
+@import "@fontsource/geist-mono/500.css";
+@import "@fontsource/geist-mono/500-italic.css";
+/* Brutalism names these two families; without the files it fell back to system
+ * fonts. Browsers only download them while a rendered element uses them. */
+@import "@fontsource/anton/latin-400.css";
+@import "@fontsource/share-tech-mono/latin-400.css";
+@import "../src/styles.css";
+@import "./docs-theme.css";
+@import "./docs.css";
+@import "./docs-controls.css";
+@import "./docs-overlays.css";
+@import "./docs-code.css";
+@import "./docs-prose.css";
+@import "./docs-examples.css";
+@import "./migrate-tool.css";
+@import "./docs-demo-controls.css";
+@import "./theme-switcher.css";
+@import "./theme-switcher-swatches.css";
+@import "./theme-options.css";
+@import "./site-polish.css";
+@import "./site-footer.css";
+@import "./site-cleanup.css";
+@import "./site-header.css";
+@import "./theme-trigger-header.css";
+@import "./header-menus.css";
+@import "./components/docs/loading.css";
+@import "./docs/blocks-tables.css";
+@import "./pages/landing.css";
+@import "./pages/landing-hero.css";
+@import "./pages/landing-poster.css";
+@import "./pages/landing-poster-document.css";
+@import "./pages/landing-scenes.css";
+@import "./pages/landing-review.css";
+@import "./pages/landing-source.css";
+@import "./pages/landing-closing.css";
+@import "./pages/components.css";
+@import "./pages/components-grid.css";
+@import "./pages/components-panels.css";
+@import "./pages/components-blocks.css";
+@import "./pages/components-strip.css";
+@import "./pages/playground.css";
+@import "./pages/playground-content.css";
+/* Pill scrollbars only use theme variables, so they do not follow the slot. */
+@import "./scrollbar.css";
+/* Official Design System export slot: imported last so its variables and
+ * @layer components overrides win over the site's own component styles. */
+@import "./design-system.css";
+
+/* The recipe pages run these files. */
+@source "../examples/recipes";
+
+@source "./pages";
+@source "./components";
+@source "./docs";
+@source "./registry";
+/* The package source carries the editor theme classes; scan it too. */
+@source "../src";
+
+@utility font-heading {
+  font-family: var(--font-heading, var(--font-sans));
+}
+
+@layer base {
+  :root {
+    /* Real italic faces cover Inter and Geist Mono 400/500. Style synthesis
+     * only fills glyphs those faces omit (CJK and other fallbacks). Weight
+     * synthesis stays off so body text keeps the variable font's real weights. */
+    font-synthesis: style;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html {
+    scrollbar-gutter: stable;
+    background-color: var(--background);
+  }
+
+  /* A phone on its side with the keyboard open is shorter than the padding,
+   * which would keep the line one is writing off the screen. */
+  @media (min-height: 500px) {
+    html {
+      scroll-padding-top: 6rem;
+    }
+  }
+
+  body {
+    background-color: var(--background);
+    background-image: var(--background-gradient, none);
+    color: var(--foreground);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading, var(--font-sans));
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 26%, transparent);
+  }
+}
+
+@layer components {
+  .site-container {
+    /* The same 1024px as the header, so page text starts under the logo. */
+    @apply mx-auto w-full max-w-[calc(64rem+3rem)] px-4 sm:px-6;
+  }
+}
+
+/* Shiki runs at build time and emits --shiki-light / --shiki-dark per token. */
+.shiki {
+  background: transparent !important;
+  margin: 0;
+}
+
+.shiki,
+.shiki span {
+  color: var(--shiki-light);
+}
+
+html.dark .shiki,
+html.dark .shiki span,
+html[data-theme$="-dark"] .shiki,
+html[data-theme$="-dark"] .shiki span {
+  color: var(--shiki-dark);
+}
+
+/* Keep high-contrast theme comments above AA on the light code surfaces. */
+html:not(.dark):not([data-theme$="-dark"]) .shiki span[style*="66707B"] {
+  color: var(--muted);
+}

@@ -1,0 +1,243 @@
+## Try the conversion
+
+Select a word in the editor and paste `**important**` as plain text. The word changes to
+**important** in bold. Undo restores the original word. You can also export the document,
+edit its Markdown source and import it back.
+
+<Preview example="markdown" />
+
+## Paste Markdown
+
+Paste Markdown directly into the editor to insert it at the cursor or replace a selection.
+Inline formatting stays in the paragraph. Headings, lists, quotes, tables and fenced code
+keep their own blocks. Undo reverses the entire paste in one step.
+
+The editor reads `text/markdown` or recognizes Markdown in plain text. When the clipboard
+contains HTML and plain text, the editor keeps the HTML formatting. Use **Paste as plain
+text** to apply Markdown rules to the source instead. Code blocks and inline code keep
+the markers literal. Files and content copied inside the editor keep their normal paste
+behavior.
+
+## Paste from other apps
+
+Copy from Word, WPS, Google Docs, Notion, Feishu, Yuque, WeChat articles, GitHub, a
+spreadsheet or VS Code and paste. Headings, nested lists, to-dos, tables with merged cells,
+links, images and code blocks with their language arrive as editor blocks.
+
+| In the source | In the editor |
+| --- | --- |
+| Fonts, column widths, cell fills and default alignment | Removed, so the text follows your theme |
+| Colored words and highlighter | The closest theme color. The color of the whole page is removed |
+| Bold, italic, underline, strikethrough, sub- and superscript | Kept |
+| An image inside a sentence or list entry | Its own block. A numbered list continues after it |
+| Notion, Feishu and Yuque callouts | A quote |
+| Paragraphs in a monospace font, from Word or Google Docs | A code block |
+| Pictures from Word and WPS | Read from the RTF of the same copy, where the browser offers it |
+| One spreadsheet cell | Its text, without a table |
+| Tracking pixels, scripts and `javascript:` links | Removed |
+
+The same rules apply to HTML dropped from another window. Inside a code block the paste
+stays plain text. Nodes you register keep reading their own markup through `importDOM`.
+
+## Copy to other apps
+
+Each copy carries formatted HTML and plain text. The app you paste into picks one.
+
+| You select | Plain text |
+| --- | --- |
+| Part of one block | The words, without marks |
+| Several blocks with headings, lists, tables, links or formatting | Markdown |
+| Several unformatted paragraphs | The paragraphs as they are |
+
+In the HTML, theme colors and highlights become fixed colors, and to-dos start with ☑ or
+☐, so Word and LibreOffice show them. To write your own format, configure
+`GetClipboardDataExtension` from `@lexical/clipboard` in your extension.
+
+## What Markdown keeps
+
+Text that only looks like Markdown, such as a paragraph that starts with `- ` or a literal
+`==`, is escaped on export and comes back as the same text. Underline, text colors, fonts,
+merged cells and two-column blocks have no Markdown form. Save JSON to keep them.
+
+## Input shortcuts
+
+<Preview example="keyboard-shortcuts" />
+
+The root extension registers Markdown shortcuts automatically. Block triggers start at
+the beginning of a paragraph; inline delimiters wrap text within a paragraph.
+
+| Type | Result |
+| --- | --- |
+| `# `, `## `, `### `, `#### ` | Heading 1, 2, 3, or 4 |
+| `- ` | Bulleted list |
+| `1. ` | Numbered list |
+| `[] ` or `- [ ] ` | Checklist |
+| `> ` | Quote |
+| Three backticks followed by a space | Code block |
+| `---` followed by Enter | Divider |
+| `**text**` | Bold |
+| `*text*` | Italic |
+| `~~text~~` | Strikethrough |
+| `==text==` | Highlight |
+| Backticks around text | Inline code |
+| `[text](https://example.com)` | Link |
+
+See [blocks and formatting](/docs/blocks) for programmatic block creation, and
+[keyboard shortcuts](/docs/keyboard-shortcuts) for formatting keys.
+
+## Export Markdown
+
+The package wraps the conversion so callers do not have to pass transformers around:
+
+```ts
+import { exportMarkdown } from 'heroui-editor';
+
+const source = exportMarkdown(editor);
+```
+
+If you need the converter directly, read from the live Lexical state and pass the
+package’s `markdownTransformers`. This includes the checklist and divider transformers.
+
+```ts
+import { $convertToMarkdownString } from '@lexical/markdown';
+import { markdownTransformers } from 'heroui-editor';
+import type { LexicalEditor } from 'lexical';
+
+export function exportMarkdown(editor: LexicalEditor): string {
+  return editor.getEditorState().read(() =>
+    $convertToMarkdownString(markdownTransformers),
+  );
+}
+```
+
+The live example above uses this helper for its Markdown output.
+
+## Import Markdown
+
+`importMarkdown` converts inside an editor update and replaces the root content. Use it
+when opening a document or responding to an explicit import action:
+
+```ts
+import { importMarkdown } from 'heroui-editor';
+
+importMarkdown(editor, '## Release notes\n\n- [x] Shipped\n- [ ] Planned');
+```
+
+To do it by hand, convert inside an editor update with the same transformers.
+
+```ts
+import { $convertFromMarkdownString } from '@lexical/markdown';
+import { markdownTransformers } from 'heroui-editor';
+import type { LexicalEditor } from 'lexical';
+
+export function importMarkdown(editor: LexicalEditor, source: string): void {
+  editor.update(() => {
+    $convertFromMarkdownString(source, markdownTransformers);
+  });
+}
+```
+
+`Editor` does not have a `markdown` prop. Use `onEditorReady` to access the instance when
+initializing from Markdown.
+
+## Edit the source
+
+This example switches between writing, Markdown and HTML. It is one file to copy, with no
+extra setup.
+
+<Preview example="source-view" />
+
+The document changes only when the source was edited, so looking at the source never loses
+anything. The editor stays mounted, and undo brings back the version from before the edit.
+
+`exportHtmlSource` writes HTML for people to read: one block per line, without class names.
+`importHtml` reads it back to the same document.
+
+```ts
+import { exportHtmlSource, importHtml } from 'heroui-editor';
+
+const source = exportHtmlSource(editor);
+importHtml(editor, source);
+```
+
+An edited source replaces the document. This is what each format can hold:
+
+| Content | Markdown | HTML |
+| --- | --- | --- |
+| Headings, lists, checklists, quotes, code, links, equations | Kept | Kept |
+| Tables | Kept. Only the first row stays a header; widths and merged cells are lost | Kept |
+| Images, videos and files | Kept. Images lose their width and height | Kept |
+| Text and background colors, alignment, underline, subscript, superscript | Lost | Kept |
+| Columns, cards, collapsible sections, pull quotes | Become ordinary blocks | Kept |
+| Readings, polls, reviews | Become text or a checklist | Kept |
+| Comments | Lost | Lost |
+| Suggested changes | Accepted | Accepted |
+
+Offer only HTML when your documents use colors or columns. To keep everything, save
+[Lexical JSON](/docs/content-state) as well.
+
+## Tables and images
+
+Import pipe tables with a header separator and the same number of cells on every line.
+Put images on their own lines. The following source works in the live example above.
+
+```md
+| Task | Owner |
+| --- | --- |
+| **Review** | Mina |
+
+![Document icon](/icon-192.png)
+```
+
+An image can have a link around it, and its title is the caption:
+
+```md
+[![Boats at dusk](/harbour.jpg "The old harbour")](https://example.com/story)
+```
+
+Markdown has no width or alignment for images, and formatting inside a caption becomes
+plain text. To keep all of it, write those images as HTML. `importMarkdown` reads them
+back.
+
+```ts
+const markdown = exportMarkdown(editor, { images: 'html' });
+```
+
+Markdown uses the first row as the header. These parts of a table do not fit:
+
+| In the document | In Markdown |
+| --- | --- |
+| Merged cells | The text goes in the first cell. The others are empty, so columns stay in line |
+| Column widths, table width | Left out |
+| Background, alignment | Left out |
+| A header column, or no header row | The first row is the header |
+
+Use JSON or HTML to keep them.
+
+## Equations and media
+
+Write an inline expression between `\(` and `\)`, or wrap a single display line in double
+dollar signs. The explicit delimiters leave currency amounts alone. Use a standalone
+link with the provider label shown below to import an embed. Ordinary links stay links.
+
+```md
+The radius is \(r\).
+
+$$A = \pi r^2$$
+
+[Embed YouTube](https://www.youtube.com/watch?v=M7lc1UVf-VE)
+```
+
+Markdown writes regions as consecutive blocks, ruby as base text, polls as checklists,
+and reviews as text with a rating. Exported HTML preserves these nodes using semantic
+markup or data attributes. HTML exports a link for media and LaTeX for math, so importing
+that HTML does not execute a provider's markup.
+
+## Format limits
+
+Highlight uses the `==text==` convention. Underline, subscript and superscript export
+as plain text. Arbitrary node attributes or application metadata can also be lost. Use [Lexical JSON](/docs/content-state) for saved editor state.
+
+Typing shortcuts, paste and full-document conversion share the same transformers. Order
+matters when you build your own array: `CHECK_LIST` goes before `ELEMENT_TRANSFORMERS`,
+or the bullet-list transformer claims `- [ ] item` first.

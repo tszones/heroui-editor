@@ -1,0 +1,12 @@
+/* What to type in an empty block from `extensions`. It takes no space. */
+[contenteditable="true"]
+  :is(
+    [data-block-content][data-placeholder]:has(> br:only-child),
+    [data-block-content][data-placeholder] > p:only-child:has(> br:only-child)
+  )::before {
+  float: inline-start;
+  height: 0;
+  color: var(--muted);
+  pointer-events: none;
+  content: var(--block-placeholder);
+}

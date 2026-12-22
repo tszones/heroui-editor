@@ -1,0 +1,181 @@
+/* Exported files, installation, comparison, price and questions. */
+@layer components {
+  .pro-section {
+    padding-top: var(--pro-space);
+  }
+  .pro-split {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .pro-split > * {
+    min-width: 0;
+  }
+
+  .pro-files {
+    display: grid;
+    gap: 4rem 3rem;
+    margin-top: 3rem;
+  }
+  .pro-file {
+    display: grid;
+    justify-items: center;
+    gap: 2rem;
+  }
+  .pro-sheets {
+    display: grid;
+    width: 100%;
+    view-timeline: --sheets;
+  }
+  .pro-sheets img {
+    --side: 0;
+    grid-area: 1 / 1;
+    justify-self: center;
+    width: 56%;
+    height: auto;
+    border-radius: 0.25rem;
+    box-shadow: var(--overlay-shadow);
+    outline: 1px solid var(--separator);
+    transform: translateX(calc(var(--side) * 30%))
+      rotate(calc(var(--side) * 5deg));
+    transform-origin: bottom;
+  }
+  .pro-sheets [data-page="1"] {
+    z-index: 2;
+  }
+  .pro-sheets [data-page="2"] {
+    --side: 1;
+    z-index: 1;
+  }
+  .pro-sheets [data-page="3"] {
+    --side: -1;
+  }
+
+  .pro-code {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+    align-content: start;
+  }
+
+  .pro-table {
+    width: 100%;
+    margin-top: 2.5rem;
+    text-align: start;
+    line-height: 1.5;
+  }
+  .pro-table :is(th, td) {
+    width: 28%;
+    padding: 1rem 1rem 1rem 0;
+    border-bottom: 1px solid var(--separator);
+    text-align: start;
+    vertical-align: top;
+  }
+  .pro-table :is(th, td):first-child {
+    width: 44%;
+  }
+  .pro-table thead th {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .pro-table tbody th {
+    font-weight: 400;
+  }
+  .pro-table td:nth-child(2) {
+    color: var(--muted);
+  }
+
+  .pro-price {
+    margin-block: 1.25rem 1.75rem;
+    color: var(--muted);
+  }
+  .pro-price strong {
+    display: block;
+    color: var(--foreground);
+    font-size: 4.5rem;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+  }
+  .pro-list {
+    display: grid;
+    gap: 1rem;
+    line-height: 1.5;
+  }
+  .pro-list li {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .pro-link {
+    display: inline-block;
+    margin-top: 2rem;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .pro-faq details {
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--separator);
+  }
+  .pro-faq details:first-child {
+    padding-top: 0.25rem;
+  }
+  .pro-faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+  }
+  .pro-faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .pro-faq details > div {
+    max-width: 38rem;
+    margin-top: 0.75rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .pro-page :is(a, button, summary):focus-visible {
+    border-radius: 0.375rem;
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  @media (min-width: 768px) {
+    .pro-files {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 1024px) {
+    .pro-split {
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 4rem;
+    }
+  }
+  @media (max-width: 767px) {
+    .pro-table {
+      font-size: 0.9375rem;
+    }
+    .pro-table :is(th, td) {
+      padding-right: 0.625rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .pro-sheets img {
+        animation: pro-spread linear both;
+        animation-timeline: --sheets;
+        animation-range: entry 35% cover 48%;
+      }
+    }
+  }
+}
+
+@keyframes pro-spread {
+  from {
+    transform: none;
+  }
+}

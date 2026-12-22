@@ -1,0 +1,52 @@
+Reply to the comment, or select some words and choose **Comment** in the toolbar above them. A moment later it shows up in the list below, which stands for your database.
+
+<RecipeDemo id="store-comments" label="Comments" />
+
+## Set up the table
+
+Comments are saved inside the document, on the words they belong to, so [Autosave](/docs/autosave) already keeps them. Follow that page first. This one adds a table, so that you can list comments across notes and tell people about new ones.
+
+<RecipeFile path="scripts/create-comments.mjs" />
+
+```bash
+node --env-file=.env.local scripts/create-comments.mjs
+```
+
+## Copy the files
+
+Finds the comments in a saved document. It needs no editor, so it runs on your server:
+
+<RecipeFile path="lib/read-comments.ts" />
+
+Writes them to the table. The document stays the original: if a write ever fails, the next save puts it right.
+
+<RecipeFile path="lib/comments.ts" />
+
+Saves the note the same way as before, then its comments:
+
+<RecipeFile path="app/api/reviews/[id]/route.ts" />
+
+<RecipeFile path="components/review-editor.tsx" />
+
+<RecipeFile path="app/reviews/[id]/page.tsx" />
+
+And a page with the open comments of every note:
+
+<RecipeFile path="components/comment-list.tsx" />
+
+<RecipeFile path="app/comments/page.tsx" />
+
+## Try it
+
+Open `/reviews/welcome`, select a few words and comment on them. Then open `/comments`: the comment is there, with the words it is about and a link to its note.
+
+Delete the comment in the note, and it leaves the list as well. Resolved threads leave it too. The panel here has no button for that; the [other comment panels](/components#commentPanels) do.
+
+[Published pages](/docs/publish-a-page), emails and exports never contain comments.
+
+## Common mistakes
+
+- **Comments disappear after a reload.** They are part of the document. Save the JSON from `onChange`, not Markdown or HTML, which leave them out.
+- **People sign with somebody else's name.** The browser sends the `author`. On your server, compare the author of every comment in `added` with the signed-in user.
+- **Everybody can read all comments.** `/comments` is a public address. Check the signed-in user there, and list only the notes that person may open.
+- **Somebody can comment but should not edit.** The editor has no such mode: with `readOnly`, nobody can add comments either. Compare the text with the stored note on your server and refuse the save when it differs.

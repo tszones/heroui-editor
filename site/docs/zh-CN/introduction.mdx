@@ -1,0 +1,35 @@
+HeroUI Editor 是给 HeroUI 项目用的 React 块编辑器。可以直接用自带的工具栏和菜单，也可以把工具栏的源码复制到项目里自己改。底层是 [Lexical](https://lexical.dev)，已发布到 npm，包名是 `heroui-editor`。
+
+<Preview example="seeded-editor" />
+
+## 从哪里开始 \{#where-to-go-next}
+
+| 你想做什么 | 看这里 |
+| --- | --- |
+| 把编辑器放进应用 | [安装](/docs/installation)，然后看[快速开始](/docs/quick-start) |
+| 先试试各种设置 | [Playground](/playground?preset=full) |
+| 看看它适不适合你的项目 | [编辑器对比](/docs/compare) |
+| 保存和恢复文档 | [内容与状态](/docs/content-state) |
+| 不加载编辑器，只显示文档 | [显示保存的内容](/docs/reader) |
+| 和应用的外观保持一致 | [主题](/docs/theming) |
+| 修改工具栏 | [组件源码](/docs/source-registry) |
+| 导入或导出 Markdown | [Markdown](/docs/markdown) |
+| 加评论，或逐条审阅修改建议 | [评论](/docs/comments)、[AI 差异建议](/docs/ai-diff) |
+| 让编程助手帮忙接入 | [AI 工具](/docs/ai-tools) |
+
+## 自带哪些功能 \{#what-it-includes}
+
+标题、列表、引用、提示块、代码、[表格](/docs/blocks#tables)、[图片](/docs/blocks#images)、分栏、公式、Mermaid 图表，还能[预览](/docs/blocks#media-previews) YouTube、Figma 和 X 的链接。输入 `/` 插入块，选中文字设置格式。[提及、表情和语音输入](/docs/editor#writing-tools)各用一个属性打开。按 Command 或 Control+F 查找替换。文档保存为 JSON，也能和 Markdown、HTML 互相转换。
+
+目前还不能多人同时编辑一份文档。其他没做的功能列在[路线图](/docs/roadmap)里。
+
+## 由哪几部分组成 \{#how-it-is-put-together}
+
+| 部分 | 用途 |
+| --- | --- |
+| `Editor` | 完整的编辑器：正文、工具栏和菜单 |
+| `EditorToolbar`、`EditorSlashMenu`、`EditorSelectionToolbar` | 同样的控件，用来自己排布局 |
+| `BasicEditor`、`FormatToolbar` | 复制到应用里自己改的文件 |
+| `herouiEditorExtension` | 块、撤销历史和快捷键，用来搭自己的 Lexical 编辑器 |
+
+怎么组合它们、怎么添加自己的块，见[扩展](/docs/extensions)。

@@ -1,0 +1,103 @@
+import type { Locale } from '../i18n/config.ts';
+import {
+  localizedExamples,
+  localizedTemplates,
+} from '../i18n/localized-catalog.ts';
+import { messages } from '../i18n/messages/index.ts';
+import { styleGroups } from './component-styles.ts';
+import type { DocPage } from './doc-pages.ts';
+import type { DocSearchEntry } from './doc-search.ts';
+
+export type SearchKind = 'docs' | 'examples' | 'templates';
+
+export type SiteSearchPage = {
+  slug: string;
+  title: string;
+  description: string;
+  kind: SearchKind;
+  path: string;
+  keywords?: string;
+  titleWeight?: number;
+  rankBias?: number;
+  icon?: DocPage['icon'];
+};
+
+type IndexedDoc = {
+  slug: string;
+  title: string;
+  description: string;
+  icon?: DocPage['icon'];
+};
+
+/** One entry per group on the components page. */
+function componentEntries(locale: Locale): DocSearchEntry<SiteSearchPage>[] {
+  const { groups, names } = messages[locale].componentStyles;
+  return styleGroups.map(({ id, styles }) => ({
+    page: {
+      slug: id,
+      title: groups[id],
+      description: styles.map((style) => names[style]).join(', '),
+      kind: 'examples',
+      path: `/components#${id}`,
+      keywords: styles.join(' '),
+      titleWeight: 8,
+    },
+    sections: [],
+  }));
+}
+
+/** Docs keep section search. Examples and templates add localized titles, descriptions and categories. */
+export function buildSiteSearchIndex(
+  locale: Locale,
+  docs: readonly DocSearchEntry<IndexedDoc>[]
+): DocSearchEntry<SiteSearchPage>[] {
+  const categories = messages[locale].exampleCategories;
+  const docEntries: DocSearchEntry<SiteSearchPage>[] = docs.map(
+    ({ page, sections }) => ({
+      page: {
+        slug: page.slug,
+        title: page.title,
+        description: page.description,
+        kind: 'docs',
+        path: `/docs/${page.slug}`,
+        icon: page.icon,
+        rankBias: 0.1,
+      },
+      sections,
+    })
+  );
+  const exampleEntries: DocSearchEntry<SiteSearchPage>[] = localizedExamples(
+    locale
+  ).map((entry) => ({
+    page: {
+      slug: entry.id,
+      title: entry.title,
+      description: entry.description,
+      kind: 'examples',
+      path: `/examples/${entry.id}`,
+      keywords: `${entry.id} ${categories[entry.category]}`,
+      titleWeight: 8,
+    },
+    sections: [],
+  }));
+  const templateEntries: DocSearchEntry<SiteSearchPage>[] = localizedTemplates(
+    locale
+  ).map((entry) => ({
+    page: {
+      slug: entry.id,
+      title: entry.title,
+      description: entry.description,
+      kind: 'templates',
+      path: `/blocks/${entry.id}`,
+      keywords: entry.id,
+      titleWeight: 8,
+    },
+    sections: [],
+  }));
+  return [
+    ...docEntries,
+    ...exampleEntries,
+    ...componentEntries(locale),
+    ...templateEntries,
+  ];
+}
