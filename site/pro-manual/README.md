@@ -41,7 +41,7 @@ Open it and write. The page is saved in this browser until you connect your own 
 Download the archive from [your purchases](https://heroui-editor.tszones.com/purchases) and copy its `.tgz` file into `vendor/`. Then install it, together with `@heroui/react` and `@heroui/styles` if the project does not have them:
 
 ```sh
-npm install ./vendor/heroui-editor-page-1.0.1.tgz
+npm install ./vendor/heroui-editor-page-1.0.2.tgz
 ```
 
 `pnpm add`, `yarn add` and `bun add` take the same paths. Do not unpack the whole archive inside your app: its source would become part of your type check.

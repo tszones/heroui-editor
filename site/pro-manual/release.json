@@ -1,9 +1,9 @@
 {
-  "version": "1.0.1",
-  "archive": "c63cb2a3b92d7d7ecd5b6464a10c5ecc6bec2d9a2ab01822d9aec0da0d755782",
+  "version": "1.0.2",
+  "archive": "5dab59d04ab784ad3c8c34266e85bac2fd8bc21ac97b41db2da6946f5787bd8e",
   "texts": {
-    "README.md": "0d0b1d7820325a525e4105c87b567f13a3de8c606e996538d54a19c65e7df8a1",
-    "README.zh-CN.md": "f8fc2be773afd64f89bb8d82e349d98d014a51fc9ff0cef6bb086f2415814914",
+    "README.md": "e81184d97311f893ce57839243e5e9aa2c747028cd5b485b821b7ae43dafd08b",
+    "README.zh-CN.md": "2e5b605e019facbd0299c0f41439044c2b124a71e1755f3db8116e8e66de0ef9",
     "COMPATIBILITY.md": "ff11c7d7a50a6bf89a4747afffb343d4363c9e8006bb9dc157d168a49d84d1ba",
     "COMPATIBILITY.zh-CN.md": "d6f3b8bf22abea890b1ddbbafb451107ae4e8f763a12447c34b9d394e0c76d2e"
   },
@@ -18,7 +18,7 @@
     },
     "src/page": {
       "files": 45,
-      "lines": 4411
+      "lines": 4433
     },
     "src/storage": {
       "files": 6,
@@ -34,7 +34,7 @@
     },
     "src/i18n": {
       "files": 4,
-      "lines": 544
+      "lines": 550
     },
     "src/document": {
       "files": 6,
@@ -53,8 +53,8 @@
       "lines": 1603
     },
     "tests": {
-      "files": 46,
-      "lines": 5175
+      "files": 49,
+      "lines": 5297
     }
   }
 }

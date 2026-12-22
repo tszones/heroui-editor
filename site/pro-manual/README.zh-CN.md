@@ -41,7 +41,7 @@ export default function Notes() {
 在[购买记录](https://heroui-editor.tszones.com/purchases)里下载归档，把里面的 `.tgz` 文件复制到 `vendor/`，然后安装。项目里没有 `@heroui/react` 和 `@heroui/styles` 时一起装：
 
 ```sh
-npm install ./vendor/heroui-editor-page-1.0.1.tgz
+npm install ./vendor/heroui-editor-page-1.0.2.tgz
 ```
 
 `pnpm add`、`yarn add`、`bun add` 用同样的路径。不要把整个归档解压到应用里，否则它的源码也会被你的类型检查读到。
