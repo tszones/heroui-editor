@@ -6,6 +6,7 @@ import { proMessages } from '../site/i18n/messages/pro.ts';
 import { SiteI18nProvider } from '../site/i18n/provider.tsx';
 import { agentFiles } from '../site/lib/agent-content.ts';
 import { offerOnSale, pageOffer } from '../site/lib/offer.ts';
+import { sitemap } from '../site/lib/site-sitemap.ts';
 
 mock.module('../site/components/pro/usage.mdx', () => ({
   default: () => (
@@ -38,10 +39,16 @@ for (const locale of ['en', 'zh-CN'] as const) {
   });
 }
 
-test('the page is nowhere to be found until its product is on sale', () => {
-  expect(offerOnSale).toBeNull();
+test('the page can be found exactly while its product is on sale', () => {
+  const onSale = offerOnSale !== null;
   for (const locale of ['en', 'zh-CN'] as const)
-    expect(render(locale, <SiteHeader />)).not.toMatch(/href="[^"]*\/pro"/);
+    expect(/href="[^"]*\/pro"/.test(render(locale, <SiteHeader />))).toBe(
+      onSale
+    );
+  const map = sitemap('https://example.com');
+  for (const path of ['/pro', '/zh-CN/pro', '/try', '/zh-CN/try'])
+    expect(map.includes(`<loc>https://example.com${path}</loc>`)).toBe(onSale);
+  if (onSale) return;
   for (const [path, content] of agentFiles('https://example.com'))
     expect(`${path} ${content}`).not.toMatch(/(?<!\/)\/pro(?![\w./-])/);
 });

@@ -25,7 +25,7 @@ export const pro = {
         id: 'versions',
         name: 'History',
         title: 'See what changed, then go back',
-        body: 'Saves are kept as versions. Added and removed words are marked in the page, and a restore never deletes newer text.',
+        body: 'Added and removed words are marked in the page. Older autosaves are thinned out, versions you name stay, and a restore keeps the text it replaced.',
       },
       {
         id: 'columns',
@@ -83,7 +83,11 @@ export const pro = {
         paid: 'Finished, beside the text',
       },
       { name: 'Cover, icon and page title', free: false, paid: true },
-      { name: 'Autosave and offline drafts', free: false, paid: true },
+      {
+        name: 'Autosave and offline drafts',
+        free: 'Autosave code in the docs',
+        paid: 'Built in',
+      },
       { name: 'Version history with marked changes', free: false, paid: true },
       {
         name: 'Export',

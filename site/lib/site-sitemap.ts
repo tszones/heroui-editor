@@ -1,10 +1,14 @@
 import { locales, localizePath } from '../i18n/config.ts';
 import { htmlRoutes } from './markdown-routes.ts';
+import { offerOnSale } from './offer.ts';
+
+/** Served by the Worker, so the build writes no page for it. */
+const trialRoutes = offerOnSale ? ['/try'] : [];
 
 export function sitemap(origin: string) {
   const urls = locales
     .flatMap((locale) =>
-      htmlRoutes.map((route) => {
+      [...htmlRoutes, ...trialRoutes].map((route) => {
         const alternates = [
           ...locales.map(
             (target) =>

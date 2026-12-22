@@ -1,4 +1,5 @@
 import { type Locale, localizePath } from '../i18n/config.ts';
+import { buyPath } from './buy-path.ts';
 import { countVisit } from './visits.ts';
 
 export type CheckoutOutcome =
@@ -10,6 +11,8 @@ type CheckoutOptions = {
   locale: Locale;
   /** The page with the button. Leaving the payment page leads back to it. */
   returnPath: string;
+  /** The buyer came with a promotion code and gets a field for it. */
+  code?: boolean;
   fetcher?: typeof fetch;
 };
 
@@ -17,14 +20,14 @@ type CheckoutOptions = {
 export async function startCheckout(
   options: CheckoutOptions
 ): Promise<CheckoutOutcome> {
-  const fetcher = options.fetcher ?? fetch;
+  const { locale, returnPath, code = false, fetcher = fetch } = options;
   let response: Response;
   try {
     response = await fetcher('/api/checkout', {
       method: 'POST',
       credentials: 'include',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ returnPath: options.returnPath }),
+      body: JSON.stringify({ returnPath, code }),
     });
   } catch {
     return { kind: 'error' };
@@ -43,30 +46,23 @@ export async function startCheckout(
       return { kind: 'disabled' };
     return { kind: 'error' };
   }
-  // Both pages lead back to the page with the purchase button.
-  const detour = (path: string): CheckoutOutcome => ({
-    kind: 'redirect',
-    url: `${localizePath(options.locale, path)}?next=${encodeURIComponent(options.returnPath)}`,
-  });
-  if (response.status === 401) return detour('/login');
-  if (response.status === 403) {
-    const body = (await response.json().catch(() => null)) as {
-      code?: unknown;
-    } | null;
-    return body?.code === 'email_unconfirmed'
-      ? detour('/confirm-email')
-      : { kind: 'error' };
-  }
+  // Most buyers are new here. The page to sign in is one link away, and both
+  // go on to the payment page.
+  if (response.status === 401)
+    return {
+      kind: 'redirect',
+      url: `${localizePath(locale, '/register')}?next=${encodeURIComponent(buyPath(returnPath, code))}`,
+    };
   if (response.status === 409) {
-    const { code } = (await response.json().catch(() => ({}))) as {
+    const { code: reason } = (await response.json().catch(() => ({}))) as {
       code?: unknown;
     };
-    const notice = code === 'order_owned' || code === 'order_confirming';
+    const notice = reason === 'order_owned' || reason === 'order_confirming';
     return {
       kind: 'redirect',
       url:
-        localizePath(options.locale, '/purchases') +
-        (notice ? `?notice=${code.slice('order_'.length)}` : ''),
+        localizePath(locale, '/purchases') +
+        (notice ? `?notice=${reason.slice('order_'.length)}` : ''),
     };
   }
   if (response.ok) {

@@ -1,5 +1,5 @@
 export const legal = {
-  updated: '最后更新：2026年12月22日',
+  updated: '最后更新：2026年12月23日',
   countVisits: '统计我的访问',
   products: '{product} 和 {retired}',
   terms: {

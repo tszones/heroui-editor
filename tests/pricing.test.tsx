@@ -6,7 +6,7 @@ import { SiteI18nProvider } from '../site/i18n/provider.tsx';
 import { type Offer, pageOffer } from '../site/lib/offer.ts';
 import { PricingPage } from '../site/pages/pricing.tsx';
 
-function render(locale: 'en' | 'zh-CN', offer?: Offer) {
+function render(locale: 'en' | 'zh-CN', offer: Offer | null) {
   return renderToStaticMarkup(
     <SiteI18nProvider locale={locale} path="/pricing">
       <Router base={locale === 'en' ? '' : '/zh-CN'} ssrPath="/pricing">
@@ -21,7 +21,7 @@ for (const [locale, prefix, free] of [
   ['zh-CN', '/zh-CN', '免费，开源'],
 ] as const) {
   test(`${locale}: pricing says the editor is free and what it includes`, () => {
-    const html = render(locale);
+    const html = render(locale, null);
     expect(html).toContain(free);
     expect(html).toContain('MIT');
     expect(html).toContain('bun add heroui-editor');
@@ -45,8 +45,8 @@ for (const [locale, prefix, free] of [
       expect(html).toContain(item);
   });
 
-  test(`${locale}: pricing sells nothing`, () => {
-    expect(render(locale)).not.toMatch(
+  test(`${locale}: without an offer pricing sells nothing`, () => {
+    expect(render(locale, null)).not.toMatch(
       /[$¥]\s?\d|\bPro\b|Buy|购买|买断|[Pp]lanned|计划中|coming soon|即将/
     );
   });

@@ -99,9 +99,7 @@
   .pro-actions p {
     position: absolute;
     top: 100%;
-    left: 0;
-    width: max-content;
-    max-width: 100%;
+    inset-inline: 0;
   }
 
   @media (max-width: 767px) {

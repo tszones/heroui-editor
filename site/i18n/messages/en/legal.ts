@@ -1,5 +1,5 @@
 export const legal = {
-  updated: 'Last updated: December 22, 2026',
+  updated: 'Last updated: December 23, 2026',
   countVisits: 'Count my visits',
   products: '{product} and {retired}',
   terms: {

@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
+import { localDestination } from '../site/lib/after-confirm.ts';
+import { buttonPage, buyPath, hasCode } from '../site/lib/buy-path.ts';
 import { startCheckout } from '../site/lib/checkout-api.ts';
+import { safeNext } from '../site/lib/safe-next.ts';
 
 function fetcherFor(
   response: Response | (() => Promise<Response>),
@@ -37,6 +40,7 @@ test('disabled checkout returns the disabled outcome for 503 checkout_disabled',
   // The server takes the language and the way back from it.
   expect(JSON.parse(String(record.init?.body))).toEqual({
     returnPath: '/pricing',
+    code: false,
   });
 });
 
@@ -65,28 +69,41 @@ test('other server failures and network errors return a generic error', async ()
   }
 });
 
-test('anonymous checkout redirects to localized login with the current path', async () => {
-  expect(
-    await startCheckout({
-      locale: 'en',
-      returnPath: '/pricing',
+test('a signed-out buyer makes an account and goes straight on to the payment', async () => {
+  const signedOut = (
+    locale: 'en' | 'zh-CN',
+    returnPath: string,
+    code?: boolean
+  ) =>
+    startCheckout({
+      locale,
+      returnPath,
+      code,
       fetcher: fetcherFor(
         Response.json({ error: 'Unauthorized' }, { status: 401 })
       ),
-    })
-  ).toEqual({ kind: 'redirect', url: '/login?next=%2Fpricing' });
-  expect(
-    await startCheckout({
-      locale: 'zh-CN',
-      returnPath: '/zh-CN/pricing',
-      fetcher: fetcherFor(
-        Response.json({ error: 'Unauthorized' }, { status: 401 })
-      ),
-    })
-  ).toEqual({
+    });
+  expect(await signedOut('en', '/pro')).toEqual({
     kind: 'redirect',
-    url: '/zh-CN/login?next=%2Fzh-CN%2Fpricing',
+    url: '/register?next=%2Fbuy%3Ffrom%3Dpro',
   });
+  const zh = await signedOut('zh-CN', '/zh-CN/pricing', true);
+  expect(zh).toEqual({
+    kind: 'redirect',
+    url: '/zh-CN/register?next=%2Fbuy%3Ffrom%3Dpricing%26code%3D1',
+  });
+  // The sign-in page accepts it and keeps the language.
+  const next = new URLSearchParams('next=%2Fbuy%3Ffrom%3Dpro').get('next');
+  expect(localDestination('zh-CN', safeNext(next))).toBe('/zh-CN/buy?from=pro');
+});
+
+test('only our pages with a purchase button are a way back', () => {
+  expect(buyPath('/zh-CN/pro?code=X#price', true)).toBe('/buy?from=pro&code=1');
+  expect(buyPath('/purchases', false)).toBe('/buy?from=purchases');
+  for (const other of ['', '/', '//evil.example/pro', '/pro/x', 'https://a.b'])
+    expect(buttonPage(other)).toBe('/pricing');
+  expect(['?code', '?code=', '?a=1&code=SALE'].every(hasCode)).toBe(true);
+  expect(hasCode('?codes=1')).toBe(false);
 });
 
 test('success returns the Stripe URL and existing orders redirect to purchases', async () => {
@@ -119,21 +136,7 @@ test('success returns the Stripe URL and existing orders redirect to purchases',
   }
 });
 
-test('an unconfirmed address is confirmed first and comes back to the purchase', async () => {
-  const answer = (code: string) =>
-    startCheckout({
-      locale: 'zh-CN',
-      returnPath: '/zh-CN/pricing?plan=page',
-      fetcher: fetcherFor(Response.json({ code }, { status: 403 })),
-    });
-  expect(await answer('email_unconfirmed')).toEqual({
-    kind: 'redirect',
-    url: '/zh-CN/confirm-email?next=%2Fzh-CN%2Fpricing%3Fplan%3Dpage',
-  });
-  expect(await answer('other')).toEqual({ kind: 'error' });
-});
-
-test('only an opened payment page counts, not signing in or confirming first', async () => {
+test('only an opened payment page counts, not signing in first', async () => {
   const counted: string[] = [];
   const page = globalThis as { window?: unknown };
   const before = page.window;
@@ -146,7 +149,7 @@ test('only an opened payment page counts, not signing in or confirming first', a
     });
   try {
     await answer(Response.json({}, { status: 401 }));
-    await answer(Response.json({ code: 'email_unconfirmed' }, { status: 403 }));
+    await answer(Response.json({}, { status: 403 }));
     await answer(Response.json({}, { status: 409 }));
     await answer(Response.json({}, { status: 500 }));
     expect(counted).toEqual([]);

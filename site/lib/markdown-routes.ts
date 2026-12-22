@@ -78,6 +78,7 @@ export const appOnlyRoutes = [
   '/confirm-email',
   '/account',
   '/purchases',
+  '/buy',
   '/cli',
   '/admin',
   ...retiredRoutes,

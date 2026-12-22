@@ -25,7 +25,7 @@ export const pro = {
         id: 'versions',
         name: '历史',
         title: '看清改了什么，再决定退回',
-        body: '保存过的内容都留成版本，增删的字词直接标在正文里。恢复旧版本不会删掉后来写的内容。',
+        body: '增删的字词直接标在正文里。自动保存的版本越久留得越少，起了名字的一直保留。恢复旧版本时，换下来的内容也会留着。',
       },
       {
         id: 'columns',
@@ -78,7 +78,11 @@ export const pro = {
         paid: '已做好，就在正文旁边',
       },
       { name: '封面、图标和页面标题', free: false, paid: true },
-      { name: '自动保存和断网草稿', free: false, paid: true },
+      {
+        name: '自动保存和断网草稿',
+        free: '文档里有自动保存的代码',
+        paid: '已做好',
+      },
       { name: '历史版本，标出改动', free: false, paid: true },
       { name: '导出', free: 'Markdown 和 HTML', paid: 'Word、PDF 和 Markdown' },
       { name: '许可', free: 'MIT', paid: '商业许可，附源码' },

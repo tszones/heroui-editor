@@ -9,7 +9,7 @@ import { SiteI18nProvider } from '../site/i18n/provider.tsx';
 import { agentFiles } from '../site/lib/agent-content.ts';
 import { assertMessageParity } from '../site/lib/i18n-check.ts';
 import { pageMarkdown } from '../site/lib/markdown-routes.ts';
-import { pageOffer } from '../site/lib/offer.ts';
+import { offerOnSale, pageOffer } from '../site/lib/offer.ts';
 import { PrivacyPage, TermsPage } from '../site/pages/legal.tsx';
 
 const policyPoints = {
@@ -71,6 +71,14 @@ const policyPoints = {
   },
 };
 
+/** What the terms cover: the product on sale and the retired one. */
+function soldNames(locale: (typeof locales)[number]) {
+  if (!offerOnSale) return 'Blocks Pro';
+  return legalMessages[locale].products
+    .replace('{product}', offerOnSale.name)
+    .replace('{retired}', 'Blocks Pro');
+}
+
 for (const locale of locales) {
   for (const [route, Page] of [
     ['/terms', TermsPage],
@@ -92,7 +100,7 @@ for (const locale of locales) {
       );
       expect(html).toContain(copy.title);
       expect(html).toContain(legalMessages[locale].updated);
-      expect(html).toContain('<time dateTime="2026-12-22">');
+      expect(html).toContain('<time dateTime="2026-12-23">');
       expect(html).toContain('href="mailto:support@tszones.com"');
       expect(html).toContain(`href="${localizePath(locale, '/terms')}"`);
       expect(html).toContain(`href="${localizePath(locale, '/privacy')}"`);
@@ -107,7 +115,7 @@ for (const locale of locales) {
         (section) => section.paragraphs
       ))
         expect(plain).toContain(
-          paragraph.replaceAll('{product}', 'Blocks Pro')
+          paragraph.replaceAll('{product}', soldNames(locale))
         );
       expect(plain).not.toMatch(
         /\$59|first 20|首批 20|2027-03-31|within 24 hours|24 小时/

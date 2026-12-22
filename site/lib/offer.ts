@@ -39,6 +39,6 @@ export function offerOf(order: { terms: string }): Offer | undefined {
  * The one product checkout sells. Null closes sales in code: the ERP switch
  * can only pause what is named here, never bring a retired product back.
  */
-export const offerOnSale: Offer | null = null;
+export const offerOnSale: Offer | null = pageOffer;
 
 export type Account = { id: string };

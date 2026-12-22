@@ -66,6 +66,9 @@ export const PurchasesPage = lazy(async () => ({
   default: (await loadPart(() => import('./pages/purchases.tsx')))
     .PurchasesPage,
 }));
+export const BuyPage = lazy(async () => ({
+  default: (await loadPart(() => import('./pages/buy.tsx'))).BuyPage,
+}));
 export const CliPage = lazy(async () => ({
   default: (await loadPart(() => import('./pages/cli.tsx'))).CliPage,
 }));

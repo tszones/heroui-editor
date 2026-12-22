@@ -59,7 +59,7 @@ function LegalPage({
           {copy.title}
         </h1>
         <p className="mt-4 text-sm">
-          <time dateTime="2026-12-22">{legal.updated}</time>
+          <time dateTime="2026-12-23">{legal.updated}</time>
         </p>
       </header>
       <div className="space-y-9">

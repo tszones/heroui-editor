@@ -54,7 +54,7 @@ export function Confirmed({
   );
 }
 
-/** Without a link: what a visitor sees who has to confirm before buying. */
+/** Without a link: where the confirmation is, and how to send it again. */
 export function Waiting({
   next,
   error,

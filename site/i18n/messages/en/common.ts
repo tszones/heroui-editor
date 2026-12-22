@@ -1,8 +1,10 @@
 export const common = {
   checkout: {
+    title: 'Checkout',
+    back: 'Back',
     loading: 'Checking checkout…',
     disabled: 'Checkout is currently closed.',
-    unknown: 'Checkout is unavailable. Try again later.',
+    unknown: 'Checkout is unavailable right now.',
     test: 'Stripe test mode is active. You will not be charged.',
     buying: 'Opening checkout…',
     notReady: 'Not available yet',

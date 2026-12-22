@@ -1,5 +1,7 @@
 export const common = {
   checkout: {
+    title: '结账',
+    back: '返回',
     loading: '正在确认结账状态…',
     disabled: '暂未开放购买。',
     unknown: '暂时无法结账，请稍后重试。',

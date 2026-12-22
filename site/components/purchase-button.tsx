@@ -1,7 +1,7 @@
 import { toast } from '@heroui/react';
 import { useState, useSyncExternalStore } from 'react';
-import { localizePath } from '../i18n/config.ts';
 import { useI18n } from '../i18n/provider.tsx';
+import { hasCode } from '../lib/buy-path.ts';
 import { startCheckout } from '../lib/checkout-api.ts';
 import {
   getCheckoutServerStatus,
@@ -39,13 +39,11 @@ export function PurchaseButton({
       setPending(false);
       return;
     }
-    const returnPath =
-      typeof window === 'undefined'
-        ? localizePath(locale, '/pricing')
-        : window.location.pathname +
-          window.location.search +
-          window.location.hash;
-    const outcome = await startCheckout({ locale, returnPath });
+    const outcome = await startCheckout({
+      locale,
+      returnPath: window.location.pathname,
+      code: hasCode(window.location.search),
+    });
     if (outcome.kind === 'disabled') {
       setPending(false);
       toast.warning(t.checkout.notReady);

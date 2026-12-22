@@ -26,6 +26,7 @@ import {
   AccountPage,
   AdminPage,
   BlocksPage,
+  BuyPage,
   CliPage,
   ComponentsPage,
   ConfirmEmailPage,
@@ -142,6 +143,7 @@ function AppShell() {
             <Route path="/confirm-email" component={ConfirmEmailPage} />
             <Route path="/account" component={AccountPage} />
             <Route path="/purchases" component={PurchasesPage} />
+            <Route path="/buy" component={BuyPage} />
             <Route path="/cli" component={CliPage} />
             <Route path="/admin" component={AdminPage} />
             <Route path="/examples" component={ExamplesPage} />

@@ -9,6 +9,7 @@ export const accountRoutes = [
   '/confirm-email',
   '/account',
   '/purchases',
+  '/buy',
   '/cli',
   '/admin',
 ] as const;

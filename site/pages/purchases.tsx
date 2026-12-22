@@ -24,6 +24,17 @@ import {
 
 export { OrderCard } from '../components/purchase-order-card.tsx';
 
+function NoPurchases({ title }: { title: string }) {
+  return (
+    <>
+      <ConfirmEmailNotice next="/purchases" />
+      <div className="rounded-2xl border border-separator bg-surface p-6">
+        <p className="font-medium">{title}</p>
+      </div>
+    </>
+  );
+}
+
 export function PurchaseList({
   userId,
   email,
@@ -72,14 +83,11 @@ export function PurchaseList({
     );
   const notice = noticeFor(search, snapshot.items);
   if (!snapshot.items.length)
-    return (
-      <div className="rounded-2xl border border-separator bg-surface p-6">
-        <p className="font-medium">{copy.noPurchasesTitle}</p>
-      </div>
-    );
+    return <NoPurchases title={copy.noPurchasesTitle} />;
   return (
     <div className="space-y-3">
       <PurchaseNotice orders={snapshot.items} email={email} />
+      <ConfirmEmailNotice next="/purchases" />
       {snapshot.downloadError ? (
         <p
           role="alert"
@@ -134,7 +142,6 @@ export function PurchasesPage() {
           {formatMessage(copy.ordersFor, { email: auth.user.email })}
         </p>
       </header>
-      <ConfirmEmailNotice next="/purchases" />
       <Tabs
         defaultSelectedKey="orders"
         className="min-w-0 w-full"
@@ -155,14 +162,14 @@ export function PurchasesPage() {
         <Tabs.Panel
           id="orders"
           shouldForceMount
-          className="pt-6 data-[inert=true]:hidden"
+          className="px-0 pt-6 data-[inert=true]:hidden"
         >
           <PurchaseList userId={auth.user.id} email={auth.user.email} />
         </Tabs.Panel>
         <Tabs.Panel
           id="access"
           shouldForceMount
-          className="pt-6 data-[inert=true]:hidden"
+          className="px-0 pt-6 data-[inert=true]:hidden"
         >
           <ProAccessSection userId={auth.user.id} />
         </Tabs.Panel>

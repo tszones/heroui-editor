@@ -110,6 +110,7 @@ test('localized account routes start from the app shell without Markdown resourc
     '/confirm-email',
     '/account',
     '/purchases',
+    '/buy',
     '/cli',
     '/admin',
     '/blocks',

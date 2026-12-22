@@ -34,7 +34,8 @@ export function useAuthActions(
       setPending(null);
       return;
     }
-    window.location.assign(destination);
+    // The back button then skips the form that has done its work.
+    window.location.replace(destination);
   }
   async function github() {
     setError(null);
