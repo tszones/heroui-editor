@@ -21,17 +21,22 @@ import {
   $insertDocumentBlock,
   $restoreBlockSelection,
 } from './block-insert.ts';
+import { useCommandItems } from './defined-commands.tsx';
+import { definedSpecs } from './defined-specs.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { $createEmbedNode } from './embed-node.tsx';
 import { $createEquationNode } from './equation-node.tsx';
-import { InsertDialog } from './insert-dialog.tsx';
 import {
-  type InsertAction,
-  InsertOptions,
-  insertActions,
-} from './insert-options.ts';
+  acceptsFiles,
+  FilePickerContext,
+  fileItems,
+  pickFiles,
+} from './file-commands.ts';
+import { type InsertAction, insertActions } from './insert-actions.ts';
+import { InsertDialog } from './insert-dialog.tsx';
+import { InsertOptions } from './insert-options.ts';
 import { captureSelection } from './link-url.ts';
-import type { SlashItem } from './slash-menu-items.ts';
+import { blockItem, type SlashItem } from './slash-menu-items.ts';
 
 interface Session {
   action: InsertAction;
@@ -66,6 +71,46 @@ export function insertValue(
   );
 }
 
+/** Blocks from `extensions`. They need no dialog: their view asks for the rest. */
+function useDefinedItems(editor: LexicalEditor): SlashItem[] {
+  const { blocks } = useEditorMessages();
+  return useMemo(
+    () =>
+      definedSpecs(editor)
+        .filter(({ offMenu }) => !offMenu)
+        .map((spec) => ({
+          ...blockItem(spec),
+          label: blocks[spec.id] ?? spec.label,
+          aliases: spec.terms,
+          group: spec.group,
+        })),
+    [blocks, editor]
+  );
+}
+
+/** Video and file, when the host stores files. */
+function useFileItems(editor: LexicalEditor): SlashItem[] {
+  const { slash } = useEditorMessages();
+  const uploads = useContext(FilePickerContext);
+  return useMemo(
+    () =>
+      fileItems
+        .filter(({ id }) => uploads && acceptsFiles(editor, id))
+        .map(
+          ({ id, icon }) =>
+            ({
+              id,
+              icon,
+              label: slash[id],
+              hint: '',
+              run: (_editor, _openImage, selection) =>
+                pickFiles(editor, id, selection),
+            }) satisfies SlashItem
+        ),
+    [editor, slash, uploads]
+  );
+}
+
 /** Share actions, saved-caret handling and forms between the toolbar and slash menu. */
 export function useInsertMenu(editor: LexicalEditor) {
   const { writing } = useEditorMessages();
@@ -73,7 +118,9 @@ export function useInsertMenu(editor: LexicalEditor) {
   const ruby = editor.hasNode(RubyNode);
   const feedback = editor.hasNode(FeedbackNode);
   const [session, setSession] = useState<Session | null>(null);
-  const items = useMemo(
+  const own = useDefinedItems(editor);
+  const commands = useCommandItems(editor);
+  const actions = useMemo(
     () =>
       insertActions
         .filter(
@@ -103,6 +150,11 @@ export function useInsertMenu(editor: LexicalEditor) {
         ),
     [editor, emoji, embeds, equations, writing, ruby, feedback, dictation]
   );
+  const files = useFileItems(editor);
+  const items = useMemo<SlashItem[]>(
+    () => [...own, ...commands, ...files, ...actions],
+    [own, commands, files, actions]
+  );
   // Read once: the document can change while the dialog is open, and the saved
   // selection then points at text that is gone.
   const selectedText = useMemo(
@@ -124,19 +176,34 @@ export function useInsertMenu(editor: LexicalEditor) {
       }}
     />
   );
-  return { items, dialog, setSession };
+  return { items, dialog };
+}
+
+/** Slash items expect a caret in an update, which a toolbar button has lost. */
+function runInsert(
+  editor: LexicalEditor,
+  item: SlashItem,
+  saved: BaseSelection | null
+) {
+  editor.update(
+    () => {
+      $restoreBlockSelection(saved);
+      item.run(editor, () => {}, $getSelection()?.clone() ?? null);
+    },
+    { tag: HISTORY_PUSH_TAG }
+  );
 }
 
 export function InsertMenu({ editor }: { editor: LexicalEditor }) {
   const { writing } = useEditorMessages();
-  const { items, dialog, setSession } = useInsertMenu(editor);
+  const { items, dialog } = useInsertMenu(editor);
   const saved = useRef<BaseSelection | null>(null);
   if (items.length === 0) return null;
   return (
     <>
       <Dropdown
-        onOpenChange={(open) => {
-          if (open) saved.current = captureSelection(editor);
+        onOpenChange={(isOpen) => {
+          if (isOpen) saved.current = captureSelection(editor);
         }}
       >
         <Button
@@ -152,8 +219,7 @@ export function InsertMenu({ editor }: { editor: LexicalEditor }) {
             aria-label={writing.insert}
             onAction={(key) => {
               const item = items.find(({ id }) => id === key);
-              if (item)
-                setSession({ action: item.id, selection: saved.current });
+              if (item) runInsert(editor, item, saved.current);
             }}
           >
             {items.map(({ id, icon: Icon, label }) => (

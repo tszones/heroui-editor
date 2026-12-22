@@ -1,28 +1,11 @@
 import type { EditorLanguage } from '../editor-messages.tsx';
 
-/** Images, and the menus and panels a project adds itself. */
+/** The menus and panels a project adds itself. */
 export const zhPanelMessages = {
   toolbar: { more: '更多工具' },
-  image: {
-    editTitle: '编辑图片',
-    insertTitle: '插入图片',
-    urlLabel: '图片地址',
-    urlPlaceholder: 'https://…',
-    altLabel: '替代文字',
-    altPlaceholder: '描述这张图片',
-    embedded: '内嵌图片',
-    change: '更换',
-    chooseFile: '或选择文件',
-    uploadFailed: '上传失败。请重试或改用图片地址。',
-    invalidUrl: '请使用 HTTP/HTTPS 图片地址或以 / 开头的路径。',
-    cancel: '取消',
-    save: '保存',
-    insert: '插入',
-    uploading: '上传中…',
-    edit: '编辑图片',
-    remove: '移除图片',
-    couldNotLoad: '图片无法加载',
-    altCouldNotLoad: '{alt} — 图片无法加载',
+  moreFormats: {
+    label: '更多格式',
+    clear: '清除格式',
   },
   mentions: { label: '提及' },
   emoji: {
@@ -50,6 +33,15 @@ export const zhPanelMessages = {
     reached: '已达到目标',
     lowerGoal: '降低目标',
     raiseGoal: '提高目标',
+  },
+  upload: {
+    label: '上传',
+    progress: '已上传 {count} / {total}',
+    someFailed: '{total} 个中有 {count} 个失败',
+    failed: '上传失败',
+    done: '已上传',
+    retry: '重试',
+    cancel: '取消',
   },
   empty: {
     label: '开始写文档',

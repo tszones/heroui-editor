@@ -81,6 +81,8 @@ const threads = readCommentThreads(editor);
 
 ## Storage and export
 
+To keep the comments in your own database, follow [Store comments](/docs/store-comments).
+
 Lexical JSON keeps `heroui-comment-mark` nodes with their thread data, so save the JSON from
 `onChange` and restore it through `initialState`. Overlapping selections nest or split markers
 safely. Editing text inside a marker keeps the thread anchored to the remaining text; removing

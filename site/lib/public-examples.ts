@@ -11,6 +11,8 @@ const publicFiles = new Set([
   'bare-composition.tsx',
   'custom-theme.tsx',
   'floating-toolbar-disabled.tsx',
+  'own-blocks.tsx',
+  'own-commands.tsx',
   'slash-menu-disabled.tsx',
   'suggestion-menus.tsx',
 ]);

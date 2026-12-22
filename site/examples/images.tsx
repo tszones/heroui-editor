@@ -1,4 +1,5 @@
-import { Editor, type ImageUploader } from 'heroui-editor';
+import { $createImageNode, Editor, type ImageUploader } from 'heroui-editor';
+import { $createParagraphNode, $getRoot } from 'lexical';
 
 /** This demo keeps small images inside the document. No files leave the browser. */
 export const readLocalImage: ImageUploader = (file, signal) =>
@@ -19,8 +20,30 @@ export const readLocalImage: ImageUploader = (file, signal) =>
     reader.readAsDataURL(file);
   });
 
+function $seed() {
+  $getRoot()
+    .clear()
+    .append(
+      $createImageNode({
+        src: '/reader/line-width-en.webp',
+        altText: 'The same paragraph set in short, medium and long lines',
+        width: 1440,
+        height: 720,
+        displayWidth: 60,
+        align: 'center',
+        caption: 'The same paragraph in three widths',
+      }),
+      $createParagraphNode()
+    );
+}
+
 export default function ImagesExample() {
   return (
-    <Editor uploadImage={readLocalImage} placeholder="" className="h-80" />
+    <Editor
+      seed={$seed}
+      uploadImage={readLocalImage}
+      placeholder=""
+      className="h-112"
+    />
   );
 }

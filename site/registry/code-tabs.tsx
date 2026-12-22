@@ -113,7 +113,7 @@ function Header({ editor, blockKey }: BlockStylePartProps) {
   const active = tabs.find(({ isActive }) => isActive);
   if (!active) return null;
   return (
-    <div className="flex h-10 select-none items-stretch gap-1 border-b border-separator ps-2 pe-1.5 text-[0.8125rem] text-muted">
+    <div className="flex min-h-10 select-none items-stretch gap-1 border-b border-separator ps-2 pe-1.5 text-[0.8125rem] text-muted">
       <TabList tabs={tabs} select={select} />
       {editable ? (
         <IconButton label={text(words.add)} onPress={add}>

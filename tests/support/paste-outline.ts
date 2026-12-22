@@ -12,6 +12,7 @@ interface SavedNode {
   tag?: string;
   url?: string;
   listType?: string;
+  $?: { numbering?: string; continued?: boolean };
   value?: number;
   checked?: boolean;
   language?: string | null;
@@ -101,7 +102,7 @@ function listLines(list: SavedNode): string[] {
     if (text.length || !blocks.length) {
       const marker =
         kind === 'number'
-          ? `${item.value}.`
+          ? `${item.value}${list.$?.numbering ?? ''}${list.$?.continued ? '+' : ''}.`
           : kind === 'check'
             ? item.checked
               ? '[x]'

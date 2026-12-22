@@ -15,7 +15,9 @@ export class EditorPage {
   /** The browser's own composition, or a reason why it cannot be tested. */
   async ime() {
     if (!this.browser.ime)
-      throw new CannotTest('Playwright 的 WebKit 没有组字接口');
+      throw new CannotTest(
+        this.browser.noIme ?? 'Playwright 的 WebKit 没有组字接口'
+      );
     this.input ??= await this.browser.ime(this.page);
     return this.input;
   }
@@ -144,6 +146,24 @@ export class EditorPage {
     if (this.touch && !this.browser.apple) return this.tap(text, offset);
     const { x, y } = await this.point(text, offset);
     await this.page.mouse.click(x, y, options);
+    await this.settle();
+    if (this.browser.tapsWords) await this.dragCaret(text, offset);
+  }
+
+  /** Where a person on an iPhone drags the caret after the tap. */
+  async dragCaret(text, offset) {
+    await this.editor.evaluate(
+      (root, { text, offset }) => {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const at = node.data.indexOf(text);
+          if (at < 0) continue;
+          getSelection().setPosition(node, at + offset);
+          return;
+        }
+      },
+      { text, offset }
+    );
     await this.settle();
   }
 

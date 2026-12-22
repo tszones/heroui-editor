@@ -12,10 +12,13 @@ export function isApplePlatform(): boolean {
 
 /**
  * The main pointer is a finger. Older Chrome calls a screen that also takes a
- * pen `pointer: fine`, but still knows that nothing can hover.
+ * pen `pointer: fine`, but still knows that nothing can hover. A computer
+ * without a mouse cannot hover either, and has no pointer at all.
  */
 export function isTouchScreen(): boolean {
-  return window.matchMedia('(pointer: coarse), (hover: none)').matches;
+  return window.matchMedia(
+    '(pointer: coarse), (pointer: fine) and (hover: none)'
+  ).matches;
 }
 
 /**

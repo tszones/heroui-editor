@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { locales } from '../i18n/config.ts';
 import { localizedDocCatalog } from '../i18n/localized-catalog.ts';
+import { apiHeadings, apiPageIn } from './api-reference.ts';
 import { docCatalog } from './doc-catalog.ts';
 import { createDocSearchIndex } from './doc-search.ts';
 
@@ -12,6 +13,17 @@ const resolvedId = '\0' + virtualId;
 function sourcePath(locale: string, slug: string) {
   const folder = locale === 'en' ? '../docs/' : `../docs/${locale}/`;
   return fileURLToPath(new URL(`${folder}${slug}.mdx`, import.meta.url));
+}
+
+/** The reference is written during the build; its names are what one looks for. */
+function withApiNames(source: string): string {
+  return source
+    .split('\n')
+    .map((line) => {
+      const page = apiPageIn(line);
+      return page ? apiHeadings(page) : line;
+    })
+    .join('\n');
 }
 
 /** Read MDX before its component loader runs; ship only searchable sections. */
@@ -41,7 +53,7 @@ export function searchPlugin(): Plugin {
           await Promise.all(
             localeFiles.map(async ({ key, path }) => {
               this.addWatchFile(path);
-              return [key, await readFile(path, 'utf8')];
+              return [key, withApiNames(await readFile(path, 'utf8'))];
             })
           )
         );

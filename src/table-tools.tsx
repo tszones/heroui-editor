@@ -27,7 +27,7 @@ import {
   useTableGrips,
 } from './use-table-grips.ts';
 import { useTableMenu } from './use-table-menu.tsx';
-import { useTableMessages } from './use-table-messages.tsx';
+import { useTableMessages } from './use-table-messages.ts';
 
 const lastOf = (edges: readonly number[]) => edges.length - 2;
 
@@ -175,7 +175,7 @@ export function useTableTools(
   controls: boolean
 ) {
   const [tracker] = useState(() => new TableTracker(editor));
-  const { listen, element: messages } = useTableMessages(editor, tracker);
+  const listen = useTableMessages(editor, tracker);
   const menu = useTableMenu(editor);
   const openMenu = useLatest((cell: NodeKey) => {
     const element = editor.getElementByKey(cell);
@@ -204,7 +204,6 @@ export function useTableTools(
           containerRef={containerRef}
         />
         {menu.element}
-        {messages}
       </>
     ),
   };

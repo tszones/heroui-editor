@@ -37,5 +37,6 @@ export function useEditableAfterHydration() {
     },
     [editor]
   );
-  return hydrated ? { ref } : { ref, contentEditable: false };
+  const text = { ref, ariaMultiline: true };
+  return hydrated ? text : { ...text, contentEditable: false };
 }

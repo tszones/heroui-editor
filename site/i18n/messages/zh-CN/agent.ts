@@ -3,6 +3,7 @@ export const agentContent = {
   note: '**说明**',
   warning: '**警告**',
   migrateToolLink: '在浏览器里转换文档',
+  recipeDemoLink: '打开在线演示',
   documentExampleLink: '保存与恢复示例',
   blockGalleryLink: '在浏览器中查看块示例',
   examplesTitle: '公开示例',

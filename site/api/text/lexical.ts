@@ -1,0 +1,88 @@
+/** Names that come from Lexical and are passed on unchanged. */
+export const en: Record<string, string> = {
+  $getRoot: 'The document itself. Append blocks to it.',
+  $createParagraphNode: 'Creates an empty paragraph.',
+  $createTextNode: 'Creates text.',
+  $getSelection: 'What is selected, or null.',
+  $isRangeSelection: 'True for selected text and for a caret.',
+  $isNodeSelection: 'True for selected images and other whole nodes.',
+  $insertNodes: 'Inserts nodes at the selection.',
+  $wrapNodeInElement: 'Puts a node inside a new element, such as a paragraph.',
+  $isRootOrShadowRoot:
+    'True for the document and for table cells, where only blocks may go.',
+  $getNodeByKey: 'The node with this key, or null.',
+  NodeKey: 'Text that names a node while the editor is open. It is not saved.',
+  LexicalNode: 'Base of every node.',
+  UNDO_COMMAND: 'Undoes a step.',
+  REDO_COMMAND: 'Redoes a step.',
+  KEY_DOWN_COMMAND: 'A key was pressed.',
+  COMMAND_PRIORITY_HIGH: 'Runs before the editor’s own handlers.',
+  CLICK_COMMAND: 'The text was clicked.',
+  PASTE_COMMAND: 'Something was pasted.',
+  DRAG_DROP_PASTE: 'Files were dropped or pasted.',
+  COMMAND_PRIORITY_LOW: 'Runs after the more important handlers.',
+  COMMAND_PRIORITY_EDITOR: 'Runs last.',
+  useLexicalComposerContext:
+    'The editor around a component, for controls and plugins inside `Editor`.',
+  LexicalEditor:
+    'The editor instance. Read with `editor.read`, change with `editor.update`.',
+  SerializedEditorState: 'A document as JSON, as `onChange` gives it.',
+  useLexicalNodeSelection:
+    'Whether a node is selected, for a block that React draws.',
+  DecoratorNode: 'Base for a node that React draws.',
+  EditorConfig: 'Theme and name of the editor, passed to `createDOM`.',
+  SerializedLexicalNode: 'A node as JSON.',
+  DOMConversionMap: 'Which pasted HTML becomes this node.',
+  DOMConversionOutput: 'The node made from that HTML.',
+  DOMExportOutput: 'The HTML made from a node.',
+  $applyNodeReplacement:
+    'Lets another node take the place of this one. Call it where you create a node.',
+  registerTablePlugin:
+    'Table commands for an editor you build without `Editor`.',
+  TableNode: 'A table.',
+  TableRowNode: 'A row.',
+  TableCellNode: 'A cell. It holds blocks.',
+};
+
+export const zh: Record<string, string> = {
+  $getRoot: '整个文档，往里面加块。',
+  $createParagraphNode: '新建一个空段落。',
+  $createTextNode: '新建一段文字。',
+  $getSelection: '现在选中的内容，没有就是 null。',
+  $isRangeSelection: '选中的是不是文字，只有光标也算。',
+  $isNodeSelection: '选中的是不是图片这类整个节点。',
+  $insertNodes: '在选区处插入节点。',
+  $wrapNodeInElement: '给节点外面包一层，比如段落。',
+  $isRootOrShadowRoot: '是不是文档本身或单元格，这些地方只能直接放块。',
+  $getNodeByKey: '按 key 找节点，没有就是 null。',
+  NodeKey: '编辑器打开期间节点的名字，不会存进文档。',
+  LexicalNode: '所有节点的基础。',
+  UNDO_COMMAND: '撤销一步。',
+  REDO_COMMAND: '重做一步。',
+  KEY_DOWN_COMMAND: '按了一个键。',
+  COMMAND_PRIORITY_HIGH: '比编辑器自己的处理更早运行。',
+  CLICK_COMMAND: '点了正文。',
+  PASTE_COMMAND: '粘贴了内容。',
+  DRAG_DROP_PASTE: '拖入或粘贴了文件。',
+  COMMAND_PRIORITY_LOW: '在更重要的处理之后运行。',
+  COMMAND_PRIORITY_EDITOR: '最后运行。',
+  useLexicalComposerContext:
+    '取得外层的编辑器，给 `Editor` 里面的按钮和插件用。',
+  LexicalEditor:
+    '编辑器实例。读内容用 `editor.read`，改内容用 `editor.update`。',
+  SerializedEditorState: '文档的 JSON，也就是 `onChange` 给的内容。',
+  useLexicalNodeSelection: '节点有没有被选中，给用 React 画的块用。',
+  DecoratorNode: '用 React 画的节点，从它继承。',
+  EditorConfig: '编辑器的主题和名字，会传给 `createDOM`。',
+  SerializedLexicalNode: '一个节点的 JSON。',
+  DOMConversionMap: '粘贴进来的哪些 HTML 变成这个节点。',
+  DOMConversionOutput: '由那段 HTML 做成的节点。',
+  DOMExportOutput: '由节点做成的 HTML。',
+  $applyNodeReplacement: '允许别的节点代替这个节点，新建节点时调用。',
+  registerTablePlugin: '不用 `Editor`、自己搭编辑器时，加上表格的操作。',
+  TableNode: '表格。',
+  TableRowNode: '一行。',
+  TableCellNode: '一个单元格，里面放块。',
+};
+
+export const defaults: Record<string, string> = {};

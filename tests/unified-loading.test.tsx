@@ -259,17 +259,15 @@ test('playground review panels show small spinners while editor is null', () => 
 });
 
 test('image dialog busy uses one spinner, stable label and sr-only status', () => {
-  const html = renderToStaticMarkup(
-    <ImageSubmitButton busy disabled initial={{ src: '/a.png', altText: '' }} />
-  );
+  const html = renderToStaticMarkup(<ImageSubmitButton busy disabled />);
   expect(html.match(/data-slot="spinner"/g)?.length).toBe(1);
   expect(html).toContain('data-pending="true"');
   expect(html).toContain('data-busy="true"');
   expect(html).toMatch(/aria-describedby="[^"]+"/);
-  expect(html).toContain('>Save</span>');
+  expect(html).toContain('>Insert</span>');
   expect(html).toMatch(/id="[^"]+" class="sr-only">Uploading…<\/span>/);
   expect(visible(html)).not.toContain('Uploading');
-  expect(visible(html)).not.toContain('Save Uploading');
+  expect(visible(html)).not.toContain('Insert Uploading');
 });
 
 test('image dialog insert stays translated and idle without a spinner', () => {

@@ -22,6 +22,10 @@ export type PlaygroundSlashMenuVariant = SlashMenuEditorVariant;
 export const editorLocaleOptions = ['inherit', ...editorLanguageIds] as const;
 export type PlaygroundEditorLocale = (typeof editorLocaleOptions)[number];
 
+/** First and last heading level in the menus. */
+export const headingLevelRanges = ['1-3', '1-4', '1-6', '2-4'] as const;
+export type PlaygroundHeadingLevels = (typeof headingLevelRanges)[number];
+
 export const imageUploadTargets = ['local', 'hosted'] as const;
 export type PlaygroundImageUploadTarget = (typeof imageUploadTargets)[number];
 
@@ -38,11 +42,14 @@ export type PlaygroundConfig = {
   tableVariant: PlaygroundTableVariant;
   floatingToolbarVariant: PlaygroundFloatingToolbarVariant;
   headingVariant: PlaygroundHeadingVariant;
+  headingLevels: PlaygroundHeadingLevels;
   slashMenuVariant: PlaygroundSlashMenuVariant;
   slashMenu: boolean;
   floatingToolbar: boolean;
   comments: boolean;
   blockHandle: boolean;
+  headingLinks: boolean;
+  fullscreen: boolean;
   tableHoverActions: boolean;
   codeBlockWrap: boolean;
   statusBar: boolean;
@@ -58,6 +65,7 @@ export type PlaygroundConfig = {
   completions: boolean;
   uploadImage: boolean;
   imageUploadTarget: PlaygroundImageUploadTarget;
+  uploadFile: boolean;
   suggestionsPanel: boolean;
   maxLength: number | null;
   placeholder: string;
@@ -70,6 +78,8 @@ export const booleanConfigKeys = [
   'floatingToolbar',
   'comments',
   'blockHandle',
+  'headingLinks',
+  'fullscreen',
   'tableHoverActions',
   'codeBlockWrap',
   'statusBar',
@@ -84,12 +94,14 @@ export const booleanConfigKeys = [
   'mentions',
   'completions',
   'uploadImage',
+  'uploadFile',
   'suggestionsPanel',
 ] as const;
 export type BooleanConfigKey = (typeof booleanConfigKeys)[number];
 
 /** Keys whose insert action depends on the extended node schema. */
 export const extendedNodeKeys = [
+  'uploadFile',
   'embeds',
   'equations',
   'comments',
@@ -104,6 +116,8 @@ export const controlGroups = [
       'slashMenu',
       'floatingToolbar',
       'blockHandle',
+      'headingLinks',
+      'fullscreen',
       'tableHoverActions',
       'contextMenu',
       'statusBar',
@@ -132,8 +146,16 @@ export const controlGroups = [
       'embeds',
       'equations',
       'uploadImage',
+      'uploadFile',
       'comments',
       'suggestionsPanel',
     ] as const,
   },
 ] as const;
+
+/** `'2-4'` is `[2, 3, 4]`. */
+export function headingLevelList(range: PlaygroundHeadingLevels) {
+  return ([1, 2, 3, 4, 5, 6] as const).filter(
+    (level) => level >= Number(range[0]) && level <= Number(range[2])
+  );
+}

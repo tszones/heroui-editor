@@ -43,6 +43,10 @@ export const ptBRBlocks = {
     table: 'Tabela',
     image: 'Imagem',
     divider: 'Divisor',
+    h5: 'Título 5',
+    h6: 'Título 6',
+    video: 'Vídeo',
+    file: 'Arquivo',
   },
   slashHints: {
     split: 'frente / verso',
@@ -63,6 +67,8 @@ export const ptBRBlocks = {
     fileName: 'Nome do arquivo',
     tableTitle: 'Título da tabela',
     source: 'Fonte',
+    settings: 'Opções: {block}',
+    failed: 'Não foi possível exibir: {block}.',
   },
   callout: {
     change: 'Ícone e tipo',

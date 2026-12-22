@@ -50,9 +50,9 @@ describe('HTML string', () => {
       const expected = renderToStaticMarkup(
         renderReader(article, options, false)
       );
-      // React keeps its own spelling of these two; HTML ignores the case.
+      // React keeps its own spelling of these; HTML ignores the case.
       const normal = expected.replace(
-        / (?:referrerPolicy|allowFullScreen)=/g,
+        / (?:referrerPolicy|allowFullScreen|playsInline)=/g,
         (name) => name.toLowerCase()
       );
       expect(renderDocumentHtml(article, options)).toBe(normal);

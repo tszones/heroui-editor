@@ -8,6 +8,7 @@ import { isStyleId, styleIds } from '../site/lib/component-styles.ts';
 import { registryFiles, registrySourcePath } from '../site/lib/registry.ts';
 import {
   installCommand,
+  ownExtensions,
   registryItems,
   registryPath,
 } from '../site/lib/registry-catalog.ts';
@@ -19,6 +20,7 @@ const names = [
   'basic-editor',
   'format-toolbar',
   ...styleIds,
+  ...ownExtensions.map(({ id }) => id),
   ...freeBlocks.map(({ id }) => id),
 ];
 

@@ -1,0 +1,63 @@
+写点内容，按**保存**，再按**重新打开这篇笔记**，写的内容还在。演示里的笔记只存在这个页面上；用下面的文件，就会存进 Postgres。
+
+<RecipeDemo id="save-to-a-database" label="笔记" />
+
+## 准备数据库 \{#set-up-the-database}
+
+从一个按[安装](/docs/installation)配好的 Next.js 应用开始，加上 Postgres 客户端：
+
+<PmTabs packageName="postgres" />
+
+把数据库地址写进 `.env.local`。Neon、Supabase 或自己的服务器都可以：
+
+```bash
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres
+```
+
+还没有数据库的话，用 Docker 在本机起一个，地址就是上面这行：
+
+```bash
+docker run -d --name notes-db -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:18
+```
+
+用这个脚本建表。`content` 存正文，`version` 每保存一次加一：
+
+<RecipeFile path="scripts/create-notes.mjs" />
+
+```bash
+node --env-file=.env.local scripts/create-notes.mjs
+```
+
+用 Bun 的话，`bun scripts/create-notes.mjs` 效果一样，它会自己读 `.env.local`。
+
+## 复制这些文件 \{#copy-the-files}
+
+<RecipeFile path="lib/db.ts" />
+
+读取和保存。如果这次保存依据的是旧版本，`where` 那一行会让它不生效：
+
+<RecipeFile path="lib/notes.ts" />
+
+编辑器和保存按钮。界面文字集中在开头的 `english` 里，换成中文就行：
+
+<RecipeFile path="components/note-editor.tsx" />
+
+<RecipeFile path="app/notes/[id]/actions.ts" />
+
+页面在服务器上读出笔记，第一次返回时正文就带上了：
+
+<RecipeFile path="app/notes/[id]/page.tsx" />
+
+## 试一试 \{#try-it}
+
+打开 `/notes/welcome`，写点内容，按 **Save**，然后刷新。`/notes/` 后面换任何名字都是另一篇笔记，第一次保存时自动建好。
+
+用两个标签页打开同一篇。先在一边保存，再到另一边保存：第二边会提示别人已经保存过，不会互相覆盖。想让作者自己选留哪一份，看[自动保存](/docs/autosave)。
+
+只给别人看、不用编辑的页面，用 [`DocumentReader`](/docs/reader) 显示。
+
+## 容易踩的坑 \{#common-mistakes}
+
+- **打开另一篇，看到的还是上一篇的内容。** 编辑器只在出现时读一次 `initialState`。加上 `key={id}`，每篇笔记都会用新的编辑器打开。
+- **保存时报 `Body exceeded 1 MB limit`。** Next.js 默认只让 server action 收 1 MB，粘贴一张图片就可能超过。[把图片单独上传](/docs/store-images)，正文里只留图片地址。
+- **谁都能保存。** server action 等于一个公开的网址。写数据库之前，先在 `saveNoteAction` 里确认当前登录的人有没有权限。

@@ -32,7 +32,7 @@ async function show(page, id, top = 90) {
       element.getBoundingClientRect().top + window.scrollY - offset
     );
   }, top);
-  await card.locator('[contenteditable="true"]').waitFor();
+  await card.locator('[data-lexical-editor]').waitFor();
   await page.waitForTimeout(900);
   return card;
 }
@@ -102,7 +102,7 @@ const checks = {
     const card = await show(page, 'slash-menu-grid');
     await card.getByRole('button', { name: /code/i }).click();
     const dialog = page.getByRole('dialog', { name: /Icon tiles/ });
-    await dialog.waitFor({ timeout: 4000 });
+    await dialog.waitFor({ timeout: 15_000 });
     const text = await dialog.innerText();
     for (const part of [
       '/r/slash-menu-grid.json',
@@ -121,7 +121,10 @@ const checks = {
       const card = await show(page, id);
       await card.locator('.style-actions button').first().click();
       const dialog = page.getByRole('dialog');
-      await dialog.waitFor({ timeout: 4000 });
+      // The dialog loads on the first press, while every check has a page open.
+      await dialog.waitFor({ timeout: 15_000 }).catch(() => {
+        throw new Error(`${id}: no dialog after 15 s`);
+      });
       assert((await dialog.innerText()).includes(usage), id);
       await page.keyboard.press('Escape');
       await dialog.waitFor({ state: 'detached' });
@@ -151,7 +154,7 @@ const checks = {
     assert((await card.locator('table').innerText()) === before, 'same table');
   },
   async 'styles open from a title field and follow the arrow keys'(page) {
-    const card = await show(page, 'image-figure');
+    const card = await show(page, 'code-filename');
     await card.locator('input').last().focus();
     await page.keyboard.press('Alt+F10');
     const panel = page.locator('[data-block-style-panel]');
@@ -164,7 +167,7 @@ const checks = {
     const chosen = await panel
       .getByRole('radio', { checked: true })
       .innerText();
-    assert(chosen === 'Beside text', `chose ${chosen}`);
+    assert(chosen === 'Tabs', `chose ${chosen}`);
   },
   async 'the link shortcut moves to the address field'(page) {
     const card = await show(page, 'link-picker');

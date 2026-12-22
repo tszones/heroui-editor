@@ -140,7 +140,7 @@ export function FindSidebar() {
                 </ToggleButton>
               ) : null}
               <output
-                aria-live="polite"
+                aria-live="off"
                 className="ms-auto text-xs text-muted tabular-nums"
               >
                 {find.count || null}

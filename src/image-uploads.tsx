@@ -2,8 +2,12 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import { $getNodeByKey, type LexicalEditor, PASTE_TAG } from 'lexical';
 import { useCallback, useContext } from 'react';
 import { ImageUploadContext } from './image-dialog.tsx';
-import { $createImageNode, ImageNode } from './image-node.tsx';
-import { type ImageUploader, imageSource } from './image-source.ts';
+import { ImageNode } from './image-node.tsx';
+import {
+  type ImageUploader,
+  imageSource,
+  pendingImageSource,
+} from './image-source.ts';
 
 const embedded = /^data:(image\/([a-z]+));base64,(.+)$/i;
 
@@ -33,15 +37,17 @@ export function registerPastedImageUploads(
       const node = $getNodeByKey(key);
       return node instanceof ImageNode ? node.getImage().src : '';
     });
-    const file = readFile(src);
+    // A pasted file has its own upload already.
+    const file = src === pendingImageSource ? null : readFile(src);
     if (!file) return;
     const url = await upload(file, signal).then(imageSource, () => null);
     if (!url || signal.aborted) return;
     editor.update(
       () => {
         const node = $getNodeByKey(key);
+        // Keeps the size, the link and the caption of the picture.
         if (node instanceof ImageNode && node.getImage().src === src)
-          node.replace($createImageNode({ ...node.getImage(), src: url }));
+          node.setImage({ src: url });
       },
       // Undo removes the paste, not the upload.
       { tag: 'history-merge' }

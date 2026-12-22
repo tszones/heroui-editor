@@ -1,8 +1,10 @@
 import type { BaseSelection, LexicalEditor } from 'lexical';
 
+import { useState } from 'react';
 import { cn } from './cn.ts';
 import { LinkInput } from './link-input.tsx';
 import { applyLink } from './link-url.ts';
+import { returnToEditor } from './selection-toolbar-session.ts';
 
 /** The link row beside the toolbar buttons, opened from the link button. */
 export function LinkEditor({
@@ -19,12 +21,21 @@ export function LinkEditor({
   edge?: 'top' | 'bottom';
   onClose: () => void;
 }) {
+  const [opener] = useState(() => document.activeElement);
   const apply = (next: string | null) => {
     applyLink(editor, next, selection);
     onClose();
+    returnToEditor(editor);
+  };
+  const cancel = () => {
+    onClose();
+    if (opener instanceof HTMLElement && opener.matches('button'))
+      opener.focus({ preventScroll: true });
+    else returnToEditor(editor);
   };
   return (
     <div
+      data-editor-link-field=""
       className={cn(
         'border-separator px-3 py-1.5',
         edge === 'bottom' ? 'border-b' : 'border-t'
@@ -34,7 +45,7 @@ export function LinkEditor({
         initialUrl={url}
         onApply={apply}
         onRemove={() => apply(null)}
-        onCancel={onClose}
+        onCancel={cancel}
       />
     </div>
   );

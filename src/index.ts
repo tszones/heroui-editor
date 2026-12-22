@@ -83,17 +83,10 @@ export {
 } from './comment-ui.ts';
 export * from './composition.ts';
 export {
-  type ExportOptions,
-  exportHtml,
-  exportMarkdown,
-  exportText,
-  importHtml,
-  importMarkdown,
-} from './document-io.ts';
-export {
   type DocumentStats,
   useDocumentStats,
 } from './document-stats.ts';
+export * from './document-tools.ts';
 export {
   Editor,
   type EditorProps,
@@ -136,10 +129,18 @@ export type {
 export { $createEmbedNode, EmbedNode } from './embed-node.tsx';
 export { type MediaSource, parseEmbed } from './embed-url.ts';
 export { $createEquationNode, EquationNode } from './equation-node.tsx';
+export * from './file-api.ts';
 export { closeFind, openFind } from './find-command.ts';
 export { FindReplace } from './find-replace.tsx';
 export { FloatingToolbar } from './floating-toolbar.tsx';
+export {
+  FullscreenButton,
+  type FullscreenState,
+  useFullscreen,
+} from './fullscreen.tsx';
 export { headingAnchors } from './heading-anchors.ts';
+export type { HeadingLinkOptions } from './heading-ids.ts';
+export type { HeadingLevel } from './heading-levels.ts';
 export { insertHorizontalRule } from './horizontal-rule.ts';
 export { insertImage } from './image-insert.tsx';
 export {
@@ -147,7 +148,7 @@ export {
   ImageNode,
   type SerializedImageNode,
 } from './image-node.tsx';
-export type { EditorImage, ImageUploader } from './image-source.ts';
+export type { EditorImage, ImageUploader, NewImage } from './image-source.ts';
 export { applyLink, isWebUrl, normalizeUrl } from './link-url.ts';
 export {
   $createPullQuoteNode,

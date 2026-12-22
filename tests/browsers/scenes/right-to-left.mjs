@@ -96,7 +96,11 @@ export const rightToLeft = {
         await t.open({ markdown: grid, props });
         await t.click('12', 1);
         // A number reads from the left, so its right edge is not its end.
-        await t.press('End', 'ArrowLeft');
+        // Safari has no key for the end, only for the left and the right side.
+        await t.press(
+          t.browser.macKeys ? 'Meta+ArrowLeft' : 'End',
+          'ArrowLeft'
+        );
         same(await cellIndex(t), 2, 'column after left');
         await t.press('ArrowRight');
         same(await cellIndex(t), 1, 'column after right');

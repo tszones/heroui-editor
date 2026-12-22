@@ -2,14 +2,9 @@ import { $isListItemNode, $isListNode } from '@lexical/list';
 import {
   $createParagraphNode,
   $createRangeSelection,
-  $getNodeByKey,
-  $getRoot,
-  $getSelection,
+  $getEditor,
   $isDecoratorNode,
   $isElementNode,
-  $isParagraphNode,
-  $isRangeSelection,
-  $setSelection,
   type BaseSelection,
   HISTORY_PUSH_TAG,
   type LexicalEditor,
@@ -18,50 +13,24 @@ import {
 } from 'lexical';
 
 import { $caretIn } from './block-caret.ts';
+import { $enterNewBlock, focusOnceShown } from './block-focus-new.ts';
 import { $changeItemType } from './block-lists.ts';
 import { $pieceOf, $placePieces } from './block-place.ts';
-import { blockSpecs } from './block-registry.ts';
-import { $insertBlock } from './block-split.ts';
+import { blockSpec } from './block-registry.ts';
 import { supportsBlock } from './block-support.ts';
 import { $blocksByKey, type BlockNode } from './block-tree.ts';
 import type { BlockType } from './blocks.ts';
+import { definedSpec } from './defined-specs.ts';
+import { $insertDocumentBlock } from './insert-document-block.ts';
 
-/** Resolve the saved caret before testing which blocks can be inserted here. */
-export function $restoreBlockSelection(saved?: BaseSelection | null) {
-  // A host can replace the document while a file is uploading.
-  if (
-    $isRangeSelection(saved) &&
-    $getNodeByKey(saved.anchor.key)?.isAttached() &&
-    $getNodeByKey(saved.focus.key)?.isAttached()
-  ) {
-    $setSelection(saved.clone());
-  }
-  if (!$getSelection()) {
-    // A document ending in a table must not default to its last cell.
-    const root = $getRoot();
-    const last = root.getLastChild();
-    if ($isParagraphNode(last)) last.selectEnd();
-    else root.select();
-  }
-}
-
-/** Reuse the empty slash paragraph as the writing line after a block. */
-export function $insertDocumentBlock(node: LexicalNode) {
-  const selection = $getSelection();
-  if ($isRangeSelection(selection) && selection.isCollapsed()) {
-    const paragraph = selection.anchor.getNode();
-    if ($isParagraphNode(paragraph) && paragraph.isEmpty()) {
-      paragraph.insertBefore(node);
-      paragraph.select();
-      return;
-    }
-  }
-  $insertBlock(node);
-}
+export {
+  $insertDocumentBlock,
+  $restoreBlockSelection,
+} from './insert-document-block.ts';
 
 /** Creates an empty block of the requested type, ready to be inserted. */
 export function $createBlockOfType(type: BlockType) {
-  const spec = blockSpecs.find((candidate) => candidate.id === type);
+  const spec = blockSpec(type) ?? definedSpec($getEditor(), type);
   return spec ? spec.create() : $createParagraphNode();
 }
 
@@ -75,7 +44,7 @@ export function insertBlockAtSelection(
     () => {
       const node = $createBlockOfType(type);
       $insertDocumentBlock(node);
-      node.selectStart();
+      $enterNewBlock(editor, node);
     },
     { tag: 'heroui-editor:insert-block' }
   );
@@ -112,7 +81,9 @@ export function insertBlockAfter(
       const [reference] = $blocksByKey([key]);
       if (!reference) return;
       const [block] = $placeBelow(reference, $createBlockOfType(type));
-      if (block) $caretIn(block, 'start');
+      if (!block) return;
+      $caretIn(block, 'start');
+      focusOnceShown(editor, block.getKey());
     },
     { tag: [HISTORY_PUSH_TAG, 'heroui-editor:insert-block'] }
   );

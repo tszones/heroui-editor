@@ -1,55 +1,17 @@
 import type { EditorMessagesOverride } from '../editor-messages.tsx';
 
 import { arBlocks } from './ar-blocks.ts';
+import { arPanels } from './ar-panels.ts';
+import { arTable } from './ar-table.ts';
 import { arWriting } from './ar-writing.ts';
 
 /** The editor in Arabic, for the `messages` prop. */
 export const ar: EditorMessagesOverride = {
   locale: 'ar',
   ...arWriting,
+  ...arPanels,
+  ...arTable,
   ...arBlocks,
-  image: {
-    editTitle: 'تعديل الصورة',
-    insertTitle: 'إدراج صورة',
-    urlLabel: 'رابط الصورة',
-    urlPlaceholder: 'https://…',
-    altLabel: 'النص البديل',
-    altPlaceholder: 'صِف الصورة',
-    embedded: 'صورة مضمَّنة',
-    change: 'تغيير',
-    chooseFile: 'أو اختر ملفًا',
-    uploadFailed: 'تعذّر التحميل. أعد المحاولة أو استخدم رابط صورة.',
-    invalidUrl: 'استخدم رابط صورة يبدأ بـ HTTP أو HTTPS، أو مسارًا يبدأ بـ /.',
-    cancel: 'إلغاء',
-    save: 'حفظ',
-    insert: 'إدراج',
-    uploading: 'جارٍ التحميل…',
-    edit: 'تعديل الصورة',
-    remove: 'إزالة الصورة',
-    couldNotLoad: 'تعذّر عرض الصورة',
-    altCouldNotLoad: '{alt} — تعذّر عرض الصورة',
-  },
-  table: {
-    rows: 'الصفوف',
-    columns: 'الأعمدة',
-    insert: 'إدراج جدول',
-    actions: 'إجراءات الجدول',
-    label: 'جدول',
-    above: 'إدراج صف أعلى',
-    below: 'إدراج صف أسفل',
-    left: 'إدراج عمود إلى اليسار',
-    right: 'إدراج عمود إلى اليمين',
-    header: 'تبديل صف العناوين',
-    deleteRow: 'حذف الصف',
-    deleteColumn: 'حذف العمود',
-    deleteTable: 'حذف الجدول',
-    deleteColumnTitle: 'هل تريد حذف العمود؟',
-    deleteColumnDescription:
-      'سيُزال العمود الحالي من الجدول. يمكنك التراجع عن هذا التغيير.',
-    deleteColumnConfirm: 'حذف العمود',
-    cancel: 'إلغاء',
-    closeDialog: 'إغلاق مربع الحوار',
-  },
   find: {
     findLabel: 'بحث',
     findPlaceholder: 'بحث',
@@ -81,6 +43,7 @@ export const ar: EditorMessagesOverride = {
     collapse: 'طي',
     previous: 'القسم السابق',
     next: 'القسم التالي',
+    copyLink: 'نسخ رابط القسم',
   },
   code: {
     copy: 'نسخ',
@@ -164,6 +127,8 @@ export const ar: EditorMessagesOverride = {
     layoutBlocks: 'التخطيط',
     insertBlocks: 'إدراج',
     recentBlocks: 'المستخدَمة مؤخرًا',
+    fullscreen: 'ملء الشاشة',
+    exitFullscreen: 'إنهاء ملء الشاشة',
   },
   keys: { Ctrl: 'Ctrl', Shift: 'Shift', Alt: 'Alt', Del: 'Del' },
 };

@@ -14,6 +14,12 @@ import {
   runToolbarAction,
   toolbarActionLabel,
 } from './editor-toolbar-commands.ts';
+import {
+  type ShortcutId,
+  ShortcutTip,
+  shortcuts,
+  useShortcut,
+} from './shortcuts.tsx';
 import { useEditorComposer, useEditorSelector } from './use-editor-selector.ts';
 
 const controlClassName = 'size-8 min-w-8 rounded-md';
@@ -31,6 +37,11 @@ function resolveFlag(
   if (typeof flag === 'function') return flag(state);
   if (typeof flag === 'boolean') return flag;
   return fallback;
+}
+
+function shortcutOf(control: string): ShortcutId | undefined {
+  const id = control === 'strike' ? 'strikethrough' : control;
+  return id in shortcuts ? (id as ShortcutId) : undefined;
 }
 
 function EditorControl({
@@ -52,7 +63,9 @@ function EditorControl({
   onPress: () => void;
   tooltip?: ReactNode;
 }) {
+  const { text, render } = useShortcut(shortcutOf(control));
   const shared = {
+    render,
     'aria-label': label,
     className: cn(controlClassName, className),
     'data-editor-control': control,
@@ -74,7 +87,9 @@ function EditorControl({
   return (
     <Tooltip delay={600}>
       {button}
-      <Tooltip.Content>{tooltip ?? label}</Tooltip.Content>
+      <Tooltip.Content>
+        {tooltip ?? <ShortcutTip label={label} text={text} />}
+      </Tooltip.Content>
     </Tooltip>
   );
 }

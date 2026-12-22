@@ -15,6 +15,7 @@ import {
   paintBlocks,
 } from './block-edit.ts';
 import { insertBlockAfter, readSelectionBelow } from './block-insert.ts';
+import { openListNumbering } from './list-numbering.ts';
 import { insertTable } from './table-insert.ts';
 import { highlightColors, textColors } from './text-style.ts';
 
@@ -74,6 +75,7 @@ export function runBlockAction(
     });
   else if (group === 'insert') insertBelow(editor, target, value);
   else if (id === 'duplicate') duplicateBlocks(editor, keys);
+  else if (id === 'numbering') openListNumbering(editor, keys[0]);
   else if (id === 'copy') copyBlocks(editor, keys);
   else if (id === 'moveUp') moveBlocksBy(editor, keys, 'up');
   else if (id === 'moveDown') moveBlocksBy(editor, keys, 'down');

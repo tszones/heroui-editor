@@ -19,6 +19,7 @@ import {
   useState,
 } from 'react';
 
+import { hasAnnouncer } from './announce.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { closeFind, findSession } from './find-command.ts';
 import { FindField } from './find-field.tsx';
@@ -27,6 +28,7 @@ import { type FindMatches, useFindMatches } from './use-find-matches.ts';
 import { useMessageFormat } from './use-message-format.ts';
 
 function Results({ find }: { find: FindMatches }) {
+  const [editor] = useLexicalComposerContext();
   const { find: labels } = useEditorMessages();
   const format = useMessageFormat();
   const { count, index } = find;
@@ -34,7 +36,7 @@ function Results({ find }: { find: FindMatches }) {
     <>
       <output
         className="px-1 text-xs tabular-nums text-muted"
-        aria-live="polite"
+        aria-live={hasAnnouncer(editor) ? 'off' : 'polite'}
       >
         {find.text
           ? count
@@ -85,12 +87,12 @@ function ReplaceRow({ find }: { find: FindMatches }) {
   return (
     <div className="mt-1 flex items-center gap-1 @md:ps-9 [&_button]:h-8 [&_button]:rounded-md">
       <TextField
+        aria-label={labels.replaceWith}
         value={replacement}
         onChange={setReplacement}
         className="min-w-0 flex-1"
       >
         <Input
-          aria-label={labels.replaceWith}
           placeholder={labels.replaceWith}
           className="w-full"
           onKeyDown={(event) => {

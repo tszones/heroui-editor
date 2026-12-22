@@ -1,6 +1,7 @@
 import { once } from 'node:events';
 import { connect, createServer } from 'node:net';
 import { chromium, devices, firefox, webkit } from 'playwright';
+import { safari } from './webdriver.mjs';
 
 const desktop = { viewport: { width: 1280, height: 900 } };
 const phone = ({ defaultBrowserType: _, ...device }) => device;
@@ -53,6 +54,8 @@ export const browsers = {
       args: ['-marionette', '-remote-allow-system-access'],
       env: {
         ...process.env,
+        // Newer releases want this instead of the argument above.
+        MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1',
         // Playwright writes its own settings too late for this one.
         MOZ_MARIONETTE_PREF_STATE_ACROSS_RESTARTS: JSON.stringify({
           'marionette.port': marionettePort,
@@ -68,8 +71,39 @@ export const browsers = {
     launch: windowed,
     clipboard: Boolean(windowed),
     // Safari reports a Mac, which decides whether shortcuts use Command.
-    apple: 'MacIntel',
+    apple: true,
+    platform: 'MacIntel',
     context: desktop,
+  },
+  safari: {
+    title: 'Safari',
+    platforms: ['darwin'],
+    type: safari,
+    launch: {},
+    apple: true,
+    // One window belongs to WebDriver at a time.
+    jobs: 1,
+    noIme: 'safaridriver 没有组字接口',
+    macKeys: true,
+    context: desktop,
+  },
+  ios: {
+    title: 'Safari on an iPhone (simulator)',
+    platforms: ['darwin'],
+    type: safari,
+    launch: {
+      touch: true,
+      capabilities: { platformName: 'iOS', 'safari:useSimulator': true },
+    },
+    apple: true,
+    jobs: 1,
+    noIme: 'safaridriver 没有组字接口',
+    macKeys: true,
+    // A tap puts the caret at the edge of a word, like on every iPhone.
+    tapsWords: true,
+    screenKeyboard: true,
+    context: {},
+    touch: true,
   },
   android: {
     title: 'Chrome, phone size and touch',
@@ -83,7 +117,8 @@ export const browsers = {
     title: 'WebKit, phone size and touch',
     platforms: ['linux', 'darwin'],
     type: webkit,
-    apple: 'iPhone',
+    apple: true,
+    platform: 'iPhone',
     clipboard: false,
     context: phone(devices['iPhone 15']),
     touch: true,

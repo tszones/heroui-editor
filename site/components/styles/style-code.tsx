@@ -70,24 +70,22 @@ export function StyleCodeButton({ id }: { id: StyleId }) {
         <Code aria-hidden="true" className="size-3.5" />
         {t.code}
       </Button>
-      <Modal isOpen={isOpen} onOpenChange={setOpen}>
-        <Modal.Backdrop>
-          <Modal.Container>
-            <Modal.Dialog
-              aria-label={`${t.viewCode}: ${name}`}
-              className="docs-code-dialog"
-            >
-              <Modal.Header>
-                <Modal.Heading>{name}</Modal.Heading>
-                <Modal.CloseTrigger />
-              </Modal.Header>
-              <Modal.Body>
-                {source ? <StyleSource id={id} source={source} /> : null}
-              </Modal.Body>
-            </Modal.Dialog>
-          </Modal.Container>
-        </Modal.Backdrop>
-      </Modal>
+      <Modal.Backdrop isOpen={isOpen} onOpenChange={setOpen}>
+        <Modal.Container>
+          <Modal.Dialog
+            aria-label={`${t.viewCode}: ${name}`}
+            className="docs-code-dialog"
+          >
+            <Modal.Header>
+              <Modal.Heading>{name}</Modal.Heading>
+              <Modal.CloseTrigger />
+            </Modal.Header>
+            <Modal.Body>
+              {source ? <StyleSource id={id} source={source} /> : null}
+            </Modal.Body>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </>
   );
 }

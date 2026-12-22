@@ -2,7 +2,6 @@ import {
   CHECK_LIST,
   CODE,
   type ElementTransformer,
-  HEADING,
   ORDERED_LIST,
   QUOTE,
   type Transformer,
@@ -11,6 +10,7 @@ import {
 import type { LexicalEditor } from 'lexical';
 import { isBlockAllowed } from './block-access.ts';
 import { embedTransformer } from './embed.ts';
+import { headingTransformer } from './heading-levels.ts';
 import { horizontalRuleTransformer } from './horizontal-rule.ts';
 import { displayMath, inlineMath } from './markdown-equation.ts';
 
@@ -40,12 +40,12 @@ export function typingRules(
       return !id || isBlockAllowed(editor, id);
     })
     .map((rule) =>
-      rule === HEADING
+      rule === headingTransformer
         ? ({
-            ...HEADING,
+            ...headingTransformer,
             replace: (parent, children, match, isImport) =>
               isBlockAllowed(editor, 'h' + match[1].length)
-                ? HEADING.replace(parent, children, match, isImport)
+                ? headingTransformer.replace(parent, children, match, isImport)
                 : false,
           } satisfies ElementTransformer)
         : rule

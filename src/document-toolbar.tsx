@@ -14,8 +14,10 @@ import { openFind } from './find-command.ts';
 import { useBuiltInImage, useImageInsertion } from './image-insert.tsx';
 import { openLink } from './link-command.ts';
 import { LinkEditor } from './link-editor.tsx';
+import { useLinkField } from './link-field.ts';
 import { captureSelection } from './link-url.ts';
-import { onToolbarKeyDown, useToolbarWheel } from './toolbar-scroll.tsx';
+import { useToolbarKeys } from './toolbar-keys.ts';
+import { useToolbarWheel } from './toolbar-scroll.tsx';
 import { useEditorComposer, useEditorSelector } from './use-editor-selector.ts';
 
 export interface DocumentToolbarState {
@@ -67,6 +69,8 @@ export function DocumentToolbar({
   const linkSelection = useRef<BaseSelection | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   useToolbarWheel(scroller);
+  const frame = useLinkField(editor, linkSelection, setLinkOpen);
+  const keys = useToolbarKeys(editor, scroller);
   const state: DocumentToolbarState = {
     editor,
     isLinkOpen,
@@ -95,6 +99,7 @@ export function DocumentToolbar({
   return (
     <DocumentToolbarContext.Provider value={state}>
       <div
+        ref={frame}
         data-editor-toolbar=""
         data-toolbar-position={position}
         className={cn('w-full min-w-0 shrink-0', frameClassName)}
@@ -103,9 +108,8 @@ export function DocumentToolbar({
         <div
           aria-label={commands.formatting}
           {...props}
-          ref={scroller}
           role="toolbar"
-          onKeyDownCapture={onToolbarKeyDown}
+          {...keys}
           className={className}
         >
           {children}

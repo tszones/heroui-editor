@@ -70,7 +70,7 @@ async function checkBlockMenu(page, card, id) {
 async function checkSlashMenu(page, card, id) {
   const menu = card.locator('[data-editor-slash-popover]');
   await menu.waitFor();
-  await card.locator('[contenteditable="true"]').focus();
+  await card.locator('[data-lexical-editor]').focus();
   await page.keyboard.press('Escape');
   await page.waitForTimeout(100);
   assert((await menu.count()) === 0, `${id}: slash menu ignored Escape`);
@@ -80,7 +80,7 @@ async function checkSlashMenu(page, card, id) {
 /** One Escape leaves a panel and goes back to the text. */
 async function checkPanel(page, card, id) {
   const panel = card.locator(
-    '[data-editor-panel]:visible, [data-editor-overlay]:visible'
+    '[data-editor-panel]:visible, [data-editor-overlay]:visible, [data-editor-image-toolbar]:visible'
   );
   await panel.first().waitFor();
   const control = panel.first().locator('button:visible, input:visible');
@@ -88,7 +88,7 @@ async function checkPanel(page, card, id) {
   await page.keyboard.press('Escape');
   const isBack = await until(() =>
     card
-      .locator('[contenteditable="true"]')
+      .locator('[data-lexical-editor]')
       .evaluate((text) => text.contains(document.activeElement))
   );
   assert(isBack, `${id}: Escape did not return to the text`);
@@ -104,6 +104,8 @@ const checks = {
   mentions: checkSlashMenu,
   emojis: checkSlashMenu,
   colors: checkColors,
+  imagePanels: checkPanel,
+  uploads: checkPanel,
   statuses: checkPanel,
   emptyPanels: checkPanel,
   links: checkPanel,
@@ -130,7 +132,7 @@ async function checkGroup(browser, group, start) {
     const card = cards.nth(index);
     const id = await card.getAttribute('data-style');
     await card.scrollIntoViewIfNeeded();
-    await card.locator('[contenteditable="true"]').waitFor();
+    await card.locator('[data-lexical-editor]').waitFor();
     await page.waitForTimeout(500);
     const check = checks[group];
     const names = await check(page, card, id);
@@ -153,7 +155,7 @@ try {
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
   const total = counts.reduce((sum, count) => sum + count, 0);
-  assert(total >= 52, `expected 52 styles, found ${total}`);
+  assert(total >= 58, `expected 58 styles, found ${total}`);
   console.log(`components-escape: ${total} styles passed`);
 } finally {
   await browser.close();

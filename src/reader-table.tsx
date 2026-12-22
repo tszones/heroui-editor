@@ -4,7 +4,7 @@ import { directionOf } from './reader-direction.ts';
 import type { ReaderNode } from './reader-json.ts';
 import type { Render } from './reader-scope.ts';
 import { blockStyle, safeCssValue } from './reader-style.ts';
-import { captionOf } from './reader-styled-blocks.tsx';
+import { captionOf } from './reader-text-content.ts';
 import { editorTheme } from './theme.ts';
 
 const span = (value: unknown) =>

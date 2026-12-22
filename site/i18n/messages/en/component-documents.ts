@@ -102,6 +102,20 @@ export const componentDocuments = {
     color: {
       body: ['The market opens at seven. [Bring small coins], and come early.'],
     },
+    image: {
+      body: [
+        'The path up the hill, early on Sunday.',
+        'Bring water and a hat.',
+      ],
+      image: {
+        src: '/samples/hills.webp',
+        altText: 'Green hills in the morning',
+      },
+    },
+    upload: {
+      heading: 'Photos of the walk',
+      body: ['Taken on Sunday, before the fog was gone.'],
+    },
     empty: { body: [] },
   } satisfies Record<StageDocumentId, StageDocument>,
   placeholder: 'Write something…',

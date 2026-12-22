@@ -1,8 +1,10 @@
 export const docGroups = {
   'Getting started': '入门',
+  Recipes: '常见做法',
   Guides: '指南',
   Components: '组件',
   Reference: '参考',
+  API: 'API',
   Project: '项目',
 };
 

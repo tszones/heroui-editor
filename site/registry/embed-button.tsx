@@ -5,6 +5,7 @@ import {
   BlockCaption,
   type BlockStyleOf,
   BlockStylePreview,
+  EmbedRemoveButton,
   type EmbedViewProps,
   useBlockLook,
   useEditorEditable,
@@ -15,7 +16,7 @@ import { ArrowUpRight } from 'lucide-react';
 const words = { open: { en: 'Open link', 'zh-CN': '打开链接' } };
 
 /** While editing, the button's text is a field; the arrow opens the link. */
-function LinkButton({ blockKey, url }: EmbedViewProps) {
+function LinkButton({ blockKey, url, provider }: EmbedViewProps) {
   const text = useLocalizedText();
   const editable = useEditorEditable();
   const { caption } = useBlockLook(blockKey);
@@ -31,21 +32,28 @@ function LinkButton({ blockKey, url }: EmbedViewProps) {
       </a>
     );
   return (
-    <span className={look}>
-      <BlockCaption
+    <span className="relative inline-flex max-w-full px-10 pointer-coarse:px-12">
+      <span className={look}>
+        <BlockCaption
+          blockKey={blockKey}
+          label={text(words.open)}
+          className="text-center placeholder:text-inherit! hover:bg-transparent! focus:bg-transparent!"
+        />
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={text(words.open)}
+          className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-current"
+        >
+          {arrow}
+        </a>
+      </span>
+      <EmbedRemoveButton
         blockKey={blockKey}
-        label={text(words.open)}
-        className="text-center placeholder:text-inherit! hover:bg-transparent! focus:bg-transparent!"
+        provider={provider}
+        className="absolute end-0 top-1/2 -translate-y-1/2 text-muted"
       />
-      <a
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={text(words.open)}
-        className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-current"
-      >
-        {arrow}
-      </a>
     </span>
   );
 }

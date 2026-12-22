@@ -9,6 +9,8 @@ Open the [Playground](/playground?preset=full) to toggle the real props live and
 
 ## Props
 
+The [API reference](/docs/api-editor) lists every prop with an example.
+
 | Prop | Type | Default | Purpose |
 | --- | --- | --- | --- |
 | `className` | `string` | — | Classes on the outer frame |
@@ -21,6 +23,7 @@ Open the [Playground](/playground?preset=full) to toggle the real props live and
 | `blocks` | `readonly EditorBlock[]` | all | [Blocks people can create](#allowed-blocks) by typing, pasting or choosing from a menu |
 | `suggestionMenus` | `readonly SuggestionMenuDefinition[]` | — | [Host-defined trigger menus](/docs/slash-menu#custom-triggers) with sync or async items |
 | `floatingToolbar` | `boolean \| ReactElement` | `true` | Show formatting controls for selected text, or [your own](/docs/floating-toolbar#custom-composition) |
+| `imageToolbar` | `boolean \| ReactElement` | `true` | Show the controls of the selected image, or [your own](/docs/blocks#your-own-image-toolbar) |
 | `findPanel` | `boolean \| ReactElement` | `true` | Use the default find bar, turn find off, or render [your own](/docs/source-registry#link-find-outline-and-comment-panels) |
 | `comments` | `boolean` | `false` | Offer a Comment action on the selection toolbar |
 | `commentAuthor` | `string` | `You` | Author stored on new comments |
@@ -42,11 +45,16 @@ Open the [Playground](/playground?preset=full) to toggle the real props live and
 | `dictation` | `boolean` | `false` | Offer browser speech recognition in the insert menu |
 | `locale` | BCP 47 language tag | inherited | Set React Aria locale, writing direction and speech language |
 | `readOnly` | `boolean` | `false` | Disable document editing |
+| `headingLevels` | `(1 \| 2 \| 3 \| 4 \| 5 \| 6)[]` | `[1, 2, 3, 4]` | [Heading levels](/docs/blocks#heading-levels) in the menus, for the shortcuts and for typing `#` |
+| `fullscreen` | `boolean` | `false` | A button and Alt + Shift + F that let the editor [fill the window](#full-screen) |
+| `headingLinks` | `boolean \| { idPrefix?: string; url?: (id: string) => string }` | `false` | [Links to headings](/docs/blocks#links-to-headings): ids, a copy button and opening a shared link |
 | `uploadImage` | `(file: File, signal: AbortSignal) => Promise<string>` | — | Return the image URL for a selected, pasted or dropped file |
+| `uploadFile` | `(file: File, signal: AbortSignal, onProgress: (fraction: number) => void) => Promise<string>` | — | Turn on videos and files, and return the URL of each one. See [Uploads](/docs/uploads#videos-and-files) |
 | `placeholder` | `string` | Built-in prompt | Text displayed when the document has no text |
 | `ariaLabel` | `string` | `Document` | Accessible name of the editable surface |
 | `seed` | `() => void` | — | Initialize an empty document inside an editor update |
 | `initialState` | `SerializedEditorState \| string \| null` | — | Document shown on mount. Skips `seed` |
+| `extensions` | stable array | — | [Blocks](/docs/your-own-block) and [commands](/docs/your-own-commands) of your own |
 | `nodes` | stable node array | — | Extra nodes from this package's Lexical copy |
 | `messages` | partial copy map | English | Replaces visible control text. [Simplified Chinese](#language) is included |
 | `children` | `ReactNode` | — | Plugins inside the composer |
@@ -217,13 +225,42 @@ host-supplied nodes remain available. Use this setting consistently when reopeni
 The `equations` and `embeds` switches alone control insertion and previews. They keep the
 node types registered so saved content can still be opened.
 
+## Full screen
+
+`fullscreen` adds a button at the end of the toolbar. It lets the editor fill the window,
+above page headers and sidebars. Alt + Shift + F does the same from the keyboard, and
+Escape goes back once no menu is open. The page returns to where it was.
+
+<Preview example="fullscreen" />
+
+The editor fills the window and leaves the browser's own full screen mode alone, so tabs
+and the address stay in reach. On a phone it keeps to the space above the keyboard. Lines
+stay at a readable length; set `--editor-column` to change it. When a dialog of your app
+takes the focus, the editor steps back so that people can see it.
+
+With your own toolbar, place `FullscreenButton` in it, or read `useFullscreen()` for a
+control of your own:
+
+```tsx
+import { useFullscreen } from 'heroui-editor';
+
+function FocusMode() {
+  const fullscreen = useFullscreen();
+  return (
+    <button type="button" onClick={fullscreen?.toggle}>
+      {fullscreen?.isFullscreen ? 'Back to the page' : 'Focus mode'}
+    </button>
+  );
+}
+```
+
 ## Image storage
 
 URL insertion works without configuration. Use an HTTP or HTTPS URL without credentials,
 or a site path starting with a single slash. For local files, pass an `ImageUploader` that
 validates the file, saves it in your application and resolves to a URL the reader can access.
-Forward the abort signal to your request. The editor stores the returned source and alt
-text in the document. Removing a block does not delete the file from storage.
+Forward the abort signal to your request. The editor stores the returned address, the
+alt text and the layout in the document. Removing a block does not delete the file from storage.
 
 The [image example](/docs/blocks#images) keeps small raster images as data URLs in memory.
 This makes the document larger. The demo has a 2 MB file limit. [Uploads](/docs/uploads)
@@ -291,7 +328,7 @@ document counts.
 ## Read-only views
 
 `readOnly` disables editing and hides the toolbars, slash menu, block handle and image
-actions. Tables and images stay visible. The editing surface takes focus with Tab, so
+controls. Tables and images stay visible. The editing surface takes focus with Tab, so
 document search still works: focus the view and press Command F or Control F.
 
 <Preview example="read-only-editor" />

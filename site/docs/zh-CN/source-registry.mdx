@@ -188,6 +188,32 @@ export function Notes() {
 
 想从头写一款，可以从 `MentionMenu`、`EmojiMenu`、`useSaveState` 或 `EmptyDocument` 开始。
 
+## 图片工具条和上传进度 \{#image-toolbars-and-upload-progress}
+
+这些[组件](/components#imagePanels)需要 `heroui-editor` 0.7.0 或更高版本。图片工具条传给 `imageToolbar`，上传款式放在 `Editor` 里面。
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { ImageBar } from '@/components/editor/image-bar';
+import { UploadList } from '@/components/editor/upload-list';
+import { uploadImage } from './upload-image';
+
+export function Album() {
+  return (
+    <Editor
+      ariaLabel="Album"
+      className="h-[40rem]"
+      imageToolbar={<ImageBar />}
+      uploadImage={uploadImage}
+    >
+      <UploadList />
+    </Editor>
+  );
+}
+```
+
+调用 `uploadImage` 后，上传款式就会出现；所有文件都传完后，它自己消失。想显示真实的百分比，请在[上传函数](/docs/uploads)里报告进度。想从头写一款，可以从 `ImageToolbar` 和 `useImageToolbar`，或者 `useImageUploads` 开始。
+
 ## 正文块款式 \{#block-styles}
 
 同一页还有表格、代码块、提示块、引用、清单、编号列表、分隔线、折叠段落、图片和链接的款式。每个文件导出一款，传给 `blockStyles`。它们需要 `heroui-editor` 0.3.0 或更高版本。链接的款式还要打开 `embeds`，粘贴的地址才会变成块。
@@ -205,6 +231,10 @@ export function Report() {
 ```
 
 写作者可以在文档里切换列出的款式，见[正文块款式](/docs/blocks#block-styles)。
+
+## 自己的块 \{#blocks-of-your-own}
+
+[商品卡片](/r/block-product.json)、[快速投票](/r/block-poll.json)和[工单](/r/block-ticket.json)是三个完整的块，复制后随便改。需要 `heroui-editor` 0.7.0 或更新的版本，写法见[自己的块](/docs/your-own-block)。
 
 ## 做第一次修改 \{#make-your-first-change}
 

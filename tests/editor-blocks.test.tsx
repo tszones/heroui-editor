@@ -22,9 +22,14 @@ import { $createCalloutNode } from '../src/callout-node.ts';
 import { $createCodeGroupNode } from '../src/code-group-node.ts';
 import { exportMarkdown, importMarkdown } from '../src/document-io.ts';
 import { Editor, type EditorProps } from '../src/editor.tsx';
+import { acceptsFiles, fileItems } from '../src/file-commands.ts';
+import { $createFileNode } from '../src/file-node.tsx';
+import { headingTransformer } from '../src/heading-levels.ts';
 import { $createImageNode } from '../src/image-node.tsx';
-import { insertActions } from '../src/insert-options.ts';
+import { insertActions } from '../src/insert-actions.ts';
+import { typingRules } from '../src/markdown-limits.ts';
 import { slashItems } from '../src/slash-menu-items.ts';
+import { $createVideoNode } from '../src/video-node.tsx';
 
 const comment: EditorBlock[] = ['bullet', 'quote'];
 
@@ -192,6 +197,39 @@ test('list buttons follow the list too', () => {
   expect(html).not.toContain('Numbered list');
 });
 
+test('videos and files follow the list', () => {
+  const { editor } = setup({ blocks: ['video'] });
+  expect(acceptsFiles(editor, 'video')).toBe(true);
+  expect(acceptsFiles(editor, 'file')).toBe(false);
+  insert(editor, () => [
+    $createVideoNode({ src: '/demo.mp4', name: 'demo.mp4' }),
+    $createFileNode({ src: '/plan.pdf', name: 'plan.pdf' }),
+  ]);
+  expect(types(editor)).toEqual(['video', 'paragraph']);
+  expect(exportMarkdown(editor)).toContain('plan.pdf');
+});
+
+test('typing a heading asks the list first', () => {
+  const { editor } = setup({ blocks: ['h2'] });
+  const [rule] = typingRules(editor, [headingTransformer]);
+  if (rule?.type !== 'element') throw new Error('No heading rule');
+  const typed = (marks: string) => {
+    let result: unknown;
+    insert(editor, () => [$createParagraphNode()]);
+    editor.update(
+      () => {
+        const line = $getRoot().getFirstChild();
+        if (!$isElementNode(line)) return;
+        result = rule.replace(line, [], [`${marks} `, marks], false);
+      },
+      { discrete: true }
+    );
+    return { result, types: types(editor) };
+  };
+  expect(typed('#')).toEqual({ result: false, types: ['paragraph'] });
+  expect(typed('##').types).toEqual(['heading']);
+});
+
 test('without the prop every block stays available', () => {
   const { editor } = setup({ extendedNodes: true });
   for (const id of ['h1', 'table', 'image', 'poll'])
@@ -208,7 +246,12 @@ test('an unknown id names the ones that work', () => {
 
 test('every block a menu offers has an id that `blocks` accepts', () => {
   const known = new Set<string>(editorBlocks);
-  const offered = [...blockSpecs, ...slashItems, ...insertActions];
+  const offered = [
+    ...blockSpecs,
+    ...slashItems,
+    ...insertActions,
+    ...fileItems,
+  ];
   expect(offered.map(({ id }) => id).filter((id) => !known.has(id))).toEqual(
     []
   );

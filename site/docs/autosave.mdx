@@ -1,0 +1,55 @@
+Type in the first tab and wait for **Saved**. Then type in the second one, which still has the older note: it stops and asks which version to keep.
+
+<RecipeDemo id="autosave" label="One note in two tabs" />
+
+## Set up the database
+
+The note lives in the table from [Save to a database](/docs/save-to-a-database). If you followed that page, continue with [the next section](#copy-the-files). Otherwise add a Postgres client to a Next.js app that follows [installation](/docs/installation):
+
+<PmTabs packageName="postgres" />
+
+Put the address of your database in `.env.local`, then create the table:
+
+```bash
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres
+```
+
+<RecipeFile path="scripts/create-notes.mjs" />
+
+```bash
+node --env-file=.env.local scripts/create-notes.mjs
+```
+
+<RecipeFile path="lib/db.ts" />
+
+<RecipeFile path="lib/notes.ts" />
+
+## Copy the files
+
+This one decides when to save: shortly after the last key, again after a failure, and right away when the page is hidden or closed. It has no idea what an editor is, so it works for other fields too:
+
+<RecipeFile path="lib/autosave.ts" />
+
+<RecipeFile path="lib/send-note.ts" />
+
+The server answers `409` with its own copy when the note changed in the meantime:
+
+<RecipeFile path="app/api/notes/[id]/route.ts" />
+
+<RecipeFile path="components/autosave-editor.tsx" />
+
+<RecipeFile path="app/drafts/[id]/page.tsx" />
+
+## Try it
+
+Open `/drafts/welcome` and write. The line under the editor goes from **Saving…** to **Saved**, and a reload brings everything back.
+
+- **Close the tab in the middle of a word.** The browser asks whether you want to leave, and the text is saved either way.
+- **Turn off the network and keep writing.** The line says **Not saved yet. Trying again…** until you are back online and everything is stored.
+- **Open the note in two tabs and write in both.** The second one offers **Open the other version** and **Keep this one**.
+
+## Common mistakes
+
+- **Saves arrive in the wrong order.** Two requests at once can finish in either order, and the older text wins. `createAutosave` sends one at a time.
+- **Back shows an old note.** Next.js keeps visited pages, including the text they were opened with. `newestNote` replaces it with what this browser saved last.
+- **The last words of a long note are missing after closing the tab.** Browsers finish at most 64 KB for a closed page. [Upload images](/docs/store-images) instead of storing them in the note, and it stays below that.

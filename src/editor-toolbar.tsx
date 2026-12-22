@@ -10,7 +10,9 @@ import {
 import { cn } from './cn.ts';
 import type { ToolbarPosition, ToolbarVariant } from './editor-config.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { FullscreenButton, useFullscreen } from './fullscreen.tsx';
 import { useBuiltInImage, useImageInsertion } from './image-insert.tsx';
+import { useLinkField } from './link-field.ts';
 import { ToolbarOverlays } from './toolbar-groups.tsx';
 import { ToolbarRail } from './toolbar-rail.tsx';
 import { useSelectionState } from './use-selection-state.ts';
@@ -48,6 +50,16 @@ export function useToolbarLayout(
   };
 }
 
+/** Stays on screen while the other controls scroll sideways. */
+function PinnedFullscreen() {
+  if (!useFullscreen()) return null;
+  return (
+    <div className="flex shrink-0 self-start border-s border-separator px-1.5 py-1.5">
+      <FullscreenButton />
+    </div>
+  );
+}
+
 /**
  * The default formatting toolbar. Every control reads from the Lexical
  * selection, so it stays correct for keyboard-driven changes too.
@@ -70,6 +82,7 @@ export function EditorToolbar({
   const { openImage, imageDialog } = useImageInsertion(editor);
   const [linkOpen, setLinkOpen] = useState(false);
   const linkSelection = useRef<BaseSelection | null>(null);
+  const frame = useLinkField(editor, linkSelection, setLinkOpen);
   const { commands } = useEditorMessages();
   const linkEdge = position === 'bottom' ? 'bottom' : 'top';
   const overlays = (
@@ -87,6 +100,7 @@ export function EditorToolbar({
 
   return (
     <div
+      ref={frame}
       data-editor-toolbar=""
       data-toolbar-variant={variant}
       data-toolbar-position={position}
@@ -97,19 +111,22 @@ export function EditorToolbar({
       )}
     >
       {position === 'bottom' ? overlays : null}
-      <ToolbarRail
-        editor={editor}
-        selection={selection}
-        commands={commands}
-        canUndo={canUndo}
-        canRedo={canRedo}
-        builtInImage={builtInImage}
-        linkOpen={linkOpen}
-        linkSelection={linkSelection}
-        setLinkOpen={setLinkOpen}
-        openImage={openImage}
-        variant={variant}
-      />
+      <div className="flex items-center">
+        <ToolbarRail
+          editor={editor}
+          selection={selection}
+          commands={commands}
+          canUndo={canUndo}
+          canRedo={canRedo}
+          builtInImage={builtInImage}
+          linkOpen={linkOpen}
+          linkSelection={linkSelection}
+          setLinkOpen={setLinkOpen}
+          openImage={openImage}
+          variant={variant}
+        />
+        <PinnedFullscreen />
+      </div>
       {position === 'top' ? overlays : null}
     </div>
   );

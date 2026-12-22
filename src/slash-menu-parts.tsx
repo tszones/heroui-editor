@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from './cn.ts';
+import { useOverlayRoot } from './fullscreen.tsx';
 import { useMenuSurface } from './menu-surface-context.tsx';
 import { OverlayContext } from './overlay-scope.tsx';
 import { returnToEditor } from './selection-toolbar-session.ts';
@@ -43,6 +44,7 @@ export function SlashMenuPopover({
 }: SlashMenuPopoverProps) {
   const { controller, activeOption } = useMenuSurface('SlashMenuPopover');
   const { container } = useContext(OverlayContext);
+  const overlayRoot = useOverlayRoot();
   const options = useRef({ placement, container, onStep });
   options.current = { placement, container, onStep };
   const [attach] = useState(() => (element: HTMLDivElement | null) => {
@@ -94,7 +96,7 @@ export function SlashMenuPopover({
         onMouseDown?.(event);
       }}
     />,
-    container ?? document.body
+    container ?? overlayRoot ?? document.body
   );
 }
 

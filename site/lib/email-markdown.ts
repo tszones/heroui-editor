@@ -1,3 +1,8 @@
+import {
+  type EmailImage,
+  readEmailImage,
+  renderEmailImage,
+} from './email-image.ts';
 import { escapeHtml, renderInlineHtml } from './email-inline.ts';
 
 export type EmailBlock =
@@ -6,6 +11,7 @@ export type EmailBlock =
   | { kind: 'list'; ordered: boolean; items: string[] }
   | { kind: 'quote'; blocks: EmailBlock[] }
   | { kind: 'code'; text: string }
+  | { kind: 'image'; image: EmailImage }
   | { kind: 'rule' };
 
 const FENCE = /^\s{0,3}(```+|~~~+)/;
@@ -56,6 +62,7 @@ function isBlockStart(line: string): boolean {
     RULE.test(line) ||
     HEADING.test(line) ||
     QUOTE.test(line) ||
+    readEmailImage(line) !== null ||
     matchList(line) !== null
   );
 }
@@ -157,6 +164,12 @@ export function parseEmailBlocks(markdown: string, depth = 0): EmailBlock[] {
       index += 1;
       continue;
     }
+    const image = readEmailImage(line);
+    if (image) {
+      blocks.push({ kind: 'image', image });
+      index += 1;
+      continue;
+    }
     const heading = headingBlock(line);
     if (heading) {
       blocks.push(heading);
@@ -206,6 +219,7 @@ function renderBlockHtml(block: EmailBlock): string {
   if (block.kind === 'code') {
     return `<pre style="${CODE_STYLE}"><code style="font-family:inherit;font-size:inherit;">${escapeHtml(block.text)}</code></pre>`;
   }
+  if (block.kind === 'image') return renderEmailImage(block.image);
   return `<hr style="${RULE_STYLE}">`;
 }
 

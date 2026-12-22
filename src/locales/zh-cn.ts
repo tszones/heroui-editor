@@ -1,6 +1,8 @@
 import type { EditorLanguage } from '../editor-messages.tsx';
 
 import { zhBlockStyleMessages, zhLayoutNames } from './zh-cn-blocks.ts';
+import { zhImageMessages } from './zh-cn-image.ts';
+import { zhInsertMessages } from './zh-cn-insert.ts';
 import { zhPanelMessages } from './zh-cn-panels.ts';
 import { zhTableMessages } from './zh-cn-table.ts';
 import { zhEditorWriting } from './zh-cn-writing.ts';
@@ -9,6 +11,7 @@ import { zhEditorWriting } from './zh-cn-writing.ts';
 export const zhCN: EditorLanguage = {
   locale: 'zh-CN',
   writing: zhEditorWriting,
+  image: zhImageMessages,
   ...zhTableMessages,
   find: {
     findLabel: '查找',
@@ -30,11 +33,8 @@ export const zhCN: EditorLanguage = {
     replaceAllShort: '全部',
     done: '完成',
   },
-  moreFormats: {
-    label: '更多格式',
-    clear: '清除格式',
-  },
   outline: {
+    copyLink: '复制本节链接',
     label: '大纲',
     menuLabel: '文档大纲',
     untitled: '无标题',
@@ -118,6 +118,7 @@ export const zhCN: EditorLanguage = {
     ...zhLayoutNames,
     sideBySide: '分栏',
   },
+  ...zhInsertMessages,
   ...zhBlockStyleMessages,
   colors: {
     default: '默认',
@@ -140,6 +141,8 @@ export const zhCN: EditorLanguage = {
     h2: '标题 2',
     h3: '标题 3',
     h4: '标题 4',
+    h5: '标题 5',
+    h6: '标题 6',
     bullet: '无序列表',
     number: '有序列表',
     check: '清单',
@@ -150,6 +153,8 @@ export const zhCN: EditorLanguage = {
     ...zhLayoutNames,
     table: '表格',
     image: '图片',
+    video: '视频',
+    file: '附件',
     divider: '分隔线',
   },
   slashHints: {
@@ -188,6 +193,8 @@ export const zhCN: EditorLanguage = {
   },
   ...zhPanelMessages,
   commands: {
+    fullscreen: '全屏',
+    exitFullscreen: '退出全屏',
     undo: '撤销',
     redo: '重做',
     link: '链接',

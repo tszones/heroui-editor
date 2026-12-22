@@ -1,4 +1,4 @@
-import type { JsonNode } from './export-projection.ts';
+import type { JsonNode } from './export-json.ts';
 
 function isSameList(left: JsonNode, right: JsonNode) {
   return (

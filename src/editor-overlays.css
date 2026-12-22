@@ -71,8 +71,9 @@
 }
 
 /* Fingers get 44 px targets. A toolbar that no longer fits scrolls sideways.
- * Older Chrome calls a touch screen that takes a pen fine, but not hovering. */
-@media (pointer: coarse), (hover: none) {
+ * Older Chrome calls a touch screen that takes a pen fine, but not hovering.
+ * A computer without a mouse has no pointer at all. */
+@media (pointer: coarse), (pointer: fine) and (hover: none) {
   [data-editor-floating-toolbar][data-view="tools"] {
     overflow-x: auto;
     overscroll-behavior-x: contain;

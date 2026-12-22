@@ -23,7 +23,9 @@ import { blockSpec, blockSpecs } from './block-registry.ts';
 import { $isBlockSelection, $selectedBlocks } from './block-selection.ts';
 import { supportsBlock } from './block-support.ts';
 import type { BlockType, InlineFormat } from './blocks.ts';
+import { definedSpec } from './defined-specs.ts';
 import { ensureSelection } from './ensure-selection.ts';
+import { $selectedCaption } from './image-query.ts';
 import { $insideSplitLane } from './split-block-keys.ts';
 
 export function toggleInlineFormat(
@@ -137,7 +139,7 @@ const listTypes: Record<string, ListType> = {
  * undo brings the previous blocks back.
  */
 export function applyBlockType(editor: LexicalEditor, type: BlockType): void {
-  const spec = blockSpec(type);
+  const spec = blockSpec(type) ?? definedSpec(editor, type);
   if (!spec || !editor.isEditable() || !supportsBlock(editor, type)) return;
   if (!spec.transform && !spec.command) return;
   ensureSelection(editor);
@@ -148,11 +150,13 @@ export function applyBlockType(editor: LexicalEditor, type: BlockType): void {
         $keepSelection(() => $convertBlocks($selectedBlocks(), type));
         return;
       }
-      // Converting a lane's text would replace the whole split block.
-      if ($insideSplitLane()) return;
+      // Converting a lane's text would replace the whole split block, and a
+      // caption is always one line of text.
+      if ($insideSplitLane() || $selectedCaption()) return;
       if (!selection) return;
       if (type in listTypes) $insertList(listTypes[type]);
-      else spec.transform?.(selection);
+      else if (spec.transform) spec.transform(selection);
+      else if (spec.command) editor.dispatchCommand(spec.command, undefined);
     },
     { tag: [HISTORY_PUSH_TAG, SKIP_SCROLL_INTO_VIEW_TAG] }
   );

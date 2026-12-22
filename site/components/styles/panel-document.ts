@@ -1,7 +1,13 @@
 import { $createLinkNode } from '@lexical/link';
-import { createCommentThread, openFind } from 'heroui-editor';
+import {
+  $createImageNode,
+  createCommentThread,
+  ImageNode,
+  openFind,
+} from 'heroui-editor';
 import {
   $addUpdateTag,
+  $createNodeSelection,
   $createTextNode,
   $getRoot,
   $setSelection,
@@ -13,6 +19,7 @@ import {
 } from 'lexical';
 import type { StageDocument } from '../../lib/component-styles.ts';
 import type { PanelStyleId } from '../../lib/panel-styles.ts';
+import { dropSamples } from './demo-upload.ts';
 
 type RangeOf = (words: string) => RangeSelection | null;
 
@@ -30,6 +37,23 @@ export function $addLink({ link }: StageDocument) {
   const parts = node.splitText(start, start + link.on.length);
   const words = parts.find((part) => part.getTextContent() === link.on);
   words?.replace($createLinkNode(link.url).append($createTextNode(link.on)));
+}
+
+export function $addImage({ image }: StageDocument) {
+  if (image)
+    $getRoot()
+      .getFirstChild()
+      ?.insertAfter($createImageNode({ ...image, displayWidth: 70 }));
+}
+
+function $selectImage() {
+  const image = $getRoot()
+    .getChildren()
+    .find((node) => node instanceof ImageNode);
+  if (!image) return;
+  const selection = $createNodeSelection();
+  selection.add(image.getKey());
+  $setSelection(selection);
 }
 
 function openLinkPanel(editor: LexicalEditor) {
@@ -68,6 +92,7 @@ export function preparePanel(
   $rangeOf: RangeOf
 ) {
   if (id.startsWith('link')) return openLinkPanel(editor);
+  if (id.startsWith('upload')) return void dropSamples(editor);
   const quietly = (run: () => void) =>
     editor.update(
       () => {
@@ -78,6 +103,7 @@ export function preparePanel(
       },
       { discrete: true }
     );
+  if (id.startsWith('image')) quietly($selectImage);
   if (id.startsWith('find')) {
     quietly(() => $setSelection($rangeOf(document.query ?? '')));
     openFind(editor);

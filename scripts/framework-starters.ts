@@ -42,7 +42,7 @@ export function onlyIdsDiffer(message: string) {
   const changed = tree.match(/^[+-]\s+\S.*$/gm) ?? [];
   return (
     changed.length > 0 &&
-    changed.every((line) => /^[+-]\s+(id|aria-\w+)="react-aria-_R_/.test(line))
+    changed.every((line) => /^[+-]\s+[\w-]+="(react-aria-)?_R_/.test(line))
   );
 }
 const next15 = { ...next('15'), devNoise: onlyIdsDiffer };

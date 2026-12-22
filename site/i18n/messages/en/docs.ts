@@ -1,8 +1,10 @@
 export const docGroups = {
   'Getting started': 'Getting started',
+  Recipes: 'Recipes',
   Guides: 'Guides',
   Components: 'Components',
   Reference: 'Reference',
+  API: 'API',
   Project: 'Project',
 };
 

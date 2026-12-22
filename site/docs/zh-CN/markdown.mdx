@@ -120,6 +120,38 @@ export function importMarkdown(editor: LexicalEditor, source: string): void {
 
 `Editor` 没有 `markdown` 属性。需要从 Markdown 初始化时，请通过 `onEditorReady` 获取实例并处理。
 
+## 编辑源代码 \{#edit-the-source}
+
+这个示例在写作、Markdown 和 HTML 之间切换。只有一个文件，复制过去就能用。
+
+<Preview example="source-view" />
+
+只有改过源代码，文档才会变，所以只看一眼不会丢任何内容。编辑器一直保留在页面里，撤销可以回到修改之前。
+
+`exportHtmlSource` 输出给人看的 HTML：每个块一行，不带类名。`importHtml` 能把它读回同一份文档。
+
+```ts
+import { exportHtmlSource, importHtml } from 'heroui-editor';
+
+const source = exportHtmlSource(editor);
+importHtml(editor, source);
+```
+
+改过的源代码会替换整份文档。两种格式能保存的内容不一样：
+
+| 内容 | Markdown | HTML |
+| --- | --- | --- |
+| 标题、列表、清单、引用、代码、链接、公式 | 保留 | 保留 |
+| 表格 | 保留；只有第一行还是表头，列宽和合并的单元格会丢 | 保留 |
+| 图片、视频和附件 | 保留；图片的宽高会丢 | 保留 |
+| 文字颜色和背景色、对齐、下划线、上标、下标 | 丢失 | 保留 |
+| 分栏、卡片、折叠区、突出引用 | 变成普通的块 | 保留 |
+| 注音、投票、评分 | 变成文字或清单 | 保留 |
+| 评论 | 丢失 | 丢失 |
+| 建议的修改 | 视为接受 | 视为接受 |
+
+文档里有颜色或分栏时，只提供 HTML 就好。想完整保存，请同时保存 [Lexical JSON](/zh-CN/docs/content-state)。
+
 ## 表格与图片 \{#tables-and-images}
 
 支持带表头分隔行、每行单元格数量一致的管道表格。图片需要单独占一行。下面的源码可以直接在上面的实时示例中运行。
@@ -132,6 +164,18 @@ export function importMarkdown(editor: LexicalEditor, source: string): void {
 ![Document icon](/icon-192.png)
 ```
 
+图片外面可以加链接，标题就是图注：
+
+```md
+[![Boats at dusk](/harbour.jpg "The old harbour")](https://example.com/story)
+```
+
+Markdown 不能表示图片的宽度和对齐，图注里的格式也会变成纯文字。想全部保留，可以把这些图片写成 HTML。`importMarkdown` 能读回来。
+
+```ts
+const markdown = exportMarkdown(editor, { images: 'html' });
+```
+
 Markdown 会把第一行当作表头。表格里这些内容存不进去：
 
 | 文档里 | Markdown 里 |
@@ -140,7 +184,6 @@ Markdown 会把第一行当作表头。表格里这些内容存不进去：
 | 列宽、表格宽度 | 不保留 |
 | 背景色、对齐 | 不保留 |
 | 左侧表头，或没有表头行 | 第一行成为表头 |
-| 单元格里的图片 | 不保留 |
 
 需要保留时请用 JSON 或 HTML。
 

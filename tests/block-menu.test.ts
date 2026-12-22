@@ -10,6 +10,7 @@ import {
 } from '../src/block-menu-model.ts';
 import { runBlockAction } from '../src/block-run.ts';
 import { resolveEditorMessages } from '../src/editor-messages.tsx';
+import { defaultHeadingLevels, offersBlock } from '../src/heading-levels.ts';
 import { editorWith, flush, keysOf, read, undo } from './block-doc.ts';
 
 type Editor = ReturnType<typeof editorWith>;
@@ -26,7 +27,7 @@ function menuFor(
     messages: english,
     facts: readBlockFacts(editor, keys),
     apple: false,
-    supports: () => true,
+    supports: (id) => offersBlock(id, defaultHeadingLevels),
     image: true,
     ...options,
   });

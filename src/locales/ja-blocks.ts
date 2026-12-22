@@ -43,6 +43,10 @@ export const jaBlocks = {
     table: '表',
     image: '画像',
     divider: '区切り線',
+    h5: '見出し5',
+    h6: '見出し6',
+    video: '動画',
+    file: 'ファイル',
   },
   slashHints: {
     split: '表 / 裏',
@@ -63,6 +67,8 @@ export const jaBlocks = {
     fileName: 'ファイル名',
     tableTitle: '表のタイトル',
     source: '出典',
+    settings: '{block}のオプション',
+    failed: '{block}を表示できませんでした。',
   },
   callout: {
     change: 'アイコンと種類',

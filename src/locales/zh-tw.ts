@@ -1,54 +1,17 @@
 import type { EditorMessagesOverride } from '../editor-messages.tsx';
 
 import { zhTWBlocks } from './zh-tw-blocks.ts';
+import { zhTWPanels } from './zh-tw-panels.ts';
+import { zhTWTable } from './zh-tw-table.ts';
 import { zhTWWriting } from './zh-tw-writing.ts';
 
 /** The editor in Traditional Chinese (Taiwan), for the `messages` prop. */
 export const zhTW: EditorMessagesOverride = {
   locale: 'zh-TW',
   ...zhTWWriting,
+  ...zhTWPanels,
+  ...zhTWTable,
   ...zhTWBlocks,
-  image: {
-    editTitle: '編輯圖片',
-    insertTitle: '插入圖片',
-    urlLabel: '圖片網址',
-    urlPlaceholder: 'https://…',
-    altLabel: '替代文字',
-    altPlaceholder: '描述這張圖片',
-    embedded: '內嵌圖片',
-    change: '更換',
-    chooseFile: '或選擇檔案',
-    uploadFailed: '上傳失敗。請再試一次，或改用圖片網址。',
-    invalidUrl: '請使用 HTTP 或 HTTPS 圖片網址，或以 / 開頭的路徑。',
-    cancel: '取消',
-    save: '儲存',
-    insert: '插入',
-    uploading: '上傳中…',
-    edit: '編輯圖片',
-    remove: '移除圖片',
-    couldNotLoad: '無法載入圖片',
-    altCouldNotLoad: '{alt}：無法載入圖片',
-  },
-  table: {
-    rows: '列數',
-    columns: '欄數',
-    insert: '插入表格',
-    actions: '表格操作',
-    label: '表格',
-    above: '在上方插入列',
-    below: '在下方插入列',
-    left: '在左側插入欄',
-    right: '在右側插入欄',
-    header: '切換標題列',
-    deleteRow: '刪除列',
-    deleteColumn: '刪除欄',
-    deleteTable: '刪除表格',
-    deleteColumnTitle: '要刪除欄嗎？',
-    deleteColumnDescription: '這會從表格中移除目前的欄。你可以復原這項變更。',
-    deleteColumnConfirm: '刪除欄',
-    cancel: '取消',
-    closeDialog: '關閉對話方塊',
-  },
   find: {
     findLabel: '尋找',
     findPlaceholder: '尋找',
@@ -79,6 +42,7 @@ export const zhTW: EditorMessagesOverride = {
     collapse: '收合',
     previous: '上一節',
     next: '下一節',
+    copyLink: '複製此章節的連結',
   },
   code: {
     copy: '複製',
@@ -162,6 +126,8 @@ export const zhTW: EditorMessagesOverride = {
     layoutBlocks: '版面配置',
     insertBlocks: '插入',
     recentBlocks: '最近使用',
+    fullscreen: '全螢幕',
+    exitFullscreen: '結束全螢幕',
   },
   keys: { Ctrl: 'Ctrl', Shift: 'Shift', Alt: 'Alt', Del: 'Del' },
 };

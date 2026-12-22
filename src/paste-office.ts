@@ -1,3 +1,4 @@
+import type { ListNumbering } from './list-number-style.ts';
 import { rawStyle, renameElement, unwrapElement } from './paste-dom.ts';
 import { type FlatListItem, nestListItems } from './paste-lists.ts';
 
@@ -27,6 +28,37 @@ function readStyles(document: Document): OfficeStyles {
         outlines.set(name, Number(outline));
   }
   return { formats, outlines };
+}
+
+const officeNumbering: Record<string, ListNumbering | undefined> = {
+  'alpha-lower': 'a',
+  'alpha-upper': 'A',
+  'roman-lower': 'i',
+  'roman-upper': 'I',
+};
+
+const romanDigits: Record<string, number> = {
+  i: 1,
+  v: 5,
+  x: 10,
+  l: 50,
+  c: 100,
+  d: 500,
+  m: 1000,
+};
+
+/** `c` is 3 in letters; Word counts z, aa, bb. In Roman numerals it is 100. */
+function letterValue(marker: string, numbering: ListNumbering): number {
+  const letters = marker.toLowerCase().replace(/[^a-z]/g, '');
+  if (!letters) return 0;
+  if (numbering === 'a' || numbering === 'A')
+    return (letters.length - 1) * 26 + letters.charCodeAt(0) - 96;
+  const digits = Array.from(letters, (letter) => romanDigits[letter] ?? 0);
+  return digits.reduce(
+    (sum, digit, index) =>
+      sum + (digit < (digits[index + 1] ?? 0) ? -digit : digit),
+    0
+  );
 }
 
 const chineseDigits = '一二三四五六七八九十';
@@ -80,12 +112,15 @@ function readListItem(
   if (!match) return null;
   const [, id, level, override = ''] = match;
   const marker = takeMarker(element);
+  const format = formats.get(`${id}:level${level}`);
+  const numbering = officeNumbering[format ?? ''];
   return {
     element,
     level: Number(level),
     list: id + override,
-    kind: readKind(marker, formats.get(`${id}:level${level}`)),
-    value: markerValue(marker),
+    kind: readKind(marker, format),
+    value: numbering ? letterValue(marker, numbering) : markerValue(marker),
+    numbering,
     checked: /[☑☒]/.test(marker),
   };
 }

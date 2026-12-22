@@ -21,11 +21,12 @@ export const baseEditorExtension = defineExtension({
     CheckListExtension,  // checkboxes
     codeHighlightExtension, // fenced code with syntax highlighting
     codeFrameExtension,     // language label, copy control and diagram slot
+    imageCaptionExtension,  // captions inside the figure
     safeRenderingExtension, // LinkExtension, plus a filter for saved inline CSS
     TableExtension,         // cells, selection and Tab navigation
     clipboardExtension,     // pasting from and copying to other apps
   ],
-  nodes: [HorizontalRuleNode, ImageNode],
+  nodes: [...divider.nodes, ImageNode],
   theme: editorTheme,
   register: (editor) => {
     const rules = markdownTransformers.filter(
@@ -38,8 +39,8 @@ export const baseEditorExtension = defineExtension({
       registerFindShortcut(editor),
       registerCheckListShortcut(editor),
       registerTabIndentation(editor),
-      registerHorizontalRule(editor),                  // INSERT_HORIZONTAL_RULE_COMMAND
-      registerImageSelection(editor),
+      divider.register(editor),                        // INSERT_HORIZONTAL_RULE_COMMAND
+      registerImages(editor),                          // selection, keys, captions, files
       registerLinkPaste(editor),
       registerMarkdownPaste(editor, rules),
     );
@@ -50,16 +51,9 @@ export const herouiEditorExtension = defineExtension({
   name: '@heroui-editor/core',
   namespace: 'heroui-editor',
   dependencies: [baseEditorExtension],
-  nodes: [
-    EmbedNode,
-    EquationNode,
-    PullQuoteNode,
-    SplitBlockNode,
-    SplitLaneNode,
-    RubyNode,
-    FeedbackNode,
-  ],
-  register: registerSplitBlock,
+  nodes: nodesOf(extendedBlocks),   // callouts, columns, quotes, embeds, equations …
+  register: (editor) =>
+    mergeRegister(...keysOf(extendedBlocks).map((register) => register(editor))),
 });
 ```
 
@@ -76,7 +70,7 @@ returns a cleanup function, which is how Lexical knows what to tear down.
 | `codeHighlightExtension` | `CodeNode`, `CodeHighlightNode` | Fenced code input and Prism highlighting |
 | `LinkExtension`     | `LinkNode`                        | Link attributes, `ToggleLink` command |
 | `TableExtension` | `TableNode`, `TableRowNode`, `TableCellNode` | Table structure, selection and navigation |
-| `ImageNode` | `ImageNode` | A block image with source and alt text |
+| `ImageNode` | `ImageNode` | A block image with alt text, width, alignment, link and caption |
 | `HorizontalRuleNode`| `HorizontalRuleNode`              | Divider block; command registered by `registerHorizontalRule` |
 
 Check lists keep Lexical's `ListItemNode` data and editing behavior while their markers are painted by the real HeroUI `Checkbox` component. The list item stays the single accessible checkbox, so keyboard, touch, undo and read-only behavior are unchanged.
@@ -103,8 +97,10 @@ the shared context and commands whenever possible.
 
 <Preview example="custom-composition" />
 
-`Editor` uses `herouiEditorExtension` internally and does not accept an extension prop.
-Pass a stable `nodes` array to register extra nodes, and render plugins as `children`.
+`Editor` uses `herouiEditorExtension` internally. Its `extensions` prop takes
+[your own blocks](/docs/your-own-block) and [commands](/docs/your-own-commands), not Lexical
+extensions. Pass a stable `nodes` array to
+register extra Lexical nodes, and render plugins as `children`.
 For a different layout, use the exported extension with `LexicalExtensionComposer`; see
 [toolbar](/docs/toolbar) for a complete example.
 
@@ -152,16 +148,10 @@ change subscriptions, and read-only handling supplied by the default `Editor`.
 
 ## Adding a block
 
-Three steps, in this order:
+Write it in one file with `defineBlock`. See [your own block](/docs/your-own-block).
 
-1. Create the node class (`TextNode` subclass or a decorator node for React-rendered blocks).
-2. Register it in an extension — either pass it to `dependencies` with `configExtension`, or
-   add `nodes: [MyNode]` to the extension that owns it.
-3. Add a transformer if it should round-trip through Markdown, and a toolbar or slash-menu
-   entry so a person can reach it.
-
-Until step three exists there is no UI, which is deliberate: blocks without an entry point
-are dead weight in the bundle.
+A Lexical node class of your own still works. Pass it in `nodes`, add a transformer if it
+should survive Markdown, and add a button or menu item that inserts it.
 
 ## Commands, not props
 

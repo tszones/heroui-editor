@@ -78,7 +78,7 @@ describe('production documentation search', () => {
     }
     for (const [query, href] of [
       ['mermaid', '/docs/blocks#mermaid-diagrams'],
-      ['undo', '/docs/commands#history'],
+      ['undo', '/docs/keyboard-shortcuts#undo'],
       ['Find and replace', '/docs/toolbar#find-and-replace'],
       ['mention', '/docs/editor#writing-tools'],
       ['embed', '/docs/blocks#media-previews'],
@@ -111,10 +111,23 @@ describe('production documentation search', () => {
     ]);
     expect(searchDocs(zh, '评论').map(({ href }) => href)).toEqual([
       '/docs/comments',
-      '/docs/source-registry#link-find-outline-and-comment-panels',
+      '/docs/store-comments',
       '/examples/comments',
       '/components#commentPanels',
+      '/docs/source-registry#link-find-outline-and-comment-panels',
+      '/docs/api-review',
     ]);
+    // A guide comes before the reference, unless the name is typed in full.
+    const en = built.siteSearchIndexFor('en');
+    expect(searchDocs(en, 'undo')[0].href).toBe(
+      '/docs/keyboard-shortcuts#undo'
+    );
+    expect(searchDocs(en, 'applyLink')[0].href).toBe(
+      '/docs/api-text#applylink'
+    );
+    expect(searchDocs(zh, 'LinkPanel')[0].href).toBe(
+      '/docs/api-text#linkpanel'
+    );
     // About 3 seconds; the limit only has to catch a build that never ends.
   }, 120_000);
 });

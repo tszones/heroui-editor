@@ -4,7 +4,6 @@ import {
   FORMAT_TEXT_COMMAND,
   KEY_DOWN_COMMAND,
   type LexicalEditor,
-  type TextFormatType,
 } from 'lexical';
 import { registerAndroidDelete } from './android-delete.ts';
 import { registerBlockShortcuts } from './block-shortcuts.ts';
@@ -12,21 +11,17 @@ import { registerCaretInView } from './caret-in-view.ts';
 import { registerComposedEnter } from './composed-enter.ts';
 import { registerIosDelete } from './ios-delete.ts';
 import { registerKeyboardPaste } from './keyboard-paste.ts';
+import { registerLinkShortcut } from './link-field.ts';
+import { isShortcut } from './shortcuts.tsx';
 import { registerTableFormat } from './table-format.ts';
 
-interface FormatShortcut {
-  key: string;
-  shift: boolean;
-  format: TextFormatType;
-}
-
-const shortcuts: FormatShortcut[] = [
-  { key: 'b', shift: false, format: 'bold' },
-  { key: 'i', shift: false, format: 'italic' },
-  { key: 'u', shift: false, format: 'underline' },
-  { key: 's', shift: true, format: 'strikethrough' },
-  { key: 'e', shift: false, format: 'code' },
-];
+const formats = [
+  'bold',
+  'italic',
+  'underline',
+  'strikethrough',
+  'code',
+] as const;
 
 /**
  * Registers the inline-format shortcuts the toolbar advertises. Lexical's
@@ -36,18 +31,10 @@ export function registerFormatShortcuts(editor: LexicalEditor): () => void {
   const unregister = editor.registerCommand(
     KEY_DOWN_COMMAND,
     (event) => {
-      const modifier = event.metaKey || event.ctrlKey;
-      if (!modifier || event.altKey) return false;
-
-      const shortcut = shortcuts.find(
-        (candidate) =>
-          candidate.key === event.key.toLowerCase() &&
-          candidate.shift === event.shiftKey
-      );
-      if (!shortcut) return false;
-
+      const format = formats.find((id) => isShortcut(id, event));
+      if (!format) return false;
       event.preventDefault();
-      editor.dispatchCommand(FORMAT_TEXT_COMMAND, shortcut.format);
+      editor.dispatchCommand(FORMAT_TEXT_COMMAND, format);
       return true;
     },
     COMMAND_PRIORITY_LOW
@@ -55,6 +42,7 @@ export function registerFormatShortcuts(editor: LexicalEditor): () => void {
   return mergeRegister(
     unregister,
     registerBlockShortcuts(editor),
+    registerLinkShortcut(editor),
     registerTableFormat(editor),
     registerIosDelete(editor),
     registerAndroidDelete(editor),

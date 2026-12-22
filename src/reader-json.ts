@@ -1,13 +1,18 @@
 import type { SerializedEditorState } from 'lexical';
+import type { EditorExtension } from './define-command.ts';
 import {
   type PendingExportMode,
   projectRootChildren,
 } from './export-projection.ts';
+import { blocksIn } from './extension-list.ts';
+import { definitionIn, markDefined } from './reader-defined.tsx';
 
 /** One saved node. Fields come from storage, so read them with a type check. */
 export interface ReaderNode {
   type: string;
   children?: ReaderNode[];
+  /** Content beside the children, such as the caption of an image. */
+  $slots?: Record<string, ReaderNode>;
   [field: string]: unknown;
 }
 
@@ -45,20 +50,29 @@ function readNodes(children: unknown[], depth: number): ReaderNode[] {
   const nodes: ReaderNode[] = [];
   for (const child of children) {
     if (!isRecord(child) || typeof child.type !== 'string') continue;
-    const node: ReaderNode = {
-      ...child,
-      type: child.type,
-      children: undefined,
-    };
-    if (Array.isArray(child.children)) {
+    const { children: inside, $slots, ...fields } = child;
+    const node: ReaderNode = { ...fields, type: child.type };
+    if (Array.isArray(inside))
       node.children =
         depth < maxDepth
-          ? readNodes(child.children, depth + 1)
-          : [{ type: 'text', text: flatText(child.children) }];
-    } else delete node.children;
+          ? readNodes(inside, depth + 1)
+          : [{ type: 'text', text: flatText(inside) }];
+    if (isRecord($slots) && depth < maxDepth)
+      node.$slots = readSlots($slots, depth + 1);
     nodes.push(node);
   }
   return nodes;
+}
+
+function readSlots(
+  slots: Record<string, unknown>,
+  depth: number
+): Record<string, ReaderNode> {
+  return Object.fromEntries(
+    Object.entries(slots).flatMap(([name, slot]) =>
+      readNodes([slot], depth).map((node) => [name, node])
+    )
+  );
 }
 
 /** Comments and suggestions are review data. Skip the copy when there are none. */
@@ -70,7 +84,8 @@ function project(root: ReaderNode, mode: PendingExportMode): ReaderNode[] {
 /** Never throws. Anything that is not a document reads as an empty one. */
 export function readReaderDocument(
   input: unknown,
-  pending: PendingExportMode = 'final'
+  pending: PendingExportMode = 'final',
+  extensions: readonly EditorExtension[] = []
 ): ReaderDocument {
   let value = input;
   if (typeof value === 'string') {
@@ -84,8 +99,10 @@ export function readReaderDocument(
   if (!isRecord(root) || !Array.isArray(root.children)) return { nodes: [] };
   const children = readNodes(root.children, 0);
   const { direction } = root;
+  const nodes = project({ type: 'root', children }, pending);
+  if (extensions.length) markDefined(nodes, blocksIn(extensions));
   return {
-    nodes: project({ type: 'root', children }, pending),
+    nodes,
     ...(direction === 'ltr' || direction === 'rtl' ? { direction } : {}),
   };
 }
@@ -110,6 +127,8 @@ const blockTypes = new Set([
   'horizontalrule',
   'image',
   'media-embed',
+  'video',
+  'attachment',
   'feedback',
   'split',
   'split-lane',
@@ -117,4 +136,5 @@ const blockTypes = new Set([
 
 export const isBlockNode = (node: ReaderNode): boolean =>
   blockTypes.has(node.type) ||
+  definitionIn(node) !== undefined ||
   (node.type === 'equation' && node.inline !== true);

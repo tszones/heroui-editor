@@ -1,6 +1,7 @@
-import { $getSelection, type LexicalEditor } from 'lexical';
-import { getEditorControlSnapshot } from './editor-control-store.ts';
+import type { LexicalEditor } from 'lexical';
+import { isEditingArea } from './editing-area.ts';
 import { isComposingKey } from './ime.ts';
+import { captureSelection } from './link-url.ts';
 import { isTouchScreen } from './platform.ts';
 import { paintSelection } from './selection-paint.ts';
 import { SelectionToolbarFocus } from './selection-toolbar-focus.ts';
@@ -22,6 +23,7 @@ import {
   readWindowArea,
 } from './selection-toolbar-measure.ts';
 import {
+  canFormat,
   closed,
   type SelectionToolbarOptions,
   type SelectionToolbarSnapshot,
@@ -85,7 +87,6 @@ export class SelectionToolbarController {
 
   subscribe = (notify: () => void) => {
     this.notify = notify;
-    const { editor } = this;
     const stopListening = listen({
       down: this.onPointerDown,
       up: this.onPointerUp,
@@ -93,11 +94,12 @@ export class SelectionToolbarController {
       view: this.onViewport,
       key: this.focus.onKey,
     });
-    const unregister = registerToolbarCommands(editor, {
+    const unregister = registerToolbarCommands(this.editor, {
       update: this.onUpdate,
       editable: this.schedule,
       key: this.onEditorKey,
       escape: this.onEscape,
+      link: this.onLink,
     });
     this.schedule();
     return () => {
@@ -106,7 +108,7 @@ export class SelectionToolbarController {
       cancelAnimationFrame(this.frame);
       window.clearTimeout(this.settle);
       this.frame = 0;
-      paintSelection(editor, false);
+      paintSelection(this.editor, false);
       this.snapshot = closed;
       this.notify = () => {};
     };
@@ -114,11 +116,7 @@ export class SelectionToolbarController {
 
   /** Swaps the buttons for a field, keeping the selection it applies to. */
   show = (view: SelectionToolbarView) => {
-    const { editor } = this;
-    const draft =
-      view === 'tools'
-        ? null
-        : editor.getEditorState().read(() => $getSelection()?.clone() ?? null);
+    const draft = view === 'tools' ? null : captureSelection(this.editor);
     this.publish({ ...this.snapshot, view, draft });
     this.schedule();
   };
@@ -126,9 +124,8 @@ export class SelectionToolbarController {
   private onPointerDown = (event: PointerEvent) => {
     this.focus.lastKey = '';
     const root = this.editor.getRootElement();
-    if (!(event.target instanceof Node) || !root?.contains(event.target))
-      return;
-    if (event.button !== 0) return;
+    if (event.button !== 0 || !(event.target instanceof Node)) return;
+    if (!root?.contains(event.target)) return;
     // A press starts a new selection, so wait until the pointer is released.
     this.dragging = true;
     this.dismissed = '';
@@ -167,6 +164,14 @@ export class SelectionToolbarController {
     return true;
   };
 
+  private onLink = () => {
+    // The keys can come before the toolbar has its place.
+    if (!this.snapshot.position) this.refresh();
+    if (!this.snapshot.open) return false;
+    this.show('link');
+    return true;
+  };
+
   private onEscape = (event: KeyboardEvent) => {
     if (!this.snapshot.open || isComposingKey(event)) return false;
     event.preventDefault();
@@ -176,14 +181,9 @@ export class SelectionToolbarController {
   };
 
   private wantsOpen(): boolean {
-    const { editor } = this;
-    if (!editor.isEditable() || editor.isComposing() || this.dragging)
+    if (this.dragging || !canFormat(this.editor) || !this.focus.isInside())
       return false;
-    const { kind } = getEditorControlSnapshot(editor).selection;
-    if (kind === 'none' || kind === 'node' || !this.focus.isInside())
-      return false;
-    const signature = selectionSignature(this.editor);
-    if (signature !== this.dismissed) this.dismissed = '';
+    if (selectionSignature(this.editor) !== this.dismissed) this.dismissed = '';
     return !this.dismissed;
   }
 
@@ -202,7 +202,7 @@ export class SelectionToolbarController {
     const rect = readSelectionRect(this.editor);
     if (!rect) return this.close();
     if (isOutOfView(root, rect, this.options.keepOpen)) return this.close();
-    const writing = document.activeElement === root;
+    const writing = isEditingArea(root, document.activeElement);
     if (writing && isTooShort(readWindowArea(root))) return this.close();
     paintSelection(this.editor, !writing);
     // Menus are anchored to the toolbar, so it stays put while one is open.

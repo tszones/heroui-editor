@@ -28,7 +28,7 @@ test('examples follow sidebar category order for adjacent navigation', () => {
   expect(new Set(ordered.map((entry) => entry.id)).size).toBe(
     exampleCatalog.length
   );
-  expect(ordered.slice(0, 9).map((entry) => entry.id)).toEqual([
+  expect(ordered.slice(0, 11).map((entry) => entry.id)).toEqual([
     'basic-editor',
     'seeded-editor',
     'writing-tools',
@@ -38,8 +38,10 @@ test('examples follow sidebar category order for adjacent navigation', () => {
     'simple-editor',
     'toolbar-top',
     'toolbar-bottom',
+    'fullscreen',
+    'variables',
   ]);
-  expect(ordered[9].id).toBe('annotations');
+  expect(ordered[11].id).toBe('annotations');
   expect(ordered.at(-1)?.id).toBe('custom-composition');
   expect(localizedExamplesInSidebarOrder('zh-CN')[0].title).toBe('编辑器');
 });

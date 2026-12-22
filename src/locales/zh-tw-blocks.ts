@@ -43,6 +43,10 @@ export const zhTWBlocks = {
     table: '表格',
     image: '圖片',
     divider: '分隔線',
+    h5: '標題 5',
+    h6: '標題 6',
+    video: '影片',
+    file: '檔案',
   },
   slashHints: { split: '前 / 後', card: '標題 / 內文', collapsible: '摺疊' },
   blockStyles: {
@@ -59,6 +63,8 @@ export const zhTWBlocks = {
     fileName: '檔案名稱',
     tableTitle: '表格標題',
     source: '出處',
+    settings: '{block}選項',
+    failed: '無法顯示{block}。',
   },
   callout: {
     change: '圖示和類型',

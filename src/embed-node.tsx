@@ -3,16 +3,14 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import {
   $applyNodeReplacement,
-  $getNodeByKey,
   DecoratorNode,
   type DOMConversionMap,
   type DOMExportOutput,
-  HISTORY_PUSH_TAG,
   type NodeKey,
   type SerializedLexicalNode,
   type SerializedPartial,
 } from 'lexical';
-import { ExternalLink, Trash2 } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { type JSX, useContext, useState } from 'react';
 import {
   embedClasses,
@@ -21,6 +19,7 @@ import {
 } from './block-classes.ts';
 import { useBlockStyle } from './block-style-context.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
+import { EmbedRemoveButton } from './embed-remove.tsx';
 import {
   loadsEmbedByDefault,
   type MediaSource,
@@ -127,17 +126,10 @@ function MediaPreview({
   source: MediaSource;
   nodeKey: NodeKey;
 }) {
-  const [editor] = useLexicalComposerContext();
   const editable = useLexicalEditable();
   const { embeds } = useContext(InsertOptions);
   const { writing } = useEditorMessages();
   const [loaded, setLoaded] = useState(() => loadsEmbedByDefault(source));
-  const remove = () => {
-    if (editor.isEditable())
-      editor.update(() => $getNodeByKey(nodeKey)?.remove(), {
-        tag: HISTORY_PUSH_TAG,
-      });
-  };
   return (
     <div className={embedClasses.box}>
       {embeds && loaded && (
@@ -170,17 +162,7 @@ function MediaPreview({
                 {writing.load} ({source.provider})
               </Button>
             )}
-            {editable && (
-              <Button
-                isIconOnly
-                size="sm"
-                variant="ghost"
-                aria-label={writing.remove + ' ' + source.provider}
-                onPress={remove}
-              >
-                <Trash2 className="size-4" />
-              </Button>
-            )}
+            <EmbedRemoveButton blockKey={nodeKey} provider={source.provider} />
           </div>
         ) : null}
       </div>

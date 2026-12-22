@@ -46,6 +46,8 @@ const own: readonly StageDocumentId[] = [
   'mention',
   'emoji',
   'color',
+  'image',
+  'upload',
   'empty',
 ];
 

@@ -1,3 +1,6 @@
+import { apiMeta } from './catalog-api.ts';
+import { recipeMeta } from './catalog-recipes.ts';
+
 export const docMeta = {
   introduction: {
     title: 'Introduction',
@@ -28,6 +31,7 @@ export const docMeta = {
     description:
       'Give your coding assistant the editor documentation, a skill and working examples.',
   },
+  ...recipeMeta,
   blocks: {
     title: 'Blocks and formatting',
     description:
@@ -83,6 +87,16 @@ export const docMeta = {
     description:
       'Use your HeroUI colors, fonts and dark mode, or paste a theme.',
   },
+  'your-own-block': {
+    title: 'Your own block',
+    description:
+      'Add a block in one file: menus, editing, export and the read-only view.',
+  },
+  'your-own-commands': {
+    title: 'Your own commands',
+    description:
+      'Add menu items, toolbar buttons, shortcuts and trigger characters.',
+  },
   extensions: {
     title: 'Extensions',
     description:
@@ -132,6 +146,7 @@ export const docMeta = {
     description:
       'Inline formatting keys, insert-menu controls, and Markdown triggers.',
   },
+  ...apiMeta,
   roadmap: {
     title: 'Roadmap',
     description: 'What works today, current limits, and the project’s scope.',

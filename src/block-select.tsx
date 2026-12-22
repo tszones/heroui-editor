@@ -10,6 +10,8 @@ const previewClassName: Record<string, string> = {
   h2: 'text-lg/6 font-semibold tracking-tight',
   h3: 'text-base/6 font-semibold',
   h4: 'text-sm font-semibold',
+  h5: 'text-xs font-semibold',
+  h6: 'text-xs font-semibold text-muted',
   code: 'font-mono text-[0.8125rem]',
 };
 

@@ -43,6 +43,10 @@ export const deBlocks = {
     table: 'Tabelle',
     image: 'Bild',
     divider: 'Trennlinie',
+    h5: 'Überschrift 5',
+    h6: 'Überschrift 6',
+    video: 'Video',
+    file: 'Datei',
   },
   slashHints: {
     split: 'vorne / hinten',
@@ -63,6 +67,8 @@ export const deBlocks = {
     fileName: 'Dateiname',
     tableTitle: 'Tabellentitel',
     source: 'Quelle',
+    settings: 'Optionen: {block}',
+    failed: '{block} konnte nicht angezeigt werden.',
   },
   callout: {
     change: 'Symbol und Art',

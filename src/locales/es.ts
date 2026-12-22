@@ -1,57 +1,17 @@
 import type { EditorMessagesOverride } from '../editor-messages.tsx';
 
 import { esBlocks } from './es-blocks.ts';
+import { esPanels } from './es-panels.ts';
+import { esTable } from './es-table.ts';
 import { esWriting } from './es-writing.ts';
 
 /** The editor in Spanish, for the `messages` prop. */
 export const es: EditorMessagesOverride = {
   locale: 'es',
   ...esWriting,
+  ...esPanels,
+  ...esTable,
   ...esBlocks,
-  image: {
-    editTitle: 'Editar imagen',
-    insertTitle: 'Insertar imagen',
-    urlLabel: 'URL de la imagen',
-    urlPlaceholder: 'https://…',
-    altLabel: 'Texto alternativo',
-    altPlaceholder: 'Describe la imagen',
-    embedded: 'Imagen incrustada',
-    change: 'Cambiar',
-    chooseFile: 'O elige un archivo',
-    uploadFailed:
-      'No se pudo subir. Inténtalo de nuevo o usa la URL de una imagen.',
-    invalidUrl:
-      'Usa una URL de imagen HTTP o HTTPS, o una ruta que empiece por /.',
-    cancel: 'Cancelar',
-    save: 'Guardar',
-    insert: 'Insertar',
-    uploading: 'Subiendo…',
-    edit: 'Editar imagen',
-    remove: 'Quitar imagen',
-    couldNotLoad: 'No se pudo cargar la imagen',
-    altCouldNotLoad: '{alt}: no se pudo cargar la imagen',
-  },
-  table: {
-    rows: 'Filas',
-    columns: 'Columnas',
-    insert: 'Insertar tabla',
-    actions: 'Acciones de la tabla',
-    label: 'Tabla',
-    above: 'Insertar fila arriba',
-    below: 'Insertar fila debajo',
-    left: 'Insertar columna a la izquierda',
-    right: 'Insertar columna a la derecha',
-    header: 'Activar o desactivar fila de encabezado',
-    deleteRow: 'Eliminar fila',
-    deleteColumn: 'Eliminar columna',
-    deleteTable: 'Eliminar tabla',
-    deleteColumnTitle: '¿Eliminar la columna?',
-    deleteColumnDescription:
-      'Se quitará de la tabla la columna actual. Puedes deshacer el cambio.',
-    deleteColumnConfirm: 'Eliminar columna',
-    cancel: 'Cancelar',
-    closeDialog: 'Cerrar diálogo',
-  },
   find: {
     findLabel: 'Buscar',
     findPlaceholder: 'Buscar',
@@ -83,6 +43,7 @@ export const es: EditorMessagesOverride = {
     collapse: 'Contraer',
     previous: 'Sección anterior',
     next: 'Sección siguiente',
+    copyLink: 'Copiar enlace a la sección',
   },
   code: {
     copy: 'Copiar',
@@ -168,6 +129,8 @@ export const es: EditorMessagesOverride = {
     layoutBlocks: 'Diseño',
     insertBlocks: 'Insertar',
     recentBlocks: 'Recientes',
+    fullscreen: 'Pantalla completa',
+    exitFullscreen: 'Salir de pantalla completa',
   },
   keys: { Ctrl: 'Ctrl', Shift: 'Mayús', Alt: 'Alt', Del: 'Supr' },
 };

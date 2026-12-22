@@ -5,8 +5,7 @@ import { codeLanguageLabel } from './code-languages.ts';
 import { CopyCodeButton } from './reader-copy-button.tsx';
 import { type ReaderNode, stringOf } from './reader-json.ts';
 import type { ReaderScope, Render } from './reader-scope.ts';
-import { captionOf } from './reader-styled-blocks.tsx';
-import { nodeText } from './reader-text-content.ts';
+import { captionOf, nodeText } from './reader-text-content.ts';
 import { editorTheme } from './theme.ts';
 
 /** The editor saves token types with the text. Other sources may not. */

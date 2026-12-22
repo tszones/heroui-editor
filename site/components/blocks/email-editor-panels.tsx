@@ -83,7 +83,8 @@ export function EmailBodyEditor({
         editor.current = instance;
       }}
       onChange={() => {
-        if (editor.current) onMarkdownChange(exportMarkdown(editor.current));
+        if (editor.current)
+          onMarkdownChange(exportMarkdown(editor.current, { images: 'html' }));
       }}
       embeds={false}
     />

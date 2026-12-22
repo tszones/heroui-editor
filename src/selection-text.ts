@@ -1,4 +1,7 @@
 import {
+  $getSlot,
+  $getSlotNames,
+  $isElementNode,
   $isRangeSelection,
   $isTextNode,
   type BaseSelection,
@@ -90,14 +93,17 @@ export function $textPartsInOffsets(
   return splitTextPlans(plans);
 }
 
+/** Children of a node, and what it keeps beside them, such as a caption. */
+export function $innerNodes(node: LexicalNode): LexicalNode[] {
+  const beside = $getSlotNames(node).flatMap(
+    (name) => $getSlot(node, name) ?? []
+  );
+  return $isElementNode(node) ? [...beside, ...node.getChildren()] : beside;
+}
+
 /** All text nodes below a node in document order. */
 export function $textNodesIn(node: LexicalNode): TextNode[] {
-  if ($isTextNode(node)) return [node];
-  if (!('getChildren' in node) || typeof node.getChildren !== 'function')
-    return [];
-  const result: TextNode[] = [];
-  for (const child of node.getChildren()) result.push(...$textNodesIn(child));
-  return result;
+  return $isTextNode(node) ? [node] : $innerNodes(node).flatMap($textNodesIn);
 }
 
 /** Wrap each part in a fresh element node, keeping sibling order. */
@@ -125,9 +131,7 @@ export function $walkNodes(
   visit: (node: LexicalNode) => void
 ): void {
   visit(node);
-  if (!('getChildren' in node) || typeof node.getChildren !== 'function')
-    return;
-  for (const child of node.getChildren()) $walkNodes(child, visit);
+  for (const child of $innerNodes(node)) $walkNodes(child, visit);
 }
 
 /** Restore a saved range when its nodes still belong to the document. */

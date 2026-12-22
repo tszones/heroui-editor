@@ -50,6 +50,10 @@ test('panels go where the editor takes them', () => {
   <CommentMargin />
 </Editor>`
   );
+  expect(usage('image-bar')).toContain('imageToolbar={<ImageBar />}');
+  expect(usage('upload-list')).toContain(
+    `import { uploadImage } from './upload-image';`
+  );
   expect(usage('table-grid')).toContain('blockStyles={{ table: [gridTable] }}');
 });
 

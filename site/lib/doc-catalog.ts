@@ -1,8 +1,13 @@
+import { apiReferencePages } from './doc-catalog-api.ts';
+import { recipePages } from './doc-catalog-recipes.ts';
+
 export const docGroups = [
   'Getting started',
+  'Recipes',
   'Guides',
   'Components',
   'Reference',
+  'API',
   'Project',
 ] as const;
 
@@ -51,6 +56,7 @@ export const docCatalog = [
     description:
       'How heroui-editor compares with nine other editors on features, price and size, and when to pick another one.',
   },
+  ...recipePages,
   {
     slug: 'blocks',
     group: 'Guides',
@@ -129,6 +135,20 @@ export const docCatalog = [
       'Use your HeroUI colors, fonts and dark mode, or paste a theme.',
   },
   {
+    slug: 'your-own-block',
+    group: 'Guides',
+    title: 'Your own block',
+    description:
+      'Add a block in one file: menus, editing, export and the read-only view.',
+  },
+  {
+    slug: 'your-own-commands',
+    group: 'Guides',
+    title: 'Your own commands',
+    description:
+      'Add menu items, toolbar buttons, shortcuts and trigger characters.',
+  },
+  {
     slug: 'extensions',
     group: 'Guides',
     title: 'Extensions',
@@ -197,6 +217,7 @@ export const docCatalog = [
     description:
       'Inline formatting keys, insert-menu controls, and Markdown triggers.',
   },
+  ...apiReferencePages,
   {
     slug: 'roadmap',
     group: 'Project',

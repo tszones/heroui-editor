@@ -19,35 +19,9 @@ import {
   readConfigFromSearch,
   shareUrlFor,
 } from '../site/lib/playground-config.ts';
+import { fixtureConfig } from './playground-fixture.ts';
 
 const root = join(import.meta.dir, '..');
-
-function fixtureConfig(): PlaygroundConfig {
-  return {
-    ...defaultPlaygroundConfig,
-    toolbar: false,
-    floatingToolbar: false,
-    tableHoverActions: false,
-    codeBlockWrap: false,
-    comments: true,
-    statusBar: false,
-    emoji: false,
-    extendedNodes: true,
-    embeds: false,
-    equations: false,
-    dictation: true,
-    textPatterns: false,
-    contextMenu: false,
-    mentions: false,
-    completions: false,
-    suggestionsPanel: true,
-    uploadImage: false,
-    imageUploadTarget: 'local',
-    maxLength: 120,
-    placeholder: 'Write "notes"\nhere',
-    locale: 'ar',
-  };
-}
 
 function compileGeneratedFixtures(codes: string[]) {
   const configPath = join(root, 'tsconfig.json');

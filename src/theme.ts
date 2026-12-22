@@ -1,4 +1,5 @@
 import type { EditorThemeClasses } from 'lexical';
+import { numberingClass } from './list-number-style.ts';
 
 declare module 'lexical' {
   interface EditorThemeClasses {
@@ -48,7 +49,7 @@ export const editorTheme: EditorThemeClasses = {
   splitLane: 'min-w-0 px-3 py-2 wrap-anywhere',
   list: {
     ul: 'm-0 mb-2 list-disc ps-5 last:mb-0',
-    ol: 'm-0 mb-2 list-decimal ps-5 last:mb-0',
+    ol: `m-0 mb-2 list-(--list-numbering) ps-5 last:mb-0 ${numberingClass}`,
     listitem: 'relative',
     nested: {
       // This item only holds the nested list, so it has no checkbox of its own.

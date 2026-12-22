@@ -1,6 +1,8 @@
 import type { LexicalEditor } from 'lexical';
 
 export interface AccessibleElement {
+  scrollWidth?: number;
+  clientWidth?: number;
   getAttribute(name: string): string | null;
   setAttribute(name: string, value: string): void;
   hasAttribute(name: string): boolean;
@@ -32,34 +34,53 @@ export function normalizeAccessibleDom(
       list.removeAttribute('role');
     }
   }
-  for (const wrapper of Array.from(root.querySelectorAll('div:has(> table)'))) {
-    if (wrapper.getAttribute('tabindex') !== '0')
-      wrapper.setAttribute('tabindex', '0');
-    if (wrapper.getAttribute('role') !== 'region')
-      wrapper.setAttribute('role', 'region');
-    if (!wrapper.hasAttribute('aria-label'))
-      wrapper.setAttribute('aria-label', tableLabel);
-    if (wrapper.getAttribute('data-scroll-shadow-mode') !== 'auto')
-      wrapper.setAttribute('data-scroll-shadow-mode', 'auto');
+  for (const wrapper of Array.from(root.querySelectorAll('div:has(> table)')))
+    labelTable(wrapper, tableLabel);
+}
+
+/**
+ * A table that is wider than the page scrolls sideways, so the keyboard has to
+ * reach the box around it. Any other table speaks for itself, and a box with a
+ * name of its own would only be read twice and be one more stop.
+ */
+function labelTable(wrapper: AccessibleElement, label: string) {
+  const { scrollWidth = Number.POSITIVE_INFINITY, clientWidth = 0 } = wrapper;
+  const wanted = { tabindex: '0', role: 'region', 'aria-label': label };
+  for (const [name, value] of Object.entries(wanted)) {
+    const current = wrapper.getAttribute(name);
+    if (scrollWidth <= clientWidth + 1) {
+      if (current !== null) wrapper.removeAttribute(name);
+    } else if (current !== value) wrapper.setAttribute(name, value);
   }
+  if (wrapper.getAttribute('data-scroll-shadow-mode') !== 'auto')
+    wrapper.setAttribute('data-scroll-shadow-mode', 'auto');
 }
 
 export function registerAccessibleLists(editor: LexicalEditor): () => void {
   let rootObserver: MutationObserver | undefined;
+  let sizes: ResizeObserver | undefined;
   let scheduled = false;
   const schedule = (root: HTMLElement) => {
     if (scheduled) return;
     scheduled = true;
     queueMicrotask(() => {
       scheduled = false;
-      if (root.isConnected) normalizeAccessibleDom(root);
+      if (!root.isConnected) return;
+      normalizeAccessibleDom(root);
+      for (const table of root.querySelectorAll('table')) sizes?.observe(table);
     });
   };
   const attach = (root: HTMLElement | null) => {
     rootObserver?.disconnect();
     rootObserver = undefined;
+    sizes?.disconnect();
+    sizes = undefined;
     if (!root) return;
-    normalizeAccessibleDom(root);
+    if (typeof ResizeObserver !== 'undefined') {
+      sizes = new ResizeObserver(() => schedule(root));
+      sizes.observe(root);
+    }
+    schedule(root);
     rootObserver = new MutationObserver(() => schedule(root));
     rootObserver.observe(root, {
       childList: true,

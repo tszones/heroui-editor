@@ -9,6 +9,7 @@ import '/styles.css';
 /**
  * One panel style in an editor of its own.
  * ?panel=find-bar  &height=600 scrolls inside, without it the page scrolls
+ * &image puts a picture under the first paragraph
  * &words=10000 &header &readonly &saved=<json> &empty
  */
 const query = new URLSearchParams(location.search);
@@ -35,6 +36,12 @@ function seed() {
     ),
     line(text('A second paragraph to move around.')),
   ];
+  if (query.has('image'))
+    blocks.splice(
+      2,
+      0,
+      api.$createImageNode({ src: '/samples/hills.webp', altText: 'Hills' })
+    );
   for (let section = 1; section <= 6; section += 1) {
     blocks.push(heading(section % 2 ? 'h2' : 'h3', `Section ${section}`));
     for (let i = 0; i < 4; i += 1) blocks.push(line(text(filler.repeat(3))));
@@ -45,6 +52,14 @@ function seed() {
     .clear()
     .append(...blocks);
 }
+
+/** The page answers for the host: window.uploads['a.png'].finish('/a.png') */
+window.uploads = {};
+const uploadImage = (file, signal, progress) =>
+  new Promise((finish, reject) => {
+    const fail = () => reject(new Error('refused'));
+    window.uploads[file.name] = { signal, progress, finish, fail };
+  });
 
 const inToolbar = (panel) =>
   React.createElement(
@@ -57,6 +72,7 @@ function Fixture() {
   const isColor = id.startsWith('color-');
   const height = query.get('height');
   const isFind = id.startsWith('find-');
+  const isImage = id.startsWith('image-');
   return React.createElement(
     'main',
     { style: { maxWidth: 1100, margin: '0 auto', padding: '24px 0' } },
@@ -83,12 +99,14 @@ function Fixture() {
         ...(isColor ? { floatingToolbar: inToolbar(Panel) } : {}),
         initialState: sessionStorage.getItem('saved') || undefined,
         className: height ? 'fixture-fixed' : undefined,
+        uploadImage,
+        imageToolbar: isImage ? React.createElement(Panel) : undefined,
         findPanel: isFind ? React.createElement(Panel) : undefined,
         onEditorReady: (editor) => {
           window.fixture = { api, editor };
         },
       },
-      isFind || isColor ? null : React.createElement(Panel)
+      isFind || isColor || isImage ? null : React.createElement(Panel)
     )
   );
 }

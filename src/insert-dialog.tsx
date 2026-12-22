@@ -14,7 +14,7 @@ import { DictationFields } from './dictation.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
 import { parseEmbed } from './embed-url.ts';
 import { EquationFields } from './equation-editor.tsx';
-import type { InsertAction } from './insert-options.ts';
+import type { InsertAction } from './insert-actions.ts';
 import { emojiList } from './suggestions.ts';
 
 type Submit = (value: string, inline?: boolean) => void;

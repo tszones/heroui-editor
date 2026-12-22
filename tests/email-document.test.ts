@@ -247,3 +247,60 @@ test('validates input bounds and required body', () => {
     value: { subject: '', preheader: '', markdown: 'Body only' },
   });
 });
+
+const figure = (attributes: string, inside: string) =>
+  `<figure ${attributes} style="width:25%">${inside}</figure>`;
+const photo =
+  '<img src="https://example.test/a.png" alt="A &amp; B" width="1600" height="900" style="width:100%">';
+
+test('an image keeps its width, link, alignment and caption in an email', () => {
+  const { html, text } = renderEmailDocument({
+    ...base,
+    markdown: `Before\n${figure(
+      'data-image-width="25" data-image-align="center"',
+      `<a href="https://example.test/story?a=1&amp;b=2">${photo}</a><figcaption>By <b>Ann</b> &lt;3</figcaption>`
+    )}\nAfter`,
+  });
+  // Outlook only reads the attribute, and only in pixels: 25% of 544.
+  expect(html).toMatch(
+    /<img [^>]*width="136" style="width:136px;max-width:100%/
+  );
+  expect(html).toContain('<a href="https://example.test/story?a=1&amp;b=2">');
+  expect(html).toContain('<td align="center"');
+  expect(html).toContain('>By Ann &lt;3</div>');
+  expect(html).toContain('alt="A &amp; B"');
+  expect(html).not.toContain('<figure');
+  expect(text).toContain(
+    'Before\n\nA & B\nBy Ann <3 (https://example.test/story?a=1&b=2)\n\nAfter'
+  );
+});
+
+test('a large image fits the email and a small one keeps its size', () => {
+  const width = (markdown: string) =>
+    /<img [^>]*width="(\d+)"/.exec(
+      renderEmailDocument({ ...base, markdown }).html
+    )?.[1];
+  expect(width(figure('data-image-width=""', photo))).toBe('544');
+  expect(width(figure('data-image-width="full"', photo))).toBe('544');
+  const icon = photo.replace('1600', '32');
+  expect(width(figure('data-image-width=""', icon))).toBe('32');
+});
+
+test('an image in an email cannot carry code', () => {
+  const link = (href: string) =>
+    figure('data-image-width="50"', `<a href="${href}">${photo}</a>`);
+  const image = (src: string) =>
+    figure('data-image-width="50"', `<img src="${src}" alt="Map">`);
+  for (const markdown of [
+    link('javascript:alert(1)'),
+    link('&#106;avascript:alert(1)'),
+    image('data:image/svg+xml,<svg onload=alert(1)>'),
+    figure(
+      'data-image-width="50"',
+      `${photo}<figcaption><script>alert(1)</script></figcaption>`
+    ),
+  ]) {
+    const { html } = renderEmailDocument({ ...base, markdown });
+    expect(html).not.toMatch(/javascript:|<script|<svg/i);
+  }
+});

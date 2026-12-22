@@ -20,6 +20,7 @@
 | 提示块 | `callout` | 带图标的提示，里面可以放其他块 |
 | 表格 | `table` | 带表头的三行三列表格 |
 | 图片 | `image` | 打开图片对话框 |
+| 视频、附件 | `video`, `file` | 传入 `uploadFile` 时选择要上传的文件 |
 | 分隔线 | `divider` | 分隔线 |
 | 突出引用 | `pullQuote` | 展示用引用 |
 | 双栏、三栏、卡片、折叠区 | `split`, `columns`, `card`, `collapsible` | 共享历史记录的可编辑区域 |
@@ -172,6 +173,29 @@ IME 输入不触发。先选结束位置最靠近光标的触发符，再比较�
 方向键切换高亮，Enter 选择，Escape 关闭且保留文字。Tab 和 Shift+Tab 关闭菜单并保留
 编辑器正常的焦点或缩进行为。导航和选择时焦点留在编辑器中。列表内部滚动保持打开；
 外部滚动、调整窗口、失焦或外部点击关闭菜单。查询变化后可重新打开。
+
+## 变量 \{#variables}
+
+邮件模板里常要给姓名、公司名留位置。在这个示例里输入 `{{`，选一个变量，它会变成一颗小标签，移动、设置格式和删除都是整颗一起。改一改编辑器下面的内容，就能看到每个收件人收到的样子。
+
+<Preview example="variables" />
+
+示例只有一个文件，可以直接复制。它由这几部分组成：
+
+- `VariableNode` 保存变量的 `id`，显示它的名称。
+- `variableMenu` 在输入 `{{` 时打开。`registerVariables` 会把手动输入、粘贴和导入的 `{{name}}` 也变成变量。
+- `fillVariables` 返回一份新文档，每个变量都换成文字。没有值或值为空时，用 `fallback` 里的备用文字。
+
+`fillVariables` 直接处理保存的 JSON，不需要编辑器，所以可以在服务器上为每个收件人调用一次，再把结果交给
+[`renderDocumentHtml`](/zh-CN/docs/reader#html-for-feeds-and-email)。在浏览器里，把它作为 `prepare` 传给导出函数：
+
+```ts
+const html = exportHtmlSource(editor, {
+  prepare: (document) => fillVariables(document, (id) => values[id] ?? ''),
+});
+```
+
+`prepare` 拿到的是副本，编辑器里的模板不会变。填入的内容只当作文字，不会当作 HTML。模板本身导出成 HTML 时写的是 `{{name}}`；想在 Markdown 里也这样，就让每个变量返回 `{{${id}}}`。
 
 ## 自定义组合 \{#custom-composition}
 

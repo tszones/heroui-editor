@@ -3,23 +3,60 @@
 把 `uploadImage` 传给 `Editor`，用户就可以选择、拖入或粘贴图片文件。不传时，图片对话框只接受 URL。
 
 ```ts
-type ImageUploader = (file: File, signal: AbortSignal) => Promise<string>;
+type ImageUploader = (
+  file: File,
+  signal: AbortSignal,
+  onProgress?: (fraction: number) => void
+) => Promise<string>;
 ```
 
-编辑器会在四个入口调用 `uploadImage(file, signal)`：
+下面这些图片文件都会交给 `uploadImage(file, signal)`：
 
-- 图片对话框里的**选择文件**。
-- 把图片文件拖到编辑器上。
-- 剪贴板里没有文字时，粘贴图片文件。
-- 从 Word、Google 文档或网页粘贴带图片的内容。
+- 在图片对话框里选择的，或者用来替换某张图的；
+- 拖到编辑器上的；
+- 剪贴板里没有文字时粘贴的；
+- 从 Word、Google 文档或网页粘贴的内容里自带的。
 
-前三个入口会先打开带文件的图片对话框，有多张时逐张处理；只有在确认对话框后才开始上传。粘贴内容里自带的图片不经过对话框，直接上传，文档里保存返回的地址；上传失败时，图片继续留在文档里。取消、关闭对话框或卸载编辑器都会中止 `signal`，请把它传给 `fetch`、存储 SDK 或 `FileReader`。同一个对话框同一时间只会运行一次上传。
+图片先用本地文件显示，在后台上传。一次放进多个文件会同时上传，顺序不变。上传时可以继续写字、改大小、写图注。删除图片或卸载编辑器会中止 `signal`，请把它传给 `fetch`、存储 SDK 或 `FileReader`。撤销删除后会重新上传。粘贴内容里自带的图片如果上传失败，会继续留在文档里。
 
 返回的字符串会成为图片块的 `src`。请使用不带内嵌凭据的 `http://` 或 `https://` URL，或以单个斜杠开头的站内路径，例如 `/uploads/photo.webp`。仅当 data URL 是图片块支持的位图类型时才会被接受，并且只适合本地演示。
 
-对话框还包含**替代文本**字段。替代文本单独保存在图片块上，`uploadImage` 只会收到文件和中止信号；需要时请在应用自己的界面里填写或生成替代文本。编辑器只保存 `src` 和 `altText`：删除图片块不会删除存储里的文件，请通过存储生命周期或后台任务清理未使用的对象。
+想在图片上显示百分比，就用 0 到 1 的数字调用 `onProgress`。`fetch` 不报告已经发送了多少，需要用 `XMLHttpRequest`，或者能报告进度的存储 SDK。不调用时，图片上只写着正在上传。
 
-上传被拒绝时，对话框会显示上传失败并保持打开；如果返回的字符串不是可接受的图片地址，则显示 URL 无效。
+上传被拒绝，或者返回的字符串不是可接受的图片地址时，图片上会写明上传失败，可以**重试**或**移除图片**。替换失败时可以保留原来的图片。
+
+文档里不会出现本地文件的地址。上传途中保存的文档，会用一个透明像素占位；再次打开时，这张图会写明上传没有完成，可以替换。[只读显示](/docs/reader)会跳过它。
+
+编辑器保存图片地址、文件的像素大小、替代文字和版式。替代文字在编辑器里填写，`uploadImage` 只收到文件和中止信号。删除图片块不会删除存储里的文件，请通过存储生命周期或后台任务清理。
+
+### 自己的上传列表 \{#your-own-list-of-uploads}
+
+`useImageUploads(editor)` 返回的 `items` 是编辑器打开以来的全部图片上传，每一项有图片的 `key`、文件名 `name`、状态 `status`（`'uploading'`、`'failed'` 或 `'done'`）、进度 `progress` 和可以直接显示的图片地址 `preview`。`retry(key)` 重新上传失败的文件。`dismiss(key)` 把一项从列表里拿掉；还没传完的会同时停止上传：新插入的图片从文档里移除，替换中的图片换回原来那张。`useImageUploads(editor, { dismissAfter: 2500 })` 会在最后一个上传完成后等 2500 毫秒，再清空列表。
+
+```tsx
+import { Button } from '@heroui/react';
+import { useImageUploads } from 'heroui-editor';
+import type { LexicalEditor } from 'lexical';
+
+export function UploadList({ editor }: { editor: LexicalEditor }) {
+  const { items, retry, dismiss } = useImageUploads(editor);
+  return items.map(({ key, name, status, progress = 0 }) => (
+    <div key={key}>
+      {name} {status === 'uploading' ? `${Math.round(progress * 100)}%` : status}
+      {status === 'failed' ? (
+        <Button size="sm" onPress={() => retry(key)}>
+          Try again
+        </Button>
+      ) : null}
+      <Button size="sm" variant="ghost" onPress={() => dismiss(key)}>
+        {status === 'done' ? 'Hide' : 'Cancel'}
+      </Button>
+    </div>
+  ));
+}
+```
+
+[上传款式](/components#uploads)可以直接复制：文件列表、合并成一条、缩略图。
 
 ## 本地 Data URL \{#local-data-urls}
 
@@ -133,6 +170,8 @@ export async function handleUpload(
 
 ## S3 兼容预签名直传 \{#s3-compatible-presigned-uploads}
 
+完整的 Next.js 代码见[图片传到 S3 或 R2](/docs/store-images)。图片、视频和附件的每个名字都在 [API 参考](/docs/api-media)里。
+
 使用 R2、S3 或 MinIO 时，可以让浏览器通过短时效的预签名 `PUT` URL 直接上传到对象存储。服务端负责认证用户、校验请求的 content type 和大小、选择随机对象 key 并签名上传；浏览器不会拿到长期存储凭据。
 
 ```ts
@@ -224,9 +263,76 @@ export const uploadHostedImage: ImageUploader = async (file, signal) => {
 };
 ```
 
-## 非图片附件 \{#non-image-attachments}
+## 视频和附件 \{#videos-and-files}
 
-编辑器目前只内置图片块。PDF、压缩包、音频等通用附件还不是内置块，`uploadImage` 也只用于图片。其他附件类型会在后续单独支持；在此之前，请使用自定义 Lexical 节点或链接块来承载非图片文件。
+传入 `uploadFile`，用户就能添加自己的视频和文件。斜杠菜单和插入菜单里会多出**视频**和**附件**，也可以把文件拖进或粘贴进正文。不传时，这些入口都不出现，也不会下载上传相关的代码。
+
+```ts
+type FileUploader = (
+  file: File,
+  signal: AbortSignal,
+  onProgress: (fraction: number) => void
+) => Promise<string>;
+```
+
+这里没有对话框：选好文件就开始上传，正文里的卡片显示进度，用户可以继续写作，也可以同时上传多个文件。用 0 到 1 之间的数字调用 `onProgress`。`fetch` 无法报告上传进度，所以下面的例子使用 `XMLHttpRequest`：
+
+```ts
+import { type FileUploader, UploadError } from 'heroui-editor';
+
+export const uploadFile: FileUploader = (file, signal, onProgress) =>
+  new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    if (file.size > 200 * 1024 * 1024) {
+      reject(new UploadError('Choose a file up to 200 MB.'));
+      return;
+    }
+    const body = new FormData();
+    body.append('file', file);
+    const request = new XMLHttpRequest();
+    request.open('POST', '/api/files');
+    request.responseType = 'json';
+    request.upload.onprogress = ({ loaded, total }) =>
+      onProgress(loaded / total);
+    request.onload = () => {
+      if (request.status === 201) resolve(request.response.url);
+      else reject(new Error(`Upload failed (${request.status})`));
+    };
+    request.onerror = () => reject(new Error('Network error'));
+    request.onabort = () => reject(signal.reason);
+    signal.addEventListener('abort', () => request.abort(), { once: true });
+    request.send(body);
+  });
+```
+
+<Preview example="files" />
+
+### 上传失败时 \{#when-an-upload-fails}
+
+卡片会留在原处，并提供**重试**和**移除**。抛出 `UploadError` 可以显示你自己的原因，例如超出大小限制；其他错误只显示通用提示。断网时，浏览器恢复联网后会自动重新上传。**取消**会移除卡片并中止 `signal`。
+
+上传途中保存的文档会留下一张空卡片，读者看不到它。发布或关闭页面之前，请先检查有没有未完成的上传：
+
+```ts
+import { getPendingUploads } from 'heroui-editor';
+
+if (getPendingUploads(editor) > 0) {
+  // Ask the writer to wait.
+}
+```
+
+### 可接受的地址 \{#accepted-addresses}
+
+返回不带内嵌凭据的 `http://` 或 `https://` URL，或以单个斜杠开头的站内路径，例如 `/files/plan.pdf`。其他地址（包括 `javascript:`）在上传、导入和打开已保存的文档时都会被拒绝。`data:` URL 只支持 MP4、WebM、Ogg、QuickTime 视频和 `application/octet-stream` 文件，适合本地演示。
+
+浏览器只能播放自己支持的格式，H.264 编码的 MP4 最稳妥。视频无法播放时，原处会显示下载链接。
+
+### 提供文件 \{#serving-files}
+
+- 视频以外的文件都要带上 `Content-Disposition: attachment` 和 `X-Content-Type-Options: nosniff`。用户上传的 HTML 或 SVG 绝不能作为你网站上的页面打开。
+- 在 `Content-Disposition` 里写上原始文件名。文件来自其他域名时，浏览器会忽略文档里保存的名称。
+- 视频要支持 Range 请求，读者才能拖动进度。Safari 没有它就无法播放。
+- 把视频所在的域名加入页面 CSP 的 `media-src`。
 
 ## 安全清单 \{#security-checklist}
 

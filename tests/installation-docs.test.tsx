@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { installGuide } from '../scripts/install-guide.ts';
 import { coreManifest } from '../scripts/pack-core.ts';
@@ -116,8 +116,7 @@ test('the docs only name import paths the package has', () => {
   const unknown = [
     ...pages.map((file) => `site/docs/${file}`),
     'README.md',
-    // The public repository does not carry the changelog.
-    ...(existsSync(new URL('CHANGELOG.md', root)) ? ['CHANGELOG.md'] : []),
+    'CHANGELOG.md',
     'scripts/core-readme.md',
   ].flatMap((file) =>
     [

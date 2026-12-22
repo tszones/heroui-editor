@@ -139,6 +139,7 @@ export const common = {
     copyPromptFor: 'Copy prompt for {title}',
     copySectionLink: 'Copy section link',
     codeExample: 'Code example',
+    wrapCode: 'Wrap long lines',
   },
   notFound: {
     title: 'Page not found — HeroUI Editor',

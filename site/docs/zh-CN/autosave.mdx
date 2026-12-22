@@ -1,0 +1,57 @@
+在第一个标签页里写几个字，等它显示**已保存**。再到第二个标签页里写：它手上还是旧的那份，所以会停下来，问你留哪一份。
+
+<RecipeDemo id="autosave" label="两个标签页，同一篇笔记" />
+
+## 准备数据库 \{#set-up-the-database}
+
+笔记存在[存进数据库](/docs/save-to-a-database)那一页建的表里。做过那一页，直接看[下一节](#copy-the-files)。没做过的话，在按[安装](/docs/installation)配好的 Next.js 应用里加上 Postgres 客户端：
+
+<PmTabs packageName="postgres" />
+
+把数据库地址写进 `.env.local`，然后建表：
+
+```bash
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres
+```
+
+<RecipeFile path="scripts/create-notes.mjs" />
+
+```bash
+node --env-file=.env.local scripts/create-notes.mjs
+```
+
+<RecipeFile path="lib/db.ts" />
+
+<RecipeFile path="lib/notes.ts" />
+
+## 复制这些文件 \{#copy-the-files}
+
+什么时候保存由这个文件决定：停笔片刻就存，失败了过一会儿再试，页面被切走或关掉时马上存。它不关心存的是不是编辑器的内容，别的输入框也能用：
+
+<RecipeFile path="lib/autosave.ts" />
+
+<RecipeFile path="lib/send-note.ts" />
+
+如果这期间笔记被别人改过，服务器返回 `409`，并带上它手里的那一份：
+
+<RecipeFile path="app/api/notes/[id]/route.ts" />
+
+编辑器和下面那行状态。界面文字集中在开头的 `english` 里，换成中文就行：
+
+<RecipeFile path="components/autosave-editor.tsx" />
+
+<RecipeFile path="app/drafts/[id]/page.tsx" />
+
+## 试一试 \{#try-it}
+
+打开 `/drafts/welcome` 开始写。编辑器下面那行字会从 **Saving…** 变成 **Saved**，刷新以后内容都在。
+
+- **字没打完就关标签页。** 浏览器会问你要不要离开；不管选哪个，内容都会存下来。
+- **断网以后接着写。** 那行字变成 **Not saved yet. Trying again…**，网络恢复后自动补存。
+- **两个标签页同时写一篇。** 后保存的那边会给出两个按钮：**Open the other version** 打开对方那份，**Keep this one** 留下自己这份。
+
+## 容易踩的坑 \{#common-mistakes}
+
+- **旧内容盖掉了新内容。** 两个保存请求同时发出去，谁先到不一定。`createAutosave` 会等上一个结束，再发下一个。
+- **按浏览器的后退，看到的是旧笔记。** Next.js 会留着打开过的页面，连同当时的正文。`newestNote` 会换成这个浏览器最后保存的那份。
+- **长笔记关掉标签页后，最后几个字没存上。** 页面关掉以后，浏览器最多再帮你发 64 KB。[图片单独上传](/docs/store-images)，不要塞进正文，一般就不会超。

@@ -1,10 +1,12 @@
 import type { LexicalEditor } from 'lexical';
-import {
-  returnToEditor,
-  type SelectionToolbarSnapshot,
-} from './selection-toolbar-session.ts';
+import { returnToEditor } from './selection-toolbar-session.ts';
 
-type FocusState = SelectionToolbarSnapshot & { keepOpen: boolean };
+interface FocusState {
+  open: boolean;
+  /** `tools` shows buttons; any other view is a field that keeps focus. */
+  view: string;
+  keepOpen: boolean;
+}
 
 /** Knows where focus is, and gives it back to the text when a control is done. */
 export class SelectionToolbarFocus {

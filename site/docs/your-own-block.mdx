@@ -1,0 +1,298 @@
+A block of your own is one file. Register it once and it is in the slash menu, the toolbar,
+the block handle, copy and paste, HTML and Markdown, and the read-only view.
+
+<Preview example="own-blocks" />
+
+Type `/` and choose Product card or Quick poll, or type `TICKET-101` and a space.
+
+## Your first block
+
+This block shows a number with a caption. Save it as `key-number.tsx`:
+
+```tsx
+'use client';
+
+import { Input } from '@heroui/react';
+import { defineBlock } from 'heroui-editor/extend';
+import { Hash } from 'lucide-react';
+
+export const keyNumber = defineBlock({
+  type: 'key-number',
+  label: 'Key number',
+  icon: Hash,
+  data: { value: '', caption: '' },
+
+  View({ data, update, isEditable }) {
+    if (!isEditable)
+      return (
+        <p className="rounded-xl bg-surface p-4">
+          <strong className="text-3xl">{data.value}</strong> {data.caption}
+        </p>
+      );
+    return (
+      <div className="flex gap-2 rounded-xl bg-surface p-4">
+        <Input
+          aria-label="Number"
+          value={data.value}
+          onChange={({ target }) => update({ value: target.value })}
+        />
+        <Input
+          aria-label="Caption"
+          value={data.caption}
+          onChange={({ target }) => update({ caption: target.value })}
+        />
+      </div>
+    );
+  },
+
+  toText: (data) => `${data.value} ${data.caption}`,
+});
+```
+
+Pass it to the editor. Keep the array outside the component, because a new array makes a
+new editor:
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { keyNumber } from './key-number';
+
+const extensions = [keyNumber];
+
+export function Article() {
+  return <Editor extensions={extensions} />;
+}
+```
+
+Type `/key` in the document and press Enter. Undo, drag and copy already work.
+
+`data` holds the fields of a new block and gives them their types. The fields are saved next
+to `type`, so this block is stored as
+`{ "type": "key-number", "value": "42", "caption": "countries" }`. Put your product in front of
+the `type`, such as `shop-price`, so that it never meets a block the editor adds later.
+
+## Save and export
+
+Nothing changes for your blocks: `onChange` gives you the document as JSON, `initialState`
+opens it again, and `exportHtml`, `exportMarkdown` and `exportText` take the editor from
+`onEditorReady`.
+
+```tsx
+import { Editor, exportMarkdown } from 'heroui-editor';
+import type { LexicalEditor } from 'lexical';
+
+const editor = useRef<LexicalEditor>(null);
+
+<Editor
+  extensions={extensions}
+  initialState={article.content}
+  onChange={(content) => save(content)}
+  onEditorReady={(ready) => {
+    editor.current = ready;
+  }}
+/>;
+<Button onPress={() => editor.current && download(exportMarkdown(editor.current))}>
+  Export
+</Button>;
+```
+
+More in [Content and state](/docs/content-state).
+
+## Show it to readers
+
+Pass the same array to `DocumentReader`. It calls `View` with `isEditable` set to `false`:
+
+```tsx
+import { DocumentReader } from 'heroui-editor/reader';
+
+<DocumentReader document={article.content} extensions={extensions} />;
+```
+
+`heroui-editor/extend` does not load the editor, so readers do not download it. In a React
+server component, put this in a file that starts with `'use client'`; the text is still in
+the server response.
+
+## Let people write in it
+
+Set `content` and put `children` where the text goes. Everything around it stays out of
+reach of the caret.
+
+```tsx
+export const definition = defineBlock({
+  type: 'definition',
+  label: 'Definition',
+  icon: BookOpen,
+  content: 'blocks',
+  placeholder: 'What does it mean?',
+  data: { term: '' },
+  View: ({ data, children }) => (
+    <section className="rounded-xl border border-separator p-4">
+      <h4 className="font-semibold">{data.term}</h4>
+      {children}
+    </section>
+  ),
+});
+```
+
+| `content` | Holds | Enter |
+| --- | --- | --- |
+| `'text'` | One paragraph with bold, links and so on | Starts a paragraph below the block |
+| `'blocks'` | Paragraphs, lists, images and other blocks | On an empty last line, leaves the block |
+
+The caret of a new block starts in whatever comes first: a field, or the text. Tab goes from the
+fields to the text, and Escape leaves a field.
+
+Put loose text in an element, such as `<h4>`. The editor protects elements from typing, not
+bare text beside `children`.
+
+## Add options
+
+`Settings` opens from a button at the corner of the block:
+
+```tsx
+Settings({ data, update }) {
+  return (
+    <Button onPress={() => update({ isLarge: !data.isLarge })}>
+      {data.isLarge ? 'Small' : 'Large'}
+    </Button>
+  );
+},
+```
+
+## Turn text into the block
+
+`fromText` works for typing, pasting and imported Markdown. The line must match from start to
+end. While typing, Enter turns it into the block. A space does too, unless the pattern could
+still take more words: `/EVENT: (.+)/` waits for Enter. `read` returns the fields, or `null` to
+leave the line alone.
+
+```tsx
+fromText: {
+  pattern: /TICKET-\d+/,
+  read: ([id]) => ({ id }),
+},
+```
+
+`fromHtml` does the same for pasted and imported HTML: name a `tag` and return the fields, or
+`null` to leave the element alone.
+
+## Choose what an export looks like
+
+Your own editor and reader lose nothing if you leave these out. Other programs see what they
+return.
+
+| Field | Used for | Without it |
+| --- | --- | --- |
+| `toText` | Plain text, word counts, search | Required without `content`. With it, only the text counts, not the fields |
+| `toHtml` | `exportHtml`, the clipboard, `renderDocumentHtml` | The text from `toText` |
+| `toMarkdown` | `exportMarkdown` | `::key-number{"value":"42"}`, which imports again |
+
+`toText` and `toMarkdown` get `data`. `toHtml` gets `{ data, children }` and returns plain
+elements: no hooks, no event handlers.
+
+If you write `toMarkdown`, add a `fromText` that reads the same line. With `content`, the second
+argument is the text as Markdown. Return as many lines as you like, for people to read:
+
+```tsx
+toMarkdown: ({ title }, text) => `### ${title}\n\n${text}`,
+```
+
+## Load data
+
+Fetch in an event handler, as the product card does, and save what the reader needs in
+`data`. The document then still shows the product when the shop is offline, and exports
+include its name.
+
+## Change the fields later
+
+Old documents stay as they were saved. A missing field starts with the value in `data`. If you
+rename one, read the old name in `upgrade`:
+
+```tsx
+data: { amount: 0 },
+upgrade: (saved) => ({ amount: Number(saved.amount ?? saved.value) }),
+```
+
+Never change `type`: it is how the editor finds the block in saved documents.
+
+## Copy a complete block
+
+| Block | Shows how to |
+| --- | --- |
+| [Product card](/r/block-product.json) | Search your own API and save the result |
+| [Quick poll](/r/block-poll.json) | Combine text, a list of fields and options |
+| [Ticket](/r/block-ticket.json) | Turn a number into a card |
+
+```bash
+bunx --bun shadcn@4.21.4 add https://heroui-editor.tszones.com/r/block-poll.json
+```
+
+## Every field
+
+| Field | Type | |
+| --- | --- | --- |
+| `type` | `string` | Lowercase letters, digits and dashes. Saved in documents |
+| `label` | `string` or `{ en: 'Poll', 'zh-CN': '投票' }` | Name in menus |
+| `icon` | Icon component | Any icon from `lucide-react` |
+| `data` | object | Fields of a new block |
+| `View` | component | `data`, `update`, `remove`, `isEditable`, `isSelected`, `children` |
+| `content` | `'text'` or `'blocks'` | Lets people write in the block |
+| `placeholder` | text | Shown while the text is empty |
+| `Settings` | component | `data`, `update` |
+| `keywords` | `string[]` | More words that find it in menus |
+| `hint` | `string` | Short note at the end of the menu row |
+| `group` | `'insert'`, `'text'` or `'layout'` | Section of the slash menu |
+| `isHidden` | `boolean` | Leaves the block out of menus |
+| `className` | `string` | Classes of the outer element |
+| `toText`, `toHtml`, `toMarkdown` | functions | Export |
+| `fromText`, `fromHtml` | objects | Typing, pasting and import |
+| `upgrade` | function | Reads fields of older documents |
+
+Use `useLocalizedText()` from `heroui-editor/extend` for texts inside `View` in several
+languages.
+
+## When something is wrong
+
+`defineBlock` says what is missing and how to write it, in TypeScript and in the console.
+
+| You see | Do this |
+| --- | --- |
+| The caret jumps, or undo is empty after a render | Move the `extensions` array out of the component |
+| “… could not be shown” in the document | `View` threw an error. The console has it |
+| The document does not open | It holds a block that is not in `extensions` |
+| The text disappears | `content` is set, but `View` does not render `children` |
+| `data` has the type `never[]` | Give the list a type: `[] as string[]` |
+
+## Coming from your own Lexical node
+
+To move to `defineBlock`, keep the same `type` and the same field names, move the component
+into `View`, and remove the class from `nodes`. Documents open as before.
+
+To keep the class, describe it with `defineNodeBlock` and pass the result to `extensions`. It
+gets a place in the menus and the block handle, and your Markdown rules work for typing,
+pasting and both directions of conversion. The editor's own callouts, columns, quotes and
+lists are written this way.
+
+```tsx
+import { defineNodeBlock } from 'heroui-editor/extend';
+
+export const banner = defineNodeBlock({
+  type: 'shop-banner',
+  label: 'Banner',
+  icon: Flag,
+  nodes: [BannerNode],
+  create: () => $createBannerNode(),
+  markdown: [bannerTransformer],
+});
+```
+
+| Field | Used for |
+| --- | --- |
+| `nodes` | The class of the block, then classes that only occur inside it |
+| `create` | An empty block for the menus |
+| `matches` | Tells blocks apart that share a class |
+| `convert` or `command` | Turns the selected text into the block |
+| `markdown` | Lexical Markdown transformers |
+| `register` | Keys and commands. Returns the cleanup |
+
+`DocumentReader` cannot run a Lexical class. Give it a component for the saved type in
+`components`. `nodes` keeps working as it did.

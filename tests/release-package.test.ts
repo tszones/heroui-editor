@@ -29,6 +29,7 @@ const releaseExports = {
     import: './dist/runtime.js',
   },
   './table': { types: './dist/table.d.ts', import: './dist/table.js' },
+  './extend': { types: './dist/extend.d.ts', import: './dist/extend.js' },
   './locales/zh-CN': {
     types: './dist/locales/zh-cn.d.ts',
     import: './dist/locales/zh-cn.js',
@@ -95,8 +96,8 @@ function expectManifestContract(source: CoreManifestSource) {
   expect('private' in release).toBe(false);
   expect(release.publishConfig).toEqual({ access: 'public' });
   expect(release.name).toBe('heroui-editor');
-  expect(release.version).toBe('0.6.2');
-  expect(local.version).toBe('0.6.2');
+  expect(release.version).toBe('0.7.0');
+  expect(local.version).toBe('0.7.0');
   expect(release.description).toContain('React 19');
   expect(release.keywords).toEqual([
     'block-editor',
@@ -123,6 +124,12 @@ function expectManifestContract(source: CoreManifestSource) {
   expect(JSON.stringify(release)).not.toMatch(
     /catalog:|workspace:|file:|link:/
   );
+  expectDependencyContract(local, release);
+}
+
+type Manifest = ReturnType<typeof coreManifest>;
+
+function expectDependencyContract(local: Manifest, release: Manifest) {
   expect(release.peerDependencies).toEqual({
     react: '^19.0.0',
     'react-dom': '^19.0.0',

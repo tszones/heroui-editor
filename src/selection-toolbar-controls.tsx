@@ -18,6 +18,7 @@ import type { InlineFormat } from './blocks.ts';
 import { cn } from './cn.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { useSelectionToolbar } from './selection-toolbar-context.tsx';
+import { ShortcutTip, useShortcut } from './shortcuts.tsx';
 import { useEditorSelector } from './use-editor-selector.ts';
 
 const iconButtonClassName = 'size-8 min-w-8 rounded-md';
@@ -27,10 +28,12 @@ export function SelectionLinkButton({ className }: { className?: string }) {
   const { can, openLink } = useSelectionToolbar();
   const { commands } = useEditorMessages();
   const linked = useEditorSelector((state) => state.selection.linkUrl !== null);
+  const { text, render } = useShortcut('link');
   if (!can.link) return null;
   return (
     <Tooltip delay={600}>
       <Button
+        render={render}
         isIconOnly
         size="sm"
         variant={linked ? 'secondary' : 'ghost'}
@@ -40,7 +43,9 @@ export function SelectionLinkButton({ className }: { className?: string }) {
       >
         <Link2 aria-hidden="true" className="size-4" />
       </Button>
-      <Tooltip.Content>{commands.link}</Tooltip.Content>
+      <Tooltip.Content>
+        <ShortcutTip label={commands.link} text={text} />
+      </Tooltip.Content>
     </Tooltip>
   );
 }

@@ -11,9 +11,9 @@ import {
   PASTE_COMMAND,
   PASTE_TAG,
 } from 'lexical';
-import { $insertDocumentBlock } from './block-insert.ts';
 import { $createEmbedNode, EmbedNode } from './embed-node.tsx';
 import { parseEmbed } from './embed-url.ts';
+import { $insertDocumentBlock } from './insert-document-block.ts';
 import { pastedWebUrl } from './link-paste.ts';
 
 /** Leave selected words, list items, table cells and paragraphs with prose to link paste. */

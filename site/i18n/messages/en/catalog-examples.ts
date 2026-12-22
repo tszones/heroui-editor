@@ -68,6 +68,34 @@ export const exampleMeta = {
     description:
       'Insert by URL or choose a local image. Files stay in this browser.',
   },
+  files: {
+    title: 'Videos and files',
+    description:
+      'Type /video or /file, or drop files into the text. Files stay in this browser.',
+  },
+  'heading-links': {
+    title: 'Links to headings',
+    description: 'Point at a heading and copy the link to its section.',
+  },
+  fullscreen: {
+    title: 'Full screen',
+    description:
+      'Let the editor fill the window while you write. Escape goes back.',
+  },
+  'source-view': {
+    title: 'Source view',
+    description: 'Switch between writing and the Markdown or HTML source.',
+  },
+  variables: {
+    title: 'Variables',
+    description:
+      'Type {{ to insert a name or company, then fill it in when the email is sent.',
+  },
+  'list-numbering': {
+    title: 'List numbers',
+    description:
+      'Start at any number, use letters, and continue the previous list.',
+  },
   'plain-editor': {
     title: 'Plain editor',
     description:
@@ -126,6 +154,14 @@ export const exampleMeta = {
     title: 'Find and replace',
     description:
       'Search across formats, tables and code, then replace one match or all of them.',
+  },
+  'own-blocks': {
+    title: 'Your own blocks',
+    description: 'A product card, a poll and a ticket, each made in one file.',
+  },
+  'own-commands': {
+    title: 'Your own commands',
+    description: 'Insert the date from a menu, a button or a shortcut.',
   },
   'suggestion-menus': {
     title: 'Custom suggestion menus',

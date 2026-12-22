@@ -16,7 +16,7 @@ import {
 } from '../src/editor-messages.tsx';
 import { FindPanel } from '../src/find-replace.tsx';
 import { ImageFields, ImageForm } from '../src/image-dialog.tsx';
-import { ImageUnavailable } from '../src/image-node.tsx';
+import { ImageUnavailable } from '../src/image-unavailable.tsx';
 import { LinkInput } from '../src/link-input.tsx';
 import { zhCN } from '../src/locales/zh-cn.ts';
 
@@ -172,7 +172,9 @@ test('image fields follow default and custom messages', () => {
   expect(fields).toContain('Alt text');
   expect(fields).toContain('Describe the image');
   expect(
-    renderToStaticMarkup(<ImageForm onApply={() => {}} onClose={() => {}} />)
+    renderToStaticMarkup(
+      <ImageForm onApply={() => {}} onFile={() => {}} onClose={() => {}} />
+    )
   ).toContain('Insert');
   const translated = renderToStaticMarkup(
     <EditorMessagesProvider messages={custom}>
@@ -182,7 +184,7 @@ test('image fields follow default and custom messages', () => {
         onChange={() => {}}
         error=""
       />
-      <ImageForm onApply={() => {}} onClose={() => {}} />
+      <ImageForm onApply={() => {}} onFile={() => {}} onClose={() => {}} />
     </EditorMessagesProvider>
   );
   expect(translated).toContain('图片链接');

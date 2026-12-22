@@ -9,8 +9,12 @@ import type { ReactElement, ReactNode } from 'react';
 
 import type { EditorBlock } from './block-access.ts';
 import type { BlockStyles } from './block-style-model.ts';
+import type { EditorExtension } from './define-command.ts';
 import type { EditorMessagesOverride } from './editor-messages.tsx';
 import type { EditorVariants } from './editor-variant-model.ts';
+import type { FileUploader } from './file-source.ts';
+import type { HeadingLinkOptions } from './heading-ids.ts';
+import type { HeadingLevel } from './heading-levels.ts';
 import type { ImageUploader } from './image-source.ts';
 import type { SuggestionMenuDefinition } from './trigger-menu-types.ts';
 
@@ -113,6 +117,12 @@ export interface EditorProps {
    */
   floatingToolbar?: boolean | ReactElement;
   /**
+   * Use the default toolbar for a selected image, hide it, or render your own
+   * inside the composer, usually built on `ImageToolbar`.
+   * @default true
+   */
+  imageToolbar?: boolean | ReactElement;
+  /**
    * Use the default find bar, turn find off, or render your own, usually
    * built on `FindPanel`.
    */
@@ -141,10 +151,28 @@ export interface EditorProps {
   /** Set false for hosts that can only persist the standard blocks and their own nodes. */
   extendedNodes?: boolean;
   /**
+   * Heading levels in every menu, for the shortcuts and for typing `#`.
+   * Documents keep the other levels they already have.
+   * @default [1, 2, 3, 4]
+   */
+  headingLevels?: readonly HeadingLevel[];
+  /**
+   * Adds a toolbar button and Alt+Shift+F that let the editor fill the window.
+   * Escape goes back.
+   * @default false
+   */
+  fullscreen?: boolean;
+  /**
+   * Gives every heading the same id as `DocumentReader`, a button that copies
+   * the link to it, and opens the section named in the page address.
+   * @default false
+   */
+  headingLinks?: boolean | HeadingLinkOptions;
+  /**
    * Blocks people can create, for example `['bullet', 'quote', 'code']`. Menus
    * offer only these, and typing or pasting anything else gives plain text.
-   * Text is always available. Blocks already in a saved document stay. Omit to
-   * allow every block. Set at mount.
+   * Text is always available. Blocks already in a saved document stay, and so
+   * do those in `extensions`. Omit to allow every block. Set at mount.
    */
   blocks?: readonly EditorBlock[];
   /** Allow media blocks and URL paste into an empty paragraph. YouTube previews load by default; Figma and X load on request. */
@@ -172,6 +200,11 @@ export interface EditorProps {
   readOnly?: boolean;
   /** Enable file selection, paste and drop with application-owned storage. */
   uploadImage?: ImageUploader;
+  /**
+   * Adds Video and File to the insert menus and accepts dropped or pasted
+   * files. The uploader also receives the upload progress callback.
+   */
+  uploadFile?: FileUploader;
   placeholder?: string;
   /** Accessible name for the editable surface. */
   ariaLabel?: string;
@@ -188,6 +221,11 @@ export interface EditorProps {
    * replaces the built-in one.
    */
   nodes?: ReadonlyArray<Klass<LexicalNode> | LexicalNodeReplacement>;
+  /**
+   * What `defineBlock`, `defineCommand` and `defineTrigger` return. Define the
+   * array outside the component: a new one on each render recreates the editor.
+   */
+  extensions?: readonly EditorExtension[];
   /** Replaces visible control copy. Omitted groups keep the English defaults. */
   messages?: EditorMessagesOverride;
   /**

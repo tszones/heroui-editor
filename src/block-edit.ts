@@ -32,8 +32,10 @@ import { $isSplitBlockNode } from './split-block.ts';
 
 export type MoveDirection = 'up' | 'down';
 
-/** Marks updates that moved blocks, so the new place can be read out. */
+/** Mark what an update did to whole blocks, so that it can be read out. */
 export const BLOCKS_MOVED_TAG = 'heroui-editor:blocks-moved';
+export const BLOCKS_DELETED_TAG = 'heroui-editor:blocks-deleted';
+export const BLOCKS_DUPLICATED_TAG = 'heroui-editor:blocks-duplicated';
 
 /** One change to the blocks behind `keys`, and one step to undo. */
 export function editBlocks(
@@ -122,6 +124,7 @@ export function duplicateBlocks(
   keys: Iterable<NodeKey>
 ): void {
   editBlocks(editor, keys, (blocks) => {
+    $addUpdateTag(BLOCKS_DUPLICATED_TAG);
     const copies = $placePieces(
       blocks.map((block) => $copyPiece($pieceOf(block))),
       { target: blocks[blocks.length - 1], side: 'after' }
@@ -154,6 +157,7 @@ export function deleteBlocks(
   keys: Iterable<NodeKey>
 ): void {
   editBlocks(editor, keys, (blocks) => {
+    $addUpdateTag(BLOCKS_DELETED_TAG);
     const neighbor = $neighborOf(blocks);
     const pieces = blocks.map($pieceOf);
     const holders = blocks.map((block) => block.getParent());

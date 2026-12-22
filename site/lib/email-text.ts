@@ -1,3 +1,4 @@
+import { emailImageText } from './email-image.ts';
 import {
   type LinkMatch,
   readAutoLink,
@@ -100,6 +101,7 @@ function renderBlockText(block: EmailBlock): string {
       .join('\n');
   }
   if (block.kind === 'code') return block.text;
+  if (block.kind === 'image') return emailImageText(block.image);
   return '---';
 }
 

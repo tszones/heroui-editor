@@ -110,13 +110,13 @@ export const table = {
     },
     {
       id: 'swipe',
-      title: '手指划过表格只滚动页面，点一下格子才出现按钮',
+      title: '手指划过表格只滚动页面，点一下格子才出现手柄',
       // The other phone has no way to send a swipe.
       only: (browser) => browser.touch && !browser.apple,
       async run(t) {
         await t.open({ markdown: `${markdown}\n\n${'Line\n\n'.repeat(60)}` });
-        const buttons = t.page.getByRole('button', {
-          name: 'Insert row below',
+        const handles = t.page.getByRole('button', {
+          name: /^Actions for row/,
         });
         const cell = t.editor.locator('td').first();
         const box = await cell.boundingBox();
@@ -138,10 +138,10 @@ export const table = {
           (root) => root.querySelectorAll('td[class*="inset_0"]').length
         );
         same(marked, 0, 'selected cells');
-        same(await buttons.count(), 0, 'buttons after a swipe');
+        same(await handles.count(), 0, 'handles after a swipe');
         await cell.scrollIntoViewIfNeeded();
         await t.tap('c', 1);
-        await buttons.waitFor();
+        await handles.waitFor();
       },
     },
     {

@@ -9,6 +9,7 @@ import { Framework, Frameworks } from '../docs/frameworks.tsx';
 import { MdxHeading } from '../docs/mdx-heading.tsx';
 import { PmTabs } from '../docs/pm-tabs.tsx';
 import { Preview } from '../docs/preview.tsx';
+import { RecipeDemo } from '../docs/recipe-demo.tsx';
 import { RegistryDemo } from '../docs/registry-demo.tsx';
 import { mdxComponents } from '../mdx.tsx';
 import { MigrateTool } from '../migrate/migrate-tool.tsx';
@@ -20,7 +21,7 @@ const components = {
   table: (props: ComponentProps<'table'>) => (
     // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to reach wide tables.
     <div className="docs-table-scroll my-6 overflow-x-auto" tabIndex={0}>
-      <table {...props} />
+      <table className="max-sm:[&_:is(th,td):last-child]:min-w-56" {...props} />
     </div>
   ),
   h2: (props: ComponentProps<'h2'>) => <MdxHeading level={2} {...props} />,
@@ -33,6 +34,7 @@ const components = {
   MigrateTool,
   PmTabs,
   Preview,
+  RecipeDemo,
   RegistryDemo,
 };
 

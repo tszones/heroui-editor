@@ -1,8 +1,9 @@
 import { useLexicalSubscription } from '@lexical/react/useLexicalSubscription';
 import type { EditorState, LexicalEditor } from 'lexical';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
-
+import { setFound } from './find-command.ts';
 import { showMatches } from './find-highlights.ts';
+import { createFindSpeaker } from './find-speaker.ts';
 import { $findText, matchIndex, replaceText } from './find-text.ts';
 
 /** Typing in a long document must not wait for the search. */
@@ -43,24 +44,39 @@ export function useFindMatches(editor: LexicalEditor, initialText: string) {
   );
   const count = matches.length;
   const index = matchIndex(matches, offset);
+  const [speaker] = useState(() => createFindSpeaker(editor));
+  const [isChosen, setChosen] = useState(false);
   const mark = useCallback(
     (panel: HTMLElement | null) => {
-      if (panel)
-        return showMatches(
-          editor,
-          matches,
-          index,
-          panel.closest<HTMLElement>('[data-editor-panel]') ?? panel
-        );
+      if (!panel) return;
+      if (isChosen) setFound(editor, matches[index]);
+      const hush = speaker.show(text, index, count);
+      const clear = showMatches(
+        editor,
+        matches,
+        index,
+        panel.closest<HTMLElement>('[data-editor-panel]') ?? panel
+      );
+      return () => {
+        setFound(editor);
+        hush();
+        clear?.();
+      };
     },
-    [editor, index, matches]
+    [count, editor, index, isChosen, matches, speaker, text]
   );
   const restart =
     <T>(set: (value: T) => void) =>
     (value: T) => {
       setOffset(0);
+      setChosen(true);
       set(value);
     };
+  const goTo = (next: number) => {
+    if (!matches[next]) return;
+    setChosen(true);
+    setOffset(matches[next].start);
+  };
   return {
     state,
     matches,
@@ -73,14 +89,13 @@ export function useFindMatches(editor: LexicalEditor, initialText: string) {
     search: restart(setText),
     toggle: restart(setCase),
     toggleWord: restart(setWord),
-    goTo(next: number) {
-      if (matches[next]) setOffset(matches[next].start);
-    },
+    goTo,
     move(direction: number) {
-      if (count) setOffset(matches[(index + count + direction) % count].start);
+      goTo((index + count + direction) % count);
     },
     replace(value: string, all: boolean) {
       if (!count) return;
+      speaker.replaced(all ? count : 1);
       const query = { text, matchCase, wholeWord };
       replaceText(editor, query, value, all ? 'all' : offset);
       setOffset(all ? 0 : matches[index].start + value.length);

@@ -1,3 +1,5 @@
+import { apiPageNames } from './api-pages.ts';
+
 type SearchPage = {
   slug: string;
   title: string;
@@ -109,12 +111,34 @@ function matchScore(text: string, pattern: RegExp, weight: number) {
   return pattern.test(normalize(text)) ? weight : 0;
 }
 
-function bestSectionMatch(sections: readonly Section[], pattern: RegExp) {
+/** A page called exactly that comes before pages that only mention it. */
+function titleScore(
+  title: string,
+  query: string,
+  pattern: RegExp,
+  weight: number
+) {
+  const score = matchScore(title, pattern, weight);
+  return normalize(title) === query ? score + 1 : score;
+}
+
+/** A guide explains a topic, so the reference comes first only for exact names. */
+function referencePenalty(page: SearchPage, query: string, section?: Section) {
+  if (!apiPageNames.some((name) => name === page.slug)) return 1;
+  const titles = [page.title, section?.title ?? ''].map(normalize);
+  return titles.includes(query) ? 1 : 0.25;
+}
+
+function bestSectionMatch(
+  sections: readonly Section[],
+  query: string,
+  pattern: RegExp
+) {
   return sections
     .map((section) => ({
       section,
       score: Math.max(
-        matchScore(section.title, pattern, 8),
+        titleScore(section.title, query, pattern, 8),
         matchScore(section.aliases, pattern, 7),
         matchScore(section.text, pattern, 1)
       ),
@@ -132,17 +156,22 @@ export function searchDocs<T extends SearchPage>(
     .flatMap(({ page, sections }) => {
       const metadataScore = query
         ? Math.max(
-            matchScore(page.title, pattern, page.titleWeight ?? 10),
+            titleScore(page.title, query, pattern, page.titleWeight ?? 10),
             matchScore(page.description, pattern, 4),
             matchScore(page.keywords ?? '', pattern, 6)
           )
         : 1;
-      const best = query ? bestSectionMatch(sections, pattern) : undefined;
+      const best = query
+        ? bestSectionMatch(sections, query, pattern)
+        : undefined;
       const matched = Math.max(metadataScore, best?.score ?? 0);
       if (!matched) return [];
       const section =
         best && best.score > metadataScore ? best.section : undefined;
-      const score = query ? matched + (page.rankBias ?? 0) : matched;
+      const score = query
+        ? matched * referencePenalty(page, query, best?.section) +
+          (page.rankBias ?? 0)
+        : matched;
       const base = page.path ?? `/docs/${page.slug}`;
       return [
         {

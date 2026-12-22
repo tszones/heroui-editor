@@ -1,57 +1,17 @@
 import type { EditorMessagesOverride } from '../editor-messages.tsx';
 
 import { jaBlocks } from './ja-blocks.ts';
+import { jaPanels } from './ja-panels.ts';
+import { jaTable } from './ja-table.ts';
 import { jaWriting } from './ja-writing.ts';
 
 /** The editor in Japanese, for the `messages` prop. */
 export const ja: EditorMessagesOverride = {
   locale: 'ja',
   ...jaWriting,
+  ...jaPanels,
+  ...jaTable,
   ...jaBlocks,
-  image: {
-    editTitle: '画像を編集',
-    insertTitle: '画像を挿入',
-    urlLabel: '画像の URL',
-    urlPlaceholder: 'https://…',
-    altLabel: '代替テキスト',
-    altPlaceholder: '画像の説明',
-    embedded: '埋め込み画像',
-    change: '変更',
-    chooseFile: 'またはファイルを選択',
-    uploadFailed:
-      'アップロードできませんでした。もう一度試すか、画像の URL を使用してください。',
-    invalidUrl:
-      'HTTP または HTTPS の画像 URL か、/ で始まるパスを入力してください。',
-    cancel: 'キャンセル',
-    save: '保存',
-    insert: '挿入',
-    uploading: 'アップロード中…',
-    edit: '画像を編集',
-    remove: '画像を削除',
-    couldNotLoad: '画像を読み込めませんでした',
-    altCouldNotLoad: '{alt}：画像を読み込めませんでした',
-  },
-  table: {
-    rows: '行数',
-    columns: '列数',
-    insert: '表を挿入',
-    actions: '表の操作',
-    label: '表',
-    above: '上に行を挿入',
-    below: '下に行を挿入',
-    left: '左に列を挿入',
-    right: '右に列を挿入',
-    header: '見出し行の切り替え',
-    deleteRow: '行を削除',
-    deleteColumn: '列を削除',
-    deleteTable: '表を削除',
-    deleteColumnTitle: '列を削除しますか？',
-    deleteColumnDescription:
-      '現在の列を表から削除します。この操作は元に戻せます。',
-    deleteColumnConfirm: '列を削除',
-    cancel: 'キャンセル',
-    closeDialog: 'ダイアログを閉じる',
-  },
   find: {
     findLabel: '検索',
     findPlaceholder: '検索',
@@ -82,6 +42,7 @@ export const ja: EditorMessagesOverride = {
     collapse: '折りたたむ',
     previous: '前のセクション',
     next: '次のセクション',
+    copyLink: 'このセクションへのリンクをコピー',
   },
   code: {
     copy: 'コピー',
@@ -165,6 +126,8 @@ export const ja: EditorMessagesOverride = {
     layoutBlocks: 'レイアウト',
     insertBlocks: '挿入',
     recentBlocks: '最近使用',
+    fullscreen: '全画面表示',
+    exitFullscreen: '全画面表示を終了',
   },
   keys: { Ctrl: 'Ctrl', Shift: 'Shift', Alt: 'Alt', Del: 'Delete' },
 };

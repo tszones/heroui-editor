@@ -1,4 +1,4 @@
-import { same } from '../editor-page.mjs';
+import { ok, same } from '../editor-page.mjs';
 
 export const typing = {
   id: 'typing',
@@ -113,6 +113,23 @@ export const typing = {
         await t.press('ArrowLeft', 'ArrowLeft');
         await t.type('Y');
         same(await t.markdown(), 'alphaY\n\nXbeta', 'document');
+      },
+    },
+    {
+      id: 'shrink',
+      title: '删掉很多行以后，编辑器变回原来的高度',
+      async run(t) {
+        for (const className of ['', 'min-h-96', 'h-96']) {
+          await t.open({ markdown: 'one\n\ntwo', props: { className } });
+          const height = () => t.editor.evaluate((root) => root.offsetHeight);
+          const before = await height();
+          await t.click('two', 3);
+          const keys = Array.from({ length: 15 });
+          await t.press(...keys.map(() => 'Enter'));
+          ok((await height()) > before, `"${className}" did not grow`);
+          await t.press(...keys.map(() => 'Backspace'));
+          same(await height(), before, `height with "${className}"`);
+        }
       },
     },
   ],

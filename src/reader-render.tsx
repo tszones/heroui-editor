@@ -1,4 +1,5 @@
 import { Fragment, type ReactElement, type ReactNode } from 'react';
+import { imageBleed } from './block-classes.ts';
 import { cn } from './cn.ts';
 import { resolveEditorVariants } from './editor-variant-model.ts';
 import {
@@ -13,7 +14,9 @@ import {
   renderRule,
 } from './reader-blocks.tsx';
 import { renderCode } from './reader-code-block.tsx';
+import { definitionIn, renderDefined } from './reader-defined.tsx';
 import { settleReaderDirection } from './reader-direction.ts';
+import { renderFile, renderVideo } from './reader-files.tsx';
 import {
   renderCodeText,
   renderLink,
@@ -44,7 +47,7 @@ import {
   renderTableCell,
   renderTableRow,
 } from './reader-table.tsx';
-import { nodeText } from './reader-text-content.ts';
+import { captionParagraph, nodeText } from './reader-text-content.ts';
 import type { ReaderOptions } from './reader-types.ts';
 import { editorTheme } from './theme.ts';
 
@@ -68,6 +71,8 @@ export const readerRenderers = {
   tablecell: renderTableCell,
   horizontalrule: renderRule,
   image: renderImage,
+  video: renderVideo,
+  attachment: renderFile,
   'media-embed': renderEmbed,
   equation: renderEquation,
   feedback: renderFeedback,
@@ -102,12 +107,14 @@ function renderNode(
   scope: ReaderScope
 ): ReactNode {
   const { components } = scope.options;
-  const render: Render = Object.hasOwn(readerRenderers, node.type)
-    ? readerRenderers[node.type as keyof typeof readerRenderers]
-    : renderUnknown;
-  const children = node.children
-    ? renderNodes(node.children, node, scope)
-    : null;
+  const render: Render = definitionIn(node)
+    ? renderDefined
+    : Object.hasOwn(readerRenderers, node.type)
+      ? readerRenderers[node.type as keyof typeof readerRenderers]
+      : renderUnknown;
+  const caption = captionParagraph(node);
+  const inside = node.children ?? (caption && [caption]);
+  const children = inside ? renderNodes(inside, node, scope) : null;
   const original = withCaption(
     node,
     render({ node, parent, index, children, scope })
@@ -142,7 +149,11 @@ export function renderReader(
   options: ReaderOptions,
   interactive: boolean
 ): ReactElement {
-  const { nodes, direction } = readReaderDocument(document, options.pending);
+  const { nodes, direction } = readReaderDocument(
+    document,
+    options.pending,
+    options.extensions
+  );
   settleReaderDirection(nodes, options.dir ?? direction ?? 'ltr');
   const variants = resolveEditorVariants(options.variants);
   const scope: ReaderScope = {
@@ -157,6 +168,7 @@ export function renderReader(
       dir={options.dir ?? direction}
       className={cn(
         editorTheme.root,
+        imageBleed,
         'text-base leading-7 whitespace-pre-wrap wrap-break-word text-foreground',
         options.className
       )}

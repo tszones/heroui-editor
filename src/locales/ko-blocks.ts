@@ -43,6 +43,10 @@ export const koBlocks = {
     table: '표',
     image: '이미지',
     divider: '구분선',
+    h5: '제목 5',
+    h6: '제목 6',
+    video: '동영상',
+    file: '파일',
   },
   slashHints: { split: '앞 / 뒤', card: '제목 / 본문', collapsible: '접기' },
   blockStyles: {
@@ -59,6 +63,8 @@ export const koBlocks = {
     fileName: '파일 이름',
     tableTitle: '표 제목',
     source: '출처',
+    settings: '{block} 옵션',
+    failed: '{block} 블록을 표시할 수 없습니다.',
   },
   callout: {
     change: '아이콘 및 유형',

@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ImageContent, ImageUnavailable } from '../src/image-node.tsx';
+import { ImageUnavailable } from '../src/image-unavailable.tsx';
+import { ImagePicture } from '../src/image-view.tsx';
 
 const broken = {
   src: 'https://heroui-editor.tszones.com/docs/installation',
@@ -28,7 +29,12 @@ test('a failed image without alt text falls back to a generic label', () => {
 
 test('the loaded path still renders an image with its source and alt text', () => {
   const html = renderToStaticMarkup(
-    <ImageContent image={broken} failed={false} onFailed={() => {}} />
+    <ImagePicture
+      image={broken}
+      src={broken.src}
+      linked={false}
+      onFailed={() => {}}
+    />
   );
   expect(html).toContain('<img');
   expect(html).toContain(
@@ -39,11 +45,15 @@ test('the loaded path still renders an image with its source and alt text', () =
   expect(html).not.toContain('Image could not be loaded');
 });
 
-test('the failed path swaps the image element for the unavailable notice', () => {
+test('a linked image opens the link safely in a new tab', () => {
   const html = renderToStaticMarkup(
-    <ImageContent image={broken} failed={true} onFailed={() => {}} />
+    <ImagePicture
+      image={{ ...broken, link: 'https://example.com/a' }}
+      src={broken.src}
+      linked
+      onFailed={() => {}}
+    />
   );
-  expect(html).not.toContain('<img');
-  expect(html).toContain('Image could not be loaded');
-  expect(html).toContain('Guest demo');
+  expect(html).toContain('href="https://example.com/a"');
+  expect(html).toContain('rel="noopener noreferrer"');
 });

@@ -16,7 +16,7 @@ import { flushSync } from 'react-dom';
 import { cn } from './cn.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { useCoarsePointer, useToolbarFit } from './toolbar-fit.ts';
-import { onToolbarKeyDown } from './toolbar-scroll.tsx';
+import { moveInToolbar } from './toolbar-keys.ts';
 
 interface RowState {
   hidden: ReadonlySet<string>;
@@ -134,7 +134,7 @@ function MoreMenu({ children }: { children: ReactNode }) {
   // focus when find or link take it. A button hears the key on the document,
   // so this has to listen there too, and first.
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    onToolbarKeyDown(event);
+    moveInToolbar(event);
     const isPress = event.key === 'Enter' || event.key === ' ';
     if (isPress && isFinished(event.target, event.currentTarget))
       document.addEventListener('keyup', close, { capture: true, once: true });

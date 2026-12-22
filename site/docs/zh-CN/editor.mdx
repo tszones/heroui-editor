@@ -8,6 +8,8 @@
 
 ## 属性 \{#props}
 
+全部属性和例子见 [API 参考](/docs/api-editor)。
+
 | 属性 | 类型 | 默认值 | 用途 |
 | --- | --- | --- | --- |
 | `className` | `string` | — | 外层框架的类名 |
@@ -20,6 +22,7 @@
 | `blocks` | `readonly EditorBlock[]` | 全部 | [允许创建的块](#allowed-blocks)，输入、粘贴和菜单都按它来 |
 | `suggestionMenus` | `readonly SuggestionMenuDefinition[]` | — | 支持同步或异步结果的[自定义触发菜单](/docs/slash-menu#custom-triggers) |
 | `floatingToolbar` | `boolean \| ReactElement` | `true` | 为选中文字显示格式控件，或传入[自己的工具栏](/docs/floating-toolbar#custom-composition) |
+| `imageToolbar` | `boolean \| ReactElement` | `true` | 选中图片时显示它的控件，或传入[自己的工具条](/docs/blocks#your-own-image-toolbar) |
 | `findPanel` | `boolean \| ReactElement` | `true` | 使用默认查找栏、关闭查找，或传入[自己的面板](/docs/source-registry#link-find-outline-and-comment-panels) |
 | `comments` | `boolean` | `false` | 在选区工具栏提供“评论”操作 |
 | `commentAuthor` | `string` | `You` | 新评论保存的作者 |
@@ -41,11 +44,16 @@
 | `dictation` | `boolean` | `false` | 在插入菜单提供浏览器语音识别 |
 | `locale` | BCP 47 语言标签 | 继承 | 设置 React Aria 语言、书写方向和语音识别语言 |
 | `readOnly` | `boolean` | `false` | 禁止编辑文档 |
+| `headingLevels` | `(1 \| 2 \| 3 \| 4 \| 5 \| 6)[]` | `[1, 2, 3, 4]` | 菜单、快捷键和输入 `#` 时可用的[标题级别](/docs/blocks#heading-levels) |
+| `fullscreen` | `boolean` | `false` | 加入按钮和 Alt + Shift + F，让编辑器[铺满窗口](#full-screen) |
+| `headingLinks` | `boolean \| { idPrefix?: string; url?: (id: string) => string }` | `false` | [标题链接](/docs/blocks#links-to-headings)：标题 id、复制按钮，以及打开分享的链接 |
 | `uploadImage` | `(file: File, signal: AbortSignal) => Promise<string>` | — | 为选择、粘贴或拖入的图片返回 URL |
+| `uploadFile` | `(file: File, signal: AbortSignal, onProgress: (fraction: number) => void) => Promise<string>` | — | 开启视频和附件，并返回每个文件的 URL。见[上传](/docs/uploads#videos-and-files) |
 | `placeholder` | `string` | 内置提示 | 文档没有文字时显示的提示 |
 | `ariaLabel` | `string` | `Document` | 可编辑区域的无障碍名称 |
 | `seed` | `() => void` | — | 在编辑器 update 中初始化空文档 |
 | `initialState` | `SerializedEditorState \| string \| null` | — | 挂载时显示的文档，存在时跳过 `seed` |
+| `extensions` | 稳定的数组 | — | [自己的块](/docs/your-own-block)和[自己的命令](/docs/your-own-commands) |
 | `nodes` | 稳定的节点数组 | — | 来自同一份包副本的额外节点 |
 | `messages` | 部分文案映射 | 英文 | 替换可见控件文字，自带[简体中文](#language) |
 | `children` | `ReactNode` | — | 组合器内的插件 |
@@ -178,6 +186,29 @@ export const it: EditorLanguage = {
 ## 存储兼容性 \{#storage-compatibility}
 
 如果宿主只能保存标准文档块和自有节点，请在挂载时设置 `extendedNodes={false}`。这样会排除突出引用、区域、公式、注音、投票、评分和媒体的注册，包括它们的 HTML 粘贴规则；文本、日期、表情、表格和宿主提供的节点仍然可用。重新打开文档时请保持一致设置。`equations` 和 `embeds` 开关只控制插入入口和预览，仍会保留节点类型注册，以便打开已保存的内容。
+
+## 全屏写作 \{#full-screen}
+
+`fullscreen` 会在工具栏末尾加一个按钮，让编辑器铺满窗口，盖住页头和侧栏。键盘按 Alt + Shift + F 也可以；没有打开的菜单时，按 Esc 返回，页面会回到原来的位置。
+
+<Preview example="fullscreen" />
+
+它只铺满窗口，不会进入浏览器自己的全屏模式，标签页和地址栏都还在。手机上只占键盘上方的空间。每行保持适合阅读的长度，可以用 `--editor-column` 调整。应用自己的对话框获得焦点时，编辑器会自动退出全屏，让用户看得到。
+
+使用自定义工具栏时，把 `FullscreenButton` 放进去，或者用 `useFullscreen()` 做自己的控件：
+
+```tsx
+import { useFullscreen } from 'heroui-editor';
+
+function FocusMode() {
+  const fullscreen = useFullscreen();
+  return (
+    <button type="button" onClick={fullscreen?.toggle}>
+      {fullscreen?.isFullscreen ? 'Back to the page' : 'Focus mode'}
+    </button>
+  );
+}
+```
 
 ## 图片存储 \{#image-storage}
 

@@ -245,7 +245,7 @@ describe('bilingual static resources', () => {
       '/zh-CN/docs/blocks/ /zh-CN/docs/blocks 301\n'
     );
     expect(files.get('/_headers')).toContain(
-      '/zh-CN/docs/blocks\n  Link: </zh-CN/docs/blocks.md>'
+      '/zh-CN/docs/:page\n  Link: </zh-CN/docs/:page.md>'
     );
   });
 });

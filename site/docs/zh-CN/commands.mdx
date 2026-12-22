@@ -38,7 +38,7 @@ export function formatSelection(editor: LexicalEditor): void {
 | `setCellStyle` | `(editor, cell, { align, verticalAlign, background }) => void` | 设置选中单元格的对齐和背景色 |
 | `setTableWidths` | `(editor, cell, { widths, fit }) => void` | 设置列宽；`fit` 让表格只有各列加起来那么宽 |
 | `getSelectedCell` | `(editor) => NodeKey \| null` | 光标所在的单元格 |
-| `insertImage` | `(editor, { src, altText })` | 从可信来源插入图片 |
+| `insertImage` | `(editor, { src, altText, displayWidth?, align?, link?, caption? })` | 插入图片，见[可用字段](/docs/blocks#insert-an-image-from-code) |
 | `applyTextStyle` | `(editor, patch)` | 对范围设置字体、字号、颜色或背景 |
 | `$getMentionId` | `(textNode)` | 在编辑器读取或更新中读取提及 ID 或 `null` |
 | `parseEmbed` | `(url)` | 校验服务方链接并返回规范来源或 `null` |
@@ -48,7 +48,7 @@ export function formatSelection(editor: LexicalEditor): void {
 | `setCodeLanguage` | `(editor, language \| null) => void` | 为光标所在代码块写入语言并重新分词 |
 | `openFind` | `(editor, replace = false) => void` | 打开文档搜索，可选是否显示替换行 |
 | `closeFind` | `(editor) => void` | 关闭搜索并把焦点还给文档 |
-| `importMarkdown` / `exportMarkdown` | `(editor, source)` / `(editor, options?)` | 转换整份文档；`options.pending` 可选 `final`（默认）或 `baseline` 投影 |
+| `importMarkdown` / `exportMarkdown` | `(editor, source)` / `(editor, options?)` | 转换整份文档；`options.pending` 可选 `final`（默认）或 `baseline` 投影，`images: 'html'` 会保留[图片宽度](/docs/markdown#tables-and-images) |
 | `exportText` | `(editor, options?)` | 不包含审阅元数据的最终纯文本投影 |
 | `importHtml` / `exportHtml` | `(editor, source)` / `(editor, options?)` | 使用相同待处理投影选项解析或序列化 HTML |
 | `useDocumentStats` | `() => { words, characters }` | 在组合器内读取实时计数 |
@@ -109,6 +109,8 @@ editor.dispatchCommand(REDO_COMMAND, undefined);
 ```
 
 ## 其他导出 \{#other-exports}
+
+全部导出见 API 参考，从[编辑器和设置](/docs/api-editor)开始。
 
 | 导出 | 用途 |
 | --- | --- |

@@ -12,6 +12,7 @@ import { useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { blockSlots } from './block-slots.ts';
 import { setBlockCaption } from './block-style-commands.ts';
+import { useBlockStyle } from './block-style-context.tsx';
 import { cn } from './cn.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { useBlockLook } from './use-block-look.ts';
@@ -48,6 +49,8 @@ export function BlockCaption({
   const [editor] = useLexicalComposerContext();
   const editable = useLexicalEditable();
   const { caption } = useBlockLook(blockKey);
+  // Images have a caption of their own, written under the picture.
+  if (useBlockStyle(blockKey)?.block === 'image') return null;
   if (!editable)
     return caption ? (
       <span className={cn('min-w-0 truncate', className)}>{caption}</span>

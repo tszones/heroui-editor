@@ -76,6 +76,7 @@
   "include": [
     "src",
     "site",
+    "examples/recipes",
     "scripts",
     "vite.config.ts"
   ],

@@ -75,7 +75,8 @@ async function runBrowser(name, base) {
     for (let job = together.shift(); job; job = together.shift())
       await run(job);
   };
-  await Promise.all(Array.from({ length: Number(options.jobs) }, work));
+  const jobs = browser.jobs ?? Number(options.jobs);
+  await Promise.all(Array.from({ length: jobs }, work));
   for (const job of alone) await run(job);
   const version = instance.version();
   await instance.close();

@@ -22,6 +22,14 @@ export const panelGroups = [
     styles: ['color-palette', 'color-names', 'color-markers'],
   },
   {
+    id: 'imagePanels',
+    styles: ['image-bar', 'image-corner', 'image-details'],
+  },
+  {
+    id: 'uploads',
+    styles: ['upload-list', 'upload-line', 'upload-thumbnails'],
+  },
+  {
     id: 'statuses',
     styles: ['status-line', 'status-pill', 'status-goal'],
   },
@@ -41,6 +49,8 @@ export function isPanelStyle(id: string): id is PanelStyleId {
 
 /** Version of `heroui-editor` that first had the parts a style is built on. */
 export function requiredVersion(id: string) {
+  if (/^image-(bar|corner|details|figure|side)$|^upload-/.test(id))
+    return '0.7.0';
   // These rows move what does not fit into a menu.
   if (/^toolbar-(full|labeled|document|island|swipe)$/.test(id)) return '0.6.0';
   if (/^(link|find|outline|comment)-/.test(id) || isBlockStyleId(id))

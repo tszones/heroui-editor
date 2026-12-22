@@ -1,6 +1,6 @@
 {
   "name": "heroui-editor",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -16,6 +16,10 @@
     ".": {
       "types": "./src/index.ts",
       "import": "./src/index.ts"
+    },
+    "./extend": {
+      "types": "./src/extend.ts",
+      "import": "./src/extend.ts"
     },
     "./runtime": {
       "types": "./src/runtime.ts",
@@ -89,7 +93,8 @@
     "dev": "vite --config vite.config.ts --port 5273 --strictPort",
     "build": "vite build --config vite.config.ts --manifest && bun scripts/prerender.ts",
     "preview": "vite preview --config vite.config.ts --port 5273 --strictPort",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
+    "api": "bun scripts/generate-api.ts",
+    "typecheck": "bun scripts/check-types.ts tsc --noEmit && tsc -p tsconfig.test.json",
     "pack:core": "bun scripts/pack-core.ts",
     "publish:core": "bun scripts/publish-core.ts",
     "test": "bun test --parallel=6 --timeout 60000 ./tests ./site",
@@ -100,6 +105,7 @@
     "test:browsers": "node tests/browsers/run.mjs",
     "check:locales": "bun scripts/check-locales.ts",
     "test:install": "bun scripts/check-install.ts",
+    "test:recipes": "bun scripts/check-recipes.ts",
     "verify:design-system": "bun scripts/verify-design-system.ts",
     "verify:themes": "bun scripts/verify-themes-editor.ts"
   },
@@ -148,7 +154,10 @@
     "@types/react": "~19.2.0",
     "@types/react-dom": "~19.2.0",
     "@vitejs/plugin-react": "5.2.0",
+    "aws4fetch": "^1.0.20",
+    "next": "16.0.10",
     "playwright": "^1.62.0",
+    "postgres": "^3.4.8",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "rehype-slug": "^6.0.0",

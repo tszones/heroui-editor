@@ -14,6 +14,7 @@ const sources = readdirSync(src, { recursive: true, encoding: 'utf8' })
 
 // These run on the server or are plain text, so they must not become client code.
 const serverEntries = [
+  './extend',
   './migrate',
   './reader',
   './reader/code',
@@ -122,6 +123,8 @@ test('the Next.js 15 exception covers generated ids and nothing else', () => {
     `- Invalid HTML tag nesting.\nhttps://react.dev/link/hydration-mismatch\n  <button\n${lines}\n  >`;
   const ids = '+   id="react-aria-_R_a_"\n-   id="react-aria-_R_b_"';
   expect(onlyIdsDiffer(report(ids))).toBe(true);
+  const items = '+   data-toolbar-item="_R_a_"\n-   data-toolbar-item="_R_b_"';
+  expect(onlyIdsDiffer(report(`${ids}\n${items}`))).toBe(true);
   expect(onlyIdsDiffer(report(`${ids}\n+   dir="rtl"\n-   dir="ltr"`))).toBe(
     false
   );

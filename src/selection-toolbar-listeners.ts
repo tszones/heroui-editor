@@ -6,6 +6,7 @@ import {
   KEY_ESCAPE_COMMAND,
   type LexicalEditor,
 } from 'lexical';
+import { SHOW_LINK_FIELD_COMMAND } from './link-command.ts';
 
 interface Listeners {
   down: (event: PointerEvent) => void;
@@ -41,6 +42,7 @@ export function registerToolbarCommands(
     editable: () => void;
     key: (event: KeyboardEvent) => boolean;
     escape: (event: KeyboardEvent) => boolean;
+    link: () => boolean;
   }
 ): () => void {
   return mergeRegister(
@@ -55,6 +57,12 @@ export function registerToolbarCommands(
       KEY_ESCAPE_COMMAND,
       handlers.escape,
       COMMAND_PRIORITY_LOW
+    ),
+    // Before the field beside the fixed toolbar.
+    editor.registerCommand(
+      SHOW_LINK_FIELD_COMMAND,
+      handlers.link,
+      COMMAND_PRIORITY_HIGH
     )
   );
 }

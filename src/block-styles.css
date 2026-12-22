@@ -143,6 +143,33 @@ li:not([role="checkbox"]):has(> ul)::before {
 }
 
 /*
+ * Fingers need 44 px. This also reaches the controls of a style file in the
+ * project. The callout icon keeps its place beside the text and takes the rest
+ * of the area around it.
+ */
+@media (pointer: coarse) {
+  :is(
+      [data-code-header],
+      [data-code-group-header],
+      [data-block-head],
+      [data-block-foot]
+    )
+    :is(button, input:not([type="checkbox"])),
+  [data-code-fold-bar] button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+  [data-callout-head] button {
+    position: relative;
+  }
+  [data-callout-head] button::after {
+    content: "";
+    position: absolute;
+    inset: -0.375rem;
+  }
+}
+
+/*
  * Tables with saved widths. A table that fills the page stretches its columns
  * alike, one that ends with its columns has exactly their widths.
  */

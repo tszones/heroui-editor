@@ -1,43 +1,46 @@
 import {
-  CHECK_LIST,
-  ELEMENT_TRANSFORMERS,
   TEXT_FORMAT_TRANSFORMERS,
   TEXT_MATCH_TRANSFORMERS,
+  type Transformer,
 } from '@lexical/markdown';
-import { calloutTransformer } from './callout-markdown.ts';
-import { embedTransformer } from './embed.ts';
-import { horizontalRuleTransformer } from './horizontal-rule.ts';
 import {
-  codeGroupTransformer,
-  imageTransformer,
-  splitTransformer,
-  tableTransformer,
-} from './markdown-blocks.ts';
+  bulletedList,
+  callout,
+  checklist,
+  divider,
+  extendedBlocks,
+  headings,
+  numberedList,
+  quote,
+  unique,
+} from './built-in/index.ts';
+import type { NodeBlockDefinition } from './define-node-block.ts';
+import { imageTransformer } from './image-markdown.ts';
+import { codeGroupTransformer, tableTransformer } from './markdown-blocks.ts';
 import { codeTransformer } from './markdown-code.ts';
-import { displayMath, inlineMath } from './markdown-equation.ts';
-import { quoteTransformer } from './quote-markdown.ts';
+import { setBuiltInRules } from './markdown-rules.ts';
+
+const rules = (...blocks: NodeBlockDefinition[]): Transformer[] =>
+  unique(blocks.flatMap(({ markdown = [] }) => markdown));
 
 /**
  * Input rules and Markdown conversion in one array. Every consumer gets the same
  * transformer set, so what you can type is what you can import and export.
  *
- * `CHECK_LIST` must come first: the bullet-list transformer would otherwise
- * claim `- [ ] item` before the checklist one sees it.
+ * The first rule that fits a line wins: `- [ ] item` is a checklist before it is
+ * a bulleted list, and `> [!NOTE]` a callout before it is a quote.
  */
-export const markdownTransformers = [
-  CHECK_LIST,
-  calloutTransformer,
-  quoteTransformer,
-  ...ELEMENT_TRANSFORMERS,
+export const markdownTransformers: Transformer[] = unique([
+  ...rules(checklist, callout),
+  ...rules(...headings, quote, bulletedList, numberedList),
   codeTransformer,
   tableTransformer,
   imageTransformer,
-  embedTransformer,
-  displayMath,
-  inlineMath,
-  splitTransformer,
+  ...rules(...extendedBlocks),
   codeGroupTransformer,
   ...TEXT_FORMAT_TRANSFORMERS,
   ...TEXT_MATCH_TRANSFORMERS,
-  horizontalRuleTransformer,
-];
+  ...rules(divider),
+]);
+
+setBuiltInRules(markdownTransformers);

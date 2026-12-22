@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from './cn.ts';
+import { numberingAttributes } from './list-number-style.ts';
 import { StaticCheckbox } from './reader-checkbox.tsx';
 import { directionOf } from './reader-direction.ts';
 import { isBlockNode, type ReaderNode } from './reader-json.ts';
@@ -64,6 +65,12 @@ export const renderHeading: Render = (input) => {
 export const positive = (value: unknown, fallback: number) =>
   typeof value === 'number' && Number.isInteger(value) ? value : fallback;
 
+/** Saved under `$`, like the editor's other list settings. */
+const savedNumbering = (node: ReaderNode) =>
+  numberingAttributes(
+    (node.$ as { numbering?: unknown } | null | undefined)?.numbering
+  );
+
 export const renderList: Render = ({ node, children }) => {
   const numbered = node.listType === 'number' || node.tag === 'ol';
   const start = positive(node.start, 1);
@@ -78,6 +85,7 @@ export const renderList: Render = ({ node, children }) => {
     <ol
       className={editorTheme.list?.ol}
       start={start === 1 ? undefined : start}
+      {...savedNumbering(node)}
       {...props}
     >
       {children}

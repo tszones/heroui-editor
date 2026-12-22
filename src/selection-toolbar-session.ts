@@ -6,6 +6,7 @@ import {
   type LexicalEditor,
   SKIP_SCROLL_INTO_VIEW_TAG,
 } from 'lexical';
+import { getEditorControlSnapshot } from './editor-control-store.ts';
 import type { ToolbarPosition } from './selection-toolbar-geometry.ts';
 import type { PlacementOptions } from './selection-toolbar-measure.ts';
 
@@ -69,6 +70,13 @@ export function returnToEditor(editor: LexicalEditor): void {
     },
     { tag: SKIP_SCROLL_INTO_VIEW_TAG }
   );
+}
+
+/** Text or cells are selected, and nothing is being composed. */
+export function canFormat(editor: LexicalEditor): boolean {
+  if (!editor.isEditable() || editor.isComposing()) return false;
+  const { kind } = getEditorControlSnapshot(editor).selection;
+  return kind !== 'none' && kind !== 'node';
 }
 
 /** Changes whenever the selection covers something else. */

@@ -38,6 +38,7 @@ import {
   type BlockStep,
 } from './block-walk.ts';
 import { isComposingKey } from './ime.ts';
+import { leaveText } from './text-frame.ts';
 
 const steps: Record<string, BlockStep> = {
   ArrowUp: 'up',
@@ -90,7 +91,9 @@ function $onBlockKey(editor: LexicalEditor, event: KeyboardEvent): boolean {
     indentBlocks(editor, keys, shiftKey ? 'out' : 'in');
   } else if (key === 'Escape') {
     $setSelection(null);
-    editor.blur();
+    // Tab nests a list, so there only the box around the text leads out of it.
+    if ($canIndent(blocks)) event.stopPropagation();
+    leaveText(editor, keys.at(-1));
     return true;
   } else if (key.length > 1) return false;
   event.preventDefault();
@@ -133,9 +136,16 @@ function indentSelected(editor: LexicalEditor, direction: 'in' | 'out') {
   };
 }
 
+const selecting = new WeakSet<LexicalEditor>();
+
+/** Tells whether Escape selects the block with the caret. */
+export const selectsBlocks = (editor: LexicalEditor) => selecting.has(editor);
+
 /** Escape selects blocks, and the keyboard then works on whole blocks. */
 export function registerBlockSelection(editor: LexicalEditor): () => void {
+  selecting.add(editor);
   return mergeRegister(
+    () => selecting.delete(editor),
     editor.registerCommand(
       KEY_DOWN_COMMAND,
       (event) => $onBlockKey(editor, event),

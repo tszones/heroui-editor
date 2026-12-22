@@ -6,6 +6,7 @@ import { BlockCaption } from './block-caption.tsx';
 import { blockSlots, type SlotName } from './block-slots.ts';
 import { useBlockStyle } from './block-style-context.tsx';
 import type { BlockStylePartProps } from './block-style-model.ts';
+import { DefinedBlocks } from './defined-blocks.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
 
 function Caption({ blockKey }: BlockStylePartProps) {
@@ -54,13 +55,14 @@ function Parts({
   );
 }
 
-/** What styles draw before and after the text of their blocks. */
+/** Views of `extensions`, and what styles draw before and after the text of their blocks. */
 export function BlockParts() {
   const [editor] = useLexicalComposerContext();
   return (
     <>
       <Parts editor={editor} name="head" Part={Head} />
       <Parts editor={editor} name="foot" Part={Foot} />
+      <DefinedBlocks />
     </>
   );
 }

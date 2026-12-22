@@ -1,9 +1,11 @@
 import {
+  $createRangeSelection,
   $getNodeByKey,
   $getRoot,
   $isElementNode,
   $isTabNode,
   $isTextNode,
+  $setSelection,
   HISTORY_PUSH_TAG,
   type LexicalEditor,
   type LexicalNode,
@@ -11,6 +13,7 @@ import {
   SKIP_DOM_SELECTION_TAG,
   type TextNode,
 } from 'lexical';
+import { $innerNodes } from './selection-text.ts';
 
 export interface SearchQuery {
   text: string;
@@ -113,6 +116,7 @@ export function $matchText(
       spans.push({ key: node.getKey(), from, to: line.length });
     } else {
       flush();
+      for (const inside of $innerNodes(node)) visit(inside);
     }
   };
   visit($getRoot());
@@ -141,6 +145,17 @@ function $replaceMatch(match: TextMatch, replacement: string) {
 }
 
 /** One undo step. Re-read the document inside the update before editing. */
+/** Selects the words of a match in the text. */
+export function $selectMatch({ parts }: TextMatch): void {
+  const last = parts[parts.length - 1];
+  const start = $getNodeByKey(parts[0].key);
+  const end = $getNodeByKey(last.key);
+  if (!$isTextNode(start) || !$isTextNode(end)) return;
+  const selection = $createRangeSelection();
+  selection.setTextNodeRange(start, parts[0].from, end, last.to);
+  $setSelection(selection);
+}
+
 export function replaceText(
   editor: LexicalEditor,
   query: SearchQuery,

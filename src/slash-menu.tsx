@@ -1,7 +1,8 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import { type ReactNode, useMemo } from 'react';
+import { type ReactNode, useContext, useMemo } from 'react';
 import { supportsBlock } from './block-support.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { HeadingLevels, offersBlock } from './heading-levels.ts';
 import { useBuiltInImage, useImageInsertion } from './image-insert.tsx';
 import { useInsertMenu } from './insert-menu.tsx';
 import { rememberSlashItem } from './slash-menu-groups.ts';
@@ -14,6 +15,7 @@ export function useSlashMenuRule() {
   const [editor] = useLexicalComposerContext();
   const messages = useEditorMessages();
   const builtInImage = useBuiltInImage();
+  const levels = useContext(HeadingLevels);
   const { openImage, imageDialog } = useImageInsertion(editor);
   const { items: inserts, dialog } = useInsertMenu(editor);
   const items = useMemo(
@@ -21,11 +23,13 @@ export function useSlashMenuRule() {
       localizeSlashItems(
         [...slashItems, ...inserts].filter(
           ({ id }) =>
-            (builtInImage || id !== 'image') && supportsBlock(editor, id)
+            (builtInImage || id !== 'image') &&
+            offersBlock(id, levels) &&
+            supportsBlock(editor, id)
         ),
         messages
       ),
-    [builtInImage, editor, inserts, messages]
+    [builtInImage, editor, inserts, levels, messages]
   );
   const rule = useMemo(
     () => ({

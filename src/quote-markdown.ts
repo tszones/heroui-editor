@@ -5,16 +5,16 @@ import {
 } from '@lexical/markdown';
 import { $createQuoteNode, $isQuoteNode, QuoteNode } from '@lexical/rich-text';
 import { $settleQuote } from './block-quote.ts';
-import { markdownTransformers } from './markdown-transformers.ts';
+import { $markdownRules } from './markdown-rules.ts';
 
 const quoted = /^\s{0,3}>\s?/;
 /** Deeper quotes stay text, so a line of a thousand `>` cannot nest. */
 const tooDeep = /^(?:\s{0,3}>){17}/;
 
 /** True for a line that is more than text, such as `- item` or an image. */
-const startsBlock = (line: string): boolean =>
+const $startsBlock = (line: string): boolean =>
   line.trim() !== '' &&
-  markdownTransformers.some((rule) =>
+  $markdownRules().some((rule) =>
     rule.type === 'element'
       ? rule.regExp.test(line)
       : rule.type === 'multiline-element' && rule.regExpStart.test(line)
@@ -35,17 +35,19 @@ export const quoteTransformer: MultilineElementTransformer = {
     const source = lines.slice(startLineIndex, end);
     if (source.some((line) => tooDeep.test(line))) return null;
     const body = source.map((line) => line.replace(quoted, ''));
-    if (!(source.some((line) => /^\s*>$/.test(line)) || body.some(startsBlock)))
+    if (
+      !(source.some((line) => /^\s*>$/.test(line)) || body.some($startsBlock))
+    )
       return null;
     const quote = $createQuoteNode().setIsShadowRoot(true);
     rootNode.append(quote);
-    $convertFromMarkdownString(body.join('\n'), markdownTransformers, quote);
+    $convertFromMarkdownString(body.join('\n'), $markdownRules(), quote);
     $settleQuote(quote);
     return [true, end - 1];
   },
   export(node) {
     if (!($isQuoteNode(node) && node.isShadowRoot())) return null;
-    return $convertToMarkdownString(markdownTransformers, node)
+    return $convertToMarkdownString($markdownRules(), node)
       .replace(/^\n+|\n+$/g, '')
       .split('\n')
       .map((line) => (line ? `> ${line}` : '>'))

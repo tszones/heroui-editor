@@ -1,13 +1,15 @@
 import { type ReactNode, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
+import { useOverlayRoot } from './fullscreen.tsx';
 
 /** Stable client-only DOM root; server and hydration snapshots keep SSR markup intact. */
 const subscribeToPortalRoot = () => () => {};
 
 export function useFloatingToolbarPortalRoot(): HTMLElement | null {
+  const overlayRoot = useOverlayRoot();
   return useSyncExternalStore(
     subscribeToPortalRoot,
-    () => (typeof document === 'undefined' ? null : document.body),
+    () => overlayRoot,
     () => null
   );
 }

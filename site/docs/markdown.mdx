@@ -140,6 +140,42 @@ export function importMarkdown(editor: LexicalEditor, source: string): void {
 `Editor` does not have a `markdown` prop. Use `onEditorReady` to access the instance when
 initializing from Markdown.
 
+## Edit the source
+
+This example switches between writing, Markdown and HTML. It is one file to copy, with no
+extra setup.
+
+<Preview example="source-view" />
+
+The document changes only when the source was edited, so looking at the source never loses
+anything. The editor stays mounted, and undo brings back the version from before the edit.
+
+`exportHtmlSource` writes HTML for people to read: one block per line, without class names.
+`importHtml` reads it back to the same document.
+
+```ts
+import { exportHtmlSource, importHtml } from 'heroui-editor';
+
+const source = exportHtmlSource(editor);
+importHtml(editor, source);
+```
+
+An edited source replaces the document. This is what each format can hold:
+
+| Content | Markdown | HTML |
+| --- | --- | --- |
+| Headings, lists, checklists, quotes, code, links, equations | Kept | Kept |
+| Tables | Kept. Only the first row stays a header; widths and merged cells are lost | Kept |
+| Images, videos and files | Kept. Images lose their width and height | Kept |
+| Text and background colors, alignment, underline, subscript, superscript | Lost | Kept |
+| Columns, cards, collapsible sections, pull quotes | Become ordinary blocks | Kept |
+| Readings, polls, reviews | Become text or a checklist | Kept |
+| Comments | Lost | Lost |
+| Suggested changes | Accepted | Accepted |
+
+Offer only HTML when your documents use colors or columns. To keep everything, save
+[Lexical JSON](/docs/content-state) as well.
+
 ## Tables and images
 
 Import pipe tables with a header separator and the same number of cells on every line.
@@ -153,6 +189,20 @@ Put images on their own lines. The following source works in the live example ab
 ![Document icon](/icon-192.png)
 ```
 
+An image can have a link around it, and its title is the caption:
+
+```md
+[![Boats at dusk](/harbour.jpg "The old harbour")](https://example.com/story)
+```
+
+Markdown has no width or alignment for images, and formatting inside a caption becomes
+plain text. To keep all of it, write those images as HTML. `importMarkdown` reads them
+back.
+
+```ts
+const markdown = exportMarkdown(editor, { images: 'html' });
+```
+
 Markdown uses the first row as the header. These parts of a table do not fit:
 
 | In the document | In Markdown |
@@ -161,7 +211,6 @@ Markdown uses the first row as the header. These parts of a table do not fit:
 | Column widths, table width | Left out |
 | Background, alignment | Left out |
 | A header column, or no header row | The first row is the header |
-| Images inside cells | Left out |
 
 Use JSON or HTML to keep them.
 

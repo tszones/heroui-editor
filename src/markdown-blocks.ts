@@ -16,15 +16,14 @@ import {
   TableNode,
   TableRowNode,
 } from '@lexical/table';
-import { $parseSerializedNode } from 'lexical';
 import { $isCodeGroupNode, CodeGroupNode } from './code-group-node.ts';
 import { embedTransformer } from './embed.ts';
 import { horizontalRuleTransformer } from './horizontal-rule.ts';
-import { ImageNode } from './image-node.tsx';
-import { imageSource } from './image-source.ts';
+import { imageTransformer } from './image-markdown.ts';
+import { figureTransformer } from './image-markdown-figure.ts';
 import { codeTransformer } from './markdown-code.ts';
 import { displayMath, inlineMath } from './markdown-equation.ts';
-import { markdownTransformers } from './markdown-transformers.ts';
+import { $markdownRules } from './markdown-rules.ts';
 import {
   $isSplitBlockNode,
   $isSplitLaneNode,
@@ -41,6 +40,7 @@ import { maxColumns, maxRows } from './table-insert.ts';
 const cellTransformers = (divided: boolean): Transformer[] => [
   ...(divided ? [horizontalRuleTransformer] : []),
   codeTransformer,
+  figureTransformer,
   embedTransformer,
   imageTransformer,
   displayMath,
@@ -154,48 +154,6 @@ export const tableTransformer: MultilineElementTransformer = {
   },
 };
 
-/** Markdown reads matched parentheses as part of an address. */
-function hasBalancedParentheses(url: string): boolean {
-  let depth = 0;
-  for (const character of url) {
-    if (character === '(') depth++;
-    else if (character === ')' && --depth < 0) return false;
-  }
-  return depth === 0;
-}
-
-/** A standalone image is a document block. Inline text links still use LINK. */
-export const imageTransformer: MultilineElementTransformer = {
-  type: 'multiline-element',
-  dependencies: [ImageNode],
-  regExpStart: /^!\[((?:\\.|[^\]\\])*)\]\(([^\s]+)\)\s*$/,
-  replace: () => false,
-  handleImportAfterStartMatch({ rootNode, startMatch, startLineIndex }) {
-    const src = imageSource(startMatch[2]);
-    if (!src) return null;
-    rootNode.append(
-      // Use the registered image class, including a host's replacement.
-      $parseSerializedNode({
-        type: ImageNode.getType(),
-        version: 1,
-        src,
-        altText: startMatch[1].replace(/\\([[\]\\])/g, '$1'),
-      })
-    );
-    return [true, startLineIndex];
-  },
-  export(node) {
-    if (!(node instanceof ImageNode)) return null;
-    const { src, altText } = node.getImage();
-    const alt = altText.replace(/[[\]\\]/g, '\\$&').replace(/[\n\r]/g, ' ');
-    const spaced = src.replaceAll(' ', '%20');
-    const url = hasBalancedParentheses(spaced)
-      ? spaced
-      : spaced.replaceAll('(', '%28').replaceAll(')', '%29');
-    return '![' + alt + '](' + url + ')';
-  },
-};
-
 /** Markdown has no tabs, so grouped code becomes one fence after another. */
 export const codeGroupTransformer: ElementTransformer = {
   type: 'element',
@@ -204,7 +162,7 @@ export const codeGroupTransformer: ElementTransformer = {
   replace: () => false,
   export: (node) =>
     $isCodeGroupNode(node)
-      ? $convertToMarkdownString(markdownTransformers, node).trim()
+      ? $convertToMarkdownString($markdownRules(), node).trim()
       : null,
 };
 
@@ -221,9 +179,7 @@ export const splitTransformer: ElementTransformer = {
     if (!$isSplitBlockNode(node)) return null;
     const lanes = node.getChildren().filter($isSplitLaneNode);
     return lanes
-      .map((lane) =>
-        $convertToMarkdownString(markdownTransformers, lane).trim()
-      )
+      .map((lane) => $convertToMarkdownString($markdownRules(), lane).trim())
       .filter((text) => text.length > 0)
       .join('\n\n');
   },

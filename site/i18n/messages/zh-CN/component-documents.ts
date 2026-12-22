@@ -72,6 +72,14 @@ export const componentDocuments: typeof en = {
       tail: '码头见 :',
     },
     color: { body: ['集市七点开门，[带点零钱]，早点来。'] },
+    image: {
+      body: ['周日一早上山的那条路。', '记得带水和帽子。'],
+      image: { src: '/samples/hills.webp', altText: '清晨的绿色山丘' },
+    },
+    upload: {
+      heading: '徒步照片',
+      body: ['周日拍的，那时雾还没散。'],
+    },
     empty: { body: [] },
   },
   placeholder: '写点什么…',

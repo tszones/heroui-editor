@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import { AlignmentMenu, IndentButtons } from './block-format-controls.tsx';
 import { EditorBlockTypeMenu } from './block-select.tsx';
 import { CodeLanguageMenu } from './code-language-menu.tsx';
+import { CommandButtons } from './defined-commands.tsx';
 import { openFind } from './find-command.ts';
 import { FormatButtons } from './format-buttons.tsx';
 import { InsertMenu } from './insert-menu.tsx';
@@ -66,6 +67,16 @@ function ToolbarNarrowCore({
   );
 }
 
+function BlockItems({ editor }: Pick<ToolbarRailProps, 'editor'>) {
+  return (
+    <div className="flex shrink-0 items-center gap-0.5">
+      <EditorBlockTypeMenu />
+      <InsertMenu editor={editor} />
+      <CommandButtons />
+    </div>
+  );
+}
+
 function ToolbarNarrowOverflow({
   scrollRef,
   editor,
@@ -90,10 +101,7 @@ function ToolbarNarrowOverflow({
       data-toolbar-overflow=""
       className="flex w-full min-w-0 flex-nowrap items-center gap-x-1.5 overflow-x-auto overscroll-x-contain px-2 py-1"
     >
-      <div className="flex shrink-0 items-center gap-0.5">
-        <EditorBlockTypeMenu />
-        <InsertMenu editor={editor} />
-      </div>
+      <BlockItems editor={editor} />
       <ToolbarDivider />
       <div className="flex shrink-0 items-center gap-0.5">
         <TableControl editor={editor} cellKey={selection.tableCellKey} />

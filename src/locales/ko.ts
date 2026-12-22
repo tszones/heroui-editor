@@ -1,57 +1,17 @@
 import type { EditorMessagesOverride } from '../editor-messages.tsx';
 
 import { koBlocks } from './ko-blocks.ts';
+import { koPanels } from './ko-panels.ts';
+import { koTable } from './ko-table.ts';
 import { koWriting } from './ko-writing.ts';
 
 /** The editor in Korean, for the `messages` prop. */
 export const ko: EditorMessagesOverride = {
   locale: 'ko',
   ...koWriting,
+  ...koPanels,
+  ...koTable,
   ...koBlocks,
-  image: {
-    editTitle: '이미지 수정',
-    insertTitle: '이미지 삽입',
-    urlLabel: '이미지 URL',
-    urlPlaceholder: 'https://…',
-    altLabel: '대체 텍스트',
-    altPlaceholder: '이미지 설명',
-    embedded: '포함된 이미지',
-    change: '변경',
-    chooseFile: '또는 파일 선택',
-    uploadFailed:
-      '업로드하지 못했습니다. 다시 시도하거나 이미지 URL을 사용하세요.',
-    invalidUrl:
-      'HTTP 또는 HTTPS 이미지 URL이나 /로 시작하는 경로를 입력하세요.',
-    cancel: '취소',
-    save: '저장',
-    insert: '삽입',
-    uploading: '업로드 중…',
-    edit: '이미지 수정',
-    remove: '이미지 삭제',
-    couldNotLoad: '이미지를 불러올 수 없습니다',
-    altCouldNotLoad: '{alt} — 이미지를 불러올 수 없습니다',
-  },
-  table: {
-    rows: '행 수',
-    columns: '열 수',
-    insert: '표 삽입',
-    actions: '표 작업',
-    label: '표',
-    above: '위에 행 삽입',
-    below: '아래에 행 삽입',
-    left: '왼쪽에 열 삽입',
-    right: '오른쪽에 열 삽입',
-    header: '머리글 행 전환',
-    deleteRow: '행 삭제',
-    deleteColumn: '열 삭제',
-    deleteTable: '표 삭제',
-    deleteColumnTitle: '열을 삭제할까요?',
-    deleteColumnDescription:
-      '표에서 현재 열을 삭제합니다. 실행취소할 수 있습니다.',
-    deleteColumnConfirm: '열 삭제',
-    cancel: '취소',
-    closeDialog: '대화상자 닫기',
-  },
   find: {
     findLabel: '찾기',
     findPlaceholder: '찾기',
@@ -82,6 +42,7 @@ export const ko: EditorMessagesOverride = {
     collapse: '접기',
     previous: '이전 섹션',
     next: '다음 섹션',
+    copyLink: '이 섹션 링크 복사',
   },
   code: {
     copy: '복사',
@@ -165,6 +126,8 @@ export const ko: EditorMessagesOverride = {
     layoutBlocks: '레이아웃',
     insertBlocks: '삽입',
     recentBlocks: '최근 사용',
+    fullscreen: '전체 화면',
+    exitFullscreen: '전체 화면 종료',
   },
   keys: { Ctrl: 'Ctrl', Shift: 'Shift', Alt: 'Alt', Del: 'Delete' },
 };

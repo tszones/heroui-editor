@@ -93,4 +93,6 @@ Lexical JSON 会保留待处理的 `SuggestionMarkNode` / `SuggestionBlockNode` 
 
 ## 以后接入真实模型 \{#connecting-a-real-model-later}
 
+完整的代码见[接上自己的 AI](/docs/connect-your-ai)，从请求模型到显示建议都有。
+
 把模型输出转换为结构化修改或新旧字符串，再交给 `proposeDiff`。优先使用当前文档中的精确目标文本；如果模型返回过时或不存在的文本，提议会被安全跳过。本包不会调用任何 AI 服务商、保存密钥或执行实时协作。

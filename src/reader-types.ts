@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
+import type { EditorExtension } from './define-command.ts';
 import type { EditorMessages } from './editor-messages.tsx';
 import type { EditorVariants } from './editor-variant-model.ts';
 import type { PendingExportMode } from './export-projection.ts';
@@ -49,6 +50,8 @@ export type ReaderMessages = {
 };
 
 export interface ReaderOptions extends ReaderFeatures {
+  /** The blocks made with `defineBlock`, the same list as for `Editor`. */
+  extensions?: readonly EditorExtension[];
   /** Replaces blocks by node type, including types the editor does not know. */
   components?: Partial<Record<string, ComponentType<ReaderBlockProps>>>;
   className?: string;

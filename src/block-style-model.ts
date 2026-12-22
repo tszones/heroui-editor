@@ -1,5 +1,8 @@
 import type { LexicalEditor, NodeKey } from 'lexical';
 import type { ComponentType, ReactNode } from 'react';
+import type { LocalizedText } from './localized-text.ts';
+
+export { type LocalizedText, localizedText } from './localized-text.ts';
 
 /** Blocks a writer can restyle one at a time. */
 export const styledBlocks = [
@@ -30,9 +33,6 @@ export const blockOptions = {
   embed: [],
 } as const satisfies Record<StyledBlock, readonly string[]>;
 export type BlockOption = (typeof blockOptions)[StyledBlock][number];
-
-/** One text, or one per language tag, e.g. `{ en: 'Zebra', 'zh-CN': '斑马纹' }`. */
-export type LocalizedText = string | Readonly<Record<string, string>>;
 
 export interface BlockStylePartProps {
   editor: LexicalEditor;
@@ -143,13 +143,3 @@ export type BlockStyleOf<Block extends StyledBlock> = Extract<
 export type BlockStyles = {
   [Block in StyledBlock]?: readonly BlockStyleOf<Block>[];
 };
-
-/** Picks the text for a language: exact tag, same language, then the first. */
-export function localizedText(text: LocalizedText, locale: string): string {
-  if (typeof text === 'string') return text;
-  const exact = text[locale];
-  if (exact) return exact;
-  const language = locale.split('-')[0];
-  const tag = Object.keys(text).find((key) => key.split('-')[0] === language);
-  return (tag ? text[tag] : Object.values(text)[0]) ?? '';
-}

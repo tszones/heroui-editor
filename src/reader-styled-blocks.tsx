@@ -4,16 +4,11 @@ import { calloutTone } from './callout-tones.ts';
 import { directionOf } from './reader-direction.ts';
 import { type ReaderNode, stringOf } from './reader-json.ts';
 import type { Render } from './reader-scope.ts';
+import { captionOf } from './reader-text-content.ts';
 import { editorTheme } from './theme.ts';
 
-/** File name, table title or attribution, saved under `$` by the editor. */
-export function captionOf(node: ReaderNode): string {
-  const state = node.$ as { caption?: unknown } | null | undefined;
-  return stringOf(state?.caption);
-}
-
 /** These draw their title inside the block. */
-const titled = new Set(['callout', 'code', 'table']);
+const titled = new Set(['callout', 'code', 'image', 'table']);
 
 /** Shows the title of any other block below it, so no text gets lost. */
 export function withCaption(node: ReaderNode, block: ReactNode): ReactNode {

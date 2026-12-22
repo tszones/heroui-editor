@@ -1,0 +1,68 @@
+/** Text of the live demos on the recipe pages. */
+export const recipeDemo = {
+  openAgain: '重新打开这篇笔记',
+  firstTab: '第一个标签页',
+  secondTab: '第二个标签页',
+  contact: {
+    subject: '主题',
+    message: '正文',
+    placeholder: '想说点什么？',
+    send: '发送',
+  },
+  contactErrors: {
+    'Enter a subject.': '请填写主题。',
+    'Write a message.': '请填写正文。',
+    'Keep the message under 2000 characters.': '正文请控制在 2000 字以内。',
+  },
+  note: {
+    note: '笔记',
+    placeholder: '写点什么',
+    save: '保存',
+    saved: '已保存',
+    edited: '有改动还没保存',
+    saving: '正在保存…',
+    failed: '没保存上。检查一下网络再试。',
+    conflict:
+      '别人刚保存过这篇笔记。先复制自己写的内容，再刷新查看对方的版本。',
+  },
+  images: { post: '文章', placeholder: '把图片粘贴到这里' },
+  autosave: {
+    note: '笔记',
+    placeholder: '写点什么',
+    saved: '已保存',
+    waiting: '正在保存…',
+    saving: '正在保存…',
+    failed: '还没保存上，正在重试…',
+    conflict: '这篇笔记在别处改过了。',
+    takeTheirs: '打开那一份',
+    keepMine: '保留这一份',
+  },
+  publish: {
+    article: { contents: '本页内容' },
+    shared: '分享出去的样子',
+  },
+  email: { text: '邮件正文', placeholder: '写邮件', preview: '邮件' },
+  comments: {
+    you: '你',
+    author: '阿岚',
+    stored: '数据库里的评论',
+    sample: {
+      title: '这周六，一起来修东西',
+      before: '家里有坏了又舍不得扔的东西，带来大家一起修。',
+      quote: '上午十点开门',
+      after: '，下午三点结束。',
+      comment: '场地九点就能进，要不要早点开始？',
+    },
+  },
+  ai: {
+    text: '正文',
+    placeholder: '写点什么，或者粘贴一段文字',
+    wish: '想怎么改？',
+    example: '改掉错字，写短一点',
+    ask: '给出修改建议',
+    stop: '停止',
+    working: '正在看你的文字…',
+    nothing: '没有要改的地方。',
+    failed: '模型没有回答，再试一次。',
+  },
+};

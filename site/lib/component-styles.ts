@@ -85,6 +85,8 @@ export interface StageDocument {
   link?: { on: string; url: string };
   /** Last line, up to where the caret waits. */
   tail?: string;
+  /** A picture under the first paragraph. */
+  image?: { src: string; altText: string };
   /** Text the find panel looks for. */
   query?: string;
   /** Several threads, for the comment panels. */
@@ -107,4 +109,6 @@ export type StageDocumentId =
   | 'mention'
   | 'emoji'
   | 'color'
+  | 'image'
+  | 'upload'
   | 'empty';

@@ -1,127 +1,42 @@
-import { HistoryExtension } from '@lexical/history';
-import { CheckListExtension, ListExtension } from '@lexical/list';
-import { registerMarkdownShortcuts } from '@lexical/markdown';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
-import { HorizontalRuleNode } from '@lexical/react/LexicalHorizontalRuleNode';
-import { RichTextExtension } from '@lexical/rich-text';
-import { TableExtension } from '@lexical/table';
-import { mergeRegister } from '@lexical/utils';
-import { defineExtension } from 'lexical';
-import { useEffect, useMemo, useState } from 'react';
-import { registerAccessibleLists } from './accessible-lists.ts';
-import { FeedbackNode, RubyNode } from './annotation-nodes.tsx';
-import { registerAutoLink } from './auto-link.ts';
-import { blockLimitsExtension } from './block-limits.ts';
+import { useMemo, useState } from 'react';
 import { BlockStylesContext, noStyles } from './block-style-context.tsx';
-import { blockStyleExtension } from './block-style-extension.ts';
-import { calloutExtension } from './callout-keys.ts';
-import { registerCheckListShortcut } from './check-list-shortcut.ts';
-import { clipboardExtension } from './clipboard.ts';
-import { codeGroupExtension } from './code-group-node.ts';
-import { CommentMarkNode } from './comment-node.tsx';
+import type { EditorExtension } from './define-command.ts';
+import { DefinedLabels } from './defined-labels.tsx';
 import { type EditorProps, hostSuppliesNode } from './editor-config.ts';
+import {
+  baseEditorExtension,
+  herouiEditorExtension,
+} from './editor-extensions.ts';
 import { EditorFrame } from './editor-frame.tsx';
 import { useEditorLabelContext } from './editor-label.tsx';
 import { EditorLanguageScope } from './editor-language-scope.tsx';
 import { useEditorLifecycle } from './editor-lifecycle.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { EditorPlaceholder } from './editor-placeholder.tsx';
-import { EmbedNode } from './embed-node.tsx';
-import { EquationNode } from './equation-node.tsx';
-import { registerFindShortcut } from './find-command.ts';
-import { registerFormatShortcuts } from './format-shortcuts.ts';
-import { registerHorizontalRule } from './horizontal-rule.ts';
+import { sortExtensions } from './extension-list.ts';
+import { FileUploadProvider } from './file-upload-provider.tsx';
 import { useHostExtension } from './host-extension.ts';
 import { ImageUploadContext } from './image-dialog.tsx';
-import {
-  BuiltInImageContext,
-  registerImageFiles,
-  useImageInsertion,
-} from './image-insert.tsx';
-import { ImageNode, registerImageSelection } from './image-node.tsx';
+import { BuiltInImageContext } from './image-insert.tsx';
+import { ImageToolbarContext } from './image-options.ts';
 import { InsertOptions } from './insert-options.ts';
-import { typingRules } from './markdown-limits.ts';
-import { registerMarkdownPaste } from './markdown-paste.ts';
-import { markdownTransformers } from './markdown-transformers.ts';
-import { PullQuoteNode } from './pull-quote-node.ts';
-import { safeRenderingExtension } from './safe-rendering.ts';
-import { SplitBlockNode, SplitLaneNode } from './split-block.ts';
-import { registerSplitBlock } from './split-block-keys.ts';
-import {
-  SuggestionBlockNode,
-  SuggestionMarkNode,
-} from './suggestion-nodes.tsx';
-import { registerTabIndentation } from './tab-indentation.ts';
-import { registerTableArrows } from './table-arrows.ts';
-import { editorTheme } from './theme.ts';
 
 export type { EditorProps } from './editor-config.ts';
+export {
+  baseEditorExtension,
+  herouiEditorExtension,
+} from './editor-extensions.ts';
 export { markdownTransformers } from './markdown-transformers.ts';
 
-/**
- * The editor's root extension. Markdown input rules live here so every consumer
- * gets `# `, `- `, `> `, and `` ` `` shortcuts without wiring them again.
- */
-export const baseEditorExtension = defineExtension({
-  name: '@heroui-editor/base',
-  namespace: 'heroui-editor/base',
-  dependencies: [
-    blockLimitsExtension,
-    RichTextExtension,
-    HistoryExtension,
-    ListExtension,
-    CheckListExtension,
-    blockStyleExtension,
-    safeRenderingExtension,
-    TableExtension,
-    clipboardExtension,
-  ],
-  nodes: [HorizontalRuleNode, ImageNode],
-  theme: editorTheme,
-  register: (editor) => {
-    const rules = markdownTransformers.filter(
-      (rule) => !('dependencies' in rule) || editor.hasNodes(rule.dependencies)
-    );
-    return mergeRegister(
-      registerMarkdownShortcuts(editor, typingRules(editor, rules)),
-      registerAutoLink(editor),
-      registerFormatShortcuts(editor),
-      registerFindShortcut(editor),
-      registerCheckListShortcut(editor),
-      registerTabIndentation(editor),
-      registerTableArrows(editor),
-      registerHorizontalRule(editor),
-      registerImageSelection(editor),
-      registerMarkdownPaste(editor, rules),
-      registerAccessibleLists(editor)
-    );
-  },
-});
-
-export const herouiEditorExtension = defineExtension({
-  name: '@heroui-editor/core',
-  namespace: 'heroui-editor',
-  dependencies: [baseEditorExtension, codeGroupExtension, calloutExtension],
-  nodes: [
-    EmbedNode,
-    EquationNode,
-    PullQuoteNode,
-    SplitBlockNode,
-    SplitLaneNode,
-    RubyNode,
-    FeedbackNode,
-    CommentMarkNode,
-    SuggestionMarkNode,
-    SuggestionBlockNode,
-  ],
-  register: registerSplitBlock,
-});
+const noExtensions: readonly EditorExtension[] = [];
 
 export function Editor({
   nodes,
+  extensions = noExtensions,
   messages,
   uploadImage,
+  uploadFile,
   extendedNodes = true,
   blocks,
   locale,
@@ -140,43 +55,42 @@ export function Editor({
     }),
     [extendedNodes, embeds, emoji, equations, dictation]
   );
+  const own = useMemo(() => sortExtensions(extensions), [extensions]);
   const base = extendedNodes ? herouiEditorExtension : baseEditorExtension;
-  const extension = useHostExtension(base, nodes, blocks);
-
+  const extension = useHostExtension(base, nodes, blocks, own);
   const builtInImage =
     !hostSuppliesNode(nodes, 'image') && (blocks?.includes('image') ?? true);
 
   const inner = (
-    <BlockStylesContext value={props.blockStyles ?? noStyles}>
-      <BuiltInImageContext.Provider value={builtInImage}>
-        <ImageUploadContext.Provider value={uploadImage}>
-          <InsertOptions.Provider value={insertOptions}>
-            <LexicalExtensionComposer
-              extension={extension}
-              contentEditable={null}
-            >
-              {uploadImage && !props.readOnly ? <ImageFiles /> : null}
-              <EditorShell {...props} />
-            </LexicalExtensionComposer>
-          </InsertOptions.Provider>
-        </ImageUploadContext.Provider>
-      </BuiltInImageContext.Provider>
-    </BlockStylesContext>
+    <DefinedLabels definitions={own.named}>
+      <BlockStylesContext value={props.blockStyles ?? noStyles}>
+        <BuiltInImageContext.Provider value={builtInImage}>
+          <ImageUploadContext.Provider value={uploadImage}>
+            <ImageToolbarContext.Provider value={props.imageToolbar !== false}>
+              <InsertOptions.Provider value={insertOptions}>
+                <LexicalExtensionComposer
+                  extension={extension}
+                  contentEditable={null}
+                >
+                  <FileUploadProvider
+                    uploader={uploadFile}
+                    images={!!uploadImage}
+                  >
+                    <EditorShell {...props} />
+                  </FileUploadProvider>
+                </LexicalExtensionComposer>
+              </InsertOptions.Provider>
+            </ImageToolbarContext.Provider>
+          </ImageUploadContext.Provider>
+        </BuiltInImageContext.Provider>
+      </BlockStylesContext>
+    </DefinedLabels>
   );
   return (
     <EditorLanguageScope locale={locale} messages={messages}>
       {inner}
     </EditorLanguageScope>
   );
-}
-
-/** Pasted and dropped image files, with the dialog that describes them. */
-function ImageFiles() {
-  const [editor] = useLexicalComposerContext();
-  const { openImage, imageDialog } = useImageInsertion(editor);
-
-  useEffect(() => registerImageFiles(editor, openImage), [editor, openImage]);
-  return imageDialog;
 }
 
 function EditorShell({

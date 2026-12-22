@@ -1,5 +1,6 @@
 import {
   aligned,
+  attachment,
   br,
   code,
   documentOf,
@@ -21,6 +22,7 @@ import {
   table,
   task,
   text,
+  video,
 } from './json-blocks.ts';
 
 /** A real article that uses every block the editor can save. */
@@ -53,8 +55,10 @@ export const readerArticleZh = documentOf(
     '/reader/line-width-zh.webp',
     '同一段中文分别排成每行 16、34、60 个字：最短的句子被切碎，最长的回行太远',
     1440,
-    720
+    720,
+    { caption: ['同一段话，每行 16、34、60 个字'] }
   ),
+  video('/reader/line-width-zh.mp4', '每行从 54 字收到 36 字', 1920, 600),
   p(
     '每行字数 ',
     equation('n', true),
@@ -119,6 +123,7 @@ export const readerArticleZh = documentOf(
   line-height: 1.3;
 }`
   ),
+  attachment('/reader/article-zh.css', 'article.css', 311),
   p(
     '脚注编号用上标',
     text('1', ['superscript']),

@@ -31,6 +31,26 @@ export const registryMeta = {
     title: '格式工具栏',
     description: '为现有编辑器提供行内格式和历史按钮。',
   },
+  'block-product': {
+    title: '商品卡片',
+    description: '搜索商店，把选中的商品留在文档里。',
+  },
+  'block-poll': {
+    title: '快速投票',
+    description: '一个问题和几个选项，读者可以投票。',
+  },
+  'block-ticket': {
+    title: '工单',
+    description: '输入工单编号，它就变成卡片。',
+  },
+  'command-today': {
+    title: '今天',
+    description: '插入日期的菜单项、工具条按钮和快捷键。',
+  },
+  'trigger-variables': {
+    title: '变量',
+    description: '输入 {{，从菜单里选一个变量。',
+  },
   'click-to-edit': {
     title: '点击即编辑',
     description: '就地编辑一条笔记。保存修改，或取消并恢复原文。',

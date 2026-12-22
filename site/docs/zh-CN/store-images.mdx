@@ -1,0 +1,64 @@
+往编辑器里粘贴一张图，或者拖一个图片文件进来。演示里的图片只留在这个页面上；用下面的文件，图片会从浏览器直接传进你的存储桶，正文里只存它的地址。
+
+<RecipeDemo id="store-images" label="带图片的文章" />
+
+## 准备存储桶 \{#set-up-the-bucket}
+
+从一个按[安装](/docs/installation)配好的 Next.js 应用开始，加上一个很小的签名工具。S3 和兼容 S3 的存储都能用：
+
+<PmTabs packageName="aws4fetch" />
+
+1. 让所有人都能看到图片。R2：给存储桶绑一个域名。S3：对 `images/*` 放开 `s3:GetObject`，或者在前面加一层 CloudFront。
+2. 新建一个访问密钥，只给它写这个桶的权限。
+3. 把下面这段粘贴到存储桶的 CORS 设置里，网址换成你自己的。S3 和 R2 用的是同一种写法：
+
+<RecipeFile path="cors.json" />
+
+再把存储桶的信息写进 `.env.local`。用 S3：
+
+```bash
+S3_BUCKET_URL=https://my-bucket.s3.eu-central-1.amazonaws.com
+S3_PUBLIC_URL=https://my-bucket.s3.eu-central-1.amazonaws.com
+S3_REGION=eu-central-1
+S3_ACCESS_KEY_ID=
+S3_SECRET_ACCESS_KEY=
+```
+
+用 R2，区域固定写 `auto`：
+
+```bash
+S3_BUCKET_URL=https://ACCOUNT_ID.r2.cloudflarestorage.com/my-bucket
+S3_PUBLIC_URL=https://images.example.com
+S3_REGION=auto
+S3_ACCESS_KEY_ID=
+S3_SECRET_ACCESS_KEY=
+```
+
+## 复制这些文件 \{#copy-the-files}
+
+图片不经过你的服务器。服务器只检查类型和大小，起个文件名，然后给出一个只收这一个文件的上传地址：
+
+<RecipeFile path="lib/storage.ts" />
+
+<RecipeFile path="app/api/images/route.ts" />
+
+浏览器拿到地址，直接把文件传过去：
+
+<RecipeFile path="lib/upload-image.ts" />
+
+<RecipeFile path="app/images/page.tsx" />
+
+别的 `Editor` 也传同一个 `uploadImage` 就行，包括[存进数据库](/docs/save-to-a-database)和[自动保存](/docs/autosave)里的编辑器。
+
+## 试一试 \{#try-it}
+
+打开 `/images`，粘贴一张截图。图片马上就能看到，一边上传一边可以接着写。传完以后，存储桶的 `images/` 下面多出一个文件，文档里存的是它的地址，以 `S3_PUBLIC_URL` 开头。
+
+再拖一个超过 10 MB 的文件进来：图片上会写明上传失败，可以**重试**或**移除图片**。从 Word 或 Google 文档粘贴的内容里带着图片时，也会一起上传。
+
+## 容易踩的坑 \{#common-mistakes}
+
+- **上传失败，控制台里提到 CORS。** 存储桶还不认识你的网站。`AllowedOrigins` 要和浏览器地址栏里的一模一样：带 `https://`，有端口就带端口，末尾不加斜杠。
+- **上传成功了，图片却显示不出来。** 用无痕窗口打开图片地址。打不开，说明存储桶还没有对外公开，或者 `S3_PUBLIC_URL` 写错了。
+- **再打开笔记，图片是空的。** 保存的时候图片还没传完。[自动保存](/docs/autosave)会在传完后把地址补存进去。用**保存**按钮的话，等[没有图片在上传](/docs/uploads#your-own-list-of-uploads)再保存。
+- **陌生人往你的桶里塞东西。** `/api/images` 是公开的网址。调用 `createUpload` 之前，先确认用户已经登录。

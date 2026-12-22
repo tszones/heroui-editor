@@ -1,57 +1,17 @@
 import type { EditorMessagesOverride } from '../editor-messages.tsx';
 
 import { deBlocks } from './de-blocks.ts';
+import { dePanels } from './de-panels.ts';
+import { deTable } from './de-table.ts';
 import { deWriting } from './de-writing.ts';
 
 /** The editor in German, for the `messages` prop. */
 export const de: EditorMessagesOverride = {
   locale: 'de',
   ...deWriting,
+  ...dePanels,
+  ...deTable,
   ...deBlocks,
-  image: {
-    editTitle: 'Bild bearbeiten',
-    insertTitle: 'Bild einfügen',
-    urlLabel: 'Bild-URL',
-    urlPlaceholder: 'https://…',
-    altLabel: 'Alternativtext',
-    altPlaceholder: 'Bild beschreiben',
-    embedded: 'Eingebettetes Bild',
-    change: 'Ändern',
-    chooseFile: 'Oder Datei auswählen',
-    uploadFailed:
-      'Hochladen fehlgeschlagen. Erneut versuchen oder eine Bild-URL verwenden.',
-    invalidUrl:
-      'Bitte eine Bild-URL mit HTTP oder HTTPS oder einen Pfad angeben, der mit / beginnt.',
-    cancel: 'Abbrechen',
-    save: 'Speichern',
-    insert: 'Einfügen',
-    uploading: 'Wird hochgeladen…',
-    edit: 'Bild bearbeiten',
-    remove: 'Bild entfernen',
-    couldNotLoad: 'Bild konnte nicht geladen werden',
-    altCouldNotLoad: '{alt} – Bild konnte nicht geladen werden',
-  },
-  table: {
-    rows: 'Zeilen',
-    columns: 'Spalten',
-    insert: 'Tabelle einfügen',
-    actions: 'Tabellenaktionen',
-    label: 'Tabelle',
-    above: 'Zeile oberhalb einfügen',
-    below: 'Zeile unterhalb einfügen',
-    left: 'Spalte links einfügen',
-    right: 'Spalte rechts einfügen',
-    header: 'Kopfzeile ein-/ausschalten',
-    deleteRow: 'Zeile löschen',
-    deleteColumn: 'Spalte löschen',
-    deleteTable: 'Tabelle löschen',
-    deleteColumnTitle: 'Spalte löschen?',
-    deleteColumnDescription:
-      'Die aktuelle Spalte wird aus der Tabelle entfernt. Dies lässt sich rückgängig machen.',
-    deleteColumnConfirm: 'Spalte löschen',
-    cancel: 'Abbrechen',
-    closeDialog: 'Dialogfeld schließen',
-  },
   find: {
     findLabel: 'Suchen',
     findPlaceholder: 'Suchen',
@@ -86,6 +46,7 @@ export const de: EditorMessagesOverride = {
     collapse: 'Einklappen',
     previous: 'Vorheriger Abschnitt',
     next: 'Nächster Abschnitt',
+    copyLink: 'Link zum Abschnitt kopieren',
   },
   code: {
     copy: 'Kopieren',
@@ -172,6 +133,8 @@ export const de: EditorMessagesOverride = {
     layoutBlocks: 'Layout',
     insertBlocks: 'Einfügen',
     recentBlocks: 'Zuletzt verwendet',
+    fullscreen: 'Vollbild',
+    exitFullscreen: 'Vollbild beenden',
   },
   keys: { Ctrl: 'Strg', Shift: 'Umschalt', Alt: 'Alt', Del: 'Entf' },
 };

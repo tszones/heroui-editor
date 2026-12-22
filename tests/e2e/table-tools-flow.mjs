@@ -25,7 +25,7 @@ const passed = [];
 const step = (name) => passed.push(name);
 const column = (rows, x) => rows.map((row) => row[x]);
 const frames = (page) => page.locator('[data-table-selection]').count();
-const live = (page) => page.locator('[data-table-messages]').innerText();
+const live = (page) => page.locator('[data-editor-announcer]').innerText();
 
 async function checkInsert() {
   const { page, errors, context } = await openTables(browser);

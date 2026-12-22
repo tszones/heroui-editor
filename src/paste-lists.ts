@@ -1,3 +1,4 @@
+import type { ListNumbering } from './list-number-style.ts';
 import { copyLook, moveChildren, nextSiblingElement } from './paste-dom.ts';
 
 /** A list entry from a source that writes lists as separate blocks. */
@@ -10,6 +11,8 @@ export interface FlatListItem {
   list?: string;
   /** The number shown by the source. Only the first entry of a list uses it. */
   value?: number;
+  /** Letters or Roman numerals. Only the first entry of a list uses it. */
+  numbering?: ListNumbering;
   checked?: boolean;
 }
 
@@ -24,6 +27,8 @@ function createList(item: FlatListItem): HTMLElement {
   if (item.kind === 'check') list.setAttribute('__lexicallisttype', 'check');
   if (item.kind === 'number' && item.value && item.value > 1)
     list.setAttribute('start', String(item.value));
+  if (item.kind === 'number' && item.numbering)
+    list.setAttribute('type', item.numbering);
   return list;
 }
 

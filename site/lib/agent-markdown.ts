@@ -8,8 +8,10 @@ import {
   localizedRegistryItems,
 } from '../i18n/localized-catalog.ts';
 import { messages } from '../i18n/messages/index.ts';
+import { apiPageIn, apiReference } from './api-reference.ts';
 import { isStyleId } from './component-styles.ts';
 import { publicExampleIds } from './public-examples.ts';
+import { recipeFence, recipePath } from './recipe-files.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -26,6 +28,24 @@ function localizeLink(path: string, locale: Locale) {
   const localizable =
     /^(?:docs\/|blocks\/|blocks$|pricing$|examples$|playground$)/.test(path);
   return localizable ? localizePath(locale, '/' + path) : '/' + path;
+}
+
+/** Links of the page, pointing at the Markdown version where there is one. */
+function absoluteLinks(line: string, origin: string, locale: Locale) {
+  return line.replace(
+    /\]\(\/(?!\/)([^)#\s]+)(#[^)]+)?\)/g,
+    (_, path: string, hash: string | undefined) => {
+      const queryAt = path.indexOf('?');
+      const base = queryAt === -1 ? path : path.slice(0, queryAt);
+      const query = queryAt === -1 ? '' : path.slice(queryAt);
+      const suffix =
+        !query &&
+        /^(docs\/[^/]+|pricing|blocks|examples|playground)$/.test(base)
+          ? '.md'
+          : '';
+      return `](${origin}${localizeLink(base, locale)}${suffix}${query}${hash ?? ''})`;
+    }
+  );
 }
 
 export function markdownLine(line: string, origin: string, locale: Locale) {
@@ -62,6 +82,15 @@ export function markdownLine(line: string, origin: string, locale: Locale) {
       .map(({ title, text }) => `### ${title}\n\n${text}`)
       .join('\n\n');
   }
+  const api = apiPageIn(line);
+  if (api) return apiReference(api, locale);
+  const recipe = recipePath(line);
+  if (recipe) return `\`${recipe}\`\n\n${recipeFence(recipe)}`;
+  const demo = line.match(/^<RecipeDemo id="([\w-]+)" label="[^"]+" \/>$/)?.[1];
+  if (demo) {
+    const path = localizePath(locale, `/docs/${demo}`);
+    return `[${copy.recipeDemoLink}](${origin}${path})`;
+  }
   if (line === '<DocumentExample />') {
     const path = localizePath(locale, '/examples/content-state.md');
     return `[${copy.documentExampleLink}](${origin}${path})`;
@@ -86,20 +115,7 @@ export function markdownLine(line: string, origin: string, locale: Locale) {
     return line.includes('warning') ? copy.warning : copy.note;
   if (/^\s*<\/?[A-Z]/.test(line))
     throw new Error('Missing Markdown rendering for ' + line);
-  return line.replace(
-    /\]\(\/(?!\/)([^)#\s]+)(#[^)]+)?\)/g,
-    (_, path: string, hash: string | undefined) => {
-      const queryAt = path.indexOf('?');
-      const base = queryAt === -1 ? path : path.slice(0, queryAt);
-      const query = queryAt === -1 ? '' : path.slice(queryAt);
-      const suffix =
-        !query &&
-        /^(docs\/[^/]+|pricing|blocks|examples|playground)$/.test(base)
-          ? '.md'
-          : '';
-      return `](${origin}${localizeLink(base, locale)}${suffix}${query}${hash ?? ''})`;
-    }
-  );
+  return absoluteLinks(line, origin, locale);
 }
 
 export function guide(

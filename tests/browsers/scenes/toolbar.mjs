@@ -114,7 +114,14 @@ export const toolbar = {
       async run(t) {
         await t.open({ markdown: text });
         await t.select('word');
-        await t.choose(t.mainToolbarButton(/text color/i), 'Red');
+        const more = t.mainToolbarButton('More tools');
+        // A phone scrolls the toolbar; elsewhere what does not fit moves here.
+        const tools = (await more.isVisible())
+          ? t.page.getByRole('dialog', { name: 'More tools' })
+          : t.page.getByRole('toolbar').first();
+        if (await more.isVisible()) await more.click();
+        const color = tools.getByRole('button', { name: /text color/i });
+        await t.choose(color.first(), 'Red');
         const colors = await t.editor.evaluate((root) =>
           [...root.querySelectorAll('span')].map((span) => [
             span.textContent,

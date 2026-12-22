@@ -15,7 +15,7 @@ const index = createDocSearchIndex(docCatalog, sources);
 describe('documentation search', () => {
   test.each([
     ['mermaid', '/docs/blocks#mermaid-diagrams', 'Mermaid diagrams'],
-    ['undo', '/docs/commands#history', 'History'],
+    ['undo', '/docs/keyboard-shortcuts#undo', 'Undo'],
     ['Find and replace', '/docs/toolbar#find-and-replace', 'Find and replace'],
     ['mention', '/docs/editor#writing-tools', 'Writing tools'],
     ['embed', '/docs/blocks#media-previews', 'Media previews'],

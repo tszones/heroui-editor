@@ -7,6 +7,7 @@ import { requiredVersion } from './panel-styles.ts';
 import { publicExamplePath } from './public-examples.ts';
 import {
   editorFiles,
+  ownExtensions,
   registryItems,
   registryPath,
 } from './registry-catalog.ts';
@@ -34,6 +35,8 @@ function usesIcons(id: string) {
 
 /** The first release with the parts a style is built from. */
 function requirement(id: string) {
+  if (ownExtensions.some((block) => block.id === id))
+    return 'Requires heroui-editor 0.7.0 or later. See ';
   return styleIds.some((style) => style === id)
     ? `Requires heroui-editor ${requiredVersion(id)} or later. See `
     : 'Requires the heroui-editor package. See ';

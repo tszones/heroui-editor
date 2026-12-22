@@ -12,6 +12,8 @@
 
 ## 显示一份文档 \{#show-a-document}
 
+带目录和分享描述的完整页面见[发布成网页](/docs/publish-a-page)。
+
 把 `onChange` 给你的 JSON 传进来，对象或存下来的字符串都可以。
 
 ```tsx
@@ -112,6 +114,7 @@ const { words, characters, minutes } = documentStats(content);
 | 选项 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `document` | 对象、字符串或 `null` | | 编辑器保存的 JSON |
+| `extensions` | 数组 | | [自己的块](/docs/your-own-block#show-it-to-readers) |
 | `components` | 对象 | | 各节点类型使用的组件 |
 | `variants` | 对象 | | 编辑器里使用的 `table` 和 `heading` 样式 |
 | `messages` | 对象 | 英文 | 复制按钮、语言名称等文案 |
@@ -124,7 +127,32 @@ const { words, characters, minutes } = documentStats(content);
 
 评论不会出现在结果里。
 
+## 比正文更宽的图片 \{#images-wider-than-the-text}
+
+「加宽」和「通栏」的图片默认和正文一样宽。告诉页面正文两侧有多少空间，它们才会展开：
+
+```css
+.page {
+  container-type: inline-size;
+}
+
+.page > .article {
+  max-width: 42rem;
+  margin-inline: auto;
+  --editor-bleed-start: calc((100cqw - 100%) / 2);
+  --editor-bleed-end: calc((100cqw - 100%) / 2);
+}
+```
+
+```tsx
+<div className="page">
+  <DocumentReader document={content} className="article" />
+</div>
+```
+
 ## 用于订阅和邮件的 HTML \{#html-for-feeds-and-email}
+
+邮件要把样式写进每个标签，做法见[做成邮件](/docs/send-as-email)。
 
 `renderDocumentHtml` 把同样的结果作为字符串返回，可以用在 Next.js 的路由处理函数里。需要 JavaScript 的按钮会省略。
 

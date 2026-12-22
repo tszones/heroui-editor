@@ -1,3 +1,6 @@
+import { apiMeta } from './catalog-api.ts';
+import { recipeMeta } from './catalog-recipes.ts';
+
 export const docMeta = {
   introduction: {
     title: '简介',
@@ -25,6 +28,7 @@ export const docMeta = {
     title: 'AI 工具',
     description: '把编辑器文档、技能和可运行示例交给你的编码助手。',
   },
+  ...recipeMeta,
   blocks: {
     title: '块与格式',
     description: '标题、列表、引用、代码、表格、图片、分隔线、链接和行内格式。',
@@ -74,6 +78,14 @@ export const docMeta = {
     title: '主题',
     description: '沿用应用里的 HeroUI 颜色、字体和深色模式，或粘贴一套主题。',
   },
+  'your-own-block': {
+    title: '自己的块',
+    description: '用一个文件加一种块，菜单、编辑、导出和只读显示都有。',
+  },
+  'your-own-commands': {
+    title: '自己的命令',
+    description: '加菜单项、工具条按钮、快捷键和触发字符。',
+  },
   extensions: {
     title: '扩展',
     description: '理解根扩展，并组合自定义的 Lexical 编辑器。',
@@ -114,6 +126,7 @@ export const docMeta = {
     title: '键盘快捷键',
     description: '行内格式快捷键、插入菜单控制键和 Markdown 触发符。',
   },
+  ...apiMeta,
   roadmap: {
     title: '路线图',
     description: '现在能用的功能、当前限制，以及项目边界。',

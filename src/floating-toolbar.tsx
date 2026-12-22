@@ -4,6 +4,7 @@ import { EditorAlignmentMenu } from './block-format-controls.tsx';
 import { EditorBlockTypeMenu } from './block-select.tsx';
 import type { InlineFormat } from './blocks.ts';
 import { EditorColorMenu } from './color-menu.tsx';
+import { CommandButtons } from './defined-commands.tsx';
 import { useEditorVariants } from './editor-variants.tsx';
 import { EditorOverlayScope } from './overlay-scope.tsx';
 import { SelectionToolbar } from './selection-toolbar.tsx';
@@ -61,6 +62,7 @@ function Controls({ start }: { start?: ReactNode }) {
       <SelectionCellsTools />
       <SelectionLinkButton />
       <SelectionCommentButton />
+      <CommandButtons place="selection" />
       <SelectionMoreMenu formats={compact ? compactMenu : undefined} />
     </div>
   );

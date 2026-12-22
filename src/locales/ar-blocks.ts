@@ -43,6 +43,10 @@ export const arBlocks = {
     table: 'جدول',
     image: 'صورة',
     divider: 'فاصل',
+    h5: 'عنوان 5',
+    h6: 'عنوان 6',
+    video: 'فيديو',
+    file: 'ملف',
   },
   slashHints: { split: 'وجه / ظهر', card: 'عنوان / نص', collapsible: 'طي' },
   blockStyles: {
@@ -59,6 +63,8 @@ export const arBlocks = {
     fileName: 'اسم الملف',
     tableTitle: 'عنوان الجدول',
     source: 'المصدر',
+    settings: 'خيارات {block}',
+    failed: 'تعذّر عرض {block}.',
   },
   callout: {
     change: 'الرمز والنوع',

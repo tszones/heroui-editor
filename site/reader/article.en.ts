@@ -1,5 +1,6 @@
 import {
   aligned,
+  attachment,
   br,
   code,
   documentOf,
@@ -21,6 +22,7 @@ import {
   table,
   task,
   text,
+  video,
 } from './json-blocks.ts';
 
 /** A real article that uses every block the editor can save. */
@@ -53,7 +55,14 @@ export const readerArticleEn = documentOf(
     '/reader/line-width-en.webp',
     'The same paragraph set at about 30, 70 and 115 characters a line: the shortest breaks sentences apart, the longest makes the way back too far',
     1440,
-    720
+    720,
+    { caption: ['The same paragraph at 30, 70 and 115 characters a line'] }
+  ),
+  video(
+    '/reader/line-width-en.mp4',
+    'From 115 characters a line to 70',
+    1920,
+    600
   ),
   p(
     'The number of characters ',
@@ -121,6 +130,7 @@ export const readerArticleEn = documentOf(
   text-wrap: balance;
 }`
   ),
+  attachment('/reader/article.css', 'article.css', 276),
   p(
     'Footnote marks go above the line',
     text('1', ['superscript']),

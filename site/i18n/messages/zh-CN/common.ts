@@ -135,6 +135,7 @@ export const common = {
     copyPromptFor: '复制 {title} 的提示词',
     copySectionLink: '复制小节链接',
     codeExample: '代码示例',
+    wrapCode: '长行自动换行',
   },
   notFound: {
     title: '页面未找到 — HeroUI Editor',

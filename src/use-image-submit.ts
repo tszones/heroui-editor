@@ -1,10 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useRef,
-  useState,
-} from 'react';
+import { createContext, useCallback, useRef, useState } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import { measureImage } from './image-measure.ts';
 import {
@@ -18,19 +12,14 @@ export const ImageUploadContext = createContext<ImageUploader | undefined>(
 );
 
 export interface ImageDialogProps {
-  initial?: EditorImage;
-  initialFile?: File;
   onApply: (image: EditorImage) => void;
+  /** Takes a chosen file. It uploads in the document, not in the dialog. */
+  onFile: (file: File, altText: string) => void;
   onClose: () => void;
 }
 
-/** Uploads if needed, reads the size, then hands the image to the document. */
-export function useImageSubmit({
-  initial,
-  onApply,
-  onClose,
-}: ImageDialogProps) {
-  const upload = useContext(ImageUploadContext);
+/** Reads the size, then hands the image to the document. */
+export function useImageSubmit({ onApply, onFile, onClose }: ImageDialogProps) {
   const { image } = useEditorMessages();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -48,32 +37,14 @@ export function useImageSubmit({
   async function submit(src: string, altText: string, file?: File) {
     if (request.current) return;
     setError('');
-    let value = src;
-    if (file && !upload) return;
-    if (file && upload) {
-      const controller = new AbortController();
-      request.current = controller;
-      setBusy(true);
-      try {
-        value = await upload(file, controller.signal);
-        if (controller.signal.aborted) return;
-      } catch {
-        if (!controller.signal.aborted) setError(image.uploadFailed);
-        return;
-      } finally {
-        request.current = null;
-        if (!controller.signal.aborted) setBusy(false);
-      }
-    }
-    const url = imageSource(value);
-    if (!url) {
-      setError(image.invalidUrl);
+    if (file) {
+      onFile(file, altText.trim());
+      onClose();
       return;
     }
-    const next = { src: url, altText: altText.trim() };
-    if (initial?.src === url) {
-      onApply({ ...initial, ...next });
-      onClose();
+    const url = imageSource(src);
+    if (!url) {
+      setError(image.invalidUrl);
       return;
     }
     const controller = new AbortController();
@@ -82,7 +53,7 @@ export function useImageSubmit({
     const size = await measureImage(url);
     if (controller.signal.aborted) return;
     request.current = null;
-    onApply({ ...next, ...size });
+    onApply({ src: url, altText: altText.trim(), ...size });
     onClose();
   }
 

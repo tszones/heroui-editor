@@ -4,6 +4,7 @@ import { useI18n } from '../../i18n/provider.tsx';
 import {
   floatingToolbarEditorVariants,
   headingEditorVariants,
+  headingLevelRanges,
   type PlaygroundConfig,
   type PlaygroundFloatingToolbarVariant,
   type PlaygroundHeadingVariant,
@@ -148,6 +149,14 @@ export function EditorVariantFields({
         onChange={(headingVariant: PlaygroundHeadingVariant) =>
           onChange({ ...config, headingVariant })
         }
+      />
+      <ChoiceSelect
+        label={t.playground.headingLevels}
+        value={config.headingLevels}
+        options={headingLevelRanges}
+        labels={t.playground.headingLevelsOptions}
+        disabled={readOnly}
+        onChange={(headingLevels) => onChange({ ...config, headingLevels })}
       />
       <ChoiceSelect
         label={t.playground.slashMenuVariant}

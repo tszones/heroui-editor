@@ -5,40 +5,53 @@ import {
 } from '@lexical/markdown';
 import { $getRoot, type EditorState, type LexicalEditor } from 'lexical';
 
+import { markdownRules } from './defined-markdown.ts';
+import { projectExportJson } from './export-projection.ts';
 import {
-  type PendingExportMode,
-  projectExportJson,
+  type ExportOptions,
   projectedInlineState,
   projectedMarkdownState,
-} from './export-projection.ts';
+} from './export-state.ts';
 import { $normalizeTables } from './html-tables.ts';
+import { figureTransformer } from './image-markdown-figure.ts';
 import { $sanitizeLinks } from './link-url.ts';
 import { protectLiterals } from './markdown-literals.ts';
-import { markdownTransformers } from './markdown-transformers.ts';
 import { $wrapLooseText } from './root-blocks.ts';
 import { removeOversizedTables } from './table-insert.ts';
 
-export interface ExportOptions {
-  /** How unresolved suggestions are projected. Defaults to the proposed final. */
-  pending?: PendingExportMode;
+export type { ExportOptions } from './export-state.ts';
+
+export interface MarkdownExportOptions extends ExportOptions {
+  /**
+   * Markdown has no width or alignment for images. `'html'` writes an image
+   * that has one, or a caption or a link, as a line with a `<figure>`;
+   * `importMarkdown` reads it back. Needs a browser. Defaults to `'markdown'`.
+   */
+  images?: 'markdown' | 'html';
 }
 
-function stateMarkdown(editor: LexicalEditor, state: EditorState): string {
+function stateMarkdown(
+  editor: LexicalEditor,
+  state: EditorState,
+  rules = markdownRules(editor)
+): string {
   const literals = protectLiterals(state.toJSON());
   const markdown = (
     literals ? editor.parseEditorState(literals.json) : state
-  ).read(() => $convertToMarkdownString(markdownTransformers), { editor });
+  ).read(() => $convertToMarkdownString(rules), { editor });
   return literals ? literals.restore(markdown) : markdown;
 }
 
 export function exportMarkdown(
   editor: LexicalEditor,
-  options?: ExportOptions
+  options?: MarkdownExportOptions
 ): string {
   return stateMarkdown(
     editor,
-    projectedMarkdownState(editor, options?.pending ?? 'final') ??
-      editor.getEditorState()
+    projectedMarkdownState(editor, options) ?? editor.getEditorState(),
+    options?.images === 'html'
+      ? [figureTransformer, ...markdownRules(editor)]
+      : undefined
   );
 }
 
@@ -56,7 +69,10 @@ export function exportJsonMarkdown(
 export function importMarkdown(editor: LexicalEditor, source: string): void {
   editor.update(
     () => {
-      $convertFromMarkdownString(source, markdownTransformers);
+      $convertFromMarkdownString(source, [
+        figureTransformer,
+        ...markdownRules(editor),
+      ]);
       $sanitizeLinks();
     },
     { discrete: true, tag: 'heroui-editor:import-markdown' }
@@ -67,7 +83,7 @@ export function exportHtml(
   editor: LexicalEditor,
   options?: ExportOptions
 ): string {
-  const projected = projectedInlineState(editor, options?.pending ?? 'final');
+  const projected = projectedInlineState(editor, options);
   if (projected)
     return projected.read(() => $generateHtmlFromNodes(editor), { editor });
   return editor.getEditorState().read(() => $generateHtmlFromNodes(editor));
@@ -78,7 +94,7 @@ export function exportText(
   editor: LexicalEditor,
   options?: ExportOptions
 ): string {
-  const projected = projectedInlineState(editor, options?.pending ?? 'final');
+  const projected = projectedInlineState(editor, options);
   if (projected)
     return projected.read(() => $getRoot().getTextContent(), { editor });
   return editor.getEditorState().read(() => $getRoot().getTextContent());

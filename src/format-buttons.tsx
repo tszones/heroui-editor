@@ -11,20 +11,48 @@ import {
 import { toggleInlineFormat } from './block-commands.ts';
 import type { InlineFormat } from './blocks.ts';
 import { useEditorMessages } from './editor-messages.tsx';
-import { useApplePlatform } from './platform.ts';
-import { formatShortcutText } from './shortcut-text.ts';
+import { ShortcutTip, useShortcut } from './shortcuts.tsx';
 import type { SelectionState } from './use-selection-state.ts';
 
-const inlineFormats: Array<{
-  format: InlineFormat;
-  icon: LucideIcon;
-}> = [
+const inlineFormats = [
   { format: 'bold', icon: Bold },
   { format: 'italic', icon: Italic },
   { format: 'underline', icon: Underline },
   { format: 'strikethrough', icon: Strikethrough },
   { format: 'code', icon: Code },
-];
+] as const satisfies readonly { format: InlineFormat; icon: LucideIcon }[];
+
+function FormatButton({
+  editor,
+  isSelected,
+  format,
+  icon: Icon,
+}: (typeof inlineFormats)[number] & {
+  editor: LexicalEditor;
+  isSelected: boolean;
+}) {
+  const { formats } = useEditorMessages();
+  const { text, render } = useShortcut(format);
+  return (
+    <Tooltip delay={600}>
+      <ToggleButton
+        render={render}
+        isIconOnly
+        size="sm"
+        variant="ghost"
+        aria-label={formats[format]}
+        isSelected={isSelected}
+        className="size-8 min-w-8 rounded-md"
+        onPress={() => toggleInlineFormat(editor, format)}
+      >
+        <Icon className="size-4" />
+      </ToggleButton>
+      <Tooltip.Content>
+        <ShortcutTip label={formats[format]} text={text} />
+      </Tooltip.Content>
+    </Tooltip>
+  );
+}
 
 export function FormatButtons({
   editor,
@@ -35,35 +63,15 @@ export function FormatButtons({
   selection: SelectionState;
   include?: readonly InlineFormat[];
 }) {
-  const { formats, keys } = useEditorMessages();
-  const apple = useApplePlatform();
   const shown = include
     ? inlineFormats.filter((item) => include.includes(item.format))
     : inlineFormats;
-
-  return (
-    <>
-      {shown.map(({ format, icon: Icon }) => (
-        <Tooltip key={format} delay={600}>
-          <ToggleButton
-            isIconOnly
-            size="sm"
-            variant="ghost"
-            aria-label={formats[format]}
-            isSelected={selection[format]}
-            className="size-8 min-w-8 rounded-md"
-            onPress={() => toggleInlineFormat(editor, format)}
-          >
-            <Icon className="size-4" />
-          </ToggleButton>
-          <Tooltip.Content>
-            {formats[format]}{' '}
-            <kbd dir="ltr" className="font-sans text-muted">
-              {formatShortcutText(format, apple, keys)}
-            </kbd>
-          </Tooltip.Content>
-        </Tooltip>
-      ))}
-    </>
-  );
+  return shown.map((item) => (
+    <FormatButton
+      key={item.format}
+      {...item}
+      editor={editor}
+      isSelected={selection[item.format]}
+    />
+  ));
 }

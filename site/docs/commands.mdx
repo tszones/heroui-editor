@@ -40,7 +40,7 @@ export function formatSelection(editor: LexicalEditor): void {
 | `setCellStyle` | `(editor, cell, { align, verticalAlign, background }) => void` | Align or fill the selected cells |
 | `setTableWidths` | `(editor, cell, { widths, fit }) => void` | Set the column widths; `fit` ends the table with its columns |
 | `getSelectedCell` | `(editor) => NodeKey \| null` | The cell the caret is in |
-| `insertImage` | `(editor, { src, altText })` | Insert an image from a trusted source |
+| `insertImage` | `(editor, { src, altText, displayWidth?, align?, link?, caption? })` | Insert an image; see [its fields](/docs/blocks#insert-an-image-from-code) |
 | `applyTextStyle` | `(editor, patch)` | Set font family, size, color or background on a range |
 | `$getMentionId` | `(textNode)` | Read a mention ID or `null` in an editor read or update |
 | `parseEmbed` | `(url)` | Validate a provider URL and return a canonical source or `null` |
@@ -50,7 +50,7 @@ export function formatSelection(editor: LexicalEditor): void {
 | `setCodeLanguage` | `(editor, language \| null) => void` | Write the language on the code block around the caret; it also re-tokenizes the block |
 | `openFind` | `(editor, replace = false) => void` | Open document search, optionally with the replace row |
 | `closeFind` | `(editor) => void` | Close it and return focus to the document |
-| `importMarkdown` / `exportMarkdown` | `(editor, source)` / `(editor, options?)` | Convert the whole document; `options.pending` chooses `final` (default) or `baseline` projection |
+| `importMarkdown` / `exportMarkdown` | `(editor, source)` / `(editor, options?)` | Convert the whole document; `options.pending` chooses `final` (default) or `baseline` projection, and `images: 'html'` keeps [image widths](/docs/markdown#tables-and-images) |
 | `exportText` | `(editor, options?)` | Final plain-text projection without review metadata |
 | `importHtml` / `exportHtml` | `(editor, source)` / `(editor, options?)` | Parse or serialize HTML with the same pending projection options |
 | `useDocumentStats` | `() => { words, characters }` | Live counts inside a composer |
@@ -131,6 +131,8 @@ editor.dispatchCommand(REDO_COMMAND, undefined);
 ```
 
 ## Other exports
+
+The API reference lists every export, starting with [the editor](/docs/api-editor).
 
 | Export | Use |
 | --- | --- |

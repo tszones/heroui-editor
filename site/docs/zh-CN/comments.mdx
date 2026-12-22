@@ -70,6 +70,8 @@ const threads = readCommentThreads(editor);
 
 ## 存储与导出 \{#storage-and-export}
 
+想把评论存进自己的数据库，照着[保存评论](/docs/store-comments)做。
+
 Lexical JSON 会保留带线程数据的 `heroui-comment-mark` 节点，因此可以保存 `onChange` 返回的 JSON，并通过 `initialState` 恢复。重叠选区会安全嵌套或拆分标记。修改标记内的文字时，线程仍锚定到剩余文字；移除所有标记后，线程会从文档中删除。
 
 Markdown、HTML 和纯文本导出会移除标记投影，只保留文档文字——评论 ID、作者和回复都不会混入内容。`exportMarkdown` 和 `exportText` 无需传入额外选项即可继续使用。

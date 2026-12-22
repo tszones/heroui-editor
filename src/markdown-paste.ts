@@ -7,6 +7,7 @@ import {
 import {
   $addUpdateTag,
   $findMatchingParent,
+  $getEditor,
   $getSelection,
   $isDecoratorNode,
   $isParagraphNode,
@@ -20,6 +21,7 @@ import {
   PASTE_TAG,
   type RangeSelection,
 } from 'lexical';
+import { mentionsBlock } from './defined-markdown.ts';
 import { externalClipboardData } from './link-paste.ts';
 import { $insertPastedNodes } from './paste-insert.ts';
 
@@ -46,7 +48,7 @@ function $parseFragment(
   rules: Transformer[]
 ): LexicalNode[] {
   if (
-    !MARKERS.test(source) ||
+    !(MARKERS.test(source) || mentionsBlock($getEditor(), source)) ||
     selection.hasFormat('code') ||
     $findMatchingParent(selection.anchor.getNode(), $isCodeNode)
   )

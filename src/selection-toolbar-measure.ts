@@ -90,6 +90,12 @@ function pinnedBottom(root: HTMLElement, top: number): number {
   return bottom;
 }
 
+/** Lower edge of the window, above the on-screen keyboard. */
+function windowBottom(): number {
+  const viewport = window.visualViewport;
+  return (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight);
+}
+
 /** The window without the host's fixed bar and the on-screen keyboard. */
 export function readWindowArea(root: HTMLElement): Area {
   const viewport = window.visualViewport;
@@ -99,7 +105,7 @@ export function readWindowArea(root: HTMLElement): Area {
     top: pinnedBottom(root, top),
     left,
     right: left + (viewport?.width ?? window.innerWidth),
-    bottom: top + (viewport?.height ?? window.innerHeight),
+    bottom: windowBottom(),
   };
 }
 
@@ -168,6 +174,17 @@ export interface PlacementOptions {
   container: HTMLElement | null;
 }
 
+/**
+ * Down to the keyboard, unless the container itself is still below that. Runs
+ * on every frame of a scroll, so it must not look for the host's bar.
+ */
+function shownHeight(panel: HTMLElement, box: DOMRect) {
+  const shown = windowBottom() - box.top;
+  return shown < panel.offsetHeight + 16
+    ? box.height
+    : Math.min(box.height, shown);
+}
+
 /** Everything the placement needs, in the coordinates of the container. */
 export function readPlacementInput(
   { container, placement, align }: PlacementOptions,
@@ -199,9 +216,7 @@ export function readPlacementInput(
           top: 0,
           left: 0,
           right: box.width,
-          bottom: touch
-            ? Math.min(box.height, readWindowArea(root).bottom - box.top)
-            : box.height,
+          bottom: touch ? shownHeight(panel, box) : box.height,
         }
       : readVisibleArea(root, panel, touch),
     ceiling: box ? 0 : readWindowArea(root).top,

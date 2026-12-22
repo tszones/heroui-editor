@@ -4,7 +4,7 @@ import { $getEditor, isHTMLElement } from 'lexical';
 const defaults = ['width', 'text-align', 'background-color'];
 
 /** What Lexical writes for a header cell without its own width or fill. */
-function $defaultStyle(): CSSStyleDeclaration | null {
+export function $defaultStyle(): CSSStyleDeclaration | null {
   const cell = $createTableCellNode(TableCellHeaderStates.ROW);
   const { element } = cell.exportDOM($getEditor());
   return isHTMLElement(element) ? element.style : null;

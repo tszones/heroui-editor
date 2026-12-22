@@ -4,10 +4,26 @@ Type in the editor below to try the shortcuts on this page.
 
 <Preview example="keyboard-shortcuts" />
 
+## Moving around
+
+| Action | macOS | Windows / Linux |
+| --- | --- | --- |
+| Leave the text | Tab / Shift Tab | Tab / Shift Tab |
+| Go to the toolbar | Option F10 | Alt F10 |
+| Go back to the text | Escape | Escape |
+
+Tab passes the buttons inside the text, so a long document is one stop. Lists, tables,
+columns and code use Tab themselves. Press Escape first, and Tab leaves those too.
+
+With `blockHandle`, Escape selects the block. Tab then goes to the buttons of that block,
+such as Copy code, and after them out of the text. In a list it still nests. A second
+Escape moves the focus to the frame around the text. From there Enter goes back to the
+block and Tab goes on.
+
 ## Inline formatting
 
-Use Command on macOS and Control on Windows or Linux. These shortcuts dispatch the same
-formatting command as the toolbar buttons.
+Use Command on macOS and Control on Windows or Linux. These shortcuts do the same as the
+toolbar buttons.
 
 | Action | macOS | Windows / Linux |
 | --- | --- | --- |
@@ -16,10 +32,18 @@ formatting command as the toolbar buttons.
 | Underline | Command U | Control U |
 | Strikethrough | Command Shift S | Control Shift S |
 | Inline code | Command E | Control E |
+| Link | Command K | Control K |
 
 A collapsed caret applies the format to subsequently typed text. See
 [More formatting](/docs/blocks#inline-formats) for highlight, subscript, superscript and
 clearing styles.
+
+## Undo
+
+| Action | macOS | Windows / Linux |
+| --- | --- | --- |
+| Undo | Command Z | Control Z |
+| Redo | Command Shift Z | Control Shift Z or Control Y |
 
 ## Block type
 
@@ -29,6 +53,7 @@ These change every selected block, keep the selection and undo in one step.
 | --- | --- | --- |
 | Text | Command Option 0 | Control Alt 0 |
 | Heading 1 to 4 | Command Option 1 to 4 | Control Alt 1 to 4 |
+| Heading 5 and 6, when [`headingLevels`](/docs/blocks#heading-levels) has them | Command Option 5 to 6 | Control Alt 5 to 6 |
 
 ## Blocks
 
@@ -67,18 +92,29 @@ Escape also cancels a drag.
 | Nest the list item | Tab |
 | Unnest the list item | Shift + Tab |
 
-## Tables
+## Checklists
 
-| Action | Keys |
+| Key | Action |
 | --- | --- |
-| Next / previous cell | Tab / Shift + Tab |
-| Select cells | Shift + arrow keys |
-| Empty the selected cells | Delete or Backspace |
-| Open the table menu | Command + / or Control + / |
-| Change a column width | Table menu, **Column width**, **Resize with arrow keys**. Hold Shift for single pixels; Enter keeps the width and Escape drops it |
+| Arrow Left | Go to the checkbox, from the start of its line |
+| Space | Check or uncheck |
+| Arrow Up / Down | Go to the previous / next checkbox |
+| Escape | Go back to the text |
 
-Typing over selected cells replaces the first one. Outside lists and tables, Tab moves focus
-out of the editor.
+## Tables, columns and code
+
+| Key | Action |
+| --- | --- |
+| Tab / Shift + Tab | Next / previous cell |
+| Shift + Arrow Up / Down / Left / Right | Select cells |
+| Delete or Backspace | Empty the selected cells |
+| Command / or Control / | Open the table menu |
+| Tab / Shift + Tab | Next / previous column |
+| Tab / Shift + Tab | Indent / unindent a line of code |
+
+Typing over selected cells replaces the first one. For the width of a column, open the table
+menu and choose **Column width**, then **Resize with arrow keys**: hold Shift for single
+pixels, Enter keeps the width and Escape drops it.
 
 ## Search and replace
 
@@ -90,19 +126,36 @@ paragraphs or line breaks.
 | Key | Action |
 | --- | --- |
 | Enter / Shift + Enter | Next / previous match |
-| Escape | Close the find bar and return to the document |
-| Command F while the bar is open | Select the current search text |
+| Escape | Close the find bar and select the match in the text |
+| Command F or Control F | Select the search text again |
 
 <Preview example="find-replace" />
 
-## Images and links
+## Images
 
-Click an image and press Backspace or Delete to remove it. Escape closes the image
-dialog and cancels an upload in progress. To add a link, select words and paste a
-single HTTP or HTTPS URL with Command V or Control V.
+| Key | Action | Where |
+| --- | --- | --- |
+| Arrow Up / Down | Select the image, then go through its caption | Text next to an image |
+| Any letter | Write the caption | Image selected |
+| Enter | Continue below the image | Image selected or in a caption |
+| Shift + Enter | Add a line | In a caption |
+| Backspace | Close the caption and select the image | In an empty caption |
+| Backspace / Delete | Remove the image | Image selected |
+| Tab | Go to the width control | Image selected |
+| Arrow Left / Right / Page Up / Page Down | Change the width by 1% or 10% | Width control |
+| Home / End | Smallest width / text width | Width control |
+| Alt + F10 | Go to the image toolbar, Escape goes back | Image selected |
+| Command K / Control K | Open the link field of the image | Image selected |
+| Escape | Put the old width back | While dragging |
 
-With a [link panel](/docs/source-registry#link-find-outline-and-comment-panels) in the editor, Command K or Control K opens it for the selection or the link
-at the caret.
+## Links
+
+Command K or Control K opens the link field for the selected words or the link at the
+caret, or the [link panel](/docs/source-registry#link-find-outline-and-comment-panels)
+if the editor has one. You can also select words and paste a single HTTP or HTTPS URL.
+
+With [`headingLinks`](/docs/blocks#links-to-headings), Alt + Shift + K (Option Shift K on
+macOS) copies the link to the section around the caret.
 
 ## Panels
 
@@ -117,7 +170,7 @@ Type `/` at the start of a paragraph to open the insert menu. Type a block name 
 
 | Key | Action |
 | --- | --- |
-| Arrow down / Arrow up | Move through the results |
+| Arrow Down / Up | Move through the results |
 | Enter | Choose the highlighted block |
 | Escape | Close the menu |
 
@@ -155,10 +208,22 @@ Inline delimiters and import/export examples are covered in [Markdown](/docs/mar
 
 ## Toolbar access
 
-Without a selection, Alt + F10 opens the [styles](/docs/blocks#block-styles) of the block
-with the caret. With text selected, Alt + F10 moves into the selection toolbar. Arrow keys, Home and End
-move between its controls, and Escape goes back to the text.
+The toolbar is one stop for Tab and remembers the control you used last.
 
-Toolbar controls have accessible names. Undo and redo are also available as
-buttons, with availability driven by Lexical history. Custom controls can dispatch the
-same [commands](/docs/commands).
+| Key | Action |
+| --- | --- |
+| Arrow Left / Right | Previous / next control |
+| Home / End | First / last control |
+| Escape | Close the tooltip, then go back to the text |
+
+With text selected, Alt + F10 moves into the selection toolbar instead, which takes the
+same keys. In a block with [styles](/docs/blocks#block-styles), it opens the styles.
+
+Custom controls can dispatch the same [commands](/docs/commands).
+
+## Screen readers
+
+Every control has a name, and buttons with a shortcut tell what it is. The editor also
+says what a shortcut did, such as "Bold on", "Changed to Heading 2", "Moved to 2 of 5",
+"Undone" or "3 of 12" while searching. Typing is not announced, because the screen reader
+reads it already. The words are in `messages.announcements`, so you can translate them.

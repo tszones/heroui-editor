@@ -1,4 +1,5 @@
 import { Star } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { readFeedback } from './annotations.ts';
 import {
   equationClasses,
@@ -6,7 +7,8 @@ import {
   imageClasses,
 } from './block-classes.ts';
 import { loadsEmbedByDefault, parseEmbed } from './embed-url.ts';
-import { imageSize, imageSource } from './image-source.ts';
+import { imageFigure, readImageLayout } from './image-layout.ts';
+import { imageSize, imageSource, pendingImageSource } from './image-source.ts';
 import { StaticCheckbox } from './reader-checkbox.tsx';
 import { EmbedOnRequest } from './reader-embed.tsx';
 import { StaticEmbed } from './reader-embed-static.tsx';
@@ -14,24 +16,59 @@ import { stringOf } from './reader-json.ts';
 import type { Render } from './reader-scope.ts';
 import { editorTheme } from './theme.ts';
 
-/** `width` and `height` let the browser keep the space before the file loads. */
-export const renderImage: Render = ({ node }) => {
-  const src = imageSource(stringOf(node.src));
+/**
+ * `width` and `height` let the browser keep the space before the file loads.
+ * Without a usable address the description and the caption are still shown.
+ */
+export const renderImage: Render = ({ node, children }) => {
+  const saved = stringOf(node.src);
+  const src = saved === pendingImageSource ? null : imageSource(saved);
   const alt = stringOf(node.altText);
-  if (!src) return alt ? <p className={editorTheme.paragraph}>{alt}</p> : null;
+  if (!src)
+    return alt || children ? (
+      <>
+        {alt ? <p className={editorTheme.paragraph}>{alt}</p> : null}
+        {children}
+      </>
+    ) : null;
+  const size = imageSize(node.width, node.height);
+  const { displayWidth, align, link } = node;
+  const layout = readImageLayout({ displayWidth, align, link });
+  const { attributes, style } = imageFigure({ ...layout, ...size });
+  const picture = (
+    <img
+      src={src}
+      alt={alt}
+      {...size}
+      loading="lazy"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      className={imageClasses.img}
+    />
+  );
   return (
-    <figure className={imageClasses.figure}>
+    <figure
+      className={imageClasses.figure}
+      {...attributes}
+      style={style as CSSProperties}
+    >
       <div className={imageClasses.frame}>
-        <img
-          src={src}
-          alt={alt}
-          {...imageSize(node.width, node.height)}
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          className={imageClasses.img}
-        />
+        {layout.link ? (
+          <a
+            href={layout.link}
+            rel="noopener noreferrer"
+            aria-label={alt ? undefined : layout.link}
+            className={imageClasses.link}
+          >
+            {picture}
+          </a>
+        ) : (
+          picture
+        )}
       </div>
+      {children ? (
+        <figcaption className={imageClasses.caption}>{children}</figcaption>
+      ) : null}
     </figure>
   );
 };

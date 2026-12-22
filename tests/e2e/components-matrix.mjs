@@ -60,7 +60,7 @@ async function walk(page) {
   for (let index = 0; index < count; index += 1) {
     const card = cards.nth(index);
     await card.scrollIntoViewIfNeeded();
-    await card.locator('[contenteditable="true"]').waitFor();
+    await card.locator('[data-lexical-editor]').waitFor();
     checked += 1;
     if (index % 6 === 0 || index === count - 1) {
       await page.waitForTimeout(500);
@@ -88,7 +88,7 @@ async function run(browser, { width, locale, mode, preset }) {
   await page.close();
   const found = [...new Set([...problems, ...errors])];
   if (extra > 0) found.push(`overflow ${extra}`);
-  if (checked < 93) found.push(`only ${checked} editors`);
+  if (checked < 99) found.push(`only ${checked} editors`);
   console.log(found.length ? 'FAIL' : 'PASS', name, found.join(' ; '));
   return found.length;
 }

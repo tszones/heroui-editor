@@ -1,28 +1,9 @@
-import type { LexicalEditor, SerializedEditorState } from 'lexical';
+import type { SerializedEditorState } from 'lexical';
+import { type JsonNode, mapSlots, someNode } from './export-json.ts';
 import { coalesceListChildren } from './list-coalesce.ts';
 import { normalizeUrl } from './url-policy.ts';
 
 export type PendingExportMode = 'final' | 'baseline';
-
-export interface JsonNode {
-  type?: string;
-  version?: unknown;
-  children?: JsonNode[];
-  direction?: unknown;
-  format?: unknown;
-  indent?: unknown;
-  textFormat?: unknown;
-  textStyle?: unknown;
-  checked?: unknown;
-  listType?: unknown;
-  start?: unknown;
-  value?: unknown;
-  tag?: string;
-  scope?: string;
-  role?: string;
-  blockType?: string;
-  url?: string;
-}
 
 interface JsonRoot {
   root: JsonNode;
@@ -34,15 +15,10 @@ const projectedTypes = new Set([
   'heroui-suggestion-block',
 ]);
 
-function needsLinkSanitize(node: JsonNode): boolean {
-  if (
-    node.type === 'link' &&
-    typeof node.url === 'string' &&
-    normalizeUrl(node.url) !== node.url
-  )
-    return true;
-  return Array.isArray(node.children) && node.children.some(needsLinkSanitize);
-}
+const isUnsafeLink = (node: JsonNode) =>
+  node.type === 'link' &&
+  typeof node.url === 'string' &&
+  normalizeUrl(node.url) !== node.url;
 
 function sanitizeLinkNode(node: JsonNode): JsonNode | JsonNode[] {
   if (node.type === 'link' && typeof node.url === 'string') {
@@ -54,8 +30,9 @@ function sanitizeLinkNode(node: JsonNode): JsonNode | JsonNode[] {
       children: sanitizeLinkChildren(node.children),
     };
   }
-  if (!Array.isArray(node.children)) return node;
-  return { ...node, children: sanitizeLinkChildren(node.children) };
+  const safe = mapSlots(node, sanitizeLinkChildren);
+  if (!Array.isArray(node.children)) return safe;
+  return { ...safe, children: sanitizeLinkChildren(node.children) };
 }
 
 function sanitizeLinkChildren(children: JsonNode[] | undefined): JsonNode[] {
@@ -68,12 +45,8 @@ function sanitizeLinkChildren(children: JsonNode[] | undefined): JsonNode[] {
   return out;
 }
 
-function containsProjectedNode(node: JsonNode): boolean {
-  if (node.type && projectedTypes.has(node.type)) return true;
-  return (
-    Array.isArray(node.children) && node.children.some(containsProjectedNode)
-  );
-}
+const isProjected = (node: JsonNode) =>
+  node.type !== undefined && projectedTypes.has(node.type);
 
 function blockTypeOf(value: unknown) {
   switch (value) {
@@ -168,7 +141,8 @@ function projectNode(node: JsonNode, mode: PendingExportMode): JsonNode[] {
     if (mode !== 'final') return [];
     return [materializeBlock(node, projectChildren(node.children, mode))];
   }
-  if (!Array.isArray(node.children)) return [node];
+  const resolved = mapSlots(node, (inside) => projectChildren(inside, mode));
+  if (!Array.isArray(node.children)) return [resolved];
   const children = projectChildren(node.children, mode);
   if (
     mode === 'final' &&
@@ -176,7 +150,7 @@ function projectNode(node: JsonNode, mode: PendingExportMode): JsonNode[] {
     hasBlockDelete(node.children)
   )
     return [];
-  return [{ ...node, children }];
+  return [{ ...resolved, children }];
 }
 
 /**
@@ -187,14 +161,14 @@ export function projectRootChildren(
   root: JsonNode,
   mode: PendingExportMode
 ): JsonNode[] | null {
-  const unsafeLinks = needsLinkSanitize(root);
-  if (!containsProjectedNode(root) && !unsafeLinks) return null;
+  const unsafeLinks = someNode(root, isUnsafeLink);
+  if (!someNode(root, isProjected) && !unsafeLinks) return null;
   const copy: JsonNode = JSON.parse(JSON.stringify(root));
   const children = projectChildren(copy.children, mode);
   return unsafeLinks ? sanitizeLinkChildren(children) : children;
 }
 
-function projectJson(
+export function projectJson(
   state: SerializedEditorState,
   mode: PendingExportMode,
   coalesceLists: boolean
@@ -222,32 +196,4 @@ export function projectExportJson(
   mode: PendingExportMode
 ): { json: SerializedEditorState; changed: boolean } {
   return projectJson(state, mode, false);
-}
-
-/** A throwaway EditorState from the same editor keeps the host's node registry. */
-export function projectedInlineState(
-  editor: LexicalEditor,
-  mode: PendingExportMode
-) {
-  const { json, changed } = projectExportJson(
-    editor.getEditorState().toJSON(),
-    mode
-  );
-  return changed ? editor.parseEditorState(JSON.stringify(json)) : null;
-}
-
-/**
- * Markdown projection. Adjacent same-type lists are joined first so a pending
- * list insert stays in the surrounding list instead of splitting it.
- */
-export function projectedMarkdownState(
-  editor: LexicalEditor,
-  mode: PendingExportMode
-) {
-  const { json, changed } = projectJson(
-    editor.getEditorState().toJSON(),
-    mode,
-    true
-  );
-  return changed ? editor.parseEditorState(JSON.stringify(json)) : null;
 }

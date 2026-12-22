@@ -114,7 +114,7 @@ function write(path: string, html: string): void {
 }
 
 // Development React adds checks and markers the pages do not need.
-process.env.NODE_ENV = 'production';
+Object.assign(process.env, { NODE_ENV: 'production' });
 
 await build({
   configFile: join(root, 'vite.config.ts'),

@@ -129,10 +129,14 @@ function ReplyForm({
   };
   return (
     <div className="flex items-end gap-1.5">
-      <TextField value={value} onChange={setValue} className="min-w-0 flex-1">
+      <TextField
+        aria-label={labels.replyPlaceholder}
+        value={value}
+        onChange={setValue}
+        className="min-w-0 flex-1"
+      >
         <Input
           type="text"
-          aria-label={labels.replyPlaceholder}
           placeholder={labels.replyPlaceholder}
           className="w-full"
           onKeyDown={(event) => {

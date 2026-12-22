@@ -27,10 +27,7 @@ export interface BlockSpec {
   create: () => LexicalNode;
   /** Applies the type to the current selection. Present for text blocks only. */
   transform?: (selection: BaseSelection) => void;
-  /**
-   * Recognised and convertible, but left out of the built-in menus. Headings 5
-   * and 6 arrive through Markdown, HTML and saved documents.
-   */
+  /** Recognised and convertible, but left out of the built-in menus. */
   offMenu?: boolean;
   /** Block commands that replace the whole block through Lexical. */
   command?: LexicalCommand<void>;

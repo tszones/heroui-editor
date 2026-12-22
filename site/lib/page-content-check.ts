@@ -19,26 +19,29 @@ function isDemoLink(line: string, pageUrl: string): boolean {
 /** The page shows a note as a colored box instead of a word. */
 const noteLabel = /^\*\*[^*]+\*\*$/;
 
+/** A link reads as its words, except inside code. */
+function linkWords(text: string): string {
+  return text.replace(
+    /`[^`]*`|!?\[([^\]]*)\]\([^)]*\)/g,
+    (match, words?: string) => words ?? match
+  );
+}
+
 function readableParts(markdown: string, pageUrl: string): string[] {
-  return markdown
-    .split('\n')
-    .filter(
-      (line) =>
-        !line.startsWith('```') &&
-        !isDemoLink(line, pageUrl) &&
-        !noteLabel.test(line)
-    )
-    .flatMap((line) => (line.startsWith('|') ? line.split('|') : [line]))
-    .map((part) =>
-      part
-        .replace(/^\s*\d+\. /, '')
-        // A link reads as its words, except inside code.
-        .replace(
-          /`[^`]*`|!?\[([^\]]*)\]\([^)]*\)/g,
-          (match, words?: string) => words ?? match
-        )
-        .trim()
+  let inCode = false;
+  return markdown.split('\n').flatMap((line) => {
+    if (line.startsWith('```')) {
+      inCode = !inCode;
+      return [];
+    }
+    // The page shows a code block as it is written, links included.
+    if (inCode) return [line.trim()];
+    if (isDemoLink(line, pageUrl) || noteLabel.test(line)) return [];
+    const parts = line.startsWith('|') ? line.split('|') : [line];
+    return parts.map((part) =>
+      linkWords(part.replace(/^\s*\d+\. /, '')).trim()
     );
+  });
 }
 
 /** Lines of a page's Markdown version that its HTML does not contain. */

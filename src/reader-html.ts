@@ -28,15 +28,31 @@ function attributeName(name: string): string {
       : name.toLowerCase();
 }
 
+/** Numbers React writes without `px`. */
+const unitless =
+  /^(?:animationIterationCount|aspectRatio|borderImage(?:Outset|Slice|Width)|columnCount|columns|flex(?:Grow|Shrink)?|fontWeight|grid(?:Area|(?:Row|Column)(?:Start|End)?)|(?:Webkit)?[lL]ineClamp|lineHeight|opacity|order|orphans|scale|stroke(?:Dasharray|Dashoffset|Miterlimit|Width)|tabSize|widows|zIndex|zoom|(?:fill|flood|stop|stroke)Opacity)$/;
+
 function styleText(style: Record<string, unknown>): string {
   return Object.entries(style)
     .filter(([, value]) => value != null && value !== '')
     .map(([name, value]) => {
       const property = name.startsWith('--') ? name : kebab(name);
-      return `${property}:${typeof value === 'number' && value ? `${value}px` : value}`;
+      const isLength =
+        typeof value === 'number' &&
+        value !== 0 &&
+        !name.startsWith('--') &&
+        !unitless.test(name);
+      return `${property}:${value}${isLength ? 'px' : ''}`;
     })
     .join(';');
 }
+
+/** Browsers skip spaces and control characters in front of the scheme. */
+const isScript = (value: unknown) =>
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: browsers do the same.
+  /^[\u0000-\u0020]*j[\s]*a[\s]*v[\s]*a[\s]*s[\s]*c[\s]*r[\s]*i[\s]*p[\s]*t[\s]*:/i.test(
+    String(value)
+  );
 
 function attribute(name: string, value: unknown): string {
   if (name === 'style') {
@@ -44,6 +60,9 @@ function attribute(name: string, value: unknown): string {
     return css ? ` style="${escape(css)}"` : '';
   }
   const label = attributeName(name);
+  // React refuses these as well.
+  if (/^(?:href|src|action|formaction)$/.test(label) && isScript(value))
+    return '';
   const spelled = /^(?:aria|data)-/.test(name);
   if (value === true) return spelled ? ` ${label}="true"` : ` ${label}=""`;
   if (value === false && !spelled) return '';

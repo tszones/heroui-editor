@@ -105,7 +105,7 @@ function panelStyle(snapshot: SelectionToolbarSnapshot): CSSProperties {
     left,
     width: width ?? fieldWidth,
     maxWidth: panelMaxWidth(width, availableWidth),
-    visibility: open && position ? undefined : 'hidden',
+    visibility: open ? undefined : 'hidden',
     '--selection-x': `${anchorX}px`,
   };
   return style as CSSProperties;
@@ -120,7 +120,7 @@ export interface SelectionToolbarProps
 }
 
 const motionClassName =
-  'transition-[opacity,scale,visibility] duration-150 ease-out motion-reduce:transition-none data-[state=closed]:scale-95 data-[state=closed]:opacity-0 data-[side=above]:origin-bottom data-[side=below]:origin-top';
+  'duration-150 ease-out motion-reduce:transition-none data-[state=closed]:scale-95 data-[state=closed]:opacity-0 data-[side=above]:origin-bottom data-[side=below]:origin-top';
 
 /**
  * The selection toolbar without a look: it opens for selected text, picks a
@@ -171,6 +171,10 @@ export function SelectionToolbar({
           container ? 'absolute' : 'fixed',
           'z-50 outline-none',
           motionClassName,
+          // Visible at once: a hidden field cannot take the focus.
+          open
+            ? 'transition-[opacity,scale]'
+            : 'transition-[opacity,scale,visibility]',
           className
         )}
         style={panelStyle(snapshot)}

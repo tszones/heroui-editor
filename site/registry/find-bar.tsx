@@ -55,7 +55,7 @@ function Count({ find: { query, count, index } }: { find: FindState }) {
   const text = count ? `${index + 1} / ${count}` : labels.noMatches;
   return (
     <output
-      aria-live="polite"
+      aria-live="off"
       className="min-w-12 px-1 text-center text-xs text-muted tabular-nums"
     >
       {query ? text : null}

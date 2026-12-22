@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { useMemo } from 'react';
+import { useContext, useMemo } from 'react';
 import { applyBlockType } from './block-commands.ts';
 import { blockSpec, blockSpecs, textBlockSpecs } from './block-registry.ts';
 import { blockShortcutLabel } from './block-shortcuts.ts';
@@ -7,6 +7,7 @@ import type { BlockSpec } from './block-spec.ts';
 import { supportsBlock } from './block-support.ts';
 import type { BlockType } from './blocks.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { HeadingLevels, offersBlock } from './heading-levels.ts';
 import { useApplePlatform } from './platform.ts';
 import { useEditorComposer, useEditorSelector } from './use-editor-selector.ts';
 
@@ -51,17 +52,14 @@ const groups: Record<string, BlockTypeGroup> = {
   check: 'list',
 };
 
-/** Every text block in the registry, in menu order. */
-export const defaultBlockTypes: readonly BlockType[] = textBlockSpecs.map(
-  ({ id }) => id
-);
-
-/** Read and change the block type of the selection, for any kind of menu. */
-export function useBlockTypes(
-  include: readonly BlockType[] = defaultBlockTypes
-): BlockTypes {
+/**
+ * Read and change the block type of the selection, for any kind of menu.
+ * Without `include` it offers every text block and the editor's heading levels.
+ */
+export function useBlockTypes(include?: readonly BlockType[]): BlockTypes {
   const editor = useEditorComposer();
   const { blocks, commands, keys } = useEditorMessages();
+  const levels = useContext(HeadingLevels);
   const apple = useApplePlatform();
   const block = useEditorSelector((state) => state.selection.block);
   const isMixed = useEditorSelector((state) => state.selection.blockMixed);
@@ -81,8 +79,11 @@ export function useBlockTypes(
     });
     const spec = blockSpec(block) ?? blockSpecs[0];
     const current = toOption(spec);
+    const offered =
+      include ??
+      textBlockSpecs.flatMap(({ id }) => (offersBlock(id, levels) ? [id] : []));
     return {
-      options: include.flatMap((id) => {
+      options: offered.flatMap((id) => {
         const entry = blockSpec(id);
         return entry && supportsBlock(editor, id) ? [toOption(entry)] : [];
       }),
@@ -92,5 +93,16 @@ export function useBlockTypes(
       isDisabled: locked || spec.surface === 'regions',
       apply: (type: BlockType) => applyBlockType(editor, type),
     };
-  }, [apple, block, blocks, commands, editor, include, isMixed, keys, locked]);
+  }, [
+    apple,
+    block,
+    blocks,
+    commands,
+    editor,
+    include,
+    isMixed,
+    keys,
+    levels,
+    locked,
+  ]);
 }

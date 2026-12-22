@@ -10,7 +10,7 @@ import {
   CalloutNode,
 } from './callout-node.ts';
 import type { CalloutTone } from './callout-tones.ts';
-import { markdownTransformers } from './markdown-transformers.ts';
+import { $markdownRules } from './markdown-rules.ts';
 
 /** GitHub's alert names. Neutral has none of its own and reads as a note. */
 const alertOf: Record<CalloutTone, string> = {
@@ -46,7 +46,7 @@ export const calloutTransformer: MultilineElementTransformer = {
         .slice(startLineIndex + 1, end + 1)
         .map((line) => line.replace(quoted, ''))
         .join('\n'),
-      markdownTransformers,
+      $markdownRules(),
       callout
     );
     return [true, end];
@@ -54,7 +54,7 @@ export const calloutTransformer: MultilineElementTransformer = {
   export(node) {
     if (!$isCalloutNode(node)) return null;
     const { caption } = $readBlockLook(node);
-    const text = $convertToMarkdownString(markdownTransformers, node).trim();
+    const text = $convertToMarkdownString($markdownRules(), node).trim();
     const body = caption ? `**${caption}**\n\n${text}` : text;
     return [`[!${alertOf[node.getTone()]}]`, ...body.split('\n')]
       .map((line) => (line ? `> ${line}` : '>'))

@@ -21,6 +21,7 @@ export {
 export { CommentRail, type CommentRailProps } from './comment-rail.tsx';
 export { CommentReply, CommentTime } from './comment-reply.tsx';
 export type { CommentItem } from './comment-threads.ts';
+export { CommandButtons } from './defined-commands.tsx';
 export {
   DocumentToolbar,
   type DocumentToolbarProps,
@@ -57,6 +58,32 @@ export {
   type FindState,
   useFind,
 } from './find-panel.tsx';
+export type { ImageAlign, ImageWidth } from './image-layout.ts';
+export {
+  ImageToolbar,
+  type ImageToolbarPlacement,
+  type ImageToolbarProps,
+} from './image-toolbar.tsx';
+export {
+  type ImageToolbarState,
+  useImageToolbar,
+} from './image-toolbar-context.ts';
+export {
+  ImageAlignButtons,
+  ImageAltButton,
+  ImageCaptionButton,
+  ImageDeleteButton,
+  ImageDownloadButton,
+  ImageLinkButton,
+  ImageOpenLinkButton,
+  ImageReplaceButton,
+  ImageStyleButton,
+} from './image-toolbar-controls.tsx';
+export {
+  ImageAlignMenu,
+  ImageMoreMenu,
+  ImageWidthMenu,
+} from './image-toolbar-menus.tsx';
 export { openLink } from './link-command.ts';
 export {
   LinkPanel,
@@ -143,6 +170,12 @@ export {
   type DocumentOutline,
   useDocumentOutline,
 } from './use-document-outline.ts';
+export {
+  type ImageUploadItem,
+  type ImageUploadsOptions,
+  type ImageUploadsState,
+  useImageUploads,
+} from './use-image-upload.ts';
 export {
   type LinkSearch,
   type LinkTarget,

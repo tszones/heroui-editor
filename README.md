@@ -150,6 +150,7 @@ repository is built.
 - Host-supplied mentions and completions, topic and placeholder highlights, and optional dictation
 - Clear inline formatting and link selected words by pasting a web address
 - Block alignment and indentation, driven by Lexical element properties
+- [Blocks of your own](site/docs/your-own-block.mdx) in one file each, with menus, export and the read-only view
 - Block handle with a searchable menu to convert, color, duplicate, copy, move, insert and delete
 - Drag blocks in and out of columns, quotes, callouts, sections and lists, or beside each other to make columns
 - Whole-block selection with Escape and the arrow keys, or a drag from the margin
@@ -388,13 +389,16 @@ Type `/table` on a new line or use the toolbar to choose a table size. Inside a 
 **Table actions** changes rows, columns, widths, merged cells and headers. Point at the table
 for a row and a column handle, dots that insert, and column edges to drag; set
 `tableHoverActions={false}` to hide them while keeping the menus. Deleting takes effect at
-once and undo restores it. Type `/image` to insert a URL and
-alt text. Applications can supply `uploadImage(file, signal)` to enable file selection,
-paste and drop for a single image. Return a durable URL and respect the abort signal.
+once and undo restores it. Type `/image` to insert an image. Drag its edge to resize it, type
+while it is selected to write a caption, and use its toolbar for alignment, width, alt text
+and a link; `imageToolbar` replaces that toolbar. Applications can supply
+`uploadImage(file, signal)` to accept image files by dialog, paste and drop. Files show at
+once and upload behind the picture. Return a durable URL and respect the abort signal.
 The landing editor and image example read small local files as data URLs for the demo.
 
 Use Lexical JSON to save a document. HTML supports tables and images, and Markdown
-handles pipe tables with a header row and standalone images; imported tables larger than
+handles pipe tables with a header row and standalone images with a link and a caption
+(`exportMarkdown(editor, { images: 'html' })` also keeps their width and alignment); imported tables larger than
 the interactive 100-row by 20-column limit are rejected before nodes are built. Links
 accept only http(s), mailto, tel, sms and site-relative `/` or `#` destinations: unsafe
 schemes are rejected on input, removed from imported content and stripped on export.
@@ -466,6 +470,15 @@ authenticating with npm; add `--dry-run` to print the tarball name, size and SHA
 without publishing. Both build only `src/` in a fresh directory, resolve workspace
 versions, and include the compiled ESM, declarations, MIT source and Tailwind entry.
 The `version` field in `package.json` is the release version.
+
+`bun run test:recipes` builds [the project behind the recipe pages](examples/recipes) with the
+latest npm release and uses it in a browser; add `--package core.tgz` to try a local archive.
+An error in one of its files also names the page that shows it.
+
+The API reference is written from the types. After changing anything public, run `bun run api`
+and commit `site/api/model.txt`. A new name also needs a short example in `site/api/examples`,
+inside `// #region Name`, a Chinese description in `site/api/text`, and an English one when the
+source has no comment for it. `tests/api-reference.test.ts` lists what is missing.
 
 Before a release, check both the built site’s `dist/r/registry.json` and the installed
 app. Verify typing, formatting, undo, read-only mode and custom buttons in the browser.
@@ -635,7 +648,7 @@ targets and plugins. Markdown, text, JSON and XML assets share one extension-wid
 (`/*.md`, `/*.txt`, `/*.json`, `/*.xml`) for `Content-Type`. Two matching rules that set the
 same header are joined with a comma, so set each header in one rule only. Cloudflare Workers
 Static Assets allows at most 100 top-level `_headers` rules, and the generator fails the build
-above that ceiling. Keep [the static routes](site/lib/markdown-routes.ts) in sync with [the router](site/app.tsx)
+above that ceiling. All guides of a language share one `/docs/:page` rule, so a new guide adds none. Keep [the static routes](site/lib/markdown-routes.ts) in sync with [the router](site/app.tsx)
 so direct navigation works and missing documents return HTTP 404.
 
 ### Brand assets

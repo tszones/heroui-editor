@@ -17,6 +17,8 @@ saved state through the editor instance after the data is available.
 
 ## Save JSON
 
+For a page that saves to Postgres, follow [Save to a database](/docs/save-to-a-database).
+
 Edit the note and save a snapshot. Make another change, then restore the saved version.
 The JSON below updates as you edit; the snapshot stays in memory for this example.
 
@@ -124,7 +126,8 @@ own code, apply the same checks there.
 
 Saved JSON depends on the registered Lexical nodes. For documents with tables and images,
 use `herouiEditorExtension` or register compatible table, row, cell and `ImageNode` classes
-in the receiving editor. JSON preserves header flags and image alt text. External image
+in the receiving editor. JSON preserves header flags, and the width, alignment, link, caption and alt text of
+images. External image
 URLs must remain accessible to the reader.
 
 [Markdown](/docs/markdown) is useful for interchange, but does not preserve every detail

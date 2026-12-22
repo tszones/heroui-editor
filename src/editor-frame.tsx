@@ -2,6 +2,7 @@ import { useLocale } from '@heroui/react';
 import { ContentEditable } from '@lexical/react/LexicalContentEditable';
 import { type ReactNode, useMemo } from 'react';
 import { TableCaptions } from './block-caption.tsx';
+import { imageBleed } from './block-classes.ts';
 import { useBlockContextMenu } from './block-context-menu.tsx';
 import { BlockParts } from './block-parts.tsx';
 import { HostWrapContext } from './block-style-context.tsx';
@@ -15,7 +16,6 @@ import { characterLimit } from './document-stats.ts';
 import { EditorChromePlate, EditorToolbarSlot } from './editor-chrome.tsx';
 import {
   type EditorCanvas,
-  type EditorProps,
   resolveEditorCanvas,
   resolveEditorVariants,
 } from './editor-config.ts';
@@ -25,6 +25,7 @@ import {
   frameClass,
   toolbarVariantOf,
 } from './editor-frame-look.ts';
+import type { EditorFrameProps } from './editor-frame-props.ts';
 import { EditorDocumentLanguage } from './editor-language.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
 import { EditorPanelLayout } from './editor-panel.tsx';
@@ -32,44 +33,15 @@ import { EditorStatusBar } from './editor-status-bar.tsx';
 import { CompactSurfaceProvider } from './editor-surface.tsx';
 import { EditorVariantsProvider } from './editor-variants.tsx';
 import { FindPanelContext, FindReplace } from './find-replace.tsx';
+import { FullscreenLayer, FullscreenProvider } from './fullscreen.tsx';
+import { HeadingLevelsProvider } from './heading-levels-provider.tsx';
+import { HeadingLinks } from './heading-links.tsx';
 import { EditorOverlayScope } from './overlay-scope.tsx';
 import { WritingMenus } from './writing-menus.tsx';
 import {
   useEditableAfterHydration,
   useWritingSurface,
 } from './writing-surface.ts';
-
-type EditorFrameProps = Pick<
-  EditorProps,
-  | 'blockSelection'
-  | 'canvas'
-  | 'className'
-  | 'contentClassName'
-  | 'children'
-  | 'contextMenu'
-  | 'maxLength'
-  | 'textPatterns'
-  | 'mentions'
-  | 'completions'
-  | 'suggestionMenus'
-  | 'comments'
-  | 'commentAuthor'
-  | 'findPanel'
-  | 'tableHoverActions'
-  | 'codeBlockWrap'
-  | 'toolbarPosition'
-  | 'variants'
-> & {
-  ariaLabel: string;
-  blockHandle: boolean;
-  floatingToolbar: NonNullable<EditorProps['floatingToolbar']>;
-  loadError: string | null;
-  placeholder: ReactNode;
-  readOnly: boolean;
-  slashMenu: NonNullable<EditorProps['slashMenu']>;
-  statusBar: boolean;
-  toolbar: NonNullable<EditorProps['toolbar']>;
-};
 
 function DocumentSurface(props: EditorFrameProps) {
   const { blockHandle, tableHoverActions, readOnly } = props;
@@ -91,7 +63,7 @@ function DocumentSurface(props: EditorFrameProps) {
     >
       <div
         ref={bind}
-        className="relative mx-auto grid min-h-full w-full max-w-[var(--editor-column,100%)] grid-cols-[minmax(0,1fr)] grid-rows-[1fr]"
+        className="relative mx-auto grid min-h-full w-full max-w-[var(--editor-column,100%)] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(max-content,auto)]"
       >
         <EditorDocumentLanguage />
         <ContentEditable
@@ -103,6 +75,7 @@ function DocumentSurface(props: EditorFrameProps) {
             // Fills the frame, so a click below the text works. Lexical warns about flex.
             'ps-8 pe-4 text-base leading-7 outline-none sm:pe-5',
             props.toolbar === 'compact' ? 'py-2' : 'py-4',
+            imageBleed,
             props.contentClassName
           )}
         />
@@ -110,6 +83,7 @@ function DocumentSurface(props: EditorFrameProps) {
         <ChecklistCheckboxLayer />
         <CodeBlockControls />
         <CodeBlockPreviews />
+        <HeadingLinks links={props.headingLinks} />
         <TableCaptions />
         <CalloutHeads />
         <BlockParts />
@@ -151,6 +125,12 @@ function CanvasRegion({
 }
 
 export function EditorFrame(props: EditorFrameProps) {
+  const frame = <Frame {...props} />;
+  if (!props.fullscreen) return frame;
+  return <FullscreenProvider>{frame}</FullscreenProvider>;
+}
+
+function Frame(props: EditorFrameProps) {
   const { toolbar, readOnly, loadError, statusBar, maxLength } = props;
   const position = props.toolbarPosition ?? 'top';
   const limit = characterLimit(maxLength);
@@ -204,21 +184,24 @@ export function EditorFrame(props: EditorFrameProps) {
       {props.children ? (
         <EditorChromePlate>{props.children}</EditorChromePlate>
       ) : null}
+      <FullscreenLayer />
     </div>
   );
   return (
     <EditorVariantsProvider value={variants}>
       <CompactSurfaceProvider compact={compact}>
-        <FindPanelContext.Provider value={findPanel}>
-          <EditorOverlayScope
-            comments={props.comments}
-            commentAuthor={props.commentAuthor}
-          >
-            <EditorPanelLayout render={frame}>
-              <CanvasRegion {...props} canvas={canvas} />
-            </EditorPanelLayout>
-          </EditorOverlayScope>
-        </FindPanelContext.Provider>
+        <HeadingLevelsProvider levels={props.headingLevels}>
+          <FindPanelContext.Provider value={findPanel}>
+            <EditorOverlayScope
+              comments={props.comments}
+              commentAuthor={props.commentAuthor}
+            >
+              <EditorPanelLayout render={frame}>
+                <CanvasRegion {...props} canvas={canvas} />
+              </EditorPanelLayout>
+            </EditorOverlayScope>
+          </FindPanelContext.Provider>
+        </HeadingLevelsProvider>
       </CompactSurfaceProvider>
     </EditorVariantsProvider>
   );

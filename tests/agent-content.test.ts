@@ -141,9 +141,8 @@ test('every browser route advertises its own static Markdown and the site index'
     if (route !== '/')
       expect(redirects).toMatch(new RegExp(`^${route}/ /\\S+ 301$`, 'm'));
     expect(files.has(path)).toBe(true);
-    expect(files.get('/_headers')).toContain(
-      route + '\n  Link: ' + discoveryLinks(route)
-    );
+    expect(headersFor(route).get('Link')).toBe(discoveryLinks(route) ?? '');
+    expect(headersFor(path).has('Link')).toBe(false);
     expect(discoveryLinks(route)).toContain('<' + path + '>; rel="alternate"');
     expect(discoveryLinks(route)).toContain('</llms.txt>; rel="describedby"');
   }
@@ -184,16 +183,13 @@ function parseHeaderRules(source: string) {
   return rules;
 }
 
-function matchesHeaderRule(pattern: string, path: string) {
-  const wildcard = pattern.indexOf('*');
-  if (wildcard === -1) return pattern === path;
-  const prefix = pattern.slice(0, wildcard);
-  const suffix = pattern.slice(wildcard + 1);
-  return (
-    path.startsWith(prefix) &&
-    path.endsWith(suffix) &&
-    path.length >= prefix.length + suffix.length
-  );
+/** `*` is any text and `:name` one path segment, as Cloudflare reads them. */
+function matchHeaderRule(pattern: string, path: string) {
+  const source = pattern
+    .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+    .replace(/:([a-z]\w*)/gi, '(?<$1>[^/]+)')
+    .replace('*', '.*');
+  return path.match(new RegExp(`^${source}$`));
 }
 
 function headersFor(path: string) {
@@ -202,13 +198,18 @@ function headersFor(path: string) {
     ([left], [right]) => (left < right ? -1 : left > right ? 1 : 0)
   );
   for (const [pattern, lines] of rules) {
-    if (!matchesHeaderRule(pattern, path)) continue;
+    const match = matchHeaderRule(pattern, path);
+    if (!match) continue;
     for (const line of lines) {
+      if (line.startsWith('! ')) {
+        headers.delete(line.slice(2));
+        continue;
+      }
       const separator = line.indexOf(':');
-      headers.set(
-        line.slice(0, separator).trim(),
-        line.slice(separator + 1).trim()
-      );
+      const value = line
+        .slice(separator + 1)
+        .replace(/:([a-z]\w*)/gi, (text, name) => match.groups?.[name] ?? text);
+      headers.set(line.slice(0, separator).trim(), value.trim());
     }
   }
   return headers;
@@ -218,7 +219,7 @@ test('_headers stays below the Cloudflare 100-rule limit', () => {
   const source = files.get('/_headers') ?? '';
   const rules = parseHeaderRules(source);
   // Leave headroom below Cloudflare Workers Static Assets' 100-rule ceiling.
-  expect(rules.size).toBeLessThanOrEqual(90);
+  expect(rules.size).toBeLessThanOrEqual(60);
   expect(rules.size).toBeLessThanOrEqual(100);
   for (const [pattern, lines] of rules) {
     expect(pattern).not.toMatch(/^\/docs\/\*$/);
@@ -333,7 +334,11 @@ test('llms-full identifies every resource without dropping markdown URLs', () =>
         path !== '/skills/heroui-editor/SKILL.md'
     )
     .map((path) => origin + path);
-  expect(markdownUrls).toHaveLength(154);
+  for (const locale of locales)
+    for (const { slug } of docCatalog)
+      expect(markdownUrls).toContain(
+        origin + localizePath(locale, `/docs/${slug}.md`)
+      );
   for (const url of markdownUrls) expect(full).toContain(url);
 
   const guide = `URL: ${origin}/docs/comments.md\nLocale: en\nType: guide\n\n`;

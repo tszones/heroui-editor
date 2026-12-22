@@ -4,6 +4,7 @@ import {
   type DiffEdit,
   Editor,
   type EditorMessagesOverride,
+  EditorPanel,
   type EditorProps,
   exportMarkdown,
   markdownTransformers,
@@ -13,6 +14,7 @@ import {
 import type { LexicalEditor, SerializedEditorState } from 'lexical';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { EmojiList } from '../../../site/registry/emoji-list.tsx';
 import '../../../site/styles.css';
 
 /** What a scene asks for, passed in the query string. */
@@ -24,7 +26,7 @@ interface Scene {
   /** A language the package ships, e.g. `ar`. */
   language?: string;
   theme?: 'dark';
-  panel?: 'comments' | 'suggestions';
+  panel?: 'comments' | 'suggestions' | 'notes' | 'emoji';
   edits?: DiffEdit[];
 }
 
@@ -43,7 +45,7 @@ const scene: Scene = JSON.parse(
 
 const languages = import.meta.glob<Record<string, EditorMessagesOverride>>([
   '../../../src/locales/*.ts',
-  '!**/*-{blocks,writing}.ts',
+  '!**/*-{blocks,panels,table,writing}.ts',
 ]);
 
 async function labels() {
@@ -97,7 +99,14 @@ function App({ messages }: { messages?: EditorMessagesOverride }) {
             ready.setEditorState(ready.parseEditorState(scene.document));
           setEditor(ready);
         }}
-      />
+      >
+        {scene.panel === 'emoji' && <EmojiList />}
+        {scene.panel === 'notes' && (
+          <EditorPanel side="end" aria-label="Notes">
+            <button type="button">Note</button>
+          </EditorPanel>
+        )}
+      </Editor>
       {editor && <Panels editor={editor} />}
       <div id="source" />
       <textarea

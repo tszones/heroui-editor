@@ -33,11 +33,14 @@ import {
 import { blockSpecs } from './block-registry.ts';
 import { CalloutNode } from './callout-node.ts';
 import { CodeGroupNode } from './code-group-node.ts';
+import { definedSpecs } from './defined-specs.ts';
 import { EmbedNode } from './embed-node.tsx';
 import { EquationNode } from './equation-node.tsx';
+import { FileNode } from './file-node.tsx';
 import { ImageNode } from './image-node.tsx';
 import { PullQuoteNode } from './pull-quote-node.ts';
 import { SplitBlockNode } from './split-block.ts';
+import { VideoNode } from './video-node.tsx';
 
 const limited: Klass<LexicalNode>[] = [
   HeadingNode,
@@ -50,6 +53,8 @@ const limited: Klass<LexicalNode>[] = [
   TableNode,
   HorizontalRuleNode,
   ImageNode,
+  VideoNode,
+  FileNode,
   SplitBlockNode,
   EmbedNode,
   EquationNode,
@@ -61,6 +66,8 @@ const idsByType: Record<string, string> = {
   table: 'table',
   horizontalrule: 'divider',
   image: 'image',
+  video: 'video',
+  attachment: 'file',
   'media-embed': 'embed',
   equation: 'equation',
   ruby: 'ruby',
@@ -120,7 +127,11 @@ function $asParagraphs(editor: LexicalEditor, node: LexicalNode) {
     }
     line = null;
     if ($isTableRowNode(child)) result.push(...$rowAsParagraph(editor, child));
-    else if (blockSpecs.some((spec) => spec.matches(child)))
+    else if (
+      [...blockSpecs, ...definedSpecs(editor)].some((spec) =>
+        spec.matches(child)
+      )
+    )
       result.push(
         ...(isBlockAllowed(editor, $blockId(child))
           ? [child]

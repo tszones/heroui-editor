@@ -1,56 +1,17 @@
 import type { EditorMessagesOverride } from '../editor-messages.tsx';
 
 import { ptBRBlocks } from './pt-br-blocks.ts';
+import { ptBRPanels } from './pt-br-panels.ts';
+import { ptBRTable } from './pt-br-table.ts';
 import { ptBRWriting } from './pt-br-writing.ts';
 
 /** The editor in Brazilian Portuguese, for the `messages` prop. */
 export const ptBR: EditorMessagesOverride = {
   locale: 'pt-BR',
   ...ptBRWriting,
+  ...ptBRPanels,
+  ...ptBRTable,
   ...ptBRBlocks,
-  image: {
-    editTitle: 'Editar imagem',
-    insertTitle: 'Inserir imagem',
-    urlLabel: 'URL da imagem',
-    urlPlaceholder: 'https://…',
-    altLabel: 'Texto alternativo',
-    altPlaceholder: 'Descreva a imagem',
-    embedded: 'Imagem incorporada',
-    change: 'Alterar',
-    chooseFile: 'Ou escolha um arquivo',
-    uploadFailed: 'Falha no envio. Tente de novo ou use a URL de uma imagem.',
-    invalidUrl:
-      'Use uma URL de imagem HTTP ou HTTPS ou um caminho que comece com /.',
-    cancel: 'Cancelar',
-    save: 'Salvar',
-    insert: 'Inserir',
-    uploading: 'Enviando…',
-    edit: 'Editar imagem',
-    remove: 'Remover imagem',
-    couldNotLoad: 'Não foi possível carregar a imagem',
-    altCouldNotLoad: '{alt} — não foi possível carregar a imagem',
-  },
-  table: {
-    rows: 'Linhas',
-    columns: 'Colunas',
-    insert: 'Inserir tabela',
-    actions: 'Ações da tabela',
-    label: 'Tabela',
-    above: 'Inserir linha acima',
-    below: 'Inserir linha abaixo',
-    left: 'Inserir coluna à esquerda',
-    right: 'Inserir coluna à direita',
-    header: 'Ativar ou desativar linha de cabeçalho',
-    deleteRow: 'Excluir linha',
-    deleteColumn: 'Excluir coluna',
-    deleteTable: 'Excluir tabela',
-    deleteColumnTitle: 'Excluir a coluna?',
-    deleteColumnDescription:
-      'A coluna atual será removida da tabela. Você pode desfazer a alteração.',
-    deleteColumnConfirm: 'Excluir coluna',
-    cancel: 'Cancelar',
-    closeDialog: 'Fechar caixa de diálogo',
-  },
   find: {
     findLabel: 'Localizar',
     findPlaceholder: 'Localizar',
@@ -82,6 +43,7 @@ export const ptBR: EditorMessagesOverride = {
     collapse: 'Recolher',
     previous: 'Seção anterior',
     next: 'Próxima seção',
+    copyLink: 'Copiar link da seção',
   },
   code: {
     copy: 'Copiar',
@@ -167,6 +129,8 @@ export const ptBR: EditorMessagesOverride = {
     layoutBlocks: 'Layout',
     insertBlocks: 'Inserir',
     recentBlocks: 'Recentes',
+    fullscreen: 'Tela cheia',
+    exitFullscreen: 'Sair da tela cheia',
   },
   keys: { Ctrl: 'Ctrl', Shift: 'Shift', Alt: 'Alt', Del: 'Del' },
 };

@@ -43,6 +43,10 @@ export const frBlocks = {
     table: 'Tableau',
     image: 'Image',
     divider: 'Séparateur',
+    h5: 'Titre 5',
+    h6: 'Titre 6',
+    video: 'Vidéo',
+    file: 'Fichier',
   },
   slashHints: {
     split: 'recto / verso',
@@ -63,6 +67,8 @@ export const frBlocks = {
     fileName: 'Nom du fichier',
     tableTitle: 'Titre du tableau',
     source: 'Source',
+    settings: 'Options : {block}',
+    failed: 'Impossible d’afficher : {block}.',
   },
   callout: {
     change: 'Icône et type',

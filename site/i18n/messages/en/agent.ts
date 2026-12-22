@@ -3,6 +3,7 @@ export const agentContent = {
   note: '**Note**',
   warning: '**Warning**',
   migrateToolLink: 'Convert a document in the browser',
+  recipeDemoLink: 'Open the live demo',
   documentExampleLink: 'Save and restore example',
   blockGalleryLink: 'Block gallery in the browser',
   examplesTitle: 'Public examples',

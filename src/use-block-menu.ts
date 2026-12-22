@@ -5,7 +5,9 @@ import { type BlockMenuEntry, blockMenu } from './block-menu-model.ts';
 import { type BlockActionTarget, runBlockAction } from './block-run.ts';
 import { readBlockSelection } from './block-selection.ts';
 import { supportsBlock } from './block-support.ts';
+import { definedSpecs } from './defined-specs.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { HeadingLevels, offersBlock } from './heading-levels.ts';
 import { BuiltInImageContext } from './image-insert.tsx';
 import { useApplePlatform } from './platform.ts';
 import { useEditorComposer } from './use-editor-selector.ts';
@@ -24,6 +26,7 @@ export function useBlockMenu(
   const editor = useEditorComposer();
   const messages = useEditorMessages();
   const image = useContext(BuiltInImageContext);
+  const levels = useContext(HeadingLevels);
   const apple = useApplePlatform();
   const menu = useMemo(
     () =>
@@ -31,12 +34,13 @@ export function useBlockMenu(
         messages,
         facts: readBlockFacts(editor, keys),
         apple,
-        supports: (id) => supportsBlock(editor, id),
+        supports: (id) => supportsBlock(editor, id) && offersBlock(id, levels),
         image,
+        own: definedSpecs(editor),
         link: link !== undefined,
         selected: readBlockSelection(editor).length > 0,
       }),
-    [apple, editor, image, keys, link, messages]
+    [apple, editor, image, keys, levels, link, messages]
   );
   return {
     menu,

@@ -14,6 +14,7 @@ import { join, relative } from 'node:path';
 import source from '../package.json';
 import { registryFiles } from '../site/lib/registry.ts';
 import { registryCli, registryPath } from '../site/lib/registry-catalog.ts';
+import { addBlocks } from './check-install-blocks.ts';
 import { createHost } from './check-install-host.ts';
 import { addStyles } from './check-install-styles.ts';
 import { packCore } from './pack-core.ts';
@@ -133,6 +134,7 @@ async function addFiles(host: string) {
     assert.match(await add('--diff'), /Underline/);
     assert.equal(readFileSync(toolbar, 'utf8'), edited);
     await addStyles(host, origin);
+    await addBlocks(host, origin);
   } finally {
     server.close();
   }
@@ -149,9 +151,10 @@ try {
   checkArchive(host);
   await addFiles(host);
   await runBun(host, 'run', 'tsc', '--noEmit');
+  await runBun(host, 'run', 'src/read-blocks.tsx');
   await runBun(host, 'run', 'vite', 'build');
   process.stdout.write(
-    'Verified the archive, registry paths, local toolbar edits, diff, every component style, types and build.\n'
+    'Verified the archive, registry paths, local toolbar edits, diff, every component style, blocks from one file, types and build.\n'
   );
   if (keep) process.stdout.write('Kept ' + host + '\n');
 } finally {

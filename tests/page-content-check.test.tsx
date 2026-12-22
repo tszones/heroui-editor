@@ -18,6 +18,14 @@ test('words that only the Markdown version has are reported', () => {
   ).toEqual(['Second step']);
 });
 
+test('a link in a code block is compared as it is written', () => {
+  const code = '[![Boats](/a.jpg "Harbour")](https://a.test/story)';
+  const markdown = `\`\`\`md\n${code}\n\`\`\`\n\nSee [the guide](/docs/a).`;
+  const rest = '<p>See <a href="/docs/a">the guide</a>.</p>';
+  expect(missingContent(markdown, `<pre>${code}</pre>${rest}`)).toEqual([]);
+  expect(missingContent(markdown, `<pre>Boats</pre>${rest}`)).toEqual([code]);
+});
+
 test('a link to the page itself stands for the tool that runs there', () => {
   const html =
     '<link rel="canonical" href="https://a.test/docs/a"/><button>Run</button>';

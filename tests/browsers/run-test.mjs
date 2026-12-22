@@ -15,10 +15,10 @@ async function openPage(instance, browser, test) {
   context.setDefaultTimeout(10_000);
   // The first pages load while the browser itself is still starting.
   context.setDefaultNavigationTimeout(30_000);
-  if (browser.apple)
+  if (browser.platform)
     await context.addInitScript((platform) => {
       Object.defineProperty(navigator, 'platform', { get: () => platform });
-    }, browser.apple);
+    }, browser.platform);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error)));
@@ -47,6 +47,7 @@ async function attempt(t, test, errors) {
     test.skip?.(t.browser) || (t.usesClipboard && noClipboard(t.browser));
   if (reason) throw new CannotTest(reason);
   await withinLimit(test.run(t));
+  await t.page.collectErrors?.();
   const real = errors.find((text) => !ignored.some((rule) => rule.test(text)));
   if (real) throw new Error(`page error: ${real}`);
 }

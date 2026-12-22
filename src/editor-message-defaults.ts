@@ -112,6 +112,7 @@ export const outline = {
   label: 'Outline',
   menuLabel: 'Document outline',
   untitled: 'Untitled heading',
+  copyLink: 'Copy link to section',
   empty: 'Add a heading to see it here.',
   expand: 'Expand',
   collapse: 'Collapse',
@@ -156,32 +157,6 @@ export const colors = {
   warning: 'Amber',
   danger: 'Red',
   none: 'No highlight',
-};
-
-export const slash = {
-  paragraph: 'Text',
-  h1: 'Heading 1',
-  h2: 'Heading 2',
-  h3: 'Heading 3',
-  h4: 'Heading 4',
-  bullet: 'Bulleted list',
-  number: 'Numbered list',
-  check: 'Checklist',
-  quote: 'Quote',
-  pullQuote: 'Pull quote',
-  code: 'Code block',
-  callout: 'Callout',
-  ...layoutNames,
-  table: 'Table',
-  image: 'Image',
-  divider: 'Divider',
-};
-
-/** Short markers that contain words. Symbol hints such as `#` stay on the item. */
-export const slashHints = {
-  split: 'front / back',
-  card: 'title / body',
-  collapsible: 'toggle',
 };
 
 export const formats = {

@@ -12,10 +12,12 @@ import remarkGfm from 'remark-gfm';
 import { defineConfig } from 'vite';
 
 import { agentAssets } from './site/lib/agent-assets.ts';
+import { apiPlugin } from './site/lib/api-plugin.ts';
 import { exampleSource } from './site/lib/example-source.ts';
 import { noTimeLimit } from './site/lib/highlight.ts';
 import { i18nCheckPlugin } from './site/lib/i18n-check.ts';
 import { landingCodePlugin } from './site/lib/landing-code-plugin.ts';
+import { codeFileName, recipeFiles } from './site/lib/recipe-files.ts';
 import { rehypeExplicitHeadingIds } from './site/lib/rehype-heading-ids.ts';
 import { searchPlugin } from './site/lib/search-plugin.ts';
 import { themeHtmlPlugin } from './site/lib/theme-html-plugin.ts';
@@ -81,6 +83,8 @@ const prismGrammars =
  */
 export default defineConfig({
   root: 'site',
+  // The recipe demos run server files in the browser.
+  define: { 'process.env.SITE_URL': JSON.stringify('https://example.com') },
   plugins: [
     i18nCheckPlugin(),
     agentAssets(),
@@ -89,6 +93,8 @@ export default defineConfig({
     searchPlugin(),
     themeHtmlPlugin(),
     themeStripsPlugin(packageRoot()),
+    recipeFiles(),
+    apiPlugin(),
     {
       enforce: 'pre',
       ...mdx({
@@ -105,6 +111,7 @@ export default defineConfig({
                 dark: 'github-dark-high-contrast',
               },
               defaultColor: false,
+              parseMetaString: codeFileName,
             },
           ],
         ],

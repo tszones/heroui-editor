@@ -90,15 +90,18 @@ test('fixed queries rank focused pages and exclude incidental body matches', () 
   );
   expect(searchDocs(zh, '评论').map(({ href }) => href)).toEqual([
     '/docs/comments',
-    '/docs/source-registry#link-find-outline-and-comment-panels',
+    '/docs/store-comments',
     '/examples/comments',
     '/components#commentPanels',
+    '/docs/source-registry#link-find-outline-and-comment-panels',
+    '/docs/api-review',
   ]);
   expect(searchDocs(en, 'sheet').map(({ href }) => href)).toEqual([
     '/blocks/sheet-editor',
   ]);
   expect(searchDocs(en, 'ai').map(({ href }) => href)).toEqual([
     '/docs/ai-tools',
+    '/docs/connect-your-ai',
     '/docs/ai-diff',
     '/examples/ai-diff',
   ]);
@@ -147,8 +150,10 @@ test('search dialog labels results and uses the locale route', async () => {
     [...commentsHtml.matchAll(/href="([^"]+)"/g)].map((match) => match[1])
   ).toEqual([
     '/zh-CN/docs/comments',
+    '/zh-CN/docs/store-comments',
     '/zh-CN/examples/comments',
     '/zh-CN/components#commentPanels',
+    '/zh-CN/docs/api-review',
   ]);
 
   const empty = await dialogHtml('en', 'no-such-feature-23851');

@@ -10,6 +10,8 @@ export const zhLayoutNames = {
 /** Styles of tables, code and callouts. */
 export const zhBlockStyleMessages = {
   blockStyles: {
+    settings: '{block}选项',
+    failed: '{block}无法显示。',
     open: '块样式',
     sideHeader: '左侧表头',
     totals: '合计行',
@@ -54,5 +56,22 @@ export const zhBlockStyleMessages = {
     message: '消息',
     link: '链接',
     lock: '锁',
+  },
+  announcements: {
+    undone: '已撤销',
+    redone: '已重做',
+    nothingToUndo: '没有可撤销的操作',
+    nothingToRedo: '没有可重做的操作',
+    formatOn: '{format}已打开',
+    formatOff: '{format}已关闭',
+    changed: '已改为{block}',
+    inserted: '已插入{block}',
+    deleted: '已删除{block}',
+    blocksDeleted: '已删除 {count} 个块',
+    duplicated: '已复制一份',
+    level: '第 {level} 级',
+    replaced: '已替换 {count} 处',
+    outside: '已离开正文，按回车返回，按 Tab 继续。',
+    tabLeaves: '现在按 Tab 会离开正文',
   },
 } satisfies Partial<EditorLanguage>;

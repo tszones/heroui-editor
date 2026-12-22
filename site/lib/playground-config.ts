@@ -9,6 +9,7 @@ import {
   extendedNodeKeys,
   floatingToolbarEditorVariants,
   headingEditorVariants,
+  headingLevelRanges,
   imageUploadTargets,
   type PlaygroundConfig,
   type PlaygroundEditorLocale,
@@ -33,6 +34,7 @@ export function effectiveConfig(config: PlaygroundConfig): PlaygroundConfig {
     equations: false,
     comments: false,
     suggestionsPanel: false,
+    uploadFile: false,
   };
 }
 
@@ -77,6 +79,8 @@ export function normalizeConfig(
     next.imageUploadTarget =
       value.imageUploadTarget as PlaygroundImageUploadTarget;
   }
+  const levels = headingLevelRanges.find((it) => it === value.headingLevels);
+  if (levels) next.headingLevels = levels;
   if (
     typeof value.toolbarVariant === 'string' &&
     toolbarVariants.includes(value.toolbarVariant as PlaygroundToolbarVariant)

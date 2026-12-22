@@ -8,7 +8,6 @@ import {
 } from '@heroui/react';
 import { useContext, useRef, useState } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
-import type { EditorImage } from './image-source.ts';
 import { ImageSubmitButton } from './image-submit-button.tsx';
 import {
   type ImageDialogProps,
@@ -24,7 +23,6 @@ interface ImageSource {
 }
 
 interface ImageFieldsProps {
-  initial?: EditorImage;
   source: ImageSource;
   busy: boolean;
   onChange: (source: ImageSource) => void;
@@ -33,18 +31,16 @@ interface ImageFieldsProps {
 
 function ImageSourceField({
   source: { file, src },
-  initial,
   busy,
   onChange,
 }: ImageFieldsProps) {
-  const embedded = initial?.src === src && src.startsWith('data:');
   const upload = useContext(ImageUploadContext);
   const { image } = useEditorMessages();
   const fileInput = useRef<HTMLInputElement>(null);
-  if (file || embedded) {
+  if (file) {
     return (
       <div className="flex items-center justify-between gap-2 text-sm">
-        <span className="truncate">{file?.name ?? image.embedded}</span>
+        <span className="truncate">{file.name}</span>
         <Button
           size="sm"
           variant="ghost"
@@ -101,7 +97,6 @@ function ImageSourceField({
 export function ImageDialog(props: ImageDialogProps) {
   const { image, table } = useEditorMessages();
   const { direction } = useLocale();
-  const title = props.initial ? image.editTitle : image.insertTitle;
   return (
     <Modal.Backdrop
       isOpen
@@ -110,10 +105,14 @@ export function ImageDialog(props: ImageDialogProps) {
       }}
     >
       <Modal.Container>
-        <Modal.Dialog dir={direction} aria-label={title} className="gap-4">
+        <Modal.Dialog
+          dir={direction}
+          aria-label={image.insertTitle}
+          className="gap-4"
+        >
           <Modal.CloseTrigger aria-label={table.closeDialog} />
           <Modal.Header>
-            <Modal.Heading>{title}</Modal.Heading>
+            <Modal.Heading>{image.insertTitle}</Modal.Heading>
           </Modal.Header>
           <ImageForm {...props} />
         </Modal.Dialog>
@@ -124,16 +123,11 @@ export function ImageDialog(props: ImageDialogProps) {
 
 export function ImageFields(props: ImageFieldsProps) {
   const { image } = useEditorMessages();
-  const { initial, busy, error } = props;
+  const { busy, error } = props;
   return (
     <Modal.Body className="flex flex-col gap-4">
       <ImageSourceField {...props} />
-      <TextField
-        name="alt"
-        defaultValue={initial?.altText}
-        isReadOnly={busy}
-        fullWidth
-      >
+      <TextField name="alt" isReadOnly={busy} fullWidth>
         <Label>{image.altLabel}</Label>
         <Input placeholder={image.altPlaceholder} />
       </TextField>
@@ -148,11 +142,7 @@ export function ImageFields(props: ImageFieldsProps) {
 
 export function ImageForm(props: ImageDialogProps) {
   const { image } = useEditorMessages();
-  const { initial, initialFile } = props;
-  const [source, setSource] = useState<ImageSource>({
-    src: initial?.src ?? '',
-    file: initialFile,
-  });
+  const [source, setSource] = useState<ImageSource>({ src: '' });
   const { busy, error, setError, formRef, cancel, submit } =
     useImageSubmit(props);
   return (
@@ -168,7 +158,6 @@ export function ImageForm(props: ImageDialogProps) {
     >
       <ImageFields
         source={source}
-        initial={initial}
         busy={busy}
         onChange={(next) => {
           setSource(next);
@@ -183,7 +172,6 @@ export function ImageForm(props: ImageDialogProps) {
         <ImageSubmitButton
           busy={busy}
           disabled={!source.file && !source.src.trim()}
-          initial={initial}
         />
       </Modal.Footer>
     </form>

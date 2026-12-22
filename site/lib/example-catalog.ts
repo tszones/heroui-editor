@@ -1,3 +1,4 @@
+import { moreExamples } from './example-catalog-more.ts';
 import type { ExampleEntry } from './example-entry.ts';
 
 /** Live examples that exist in `site/examples`. Disabled variants stay on their docs pages. */
@@ -91,6 +92,13 @@ export const exampleCatalog: ExampleEntry[] = [
     category: 'Blocks',
   },
   {
+    id: 'files',
+    title: 'Videos and files',
+    description:
+      'Type /video or /file, or drop files into the text. Files stay in this browser.',
+    category: 'Blocks',
+  },
+  {
     id: 'plain-editor',
     title: 'Plain editor',
     description:
@@ -128,117 +136,5 @@ export const exampleCatalog: ExampleEntry[] = [
       'Highlight text, use superscript or subscript, and clear formatting.',
     category: 'Formatting',
   },
-  {
-    id: 'link-paste',
-    title: 'Paste a link',
-    description: 'Paste a URL on its own or over words you want to keep.',
-    category: 'Formatting',
-  },
-  {
-    id: 'block-formatting',
-    title: 'Alignment and lists',
-    description:
-      'Center a paragraph, then indent a list from the toolbar or with Tab.',
-    category: 'Formatting',
-  },
-  {
-    id: 'code-block',
-    title: 'Code block',
-    description: 'A fenced code block with a language attribute.',
-    category: 'Formatting',
-  },
-  {
-    id: 'mermaid',
-    title: 'Mermaid diagram',
-    description:
-      'A mermaid code block renders the diagram under the source as you type.',
-    category: 'Blocks',
-  },
-  {
-    id: 'ai-diff',
-    title: 'AI suggestions (mock)',
-    description:
-      'Generate reviewable mock AI edits, accept or reject each change, then export the final draft.',
-    category: 'Document',
-  },
-  {
-    id: 'comments',
-    title: 'Comments',
-    description:
-      'Select text to start a thread, then reply, jump to its highlight or delete with confirmation.',
-    category: 'Document',
-  },
-  {
-    id: 'find-replace',
-    title: 'Find and replace',
-    description:
-      'Search across formats, tables and code, then replace one match or all of them.',
-    category: 'Document',
-  },
-  {
-    id: 'slash-menu',
-    title: 'Slash menu',
-    description: 'Type / to insert a block, or keep typing to filter the list.',
-    category: 'Blocks',
-  },
-  {
-    id: 'block-gutter',
-    title: 'Block handle',
-    description: 'Convert, color, copy, move or drag a block by its handle.',
-    category: 'Blocks',
-  },
-  {
-    id: 'floating-toolbar',
-    title: 'Floating toolbar',
-    description:
-      'Select text and format it in place, without the fixed toolbar.',
-    category: 'Blocks',
-  },
-  {
-    id: 'markdown',
-    title: 'Markdown',
-    description:
-      'Import a Markdown string and export the live document back out.',
-    category: 'Document',
-  },
-  {
-    id: 'content-state',
-    title: 'Content state',
-    description: 'Save a JSON snapshot, keep editing, then restore it.',
-    category: 'Document',
-  },
-  {
-    id: 'document-reader',
-    title: 'Show a saved document',
-    description:
-      'A published article drawn from its JSON, with a table of contents and no editor on the page.',
-    category: 'Document',
-  },
-  {
-    id: 'read-only-editor',
-    title: 'Read only',
-    description:
-      'Formatting stays visible. Editing is off, and text can still be copied.',
-    category: 'Document',
-  },
-  {
-    id: 'keyboard-shortcuts',
-    title: 'Keyboard shortcuts',
-    description:
-      'Markdown triggers and the usual formatting shortcuts, with no toolbar.',
-    category: 'Document',
-  },
-  {
-    id: 'commands',
-    title: 'Commands',
-    description: 'Drive block type and inline format from your own buttons.',
-    category: 'Document',
-  },
-  {
-    id: 'custom-composition',
-    title: 'Custom composition',
-    description:
-      'Assemble the toolbar, slash menu, and floating toolbar yourself.',
-    category: 'Document',
-  },
+  ...moreExamples,
 ];

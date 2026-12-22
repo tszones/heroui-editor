@@ -1,0 +1,13 @@
+.article {
+  max-width: 36em;
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  line-break: strict; /* 避头尾 */
+  text-autospace: normal; /* 中英文之间自动留空 */
+  text-spacing-trim: trim-start; /* 行首的全角标点只占半格 */
+}
+
+.article h2 {
+  margin-block: 2em 0.6em;
+  line-height: 1.3;
+}

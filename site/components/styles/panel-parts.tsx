@@ -18,6 +18,9 @@ import { EmptyFile } from '../../registry/empty-file.tsx';
 import { FindBar } from '../../registry/find-bar.tsx';
 import { FindDock } from '../../registry/find-dock.tsx';
 import { FindSidebar } from '../../registry/find-sidebar.tsx';
+import { ImageBar } from '../../registry/image-bar.tsx';
+import { ImageCorner } from '../../registry/image-corner.tsx';
+import { ImageDetails } from '../../registry/image-details.tsx';
 import { LinkCard } from '../../registry/link-card.tsx';
 import { LinkInline } from '../../registry/link-inline.tsx';
 import { OutlineBar } from '../../registry/outline-bar.tsx';
@@ -26,6 +29,10 @@ import { OutlineTree } from '../../registry/outline-tree.tsx';
 import { StatusGoal } from '../../registry/status-goal.tsx';
 import { StatusLine } from '../../registry/status-line.tsx';
 import { StatusPill } from '../../registry/status-pill.tsx';
+import { UploadLine } from '../../registry/upload-line.tsx';
+import { UploadList } from '../../registry/upload-list.tsx';
+import { UploadThumbnails } from '../../registry/upload-thumbnails.tsx';
+import { demoUpload } from './demo-upload.ts';
 import { OpenBlockMenu } from './open-block-menu.tsx';
 import {
   SampleFaces,
@@ -46,6 +53,12 @@ const panels: Record<PanelStyleId, ComponentType> = {
   'emoji-list': EmojiList,
   'emoji-strip': EmojiStrip,
   'color-markers': ColorMarkers,
+  'image-bar': ImageBar,
+  'image-corner': ImageCorner,
+  'image-details': ImageDetails,
+  'upload-list': UploadList,
+  'upload-line': UploadLine,
+  'upload-thumbnails': UploadThumbnails,
   'status-line': () => <StatusLine save={pretendToSave} />,
   'status-pill': () => <StatusPill save={pretendToSave} />,
   'status-goal': StatusGoal,
@@ -69,9 +82,7 @@ const panels: Record<PanelStyleId, ComponentType> = {
 };
 
 /** The `Editor` props that put a panel in place. */
-export function panelProps(
-  id: PanelStyleId
-): Pick<EditorProps, 'children' | 'findPanel' | 'floatingToolbar' | 'toolbar'> {
+export function panelProps(id: PanelStyleId): Partial<EditorProps> {
   const Panel = panels[id];
   if (id.startsWith('find-'))
     return { findPanel: <Panel />, floatingToolbar: false, toolbar: false };
@@ -94,6 +105,10 @@ export function panelProps(
       toolbar: false,
     };
   }
+  if (id.startsWith('image-'))
+    return { imageToolbar: <Panel />, toolbar: false, uploadImage: demoUpload };
+  if (id.startsWith('upload-'))
+    return { children: <Panel />, toolbar: false, uploadImage: demoUpload };
   // Selecting words offers the link and comment buttons.
   return { children: <Panel />, toolbar: false };
 }

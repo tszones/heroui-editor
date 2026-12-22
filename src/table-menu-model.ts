@@ -5,12 +5,9 @@ import {
   Rows3,
   Table2,
 } from 'lucide-react';
+import { menuAction } from './block-menu-insert.ts';
 
-import {
-  type BlockActionMenu,
-  type BlockMenuEntry,
-  menuAction,
-} from './block-menu-model.ts';
+import type { BlockActionMenu, BlockMenuEntry } from './block-menu-model.ts';
 import {
   actions,
   alignMenu,

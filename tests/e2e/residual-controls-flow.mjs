@@ -134,17 +134,17 @@ async function verifyImagePicker(browser, baseUrl) {
   });
   await dialog.getByText('too-big.png').waitFor();
   await dialog.getByRole('button', { name: 'Insert', exact: true }).click();
-  const uploadError = dialog.getByRole('alert');
+  await dialog.waitFor({ state: 'detached' });
+  const uploadError = root.locator('figure').getByRole('alert');
   await uploadError.waitFor();
   assert(
     (await uploadError.innerText()).includes('Upload failed'),
     'oversized image reports the upload failure'
   );
-  await dialog.getByRole('button', { name: 'Change', exact: true }).click();
-  await dialog
-    .getByRole('button', { name: 'Or choose a file', exact: true })
-    .waitFor();
+  await uploadError.getByRole('button', { name: 'Remove image' }).click();
+  await uploadError.waitFor({ state: 'detached' });
 
+  dialog = await openImageDialog(page, root);
   chooser = await chooseWithKey(page, dialog, 'Space');
   await chooser.setFiles({
     name: 'pixel.png',

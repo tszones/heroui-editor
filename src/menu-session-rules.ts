@@ -1,5 +1,6 @@
 import { $getSelection, $isRangeSelection, type LexicalEditor } from 'lexical';
 import { composesEveryWord } from './ime.ts';
+import { announceEmptyMenu } from './menu-empty.ts';
 import {
   $readTriggerMenuMatch,
   type TriggerMenuMatch,
@@ -81,8 +82,13 @@ export function $selectMenuSessionItem(
 export function loadItems(
   menu: MenuSessionRule,
   context: Parameters<MenuSessionRule['items']>[0],
-  resolve: (items: readonly SuggestionMenuItem[]) => void
+  done: (items: readonly SuggestionMenuItem[]) => void
 ) {
+  const resolve = (items: readonly SuggestionMenuItem[]) => {
+    if (!context.signal.aborted)
+      announceEmptyMenu(context.editor, context.query, items.length);
+    done(items);
+  };
   try {
     const items = menu.items(context);
     if (items instanceof Promise || 'then' in items)

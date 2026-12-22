@@ -5,6 +5,16 @@ import {
   createCommand,
   type LexicalEditor,
 } from 'lexical';
+import { isEditingArea } from './editing-area.ts';
+import { $selectMatch, type TextMatch } from './find-text.ts';
+
+/** The match a panel stopped at, once somebody searched or moved. */
+const found = new WeakMap<LexicalEditor, TextMatch>();
+
+export function setFound(editor: LexicalEditor, match?: TextMatch) {
+  if (match) found.set(editor, match);
+  else found.delete(editor);
+}
 
 const FIND_COMMAND = createCommand<'find' | 'replace' | 'close'>(
   'FIND_COMMAND'
@@ -14,10 +24,14 @@ export function openFind(editor: LexicalEditor, replace = false) {
   return editor.dispatchCommand(FIND_COMMAND, replace ? 'replace' : 'find');
 }
 
+/** Closes the panel. Writing goes on at the match it stopped at. */
 export function closeFind(editor: LexicalEditor) {
+  const match = found.get(editor);
   editor.dispatchCommand(FIND_COMMAND, 'close');
-  if (editor.isEditable()) editor.focus();
-  else editor.getRootElement()?.focus({ preventScroll: true });
+  if (editor.isEditable()) {
+    if (match) editor.update(() => $selectMatch(match));
+    editor.focus();
+  } else editor.getRootElement()?.focus({ preventScroll: true });
 }
 
 // A root listener also receives shortcuts while the document is read-only.
@@ -26,7 +40,8 @@ export function registerFindShortcut(editor: LexicalEditor) {
   return editor.registerRootListener((root) => {
     if (!root) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.target !== root || event.isComposing || event.shiftKey) return;
+      if (!isEditingArea(root, event.target)) return;
+      if (event.isComposing || event.shiftKey) return;
       const key = event.key.toLowerCase();
       const replace =
         (event.ctrlKey && !event.altKey && key === 'h') ||

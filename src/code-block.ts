@@ -13,6 +13,7 @@ export {
   type CodeLanguage,
   codeLanguageLabel,
   codeLanguages,
+  codeLanguageValue,
 } from './code-languages.ts';
 
 /** The code block that owns the selection, if the caret sits inside one. */

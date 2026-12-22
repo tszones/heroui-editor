@@ -35,6 +35,7 @@ const readOnlyDisabled = new Set<BooleanConfigKey>([
   'embeds',
   'equations',
   'uploadImage',
+  'uploadFile',
   'comments',
   'suggestionsPanel',
 ]);

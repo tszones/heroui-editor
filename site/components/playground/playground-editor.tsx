@@ -3,10 +3,14 @@ import type {
   LexicalEditor,
   SerializedEditorState,
 } from 'heroui-editor/runtime';
+import { readLocalFile } from '../../examples/files.tsx';
 import { useI18n } from '../../i18n/provider.tsx';
 import { uploadHostedImage } from '../../lib/hosted-image.ts';
 import type { PlaygroundConfig } from '../../lib/playground-config.ts';
-import { effectiveConfig } from '../../lib/playground-config.ts';
+import {
+  effectiveConfig,
+  headingLevelList,
+} from '../../lib/playground-config.ts';
 import { readLocalImage } from '../../lib/playground-image.ts';
 import {
   $seedBasePlayground,
@@ -66,6 +70,9 @@ export function PlaygroundEditor({
         heading: config.headingVariant,
         slashMenu: config.slashMenuVariant,
       }}
+      headingLevels={headingLevelList(config.headingLevels)}
+      headingLinks={config.headingLinks}
+      fullscreen={config.fullscreen}
       slashMenu={config.slashMenu}
       floatingToolbar={config.floatingToolbar}
       comments={effective.comments}
@@ -84,6 +91,7 @@ export function PlaygroundEditor({
       mentions={config.mentions ? people : undefined}
       completions={config.completions ? phrases : undefined}
       uploadImage={uploadImage}
+      uploadFile={effective.uploadFile ? readLocalFile : undefined}
       maxLength={config.maxLength ?? undefined}
       placeholder={config.placeholder}
     />

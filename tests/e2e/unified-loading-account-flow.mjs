@@ -117,11 +117,12 @@ export async function verifyImageDialog(browser, base, outputDir) {
     'default',
     'light'
   );
-  await page.addInitScript(() => {
-    const original = FileReader.prototype.readAsDataURL;
-    FileReader.prototype.readAsDataURL = function delayedRead(blob) {
-      setTimeout(() => original.call(this, blob), 1200);
-    };
+  // A file goes straight into the document. Only a web address is waited for.
+  await page.route('**/slow.png', async (route) => {
+    await sleep(1200);
+    await route
+      .fulfill({ contentType: 'image/png', body: pixelPng })
+      .catch(() => {});
   });
   await page.goto(`${base}/docs/blocks`, { waitUntil: 'domcontentloaded' });
   const root = page.locator('[data-example="images"]');
@@ -129,11 +130,7 @@ export async function verifyImageDialog(browser, base, outputDir) {
   await root.getByRole('button', { name: 'Insert image', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Insert image' });
   await dialog.waitFor();
-  await dialog.locator('input[type="file"]').setInputFiles({
-    name: 'pixel.png',
-    mimeType: 'image/png',
-    buffer: pixelPng,
-  });
+  await dialog.getByLabel('Image URL').fill('/slow.png');
   const submit = dialog.getByRole('button', { name: 'Insert', exact: true });
   await submit.waitFor();
   await submit.click();

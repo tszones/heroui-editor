@@ -1,4 +1,5 @@
 import { agentContent } from './agent.ts';
+import { apiReference } from './api-reference.ts';
 import { blockPreviews } from './block-previews.ts';
 import {
   agentPromptsMeta,
@@ -15,6 +16,7 @@ import { exampleActions } from './example-actions.ts';
 import { home } from './home.ts';
 import { pages } from './pages.ts';
 import { playgroundDocument } from './playground-document.ts';
+import { recipeDemo } from './recipe-demos.ts';
 import { searchTitles } from './search-titles.ts';
 import { themes } from './themes.ts';
 
@@ -37,4 +39,6 @@ export const en = {
   agentPromptsMeta,
   blockDemoLabels,
   blockPreviews,
+  recipeDemo,
+  apiReference,
 };

@@ -34,6 +34,7 @@ export function DocumentActions({
       <IconButton
         label={commands.link}
         icon={Link2}
+        shortcut="link"
         onPress={() => {
           if (!linkOpen && openLink(editor)) return;
           if (!linkOpen) linkSelection.current = captureSelection(editor);
@@ -142,5 +143,7 @@ export function ToolbarSearchButton({
   label: string;
   onPress: () => void;
 }) {
-  return <IconButton label={label} icon={Search} onPress={onPress} />;
+  return (
+    <IconButton label={label} icon={Search} shortcut="find" onPress={onPress} />
+  );
 }

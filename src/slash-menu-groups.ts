@@ -48,8 +48,9 @@ export function slashMenuItem({
   label,
   hint,
   icon,
+  group,
 }: SlashItem): SlashMenuItem {
-  return { id, label, hint, icon, group: groupOf(id) };
+  return { id, label, hint, icon, group: group ?? groupOf(id) };
 }
 
 /** Items by kind, in menu order, without empty groups. */

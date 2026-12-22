@@ -1,3 +1,4 @@
+import type { EditorExtension } from './define-command.ts';
 import type { PendingExportMode } from './export-projection.ts';
 import { type ReaderNode, readReaderDocument } from './reader-json.ts';
 import { nodeText, textOf } from './reader-text-content.ts';
@@ -19,6 +20,8 @@ export interface ExcerptOptions {
   /** Longest result in visible characters, without the ellipsis. */
   length?: number;
   pending?: PendingExportMode;
+  /** Blocks made with `defineBlock`, so that their text counts. */
+  extensions?: readonly EditorExtension[];
 }
 
 /**
@@ -27,10 +30,10 @@ export interface ExcerptOptions {
  */
 export function documentExcerpt(
   document: unknown,
-  { length = 160, pending }: ExcerptOptions = {}
+  { length = 160, pending, extensions }: ExcerptOptions = {}
 ): string {
   const parts: string[] = [];
-  proseOf(readReaderDocument(document, pending).nodes, parts);
+  proseOf(readReaderDocument(document, pending, extensions).nodes, parts);
   const text = parts.join(' ').replace(/\s+/g, ' ').trim();
   const { characters, cutoff } = measureText(text, length);
   if (characters <= length) return text;
@@ -53,9 +56,11 @@ export interface DocumentReadingStats extends DocumentStats {
  */
 export function documentStats(
   document: unknown,
-  options: { pending?: PendingExportMode } = {}
+  options: Pick<ExcerptOptions, 'pending' | 'extensions'> = {}
 ): DocumentReadingStats {
-  const text = textOf(readReaderDocument(document, options.pending).nodes);
+  const text = textOf(
+    readReaderDocument(document, options.pending, options.extensions).nodes
+  );
   const { cjk, other } = countWords(text);
   return {
     words: cjk + other,

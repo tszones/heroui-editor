@@ -1,0 +1,79 @@
+import {
+  COMMAND_PRIORITY_NORMAL,
+  KEY_DOWN_COMMAND,
+  type LexicalEditor,
+} from 'lexical';
+import { parseShortcut, type Shortcut } from './command-check.ts';
+import { runCommand } from './command-context.ts';
+import type { CommandDefinition } from './define-command.ts';
+import { isApplePlatform } from './platform.ts';
+
+const appleNames: Record<string, string> = {
+  mod: '⌘',
+  alt: '⌥',
+  shift: '⇧',
+};
+const names: Record<string, string> = {
+  mod: 'Ctrl',
+  alt: 'Alt',
+  shift: 'Shift',
+};
+const keyNames: Record<string, string> = {
+  arrowup: '↑',
+  arrowdown: '↓',
+  arrowleft: '←',
+  arrowright: '→',
+};
+
+/** `Mod+Shift+D` as `⌘⇧D` on a Mac and `Ctrl+Shift+D` elsewhere. */
+export function shortcutLabel(source: string, apple: boolean): string {
+  const parts = source.split('+').map((part) => {
+    const id = part.toLowerCase();
+    return (apple ? appleNames : names)[id] ?? keyNames[id] ?? part;
+  });
+  return parts.join(apple ? '' : '+');
+}
+
+export function matchesShortcut(
+  { mod, alt, shift, key }: Shortcut,
+  event: KeyboardEvent,
+  apple = isApplePlatform()
+): boolean {
+  const [held, other] = apple
+    ? [event.metaKey, event.ctrlKey]
+    : [event.ctrlKey, event.metaKey];
+  if (held !== mod || other || event.altKey !== alt || event.shiftKey !== shift)
+    return false;
+  // AltGr reports Control and Alt too, and types characters such as # or @.
+  if (event.getModifierState?.('AltGraph')) return false;
+  if (event.key.toLowerCase() === (key === 'space' ? ' ' : key)) return true;
+  // Option and Shift change the character, so read the key itself as well.
+  if (!alt && !shift) return false;
+  return [`key${key}`, `digit${key}`].includes(event.code.toLowerCase());
+}
+
+/** Runs before the editor's own keys, which `defineCommand` keeps apart. */
+export function registerCommandShortcuts(
+  editor: LexicalEditor,
+  commands: readonly CommandDefinition[]
+): () => void {
+  const bound = commands.flatMap((command) => {
+    const shortcut = command.shortcut && parseShortcut(command.shortcut);
+    return shortcut ? [{ command, shortcut }] : [];
+  });
+  if (bound.length === 0) return () => {};
+  return editor.registerCommand(
+    KEY_DOWN_COMMAND,
+    (event) => {
+      if (!editor.isEditable() || event.isComposing) return false;
+      const found = bound.find(({ shortcut }) =>
+        matchesShortcut(shortcut, event)
+      );
+      if (!found) return false;
+      event.preventDefault();
+      runCommand(editor, found.command);
+      return true;
+    },
+    COMMAND_PRIORITY_NORMAL
+  );
+}

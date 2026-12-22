@@ -28,6 +28,9 @@ function editorProps(id: StyleId, name: string): string | undefined {
   }`;
   if (id.startsWith('find-')) return `findPanel={<${name} />}`;
   if (id.startsWith('comment-')) return 'comments';
+  if (isPanelStyle(id) && id.startsWith('image-'))
+    return `imageToolbar={<${name} />}`;
+  if (id.startsWith('upload-')) return 'uploadImage={uploadImage}';
   const group = blockStyleGroups.find(({ styles }) =>
     styles.some((style) => style === id)
   );
@@ -51,7 +54,7 @@ const staysInPlace: readonly string[] = [
 export function styleUsage(id: StyleId, source: string): string | undefined {
   const name = styleExport(source);
   if (!name) return undefined;
-  const isChild = isPanelStyle(id) && !/^(find|color)-/.test(id);
+  const isChild = isPanelStyle(id) && !/^(find|color|image)-/.test(id);
   const props = [
     'ariaLabel="Note"',
     staysInPlace.includes(id) ? 'className="h-[40rem]"' : undefined,
@@ -65,7 +68,7 @@ export function styleUsage(id: StyleId, source: string): string | undefined {
     : 'Editor';
   return `import { ${parts} } from 'heroui-editor';
 import { ${name} } from '@/components/editor/${id}';
-
+${id.startsWith('upload-') ? "import { uploadImage } from './upload-image';\n" : ''}
 <Editor
   ${props.join('\n  ')}
 ${isChild ? `>\n  <${name} />\n</Editor>` : '/>'}`;

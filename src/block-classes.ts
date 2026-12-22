@@ -1,12 +1,74 @@
 /**
  * Classes for block content that is not styled by `editorTheme`. The editor
  * nodes and the reader both use them, so a block looks the same in both.
+ *
+ * `imageFigure` writes the variables. On a phone an image keeps at least 12rem
+ * (or its own size), so a quarter-width image stays readable. The caption is
+ * centred under the image and wraps at its width, or at 16rem under a small one.
+ * It is editable on its own, so the browser would frame it while it has focus.
  */
 export const imageClasses = {
-  figure: 'relative my-3 first:mt-0 last:mb-0',
-  frame: 'group relative w-fit min-w-20 max-w-full rounded-lg',
-  img: 'block h-auto max-w-full rounded-lg border border-separator',
+  figure:
+    'relative my-3 flex flex-col items-start first:mt-0 last:mb-0 data-[image-align=center]:items-center data-[image-align=end]:items-end',
+  frame:
+    'group relative w-fit min-w-20 max-w-full rounded-lg [[data-image-width]>&]:min-w-0 max-sm:[--image-floor:12rem] [[data-image-width]>&]:w-[max(var(--image-width),min(100%,var(--image-natural,12rem),var(--image-floor,0px)))]',
+  img: 'block h-auto max-w-full rounded-lg border border-separator [[data-image-width]_&]:w-full',
+  link: 'block rounded-lg',
+  caption:
+    'mt-2 w-fit min-w-[min(100%,var(--image-width,var(--image-natural,100%)))] max-w-[max(var(--image-width,var(--image-natural,100%)),min(100%,16rem))] text-center text-sm leading-6 text-muted wrap-anywhere empty:hidden *:outline-none [[data-image-align=start]>&]:text-start [[data-image-align=end]>&]:text-end',
 };
+
+export const videoClasses = {
+  frame: 'group relative min-w-[min(100%,14rem)] max-w-full rounded-lg',
+  video:
+    'block h-auto w-full rounded-lg border border-separator bg-surface-secondary',
+};
+
+/** Reserves the shape of the video before the file loads. */
+export function videoBox(video: {
+  width?: number;
+  height?: number;
+  displayWidth?: number;
+}) {
+  return {
+    width: `${video.displayWidth ?? 100}%`,
+    aspectRatio:
+      video.width && video.height
+        ? `${video.width} / ${video.height}`
+        : '16 / 9',
+  };
+}
+
+export const fileClasses = {
+  box: 'flex min-h-14 items-center gap-3 rounded-lg border border-separator bg-surface-secondary px-3 py-2 text-sm leading-5',
+  icon: 'size-5 shrink-0 text-muted',
+  link: 'flex min-w-0 flex-1 items-center gap-3 text-foreground',
+  name: 'block font-medium wrap-anywhere',
+  size: 'block text-xs text-muted',
+};
+
+/**
+ * For a style that puts the picture and its caption in one box. The box takes
+ * the width and the place the writer chose, and the picture fills it.
+ */
+export const imageBox =
+  'max-w-full max-sm:[--image-floor:12rem] data-image-width:w-[max(var(--image-width),min(100%,var(--image-natural,12rem),var(--image-floor,0px)))] [&:is([data-image-width=wide],[data-image-width=full])]:w-auto! [&[data-image-align=center]:not([data-image-width=wide],[data-image-width=full])]:mx-auto [&[data-image-align=end]:not([data-image-width=wide],[data-image-width=full])]:ms-auto [&>[data-image-frame]]:w-full! [&>figcaption]:w-full [&>figcaption]:min-w-0! [&>figcaption]:max-w-none! [&_img]:w-full';
+
+/**
+ * Editor only. The hint shares one grid cell with the empty line, so it makes
+ * room for itself under a small image. An input method adds its text element
+ * before the first letter, which hides the hint in time. A read-only document
+ * has no hint, and hides the empty line.
+ */
+export const captionHint =
+  '[&:not([data-placeholder]):has(p>br:only-child)]:hidden [&:has(p>br:only-child):not(:has([data-lexical-text]))]:grid [&:has(p>br:only-child):not(:has([data-lexical-text]))]:before:content-[attr(data-placeholder)] before:pointer-events-none before:col-start-1 before:row-start-1 before:opacity-70 *:col-start-1 *:row-start-1';
+
+/**
+ * Goes on the element around the blocks. Only a block directly in the document
+ * can go past the text; anywhere else both sizes fill the space they have.
+ */
+export const imageBleed =
+  '[&>[data-image-width=wide]]:mx-[calc(-1*min(var(--editor-bleed-start,0px),var(--editor-bleed-end,0px),12.5%))] [&>[data-image-width=full]]:ms-[calc(-1*var(--editor-bleed-start,0px))] [&>[data-image-width=full]]:me-[calc(-1*var(--editor-bleed-end,0px))]';
 
 export const embedClasses = {
   box: 'my-3 overflow-hidden rounded-lg border border-separator bg-surface-secondary',

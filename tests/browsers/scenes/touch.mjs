@@ -77,12 +77,15 @@ export const touch = {
     },
     {
       id: 'table-buttons',
-      title: '点格子出现加行按钮，点一下加一行',
+      title: '点格子出现手柄，从它的菜单里加一行',
       only,
       async run(t) {
         await t.open({ markdown: '| A | B |\n| --- | --- |\n| c | d |' });
         await t.tap('c', 1);
-        await t.page.getByRole('button', { name: 'Insert row below' }).tap();
+        await t.choose(
+          t.page.getByRole('button', { name: 'Actions for row 2' }),
+          'Insert row below'
+        );
         await t.settle();
         same(await t.editor.locator('tr').count(), 3, 'rows');
       },

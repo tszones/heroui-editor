@@ -60,6 +60,31 @@ export const exampleMeta = {
     title: '图片',
     description: '通过 URL 插入或选择本地图片，文件只留在当前浏览器中。',
   },
+  files: {
+    title: '视频和附件',
+    description:
+      '输入 /视频 或 /附件，也可以把文件拖进正文。文件只留在这个浏览器里。',
+  },
+  'heading-links': {
+    title: '标题链接',
+    description: '把鼠标移到标题上，复制这一节的链接。',
+  },
+  fullscreen: {
+    title: '全屏写作',
+    description: '写作时让编辑器铺满窗口，按 Esc 返回。',
+  },
+  'source-view': {
+    title: '源代码视图',
+    description: '在写作和 Markdown、HTML 源代码之间切换。',
+  },
+  variables: {
+    title: '变量',
+    description: '输入 {{ 插入姓名或公司名，发邮件时换成真实内容。',
+  },
+  'list-numbering': {
+    title: '列表编号',
+    description: '从任意数字开始，使用字母，或接着上一个列表编号。',
+  },
   'plain-editor': {
     title: '纯编辑器',
     description:
@@ -112,6 +137,14 @@ export const exampleMeta = {
   'find-replace': {
     title: '查找与替换',
     description: '跨格式、表格和代码搜索，然后替换单个或全部匹配项。',
+  },
+  'own-blocks': {
+    title: '自己的块',
+    description: '商品卡片、投票和工单，每个只写了一个文件。',
+  },
+  'own-commands': {
+    title: '自己的命令',
+    description: '从菜单、按钮或快捷键插入日期。',
   },
   'suggestion-menus': {
     title: '自定义建议菜单',

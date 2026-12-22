@@ -1,14 +1,8 @@
-import { useLocale } from '@heroui/react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { $getNodeByKey, type NodeKey } from 'lexical';
 import { createContext, useContext } from 'react';
 import { $styleAmong } from './block-style-dom.ts';
-import {
-  type BlockStyle,
-  type BlockStyles,
-  type LocalizedText,
-  localizedText,
-} from './block-style-model.ts';
+import type { BlockStyle, BlockStyles } from './block-style-model.ts';
 import { useBlockLook } from './use-block-look.ts';
 
 export const noStyles: BlockStyles = {};
@@ -30,8 +24,4 @@ export function useBlockStyle(blockKey: NodeKey): BlockStyle | null {
   });
 }
 
-/** Picks a text for the editor's language. Use it for labels in a style file. */
-export function useLocalizedText(): (text: LocalizedText) => string {
-  const { locale } = useLocale();
-  return (text) => localizedText(text, locale);
-}
+export { useLocalizedText } from './use-localized-text.ts';

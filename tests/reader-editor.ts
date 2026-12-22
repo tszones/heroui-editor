@@ -18,12 +18,17 @@ function collectNodes(
   for (const dependency of dependencies) collectNodes(dependency, found);
 }
 
-/** An editor without a page, holding every node the real one registers. */
-export function fullEditor(state?: SerializedEditorState): LexicalEditor {
+/** Every node the real editor registers. */
+export function extensionNodes(): LexicalNodeConfig[] {
   const nodes = new Set<LexicalNodeConfig>();
   collectNodes(herouiEditorExtension, nodes);
+  return [...nodes];
+}
+
+/** An editor without a page, holding every node the real one registers. */
+export function fullEditor(state?: SerializedEditorState): LexicalEditor {
   const editor = createEditor({
-    nodes: [...nodes],
+    nodes: extensionNodes(),
     onError: (error) => {
       throw error;
     },

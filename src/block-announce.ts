@@ -1,12 +1,13 @@
 import { $isHorizontalRuleNode } from '@lexical/react/LexicalHorizontalRuleNode';
 import { $isTableNode } from '@lexical/table';
-import type { LexicalEditor } from 'lexical';
+import { $getEditor, type LexicalEditor } from 'lexical';
 import { $isColumns } from './block-columns.ts';
 import { $blockTypeOf } from './block-convert.ts';
 import { $selectionBlocks } from './block-range.ts';
 import { blockSpecs } from './block-registry.ts';
 import { $selectedBlocks } from './block-selection.ts';
 import { $blockHolder, $heldBlocks, type BlockNode } from './block-tree.ts';
+import { definedSpecs } from './defined-specs.ts';
 import type { EditorMessages } from './editor-messages.tsx';
 import { ImageNode } from './image-node.tsx';
 import { formatMessage } from './message-format.ts';
@@ -14,14 +15,16 @@ import { $isSplitBlockNode, $splitLanes } from './split-block.ts';
 
 const LONGEST_TEXT = 60;
 
-function $blockName(block: BlockNode, messages: EditorMessages): string {
+/** What the menus call a block. */
+export function $blockName(block: BlockNode, messages: EditorMessages): string {
   if ($isTableNode(block)) return messages.writing.table;
   if (block instanceof ImageNode) return messages.writing.image;
   if ($isHorizontalRuleNode(block)) return messages.commands.divider;
   if ($isColumns(block)) return messages.blocks.sideBySide;
   const spec =
     blockSpecs.find(({ id }) => id === $blockTypeOf(block)) ??
-    blockSpecs.find(({ matches }) => matches(block));
+    blockSpecs.find(({ matches }) => matches(block)) ??
+    definedSpecs($getEditor()).find(({ matches }) => matches(block));
   if (!spec) return messages.writing.anyBlock;
   return messages.blocks[spec.id] ?? spec.label;
 }
@@ -38,7 +41,7 @@ export function selectionMessage(
   messages: EditorMessages,
   locale: string
 ): string {
-  return editor.getEditorState().read(() => {
+  return editor.read(() => {
     const blocks = $selectedBlocks();
     const { blockSelected, blocksSelected } = messages.writing;
     if (blocks.length === 0) return '';

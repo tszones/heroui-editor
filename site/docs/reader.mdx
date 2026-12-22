@@ -15,6 +15,8 @@ only when you ask for them.
 
 ## Show a document
 
+[Publish a page](/docs/publish-a-page) has the complete page, with contents and a share description.
+
 Pass the JSON from `onChange`, as an object or as the string you stored.
 
 ```tsx
@@ -127,6 +129,7 @@ text it holds.
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `document` | object, string or `null` | | Saved editor JSON |
+| `extensions` | array | | [Your own blocks](/docs/your-own-block#show-it-to-readers) |
 | `components` | object | | Your component per node type |
 | `variants` | object | | The `table` and `heading` styles you use in the editor |
 | `messages` | object | English | Copy button, language names and labels |
@@ -139,7 +142,33 @@ text it holds.
 
 Comments never appear in the output.
 
+## Images wider than the text
+
+**Wide** and **Full width** images stay as wide as the text until the page says how much
+room there is beside it:
+
+```css
+.page {
+  container-type: inline-size;
+}
+
+.page > .article {
+  max-width: 42rem;
+  margin-inline: auto;
+  --editor-bleed-start: calc((100cqw - 100%) / 2);
+  --editor-bleed-end: calc((100cqw - 100%) / 2);
+}
+```
+
+```tsx
+<div className="page">
+  <DocumentReader document={content} className="article" />
+</div>
+```
+
 ## HTML for feeds and email
+
+Mail apps need the styles inside the markup. [Send as an email](/docs/send-as-email) does that.
 
 `renderDocumentHtml` returns the same result as a string. It works in a Next.js route
 handler. Buttons that need JavaScript are left out.

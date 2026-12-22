@@ -19,6 +19,7 @@ import {
 } from './i18n-completeness-paths.ts';
 
 const EDITOR_DEFAULTS = 'src/editor-message-defaults.ts';
+const EDITOR_INSERT = 'src/editor-message-insert.ts';
 const EDITOR_INDEX = 'site/i18n/editor-messages.ts';
 
 export async function checkEditorMessageCompleteness(
@@ -169,7 +170,7 @@ function missingAlias(
   kind: string
 ): I18nIssue {
   return {
-    file: editorIssuePath(layout, EDITOR_DEFAULTS),
+    file: editorIssuePath(layout, EDITOR_INSERT),
     key,
     message: `missing English ${kind}`,
   };

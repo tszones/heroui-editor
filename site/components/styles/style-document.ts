@@ -17,7 +17,7 @@ import {
 } from 'lexical';
 import type { StageDocument } from '../../lib/component-styles.ts';
 import { isPanelStyle, type PanelStyleId } from '../../lib/panel-styles.ts';
-import { $addLink, preparePanel } from './panel-document.ts';
+import { $addImage, $addLink, preparePanel } from './panel-document.ts';
 
 const text = (value: string) => $createTextNode(value.replace(/[[\]]/g, ''));
 
@@ -48,6 +48,7 @@ export function $seedStage(document: StageDocument, open?: string) {
     .clear()
     .append(...blocks);
   $addLink(document);
+  $addImage(document);
 }
 
 function $rangeOf(words: string): RangeSelection | null {

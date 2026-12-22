@@ -4,6 +4,7 @@ import { Button, Tooltip } from '@heroui/react';
 import {
   type BlockStyleOf,
   BlockStylePreview,
+  EmbedRemoveButton,
   type EmbedViewProps,
   useBlockLook,
   useLocalizedText,
@@ -57,12 +58,17 @@ function Row({ blockKey, url, provider }: EmbedViewProps) {
           variant="ghost"
           aria-label={text(words.copy)}
           onPress={copy}
-          className="text-muted"
+          className="text-muted pointer-coarse:size-11"
         >
           <Icon aria-hidden="true" className="size-4" />
         </Button>
         <Tooltip.Content>{text(words.copy)}</Tooltip.Content>
       </Tooltip>
+      <EmbedRemoveButton
+        blockKey={blockKey}
+        provider={provider}
+        className="text-muted"
+      />
     </div>
   );
 }

@@ -62,6 +62,9 @@
  * @layer components overrides win over the site's own component styles. */
 @import "./design-system.css";
 
+/* The recipe pages run these files. */
+@source "../examples/recipes";
+
 @source "./pages";
 @source "./components";
 @source "./docs";

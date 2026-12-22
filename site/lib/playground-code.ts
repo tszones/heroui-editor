@@ -1,4 +1,9 @@
-import { effectiveConfig, type PlaygroundConfig } from './playground-config.ts';
+import {
+  effectiveConfig,
+  headingLevelList,
+  type PlaygroundConfig,
+} from './playground-config.ts';
+import { uploadHelpers } from './playground-upload-code.ts';
 
 function truthyProp(value: boolean, name: string): string | null {
   return value ? name : null;
@@ -38,10 +43,15 @@ function editorProps(config: PlaygroundConfig): string[] {
     config.toolbar && config.toolbarPosition === 'bottom'
       ? 'toolbarPosition="bottom"'
       : null,
+    config.headingLevels === '1-4'
+      ? null
+      : `headingLevels={[${headingLevelList(config.headingLevels).join(', ')}]}`,
     falseProp(config.slashMenu, 'slashMenu'),
     falseProp(config.floatingToolbar, 'floatingToolbar'),
     truthyProp(config.comments, 'comments'),
     truthyProp(config.blockHandle, 'blockHandle'),
+    truthyProp(config.headingLinks, 'headingLinks'),
+    truthyProp(config.fullscreen, 'fullscreen'),
     falseProp(config.tableHoverActions, 'tableHoverActions'),
     falseProp(config.codeBlockWrap, 'codeBlockWrap'),
     truthyProp(config.statusBar, 'statusBar'),
@@ -61,6 +71,7 @@ function editorProps(config: PlaygroundConfig): string[] {
         ? 'uploadImage={uploadHostedImage}'
         : 'uploadImage={readLocalImage}'
     ),
+    truthyProp(config.uploadFile, 'uploadFile={readLocalFile}'),
     config.maxLength === null ? null : `maxLength={${config.maxLength}}`,
     config.placeholder
       ? `placeholder={${JSON.stringify(config.placeholder)}}`
@@ -110,52 +121,15 @@ function importLines(config: PlaygroundConfig, props: string[]): string[] {
   if (config.uploadImage) {
     lines.push("import type { ImageUploader } from 'heroui-editor';");
   }
+  if (config.uploadFile) {
+    lines.push("import type { FileUploader } from 'heroui-editor';");
+  }
   if (hasPanels(config)) {
     lines.push("import type { LexicalEditor } from 'heroui-editor/runtime';");
     lines.push("import { useState } from 'react';");
   }
   lines.push(...valueDeclarations(props));
   return lines;
-}
-
-function uploadHelper(config: PlaygroundConfig): string[] {
-  if (config.imageUploadTarget === 'hosted') {
-    return [
-      '',
-      'const uploadHostedImage: ImageUploader = async (file, signal) => {',
-      '  const body = new FormData();',
-      "  body.append('file', file);",
-      "  const response = await fetch('/api/media', {",
-      "    method: 'POST',",
-      '    body,',
-      "    credentials: 'include',",
-      '    signal,',
-      '  });',
-      '  if (!response.ok) throw new Error("Upload failed (" + response.status + ")");',
-      '  const data = (await response.json()) as { url: string };',
-      '  return data.url;',
-      '};',
-    ];
-  }
-  return [
-    '',
-    'const readLocalImage: ImageUploader = (file, signal) => {',
-    '  if (file.size > 2 * 1024 * 1024)',
-    "    return Promise.reject(new Error('Choose an image up to 2 MB.'));",
-    '  if (signal.aborted) return Promise.reject(signal.reason);',
-    '  return new Promise((resolve, reject) => {',
-    '    const reader = new FileReader();',
-    '    const abort = () => reader.abort();',
-    "    signal.addEventListener('abort', abort, { once: true });",
-    '    reader.onloadend = () => {',
-    "      signal.removeEventListener('abort', abort);",
-    "      if (typeof reader.result === 'string') resolve(reader.result);",
-    '      else reject(reader.error ?? signal.reason);',
-    '    };',
-    '    reader.readAsDataURL(file);',
-    '  });',
-    '};',
-  ];
 }
 
 function panelLines(config: PlaygroundConfig): string[] {
@@ -220,7 +194,7 @@ export function generatePlaygroundCode(input: PlaygroundConfig): string {
   const props = editorProps(config);
   const lines = [
     ...importLines(config, props),
-    ...(config.uploadImage ? uploadHelper(config) : []),
+    ...uploadHelpers(config),
     '',
     ...componentLines(config, props),
   ];

@@ -8,29 +8,33 @@ import {
   type BaseSelection,
   type LexicalEditor,
 } from 'lexical';
-import { ImagePlus, Minus, Table2 } from 'lucide-react';
+import { ImagePlus, Table2 } from 'lucide-react';
 
 import { applyBlockType } from './block-commands.ts';
+import { $enterNewBlock } from './block-focus-new.ts';
 import { $insertDocumentBlock } from './block-insert.ts';
 import { menuBlockSpecs } from './block-registry.ts';
 import type { BlockSpec } from './block-spec.ts';
+import { divider } from './built-in/divider.ts';
 import { insertHorizontalRule } from './horizontal-rule.ts';
 import { searchText } from './search-text.ts';
 import { insertTable } from './table.ts';
 
-type OpenImage = (selection: BaseSelection) => void;
+type OpenImage = (selection: BaseSelection | null) => void;
 
 export interface SlashItem {
   id: string;
   label: string;
   hint: string;
   icon: BlockSpec['icon'];
+  /** Section of the menu, for blocks from `extensions`. */
+  group?: 'text' | 'insert' | 'layout';
   /** English labels and hints kept searchable after the visible copy is localized. */
   aliases?: readonly string[];
   run: (
     editor: LexicalEditor,
     openImage: OpenImage,
-    selection: BaseSelection
+    selection: BaseSelection | null
   ) => void;
 }
 
@@ -38,7 +42,7 @@ export interface SlashItem {
  * Text blocks replace the current block; insert-only blocks are appended at the
  * caret. The registry decides which, so a new block needs no entry here.
  */
-function blockItem(spec: BlockSpec): SlashItem {
+export function blockItem(spec: BlockSpec): SlashItem {
   return {
     id: spec.id,
     label: spec.label,
@@ -52,11 +56,12 @@ function blockItem(spec: BlockSpec): SlashItem {
       // The slash menu already runs inside an update, so insert synchronously.
       const node = spec.create();
       $insertDocumentBlock(node);
-      node.selectStart();
+      $enterNewBlock(editor, node);
     },
   };
 }
 
+/** Every item. The menu leaves out the heading levels the editor does not offer. */
 export const slashItems: SlashItem[] = [
   ...menuBlockSpecs.map(blockItem),
   {
@@ -74,10 +79,10 @@ export const slashItems: SlashItem[] = [
     run: (_, openImage, selection) => $onUpdate(() => openImage(selection)),
   },
   {
-    id: 'divider',
-    label: 'Divider',
-    hint: '---',
-    icon: Minus,
+    id: divider.type,
+    label: divider.label,
+    hint: divider.hint,
+    icon: divider.icon,
     run: insertHorizontalRule,
   },
 ];

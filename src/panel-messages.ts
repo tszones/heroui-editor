@@ -28,6 +28,15 @@ export const panelMessages = {
     lowerGoal: 'Lower the goal',
     raiseGoal: 'Raise the goal',
   },
+  upload: {
+    label: 'Uploads',
+    progress: '{count} of {total} uploaded',
+    someFailed: '{count} of {total} failed',
+    failed: 'Upload failed',
+    done: 'Uploaded',
+    retry: 'Try again',
+    cancel: 'Cancel',
+  },
   empty: {
     label: 'Start a document',
     openFile: 'Drop a Markdown or text file',

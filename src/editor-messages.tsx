@@ -1,5 +1,6 @@
 import { createContext, type ReactNode, useContext, useMemo } from 'react';
 
+import { announcements } from './announce-messages.ts';
 import type { BlockAlignment } from './block-format.ts';
 import { blockStyles, callout, calloutIcons } from './block-style-messages.ts';
 import type { BlockType, InlineFormat } from './blocks.ts';
@@ -18,18 +19,20 @@ import {
   link,
   moreFormats,
   outline,
-  slash,
-  slashHints,
   writing,
 } from './editor-message-defaults.ts';
+import { files, list, slash, slashHints } from './editor-message-insert.ts';
 import { image } from './image-messages.ts';
 import { panelMessages } from './panel-messages.ts';
 import { table } from './table-messages.ts';
 
 /** Every label in English. A language file has the same groups and keys. */
 const english = {
+  announcements,
   writing,
   image,
+  files,
+  list,
   table,
   find,
   moreFormats,
@@ -86,7 +89,7 @@ export type EditorLanguage = { locale: string } & {
 
 export const defaultEditorMessages: EditorMessages = english;
 
-const EditorMessagesContext = createContext(defaultEditorMessages);
+export const EditorMessagesContext = createContext(defaultEditorMessages);
 
 export function resolveEditorMessages(
   override?: EditorMessagesOverride

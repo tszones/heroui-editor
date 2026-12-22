@@ -212,6 +212,35 @@ export function Notes() {
 To build one from scratch, start from `MentionMenu`, `EmojiMenu`, `useSaveState`
 or `EmptyDocument`.
 
+## Image toolbars and upload progress
+
+These [components](/components#imagePanels) need `heroui-editor` 0.7.0 or later. Pass an image
+toolbar to `imageToolbar` and put an upload style inside `Editor`.
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { ImageBar } from '@/components/editor/image-bar';
+import { UploadList } from '@/components/editor/upload-list';
+import { uploadImage } from './upload-image';
+
+export function Album() {
+  return (
+    <Editor
+      ariaLabel="Album"
+      className="h-[40rem]"
+      imageToolbar={<ImageBar />}
+      uploadImage={uploadImage}
+    >
+      <UploadList />
+    </Editor>
+  );
+}
+```
+
+Upload styles show up once `uploadImage` is called and leave when every file is there. For
+real percentages, report them from your [upload function](/docs/uploads). To build your own,
+start from `ImageToolbar` and `useImageToolbar`, or from `useImageUploads`.
+
 ## Block styles
 
 The same page has styles for tables, code blocks, callouts, quotes, lists, dividers,
@@ -232,6 +261,12 @@ export function Report() {
 ```
 
 Writers switch between the listed styles in the document. See [block styles](/docs/blocks#block-styles).
+
+## Blocks of your own
+
+[Product card](/r/block-product.json), [quick poll](/r/block-poll.json) and
+[ticket](/r/block-ticket.json) are complete blocks to change. They need `heroui-editor` 0.7.0
+or later. See [your own block](/docs/your-own-block).
 
 ## Make your first change
 

@@ -24,12 +24,12 @@ import {
   TableCellsSplit,
   Trash2,
 } from 'lucide-react';
+import { menuAction } from './block-menu-insert.ts';
 
-import {
-  type BlockAction,
-  type BlockActionMenu,
-  type BlockActionSection,
-  menuAction,
+import type {
+  BlockAction,
+  BlockActionMenu,
+  BlockActionSection,
 } from './block-menu-model.ts';
 import {
   defaultEditorMessages,

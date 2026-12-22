@@ -25,7 +25,8 @@ export function useBlockMenuHost(
   const onClose = (action?: string) => {
     setOpen(false);
     editor.dispatchCommand(MARK_BLOCKS_COMMAND, null);
-    if (action === 'insert:image') return;
+    // These open a dialog of their own, which takes the focus.
+    if (action === 'insert:image' || action === 'numbering') return;
     const hasBlocks = $isBlockSelection(editor.getEditorState()._selection);
     if (!action && !fromText.current && !hasBlocks) return;
     // The editor puts its own caret back. The browser would go to the start.

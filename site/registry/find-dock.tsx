@@ -56,7 +56,7 @@ function Tools({ find }: { find: FindState }) {
         </ToggleButton>
       ) : null}
       <output
-        aria-live="polite"
+        aria-live="off"
         className="ms-auto px-2 text-sm text-muted tabular-nums"
       >
         {find.query ? `${find.count ? find.index + 1 : 0} / ${find.count}` : ''}

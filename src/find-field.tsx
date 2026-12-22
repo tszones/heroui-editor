@@ -14,6 +14,7 @@ export function FindField({
   const { find: labels } = useEditorMessages();
   return (
     <TextField
+      aria-label={labels.findLabel}
       value={find.text}
       onChange={find.search}
       className="min-w-0 flex-1 basis-24"
@@ -21,7 +22,6 @@ export function FindField({
       <Input
         ref={input}
         autoFocus
-        aria-label={labels.findLabel}
         placeholder={labels.findPlaceholder}
         className="w-full"
         onFocus={(event) => event.currentTarget.select()}

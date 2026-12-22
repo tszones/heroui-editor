@@ -18,6 +18,8 @@ export const editorBlocks = [
   'callout',
   'table',
   'image',
+  'video',
+  'file',
   'divider',
   'split',
   'columns',
@@ -57,6 +59,8 @@ export function setAllowedBlocks(
   access.set(editor, new Set<string>(['paragraph', ...blocks]));
 }
 
+/** What the host passes in `extensions` needs no second mention in `blocks`. */
 export function isBlockAllowed(editor: LexicalEditor, id: string): boolean {
-  return access.get(editor)?.has(id) ?? true;
+  const isOwn = !(editorBlocks as readonly string[]).includes(id);
+  return isOwn || (access.get(editor)?.has(id) ?? true);
 }

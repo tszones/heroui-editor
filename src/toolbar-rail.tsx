@@ -5,6 +5,7 @@ import { EditorBlockTypeMenu } from './block-select.tsx';
 import { supportsBlock } from './block-support.ts';
 import { cn } from './cn.ts';
 import { CodeLanguageMenu } from './code-language-menu.tsx';
+import { CommandButtons, hasCommands } from './defined-commands.tsx';
 import type { ToolbarVariant } from './editor-config.ts';
 import type { useEditorMessages } from './editor-messages.tsx';
 import { openFind } from './find-command.ts';
@@ -21,9 +22,9 @@ import {
   ToolbarImageButton,
   ToolbarSearchButton,
 } from './toolbar-groups.tsx';
+import { useToolbarKeys } from './toolbar-keys.ts';
 import { ToolbarNarrowLayout } from './toolbar-narrow.tsx';
 import { ToolbarItem, ToolbarRow, ToolbarSeparator } from './toolbar-row.tsx';
-import { onToolbarKeyDown } from './toolbar-scroll.tsx';
 import type { SelectionState } from './use-selection-state.ts';
 
 export type ToolbarRailProps = {
@@ -40,6 +41,16 @@ export type ToolbarRailProps = {
   variant: ToolbarVariant;
 };
 
+/** Buttons from `extensions`. An empty item would still take a gap. */
+function OwnButtons({ editor }: { editor: LexicalEditor }) {
+  if (!hasCommands(editor, 'toolbar')) return null;
+  return (
+    <ToolbarItem name="commands" priority={5}>
+      <CommandButtons />
+    </ToolbarItem>
+  );
+}
+
 /** Every control leaves on its own. The higher the priority, the later. */
 function WritingItems({
   editor,
@@ -55,6 +66,7 @@ function WritingItems({
       <ToolbarItem name="insert" priority={6}>
         <InsertMenu editor={editor} />
       </ToolbarItem>
+      <OwnButtons editor={editor} />
       <ToolbarSeparator />
       <ToolbarItem name="table" priority={4}>
         <TableControl editor={editor} cellKey={selection.tableCellKey} />
@@ -182,11 +194,12 @@ const rowClassName = 'gap-x-1.5 px-2 py-1.5';
 
 export function ToolbarRail(props: ToolbarRailProps) {
   const isCompact = props.variant === 'compact';
+  const keys = useToolbarKeys(props.editor);
   return (
     <div
+      {...keys}
       role="toolbar"
       aria-label={props.commands.formatting}
-      onKeyDownCapture={onToolbarKeyDown}
       className="@container/toolbar w-full min-w-0"
     >
       {isCompact ? (

@@ -29,6 +29,8 @@
 | 分隔线 | `---` + Enter | `insertHorizontalRule(editor)` |
 | 表格 | `/table` | `insertTable(editor, 3, 3)` |
 | 图片 | `/image` | `insertImage(editor, { src, altText })` |
+| 视频 | 传入 `uploadFile` 后输入 `/video` | `$createVideoNode({ src, name })` |
+| 附件 | 传入 `uploadFile` 后输入 `/file` | `$createFileNode({ src, name, size })` |
 | 双栏 | `/two columns` | `$createSplitBlockNode()` |
 | 三栏 | `/columns` | `$createSplitBlockNode('columns')` |
 | 卡片 | `/card` | `$createSplitBlockNode('card')` |
@@ -39,6 +41,101 @@
 | 投票或评分 | `/poll` 或 `/review` | `$createFeedbackNode(data)` |
 
 </div>
+
+## 标题级别 \{#heading-levels}
+
+菜单默认提供标题 1 到 4。页面已经有自己的大标题，或者长文档需要更深的层级时，设置 `headingLevels`：
+
+```tsx
+<Editor headingLevels={[2, 3]} />
+```
+
+工具栏、斜杠菜单、块菜单、快捷键和输入 `#` 都按这个列表来。导入、粘贴和打开的文档会保留原有的级别，目录也会全部列出。
+
+## 标题链接 \{#links-to-headings}
+
+设置 `headingLinks`，就可以把某一节的链接分享给别人：
+
+```tsx
+<Editor headingLinks />
+```
+
+<Preview example="heading-links" />
+
+把鼠标移到标题上，或者点一下标题，旁边会出现复制链接的按钮。用键盘时，按 Alt + Shift + K 复制光标所在这一节的链接。打开以 `#` 加标题 id 结尾的网址，页面会直接滚到那个标题，编辑和只读时都有效。
+
+id 来自标题文字：`Run the upgrade` 对应 `run-the-upgrade`，重名的第二个是 `run-the-upgrade-2`；中文标题直接用中文。标题改名后 id 会跟着变，之前复制的链接就只能打开页面顶部。
+
+写作和阅读往往不在同一个页面。传入 `url` 可以复制发布页的地址；同一页有多份文档时，用 `idPrefix` 区分，`DocumentReader` 上也填同样的值。
+
+```tsx
+<Editor headingLinks={{ url: (id) => `https://example.com/guide#${id}` }} />
+```
+
+[`DocumentReader`](/docs/reader) 使用同样的 id，所以这些链接在发布页上也有效。想在发布页提供复制按钮，可以给标题套一层：
+
+```tsx
+'use client';
+
+import { Button } from '@heroui/react';
+import { DocumentReader, type ReaderBlockProps } from 'heroui-editor/reader';
+import { Link2 } from 'lucide-react';
+
+function LinkedHeading({ id, original }: ReaderBlockProps) {
+  const copy = () => {
+    const url = new URL(window.location.href);
+    url.hash = id ?? '';
+    return navigator.clipboard.writeText(url.href);
+  };
+  return (
+    <div className="group flex items-baseline gap-1">
+      {original}
+      <Button
+        isIconOnly
+        size="sm"
+        variant="ghost"
+        aria-label="Copy link to section"
+        className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
+        onPress={copy}
+      >
+        <Link2 className="size-4" />
+      </Button>
+    </div>
+  );
+}
+
+export function Article({ content }: { content: string }) {
+  return (
+    <DocumentReader document={content} components={{ heading: LinkedHeading }} />
+  );
+}
+```
+
+## 列表编号 \{#list-numbers}
+
+编号列表可以从任意数字开始，可以用字母或罗马数字，也可以接着上一个列表往下编。打开 `blockHandle` 或
+`contextMenu`，在编号列表的菜单里选「编号设置」。其他块不会出现这一项。
+
+- 输入 `5. ` 从 5 开始，输入 `a. ` 用字母，输入 `i. ` 用罗马数字。
+- 「接着上一个列表编号」会跳过中间的段落或图片继续编。前一个列表增减条目时，后面的编号跟着变。
+
+<Preview example="list-numbering" />
+
+```ts
+import { $isListNode } from '@lexical/list';
+import { $setListNumbering } from 'heroui-editor';
+import { $getRoot } from 'lexical';
+
+editor.update(() => {
+  const list = $getRoot().getFirstChild();
+  if ($isListNode(list)) $setListNumbering(list, { style: 'a', start: 3 });
+});
+```
+
+`style` 可以是 `'1'`、`'a'`、`'A'`、`'i'` 或 `'I'`，`continued: true` 表示接着上一个列表。HTML 和
+[`DocumentReader`](/zh-CN/docs/reader) 会完整保留。Markdown 只保留起始编号。
+
+想从自己的按钮打开这个设置，调用 `openListNumbering(editor, key)`，`key` 是列表的 key。
 
 ## 双栏 \{#two-lanes}
 
@@ -141,11 +238,92 @@ JSON 和 HTML 会保留款式、开关和标题，Markdown 只保留内容。文
 
 ## 图片 \{#images}
 
-输入 `/image` 或选择**插入图片**。填写图片 URL 和**替代文本**。可以在本站试试 `/icon-192.png`。将鼠标悬停在图片上，或聚焦其控件，即可修改 URL、描述或移除图片块。点击图片选中后，按 Backspace 或 Delete 删除。
+输入 `/image`、选择 **Insert image**，或者直接拖入、粘贴图片文件。文件会马上显示，在后台上传，上传时可以继续写字、改大小、写图注。
 
 <Preview example="images" />
 
-这个示例在本地读取小文件，并把图片数据保存在文档中。正式应用应向 [Editor](/docs/editor) 传入 `uploadImage(file, signal)` 并返回可长期访问的 URL。接入该钩子后，还可以拖入单张图片或把图片文件粘贴进文档。在对话框中确认后开始上传，取消会中止对应的 signal。存储方案与服务端校验见[上传](/docs/uploads)。
+- **改大小**：拖动图片边上的竖条。旁边会显示占正文宽度的百分比，到 25、50、75、100% 附近会停住。拖一次就是一步撤销。
+- **图注**：选中图片直接打字。图注可以加粗、加链接。回车到图片下面继续写，Shift + 回车在图注里换行。
+- **工具条**：选中图片后可以对齐、设置宽度，修改图注、替代文字和链接，也可以替换、下载或删除。
+- **替代文字**：没有写描述的图片，指针移上去会显示一个小的 **ALT** 按钮。
+
+**Wide**（加宽）和 **Full width**（通栏）会超出正文，正文两侧有空白时才会出现，比如设置 `className="[--editor-column:42rem]"`。在手机上图片至少保持 12rem 宽，所以四分之一宽的图也看得清。
+
+### 用代码插入图片 \{#insert-an-image-from-code}
+
+```ts
+import { insertImage } from 'heroui-editor';
+
+insertImage(editor, {
+  src: '/harbour.jpg',
+  altText: 'Boats in a harbour at dusk',
+  displayWidth: 60,
+  align: 'center',
+  caption: 'The harbour in December',
+  link: 'https://example.com/story',
+});
+```
+
+| 字段 | 取值 | 没有时 |
+| --- | --- | --- |
+| `displayWidth` | 5 到 100，占正文宽度的百分比；或 `'wide'`、`'full'` | 按文件大小显示，最宽到正文宽度 |
+| `align` | `'start'`、`'center'` 或 `'end'` | `'start'` |
+| `link` | 网址、邮箱或站内路径 | 没有链接 |
+| `caption` | 文字 | 没有图注 |
+| `width`、`height` | 文件的像素大小 | 文件加载完时页面会移动 |
+
+不认识的值和 `javascript:` 这类链接会被去掉。
+
+### 自己的图片工具条 \{#your-own-image-toolbar}
+
+`imageToolbar={false}` 会隐藏工具条。想换样子，就传入 `ImageToolbar`，写自己的类名和按钮。位置、键盘操作和输入框仍由它负责。
+
+```tsx
+import {
+  Editor,
+  ImageAlignMenu,
+  ImageCaptionButton,
+  ImageDeleteButton,
+  ImageToolbar,
+  ImageWidthMenu,
+  useImageToolbar,
+} from 'heroui-editor';
+
+function PixelSize() {
+  const { image } = useImageToolbar();
+  return image.width ? <span>{`${image.width} × ${image.height}`}</span> : null;
+}
+
+export default function CustomImageToolbar() {
+  return (
+    <Editor
+      imageToolbar={
+        <ImageToolbar className="flex items-center gap-1 rounded-full bg-overlay p-1 shadow-overlay">
+          <ImageAlignMenu />
+          <ImageWidthMenu />
+          <ImageCaptionButton />
+          <PixelSize />
+          <ImageDeleteButton />
+        </ImageToolbar>
+      }
+    />
+  );
+}
+```
+
+其他按钮有 `ImageAlignButtons`、`ImageAltButton`、`ImageLinkButton`、`ImageOpenLinkButton`、`ImageStyleButton`、`ImageReplaceButton`、`ImageDownloadButton` 和 `ImageMoreMenu`（在手机上收起替代文字、替换和下载）。`useImageToolbar` 给出这张图片和全部操作，例如 `setAlign`、`setWidth`、`setAltText`、`setLink`、`editCaption` 和 `remove`。
+
+`placement="inside"` 把工具条放在图片里面的上角，左右由 `align="start"` 或 `align="end"` 决定。图片太小放不下时，工具条在图片外面。用 `data-[side=inside]:` 单独设置它在图片里时的样子。
+
+上面的示例把小文件存在文档里。正式应用请给 [Editor](/docs/editor) 传入 `uploadImage(file, signal)`，返回长期有效的地址。存储方式和服务端校验见[上传](/docs/uploads)。
+
+## 视频和附件 \{#videos-and-files}
+
+向 [Editor](/docs/editor) 传入 `uploadFile`，菜单里就会多出**视频**和**附件**。输入 `/video` 或 `/file`，也可以把文件拖进正文。上传进度直接显示在文档里。视频宽度可选正文的 25%、50%、75% 或 100%；附件是一张卡片，带名称、大小和下载链接。
+
+<Preview example="files" />
+
+点击选中后，按 Backspace 或 Delete 删除。用键盘时，按 Tab 进入它的控件，按 Escape 回到这个块。上传函数、失败处理和如何安全地提供文件见[上传](/docs/uploads#videos-and-files)。
 
 ## 编辑控件 \{#editing-controls}
 

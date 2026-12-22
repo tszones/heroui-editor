@@ -3,6 +3,7 @@
 /** True unless the document is read-only. */
 export { useLexicalEditable as useEditorEditable } from '@lexical/react/useLexicalEditable';
 export { BlockCaption } from './block-caption.tsx';
+export { imageBox } from './block-classes.ts';
 export {
   BlockStylePreview,
   gridTable,
@@ -63,6 +64,7 @@ export { CodeHeader, CopyCodeButton } from './code-header.tsx';
 export { CodeLanguageMenu } from './code-language-menu.tsx';
 export { toggleCodeLinePrefix } from './code-line-prefix.ts';
 export { type CodeTab, useCodeTabs } from './code-tabs.ts';
+export { EmbedRemoveButton } from './embed-remove.tsx';
 export { setSectionOpen, useSectionOpen } from './section-open.ts';
 export type { TableColumn } from './table-figures.ts';
 export { setFocusColumn } from './table-focus.ts';

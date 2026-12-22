@@ -5,25 +5,23 @@ import {
   ClipboardCopy,
   CopyPlus,
   Highlighter,
-  ImagePlus,
   Link2Off,
+  ListOrdered,
   type LucideIcon,
   Palette,
-  Plus,
   RefreshCw,
-  Table2,
   Trash2,
 } from 'lucide-react';
 import type { BlockFacts } from './block-facts.ts';
 import { blockShortcutText } from './block-keys.ts';
+import { insertBelow, menuAction } from './block-menu-insert.ts';
 import { menuBlockSpecs, textBlockSpecs } from './block-registry.ts';
 import { blockShortcutLabel } from './block-shortcuts.ts';
+import type { DefinedSpec } from './defined-specs.ts';
 import {
   defaultEditorMessages,
   type EditorMessages,
 } from './editor-messages.tsx';
-import { formatMessage } from './message-format.ts';
-import { searchText } from './search-text.ts';
 import { highlightColors, textColors } from './text-style.ts';
 
 /** One thing to do with the chosen blocks. */
@@ -67,10 +65,12 @@ export interface BlockMenuOptions {
   messages: EditorMessages;
   facts: BlockFacts;
   apple: boolean;
-  /** Block types the editor has nodes for. */
+  /** Block types the editor has nodes for and offers. */
   supports: (id: string) => boolean;
   /** False when the host replaced the built-in image. */
   image: boolean;
+  /** Blocks from `extensions`. */
+  own?: readonly DefinedSpec[];
   /** The pointer was on a link when the menu opened. */
   link?: boolean;
   /** The blocks are selected, so they can also be copied and deleted by key. */
@@ -78,18 +78,6 @@ export interface BlockMenuOptions {
 }
 
 const english = defaultEditorMessages;
-
-/** One entry with the words that find it. */
-export function menuAction(
-  id: string,
-  label: string,
-  icon: LucideIcon,
-  names: string[],
-  more: Partial<BlockAction> = {}
-): BlockAction {
-  const terms = searchText([label, ...names].join(' '));
-  return { id, label, icon, terms, ...more };
-}
 
 function turnInto(options: BlockMenuOptions): BlockActionMenu | null {
   const { messages, facts, apple, supports } = options;
@@ -154,30 +142,6 @@ function colorMenu({
   };
 }
 
-function insertBelow(options: BlockMenuOptions): BlockActionMenu {
-  const { messages, supports, image } = options;
-  const { writing, blocks } = messages;
-  const insert = (id: string, label: string, icon: LucideIcon, name: string) =>
-    menuAction(
-      `insert:${id}`,
-      label,
-      icon,
-      [writing.insertBelow, english.writing.insertBelow, name, id],
-      { name: formatMessage(writing.insertBlockBelow, { block: label }) }
-    );
-  const actions = menuBlockSpecs
-    .filter(({ id }) => supports(id))
-    .map(({ id, label, icon }) => insert(id, blocks[id] ?? label, icon, label));
-  actions.push(insert('table', writing.table, Table2, 'Table'));
-  if (image) actions.push(insert('image', writing.image, ImagePlus, 'Image'));
-  return {
-    id: 'insert',
-    label: writing.insertBelow,
-    icon: Plus,
-    sections: [{ actions }],
-  };
-}
-
 const keyWhenSelected = (
   id: 'copy' | 'delete',
   { selected, apple, messages }: BlockMenuOptions
@@ -221,7 +185,14 @@ export function blockMenu(options: BlockMenuOptions): BlockMenuEntry[][] {
     [english.writing.deleteBlock],
     { isDanger: true, shortcut: keyWhenSelected('delete', options) }
   );
-  const change = [turnInto(options), colorMenu(options)].filter(
+  const { list } = options.messages;
+  const numbering =
+    options.facts.count === 1 && options.facts.type === 'number'
+      ? menuAction('numbering', list.numbering, ListOrdered, [
+          english.list.numbering,
+        ])
+      : null;
+  const change = [turnInto(options), colorMenu(options), numbering].filter(
     (entry) => entry !== null
   );
   return [

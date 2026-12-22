@@ -1,0 +1,35 @@
+两个字段都空着，直接按**发送**看看报错；再写点内容发出去。
+
+<RecipeDemo id="submit-with-a-form" label="联系表单" />
+
+## 复制这些文件 \{#copy-the-files}
+
+从一个按[安装](/docs/installation)配好的 Next.js 应用开始，不用再装别的东西。
+
+表单和服务器共用字数上限和返回结果的类型：
+
+<RecipeFile path="lib/contact.ts" />
+
+表单一直留着最新的正文，提交时和其他字段放在一起发出去。界面文字集中在开头的 `english` 里，换成中文就行：
+
+<RecipeFile path="components/contact-form.tsx" />
+
+服务器要重新校验一遍，因为别人可以绕过你的表单直接调用它：
+
+<RecipeFile path="app/contact/actions.ts" />
+
+页面把两边接起来：
+
+<RecipeFile path="app/contact/page.tsx" />
+
+## 试一试 \{#try-it}
+
+打开 `/contact`，直接按 **Send**，两个字段都会报错。只填其中一个再发一次，填好的内容还在，另一个继续报错。都填对之后，页面会显示服务器实际收到的内容。
+
+`message` 是正文的 JSON 字符串。可以[存进数据库](/docs/save-to-a-database)，也可以在任何页面用 [`DocumentReader`](/docs/reader) 显示出来。
+
+## 容易踩的坑 \{#common-mistakes}
+
+- **报错之后，填过的内容没了。** 把函数传给 `<form action>` 时，React 会在它执行完后清空表单。这里用的是 `onSubmit` 加 `startTransition`，内容会留着。
+- **第二次按提交按钮没反应。** 自己给字段加 `isInvalid`，浏览器会一直拦着不让提交，直到你把它去掉。把错误交给 `Form` 的 `validationErrors`，用户改完离开这个字段，对应的错误就会消失。
+- **空的正文也提交成功了。** 编辑器没写字时也会给出一段 JSON，所以判断字符串是不是空没有用。用 `documentStats` 数真正能看到的字。编辑器的 `maxLength` 只负责显示字数，不会拦住提交。

@@ -22,6 +22,7 @@ Keyboard, ARIA and scrolling behavior do not change.
 | Callout | `callout` | Note with an icon and other blocks inside |
 | Table | `table` | Three rows and three columns with a header row |
 | Image | `image` | Open the image dialog |
+| Video, File | `video`, `file` | Pick files to upload when `uploadFile` is set |
 | Divider | `divider` | Horizontal rule |
 | Pull quote | `pullQuote` | Display quote |
 | Two columns, Three columns, Card, Collapsible section | `split`, `columns`, `card`, `collapsible` | Editable regions with shared history |
@@ -188,6 +189,36 @@ text. Tab and Shift+Tab dismiss and retain the editor's normal focus/indentation
 behavior. Focus stays in the editor while navigating or selecting. Internal list
 scrolling keeps the menu open; scrolling outside, resizing, losing focus or
 clicking outside closes it. Changing the query reopens a dismissed menu.
+
+## Variables
+
+An email template needs placeholders for a name or a company. In this example, type `{{`
+and pick one. It becomes a small label that is moved, formatted and deleted as a whole.
+Change the values below the editor to see what each person receives.
+
+<Preview example="variables" />
+
+The example is one file to copy. Its parts:
+
+- `VariableNode` stores the variable `id` and shows its label.
+- `variableMenu` opens on `{{`. `registerVariables` also turns typed, pasted and imported
+  `{{name}}` into a variable.
+- `fillVariables` returns a copy of the document with text in place of every variable. A
+  value that is missing or empty becomes the `fallback`.
+
+`fillVariables` works on saved JSON and needs no editor, so a server can call it for each
+recipient and pass the result to [`renderDocumentHtml`](/docs/reader#html-for-feeds-and-email).
+In the browser, pass it to an export function as `prepare`:
+
+```ts
+const html = exportHtmlSource(editor, {
+  prepare: (document) => fillVariables(document, (id) => values[id] ?? ''),
+});
+```
+
+`prepare` gets a copy, so the template in the editor stays as it is. Values are inserted as
+text, never as HTML. HTML of the template itself contains `{{name}}`; for the same in Markdown,
+return `{{${id}}}` for every variable.
 
 ## Custom composition
 

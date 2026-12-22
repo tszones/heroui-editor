@@ -6,6 +6,8 @@ export const commands = {
   divider: 'Divider',
   insertImage: 'Insert image',
   findReplace: 'Find and replace',
+  fullscreen: 'Full screen',
+  exitFullscreen: 'Exit full screen',
   indent: 'Indent',
   outdent: 'Outdent',
   formatting: 'Formatting',

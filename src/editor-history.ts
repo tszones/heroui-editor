@@ -14,7 +14,11 @@ export const SEED_TAG = 'heroui-editor:seed';
  */
 export const INITIAL_STATE_TAG = HISTORY_MERGE_TAG;
 
+/** An edit that joins the undo step before it. Hosts still have to save it. */
+export const CONTINUED_EDIT_TAG = 'heroui-editor:continued-edit';
+
 export function isInitializationUpdate(tags: ReadonlySet<string>): boolean {
+  if (tags.has(CONTINUED_EDIT_TAG)) return false;
   return tags.has(HISTORY_MERGE_TAG) || tags.has(SEED_TAG);
 }
 

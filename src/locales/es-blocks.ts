@@ -43,6 +43,10 @@ export const esBlocks = {
     table: 'Tabla',
     image: 'Imagen',
     divider: 'Divisor',
+    h5: 'Encabezado 5',
+    h6: 'Encabezado 6',
+    video: 'Vídeo',
+    file: 'Archivo',
   },
   slashHints: {
     split: 'cara / dorso',
@@ -63,6 +67,8 @@ export const esBlocks = {
     fileName: 'Nombre del archivo',
     tableTitle: 'Título de la tabla',
     source: 'Fuente',
+    settings: 'Opciones de {block}',
+    failed: 'No se pudo mostrar: {block}.',
   },
   callout: {
     change: 'Icono y tipo',

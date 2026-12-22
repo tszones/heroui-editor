@@ -38,6 +38,26 @@ export const registryMeta = {
     description:
       'Inline formatting and history buttons for an existing editor.',
   },
+  'block-product': {
+    title: 'Product card',
+    description: 'Search a shop and keep the product in the document.',
+  },
+  'block-poll': {
+    title: 'Quick poll',
+    description: 'A question with answers that readers can vote on.',
+  },
+  'block-ticket': {
+    title: 'Ticket',
+    description: 'Type a ticket number and it becomes a card.',
+  },
+  'command-today': {
+    title: 'Today',
+    description: 'A menu item, a toolbar button and a shortcut for the date.',
+  },
+  'trigger-variables': {
+    title: 'Variables',
+    description: 'Type {{ to choose a variable from a menu.',
+  },
   'click-to-edit': {
     title: 'Click to edit',
     description:

@@ -128,14 +128,17 @@ export function pageMarkdown(route: string) {
   return prefix + markdown;
 }
 
-export function discoveryLinks(route: string) {
-  const markdown = pageMarkdown(route);
-  if (!markdown) return;
+function linkHeader(markdown: string) {
   return (
     '<' +
     markdown +
     '>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"'
   );
+}
+
+export function discoveryLinks(route: string) {
+  const markdown = pageMarkdown(route);
+  return markdown && linkHeader(markdown);
 }
 
 /** Sent with every static response. The site has no reason to be framed. */
@@ -156,10 +159,26 @@ const contentTypeByExtension = [
   ['xml', 'application/xml'],
 ] as const;
 
+const isGuide = (route: string) => /\/docs\/[^/]+$/.test(route);
+
+/**
+ * All guides of a language share one rule: `:page` is any one path segment.
+ * That includes `page.md`, so a second rule takes the header away again. It
+ * comes later in the file and in the alphabet, whichever order the host uses.
+ */
+const guideRules = locales.flatMap((locale) => {
+  const guide = localizePath(locale, '/docs/:page');
+  return [
+    `${guide}\n  Link: ${linkHeader(guide + '.md')}`,
+    `${guide}.md\n  ! Link`,
+  ];
+});
+
 export function staticHeaders(paths: Iterable<string>) {
-  const links = browserRoutes.map(
-    (path) => path + '\n  Link: ' + discoveryLinks(path)
-  );
+  const links = browserRoutes
+    .filter((route) => !isGuide(route))
+    .map((route) => `${route}\n  Link: ${discoveryLinks(route)}`)
+    .concat(guideRules);
   const extensions = new Set(
     [...paths].flatMap((path) => {
       const extension = path.match(/\.([a-z0-9]+)$/i)?.[1]?.toLowerCase();

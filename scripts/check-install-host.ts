@@ -96,6 +96,7 @@ function writeApp(write: (file: string, content: string) => void) {
     'main.tsx',
     `import { createRoot } from 'react-dom/client';
     import { Editor } from 'heroui-editor';
+    import { OwnBlocks } from './src/own-blocks';
     import { Styles } from './src/styles';
     import { BasicEditor } from './src/widgets/editor/basic-editor';
     import './index.css';
@@ -114,6 +115,7 @@ function writeApp(write: (file: string, content: string) => void) {
             }}
             onChange={() => {}}
           />
+          <OwnBlocks />
           <Styles />
         </>
       );

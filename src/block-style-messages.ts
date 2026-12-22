@@ -1,4 +1,7 @@
 export const blockStyles = {
+  /** Options and problems of a block from `extensions`. */
+  settings: '{block} options',
+  failed: '{block} could not be shown.',
   open: 'Block style',
   sideHeader: 'Side header',
   totals: 'Total row',

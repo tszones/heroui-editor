@@ -68,8 +68,7 @@ export const objects = {
         const image = t.editor.getByRole('img', { name: 'Photo' });
         // Until the file has loaded there is only a tiny box to aim at.
         await t.page.waitForFunction(
-          (node) => node.getBoundingClientRect().width > 40,
-          await image.elementHandle()
+          () => document.querySelector('img[alt=Photo]')?.width > 40
         );
         if (t.touch) await image.tap();
         else await image.click();

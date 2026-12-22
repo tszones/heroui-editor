@@ -1,4 +1,6 @@
+import { imageClasses } from './block-classes.ts';
 import type { StyledBlock } from './block-style-model.ts';
+import { numberingClass } from './list-number-style.ts';
 
 /**
  * Classes a block needs to work at all: scrolling, positioning, and room for
@@ -11,9 +13,9 @@ export const blockStructure: Record<StyledBlock, string> = {
   callout: 'heroui-callout relative my-4 first:mt-0 last:mb-0',
   quote: 'relative my-4 first:mt-0 last:mb-0',
   check: 'm-0 mb-2 last:mb-0',
-  number: 'm-0 mb-2 last:mb-0',
+  number: `m-0 mb-2 last:mb-0 ${numberingClass}`,
   divider: 'heroui-divider relative my-6 border-0',
   collapsible: 'relative my-4 first:mt-0 last:mb-0',
-  image: 'relative my-3 first:mt-0 last:mb-0',
+  image: imageClasses.figure,
   embed: 'relative my-3 first:mt-0 last:mb-0',
 };

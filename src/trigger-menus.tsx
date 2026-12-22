@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { useEditorMessages } from './editor-messages.tsx';
+import { useOverlayRoot } from './fullscreen.tsx';
 import type { MenuSessionRule } from './menu-session-rules.ts';
 import { OverlayContext } from './overlay-scope.tsx';
 import type { SlashItem } from './slash-menu-items.ts';
@@ -52,6 +53,7 @@ export function MenuSession({
   children,
 }: MenuSessionProps) {
   const { controller, editor, id, state } = useMenuController(menus);
+  const overlayRoot = useOverlayRoot();
   const { writing } = useEditorMessages();
   if (!state) return null;
   const { menu, query } = state.match;
@@ -65,7 +67,7 @@ export function MenuSession({
         {children}
       </SlashMenuProvider>
     );
-  if (!state.position) return null;
+  if (!state.position || !overlayRoot) return null;
   const rows = state.items.map((item, index) => ({
     ...item,
     id: `${index}:${item.id ?? ''}`,
@@ -93,6 +95,6 @@ export function MenuSession({
           : undefined
       }
     />,
-    document.body
+    overlayRoot
   );
 }

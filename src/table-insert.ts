@@ -14,7 +14,7 @@ import {
 import {
   $insertDocumentBlock,
   $restoreBlockSelection,
-} from './block-insert.ts';
+} from './insert-document-block.ts';
 
 /** The table cell that owns the current range or table selection. */
 export function $selectedCell() {

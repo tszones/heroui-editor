@@ -89,3 +89,5 @@ function ToolbarBody({
     </>
   );
 }
+
+/** Names the toolbar on the frame, for the styles that depend on it. */

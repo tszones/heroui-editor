@@ -29,6 +29,7 @@ function slashAliases(item: SlashItem, label: string, hint: string): string[] {
     defaultEditorMessages.slashHints[item.id],
     item.label,
     item.hint,
+    ...(item.aliases ?? []),
   ]) {
     const term = candidate?.trim();
     if (!term || term === label || term === hint || seen.has(term)) continue;

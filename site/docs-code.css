@@ -39,6 +39,31 @@
     color: var(--docs-fg-subtle);
   }
 
+  .docs-code-card[data-file] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .docs-code-file {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    border-bottom: 1px solid var(--separator);
+    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2)
+      calc(var(--spacing) * 1.5) calc(var(--spacing) * 4);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs, 0.75rem);
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .docs-code-file > span {
+    min-width: 0;
+    margin-inline-end: auto;
+    overflow-wrap: anywhere;
+  }
+  .docs-code-card[data-wrap] pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
   .docs-code-tabs {
     gap: 0;
     overflow: hidden;

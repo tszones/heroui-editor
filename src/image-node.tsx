@@ -1,52 +1,63 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
-import { useLexicalNodeSelection } from '@lexical/react/useLexicalNodeSelection';
+import { DOMRenderExtension, domOverride } from '@lexical/html';
 import {
   $applyNodeReplacement,
-  $createNodeSelection,
-  $getNearestNodeFromDOMNode,
-  $getNodeByKey,
-  $getSelection,
-  $isNodeSelection,
-  $setSelection,
-  CLICK_COMMAND,
-  COMMAND_PRIORITY_LOW,
+  $createTextNode,
+  type AnyLexicalExtension,
+  configExtension,
   DecoratorNode,
   type DOMConversionMap,
   type DOMExportOutput,
-  HISTORY_PUSH_TAG,
   type LexicalEditor,
+  type LexicalExtensionConfig,
   type NodeKey,
   type SerializedLexicalNode,
   type SerializedPartial,
 } from 'lexical';
-import { type JSX, useState } from 'react';
-import { imageClasses } from './block-classes.ts';
-import { ImageActions } from './image-actions.tsx';
-import { ImageDialog } from './image-dialog.tsx';
-import { type EditorImage, imageSize, imageSource } from './image-source.ts';
-import { ImageUnavailable } from './image-unavailable.tsx';
-
-export { ImageUnavailable } from './image-unavailable.tsx';
+import type { JSX } from 'react';
+import { captionHint, imageClasses } from './block-classes.ts';
+import { $adoptPlainCaption, $setCaptionContent } from './image-caption.ts';
+import { layOutFigure } from './image-figure.ts';
+import { $exportImage } from './image-html.ts';
+import { imageConversions } from './image-html-import.ts';
+import { type ImageLayout, readImageLayout } from './image-layout.ts';
+import { captionSlot } from './image-query.ts';
+import {
+  type EditorImage,
+  imageSize,
+  imageSource,
+  type NewImage,
+} from './image-source.ts';
+import { ImageView } from './image-view.tsx';
 
 export type SerializedImageNode = SerializedLexicalNode & EditorImage;
+
+/** Fields of exactly this version of the node. */
+const imageOf = (node: ImageNode): EditorImage => ({
+  src: node.__src,
+  altText: node.__altText,
+  ...node.__size,
+  ...node.__layout,
+});
 
 export class ImageNode extends DecoratorNode<JSX.Element> {
   __src: string;
   __altText: string;
   __size: { width: number; height: number } | undefined;
+  __layout: ImageLayout;
 
   static getType() {
     return 'image';
   }
   static clone(node: ImageNode) {
-    return new ImageNode(node.__src, node.__altText, node.__key, node.__size);
+    const { __src, __altText, __key, __size, __layout } = node;
+    return new ImageNode(__src, __altText, __key, __size, __layout);
   }
   constructor(
     src = '',
     altText = '',
     key?: NodeKey,
-    size?: { width: number; height: number }
+    size?: { width: number; height: number },
+    layout: ImageLayout = {}
   ) {
     super(key);
     const url = imageSource(src);
@@ -54,6 +65,7 @@ export class ImageNode extends DecoratorNode<JSX.Element> {
     this.__src = url;
     this.__altText = altText;
     this.__size = size;
+    this.__layout = layout;
   }
   static importJSON(data: SerializedPartial<SerializedImageNode>) {
     return $createImageNode({
@@ -61,180 +73,97 @@ export class ImageNode extends DecoratorNode<JSX.Element> {
       altText: typeof data.altText === 'string' ? data.altText : '',
       width: data.width,
       height: data.height,
+      displayWidth: data.displayWidth,
+      align: data.align,
+      link: data.link,
     }).updateFromJSON(data);
+  }
+  updateFromJSON(data: SerializedPartial<SerializedImageNode>): this {
+    const node = super.updateFromJSON(data);
+    $adoptPlainCaption(node);
+    return node;
   }
   exportJSON(): SerializedImageNode {
     return { ...super.exportJSON(), ...this.getImage() };
   }
   static importDOM(): DOMConversionMap {
-    return {
-      img: () => ({
-        priority: 0,
-        conversion: (element) => {
-          const src = imageSource(element.getAttribute('src') ?? '');
-          return {
-            node: src
-              ? $createImageNode({
-                  src,
-                  altText: element.getAttribute('alt') ?? '',
-                  ...imageSize(
-                    element.getAttribute('width'),
-                    element.getAttribute('height')
-                  ),
-                })
-              : null,
-          };
-        },
-      }),
-    };
+    return imageConversions($createImageNode);
   }
-  exportDOM(): DOMExportOutput {
-    const { src, altText, width, height } = this.getImage();
-    const element = document.createElement('img');
-    element.setAttribute('src', src);
-    element.alt = altText;
-    if (width && height) {
-      element.setAttribute('width', String(width));
-      element.setAttribute('height', String(height));
-    }
-    return { element };
+  exportDOM(editor: LexicalEditor): DOMExportOutput {
+    return { element: $exportImage(this, editor) };
   }
   getImage(): EditorImage {
-    const node = this.getLatest();
-    return { src: node.__src, altText: node.__altText, ...node.__size };
+    return imageOf(this.getLatest());
+  }
+  /** Changes the given fields. `undefined` clears one; the caption stays. */
+  setImage(change: Partial<EditorImage>): this {
+    const next = { ...this.getImage(), ...change };
+    const src = imageSource(next.src);
+    if (!src) return this;
+    const node = this.getWritable();
+    node.__src = src;
+    node.__altText = next.altText;
+    node.__size = imageSize(next.width, next.height);
+    node.__layout = readImageLayout(next);
+    return node;
   }
   isInline() {
     return false;
   }
-  createDOM() {
-    const wrapper = document.createElement('figure');
-    wrapper.className = imageClasses.figure;
-    return wrapper;
+  /** The caption, apart from the next block like any other line of text. */
+  getTextContent() {
+    const text = super.getTextContent();
+    return text && this.getNextSibling() ? `${text}\n\n` : text;
   }
-  updateDOM() {
+  createDOM() {
+    const figure = document.createElement('figure');
+    figure.className = imageClasses.figure;
+    const frame = document.createElement('div');
+    frame.className = imageClasses.frame;
+    frame.setAttribute('data-image-frame', '');
+    const caption = document.createElement('figcaption');
+    caption.className = `${imageClasses.caption} ${captionHint}`;
+    figure.appendChild(frame);
+    figure.appendChild(caption);
+    layOutFigure(figure, this.getImage());
+    return figure;
+  }
+  updateDOM(previous: this, figure: HTMLElement) {
+    layOutFigure(figure, imageOf(this), imageOf(previous));
     return false;
   }
   decorate() {
-    return (
-      <ImageView
-        key={this.__src}
-        nodeKey={this.__key}
-        image={this.getImage()}
-      />
-    );
+    return <ImageView nodeKey={this.__key} image={this.getImage()} />;
   }
 }
 
-export function $createImageNode({ src, altText, width, height }: EditorImage) {
-  return $applyNodeReplacement(
-    new ImageNode(src, altText, undefined, imageSize(width, height))
+export function $createImageNode(image: NewImage) {
+  const node = new ImageNode(
+    image.src,
+    image.altText,
+    undefined,
+    imageSize(image.width, image.height),
+    readImageLayout(image)
   );
+  if (image.caption) $setCaptionContent(node, [$createTextNode(image.caption)]);
+  return $applyNodeReplacement(node);
 }
 
-/** A click selects the block so Lexical can copy, cut or delete it. */
-export function registerImageSelection(editor: LexicalEditor) {
-  return editor.registerCommand(
-    CLICK_COMMAND,
-    (event) => {
-      const target = event.target;
-      if (!editor.isEditable() || !(target instanceof Element)) return false;
-      if (!target.closest('img, [role="img"]')) return false;
-      const node = $getNearestNodeFromDOMNode(target);
-      if (!(node instanceof ImageNode)) return false;
-      const current = $getSelection();
-      const selection =
-        event.shiftKey && $isNodeSelection(current)
-          ? current
-          : $createNodeSelection();
-      selection.add(node.getKey());
-      $setSelection(selection);
-      return true;
-    },
-    COMMAND_PRIORITY_LOW
-  );
-}
+// Keep the public declaration expressible without Lexical's private build types.
+type Configured<E extends AnyLexicalExtension> = [
+  E,
+  ...Partial<LexicalExtensionConfig<E>>[],
+];
 
-export function ImageContent({
-  image,
-  failed,
-  onFailed,
-}: {
-  image: EditorImage;
-  failed: boolean;
-  onFailed: () => void;
-}) {
-  return failed ? (
-    <ImageUnavailable image={image} />
-  ) : (
-    <img
-      src={image.src}
-      alt={image.altText}
-      width={image.width}
-      height={image.height}
-      draggable={false}
-      referrerPolicy="no-referrer"
-      className={imageClasses.img}
-      onError={onFailed}
-    />
-  );
-}
-
-/** Replaces or removes the image node, respecting read-only mode. */
-function changeImage(editor: LexicalEditor, nodeKey: NodeKey) {
-  return (next?: EditorImage) => {
-    if (!editor.isEditable()) return;
-    editor.update(
-      () => {
-        const node = $getNodeByKey(nodeKey);
-        if (!(node instanceof ImageNode)) return;
-        if (next) node.replace($createImageNode(next));
-        else {
-          node.selectNext();
-          node.remove();
-        }
-      },
-      { tag: HISTORY_PUSH_TAG }
-    );
-  };
-}
-
-function ImageView({
-  nodeKey,
-  image,
-}: {
-  nodeKey: NodeKey;
-  image: EditorImage;
-}) {
-  const [editor] = useLexicalComposerContext();
-  const editable = useLexicalEditable();
-  const [selected] = useLexicalNodeSelection(nodeKey);
-  const [editing, setEditing] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const change = changeImage(editor, nodeKey);
-  return (
-    <div
-      className={`${imageClasses.frame} data-selected:outline-2 data-selected:outline-focus`}
-      data-selected={selected || undefined}
-    >
-      <ImageContent
-        image={image}
-        failed={failed}
-        onFailed={() => setFailed(true)}
-      />
-      {editable ? (
-        <ImageActions
-          alwaysVisible={failed}
-          edit={() => setEditing(true)}
-          remove={() => change()}
-        />
-      ) : null}
-      {editable && editing ? (
-        <ImageDialog
-          initial={image}
-          onApply={change}
-          onClose={() => setEditing(false)}
-        />
-      ) : null}
-    </div>
-  );
-}
+/** Puts the caption text inside the figure in the same commit as the image. */
+export const imageCaptionExtension: Configured<typeof DOMRenderExtension> =
+  configExtension(DOMRenderExtension, {
+    overrides: [
+      domOverride([ImageNode], {
+        $getSlotTargetElement: (_node, name, figure, $next) =>
+          name === captionSlot
+            ? figure.querySelector<HTMLElement>(':scope > figcaption')
+            : $next(),
+      }),
+    ],
+  });

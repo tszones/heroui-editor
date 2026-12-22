@@ -1,57 +1,17 @@
 import type { EditorMessagesOverride } from '../editor-messages.tsx';
 
 import { frBlocks } from './fr-blocks.ts';
+import { frPanels } from './fr-panels.ts';
+import { frTable } from './fr-table.ts';
 import { frWriting } from './fr-writing.ts';
 
 /** The editor in French, for the `messages` prop. */
 export const fr: EditorMessagesOverride = {
   locale: 'fr',
   ...frWriting,
+  ...frPanels,
+  ...frTable,
   ...frBlocks,
-  image: {
-    editTitle: 'Modifier l’image',
-    insertTitle: 'Insérer une image',
-    urlLabel: 'URL de l’image',
-    urlPlaceholder: 'https://…',
-    altLabel: 'Texte alternatif',
-    altPlaceholder: 'Décrivez l’image',
-    embedded: 'Image incorporée',
-    change: 'Changer',
-    chooseFile: 'Ou choisissez un fichier',
-    uploadFailed:
-      'Échec de l’importation. Réessayez ou utilisez l’URL d’une image.',
-    invalidUrl:
-      'Utilisez une URL d’image HTTP ou HTTPS, ou un chemin commençant par /.',
-    cancel: 'Annuler',
-    save: 'Enregistrer',
-    insert: 'Insérer',
-    uploading: 'Importation…',
-    edit: 'Modifier l’image',
-    remove: 'Supprimer l’image',
-    couldNotLoad: 'Impossible de charger l’image',
-    altCouldNotLoad: '{alt} — impossible de charger l’image',
-  },
-  table: {
-    rows: 'Lignes',
-    columns: 'Colonnes',
-    insert: 'Insérer un tableau',
-    actions: 'Actions du tableau',
-    label: 'Tableau',
-    above: 'Insérer une ligne au-dessus',
-    below: 'Insérer une ligne en dessous',
-    left: 'Insérer une colonne à gauche',
-    right: 'Insérer une colonne à droite',
-    header: 'Activer ou désactiver la ligne d’en-tête',
-    deleteRow: 'Supprimer la ligne',
-    deleteColumn: 'Supprimer la colonne',
-    deleteTable: 'Supprimer le tableau',
-    deleteColumnTitle: 'Supprimer la colonne ?',
-    deleteColumnDescription:
-      'La colonne actuelle sera retirée du tableau. Vous pouvez annuler cette modification.',
-    deleteColumnConfirm: 'Supprimer la colonne',
-    cancel: 'Annuler',
-    closeDialog: 'Fermer la boîte de dialogue',
-  },
   find: {
     findLabel: 'Rechercher',
     findPlaceholder: 'Rechercher',
@@ -86,6 +46,7 @@ export const fr: EditorMessagesOverride = {
     collapse: 'Réduire',
     previous: 'Section précédente',
     next: 'Section suivante',
+    copyLink: 'Copier le lien vers la section',
   },
   code: {
     copy: 'Copier',
@@ -172,6 +133,8 @@ export const fr: EditorMessagesOverride = {
     layoutBlocks: 'Mise en page',
     insertBlocks: 'Insertion',
     recentBlocks: 'Récents',
+    fullscreen: 'Plein écran',
+    exitFullscreen: 'Quitter le plein écran',
   },
   keys: { Ctrl: 'Ctrl', Shift: 'Maj', Alt: 'Alt', Del: 'Suppr' },
 };

@@ -15,11 +15,12 @@ export const baseEditorExtension = defineExtension({
     CheckListExtension,  // checkboxes
     codeHighlightExtension, // fenced code with syntax highlighting
     codeFrameExtension,     // language label, copy control and diagram slot
+    imageCaptionExtension,  // captions inside the figure
     safeRenderingExtension, // LinkExtension, plus a filter for saved inline CSS
     TableExtension,         // cells, selection and Tab navigation
     clipboardExtension,     // pasting from and copying to other apps
   ],
-  nodes: [HorizontalRuleNode, ImageNode],
+  nodes: [...divider.nodes, ImageNode],
   theme: editorTheme,
   register: (editor) => {
     const rules = markdownTransformers.filter(
@@ -32,8 +33,8 @@ export const baseEditorExtension = defineExtension({
       registerFindShortcut(editor),
       registerCheckListShortcut(editor),
       registerTabIndentation(editor),
-      registerHorizontalRule(editor),                  // INSERT_HORIZONTAL_RULE_COMMAND
-      registerImageSelection(editor),
+      divider.register(editor),                        // INSERT_HORIZONTAL_RULE_COMMAND
+      registerImages(editor),                          // selection, keys, captions, files
       registerLinkPaste(editor),
       registerMarkdownPaste(editor, rules),
     );
@@ -44,16 +45,9 @@ export const herouiEditorExtension = defineExtension({
   name: '@heroui-editor/core',
   namespace: 'heroui-editor',
   dependencies: [baseEditorExtension],
-  nodes: [
-    EmbedNode,
-    EquationNode,
-    PullQuoteNode,
-    SplitBlockNode,
-    SplitLaneNode,
-    RubyNode,
-    FeedbackNode,
-  ],
-  register: registerSplitBlock,
+  nodes: nodesOf(extendedBlocks),   // callouts, columns, quotes, embeds, equations …
+  register: (editor) =>
+    mergeRegister(...keysOf(extendedBlocks).map((register) => register(editor))),
 });
 ```
 
@@ -69,7 +63,7 @@ export const herouiEditorExtension = defineExtension({
 | `codeHighlightExtension` | `CodeNode`、`CodeHighlightNode` | 围栏代码输入与 Prism 高亮 |
 | `LinkExtension` | `LinkNode` | 链接属性、`ToggleLink` 命令 |
 | `TableExtension` | `TableNode`、`TableRowNode`、`TableCellNode` | 表格结构、选区与导航 |
-| `ImageNode` | `ImageNode` | 带来源和替代文本的图片块 |
+| `ImageNode` | `ImageNode` | 图片块，带替代文本、宽度、对齐、链接和图注 |
 | `HorizontalRuleNode` | `HorizontalRuleNode` | 分隔线块；由 `registerHorizontalRule` 注册命令 |
 
 清单仍是 Lexical 的 `ListItemNode`，前面的勾选框用 HeroUI 的 `Checkbox` 画出来。读屏软件只会读到一个复选框，键盘、触摸、撤销和只读都照常。
@@ -90,7 +84,7 @@ import { markdownTransformers } from 'heroui-editor';
 
 <Preview example="custom-composition" />
 
-`Editor` 内部使用 `herouiEditorExtension`，不接受 extension 属性。可以传入稳定的 `nodes` 数组注册额外节点，并把插件作为 `children` 渲染。需要不同布局时，使用导出的扩展和 `LexicalExtensionComposer`，完整示例见[工具栏](/docs/toolbar)。
+`Editor` 内部使用 `herouiEditorExtension`。它的 `extensions` 接收[自己的块](/docs/your-own-block)和[自己的命令](/docs/your-own-commands)，不是 Lexical 扩展。可以传入稳定的 `nodes` 数组注册额外的 Lexical 节点，并把插件作为 `children` 渲染。需要不同布局时，使用导出的扩展和 `LexicalExtensionComposer`，完整示例见[工具栏](/docs/toolbar)。
 
 自己搭编辑器时，把 `ChecklistCheckboxLayer` 放进包着 `ContentEditable` 的 `relative` 容器里，清单就会用 HeroUI 的 `Checkbox`。不放也能用：勾选框改由 CSS 画，点击、空格、触摸和只读都一样。
 
@@ -131,13 +125,9 @@ export const applicationEditorExtension = defineExtension({
 
 ## 添加新块 \{#adding-a-block}
 
-按顺序完成三步：
+用 `defineBlock` 写一个文件就行，见[自己的块](/docs/your-own-block)。
 
-1. 创建节点类（`TextNode` 子类，或用于 React 渲染内容的装饰节点）。
-2. 在扩展中注册：通过 `configExtension` 加入 `dependencies`，或者在负责它的扩展里添加 `nodes: [MyNode]`。
-3. 如果需要经 Markdown 往返，添加 transformer；再添加工具栏或斜杠菜单入口，让用户可以触达。
-
-在第三步完成前界面上不会出现它，这是有意为之：没有入口的块只会白白增加打包体积。
+自己写的 Lexical 节点类仍然能用：放进 `nodes`，需要经过 Markdown 时加一个 transformer，再加一个能插入它的按钮或菜单项。
 
 ## 命令，而不是属性 \{#commands-not-props}
 

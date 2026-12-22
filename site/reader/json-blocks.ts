@@ -1,8 +1,10 @@
 import type { SerializedEditorState, SerializedLexicalNode } from 'lexical';
 
+export { attachment, video } from './json-files.ts';
+
 /** Shorthand for the JSON the editor saves. Each helper returns one node. */
 export type Json = { type: string; [key: string]: unknown };
-type Inline = Json | string;
+export type Inline = Json | string;
 
 const block = { direction: null, format: '', indent: 0, version: 1 };
 
@@ -175,8 +177,18 @@ export const image = (
   src: string,
   altText: string,
   width: number,
-  height: number
-): Json => ({ type: 'image', version: 1, src, altText, width, height });
+  height: number,
+  { caption, ...layout }: { caption?: Inline[]; [field: string]: unknown } = {}
+): Json => ({
+  type: 'image',
+  version: 1,
+  src,
+  altText,
+  width,
+  height,
+  ...layout,
+  ...(caption && { $slots: { caption: p(...caption) } }),
+});
 
 export const embed = (url: string): Json => ({
   type: 'media-embed',

@@ -1,6 +1,7 @@
 import { Button, Tooltip } from '@heroui/react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
+import { useLexicalNodeSelection } from '@lexical/react/useLexicalNodeSelection';
 import type { NodeKey } from 'lexical';
 import { Palette } from 'lucide-react';
 import { useCallback, useContext, useSyncExternalStore } from 'react';
@@ -10,9 +11,11 @@ import { BlockStylePanel } from './block-style-panel.tsx';
 import {
   type BlockStyleTracker,
   blockStyleTracker,
+  type StyleTarget,
 } from './block-style-tracker.ts';
 import { cn } from './cn.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { ImageToolbarContext } from './image-options.ts';
 
 function StyleTrigger({
   tracker,
@@ -73,6 +76,28 @@ export function BlockStyleButton({
   );
 }
 
+function CornerButton({
+  tracker,
+  active,
+}: {
+  tracker: BlockStyleTracker;
+  active: StyleTarget;
+}) {
+  const [selected] = useLexicalNodeSelection(active.key);
+  const hasImageToolbar = useContext(ImageToolbarContext);
+  // The toolbar of a selected image sits in this place and has the button.
+  if (active.block === 'image' && selected && hasImageToolbar) return null;
+  return (
+    <div className="absolute end-(--block-end) top-(--block-top) z-20 -translate-y-full pb-0.5">
+      <StyleTrigger
+        tracker={tracker}
+        blockKey={active.key}
+        className="size-6 min-w-6 border border-separator bg-overlay text-muted shadow-surface hover:text-foreground"
+      />
+    </div>
+  );
+}
+
 /**
  * The corner button of the current block and the panel of the open one. Put it
  * in the positioned element around the text.
@@ -103,13 +128,7 @@ export function BlockStyleLayer() {
       <span ref={offer} hidden />
       <span ref={attach} hidden />
       {active && active.block !== 'code' ? (
-        <div className="absolute end-(--block-end) top-(--block-top) z-20 -translate-y-full pb-0.5">
-          <StyleTrigger
-            tracker={tracker}
-            blockKey={active.key}
-            className="size-6 min-w-6 border border-separator bg-overlay text-muted shadow-surface hover:text-foreground"
-          />
-        </div>
+        <CornerButton tracker={tracker} active={active} />
       ) : null}
       {open ? (
         <BlockStylePanel

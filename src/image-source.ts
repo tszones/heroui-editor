@@ -1,10 +1,24 @@
-export interface EditorImage {
+import type { ImageLayout } from './image-layout.ts';
+
+export interface EditorImage extends ImageLayout {
   src: string;
   altText: string;
   /** Natural size in pixels. The page keeps this space while the file loads. */
   width?: number;
   height?: number;
 }
+
+/** What `insertImage` takes. The caption is text of the document after that. */
+export interface NewImage extends EditorImage {
+  caption?: string;
+}
+
+/**
+ * Saved while a file is still uploading: one transparent pixel, so a document
+ * stored in between opens everywhere and contains no temporary address.
+ */
+export const pendingImageSource =
+  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
 /** Both sides or neither: one side alone cannot reserve space. */
 export function imageSize(
@@ -18,10 +32,14 @@ export function imageSize(
     : undefined;
 }
 
-/** The host decides where to store a file and returns the URL to persist. */
+/**
+ * The host decides where to store a file and returns the URL to persist. Call
+ * `onProgress` with 0 to 1 when the transport knows how far it is.
+ */
 export type ImageUploader = (
   file: File,
-  signal: AbortSignal
+  signal: AbortSignal,
+  onProgress?: (fraction: number) => void
 ) => Promise<string>;
 
 /** Apply the same policy to dialog input, uploads, HTML, Markdown and JSON. */
