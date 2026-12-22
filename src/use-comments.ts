@@ -1,4 +1,3 @@
-import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import type { LexicalEditor } from 'lexical';
 import { useCallback, useContext, useMemo, useSyncExternalStore } from 'react';
 import { withoutComment, withReply } from './comment-commands.ts';
@@ -17,6 +16,10 @@ import {
 } from './comment-ui.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { OverlayContext } from './overlay-scope.tsx';
+import {
+  type EditorInstanceOptions,
+  useEditorInstance,
+} from './use-editor-instance.ts';
 
 export interface CommentActions {
   /** Scrolls to the text of a thread, marks it and puts the caret in it. */
@@ -100,21 +103,16 @@ function useEditable(editor: LexicalEditor) {
   );
 }
 
-/**
- * Comment threads and what one can do with them. Inside `Editor` it needs no
- * instance; anywhere else pass the one from `onEditorReady`. New replies are
- * signed with `author`, or with the editor's `commentAuthor`.
- */
-export function useComments(options?: {
-  editor?: LexicalEditor;
-  author?: string;
-}): CommentsState {
-  const context = useContext(LexicalComposerContext);
+/** Comment threads and what one can do with them. */
+export function useComments(
+  options?: EditorInstanceOptions & {
+    /** Signs new replies. Defaults to the editor's `commentAuthor`. */
+    author?: string;
+  }
+): CommentsState {
   const scope = useContext(OverlayContext);
   const { comments } = useEditorMessages();
-  const editor = options?.editor ?? context?.[0];
-  if (!editor)
-    throw new Error('useComments needs an editor or a place inside Editor.');
+  const editor = useEditorInstance('useComments', options);
   const author = options?.author ?? scope.commentAuthor ?? comments.you;
   const threads = useSyncExternalStore(
     useCallback((notify) => subscribeThreads(editor, notify), [editor]),

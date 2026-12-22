@@ -2,7 +2,6 @@ export const en: Record<string, string> = {
   CommentsPanel: 'The built-in list of comments, for the side of your page.',
   'CommentsPanel.author':
     'Name on new replies. Without it, “You” in the language of the editor.',
-  'CommentsPanel.labels': 'Texts to replace, from `EditorMessages`.',
   'CommentPopover.children': 'Your card, drawn from the thread.',
   'CommentPopover.placement':
     'Where the card opens: `above` or `below` the text, or `over` it.',
@@ -26,7 +25,7 @@ export const en: Record<string, string> = {
   'CreateCommentInput.author': 'Name of the writer.',
   'CreateCommentInput.timestamp': 'ISO date.',
   'CreateCommentInput.id': 'Id of the first comment.',
-  readCommentThreads: 'All threads, in document order.',
+  getCommentThreads: 'All threads, in document order.',
   CommentThread: 'A piece of text and the comments about it.',
   'CommentThread.id': 'Id of the thread.',
   'CommentThread.quote': 'The text it is about.',
@@ -49,27 +48,9 @@ export const en: Record<string, string> = {
   getActiveComment: 'Id of the marked thread, or null.',
   SuggestionsPanel:
     'The built-in list of suggested changes, with buttons to accept and reject.',
-  'SuggestionsPanel.labels': 'Texts to replace, from `EditorMessages`.',
-  DiffReviewPanel: 'Another name for `SuggestionsPanel`.',
-  DiffEdit:
+  SuggestedEdit:
     'One change. `insert`, `delete` and `replace` work inside a block, the other three on whole blocks.',
-  'DiffEdit.type': 'What kind of change it is.',
-  'DiffEdit.afterText': 'Existing text the new text goes after.',
-  'DiffEdit.text': 'New text.',
-  'DiffEdit.targetText': 'Existing text to delete or replace.',
-  'DiffEdit.blockType': 'Type of the new block.',
-  DiffBlockType: 'Blocks a suggestion can add.',
-  DiffInput: 'Old and new text, or a list of changes.',
-  TextDiffInput: 'Old and new text.',
-  'TextDiffInput.oldText': 'Text as it is in the document.',
-  'TextDiffInput.newText': 'Text as it should be.',
-  'TextDiffInput.scope':
-    '`text` marks the words that differ, `block` suggests a new block.',
-  'TextDiffInput.blockType': 'Type of the new block.',
-  'TextDiffInput.id': 'Id for the suggestion.',
-  EditsDiffInput: 'A list of changes.',
-  'EditsDiffInput.edits': 'The changes, in document order.',
-  'EditsDiffInput.idPrefix': 'Start of the id of each suggestion.',
+  SuggestedBlockType: 'Blocks a suggestion can add.',
   getPendingSuggestions: 'All suggestions that are still open, in order.',
   'SuggestionSummary.id': 'Pass it to `acceptSuggestion`.',
   'SuggestionSummary.change': 'What it does.',
@@ -87,15 +68,13 @@ export const en: Record<string, string> = {
   rejectSuggestion:
     'Drops the change and keeps the old text. Returns false when there is no such suggestion.',
   acceptAllSuggestions: 'Accepts every suggestion and returns how many.',
-  acceptAll: 'Another name for `acceptAllSuggestions`.',
   rejectAllSuggestions: 'Rejects every suggestion and returns how many.',
-  rejectAll: 'Another name for `rejectAllSuggestions`.',
+  ProposeOptions: 'Second part of `proposeEdits`.',
 };
 
 export const zh: Record<string, string> = {
   CommentsPanel: '自带的评论列表，放在页面旁边。',
   'CommentsPanel.author': '新回复署的名字。不写就是「你」，跟随编辑器的语言。',
-  'CommentsPanel.labels': '要替换的文字，来自 `EditorMessages`。',
   CommentPopover:
     '光标所在的讨论，显示在那段文字旁边。点一下评论过的文字就打开；用键盘时把光标移进去按 F6。Esc 关闭。',
   'CommentPopover.children': '你画的卡片，参数是这条讨论。',
@@ -139,7 +118,7 @@ export const zh: Record<string, string> = {
   'CreateCommentInput.author': '写评论的人。',
   'CreateCommentInput.timestamp': 'ISO 时间。',
   'CreateCommentInput.id': '第一条评论的 id。',
-  readCommentThreads: '全部讨论，按文档顺序。',
+  getCommentThreads: '全部讨论，按文档顺序。',
   CommentThread: '一段文字，和关于它的评论。',
   'CommentThread.id': '讨论的 id。',
   'CommentThread.quote': '评论的是哪段文字。',
@@ -165,32 +144,11 @@ export const zh: Record<string, string> = {
   setActiveComment: '只标出一条讨论，页面不动。`null` 表示都不标。',
   getActiveComment: '现在标出来的讨论的 id，没有就是 null。',
   SuggestionsPanel: '自带的修改建议列表，可以逐条接受或拒绝。',
-  'SuggestionsPanel.labels': '要替换的文字，来自 `EditorMessages`。',
-  DiffReviewPanel: '`SuggestionsPanel` 的另一个名字。',
-  proposeEdits: '把一组修改变成待确认的建议，每个修改一条。',
-  DiffEdit:
+  SuggestedEdit:
     '一处修改。`insert`、`delete`、`replace` 改一个块里的文字，另外三种改整个块。',
-  'DiffEdit.type': '是哪种修改。',
-  'DiffEdit.afterText': '新文字放在哪段原文后面。',
-  'DiffEdit.text': '新文字。',
-  'DiffEdit.targetText': '要删除或替换的原文。',
-  'DiffEdit.blockType': '新的块是什么类型。',
-  DiffBlockType: '建议里可以新增的块。',
-  proposeDiff: '比较新旧文字，或者按一组修改，生成待确认的建议。',
-  DiffInput: '新旧两段文字，或者一组修改。',
-  TextDiffInput: '新旧两段文字。',
-  'TextDiffInput.oldText': '文档里现在的文字。',
-  'TextDiffInput.newText': '想改成的文字。',
-  'TextDiffInput.scope': '`text` 只标出不同的词，`block` 建议整个换掉。',
-  'TextDiffInput.blockType': '新的块是什么类型。',
-  'TextDiffInput.id': '这条建议的 id。',
-  EditsDiffInput: '一组修改。',
-  'EditsDiffInput.edits': '按文档顺序排的修改。',
-  'EditsDiffInput.idPrefix': '每条建议的 id 用什么开头。',
-  proposeSelectionEdit:
-    '给选中的文字建议新的写法，别处有相同的文字也不会弄错。选区不能超出一个块。',
+  SuggestedBlockType: '建议里可以新增的块。',
   getPendingSuggestions: '还没处理的建议，按文档顺序。',
-  $readPendingSuggestions: '同上，但要在 `editor.read` 里调用。',
+  $getPendingSuggestions: '同上，但要在 `editor.read` 里调用。',
   SuggestionSummary: '一条还没处理的建议。',
   'SuggestionSummary.id': '交给 `acceptSuggestion`。',
   'SuggestionSummary.change': '是新增、删除还是替换。',
@@ -205,17 +163,25 @@ export const zh: Record<string, string> = {
   acceptSuggestion: '接受一条建议，写进文档。没有这条时返回 false。',
   rejectSuggestion: '拒绝一条建议，保留原文。没有这条时返回 false。',
   acceptAllSuggestions: '全部接受，返回一共几条。',
-  acceptAll: '`acceptAllSuggestions` 的另一个名字。',
   rejectAllSuggestions: '全部拒绝，返回一共几条。',
-  rejectAll: '`rejectAllSuggestions` 的另一个名字。',
+  'CommentsPanel.messages': '只换这个面板的文字。不写就用编辑器的 `messages`。',
+  'SuggestionsPanel.messages':
+    '只换这个面板的文字。不写就用编辑器的 `messages`。',
+  usePendingSuggestions: '还没接受或拒绝的修改建议，按文档顺序，会实时更新。',
+  ProposeOptions: '`proposeEdits` 的选项。',
+  'ProposeOptions.idPrefix': '没写 id 的修改，id 用它开头。',
+  proposeEdits:
+    '把修改放进正文，等人接受或拒绝。`targetText` 在正文里找不到的那条不会出现在结果里。',
+  proposeSelectionEdit:
+    '给选中的文字建议新的写法，别处有同样的字也不受影响。选区要在同一个块里。',
 };
 
 export const defaults: Record<string, string> = {
   'CommentsPanel.author': '',
-  'CommentsPanel.labels': '',
   'CommentRail.aria-label': "'Comments'",
   'CommentRail.filter': '({ isResolved, isLost }) => !isResolved && !isLost',
   'CommentRail.onClose': '',
   'CommentReply.autoFocus': 'false',
-  'SuggestionsPanel.labels': '',
+  'CommentsPanel.messages': '',
+  'SuggestionsPanel.messages': '',
 };

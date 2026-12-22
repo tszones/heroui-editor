@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import type { LexicalEditor } from 'lexical';
 import { type ReactNode, useCallback, useState } from 'react';
 import { stackCards } from './comment-stack.ts';
@@ -7,6 +6,7 @@ import { useEditorMessages } from './editor-messages.tsx';
 import { EditorPanel, type EditorPanelProps } from './editor-panel.tsx';
 import { scrollerOf } from './outline-position.ts';
 import { type CommentsState, useComments } from './use-comments.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { useLatest } from './use-latest.ts';
 
 type Tops = ReadonlyMap<string, number>;
@@ -112,7 +112,7 @@ export function CommentRail({
   children,
   ...props
 }: CommentRailProps) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const { comments: labels } = useEditorMessages();
   const comments = useComments();
   const { activeId } = comments;

@@ -35,33 +35,28 @@ export function Document({
 }
 ```
 
-只移动光标或刚打开文档时，`onChange` 不会触发。每改一个字都会触发一次，所以写服务器时要等用户停下来再发，并处理失败。打开保存过的文档，把 JSON 或 JSON 字符串传给 `initialState`。
+只移动光标或刚打开文档时，`onChange` 不会触发。每改一个字都会触发一次，所以写服务器时要等用户停下来再发，并处理失败。
 
 ## 恢复已保存文档 \{#restore-a-saved-document}
 
-编辑器已经在页面上时，用 `onEditorReady` 拿到的实例换掉内容。下面假设 JSON 已经取回来了。
+先取回文档再渲染组件，用 `defaultValue` 传进去。
 
 ```tsx
 import { Editor } from 'heroui-editor';
 import type { SerializedEditorState } from 'lexical';
 
 export function SavedDocument({
-  initialState,
+  document,
 }: {
-  initialState: SerializedEditorState;
+  document: SerializedEditorState;
 }) {
-  return (
-    <Editor
-      onEditorReady={(editor) => {
-        const state = editor.parseEditorState(JSON.stringify(initialState));
-        editor.setEditorState(state);
-      }}
-    />
-  );
+  return <Editor defaultValue={document} />;
 }
 ```
 
-`seed` 和保存过的内容只用一个。切换到另一份文档时，给 `Editor` 换一个 `key`，撤销记录就不会串到新文档里。
+`defaultValue` 也可以是 JSON 字符串，或 Markdown：`defaultValue="# 会议记录"`。读 Markdown 的代码这时才下载，内容出现之前不能打字。编辑器已经在页面上时，用 `onEditorReady` 拿到实例，再调用 `editor.setEditorState(editor.parseEditorState(json))` 换掉内容。
+
+`seed` 和 `defaultValue` 只用一个。切换到另一份文档时，给 `Editor` 换一个 `key`，撤销记录就不会串到新文档里。
 
 只需要显示文档的页面不用加载编辑器，见[显示保存的内容](/docs/reader)。
 

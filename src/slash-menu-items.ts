@@ -10,7 +10,7 @@ import {
 } from 'lexical';
 import { ImagePlus, Table2 } from 'lucide-react';
 
-import { applyBlockType } from './block-commands.ts';
+import { setBlockType } from './block-commands.ts';
 import { $enterNewBlock } from './block-focus-new.ts';
 import { $insertDocumentBlock } from './block-insert.ts';
 import { menuBlockSpecs } from './block-registry.ts';
@@ -50,7 +50,7 @@ export function blockItem(spec: BlockSpec): SlashItem {
     icon: spec.icon,
     run: (editor) => {
       if (spec.transform || spec.command) {
-        applyBlockType(editor, spec.id);
+        setBlockType(editor, spec.id);
         return;
       }
       // The slash menu already runs inside an update, so insert synchronously.

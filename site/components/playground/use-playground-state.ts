@@ -1,4 +1,4 @@
-import { proposeDiff } from 'heroui-editor';
+import { proposeEdits } from 'heroui-editor';
 import type {
   LexicalEditor,
   SerializedEditorState,
@@ -61,9 +61,9 @@ export function usePlaygroundState(document: PlaygroundDocument) {
     if (!editor) return;
     const run = suggestRun + 1;
     setSuggestRun(run);
-    proposeDiff(editor, {
-      idPrefix: `playground-${run}`,
-      edits: [
+    proposeEdits(
+      editor,
+      [
         {
           type: 'replace',
           targetText: document.heading,
@@ -81,7 +81,8 @@ export function usePlaygroundState(document: PlaygroundDocument) {
           blockType: 'bullet',
         },
       ],
-    });
+      { idPrefix: `playground-${run}` }
+    );
   };
 
   return {

@@ -14,8 +14,8 @@ import {
   type LexicalNode,
 } from 'lexical';
 import { renderToString } from 'react-dom/server';
-import { type EditorBlock, editorBlocks } from '../src/block-access.ts';
-import { applyBlockType } from '../src/block-commands.ts';
+import { type BlockId, blockIds } from '../src/block-access.ts';
+import { setBlockType } from '../src/block-commands.ts';
 import { blockSpecs } from '../src/block-registry.ts';
 import { supportsBlock } from '../src/block-support.ts';
 import { $createCalloutNode } from '../src/callout-node.ts';
@@ -31,7 +31,7 @@ import { typingRules } from '../src/markdown-limits.ts';
 import { slashItems } from '../src/slash-menu-items.ts';
 import { $createVideoNode } from '../src/video-node.tsx';
 
-const comment: EditorBlock[] = ['bullet', 'quote'];
+const comment: BlockId[] = ['bullet', 'quote'];
 
 function setup(props: EditorProps) {
   const instances: LexicalEditor[] = [];
@@ -150,7 +150,7 @@ test('commands and menus refuse what is not allowed', () => {
   const { editor } = setup({ blocks: comment });
   insert(editor, () => [$createParagraphNode().append(text('Hi'))]);
   editor.update(() => $getRoot().selectEnd(), { discrete: true });
-  applyBlockType(editor, 'h1');
+  setBlockType(editor, 'h1');
   editor.dispatchCommand(INSERT_HORIZONTAL_RULE_COMMAND, undefined);
   editor.read(() => undefined);
   expect(types(editor)).not.toContain('heading');
@@ -238,14 +238,14 @@ test('without the prop every block stays available', () => {
 
 test('an unknown id names the ones that work', () => {
   const log = spyOn(console, 'error').mockImplementation(() => undefined);
-  setup({ blocks: ['heading1' as EditorBlock] });
+  setup({ blocks: ['heading1' as BlockId] });
   expect(log.mock.calls.flat().join(' ')).toContain('heading1');
   expect(log.mock.calls.flat().join(' ')).toContain('h1, h2');
   log.mockRestore();
 });
 
 test('every block a menu offers has an id that `blocks` accepts', () => {
-  const known = new Set<string>(editorBlocks);
+  const known = new Set<string>(blockIds);
   const offered = [
     ...blockSpecs,
     ...slashItems,

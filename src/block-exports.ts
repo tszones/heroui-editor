@@ -12,21 +12,17 @@ import {
   convertBlocks as _convertBlocks,
   deleteBlocks as _deleteBlocks,
   duplicateBlocks as _duplicateBlocks,
-  moveBlocksBy as _moveBlocksBy,
+  moveBlocks as _moveBlocks,
   paintBlocks as _paintBlocks,
 } from './block-edit.ts';
 import { indentBlocks as _indentBlocks } from './block-indent.ts';
 import { bindBlockMarquee as _bindBlockMarquee } from './block-marquee.ts';
 import { searchBlockMenu as _searchBlockMenu } from './block-menu-filter.ts';
 import { isActionMenu as _isActionMenu } from './block-menu-model.ts';
-import {
-  moveBlock as _moveBlock,
-  moveBlockBy as _moveBlockBy,
-} from './block-move.ts';
-import { readSelectedBlockKeys as _readSelectedBlockKeys } from './block-range.ts';
+import { getSelectedBlockKeys as _getSelectedBlockKeys } from './block-range.ts';
 import {
   clearBlockSelection as _clearBlockSelection,
-  readBlockSelection as _readBlockSelection,
+  getBlockSelection as _getBlockSelection,
   selectBlocks as _selectBlocks,
   MARK_BLOCKS_COMMAND as markBlocksCommand,
 } from './block-selection.ts';
@@ -38,17 +34,15 @@ export const copyBlocks = _copyBlocks;
 export const convertBlocks = _convertBlocks;
 export const deleteBlocks = _deleteBlocks;
 export const duplicateBlocks = _duplicateBlocks;
-export const moveBlocksBy = _moveBlocksBy;
+export const moveBlocks = _moveBlocks;
 export const paintBlocks = _paintBlocks;
 export const indentBlocks = _indentBlocks;
 export const bindBlockMarquee = _bindBlockMarquee;
 export const searchBlockMenu = _searchBlockMenu;
 export const isActionMenu = _isActionMenu;
-export const moveBlock = _moveBlock;
-export const moveBlockBy = _moveBlockBy;
-export const readSelectedBlockKeys = _readSelectedBlockKeys;
+export const getSelectedBlockKeys = _getSelectedBlockKeys;
 export const clearBlockSelection = _clearBlockSelection;
-export const readBlockSelection = _readBlockSelection;
+export const getBlockSelection = _getBlockSelection;
 export const selectBlocks = _selectBlocks;
 export const MARK_BLOCKS_COMMAND = markBlocksCommand;
 export const registerBlockSelection = _registerBlockSelection;

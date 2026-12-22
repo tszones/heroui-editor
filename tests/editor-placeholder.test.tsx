@@ -23,11 +23,11 @@ const prompt = 'data-editor-placeholder';
 
 test('an empty editor shows its prompt in the first paint', () => {
   expect(renderToString(<Editor />)).toContain(prompt);
-  expect(renderToString(<Editor initialState="" />)).toContain(prompt);
+  expect(renderToString(<Editor defaultValue="" />)).toContain(prompt);
 });
 
 test('a given document never starts with the prompt on top of it', () => {
   const state = JSON.stringify(saved);
-  expect(renderToString(<Editor initialState={state} />)).not.toContain(prompt);
+  expect(renderToString(<Editor defaultValue={state} />)).not.toContain(prompt);
   expect(renderToString(<Editor seed={() => {}} />)).not.toContain(prompt);
 });

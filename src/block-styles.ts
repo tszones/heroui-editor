@@ -15,16 +15,16 @@ export {
 } from './block-style-choice.tsx';
 export {
   setBlockCaption,
-  setBlockOption,
   setBlockStyle,
+  setBlockSwitch,
 } from './block-style-commands.ts';
 export { useBlockStyle, useLocalizedText } from './block-style-context.tsx';
 export {
-  type BlockOption,
   type BlockStyle,
   type BlockStyleOf,
   type BlockStylePartProps,
   type BlockStyles,
+  type BlockSwitch,
   type CalloutBlockStyle,
   type CodeBlockStyle,
   type CodeGroupStyle,
@@ -71,14 +71,14 @@ export { setSectionOpen, useSectionOpen } from './section-open.ts';
 export type { TableColumn } from './table-figures.ts';
 export { setFocusColumn } from './table-focus.ts';
 export {
+  getBlockText,
   type ListItemInfo,
-  readBlockText,
   useBlockImage,
   useListItems,
 } from './use-block-content.ts';
 export { useBlockLook } from './use-block-look.ts';
 export {
-  readCodeSource,
+  getCodeSource,
   useCodePart,
   useCodeSource,
 } from './use-code-block.ts';

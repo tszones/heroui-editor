@@ -1,0 +1,60 @@
+{
+  "version": "1.0.1",
+  "archive": "c63cb2a3b92d7d7ecd5b6464a10c5ecc6bec2d9a2ab01822d9aec0da0d755782",
+  "texts": {
+    "README.md": "0d0b1d7820325a525e4105c87b567f13a3de8c606e996538d54a19c65e7df8a1",
+    "README.zh-CN.md": "f8fc2be773afd64f89bb8d82e349d98d014a51fc9ff0cef6bb086f2415814914",
+    "COMPATIBILITY.md": "ff11c7d7a50a6bf89a4747afffb343d4363c9e8006bb9dc157d168a49d84d1ba",
+    "COMPATIBILITY.zh-CN.md": "d6f3b8bf22abea890b1ddbbafb451107ae4e8f763a12447c34b9d394e0c76d2e"
+  },
+  "code": {
+    "src": {
+      "files": 3,
+      "lines": 422
+    },
+    "src/export": {
+      "files": 37,
+      "lines": 8132
+    },
+    "src/page": {
+      "files": 45,
+      "lines": 4411
+    },
+    "src/storage": {
+      "files": 6,
+      "lines": 1177
+    },
+    "src/history": {
+      "files": 10,
+      "lines": 1144
+    },
+    "src/review": {
+      "files": 5,
+      "lines": 683
+    },
+    "src/i18n": {
+      "files": 4,
+      "lines": 544
+    },
+    "src/document": {
+      "files": 6,
+      "lines": 404
+    },
+    "src/share": {
+      "files": 3,
+      "lines": 302
+    },
+    "src/library": {
+      "files": 1,
+      "lines": 197
+    },
+    "demo": {
+      "files": 22,
+      "lines": 1603
+    },
+    "tests": {
+      "files": 46,
+      "lines": 5175
+    }
+  }
+}

@@ -26,6 +26,7 @@ export const en: Record<string, string> = {
   'CommandButtons.place': 'Whose buttons to show.',
   'EmbedRemoveButton.blockKey': 'The link preview it removes.',
   'EmbedRemoveButton.className': 'Classes of the button.',
+  'TriggerMenus.triggers': 'Results of `defineTrigger`.',
 };
 
 export const zh: Record<string, string> = {
@@ -151,6 +152,10 @@ export const zh: Record<string, string> = {
     '用 `defineBlock` 做的块，和给 `Editor` 的是同一个数组。',
   'ExcerptOptions.extensions':
     '用 `defineBlock` 做的块，这样它们的文字也算进去。',
+  TriggerMenus:
+    '不用 `Editor`、自己搭编辑器时，用它显示 `defineTrigger` 做的菜单。用 `Editor` 时放进 `extensions`。',
+  'TriggerMenus.triggers':
+    '`defineTrigger` 的结果。数组写在组件外面，不要每次渲染都换新的。',
 };
 
 export const defaults: Record<string, string> = {

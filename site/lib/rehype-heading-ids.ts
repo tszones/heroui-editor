@@ -4,6 +4,9 @@ export type HastNode = {
   value?: string;
   children?: HastNode[];
   properties?: Record<string, unknown>;
+  /** Of a component written in MDX. */
+  name?: string;
+  attributes?: { type: string; name: string; value: string }[];
 };
 
 const explicitId = /\s*\{#([\w-]+)\}\s*$/;

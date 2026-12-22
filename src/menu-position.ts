@@ -1,42 +1,38 @@
 import type { CSSProperties } from 'react';
+import { placeSlashMenu } from './slash-menu-geometry.ts';
 import { readScreenArea } from './window-area.ts';
 
-/** The menu lines up with the side the document starts from. */
-function readsRightToLeft({ anchorNode }: Selection): boolean {
-  const root = anchorNode?.parentElement?.closest('[contenteditable="true"]');
-  return Boolean(root && getComputedStyle(root).direction === 'rtl');
-}
+const WIDTH = 264;
+const HEIGHT = 320;
 
-/** Fixed menu geometry shared by the built-in slash and host trigger menus. */
+/** Where the built-in menus open: at the caret, by the rules of every menu. */
 export function readMenuPosition(maxHeight?: number): CSSProperties | null {
   const selection = window.getSelection();
-  if (!selection || selection.rangeCount === 0) return null;
+  if (!selection?.rangeCount) return null;
   const range = selection.getRangeAt(0);
   const { startContainer: node } = range;
   const root = (
     node instanceof Element ? node : node.parentElement
   )?.closest<HTMLElement>('[data-lexical-editor]');
   if (!root) return null;
-  const rect = range.getBoundingClientRect();
-  const width = Math.min(264, window.innerWidth - 16);
-  const start = readsRightToLeft(selection) ? rect.right - width : rect.left;
-  const left = Math.min(Math.max(start, 8), window.innerWidth - width - 8);
-  // Without the host's bar at the top and the keyboard of a phone.
-  const { top, bottom } = readScreenArea(root);
-  const above = rect.top - top - 14;
-  const below = bottom - rect.bottom - 14;
-  const limit =
-    maxHeight === undefined ? Number.POSITIVE_INFINITY : Math.max(0, maxHeight);
-  return below < (maxHeight ?? 320) && above > below
-    ? {
-        bottom: window.innerHeight - rect.top + 6,
-        left,
-        maxHeight: Math.min(limit, above),
-      }
+  const area = readScreenArea(root);
+  const { side, left, offset, ...room } = placeSlashMenu({
+    placement: 'caret',
+    caret: range.getBoundingClientRect(),
+    panel: {
+      width: Math.min(WIDTH, area.right - area.left - 16),
+      height: maxHeight ?? HEIGHT,
+    },
+    area,
+    rtl: getComputedStyle(root).direction === 'rtl',
+  });
+  const height = Math.min(room.maxHeight, maxHeight ?? room.maxHeight);
+  return side === 'below'
+    ? { top: area.top + offset, left, maxHeight: height }
     : {
-        top: rect.bottom + 6,
+        bottom: window.innerHeight - area.bottom + offset,
         left,
-        maxHeight: Math.max(0, Math.min(limit, below)),
+        maxHeight: height,
       };
 }
 

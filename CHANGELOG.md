@@ -1,5 +1,47 @@
 # Changelog
 
+## 0.9.0
+
+This release gives every part of the API one name and one way to call it. Your code
+keeps working: the old names are still there, and the console names the replacement
+once in development. Version 1.0 removes them.
+[Upgrade to 0.9](https://heroui-editor.tszones.com/docs/upgrade-0-9) lists every
+change. Saved documents, entry points and the style sheets stay the same.
+
+### Added
+
+- `EditorButton` is the one button for toolbars. With a `command` it brings its icon,
+  label and pressed state; with `label` and `onPress` it runs your code.
+- `defaultValue` takes what `onChange` gave you, the same as a JSON string, or
+  Markdown.
+- `onChange` receives the text, the counts and `isEmpty` as its second argument. They
+  are only worked out when you read them.
+- `TriggerMenus` shows menus made with `defineTrigger` in a Lexical composer of your
+  own.
+- `usePendingSuggestions` returns the suggestions nobody has decided on.
+- `useDocumentStats`, `useDocumentOutline`, `useComments` and the panels accept
+  `editor: null` until the editor is ready. `useSaveState` takes `editor` too, for a
+  status outside `Editor`.
+- `documentStats` from `heroui-editor/reader` has `isEmpty`.
+- A development message names the right prop, value or import when one is wrong,
+  including an address from `uploadImage` that a page cannot load.
+
+### Changed
+
+- `aria-label`, `defaultValue` and `selectionToolbar` replace `ariaLabel`,
+  `initialState` and `floatingToolbar` on `Editor`. `BlockEditor` has the same names.
+- Functions that read start with `get`, and those that change something with `set`.
+- `SuggestionsPanel`, `EditorFindPanel`, `EditorSlashMenu` and
+  `EditorSelectionToolbar` are the new names of four components.
+- `defineTrigger` replaces `suggestionMenus`.
+- A size in the `className` of a toolbar button now replaces the default size.
+
+### Fixed
+
+- In a menu opened by typing, a mouse that rests on it no longer moves the highlight
+  away from the option chosen with the arrow keys.
+- The `@` and `:` menus stay clear of a sticky page header, as the slash menu does.
+
 ## 0.8.0
 
 - The editor opens faster: the first download is 23% smaller, and `BlockEditor`
@@ -530,7 +572,7 @@ Every existing prop, `variants` value, export and saved document keeps working.
 - Drag blocks in and out of columns, quotes, sections and lists. Dropping a block
   beside another puts them in columns, and an empty column goes away. On a
   phone, hold the handle for a moment to drag.
-- `dropBlocks`, and `trackBlockDrag` in `heroui-editor` for a drag of
+- `dropBlocks`, and `trackBlockDrag` for a drag of
   your own.
 
 ### Changed

@@ -59,7 +59,7 @@ export const ko: EditorMessagesOverride = {
     danger: '빨간색',
     none: '색상 없음',
   },
-  floatingToolbar: { label: '선택한 텍스트 서식' },
+  selectionToolbar: { label: '선택한 텍스트 서식' },
   alignments: {
     start: '왼쪽 맞춤',
     center: '가운데 맞춤',

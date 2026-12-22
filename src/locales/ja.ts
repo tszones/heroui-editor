@@ -59,7 +59,7 @@ export const ja: EditorMessagesOverride = {
     danger: '赤',
     none: '色なし',
   },
-  floatingToolbar: { label: '選択したテキストの書式' },
+  selectionToolbar: { label: '選択したテキストの書式' },
   alignments: {
     start: '左揃え',
     center: '中央揃え',

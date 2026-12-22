@@ -11,12 +11,13 @@ import type { useEditorMessages } from './editor-messages.tsx';
 import { openFind } from './find-command.ts';
 import { FormatButtons } from './format-buttons.tsx';
 import { insertHorizontalRule } from './horizontal-rule.ts';
+import { IconButton } from './icon-button.tsx';
 import { InsertMenu } from './insert-button.tsx';
 import { MoreFormats } from './more-formats.tsx';
 import { OutlineMenu } from './outline-menu.tsx';
 import { TableControl } from './table-control.tsx';
 import { TextStyleControls } from './text-style-controls.tsx';
-import { HistoryButtons, IconButton } from './toolbar-controls.tsx';
+import { HistoryButtons } from './toolbar-controls.tsx';
 import {
   DocumentActions,
   ToolbarImageButton,

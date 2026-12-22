@@ -7,13 +7,15 @@ import {
   $isRangeSelection,
 } from 'lexical';
 import {
+  $moveBlocks,
   convertBlocks,
   deleteBlocks,
   duplicateBlocks,
+  editBlocks,
   moveBlocks,
-  moveBlocksBy,
 } from '../src/block-edit.ts';
 import { $selectBlocks } from '../src/block-selection.ts';
+import type { BlockType } from '../src/blocks.ts';
 import { insertTable } from '../src/table-insert.ts';
 import { editorWith, flush, keysOf, read, text, undo } from './block-doc.ts';
 
@@ -38,16 +40,16 @@ function check(
 }
 
 const by = (direction: 'up' | 'down') => (editor: Editor, keys: string[]) =>
-  moveBlocksBy(editor, keys, direction);
-const to = (type: string) => (editor: Editor, keys: string[]) =>
+  moveBlocks(editor, keys, direction);
+const to = (type: BlockType) => (editor: Editor, keys: string[]) =>
   convertBlocks(editor, keys, type);
 const place =
   (target: string, side: 'before' | 'after' | 'inside', join = false) =>
   (editor: Editor, keys: string[]) => {
     const [key] = keysOf(editor, target);
-    moveBlocks(editor, keys, () => {
+    editBlocks(editor, keys, (blocks) => {
       const node = $getNodeByKey(key);
-      return node && { target: node, side, join };
+      if (node) $moveBlocks(blocks, { target: node, side, join });
     });
   };
 
@@ -110,7 +112,7 @@ describe('moving one step', () => {
     const editor = editorWith('Alpha\nBeta');
     const [key] = keysOf(editor, 'Beta');
     putCaret(editor, 'Beta', 2);
-    moveBlocksBy(editor, [key], 'up');
+    moveBlocks(editor, [key], 'up');
     flush(editor);
     expect(caret(editor)).toEqual(['Beta', 2]);
     undo(editor);

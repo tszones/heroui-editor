@@ -1,0 +1,33 @@
+People export from the menu at the top right of the page, and you add no code for that. The [product page](/pro) has a Word and a PDF file it wrote. Call the function below to write files elsewhere, for example in a nightly job.
+
+<FromArchive part="word-pdf-and-markdown" />
+
+## A saved page and the options
+
+`document` above is a saved page, not the `document` of the browser. On your server, `loadForReaders` reads one, without comments:
+
+```ts
+import { exportDocument } from 'heroui-editor-page/export';
+import { loadForReaders } from 'heroui-editor-page/server';
+import { store } from '@/lib/documents';
+
+const page = await loadForReaders(store, 'maya/first');
+if (page) {
+  const file = await exportDocument(page.body, {
+    format: 'pdf',
+    title: page.title,
+    pageSize: 'Letter',
+    margin: 25,
+    footer: 'Draft',
+  });
+}
+```
+
+| Option | What it does |
+| --- | --- |
+| `title`, `showTitle`, `author`, `date` | The title at the top and the details stored in the file. |
+| `fileName` | Name without extension. The title by default. |
+| `pageSize`, `landscape`, `margin` | `A4` or `Letter`, turned or not, and the margin in millimeters, 20 by default. |
+| `header`, `footer`, `pageNumbers` | Lines on every page. Page numbers are on by default. |
+| `colors` | Colors of your theme, as CSS values. |
+| `onProgress`, `signal` | Shows how far it is, and stops it with an `AbortSignal`. |

@@ -5,7 +5,6 @@ export type { BlockDragEvents } from './block-drag-gesture.ts';
 export {
   bindBlockMarquee,
   isActionMenu,
-  MARK_BLOCKS_COMMAND,
   measureAreas,
   registerBlockSelection,
   searchBlockMenu,
@@ -21,8 +20,8 @@ export type {
 export type { DropSpot } from './block-spot.ts';
 export {
   CommandMenu,
+  type CommandMenuItem,
   type CommandMenuState,
-  type EditorCommand,
 } from './command-menu.tsx';
 export {
   CommentPopover,
@@ -125,9 +124,9 @@ export type {
   SlashMenuItem,
 } from './slash-menu-groups.ts';
 export type {
-  SlashMenuOptionProps as TriggerMenuOptionProps,
-  SlashMenuPopoverProps as TriggerMenuPopoverProps,
-  SlashMenuSectionProps as TriggerMenuSectionProps,
+  TriggerMenuOptionProps,
+  TriggerMenuPopoverProps,
+  TriggerMenuSectionProps,
 } from './slash-menu-parts.tsx';
 export type { SlashMenuState } from './slash-menu-state.tsx';
 export type {
@@ -177,10 +176,6 @@ export {
   SelectionLinkButton,
   SelectionMoreMenu,
   SelectionToolbar,
-  SlashMenuList,
-  SlashMenuOption,
-  SlashMenuPopover,
-  SlashMenuSection,
   TriggerMenuList,
   TriggerMenuOption,
   TriggerMenuPopover,

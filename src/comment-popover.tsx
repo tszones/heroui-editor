@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import {
   COMMAND_PRIORITY_LOW,
   KEY_ESCAPE_COMMAND,
@@ -10,6 +9,7 @@ import type { CommentItem } from './comment-threads.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { returnToEditor } from './return-to-editor.ts';
 import { type CommentsState, useComments } from './use-comments.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 function markRect(editor: LexicalEditor, id: string): DOMRect | null {
   const marks = editor
@@ -31,7 +31,7 @@ export interface CommentPopoverProps
  * with the keyboard move the caret into one and press F6. Escape closes it.
  */
 export function CommentPopover({ children, ...props }: CommentPopoverProps) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const { comments: labels } = useEditorMessages();
   const comments = useComments();
   const { activeId } = comments;

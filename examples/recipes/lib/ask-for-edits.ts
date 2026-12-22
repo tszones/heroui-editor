@@ -1,8 +1,8 @@
-import type { DiffEdit } from 'heroui-editor';
+import type { SuggestedEdit } from 'heroui-editor';
 import { splitLines } from './split-lines';
 
 /** Models make mistakes. A line that is not a complete edit is skipped. */
-function readEdit(line: string): DiffEdit | undefined {
+function readEdit(line: string): SuggestedEdit | undefined {
   try {
     const { type, targetText, afterText, text } = JSON.parse(line);
     if (type === 'insert' && afterText && text)
@@ -20,7 +20,7 @@ export async function* askForEdits(
   text: string,
   wish: string,
   signal: AbortSignal
-): AsyncGenerator<DiffEdit> {
+): AsyncGenerator<SuggestedEdit> {
   const response = await fetch('/api/revise', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

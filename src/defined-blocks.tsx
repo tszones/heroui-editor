@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { $getNodeByKey, type LexicalEditor, type NodeKey } from 'lexical';
 import { useCallback, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
@@ -7,6 +6,7 @@ import { $dataOf, $isDefinedNode, definedBlocks } from './block-node.ts';
 import { nodeClassOf } from './block-node-class.tsx';
 import type { BlockDefinition } from './define-block.ts';
 import { DefinedBlock } from './defined-block.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { useNodeSlots } from './use-node-slots.ts';
 
 function readData(editor: LexicalEditor, key: NodeKey): object | null {
@@ -25,7 +25,7 @@ function ContentBlock({
   blockKey: NodeKey;
   frame: Element;
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const read = () => readData(editor, blockKey);
   const data = useSyncExternalStore(
     useCallback((notify) => editor.registerUpdateListener(notify), [editor]),
@@ -61,7 +61,7 @@ function BlocksOf({ definition }: { definition: BlockDefinition }) {
 
 /** What views draw around the text of their blocks. */
 export function DefinedBlocks() {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   return definedBlocks(editor)
     .filter(({ content = 'none' }) => content !== 'none')
     .map((definition) => (

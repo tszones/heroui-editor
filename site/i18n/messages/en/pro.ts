@@ -61,6 +61,7 @@ export const pro = {
     body: 'Run two commands in your app’s folder, add the stylesheet, then import the page and render it. It saves in the browser until you connect your own storage with three methods.',
     needs:
       'Before that, your project needs React 19, HeroUI 3 and Tailwind CSS 4.',
+    manual: 'Read the whole manual before you buy',
   },
   compare: {
     title: 'The editor is free. The finished page is Pro.',

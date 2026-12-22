@@ -1,20 +1,10 @@
-import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import type { LexicalEditor } from 'lexical';
-import { useCallback, useContext, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useRef, useSyncExternalStore } from 'react';
 import {
   type EditorControlState,
   getEditorControlSnapshot,
   subscribeEditorControls,
 } from './editor-control-store.ts';
-
-export const missingEditorControlsError =
-  'Editor toolbar controls must render inside <Editor> or a Lexical composer.';
-
-export function useEditorComposer(): LexicalEditor {
-  const context = useContext(LexicalComposerContext);
-  if (!context) throw new Error(missingEditorControlsError);
-  return context[0];
-}
+import { useEditorComposer } from './use-editor-instance.ts';
 
 /**
  * Subscribes to the editor toolbar snapshot and re-renders only when the

@@ -114,7 +114,7 @@ test('published entries name every export, which Next.js with webpack needs', ()
     '"use client";\nexport { A, B } from "./a.js";\n'
   );
   expect(() => nameExports('export * from "./nested.js";', read)).toThrow(
-    './nested.js must only contain'
+    './nested.js has an export without a plain name'
   );
 });
 

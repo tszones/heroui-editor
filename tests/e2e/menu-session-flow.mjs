@@ -14,7 +14,8 @@ const browser = await launchBrowser();
 const results = [];
 
 async function write(page, value) {
-  await page.locator('[contenteditable]').click();
+  // The first line: an open menu covers the middle.
+  await page.locator('[contenteditable]').click({ position: { x: 24, y: 12 } });
   await page.evaluate((value) => window.fixture.write(value), value);
   await page.locator('[data-editor-menu-kind]').waitFor();
 }

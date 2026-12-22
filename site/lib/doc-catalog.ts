@@ -1,5 +1,7 @@
 import { apiReferencePages } from './doc-catalog-api.ts';
+import { proPages } from './doc-catalog-pro.ts';
 import { recipePages } from './doc-catalog-recipes.ts';
+import { offerOnSale } from './offer.ts';
 
 export const docGroups = [
   'Getting started',
@@ -8,6 +10,7 @@ export const docGroups = [
   'Components',
   'Reference',
   'API',
+  'HeroUI Editor Pro',
   'Project',
 ] as const;
 
@@ -214,6 +217,15 @@ export const docCatalog = [
     description: 'Keys for formats and menus, and Markdown you can type.',
   },
   ...apiReferencePages,
+  // Before the sale nobody finds them: not here, in search or in files for AI.
+  ...(offerOnSale ? proPages : []),
+  {
+    slug: 'upgrade-0-9',
+    group: 'Project',
+    title: 'Upgrade to 0.9',
+    description:
+      'Every name that changed from 0.8 to 0.9. The old ones keep working until 1.0.',
+  },
   {
     slug: 'roadmap',
     group: 'Project',

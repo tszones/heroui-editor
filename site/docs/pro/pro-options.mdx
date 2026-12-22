@@ -1,0 +1,23 @@
+One component, `DocumentPage`, draws everything. Only `storageKey` is needed; the rest changes who writes, where pages are kept and what stands in the bars.
+
+<FromArchive part="options-of-documentpage" />
+
+<FromArchive part="several-pages" />
+
+`/api/pages` below is an address you write. It checks the login as `allow` does:
+
+```ts
+type Entry = { key: string; title: string; at: number };
+
+const documents = {
+  ...serverDocuments('/api/documents'),
+  // Pages whose key starts with `prefix`. `at` is the time of the last change in milliseconds.
+  list: async (prefix = ''): Promise<Entry[]> =>
+    (await fetch(`/api/pages?prefix=${encodeURIComponent(prefix)}`)).json(),
+  remove: async (key: string) => {
+    await fetch(`/api/pages?key=${encodeURIComponent(key)}`, { method: 'DELETE' });
+  },
+};
+```
+
+<FromArchive part="inside-an-app-with-a-sidebar" />

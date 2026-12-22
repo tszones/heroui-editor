@@ -1,12 +1,10 @@
 import {
-  applyLink,
-  applyTextStyle,
   clearInlineFormatting,
   closeFind,
   Editor,
+  EditorFindPanel,
   FindInput,
   FindPanel,
-  FindReplace,
   type FindResult,
   fontFamilies,
   type InlineFormat,
@@ -18,12 +16,16 @@ import {
   openFind,
   openLink,
   ReplaceInput,
+  type SelectionOptions,
+  setLink,
+  setTextStyle,
   type TextStyleState,
   toggleInlineFormat,
   useFind,
   useLinkSearch,
   useTextColors,
 } from 'heroui-editor';
+import { $getSelection } from 'lexical';
 import { editor, show } from './your-app.ts';
 
 export function format() {
@@ -37,8 +39,8 @@ export function format() {
   // #region clearInlineFormatting
   clearInlineFormatting(editor);
   // #endregion
-  // #region applyTextStyle
-  applyTextStyle(editor, { color: 'var(--accent)' });
+  // #region setTextStyle
+  setTextStyle(editor, { color: 'var(--accent)' });
   // #endregion
   // #region TextStyleState
   const plain: TextStyleState = {
@@ -47,10 +49,10 @@ export function format() {
     color: '',
     backgroundColor: '',
   };
-  applyTextStyle(editor, plain);
+  setTextStyle(editor, plain);
   // #endregion
   // #region fontFamilies
-  applyTextStyle(editor, { fontFamily: fontFamilies[1].id });
+  setTextStyle(editor, { fontFamily: fontFamilies[1].id });
   // #endregion
 }
 
@@ -66,8 +68,9 @@ export function TextColors() {
 // #endregion
 
 export function links() {
-  // #region applyLink
-  applyLink(editor, 'https://example.com');
+  // #region setLink SelectionOptions
+  const words: SelectionOptions = { selection: editor.read($getSelection) };
+  setLink(editor, 'https://example.com', words);
   // #endregion
   // #region normalizeUrl
   show(normalizeUrl('javascript:alert(1)')); // an empty string
@@ -111,7 +114,7 @@ export function PagePicker() {
     <>
       <input value={query} onChange={(event) => setQuery(event.target.value)} />
       {results.map(({ url, title }) => (
-        <button key={url} type="button" onClick={() => applyLink(editor, url)}>
+        <button key={url} type="button" onClick={() => setLink(editor, url)}>
           {title}
         </button>
       ))}
@@ -122,7 +125,7 @@ export function PagePicker() {
 
 export function find() {
   // #region openFind
-  openFind(editor);
+  openFind(editor, { replace: true });
   // #endregion
   // #region closeFind
   closeFind(editor);
@@ -171,6 +174,6 @@ export const findField = <FindInput className="w-64" />;
 export const replaceField = <ReplaceInput className="w-64" />;
 // #endregion
 
-// #region FindReplace
-export const findBar = <FindReplace />;
+// #region EditorFindPanel
+export const findBar = <EditorFindPanel />;
 // #endregion

@@ -18,7 +18,12 @@ import {
   setActiveComment,
   subscribeActiveComment,
 } from './comment-ui.ts';
+import { warnOld } from './deprecation.ts';
 import { type EditorMessages, useEditorMessages } from './editor-messages.tsx';
+import {
+  type EditorInstanceOptions,
+  useEditorInstance,
+} from './use-editor-instance.ts';
 
 const snapshots = new WeakMap<EditorState, CommentThread[]>();
 const emptyThreads: CommentThread[] = [];
@@ -98,18 +103,27 @@ function PanelHeader({
   );
 }
 
-export function CommentsPanel({
-  editor,
-  author: signature,
-  labels: overrides,
-  className,
-}: {
-  editor: LexicalEditor;
+export interface CommentsPanelProps extends EditorInstanceOptions {
+  /** Signs new replies. Defaults to `messages.comments.you`. */
   author?: string;
-  labels?: Partial<EditorMessages['comments']>;
   className?: string;
-}) {
-  const labels = { ...useEditorMessages().comments, ...overrides };
+  /** Wording of this panel. Defaults to the editor's `messages`. */
+  messages?: Partial<EditorMessages['comments']>;
+  /** @deprecated Use `messages`. */
+  labels?: Partial<EditorMessages['comments']>;
+}
+
+/** Every comment thread of the document, with replies. */
+export function CommentsPanel({
+  editor: given,
+  author: signature,
+  labels: oldMessages,
+  messages = oldMessages,
+  className,
+}: CommentsPanelProps) {
+  if (oldMessages) warnOld('CommentsPanel `labels`', '`messages`');
+  const editor = useEditorInstance('CommentsPanel', { editor: given });
+  const labels = { ...useEditorMessages().comments, ...messages };
   const author = signature ?? labels.you;
   const listId = useId();
   const [collapsed, setCollapsed] = useState(false);

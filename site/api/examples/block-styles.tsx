@@ -1,6 +1,5 @@
 import {
   BlockCaption,
-  type BlockOption,
   type BlockStyle,
   BlockStyleButton,
   BlockStyleChoice,
@@ -9,6 +8,7 @@ import {
   type BlockStylePartProps,
   BlockStylePreview,
   type BlockStyles,
+  type BlockSwitch,
   type CalloutBlockStyle,
   type CodeBlockStyle,
   type CodeGroupStyle,
@@ -24,8 +24,8 @@ import {
   plainCode,
   type StyledBlock,
   setBlockCaption,
-  setBlockOption,
   setBlockStyle,
+  setBlockSwitch,
   setCallout,
   type TableBlockStyle,
   useBlockLook,
@@ -186,9 +186,9 @@ export function looks(style: BlockStyle) {
   // #region setBlockStyle
   setBlockStyle(editor, key, 'center');
   // #endregion
-  // #region setBlockOption BlockOption
-  const option: BlockOption = 'lineNumbers';
-  setBlockOption(editor, key, option, true);
+  // #region setBlockSwitch BlockSwitch
+  const option: BlockSwitch = 'lineNumbers';
+  setBlockSwitch(editor, key, option, true);
   // #endregion
   // #region setBlockCaption
   setBlockCaption(editor, key, 'vite.config.ts');

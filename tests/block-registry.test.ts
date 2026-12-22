@@ -13,7 +13,7 @@ import {
   type LexicalEditor,
 } from 'lexical';
 
-import { applyBlockType, readBlockType } from '../src/block-commands.ts';
+import { readBlockType, setBlockType } from '../src/block-commands.ts';
 import { $createBlockOfType } from '../src/block-insert.ts';
 import {
   blockSpec,
@@ -110,7 +110,7 @@ describe('block type round trip', () => {
     test(`applying ${id} reads back as ${id}`, () => {
       const editor = paragraphEditor();
       selectText(editor);
-      applyBlockType(editor, id);
+      setBlockType(editor, id);
       editor.update(
         () => {
           expect($getRoot().getFirstChild()?.getType()).toBe(expected);
@@ -126,7 +126,7 @@ describe('block type inside composite blocks', () => {
   test('a line in a lane reads as its own type', () => {
     const editor = paragraphEditor();
     selectText(editor);
-    applyBlockType(editor, 'paragraph');
+    setBlockType(editor, 'paragraph');
     editor.update(
       () => {
         const block = blockSpec('split')?.create();
@@ -155,7 +155,7 @@ describe('block type inside composite blocks', () => {
       { discrete: true }
     );
 
-    applyBlockType(editor, 'h2');
+    setBlockType(editor, 'h2');
 
     editor.update(
       () => {

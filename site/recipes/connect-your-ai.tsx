@@ -1,4 +1,4 @@
-import type { DiffEdit } from 'heroui-editor';
+import type { SuggestedEdit } from 'heroui-editor';
 import { AiEditor } from '../../examples/recipes/components/ai-editor.tsx';
 import { useI18n, useMessages } from '../i18n/provider.tsx';
 import { draftEditsEn, draftEn } from '../reader/draft.en.ts';
@@ -12,7 +12,7 @@ export default function AiDemo() {
 
   async function* playBack(_text: string, _wish: string, signal: AbortSignal) {
     for (const edit of edits) {
-      const next: DiffEdit = await answer(() => edit);
+      const next: SuggestedEdit = await answer(() => edit);
       if (signal.aborted) return;
       yield next;
     }

@@ -46,7 +46,8 @@ async function current(page) {
 
 async function replace(page, value) {
   const editor = page.locator('[contenteditable]');
-  await editor.click();
+  // The first line: an open menu covers the middle.
+  await editor.click({ position: { x: 24, y: 12 } });
   await page.keyboard.press('Control+a');
   await page.keyboard.type(value);
   // Lexical's built-in typeahead commits its selection and replacement range after render.

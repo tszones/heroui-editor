@@ -1,5 +1,4 @@
 import { Button } from '@heroui/react';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import {
   $applyNodeReplacement,
@@ -26,6 +25,7 @@ import {
   parseEmbed,
 } from './embed-url.ts';
 import { InsertOptions } from './insert-options.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 type SerializedEmbed = SerializedLexicalNode & { url: string };
 
@@ -103,7 +103,7 @@ export function $createEmbedNode(url: string) {
 
 /** The style's own drawing, or the preview below. */
 function EmbedView(props: { source: MediaSource; nodeKey: NodeKey }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const { source, nodeKey } = props;
   const style = useBlockStyle(nodeKey);
   const View = style?.block === 'embed' ? style.View : undefined;

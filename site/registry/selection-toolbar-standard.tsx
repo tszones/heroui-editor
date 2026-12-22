@@ -3,8 +3,8 @@
 import {
   EditorAlignmentMenu,
   EditorBlockTypeMenu,
+  EditorButton,
   EditorColorMenu,
-  EditorToggleButton,
   SelectionCommentButton,
   SelectionLinkButton,
   SelectionMoreMenu,
@@ -48,9 +48,9 @@ export function StandardSelectionToolbar({
               <>
                 <Divider />
                 {formats.slice(0, roomy ? 5 : 3).map(([command, Icon]) => (
-                  <EditorToggleButton key={command} command={command}>
+                  <EditorButton key={command} command={command}>
                     <Icon aria-hidden="true" className="size-4" />
-                  </EditorToggleButton>
+                  </EditorButton>
                 ))}
                 <Divider />
                 <EditorColorMenu />

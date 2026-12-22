@@ -69,7 +69,7 @@ export function Article() {
 
 ## 保存和导出 \{#save-and-export}
 
-有自己的块也还是原来的用法：`onChange` 给你整篇文档的 JSON，`initialState` 再打开它，`exportHtml`、`exportMarkdown`、`exportText` 收 `onEditorReady` 给的编辑器。
+有自己的块也还是原来的用法：`onChange` 给你整篇文档的 JSON，`defaultValue` 再打开它，`exportHtml`、`exportMarkdown`、`exportText` 收 `onEditorReady` 给的编辑器。
 
 ```tsx
 import { Editor, exportMarkdown } from 'heroui-editor';
@@ -79,7 +79,7 @@ const editor = useRef<LexicalEditor>(null);
 
 <Editor
   extensions={extensions}
-  initialState={article.content}
+  defaultValue={article.content}
   onChange={(content) => save(content)}
   onEditorReady={(ready) => {
     editor.current = ready;

@@ -15,7 +15,7 @@ import {
   resolveEditorMessages,
 } from '../src/editor-messages.tsx';
 import { FindBar } from '../src/find-bar.tsx';
-import { FloatingToolbar } from '../src/floating-toolbar.tsx';
+import { EditorSelectionToolbar } from '../src/floating-toolbar.tsx';
 import { ImageFields, ImageForm } from '../src/image-dialog.tsx';
 import { ImageUnavailable } from '../src/image-unavailable.tsx';
 import { LinkInput } from '../src/link-input.tsx';
@@ -110,7 +110,7 @@ test('editor SSR renders custom core labels and aria names', () => {
         commands: { formatting: '自定义格式' },
         moreFormats: { label: '更多格式' },
         outline: { label: '大纲', menuLabel: '文档大纲' },
-        floatingToolbar: { label: '选区格式' },
+        selectionToolbar: { label: '选区格式' },
         table: {
           label: '自定义表格',
           insert: '插入表格',
@@ -135,7 +135,7 @@ test('editor SSR renders custom core labels and aria names', () => {
         },
       }}
     >
-      <FloatingToolbar comments />
+      <EditorSelectionToolbar comments />
       <FindBar text="needle" replace focus={0} />
     </Editor>
   );
@@ -294,7 +294,7 @@ test('the package ships Simplified Chinese, including the empty prompt', () => {
   expect(html).toContain('aria-label="加粗"');
   expect(html).not.toMatch(/aria-label="[A-Z][a-z]/);
   const own = renderToStaticMarkup(
-    <Editor messages={zhCN} placeholder="" ariaLabel="评论" />
+    <Editor messages={zhCN} placeholder="" aria-label="评论" />
   );
   expect(own).not.toContain('写点什么');
   expect(own).toContain('aria-label="评论"');

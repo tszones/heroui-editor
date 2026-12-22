@@ -106,8 +106,8 @@ export function $selectionBlocks(): BlockNode[] {
     : range;
 }
 
-/** Keys for the block commands, such as `moveBlocksBy(editor, keys, 'up')`. */
-export function readSelectedBlockKeys(editor: LexicalEditor): NodeKey[] {
+/** Keys for the block commands, such as `moveBlocks(editor, keys, 'up')`. */
+export function getSelectedBlockKeys(editor: LexicalEditor): NodeKey[] {
   return editor
     .getEditorState()
     .read(() => $selectionBlocks().map((block) => block.getKey()));

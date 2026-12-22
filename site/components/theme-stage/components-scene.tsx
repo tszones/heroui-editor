@@ -4,10 +4,10 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import {
   $createFeedbackNode,
   $createPullQuoteNode,
-  applyLink,
   Editor,
   type EditorProps,
   markdownTransformers,
+  setLink,
 } from 'heroui-editor';
 import {
   $createTextNode,
@@ -42,7 +42,7 @@ function FeedbackPiece({
   return (
     <Piece
       name={name}
-      ariaLabel={label}
+      aria-label={label}
       markdown=""
       after={() => $only($createFeedbackNode(content))}
     />
@@ -84,7 +84,7 @@ export function ComponentsScene() {
   return (
     <div className="scene-components">
       <div className="piece-column">
-        <Piece name="code" ariaLabel={copy.code} markdown={code} />
+        <Piece name="code" aria-label={copy.code} markdown={code} />
         <FeedbackPiece
           name="poll"
           label={copy.poll}
@@ -95,7 +95,7 @@ export function ComponentsScene() {
         />
         <Piece
           name="quote"
-          ariaLabel={copy.quote}
+          aria-label={copy.quote}
           markdown=""
           after={() =>
             $only($createPullQuoteNode().append($createTextNode(poster.quote)))
@@ -103,15 +103,15 @@ export function ComponentsScene() {
         />
         <Piece
           name="lead"
-          ariaLabel={copy.text}
+          aria-label={copy.text}
           markdown={leadParagraph(poster)}
         />
       </div>
       <div className="piece-column">
-        <Piece name="line" ariaLabel={copy.line} markdown={copy.sentence}>
+        <Piece name="line" aria-label={copy.line} markdown={copy.sentence}>
           <SelectionBar />
         </Piece>
-        <Piece name="table" ariaLabel={copy.table} markdown={table} />
+        <Piece name="table" aria-label={copy.table} markdown={table} />
         <Notices />
         <FeedbackPiece
           name="review"
@@ -125,7 +125,7 @@ export function ComponentsScene() {
         <SlashPiece target={() => list.current} />
         <Piece
           name="list"
-          ariaLabel={copy.list}
+          aria-label={copy.list}
           markdown={checks}
           onEditorReady={(editor) => {
             list.current = editor;

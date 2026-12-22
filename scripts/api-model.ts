@@ -18,16 +18,14 @@ import {
   patternDefaults,
   readDefaults,
 } from './api-defaults.ts';
-import { publicSymbols } from './api-names.ts';
+import { oldTag, publicSymbols } from './api-names.ts';
 
 const readable = (parts: ts.SymbolDisplayPart[] | undefined) =>
   oneLine(ts.displayPartsToString(parts)).replace(/\{@link ([^}]+)\}/g, '`$1`');
 
 function documentation(symbol: ts.Symbol, { checker }: Reader) {
   const text = readable(symbol.getDocumentationComment(checker));
-  const old = symbol
-    .getJsDocTags(checker)
-    .find(({ name }) => name === 'deprecated');
+  const old = oldTag(symbol, checker);
   return {
     ...(text ? { text } : {}),
     ...(old ? { deprecated: readable(old.text) } : {}),
@@ -233,10 +231,12 @@ export function readApi(root: string, entries: Record<string, string>) {
   const code = { checker, source, exported };
   const reader = { ...code, defaults: readDefaults(program, code) };
   return [...names]
-    .map(([name, { symbol, from }]): ApiEntry => {
+    .map(([name, { symbol, from, old }]): ApiEntry => {
       if (!isOwn(symbol, reader)) return { name, kind: 'lexical', from };
       const { kind, ...rest } = details(name, symbol, reader);
-      return { name, kind, from, ...documentation(symbol, reader), ...rest };
+      const text = documentation(symbol, reader);
+      const deprecated = old && { deprecated: readable(old.text) };
+      return { name, kind, from, ...text, ...deprecated, ...rest };
     })
     .sort((a, b) => (a.name < b.name ? -1 : 1));
 }

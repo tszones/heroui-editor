@@ -59,7 +59,7 @@ export const zhTW: EditorMessagesOverride = {
     danger: '紅色',
     none: '無色彩',
   },
-  floatingToolbar: { label: '選取文字的格式' },
+  selectionToolbar: { label: '選取文字的格式' },
   alignments: {
     start: '靠左對齊',
     center: '置中對齊',

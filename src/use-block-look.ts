@@ -1,12 +1,12 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { $getNodeByKey, type NodeKey } from 'lexical';
 import { useCallback, useRef, useSyncExternalStore } from 'react';
 import { $effectiveLook } from './block-style-dom.ts';
 import { type BlockLook, emptyLook, sameLook } from './block-style-state.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 /** Saved style, switches and caption of a block. Updates when they change. */
 export function useBlockLook(blockKey: NodeKey): BlockLook {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const cache = useRef(emptyLook);
   const read = useCallback(() => {
     const next = editor.getEditorState().read(() => {

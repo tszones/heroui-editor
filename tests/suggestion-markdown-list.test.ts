@@ -21,7 +21,7 @@ import {
   SuggestionBlockNode,
   SuggestionMarkNode,
 } from '../src/suggestion-nodes.tsx';
-import { proposeDiff } from '../src/suggestion-propose.ts';
+import { proposeEdits } from '../src/suggestion-propose.ts';
 import {
   acceptAllSuggestions,
   getPendingSuggestions,
@@ -85,9 +85,9 @@ function seedLaunchNotes(editor: LexicalEditor) {
 }
 
 function suggestLaunchNotes(editor: LexicalEditor) {
-  return proposeDiff(editor, {
-    idPrefix: 'ai',
-    edits: [
+  return proposeEdits(
+    editor,
+    [
       { type: 'replace', targetText: 'draft', text: 'final copy' },
       { type: 'delete', targetText: ' for review' },
       {
@@ -108,7 +108,8 @@ function suggestLaunchNotes(editor: LexicalEditor) {
         text: 'Share the final copy',
       },
     ],
-  });
+    { idPrefix: 'ai' }
+  );
 }
 
 test('pending list insert exports as one continuous markdown list', () => {
@@ -157,9 +158,9 @@ test('pending list insert does not join a list past a paragraph', () => {
     },
     { discrete: true }
   );
-  proposeDiff(editor, {
-    idPrefix: 'keep-apart',
-    edits: [
+  proposeEdits(
+    editor,
+    [
       {
         type: 'insertBlock',
         afterText: 'two',
@@ -168,7 +169,8 @@ test('pending list insert does not join a list past a paragraph', () => {
       },
       { type: 'replace', targetText: 'Gap', text: 'Space' },
     ],
-  });
+    { idPrefix: 'keep-apart' }
+  );
 
   const pending = [
     '1. one',

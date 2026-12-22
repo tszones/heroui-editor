@@ -96,7 +96,7 @@ export function RegistryDemo() {
         <div className="docs-example-stage">
           <div className="docs-example-demo">
             <BasicEditor
-              ariaLabel={t.registryDemo.basicEditorAria}
+              aria-label={t.registryDemo.basicEditorAria}
               seed={() =>
                 seedNote(t.registryDemo.seedTitle, t.registryDemo.seedBody)
               }

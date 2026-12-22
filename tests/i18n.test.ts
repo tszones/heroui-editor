@@ -16,22 +16,22 @@ import { agentFiles, siteOrigin } from '../site/lib/agent-content.ts';
 import { agentPrompts } from '../site/lib/agent-prompts.ts';
 import { blockCatalog } from '../site/lib/block-catalog.ts';
 import { docCatalog } from '../site/lib/doc-catalog.ts';
+import { proPages } from '../site/lib/doc-catalog-pro.ts';
+import { docFile } from '../site/lib/doc-file.ts';
 import { createDocSearchIndex } from '../site/lib/doc-search.ts';
 import { exampleCatalog } from '../site/lib/example-catalog.ts';
 import { assertMessageParity } from '../site/lib/i18n-check.ts';
 import { browserRoutes, pageMarkdown } from '../site/lib/markdown-routes.ts';
 import { registryItems } from '../site/lib/registry-catalog.ts';
 
-const root = new URL('../site/docs/', import.meta.url);
+const root = new URL('../', import.meta.url);
 
 function fences(source: string): string[] {
   return source.match(/^```[^\n]*\n[\s\S]*?^```\s*$/gm) ?? [];
 }
 
 function indexPath(locale: 'en' | 'zh-CN', slug: string) {
-  return locale === 'en'
-    ? new URL(`${slug}.mdx`, root)
-    : new URL(`${locale}/${slug}.mdx`, root);
+  return new URL(docFile(locale, slug), root);
 }
 
 describe('locale routing', () => {
@@ -162,7 +162,8 @@ test('header links Components, Docs, Templates, Playground and Pricing in each l
 
 describe('Chinese documentation', () => {
   test('every English guide has a Chinese translation with identical code fences', () => {
-    for (const page of docCatalog) {
+    // docCatalog leaves the paid editor's pages out until it is on sale.
+    for (const page of [...docCatalog, ...proPages]) {
       const en = readFileSync(indexPath('en', page.slug), 'utf8');
       const zh = readFileSync(indexPath('zh-CN', page.slug), 'utf8');
       expect(fences(zh)).toEqual(fences(en));
@@ -278,7 +279,7 @@ describe('site document shell and editor labels', () => {
     const override = editorMessagesFor('zh-CN');
     expect(override?.commands?.undo).toBe('撤销');
     expect(override?.blocks?.h2).toBe('标题 2');
-    expect(override?.diff?.acceptAll).toBe('全部接受');
+    expect(override?.suggestions?.acceptAll).toBe('全部接受');
     expect(override?.comments?.confirmDeleteThread).toContain('讨论');
     expect(editorMessagesFor('en')).toBeUndefined();
   });

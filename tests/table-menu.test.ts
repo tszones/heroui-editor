@@ -2,10 +2,7 @@ import { expect, test } from 'bun:test';
 import { editorMessagesFor } from '../site/i18n/editor-messages.ts';
 import { searchBlockMenu } from '../src/block-menu-filter.ts';
 import { isActionMenu } from '../src/block-menu-model.ts';
-import {
-  defaultEditorMessages,
-  resolveEditorMessages,
-} from '../src/editor-messages.tsx';
+import { resolveEditorMessages } from '../src/editor-messages.tsx';
 import { readTableFacts } from '../src/table-facts.ts';
 import {
   type TableMenuKind,
@@ -30,7 +27,7 @@ const rows = [
 function open(
   kind: TableMenuKind,
   cell: number,
-  messages = defaultEditorMessages
+  messages = resolveEditorMessages()
 ) {
   const editor = createTableEditor();
   writeTable(editor, rows, { headerRow: true });
@@ -148,7 +145,7 @@ test('names follow the screen where the first column is on the right', () => {
   if (!facts) throw new Error('No table');
   const labels = (isRtl: boolean) =>
     tableMenuEntries('column', {
-      messages: defaultEditorMessages,
+      messages: resolveEditorMessages(),
       facts: { ...facts, isRtl },
     })[0].map(({ id, label }) => [id, label]);
   expect(labels(false)[0]).toEqual(['left', 'Insert column left']);

@@ -13,7 +13,7 @@ export function BasicEditor({
       className={className}
       placeholder={placeholder}
       toolbar={<FormatToolbar />}
-      floatingToolbar={false}
+      selectionToolbar={false}
       {...props}
     />
   );

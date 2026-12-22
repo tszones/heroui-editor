@@ -11,7 +11,9 @@ import { messages } from '../i18n/messages/index.ts';
 import { apiPageIn, apiReference } from './api-reference.ts';
 import { changelogText } from './changelog-page.ts';
 import { isStyleId } from './component-styles.ts';
+import { docFile } from './doc-file.ts';
 import { isOwnPackage, pnpmAdd } from './pnpm-command.ts';
+import { withManualText } from './pro-manual.ts';
 import { publicExampleIds } from './public-examples.ts';
 import { recipeFence, recipePath } from './recipe-files.ts';
 
@@ -137,8 +139,8 @@ export function guide(
   origin: string,
   locale: Locale
 ) {
-  const folder = locale === 'en' ? 'site/docs' : `site/docs/${locale}`;
-  const input = readFileSync(join(root, folder, entry.slug + '.mdx'), 'utf8');
+  const source = readFileSync(join(root, docFile(locale, entry.slug)), 'utf8');
+  const input = withManualText(source, locale);
   let fenced = false;
   const lines = input.split('\n').map((line) => {
     if (line.startsWith('```')) fenced = !fenced;

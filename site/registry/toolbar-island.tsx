@@ -3,10 +3,8 @@
 import { Button, ListBox, Popover } from '@heroui/react';
 import {
   DocumentToolbar,
-  EditorActionButton,
+  EditorButton,
   EditorColorMenu,
-  EditorCommandButton,
-  EditorToggleButton,
   ToolbarItem,
   ToolbarRow,
   useBlockTypes,
@@ -78,9 +76,9 @@ function LinkButton() {
   const { commands } = useEditorMessages();
   const { toggleLink } = useDocumentToolbar();
   return (
-    <EditorCommandButton label={commands.link} onCommand={toggleLink}>
+    <EditorButton label={commands.link} onPress={toggleLink}>
       <Link2 aria-hidden="true" className="size-4" />
-    </EditorCommandButton>
+    </EditorButton>
   );
 }
 
@@ -97,9 +95,9 @@ export function IslandToolbar() {
         </ToolbarItem>
         {formats.map(([command, Icon, priority]) => (
           <ToolbarItem key={command} name={command} priority={priority}>
-            <EditorToggleButton command={command}>
+            <EditorButton command={command}>
               <Icon aria-hidden="true" className="size-4" />
-            </EditorToggleButton>
+            </EditorButton>
           </ToolbarItem>
         ))}
         <ToolbarItem name="color" priority={1}>
@@ -109,9 +107,9 @@ export function IslandToolbar() {
           <LinkButton />
         </ToolbarItem>
         <ToolbarItem name="undo" priority={3}>
-          <EditorActionButton action="undo">
+          <EditorButton command="undo">
             <Undo2 aria-hidden="true" className="size-4 rtl:-scale-x-100" />
-          </EditorActionButton>
+          </EditorButton>
         </ToolbarItem>
       </ToolbarRow>
     </DocumentToolbar>

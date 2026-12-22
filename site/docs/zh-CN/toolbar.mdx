@@ -87,7 +87,7 @@ import { Editor } from 'heroui-editor';
 import { FormatToolbar } from './format-toolbar';
 
 export function Note() {
-  return <Editor ariaLabel="Note" toolbar={<FormatToolbar />} />;
+  return <Editor aria-label="Note" toolbar={<FormatToolbar />} />;
 }
 ```
 
@@ -105,7 +105,7 @@ import {
   Editor,
   EditorBlockTypeMenu,
   EditorInsertMenu,
-  EditorToggleButton,
+  EditorButton,
   useDocumentToolbar,
 } from 'heroui-editor';
 import { Bold } from 'lucide-react';
@@ -123,9 +123,9 @@ function MyToolbar() {
   return (
     <DocumentToolbar className="flex items-center gap-1 border-b border-separator p-1">
       <EditorBlockTypeMenu />
-      <EditorToggleButton command="bold">
+      <EditorButton command="bold">
         <Bold aria-hidden="true" className="size-4" />
-      </EditorToggleButton>
+      </EditorButton>
       <LinkButton />
       <EditorInsertMenu />
     </DocumentToolbar>
@@ -148,7 +148,7 @@ import {
   DocumentToolbar,
   EditorAlignmentMenu,
   EditorBlockTypeMenu,
-  EditorToggleButton,
+  EditorButton,
   ToolbarItem,
   ToolbarRow,
   ToolbarSeparator,
@@ -164,9 +164,9 @@ export function MyToolbar() {
         </ToolbarItem>
         <ToolbarSeparator />
         <ToolbarItem name="bold" priority={2}>
-          <EditorToggleButton command="bold">
+          <EditorButton command="bold">
             <Bold aria-hidden="true" className="size-4" />
-          </EditorToggleButton>
+          </EditorButton>
         </ToolbarItem>
         <ToolbarItem name="alignment" priority={1}>
           <EditorAlignmentMenu />
@@ -189,15 +189,17 @@ export function MyToolbar() {
 
 ## 构建自己的控件 \{#build-your-own-controls}
 
-`EditorToggleButton`、`EditorActionButton` 和 `EditorCommandButton` 是现成的按钮。把它们放进 `toolbar={...}`，或放在同一个编辑器里面。它们使用 HeroUI 按钮，带 `aria-label` 和 `aria-pressed`，编辑器只读时会禁用。放在编辑器外面会报错。
+`EditorButton` 是工具栏按钮。把它放进 `toolbar={...}`、`selectionToolbar={...}`，或 `Editor` 里面的任何地方。它自带读屏软件用的名称和提示，会显示当前是否生效，文档只读时自动禁用。
+
+- 写 `command`，用编辑器自带的操作，图标和名称都有：`<EditorButton command="bold" />`。可以写的有各种文字格式、`paragraph`、`h1` 到 `h4`、`quote`、`bullet`、`number`、`check`、`codeBlock`、`align-start` 等对齐方式、`undo`、`redo` 和 `clearFormatting`。
+- 写 `label` 和 `onPress(editor)`，运行你自己的代码。
 
 `useEditorSelector()` 只读取编辑器快照里的一个字段，并且只在这个值变化时重新渲染。需要整份选区时仍可使用 `useSelectionState()`。
 
 ```tsx
 import {
   Editor,
-  EditorActionButton,
-  EditorToggleButton,
+  EditorButton,
   useEditorSelector,
 } from 'heroui-editor';
 
@@ -205,9 +207,9 @@ function CompactToolbar() {
   const bold = useEditorSelector((state) => state.selection.bold);
   return (
     <div className="flex gap-1">
-      <EditorToggleButton command="bold" label={bold ? 'Bold on' : 'Bold'} />
-      <EditorActionButton action="undo" />
-      <EditorActionButton action="redo" />
+      <EditorButton command="bold" label={bold ? 'Bold on' : 'Bold'} />
+      <EditorButton command="undo" />
+      <EditorButton command="redo" />
     </div>
   );
 }
@@ -215,7 +217,7 @@ function CompactToolbar() {
 export function Note() {
   return (
     <Editor
-      ariaLabel="Note"
+      aria-label="Note"
       messages={{
         commands: { redo: '重做', undo: '撤销' },
         formats: { bold: '加粗' },
@@ -226,4 +228,4 @@ export function Note() {
 }
 ```
 
-`label` 换掉按钮的文字，不传就用 `messages` 里的，再没有就用英文。`EditorCommandButton` 接收 `label`、`onCommand`，以及可选的 `isActive` / `isDisabled`，用来做内置格式之外的命令。
+`label` 换掉按钮的文字，不传就用 `messages` 里的，再没有就用英文。`isActive` 和 `isDisabled` 可以是布尔值，也可以是读取编辑器状态的函数，例如 `isActive={(state) => state.selection.bold}`。子元素会替换图标。

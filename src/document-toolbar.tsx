@@ -18,7 +18,8 @@ import { useLinkField } from './link-field.ts';
 import { captureSelection } from './link-url.ts';
 import { useToolbarKeys } from './toolbar-keys.ts';
 import { useToolbarWheel } from './toolbar-scroll.tsx';
-import { useEditorComposer, useEditorSelector } from './use-editor-selector.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
+import { useEditorSelector } from './use-editor-selector.ts';
 
 export interface DocumentToolbarState {
   editor: LexicalEditor;
@@ -51,7 +52,7 @@ export interface DocumentToolbarProps
 /**
  * The fixed toolbar without a look. It brings arrow keys, sideways scrolling,
  * the link field and the image dialog. Put any rows and controls inside and
- * style them with `className`. Outside `Editor`, render `FindReplace` as well.
+ * style them with `className`. Outside `Editor`, render `EditorFindPanel` as well.
  */
 export function DocumentToolbar({
   frameClassName,

@@ -1,10 +1,10 @@
 import { $isCodeNode } from '@lexical/code';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { $getNodeByKey, type LexicalEditor, type NodeKey } from 'lexical';
 import { useSyncExternalStore } from 'react';
 import { $codeParts, $isCodeGroupNode } from './code-group-node.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 
-export function readCodeSource(editor: LexicalEditor, key: NodeKey): string {
+export function getCodeSource(editor: LexicalEditor, key: NodeKey): string {
   return editor.getEditorState().read(() => {
     const node = $getNodeByKey(key);
     return $isCodeNode(node) ? node.getTextContent() : '';
@@ -23,7 +23,7 @@ function readPart(editor: LexicalEditor, key: NodeKey): string {
 }
 
 function useEditorValue(read: (editor: LexicalEditor) => string): string {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const snapshot = () => read(editor);
   return useSyncExternalStore(
     (notify) => editor.registerUpdateListener(notify),
@@ -34,7 +34,7 @@ function useEditorValue(read: (editor: LexicalEditor) => string): string {
 
 /** Text of a code block, kept up to date. */
 export function useCodeSource(blockKey: NodeKey): string {
-  return useEditorValue((editor) => readCodeSource(editor, blockKey));
+  return useEditorValue((editor) => getCodeSource(editor, blockKey));
 }
 
 /** Where a code block stands among the ones shown with it. */

@@ -1,16 +1,10 @@
 import { expect, test } from 'bun:test';
 import { LexicalComposer } from '@lexical/react/LexicalComposer';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { EditorButton } from '../src/editor-button.tsx';
 import { Editor } from '../src/index.ts';
-import {
-  EditorActionButton,
-  EditorCommandButton,
-  EditorToggleButton,
-} from '../src/toolbar-primitives.tsx';
-import {
-  missingEditorControlsError,
-  useEditorSelector,
-} from '../src/use-editor-selector.ts';
+import { missingEditorError } from '../src/use-editor-instance.ts';
+import { useEditorSelector } from '../src/use-editor-selector.ts';
 
 function Probe() {
   const bold = useEditorSelector((state) => state.selection.bold);
@@ -27,10 +21,10 @@ test('toolbar primitives render inside Editor with accessible names', () => {
       }}
       toolbar={
         <>
-          <EditorToggleButton command="bold" />
-          <EditorActionButton action="undo" />
-          <EditorActionButton action="clearFormatting" />
-          <EditorCommandButton label="Stamp" onCommand={() => undefined} />
+          <EditorButton command="bold" />
+          <EditorButton command="undo" />
+          <EditorButton command="clearFormatting" />
+          <EditorButton label="Stamp" onPress={() => undefined} />
         </>
       }
     />
@@ -47,19 +41,17 @@ test('toolbar primitives render inside Editor with accessible names', () => {
 
 test('read-only Editor still hides a custom toolbar', () => {
   const html = renderToStaticMarkup(
-    <Editor readOnly toolbar={<EditorToggleButton command="italic" />} />
+    <Editor readOnly toolbar={<EditorButton command="italic" />} />
   );
   expect(html).not.toContain('data-editor-control="italic"');
   expect(html).not.toContain('role="toolbar"');
 });
 
 test('primitives and the selector throw outside a composer', () => {
-  expect(() =>
-    renderToStaticMarkup(<EditorToggleButton command="code" />)
-  ).toThrow(missingEditorControlsError);
-  expect(() => renderToStaticMarkup(<Probe />)).toThrow(
-    missingEditorControlsError
+  expect(() => renderToStaticMarkup(<EditorButton command="code" />)).toThrow(
+    missingEditorError
   );
+  expect(() => renderToStaticMarkup(<Probe />)).toThrow(missingEditorError);
   expect(() =>
     renderToStaticMarkup(
       <LexicalComposer
@@ -70,8 +62,30 @@ test('primitives and the selector throw outside a composer', () => {
           },
         }}
       >
-        <EditorActionButton onAction={() => undefined} />
+        <EditorButton label="" onPress={() => undefined} />
       </LexicalComposer>
     )
-  ).toThrow('EditorActionButton requires a label');
+  ).toThrow('EditorButton needs `command`');
+});
+
+test('a misspelled command names the ones there are', () => {
+  const typo = JSON.parse('"boldd"');
+  expect(() =>
+    renderToStaticMarkup(<Editor toolbar={<EditorButton command={typo} />} />)
+  ).toThrow('has no command "boldd". Use one of bold, italic');
+});
+
+test('built-in commands bring an icon, and children replace it', () => {
+  const html = renderToStaticMarkup(
+    <Editor
+      toolbar={
+        <>
+          <EditorButton command="h2" />
+          <EditorButton command="undo">Back</EditorButton>
+        </>
+      }
+    />
+  );
+  expect(html).toMatch(/data-editor-control="h2"[^>]*><svg/);
+  expect(html).toMatch(/data-editor-control="undo"[^>]*>Back</);
 });

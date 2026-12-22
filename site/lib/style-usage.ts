@@ -11,13 +11,13 @@ export function styleExport(source: string): string | undefined {
 
 function editorProps(id: StyleId, name: string): string | undefined {
   if (id.startsWith('selection-toolbar'))
-    return `floatingToolbar={<${name} />}`;
+    return `selectionToolbar={<${name} />}`;
   if (id.startsWith('slash-menu')) return `slashMenu={<${name} />}`;
   if (id === 'toolbar-island' || id === 'toolbar-swipe')
     return `toolbar={<${name} />}\n  toolbarPosition="bottom"`;
   if (id.startsWith('toolbar')) return `toolbar={<${name} />}`;
   if (id.startsWith('block-menu') || id.startsWith('color-'))
-    return `floatingToolbar={
+    return `selectionToolbar={
     <SelectionToolbar
       align="start"
       data-editor-overlay=""
@@ -44,7 +44,7 @@ export function styleUsage(id: StyleId, source: string): string | undefined {
   if (!name) return undefined;
   const isChild = isPanelStyle(id) && !/^(find|color|image)-/.test(id);
   const props = [
-    'ariaLabel="Note"',
+    'aria-label="Note"',
     editorProps(id, name),
     // Without it a pasted link stays a link.
     id.startsWith('embed-') ? 'embeds' : undefined,

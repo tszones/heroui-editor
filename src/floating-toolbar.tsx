@@ -5,6 +5,7 @@ import { EditorBlockTypeMenu } from './block-select.tsx';
 import type { InlineFormat } from './blocks.ts';
 import { EditorColorMenu } from './color-menu.tsx';
 import { CommandButtons } from './defined-commands.tsx';
+import { EditorButton } from './editor-button.tsx';
 import { useEditorVariants } from './editor-variants.tsx';
 import { EditorOverlayScope } from './overlay-scope.tsx';
 import { SelectionToolbar } from './selection-toolbar.tsx';
@@ -16,7 +17,6 @@ import {
   SelectionMoreMenu,
 } from './selection-toolbar-controls.tsx';
 import { ToolbarDivider } from './toolbar-groups.tsx';
-import { EditorToggleButton } from './toolbar-primitives.tsx';
 
 const formats = [
   ['bold', Bold],
@@ -46,9 +46,9 @@ function Controls({ start }: { start?: ReactNode }) {
       {can.block && can.inline ? <ToolbarDivider /> : null}
       {can.inline
         ? formats.slice(0, compact ? 3 : undefined).map(([command, Icon]) => (
-            <EditorToggleButton key={command} command={command}>
+            <EditorButton key={command} command={command}>
               <Icon aria-hidden="true" className="size-4" />
-            </EditorToggleButton>
+            </EditorButton>
           ))
         : null}
       {can.color ? (
@@ -72,7 +72,7 @@ function Controls({ start }: { start?: ReactNode }) {
  * The built-in selection toolbar. `comments` adds a comment action and `start`
  * is a slot for the host's own action.
  */
-export function FloatingToolbar({
+export function EditorSelectionToolbar({
   start,
   ...scope
 }: {
@@ -85,7 +85,7 @@ export function FloatingToolbar({
     <EditorOverlayScope {...scope}>
       <SelectionToolbar
         data-editor-overlay=""
-        data-editor-variant-floating-toolbar={variants.floatingToolbar}
+        data-editor-variant-floating-toolbar={variants.selectionToolbar}
         className="rounded-xl border border-separator bg-overlay p-1 text-overlay-foreground shadow-overlay [scrollbar-width:none] data-[view=tools]:overflow-x-auto [backdrop-filter:blur(var(--glass-blur,0px))]"
       >
         <Controls start={start} />

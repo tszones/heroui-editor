@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import type { NodeKey } from 'lexical';
 import { type ReactNode, useCallback } from 'react';
@@ -15,6 +14,7 @@ import type { BlockDefinition } from './define-block.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { useBlockData } from './use-block-data.ts';
 import { useBlockPlace } from './use-block-place.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { useLocalizedText } from './use-localized-text.ts';
 
 /** Draws one block from `extensions` inside the editor. */
@@ -29,7 +29,7 @@ export function DefinedBlock({
   blockKey: NodeKey;
   children?: ReactNode;
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const isEditable = useLexicalEditable();
   const name = useLocalizedText()(definition.label);
   const { blockStyles } = useEditorMessages();

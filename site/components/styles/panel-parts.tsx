@@ -85,10 +85,10 @@ const panels: Record<PanelStyleId, ComponentType> = {
 export function panelProps(id: PanelStyleId): Partial<EditorProps> {
   const Panel = panels[id];
   if (id.startsWith('find-'))
-    return { findPanel: <Panel />, floatingToolbar: false, toolbar: false };
+    return { findPanel: <Panel />, selectionToolbar: false, toolbar: false };
   if (id === 'color-markers')
     return {
-      floatingToolbar: (
+      selectionToolbar: (
         <SelectionToolbar
           data-editor-overlay=""
           className="rounded-xl border border-separator bg-overlay p-1 text-overlay-foreground shadow-overlay"
@@ -101,7 +101,7 @@ export function panelProps(id: PanelStyleId): Partial<EditorProps> {
   if (id.startsWith('color-')) {
     const Open = id === 'color-names' ? ColorNamesPanel : ColorPalettePanel;
     return {
-      floatingToolbar: <OpenBlockMenu trigger={<Panel />} panel={<Open />} />,
+      selectionToolbar: <OpenBlockMenu trigger={<Panel />} panel={<Open />} />,
       toolbar: false,
     };
   }

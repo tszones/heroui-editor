@@ -26,7 +26,7 @@ export const playgroundMatrix = [
     capability: '编辑控件',
     status: 'configurable',
     detail:
-      'toolbar（完整、简洁或隐藏）、toolbarPosition（顶部或底部）、slashMenu、floatingToolbar、blockHandle、tableHoverActions、contextMenu 与 statusBar。variants 改变表格、标题、选区工具栏和斜杠菜单的外观。查找替换始终可用。',
+      'toolbar（完整、简洁或隐藏）、toolbarPosition（顶部或底部）、slashMenu、selectionToolbar、blockHandle、tableHoverActions、contextMenu 与 statusBar。variants 改变表格、标题、选区工具栏和斜杠菜单的外观。查找替换始终可用。',
   },
   {
     key: 'writing',

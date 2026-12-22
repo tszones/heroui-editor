@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { dropBlocks } from '../src/block-drop.ts';
 import {
   deleteBlocks,
   duplicateBlocks,
-  moveBlocksBy,
+  moveBlocks,
 } from '../src/block-edit.ts';
-import { moveBlock } from '../src/block-move.ts';
 import { registerImageRows } from '../src/image-row-view.ts';
 import { editorWith, flush, keysOf, read, text, undo } from './block-doc.ts';
 import { aim, drop } from './block-layout.ts';
@@ -40,9 +40,9 @@ const image = (source: string, name: string) => {
 };
 
 const up = (editor: ReturnType<typeof editorWith>, keys: string[]) =>
-  moveBlocksBy(editor, keys, 'up');
+  moveBlocks(editor, keys, 'up');
 const down = (editor: ReturnType<typeof editorWith>, keys: string[]) =>
-  moveBlocksBy(editor, keys, 'down');
+  moveBlocks(editor, keys, 'down');
 
 describe('moving with the keyboard', () => {
   test('an image goes along its row, then out of it', () => {
@@ -140,7 +140,7 @@ describe('taking images away', () => {
     const editor = editorWith(rowDoc);
     registerImageRows(editor);
     const [a, below, c] = keysOf(editor, '<image> A', 'Below', '<image> +C');
-    moveBlock(editor, a, below, 'after');
+    dropBlocks(editor, [a], { target: below, side: 'after' });
     flush(editor);
     expect(read(editor)).toBe(
       text(`
@@ -150,7 +150,7 @@ describe('taking images away', () => {
       Below
       <image> A`)
     );
-    moveBlock(editor, below, c, 'before');
+    dropBlocks(editor, [below], { target: c, side: 'before' });
     flush(editor);
     expect(read(editor)).toBe(
       text(`

@@ -2,7 +2,8 @@ import { expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { BasicEditor } from '../site/registry/basic-editor.tsx';
 import { EditorFrame } from '../src/editor-frame.tsx';
-import { Editor, EditorLabelProvider } from '../src/index.ts';
+import { EditorLabelProvider } from '../src/editor-label.tsx';
+import { Editor } from '../src/index.ts';
 
 test('the original toolbar renders on the server and can still be disabled', () => {
   const html = renderToStaticMarkup(<Editor />);
@@ -86,7 +87,7 @@ test('the label provider names editors that do not pass ariaLabel', () => {
   expect(html).toContain('aria-label="Media embeds example"');
   const explicit = renderToStaticMarkup(
     <EditorLabelProvider label="Ignored">
-      <Editor ariaLabel="Explicit name" />
+      <Editor aria-label="Explicit name" />
     </EditorLabelProvider>
   );
   expect(explicit).toContain('aria-label="Explicit name"');
@@ -106,7 +107,7 @@ test('a load failure prevents custom controls from mounting', () => {
     <EditorFrame
       ariaLabel="Note"
       blockHandle={false}
-      floatingToolbar={false}
+      selectionToolbar={false}
       slashMenu={false}
       loadError="Cannot load"
       placeholder={null}

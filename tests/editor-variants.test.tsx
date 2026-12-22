@@ -5,8 +5,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import {
   defaultEditorVariants,
   Editor,
+  EditorSelectionToolbar,
   editorTheme,
-  FloatingToolbar,
   resolveEditorVariants,
 } from '../src/index.ts';
 
@@ -22,7 +22,7 @@ test('unknown variant values fall back per group', () => {
   expect(
     resolveEditorVariants({
       table: 'grid' as 'default',
-      floatingToolbar: 'bubble' as 'default',
+      selectionToolbar: 'bubble' as 'default',
       heading: '' as 'default',
       slashMenu: 'wide' as 'default',
     })
@@ -36,7 +36,7 @@ test('unknown variant values fall back per group', () => {
 test('the default editor marks every variant group as default', () => {
   const html = renderToStaticMarkup(
     <Editor>
-      <FloatingToolbar />
+      <EditorSelectionToolbar />
     </Editor>
   );
   expect(html).toContain('data-editor-variant-table="default"');
@@ -58,12 +58,12 @@ test('combined variants are reflected and illegal values do not leak', () => {
     <Editor
       variants={{
         table: 'card',
-        floatingToolbar: 'pill',
+        selectionToolbar: 'pill',
         heading: 'editorial',
         slashMenu: 'spacious',
       }}
     >
-      <FloatingToolbar />
+      <EditorSelectionToolbar />
     </Editor>
   );
   expect(html).toContain('data-editor-variant-table="card"');
@@ -77,10 +77,10 @@ test('combined variants are reflected and illegal values do not leak', () => {
   const fallback = renderToStaticMarkup(
     <Editor
       readOnly
-      floatingToolbar={false}
+      selectionToolbar={false}
       variants={{
         table: 'minimal',
-        floatingToolbar: 'nope' as 'minimal',
+        selectionToolbar: 'nope' as 'minimal',
         heading: 'compact',
         slashMenu: 'compact',
       }}

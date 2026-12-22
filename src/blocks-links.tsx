@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { mergeRegister } from '@lexical/utils';
 import type { BaseSelection } from 'lexical';
 import { Link2 } from 'lucide-react';
@@ -9,7 +8,8 @@ import { demandPart, heldRow } from './demand-part.tsx';
 import { demandStore } from './demand-store.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { registerLinkPaste } from './link-paste.ts';
-import { $readLinkUrl, applyLink, captureSelection } from './link-url.ts';
+import { $readLinkUrl, captureSelection, setLink } from './link-url.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 type LinkField = typeof import('./link-input.tsx');
 
@@ -22,14 +22,14 @@ const LinkInput: LinkField['LinkInput'] = demandPart(
 );
 
 function LinkTools() {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const { commands } = useEditorMessages();
   const [open, setOpen] = useState<{
     selection: BaseSelection | null;
     url: string | null;
   } | null>(null);
   const apply = (url: string | null) => {
-    applyLink(editor, url, open?.selection);
+    setLink(editor, url, { selection: open?.selection });
     setOpen(null);
   };
   return (

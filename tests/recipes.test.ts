@@ -19,6 +19,7 @@ const projectSetup = [
   'app/globals.css',
   'app/layout.tsx',
   'app/page.tsx',
+  'next.config.mjs',
   'package.json',
   'postcss.config.mjs',
   'tsconfig.json',

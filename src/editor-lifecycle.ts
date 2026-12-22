@@ -1,25 +1,24 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import type { LexicalEditor, SerializedEditorState } from 'lexical';
 import { useContext, useEffect, useRef } from 'react';
 import { registerDocumentChanges } from './editor-changes.ts';
 import type { EditorProps } from './editor-config.ts';
-import { applyInitialState, applySeed } from './editor-history.ts';
+import { applySeed } from './editor-history.ts';
 import { InsertOptions } from './insert-options.ts';
-import { checkStyles } from './style-check.ts';
+import { isMarkdown, openDocument } from './open-document.ts';
+import { checkStyles, reportBrokenDocument } from './style-check.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { useLatest } from './use-latest.ts';
 
 type EditorLifecycleOptions = {
-  hasInitialState: boolean;
-  initialState?: SerializedEditorState | string | null;
-  loadError: string | null;
-  loadErrorMessage: string;
+  defaultValue?: SerializedEditorState | string | null;
+  isLoaded: boolean;
+  loadError: boolean;
   onChange?: EditorProps['onChange'];
-  onChangeDetails?: EditorProps['onChangeDetails'];
   onEditorReady?: (editor: LexicalEditor) => void;
   readOnly: boolean;
   seed?: () => void;
   setLoaded: (loaded: boolean) => void;
-  setLoadError: (message: string | null) => void;
+  setLoadError: (failed: boolean) => void;
 };
 
 // Embeds arrive through the context: not every editor has them.
@@ -36,50 +35,50 @@ function useEditorEditability(editor: LexicalEditor, editable: boolean) {
 
 /** Bridges the imperative Lexical editor to React props. */
 export function useEditorLifecycle({
-  hasInitialState,
-  initialState,
+  defaultValue,
+  isLoaded,
   loadError,
-  loadErrorMessage,
   onChange,
-  onChangeDetails,
   onEditorReady,
   readOnly,
   seed,
   setLoaded,
   setLoadError,
 }: EditorLifecycleOptions) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const onEditorReadyRef = useLatest(onEditorReady);
   useEffect(() => {
     onEditorReadyRef.current?.(editor);
     return checkStyles();
   }, [editor]);
 
-  useEditorEditability(editor, !readOnly && loadError === null);
+  // What somebody typed before the text arrives would be replaced by it.
+  const isWaiting = !isLoaded && isMarkdown(defaultValue);
+  useEditorEditability(editor, !readOnly && !loadError && !isWaiting);
 
+  const hasDefault = defaultValue != null && defaultValue !== '';
   const seeded = useRef(false);
   useEffect(() => {
-    if (hasInitialState || !seed || seeded.current) return;
+    if (hasDefault || !seed || seeded.current) return;
     seeded.current = true;
     applySeed(editor, seed);
     setLoaded(true);
-  }, [editor, hasInitialState, seed, setLoaded]);
+  }, [editor, hasDefault, seed, setLoaded]);
 
-  const initialStateRef = useRef(initialState);
+  const defaultValueRef = useRef(defaultValue);
   useEffect(() => {
-    const value = initialStateRef.current;
+    const value = defaultValueRef.current;
     if (value == null || value === '') return;
-    try {
-      applyInitialState(editor, value);
-    } catch (error) {
-      setLoadError(error instanceof Error ? error.message : loadErrorMessage);
-    }
-    setLoaded(true);
-  }, [editor, loadErrorMessage, setLoaded, setLoadError]);
+    return openDocument(editor, value, (error) => {
+      if (error === undefined) return setLoaded(true);
+      setLoadError(true);
+      reportBrokenDocument(error);
+    });
+  }, [editor, setLoaded, setLoadError]);
 
-  const callbacksRef = useLatest({ onChange, onChangeDetails });
+  const onChangeRef = useLatest(onChange);
   useEffect(
-    () => registerDocumentChanges(editor, () => callbacksRef.current),
+    () => registerDocumentChanges(editor, () => onChangeRef.current),
     [editor]
   );
 }

@@ -6,7 +6,7 @@ import {
   exportMarkdown,
   exportText,
   markdownTransformers,
-  proposeDiff,
+  proposeEdits,
   SuggestionsPanel,
   useEditorMessages,
 } from 'heroui-editor';
@@ -35,9 +35,9 @@ function $seed() {
 }
 
 function suggestEdits(editor: LexicalEditor, run: number) {
-  proposeDiff(editor, {
-    idPrefix: `ai-${run}`,
-    edits: [
+  proposeEdits(
+    editor,
+    [
       { type: 'replace', targetText: 'draft', text: 'final copy' },
       { type: 'delete', targetText: ' for review' },
       {
@@ -58,7 +58,8 @@ function suggestEdits(editor: LexicalEditor, run: number) {
         text: 'Share the final copy',
       },
     ],
-  });
+    { idPrefix: `ai-${run}` }
+  );
 }
 
 function ExportMenu({

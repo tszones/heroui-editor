@@ -8,13 +8,10 @@ import {
   $createPullQuoteNode,
   $createRubyNode,
   $createSplitBlockNode,
-  $escapeLaneStart,
   $getMentionId,
   $isCalloutNode,
   $isPullQuoteNode,
-  $moveBetweenLanes,
   $splitLanes,
-  $splitLaneText,
   CalloutNode,
   EmbedNode,
   EquationNode,
@@ -99,18 +96,6 @@ export function createColumns() {
     return block instanceof SplitBlockNode ? $splitLanes(block) : [];
   });
   const isLane = (node: LexicalNode) => node instanceof SplitLaneNode;
-  // #endregion
-  // #region $splitLaneText
-  editor.read(() => {
-    const block = $getNodeByKey(key);
-    if (block instanceof SplitBlockNode) show($splitLaneText(block));
-  });
-  // #endregion
-  // #region $moveBetweenLanes
-  editor.update(() => $moveBetweenLanes('next'));
-  // #endregion
-  // #region $escapeLaneStart
-  editor.update(() => $escapeLaneStart());
   // #endregion
   // #region registerSplitBlock
   const stop = registerSplitBlock(editor);

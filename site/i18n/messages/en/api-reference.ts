@@ -12,7 +12,5 @@ export const apiReference = {
     'Also takes the props of an HTML element, such as `className` and `id`.',
   renamed: 'Renamed',
   renamedIntro:
-    'These names still work, but will be removed in the next version.',
-  oldName: 'Old name',
-  newName: 'Use instead',
+    'The names from before 0.9 still work. [Upgrade to 0.9](/docs/upgrade-0-9) lists each one with what to use now.',
 };

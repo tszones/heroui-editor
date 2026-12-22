@@ -15,7 +15,7 @@ import {
   calloutTones,
   codeLanguageLabel,
   codeLanguages,
-  readCodeSource,
+  getCodeSource,
   setCallout,
   setCodeLanguage,
   setFocusColumn,
@@ -92,8 +92,8 @@ export function codeBlocks() {
   // #region codeLanguageLabel
   show(codeLanguageLabel('tsx')); // TSX
   // #endregion
-  // #region readCodeSource
-  show(readCodeSource(editor, key));
+  // #region getCodeSource
+  show(getCodeSource(editor, key));
   // #endregion
   // #region toggleCodeLinePrefix
   toggleCodeLinePrefix(editor, key, '+', ['+', '-']);

@@ -19,10 +19,6 @@ export const en: Record<string, string> = {
     'Runs after each change with the document, ready to store as JSON.',
   EditorChangeDetails:
     'What `onChangeDetails` receives, read from the same document as `onChange`.',
-  'EditorChangeDetails.state': 'The document as JSON.',
-  'EditorChangeDetails.characterCount': 'Characters, spaces included.',
-  'EditorChangeDetails.wordCount':
-    'Words. In Chinese, Japanese and Korean every character counts.',
   'EditorStatusBar.maxLength':
     'Shows the count next to this limit, in red once it is passed.',
   DocumentStats: 'Counts of the current document.',
@@ -46,6 +42,10 @@ export const en: Record<string, string> = {
   useEditorEditable: 'True while the document can be changed.',
   EditorCanvas: 'Background of the text area.',
   ToolbarPosition: 'Which side of the text the toolbar is on.',
+  'EditorChangeDetails.words':
+    'Words. Chinese, Japanese and Korean count by character.',
+  'EditorChangeDetails.characters': 'Characters, spaces included.',
+  EditorInstanceOptions: 'For hooks and panels used outside `Editor`.',
 };
 
 export const zh: Record<string, string> = {
@@ -60,10 +60,8 @@ export const zh: Record<string, string> = {
     '完整工具栏、精简工具栏（`compact`）、不要工具栏，或者换成你自己的。',
   'Editor.toolbarPosition': '工具栏放在正文上面还是下面。',
   'Editor.slashMenu':
-    '默认的斜杠菜单、关掉，或者换成你自己的（一般用 `SlashMenuPopover` 搭）。每次打开菜单时才挂载。',
-  'Editor.suggestionMenus':
-    '你自己的触发菜单。数组在多次渲染之间要保持同一个。',
-  'Editor.floatingToolbar':
+    '默认的斜杠菜单、关掉，或者换成你自己的（一般用 `TriggerMenuPopover` 搭）。每次打开菜单时才挂载。',
+  'Editor.selectionToolbar':
     '选区工具栏：默认的、关掉，或者换成你自己的（一般用 `SelectionToolbar` 搭）。',
   'Editor.findPanel':
     '默认的查找条、关掉查找，或者换成你自己的（一般用 `FindPanel` 搭）。',
@@ -99,26 +97,19 @@ export const zh: Record<string, string> = {
     '文档为空时显示的文字。不写就用界面文字里的提示，会跟着语言变。',
   'Editor.blocks':
     "可以新建的块，比如 `['bullet', 'quote', 'code']`。菜单里只有这些，打字或粘贴出其他的块都会变成普通文字。正文始终可用，文档里已有的块不受影响。不写就都能用，打开时读取一次。",
-  'Editor.ariaLabel': '正文区域给读屏软件的名字。',
   'Editor.seed': '文档为空、又没有给 `initialState` 时，用它写入初始内容。',
-  'Editor.initialState':
-    '打开时显示的文档，对象或 JSON 字符串都行。有了它，`seed` 就不会运行。',
   'Editor.nodes':
     '你自己的节点。数组要保持同一个，每次都新建会让编辑器重来。你的图片节点会替换自带的那个。',
   'Editor.messages': '替换界面文字。没写的保持英文，中文直接用 `zhCN`。',
   'Editor.children':
     '放在编辑器里面的组件，里面可以用 `useLexicalComposerContext`。',
   'Editor.onChange': '每次改动后运行，参数是文档，可以直接存成 JSON。',
-  'Editor.onChangeDetails': '内容改动时给出纯文字和字数，不会生成 HTML。',
   'Editor.onEditorReady': '编辑器建好后，把实例交给你。',
   EditorChangeDetails:
     '`onChangeDetails` 收到的内容，和 `onChange` 是同一份文档。',
-  'EditorChangeDetails.state': '文档的 JSON。',
   'EditorChangeDetails.text': '纯文字，包含还没处理的修改建议。',
   'EditorChangeDetails.isEmpty':
     '没有内容，或只有一个空段落。图片这类没有文字的块也算内容。',
-  'EditorChangeDetails.characterCount': '字符数，包含空格。',
-  'EditorChangeDetails.wordCount': '词数，中文、日文和韩文按字数算。',
   ImageUploader:
     '把图片存到哪由你决定，返回它的地址。知道传了多少，就用 0 到 1 的数字调用 `onProgress`。',
   EditorStatusBar: '实时字数，放在 `Editor` 里面。',
@@ -154,6 +145,16 @@ export const zh: Record<string, string> = {
   EditorCanvas: '正文区域的底色。',
   ToolbarPosition: '工具栏在正文的哪一边。',
   ToolbarVariant: '`full` 是完整的自带工具栏，`compact` 是精简版。',
+  'Editor.aria-label': '正文区域给读屏软件的名字。',
+  'Editor.defaultValue':
+    '一开始的内容：`onChange` 给的对象或 JSON 字符串，也可以是 Markdown。只读一次，换文档时给 `Editor` 换一个 `key`。',
+  'EditorChangeDetails.words': '词数，中文、日文和韩文按字数算。',
+  'EditorChangeDetails.characters': '字符数，包含空格。',
+  'DocumentStats.isEmpty': '只有一个空行时为 true。有图片或表格就不算空。',
+  EditorInstanceOptions:
+    '在 `Editor` 外面用 hook 或面板时，告诉它是哪个编辑器。',
+  'EditorInstanceOptions.editor':
+    '`onEditorReady` 给的实例。还没拿到时传 `null`，当作空文档。',
 };
 
 export const defaults: Record<string, string> = {
@@ -161,7 +162,6 @@ export const defaults: Record<string, string> = {
   'Editor.canvas': "'background'",
   'Editor.variants': 'defaultEditorVariants',
   'Editor.toolbarPosition': "'top'",
-  'Editor.suggestionMenus': '',
   'Editor.findPanel': 'true',
   'Editor.comments': 'false',
   'Editor.commentAuthor': '',
@@ -177,14 +177,14 @@ export const defaults: Record<string, string> = {
   'Editor.placeholder': '',
   'Editor.blockStyles': '',
   'Editor.uploadImage': '',
-  'Editor.ariaLabel': "'Document'",
   'Editor.seed': '',
-  'Editor.initialState': '',
   'Editor.nodes': '',
   'Editor.messages': '',
   'Editor.children': '',
   'Editor.onChange': '',
-  'Editor.onChangeDetails': '',
   'Editor.onEditorReady': '',
   'EditorStatusBar.maxLength': '',
+  'Editor.aria-label': "'Document'",
+  'Editor.defaultValue': '',
+  'EditorInstanceOptions.editor': '',
 };

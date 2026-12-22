@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { type ReactNode, useContext, useMemo } from 'react';
 import { supportsBlock } from './block-support.ts';
 import { useEditorMessages } from './editor-messages.tsx';
@@ -10,9 +9,10 @@ import { runSlashItem, slashItems } from './slash-menu-items.ts';
 import { localizeSlashItems } from './slash-menu-labels.ts';
 import { slashMenuRule } from './slash-menu-rule.ts';
 import { MenuSession } from './trigger-menus.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 export function useSlashMenuRule() {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const messages = useEditorMessages();
   const builtInImage = useBuiltInImage();
   const levels = useContext(HeadingLevels);
@@ -71,7 +71,7 @@ export function useSlashMenuRule() {
  * The slash menu for a custom composer. Pass an element to replace the default
  * panel, as with `Editor.slashMenu`.
  */
-export function SlashMenu({ children }: { children?: ReactNode }) {
+export function EditorSlashMenu({ children }: { children?: ReactNode }) {
   const { rule, items, dialog } = useSlashMenuRule();
   const menus = useMemo(() => [rule], [rule]);
   return (

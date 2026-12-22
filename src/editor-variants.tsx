@@ -2,7 +2,7 @@ import { createContext, type ReactNode, useContext } from 'react';
 
 import {
   defaultEditorVariants,
-  type EditorVariants,
+  type ResolvedVariants,
 } from './editor-variant-model.ts';
 
 const EditorVariantsContext = createContext(defaultEditorVariants);
@@ -11,7 +11,7 @@ export function EditorVariantsProvider({
   value,
   children,
 }: {
-  value: Required<EditorVariants>;
+  value: ResolvedVariants;
   children: ReactNode;
 }) {
   return (
@@ -21,6 +21,6 @@ export function EditorVariantsProvider({
   );
 }
 
-export function useEditorVariants(): Required<EditorVariants> {
+export function useEditorVariants(): ResolvedVariants {
   return useContext(EditorVariantsContext);
 }

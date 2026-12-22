@@ -10,7 +10,7 @@ import {
   type NodeKey,
 } from 'lexical';
 import type { LinkSession } from './link-session.ts';
-import { applyLink, normalizeUrl } from './link-url.ts';
+import { normalizeUrl, setLink } from './link-url.ts';
 import { $unwrapElement } from './selection-text.ts';
 
 function $editLink(key: NodeKey, url: string, text: string) {
@@ -44,7 +44,7 @@ export function saveLink(
   }
   if (!$isRangeSelection(selection)) return false;
   if (before && (!words || words === before.trim())) {
-    applyLink(editor, url, selection);
+    setLink(editor, url, { selection });
     return true;
   }
   editor.update(() => {

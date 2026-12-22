@@ -2,7 +2,7 @@
 
 import { Button, Dropdown, Label } from '@heroui/react';
 import {
-  EditorToggleButton,
+  EditorButton,
   SelectionCommentButton,
   SelectionLinkButton,
   SelectionToolbar,
@@ -120,9 +120,9 @@ export function SideRailSelectionToolbar({ start }: { start?: ReactNode }) {
           {can.block ? <BlockMenu /> : null}
           {can.inline
             ? formats.map(([command, Icon]) => (
-                <EditorToggleButton key={command} command={command}>
+                <EditorButton key={command} command={command}>
                   <Icon aria-hidden="true" className="size-4" />
-                </EditorToggleButton>
+                </EditorButton>
               ))
             : null}
           {can.color ? <ColorMenu /> : null}

@@ -36,7 +36,7 @@ import { editor, save } from './your-app.ts';
 const blocks = [headings, lists, links];
 
 export const notes = (
-  <BlockEditor ariaLabel="Notes" blocks={blocks} onChange={save} />
+  <BlockEditor aria-label="Notes" blocks={blocks} onChange={save} />
 );
 // #endregion
 

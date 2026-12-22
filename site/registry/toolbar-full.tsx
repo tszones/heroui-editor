@@ -2,15 +2,13 @@
 
 import {
   DocumentToolbar,
-  EditorActionButton,
   EditorAlignmentMenu,
   EditorBlockTypeMenu,
+  EditorButton,
   EditorColorMenu,
-  EditorCommandButton,
   EditorInsertMenu,
   EditorMoreFormatsMenu,
   EditorTableMenu,
-  EditorToggleButton,
   insertHorizontalRule,
   ToolbarItem,
   ToolbarRow,
@@ -53,9 +51,9 @@ const lists = [
 function Toggles({ items }: { items: typeof formats | typeof lists }) {
   return items.map(([command, Icon, priority]) => (
     <ToolbarItem key={command} name={command} priority={priority}>
-      <EditorToggleButton command={command}>
+      <EditorButton command={command}>
         <Icon aria-hidden="true" className="size-4" />
-      </EditorToggleButton>
+      </EditorButton>
     </ToolbarItem>
   ));
 }
@@ -72,9 +70,9 @@ function Inserts() {
   return actions.map(([name, label, Icon, run, priority]) =>
     run ? (
       <ToolbarItem key={name} name={name} priority={priority}>
-        <EditorCommandButton label={label} onCommand={run}>
+        <EditorButton label={label} onPress={run}>
           <Icon aria-hidden="true" className="size-4" />
-        </EditorCommandButton>
+        </EditorButton>
       </ToolbarItem>
     ) : null
   );
@@ -86,12 +84,12 @@ export function FullToolbar() {
     <DocumentToolbar frameClassName="border-b border-separator">
       <ToolbarRow className="gap-0.5 px-2 py-1.5 pointer-coarse:[&_button]:min-h-10 pointer-coarse:[&_button]:min-w-10">
         <ToolbarItem name="history" priority={8}>
-          <EditorActionButton action="undo">
+          <EditorButton command="undo">
             <Undo2 aria-hidden="true" className="size-4 rtl:-scale-x-100" />
-          </EditorActionButton>
-          <EditorActionButton action="redo">
+          </EditorButton>
+          <EditorButton command="redo">
             <Redo2 aria-hidden="true" className="size-4 rtl:-scale-x-100" />
-          </EditorActionButton>
+          </EditorButton>
         </ToolbarItem>
         <ToolbarSeparator className="mx-1" />
         <ToolbarItem name="block" priority={9}>

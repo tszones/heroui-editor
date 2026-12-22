@@ -288,7 +288,7 @@ describe('Playground toolbar layout', () => {
 describe('Playground editor variants', () => {
   test('defaults round-trip and unknown values fall back', () => {
     expect(defaultPlaygroundConfig.tableVariant).toBe('default');
-    expect(defaultPlaygroundConfig.floatingToolbarVariant).toBe('default');
+    expect(defaultPlaygroundConfig.selectionToolbarVariant).toBe('default');
     expect(defaultPlaygroundConfig.headingVariant).toBe('default');
     expect(defaultPlaygroundConfig.slashMenuVariant).toBe('default');
     expect(generatePlaygroundCode(defaultPlaygroundConfig)).not.toContain(
@@ -297,13 +297,13 @@ describe('Playground editor variants', () => {
     expect(
       normalizeConfig({
         tableVariant: 'grid',
-        floatingToolbarVariant: 'bubble',
+        selectionToolbarVariant: 'bubble',
         headingVariant: 'poster',
         slashMenuVariant: 'wide',
       })
     ).toMatchObject({
       tableVariant: 'default',
-      floatingToolbarVariant: 'default',
+      selectionToolbarVariant: 'default',
       headingVariant: 'default',
       slashMenuVariant: 'default',
     });
@@ -318,7 +318,7 @@ describe('Playground editor variants', () => {
     const config = {
       ...defaultPlaygroundConfig,
       tableVariant: 'striped' as const,
-      floatingToolbarVariant: 'pill' as const,
+      selectionToolbarVariant: 'pill' as const,
       headingVariant: 'editorial' as const,
       slashMenuVariant: 'compact' as const,
     };
@@ -331,12 +331,12 @@ describe('Playground editor variants', () => {
     );
     const json = JSON.parse(generatePlaygroundJson(config));
     expect(json.tableVariant).toBe('striped');
-    expect(json.floatingToolbarVariant).toBe('pill');
+    expect(json.selectionToolbarVariant).toBe('pill');
     expect(json.headingVariant).toBe('editorial');
     expect(json.slashMenuVariant).toBe('compact');
     const code = generatePlaygroundCode(config);
     expect(code).toContain(
-      'variants={{ table: "striped", floatingToolbar: "pill", heading: "editorial", slashMenu: "compact" }}'
+      'variants={{ table: "striped", selectionToolbar: "pill", heading: "editorial", slashMenu: "compact" }}'
     );
     const partial = generatePlaygroundCode({
       ...defaultPlaygroundConfig,
@@ -346,7 +346,7 @@ describe('Playground editor variants', () => {
     expect(partial).toContain(
       'variants={{ table: "card", slashMenu: "spacious" }}'
     );
-    expect(partial).not.toContain('floatingToolbar:');
+    expect(partial).not.toContain('selectionToolbar:');
     expect(readConfigFromSearch('?preset=writing').headingVariant).toBe(
       'default'
     );
@@ -368,7 +368,7 @@ describe('Generated Playground snippets compile', () => {
       generatePlaygroundCode({
         ...defaultPlaygroundConfig,
         tableVariant: 'card',
-        floatingToolbarVariant: 'minimal',
+        selectionToolbarVariant: 'minimal',
         headingVariant: 'compact',
         slashMenuVariant: 'spacious',
       }),

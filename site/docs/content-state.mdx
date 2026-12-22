@@ -12,8 +12,7 @@ counts as content even without text. Changing the callback does not reset a seed
 
 <Preview example="seeded-editor" />
 
-Keep the seed synchronous. Load remote data before mounting the editor, or restore the
-saved state through the editor instance after the data is available.
+Keep the seed synchronous. Load remote data before mounting the editor.
 
 ## Save JSON
 
@@ -40,36 +39,32 @@ export function Document({
 }
 ```
 
-`Editor` skips selection-only updates and the update that applies `initialState`.
+`Editor` skips selection-only updates and the update that applies `defaultValue`.
 Debounce network writes and handle errors in the application’s persistence layer.
-Pass `initialState` to open a saved document; a string is parsed as serialized state.
 
 ## Restore a saved document
 
-Receive the Lexical instance with `onEditorReady`, then parse and apply a saved state.
-This example assumes the JSON has already loaded before the component mounts.
+Load the document before the component mounts, then pass it as `defaultValue`.
 
 ```tsx
 import { Editor } from 'heroui-editor';
 import type { SerializedEditorState } from 'lexical';
 
 export function SavedDocument({
-  initialState,
+  document,
 }: {
-  initialState: SerializedEditorState;
+  document: SerializedEditorState;
 }) {
-  return (
-    <Editor
-      onEditorReady={(editor) => {
-        const state = editor.parseEditorState(JSON.stringify(initialState));
-        editor.setEditorState(state);
-      }}
-    />
-  );
+  return <Editor defaultValue={document} />;
 }
 ```
 
-Use either `seed` or saved-state restoration for initialization. To open a different
+`defaultValue` also takes the JSON as a string, or Markdown: `defaultValue="# Meeting notes"`.
+The code that reads Markdown is only downloaded then, and nobody can type before the text is there.
+To replace the document of an open editor, take the instance from `onEditorReady` and call
+`editor.setEditorState(editor.parseEditorState(json))`.
+
+Use either `seed` or `defaultValue`. To open a different
 document with fresh history, mount a new instance with a document-specific React `key`.
 
 Pages that only show the document can skip the editor; see

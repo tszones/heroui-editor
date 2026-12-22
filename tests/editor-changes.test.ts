@@ -26,6 +26,9 @@ function setup() {
   });
 }
 
+const watch = () =>
+  mock((_state: SerializedEditorState, _details: EditorChangeDetails) => {});
+
 function setText(editor: LexicalEditor, text: string, tag?: string) {
   editor.update(
     () => {
@@ -39,12 +42,8 @@ function setText(editor: LexicalEditor, text: string, tag?: string) {
 
 test('details use the committed state and the existing multilingual/grapheme stats', () => {
   const editor = setup();
-  const details: EditorChangeDetails[] = [];
-  const onChange = mock((..._args: [SerializedEditorState]) => {});
-  registerDocumentChanges(editor, () => ({
-    onChange,
-    onChangeDetails: (value) => details.push(value),
-  }));
+  const onChange = watch();
+  registerDocumentChanges(editor, () => onChange);
   setText(editor, "中文 café e\u0301 👩‍👧‍👦 don't");
   editor.update(
     () => {
@@ -55,21 +54,17 @@ test('details use the committed state and the existing multilingual/grapheme sta
     { discrete: true }
   );
 
-  expect(details).toHaveLength(2);
-  const latest = details[1];
+  expect(onChange).toHaveBeenCalledTimes(2);
+  const [state, latest] = onChange.mock.calls[1];
+  expect(state).toEqual(editor.getEditorState().toJSON());
   expect(latest.state).toEqual(editor.getEditorState().toJSON());
   expect(latest.text).toBe("中文 café e\u0301 👩‍👧‍👦 don't\n\nهذه مسودة");
   expect(latest.isEmpty).toBe(false);
   const stats = editor.getEditorState().read($readDocumentStats);
-  expect(latest.wordCount).toBe(stats.words);
-  expect(latest.characterCount).toBe(stats.characters);
-  expect(latest.wordCount).toBe(7);
+  expect(latest.words).toBe(stats.words);
+  expect(latest.characters).toBe(stats.characters);
+  expect(latest.words).toBe(7);
   expect(latest).not.toHaveProperty('html');
-  expect(onChange.mock.calls).toHaveLength(2);
-  for (const [index, args] of onChange.mock.calls.entries()) {
-    expect(args).toHaveLength(1);
-    expect(args[0]).toBe(details[index].state);
-  }
   expect(readDocumentStats(editor.getEditorState())).toBe(
     readDocumentStats(editor.getEditorState())
   );
@@ -77,8 +72,8 @@ test('details use the committed state and the existing multilingual/grapheme sta
 
 test('empty documents and whitespace use structural emptiness, not character count', () => {
   const editor = setup();
-  const onChangeDetails = mock((_details: EditorChangeDetails) => {});
-  registerDocumentChanges(editor, () => ({ onChangeDetails }));
+  const onChange = watch();
+  registerDocumentChanges(editor, () => onChange);
   setText(editor, 'content');
   editor.update(
     () => {
@@ -86,18 +81,18 @@ test('empty documents and whitespace use structural emptiness, not character cou
     },
     { discrete: true }
   );
-  expect(onChangeDetails.mock.lastCall?.[0]).toMatchObject({
+  expect(onChange.mock.lastCall?.[1]).toMatchObject({
     text: '',
     isEmpty: true,
-    characterCount: 0,
-    wordCount: 0,
+    characters: 0,
+    words: 0,
   });
   setText(editor, '   ');
-  expect(onChangeDetails.mock.lastCall?.[0]).toMatchObject({
+  expect(onChange.mock.lastCall?.[1]).toMatchObject({
     text: '   ',
     isEmpty: true,
-    characterCount: 3,
-    wordCount: 0,
+    characters: 3,
+    words: 0,
   });
   editor.update(
     () => {
@@ -105,18 +100,18 @@ test('empty documents and whitespace use structural emptiness, not character cou
     },
     { discrete: true }
   );
-  expect(onChangeDetails.mock.lastCall?.[0]).toMatchObject({
+  expect(onChange.mock.lastCall?.[1]).toMatchObject({
     text: '',
     isEmpty: false,
-    characterCount: 0,
-    wordCount: 0,
+    characters: 0,
+    words: 0,
   });
 });
 
 test('image-only documents are content without invoking HTML export', () => {
   const editor = setup();
-  const onChangeDetails = mock((_details: EditorChangeDetails) => {});
-  registerDocumentChanges(editor, () => ({ onChangeDetails }));
+  const onChange = watch();
+  registerDocumentChanges(editor, () => onChange);
   const exportDOM = spyOn(ImageNode.prototype, 'exportDOM');
   try {
     editor.update(
@@ -127,12 +122,12 @@ test('image-only documents are content without invoking HTML export', () => {
       },
       { discrete: true }
     );
-    expect(onChangeDetails.mock.lastCall?.[0]).toMatchObject({
+    expect(onChange.mock.lastCall?.[1]).toMatchObject({
       state: editor.getEditorState().toJSON(),
       text: '',
       isEmpty: false,
-      characterCount: 0,
-      wordCount: 0,
+      characters: 0,
+      words: 0,
     });
     expect(exportDOM).not.toHaveBeenCalled();
   } finally {
@@ -142,9 +137,8 @@ test('image-only documents are content without invoking HTML export', () => {
 
 test('initialization and selection-only updates retain the legacy filter', () => {
   const editor = setup();
-  const onChange = mock((_state: SerializedEditorState) => {});
-  const onChangeDetails = mock((_details: EditorChangeDetails) => {});
-  registerDocumentChanges(editor, () => ({ onChange, onChangeDetails }));
+  const onChange = watch();
+  registerDocumentChanges(editor, () => onChange);
   setText(editor, 'loaded', INITIAL_STATE_TAG);
   setText(editor, 'seeded', SEED_TAG);
   editor.update(
@@ -154,52 +148,43 @@ test('initialization and selection-only updates retain the legacy filter', () =>
     { discrete: true }
   );
   expect(onChange).not.toHaveBeenCalled();
-  expect(onChangeDetails).not.toHaveBeenCalled();
   setText(editor, 'edited');
   expect(onChange).toHaveBeenCalledTimes(1);
-  expect(onChangeDetails).toHaveBeenCalledTimes(1);
 });
 
 test('read-only editors report programmatic content changes and clean up listeners', () => {
   const editor = setup();
   editor.setEditable(false);
-  const onChangeDetails = mock((_details: EditorChangeDetails) => {});
-  const remove = registerDocumentChanges(editor, () => ({ onChangeDetails }));
+  const onChange = watch();
+  const remove = registerDocumentChanges(editor, () => onChange);
   setText(editor, 'programmatic');
-  expect(onChangeDetails.mock.lastCall?.[0]).toMatchObject({
+  expect(onChange.mock.lastCall?.[1]).toMatchObject({
     state: editor.getEditorState().toJSON(),
     text: 'programmatic',
     isEmpty: false,
-    characterCount: 12,
-    wordCount: 1,
+    characters: 12,
+    words: 1,
   });
   remove();
   setText(editor, 'unsubscribed');
-  expect(onChangeDetails).toHaveBeenCalledTimes(1);
+  expect(onChange).toHaveBeenCalledTimes(1);
 });
 
-test('absent details avoid counting; callbacks can be replaced or disabled', () => {
+test('nothing is counted until it is read; the callback can go away', () => {
   const editor = setup();
-  const onChange = mock((_state: SerializedEditorState) => {});
-  const onChangeDetails = mock((_details: EditorChangeDetails) => {});
-  let callbacks: Pick<EditorProps, 'onChange' | 'onChangeDetails'> = {
-    onChange,
-  };
-  registerDocumentChanges(editor, () => callbacks);
+  const onChange = watch();
+  let current: EditorProps['onChange'] = onChange;
+  registerDocumentChanges(editor, () => current);
   const segment = spyOn(Intl.Segmenter.prototype, 'segment');
   try {
-    setText(editor, '中文');
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect(segment).not.toHaveBeenCalled();
-    callbacks = { onChangeDetails };
     setText(editor, '中文👩‍👧‍👦');
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChangeDetails.mock.lastCall?.[0].characterCount).toBe(3);
+    expect(segment).not.toHaveBeenCalled();
+    expect(onChange.mock.lastCall?.[1].characters).toBe(3);
+    expect(onChange.mock.lastCall?.[1].words).toBe(2);
     expect(segment).toHaveBeenCalledTimes(1);
-    callbacks = {};
+    current = undefined;
     setText(editor, 'disabled');
-    expect(onChangeDetails).toHaveBeenCalledTimes(1);
-    expect(segment).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledTimes(1);
   } finally {
     segment.mockRestore();
   }

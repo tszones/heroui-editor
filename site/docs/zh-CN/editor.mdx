@@ -15,13 +15,12 @@
 | `className` | `string` | — | 外框的类名 |
 | `contentClassName` | `string` | — | 正文区的类名 |
 | `canvas` | `'background' \| 'surface' \| 'transparent'` | `background` | 正文区的底色，见[画布](#canvas) |
-| `variants` | `EditorVariants` | 各组均为 `default` | `table`、`floatingToolbar`、`heading` 与 `slashMenu` 的外观，见[外观变体](#variants) |
+| `variants` | `EditorVariants` | 各组均为 `default` | `table`、`selectionToolbar`、`heading` 与 `slashMenu` 的外观，见[外观变体](#variants) |
 | `toolbar` | `boolean \| 'compact' \| ReactElement` | `true` | 默认工具栏、简洁工具栏（`'compact'`）、不要工具栏，或你自己的工具栏 |
 | `toolbarPosition` | `'top' \| 'bottom'` | `'top'` | 工具栏在正文上面还是下面 |
 | `slashMenu` | `boolean \| ReactElement` | `true` | 输入 `/` 时的菜单，或你自己的菜单 |
-| `blocks` | `readonly EditorBlock[]` | 全部 | [允许创建的块](#allowed-blocks)，输入、粘贴和菜单都按它来 |
-| `suggestionMenus` | `readonly SuggestionMenuDefinition[]` | — | [自己的触发符](/docs/slash-menu#custom-triggers)，结果可以来自服务器 |
-| `floatingToolbar` | `boolean \| ReactElement` | `true` | 选中文字时出现的工具栏，或[你自己的](/docs/floating-toolbar#custom-composition) |
+| `blocks` | `readonly BlockId[]` | 全部 | [允许创建的块](#allowed-blocks)，输入、粘贴和菜单都按它来 |
+| `selectionToolbar` | `boolean \| ReactElement` | `true` | 选中文字时出现的工具栏，或[你自己的](/docs/floating-toolbar#custom-composition) |
 | `imageToolbar` | `boolean \| ReactElement` | `true` | 选中图片时出现的工具栏，或[你自己的](/docs/blocks#your-own-image-toolbar) |
 | `findPanel` | `boolean \| ReactElement` | `true` | 查找栏，或[你自己的面板](/docs/source-registry#link-find-outline-and-comment-panels) |
 | `comments` | `boolean` | `false` | 选区工具栏里加上“评论” |
@@ -50,20 +49,19 @@
 | `uploadImage` | `(file: File, signal: AbortSignal) => Promise<string>` | — | [上传图片](/docs/uploads)并返回网址 |
 | `uploadFile` | `(file: File, signal: AbortSignal, onProgress: (fraction: number) => void) => Promise<string>` | — | 打开视频和附件，[上传](/docs/uploads#videos-and-files)后返回网址 |
 | `placeholder` | `string` | 内置提示 | 正文空着时显示的提示 |
-| `ariaLabel` | `string` | `Document` | 读屏软件念出的名称 |
+| `aria-label` | `string` | `Document` | 读屏软件念出的名称 |
 | `seed` | `() => void` | — | 给空文档写入[初始内容](/docs/content-state#initial-content) |
-| `initialState` | `SerializedEditorState \| string \| null` | — | 打开保存过的文档，有它就不运行 `seed` |
+| `defaultValue` | `SerializedEditorState \| string \| null` | — | 一开始的文档：保存过的 JSON、它的字符串，或 Markdown。有它就不运行 `seed` |
 | `extensions` | 稳定的数组 | — | [自己的块](/docs/your-own-block)和[自己的命令](/docs/your-own-commands) |
 | `nodes` | 稳定的节点数组 | — | 你自己的 Lexical 节点，数组要定义在组件外面 |
 | `messages` | 部分文案映射 | 英文 | [界面文字和语言](#language) |
 | `children` | `ReactNode` | — | 放在编辑器里的 Lexical 插件和面板 |
-| `onChange` | `(state: SerializedEditorState) => void` | — | 内容变化时给出 JSON |
-| `onChangeDetails` | `(details: EditorChangeDetails) => void` | — | 内容变化时给出 JSON、文字、字数和是否为空 |
+| `onChange` | `(state: SerializedEditorState, details: EditorChangeDetails) => void` | — | 内容变化时给出 JSON，还有它的[文字、字数和是否为空](#change-and-ready-callbacks) |
 | `onEditorReady` | `(editor: LexicalEditor) => void` | — | 拿到 Lexical 实例 |
 
 类型 `EditorProps` 和 `EditorChangeDetails` 从 `heroui-editor` 导入，`LexicalEditor` 和 `SerializedEditorState` 从 `heroui-editor/runtime` 导入。
 
-一页里有几个编辑器时，给每个传不同的 `ariaLabel`，读屏软件才分得清。
+一页里有几个编辑器时，给每个传不同的 `aria-label`，读屏软件才分得清。
 
 ## 高度和滚动：整页滚动怎么摆 \{#page-scroll}
 
@@ -72,14 +70,14 @@
 ### 固定高度 \{#fixed-height}
 
 ```tsx
-<Editor ariaLabel="Note" className="h-[40rem]" />
+<Editor aria-label="Note" className="h-[40rem]" />
 ```
 
 ### 整页滚动 \{#whole-page}
 
 ```tsx
 <main className="mx-auto w-full max-w-3xl p-4">
-  <Editor ariaLabel="Guide" />
+  <Editor aria-label="Guide" />
 </main>
 ```
 
@@ -91,7 +89,7 @@
 <>
   <header className="sticky top-0 z-50 h-16 border-b border-border bg-background" />
   <main className="mx-auto w-full max-w-3xl p-4 [--editor-sticky-top:4rem]">
-    <Editor ariaLabel="Guide" />
+    <Editor aria-label="Guide" />
   </main>
 </>
 ```
@@ -100,7 +98,7 @@
 
 ```tsx
 <div className="h-dvh overflow-y-auto p-4">
-  <Editor ariaLabel="Guide" />
+  <Editor aria-label="Guide" />
 </div>
 ```
 
@@ -111,9 +109,9 @@
 `canvas` 只改正文区的底色，工具栏、代码块、表格和菜单不变。
 
 ```tsx
-<Editor ariaLabel="Document" className="h-56" />
-<Editor canvas="surface" ariaLabel="Card" className="h-56" />
-<Editor canvas="transparent" ariaLabel="Inline" className="h-56" />
+<Editor aria-label="Document" className="h-56" />
+<Editor canvas="surface" aria-label="Card" className="h-56" />
+<Editor canvas="transparent" aria-label="Inline" className="h-56" />
 ```
 
 `background` 用页面的背景色，`surface` 用卡片的颜色，`transparent` 没有底色，露出后面的内容。
@@ -124,10 +122,10 @@
 
 ```tsx
 <Editor
-  ariaLabel="Document"
+  aria-label="Document"
   variants={{
     table: "card",
-    floatingToolbar: "pill",
+    selectionToolbar: "pill",
     heading: "editorial",
     slashMenu: "spacious",
   }}
@@ -137,7 +135,7 @@
 | 分组 | 取值 | 变化 |
 | --- | --- | --- |
 | `table` | `default`、`striped`、`minimal`、`card` | 边框、斑马纹、圆角和阴影 |
-| `floatingToolbar` | `default`、`pill`、`minimal` | 圆角、边框、阴影和密度 |
+| `selectionToolbar` | `default`、`pill`、`minimal` | 圆角、边框、阴影和密度 |
 | `heading` | `default`、`editorial`、`compact` | H1–H4 的字号、字重、间距和标题字体 |
 | `slashMenu` | `default`、`compact`、`spacious` | 行密度、图标、提示和面板圆角 |
 
@@ -257,7 +255,7 @@ function FocusMode() {
 
 ## 监听内容变化 \{#change-and-ready-callbacks}
 
-`onChange` 给出 JSON，用来保存。还要文字、字数或判断是否为空，用 `onChangeDetails`，它给出 `{ state, text, isEmpty, characterCount, wordCount }`。只移动光标、写入初始内容时，两个都不触发。写服务器时，等用户停下来再发。要执行命令，用 `onEditorReady` 拿到实例。
+`onChange` 的第一个参数是要保存的 JSON，第二个参数是关于它的其他信息：`text`、`isEmpty`、`words`（字数）和 `characters`（字符数）。读到哪一项才计算哪一项，只保存 JSON 时没有额外开销。只移动光标、写入初始内容时不触发。写服务器时，等用户停下来再发。要执行命令，用 `onEditorReady` 拿到实例。
 
 只有一个空段落时 `isEmpty` 是 `true`；有图片、表格或标题就不算空。还没处理的 AI 建议，新旧文字都会算进 `text` 和字数。要 HTML 的话，在提交时调用 `exportHtml(editor)`。
 
@@ -265,13 +263,16 @@ function FocusMode() {
 import { Editor } from 'heroui-editor';
 
 <Editor
-  onChange={(state) => console.log(state.root)}
-  onChangeDetails={({ text, isEmpty, wordCount }) =>
-    console.log(text, isEmpty, wordCount)
-  }
+  onChange={(state, { isEmpty, words }) => {
+    console.log(state.root, isEmpty, words);
+  }}
   onEditorReady={(editor) => editor.focus()}
 />;
 ```
+
+只读编辑器里由代码改动内容时，`onChange` 仍会触发。
+
+`text` 是原始文档文本，含未决建议。计数与 `useDocumentStats` 使用相同的字素和中日韩文字规则。空根节点或仅含一个空白段落时 `isEmpty` 为 true；图片、表格、标题或额外的块即使没有文本也算内容。需要 HTML 时调用 `exportHtml(editor)`，例如在提交时。
 
 恢复文档方式见[内容与状态](/docs/content-state)，文档操作见[命令与辅助函数](/docs/commands)。
 
@@ -308,7 +309,7 @@ import { BlockEditor, headings, links, lists } from 'heroui-editor/blocks';
 
 const blocks = [headings, lists, links];
 
-<BlockEditor blocks={blocks} initialState={saved} onChange={save} />
+<BlockEditor blocks={blocks} defaultValue={saved} onChange={save} />
 ```
 
 | Vite 项目的第一次下载（gzip，不含 React） | `Editor` | 上面的 `BlockEditor` |

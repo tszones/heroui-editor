@@ -1,4 +1,4 @@
-import type { DiffEdit } from 'heroui-editor';
+import type { SuggestedEdit } from 'heroui-editor';
 import { documentOf, heading, p } from './json-blocks.ts';
 
 export const draftZh = documentOf(
@@ -11,7 +11,7 @@ export const draftZh = documentOf(
 );
 
 /** 模型对“改掉错字，写短一点”的回答。 */
-export const draftEditsZh: DiffEdit[] = [
+export const draftEditsZh: SuggestedEdit[] = [
   {
     type: 'replace',
     targetText: '我们非常诚挚地邀请各位朋友把家里坏掉了的东西带过来',

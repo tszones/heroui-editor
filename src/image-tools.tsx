@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import {
   lazy,
   Suspense,
@@ -8,6 +7,7 @@ import {
 } from 'react';
 import type { EditorProps } from './editor-config.ts';
 import { $selectedImage } from './image-query.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 const DefaultImageToolbar = lazy(() => import('./image-toolbar-default.tsx'));
 
@@ -17,7 +17,7 @@ export function ImageTools({
 }: {
   toolbar?: EditorProps['imageToolbar'];
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const subscribe = useCallback(
     (notify: () => void) => editor.registerUpdateListener(notify),
     [editor]

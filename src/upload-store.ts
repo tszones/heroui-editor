@@ -10,6 +10,7 @@ import {
 import { useCallback, useSyncExternalStore } from 'react';
 import { CONTINUED_EDIT_TAG } from './editor-history.ts';
 import { type FileUploader, UploadError } from './file-source.ts';
+import { checkUploadAddress } from './prop-check.ts';
 import { registerFileStore } from './unstored-files.ts';
 import { UploadedNode } from './uploaded-node.ts';
 
@@ -138,6 +139,7 @@ async function run(editor: LexicalEditor, id: string, task: UploadTask) {
     if (request.signal.aborted) return;
     task.request = undefined;
     task.url = task.accept(url);
+    checkUploadAddress(url, task.url);
     if (!task.url) {
       report(editor, task, { file, status: 'failed', failure: 'invalid' });
       return;
@@ -196,11 +198,8 @@ export function stopUploads(editor: LexicalEditor) {
   storeOf(editor).tasks.clear();
 }
 
-/**
- * Files in the document that are still on their way. Ask before you submit a
- * form or close the page: the saved document has no address for them yet.
- */
-export function getPendingUploads(editor: LexicalEditor): number {
+/** Videos and files in the document that have no address yet. */
+export function countRunningUploads(editor: LexicalEditor): number {
   const running = [...storeOf(editor).tasks].filter(
     ([, { upload }]) => upload.status === 'uploading'
   );

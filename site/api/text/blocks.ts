@@ -1,6 +1,5 @@
 export const en: Record<string, string> = {
-  EditorBlock: 'One id from `editorBlocks`.',
-  blockLabels: 'English names of the block types, by id.',
+  BlockId: 'One id from `blockIds`.',
   BlockTypes: 'The block types and the one in use.',
   'BlockTypes.options': 'Types to choose from.',
   'BlockTypes.isDisabled': 'True where the type cannot change.',
@@ -15,7 +14,6 @@ export const en: Record<string, string> = {
   indentBlock: 'Moves the selected blocks one level in.',
   outdentBlock: 'Moves the selected blocks one level out.',
   blockAlignments: 'All alignments, in menu order.',
-  alignmentLabels: 'English names of the alignments.',
   BlockFormat: 'Alignment and indent of a block.',
   'BlockFormat.alignment': 'Null when nobody set one.',
   'BlockFormat.indent': 'Level, starting at 0.',
@@ -27,7 +25,7 @@ export const en: Record<string, string> = {
   AlignmentOption: 'One alignment to choose from.',
   'AlignmentOption.value': 'Pass it to `apply`.',
   'AlignmentOption.label': 'Name in the language of the editor.',
-  moveBlocksBy: 'Moves blocks one step up or down.',
+  moveBlocks: 'Moves blocks one step up or down.',
   copyBlocks: 'Copies blocks, ready to paste here or in another app.',
   insertHorizontalRule: 'Inserts a divider at the caret.',
   parseEmbed:
@@ -41,7 +39,6 @@ export const en: Record<string, string> = {
   tableActions: 'What `editTable` can do, with English names.',
   maxRows: 'Most rows a new table can have.',
   maxColumns: 'Most columns a new table can have.',
-  DropEdge: 'Which side of the other block.',
   DropPlace:
     'Where blocks go. `start` and `end` make a column beside the target.',
   'DropPlace.target': 'Key of the block at that place.',
@@ -76,13 +73,12 @@ export const en: Record<string, string> = {
 };
 
 export const zh: Record<string, string> = {
-  editorBlocks:
+  blockIds:
     '菜单能提供的所有块，按 id 列出。`blocks` 属性和斜杠菜单用的就是这些 id。',
-  EditorBlock: '`editorBlocks` 里的一个 id。',
-  applyBlockType:
+  BlockId: '`blockIds` 里的一个 id。',
+  setBlockType:
     '把选区里的块都换成另一种类型。选中的文字、格式和滚动位置不变，撤销一步就能还原。',
   BlockType: '块类型的 id，比如 `h1`、`bullet`、`callout`。',
-  blockLabels: '各种块的英文名，按 id 取。',
   useBlockTypes: '读取和修改选区的块类型，做成什么菜单都行。',
   BlockTypes: '可选的块类型，以及现在是哪一种。',
   'BlockTypes.options': '可选的类型。',
@@ -105,7 +101,6 @@ export const zh: Record<string, string> = {
   outdentBlock: '选中的块退回一级。',
   blockAlignments: '全部对齐方式，按菜单里的顺序。',
   BlockAlignment: '块的对齐方式，记在块上，不在文字上。',
-  alignmentLabels: '对齐方式的英文名。',
   BlockFormat: '块的对齐和缩进。',
   'BlockFormat.alignment': '没设置过就是 null。',
   'BlockFormat.indent': '缩进层级，从 0 开始。',
@@ -118,19 +113,18 @@ export const zh: Record<string, string> = {
   AlignmentOption: '一种可选的对齐方式。',
   'AlignmentOption.value': '交给 `apply`。',
   'AlignmentOption.label': '名字，跟随编辑器的语言。',
-  readSelectedBlockKeys: '选区碰到的块的 key，交给下面这些函数。',
+  getSelectedBlockKeys: '选区碰到的块的 key，交给下面这些函数。',
   convertBlocks: '把这些块换成另一种类型。表格、图片和分栏保持不变。',
-  moveBlocksBy: '把这些块上移或下移一步。',
+  moveBlocks: '把这些块上移或下移一步。',
   indentBlocks: '把列表项缩进到上一项下面，或者退出一级。',
   duplicateBlocks: '在下面复制一份。',
   copyBlocks: '复制到剪贴板，可以粘贴到这里或别的软件。',
   paintBlocks: '改这些块里所有文字的颜色或底色，空字符串恢复默认。',
   deleteBlocks: '删除这些块，光标移到上一个块的末尾。',
-  readBlockText: '块里的文字，不含样式额外画上去的内容。',
+  getBlockText: '块里的文字，不含样式额外画上去的内容。',
   insertBlockAtSelection: '在光标处插入一个块；光标在空行时直接用这一行。',
   insertBlockAfter: '在某个块后面插入一个空的块，光标移进去。',
   insertHorizontalRule: '在光标处插入分割线。',
-  insertTable: '在光标处插入表格；没有光标时加在最后。',
   parseEmbed: '识别 YouTube、Figma 和 X 的网址，其他一律返回 null。',
   MediaSource: '识别出来的网址。',
   'MediaSource.provider': '哪个网站。',
@@ -142,11 +136,8 @@ export const zh: Record<string, string> = {
   maxRows: '新表格最多几行。',
   maxColumns: '新表格最多几列。',
   selectBlocks: '选中整块。',
-  readBlockSelection: '选中的整块的 key。选中的是文字或什么都没选时为空。',
+  getBlockSelection: '选中的整块的 key。选中的是文字或什么都没选时为空。',
   clearBlockSelection: '取消选中整块，光标不回到正文。',
-  moveBlockBy: '把一个块上移或下移一步。',
-  moveBlock: '把一个块移到另一个块的前面或后面。',
-  DropEdge: '在另一个块的哪一边。',
   dropBlocks:
     '把块移到文档里的某个位置、新的一栏，或另一个块里面。撤销一步就能还原，返回移动后的块。',
   DropPlace: '块要放到哪里。`start` 和 `end` 会在目标旁边分出一栏。',
@@ -155,7 +146,6 @@ export const zh: Record<string, string> = {
   'DropPlace.join': '把段落变成列表项。',
   registerBlockSelection:
     '按 Esc 选中整块，之后键盘操作的都是整块。返回取消的函数。',
-  MARK_BLOCKS_COMMAND: '打开菜单时标出它作用的块，关掉时传 null。',
   useBlockMenu: '对几个块能做的事，样子由你来画。',
   BlockMenuState: '这些块的菜单。',
   'BlockMenuState.menu': '分好组的操作，用 `searchBlockMenu` 搜索。',
@@ -201,6 +191,7 @@ export const zh: Record<string, string> = {
   'BlockArea.bottom': '下边。',
   'BlockArea.left': '左边。',
   'BlockArea.right': '右边。',
+  insertTable: '在光标处插入表格。`rows` 和 `columns` 是行数和列数。',
 };
 
 export const defaults: Record<string, string> = {};

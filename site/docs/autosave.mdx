@@ -40,6 +40,10 @@ The server answers `409` with its own copy when the note changed in the meantime
 
 <RecipeFile path="app/drafts/[id]/page.tsx" />
 
+Every page that waits for the database needs something to show until the answer is there. One file does it for all of them. Without it, `next build` stops in a new Next.js project and says `encountered uncached or runtime data`:
+
+<RecipeFile path="app/loading.tsx" />
+
 ## Try it
 
 Open `/drafts/welcome` and write. The line under the editor goes from **Saving…** to **Saved**, and a reload brings everything back.

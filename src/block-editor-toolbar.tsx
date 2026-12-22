@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import {
   $getSelection,
   $isRangeSelection,
@@ -31,6 +30,7 @@ import { cn } from './cn.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { mirrored } from './mirrored-icon.tsx';
 import { useToolbarKeys } from './toolbar-keys.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 const UndoIcon = mirrored(Undo2);
 const RedoIcon = mirrored(Redo2);
@@ -52,7 +52,7 @@ function $hasFormat(format: TextFormatType) {
 
 /** Lexical announces what can be undone; it has no way to ask. */
 function useHistoryState(command: LexicalCommand<boolean>) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const possible = useRef(false);
   const subscribe = useCallback(
     (notify: () => void) =>
@@ -85,7 +85,7 @@ export function BlockToolbarRow({
   children: ReactNode;
   className?: string;
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const keys = useToolbarKeys(editor);
   const { commands } = useEditorMessages();
   return (

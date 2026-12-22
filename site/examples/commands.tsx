@@ -1,7 +1,7 @@
 import { Button } from '@heroui/react';
 import {
-  applyBlockType,
   Editor,
+  setBlockType,
   toggleInlineFormat,
   useEditorMessages,
 } from 'heroui-editor';
@@ -33,7 +33,7 @@ export default function CommandsExample() {
     <div className="flex flex-col gap-3">
       <Editor
         toolbar={false}
-        floatingToolbar={false}
+        selectionToolbar={false}
         seed={$seed}
         onEditorReady={setEditor}
         className="h-48"
@@ -46,7 +46,7 @@ export default function CommandsExample() {
           size="sm"
           variant="secondary"
           isDisabled={!editor}
-          onPress={() => editor && applyBlockType(editor, 'h2')}
+          onPress={() => editor && setBlockType(editor, 'h2')}
         >
           {labels.blocks.h2}
         </Button>
@@ -54,7 +54,7 @@ export default function CommandsExample() {
           size="sm"
           variant="secondary"
           isDisabled={!editor}
-          onPress={() => editor && applyBlockType(editor, 'paragraph')}
+          onPress={() => editor && setBlockType(editor, 'paragraph')}
         >
           {labels.blocks.paragraph}
         </Button>

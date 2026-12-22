@@ -14,5 +14,5 @@ function $seed() {
 }
 
 export default function FloatingToolbarDisabledExample() {
-  return <Editor floatingToolbar={false} seed={$seed} className="h-56" />;
+  return <Editor selectionToolbar={false} seed={$seed} className="h-56" />;
 }

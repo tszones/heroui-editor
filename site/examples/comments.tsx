@@ -53,7 +53,7 @@ export default function CommentsExample() {
         comments
         commentAuthor="Mina"
         seed={$seed}
-        initialState={initial}
+        defaultValue={initial}
         onEditorReady={setEditor}
         onChange={saveState}
         className="h-[28rem] min-w-0"

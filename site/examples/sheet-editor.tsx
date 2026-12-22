@@ -85,10 +85,10 @@ function BriefDrawer({
             </Drawer.Header>
             <Drawer.Body>
               <Editor
-                ariaLabel={actions.editLabel}
+                aria-label={actions.editLabel}
                 className="h-[60dvh]"
                 seed={$seed}
-                initialState={saved}
+                defaultValue={saved}
                 onEditorReady={(editor) => {
                   draft.current = editor;
                 }}
@@ -126,9 +126,9 @@ export default function SheetEditor() {
       <Editor
         key={version}
         readOnly
-        ariaLabel={actions.savedLabel}
+        aria-label={actions.savedLabel}
         seed={$seed}
-        initialState={saved}
+        defaultValue={saved}
         className="h-36"
       />
     </div>

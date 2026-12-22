@@ -1,9 +1,9 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { useCallback, useContext } from 'react';
 import { BlockStylesContext } from './block-style-context.tsx';
 import { setOfferedStyles } from './block-style-extension.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { BlockStyleCorner } from './writing-on-demand.tsx';
 
 /**
@@ -11,7 +11,7 @@ import { BlockStyleCorner } from './writing-on-demand.tsx';
  * Put it in the positioned element around the text.
  */
 export function BlockStyleLayer() {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const editable = useLexicalEditable();
   const styles = useContext(BlockStylesContext);
   const { blockStyles } = useEditorMessages();

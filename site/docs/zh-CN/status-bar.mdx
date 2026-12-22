@@ -33,7 +33,7 @@ export function CustomEditor() {
 
 ## 把字数显示在别处 \{#read-the-counts-in-your-own-ui}
 
-在同一个 `LexicalExtensionComposer` 里用 `useDocumentStats()` 读取字数：
+要把字数放在别的地方，用 `useDocumentStats()`：
 
 ```tsx
 import { useDocumentStats } from 'heroui-editor';
@@ -41,6 +41,25 @@ import { useDocumentStats } from 'heroui-editor';
 export function WordCount() {
   const { words, characters } = useDocumentStats();
   return <span>{words} words, {characters} characters</span>;
+}
+```
+
+把它放在 `Editor` 里面。在外面用时，传入 `onEditorReady` 给的实例；还没有实例时传 `null`，按空文档算：
+
+```tsx
+import { useState } from 'react';
+import { Editor, useDocumentStats } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+
+export function Note() {
+  const [editor, setEditor] = useState<LexicalEditor | null>(null);
+  const { words, isEmpty } = useDocumentStats({ editor });
+  return (
+    <>
+      <Editor aria-label="Note" onEditorReady={setEditor} />
+      <button type="button" disabled={isEmpty}>Publish {words} words</button>
+    </>
+  );
 }
 ```
 

@@ -1,13 +1,13 @@
 import { $convertFromMarkdownString } from '@lexical/markdown';
 import {
   CommentsPanel,
-  type DiffEdit,
   Editor,
   type EditorMessagesOverride,
   EditorMessagesProvider,
   type EditorProps,
   markdownTransformers,
-  proposeDiff,
+  proposeEdits,
+  type SuggestedEdit,
   SuggestionsPanel,
 } from 'heroui-editor';
 import type { LexicalEditor } from 'lexical';
@@ -18,7 +18,6 @@ import { plainCode } from '../../site/registry/code-plain.tsx';
 import { zebraTable } from '../../site/registry/table-zebra.tsx';
 import {
   defaultEditorMessages,
-  type EditorMessages,
   resolveEditorMessages,
 } from '../../src/editor-messages.tsx';
 import { markdown } from './samples.ts';
@@ -35,7 +34,7 @@ interface Scene {
   side?: 'comments' | 'suggestions';
   /** Code and tables with a style, which brings their options. */
   styled?: boolean;
-  edits?: DiffEdit[];
+  edits?: SuggestedEdit[];
   /** How every upload ends. They wait when it is missing. */
   upload?: 'fails' | 'finishes';
   props?: Partial<EditorProps>;
@@ -67,8 +66,8 @@ const upload = (
 declare global {
   interface Window {
     /** The labels on this page, English where a language has none. */
-    labels: EditorMessages;
-    english: EditorMessages;
+    labels: ReturnType<typeof resolveEditorMessages>;
+    english: typeof defaultEditorMessages;
     editor: LexicalEditor;
   }
 }
@@ -85,7 +84,7 @@ function App({
   return (
     <main className="mx-auto max-w-4xl p-4">
       <Editor
-        ariaLabel="Document"
+        aria-label="Document"
         seed={
           scene.empty
             ? undefined
@@ -128,10 +127,7 @@ function App({
               type="button"
               id="propose"
               onClick={() =>
-                proposeDiff(editor, {
-                  idPrefix: 'screen',
-                  edits: scene.edits ?? [],
-                })
+                proposeEdits(editor, scene.edits ?? [], { idPrefix: 'screen' })
               }
             >
               +

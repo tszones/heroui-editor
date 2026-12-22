@@ -14,7 +14,7 @@ import {
   $selectBlocks,
   $selectedBlocks,
 } from './block-selection.ts';
-import type { BlockOption, CodeGroupStyle } from './block-style-model.ts';
+import type { BlockSwitch, CodeGroupStyle } from './block-style-model.ts';
 import { $styledBlockOf } from './block-style-node.ts';
 import { offeredStyles } from './block-style-registry.ts';
 import { $readBlockLook, $writeBlockLook } from './block-style-state.ts';
@@ -118,10 +118,10 @@ export function setBlockStyle(
 }
 
 /** Turns one switch of one block on or off. */
-export function setBlockOption(
+export function setBlockSwitch(
   editor: LexicalEditor,
   key: NodeKey,
-  option: BlockOption,
+  option: BlockSwitch,
   value: boolean
 ): void {
   changeBlock(editor, key, (node) => {

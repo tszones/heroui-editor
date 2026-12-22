@@ -105,13 +105,13 @@ function writeApp(write: (file: string, content: string) => void) {
     function App() {
       return (
         <>
-          <BasicEditor ariaLabel="Note" />
+          <BasicEditor aria-label="Note" />
           <Editor
-            ariaLabel="Document"
+            aria-label="Document"
             className="h-56"
             variants={{
               table: 'striped',
-              floatingToolbar: 'pill',
+              selectionToolbar: 'pill',
               heading: 'editorial',
               slashMenu: 'compact',
             }}

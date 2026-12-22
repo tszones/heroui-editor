@@ -41,8 +41,3 @@ export interface SuggestionMenuDefinition {
   emptyContent?: ReactNode;
   disabled?: boolean;
 }
-
-export interface SuggestionMenusProps {
-  menus: readonly SuggestionMenuDefinition[];
-  disabled?: boolean;
-}

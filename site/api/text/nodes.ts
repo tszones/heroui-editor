@@ -105,10 +105,6 @@ export const zh: Record<string, string> = {
   RegionLayout: '分栏块的几种版式。',
   $splitLanes: '分栏块里的每一栏。',
   SplitLaneNode: '分栏块里的一栏，就是普通的 Lexical 元素。',
-  $splitLaneText: '前两栏的文字。要读每一栏用 `$splitLanes`。',
-  $moveBetweenLanes: '把光标移到下一栏或上一栏，在 `editor.update` 里调用。',
-  $escapeLaneStart:
-    '在一栏的最开头按退格时，光标移到上一栏，不会把整个块合并掉。在 `editor.update` 里调用。',
   registerSplitBlock:
     '让分栏块里的 Tab 和退格正常工作。`Editor` 里已经有了，不用 `Editor`、自己搭编辑器时才要加。',
   $createRubyNode: '新建带注音的词。',

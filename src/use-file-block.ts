@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { useLexicalNodeSelection } from '@lexical/react/useLexicalNodeSelection';
 import {
@@ -11,10 +10,11 @@ import {
   type NodeKey,
 } from 'lexical';
 import type { MouseEvent } from 'react';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 /** Selection and removal shared by the file and video blocks. */
 export function useFileBlock(nodeKey: NodeKey) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const editable = useLexicalEditable();
   const [selected] = useLexicalNodeSelection(nodeKey);
   const select = (event: MouseEvent) => {

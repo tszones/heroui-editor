@@ -1,8 +1,8 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { useRef } from 'react';
 import { ChecklistCheckboxVisual } from './checklist-checkbox-visual.tsx';
 import { useChecklistMarkers } from './checklist-markers.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 /**
  * Portals real HeroUI Checkbox visuals over Lexical's checklist markers.
@@ -10,7 +10,7 @@ import { useChecklistMarkers } from './checklist-markers.ts';
  * keeps the native ListItemNode behavior while the visual is a HeroUI control.
  */
 export function ChecklistCheckboxLayer() {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const editable = useLexicalEditable();
   const layerRef = useRef<HTMLDivElement>(null);
   const { markers, hoveredId, focusedId } = useChecklistMarkers(

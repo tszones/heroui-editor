@@ -5,6 +5,7 @@ import {
   createCommand,
   type LexicalEditor,
 } from 'lexical';
+import { warnOld } from './deprecation.ts';
 import { isEditingArea } from './editing-area.ts';
 
 /** Selects the match a panel stopped at, once somebody searched or moved. */
@@ -19,8 +20,23 @@ const FIND_COMMAND = createCommand<'find' | 'replace' | 'close'>(
   'FIND_COMMAND'
 );
 
-export function openFind(editor: LexicalEditor, replace = false) {
-  return editor.dispatchCommand(FIND_COMMAND, replace ? 'replace' : 'find');
+/** Opens the find bar. `replace` also shows the field for the new text. */
+export function openFind(
+  editor: LexicalEditor,
+  options?: { replace?: boolean }
+): boolean;
+/** @deprecated Pass `{ replace: true }`. */
+export function openFind(editor: LexicalEditor, replace: boolean): boolean;
+export function openFind(
+  editor: LexicalEditor,
+  options: { replace?: boolean } | boolean = {}
+): boolean {
+  if (typeof options === 'boolean') {
+    warnOld('openFind(editor, true)', 'openFind(editor, { replace: true })');
+    return openFind(editor, { replace: options });
+  }
+  const action = options.replace ? 'replace' : 'find';
+  return editor.dispatchCommand(FIND_COMMAND, action);
 }
 
 /** Closes the panel. Writing goes on at the match it stopped at. */
@@ -47,7 +63,7 @@ export function registerFindShortcut(editor: LexicalEditor) {
         (event.metaKey && event.altKey && key === 'f');
       const find =
         (event.ctrlKey || event.metaKey) && !event.altKey && key === 'f';
-      if ((find || replace) && openFind(editor, replace))
+      if ((find || replace) && openFind(editor, { replace }))
         event.preventDefault();
     };
     root.addEventListener('keydown', onKeyDown);

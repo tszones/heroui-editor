@@ -1,12 +1,12 @@
-import { Button, Tooltip } from '@heroui/react';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { Maximize2, Minimize2 } from 'lucide-react';
 import { type ComponentPropsWithRef, useRef } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import { useFullscreen } from './fullscreen.tsx';
+import { IconButton } from './icon-button.tsx';
 import { useApplePlatform } from './platform.ts';
 import { shortcutText } from './shortcut-text.ts';
 import { ShortcutTip } from './shortcuts.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 /** React Aria buttons drop `aria-keyshortcuts`. */
 const withShortcut = (props: ComponentPropsWithRef<'button'>) => (
@@ -14,13 +14,12 @@ const withShortcut = (props: ComponentPropsWithRef<'button'>) => (
 );
 
 export default function FullscreenToggle() {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const writing = useRef(false);
   const { commands, keys } = useEditorMessages();
   const apple = useApplePlatform();
   const state = useFullscreen();
   if (!state) return null;
-  const Icon = state.isFullscreen ? Minimize2 : Maximize2;
   const label = state.isFullscreen
     ? commands.exitFullscreen
     : commands.fullscreen;
@@ -38,25 +37,18 @@ export default function FullscreenToggle() {
         writing.current = editor.getRootElement() === document.activeElement;
       }}
     >
-      <Tooltip delay={600}>
-        <Button
-          render={withShortcut}
-          isIconOnly
-          size="sm"
-          variant="ghost"
-          aria-label={label}
-          className="size-8 min-w-8 rounded-md"
-          onPress={press}
-        >
-          <Icon className="size-4" />
-        </Button>
-        <Tooltip.Content>
+      <IconButton
+        label={label}
+        icon={state.isFullscreen ? Minimize2 : Maximize2}
+        render={withShortcut}
+        tooltip={
           <ShortcutTip
             label={label}
             text={apple ? '⌥⇧F' : shortcutText('Alt+Shift+F', keys)}
           />
-        </Tooltip.Content>
-      </Tooltip>
+        }
+        onPress={press}
+      />
     </span>
   );
 }

@@ -1,16 +1,16 @@
 import { useLocale } from '@heroui/react';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useEffect, useLayoutEffect } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import { registerTextDirection } from './editor-text-direction.ts';
 import { setLaneLabels } from './region-dom.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 const useIsomorphicLayoutEffect =
   typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 /** What the document takes from the interface language. */
 export function EditorDocumentLanguage() {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const { direction } = useLocale();
   const { writing } = useEditorMessages();
   const base = direction === 'rtl' ? 'rtl' : 'ltr';

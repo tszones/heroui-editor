@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { $getSelection, $isRangeSelection, type LexicalEditor } from 'lexical';
-import { applyBlockType } from '../src/block-commands.ts';
+import { setBlockType } from '../src/block-commands.ts';
 import {
   deleteBlocks,
   duplicateBlocks,
-  moveBlocksBy,
+  moveBlocks,
   paintBlocks,
 } from '../src/block-edit.ts';
 import { indentBlocks } from '../src/block-indent.ts';
@@ -14,7 +14,7 @@ import {
   $isBlockSelection,
   $selectedBlocks,
   $selectUpTo,
-  readBlockSelection,
+  getBlockSelection,
   selectBlocks,
 } from '../src/block-selection.ts';
 import { $blocksByKey } from '../src/block-tree.ts';
@@ -135,11 +135,9 @@ describe('selecting several blocks', () => {
     run(editor, () => $extendSelection('down'));
     expect(selected(editor)).toEqual(['Left', 'Low']);
     run(editor, () => $extendSelection('down'));
-    expect(readBlockSelection(editor)).toEqual(keysOf(editor, '<columns>'));
+    expect(getBlockSelection(editor)).toEqual(keysOf(editor, '<columns>'));
     run(editor, () => $extendSelection('up'));
-    expect(readBlockSelection(editor)).toEqual(
-      keysOf(editor, 'c', '<columns>')
-    );
+    expect(getBlockSelection(editor)).toEqual(keysOf(editor, 'c', '<columns>'));
   });
 
   test('a click with Shift selects up to that block', () => {
@@ -186,7 +184,7 @@ const three = `
 const changes: [string, (editor: LexicalEditor) => void, string][] = [
   [
     'delete',
-    (editor) => deleteBlocks(editor, readBlockSelection(editor)),
+    (editor) => deleteBlocks(editor, getBlockSelection(editor)),
     `
       # Title
       Four
@@ -194,7 +192,7 @@ const changes: [string, (editor: LexicalEditor) => void, string][] = [
   ],
   [
     'duplicate',
-    (editor) => duplicateBlocks(editor, readBlockSelection(editor)),
+    (editor) => duplicateBlocks(editor, getBlockSelection(editor)),
     `
       # Title
       One
@@ -208,7 +206,7 @@ const changes: [string, (editor: LexicalEditor) => void, string][] = [
   ],
   [
     'convert',
-    (editor) => applyBlockType(editor, 'check'),
+    (editor) => setBlockType(editor, 'check'),
     `
       # Title
       [ ] One
@@ -219,7 +217,7 @@ const changes: [string, (editor: LexicalEditor) => void, string][] = [
   ],
   [
     'move',
-    (editor) => moveBlocksBy(editor, readBlockSelection(editor), 'down'),
+    (editor) => moveBlocks(editor, getBlockSelection(editor), 'down'),
     `
       # Title
       Four
@@ -231,7 +229,7 @@ const changes: [string, (editor: LexicalEditor) => void, string][] = [
   [
     'color',
     (editor) =>
-      paintBlocks(editor, readBlockSelection(editor), { color: 'red' }),
+      paintBlocks(editor, getBlockSelection(editor), { color: 'red' }),
     three,
   ],
 ];
@@ -246,15 +244,15 @@ describe('one change to several blocks', () => {
       flush(editor);
       if (name === 'duplicate') expect(read(editor)).toBe(text(expected));
       // The result stays selected, so the next change can follow.
-      expect(readBlockSelection(editor)).toHaveLength(3);
+      expect(getBlockSelection(editor)).toHaveLength(3);
       states.push(JSON.stringify(editor.getEditorState()));
     }
-    deleteBlocks(editor, readBlockSelection(editor));
+    deleteBlocks(editor, getBlockSelection(editor));
     flush(editor);
     while (states.length) {
       undo(editor);
       expect(JSON.stringify(editor.getEditorState())).toBe(states.pop() ?? '');
-      expect(readBlockSelection(editor)).toHaveLength(3);
+      expect(getBlockSelection(editor)).toHaveLength(3);
     }
   });
 
@@ -277,7 +275,7 @@ describe('after a change to several blocks', () => {
     const editor = editorWith(three);
     select(editor, 'Four');
     run(editor, () => $extendSelection('up'));
-    moveBlocksBy(editor, readBlockSelection(editor), 'up');
+    moveBlocks(editor, getBlockSelection(editor), 'up');
     flush(editor);
     run(editor, () => $extendSelection('up'));
     expect(selected(editor)).toEqual(['One', 'Three', 'Four']);
@@ -286,7 +284,7 @@ describe('after a change to several blocks', () => {
   test('deleting leaves a caret in the text', () => {
     const editor = editorWith(three);
     select(editor, 'One', 'Two');
-    deleteBlocks(editor, readBlockSelection(editor));
+    deleteBlocks(editor, getBlockSelection(editor));
     flush(editor);
     editor.getEditorState().read(() => {
       const selection = $getSelection();
@@ -309,7 +307,7 @@ describe('nesting list items', () => {
     `);
     const before = read(editor);
     select(editor, 'c', 'e');
-    indentBlocks(editor, readBlockSelection(editor), 'in');
+    indentBlocks(editor, getBlockSelection(editor), 'in');
     flush(editor);
     expect(read(editor)).toBe(
       text(`
@@ -320,7 +318,7 @@ describe('nesting list items', () => {
           - e
       `)
     );
-    indentBlocks(editor, readBlockSelection(editor), 'out');
+    indentBlocks(editor, getBlockSelection(editor), 'out');
     flush(editor);
     expect(read(editor)).toBe(before);
     expect(selected(editor)).toEqual(['c', 'e']);

@@ -106,7 +106,7 @@ export function ChangelogEditor({
         </TextField>
       </div>
       <BlockEditor
-        ariaLabel={labels.notes}
+        aria-label={labels.notes}
         blocks={blocks}
         placeholder={labels.notes}
         className="min-h-64 flex-1 bg-surface text-surface-foreground"

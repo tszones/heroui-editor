@@ -1,8 +1,8 @@
 import { Toolbar } from '@heroui/react';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import type { ReactNode } from 'react';
 import { cn } from './cn.ts';
 import { returnToEditor } from './return-to-editor.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 /** Keeps a toolbar in the visible part of the document: beside or below. */
 function keepInside(toolbar: HTMLElement): void {
@@ -47,7 +47,7 @@ export function BlockToolbar({
   isItem: boolean;
   children: ReactNode;
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   return (
     <div
       ref={watch}

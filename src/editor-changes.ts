@@ -1,37 +1,54 @@
-import { $getRoot, type LexicalEditor } from 'lexical';
+import {
+  $getRoot,
+  type EditorState,
+  type LexicalEditor,
+  type SerializedEditorState,
+} from 'lexical';
 import { readDocumentStats } from './document-stats.ts';
-import type { EditorProps } from './editor-config.ts';
+import type { EditorChangeDetails, EditorProps } from './editor-config.ts';
 import { isInitializationUpdate } from './editor-history.ts';
-import { $isEmptyDocument } from './empty-document.ts';
 
-type ChangeCallbacks = Pick<EditorProps, 'onChange' | 'onChangeDetails'>;
+/** Counting a long document takes time, so nothing runs until it is read. */
+function changeDetails(
+  editorState: EditorState,
+  state: SerializedEditorState
+): EditorChangeDetails {
+  return {
+    state,
+    get text() {
+      return editorState.read(() => $getRoot().getTextContent());
+    },
+    get isEmpty() {
+      return readDocumentStats(editorState).isEmpty;
+    },
+    get words() {
+      return readDocumentStats(editorState).words;
+    },
+    get characters() {
+      return readDocumentStats(editorState).characters;
+    },
+    get wordCount() {
+      return this.words;
+    },
+    get characterCount() {
+      return this.characters;
+    },
+  };
+}
 
-/** Share the existing content-change filter, without work for absent callbacks. */
+/** Calls back for changes to the content, not for a moved selection. */
 export function registerDocumentChanges(
   editor: LexicalEditor,
-  getCallbacks: () => ChangeCallbacks
+  getOnChange: () => EditorProps['onChange']
 ): () => void {
   return editor.registerUpdateListener(
     ({ editorState, dirtyElements, dirtyLeaves, tags }) => {
       if (isInitializationUpdate(tags)) return;
       if (dirtyElements.size === 0 && dirtyLeaves.size === 0) return;
-      const { onChange, onChangeDetails } = getCallbacks();
-      if (!onChange && !onChangeDetails) return;
+      const onChange = getOnChange();
+      if (!onChange) return;
       const state = editorState.toJSON();
-      onChange?.(state);
-      if (!onChangeDetails) return;
-      const { words, characters } = readDocumentStats(editorState);
-      const { text, isEmpty } = editorState.read(() => ({
-        text: $getRoot().getTextContent(),
-        isEmpty: $isEmptyDocument(),
-      }));
-      onChangeDetails({
-        state,
-        text,
-        isEmpty,
-        characterCount: characters,
-        wordCount: words,
-      });
+      onChange(state, changeDetails(editorState, state));
     }
   );
 }

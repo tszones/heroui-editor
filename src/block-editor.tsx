@@ -7,6 +7,7 @@ import { createBlockExtension } from './block-editor-extension.ts';
 import type { BlockKit } from './block-editor-parts.tsx';
 import { BlockToolbar } from './block-editor-toolbar.tsx';
 import { cn } from './cn.ts';
+import { currentProps, type OldEditorProps } from './deprecated-props.ts';
 import { useEditableAfterHydration } from './editable-after-hydration.ts';
 import type { EditorProps } from './editor-config.ts';
 import { useEditorLabelContext } from './editor-label.tsx';
@@ -17,23 +18,29 @@ import { EditorPlaceholder } from './editor-placeholder.tsx';
 import { watchEditorView } from './editor-view.ts';
 import { TextDirection } from './text-direction-scope.tsx';
 
+/** The names of 0.8 that this editor also had. */
+type OldProps = Pick<
+  OldEditorProps,
+  'ariaLabel' | 'initialState' | 'onChangeDetails'
+>;
+
 export interface BlockEditorProps
-  extends Pick<
-    EditorProps,
-    | 'ariaLabel'
-    | 'children'
-    | 'className'
-    | 'contentClassName'
-    | 'initialState'
-    | 'locale'
-    | 'messages'
-    | 'onChange'
-    | 'onChangeDetails'
-    | 'onEditorReady'
-    | 'placeholder'
-    | 'readOnly'
-    | 'seed'
-  > {
+  extends OldProps,
+    Pick<
+      EditorProps,
+      | 'aria-label'
+      | 'children'
+      | 'className'
+      | 'contentClassName'
+      | 'defaultValue'
+      | 'locale'
+      | 'messages'
+      | 'onChange'
+      | 'onEditorReady'
+      | 'placeholder'
+      | 'readOnly'
+      | 'seed'
+    > {
   /** What a document can contain besides text. Read once, when it mounts. */
   blocks: readonly BlockKit[];
   /**
@@ -47,12 +54,8 @@ export interface BlockEditorProps
  * An editor made of the blocks you import. It saves the same JSON as `Editor`,
  * looks the same, and leaves the other blocks out of your app.
  */
-export function BlockEditor({
-  blocks,
-  locale,
-  messages,
-  ...props
-}: BlockEditorProps) {
+export function BlockEditor({ blocks, toolbar, ...rest }: BlockEditorProps) {
+  const { locale, messages, ...props } = currentProps(rest);
   // A new editor would drop the text, so an inline array must not count as one.
   const [setup] = useState(() => ({
     blocks,
@@ -63,7 +66,7 @@ export function BlockEditor({
       extension={setup.extension}
       contentEditable={null}
     >
-      <BlockEditorFrame {...props} blocks={setup.blocks} />
+      <BlockEditorFrame {...props} blocks={setup.blocks} toolbar={toolbar} />
     </LexicalExtensionComposer>
   );
   const provided = setup.blocks.reduceRight<ReactNode>(
@@ -123,34 +126,30 @@ function BlockContent({
 }
 
 function BlockEditorFrame({
-  ariaLabel,
+  'aria-label': ariaLabel,
   blocks,
   children,
   className,
   contentClassName,
-  initialState,
+  defaultValue,
   onChange,
-  onChangeDetails,
   onEditorReady,
   placeholder = 'Write something.',
   readOnly = false,
   seed,
   toolbar = true,
-}: Omit<BlockEditorProps, 'locale' | 'messages'>) {
+}: Omit<BlockEditorProps, 'locale' | 'messages' | keyof OldProps>) {
   const { commands } = useEditorMessages();
   const label = useEditorLabelContext();
   const { locale, direction } = useLocale();
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const hasInitialState = initialState != null && initialState !== '';
+  const [loadError, setLoadError] = useState(false);
   // The prompt would show through a document that loads after the first paint.
-  const [isLoaded, setLoaded] = useState(!hasInitialState && !seed);
+  const [isLoaded, setLoaded] = useState(!defaultValue && !seed);
   useEditorLifecycle({
-    hasInitialState,
-    initialState,
+    defaultValue,
+    isLoaded,
     loadError,
-    loadErrorMessage: commands.loadError,
     onChange,
-    onChangeDetails,
     onEditorReady,
     readOnly,
     seed,

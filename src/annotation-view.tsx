@@ -1,5 +1,4 @@
 import { Button } from '@heroui/react';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import {
   $createTextNode,
@@ -18,6 +17,7 @@ import { type Entry, type Feedback, toggleVote } from './annotations.ts';
 import { feedbackClasses } from './block-classes.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { AnnotationDialog, PollOption } from './panels-on-demand.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 function FeedbackView({
   item,
@@ -93,7 +93,7 @@ export function AnnotationView({
   item: Entry;
   nodeKey: NodeKey;
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const editable = useLexicalEditable();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);

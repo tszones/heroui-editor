@@ -1,4 +1,5 @@
 import { apiMeta } from './catalog-api.ts';
+import { proMeta } from './catalog-pro.ts';
 import { recipeMeta } from './catalog-recipes.ts';
 
 export const docMeta = {
@@ -142,7 +143,13 @@ export const docMeta = {
     title: 'Keyboard shortcuts',
     description: 'Keys for formats and menus, and Markdown you can type.',
   },
+  'upgrade-0-9': {
+    title: 'Upgrade to 0.9',
+    description:
+      'Every name that changed from 0.8 to 0.9. The old ones keep working until 1.0.',
+  },
   ...apiMeta,
+  ...proMeta,
   roadmap: {
     title: 'Roadmap',
     description: 'What is missing, and what works today.',

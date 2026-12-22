@@ -534,7 +534,7 @@ over several. The keyboard then works on whole blocks:
 
 Undo brings back the content and the selection. Screen readers hear what is selected and
 where it moved. `blockSelection` turns this on or off by itself; by default it follows
-`blockHandle`. From code, use `selectBlocks`, `readBlockSelection` and
+`blockHandle`. From code, use `selectBlocks`, `getBlockSelection` and
 `clearBlockSelection`.
 
 The same commands work from code. They take block keys, so they do not depend on where the
@@ -546,18 +546,17 @@ import {
   dropBlocks,
   duplicateBlocks,
   insertBlockAfter,
-  moveBlock,
-  moveBlocksBy,
-  readSelectedBlockKeys,
+  moveBlocks,
+  getSelectedBlockKeys,
 } from 'heroui-editor';
 
-const keys = readSelectedBlockKeys(editor);
+const keys = getSelectedBlockKeys(editor);
 convertBlocks(editor, keys, 'h2');
 duplicateBlocks(editor, keys);
-moveBlocksBy(editor, keys, 'up');
+moveBlocks(editor, keys, 'up');
 
 insertBlockAfter(editor, blockKey, 'h2');
-moveBlock(editor, blockKey, targetKey, 'before');
+dropBlocks(editor, keys, { target: targetKey, side: 'before' });
 dropBlocks(editor, keys, { target: targetKey, side: 'end' });
 ```
 
@@ -724,7 +723,7 @@ editor.dispatchCommand(TOGGLE_LINK_COMMAND, null); // remove
 Type or paste `[text](https://example.com)` as plain text to insert a link.
 [Paste Markdown](/docs/markdown#paste-markdown) also handles formatted text and blocks.
 
-The package exports `applyLink` and `normalizeUrl` for callers that need the same
+The package exports `setLink` and `normalizeUrl` for callers that need the same
 normalization as the UI; see [commands and helpers](/docs/commands).
 
 ## Inline formats

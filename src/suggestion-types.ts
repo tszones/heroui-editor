@@ -1,4 +1,5 @@
-export type DiffBlockType =
+/** Blocks a suggestion can create. */
+export type SuggestedBlockType =
   | 'paragraph'
   | 'h1'
   | 'h2'
@@ -20,43 +21,37 @@ export interface SuggestionSummary {
   status: SuggestionStatus;
   oldText: string;
   newText: string;
-  blockType?: DiffBlockType;
+  blockType?: SuggestedBlockType;
 }
 
-export type DiffEdit =
+/**
+ * One proposed change. Texts are matched exactly; the first match counts.
+ * `delete` and `replace` change words, the `Block` types whole paragraphs.
+ */
+export type SuggestedEdit = {
+  /** Names the suggestion for `acceptSuggestion` and `rejectSuggestion`. */
+  id?: string;
+} & (
   | { type: 'insert'; afterText: string; text: string }
   | { type: 'delete'; targetText: string }
   | { type: 'replace'; targetText: string; text: string }
   | {
       type: 'insertBlock';
+      /** Block to put it after. Defaults to the end of the document. */
       afterText?: string;
       text: string;
-      blockType: DiffBlockType;
+      blockType: SuggestedBlockType;
     }
   | { type: 'deleteBlock'; targetText: string }
   | {
       type: 'replaceBlock';
       targetText: string;
       text: string;
-      blockType?: DiffBlockType;
-    };
+      blockType?: SuggestedBlockType;
+    }
+);
 
-export interface TextDiffInput {
-  oldText: string;
-  newText: string;
-  scope?: SuggestionScope;
-  blockType?: DiffBlockType;
-  id?: string;
-}
-
-export interface EditsDiffInput {
-  edits: DiffEdit[];
-  idPrefix?: string;
-}
-
-export type DiffInput = TextDiffInput | EditsDiffInput;
-
-export const diffBlockTypes: readonly DiffBlockType[] = [
+export const suggestedBlockTypes: readonly SuggestedBlockType[] = [
   'paragraph',
   'h1',
   'h2',
@@ -68,8 +63,8 @@ export const diffBlockTypes: readonly DiffBlockType[] = [
   'check',
 ];
 
-export function readDiffBlockType(value: unknown): DiffBlockType {
-  return diffBlockTypes.includes(value as DiffBlockType)
-    ? (value as DiffBlockType)
+export function readSuggestedBlockType(value: unknown): SuggestedBlockType {
+  return suggestedBlockTypes.includes(value as SuggestedBlockType)
+    ? (value as SuggestedBlockType)
     : 'paragraph';
 }

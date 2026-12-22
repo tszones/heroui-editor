@@ -111,9 +111,9 @@ export function IssuePage({
   ]);
   return (
     <BlockEditor
-      ariaLabel={labels.description}
+      aria-label={labels.description}
       blocks={blocks}
-      initialState={issue?.document}
+      defaultValue={issue?.document}
       placeholder={labels.description}
       className="[&>[data-editor-head]]:contents min-h-0 overflow-visible rounded-none border-0 bg-transparent text-inherit shadow-none"
       contentClassName="min-h-28 px-0 pt-4 pb-4 sm:px-0"

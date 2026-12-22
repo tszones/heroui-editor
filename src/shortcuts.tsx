@@ -43,6 +43,9 @@ export function isShortcut(
   return isKey && event.shiftKey === shift;
 }
 
+export const hasShortcut = (control: string): control is ShortcutId =>
+  Object.hasOwn(shortcuts, control);
+
 /**
  * Tells a screen reader the shortcut of a button. React Aria buttons drop
  * `aria-keyshortcuts`, so it goes on the element they render.

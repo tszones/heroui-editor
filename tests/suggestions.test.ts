@@ -35,7 +35,6 @@ import {
   SuggestionMarkNode,
 } from '../src/suggestion-nodes.tsx';
 import {
-  proposeDiff,
   proposeEdits,
   proposeSelectionEdit,
 } from '../src/suggestion-propose.ts';
@@ -85,11 +84,9 @@ function setBody(editor: LexicalEditor, build: () => void) {
 
 test('proposes replace, preserves pending markers in JSON and projects final export', () => {
   const editor = setup();
-  const [summary] = proposeDiff(editor, {
-    oldText: 'draft',
-    newText: 'final copy',
-    id: 'text-1',
-  });
+  const [summary] = proposeEdits(editor, [
+    { type: 'replace', id: 'text-1', targetText: 'draft', text: 'final copy' },
+  ]);
   expect(summary).toMatchObject({
     id: 'text-1',
     change: 'replace',
@@ -120,7 +117,7 @@ test('accept and reject resolve delete, insert and replace markers', async () =>
       { type: 'delete', targetText: 'beta' },
       { type: 'insert', afterText: 'gamma', text: ' delta' },
     ],
-    'mix'
+    { idPrefix: 'mix' }
   );
   expect(getPendingSuggestions(editor).map((item) => item.id)).toEqual([
     'mix-1',
@@ -138,7 +135,9 @@ test('accept and reject resolve delete, insert and replace markers', async () =>
 
 test('rejecting a replace restores old text and drops new text', async () => {
   const editor = setup('The draft is ready.');
-  proposeDiff(editor, { oldText: 'draft', newText: 'final', id: 'r1' });
+  proposeEdits(editor, [
+    { type: 'replace', id: 'r1', targetText: 'draft', text: 'final' },
+  ]);
   expect(rejectSuggestion(editor, 'r1')).toBe(true);
   expect(getPendingSuggestions(editor)).toEqual([]);
   expect(exportMarkdown(editor)).toBe('The draft is ready.');
@@ -146,8 +145,9 @@ test('rejecting a replace restores old text and drops new text', async () => {
 
 test('replaces a paragraph with a heading, inserts a list item and accepts all', async () => {
   const editor = setup('Publish on Friday.');
-  proposeDiff(editor, {
-    edits: [
+  proposeEdits(
+    editor,
+    [
       {
         type: 'replaceBlock',
         targetText: 'Publish on Friday.',
@@ -161,8 +161,8 @@ test('replaces a paragraph with a heading, inserts a list item and accepts all',
         blockType: 'bullet',
       },
     ],
-    idPrefix: 'block',
-  });
+    { idPrefix: 'block' }
+  );
   expect(getPendingSuggestions(editor).map((item) => item.blockType)).toEqual([
     'h2',
     'bullet',
@@ -206,7 +206,7 @@ test('rejects block changes and restores the original paragraph and list', async
       },
       { type: 'deleteBlock', targetText: 'Keep me' },
     ],
-    'reject'
+    { idPrefix: 'reject' }
   );
   expect(rejectAllSuggestions(editor)).toBe(2);
   expect(exportMarkdown(editor)).toBe('Heading candidate\n\n- Keep me');
@@ -220,8 +220,9 @@ test('supports quote replacement and typed block JSON projection', async () => {
       $createQuoteNode().append($createTextNode('Old quote'))
     );
   });
-  proposeDiff(editor, {
-    edits: [
+  proposeEdits(
+    editor,
+    [
       {
         type: 'replaceBlock',
         targetText: 'Paragraph body',
@@ -230,8 +231,8 @@ test('supports quote replacement and typed block JSON projection', async () => {
       },
       { type: 'deleteBlock', targetText: 'Old quote' },
     ],
-    idPrefix: 'types',
-  });
+    { idPrefix: 'types' }
+  );
   const projected = projectExportJson(
     editor.getEditorState().toJSON(),
     'final'
@@ -244,14 +245,19 @@ test('supports quote replacement and typed block JSON projection', async () => {
 
 test('rejects overlapping proposals without losing original text and keeps adjacent ones', async () => {
   const editor = setup('Alpha beta gamma');
-  proposeDiff(editor, { oldText: 'Alpha beta', newText: 'One', id: 'first' });
-  expect(proposeDiff(editor, { oldText: 'beta', newText: 'Two' })).toEqual([]);
+  proposeEdits(editor, [
+    { type: 'replace', id: 'first', targetText: 'Alpha beta', text: 'One' },
+  ]);
+  expect(
+    proposeEdits(editor, [{ type: 'replace', targetText: 'beta', text: 'Two' }])
+  ).toEqual([]);
   expect(exportMarkdown(editor, { pending: 'baseline' })).toBe(
     'Alpha beta gamma'
   );
   expect(
-    proposeDiff(editor, { oldText: 'gamma', newText: 'Three', id: 'second' })
-      .length
+    proposeEdits(editor, [
+      { type: 'replace', id: 'second', targetText: 'gamma', text: 'Three' },
+    ]).length
   ).toBe(1);
   expect(getPendingSuggestions(editor).map((item) => item.id)).toEqual([
     'first',
@@ -265,7 +271,9 @@ test('rejects overlapping proposals without losing original text and keeps adjac
 
 test('editing pending text merges into the accepted or rejected side', async () => {
   const editor = setup('The draft is ready.');
-  proposeDiff(editor, { oldText: 'draft', newText: 'final', id: 'edit' });
+  proposeEdits(editor, [
+    { type: 'replace', id: 'edit', targetText: 'draft', text: 'final' },
+  ]);
   editor.update(
     () => {
       const nodes = $getRoot().getAllTextNodes();
@@ -292,7 +300,9 @@ test('undo and redo restore pending suggestions and resolution results', async (
     },
     { discrete: true }
   );
-  proposeDiff(editor, { oldText: 'draft', newText: 'final', id: 'history' });
+  proposeEdits(editor, [
+    { type: 'replace', id: 'history', targetText: 'draft', text: 'final' },
+  ]);
   expect(acceptSuggestion(editor, 'history')).toBe(true);
   expect(exportMarkdown(editor)).toBe('The final is ready.');
   editor.dispatchCommand(UNDO_COMMAND, undefined);
@@ -307,19 +317,31 @@ test('undo and redo restore pending suggestions and resolution results', async (
 
 test('ignores read-only editors, missing targets and empty edits', async () => {
   const editor = setup('Only text');
-  expect(proposeDiff(editor, { oldText: '', newText: 'x' })).toEqual([]);
-  expect(proposeDiff(editor, { oldText: 'missing', newText: 'x' })).toEqual([]);
+  expect(
+    proposeEdits(editor, [{ type: 'replace', targetText: '', text: 'x' }])
+  ).toEqual([]);
+  expect(
+    proposeEdits(editor, [
+      { type: 'replace', targetText: 'missing', text: 'x' },
+    ])
+  ).toEqual([]);
   expect(proposeEdits(editor, [])).toEqual([]);
   expect(acceptSuggestion(editor, 'missing')).toBe(false);
   expect(rejectSuggestion(editor, 'missing')).toBe(false);
   editor.setEditable(false);
-  expect(proposeDiff(editor, { oldText: 'Only', newText: 'Just' })).toEqual([]);
+  expect(
+    proposeEdits(editor, [
+      { type: 'replace', targetText: 'Only', text: 'Just' },
+    ])
+  ).toEqual([]);
   expect(acceptAllSuggestions(editor)).toBe(0);
 });
 
 test('selection and copy text stay safe across pending markers', async () => {
   const editor = setup('The draft is ready.');
-  proposeDiff(editor, { oldText: 'draft', newText: 'final', id: 'copy' });
+  proposeEdits(editor, [
+    { type: 'replace', id: 'copy', targetText: 'draft', text: 'final' },
+  ]);
   editor.update(
     () => {
       const nodes = $getRoot().getAllTextNodes();

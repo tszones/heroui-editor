@@ -3,14 +3,14 @@ import {
   KEY_DOWN_COMMAND,
   type LexicalEditor,
 } from 'lexical';
-import { applyBlockType } from './block-commands.ts';
+import { setBlockType } from './block-commands.ts';
 import type { BlockType } from './blocks.ts';
 import { headingLevelsOf, offersBlock } from './heading-levels.ts';
 import { isApplePlatform } from './platform.ts';
 import { type KeyNames, shortcutText } from './shortcut-text.ts';
 
 /** Digit pressed with Command Option, or Control Alt outside macOS. */
-export const blockShortcutDigits: Readonly<Record<BlockType, number>> = {
+export const blockShortcutDigits: Readonly<Record<string, number>> = {
   paragraph: 0,
   h1: 1,
   h2: 2,
@@ -51,7 +51,7 @@ export function registerBlockShortcuts(editor: LexicalEditor): () => void {
       const type = blockTypeFor(event);
       if (!type || !offersBlock(type, headingLevelsOf(editor))) return false;
       event.preventDefault();
-      applyBlockType(editor, type);
+      setBlockType(editor, type);
       return true;
     },
     COMMAND_PRIORITY_LOW

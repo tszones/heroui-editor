@@ -9,7 +9,7 @@ alignment, links and, with `comments`, comments. Controls that do not fit move i
 The toolbar is on by default and does not appear when `Editor` is read-only. It follows the page while you scroll and hides once the
 selection leaves the document's visible area or passes under a fixed bar of your page.
 In a code block or a range of table cells it keeps only the actions that work there.
-Set `variants.floatingToolbar` to `pill` or `minimal` to change how it looks.
+Set `variants.selectionToolbar` to `pill` or `minimal` to change how it looks.
 
 ## Apply a link
 
@@ -25,11 +25,11 @@ controls in [commands and helpers](/docs/commands).
 <Preview example="floating-toolbar-disabled" />
 
 The top toolbar and slash menu stay. To hide all three, set
-`toolbar`, `slashMenu`, and `floatingToolbar` to `false`.
+`toolbar`, `slashMenu`, and `selectionToolbar` to `false`.
 
 ## Custom composition
 
-Pass an element to `floatingToolbar` to replace the default. Build it on
+Pass an element to `selectionToolbar` to replace the default. Build it on
 `SelectionToolbar`, which has the behavior and no look: it opens for selected text,
 picks a side, follows the page, handles the keyboard and swaps in the link and comment
 fields. Your file holds the layout, the colors and the controls.
@@ -40,7 +40,7 @@ fields. Your file holds the layout, the colors and the controls.
 import {
   Editor,
   EditorBlockTypeMenu,
-  EditorToggleButton,
+  EditorButton,
   SelectionLinkButton,
   SelectionToolbar,
 } from 'heroui-editor';
@@ -58,9 +58,9 @@ function MyToolbar() {
         <>
           {can.block ? <EditorBlockTypeMenu /> : null}
           {can.inline ? (
-            <EditorToggleButton command="bold">
+            <EditorButton command="bold">
               <Bold aria-hidden="true" className="size-4" />
-            </EditorToggleButton>
+            </EditorButton>
           ) : null}
           <SelectionLinkButton />
         </>
@@ -70,7 +70,7 @@ function MyToolbar() {
 }
 
 export default function Example() {
-  return <Editor floatingToolbar={<MyToolbar />} />;
+  return <Editor selectionToolbar={<MyToolbar />} />;
 }
 ```
 
@@ -99,7 +99,7 @@ phone shows its own Copy and Paste menu next to the selected text.
 `EditorOverlayScope` sets `comments`, `commentAuthor`, `keepOpen` and `container` for
 every toolbar and slash menu below it.
 
-`FloatingToolbar` is the default toolbar. It accepts `start` for controls of your own
+`EditorSelectionToolbar` is the default toolbar. It accepts `start` for controls of your own
 before the block type. In a custom composer, render either one beside the editable surface.
 
 ## Block type, alignment and color

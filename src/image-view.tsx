@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { useLexicalNodeSelection } from '@lexical/react/useLexicalNodeSelection';
 import type { LexicalEditor, NodeKey } from 'lexical';
@@ -9,6 +8,7 @@ import { useEditorMessages } from './editor-messages.tsx';
 import { type EditorImage, pendingImageSource } from './image-source.ts';
 import { ImageUnavailable } from './image-unavailable.tsx';
 import { ImageZoom } from './image-zoom.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { type ImageUpload, useImageUpload } from './use-image-upload.ts';
 
 /** Resizing and upload controls: only a document with an image loads them. */
@@ -87,7 +87,7 @@ export function ImageView({
   nodeKey: NodeKey;
   image: EditorImage;
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const editable = useLexicalEditable();
   const [selected] = useLexicalNodeSelection(nodeKey);
   const upload = useImageUpload(editor, nodeKey);

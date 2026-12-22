@@ -92,7 +92,7 @@ export function EmailSplit({
         </p>
       </article>
       <BlockEditor
-        ariaLabel={labels.reply}
+        aria-label={labels.reply}
         blocks={blocks}
         placeholder={labels.placeholder}
         toolbar={false}

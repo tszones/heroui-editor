@@ -129,7 +129,7 @@ export const arBlocks = {
     lost: 'تم حذف النص',
     you: 'أنت',
   },
-  diff: {
+  suggestions: {
     panelTitle: 'التغييرات المقترحة',
     pending:
       '{count, plural, zero {لا توجد اقتراحات معلّقة} one {اقتراح معلّق واحد} two {اقتراحان معلّقان} few {# اقتراحات معلّقة} many {# اقتراحًا معلّقًا} other {# اقتراح معلّق}}',

@@ -3,7 +3,7 @@ import { createCommentThread } from './comment-commands.ts';
 import { CommentComposer } from './comment-composer.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
 import { LinkInput } from './link-input.tsx';
-import { $readLinkUrl, applyLink } from './link-url.ts';
+import { $readLinkUrl, setLink } from './link-url.ts';
 import { OverlayContext } from './overlay-scope.tsx';
 import { returnToEditor } from './return-to-editor.ts';
 import type { SelectionToolbarController } from './selection-toolbar-controller.ts';
@@ -48,13 +48,13 @@ export function ToolbarField({
           .read(() => snapshot.draft?.getTextContent() ?? '')}
         onCancel={done}
         onSubmit={(text) => {
-          proposeSelectionEdit(editor, text, snapshot.draft);
+          proposeSelectionEdit(editor, text, { selection: snapshot.draft });
           done();
         }}
       />
     );
   const apply = (url: string | null) => {
-    applyLink(editor, url, snapshot.draft);
+    setLink(editor, url, { selection: snapshot.draft });
     done();
   };
   return (

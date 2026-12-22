@@ -4,29 +4,6 @@ export const en: Record<string, string> = {
   DocumentToolbarState: 'Actions that open a field or a dialog.',
   'DocumentToolbar.children': 'Your rows and controls.',
   'DocumentToolbarState.isLinkOpen': 'True while the link field is open.',
-  'EditorToggleButton.command': 'The format it turns on and off.',
-  'EditorToggleButton.children':
-    'Icon or text. Without it the button is empty.',
-  'EditorToggleButton.label':
-    'Name for screen readers. Defaults to the name of the format.',
-  'EditorToggleButton.tooltip': 'Text in the tooltip.',
-  'EditorActionButton.action': 'A built-in action.',
-  'EditorActionButton.onAction': 'Your own action, instead of a built-in one.',
-  'EditorActionButton.children': 'Icon or text.',
-  'EditorActionButton.label':
-    'Name for screen readers. Needed for an action of your own.',
-  'EditorActionButton.isDisabled':
-    'A value, or a function of the state of the editor.',
-  'EditorActionButton.tooltip': 'Text in the tooltip.',
-  EditorCommandButton: 'A button of your own that looks like the others.',
-  'EditorCommandButton.label': 'Name for screen readers.',
-  'EditorCommandButton.onCommand': 'Runs with the editor on a press.',
-  'EditorCommandButton.children': 'Icon or text.',
-  'EditorCommandButton.isActive':
-    'Shows it pressed. A value, or a function of the state of the editor.',
-  'EditorCommandButton.isDisabled':
-    'A value, or a function of the state of the editor.',
-  'EditorCommandButton.tooltip': 'Text in the tooltip.',
   'EditorFontMenu.property': 'What the menu changes.',
   EditorAlignmentMenu: 'Alignment and indent of the selected blocks.',
   'SelectionToolbar.placement': 'Where the toolbar sits.',
@@ -43,10 +20,11 @@ export const en: Record<string, string> = {
   'SelectionTools.link': 'Links.',
   'SelectionTools.comment': 'Comments.',
   'SelectionMoreMenu.formats': 'Formats in the menu.',
-  'FloatingToolbar.comments': 'Adds a comment button.',
-  'FloatingToolbar.commentAuthor':
+  'EditorButton.onPress': 'Your own action. Runs with the editor.',
+  'EditorSelectionToolbar.comments': 'Adds a comment button.',
+  'EditorSelectionToolbar.commentAuthor':
     'Name on new comments. Without it, “You” in the language of the editor.',
-  'FloatingToolbar.start': 'Your own control, before the built-in ones.',
+  'EditorSelectionToolbar.start': 'Your own control, before the built-in ones.',
 };
 
 export const zh: Record<string, string> = {
@@ -56,7 +34,7 @@ export const zh: Record<string, string> = {
   'EditorToolbar.variant': '完整版还是精简版。',
   'EditorToolbar.position': '在正文的哪一边。',
   DocumentToolbar:
-    '不带样子的固定工具栏：方向键移动、左右滚动、链接输入框和图片对话框都有。里面放什么、长什么样由你决定。不用 `Editor` 时，还要自己放 `FindReplace`。',
+    '不带样子的固定工具栏：方向键移动、左右滚动、链接输入框和图片对话框都有。里面放什么、长什么样由你决定。不用 `Editor` 时，还要自己放 `EditorFindPanel`。',
   'DocumentToolbar.frameClassName': '包住工具栏和旁边输入框的那层的样式类。',
   'DocumentToolbar.children': '你的按钮和分组。',
   useDocumentToolbar:
@@ -67,28 +45,6 @@ export const zh: Record<string, string> = {
   'DocumentToolbarState.openImage':
     '打开图片对话框。你的程序自己插入图片时没有这一项。',
   'DocumentToolbarState.openFind': '打开查找和替换。',
-  EditorToggleButton: '开关一种格式的按钮，选区已经是这种格式时显示为按下。',
-  'EditorToggleButton.command': '开关哪种格式。',
-  'EditorToggleButton.children': '图标或文字，不写按钮就是空的。',
-  'EditorToggleButton.label': '给读屏软件的名字，默认是这种格式的名字。',
-  'EditorToggleButton.tooltip': '提示里的文字。',
-  EditorFormatCommand: '`EditorToggleButton` 认识的格式。',
-  EditorActionButton: '撤销、重做、清除格式，或者你自己的操作。',
-  'EditorActionButton.action': '自带的操作。',
-  'EditorActionButton.onAction': '换成你自己的操作。',
-  'EditorActionButton.children': '图标或文字。',
-  'EditorActionButton.label': '给读屏软件的名字。用自己的操作时必须写。',
-  'EditorActionButton.isDisabled': '一个值，或者按编辑器状态算出来的函数。',
-  'EditorActionButton.tooltip': '提示里的文字。',
-  EditorToolbarAction: '`EditorActionButton` 认识的操作。',
-  EditorCommandButton: '你自己的按钮，长得和其他按钮一样。',
-  'EditorCommandButton.label': '给读屏软件的名字。',
-  'EditorCommandButton.onCommand': '点了之后运行，参数是编辑器实例。',
-  'EditorCommandButton.children': '图标或文字。',
-  'EditorCommandButton.isActive':
-    '显示为按下。一个值，或者按编辑器状态算出来的函数。',
-  'EditorCommandButton.isDisabled': '一个值，或者按编辑器状态算出来的函数。',
-  'EditorCommandButton.tooltip': '提示里的文字。',
   EditorBlockTypeMenu: '切换选中块的类型，两种工具栏都用它。',
   EditorFontMenu: '字体或字号菜单，按钮上显示现在的值。',
   'EditorFontMenu.property': '改字体还是字号。',
@@ -132,33 +88,38 @@ export const zh: Record<string, string> = {
   SelectionCommentButton: '打开评论输入框。没开评论时不显示。',
   SelectionMoreMenu: '没有单独按钮的格式，加上清除格式。',
   'SelectionMoreMenu.formats': '菜单里有哪些格式。',
-  FloatingToolbar: '自带的选区工具栏。',
-  'FloatingToolbar.comments': '加上评论按钮。',
-  'FloatingToolbar.commentAuthor':
+  EditorButton:
+    '放进 `toolbar` 或 `selectionToolbar` 的按钮。写 `command` 用自带的操作，或者写 `label` 和 `onPress` 用自己的。',
+  'EditorButton.children': '图标。自带的操作有默认图标。',
+  'EditorButton.tooltip': '鼠标停留时的提示，不写就是按钮的名字。',
+  'EditorButton.isActive': '显示为按下。格式按钮默认跟着选区走。',
+  'EditorButton.isDisabled': '不能点。文档只读时所有按钮都不能点。',
+  'EditorButton.command': '编辑器自带的操作，比如 `bold`、`h2`、`undo`。',
+  'EditorButton.label':
+    '给读屏软件的名字，也是提示文字。自带的操作有默认名字。',
+  'EditorButton.onPress': '你自己的操作，参数是编辑器实例。',
+  EditorButtonFlag: '一个值，或者按选区和撤销记录算出来的函数。',
+  EditorButtonCommand: '`EditorButton` 自带的操作。',
+  EditorSelectionToolbar: '自带的选中文字工具栏。',
+  'EditorSelectionToolbar.comments': '加上评论按钮。',
+  'EditorSelectionToolbar.commentAuthor':
     '新评论署的名字。不写就是「你」，跟随编辑器的语言。',
-  'FloatingToolbar.start': '你自己的按钮，放在最前面。',
+  'EditorSelectionToolbar.start': '你自己的按钮，放在最前面。',
 };
 
 export const defaults: Record<string, string> = {
   'EditorToolbar.variant': "'full'",
   'EditorToolbar.position': "'top'",
   'DocumentToolbar.frameClassName': '',
-  'EditorToggleButton.children': '',
-  'EditorToggleButton.label': '',
-  'EditorToggleButton.tooltip': 'label',
-  'EditorActionButton.action': '',
-  'EditorActionButton.onAction': '',
-  'EditorActionButton.children': '',
-  'EditorActionButton.label': '',
-  'EditorActionButton.isDisabled': 'false',
-  'EditorActionButton.tooltip': 'label',
-  'EditorCommandButton.children': '',
-  'EditorCommandButton.isActive': 'false',
-  'EditorCommandButton.isDisabled': 'false',
-  'EditorCommandButton.tooltip': 'label',
   'SelectionToolbar.children': '',
   'SelectionMoreMenu.formats': "['subscript', 'superscript']",
-  'FloatingToolbar.comments': 'false',
-  'FloatingToolbar.commentAuthor': '',
-  'FloatingToolbar.start': '',
+  'EditorButton.children': '',
+  'EditorButton.tooltip': 'label',
+  'EditorButton.isActive': '',
+  'EditorButton.command': '',
+  'EditorButton.label': '',
+  'EditorButton.onPress': '',
+  'EditorSelectionToolbar.comments': 'false',
+  'EditorSelectionToolbar.commentAuthor': '',
+  'EditorSelectionToolbar.start': '',
 };

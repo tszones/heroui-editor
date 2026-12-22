@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { BlockStylesContext, noStyles } from './block-style-context.tsx';
 import type { EditorExtension } from './define-command.ts';
 import { DefinedLabels } from './defined-labels.tsx';
+import { currentProps } from './deprecated-props.ts';
 import { type EditorProps, hostSuppliesNode } from './editor-config.ts';
 import {
   baseEditorExtension,
@@ -22,6 +23,7 @@ import { BuiltInImageContext } from './image-insert.tsx';
 import { ImageToolbarContext } from './image-options.ts';
 import { ImageUploadContext } from './image-upload-context.ts';
 import { InsertOptions } from './insert-options.ts';
+import { checkProps } from './prop-check.ts';
 
 export type { EditorProps } from './editor-config.ts';
 export {
@@ -31,21 +33,23 @@ export {
 
 const noExtensions: readonly EditorExtension[] = [];
 
-export function Editor({
-  nodes,
-  extensions = noExtensions,
-  messages,
-  uploadImage,
-  uploadFile,
-  extendedNodes = true,
-  blocks,
-  locale,
-  dictation = false,
-  embeds = false,
-  emoji = true,
-  equations = !hostSuppliesNode(nodes, 'formula'),
-  ...props
-}: EditorProps) {
+export function Editor(allProps: EditorProps) {
+  const {
+    nodes,
+    extensions = noExtensions,
+    messages,
+    uploadImage,
+    uploadFile,
+    extendedNodes = true,
+    blocks,
+    locale,
+    dictation = false,
+    embeds = false,
+    emoji = true,
+    equations = !hostSuppliesNode(nodes, 'formula'),
+    ...props
+  } = currentProps(allProps);
+  checkProps(props);
   const insertOptions = useMemo(
     () => ({
       embeds: extendedNodes && embeds,
@@ -97,36 +101,32 @@ export function Editor({
 function EditorShell({
   toolbar = true,
   slashMenu = true,
-  floatingToolbar = true,
+  selectionToolbar = true,
   statusBar = false,
   blockHandle = false,
   tableHoverActions = true,
   codeBlockWrap = true,
   readOnly = false,
   placeholder,
-  ariaLabel,
+  'aria-label': ariaLabel,
   seed,
-  initialState,
+  defaultValue,
   onChange,
-  onChangeDetails,
   onEditorReady,
   children,
   ...frame
 }: EditorProps) {
   const messages = useEditorMessages();
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState(false);
   const contextLabel = useEditorLabelContext();
-  const hasInitialState = initialState != null && initialState !== '';
   // The document given loads after the first paint. The editor is empty until
   // then, and its prompt would show through the text.
-  const [isLoaded, setLoaded] = useState(!hasInitialState && !seed);
+  const [isLoaded, setLoaded] = useState(!defaultValue && !seed);
   useEditorLifecycle({
-    hasInitialState,
-    initialState,
+    defaultValue,
+    isLoaded,
     loadError,
-    loadErrorMessage: messages.commands.loadError,
     onChange,
-    onChangeDetails,
     onEditorReady,
     readOnly,
     seed,
@@ -141,7 +141,7 @@ function EditorShell({
       blockHandle={blockHandle}
       tableHoverActions={tableHoverActions}
       codeBlockWrap={codeBlockWrap}
-      floatingToolbar={floatingToolbar}
+      selectionToolbar={selectionToolbar}
       loadError={loadError ? messages.commands.loadError : null}
       placeholder={isLoaded && <EditorPlaceholder text={placeholder} />}
       readOnly={readOnly}

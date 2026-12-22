@@ -1,7 +1,10 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import type { LexicalEditor, SerializedEditorState } from 'lexical';
-import { useState, useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { isInitializationUpdate } from './editor-history.ts';
+import {
+  type EditorInstanceOptions,
+  useEditorInstance,
+} from './use-editor-instance.ts';
 
 /** Stores the document. Rejecting shows the failed state with a retry. */
 export type SaveDocument = (
@@ -33,10 +36,9 @@ export class SaveStore {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private running: AbortController | null = null;
 
-  constructor(
-    private readonly editor: LexicalEditor,
-    public options: { save?: SaveDocument; delay: number }
-  ) {}
+  options: { save?: SaveDocument; delay?: number } = {};
+
+  constructor(private readonly editor: LexicalEditor) {}
 
   getSnapshot = () => this.snapshot;
   getServerSnapshot = () => initial;
@@ -91,7 +93,7 @@ export class SaveStore {
   }
 }
 
-export interface SaveStateOptions {
+export interface SaveStateOptions extends EditorInstanceOptions {
   /**
    * Milliseconds without typing before the document is saved.
    * @default 1000
@@ -99,13 +101,16 @@ export interface SaveStateOptions {
   delay?: number;
 }
 
-/** Saves the document while somebody writes and tells how that is going. */
+/**
+ * Saves the document while somebody writes and tells how that is going. Use it
+ * inside `Editor`, or pass the instance as `editor`.
+ */
 export function useSaveState(
   save?: SaveDocument,
-  { delay = 1000 }: SaveStateOptions = {}
+  { delay = 1000, ...options }: SaveStateOptions = {}
 ): SaveState {
-  const [editor] = useLexicalComposerContext();
-  const [store] = useState(() => new SaveStore(editor, { save, delay }));
+  const editor = useEditorInstance('useSaveState', options);
+  const store = useMemo(() => new SaveStore(editor), [editor]);
   store.options = { save, delay };
   const snapshot = useSyncExternalStore(
     store.subscribe,

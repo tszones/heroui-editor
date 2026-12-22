@@ -2,14 +2,14 @@ import type { LexicalEditor, NodeKey } from 'lexical';
 import { type RefObject, useCallback, useRef } from 'react';
 import type { Box } from './block-boxes.ts';
 import { useBlockDrag } from './block-drag.tsx';
-import { moveBlocksBy } from './block-edit.ts';
+import { moveBlocks } from './block-edit.ts';
 import { useGutterEvents } from './block-events.ts';
 import { focusDocument, watchBlockFocus } from './block-focus.ts';
 import { BlockGutter } from './block-gutter.tsx';
 import { useBlockHover } from './block-hover.ts';
 import { bindBlockMarquee } from './block-marquee.ts';
 import { useBlockMenuHost } from './block-menu-host.tsx';
-import { readBlockSelection, selectBlocks } from './block-selection.ts';
+import { getBlockSelection, selectBlocks } from './block-selection.ts';
 import { registerBlockSelection } from './block-selection-keys.ts';
 import { useBlockSelectionLayer } from './block-selection-layer.tsx';
 import { useImageInsertion } from './image-insert.tsx';
@@ -90,7 +90,7 @@ function useBlockTools(
   const menu = useBlockMenuHost(editor, openImage, handleRef);
   /** The handle acts on all selected blocks when it belongs to one of them. */
   const keysOf = (key: NodeKey): NodeKey[] => {
-    const selected = readBlockSelection(editor);
+    const selected = getBlockSelection(editor);
     return selected.includes(key) ? selected : [key];
   };
   const drag = useBlockDrag(editor, containerRef, {
@@ -144,7 +144,7 @@ function useBlockTools(
             isOpen={menu.isOpen}
             onOpen={(press) => drag.wasDrag(press) || openMenu(block.key)}
             onMove={(direction) =>
-              moveBlocksBy(editor, keysOf(block.key), direction)
+              moveBlocks(editor, keysOf(block.key), direction)
             }
             isDragging={drag.isDragging}
             onPointerDown={(event) => drag.press(event, block.key)}

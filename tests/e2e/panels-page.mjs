@@ -88,7 +88,8 @@ async function goal(browser) {
 
 const start = async (browser, id) => {
   const opened = await open(browser, id, 'height=700&empty');
-  await opened.editor.click();
+  // A drop area may cover the middle.
+  await opened.editor.click({ position: { x: 60, y: 25 } });
   return {
     ...opened,
     area: opened.page.getByRole('region', { name: 'Start a document' }),

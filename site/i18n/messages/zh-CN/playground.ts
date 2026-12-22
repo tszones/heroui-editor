@@ -34,7 +34,7 @@ export const playground = {
   controls: {
     toolbar: '工具栏',
     slashMenu: '斜杠菜单',
-    floatingToolbar: '选区工具栏',
+    selectionToolbar: '选区工具栏',
     blockHandle: '块把手',
     fullscreen: '全屏写作',
     headingLinks: '标题链接',
@@ -73,8 +73,8 @@ export const playground = {
     minimal: '极简',
     card: '卡片',
   },
-  floatingToolbarVariant: '选区工具栏',
-  floatingToolbarVariantOptions: {
+  selectionToolbarVariant: '选区工具栏',
+  selectionToolbarVariantOptions: {
     default: '默认',
     pill: '胶囊',
     minimal: '极简',

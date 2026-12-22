@@ -261,7 +261,7 @@ export const uploadFile: FileUploader = (file, signal, onProgress) =>
 
 卡片会留在原处，并提供**重试**和**移除**。抛出 `UploadError` 可以显示你自己的原因，例如超出大小限制；其他错误只显示通用提示。断网时，浏览器恢复联网后会自动重新上传。**取消**会移除卡片并中止 `signal`。
 
-上传途中保存的文档会留下一张空卡片，读者看不到它。发布或关闭页面之前，请先检查有没有未完成的上传：
+上传途中保存的文档会留下一张空卡片，读者看不到它。发布或关闭页面之前，请先检查有没有未完成的上传，图片也算在内：
 
 ```ts
 import { getPendingUploads } from 'heroui-editor';

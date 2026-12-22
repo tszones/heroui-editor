@@ -124,18 +124,8 @@ export function renamedNames(model: Map<string, ApiEntry>): string[][] {
 }
 
 function renamedSection(model: Map<string, ApiEntry>, locale: Locale) {
-  const copy = messages[locale].apiReference;
-  const rows = renamedNames(model);
-  if (rows.length === 0) return [];
-  return [
-    `## ${copy.renamed}`,
-    copy.renamedIntro,
-    [
-      `| ${copy.oldName} | ${copy.newName} |`,
-      '| --- | --- |',
-      ...rows.map(([name, text]) => `| ${code(name)} | ${cell(prose(text))} |`),
-    ].join('\n'),
-  ];
+  const { renamed, renamedIntro } = messages[locale].apiReference;
+  return renamedNames(model).length > 0 ? [`## ${renamed}`, renamedIntro] : [];
 }
 
 export function apiReference(page: ApiPage, locale: Locale): string {

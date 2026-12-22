@@ -2,7 +2,7 @@
 
 import { Button, ToggleButton } from '@heroui/react';
 import {
-  EditorToggleButton,
+  EditorButton,
   SelectionToolbar,
   useEditorMessages,
   useSelectionToolbar,
@@ -94,9 +94,9 @@ export function ReviewSelectionToolbar({ start }: { start?: ReactNode }) {
                 />
               )}
               <Markers />
-              <EditorToggleButton command="strikethrough">
+              <EditorButton command="strikethrough">
                 <Strikethrough aria-hidden="true" className="size-4" />
-              </EditorToggleButton>
+              </EditorButton>
             </>
           ) : null}
         </div>

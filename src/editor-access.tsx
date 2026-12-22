@@ -1,5 +1,4 @@
 import { useLocale } from '@heroui/react';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { mergeRegister } from '@lexical/utils';
 import { useCallback } from 'react';
 import { announce, bindAnnouncer } from './announce.ts';
@@ -8,6 +7,7 @@ import { useEditorMessages } from './editor-messages.tsx';
 import { registerTextControls } from './text-controls.ts';
 import { registerTextExit } from './text-exit.ts';
 import { registerTextFrame } from './text-frame.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { useLatest } from './use-latest.ts';
 
 /**
@@ -15,7 +15,7 @@ import { useLatest } from './use-latest.ts';
  * leave the text, and the one place that tells a screen reader what happened.
  */
 export function EditorAccess() {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const { locale } = useLocale();
   const voice = useLatest([useEditorMessages(), locale] as const);
   const bind = useCallback(

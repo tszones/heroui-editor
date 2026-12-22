@@ -8,7 +8,7 @@ export function fixtureConfig(): PlaygroundConfig {
   return {
     ...defaultPlaygroundConfig,
     toolbar: false,
-    floatingToolbar: false,
+    selectionToolbar: false,
     tableHoverActions: false,
     codeBlockWrap: false,
     comments: true,

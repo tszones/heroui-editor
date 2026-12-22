@@ -18,8 +18,9 @@ export interface EditorVideo {
 }
 
 /**
- * Stores a file and returns the URL to keep in the document. Report progress
- * from 0 to 1 when the transport knows it. Reject to show an error: the text of
+ * Stores a file and returns the address to keep in the document: one that starts
+ * with `https://`, or with `/` for a file on your own site. Report progress from
+ * 0 to 1 when the transport knows it. Reject to show an error: the text of
  * an `UploadError` is shown to the writer, any other error stays private.
  */
 export type FileUploader = (

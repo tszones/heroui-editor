@@ -14,7 +14,7 @@ import {
   createCommentThread,
   deleteComment,
   deleteCommentThread,
-  readCommentThreads,
+  getCommentThreads,
   replyToComment,
 } from '../src/comment-commands.ts';
 import { CommentMarkNode } from '../src/comment-node.tsx';
@@ -84,7 +84,7 @@ describe('comment threads', () => {
     });
     if (!first) throw new Error('Missing comment thread');
     expect(first).toMatchObject({ id: 'thread-a', quote: 'quick' });
-    expect(readCommentThreads(editor)).toEqual([first]);
+    expect(getCommentThreads(editor)).toEqual([first]);
 
     replyToComment(editor, 'thread-a', {
       id: 'reply-1',
@@ -92,7 +92,7 @@ describe('comment threads', () => {
       author: 'Leo',
       timestamp: stamp,
     });
-    const threads = readCommentThreads(editor);
+    const threads = getCommentThreads(editor);
     expect(threads[0].comments).toHaveLength(2);
     expect(threads[0].comments[1]).toMatchObject({
       id: 'reply-1',
@@ -108,7 +108,7 @@ describe('comment threads', () => {
       },
     });
     restored.setEditorState(restored.parseEditorState(JSON.stringify(json)));
-    expect(readCommentThreads(restored)).toEqual(threads);
+    expect(getCommentThreads(restored)).toEqual(threads);
     expect(JSON.stringify(json)).toContain('heroui-comment-mark');
     expect(JSON.stringify(json)).toContain('Agreed, use brisk');
   });
@@ -129,7 +129,7 @@ describe('comment anchors and export', () => {
       timestamp: stamp,
       selection: select(editor, 10, 19),
     });
-    expect(readCommentThreads(editor).map((thread) => thread.id)).toEqual([
+    expect(getCommentThreads(editor).map((thread) => thread.id)).toEqual([
       'one',
       'two',
     ]);
@@ -145,12 +145,12 @@ describe('comment anchors and export', () => {
     expect(JSON.stringify(projected.json)).not.toContain('Second');
 
     deleteCommentThread(editor, 'one');
-    expect(readCommentThreads(editor).map((thread) => thread.id)).toEqual([
+    expect(getCommentThreads(editor).map((thread) => thread.id)).toEqual([
       'two',
     ]);
     expect(exportMarkdown(editor)).toBe('The quick brown fox jumps');
     deleteCommentThread(editor, 'two');
-    expect(readCommentThreads(editor)).toEqual([]);
+    expect(getCommentThreads(editor)).toEqual([]);
     expect(exportMarkdown(editor)).toBe('The quick brown fox jumps');
   });
 });
@@ -180,12 +180,12 @@ describe('comment deletion boundaries', () => {
       content: '',
       deleted: true,
     });
-    expect(readCommentThreads(editor)).toHaveLength(1);
+    expect(getCommentThreads(editor)).toHaveLength(1);
 
     expect(deleteComment(editor, 'thread-b', 'reply-b')).toBeNull();
-    const remaining = readCommentThreads(editor)[0].comments[0].id;
+    const remaining = getCommentThreads(editor)[0].comments[0].id;
     expect(deleteComment(editor, 'thread-b', remaining)).toBeNull();
-    expect(readCommentThreads(editor)).toEqual([]);
+    expect(getCommentThreads(editor)).toEqual([]);
     expect(exportMarkdown(editor)).toBe('Short note');
   });
 

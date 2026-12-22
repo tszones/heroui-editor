@@ -40,7 +40,7 @@ Render the editor:
 import { Editor } from 'heroui-editor';
 
 export default function Page() {
-  return <Editor ariaLabel="Note" className="h-56" />;
+  return <Editor aria-label="Note" className="h-56" />;
 }
 ```
 
@@ -50,6 +50,74 @@ files for Next.js, Vite, React Router, TanStack Start and Astro, and
 [explains common setup errors](https://heroui-editor.tszones.com/docs/installation#fix-setup).
 If the editor does not show or looks wrong, `npx heroui-editor@latest doctor` names the cause, file and line.
 To try the editor without installing anything, [open the Vite example in StackBlitz](https://stackblitz.com/github/tszones/heroui-editor/tree/main/examples/vite?file=src/app.tsx).
+
+`aria-label` names the editable surface. `className` sets the editor height.
+
+## Save the document, and work with it from outside
+
+The editor keeps its own document. `defaultValue` is the one it starts with: what
+`onChange` gave you earlier, or Markdown. `onEditorReady` hands you the instance
+for hooks and functions outside `Editor`.
+
+```tsx
+import { useState } from 'react';
+import { Editor, insertTable, useDocumentStats } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+
+export function Notes({ saved, onSave }) {
+  const [editor, setEditor] = useState<LexicalEditor | null>(null);
+  const { words, isEmpty } = useDocumentStats({ editor });
+  return (
+    <>
+      <Editor
+        aria-label="Notes"
+        defaultValue={saved ?? '# Notes'}
+        onChange={(state) => onSave(state)}
+        onEditorReady={setEditor}
+      />
+      <p>{words} words</p>
+      <button onClick={() => editor && insertTable(editor, { rows: 3, columns: 4 })}>
+        Insert table
+      </button>
+      <button disabled={isEmpty}>Publish</button>
+    </>
+  );
+}
+```
+
+The functions act on the text that was selected last, so they also work from a button
+outside the editor: `setLink(editor, url)`, `setBlockType(editor, 'h2')`,
+`openFind(editor, { replace: true })`, `moveBlocks(editor, getSelectedBlockKeys(editor), 'up')`.
+To save after a pause in typing, use `useSaveState(save, { editor })`.
+
+## Your own buttons and menus
+
+`EditorButton` runs a built-in command, or your code with `label` and `onPress`.
+`defineTrigger` opens a menu while somebody types.
+
+```tsx
+import { Editor, EditorButton, SelectionLinkButton, SelectionToolbar } from 'heroui-editor';
+import { defineTrigger } from 'heroui-editor/extend';
+
+const extensions = [
+  defineTrigger({
+    trigger: '{{',
+    label: 'Fields',
+    allowedPrefixes: null, // also right after a letter
+    items: () => [{ title: 'Name', run: ({ insertText }) => insertText('[Name]') }],
+  }),
+];
+
+const toolbar = (
+  <SelectionToolbar className="flex gap-1 rounded-lg bg-overlay p-1 shadow-overlay">
+    <EditorButton command="bold" />
+    <EditorButton command="h2" />
+    <SelectionLinkButton />
+  </SelectionToolbar>
+);
+
+<Editor aria-label="Letter" selectionToolbar={toolbar} extensions={extensions} />;
+```
 
 ## What it does
 
@@ -108,18 +176,18 @@ import { Editor, gridTable, plainCode } from 'heroui-editor';
 
 const blockStyles = { table: [gridTable], code: [plainCode] };
 
-<Editor ariaLabel="Note" blockHandle blockStyles={blockStyles} />;
+<Editor aria-label="Note" blockHandle blockStyles={blockStyles} />;
 ```
 
 ## Save and change it
 
-`onChange` receives the document as JSON, and `initialState` shows it again:
+`onChange` receives the document as JSON, and `defaultValue` shows it again:
 
 ```tsx
 <Editor
-  ariaLabel="Note"
+  aria-label="Note"
   className="h-56"
-  initialState={note}
+  defaultValue={note}
   onChange={(state) => save(JSON.stringify(state))}
 />
 ```
@@ -136,6 +204,7 @@ const blockStyles = { table: [gridTable], code: [plainCode] };
 | --- | --- |
 | `heroui-editor` | `Editor` and the public document API |
 | `heroui-editor/runtime` | Lexical context and commands bound to this editor's Lexical instance |
+| `heroui-editor/extend` | `defineBlock`, `defineCommand` and `defineTrigger`: blocks, menu items and menus of your own |
 | `heroui-editor/table` | Table editing helpers |
 | `heroui-editor/blocks` | `BlockEditor`: a smaller editor with only the blocks you import |
 | `heroui-editor/locales/*` | The editor in another language, for `messages`: `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ar` |

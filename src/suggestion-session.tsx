@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { $getNodeByKey, $isTextNode } from 'lexical';
 import { type ReactNode, useCallback, useMemo } from 'react';
 import type { MenuSessionRule } from './menu-session-rules.ts';
@@ -9,6 +8,7 @@ import {
   type TriggerMenuMatch,
 } from './trigger-menu-match.ts';
 import type { SuggestionMenuItem } from './trigger-menu-types.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { useLatest } from './use-latest.ts';
 import { useMenuController } from './use-menu-controller.ts';
 
@@ -69,7 +69,7 @@ export function SuggestionSession<Item extends { id: string }>({
   startOfLine?: boolean;
   children: (state: TriggerMenuState<Item>) => ReactNode;
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const options = useLatest({ search, titleOf, $insert });
   const menus = useMemo(() => {
     const rule: MenuSessionRule = {

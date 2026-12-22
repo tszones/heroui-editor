@@ -1,0 +1,33 @@
+用户从页面右上角的菜单导出，这部分不用写代码。[产品页](/pro)上有它写出来的 Word 和 PDF 文件。想在别处生成文件，比如每晚的定时任务，就调用下面的函数。
+
+<FromArchive part="word-pdf-and-markdown" />
+
+## 存好的页面和选项 \{#a-saved-page-and-the-options}
+
+上面的 `document` 是一个存好的页面，不是浏览器自带的 `document`。在服务器上用 `loadForReaders` 读取，读出来的不带评论：
+
+```ts
+import { exportDocument } from 'heroui-editor-page/export';
+import { loadForReaders } from 'heroui-editor-page/server';
+import { store } from '@/lib/documents';
+
+const page = await loadForReaders(store, 'maya/first');
+if (page) {
+  const file = await exportDocument(page.body, {
+    format: 'pdf',
+    title: page.title,
+    pageSize: 'Letter',
+    margin: 25,
+    footer: 'Draft',
+  });
+}
+```
+
+| 选项 | 作用 |
+| --- | --- |
+| `title`、`showTitle`、`author`、`date` | 顶上的标题，和写进文件的作者、日期。 |
+| `fileName` | 文件名，不带后缀。默认用标题。 |
+| `pageSize`、`landscape`、`margin` | `A4` 或 `Letter`，要不要横向，以及页边距（毫米，默认 20）。 |
+| `header`、`footer`、`pageNumbers` | 每一页都有的页眉、页脚和页码。默认有页码。 |
+| `colors` | 你的主题颜色，写 CSS 的颜色值。 |
+| `onProgress`、`signal` | 显示进度；用 `AbortSignal` 中途停下。 |

@@ -19,26 +19,21 @@ import {
   acceptAllSuggestions,
   acceptSuggestion,
   getPendingSuggestions,
-  proposeDiff,
+  proposeEdits,
   rejectAllSuggestions,
   rejectSuggestion,
 } from 'heroui-editor';
 
-proposeDiff(editor, {
-  oldText: 'draft',
-  newText: 'final copy',
-  id: 'copy-1',
-});
+proposeEdits(editor, [
+  { type: 'replace', targetText: 'draft', text: 'final copy', id: 'copy-1' },
+]);
 
-proposeDiff(editor, {
-  idPrefix: 'ai',
-  edits: [
-    { type: 'delete', targetText: ' for review' },
-    { type: 'replace', targetText: 'Share', text: 'Send' },
-    { type: 'replaceBlock', targetText: 'Publish on Friday.', text: 'Publish on Friday', blockType: 'h3' },
-    { type: 'insertBlock', afterText: 'Share the draft', text: 'Announce the release', blockType: 'bullet' },
-  ],
-});
+proposeEdits(editor, [
+  { type: 'delete', targetText: ' for review' },
+  { type: 'replace', targetText: 'Share', text: 'Send' },
+  { type: 'replaceBlock', targetText: 'Publish on Friday.', text: 'Publish on Friday', blockType: 'h3' },
+  { type: 'insertBlock', afterText: 'Share the draft', text: 'Announce the release', blockType: 'bullet' },
+], { idPrefix: 'ai' });
 
 const pending = getPendingSuggestions(editor);
 acceptSuggestion(editor, 'copy-1');
@@ -49,17 +44,17 @@ rejectAllSuggestions(editor);
 
 | Export | Behavior |
 | --- | --- |
-| `proposeDiff(editor, { oldText, newText })` | Suggests replacing one piece of text within a block. `scope: 'block'` replaces the whole block; `blockType` and `id` are optional |
-| `proposeDiff(editor, { edits })` | Makes several suggestions at once, each with its own id, and returns them. `idPrefix` is optional |
-| `proposeEdits` | The same, taking the array directly |
-| `getPendingSuggestions` | Returns pending ids, change kinds, scopes, old/new text and block types in document order |
+| `proposeEdits(editor, edits, { idPrefix? })` | Proposes each edit as one suggestion and returns the summaries of those it could place |
+| `proposeSelectionEdit(editor, text, { selection? })` | Proposes new text for exactly the selected words |
+| `getPendingSuggestions(editor)` | Returns pending ids, change kinds, scopes, old/new text and block types in document order |
 | `acceptSuggestion` / `rejectSuggestion` | Resolves one pending suggestion; returns whether markers were found |
 | `acceptAllSuggestions` / `rejectAllSuggestions` | Resolves every pending suggestion in one undoable update; returns the count |
+| `usePendingSuggestions({ editor? })` | The pending suggestions in a component; renders again when they change |
 | `SuggestionsPanel` | Pending list with previews, per-item Accept/Reject and global controls |
-| `$readPendingSuggestions` | Read-side helper for custom panels inside an editor read |
+| `$getPendingSuggestions` | Read-side helper for custom panels inside an editor read |
 
-The panel is also exported as `DiffReviewPanel`. `acceptAll` and `rejectAll` are short aliases
-for the all-suggestions functions.
+`targetText` and `afterText` are matched exactly, and the first match counts. The types ending in
+`Block` change whole blocks. Give an edit an `id` when you want to accept or reject it by name.
 
 ## Suggestion model
 
@@ -98,7 +93,7 @@ is reflected by the document and Undo history rather than dormant markers.
 ## Persistence and export
 
 Lexical JSON preserves pending `SuggestionMarkNode` / `SuggestionBlockNode` markers with their
-ids, roles, change kinds and target block types, so `initialState` restores a pending review
+ids, roles, change kinds and target block types, so `defaultValue` restores a pending review
 and can resolve it later. Resolved content is ordinary document JSON.
 
 `exportMarkdown`, `exportHtml` and `exportText` accept `{ pending?: 'final' | 'baseline' }` and
@@ -124,7 +119,7 @@ duplicating markers or leaving empty blocks behind.
 
 [Connect your own AI](/docs/connect-your-ai) has the complete files, from the request to the suggestions.
 
-Convert model output into structured edits or old/new strings, then pass them to `proposeDiff`.
+Convert model output into a list of edits, then pass it to `proposeEdits`.
 Prefer exact target text from the current document; when the model returns stale or missing
 text, the proposal is skipped safely. This package does not call any AI provider, hold keys, or
 collaborate in real time.

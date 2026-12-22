@@ -1,7 +1,6 @@
 import { expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { EditorMessagesProvider } from '../src/editor-messages.tsx';
-import { SuggestionMenus } from '../src/index.ts';
 import { slashItems } from '../src/slash-menu-items.ts';
 import { SlashMenuPanel, TriggerMenuPanel } from '../src/slash-menu-panel.tsx';
 
@@ -27,14 +26,6 @@ test('slash menu renders HeroUI ListBox options with active selection', () => {
   expect(html.match(/aria-selected="true"/g)?.length ?? 0).toBe(1);
   expect(html.match(/aria-selected="false"/g)?.length ?? 0).toBe(2);
   expect(html).not.toMatch(/<button(?![^>]*data-slot="button")/);
-});
-
-test('a disabled standalone menu never subscribes or requires a composer', () => {
-  expect(
-    renderToStaticMarkup(
-      <SuggestionMenus disabled menus={[{ trigger: '#', items: () => [] }]} />
-    )
-  ).toBe('');
 });
 
 test('host trigger panel retains ListBox semantics around custom item content', () => {

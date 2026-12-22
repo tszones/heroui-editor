@@ -34,7 +34,7 @@ export function FlashcardPreview() {
             >
               <p className="mb-2 text-sm font-medium">{side.label}</p>
               <Editor
-                ariaLabel={side.label}
+                aria-label={side.label}
                 toolbar={false}
                 className="h-36"
                 placeholder={side.placeholder}

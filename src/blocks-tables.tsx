@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { TableExtension } from '@lexical/table';
 import { mergeRegister } from '@lexical/utils';
@@ -13,6 +12,7 @@ import { registerTableArrows } from './table-arrows.ts';
 import { registerTableFormat } from './table-format.ts';
 import { $selectedCell, insertTable } from './table-insert.ts';
 import { TableTools } from './table-tools.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 function TableButton() {
   const { table } = useEditorMessages();
@@ -27,7 +27,7 @@ function TableButton() {
 }
 
 function TableLayer() {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   return useLexicalEditable() ? <TableTools editor={editor} controls /> : null;
 }
 

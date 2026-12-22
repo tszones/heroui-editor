@@ -2,14 +2,14 @@ import { Button, Dropdown, Label } from '@heroui/react';
 import { Check, ChevronDown } from 'lucide-react';
 import { useI18n } from '../../i18n/provider.tsx';
 import {
-  floatingToolbarEditorVariants,
   headingEditorVariants,
   headingLevelRanges,
   type PlaygroundConfig,
-  type PlaygroundFloatingToolbarVariant,
   type PlaygroundHeadingVariant,
+  type PlaygroundSelectionToolbarVariant,
   type PlaygroundSlashMenuVariant,
   type PlaygroundTableVariant,
+  selectionToolbarEditorVariants,
   slashMenuEditorVariants,
   tableEditorVariants,
   toolbarPositions,
@@ -132,14 +132,14 @@ export function EditorVariantFields({
         }
       />
       <ChoiceSelect
-        label={t.playground.floatingToolbarVariant}
-        value={config.floatingToolbarVariant}
-        options={floatingToolbarEditorVariants}
-        labels={t.playground.floatingToolbarVariantOptions}
-        disabled={readOnly || !config.floatingToolbar}
-        onChange={(floatingToolbarVariant: PlaygroundFloatingToolbarVariant) =>
-          onChange({ ...config, floatingToolbarVariant })
-        }
+        label={t.playground.selectionToolbarVariant}
+        value={config.selectionToolbarVariant}
+        options={selectionToolbarEditorVariants}
+        labels={t.playground.selectionToolbarVariantOptions}
+        disabled={readOnly || !config.selectionToolbar}
+        onChange={(
+          selectionToolbarVariant: PlaygroundSelectionToolbarVariant
+        ) => onChange({ ...config, selectionToolbarVariant })}
       />
       <ChoiceSelect
         label={t.playground.headingVariant}

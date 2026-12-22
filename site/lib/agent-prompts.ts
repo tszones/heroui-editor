@@ -12,7 +12,7 @@ export const agentPrompts = [
   {
     id: 'persist',
     title: 'Save and restore a document',
-    text: 'Read the public content-state guide at https://heroui-editor.tszones.com/docs/content-state. Use the existing storage layer. Restore Lexical JSON with initialState, save serialized onChange values, and handle failed writes without losing edits. Test switching documents, undo, reload and a two-lane block. Use synthetic content for tests.',
+    text: 'Read the public content-state guide at https://heroui-editor.tszones.com/docs/content-state. Use the existing storage layer. Restore Lexical JSON with defaultValue, save serialized onChange values, and handle failed writes without losing edits. Test switching documents, undo, reload and a two-lane block. Use synthetic content for tests.',
   },
   {
     id: 'sheet',

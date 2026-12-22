@@ -9,9 +9,6 @@ export const en: Record<string, string> = {
   'SlashMenuGroup.label': 'Heading in the language of the editor.',
   'SlashMenuGroup.items': 'The entries.',
   SlashMenuGroupId: 'The kinds of entries.',
-  'SlashMenuSection.label': 'The heading.',
-  'SlashMenuOption.item': 'The entry it stands for.',
-  'SlashMenu.children': 'Your panel, instead of the built-in one.',
   DocumentOutline: 'The headings and the one being read.',
   'DocumentOutline.entries': 'Headings, in document order.',
   OutlineEntry: 'One heading.',
@@ -27,14 +24,10 @@ export const en: Record<string, string> = {
     'Draws the checkboxes of checklists. `Editor` has it already; add it when you build an editor without `Editor`.',
   CodeBlockControls:
     'Draws the header of every code block. `Editor` has it already; add it when you build an editor without `Editor`.',
+  'EditorSlashMenu.children': 'Your panel, instead of the built-in one.',
 };
 
 export const zh: Record<string, string> = {
-  SlashMenuPopover:
-    '不带样子的斜杠菜单。显示在斜杠旁边或屏幕中间，里面怎么排都能用方向键移动，焦点留在正文。`--slash-menu-height` 和 `--slash-menu-width` 是能用的空间。',
-  'SlashMenuPopover.placement': '在斜杠旁边，还是屏幕中间。',
-  'SlashMenuPopover.onStep':
-    '按左右方向键、旁边又没有选项时运行，右是 1，左是 -1。可以用来切换分类。',
   SlashMenuPlacement: '斜杠菜单在哪里打开。',
   useSlashMenu: '打开着的斜杠菜单：选项、输入的字和操作。',
   SlashMenuState: '菜单的状态，以及能做什么。',
@@ -50,22 +43,11 @@ export const zh: Record<string, string> = {
   'SlashMenuItem.label': '名字，跟随编辑器的语言。',
   'SlashMenuItem.hint': 'Markdown 写法或尺寸，比如 `##`，可能为空。',
   'SlashMenuItem.group': '属于哪一组。',
-  SlashMenuSection: '带小标题的一组选项。',
-  'SlashMenuSection.label': '小标题。',
-  'SlashMenuSection.labelClassName': '小标题的样式类。',
   SlashMenuGroup: '同一类的选项。',
   'SlashMenuGroup.id': '哪一类。',
   'SlashMenuGroup.label': '小标题，跟随编辑器的语言。',
   'SlashMenuGroup.items': '这一类的选项。',
   SlashMenuGroupId: '选项的种类。',
-  SlashMenuList: '装选项的地方。预览和分类列表放在它外面。',
-  SlashMenuOption:
-    '一个选项，高亮的那个带 `data-active`。同一项可以出现两次，比如在「最近」和它自己的组里。',
-  'SlashMenuOption.item': '代表哪一项。',
-  SlashMenu: '不用 `Editor`、自己搭编辑器时的斜杠菜单。',
-  'SlashMenu.children': '换成你自己的面板。',
-  useDocumentOutline:
-    '文档的标题，以及正在看哪一个。在 `Editor` 里面不用传参数，在外面要传 `onEditorReady` 给的实例。',
   DocumentOutline: '标题列表，以及正在看哪一个。',
   'DocumentOutline.entries': '按文档顺序排的标题。',
   'DocumentOutline.activeKey': '屏幕最上面那一节的 key。',
@@ -95,16 +77,18 @@ export const zh: Record<string, string> = {
     '画待办列表的复选框。`Editor` 里已经有了，不用 `Editor`、自己搭编辑器时才要加。',
   CodeBlockControls:
     '画每个代码块上面那一条。`Editor` 里已经有了，不用 `Editor`、自己搭编辑器时才要加。',
+  EditorSlashMenu: '不用 `Editor`、自己搭编辑器时的斜杠菜单。',
+  'EditorSlashMenu.children': '换成你自己的面板。',
+  useDocumentOutline:
+    '文档的标题，以及正在看哪一个。在 `Editor` 外面用时传 `{ editor }`。',
 };
 
 export const defaults: Record<string, string> = {
-  'SlashMenuPopover.onStep': '',
-  'SlashMenuSection.labelClassName': '',
-  'SlashMenu.children': '',
   'EditorPanel.onClose': '',
   'EditorOverlayScope.comments': 'false',
   'EditorOverlayScope.commentAuthor': '',
   'EditorOverlayScope.keepOpen': 'false',
   'EditorOverlayScope.container': '',
   'EditorOverlayScope.recentBlocks': '[]',
+  'EditorSlashMenu.children': '',
 };

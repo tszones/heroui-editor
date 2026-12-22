@@ -147,7 +147,7 @@ function App() {
   });
   return (
     <BlockEditor
-      ariaLabel="Message"
+      aria-label="Message"
       blocks={blocks}
       toolbar={false}
       onEditorReady={(editor) => {

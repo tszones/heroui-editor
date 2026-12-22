@@ -17,7 +17,7 @@ import {
   createEditor,
   type LexicalEditor,
 } from 'lexical';
-import { moveBlockBy } from '../src/block-move.ts';
+import { moveBlocks } from '../src/block-edit.ts';
 import { exportMarkdown, importMarkdown } from '../src/document-io.ts';
 import { insertImage } from '../src/image-insert.tsx';
 import { ImageNode } from '../src/image-node.tsx';
@@ -79,7 +79,7 @@ const logo = { src: '/icon.png', altText: 'Logo [draft]' };
 describe('table editing', () => {
   test('starts in a header and keeps the active column or row when inserting', () => {
     const editor = documentEditor();
-    insertTable(editor, 2, 2);
+    insertTable(editor, { rows: 2, columns: 2 });
     expect(blocks(editor)).toEqual(['table', 'paragraph']);
     expect(activeCell(editor)).toMatchObject({
       row: 0,
@@ -115,7 +115,7 @@ describe('table editing', () => {
 
   test('quick controls respect table limits and remove the table at the last row or column', () => {
     const tall = documentEditor();
-    insertTable(tall, maxRows, 1);
+    insertTable(tall, { rows: maxRows, columns: 1 });
     const tallCell = activeCell(tall).key;
     editTable(tall, tallCell, 'above');
     editTable(tall, tallCell, 'below');
@@ -124,7 +124,7 @@ describe('table editing', () => {
       expect($isTableNode(table) && table.getChildrenSize()).toBe(maxRows);
     });
     const wide = documentEditor();
-    insertTable(wide, 1, maxColumns);
+    insertTable(wide, { rows: 1, columns: maxColumns });
     const wideCell = activeCell(wide).key;
     editTable(wide, wideCell, 'left');
     editTable(wide, wideCell, 'right');
@@ -133,11 +133,11 @@ describe('table editing', () => {
       expect($isTableNode(table) && table.getColumnCount()).toBe(maxColumns);
     });
     const singleRow = documentEditor();
-    insertTable(singleRow, 1, 1);
+    insertTable(singleRow, { rows: 1, columns: 1 });
     editTable(singleRow, activeCell(singleRow).key, 'deleteRow');
     expect(blocks(singleRow)).toEqual(['paragraph']);
     const singleColumn = documentEditor();
-    insertTable(singleColumn, 1, 1);
+    insertTable(singleColumn, { rows: 1, columns: 1 });
     editTable(singleColumn, activeCell(singleColumn).key, 'deleteColumn');
     expect(blocks(singleColumn)).toEqual(['table', 'paragraph']);
     singleColumn.read(() => {
@@ -150,12 +150,12 @@ describe('table editing', () => {
 describe('table insertion', () => {
   test('checks a saved caret after a toolbar control takes focus', () => {
     const editor = documentEditor();
-    insertTable(editor, 1, 1);
+    insertTable(editor, { rows: 1, columns: 1 });
     const cell = editor.read(() => $getSelection()?.clone());
     editor.update(() => {
       $getRoot().selectEnd();
     });
-    insertTable(editor, 2, 2, cell);
+    insertTable(editor, { rows: 2, columns: 2, selection: cell });
     expect(blocks(editor)).toEqual(['table', 'paragraph']);
     expect(exportMarkdown(editor).trim()).toBe('|  |\n| --- |');
   });
@@ -170,9 +170,13 @@ describe('table insertion', () => {
 
   test('rejects invalid sizes and leaves nested or read-only inserts alone', () => {
     const editor = documentEditor();
-    expect(() => insertTable(editor, 0, 2)).toThrow(RangeError);
-    expect(() => insertTable(editor, 2, 1.5)).toThrow(RangeError);
-    insertTable(editor, 1, 1);
+    expect(() => insertTable(editor, { rows: 0, columns: 2 })).toThrow(
+      RangeError
+    );
+    expect(() => insertTable(editor, { rows: 2, columns: 1.5 })).toThrow(
+      RangeError
+    );
+    insertTable(editor, { rows: 1, columns: 1 });
     const { key } = activeCell(editor);
     insertTable(editor);
     editor.setEditable(false);
@@ -202,7 +206,7 @@ test('JSON preserves the image source, alt text, table header and cell text', ()
   expect(exportMarkdown(restored)).toContain('![Logo \\[draft\\]](/icon.png)');
   const key = restored.read(() => $getRoot().getChildAtIndex(1)?.getKey());
   if (!key) throw new Error('Expected an image');
-  moveBlockBy(restored, key, 'up');
+  moveBlocks(restored, [key], 'up');
   expect(blocks(restored)).toEqual(['image', 'table', 'paragraph']);
 });
 

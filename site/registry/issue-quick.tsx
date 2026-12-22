@@ -124,7 +124,7 @@ export function IssueQuick({
   const attachments = useAttachments({ upload });
   return (
     <BlockEditor
-      ariaLabel={labels.description}
+      aria-label={labels.description}
       blocks={blocks}
       placeholder={labels.description}
       className="max-h-[min(32rem,70svh)] rounded-2xl bg-surface text-surface-foreground data-dropping:border-accent data-dropping:bg-accent-soft"

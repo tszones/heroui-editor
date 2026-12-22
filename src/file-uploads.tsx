@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { DRAG_DROP_PASTE } from '@lexical/rich-text';
 import { eventFiles, mergeRegister } from '@lexical/utils';
 import {
@@ -37,6 +36,7 @@ import {
   stopUploads,
 } from './upload-store.ts';
 import { UploadedNode } from './uploaded-node.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { useLatest } from './use-latest.ts';
 import { measureVideo } from './video-measure.ts';
 import { $createVideoNode, VideoNode } from './video-node.tsx';
@@ -164,7 +164,7 @@ export default function FileUploads({
   images: boolean;
   onReady: (ready: boolean) => void;
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const latest = useLatest({ uploader, images });
   const bind = useCallback(
     (input: HTMLInputElement | null) => {

@@ -34,7 +34,7 @@ export const playground = {
   controls: {
     toolbar: 'Toolbar',
     slashMenu: 'Slash menu',
-    floatingToolbar: 'Selection toolbar',
+    selectionToolbar: 'Selection toolbar',
     blockHandle: 'Block handle',
     fullscreen: 'Full screen',
     headingLinks: 'Heading links',
@@ -73,8 +73,8 @@ export const playground = {
     minimal: 'Minimal',
     card: 'Card',
   },
-  floatingToolbarVariant: 'Selection toolbar',
-  floatingToolbarVariantOptions: {
+  selectionToolbarVariant: 'Selection toolbar',
+  selectionToolbarVariantOptions: {
     default: 'Default',
     pill: 'Pill',
     minimal: 'Minimal',

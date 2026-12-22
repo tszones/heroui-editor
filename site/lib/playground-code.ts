@@ -23,7 +23,7 @@ function variantsProp(config: PlaygroundConfig): string | null {
   const entries = (
     [
       ['table', config.tableVariant],
-      ['floatingToolbar', config.floatingToolbarVariant],
+      ['selectionToolbar', config.selectionToolbarVariant],
       ['heading', config.headingVariant],
       ['slashMenu', config.slashMenuVariant],
     ] as const
@@ -36,7 +36,7 @@ function variantsProp(config: PlaygroundConfig): string | null {
 function editorProps(config: PlaygroundConfig): string[] {
   const language = languageExport(config);
   const lines = [
-    'ariaLabel="Playground document"',
+    'aria-label="Playground document"',
     'className="h-96"',
     toolbarProp(config),
     variantsProp(config),
@@ -47,7 +47,7 @@ function editorProps(config: PlaygroundConfig): string[] {
       ? null
       : `headingLevels={[${headingLevelList(config.headingLevels).join(', ')}]}`,
     falseProp(config.slashMenu, 'slashMenu'),
-    falseProp(config.floatingToolbar, 'floatingToolbar'),
+    falseProp(config.selectionToolbar, 'selectionToolbar'),
     truthyProp(config.comments, 'comments'),
     truthyProp(config.blockHandle, 'blockHandle'),
     truthyProp(config.headingLinks, 'headingLinks'),

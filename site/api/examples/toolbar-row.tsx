@@ -1,7 +1,7 @@
 import {
   DocumentToolbar,
+  EditorButton,
   EditorColorMenu,
-  EditorToggleButton,
   ToolbarItem,
   ToolbarRow,
   ToolbarSeparator,
@@ -13,9 +13,9 @@ export const shortToolbar = (
   <DocumentToolbar>
     <ToolbarRow>
       <ToolbarItem name="bold" priority={1}>
-        <EditorToggleButton command="bold">
+        <EditorButton command="bold">
           <Bold />
-        </EditorToggleButton>
+        </EditorButton>
       </ToolbarItem>
       <ToolbarSeparator />
       <ToolbarItem name="colors">

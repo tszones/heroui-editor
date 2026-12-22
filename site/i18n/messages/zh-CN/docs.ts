@@ -5,6 +5,7 @@ export const docGroups = {
   Components: '组件',
   Reference: '参考',
   API: 'API',
+  'HeroUI Editor Pro': 'HeroUI Editor Pro',
   Project: '项目',
 };
 

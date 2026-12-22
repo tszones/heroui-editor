@@ -15,11 +15,11 @@ export default function EmailDemo() {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <Editor
-        ariaLabel={email.text}
+        aria-label={email.text}
         placeholder={email.placeholder}
         toolbar="compact"
         className="h-[32rem]"
-        initialState={letter}
+        defaultValue={letter}
         onChange={setContent}
       />
       <div className="flex h-[32rem] min-w-0 flex-col overflow-hidden rounded-xl border border-border">

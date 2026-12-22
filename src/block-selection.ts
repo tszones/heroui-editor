@@ -98,7 +98,7 @@ export function selectBlocks(
 }
 
 /** Keys of the selected blocks. Empty while text or nothing is selected. */
-export function readBlockSelection(editor: LexicalEditor): NodeKey[] {
+export function getBlockSelection(editor: LexicalEditor): NodeKey[] {
   return editor
     .getEditorState()
     .read(() => $selectedBlocks().map((block) => block.getKey()));

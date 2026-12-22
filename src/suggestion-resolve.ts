@@ -48,7 +48,7 @@ function summaryFor(
 }
 
 /** Pending suggestion summaries in document order. Must run inside a read. */
-export function $readPendingSuggestions(): SuggestionSummary[] {
+export function $getPendingSuggestions(): SuggestionSummary[] {
   const acc: PendingAccumulator = { order: [], byId: new Map() };
   $walkNodes($getRoot(), (node) => {
     if ($isSuggestionMarkNode(node)) {
@@ -79,7 +79,7 @@ export function $readPendingSuggestions(): SuggestionSummary[] {
 export function getPendingSuggestions(
   editor: LexicalEditor
 ): SuggestionSummary[] {
-  return editor.getEditorState().read($readPendingSuggestions);
+  return editor.getEditorState().read($getPendingSuggestions);
 }
 
 function blockOfMarker(mark: SuggestionMarkNode): ElementNode | null {
@@ -188,7 +188,7 @@ function resolveAll(editor: LexicalEditor, accept: boolean): number {
   if (!editor.isEditable()) return 0;
   const ids = editor
     .getEditorState()
-    .read($readPendingSuggestions)
+    .read($getPendingSuggestions)
     .map((summary) => summary.id);
   if (ids.length === 0) return 0;
   let resolved = 0;
@@ -217,6 +217,3 @@ export function acceptAllSuggestions(editor: LexicalEditor): number {
 export function rejectAllSuggestions(editor: LexicalEditor): number {
   return resolveAll(editor, false);
 }
-
-export const acceptAll = acceptAllSuggestions;
-export const rejectAll = rejectAllSuggestions;

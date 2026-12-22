@@ -133,7 +133,7 @@ export const deBlocks = {
     lost: 'Der Text wurde gelöscht',
     you: 'Ich',
   },
-  diff: {
+  suggestions: {
     panelTitle: 'Änderungsvorschläge',
     pending: '{count} offen',
     accept: 'Annehmen',

@@ -3,7 +3,8 @@ import { MoreFormats } from './more-formats.tsx';
 import { OutlineMenu } from './outline-menu.tsx';
 import { TableControl } from './table-control.tsx';
 import { TextStyleMenu } from './text-style-controls.tsx';
-import { useEditorComposer, useEditorSelector } from './use-editor-selector.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
+import { useEditorSelector } from './use-editor-selector.ts';
 
 /** Date, emoji, equation and the other inserts the editor offers. */
 export function EditorInsertMenu() {

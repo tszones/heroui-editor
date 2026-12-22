@@ -1,4 +1,5 @@
 import { type ReactNode, useMemo } from 'react';
+import { withOldGroups } from './deprecated-messages.ts';
 import {
   EditorMessagesContext,
   useEditorMessages,
@@ -25,11 +26,11 @@ export function DefinedLabels({
   );
   const value = useMemo(() => {
     const own = Object.fromEntries(JSON.parse(names));
-    return {
+    return withOldGroups({
       ...messages,
       blocks: { ...own, ...messages.blocks },
       slash: { ...own, ...messages.slash },
-    };
+    });
   }, [messages, names]);
   return (
     <EditorMessagesContext value={value}>{children}</EditorMessagesContext>

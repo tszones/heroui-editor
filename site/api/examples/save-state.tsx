@@ -7,12 +7,11 @@ import {
   type SaveStatus,
   useSaveState,
 } from 'heroui-editor';
-import { save } from './your-app.ts';
+import { editor, save } from './your-app.ts';
 
 // #region useSaveState SaveState SaveStateOptions
-const options: SaveStateOptions = { delay: 2000 };
+const options: SaveStateOptions = { editor, delay: 2000 };
 
-/** Place it inside `Editor`. */
 export function SaveButton() {
   const saving = useSaveState((state) => save(state), options);
   return (

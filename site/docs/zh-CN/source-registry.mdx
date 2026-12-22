@@ -59,7 +59,7 @@ export default defineConfig({
 import { BasicEditor } from '@/components/editor/basic-editor';
 
 export function Note() {
-  return <BasicEditor ariaLabel="Note" />;
+  return <BasicEditor aria-label="Note" />;
 }
 ```
 
@@ -74,7 +74,7 @@ import { Editor } from 'heroui-editor';
 import { TwoRowSelectionToolbar } from '@/components/editor/selection-toolbar-two-row';
 
 export function Note() {
-  return <Editor ariaLabel="Note" floatingToolbar={<TwoRowSelectionToolbar />} />;
+  return <Editor aria-label="Note" selectionToolbar={<TwoRowSelectionToolbar />} />;
 }
 ```
 
@@ -94,7 +94,7 @@ import { OutlineTree } from '@/components/editor/outline-tree';
 export function Review() {
   return (
     <Editor
-      ariaLabel="Review"
+      aria-label="Review"
       className="h-[40rem]"
       comments
       findPanel={<FindSidebar />}
@@ -122,7 +122,7 @@ const searchPages: LinkSearch = async (query, signal) => {
 
 export function Wiki() {
   return (
-    <Editor ariaLabel="Wiki">
+    <Editor aria-label="Wiki">
       <LinkPicker search={searchPages} />
     </Editor>
   );
@@ -149,7 +149,7 @@ const searchPeople: MentionSearch = async (query, signal) => {
 
 export function Post() {
   return (
-    <Editor ariaLabel="Post" className="h-[40rem]">
+    <Editor aria-label="Post" className="h-[40rem]">
       <MentionList search={searchPeople} />
       <StatusLine
         save={(document, signal) =>
@@ -182,7 +182,7 @@ const toolbar = (
 );
 
 export function Notes() {
-  return <Editor ariaLabel="Notes" floatingToolbar={toolbar} />;
+  return <Editor aria-label="Notes" selectionToolbar={toolbar} />;
 }
 ```
 
@@ -201,7 +201,7 @@ import { uploadImage } from './upload-image';
 export function Album() {
   return (
     <Editor
-      ariaLabel="Album"
+      aria-label="Album"
       className="h-[40rem]"
       imageToolbar={<ImageBar />}
       uploadImage={uploadImage}
@@ -226,7 +226,7 @@ import { zebraTable } from '@/components/editor/table-zebra';
 const blockStyles = { table: [gridTable, zebraTable] };
 
 export function Report() {
-  return <Editor ariaLabel="Report" blockStyles={blockStyles} />;
+  return <Editor aria-label="Report" blockStyles={blockStyles} />;
 }
 ```
 
@@ -315,7 +315,7 @@ const extensions = [steps, faq];
 export function Guide({ content }: { content: string }) {
   return (
     <>
-      <Editor ariaLabel="Guide" extensions={extensions} initialState={content} />
+      <Editor aria-label="Guide" extensions={extensions} defaultValue={content} />
       <DocumentReader document={content} extensions={extensions} />
     </>
   );

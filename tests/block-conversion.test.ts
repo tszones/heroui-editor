@@ -16,11 +16,7 @@ import {
   type LexicalEditor,
   UNDO_COMMAND,
 } from 'lexical';
-import {
-  applyBlockType,
-  exportMarkdown,
-  importMarkdown,
-} from '../src/index.ts';
+import { exportMarkdown, importMarkdown, setBlockType } from '../src/index.ts';
 import { readOutline } from '../src/outline.ts';
 import { readSelectionState } from '../src/use-selection-state.ts';
 
@@ -65,7 +61,7 @@ function select(editor: LexicalEditor, from: number, to: number, back = false) {
 }
 
 function convert(editor: LexicalEditor, type: string) {
-  applyBlockType(editor, type);
+  setBlockType(editor, type);
   editor.update(() => undefined, { discrete: true });
 }
 

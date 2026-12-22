@@ -8,7 +8,7 @@ import {
 } from '../site/components/purchase-notice.tsx';
 import { SiteI18nProvider } from '../site/i18n/provider.tsx';
 import type { Purchase } from '../site/lib/account-api.ts';
-import { pageOffer } from '../site/lib/offer.ts';
+import { offerOnSale, pageOffer } from '../site/lib/offer.ts';
 import { OrderCard } from '../site/pages/purchases.tsx';
 
 const order: Purchase = {
@@ -166,6 +166,10 @@ for (const locale of ['en', 'zh-CN'] as const) {
     const paid = notice('paid=fixture-available', 'available');
     expect(paid).toContain('buyer@example.test');
     expect(paid).toContain('npx heroui-editor-pro add');
+    // The manual is online while its product is on sale.
+    expect(paid.includes('href="/docs/pro-install"')).toBe(
+      offerOnSale !== null
+    );
     expect(notice('notice=owned', 'available')).toContain(
       en
         ? 'You already have HeroUI Editor Pro'

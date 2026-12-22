@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import type { LexicalEditor } from 'lexical';
 import {
@@ -22,6 +21,7 @@ import {
   $selectionRange,
   readSelectionRect,
 } from './selection-toolbar-measure.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { copyText } from './write-clipboard.ts';
 
 export interface LinkPanelState {
@@ -151,7 +151,7 @@ export function LinkPanel({
   children,
   ...props
 }: LinkPanelProps) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const canEdit = useLexicalEditable();
   const { link: labels } = useEditorMessages();
   const { keepOpen } = useContext(OverlayContext);

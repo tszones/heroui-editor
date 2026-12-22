@@ -9,7 +9,7 @@ import {
   type CodeHeaderProps,
   CodeLanguageMenu,
   CopyCodeButton,
-  readCodeSource,
+  getCodeSource,
   useBlockLook,
   useEditorMessages,
   useLocalizedText,
@@ -37,7 +37,7 @@ function Header({ editor, blockKey, language }: CodeHeaderProps) {
   const download = () =>
     downloadText(
       caption.split('/').at(-1) || 'code.txt',
-      readCodeSource(editor, blockKey)
+      getCodeSource(editor, blockKey)
     );
   return (
     <span className="-mx-4 mb-3 flex h-10 select-none items-center gap-1 border-b border-separator bg-surface ps-4 pe-1.5 font-sans text-[0.8125rem] text-foreground">

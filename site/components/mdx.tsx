@@ -4,6 +4,7 @@
 import type { ComponentPropsWithoutRef } from 'react';
 
 import { Link } from 'wouter';
+import { CodeTokens } from './code-tokens.tsx';
 import { Callout } from './docs/callout.tsx';
 
 export function MdxLink({
@@ -38,5 +39,6 @@ export function MdxLink({
 
 export const mdxComponents = {
   a: MdxLink,
+  CodeTokens,
   Callout,
 };

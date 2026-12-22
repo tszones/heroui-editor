@@ -17,7 +17,7 @@ import {
   createCommentThread as _createCommentThread,
   deleteComment as _deleteComment,
   deleteCommentThread as _deleteCommentThread,
-  readCommentThreads as _readCommentThreads,
+  getCommentThreads as _getCommentThreads,
   replyToComment as _replyToComment,
 } from './comment-commands.ts';
 import {
@@ -30,14 +30,13 @@ import {
 import { exportHtmlSource as _exportHtmlSource } from './html-source.ts';
 import { markdownTransformers as transformers } from './markdown-transformers.ts';
 import {
-  proposeDiff as _proposeDiff,
   proposeEdits as _proposeEdits,
   proposeSelectionEdit as _proposeSelectionEdit,
 } from './suggestion-propose.ts';
 import { $getMentionId as getMentionId } from './suggestions.ts';
 import {
-  applyTextStyle as _applyTextStyle,
   fontFamilies as _fontFamilies,
+  setTextStyle as _setTextStyle,
 } from './text-style.ts';
 import { useCallout as _useCallout } from './use-callout.ts';
 
@@ -51,7 +50,7 @@ export const CodeLanguageMenu = codeLanguageMenu;
 export const createCommentThread = _createCommentThread;
 export const deleteComment = _deleteComment;
 export const deleteCommentThread = _deleteCommentThread;
-export const readCommentThreads = _readCommentThreads;
+export const getCommentThreads = _getCommentThreads;
 export const replyToComment = _replyToComment;
 export const exportHtml = _exportHtml;
 export const exportHtmlSource = _exportHtmlSource;
@@ -60,10 +59,9 @@ export const exportText = _exportText;
 export const importHtml = _importHtml;
 export const importMarkdown = _importMarkdown;
 export const markdownTransformers = transformers;
-export const proposeDiff = _proposeDiff;
 export const proposeEdits = _proposeEdits;
 export const proposeSelectionEdit = _proposeSelectionEdit;
 export const $getMentionId = getMentionId;
-export const applyTextStyle = _applyTextStyle;
+export const setTextStyle = _setTextStyle;
 export const fontFamilies = _fontFamilies;
 export const useCallout = _useCallout;

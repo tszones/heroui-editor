@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import {
-  applyTextStyle,
   currentHighlight,
   highlightColors,
+  setTextStyle,
   textColors,
 } from './text-style.ts';
-import { useEditorComposer, useEditorSelector } from './use-editor-selector.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
+import { useEditorSelector } from './use-editor-selector.ts';
 
 export interface ColorOption {
   /** Theme variable written to the text, or an empty string to reset it. */
@@ -38,9 +39,9 @@ export function useTextColors() {
       highlight,
       textOptions: list(textColors, color),
       highlightOptions: list(highlightColors, currentHighlight(highlight)),
-      setColor: (value: string) => applyTextStyle(editor, { color: value }),
+      setColor: (value: string) => setTextStyle(editor, { color: value }),
       setHighlight: (value: string) =>
-        applyTextStyle(editor, { backgroundColor: value }),
+        setTextStyle(editor, { backgroundColor: value }),
     };
   }, [color, colors, editor, highlight]);
 }

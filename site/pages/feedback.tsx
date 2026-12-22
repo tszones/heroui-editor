@@ -48,7 +48,7 @@ export function FeedbackPage() {
             {copy.message}
           </Label>
           <Editor
-            ariaLabel={copy.message}
+            aria-label={copy.message}
             placeholder=""
             toolbar="compact"
             className="min-h-64 [&_[data-editor-canvas]]:bg-surface"

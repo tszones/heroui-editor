@@ -56,7 +56,7 @@ export function ReviewScene() {
   return (
     <div className="scene-review" key={locale}>
       <Editor
-        ariaLabel={t.themes.scenes.review}
+        aria-label={t.themes.scenes.review}
         canvas="surface"
         className="sheet"
         comments

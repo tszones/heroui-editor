@@ -2,7 +2,7 @@
 
 import { Button } from '@heroui/react';
 import {
-  EditorToggleButton,
+  EditorButton,
   SelectionLinkButton,
   SelectionToolbar,
   useEditorMessages,
@@ -15,14 +15,14 @@ const focusFirst = (group: HTMLElement | null) =>
 
 /** Starts as one small button in the margin beside the selected line. */
 function Expandable({ start }: { start?: ReactNode }) {
-  const { floatingToolbar } = useEditorMessages();
+  const { selectionToolbar } = useEditorMessages();
   const [expandedBy, setExpandedBy] = useState<'keyboard' | 'pointer'>();
   if (!expandedBy)
     return (
       <Button
         isIconOnly
         size="sm"
-        aria-label={floatingToolbar.label}
+        aria-label={selectionToolbar.label}
         className="size-7 min-w-7 rounded-full"
         onPress={({ pointerType }) =>
           setExpandedBy(
@@ -43,12 +43,12 @@ function Expandable({ start }: { start?: ReactNode }) {
       className="flex flex-col items-center rounded-full border border-separator bg-overlay p-0.5 text-overlay-foreground shadow-overlay [&_button]:rounded-full"
     >
       {start}
-      <EditorToggleButton command="bold">
+      <EditorButton command="bold">
         <Bold aria-hidden="true" className="size-4" />
-      </EditorToggleButton>
-      <EditorToggleButton command="italic">
+      </EditorButton>
+      <EditorButton command="italic">
         <Italic aria-hidden="true" className="size-4" />
-      </EditorToggleButton>
+      </EditorButton>
       <SelectionLinkButton />
     </div>
   );

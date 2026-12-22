@@ -1,11 +1,11 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { $getNodeByKey, type NodeKey } from 'lexical';
 import { useRef, useSyncExternalStore } from 'react';
 import { $tableFigures, type TableColumn } from './table-figures.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 /** Columns of a table with their header, sum and focus mark. */
 export function useTableColumns(blockKey: NodeKey): readonly TableColumn[] {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const cache = useRef<{ id: string; columns: TableColumn[] }>({
     id: '[]',
     columns: [],

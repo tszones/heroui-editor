@@ -5,6 +5,7 @@ import { Router } from 'wouter';
 import { localizedDocCatalog } from '../site/i18n/localized-catalog.ts';
 import { SiteI18nProvider } from '../site/i18n/provider.tsx';
 import { docCatalog } from '../site/lib/doc-catalog.ts';
+import { docFile } from '../site/lib/doc-file.ts';
 import { createDocSearchIndex, searchDocs } from '../site/lib/doc-search.ts';
 import { buildSiteSearchIndex } from '../site/lib/site-search.ts';
 
@@ -12,18 +13,17 @@ mock.module('virtual:editor-doc-search', () => ({
   default: { en: {}, 'zh-CN': {} },
 }));
 
+/** The paid editor's manual is found too, while that is on sale. */
+const withoutManual = (links: string[]) =>
+  links.filter((href) => !href.includes('/docs/pro-'));
+
 function sources(locale: 'en' | 'zh-CN') {
   return Object.fromEntries(
     (locale === 'en' ? docCatalog : localizedDocCatalog(locale)).map(
       ({ slug }) => [
         `../docs/${slug}.mdx`,
         readFileSync(
-          new URL(
-            locale === 'en'
-              ? `../site/docs/${slug}.mdx`
-              : `../site/docs/${locale}/${slug}.mdx`,
-            import.meta.url
-          ),
+          new URL(`../${docFile(locale, slug)}`, import.meta.url),
           'utf8'
         ),
       ]
@@ -88,15 +88,17 @@ test('fixed queries rank focused pages and exclude incidental body matches', () 
   expect(searchDocs(en, 'right-to-left')[0]?.href).toBe(
     '/examples/right-to-left'
   );
-  expect(searchDocs(zh, '评论').map(({ href }) => href)).toEqual([
-    '/docs/comments',
-    '/docs/store-comments',
-    '/examples/comments',
-    '/components#commentPanels',
-    '/docs/source-registry#link-find-outline-and-comment-panels',
-    '/templates#comments',
-    '/docs/api-review',
-  ]);
+  expect(withoutManual(searchDocs(zh, '评论').map(({ href }) => href))).toEqual(
+    [
+      '/docs/comments',
+      '/docs/store-comments',
+      '/examples/comments',
+      '/components#commentPanels',
+      '/docs/source-registry#link-find-outline-and-comment-panels',
+      '/templates#comments',
+      '/docs/api-review',
+    ]
+  );
   expect(searchDocs(en, 'sheet').map(({ href }) => href)).toEqual([
     '/blocks/sheet-editor',
   ]);
@@ -148,7 +150,9 @@ test('search dialog labels results and uses the locale route', async () => {
 
   const commentsHtml = await dialogHtml('zh-CN', '评论');
   expect(
-    [...commentsHtml.matchAll(/href="([^"]+)"/g)].map((match) => match[1])
+    withoutManual(
+      [...commentsHtml.matchAll(/href="([^"]+)"/g)].map((match) => match[1])
+    )
   ).toEqual([
     '/zh-CN/docs/comments',
     '/zh-CN/docs/store-comments',

@@ -2,7 +2,7 @@ import type { BaseSelection, LexicalEditor } from 'lexical';
 
 import { useState } from 'react';
 import { cn } from './cn.ts';
-import { applyLink } from './link-url.ts';
+import { setLink } from './link-url.ts';
 import { LinkInput } from './panels-on-demand.tsx';
 import { returnToEditor } from './return-to-editor.ts';
 
@@ -23,7 +23,7 @@ export function LinkEditor({
 }) {
   const [opener] = useState(() => document.activeElement);
   const apply = (next: string | null) => {
-    applyLink(editor, next, selection);
+    setLink(editor, next, { selection });
     onClose();
     returnToEditor(editor);
   };

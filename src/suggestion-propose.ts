@@ -8,6 +8,11 @@ import {
 import { $readSelectedBlocks } from './block-commands.ts';
 import { createEntityId } from './comment-types.ts';
 import {
+  type SelectionOptions,
+  selectionFrom,
+  warnOld,
+} from './deprecation.ts';
+import {
   $restoreRangeSelection,
   $selectedTextParts,
 } from './selection-text.ts';
@@ -17,9 +22,7 @@ import {
   $proposeBlockReplace,
 } from './suggestion-propose-block.ts';
 import {
-  $proposeInlineDelete,
   $proposeInlineInsert,
-  $proposeInlineReplace,
   $proposeTextEdit,
   $replaceTextParts,
 } from './suggestion-propose-text.ts';
@@ -28,13 +31,12 @@ import {
   $findTextTarget,
   $isInsideSuggestion,
 } from './suggestion-targets.ts';
-import type {
-  DiffEdit,
-  DiffInput,
-  SuggestionSummary,
-} from './suggestion-types.ts';
+import type { SuggestedEdit, SuggestionSummary } from './suggestion-types.ts';
 
-function $proposeEdit(edit: DiffEdit, id: string): SuggestionSummary | null {
+function $proposeEdit(
+  edit: SuggestedEdit,
+  id: string
+): SuggestionSummary | null {
   if (edit.type === 'insertBlock') return $proposeBlockInsert(edit, id);
   if (edit.type === 'deleteBlock') {
     const target = $findBlockTarget(edit.targetText);
@@ -48,68 +50,54 @@ function $proposeEdit(edit: DiffEdit, id: string): SuggestionSummary | null {
   return $proposeTextEdit(edit, target, id);
 }
 
-/** Applies structured edits as pending suggestions, one id per edit. */
+export interface ProposeOptions {
+  /** Start of the ids of edits that bring none. */
+  idPrefix?: string;
+}
+
+/**
+ * Puts changes into the text for somebody to accept or reject. An edit whose
+ * `targetText` is not in the document is left out of the result.
+ */
 export function proposeEdits(
   editor: LexicalEditor,
-  edits: DiffEdit[],
-  idPrefix = createEntityId('suggestion')
+  edits: readonly SuggestedEdit[],
+  options?: ProposeOptions
+): SuggestionSummary[];
+/** @deprecated Pass `{ idPrefix }`. */
+export function proposeEdits(
+  editor: LexicalEditor,
+  edits: readonly SuggestedEdit[],
+  idPrefix: string
+): SuggestionSummary[];
+export function proposeEdits(
+  editor: LexicalEditor,
+  edits: readonly SuggestedEdit[],
+  options: ProposeOptions | string = {}
 ): SuggestionSummary[] {
+  if (typeof options === 'string') {
+    warnOld(
+      'proposeEdits(editor, edits, idPrefix)',
+      'proposeEdits(editor, edits, { idPrefix })'
+    );
+    return proposeEdits(editor, edits, { idPrefix: options });
+  }
+  const { idPrefix = createEntityId('suggestion') } = options;
   if (!editor.isEditable() || edits.length === 0) return [];
   const summaries: SuggestionSummary[] = [];
   editor.update(
     () => {
       edits.forEach((edit, index) => {
-        const summary = $proposeEdit(edit, `${idPrefix}-${index + 1}`);
+        const summary = $proposeEdit(
+          edit,
+          edit.id ?? `${idPrefix}-${index + 1}`
+        );
         if (summary) summaries.push(summary);
       });
     },
     { discrete: true, tag: 'heroui-editor:propose-diff' }
   );
   return summaries;
-}
-
-function $proposeTextInput(
-  input: Extract<DiffInput, { oldText: string }>,
-  id: string
-): SuggestionSummary | null {
-  if (input.scope === 'block') {
-    const target = $findBlockTarget(input.oldText);
-    if (!target) return null;
-    if (input.newText === '') return $proposeBlockDelete(target, id);
-    return $proposeBlockReplace(
-      {
-        type: 'replaceBlock',
-        targetText: input.oldText,
-        text: input.newText,
-        blockType: input.blockType,
-      },
-      id
-    );
-  }
-  const target = $findTextTarget(input.oldText);
-  if (!target) return null;
-  return input.newText === ''
-    ? $proposeInlineDelete(target, id)
-    : $proposeInlineReplace(target, id, input.newText);
-}
-
-/** Proposes a diff from old/new text or a structured edit list. */
-export function proposeDiff(
-  editor: LexicalEditor,
-  input: DiffInput
-): SuggestionSummary[] {
-  if (!editor.isEditable()) return [];
-  if ('edits' in input)
-    return proposeEdits(editor, input.edits, input.idPrefix);
-  const id = input.id ?? createEntityId('suggestion');
-  let summary: SuggestionSummary | null = null;
-  editor.update(
-    () => {
-      summary = $proposeTextInput(input, id);
-    },
-    { discrete: true, tag: 'heroui-editor:propose-diff' }
-  );
-  return summary ? [summary] : [];
 }
 
 /**
@@ -119,9 +107,21 @@ export function proposeDiff(
 export function proposeSelectionEdit(
   editor: LexicalEditor,
   text: string,
-  selection?: BaseSelection | null
+  options?: SelectionOptions
+): SuggestionSummary | null;
+/** @deprecated Pass `{ selection }`. */
+export function proposeSelectionEdit(
+  editor: LexicalEditor,
+  text: string,
+  selection: BaseSelection | null
+): SuggestionSummary | null;
+export function proposeSelectionEdit(
+  editor: LexicalEditor,
+  text: string,
+  options?: SelectionOptions | BaseSelection | null
 ): SuggestionSummary | null {
   if (!editor.isEditable()) return null;
+  const selection = selectionFrom('proposeSelectionEdit', options);
   let summary: SuggestionSummary | null = null;
   editor.update(
     () => {

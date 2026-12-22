@@ -34,7 +34,7 @@ test('the default editor keeps the full toolbar above the document', () => {
 
 test('a bottom toolbar follows the document and stays before the status bar', () => {
   const html = renderToStaticMarkup(
-    <Editor toolbarPosition="bottom" statusBar ariaLabel="Note" />
+    <Editor toolbarPosition="bottom" statusBar aria-label="Note" />
   );
   const content = at(html, 'contentEditable');
   const toolbar = at(html, 'data-editor-toolbar=""');
@@ -86,7 +86,7 @@ test('a copied EditorToolbar follows the editor toolbarPosition', () => {
 
 test('the compact toolbar keeps core controls and drops secondary chrome', () => {
   const html = renderToStaticMarkup(
-    <Editor toolbar="compact" ariaLabel="Note" />
+    <Editor toolbar="compact" aria-label="Note" />
   );
   expect(html).toContain('data-toolbar-variant="compact"');
   expect(html).toContain('aria-label="Bold"');

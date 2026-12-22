@@ -78,7 +78,6 @@ export const apiWords = {
 /** Has the fields of another type, which describes them. */
 const describedBy: Record<string, string> = {
   EditorMessagesOverride: 'EditorMessages',
-  DiffReviewPanel: 'SuggestionsPanel',
   BlockEditor: 'Editor',
 };
 

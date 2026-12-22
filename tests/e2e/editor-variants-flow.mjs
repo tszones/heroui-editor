@@ -47,7 +47,9 @@ async function frameVariants(page) {
   return page.locator('[data-editor-frame]').evaluate((frame) => ({
     table: frame.getAttribute('data-editor-variant-table'),
     heading: frame.getAttribute('data-editor-variant-heading'),
-    floatingToolbar: frame.getAttribute('data-editor-variant-floating-toolbar'),
+    selectionToolbar: frame.getAttribute(
+      'data-editor-variant-floating-toolbar'
+    ),
     slashMenu: frame.getAttribute('data-editor-variant-slash-menu'),
   }));
 }
@@ -216,12 +218,12 @@ try {
 
   const bars = ['default', 'pill', 'minimal'];
   const radii = {};
-  for (const floatingToolbar of bars) {
+  for (const selectionToolbar of bars) {
     await prepare(page, {
       locale: 'en',
       mode: 'light',
       prefix: '',
-      partial: { floatingToolbarVariant: floatingToolbar },
+      partial: { selectionToolbarVariant: selectionToolbar },
     });
     const toolbar = await showFloating(page);
     const box = await toolbar.evaluate((node) => {
@@ -232,10 +234,10 @@ try {
         variant: node.getAttribute('data-editor-variant-floating-toolbar'),
       };
     });
-    assert(box.variant === floatingToolbar, `floating variant ${box.variant}`);
-    radii[floatingToolbar] = box;
-    await shot(page, `en-1296-light-floating-${floatingToolbar}`, toolbar);
-    report.screenshots.push(`en-1296-light-floating-${floatingToolbar}.jpg`);
+    assert(box.variant === selectionToolbar, `floating variant ${box.variant}`);
+    radii[selectionToolbar] = box;
+    await shot(page, `en-1296-light-floating-${selectionToolbar}`, toolbar);
+    report.screenshots.push(`en-1296-light-floating-${selectionToolbar}.jpg`);
   }
   assert(
     radii.pill.radius !== radii.default.radius,
@@ -283,7 +285,7 @@ try {
 
   const combined = {
     tableVariant: 'card',
-    floatingToolbarVariant: 'pill',
+    selectionToolbarVariant: 'pill',
     headingVariant: 'editorial',
     slashMenuVariant: 'spacious',
   };
@@ -327,7 +329,7 @@ try {
     const attrs = await frameVariants(page);
     assert(attrs.table === 'card', `${item.name} table`);
     assert(attrs.heading === 'editorial', `${item.name} heading`);
-    assert(attrs.floatingToolbar === 'pill', `${item.name} toolbar`);
+    assert(attrs.selectionToolbar === 'pill', `${item.name} toolbar`);
     assert(attrs.slashMenu === 'spacious', `${item.name} menu`);
     const lang = await page.evaluate(() => document.documentElement.lang);
     assert(

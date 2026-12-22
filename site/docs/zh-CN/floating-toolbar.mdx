@@ -4,23 +4,23 @@
 
 <Preview example="floating-toolbar" />
 
-它默认开启，只读时不出现。滚动页面时跟着选中的文字走，文字滚出视野或滚到固定顶栏下面，它也一起隐藏。选中代码或表格单元格时，只留下能用的操作。`variants.floatingToolbar` 设为 `pill` 或 `minimal` 可以换外观。
+它默认开启，只读时不出现。滚动页面时跟着选中的文字走，文字滚出视野或滚到固定顶栏下面，它也一起隐藏。选中代码或表格单元格时，只留下能用的操作。`variants.selectionToolbar` 设为 `pill` 或 `minimal` 可以换外观。
 
 ## 添加链接 \{#apply-a-link}
 
 选中文字，点链接按钮，填网址后确认。也可以直接把网址[粘贴](/docs/blocks#links)到选中的文字上。
 
-只写 `heroui.com` 会自动补上 `https://`，`/docs` 和 `#details` 这样的站内地址保持原样。在同一个输入框里可以移除链接。自己写按钮时，用[命令与辅助函数](/docs/commands)里的 `applyLink`。
+只写 `heroui.com` 会自动补上 `https://`，`/docs` 和 `#details` 这样的站内地址保持原样。在同一个输入框里可以移除链接。自己写按钮时，用[命令与辅助函数](/docs/commands)里的 `setLink`。
 
 ## 关掉它 \{#disable-the-toolbar}
 
 <Preview example="floating-toolbar-disabled" />
 
-顶部工具栏和斜杠菜单不受影响。三个都不要，就把 `toolbar`、`slashMenu` 和 `floatingToolbar` 都设为 `false`。
+顶部工具栏和斜杠菜单不受影响。三个都不要，就把 `toolbar`、`slashMenu` 和 `selectionToolbar` 都设为 `false`。
 
 ## 换成自己的 \{#custom-composition}
 
-给 `floatingToolbar` 传一个元素就能替换默认工具栏。请基于 `SelectionToolbar` 来写：它只有行为、没有样子，负责在选中文字时出现、选择上下方、跟随页面、处理键盘，以及切换到链接和评论输入框。你的文件只管布局、颜色和放哪些控件。
+给 `selectionToolbar` 传一个元素就能替换默认工具栏。请基于 `SelectionToolbar` 来写：它只有行为、没有样子，负责在选中文字时出现、选择上下方、跟随页面、处理键盘，以及切换到链接和评论输入框。你的文件只管布局、颜色和放哪些控件。
 
 ```tsx
 'use client';
@@ -28,7 +28,7 @@
 import {
   Editor,
   EditorBlockTypeMenu,
-  EditorToggleButton,
+  EditorButton,
   SelectionLinkButton,
   SelectionToolbar,
 } from 'heroui-editor';
@@ -46,9 +46,9 @@ function MyToolbar() {
         <>
           {can.block ? <EditorBlockTypeMenu /> : null}
           {can.inline ? (
-            <EditorToggleButton command="bold">
+            <EditorButton command="bold">
               <Bold aria-hidden="true" className="size-4" />
-            </EditorToggleButton>
+            </EditorButton>
           ) : null}
           <SelectionLinkButton />
         </>
@@ -58,7 +58,7 @@ function MyToolbar() {
 }
 
 export default function Example() {
-  return <Editor floatingToolbar={<MyToolbar />} />;
+  return <Editor selectionToolbar={<MyToolbar />} />;
 }
 ```
 
@@ -82,7 +82,7 @@ export default function Example() {
 
 触屏上，`auto` 和 `below` 都停在软键盘上方，因为手机会在选中的文字旁边显示自己的复制、粘贴菜单。
 
-`FloatingToolbar` 就是默认工具栏，`start` 可以在块类型前面放你自己的控件。自己用 Lexical 搭编辑器时，把它们放在 `ContentEditable` 旁边。
+`EditorSelectionToolbar` 就是默认工具栏，`start` 可以在块类型前面放你自己的控件。自己用 Lexical 搭编辑器时，把它们放在 `ContentEditable` 旁边。
 
 ## 块类型、对齐和颜色 \{#block-type-alignment-and-color}
 

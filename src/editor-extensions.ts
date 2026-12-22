@@ -16,6 +16,7 @@ import { registerFormatShortcuts } from './format-shortcuts.ts';
 import { ImageNode, imageCaptionExtension } from './image-node.tsx';
 import { registerImages } from './image-register.ts';
 import { numberedListExtension } from './list-numbering-extension.ts';
+import { registerFullMarkdown } from './markdown-full.ts';
 import { richTextExtension } from './rich-text.ts';
 import { safeRenderingExtension } from './safe-rendering.ts';
 import {
@@ -54,8 +55,9 @@ export const baseEditorExtension = defineExtension({
   ],
   nodes: [...divider.nodes, ImageNode],
   theme: editorTheme,
-  register: (editor) =>
-    mergeRegister(
+  register: (editor) => {
+    registerFullMarkdown(editor);
+    return mergeRegister(
       registerWritingOnDemand(editor),
       registerAutoLink(editor),
       registerFormatShortcuts(editor),
@@ -66,7 +68,8 @@ export const baseEditorExtension = defineExtension({
       divider.register(editor),
       registerImages(editor),
       registerAccessibleLists(editor)
-    ),
+    );
+  },
 });
 
 export const herouiEditorExtension = defineExtension({

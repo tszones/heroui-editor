@@ -19,7 +19,7 @@ export default function PlainEditorExample() {
     <Editor
       toolbar={false}
       slashMenu={false}
-      floatingToolbar={false}
+      selectionToolbar={false}
       className="h-44"
       seed={$seed}
     />

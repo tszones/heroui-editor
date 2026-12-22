@@ -35,7 +35,7 @@ export default function OwnBlocksExample() {
       extensions={extensions}
       blockHandle
       className="h-[28rem]"
-      initialState={JSON.stringify({
+      defaultValue={JSON.stringify({
         root: { type: 'root', version: 1, children },
       })}
     />

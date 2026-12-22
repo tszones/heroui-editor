@@ -48,6 +48,10 @@ node --env-file=.env.local scripts/create-notes.mjs
 
 <RecipeFile path="app/notes/[id]/page.tsx" />
 
+等数据库返回之前，页面上要先有点东西。放一个文件，所有页面都管到。没有它，新建的 Next.js 项目在 `next build` 时会停下，提示 `encountered uncached or runtime data`：
+
+<RecipeFile path="app/loading.tsx" />
+
 ## 试一试 \{#try-it}
 
 打开 `/notes/welcome`，写点内容，按 **Save**，然后刷新。`/notes/` 后面换任何名字都是另一篇笔记，第一次保存时自动建好。
@@ -58,6 +62,6 @@ node --env-file=.env.local scripts/create-notes.mjs
 
 ## 容易踩的坑 \{#common-mistakes}
 
-- **打开另一篇，看到的还是上一篇的内容。** 编辑器只在出现时读一次 `initialState`。加上 `key={id}`，每篇笔记都会用新的编辑器打开。
+- **打开另一篇，看到的还是上一篇的内容。** 编辑器只在出现时读一次 `defaultValue`。加上 `key={id}`，每篇笔记都会用新的编辑器打开。
 - **保存时报 `Body exceeded 1 MB limit`。** Next.js 默认只让 server action 收 1 MB，粘贴一张图片就可能超过。[把图片单独上传](/docs/store-images)，正文里只留图片地址。
 - **谁都能保存。** server action 等于一个公开的网址。写数据库之前，先在 `saveNoteAction` 里确认当前登录的人有没有权限。

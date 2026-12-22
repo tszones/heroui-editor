@@ -109,7 +109,7 @@ type StyleProps = Pick<
   EditorProps,
   | 'children'
   | 'findPanel'
-  | 'floatingToolbar'
+  | 'selectionToolbar'
   | 'slashMenu'
   | 'toolbar'
   | 'toolbarPosition'
@@ -120,24 +120,24 @@ export function styleProps(id: ControlStyleId): StyleProps {
   if (isPanelStyle(id)) return panelProps(id);
   if (has(toolbars, id)) {
     const Toolbar = toolbars[id];
-    return { floatingToolbar: <Toolbar key={id} />, toolbar: false };
+    return { selectionToolbar: <Toolbar key={id} />, toolbar: false };
   }
   if (has(slashMenus, id)) {
     const Menu = slashMenus[id];
-    return { slashMenu: <Menu />, floatingToolbar: false, toolbar: false };
+    return { slashMenu: <Menu />, selectionToolbar: false, toolbar: false };
   }
   if (has(documentToolbars, id)) {
     const Toolbar = documentToolbars[id];
     const atBottom = id === 'toolbar-island' || id === 'toolbar-swipe';
     return {
-      floatingToolbar: false,
+      selectionToolbar: false,
       toolbar: <Toolbar />,
       toolbarPosition: atBottom ? 'bottom' : 'top',
     };
   }
   const { Trigger, Panel } = blockMenus[id];
   return {
-    floatingToolbar: <OpenBlockMenu trigger={<Trigger />} panel={<Panel />} />,
+    selectionToolbar: <OpenBlockMenu trigger={<Trigger />} panel={<Panel />} />,
     toolbar: false,
   };
 }

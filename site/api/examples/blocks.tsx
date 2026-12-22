@@ -1,20 +1,19 @@
 import {
   type AlignmentOption,
-  alignmentLabels,
-  applyBlockType,
   type BlockAlignment,
   type BlockFormat,
+  type BlockId,
   type BlockType,
   type BlockTypeOption,
   blockAlignments,
-  blockLabels,
+  blockIds,
   convertBlocks,
   copyBlocks,
   deleteBlocks,
   duplicateBlocks,
   Editor,
-  type EditorBlock,
-  editorBlocks,
+  getBlockText,
+  getSelectedBlockKeys,
   indentBlock,
   indentBlocks,
   insertBlockAfter,
@@ -22,13 +21,12 @@ import {
   insertHorizontalRule,
   insertTable,
   type MediaSource,
-  moveBlocksBy,
+  moveBlocks,
   outdentBlock,
   paintBlocks,
   parseEmbed,
-  readBlockText,
-  readSelectedBlockKeys,
   setBlockAlignment,
+  setBlockType,
   useAlignment,
   useBlockTypes,
 } from 'heroui-editor';
@@ -42,20 +40,17 @@ import {
 import { editor, key, keys, show } from './your-app.ts';
 
 export function typeOfBlocks() {
-  // #region applyBlockType
-  applyBlockType(editor, 'h2');
+  // #region setBlockType
+  setBlockType(editor, 'h2');
   // #endregion
   // #region BlockType
   const types: BlockType[] = ['paragraph', 'h1', 'bullet', 'quote', 'code'];
   // #endregion
-  // #region blockLabels
-  show(blockLabels.h1); // Heading 1
-  // #endregion
   return types;
 }
 
-// #region editorBlocks EditorBlock
-const withoutImages: EditorBlock[] = editorBlocks.filter(
+// #region blockIds BlockId
+const withoutImages: BlockId[] = blockIds.filter(
   (id) => id !== 'image' && id !== 'embed'
 );
 export const textEditor = <Editor blocks={withoutImages} />;
@@ -98,10 +93,7 @@ export function alignment(options: AlignmentOption[]) {
   outdentBlock(editor);
   // #endregion
   // #region blockAlignments BlockAlignment
-  const sides = blockAlignments.filter((side) => side !== 'justify');
-  // #endregion
-  // #region alignmentLabels
-  show(sides.map((side: BlockAlignment) => alignmentLabels[side]));
+  show(blockAlignments.filter((side: BlockAlignment) => side !== 'justify'));
   // #endregion
   // #region BlockFormat
   const format: BlockFormat = { alignment: 'center', indent: 1 };
@@ -127,14 +119,14 @@ export function AlignmentButtons() {
 // #endregion
 
 export function changeBlocks() {
-  // #region readSelectedBlockKeys
-  const keys = readSelectedBlockKeys(editor);
+  // #region getSelectedBlockKeys
+  const keys = getSelectedBlockKeys(editor);
   // #endregion
   // #region convertBlocks
   convertBlocks(editor, keys, 'bullet');
   // #endregion
-  // #region moveBlocksBy
-  moveBlocksBy(editor, keys, 'up');
+  // #region moveBlocks
+  moveBlocks(editor, keys, 'up');
   // #endregion
   // #region indentBlocks
   indentBlocks(editor, keys, 'in');
@@ -151,8 +143,8 @@ export function changeBlocks() {
   // #region deleteBlocks
   deleteBlocks(editor, keys);
   // #endregion
-  // #region readBlockText
-  show(readBlockText(editor, key));
+  // #region getBlockText
+  show(getBlockText(editor, key));
   // #endregion
 }
 
@@ -167,7 +159,7 @@ export function insert() {
   insertHorizontalRule(editor);
   // #endregion
   // #region insertTable
-  insertTable(editor, 4, 2);
+  insertTable(editor, { rows: 4, columns: 2 });
   // #endregion
   // #region parseEmbed MediaSource
   const video: MediaSource | null = parseEmbed('https://youtu.be/jNQXAC9IVRw');

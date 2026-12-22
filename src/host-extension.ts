@@ -4,7 +4,7 @@ import {
   defineExtension,
 } from 'lexical';
 import { useMemo } from 'react';
-import type { EditorBlock } from './block-access.ts';
+import type { BlockId } from './block-access.ts';
 import { blockLimitsExtension } from './block-limits.ts';
 import { builtInTypes } from './built-in-types.ts';
 import { commandExtension } from './defined-commands.tsx';
@@ -25,9 +25,7 @@ export function useHostExtension(
     const isPlain =
       !own.named.length && !own.commands.length && !own.triggers.length;
     if (!nodes?.length && list === undefined && isPlain) return base;
-    const allowed = list?.split(' ').filter(Boolean) as
-      | EditorBlock[]
-      | undefined;
+    const allowed = list?.split(' ').filter(Boolean) as BlockId[] | undefined;
     return defineExtension({
       name: '@heroui-editor/host',
       dependencies: [

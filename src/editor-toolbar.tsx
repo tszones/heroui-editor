@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import type { BaseSelection } from 'lexical';
 import {
   createContext,
@@ -16,6 +15,7 @@ import { useLinkField } from './link-field.ts';
 import { warmPanels } from './panels-on-demand.tsx';
 import { ToolbarOverlays } from './toolbar-groups.tsx';
 import { ToolbarRail } from './toolbar-rail.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { useSelectionState } from './use-selection-state.ts';
 
 type ToolbarLayout = {
@@ -77,7 +77,7 @@ export function EditorToolbar({
     variant: variantProp,
     position: positionProp,
   });
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const { selection, canUndo, canRedo } = useSelectionState();
   const builtInImage = useBuiltInImage();
   const { openImage, imageDialog } = useImageInsertion(editor);

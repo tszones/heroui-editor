@@ -7,7 +7,7 @@ export default function ImagesDemo() {
   const { images } = useMessages().recipeDemo;
   return (
     <Editor
-      ariaLabel={images.post}
+      aria-label={images.post}
       placeholder={images.placeholder}
       className="h-96"
       uploadImage={(file, signal) => answer(() => readLocalImage(file, signal))}

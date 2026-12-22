@@ -9,7 +9,7 @@ import {
   type LexicalEditor,
   PASTE_TAG,
 } from 'lexical';
-import { applyBlockType, readBlockType } from '../src/block-commands.ts';
+import { readBlockType, setBlockType } from '../src/block-commands.ts';
 import { $blocksByKey } from '../src/block-tree.ts';
 import { horizontalRuleTransformer } from '../src/horizontal-rule.ts';
 import { registerLaneShortcuts } from '../src/lane-shortcuts.ts';
@@ -181,11 +181,11 @@ describe('lists in a column', () => {
 describe('the block type in a column', () => {
   test('changes the line, and the toolbar shows it', () => {
     const editor = open(columns('Left'));
-    applyBlockType(editor, 'h2');
+    setBlockType(editor, 'h2');
     flush(editor);
     expect(read(editor)).toBe(columns('## Left'));
     expect(readType(editor)).toBe('h2');
-    applyBlockType(editor, 'bullet');
+    setBlockType(editor, 'bullet');
     flush(editor);
     expect(read(editor)).toBe(columns('- Left'));
     expect(readType(editor)).toBe('bullet');
@@ -194,7 +194,7 @@ describe('the block type in a column', () => {
   test('a title keeps its type', () => {
     const source = '<card> Left\n  Body';
     const editor = openTitle(source);
-    applyBlockType(editor, 'h2');
+    setBlockType(editor, 'h2');
     flush(editor);
     expect(read(editor)).toBe(source);
   });

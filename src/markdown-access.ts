@@ -7,38 +7,13 @@ import {
   type LexicalEditor,
   type LexicalNode,
 } from 'lexical';
+import { markdownAccess } from './markdown-registry.ts';
 
-/** Markdown in and out, with the rules an editor has blocks for. */
-export interface MarkdownAccess {
-  write: (state: EditorState) => string;
-  /** Replaces the document. Runs in an update. */
-  $read: (markdown: string) => void;
-}
-
-const known = new WeakMap<LexicalEditor, () => Promise<MarkdownAccess>>();
-
-/** An editor with a choice of blocks also has its own Markdown rules. */
-export function setMarkdownAccess(
-  editor: LexicalEditor,
-  load: () => Promise<MarkdownAccess>
-): void {
-  known.set(editor, load);
-}
-
-async function loadFull(editor: LexicalEditor): Promise<MarkdownAccess> {
-  const [markdown, { markdownTransformers: rules }] = await Promise.all([
-    import('@lexical/markdown'),
-    import('./markdown-transformers.ts'),
-  ]);
-  return {
-    write: (state) =>
-      state.read(() => markdown.$convertToMarkdownString(rules), { editor }),
-    $read: (text) => markdown.$convertFromMarkdownString(text, rules),
-  };
-}
-
+/** `Editor` and `BlockEditor` have rules. A Lexical composer may have none. */
 const access = (editor: LexicalEditor) =>
-  (known.get(editor) ?? (() => loadFull(editor)))();
+  markdownAccess(editor, async () =>
+    (await import('./markdown-built-in.ts')).builtInMarkdown(editor)
+  );
 
 /** Markdown of a state, also after the editor moved on. Null when offline. */
 export async function writeMarkdown(

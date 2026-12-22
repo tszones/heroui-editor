@@ -13,7 +13,7 @@ export const styles = `@import "tailwindcss";
 export const page = `import { Editor } from 'heroui-editor';
 
 export default function Page() {
-  return <Editor ariaLabel="Note" />;
+  return <Editor aria-label="Note" />;
 }
 `;
 export const versions = {

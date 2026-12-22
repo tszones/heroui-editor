@@ -55,7 +55,7 @@ export function $readCommentThreads(): CommentThread[] {
   return threads;
 }
 
-export function readCommentThreads(editor: LexicalEditor): CommentThread[] {
+export function getCommentThreads(editor: LexicalEditor): CommentThread[] {
   return editor.getEditorState().read($readCommentThreads);
 }
 

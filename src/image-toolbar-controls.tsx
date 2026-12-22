@@ -1,4 +1,3 @@
-import { Button, ToggleButton, Tooltip } from '@heroui/react';
 import {
   AlignCenter,
   AlignLeft,
@@ -16,46 +15,18 @@ import {
 } from 'lucide-react';
 import { cn } from './cn.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { IconButton, type IconButtonProps } from './icon-button.tsx';
 import { type ImageAlign, imageAligns } from './image-layout.ts';
 import { useImageToolbar } from './image-toolbar-context.ts';
 
 export const imageButtonClass =
   'size-8 min-w-8 rounded-md pointer-coarse:size-11 pointer-coarse:min-w-11';
 
-function ToolButton({
-  icon: Icon,
-  label,
-  onPress,
-  isSelected,
-  className,
-}: {
-  icon: LucideIcon;
-  label: string;
-  onPress: () => void;
-  /** Leave out for an action that has no on and off. */
-  isSelected?: boolean;
-  className?: string;
-}) {
-  const shared = {
-    'aria-label': label,
-    className: cn(imageButtonClass, className),
-    isIconOnly: true as const,
-    onPress,
-    size: 'sm' as const,
-    variant: 'ghost' as const,
-  };
-  const icon = <Icon aria-hidden="true" className="size-4 rtl:-scale-x-100" />;
+function ToolButton({ icon: Icon, className, ...props }: IconButtonProps) {
   return (
-    <Tooltip delay={600}>
-      {isSelected === undefined ? (
-        <Button {...shared}>{icon}</Button>
-      ) : (
-        <ToggleButton {...shared} isSelected={isSelected}>
-          {icon}
-        </ToggleButton>
-      )}
-      <Tooltip.Content>{label}</Tooltip.Content>
-    </Tooltip>
+    <IconButton {...props} className={cn(imageButtonClass, className)}>
+      {Icon && <Icon aria-hidden="true" className="size-4 rtl:-scale-x-100" />}
+    </IconButton>
   );
 }
 

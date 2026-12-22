@@ -48,7 +48,7 @@ import {
   createCommentThread,
   deleteComment,
   deleteCommentThread,
-  readCommentThreads,
+  getCommentThreads,
   replyToComment,
 } from 'heroui-editor';
 import { $getSelection } from 'heroui-editor/runtime';
@@ -66,7 +66,7 @@ const thread = createCommentThread(editor, {
 replyToComment(editor, thread!.id, { content: 'Done.', author: 'Leo' });
 deleteComment(editor, thread!.id, thread!.comments[0].id);
 deleteCommentThread(editor, thread!.id);
-const threads = readCommentThreads(editor);
+const threads = getCommentThreads(editor);
 ```
 
 | Export | Behavior |
@@ -75,7 +75,7 @@ const threads = readCommentThreads(editor);
 | `replyToComment` | Appends a comment to every marker of the thread |
 | `deleteComment` | Keeps a deleted placeholder while other comments remain; removes the thread when it was the last visible comment |
 | `deleteCommentThread` | Unwraps all anchor marks and removes the thread |
-| `readCommentThreads` | Reads unique threads in document order |
+| `getCommentThreads` | Reads unique threads in document order |
 | `CommentsPanel` | Collapsible thread panel with reply, jump, confirm-to-delete and aria labels |
 | `focusCommentThread` | Selects the first anchor, scrolls it into view and activates its thread |
 
@@ -84,7 +84,7 @@ const threads = readCommentThreads(editor);
 To keep the comments in your own database, follow [Store comments](/docs/store-comments).
 
 Lexical JSON keeps `heroui-comment-mark` nodes with their thread data, so save the JSON from
-`onChange` and restore it through `initialState`. Overlapping selections nest or split markers
+`onChange` and restore it through `defaultValue`. Overlapping selections nest or split markers
 safely. Editing text inside a marker keeps the thread anchored to the remaining text; removing
 all markers removes the thread from the document.
 

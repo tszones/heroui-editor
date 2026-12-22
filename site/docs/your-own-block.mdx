@@ -72,7 +72,7 @@ the `type`, such as `shop-price`, so that it never meets a block the editor adds
 
 ## Save and export
 
-Nothing changes for your blocks: `onChange` gives you the document as JSON, `initialState`
+Nothing changes for your blocks: `onChange` gives you the document as JSON, `defaultValue`
 opens it again, and `exportHtml`, `exportMarkdown` and `exportText` take the editor from
 `onEditorReady`.
 
@@ -84,7 +84,7 @@ const editor = useRef<LexicalEditor>(null);
 
 <Editor
   extensions={extensions}
-  initialState={article.content}
+  defaultValue={article.content}
   onChange={(content) => save(content)}
   onEditorReady={(ready) => {
     editor.current = ready;

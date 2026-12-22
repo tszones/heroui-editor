@@ -5,7 +5,7 @@ import { defineExtension, type LexicalEditor } from 'lexical';
 import type { BlockKit } from './block-editor-parts.tsx';
 import { watchEarlyTyping } from './early-typing.ts';
 import { holdPaste } from './held-paste.ts';
-import { setMarkdownAccess } from './markdown-access.ts';
+import { setMarkdownAccess } from './markdown-registry.ts';
 import { safeRenderingExtension } from './safe-rendering.ts';
 import { registerTextShortcuts } from './text-shortcuts.ts';
 import { editorTheme } from './theme.ts';

@@ -15,7 +15,7 @@ function $seed() {
 export default function RightToLeft() {
   return (
     <Editor
-      ariaLabel="ملاحظات"
+      aria-label="ملاحظات"
       seed={$seed}
       className="h-72"
       blockHandle

@@ -25,17 +25,17 @@ function host() {
   const editor = fullEditor();
   editor.update(() => $getRoot().selectEnd(), { discrete: true });
   const stored: Record<string, SerializedEditorState | undefined> = {};
-  registerDocumentChanges(editor, () => ({
-    onChange: (state) => {
-      stored.onChange = state;
-    },
-  }));
-  new SaveStore(editor, {
+  registerDocumentChanges(editor, () => (state) => {
+    stored.onChange = state;
+  });
+  const store = new SaveStore(editor);
+  store.options = {
     delay: 5,
     save: (state) => {
       stored.save = state;
     },
-  }).subscribe(() => {});
+  };
+  store.subscribe(() => {});
   return { editor, stored };
 }
 

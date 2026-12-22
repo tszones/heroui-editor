@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { beforeAll, expect, test } from 'bun:test';
 import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
 import { type ComposerMessage, ComposerStore } from '../src/composer-store.ts';
 import { $createFileNode } from '../src/file-node.tsx';
@@ -9,6 +9,9 @@ import { imageUploads } from '../src/image-upload.ts';
 import { hasUnstoredFiles, subscribeToFiles } from '../src/unstored-files.ts';
 import { startUpload } from '../src/upload-store.ts';
 import { fullEditor } from './reader-editor.ts';
+
+// Its first import takes longer than the pauses below.
+beforeAll(() => import('../src/document-io.ts'));
 
 const photo = new File(['12345'], 'cat.png', { type: 'image/png' });
 

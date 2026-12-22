@@ -26,7 +26,7 @@ import {
   createCommentThread,
   deleteComment,
   deleteCommentThread,
-  readCommentThreads,
+  getCommentThreads,
   replyToComment,
 } from '../src/comment-commands.ts';
 import { CommentMarkNode } from '../src/comment-node.tsx';
@@ -39,7 +39,7 @@ import {
   SuggestionBlockNode,
   SuggestionMarkNode,
 } from '../src/suggestion-nodes.tsx';
-import { proposeDiff, proposeEdits } from '../src/suggestion-propose.ts';
+import { proposeEdits } from '../src/suggestion-propose.ts';
 import {
   acceptAllSuggestions,
   getPendingSuggestions,
@@ -113,13 +113,11 @@ test('importMarkdown is visible to export APIs in the same tick', () => {
   expect(exportText(editor)).toBe('hi');
 });
 
-test('proposeDiff and proposeEdits update pending state and exports same tick', () => {
+test('proposeEdits updates pending state and exports same tick', () => {
   const editor = suggestionEditor('The draft is ready.');
-  const [summary] = proposeDiff(editor, {
-    oldText: 'draft',
-    newText: 'final',
-    id: 'sync',
-  });
+  const [summary] = proposeEdits(editor, [
+    { type: 'replace', id: 'sync', targetText: 'draft', text: 'final' },
+  ]);
   expect(getPendingSuggestions(editor)).toEqual([summary]);
   expect(exportMarkdown(editor)).toBe('The final is ready.');
   expect(exportMarkdown(editor, { pending: 'baseline' })).toBe(
@@ -159,7 +157,7 @@ test('comment CRUD returns committed state in the same tick', () => {
   });
   if (!thread) throw new Error('Missing comment thread');
   expect(thread).toMatchObject({ id: 'thread-a', quote: 'quick' });
-  expect(readCommentThreads(editor)).toEqual([thread]);
+  expect(getCommentThreads(editor)).toEqual([thread]);
 
   const reply = replyToComment(editor, 'thread-a', {
     id: 'reply-1',
@@ -168,12 +166,12 @@ test('comment CRUD returns committed state in the same tick', () => {
     timestamp: stamp,
   });
   expect(reply?.comments).toHaveLength(2);
-  expect(readCommentThreads(editor)[0].comments).toHaveLength(2);
+  expect(getCommentThreads(editor)[0].comments).toHaveLength(2);
 
   const deleted = deleteComment(editor, 'thread-a', 'reply-1');
   expect(deleted?.comments[1]).toMatchObject({ deleted: true });
-  expect(readCommentThreads(editor)[0].comments[1].deleted).toBe(true);
+  expect(getCommentThreads(editor)[0].comments[1].deleted).toBe(true);
 
   expect(deleteCommentThread(editor, 'thread-a')).toBe(true);
-  expect(readCommentThreads(editor)).toEqual([]);
+  expect(getCommentThreads(editor)).toEqual([]);
 });

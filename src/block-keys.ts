@@ -5,7 +5,7 @@ import {
   type LexicalEditor,
   type NodeKey,
 } from 'lexical';
-import { duplicateBlocks, moveBlocksBy } from './block-edit.ts';
+import { duplicateBlocks, moveBlocks } from './block-edit.ts';
 import { revealSelected } from './block-focus.ts';
 import { $selectionBlocks } from './block-range.ts';
 import { isApplePlatform } from './platform.ts';
@@ -74,7 +74,7 @@ export function registerBlockKeys(
       if (id === 'menu') openMenu(keys);
       else if (id === 'duplicate') duplicateBlocks(editor, keys);
       else {
-        moveBlocksBy(editor, keys, id === 'moveUp' ? 'up' : 'down');
+        moveBlocks(editor, keys, id === 'moveUp' ? 'up' : 'down');
         $onUpdate(() => revealSelected(editor));
       }
       return true;

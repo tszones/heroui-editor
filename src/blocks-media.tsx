@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { HorizontalRuleNode } from '@lexical/react/LexicalHorizontalRuleNode';
 import { ImagePlus, Minus } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -15,6 +14,7 @@ import type { ImageUploader } from './image-source.ts';
 import { ImageTools } from './image-tools.tsx';
 import { ImageUploadContext } from './image-upload-context.ts';
 import { ImageUploads } from './image-uploads.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 function DividerTools() {
   const { commands } = useEditorMessages();
@@ -39,7 +39,7 @@ export const dividers: BlockKit = {
 };
 
 function ImageButton() {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const { commands } = useEditorMessages();
   const { openImage, imageDialog } = useImageInsertion(editor);
   return (

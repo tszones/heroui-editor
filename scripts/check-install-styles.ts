@@ -22,21 +22,21 @@ function componentName(source: string, id: StyleId) {
 function editorLine(id: StyleId, name: string) {
   const panel = isPanelStyle(id);
   if (panel && !/^(find|color)-/.test(id))
-    return `<Editor comments ariaLabel="${id}"><${name} /></Editor>`;
+    return `<Editor comments aria-label="${id}"><${name} /></Editor>`;
   const slot = id.startsWith('find-')
     ? `findPanel={<${name} />}`
     : slotProps(id, name);
-  return `<Editor ariaLabel="${id}" ${slot} />`;
+  return `<Editor aria-label="${id}" ${slot} />`;
 }
 
 function slotProps(id: StyleId, name: string) {
   if (isBlockStyleId(id))
     return `blockStyles={{ ${styledBlock(id)}: [${name}] }}`;
   if (id.startsWith('selection-toolbar'))
-    return `floatingToolbar={<${name} />}`;
+    return `selectionToolbar={<${name} />}`;
   if (id.startsWith('slash-menu')) return `slashMenu={<${name} />}`;
   if (id.startsWith('toolbar')) return `toolbar={<${name} />}`;
-  return `floatingToolbar={<SelectionToolbar><${name} /></SelectionToolbar>}`;
+  return `selectionToolbar={<SelectionToolbar><${name} /></SelectionToolbar>}`;
 }
 
 /** Installs every style from the page and mounts each one in its own editor. */

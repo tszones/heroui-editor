@@ -1,10 +1,10 @@
 import { Button } from '@heroui/react';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { $getNodeByKey, HISTORY_PUSH_TAG, type NodeKey } from 'lexical';
 import { Trash2 } from 'lucide-react';
 import { cn } from './cn.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 /** Removes a link preview. Renders nothing in a read-only document. */
 export function EmbedRemoveButton({
@@ -17,7 +17,7 @@ export function EmbedRemoveButton({
   provider: string;
   className?: string;
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const editable = useLexicalEditable();
   const { writing } = useEditorMessages();
   if (!editable) return null;

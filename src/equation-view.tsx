@@ -1,5 +1,4 @@
 import { Button } from '@heroui/react';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { $getNodeByKey, HISTORY_PUSH_TAG, type NodeKey } from 'lexical';
 import { useState } from 'react';
@@ -8,13 +7,14 @@ import { useEditorMessages } from './editor-messages.tsx';
 import { $createEquationNode, EquationNode } from './equation-node.tsx';
 import { type Equation, EquationPreview } from './equation-preview.tsx';
 import { EquationDialog } from './panels-on-demand.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 /** The formula, and its dialog while the document can be edited. */
 export function EquationView({
   nodeKey,
   ...equation
 }: Equation & { nodeKey: NodeKey }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const editable = useLexicalEditable();
   const { writing } = useEditorMessages();
   const [open, setOpen] = useState(false);

@@ -55,7 +55,7 @@ export function unlistedLocaleFiles(tags: readonly string[]): string[] {
 const counted = new Set([
   'writing.words',
   'writing.characters',
-  'diff.pending',
+  'suggestions.pending',
 ]);
 
 const placeholders = (text: string) =>

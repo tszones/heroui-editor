@@ -2,9 +2,9 @@
 
 import { ToggleButton } from '@heroui/react';
 import {
-  SlashMenuList,
-  SlashMenuOption,
-  SlashMenuPopover,
+  TriggerMenuList,
+  TriggerMenuOption,
+  TriggerMenuPopover,
   useSlashMenu,
 } from 'heroui-editor';
 import { useState } from 'react';
@@ -23,7 +23,7 @@ export function CategoriesSlashMenu() {
     if (next) setSelected(next.id);
   };
   return (
-    <SlashMenuPopover
+    <TriggerMenuPopover
       data-editor-overlay=""
       onStep={step}
       className="flex h-72 w-96 overflow-hidden rounded-xl border border-separator bg-overlay text-overlay-foreground shadow-overlay"
@@ -43,9 +43,9 @@ export function CategoriesSlashMenu() {
           </ToggleButton>
         ))}
       </div>
-      <SlashMenuList className="min-w-0 flex-1 overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin]">
+      <TriggerMenuList className="min-w-0 flex-1 overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin]">
         {group?.items.map((item) => (
-          <SlashMenuOption
+          <TriggerMenuOption
             key={item.id}
             item={item}
             className="flex min-h-11 cursor-default items-center gap-3 rounded-lg px-2 text-sm data-active:bg-default"
@@ -54,9 +54,9 @@ export function CategoriesSlashMenu() {
               <item.icon aria-hidden="true" className="size-4" />
             </span>
             <span className="min-w-0 truncate">{item.label}</span>
-          </SlashMenuOption>
+          </TriggerMenuOption>
         ))}
-      </SlashMenuList>
-    </SlashMenuPopover>
+      </TriggerMenuList>
+    </TriggerMenuPopover>
   );
 }

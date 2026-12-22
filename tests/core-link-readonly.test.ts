@@ -22,7 +22,7 @@ import {
   insertHorizontalRule,
   registerHorizontalRule,
 } from '../src/horizontal-rule.ts';
-import { applyLink, normalizeUrl } from '../src/link-url.ts';
+import { normalizeUrl, setLink } from '../src/link-url.ts';
 
 function setup(source = 'Click me'): LexicalEditor {
   const editor = createEditor({
@@ -103,7 +103,7 @@ describe('URL policy', () => {
     expect(normalizeUrl(' heroui.com ')).toBe('https://heroui.com');
   });
 
-  test('applyLink ignores unsafe or invalid input without mutating the editor', () => {
+  test('setLink ignores unsafe or invalid input without mutating the editor', () => {
     const editor = setup();
     const before = json(editor);
     for (const url of [
@@ -113,19 +113,19 @@ describe('URL policy', () => {
       'java\tscript:alert(1)',
       '   ',
     ]) {
-      applyLink(editor, url);
+      setLink(editor, url);
       expect(json(editor)).toBe(before);
       expect(exportMarkdown(editor)).toBe('Click me');
     }
   });
 
-  test('applyLink applies a safe URL and still removes links with null', () => {
+  test('setLink applies a safe URL and still removes links with null', () => {
     const editor = setup();
     editor.update(
       () => {
         const selection = $getSelection();
         if (selection) $setSelection(selection.clone());
-        applyLink(editor, 'https://example.com/docs');
+        setLink(editor, 'https://example.com/docs');
       },
       { discrete: true }
     );
@@ -134,7 +134,7 @@ describe('URL policy', () => {
       () => {
         const selection = $getSelection();
         if (selection) $setSelection(selection.clone());
-        applyLink(editor, null);
+        setLink(editor, null);
       },
       { discrete: true }
     );
@@ -198,7 +198,7 @@ describe('read-only editor guards', () => {
     setBlockAlignment(editor, 'center');
     indentBlock(editor);
     outdentBlock(editor);
-    applyLink(editor, 'https://example.com');
+    setLink(editor, 'https://example.com');
     expect(json(editor)).toBe(before);
     expect(blockTypes(editor)).toEqual(['paragraph']);
     expect(exportMarkdown(editor)).toBe('Click me');

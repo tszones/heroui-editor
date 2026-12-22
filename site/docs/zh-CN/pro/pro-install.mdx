@@ -1,0 +1,18 @@
+两条命令，加三行 CSS。先在[产品页](/pro)购买：`login` 会给出一个链接，打开它，用买过的账号登录，允许这台电脑就行。CI 用的令牌在[购买记录](/purchases)里创建。
+
+<FromArchive part="install" />
+
+## 用 pnpm \{#with-pnpm}
+
+```sh
+pnpm dlx heroui-editor-pro@{proCliVersion} login
+pnpm dlx heroui-editor-pro@{proCliVersion} add
+```
+
+用 pnpm 时写明版本号，不写可能会装旧版本。
+
+## 接下来 \{#next-steps}
+
+- [你的服务器和登录](/docs/pro-server)：页面不存在浏览器里，改存进自己的数据库。
+- [颜色、字体和语言](/docs/pro-look)：让页面和你的应用一个样子。换了样式文件，Next.js 新项目自带的字体就不用了，这一页也讲怎么加载字体。
+- [评论、历史和分享](/docs/pro-share)：发一个只读链接给别人。

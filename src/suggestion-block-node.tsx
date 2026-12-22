@@ -6,21 +6,24 @@ import {
   type NodeKey,
   type SerializedElementNode,
 } from 'lexical';
-import { type DiffBlockType, readDiffBlockType } from './suggestion-types.ts';
+import {
+  readSuggestedBlockType,
+  type SuggestedBlockType,
+} from './suggestion-types.ts';
 
 export type SuggestionBlockData = {
   id: string;
   change: 'insert' | 'replace';
-  blockType: DiffBlockType;
+  blockType: SuggestedBlockType;
 };
 
 export type SerializedSuggestionBlockNode = SerializedElementNode & {
   suggestionId: string;
   change: 'insert' | 'replace';
-  blockType: DiffBlockType;
+  blockType: SuggestedBlockType;
 };
 
-function blockClass(blockType: DiffBlockType) {
+function blockClass(blockType: SuggestedBlockType) {
   const base =
     'heroui-suggestion-block relative my-2 rounded-sm border-s-2 border-success/50 bg-success/8 px-2.5 py-1.5 text-foreground';
   switch (blockType) {
@@ -49,7 +52,7 @@ function blockClass(blockType: DiffBlockType) {
 export class SuggestionBlockNode extends ElementNode {
   __id: string;
   __change: 'insert' | 'replace';
-  __blockType: DiffBlockType;
+  __blockType: SuggestedBlockType;
 
   static getType(): string {
     return 'heroui-suggestion-block';
@@ -71,7 +74,7 @@ export class SuggestionBlockNode extends ElementNode {
     if (!data.id) throw new TypeError('Missing suggestion id');
     this.__id = data.id;
     this.__change = data.change === 'replace' ? 'replace' : 'insert';
-    this.__blockType = readDiffBlockType(data.blockType);
+    this.__blockType = readSuggestedBlockType(data.blockType);
   }
 
   static importJSON(
@@ -80,7 +83,7 @@ export class SuggestionBlockNode extends ElementNode {
     return new SuggestionBlockNode({
       id: serialized.suggestionId,
       change: serialized.change === 'replace' ? 'replace' : 'insert',
-      blockType: readDiffBlockType(serialized.blockType),
+      blockType: readSuggestedBlockType(serialized.blockType),
     }).updateFromJSON(serialized) as SuggestionBlockNode;
   }
 

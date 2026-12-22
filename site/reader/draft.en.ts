@@ -1,4 +1,4 @@
-import type { DiffEdit } from 'heroui-editor';
+import type { SuggestedEdit } from 'heroui-editor';
 import { documentOf, heading, p } from './json-blocks.ts';
 
 export const draftEn = documentOf(
@@ -11,7 +11,7 @@ export const draftEn = documentOf(
 );
 
 /** What a model answered to “Fix mistakes and make it shorter”. */
-export const draftEditsEn: DiffEdit[] = [
+export const draftEditsEn: SuggestedEdit[] = [
   {
     type: 'replace',
     targetText: 'We would like to kindly invite everybody to bring',

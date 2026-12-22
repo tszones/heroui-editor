@@ -11,11 +11,6 @@ export {
   TableNode,
   TableRowNode,
 } from '@lexical/table';
-export { editTable } from './table-edit.ts';
-export {
-  $selectedCell,
-  insertTable,
-  maxColumns,
-  maxRows,
-} from './table-insert.ts';
+export * from './deprecated-table.ts';
+export { $selectedCell, maxColumns, maxRows } from './table-insert.ts';
 export { tableActions } from './table-operations.ts';

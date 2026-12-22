@@ -14,11 +14,11 @@ import {
 } from './export-state.ts';
 import { $normalizeTables } from './html-tables.ts';
 import { figureTransformer } from './image-markdown-figure.ts';
-import { $sanitizeLinks } from './link-url.ts';
 import { protectLiterals } from './markdown-literals.ts';
 import { inlineReferences } from './markdown-references.ts';
 import { labelCode } from './paste-code.ts';
 import { $wrapLooseText } from './root-blocks.ts';
+import { $sanitizeLinks } from './sanitize-links.ts';
 import { removeOversizedTables } from './table-insert.ts';
 
 export type { ExportOptions } from './export-state.ts';
@@ -32,7 +32,8 @@ export interface MarkdownExportOptions extends ExportOptions {
   images?: 'markdown' | 'html';
 }
 
-function stateMarkdown(
+/** Markdown of any state of this editor, also an older one. */
+export function stateMarkdown(
   editor: LexicalEditor,
   state: EditorState,
   rules = markdownRules(editor)
@@ -67,18 +68,21 @@ export function exportJsonMarkdown(
   return stateMarkdown(editor, changed ? editor.parseEditorState(json) : state);
 }
 
+/** Markdown for blocks this editor does not have comes in as plain text. */
+export function $readMarkdown(editor: LexicalEditor, source: string): void {
+  const rules = [figureTransformer, ...markdownRules(editor)].filter(
+    (rule) => !('dependencies' in rule) || editor.hasNodes(rule.dependencies)
+  );
+  $convertFromMarkdownString(inlineReferences(source), rules);
+  $sanitizeLinks();
+}
+
 /** Replaces the document with the Markdown source. */
 export function importMarkdown(editor: LexicalEditor, source: string): void {
-  editor.update(
-    () => {
-      $convertFromMarkdownString(inlineReferences(source), [
-        figureTransformer,
-        ...markdownRules(editor),
-      ]);
-      $sanitizeLinks();
-    },
-    { discrete: true, tag: 'heroui-editor:import-markdown' }
-  );
+  editor.update(() => $readMarkdown(editor, source), {
+    discrete: true,
+    tag: 'heroui-editor:import-markdown',
+  });
 }
 
 export function exportHtml(

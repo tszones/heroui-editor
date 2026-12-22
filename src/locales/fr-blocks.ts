@@ -133,7 +133,7 @@ export const frBlocks = {
     lost: 'Le texte a été supprimé',
     you: 'Vous',
   },
-  diff: {
+  suggestions: {
     panelTitle: 'Modifications suggérées',
     pending: '{count} en attente',
     accept: 'Accepter',

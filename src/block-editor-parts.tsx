@@ -1,5 +1,4 @@
 import type { Transformer } from '@lexical/markdown';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { $setBlocksType } from '@lexical/selection';
 import { mergeRegister } from '@lexical/utils';
 import {
@@ -23,6 +22,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { EditorControl } from './editor-control.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 /**
  * One kind of content for `BlockEditor`. It brings everything it needs, so a
@@ -48,7 +48,7 @@ export interface BlockKit {
 export function useEditorValue<T extends string | number | boolean | null>(
   read: () => T
 ): T {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const subscribe = useCallback(
     (notify: () => void) =>
       mergeRegister(
@@ -83,7 +83,7 @@ export function BlockButton({
   onHoverStart?: () => void;
   onPress: (editor: LexicalEditor) => void;
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const active = useEditorValue(isActive ?? never);
   return (
     <EditorControl

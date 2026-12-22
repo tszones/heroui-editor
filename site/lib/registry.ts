@@ -63,7 +63,7 @@ function requirement(id: string) {
     return 'Requires heroui-editor 0.8.0 or later. See ';
   if (ownExtensions.some((block) => block.id === id))
     return 'Requires heroui-editor 0.7.0 or later. See ';
-  return styleIds.some((style) => style === id)
+  return id === 'basic-editor' || styleIds.some((style) => style === id)
     ? `Requires heroui-editor ${requiredVersion(id)} or later. See `
     : 'Requires the heroui-editor package. See ';
 }

@@ -104,7 +104,7 @@ function Fixture() {
         // With a height of its own the document scrolls, and not the page.
         { key: index, style: box ? { height: box } : undefined },
         React.createElement(Editor, {
-          ariaLabel: `Document ${index + 1}`,
+          'aria-label': `Document ${index + 1}`,
           className: box ? 'h-full' : undefined,
           blockHandle: true,
           readOnly: query.has('readonly'),

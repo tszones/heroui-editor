@@ -94,7 +94,7 @@ export function WritingMenus(props: ComponentProps<Writing['WritingMenus']>) {
   // A page with parts of its own has downloaded most of this already.
   const custom =
     typeof props.slashMenu === 'object' ||
-    typeof props.floatingToolbar === 'object';
+    typeof props.selectionToolbar === 'object';
   const state = useWriting(custom);
   const [closed, setClosed] = useState(false);
   if ('module' in state) return <state.module.WritingMenus {...props} />;

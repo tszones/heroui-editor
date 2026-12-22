@@ -27,13 +27,13 @@ function ReadyStage({
     <StageFrame>
       {() => (
         <Editor
-          ariaLabel={t.editorLabel}
+          aria-label={t.editorLabel}
           blockHandle={isArticle}
           canvas="transparent"
           className="style-editor"
           contentClassName="style-document"
           extensions={extensions}
-          initialState={content}
+          defaultValue={content}
           toolbar={isArticle ? undefined : false}
         />
       )}

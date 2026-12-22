@@ -55,7 +55,7 @@ export function ChatInputLine({
   const attachments = useAttachments({ upload });
   return (
     <BlockEditor
-      ariaLabel={label}
+      aria-label={label}
       blocks={blocks}
       placeholder={placeholder}
       // It grows upwards; without this the page would scroll along.

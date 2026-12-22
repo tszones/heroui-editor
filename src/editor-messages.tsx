@@ -3,9 +3,15 @@ import { createContext, type ReactNode, useContext, useMemo } from 'react';
 import { announcements } from './announce-messages.ts';
 import type { BlockAlignment } from './block-format.ts';
 import { blockStyles, callout, calloutIcons } from './block-style-messages.ts';
-import type { BlockType, InlineFormat } from './blocks.ts';
+import type { InlineFormat } from './blocks.ts';
 import { commentMessages } from './comment-messages.ts';
 import { composerMessages } from './composer-messages.ts';
+import {
+  currentGroups,
+  type OldMessages,
+  type OldMessagesOverride,
+  withOldGroups,
+} from './deprecated-messages.ts';
 import { diffMessages } from './diff-messages.ts';
 import {
   alignments,
@@ -14,12 +20,12 @@ import {
   colors,
   commands,
   find,
-  floatingToolbar,
   formats,
   keys,
   link,
   moreFormats,
   outline,
+  selectionToolbar,
   writing,
 } from './editor-message-defaults.ts';
 import { files, list, slash, slashHints } from './editor-message-insert.ts';
@@ -40,10 +46,10 @@ const english = {
   outline,
   code,
   colors,
-  floatingToolbar,
+  selectionToolbar,
   comments: commentMessages,
+  suggestions: diffMessages,
   composer: composerMessages,
-  diff: diffMessages,
   blocks,
   blockStyles,
   callout,
@@ -60,49 +66,54 @@ const english = {
 
 type Labels = typeof english;
 type OpenGroups = {
-  blocks: Record<BlockType, string>;
+  blocks: Record<string, string>;
   alignments: Record<BlockAlignment, string>;
   slash: Record<string, string>;
   slashHints: Record<string, string>;
   formats: Record<InlineFormat, string>;
 };
 
+/** Every group under its current name. */
+export type CurrentMessages = Omit<Labels, keyof OpenGroups> & OpenGroups;
+
 /**
  * Visible editor copy. Defaults are English so the docs site stays unchanged;
  * a host app can replace any group without forking the controls. Newer groups
  * also cover automatically inserted aria labels and dialog errors.
  */
-export type EditorMessages = Omit<Labels, keyof OpenGroups> & OpenGroups;
+export type EditorMessages = CurrentMessages & OldMessages;
 
 export type EditorMessagesOverride = {
-  [Group in keyof EditorMessages]?: Partial<EditorMessages[Group]>;
-} & {
-  /**
-   * BCP 47 tag of the language. Dates, numbers, plurals and the side the
-   * interface starts from follow it, unless the editor has a `locale`.
-   */
-  locale?: string;
-};
+  [Group in keyof CurrentMessages]?: Partial<CurrentMessages[Group]>;
+} & OldMessagesOverride & {
+    /**
+     * BCP 47 tag of the language. Dates, numbers, plurals and the side the
+     * interface starts from follow it, unless the editor has a `locale`.
+     */
+    locale?: string;
+  };
 
 /** A whole language. TypeScript reports every label that is missing. */
 export type EditorLanguage = { locale: string } & {
   [Group in keyof Labels]: Record<keyof Labels[Group], string>;
 };
 
-export const defaultEditorMessages: EditorMessages = english;
+export const defaultEditorMessages: CurrentMessages = english;
 
-export const EditorMessagesContext = createContext(defaultEditorMessages);
+const defaults = withOldGroups(defaultEditorMessages);
+export const EditorMessagesContext = createContext<EditorMessages>(defaults);
 
 export function resolveEditorMessages(
   override?: EditorMessagesOverride
 ): EditorMessages {
-  if (!override) return defaultEditorMessages;
+  if (!override) return defaults;
+  const given = { ...override, ...currentGroups(override) };
   const resolved = { ...defaultEditorMessages };
-  for (const group of Object.keys(english) as (keyof EditorMessages)[])
+  for (const group of Object.keys(english) as (keyof CurrentMessages)[])
     Object.assign(resolved, {
-      [group]: { ...defaultEditorMessages[group], ...override[group] },
+      [group]: { ...defaultEditorMessages[group], ...given[group] },
     });
-  return resolved;
+  return withOldGroups(resolved);
 }
 
 export function EditorMessagesProvider({
@@ -112,10 +123,7 @@ export function EditorMessagesProvider({
   messages?: EditorMessagesOverride;
   children: ReactNode;
 }) {
-  const value = useMemo(
-    () => (messages ? resolveEditorMessages(messages) : defaultEditorMessages),
-    [messages]
-  );
+  const value = useMemo(() => resolveEditorMessages(messages), [messages]);
   return (
     <EditorMessagesContext.Provider value={value}>
       {children}

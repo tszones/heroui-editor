@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { mergeRegister } from '@lexical/utils';
 import {
   $getNodeByKey,
@@ -13,6 +12,7 @@ import {
 import { useCallback, useSyncExternalStore } from 'react';
 import { $readBlockLook } from './block-style-state.ts';
 import { $isSplitBlockNode, type SplitBlockNode } from './split-block.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 function sectionElement(editor: LexicalEditor, key: NodeKey) {
   const element = editor.getElementByKey(key);
@@ -21,7 +21,7 @@ function sectionElement(editor: LexicalEditor, key: NodeKey) {
 
 /** True while a collapsible section is open, also in a read-only document. */
 export function useSectionOpen(blockKey: NodeKey): boolean {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const read = () => sectionElement(editor, blockKey)?.open ?? true;
   const subscribe = useCallback(
     (notify: () => void) => {

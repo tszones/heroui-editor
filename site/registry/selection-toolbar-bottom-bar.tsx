@@ -2,7 +2,7 @@
 
 import { ToggleButton } from '@heroui/react';
 import {
-  EditorToggleButton,
+  EditorButton,
   SelectionLinkButton,
   SelectionToolbar,
   useBlockTypes,
@@ -109,9 +109,9 @@ export function BottomBarSelectionToolbar({ start }: { start?: ReactNode }) {
             )}
             {can.inline
               ? formats.map(([command, Icon]) => (
-                  <EditorToggleButton key={command} command={command}>
+                  <EditorButton key={command} command={command}>
                     <Icon aria-hidden="true" />
-                  </EditorToggleButton>
+                  </EditorButton>
                 ))
               : null}
             <SelectionLinkButton />

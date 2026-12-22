@@ -39,7 +39,7 @@ export function CustomEditor() {
 
 ## Read the counts in your own UI
 
-Use `useDocumentStats()` inside a composer when the counts belong elsewhere in your
+Use `useDocumentStats()` when the counts belong elsewhere in your
 interface:
 
 ```tsx
@@ -48,6 +48,26 @@ import { useDocumentStats } from 'heroui-editor';
 export function WordCount() {
   const { words, characters } = useDocumentStats();
   return <span>{words} words, {characters} characters</span>;
+}
+```
+
+Render it among the children of `Editor`. Outside, pass the instance from `onEditorReady`.
+Until there is one, `null` counts as an empty document:
+
+```tsx
+import { useState } from 'react';
+import { Editor, useDocumentStats } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+
+export function Note() {
+  const [editor, setEditor] = useState<LexicalEditor | null>(null);
+  const { words, isEmpty } = useDocumentStats({ editor });
+  return (
+    <>
+      <Editor aria-label="Note" onEditorReady={setEditor} />
+      <button type="button" disabled={isEmpty}>Publish {words} words</button>
+    </>
+  );
 }
 ```
 

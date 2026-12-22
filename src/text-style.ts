@@ -111,7 +111,7 @@ export function $readTextStyle(): TextStyleState {
  * Applies inline styles to the selected characters. An empty value removes the
  * property, so the host theme takes over again.
  */
-export function applyTextStyle(
+export function setTextStyle(
   editor: LexicalEditor,
   style: Partial<TextStyleState>
 ): void {

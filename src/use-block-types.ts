@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { useContext, useMemo } from 'react';
-import { applyBlockType } from './block-commands.ts';
+import { setBlockType } from './block-commands.ts';
 import { blockSpec, blockSpecs, textBlockSpecs } from './block-registry.ts';
 import { blockShortcutLabel } from './block-shortcuts.ts';
 import type { BlockSpec } from './block-spec.ts';
@@ -9,7 +9,8 @@ import type { BlockType } from './blocks.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { HeadingLevels, offersBlock } from './heading-levels.ts';
 import { useApplePlatform } from './platform.ts';
-import { useEditorComposer, useEditorSelector } from './use-editor-selector.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
+import { useEditorSelector } from './use-editor-selector.ts';
 
 export type BlockTypeGroup = 'heading' | 'list' | 'text';
 
@@ -91,7 +92,7 @@ export function useBlockTypes(include?: readonly BlockType[]): BlockTypes {
       isMixed,
       label: isMixed ? commands.mixedBlocks : current.label,
       isDisabled: locked || spec.surface === 'regions',
-      apply: (type: BlockType) => applyBlockType(editor, type),
+      apply: (type: BlockType) => setBlockType(editor, type),
     };
   }, [
     apple,

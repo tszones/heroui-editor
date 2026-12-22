@@ -132,7 +132,7 @@ export const jaBlocks = {
     lost: '元のテキストは削除されました',
     you: '自分',
   },
-  diff: {
+  suggestions: {
     panelTitle: '変更の提案',
     pending: '未対応 {count} 件',
     accept: '承認',

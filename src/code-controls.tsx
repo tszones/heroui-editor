@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalSubscription } from '@lexical/react/useLexicalSubscription';
 import type { NodeKey } from 'lexical';
 import { createPortal } from 'react-dom';
@@ -6,6 +5,7 @@ import { useBlockStyle } from './block-style-context.tsx';
 import { type CodeBlockChrome, codeBlockChrome } from './code-chrome.ts';
 import { CodeGroupNode } from './code-group-node.ts';
 import { CodeFoldBar, CodeHeader } from './document-parts-on-demand.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { useNodeSlots } from './use-node-slots.ts';
 
 function BlockHeader({
@@ -15,7 +15,7 @@ function BlockHeader({
   blockKey: NodeKey;
   language: string | null;
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const style = useBlockStyle(blockKey);
   const Header = style?.block === 'code' ? style.Header : undefined;
   if (Header === null) return null;
@@ -24,7 +24,7 @@ function BlockHeader({
 }
 
 function GroupHeader({ blockKey }: { blockKey: NodeKey }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const style = useBlockStyle(blockKey);
   const Header = style?.block === 'code' ? style.group?.Header : undefined;
   return Header ? <Header editor={editor} blockKey={blockKey} /> : null;
@@ -37,7 +37,7 @@ function BlockParts({
   blockKey: NodeKey;
   chrome: CodeBlockChrome;
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   return (
     <>
       {header

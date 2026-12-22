@@ -49,11 +49,18 @@ export function isPanelStyle(id: string): id is PanelStyleId {
 
 /** Version of `heroui-editor` that first had the parts a style is built on. */
 export function requiredVersion(id: string) {
+  // Names of 0.9, such as `EditorButton` and `getBlockText`.
+  if (
+    /^(selection-)?toolbar-|^(basic-editor|code-filename|quote-card)$/.test(id)
+  )
+    return '0.9.0';
   // These know that a picture can stand in a row, or open the large view.
   if (/^image-(bar|corner|details|figure)$/.test(id)) return '0.8.0';
+  // Their colors and distances follow the page around the editor.
+  if (/^(outline-tree|find-sidebar|comment-(margin|sidebar))$/.test(id))
+    return '0.8.0';
   if (/^(image-side|upload-.+)$/.test(id)) return '0.7.0';
-  // These rows move what does not fit into a menu.
-  if (/^toolbar-(full|labeled|document|island|swipe)$/.test(id)) return '0.6.0';
+  if (id.startsWith('slash-menu-')) return '0.6.0';
   if (/^(link|find|outline|comment)-/.test(id) || isBlockStyleId(id))
     return '0.3.0';
   return isPanelStyle(id) ? '0.6.0' : '0.2.0';

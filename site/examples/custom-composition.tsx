@@ -4,11 +4,11 @@ import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionCompose
 import {
   ChecklistCheckboxLayer,
   CodeBlockControls,
+  EditorSelectionToolbar,
+  EditorSlashMenu,
   EditorToolbar,
-  FloatingToolbar,
   herouiEditorExtension,
   markdownTransformers,
-  SlashMenu,
 } from 'heroui-editor';
 import { defineExtension } from 'lexical';
 
@@ -47,8 +47,8 @@ export default function CustomCompositionExample() {
           />
           <ChecklistCheckboxLayer />
           <CodeBlockControls />
-          <SlashMenu />
-          <FloatingToolbar />
+          <EditorSlashMenu />
+          <EditorSelectionToolbar />
         </div>
       </div>
     </LexicalExtensionComposer>

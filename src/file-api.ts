@@ -10,7 +10,7 @@ export {
   type FileUploader,
   UploadError,
 } from './file-source.ts';
-export { getPendingUploads } from './upload-store.ts';
+export { getPendingUploads } from './pending-uploads.ts';
 export {
   $createVideoNode,
   type SerializedVideoNode,

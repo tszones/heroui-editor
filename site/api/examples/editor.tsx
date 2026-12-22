@@ -1,24 +1,19 @@
 import {
-  cn,
-  defaultEditorVariants,
   Editor,
   type EditorCanvas,
   type EditorChangeDetails,
-  EditorLabelProvider,
+  type EditorInstanceOptions,
   type EditorMessagesOverride,
   EditorMessagesProvider,
   EditorStatusBar,
   type EditorVariants,
   editorTheme,
-  floatingToolbarEditorVariants,
   headingEditorVariants,
   herouiEditorExtension,
   type ImageUploader,
   type LocalizedText,
   localizedText,
-  resolveEditorVariants,
-  type SuggestionMenuDefinition,
-  SuggestionMenus,
+  selectionToolbarEditorVariants,
   slashMenuEditorVariants,
   type ToolbarPosition,
   type ToolbarVariant,
@@ -35,12 +30,12 @@ import { save, show } from './your-app.ts';
 
 // #region Editor EditorProps
 export function NoteEditor() {
-  return <Editor ariaLabel="Note" onChange={(state) => save(state)} />;
+  return <Editor aria-label="Note" onChange={(state) => save(state)} />;
 }
 // #endregion
 
 // #region EditorChangeDetails
-export function onChangeDetails({ text, isEmpty }: EditorChangeDetails) {
+export function saveText({ text, isEmpty }: EditorChangeDetails) {
   if (!isEmpty) save(text);
 }
 // #endregion
@@ -56,26 +51,6 @@ export const uploadImage: ImageUploader = async (file, signal) => {
 };
 // #endregion
 
-// #region SuggestionMenuDefinition SuggestionMenuContext SuggestionMenuItem
-const menus: SuggestionMenuDefinition[] = [
-  {
-    trigger: '#',
-    items: ({ query }) =>
-      ['bug', 'idea']
-        .filter((title) => title.startsWith(query))
-        .map((title) => ({ title, command: () => show(title) })),
-  },
-];
-// #endregion
-
-// #region SuggestionMenus SuggestionMenusProps
-export const editorWithTags = (
-  <Editor>
-    <SuggestionMenus menus={menus} />
-  </Editor>
-);
-// #endregion
-
 // #region EditorStatusBar
 export const editorWithCounts = (
   <Editor>
@@ -88,6 +63,12 @@ export const editorWithCounts = (
 export function WordCount() {
   const { words } = useDocumentStats();
   return <span>{words} words</span>;
+}
+// #endregion
+
+// #region EditorInstanceOptions
+export function WordsBesideEditor({ editor }: EditorInstanceOptions) {
+  return <span>{useDocumentStats({ editor }).words} words</span>;
 }
 // #endregion
 
@@ -131,14 +112,6 @@ export function UndoLabel() {
 }
 // #endregion
 
-// #region EditorLabelProvider
-export const namedEditor = (
-  <EditorLabelProvider label="Answer 2">
-    <Editor />
-  </EditorLabelProvider>
-);
-// #endregion
-
 // #region LocalizedText localizedText
 const zebra: LocalizedText = { en: 'Zebra', de: 'Zebrastreifen' };
 export const label = localizedText(zebra, 'de-AT');
@@ -156,27 +129,20 @@ export const articleEditor = <Editor variants={variants} />;
 // #endregion
 
 export function variantValues() {
-  // #region defaultEditorVariants
-  show(defaultEditorVariants.table);
-  // #endregion
-  // #region resolveEditorVariants
-  const variants = resolveEditorVariants(JSON.parse('{ "table": "card" }'));
-  // #endregion
   // #region tableEditorVariants TableEditorVariant
   show(tableEditorVariants.map((name) => ({ table: name })));
   // #endregion
   // #region headingEditorVariants HeadingEditorVariant
   show(headingEditorVariants.map((name) => ({ heading: name })));
   // #endregion
-  // #region floatingToolbarEditorVariants FloatingToolbarEditorVariant
+  // #region selectionToolbarEditorVariants SelectionToolbarEditorVariant
   show(
-    floatingToolbarEditorVariants.map((name) => ({ floatingToolbar: name }))
+    selectionToolbarEditorVariants.map((name) => ({ selectionToolbar: name }))
   );
   // #endregion
   // #region slashMenuEditorVariants SlashMenuEditorVariant
   show(slashMenuEditorVariants.map((name) => ({ slashMenu: name })));
   // #endregion
-  return variants;
 }
 
 // #region EditorCanvas
@@ -201,10 +167,4 @@ export function ExtensionName() {
   const [editor] = useLexicalComposerContext();
   return editor.isEditable() ? herouiEditorExtension.name : null;
 }
-// #endregion
-
-// #region cn
-export const title = (isOpen: boolean) => (
-  <h2 className={cn('font-medium', isOpen && 'text-accent')}>Notes</h2>
-);
 // #endregion

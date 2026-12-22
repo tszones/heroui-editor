@@ -184,6 +184,7 @@ describe('damaged input', () => {
       expect(documentOutline(input)).toEqual([]);
       expect(documentExcerpt(input)).toBe('');
       expect(documentStats(input)).toEqual({
+        isEmpty: true,
         words: 0,
         characters: 0,
         minutes: 0,
@@ -365,6 +366,25 @@ describe('outline, excerpt and counts', () => {
       expect(stats).toEqual(readDocumentStats(state));
       expect(minutes).toBeGreaterThan(1);
     });
+});
+
+test('a document is empty by the same rule as in the editor', () => {
+  const line = (...children: Json[]) => ({ type: 'paragraph', children });
+  const text = (value: string) => ({ type: 'text', text: value });
+  const samples: Json[][] = [
+    [line()],
+    [line(text('  '), { type: 'linebreak' })],
+    [line(text('Hello'))],
+    [line(), line()],
+    [{ type: 'heading', tag: 'h1', children: [] }],
+    [{ type: 'horizontalrule' }],
+  ];
+  for (const children of samples) {
+    const state = fullEditor(documentOf(...children)).getEditorState();
+    expect(documentStats(state.toJSON()).isEmpty).toBe(
+      readDocumentStats(state).isEmpty
+    );
+  }
 });
 
 describe('shared with the editor', () => {

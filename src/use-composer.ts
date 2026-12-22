@@ -1,9 +1,9 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useCallback, useState, useSyncExternalStore } from 'react';
 import { useEditorValue } from './block-editor-parts.tsx';
 import { type ComposerOptions, ComposerStore } from './composer-store.ts';
 import { $isBlankDocument } from './empty-document.ts';
 import { hasUnstoredFiles, subscribeToFiles } from './unstored-files.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { useLatest } from './use-latest.ts';
 
 export type { ComposerMessage, ComposerOptions } from './composer-store.ts';
@@ -27,7 +27,7 @@ export interface ComposerState {
  */
 export function useComposer(options: ComposerOptions): ComposerState {
   const { draft, attachments, isDisabled = false } = options;
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const latest = useLatest(options);
   const [store] = useState(() => new ComposerStore(editor, latest));
   const files = attachments?.store;

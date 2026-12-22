@@ -1,7 +1,7 @@
 export const en: Record<string, string> = {
   SaveState: 'How saving is going.',
   'SaveState.status': 'Which step it is in.',
-  SaveStateOptions: 'When to save.',
+  SaveStateOptions: 'When to save, and which editor.',
   SaveStatus:
     'Everything is saved, somebody is typing, a request is running, or the last one failed.',
   'EmptyDocument.children': 'Your panel, given what one can start with.',
@@ -9,13 +9,14 @@ export const en: Record<string, string> = {
 };
 
 export const zh: Record<string, string> = {
-  useSaveState: '边写边保存，并告诉你保存到哪一步了。',
+  useSaveState:
+    '边写边保存，并告诉你保存到哪一步了。放在 `Editor` 里面，或者用 `editor` 传实例。',
   SaveState: '保存到哪一步了。',
   'SaveState.status': '现在是哪一步。',
   'SaveState.savedAt': '上次存好的时间（毫秒）。还没存过时没有。',
   'SaveState.save': '马上保存，失败后也用它重试。',
   'SaveState.touch': '正文旁边的东西改了，比如标题：停一会儿后一起保存。',
-  SaveStateOptions: '什么时候保存。',
+  SaveStateOptions: '什么时候保存，保存哪个编辑器。',
   'SaveStateOptions.delay': '停下多少毫秒后保存。',
   SaveDocument: '把文档存起来。抛出错误就算失败，可以重试。',
   SaveStatus: '都存好了、还在打字、正在保存，或者上次没存上。',

@@ -82,7 +82,7 @@ export function StyleStage({
           recentBlocks={recentBlocks}
         >
           <Editor
-            ariaLabel={componentStyles.editorLabel}
+            aria-label={componentStyles.editorLabel}
             blockHandle={false}
             canvas="transparent"
             className="style-editor"

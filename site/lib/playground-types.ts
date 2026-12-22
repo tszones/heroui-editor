@@ -1,13 +1,13 @@
 export {
-  floatingToolbarEditorVariants,
   headingEditorVariants,
+  selectionToolbarEditorVariants,
   slashMenuEditorVariants,
   tableEditorVariants,
 } from 'heroui-editor';
 
 import type {
-  FloatingToolbarEditorVariant,
   HeadingEditorVariant,
+  SelectionToolbarEditorVariant,
   SlashMenuEditorVariant,
   TableEditorVariant,
 } from 'heroui-editor';
@@ -15,7 +15,7 @@ import type {
 import { editorLanguageIds } from './editor-language-names.ts';
 
 export type PlaygroundTableVariant = TableEditorVariant;
-export type PlaygroundFloatingToolbarVariant = FloatingToolbarEditorVariant;
+export type PlaygroundSelectionToolbarVariant = SelectionToolbarEditorVariant;
 export type PlaygroundHeadingVariant = HeadingEditorVariant;
 export type PlaygroundSlashMenuVariant = SlashMenuEditorVariant;
 
@@ -40,12 +40,12 @@ export type PlaygroundConfig = {
   toolbarVariant: PlaygroundToolbarVariant;
   toolbarPosition: PlaygroundToolbarPosition;
   tableVariant: PlaygroundTableVariant;
-  floatingToolbarVariant: PlaygroundFloatingToolbarVariant;
+  selectionToolbarVariant: PlaygroundSelectionToolbarVariant;
   headingVariant: PlaygroundHeadingVariant;
   headingLevels: PlaygroundHeadingLevels;
   slashMenuVariant: PlaygroundSlashMenuVariant;
   slashMenu: boolean;
-  floatingToolbar: boolean;
+  selectionToolbar: boolean;
   comments: boolean;
   blockHandle: boolean;
   headingLinks: boolean;
@@ -75,7 +75,7 @@ export type PlaygroundConfig = {
 export const booleanConfigKeys = [
   'toolbar',
   'slashMenu',
-  'floatingToolbar',
+  'selectionToolbar',
   'comments',
   'blockHandle',
   'headingLinks',
@@ -114,7 +114,7 @@ export const controlGroups = [
     keys: [
       'toolbar',
       'slashMenu',
-      'floatingToolbar',
+      'selectionToolbar',
       'blockHandle',
       'headingLinks',
       'fullscreen',

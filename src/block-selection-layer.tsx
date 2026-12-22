@@ -6,7 +6,7 @@ import {
 } from 'lexical';
 import { type RefObject, useCallback, useRef, useState } from 'react';
 import { type BlockArea, measureAreas } from './block-boxes.ts';
-import { MARK_BLOCKS_COMMAND, readBlockSelection } from './block-selection.ts';
+import { getBlockSelection, MARK_BLOCKS_COMMAND } from './block-selection.ts';
 import { useLatest } from './use-latest.ts';
 
 const sameAreas = (a: BlockArea[], b: BlockArea[]) =>
@@ -34,7 +34,7 @@ export function useBlockSelectionLayer(
   const refresh = useCallback(() => {
     if (frozen.current()) return;
     const container = containerRef.current;
-    const keys = target.current ?? readBlockSelection(editor);
+    const keys = target.current ?? getBlockSelection(editor);
     const next =
       container && keys.length > 0 ? measureAreas(editor, container, keys) : [];
     setAreas((current) => (sameAreas(current, next) ? current : next));

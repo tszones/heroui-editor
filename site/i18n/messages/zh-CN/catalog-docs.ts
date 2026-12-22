@@ -1,4 +1,5 @@
 import { apiMeta } from './catalog-api.ts';
+import { proMeta } from './catalog-pro.ts';
 import { recipeMeta } from './catalog-recipes.ts';
 
 export const docMeta = {
@@ -126,7 +127,12 @@ export const docMeta = {
     title: '键盘快捷键',
     description: '改格式、用菜单的按键，还有 Markdown 写法。',
   },
+  'upgrade-0-9': {
+    title: '升级到 0.9',
+    description: '从 0.8 到 0.9 改了哪些名字。旧名字在 1.0 之前都能用。',
+  },
   ...apiMeta,
+  ...proMeta,
   roadmap: {
     title: '路线图',
     description: '还没有什么，现在能用什么。',

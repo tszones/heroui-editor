@@ -121,7 +121,7 @@ export const saved = ${JSON.stringify(saved)};
 export function OwnBlocks() {
   return (
     <>
-      <Editor ariaLabel="Own blocks" extensions={extensions} initialState={JSON.stringify(saved)} />
+      <Editor aria-label="Own blocks" extensions={extensions} initialState={JSON.stringify(saved)} />
       <DocumentReader document={JSON.stringify(saved)} extensions={extensions} />
     </>
   );

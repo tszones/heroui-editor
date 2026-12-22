@@ -63,7 +63,7 @@ export const fr: EditorMessagesOverride = {
     danger: 'Rouge',
     none: 'Aucune couleur',
   },
-  floatingToolbar: { label: 'Mise en forme de la sélection' },
+  selectionToolbar: { label: 'Mise en forme de la sélection' },
   alignments: {
     start: 'Aligner à gauche',
     center: 'Centrer',

@@ -28,7 +28,7 @@ export type EditorFrameProps = Pick<
 > & {
   ariaLabel: string;
   blockHandle: boolean;
-  floatingToolbar: NonNullable<EditorProps['floatingToolbar']>;
+  selectionToolbar: NonNullable<EditorProps['selectionToolbar']>;
   loadError: string | null;
   placeholder: ReactNode;
   readOnly: boolean;

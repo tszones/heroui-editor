@@ -1,7 +1,8 @@
 import { Alert } from '@heroui/react';
-import { useSearch } from 'wouter';
+import { Link, useSearch } from 'wouter';
 import { formatMessage, useI18n } from '../i18n/provider.tsx';
 import type { Purchase } from '../lib/account-api.ts';
+import { offerOnSale } from '../lib/offer.ts';
 import { CommandLine } from './command-line.tsx';
 import { LoadingIcon } from './loading-icon.tsx';
 
@@ -44,7 +45,7 @@ export function PurchaseNotice({
   email: string;
 }) {
   const { t } = useI18n();
-  const { notices, productName } = t.account.purchasesPage;
+  const { manual, notices, productName } = t.account.purchasesPage;
   const notice = noticeFor(useSearch(), orders);
   if (!notice) return null;
   const { kind, order } = notice;
@@ -71,6 +72,14 @@ export function PurchaseNotice({
             {proCommands.map((command) => (
               <CommandLine key={command} command={command} />
             ))}
+            {offerOnSale ? (
+              <Link
+                href="/docs/pro-install"
+                className="inline-block text-foreground underline underline-offset-4"
+              >
+                {manual}
+              </Link>
+            ) : null}
           </div>
         )}
       </Alert.Content>

@@ -24,12 +24,9 @@ export function isInitializationUpdate(tags: ReadonlySet<string>): boolean {
 
 export function applyInitialState(
   editor: LexicalEditor,
-  initialState: SerializedEditorState | string
+  state: SerializedEditorState | string
 ): void {
-  const json =
-    typeof initialState === 'string'
-      ? initialState
-      : JSON.stringify(initialState);
+  const json = typeof state === 'string' ? state : JSON.stringify(state);
   editor.setEditorState(editor.parseEditorState(json), {
     tag: INITIAL_STATE_TAG,
   });

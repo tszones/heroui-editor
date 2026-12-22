@@ -10,7 +10,7 @@ import {
   $textOverlapsSuggestion,
   type TextTarget,
 } from './suggestion-targets.ts';
-import type { DiffEdit, SuggestionSummary } from './suggestion-types.ts';
+import type { SuggestedEdit, SuggestionSummary } from './suggestion-types.ts';
 
 export function $proposeInlineReplace(
   target: TextTarget,
@@ -94,7 +94,7 @@ export function $proposeInlineInsert(
 }
 
 export function $proposeTextEdit(
-  edit: Extract<DiffEdit, { type: 'delete' | 'replace' }>,
+  edit: Extract<SuggestedEdit, { type: 'delete' | 'replace' }>,
   target: TextTarget,
   id: string
 ): SuggestionSummary | null {

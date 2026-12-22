@@ -2,9 +2,9 @@
 
 import {
   type SlashMenuItem,
-  SlashMenuList,
-  SlashMenuOption,
-  SlashMenuPopover,
+  TriggerMenuList,
+  TriggerMenuOption,
+  TriggerMenuPopover,
   useSlashMenu,
 } from 'heroui-editor';
 import type { ReactNode } from 'react';
@@ -81,21 +81,21 @@ function Sample({ id, icon: Icon, label }: SlashMenuItem) {
 export function PreviewSlashMenu() {
   const { active, items } = useSlashMenu();
   return (
-    <SlashMenuPopover
+    <TriggerMenuPopover
       data-editor-overlay=""
       className="flex h-80 overflow-hidden rounded-xl border border-separator bg-overlay text-overlay-foreground shadow-overlay"
     >
-      <SlashMenuList className="w-46 overflow-y-auto overscroll-contain p-1.5 [scrollbar-width:thin]">
+      <TriggerMenuList className="w-46 overflow-y-auto overscroll-contain p-1.5 [scrollbar-width:thin]">
         {items.map((item) => (
-          <SlashMenuOption
+          <TriggerMenuOption
             key={item.id}
             item={item}
             className="flex min-h-8 cursor-default items-center rounded-md px-2.5 text-sm data-active:bg-default data-active:font-medium pointer-coarse:min-h-10"
           >
             <span className="truncate">{item.label}</span>
-          </SlashMenuOption>
+          </TriggerMenuOption>
         ))}
-      </SlashMenuList>
+      </TriggerMenuList>
       <div className="flex w-56 flex-col border-s border-separator p-4 max-sm:w-36">
         <div aria-hidden="true" className="grid flex-1 place-items-center">
           {active ? <Sample {...active} /> : null}
@@ -107,6 +107,6 @@ export function PreviewSlashMenu() {
           </kbd>
         </p>
       </div>
-    </SlashMenuPopover>
+    </TriggerMenuPopover>
   );
 }

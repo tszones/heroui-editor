@@ -1,8 +1,8 @@
 /*! @license HeroUI documentation portions: Copyright 2025 NextUI Inc.
  * Apache-2.0; modified for HeroUI Editor. See ../../../THIRD_PARTY_NOTICES.md.
  */
-import { EditorLabelProvider } from 'heroui-editor';
 import { type ReactNode, useId, useState } from 'react';
+import { EditorLabelProvider } from '../../../src/editor-label.tsx';
 import type { Messages } from '../../i18n/messages/index.ts';
 import { formatMessage, useI18n } from '../../i18n/provider.tsx';
 import { exampleLabel } from '../../lib/example-label.ts';

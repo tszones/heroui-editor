@@ -6,7 +6,7 @@ import {
   type TriggerMenuState,
 } from './suggestion-session.tsx';
 
-export interface EditorCommand {
+export interface CommandMenuItem {
   id: string;
   /** What people type after the slash. */
   name: string;
@@ -18,13 +18,13 @@ export interface EditorCommand {
   onSelect?: () => void;
 }
 
-export type CommandMenuState = TriggerMenuState<EditorCommand>;
+export type CommandMenuState = TriggerMenuState<CommandMenuItem>;
 
-function find(commands: readonly EditorCommand[], query: string) {
+function find(commands: readonly CommandMenuItem[], query: string) {
   const typed = query.toLowerCase();
-  const starts = ({ name }: EditorCommand) =>
+  const starts = ({ name }: CommandMenuItem) =>
     name.toLowerCase().startsWith(typed);
-  const mentions = ({ id, name, detail = '' }: EditorCommand) =>
+  const mentions = ({ id, name, detail = '' }: CommandMenuItem) =>
     `${name} ${id} ${detail}`.toLowerCase().includes(typed);
   return [
     ...commands.filter(starts),
@@ -32,21 +32,21 @@ function find(commands: readonly EditorCommand[], query: string) {
   ];
 }
 
-function $run({ text, onSelect }: EditorCommand) {
+function $run({ text, onSelect }: CommandMenuItem) {
   const selection = $getSelection();
   if (text && $isRangeSelection(selection)) selection.insertText(text);
   // The update may not finish if the host changes the editor inside it.
   if (onSelect) queueMicrotask(onSelect);
 }
 
-const nameOf = ({ name }: EditorCommand) => name;
+const nameOf = ({ name }: CommandMenuItem) => name;
 
 /** Opens for `/` at the start of a line. Place it inside the editor. */
 export function CommandMenu({
   commands,
   children,
 }: {
-  commands: readonly EditorCommand[];
+  commands: readonly CommandMenuItem[];
   children: (menu: CommandMenuState) => ReactNode;
 }) {
   const { composer } = useEditorMessages();

@@ -139,7 +139,7 @@ const listTypes: Record<string, ListType> = {
  * its inline formatting and the scroll position stay as they were, and one
  * undo brings the previous blocks back.
  */
-export function applyBlockType(editor: LexicalEditor, type: BlockType): void {
+export function setBlockType(editor: LexicalEditor, type: BlockType): void {
   const spec = blockSpec(type) ?? definedSpec(editor, type);
   if (!spec || !editor.isEditable() || !supportsBlock(editor, type)) return;
   if (!spec.transform && !spec.command) return;

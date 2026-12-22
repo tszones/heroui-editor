@@ -8,7 +8,7 @@ import {
   createEditor,
 } from 'lexical';
 
-import { $readTextStyle, applyTextStyle } from '../src/text-style.ts';
+import { $readTextStyle, setTextStyle } from '../src/text-style.ts';
 
 type TestEditor = ReturnType<typeof editorWith>;
 
@@ -42,7 +42,7 @@ function selectAll(editor: TestEditor) {
   );
 }
 
-/** `applyTextStyle` batches its update, so the test waits for the flush. */
+/** `setTextStyle` batches its update, so the test waits for the flush. */
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 function styleOf(editor: TestEditor) {
@@ -59,7 +59,7 @@ describe('inline text style', () => {
   test('writes size and color onto the selected characters', async () => {
     const editor = editorWith();
     selectAll(editor);
-    applyTextStyle(editor, { fontSize: '1.25rem', color: 'var(--accent)' });
+    setTextStyle(editor, { fontSize: '1.25rem', color: 'var(--accent)' });
     await flush();
 
     const style = styleOf(editor);
@@ -70,7 +70,7 @@ describe('inline text style', () => {
   test('reads the style back from the caret', async () => {
     const editor = editorWith();
     selectAll(editor);
-    applyTextStyle(editor, {
+    setTextStyle(editor, {
       fontSize: '0.8125rem',
       backgroundColor: 'var(--warning-soft)',
     });
@@ -86,12 +86,12 @@ describe('inline text style', () => {
   test('an empty value removes the property again', async () => {
     const editor = editorWith();
     selectAll(editor);
-    applyTextStyle(editor, { fontSize: '1.5rem' });
+    setTextStyle(editor, { fontSize: '1.5rem' });
     await flush();
     expect(styleOf(editor)).toContain('font-size');
 
     selectAll(editor);
-    applyTextStyle(editor, { fontSize: '' });
+    setTextStyle(editor, { fontSize: '' });
     await flush();
     expect(styleOf(editor)).not.toContain('font-size');
   });
@@ -99,7 +99,7 @@ describe('inline text style', () => {
   test('round trips fonts and removes only the family when reset to default', async () => {
     const editor = editorWith();
     selectAll(editor);
-    applyTextStyle(editor, {
+    setTextStyle(editor, {
       fontFamily: 'var(--font-serif, serif)',
       fontSize: '1.25rem',
     });
@@ -114,7 +114,7 @@ describe('inline text style', () => {
       'font-family: var(--font-serif, serif)'
     );
     selectAll(restored);
-    applyTextStyle(restored, { fontFamily: '' });
+    setTextStyle(restored, { fontFamily: '' });
     await flush();
     expect(styleOf(restored)).not.toContain('font-family');
     expect(styleOf(restored)).toContain('font-size: 1.25rem');
@@ -124,7 +124,7 @@ describe('inline text style', () => {
     const editor = editorWith();
     editor.setEditable(false);
     selectAll(editor);
-    applyTextStyle(editor, { color: 'var(--danger-soft-foreground)' });
+    setTextStyle(editor, { color: 'var(--danger-soft-foreground)' });
     await flush();
     expect(styleOf(editor)).toBe('');
   });

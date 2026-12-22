@@ -1,6 +1,5 @@
-import { $isLinkNode, type LinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link';
+import { $isLinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link';
 import {
-  $getRoot,
   $getSelection,
   $isNodeSelection,
   $isRangeSelection,
@@ -9,7 +8,7 @@ import {
   type LexicalEditor,
   type LexicalNode,
 } from 'lexical';
-import { $walkNodes } from './selection-text.ts';
+import { type SelectionOptions, selectionFrom } from './deprecation.ts';
 import { normalizeUrl } from './url-policy.ts';
 
 export { isWebUrl, normalizeUrl } from './url-policy.ts';
@@ -32,29 +31,24 @@ export function $readLinkUrl(): string | null {
   return null;
 }
 
-/** Applies the same URL policy to already-parsed LinkNodes. */
-export function $sanitizeLinks(): void {
-  const links: LinkNode[] = [];
-  $walkNodes($getRoot(), (node) => {
-    if ($isLinkNode(node)) links.push(node);
-  });
-  for (const link of links) {
-    if (!link.isAttached()) continue;
-    const url = normalizeUrl(link.getURL());
-    if (!url) {
-      for (const child of link.getChildren()) link.insertBefore(child);
-      link.remove(true);
-    } else if (url !== link.getURL()) {
-      link.setURL(url);
-    }
-  }
-}
-
-export function applyLink(
+/** Links the selected text, or takes its link away with `null`. */
+export function setLink(
   editor: LexicalEditor,
   url: string | null,
-  selection?: BaseSelection | null
+  options?: SelectionOptions
+): void;
+/** @deprecated Pass `{ selection }`. */
+export function setLink(
+  editor: LexicalEditor,
+  url: string | null,
+  selection: BaseSelection | null
+): void;
+export function setLink(
+  editor: LexicalEditor,
+  url: string | null,
+  options?: SelectionOptions | BaseSelection | null
 ): void {
+  const selection = selectionFrom('setLink', options);
   if (!editor.isEditable()) return;
   let nextUrl: string | null = null;
   if (url !== null) {

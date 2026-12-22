@@ -26,7 +26,7 @@ import {
 } from 'lexical';
 import { FeedbackNode, RubyNode } from './annotation-nodes.tsx';
 import {
-  type EditorBlock,
+  type BlockId,
   isBlockAllowed,
   setAllowedBlocks,
 } from './block-access.ts';
@@ -218,7 +218,7 @@ function $replaceWithText(editor: LexicalEditor, node: LexicalNode) {
  */
 export const blockLimitsExtension = defineExtension({
   name: '@heroui-editor/block-limits',
-  config: { blocks: undefined as readonly EditorBlock[] | undefined },
+  config: { blocks: undefined as readonly BlockId[] | undefined },
   register: (editor, { blocks }) => {
     setAllowedBlocks(editor, blocks);
     if (!blocks) return () => undefined;

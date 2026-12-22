@@ -1,5 +1,5 @@
 import {
-  EditorToggleButton,
+  EditorButton,
   SelectionLinkButton,
   SelectionToolbar,
 } from 'heroui-editor';
@@ -80,12 +80,12 @@ export function OpenBlockMenu({
         >
           {trigger}
         </div>
-        <EditorToggleButton command="bold">
+        <EditorButton command="bold">
           <Bold aria-hidden="true" className="size-4" />
-        </EditorToggleButton>
-        <EditorToggleButton command="italic">
+        </EditorButton>
+        <EditorButton command="italic">
           <Italic aria-hidden="true" className="size-4" />
-        </EditorToggleButton>
+        </EditorButton>
         <SelectionLinkButton />
       </div>
       {isOpen ? (

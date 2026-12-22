@@ -3,8 +3,8 @@
 import { Button, ToggleButton } from '@heroui/react';
 import {
   DocumentToolbar,
-  type EditorFormatCommand,
-  EditorToggleButton,
+  EditorButton,
+  type EditorButtonCommand,
   insertHorizontalRule,
   insertTable,
   ToolbarItem,
@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-const formats: [EditorFormatCommand, LucideIcon][] = [
+const formats: [EditorButtonCommand, LucideIcon][] = [
   ['bold', Bold],
   ['italic', Italic],
   ['underline', Underline],
@@ -130,13 +130,13 @@ export function LabeledToolbar() {
       <ToolbarRow className="px-1 py-2">
         <Group name="formats" priority={4} label={commands.formatting}>
           {formats.map(([command, Icon]) => (
-            <EditorToggleButton
+            <EditorButton
               key={command}
               command={command}
               className="h-13! pointer-coarse:min-w-10"
             >
               <Icon aria-hidden="true" className="size-4.5" />
-            </EditorToggleButton>
+            </EditorButton>
           ))}
         </Group>
         <BlockTiles

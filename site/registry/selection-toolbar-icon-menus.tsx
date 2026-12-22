@@ -2,8 +2,8 @@
 
 import { Button, ListBox, Popover } from '@heroui/react';
 import {
+  EditorButton,
   EditorColorMenu,
-  EditorToggleButton,
   SelectionCommentButton,
   SelectionLinkButton,
   SelectionToolbar,
@@ -212,9 +212,9 @@ export function IconMenusSelectionToolbar({ start }: { start?: ReactNode }) {
             <>
               <Divider />
               {formats.map(([command, Icon]) => (
-                <EditorToggleButton key={command} command={command}>
+                <EditorButton key={command} command={command}>
                   <Icon aria-hidden="true" className="size-4" />
-                </EditorToggleButton>
+                </EditorButton>
               ))}
               <Divider />
             </>

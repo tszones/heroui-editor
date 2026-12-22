@@ -1,5 +1,4 @@
 import { Button, Tooltip } from '@heroui/react';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import type { NodeKey } from 'lexical';
 import { Palette } from 'lucide-react';
@@ -11,6 +10,7 @@ import {
 } from './block-style-tracker.ts';
 import { cn } from './cn.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 export function StyleTrigger({
   tracker,
@@ -58,7 +58,7 @@ export function BlockStyleButton({
   blockKey: NodeKey;
   className?: string;
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const editable = useLexicalEditable();
   const styles = useContext(BlockStylesContext);
   if (!editable || !styles.code) return null;

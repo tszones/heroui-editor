@@ -96,13 +96,13 @@ createRoot(root).render(
     messages={editorMessagesFor(
       query.get('locale') === 'zh-CN' ? 'zh-CN' : 'en'
     )}
-    ariaLabel="Document"
+    aria-label="Document"
     embeds={query.has('embeds')}
     toolbar={query.has('toolbar')}
     readOnly={query.has('readonly')}
     codeBlockWrap={!query.has('nowrap')}
     blockStyles={query.has('plain') ? undefined : blockStyles}
-    initialState={
+    defaultValue={
       query.get('state') ? sessionStorage.getItem('state') : undefined
     }
     onEditorReady={(editor) => {

@@ -82,11 +82,11 @@ function App() {
               dir,
             })
           : React.createElement(Editor, {
-              ariaLabel: `Editor ${index + 1}`,
+              'aria-label': `Editor ${index + 1}`,
               locale: dir === 'rtl' ? 'ar' : zh ? 'zh-CN' : 'en',
               messages: zh ? zhCN : undefined,
               toolbar: false,
-              initialState: state,
+              defaultValue: state,
               uploadImage: upload ? uploadImage : undefined,
               ...(own && { imageToolbar: ownToolbar(own) }),
               blockStyles: styled ? blockStyles : undefined,

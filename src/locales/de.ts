@@ -63,7 +63,7 @@ export const de: EditorMessagesOverride = {
     danger: 'Rot',
     none: 'Keine Farbe',
   },
-  floatingToolbar: { label: 'Auswahl formatieren' },
+  selectionToolbar: { label: 'Auswahl formatieren' },
   alignments: {
     start: 'Linksbündig',
     center: 'Zentriert',

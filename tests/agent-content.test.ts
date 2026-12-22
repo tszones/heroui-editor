@@ -36,7 +36,8 @@ describe('Static documentation', () => {
     const sources = readdirSync(join(root, 'site/docs')).filter((name) =>
       name.endsWith('.mdx')
     );
-    expect(docCatalog.map(({ slug }) => slug + '.mdx').sort()).toEqual(
+    const guides = docCatalog.map(({ slug }) => slug + '.mdx');
+    expect(guides.filter((name) => !name.startsWith('pro-')).sort()).toEqual(
       sources.sort()
     );
     for (const page of docCatalog) {
@@ -55,15 +56,14 @@ describe('Static documentation', () => {
     expect(full.replaceAll(`heroui-editor@${version}`, '')).not.toMatch(
       /heroui-editor@\d/
     );
-    expect(full).not.toMatch(/not published/i);
-    expect(full).not.toMatch(/尚未发布/);
-    expect(full).not.toMatch(/private development/i);
+    expect(full).not.toMatch(
+      /not published|尚未发布|private development|sales have not opened/i
+    );
     expect(files.has('/playground.md')).toBe(true);
     expect(files.has('/zh-CN/playground.md')).toBe(true);
-    expect(full).not.toContain('pack:core');
-    expect(full).not.toContain('../heroui-editor.tgz');
-    expect(full).not.toMatch(/Blocks Pro|heroui-editor-pro|\$29(?!\d)|计划中/);
-    expect(full).not.toContain('sales have not opened');
+    expect(full).not.toMatch(/pack:core|\.\.\/heroui-editor\.tgz/);
+    const free = full.replace(/^URL: \S+\/docs\/pro-[\s\S]*?\n---\n/gm, '');
+    expect(free).not.toMatch(/Blocks Pro|heroui-editor-pro|\$29(?!\d)|计划中/);
   });
 
   test('headings read the same as on the page, without anchor markers', () => {

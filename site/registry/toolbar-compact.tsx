@@ -3,7 +3,7 @@
 import { Button, Dropdown, Label } from '@heroui/react';
 import {
   DocumentToolbar,
-  EditorToggleButton,
+  EditorButton,
   insertHorizontalRule,
   useAlignment,
   useBlockTypes,
@@ -25,7 +25,7 @@ import {
 const common = [
   ['bold', Bold],
   ['italic', Italic],
-  ['heading-2', Heading2],
+  ['h2', Heading2],
   ['bullet', List],
 ] as const;
 
@@ -108,13 +108,13 @@ export function CompactToolbar() {
   return (
     <DocumentToolbar className="flex items-center justify-end gap-0.5 px-2 pt-2 pointer-coarse:[&_button]:min-h-10 pointer-coarse:[&_button]:min-w-10">
       {common.map(([command, Icon]) => (
-        <EditorToggleButton
+        <EditorButton
           key={command}
           command={command}
           className="size-7! min-w-7! pointer-coarse:size-10! text-muted"
         >
           <Icon aria-hidden="true" className="size-4" />
-        </EditorToggleButton>
+        </EditorButton>
       ))}
       <MoreMenu />
     </DocumentToolbar>

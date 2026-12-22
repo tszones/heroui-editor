@@ -1,4 +1,5 @@
-import { Editor, EditorLabelProvider } from 'heroui-editor';
+import { Editor } from 'heroui-editor';
+import { EditorLabelProvider } from '../../../src/editor-label.tsx';
 import { blockDemos } from '../../block-seeds.ts';
 import { useMessages } from '../../i18n/provider.tsx';
 import { Preview } from '../docs/preview.tsx';

@@ -12,6 +12,7 @@ export { CodeLanguageMenu } from './code-language-menu.tsx';
 export { portableHtml } from './copy-html.ts';
 export { $selectionText } from './copy-text.ts';
 export { $copyWholeBlock } from './copy-whole.ts';
+export { $readMarkdown, stateMarkdown } from './document-io.ts';
 export { EquationView } from './equation-view.tsx';
 export { $importHtml } from './paste-html.ts';
 export { TableHeaderPin } from './use-pinned-table-header.tsx';

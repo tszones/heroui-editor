@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 import { createEmptyHistoryState, registerHistory } from '@lexical/history';
 import {
   $getRoot,
@@ -13,9 +13,9 @@ import {
   fileSource,
   UploadError,
 } from '../src/file-source.ts';
+import { getPendingUploads } from '../src/pending-uploads.ts';
 import {
   cancelUpload,
-  getPendingUploads,
   retryOfflineUploads,
   retryUpload,
   settleUpload,
@@ -184,4 +184,20 @@ test('undo and redo keep the address of an upload that finished in between', asy
     { src: '/b' },
   ]);
   stop();
+});
+
+test('an address the document cannot keep names the rule, without the address', async () => {
+  const errors = spyOn(console, 'error').mockImplementation(() => {});
+  try {
+    const editor = fullEditor();
+    for (const url of ['uploads/plan.pdf?key=private', '/uploads/plan.pdf'])
+      insert(editor, () => Promise.resolve(url));
+    await tick();
+    const said = errors.mock.calls.flat().join('\n');
+    expect(errors).toHaveBeenCalledTimes(1);
+    expect(said).toContain('starts with "https://" or with "/"');
+    expect(said).not.toContain('private');
+  } finally {
+    errors.mockRestore();
+  }
 });

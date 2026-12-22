@@ -15,15 +15,15 @@ import {
   WrapText,
 } from 'lucide-react';
 import { useContext, useRef } from 'react';
-import { setBlockOption, setBlockStyle } from './block-style-commands.ts';
+import { setBlockStyle, setBlockSwitch } from './block-style-commands.ts';
 import {
   BlockStylesContext,
   useBlockStyle,
   useLocalizedText,
 } from './block-style-context.tsx';
 import {
-  type BlockOption,
   type BlockStyle,
+  type BlockSwitch,
   blockOptions,
 } from './block-style-model.ts';
 import type { StyleTarget } from './block-style-tracker.ts';
@@ -34,7 +34,7 @@ import { mirrored } from './mirrored-icon.tsx';
 import { returnToEditor } from './return-to-editor.ts';
 import { useBlockOptions } from './use-block-options.ts';
 
-const optionIcons: Record<BlockOption, LucideIcon> = {
+const optionIcons: Record<BlockSwitch, LucideIcon> = {
   sideHeader: mirrored(PanelLeft),
   totals: Sigma,
   compact: AlignJustify,
@@ -105,7 +105,7 @@ function StyleSwitches({
             variant="ghost"
             isSelected={values[option]}
             onChange={(value) =>
-              setBlockOption(editor, target.key, option, value)
+              setBlockSwitch(editor, target.key, option, value)
             }
             className="gap-1.5 rounded-md px-2.5 text-[0.8125rem] font-normal text-muted data-[selected=true]:bg-accent-soft data-[selected=true]:font-medium data-[selected=true]:text-accent-soft-foreground"
           >

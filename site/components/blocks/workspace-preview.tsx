@@ -27,7 +27,7 @@ export function WorkspacePreview() {
         ))}
       </fieldset>
       <Editor
-        ariaLabel={copy.editorLabel}
+        aria-label={copy.editorLabel}
         seed={() => seedNotes(copy.seed)}
         blockHandle
         toolbar={toolbar}

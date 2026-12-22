@@ -1,11 +1,11 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useCallback, useContext } from 'react';
 import { FullscreenContext } from './fullscreen.tsx';
 import { fillWindow } from './fullscreen-window.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 /** Runs the switch and holds the overlays of an editor that fills the window. */
 export default function FullscreenLayer() {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const control = useContext(FullscreenContext);
   const action = control?.action;
   const setRoot = control?.setRoot;

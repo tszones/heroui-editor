@@ -2,7 +2,7 @@
 
 import { ToggleButton } from '@heroui/react';
 import {
-  EditorToggleButton,
+  EditorButton,
   SelectionLinkButton,
   SelectionToolbar,
   useBlockTypes,
@@ -46,12 +46,12 @@ export function InverseSelectionToolbar({ start }: { start?: ReactNode }) {
           {start}
           {can.inline ? (
             <>
-              <EditorToggleButton command="bold">
+              <EditorButton command="bold">
                 <Bold aria-hidden="true" className="size-4" />
-              </EditorToggleButton>
-              <EditorToggleButton command="italic">
+              </EditorButton>
+              <EditorButton command="italic">
                 <Italic aria-hidden="true" className="size-4" />
-              </EditorToggleButton>
+              </EditorButton>
             </>
           ) : null}
           <SelectionLinkButton />

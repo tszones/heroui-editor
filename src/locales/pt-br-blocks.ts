@@ -132,7 +132,7 @@ export const ptBRBlocks = {
     lost: 'O texto foi excluído',
     you: 'Você',
   },
-  diff: {
+  suggestions: {
     panelTitle: 'Alterações sugeridas',
     pending:
       '{count, plural, =0 {# pendentes} one {# pendente} other {# pendentes}}',

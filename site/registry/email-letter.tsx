@@ -105,7 +105,7 @@ export function EmailLetter({
   const [subject, setSubject] = useState(() => replySubject(original.subject));
   return (
     <BlockEditor
-      ariaLabel={labels.reply}
+      aria-label={labels.reply}
       blocks={blocks}
       placeholder={labels.placeholder}
       className="[&>[data-editor-head]]:contents overflow-visible rounded-none border-0 bg-transparent text-inherit shadow-none"

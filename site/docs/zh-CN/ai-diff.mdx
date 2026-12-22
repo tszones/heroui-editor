@@ -13,26 +13,21 @@ import {
   acceptAllSuggestions,
   acceptSuggestion,
   getPendingSuggestions,
-  proposeDiff,
+  proposeEdits,
   rejectAllSuggestions,
   rejectSuggestion,
 } from 'heroui-editor';
 
-proposeDiff(editor, {
-  oldText: 'draft',
-  newText: 'final copy',
-  id: 'copy-1',
-});
+proposeEdits(editor, [
+  { type: 'replace', targetText: 'draft', text: 'final copy', id: 'copy-1' },
+]);
 
-proposeDiff(editor, {
-  idPrefix: 'ai',
-  edits: [
-    { type: 'delete', targetText: ' for review' },
-    { type: 'replace', targetText: 'Share', text: 'Send' },
-    { type: 'replaceBlock', targetText: 'Publish on Friday.', text: 'Publish on Friday', blockType: 'h3' },
-    { type: 'insertBlock', afterText: 'Share the draft', text: 'Announce the release', blockType: 'bullet' },
-  ],
-});
+proposeEdits(editor, [
+  { type: 'delete', targetText: ' for review' },
+  { type: 'replace', targetText: 'Share', text: 'Send' },
+  { type: 'replaceBlock', targetText: 'Publish on Friday.', text: 'Publish on Friday', blockType: 'h3' },
+  { type: 'insertBlock', afterText: 'Share the draft', text: 'Announce the release', blockType: 'bullet' },
+], { idPrefix: 'ai' });
 
 const pending = getPendingSuggestions(editor);
 acceptSuggestion(editor, 'copy-1');
@@ -43,16 +38,16 @@ rejectAllSuggestions(editor);
 
 | 导出 | 行为 |
 | --- | --- |
-| `proposeDiff(editor, { oldText, newText })` | 建议把一段文字换成另一段，只在一个块里找。加上 `scope: 'block'` 就换掉整块，还可以传 `blockType` 和 `id` |
-| `proposeDiff(editor, { edits })` | 一次提多条建议，每条有自己的 ID，返回建好的建议列表。`idPrefix` 可以给 ID 加前缀 |
-| `proposeEdits` | 和上一行一样，直接传数组 |
-| `getPendingSuggestions` | 按正文顺序列出还没处理的建议：ID、改动类型、范围、新旧文字和块类型 |
+| `proposeEdits(editor, edits, { idPrefix? })` | 每条修改变成一条建议，返回放进正文的那些建议 |
+| `proposeSelectionEdit(editor, text, { selection? })` | 只给选中的文字提一个新写法 |
+| `getPendingSuggestions(editor)` | 按正文顺序列出还没处理的建议：ID、改动类型、范围、新旧文字和块类型 |
 | `acceptSuggestion` / `rejectSuggestion` | 接受或拒绝一条建议，返回有没有找到它 |
 | `acceptAllSuggestions` / `rejectAllSuggestions` | 一次处理完所有建议，返回处理了几条。撤销一次就全部还原 |
+| `usePendingSuggestions({ editor? })` | 在组件里读还没处理的建议，有变化时重新渲染 |
 | `SuggestionsPanel` | 建议面板：列表、预览、逐条处理和全部处理 |
-| `$readPendingSuggestions` | 自己写面板时，在 `editor.read` 里读出建议 |
+| `$getPendingSuggestions` | 自己写面板时，在 `editor.read` 里读出建议 |
 
-`DiffReviewPanel` 是 `SuggestionsPanel` 的另一个名字，`acceptAll` 和 `rejectAll` 是全部处理那两个函数的短名。
+`targetText` 和 `afterText` 要和正文一字不差，取第一处。名字以 `Block` 结尾的类型改整个块。想按名字接受或拒绝某条建议，就给它写上 `id`。
 
 ## 建议怎么存 \{#suggestion-model}
 
@@ -78,7 +73,7 @@ rejectAllSuggestions(editor);
 
 ## 保存与导出 \{#persistence-and-export}
 
-没处理的建议会一起存进 Lexical JSON。下次传给 `initialState`，可以接着处理。处理过的内容和普通正文没有区别。
+没处理的建议会一起存进 Lexical JSON。下次传给 `defaultValue`，可以接着处理。处理过的内容和普通正文没有区别。
 
 `exportMarkdown`、`exportHtml` 和 `exportText` 用 `pending` 决定没处理的建议怎么算，新旧文字不会同时出现：
 
@@ -95,4 +90,4 @@ rejectAllSuggestions(editor);
 
 完整的代码见[接上自己的 AI](/docs/connect-your-ai)，从请求模型到显示建议都有。
 
-把模型的输出整理成新旧两段文字，或者一组修改，交给 `proposeDiff`。让模型照抄正文里的原句；它给的句子在正文里找不到时，这条建议会跳过，不会改坏文档。`heroui-editor` 本身不调用任何 AI 服务，也不保存密钥。
+把模型的输出整理成一组修改，交给 `proposeEdits`。让模型照抄正文里的原句；它给的句子在正文里找不到时，这条建议会跳过，不会改坏文档。`heroui-editor` 本身不调用任何 AI 服务，也不保存密钥。

@@ -84,7 +84,11 @@ export function TableControl({
           <TableSize
             onInsert={(rows, columns) => {
               setOpen(false);
-              insertTable(editor, rows, columns, selection.current);
+              insertTable(editor, {
+                rows,
+                columns,
+                selection: selection.current,
+              });
             }}
           />
         </Popover.Dialog>

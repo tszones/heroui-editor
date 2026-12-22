@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import {
   $getNodeByKey,
   $getSelection,
@@ -16,6 +15,7 @@ import {
   $isCodeGroupNode,
   type CodeGroupNode,
 } from './code-group-node.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 /** Shown part by group. A reading state, so it is not saved. */
 const shownParts = new WeakMap<LexicalEditor, Map<NodeKey, NodeKey>>();
@@ -101,7 +101,7 @@ function $tabs(editor: LexicalEditor, key: NodeKey): CodeTab[] {
 
 /** The code blocks of a group, for a header that switches between them. */
 export function useCodeTabs(groupKey: NodeKey) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const cache = useRef<{ id: string; tabs: CodeTab[] }>({ id: '', tabs: [] });
   const read = useCallback(() => {
     const tabs = editor.getEditorState().read(() => $tabs(editor, groupKey));

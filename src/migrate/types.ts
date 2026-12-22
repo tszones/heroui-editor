@@ -27,7 +27,7 @@ export interface MigrationOptions {
 }
 
 export interface MigrationResult {
-  /** Pass this to `initialState`, or save it. */
+  /** Pass this to `defaultValue`, or save it. */
   state: SerializedEditorState;
   /** Everything that was removed or changed. Empty when nothing was. */
   notes: MigrationNote[];

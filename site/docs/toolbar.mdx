@@ -126,7 +126,7 @@ import { Editor } from 'heroui-editor';
 import { FormatToolbar } from './format-toolbar';
 
 export function Note() {
-  return <Editor ariaLabel="Note" toolbar={<FormatToolbar />} />;
+  return <Editor aria-label="Note" toolbar={<FormatToolbar />} />;
 }
 ```
 
@@ -147,7 +147,7 @@ import {
   Editor,
   EditorBlockTypeMenu,
   EditorInsertMenu,
-  EditorToggleButton,
+  EditorButton,
   useDocumentToolbar,
 } from 'heroui-editor';
 import { Bold } from 'lucide-react';
@@ -165,9 +165,9 @@ function MyToolbar() {
   return (
     <DocumentToolbar className="flex items-center gap-1 border-b border-separator p-1">
       <EditorBlockTypeMenu />
-      <EditorToggleButton command="bold">
+      <EditorButton command="bold">
         <Bold aria-hidden="true" className="size-4" />
-      </EditorToggleButton>
+      </EditorButton>
       <LinkButton />
       <EditorInsertMenu />
     </DocumentToolbar>
@@ -196,7 +196,7 @@ import {
   DocumentToolbar,
   EditorAlignmentMenu,
   EditorBlockTypeMenu,
-  EditorToggleButton,
+  EditorButton,
   ToolbarItem,
   ToolbarRow,
   ToolbarSeparator,
@@ -212,9 +212,9 @@ export function MyToolbar() {
         </ToolbarItem>
         <ToolbarSeparator />
         <ToolbarItem name="bold" priority={2}>
-          <EditorToggleButton command="bold">
+          <EditorButton command="bold">
             <Bold aria-hidden="true" className="size-4" />
-          </EditorToggleButton>
+          </EditorButton>
         </ToolbarItem>
         <ToolbarItem name="alignment" priority={1}>
           <EditorAlignmentMenu />
@@ -244,10 +244,15 @@ composition.
 
 ## Build your own controls
 
-`EditorToggleButton`, `EditorActionButton`, and `EditorCommandButton` are the public
-toolbar controls. Render them in `toolbar={...}` (or any descendant of the same
-composer). They use HeroUI buttons, expose `aria-label` and `aria-pressed`, and
-disable themselves while the editor is read-only. Outside a composer they throw.
+`EditorButton` is a toolbar button. Render it in `toolbar={...}`, in `selectionToolbar={...}`
+or anywhere else inside `Editor`. It has an accessible name and a tooltip, shows whether it is
+on, and is disabled while the document is read-only.
+
+- With `command` it does something the editor already can, and brings its icon and name:
+  `<EditorButton command="bold" />`. Commands are the text formats, `paragraph`, `h1` to `h4`,
+  `quote`, `bullet`, `number`, `check`, `codeBlock`, `align-start` and the other alignments,
+  `undo`, `redo` and `clearFormatting`.
+- With `label` and `onPress(editor)` it runs your code.
 
 `useEditorSelector()` reads one field from the editor snapshot and re-renders only
 when that value changes. `useSelectionState()` is still available when a control
@@ -256,8 +261,7 @@ needs the whole selection.
 ```tsx
 import {
   Editor,
-  EditorActionButton,
-  EditorToggleButton,
+  EditorButton,
   useEditorSelector,
 } from 'heroui-editor';
 
@@ -265,9 +269,9 @@ function CompactToolbar() {
   const bold = useEditorSelector((state) => state.selection.bold);
   return (
     <div className="flex gap-1">
-      <EditorToggleButton command="bold" label={bold ? 'Bold on' : 'Bold'} />
-      <EditorActionButton action="undo" />
-      <EditorActionButton action="redo" />
+      <EditorButton command="bold" label={bold ? 'Bold on' : 'Bold'} />
+      <EditorButton command="undo" />
+      <EditorButton command="redo" />
     </div>
   );
 }
@@ -275,7 +279,7 @@ function CompactToolbar() {
 export function Note() {
   return (
     <Editor
-      ariaLabel="Note"
+      aria-label="Note"
       messages={{
         commands: { redo: '重做', undo: '撤销' },
         formats: { bold: '加粗' },
@@ -287,5 +291,6 @@ export function Note() {
 ```
 
 `label` overrides the message for that button. Omit it to use `messages`, which
-falls back to English. `EditorCommandButton` takes `label`, `onCommand`, and
-optional `isActive` / `isDisabled` for a control that is not a built-in format.
+falls back to English. `isActive` and `isDisabled` take a boolean or a function of the
+editor state, for example `isActive={(state) => state.selection.bold}`. Children replace
+the icon.

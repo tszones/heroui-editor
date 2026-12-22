@@ -1,5 +1,7 @@
 import { Check, ChevronDown, Minus } from 'lucide-react';
+import { Link } from 'wouter';
 import { CodeBlock } from '../code-block.tsx';
+import { CodeTokens } from '../code-tokens.tsx';
 import { CommandLine } from '../command-line.tsx';
 import { InlineText } from '../inline-text.tsx';
 import { useProMessages } from './messages.ts';
@@ -23,10 +25,13 @@ export function Install() {
         </h2>
         <p className="pro-body">{install.body}</p>
         <p className="pro-body">{install.needs}</p>
+        <Link href="/docs/pro-overview" className="pro-link">
+          {install.manual}
+        </Link>
       </div>
       <div className="pro-code">
         <CommandLine command={commands} />
-        <Usage components={{ pre: CodeBlock }} />
+        <Usage components={{ CodeTokens, pre: CodeBlock }} />
       </div>
     </section>
   );

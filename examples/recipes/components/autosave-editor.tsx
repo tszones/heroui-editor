@@ -25,7 +25,7 @@ export function AutosaveEditor({
   send = sendNote,
   labels = english,
   ...editorProps
-}: Omit<EditorProps, 'initialState' | 'onChange'> & {
+}: Omit<EditorProps, 'defaultValue' | 'onChange'> & {
   id: string;
   /** Without `content` for a note that nobody saved yet. */
   note: Partial<Note>;
@@ -46,11 +46,11 @@ export function AutosaveEditor({
     <div className="flex flex-col gap-3">
       <Editor
         key={opened.version}
-        ariaLabel={labels.note}
+        aria-label={labels.note}
         placeholder={labels.placeholder}
         className="h-96"
         {...editorProps}
-        initialState={opened.content}
+        defaultValue={opened.content}
         onChange={autosave.change}
       />
       <div className="flex min-h-9 flex-wrap items-center gap-3">

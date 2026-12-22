@@ -1,15 +1,14 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import {
   type ComponentPropsWithRef,
   isValidElement,
   type ReactElement,
   useCallback,
 } from 'react';
-
 import { cn } from './cn.ts';
 import type { ToolbarPosition } from './editor-config.ts';
-import { FindReplace } from './find-replace.tsx';
+import { EditorFindPanel } from './find-replace.tsx';
 import { EditorToolbar, ToolbarLayoutProvider } from './toolbar.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { dockOnKeyboard } from './writing-on-demand.tsx';
 
 type ToolbarProp = boolean | 'compact' | ReactElement;
@@ -40,7 +39,7 @@ export function EditorToolbarSlot({
   toolbar: ToolbarProp;
   position: ToolbarPosition;
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const attach = useCallback(
     (bar: HTMLDivElement | null) => {
       if (!bar?.parentElement) return;
@@ -73,7 +72,7 @@ function ToolbarBody({
 }) {
   if (toolbar === true || toolbar === 'compact') return <EditorToolbar />;
   if (isValidElement(toolbar) && toolbar.type === EditorToolbar) return toolbar;
-  const find = <FindReplace />;
+  const find = <EditorFindPanel />;
   if (position === 'bottom') {
     return (
       <>

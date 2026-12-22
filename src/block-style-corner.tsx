@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalNodeSelection } from '@lexical/react/useLexicalNodeSelection';
 import { useCallback, useContext, useSyncExternalStore } from 'react';
 import { StyleTrigger } from './block-style-button.tsx';
@@ -9,6 +8,7 @@ import {
 } from './block-style-tracker.ts';
 import { ImageToolbarContext } from './image-options.ts';
 import { BlockStylePanel } from './panels-on-demand.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 function CornerButton({
   tracker,
@@ -34,7 +34,7 @@ function CornerButton({
 
 /** The corner button of the current block and the panel of the open one. */
 export function BlockStyleCorner() {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const tracker = blockStyleTracker(editor);
   const attach = useCallback(
     (element: HTMLSpanElement | null) =>

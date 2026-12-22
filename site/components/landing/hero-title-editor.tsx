@@ -3,7 +3,7 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import { ContentEditable } from '@lexical/react/LexicalContentEditable';
 import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
 import { $createHeadingNode } from '@lexical/rich-text';
-import { FloatingToolbar, herouiEditorExtension } from 'heroui-editor';
+import { EditorSelectionToolbar, herouiEditorExtension } from 'heroui-editor';
 import {
   $createLineBreakNode,
   $createTextNode,
@@ -152,7 +152,7 @@ export function HeroTitleEditor({ autoFocus }: HeroTitleEditorProps) {
           className="hero-title-input"
         />
       </TitleStage>
-      <FloatingToolbar />
+      <EditorSelectionToolbar />
     </LexicalExtensionComposer>
   );
 }

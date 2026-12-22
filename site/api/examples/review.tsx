@@ -1,6 +1,5 @@
 import {
-  $readPendingSuggestions,
-  acceptAll,
+  $getPendingSuggestions,
   acceptAllSuggestions,
   acceptSuggestion,
   type CommentActions,
@@ -14,34 +13,30 @@ import {
   CommentTime,
   type CreateCommentInput,
   createCommentThread,
-  type DiffBlockType,
-  type DiffEdit,
-  type DiffInput,
-  DiffReviewPanel,
   deleteComment,
   deleteCommentThread,
   Editor,
-  type EditsDiffInput,
   focusCommentThread,
   getActiveComment,
+  getCommentThreads,
   getPendingSuggestions,
-  proposeDiff,
+  type ProposeOptions,
   proposeEdits,
   proposeSelectionEdit,
-  readCommentThreads,
-  rejectAll,
   rejectAllSuggestions,
   rejectSuggestion,
   replyToComment,
+  type SuggestedBlockType,
+  type SuggestedEdit,
   type SuggestionSummary,
   SuggestionsPanel,
   setActiveComment,
-  type TextDiffInput,
   useComments,
+  usePendingSuggestions,
 } from 'heroui-editor';
 import { editor, save, show } from './your-app.ts';
 
-// #region CommentsPanel
+// #region CommentsPanel CommentsPanelProps
 export const comments = <CommentsPanel editor={editor} author="Nora" />;
 // #endregion
 
@@ -110,8 +105,8 @@ export function commentCommands(thread: CommentThread) {
   const question: CreateCommentInput = { content: 'Source?', author: 'Nora' };
   createCommentThread(editor, question);
   // #endregion
-  // #region readCommentThreads CommentThread CommentEntry
-  for (const { quote, comments } of readCommentThreads(editor))
+  // #region getCommentThreads CommentThread CommentEntry
+  for (const { quote, comments } of getCommentThreads(editor))
     show([quote, ...comments.map(({ content }) => content)]);
   // #endregion
   // #region replyToComment CommentInput
@@ -135,40 +130,34 @@ export function commentCommands(thread: CommentThread) {
   // #endregion
 }
 
-// #region SuggestionsPanel
+// #region SuggestionsPanel SuggestionsPanelProps
 export const suggestions = <SuggestionsPanel editor={editor} />;
 // #endregion
 
-// #region DiffReviewPanel
-export const changes = <DiffReviewPanel editor={editor} />;
+// #region usePendingSuggestions
+export function OpenSuggestions() {
+  const { length } = usePendingSuggestions({ editor });
+  return <span>{length} to review</span>;
+}
 // #endregion
 
 export function propose() {
-  // #region proposeEdits
-  proposeEdits(editor, [
-    { type: 'replace', targetText: 'very good', text: 'excellent' },
-  ]);
+  // #region proposeEdits ProposeOptions
+  const options: ProposeOptions = { idPrefix: 'ai' };
+  proposeEdits(
+    editor,
+    [{ type: 'replace', targetText: 'very good', text: 'excellent' }],
+    options
+  );
   // #endregion
-  // #region DiffEdit DiffBlockType
-  const type: DiffBlockType = 'h2';
-  const heading: DiffEdit = {
+  // #region SuggestedEdit SuggestedBlockType
+  const type: SuggestedBlockType = 'h2';
+  const heading: SuggestedEdit = {
     type: 'insertBlock',
     text: 'Next steps',
     blockType: type,
   };
   proposeEdits(editor, [heading]);
-  // #endregion
-  // #region proposeDiff DiffInput TextDiffInput
-  const rewrite: TextDiffInput = { oldText: 'Hi all', newText: 'Hello team' };
-  const input: DiffInput = rewrite;
-  proposeDiff(editor, input);
-  // #endregion
-  // #region EditsDiffInput
-  const list: EditsDiffInput = {
-    edits: [{ type: 'delete', targetText: 'basically ' }],
-    idPrefix: 'ai',
-  };
-  proposeDiff(editor, list);
   // #endregion
   // #region proposeSelectionEdit
   proposeSelectionEdit(editor, 'a clearer sentence');
@@ -180,8 +169,8 @@ export function resolve({ id }: SuggestionSummary) {
   for (const { change, oldText, newText } of getPendingSuggestions(editor))
     show(`${change}: ${oldText} → ${newText}`);
   // #endregion
-  // #region $readPendingSuggestions
-  const count = editor.read(() => $readPendingSuggestions().length);
+  // #region $getPendingSuggestions
+  const count = editor.read(() => $getPendingSuggestions().length);
   // #endregion
   // #region acceptSuggestion
   acceptSuggestion(editor, id);
@@ -192,14 +181,8 @@ export function resolve({ id }: SuggestionSummary) {
   // #region acceptAllSuggestions
   acceptAllSuggestions(editor);
   // #endregion
-  // #region acceptAll
-  acceptAll(editor);
-  // #endregion
   // #region rejectAllSuggestions
   rejectAllSuggestions(editor);
-  // #endregion
-  // #region rejectAll
-  rejectAll(editor);
   // #endregion
   return count;
 }

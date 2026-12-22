@@ -1,5 +1,6 @@
 import { Input } from '@heroui/react';
-import { CommandButtons, Editor } from 'heroui-editor';
+import { LexicalComposer } from '@lexical/react/LexicalComposer';
+import { CommandButtons, Editor, TriggerMenus } from 'heroui-editor';
 import {
   type BlockDefinition,
   type BlockGroup,
@@ -140,6 +141,14 @@ const topics: TriggerOptions = {
   },
 };
 export const topicMenu: TriggerDefinition = defineTrigger(topics);
+// #endregion
+
+// #region TriggerMenus
+export const ownComposer = (
+  <LexicalComposer initialConfig={{ namespace: 'notes', onError: show }}>
+    <TriggerMenus triggers={[variables]} />
+  </LexicalComposer>
+);
 // #endregion
 
 // #region EditorExtension

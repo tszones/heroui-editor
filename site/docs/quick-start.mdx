@@ -20,7 +20,7 @@ Render the editor and give it a height:
 import { Editor } from 'heroui-editor';
 
 export default function Page() {
-  return <Editor ariaLabel="Note" className="h-72 w-full" />;
+  return <Editor aria-label="Note" className="h-72 w-full" />;
 }
 ```
 
@@ -46,7 +46,7 @@ controlled `value` prop.
 ## Choose the editing controls
 
 To change individual buttons, [add the toolbar source](/docs/source-registry) and
-edit the `formats` list in your app. You can keep the same `onChange` and `initialState`.
+edit the `formats` list in your app. You can keep the same `onChange` and `defaultValue`.
 
 Each control can be switched off independently. Markdown shortcuts remain available
 when a toolbar is hidden.

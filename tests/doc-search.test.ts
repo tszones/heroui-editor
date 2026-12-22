@@ -1,13 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { docCatalog } from '../site/lib/doc-catalog.ts';
+import { docFile } from '../site/lib/doc-file.ts';
 import { createDocSearchIndex, searchDocs } from '../site/lib/doc-search.ts';
 import { navigateToDocSearchResult } from '../site/lib/search-navigation.ts';
 
 const sources = Object.fromEntries(
   docCatalog.map(({ slug }) => [
     `../docs/${slug}.mdx`,
-    readFileSync(new URL(`../site/docs/${slug}.mdx`, import.meta.url), 'utf8'),
+    readFileSync(new URL(`../${docFile('en', slug)}`, import.meta.url), 'utf8'),
   ])
 );
 const index = createDocSearchIndex(docCatalog, sources);

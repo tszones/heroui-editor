@@ -1,5 +1,4 @@
 export const en: Record<string, string> = {
-  insertImage: 'Inserts an image at the caret.',
   'NewImage.caption': 'The line under the image.',
   EditorImage: 'An image in the document.',
   'EditorImage.src': 'Address of the image.',
@@ -36,7 +35,6 @@ export const en: Record<string, string> = {
 };
 
 export const zh: Record<string, string> = {
-  insertImage: '在光标处插入图片。',
   NewImage: '交给 `insertImage` 的内容。插入后，图注就是文档里的文字。',
   'NewImage.caption': '图片下面的一行字。',
   EditorImage: '文档里的一张图片。',
@@ -136,6 +134,7 @@ export const zh: Record<string, string> = {
   'ReaderNode.$slots': '子节点以外的内容，比如图注。',
   'Editor.imageToolbar':
     '选中图片时的工具栏：用自带的、不显示，或者放你自己的，一般用 `ImageToolbar` 搭。',
+  insertImage: '在光标处插入图片。图片要已经存好，有地址。',
 };
 
 export const defaults: Record<string, string> = {

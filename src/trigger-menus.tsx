@@ -1,17 +1,33 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { createPortal } from 'react-dom';
+import type { TriggerDefinition } from './define-command.ts';
+import { triggerMenu } from './defined-trigger-menu.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
 import { useOverlayRoot } from './fullscreen.tsx';
 import type { MenuSessionRule } from './menu-session-rules.ts';
 import type { SlashItem } from './slash-menu-items.ts';
 import { TriggerMenuPanel } from './slash-menu-panel.tsx';
 import { SlashMenuProvider } from './slash-menu-state.tsx';
-import type { SuggestionMenusProps } from './trigger-menu-types.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
+import { useLocalizedText } from './use-localized-text.ts';
 import { useMenuController } from './use-menu-controller.ts';
 
-/** Host-defined trigger menus. Render inside a Lexical composer or use Editor.suggestionMenus. */
-export function SuggestionMenus({ menus, disabled }: SuggestionMenusProps) {
-  return disabled || menus.length === 0 ? null : <MenuSession menus={menus} />;
+/**
+ * Menus made with `defineTrigger`, for a Lexical composer of your own. `Editor`
+ * takes them in `extensions`. Keep the array stable between renders.
+ */
+export function TriggerMenus({
+  triggers,
+}: {
+  triggers: readonly TriggerDefinition[];
+}) {
+  const editor = useEditorComposer();
+  const text = useLocalizedText();
+  const menus = useMemo(
+    () => triggers.map((trigger) => triggerMenu(editor, trigger, text)),
+    [editor, triggers, text]
+  );
+  return menus.length > 0 ? <MenuSession menus={menus} /> : null;
 }
 
 type MenuSessionProps = {

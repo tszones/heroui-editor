@@ -1,5 +1,4 @@
 import { $isLinkNode } from '@lexical/link';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { $getTableCellNodeFromLexicalNode } from '@lexical/table';
 import {
   $getNearestNodeFromDOMNode,
@@ -11,6 +10,7 @@ import { useBlockMenuHost } from './block-menu-host.tsx';
 import { $blockAt } from './block-tree.ts';
 import { useImageInsertion } from './image-insert.tsx';
 import { isLongPress } from './platform.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { useLatest } from './use-latest.ts';
 import { useTableMenu } from './use-table-menu.tsx';
 
@@ -29,7 +29,7 @@ const $cellAt = (node: LexicalNode | null) =>
 
 /** The block menu at the pointer, in place of the browser's own menu. */
 export function BlockContextMenu() {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const { openImage, imageDialog } = useImageInsertion(editor);
   const menu = useBlockMenuHost(editor, openImage);
   const cells = useTableMenu(editor);

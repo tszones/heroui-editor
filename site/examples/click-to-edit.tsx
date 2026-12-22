@@ -63,11 +63,11 @@ export default function ClickToEdit() {
   return editing ? (
     <div className="space-y-3">
       <Editor
-        ariaLabel={actions.editorLabel}
+        aria-label={actions.editorLabel}
         className="h-40"
         toolbar={false}
         seed={$seed}
-        initialState={saved?.document}
+        defaultValue={saved?.document}
         onEditorReady={(instance) => {
           editor.current = instance;
           requestAnimationFrame(() => instance.focus());

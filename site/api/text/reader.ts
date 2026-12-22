@@ -139,6 +139,8 @@ export const zh: Record<string, string> = {
   'DocumentOutlineEntry.id': '页面上这个标题的 `id`，用 `#` 加它就能链接过去。',
   'DocumentOutlineEntry.level': '几级标题。',
   'DocumentOutlineEntry.text': '标题文字。',
+  'DocumentReadingStats.isEmpty':
+    '只有一个空行时为 true。有图片或表格就不算空。',
 };
 
 export const defaults: Record<string, string> = {

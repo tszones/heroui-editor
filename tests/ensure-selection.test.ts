@@ -8,7 +8,7 @@ import {
   $isRangeSelection,
   createEditor,
 } from 'lexical';
-import { applyBlockType, toggleInlineFormat } from '../src/block-commands.ts';
+import { setBlockType, toggleInlineFormat } from '../src/block-commands.ts';
 import { outdentBlock, setBlockAlignment } from '../src/block-format.ts';
 
 const paragraph = (text: string) =>
@@ -41,7 +41,7 @@ const types = (editor: ReturnType<typeof setup>) =>
 
 test('a block type starts at the first block without a caret', async () => {
   const editor = setup();
-  applyBlockType(editor, 'h2');
+  setBlockType(editor, 'h2');
   await settle();
   expect(types(editor)).toEqual(['heading', 'paragraph']);
 });
@@ -62,14 +62,14 @@ test('bold applies to what is typed next, not to the document', async () => {
 test('an existing selection is left alone, and read-only stays untouched', async () => {
   const editor = setup();
   editor.update(() => $getRoot().selectEnd(), { discrete: true });
-  applyBlockType(editor, 'h2');
+  setBlockType(editor, 'h2');
   await settle();
   expect(types(editor)).toEqual(['paragraph', 'heading']);
 
   const locked = setup();
   locked.setEditable(false);
   setBlockAlignment(locked, 'center');
-  applyBlockType(locked, 'h2');
+  setBlockType(locked, 'h2');
   await settle();
   expect(types(locked)).toEqual(['paragraph', 'paragraph']);
   expect(locked.read($getSelection)).toBeNull();

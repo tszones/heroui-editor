@@ -61,7 +61,7 @@ export function AiEditor({
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="flex min-w-0 flex-col gap-3">
         <Editor
-          ariaLabel={labels.text}
+          aria-label={labels.text}
           placeholder={labels.placeholder}
           className="h-96"
           {...editorProps}

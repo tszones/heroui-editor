@@ -146,6 +146,7 @@ export const account = {
       pending: '如果刚刚付过款，这一页会自动更新。',
       failed: '银行没有接受这笔付款，没有买成。',
     },
+    manual: '一步一步的安装说明',
     notices: {
       paid: {
         title: '谢谢，{product} 是你的了',

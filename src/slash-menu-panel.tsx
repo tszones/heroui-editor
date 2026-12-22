@@ -126,7 +126,7 @@ function menuOption<T extends MenuPanelItem>(
   index: number,
   props: MenuPanelProps<T>
 ) {
-  const { id, activeIndex, onHover, renderItem } = props;
+  const { id, activeIndex, renderItem } = props;
   const active = index === activeIndex;
   return (
     <ListBox.Item
@@ -141,7 +141,6 @@ function menuOption<T extends MenuPanelItem>(
             }
           : undefined
       }
-      onHoverStart={() => onHover(index)}
       className={optionClassName(active)}
     >
       {renderItem ? renderItem(item, active) : optionContent(item)}
@@ -186,6 +185,13 @@ export function TriggerMenuPanel<T extends MenuPanelItem>(
         if (item) props.onSelect(item);
       }}
       onMouseDown={(event) => event.preventDefault()}
+      // Hovering would also count options that scroll under a resting pointer.
+      onPointerMove={({ target, currentTarget }) => {
+        const option = (target as Element).closest('[role="option"]');
+        const options = currentTarget.querySelectorAll('[role="option"]');
+        const index = option ? [...options].indexOf(option) : -1;
+        if (index >= 0 && index !== activeIndex) props.onHover(index);
+      }}
       data-editor-scroll
       data-editor-overlay=""
       data-editor-slash-menu={props.kind === 'slash' || !id ? '' : undefined}

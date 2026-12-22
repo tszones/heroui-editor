@@ -11,6 +11,7 @@ import {
   type LexicalEditor,
 } from 'lexical';
 
+import { type SelectionOptions, warnOld } from './deprecation.ts';
 import {
   $insertDocumentBlock,
   $restoreBlockSelection,
@@ -60,13 +61,40 @@ export function removeOversizedTables(dom: TableImportDocument): void {
   }
 }
 
+export interface InsertTableOptions extends SelectionOptions {
+  /** Rows, with the header row counted in. @default 3 */
+  rows?: number;
+  /** @default 3 */
+  columns?: number;
+}
+
 /** Inserts a table at the caret, or after the block when the caret is gone. */
 export function insertTable(
   editor: LexicalEditor,
-  rows = 3,
-  columns = 3,
+  options?: InsertTableOptions
+): void;
+/** @deprecated Pass `{ rows, columns, selection }`. */
+export function insertTable(
+  editor: LexicalEditor,
+  rows: number,
+  columns?: number,
   selection?: BaseSelection | null
+): void;
+export function insertTable(
+  editor: LexicalEditor,
+  options: InsertTableOptions | number = {},
+  ...old: [columns?: number, selection?: BaseSelection | null]
 ): void {
+  if (typeof options === 'number') {
+    warnOld(
+      'insertTable(editor, 3, 4)',
+      'insertTable(editor, { rows: 3, columns: 4 })'
+    );
+    const [columns, selection] = old;
+    insertTable(editor, { rows: options, columns, selection });
+    return;
+  }
+  const { rows = 3, columns = 3, selection } = options;
   if (!editor.isEditable()) return;
   if (
     !Number.isInteger(rows) ||
@@ -76,7 +104,9 @@ export function insertTable(
     columns < 1 ||
     columns > maxColumns
   ) {
-    throw new RangeError('Invalid table dimensions');
+    throw new RangeError(
+      `insertTable takes 1 to ${maxRows} rows and 1 to ${maxColumns} columns, not ${rows} by ${columns}.`
+    );
   }
   editor.update(
     () => {

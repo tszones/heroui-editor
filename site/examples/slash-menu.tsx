@@ -15,7 +15,7 @@ export default function SlashMenuExample() {
   return (
     <Editor
       toolbar={false}
-      floatingToolbar={false}
+      selectionToolbar={false}
       className="h-64"
       seed={$seed}
     />

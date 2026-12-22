@@ -10,7 +10,6 @@ export const apiReference = {
   propsOf: '{name} 的属性，见上表。',
   elementProps: 'HTML 元素的属性也能用，比如 `className` 和 `id`。',
   renamed: '改过的名字',
-  renamedIntro: '这些旧名字现在还能用，下一个版本会删掉。',
-  oldName: '旧名字',
-  newName: '改用',
+  renamedIntro:
+    '0.9 以前的名字还能用，每一个现在怎么写见[升级到 0.9](/docs/upgrade-0-9)。',
 };

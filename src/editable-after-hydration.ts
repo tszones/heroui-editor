@@ -1,5 +1,5 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useCallback, useSyncExternalStore } from 'react';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 const subscribeToHydration = () => () => {};
 
@@ -9,7 +9,7 @@ const subscribeToHydration = () => () => {};
  * editor, so `onEditorReady` can already focus it.
  */
 export function useEditableAfterHydration() {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const hydrated = useSyncExternalStore(
     subscribeToHydration,
     () => true,

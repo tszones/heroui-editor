@@ -2,10 +2,10 @@
 
 import {
   type SlashMenuItem,
-  SlashMenuList,
-  SlashMenuOption,
-  SlashMenuPopover,
-  SlashMenuSection,
+  TriggerMenuList,
+  TriggerMenuOption,
+  TriggerMenuPopover,
+  TriggerMenuSection,
   useEditorMessages,
   useSlashMenu,
 } from 'heroui-editor';
@@ -13,7 +13,7 @@ import {
 function Row({ item }: { item: SlashMenuItem }) {
   const Icon = item.icon;
   return (
-    <SlashMenuOption
+    <TriggerMenuOption
       item={item}
       className="flex min-h-8 cursor-default items-center gap-2.5 rounded-md px-2 py-1 text-sm data-active:bg-default pointer-coarse:min-h-10"
     >
@@ -22,7 +22,7 @@ function Row({ item }: { item: SlashMenuItem }) {
       <kbd dir="auto" className="font-mono text-xs text-muted">
         {item.hint}
       </kbd>
-    </SlashMenuOption>
+    </TriggerMenuOption>
   );
 }
 
@@ -33,35 +33,35 @@ export function GroupedSlashMenu() {
   const { commands } = useEditorMessages();
   const { groups, items, query, recent } = useSlashMenu();
   return (
-    <SlashMenuPopover
+    <TriggerMenuPopover
       data-editor-overlay=""
       className="flex w-64 flex-col rounded-xl border border-separator bg-overlay text-overlay-foreground shadow-overlay"
     >
-      <SlashMenuList className="max-h-96 overflow-y-auto overscroll-contain p-1 [scrollbar-width:thin]">
+      <TriggerMenuList className="max-h-96 overflow-y-auto overscroll-contain p-1 [scrollbar-width:thin]">
         {query ? (
           items.map((item) => <Row key={item.id} item={item} />)
         ) : (
           <>
             {recent.length > 0 ? (
-              <SlashMenuSection
+              <TriggerMenuSection
                 label={commands.recentBlocks}
                 labelClassName={`${headingClassName} col-span-4`}
                 className="grid grid-cols-4 gap-1 border-b border-separator pb-1.5"
               >
                 {recent.slice(0, 4).map((item) => (
-                  <SlashMenuOption
+                  <TriggerMenuOption
                     key={item.id}
                     item={item}
                     aria-label={item.label}
                     className="grid h-10 place-items-center rounded-md data-active:bg-default"
                   >
                     <item.icon aria-hidden="true" className="size-5" />
-                  </SlashMenuOption>
+                  </TriggerMenuOption>
                 ))}
-              </SlashMenuSection>
+              </TriggerMenuSection>
             ) : null}
             {groups.map((group) => (
-              <SlashMenuSection
+              <TriggerMenuSection
                 key={group.id}
                 label={group.label}
                 labelClassName={headingClassName}
@@ -69,11 +69,11 @@ export function GroupedSlashMenu() {
                 {group.items.map((item) => (
                   <Row key={item.id} item={item} />
                 ))}
-              </SlashMenuSection>
+              </TriggerMenuSection>
             ))}
           </>
         )}
-      </SlashMenuList>
-    </SlashMenuPopover>
+      </TriggerMenuList>
+    </TriggerMenuPopover>
   );
 }

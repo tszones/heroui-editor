@@ -1,5 +1,4 @@
 import { Button, TextField, ToggleButton } from '@heroui/react';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import {
   CaseSensitive,
@@ -15,11 +14,12 @@ import { closeFind } from './find-command.ts';
 import { FindField } from './find-field.tsx';
 import { isComposingKey } from './ime.ts';
 import { Input } from './text-input.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { type FindMatches, useFindMatches } from './use-find-matches.ts';
 import { useMessageFormat } from './use-message-format.ts';
 
 function Results({ find }: { find: FindMatches }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const { find: labels } = useEditorMessages();
   const format = useMessageFormat();
   const { count, index } = find;
@@ -171,7 +171,7 @@ export function FindBar({
   replace: boolean;
   focus: number;
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const { find: labels } = useEditorMessages();
   const editable = useLexicalEditable();
   const find = useFindMatches(editor, text, focus);

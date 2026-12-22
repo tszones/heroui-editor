@@ -4,30 +4,33 @@ import {
   Editor,
   EditorOverlayScope,
   EditorPanel,
-  SlashMenu,
-  SlashMenuList,
-  SlashMenuOption,
-  SlashMenuPopover,
-  SlashMenuSection,
+  EditorSlashMenu,
+  type SlashMenuGroup,
+  type SlashMenuPlacement,
   selectBlocks,
+  TriggerMenuList,
+  TriggerMenuOption,
+  TriggerMenuPopover,
+  TriggerMenuSection,
   useDocumentOutline,
   useSlashMenu,
 } from 'heroui-editor';
 import { editor, key } from './your-app.ts';
 
-// #region SlashMenuPopover SlashMenuPlacement
+// #region SlashMenuPlacement
+const placement: SlashMenuPlacement = 'center';
 function OwnSlashMenu() {
   const { items } = useSlashMenu();
   return (
-    <SlashMenuPopover className="bg-overlay p-1" placement="caret">
-      <SlashMenuList>
+    <TriggerMenuPopover className="bg-overlay p-1" placement={placement}>
+      <TriggerMenuList>
         {items.map((item) => (
-          <SlashMenuOption key={item.id} item={item}>
+          <TriggerMenuOption key={item.id} item={item}>
             {item.label}
-          </SlashMenuOption>
+          </TriggerMenuOption>
         ))}
-      </SlashMenuList>
-    </SlashMenuPopover>
+      </TriggerMenuList>
+    </TriggerMenuPopover>
   );
 }
 export const editorWithOwnSlashMenu = <Editor slashMenu={<OwnSlashMenu />} />;
@@ -40,38 +43,25 @@ export function SlashHint() {
 }
 // #endregion
 
-// #region SlashMenuSection SlashMenuGroup SlashMenuGroupId
+// #region SlashMenuGroup SlashMenuGroupId
 export function SlashGroups() {
-  return useSlashMenu().groups.map(({ id, label, items }) => (
-    <SlashMenuSection key={id} label={label}>
+  return useSlashMenu().groups.map(({ id, label, items }: SlashMenuGroup) => (
+    <TriggerMenuSection key={id} label={label}>
       {items.map((item) => (
-        <SlashMenuOption key={item.id} item={item}>
+        <TriggerMenuOption key={item.id} item={item}>
           {item.label}
-        </SlashMenuOption>
+        </TriggerMenuOption>
       ))}
-    </SlashMenuSection>
+    </TriggerMenuSection>
   ));
 }
 // #endregion
 
-// #region SlashMenuList
-export const list = <SlashMenuList className="max-h-72 overflow-auto" />;
-// #endregion
-
-// #region SlashMenuOption
-export function FirstOption() {
-  const [first] = useSlashMenu().items;
-  return first ? (
-    <SlashMenuOption item={first}>{first.label}</SlashMenuOption>
-  ) : null;
-}
-// #endregion
-
-// #region SlashMenu
+// #region EditorSlashMenu
 export const slashMenu = (
-  <SlashMenu>
+  <EditorSlashMenu>
     <OwnSlashMenu />
-  </SlashMenu>
+  </EditorSlashMenu>
 );
 // #endregion
 

@@ -3,7 +3,7 @@
 import { ToggleButton } from '@heroui/react';
 import {
   type ColorOption,
-  EditorToggleButton,
+  EditorButton,
   SelectionLinkButton,
   SelectionToolbar,
   useBlockTypes,
@@ -96,9 +96,9 @@ export function TwoRowSelectionToolbar({ start }: { start?: ReactNode }) {
               {formats
                 .slice(0, availableWidth < 360 ? 4 : 5)
                 .map(([command, Icon]) => (
-                  <EditorToggleButton key={command} command={command}>
+                  <EditorButton key={command} command={command}>
                     <Icon aria-hidden="true" className="size-4" />
-                  </EditorToggleButton>
+                  </EditorButton>
                 ))}
               <SelectionLinkButton />
               <span aria-hidden="true" className="mx-1 h-5 w-px bg-separator" />

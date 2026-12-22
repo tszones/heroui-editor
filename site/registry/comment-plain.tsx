@@ -60,7 +60,7 @@ export function CommentPlain({
   return (
     <div className="flex flex-col gap-10">
       <BlockEditor
-        ariaLabel={label}
+        aria-label={label}
         blocks={blocks}
         placeholder={placeholder}
         toolbar={false}

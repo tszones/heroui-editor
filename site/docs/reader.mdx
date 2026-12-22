@@ -110,7 +110,7 @@ When two documents share a page, give each its own `idPrefix`, on both the compo
 import { documentExcerpt, documentStats } from 'heroui-editor/reader';
 
 const description = documentExcerpt(content, { length: 160 });
-const { words, characters, minutes } = documentStats(content);
+const { words, characters, minutes, isEmpty } = documentStats(content);
 ```
 
 The excerpt skips headings, code, tables and embeds, and ends at a whole word. Counts match

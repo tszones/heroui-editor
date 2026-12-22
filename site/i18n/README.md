@@ -82,7 +82,7 @@ The architecture keeps additional locales additive.
   or chrome heading in `site/examples`. `Markdown` and `HTML` stay untranslated
   format names. Sample sentences stay English. The docs shell supplies the
   editor accessible name, so a single-editor example does not pass an English
-  `ariaLabel` that would override it.
+  `aria-label` that would override it.
 - Click to edit and Sheet editor keep action labels in the example file.
   They follow `document.documentElement.lang`, including after the language
   switcher updates it. Registry files cannot import the site catalog. Sample

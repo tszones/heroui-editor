@@ -101,7 +101,7 @@ export function ChatInputChannel({
   const [isFormatting, setFormatting] = useState(true);
   return (
     <BlockEditor
-      ariaLabel={label}
+      aria-label={label}
       blocks={blocks}
       placeholder={placeholder}
       // It grows upwards; without this the page would scroll along.

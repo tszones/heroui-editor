@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { $isTableSelection, type TableSelection } from '@lexical/table';
 import { mergeRegister } from '@lexical/utils';
 import {
@@ -26,6 +25,7 @@ import {
   emptyTextStyle,
   type TextStyleState,
 } from './text-style.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 /**
  * What the selection covers. `cells` is a range of table cells, `node` a
@@ -129,7 +129,7 @@ export function readSelectionState(): SelectionState {
  * their pressed state without re-reading the editor on every render.
  */
 export function useSelectionState() {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const [selection, setSelection] = useState<SelectionState>(() =>
     editor.getEditorState().read(readSelectionState)
   );

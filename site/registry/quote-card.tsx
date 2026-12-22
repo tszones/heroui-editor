@@ -6,7 +6,7 @@ import {
   type BlockStyleOf,
   type BlockStylePartProps,
   BlockStylePreview,
-  readBlockText,
+  getBlockText,
   useBlockLook,
   useEditorMessages,
   useLocalizedText,
@@ -32,7 +32,7 @@ function Source({ editor, blockKey }: BlockStylePartProps) {
   const text = useLocalizedText();
   const [isCopied, setCopied] = useState(false);
   const copy = async () => {
-    const quote = readBlockText(editor, blockKey);
+    const quote = getBlockText(editor, blockKey);
     try {
       await navigator.clipboard.writeText(
         caption ? `${quote}\n— ${caption}` : quote

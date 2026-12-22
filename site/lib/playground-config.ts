@@ -1,25 +1,26 @@
 export * from './playground-presets.ts';
 export * from './playground-types.ts';
 
+import { currentSetting, currentSettings } from './deprecated-settings.ts';
 import { defaultPlaygroundConfig, findPreset } from './playground-presets.ts';
 import {
   type BooleanConfigKey,
   booleanConfigKeys,
   editorLocaleOptions,
   extendedNodeKeys,
-  floatingToolbarEditorVariants,
   headingEditorVariants,
   headingLevelRanges,
   imageUploadTargets,
   type PlaygroundConfig,
   type PlaygroundEditorLocale,
-  type PlaygroundFloatingToolbarVariant,
   type PlaygroundHeadingVariant,
   type PlaygroundImageUploadTarget,
+  type PlaygroundSelectionToolbarVariant,
   type PlaygroundSlashMenuVariant,
   type PlaygroundTableVariant,
   type PlaygroundToolbarPosition,
   type PlaygroundToolbarVariant,
+  selectionToolbarEditorVariants,
   slashMenuEditorVariants,
   tableEditorVariants,
   toolbarPositions,
@@ -51,10 +52,11 @@ function normalizeMaxLength(value: unknown): number | null {
 
 /** Accepts unknown JSON without throwing; invalid fields fall back to base. */
 export function normalizeConfig(
-  value: unknown,
+  input: unknown,
   base: PlaygroundConfig = defaultPlaygroundConfig
 ): PlaygroundConfig {
-  if (!isRecord(value)) return { ...base };
+  if (!isRecord(input)) return { ...base };
+  const value = currentSettings(input);
   const next: PlaygroundConfig = { ...base };
   for (const key of booleanConfigKeys) {
     if (typeof value[key] === 'boolean') next[key] = value[key] as boolean;
@@ -102,13 +104,13 @@ export function normalizeConfig(
     next.tableVariant = value.tableVariant as PlaygroundTableVariant;
   }
   if (
-    typeof value.floatingToolbarVariant === 'string' &&
-    floatingToolbarEditorVariants.includes(
-      value.floatingToolbarVariant as PlaygroundFloatingToolbarVariant
+    typeof value.selectionToolbarVariant === 'string' &&
+    selectionToolbarEditorVariants.includes(
+      value.selectionToolbarVariant as PlaygroundSelectionToolbarVariant
     )
   ) {
-    next.floatingToolbarVariant =
-      value.floatingToolbarVariant as PlaygroundFloatingToolbarVariant;
+    next.selectionToolbarVariant =
+      value.selectionToolbarVariant as PlaygroundSelectionToolbarVariant;
   }
   if (
     typeof value.headingVariant === 'string' &&
@@ -178,6 +180,7 @@ function applyCapabilities(config: PlaygroundConfig, raw: string | null) {
   for (const token of raw
     .split(',')
     .map((part) => part.trim())
+    .map(currentSetting)
     .filter(Boolean)) {
     if (!booleanConfigKeys.includes(token as BooleanConfigKey)) continue;
     const key = token as BooleanConfigKey;

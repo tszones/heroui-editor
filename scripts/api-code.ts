@@ -1,5 +1,6 @@
 /** Writes types the way a reader needs them: no private names, no file paths. */
 import ts from 'typescript';
+import { currentCalls } from './api-names.ts';
 
 export type Reader = {
   checker: ts.TypeChecker;
@@ -183,8 +184,7 @@ function parameter(item: ts.ParameterDeclaration, reader: Reader): string {
 }
 
 export function signature(name: string, type: ts.Type, reader: Reader): string {
-  return type
-    .getCallSignatures()
+  return currentCalls(type)
     .map((call) => {
       const node = call.getDeclaration();
       const typed = node.typeParameters?.map((item) => item.getText()) ?? [];
@@ -206,13 +206,14 @@ export function typeCode(name: string, symbol: ts.Symbol, reader: Reader) {
   const text = sourceText(node.type, reader);
   const type = reader.checker.getDeclaredTypeOfSymbol(symbol);
   const isList = type.isUnion() && type.types.every((part) => part.isLiteral());
+  // Each value by itself: the compiler writes the name of a private part.
   const values = () =>
     steady(
-      reader.checker.typeToString(
-        type,
-        undefined,
-        flags | ts.TypeFormatFlags.InTypeAlias
-      )
+      type.isUnion()
+        ? type.types
+            .map((part) => reader.checker.typeToString(part))
+            .join(' | ')
+        : ''
     );
   return `type ${name}${given} = ${isList && /typeof |</.test(text) ? values() : text}`;
 }

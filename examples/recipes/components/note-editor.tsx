@@ -61,10 +61,10 @@ export function NoteEditor({
   return (
     <div className="flex flex-col gap-3">
       <Editor
-        ariaLabel={labels.note}
+        aria-label={labels.note}
         placeholder={labels.placeholder}
         className="h-96"
-        initialState={content}
+        defaultValue={content}
         onChange={(state) => {
           latest.current = state;
           setStatus('edited');

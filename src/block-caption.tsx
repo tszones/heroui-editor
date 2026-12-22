@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import type { NodeKey } from 'lexical';
 import { useSyncExternalStore } from 'react';
@@ -8,6 +7,7 @@ import { useBlockStyle } from './block-style-context.tsx';
 import { cn } from './cn.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { useBlockLook } from './use-block-look.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { CaptionField } from './writing-on-demand.tsx';
 
 /**
@@ -44,7 +44,7 @@ export function BlockCaption({
 
 /** Titles above tables. They sit in the table, outside the document text. */
 export function TableCaptions() {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const store = blockSlots(editor, 'caption');
   const slots = useSyncExternalStore(
     store.subscribe,

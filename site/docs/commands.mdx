@@ -11,26 +11,26 @@ moving focus to an external control.
 <Preview example="commands" />
 
 ```ts
-import { applyBlockType, toggleInlineFormat } from 'heroui-editor';
+import { setBlockType, toggleInlineFormat } from 'heroui-editor';
 import type { LexicalEditor } from 'heroui-editor/runtime';
 
 export function formatSelection(editor: LexicalEditor): void {
-  applyBlockType(editor, 'h2');
+  setBlockType(editor, 'h2');
   toggleInlineFormat(editor, 'bold');
 }
 ```
 
 | Export | Signature | Behavior |
 | --- | --- | --- |
-| `applyBlockType` | `(editor, type: BlockType) => void` | Transform selected blocks; use list commands for lists |
-| `readSelectedBlockKeys` | `(editor) => NodeKey[]` | Keys of the blocks the selection touches, for the commands below |
+| `setBlockType` | `(editor, type: BlockType) => void` | Transform selected blocks; use list commands for lists |
+| `getSelectedBlockKeys` | `(editor) => NodeKey[]` | Keys of the blocks the selection touches, for the commands below |
 | `convertBlocks` | `(editor, keys, type: BlockType) => void` | Turn blocks into another type, `collapsible` included; tables and images stay |
-| `moveBlocksBy` | `(editor, keys, 'up' \| 'down') => void` | Move blocks one step, or out of the column, quote or item around them |
+| `moveBlocks` | `(editor, keys, 'up' \| 'down') => void` | Move blocks one step, or out of the column, quote or item around them |
 | `dropBlocks` | `(editor, keys, { target, side }) => NodeKey[]` | Put blocks `before`, `after` or `inside` a block, or beside it with `start` / `end`, which makes columns |
 | `duplicateBlocks` / `deleteBlocks` | `(editor, keys) => void` | Copy blocks below themselves, or remove them |
 | `paintBlocks` | `(editor, keys, { color, backgroundColor }) => void` | Color all text in the blocks; an empty value goes back to the theme |
 | `selectBlocks` | `(editor, keys) => void` | Select whole blocks instead of text |
-| `readBlockSelection` / `clearBlockSelection` | `(editor) => NodeKey[]` / `(editor) => void` | Read or end that selection |
+| `getBlockSelection` / `clearBlockSelection` | `(editor) => NodeKey[]` / `(editor) => void` | Read or end that selection |
 | `indentBlocks` | `(editor, keys, 'in' \| 'out') => void` | Nest list items under the item above, or take them out |
 | `copyBlocks` | `(editor, keys) => boolean` | Put blocks on the clipboard; call it from a click or key press |
 | `toggleInlineFormat` | `(editor, format: InlineFormat) => void` | Dispatch `FORMAT_TEXT_COMMAND` |
@@ -41,7 +41,7 @@ export function formatSelection(editor: LexicalEditor): void {
 | `setTableWidths` | `(editor, cell, { widths, fit }) => void` | Set the column widths; `fit` ends the table with its columns |
 | `getSelectedCell` | `(editor) => NodeKey \| null` | The cell the caret is in |
 | `insertImage` | `(editor, { src, altText, displayWidth?, align?, link?, caption? })` | Insert an image; see [its fields](/docs/blocks#insert-an-image-from-code) |
-| `applyTextStyle` | `(editor, patch)` | Set font family, size, color or background on a range |
+| `setTextStyle` | `(editor, patch)` | Set font family, size, color or background on a range |
 | `$getMentionId` | `(textNode)` | Read a mention ID or `null` in an editor read or update |
 | `parseEmbed` | `(url)` | Validate a provider URL and return a canonical source or `null` |
 | `insertHorizontalRule` | `(editor) => void` | Dispatch the divider insertion command |
@@ -53,16 +53,16 @@ export function formatSelection(editor: LexicalEditor): void {
 | `importMarkdown` / `exportMarkdown` | `(editor, source)` / `(editor, options?)` | Convert the whole document. With suggestions still pending, `pending: 'final'` (default) exports them as accepted, `'baseline'` as rejected. `images: 'html'` keeps [image widths](/docs/markdown#tables-and-images) |
 | `exportText` | `(editor, options?)` | Export plain text; takes the same `pending` option |
 | `importHtml` / `exportHtml` | `(editor, source)` / `(editor, options?)` | Import or export HTML; export takes the same `pending` option |
-| `useDocumentStats` | `() => { words, characters }` | Live counts inside a composer |
+| `useDocumentStats` | `({ editor }?) => { words, characters, isEmpty }` | Live counts. Outside `Editor`, pass the instance from `onEditorReady`, or `null` until there is one |
 
-The block registry supplies `BlockType` IDs. `applyBlockType` supports `paragraph`, `h1`,
+The block registry supplies `BlockType` IDs. `setBlockType` supports `paragraph`, `h1`,
 `h2`, `h3`, `h4`, `quote`, `pullQuote`, `code`, `bullet`, `number` and `check`. Use
 `insertBlockAtSelection(editor, id)` to insert `split`, `columns`, `card` or `collapsible`. `InlineFormat` is `bold`, `italic`, `underline`, `strikethrough`, `code`,
 `highlight`, `subscript` or `superscript`.
-Both types and the `blockLabels` map are exported from `heroui-editor`.
+Both types are exported from `heroui-editor`.
 
-`BlockAlignment` is `start`, `center`, `end`, or `justify`; `alignmentLabels` gives the
-toolbar labels. `codeLanguages` lists the languages the toolbar offers, and
+`BlockAlignment` is `start`, `center`, `end`, or `justify`. For names in the editor's own
+language, read `useEditorMessages()`. `codeLanguages` lists the languages the toolbar offers, and
 `codeLanguageLabel` resolves a stored value to its label.
 
 ## Tables and images
@@ -101,17 +101,17 @@ throw a `RangeError`. To [seed an image](/docs/editor) inside a Lexical update, 
 ## Links
 
 ```ts
-import { applyLink, normalizeUrl } from 'heroui-editor';
+import { setLink, normalizeUrl } from 'heroui-editor';
 
 normalizeUrl('heroui.com'); // 'https://heroui.com'
 normalizeUrl('/docs'); // '/docs'
 normalizeUrl('#details'); // '#details'
 
-applyLink(editor, 'https://heroui.com');
-applyLink(editor, null); // remove the link
+setLink(editor, 'https://heroui.com');
+setLink(editor, null); // remove the link
 ```
 
-`applyLink(editor, url, selection?)` accepts a captured Lexical `BaseSelection` when a
+`setLink(editor, url, selection?)` accepts a captured Lexical `BaseSelection` when a
 control needs to restore a range before applying the command. Passing `null` removes the
 link; an empty or invalid URL leaves the document unchanged. `normalizeUrl` trims input,
 prefixes bare hosts with `https://`, and allows only `http`, `https`, `mailto`, `tel`,
@@ -142,7 +142,7 @@ The API reference lists every export, starting with [the editor](/docs/api-edito
 | `editorTheme` | Lexical theme map built from HeroUI tokens |
 | `markdownTransformers` | Shared input and conversion transformers, including checklists, dividers, tables and images |
 | `EditorStatusBar` | Word and character counts, for use below a custom composer |
-| `FindReplace` | The search bar, for a toolbar you assemble yourself |
+| `EditorFindPanel` | The search bar, for a toolbar you assemble yourself |
 | `CodeBlockControls` | Language and copy headers for code blocks in a custom composer |
 | `useDocumentStats` | The same counts as a hook, without the markup |
 | `useEditorMessages` | Host labels for custom controls in the composer |

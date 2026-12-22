@@ -2,7 +2,7 @@
 
 import {
   CommandMenu,
-  type EditorCommand,
+  type CommandMenuItem,
   TriggerMenuList,
   TriggerMenuOption,
   TriggerMenuPopover,
@@ -30,7 +30,7 @@ import {
 const blocks = [lists, quotes, codeBlocks, links];
 
 /** What `/` offers at the start of a message. Replace these, or pass `commands`. */
-const samples: EditorCommand[] = [
+const samples: CommandMenuItem[] = [
   {
     id: 'summarize',
     name: 'Summarize',
@@ -90,7 +90,7 @@ export function ChatInput({
   upload?: AttachmentUploader;
   /** Keeps unsent text under this name, for example the id of the chat. */
   draft?: string;
-  commands?: readonly EditorCommand[];
+  commands?: readonly CommandMenuItem[];
   label?: string;
   placeholder?: string;
   /** Your own controls beside Send, for example a model picker. */
@@ -99,7 +99,7 @@ export function ChatInput({
   const attachments = useAttachments({ upload });
   return (
     <BlockEditor
-      ariaLabel={label}
+      aria-label={label}
       blocks={blocks}
       placeholder={placeholder}
       className="max-h-[min(22rem,50svh)] rounded-3xl bg-surface text-surface-foreground transition-colors focus-within:border-foreground/25 data-dropping:border-accent data-dropping:bg-accent-soft"

@@ -4,6 +4,7 @@ import mdx from '@mdx-js/rollup';
 import { build, normalizePath, type Plugin } from 'vite';
 import { locales } from '../site/i18n/config.ts';
 import { docCatalog } from '../site/lib/doc-catalog.ts';
+import { docFile } from '../site/lib/doc-file.ts';
 import type { DocPage } from '../site/lib/doc-pages.ts';
 import { type DocSearchEntry, searchDocs } from '../site/lib/doc-search.ts';
 import { searchPlugin } from '../site/lib/search-plugin.ts';
@@ -109,7 +110,9 @@ describe('production documentation search', () => {
     expect(searchDocs(zh, '侧边面板').map(({ href }) => href)).toEqual([
       '/blocks/sheet-editor',
     ]);
-    expect(searchDocs(zh, '评论').map(({ href }) => href)).toEqual([
+    const comments = searchDocs(zh, '评论').map(({ href }) => href);
+    // The paid editor's manual is found too, while that is on sale.
+    expect(comments.filter((href) => !href.includes('/pro-'))).toEqual([
       '/docs/comments',
       '/docs/store-comments',
       '/examples/comments',
@@ -123,9 +126,7 @@ describe('production documentation search', () => {
     expect(searchDocs(en, 'undo')[0].href).toBe(
       '/docs/keyboard-shortcuts#undo'
     );
-    expect(searchDocs(en, 'applyLink')[0].href).toBe(
-      '/docs/api-text#applylink'
-    );
+    expect(searchDocs(en, 'setLink')[0].href).toBe('/docs/api-text#setlink');
     expect(searchDocs(zh, 'LinkPanel')[0].href).toBe(
       '/docs/api-text#linkpanel'
     );
@@ -161,14 +162,7 @@ test('watches every indexed source and leaves unrelated modules alone', async ()
     new Set(
       locales.flatMap((locale) =>
         docCatalog.map(({ slug }) =>
-          fileURLToPath(
-            new URL(
-              locale === 'en'
-                ? `../site/docs/${slug}.mdx`
-                : `../site/docs/${locale}/${slug}.mdx`,
-              import.meta.url
-            )
-          )
+          fileURLToPath(new URL(`../${docFile(locale, slug)}`, import.meta.url))
         )
       )
     )

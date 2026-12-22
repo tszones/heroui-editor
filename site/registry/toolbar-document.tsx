@@ -2,14 +2,12 @@
 
 import {
   DocumentToolbar,
-  EditorActionButton,
   EditorBlockTypeMenu,
+  EditorButton,
   EditorColorMenu,
-  EditorCommandButton,
   EditorFontMenu,
   EditorOutlineMenu,
   EditorTableMenu,
-  EditorToggleButton,
   indentBlock,
   outdentBlock,
   ToolbarItem,
@@ -102,9 +100,9 @@ function DocumentRow() {
       {actions.map(([name, label, Icon, run, priority]) =>
         run ? (
           <ToolbarItem key={name} name={name} priority={priority}>
-            <EditorCommandButton label={label} onCommand={run}>
+            <EditorButton label={label} onPress={run}>
               <Icon aria-hidden="true" className="size-4" />
-            </EditorCommandButton>
+            </EditorButton>
           </ToolbarItem>
         ) : null
       )}
@@ -126,44 +124,41 @@ export function DocumentStyleToolbar() {
       <DocumentRow />
       <ToolbarRow className="gap-0.5 px-3 pb-2">
         <ToolbarItem name="history" priority={7}>
-          <EditorActionButton action="undo">
+          <EditorButton command="undo">
             <Undo2 aria-hidden="true" className="size-4 rtl:-scale-x-100" />
-          </EditorActionButton>
-          <EditorActionButton action="redo">
+          </EditorButton>
+          <EditorButton command="redo">
             <Redo2 aria-hidden="true" className="size-4 rtl:-scale-x-100" />
-          </EditorActionButton>
+          </EditorButton>
         </ToolbarItem>
         {groups.map(([priority, group]) => (
           <Fragment key={group[0][0]}>
             <ToolbarSeparator className="mx-1.5" />
             <ToolbarItem name={group[0][0]} priority={priority}>
               {group.map(([command, Icon]) => (
-                <EditorToggleButton key={command} command={command}>
+                <EditorButton key={command} command={command}>
                   <Icon
                     aria-hidden="true"
                     className={`size-4 ${command.startsWith('align') ? 'rtl:-scale-x-100' : ''}`}
                   />
-                </EditorToggleButton>
+                </EditorButton>
               ))}
             </ToolbarItem>
           </Fragment>
         ))}
         <ToolbarItem name="indent" priority={1}>
-          <EditorCommandButton
-            label={commands.outdent}
-            onCommand={outdentBlock}
-          >
+          <EditorButton label={commands.outdent} onPress={outdentBlock}>
             <IndentDecrease
               aria-hidden="true"
               className="size-4 rtl:-scale-x-100"
             />
-          </EditorCommandButton>
-          <EditorCommandButton label={commands.indent} onCommand={indentBlock}>
+          </EditorButton>
+          <EditorButton label={commands.indent} onPress={indentBlock}>
             <IndentIncrease
               aria-hidden="true"
               className="size-4 rtl:-scale-x-100"
             />
-          </EditorCommandButton>
+          </EditorButton>
         </ToolbarItem>
         <ToolbarSeparator className="mx-1.5" />
         <ToolbarItem name="color" priority={6}>

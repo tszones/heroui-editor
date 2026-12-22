@@ -1,9 +1,9 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import type { ReactNode } from 'react';
 import { TableHeaderOnDemand } from './document-parts-on-demand.tsx';
 import { EditorAccess } from './editor-access.tsx';
 import { watchEditorView } from './editor-view.ts';
 import { ImageUploads } from './image-uploads.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { BlockTools, TableTools } from './writing-on-demand.tsx';
 
 /** The scrolling document area and the block controls that float over it. */
@@ -18,7 +18,7 @@ export function EditorContent({
   tableHoverActions: boolean;
   children: ReactNode;
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   return (
     <div
       ref={watchEditorView}

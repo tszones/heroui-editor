@@ -14,9 +14,9 @@ import {
   subscribeEditorControls,
 } from '../src/editor-control-store.ts';
 import {
-  isFormatCommandActive,
-  runFormatCommand,
-  runToolbarAction,
+  currentCommand,
+  isCommandActive,
+  runEditorCommand,
 } from '../src/editor-toolbar-commands.ts';
 import { readSelectionState } from '../src/use-selection-state.ts';
 
@@ -73,23 +73,23 @@ function text(editor: LexicalEditor) {
 
 async function applyFormat(
   editor: LexicalEditor,
-  command: Parameters<typeof runFormatCommand>[1]
+  command: Parameters<typeof runEditorCommand>[1]
 ) {
-  runFormatCommand(editor, command);
+  runEditorCommand(editor, command);
   await settle();
 }
 
 describe('format commands', () => {
-  test('toggles inline formats, including the strike alias', async () => {
+  test('toggles inline formats, also under an older name', async () => {
     const { editor, dispose } = setup();
     try {
-      runFormatCommand(editor, 'bold');
+      runEditorCommand(editor, 'bold');
       await settle();
-      expect(isFormatCommandActive('bold', selection(editor))).toBe(true);
-      runFormatCommand(editor, 'strike');
+      expect(isCommandActive('bold', selection(editor))).toBe(true);
+      runEditorCommand(editor, currentCommand('strike'));
       await settle();
       expect(selection(editor).strikethrough).toBe(true);
-      runFormatCommand(editor, 'bold');
+      runEditorCommand(editor, 'bold');
       await settle();
       expect(selection(editor).bold).toBe(false);
     } finally {
@@ -104,11 +104,11 @@ describe('format commands', () => {
       expect(selection(editor).alignment).toBe('center');
       await applyFormat(editor, 'align-center');
       expect(selection(editor).alignment).toBeNull();
-      await applyFormat(editor, 'heading-1');
+      await applyFormat(editor, currentCommand('heading-1'));
       expect(selection(editor).block).toBe('h1');
       await applyFormat(editor, 'h1');
       expect(selection(editor).block).toBe('paragraph');
-      await applyFormat(editor, 'bulletList');
+      await applyFormat(editor, 'bullet');
       expect(selection(editor).block).toBe('bullet');
     } finally {
       dispose();
@@ -119,8 +119,8 @@ describe('format commands', () => {
     const { editor, dispose } = setup();
     try {
       editor.setEditable(false);
-      runFormatCommand(editor, 'italic');
-      runToolbarAction(editor, 'clearFormatting');
+      runEditorCommand(editor, 'italic');
+      runEditorCommand(editor, 'clearFormatting');
       await settle();
       expect(selection(editor).italic).toBe(false);
       expect(text(editor)).toBe('Hello');
@@ -140,11 +140,11 @@ describe('history actions', () => {
         { discrete: true }
       );
       expect(getEditorControlSnapshot(editor).canUndo).toBe(true);
-      runToolbarAction(editor, 'undo');
+      runEditorCommand(editor, 'undo');
       await settle();
       expect(text(editor)).toBe('Hello');
       expect(getEditorControlSnapshot(editor).canRedo).toBe(true);
-      runToolbarAction(editor, 'redo');
+      runEditorCommand(editor, 'redo');
       await settle();
       expect(text(editor)).toBe('Hello!');
     } finally {
@@ -156,9 +156,9 @@ describe('history actions', () => {
   test('clear formatting removes inline marks and keeps the words', async () => {
     const { editor, dispose } = setup();
     try {
-      runFormatCommand(editor, 'bold');
+      runEditorCommand(editor, 'bold');
       await settle();
-      runToolbarAction(editor, 'clearFormatting');
+      runEditorCommand(editor, 'clearFormatting');
       await settle();
       expect(selection(editor).bold).toBe(false);
       expect(text(editor)).toBe('Hello');

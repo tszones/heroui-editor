@@ -128,7 +128,7 @@ export const koBlocks = {
     lost: '원본 텍스트가 삭제됨',
     you: '나',
   },
-  diff: {
+  suggestions: {
     panelTitle: '제안된 변경사항',
     pending: '{count}개 대기 중',
     accept: '수락',

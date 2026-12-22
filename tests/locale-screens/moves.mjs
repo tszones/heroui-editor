@@ -9,7 +9,7 @@ export const caretIn = (t, tag) => t.editor.locator(tag).first().click();
 export const selectLine = async (t) => {
   await t.editor.locator('p').first().click({ clickCount: 3 });
   await t.shown(
-    t.page.getByRole('toolbar', { name: t.l.floatingToolbar.label })
+    t.page.getByRole('toolbar', { name: t.l.selectionToolbar.label })
   );
 };
 export const slash = async (t, label) => {
@@ -63,7 +63,7 @@ export const dialog = (id) => ({
 export const comment = async (t, text) => {
   await selectLine(t);
   await t.page
-    .getByRole('toolbar', { name: t.l.floatingToolbar.label })
+    .getByRole('toolbar', { name: t.l.selectionToolbar.label })
     .getByRole('button', { name: t.l.comments.add, exact: true })
     .click();
   await t.page

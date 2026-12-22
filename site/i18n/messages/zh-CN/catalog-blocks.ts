@@ -88,7 +88,7 @@ export const agentPromptsMeta = {
   },
   persist: {
     title: '保存与恢复文档',
-    text: '阅读公开的内容状态指南 https://heroui-editor.tszones.com/docs/content-state。使用现有存储层。通过 initialState 恢复 Lexical JSON，保存 onChange 返回的序列化值，并在写入失败时保留编辑内容。测试切换文档、撤销、刷新和双栏块。测试使用合成内容。',
+    text: '阅读公开的内容状态指南 https://heroui-editor.tszones.com/docs/content-state。使用现有存储层。通过 defaultValue 恢复 Lexical JSON，保存 onChange 返回的序列化值，并在写入失败时保留编辑内容。测试切换文档、撤销、刷新和双栏块。测试使用合成内容。',
   },
   sheet: {
     title: '在侧边面板中编辑',

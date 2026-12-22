@@ -1,9 +1,8 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useContext, useMemo } from 'react';
 import { useTriggerMenus } from './defined-menu-items.ts';
 import type { EditorProps } from './editor-config.ts';
 import { useEditorMessages } from './editor-messages.tsx';
-import { FloatingToolbar } from './floating-toolbar.tsx';
+import { EditorSelectionToolbar } from './floating-toolbar.tsx';
 import { ImageTools } from './image-tools.tsx';
 import { InsertOptions } from './insert-options.ts';
 import { ListNumberingHost } from './list-numbering-host.tsx';
@@ -11,6 +10,7 @@ import { EditorOverlayScope } from './overlay-scope.tsx';
 import { useSlashMenuRule } from './slash-menu.tsx';
 import { suggestionMenuRule } from './suggestion-menu-rule.ts';
 import { MenuSession } from './trigger-menus.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 type WritingMenusProps = Pick<
   EditorProps,
@@ -22,12 +22,12 @@ type WritingMenusProps = Pick<
   | 'imageToolbar'
 > & {
   slashMenu: NonNullable<EditorProps['slashMenu']>;
-  floatingToolbar: NonNullable<EditorProps['floatingToolbar']>;
+  selectionToolbar: NonNullable<EditorProps['selectionToolbar']>;
 };
 
 /** Custom triggers, slash and built-in suggestions share one composer session. */
 export function WritingMenus(props: WritingMenusProps) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const own = useTriggerMenus(editor);
   const { emoji } = useContext(InsertOptions);
   const { writing } = useEditorMessages();
@@ -64,10 +64,10 @@ export function WritingMenus(props: WritingMenusProps) {
         comments={props.comments}
         commentAuthor={props.commentAuthor}
       >
-        {props.floatingToolbar === true ? (
-          <FloatingToolbar />
+        {props.selectionToolbar === true ? (
+          <EditorSelectionToolbar />
         ) : (
-          props.floatingToolbar || null
+          props.selectionToolbar || null
         )}
         <ImageTools toolbar={props.imageToolbar} />
       </EditorOverlayScope>

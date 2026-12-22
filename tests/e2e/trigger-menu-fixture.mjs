@@ -112,9 +112,9 @@ function FixtureView({ readOnly, menus }) {
       },
     },
     React.createElement(Editor, {
-      ariaLabel: 'Trigger document',
+      'aria-label': 'Trigger document',
       toolbar: false,
-      floatingToolbar: false,
+      selectionToolbar: false,
       className: 'h-64',
       placeholder: '',
       readOnly,

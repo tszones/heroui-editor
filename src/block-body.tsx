@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { type NodeKey, setDOMUnmanaged } from 'lexical';
 import { useCallback } from 'react';
 import { contentClass } from './block-data.ts';
@@ -6,6 +5,7 @@ import { TextStop } from './block-fields.tsx';
 import { bodyOf, frameOf } from './block-node-dom.ts';
 import type { BlockDefinition } from './define-block.ts';
 import { useBlockPlace } from './use-block-place.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { useLocalizedText } from './use-localized-text.ts';
 
 /** Moving an element drops the caret in it, so put it back where it was. */
@@ -63,7 +63,7 @@ export function BlockBody({
   const text = useLocalizedText();
   const hint = text(definition.placeholder ?? '');
   const titleHint = text(definition.title ?? '');
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const { parentData } = useBlockPlace(editor, blockKey);
   const className = contentClass(definition, data, parentData) ?? '';
   const paint = useCallback(() => {

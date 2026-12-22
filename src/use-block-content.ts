@@ -1,5 +1,4 @@
 import { $isListItemNode, $isListNode } from '@lexical/list';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import {
   $getNodeByKey,
   type LexicalEditor,
@@ -9,6 +8,7 @@ import {
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { ImageNode } from './image-node.tsx';
 import type { EditorImage } from './image-source.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 export interface ListItemInfo {
   key: NodeKey;
@@ -20,7 +20,7 @@ function useNodeText(
   blockKey: NodeKey,
   $read: (node: LexicalNode) => string
 ): string {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const read = () =>
     editor.getEditorState().read(() => {
       const node = $getNodeByKey(blockKey);
@@ -67,7 +67,7 @@ export function useBlockImage(blockKey: NodeKey): EditorImage | null {
 }
 
 /** Text of a block, without anything a style draws around it. */
-export function readBlockText(editor: LexicalEditor, key: NodeKey): string {
+export function getBlockText(editor: LexicalEditor, key: NodeKey): string {
   return editor
     .getEditorState()
     .read(() => $getNodeByKey(key)?.getTextContent() ?? '');

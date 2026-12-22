@@ -18,8 +18,6 @@ export const en: Record<string, string> = {
     'Highlights the selected text. Empty resets it.',
   ColorOption: 'One color to choose from.',
   'ColorOption.label': 'Name in the language of the editor.',
-  applyLink:
-    'Links the selected text, or removes the link with `null`. An address that is not allowed changes nothing.',
   LinkPanelState: 'The link in the panel and what one can do with it.',
   'LinkPanel.children': 'Your panel, drawn from the state of the link.',
   'LinkPanel.placement':
@@ -34,8 +32,6 @@ export const en: Record<string, string> = {
   'useLinkSearch.results': 'Pages found.',
   'useLinkSearch.isLoading': 'True while the search runs.',
   'useLinkSearch.hasFailed': 'True when the search threw an error.',
-  openFind:
-    'Opens find, or find and replace with `true` as the second argument. Returns false when find is off.',
   closeFind: 'Closes find and goes back to the text.',
   'FindPanel.aria-label': 'Name for screen readers.',
   'FindPanel.children':
@@ -61,6 +57,9 @@ export const en: Record<string, string> = {
   'FindResult.after': 'Words behind the match.',
   'FindInput.inputClassName': 'Classes for the input itself.',
   'ReplaceInput.inputClassName': 'Classes for the input itself.',
+  openFind:
+    'Opens find. With `replace`, the field for the new text too. Returns false when find is off.',
+  SelectionOptions: 'For a command that runs after focus has left the text.',
 };
 
 export const zh: Record<string, string> = {
@@ -68,7 +67,7 @@ export const zh: Record<string, string> = {
     '给选中的文字加上或去掉一种格式；没选中时，影响接下来打的字。',
   InlineFormat: '文字能有的格式。',
   clearInlineFormatting: '清除选中文字的格式，链接和块的结构不变。',
-  applyTextStyle:
+  setTextStyle:
     '给选中的文字设置字体、字号和颜色。空字符串表示去掉，恢复成主题的样子。',
   TextStyleState: '选中文字的样式。空字符串表示主题原本的样子。',
   'TextStyleState.fontFamily': 'CSS 字体。',
@@ -86,8 +85,6 @@ export const zh: Record<string, string> = {
   ColorOption: '一种可选的颜色。',
   'ColorOption.value': '写进文字的主题变量，空字符串表示恢复默认。',
   'ColorOption.label': '颜色的名字，跟随编辑器的语言。',
-  applyLink:
-    '给选中的文字加链接，传 `null` 去掉链接。地址不允许时什么都不会变。',
   normalizeUrl:
     '把输入的地址整理成可以用的。允许站内路径、http(s)、mailto、tel 和 sms，其他一律返回空字符串。',
   isWebUrl: '判断一段文字是不是一个完整的网址，只认 http 和 https。',
@@ -123,8 +120,6 @@ export const zh: Record<string, string> = {
   'useLinkSearch.results': '找到的页面。',
   'useLinkSearch.isLoading': '正在查。',
   'useLinkSearch.hasFailed': '查找出错了。',
-  openFind:
-    '打开查找；第二个参数传 `true` 就连替换一起打开。关掉了查找时返回 false。',
   closeFind: '关掉查找，回到正文。',
   FindPanel:
     '不带样子的查找替换面板。查找快捷键或 `openFind` 打开，会标出符合的地方，Esc 关闭。通过 `findPanel` 属性交给 `Editor`。',
@@ -165,7 +160,11 @@ export const zh: Record<string, string> = {
   ReplaceInput: '替换输入框，回车替换现在这一处。',
   'ReplaceInput.className': '外面一层的样式类，用来定宽度。',
   'ReplaceInput.inputClassName': '输入框本身的样式类。',
-  FindReplace: '自带的查找条。用了自己的面板时，它什么也不显示。',
+  EditorFindPanel: '自带的查找条。用了自己的面板时，它什么也不显示。',
+  setLink: '给选中的文字加链接，传 `null` 就去掉链接。',
+  openFind: '打开查找；`replace` 会连替换一起打开。关掉了查找时返回 false。',
+  SelectionOptions: '焦点离开正文之后才运行的操作，用它指定改哪里。',
+  'SelectionOptions.selection': '改哪里。不写就是现在的选区。',
 };
 
 export const defaults: Record<string, string> = {

@@ -26,7 +26,7 @@ export const playgroundMatrix = [
     capability: 'Editing controls',
     status: 'configurable',
     detail:
-      'toolbar (full, compact or hidden), toolbarPosition (top or bottom), slashMenu, floatingToolbar, blockHandle, tableHoverActions, contextMenu and statusBar. variants changes the table, heading, selection toolbar and slash menu appearance. Find and replace stays available.',
+      'toolbar (full, compact or hidden), toolbarPosition (top or bottom), slashMenu, selectionToolbar, blockHandle, tableHoverActions, contextMenu and statusBar. variants changes the table, heading, selection toolbar and slash menu appearance. Find and replace stays available.',
   },
   {
     key: 'writing',

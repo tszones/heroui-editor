@@ -1,8 +1,13 @@
 import type { EditorExtension } from './define-command.ts';
+import type { DocumentStats } from './document-stats.ts';
 import type { PendingExportMode } from './export-projection.ts';
-import { type ReaderNode, readReaderDocument } from './reader-json.ts';
+import {
+  type ReaderNode,
+  readReaderDocument,
+  stringOf,
+} from './reader-json.ts';
 import { nodeText, textOf } from './reader-text-content.ts';
-import { countWords, type DocumentStats, measureText } from './text-stats.ts';
+import { countWords, measureText } from './text-stats.ts';
 
 const prose = new Set(['paragraph', 'quote', 'pull-quote', 'listitem']);
 const containers = new Set(['list', 'split', 'split-lane']);
@@ -50,6 +55,16 @@ export interface DocumentReadingStats extends DocumentStats {
   minutes: number;
 }
 
+/** By the rule of `$isEmptyDocument`. */
+function isBlank([only, ...rest]: ReaderNode[]): boolean {
+  if (!only) return true;
+  if (rest.length > 0 || only.type !== 'paragraph') return false;
+  return (only.children ?? []).every(
+    ({ type, text }) =>
+      type === 'linebreak' || (type === 'text' && !stringOf(text).trim())
+  );
+}
+
 /**
  * Words and characters match the editor's status bar. Reading speed is 400
  * characters a minute for Chinese, Japanese and Korean, 230 words otherwise.
@@ -58,13 +73,17 @@ export function documentStats(
   document: unknown,
   options: Pick<ExcerptOptions, 'pending' | 'extensions'> = {}
 ): DocumentReadingStats {
-  const text = textOf(
-    readReaderDocument(document, options.pending, options.extensions).nodes
+  const { nodes } = readReaderDocument(
+    document,
+    options.pending,
+    options.extensions
   );
+  const text = textOf(nodes);
   const { cjk, other } = countWords(text);
   return {
     words: cjk + other,
     characters: measureText(text).characters,
+    isEmpty: isBlank(nodes),
     minutes: Math.ceil(cjk / 400 + other / 230),
   };
 }

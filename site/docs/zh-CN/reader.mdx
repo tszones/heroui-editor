@@ -97,7 +97,7 @@ import { DocumentReader, documentOutline } from 'heroui-editor/reader';
 import { documentExcerpt, documentStats } from 'heroui-editor/reader';
 
 const description = documentExcerpt(content, { length: 160 });
-const { words, characters, minutes } = documentStats(content);
+const { words, characters, minutes, isEmpty } = documentStats(content);
 ```
 
 摘要会跳过标题、代码、表格和嵌入内容，不会在英文单词中间断开。字数和编辑器状态栏一致。阅读时长按每分钟 400 个中日韩文字、230 个英文单词计算。

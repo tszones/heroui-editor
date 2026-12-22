@@ -29,7 +29,7 @@ import {
   SuggestionBlockNode,
   SuggestionMarkNode,
 } from '../src/suggestion-nodes.tsx';
-import { proposeDiff } from '../src/suggestion-propose.ts';
+import { proposeEdits } from '../src/suggestion-propose.ts';
 import {
   acceptSuggestion,
   getPendingSuggestions,
@@ -108,8 +108,9 @@ test('replaceBlock projects and accepts atomically around an inline equation', (
       )
     );
   });
-  const summaries = proposeDiff(editor, {
-    edits: [
+  const summaries = proposeEdits(
+    editor,
+    [
       {
         type: 'replaceBlock',
         targetText: 'Area x^2',
@@ -117,8 +118,8 @@ test('replaceBlock projects and accepts atomically around an inline equation', (
         blockType: 'h2',
       },
     ],
-    idPrefix: 'eq',
-  });
+    { idPrefix: 'eq' }
+  );
   expect(summaries).toHaveLength(1);
   expect(summaries[0]).toMatchObject({
     id: 'eq-1',
@@ -152,10 +153,11 @@ test('deleteBlock removes a ruby-only paragraph and keeps following text', () =>
       $createParagraphNode().append($createTextNode('Keep'))
     );
   });
-  const [summary] = proposeDiff(editor, {
-    edits: [{ type: 'deleteBlock', targetText: '東京' }],
-    idPrefix: 'ruby',
-  });
+  const [summary] = proposeEdits(
+    editor,
+    [{ type: 'deleteBlock', targetText: '東京' }],
+    { idPrefix: 'ruby' }
+  );
   expect(summary).toMatchObject({ id: 'ruby-1', oldText: '東京' });
   expect(getPendingSuggestions(editor)).toMatchObject([
     { id: 'ruby-1', oldText: '東京', scope: 'block' },
@@ -180,10 +182,11 @@ test('deleteBlock removes an inline image decorator instead of orphaning it', ()
       $createParagraphNode().append($createTextNode('Keep'))
     );
   });
-  const [summary] = proposeDiff(editor, {
-    edits: [{ type: 'deleteBlock', targetText: 'Caption ' }],
-    idPrefix: 'img',
-  });
+  const [summary] = proposeEdits(
+    editor,
+    [{ type: 'deleteBlock', targetText: 'Caption ' }],
+    { idPrefix: 'img' }
+  );
   expect(summary).toMatchObject({ id: 'img-1' });
   expect(exportMarkdown(editor)).toBe('Keep');
   expect(acceptSuggestion(editor, 'img-1')).toBe(true);
@@ -202,8 +205,9 @@ test('rejecting a decorated replace restores the equation and original text', ()
       )
     );
   });
-  const [summary] = proposeDiff(editor, {
-    edits: [
+  const [summary] = proposeEdits(
+    editor,
+    [
       {
         type: 'replaceBlock',
         targetText: 'Area x^2',
@@ -211,8 +215,8 @@ test('rejecting a decorated replace restores the equation and original text', ()
         blockType: 'h2',
       },
     ],
-    idPrefix: 'reject',
-  });
+    { idPrefix: 'reject' }
+  );
   expect(summary?.oldText).toBe('Area x^2');
   expect(rejectSuggestion(editor, 'reject-1')).toBe(true);
   expect(getPendingSuggestions(editor)).toEqual([]);
@@ -232,8 +236,9 @@ test('list item block replacement replaces the item atomically', () => {
     list.append(item);
     $getRoot().append(list);
   });
-  const [summary] = proposeDiff(editor, {
-    edits: [
+  const [summary] = proposeEdits(
+    editor,
+    [
       {
         type: 'replaceBlock',
         targetText: 'Old 語',
@@ -241,8 +246,8 @@ test('list item block replacement replaces the item atomically', () => {
         blockType: 'paragraph',
       },
     ],
-    idPrefix: 'list',
-  });
+    { idPrefix: 'list' }
+  );
   expect(summary?.oldText).toBe('Old 語');
   expect(exportMarkdown(editor)).toBe('New');
   expect(acceptSuggestion(editor, 'list-1')).toBe(true);

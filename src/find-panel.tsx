@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { useLexicalSubscription } from '@lexical/react/useLexicalSubscription';
 import type { LexicalEditor } from 'lexical';
@@ -24,6 +23,7 @@ import {
 import { $findResults, type FindResult } from './find-excerpt.ts';
 import { isComposingKey } from './ime.ts';
 import { OverlayContext } from './overlay-scope.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { useFindMatches } from './use-find-matches.ts';
 
 export interface FindState {
@@ -107,7 +107,7 @@ function useFindState(
   autoFocus: boolean,
   replaced: RefObject<boolean>
 ) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const editable = useLexicalEditable();
   const find = useFindMatches(editor, session.text, session.focus);
   const [isReplacing, setReplacing] = useState(session.replace);
@@ -162,7 +162,7 @@ function OpenFindPanel({
 }: FindPanelProps & { session: SearchSession }) {
   const { find: labels } = useEditorMessages();
   const { keepOpen } = useContext(OverlayContext);
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const replaced = useRef(false);
   const { value, mark } = useFindState(
     session,
@@ -203,6 +203,8 @@ function OpenFindPanel({
  * `Editor` as `findPanel`.
  */
 export function FindPanel(props: FindPanelProps) {
+  // Lexical's hook below would fail first, with a message of its own.
+  useEditorComposer();
   const { keepOpen } = useContext(OverlayContext);
   const session = useLexicalSubscription(
     keepOpen ? sharedFindSession : findSession

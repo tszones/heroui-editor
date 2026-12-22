@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { clearInlineFormatting, toggleInlineFormat } from './block-commands.ts';
 import { useEditorMessages } from './editor-messages.tsx';
-import { applyTextStyle, type TextStyleState } from './text-style.ts';
+import { setTextStyle, type TextStyleState } from './text-style.ts';
 import type { SelectionState } from './use-selection-state.ts';
 import { type ColorOption, useTextColors } from './use-text-colors.ts';
 
@@ -181,7 +181,7 @@ export function TextStyleList({
     <Dropdown.Menu
       aria-label={label}
       onAction={(key) =>
-        applyTextStyle(editor, {
+        setTextStyle(editor, {
           [property]: key === 'default' ? '' : String(key),
         })
       }

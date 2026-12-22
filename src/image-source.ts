@@ -33,8 +33,9 @@ export function imageSize(
 }
 
 /**
- * The host decides where to store a file and returns the URL to persist. Call
- * `onProgress` with 0 to 1 when the transport knows how far it is.
+ * Stores a file and returns the address to keep in the document: one that starts
+ * with `https://`, or with `/` for a file on your own site. Call `onProgress`
+ * with 0 to 1 when the transport knows how far it is.
  */
 export type ImageUploader = (
   file: File,

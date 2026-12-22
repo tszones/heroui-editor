@@ -3,12 +3,13 @@ import { ImagePlus, Link2, Minus, Search } from 'lucide-react';
 import type { ReactNode, RefObject } from 'react';
 import { supportsBlock } from './block-support.ts';
 import type { useEditorMessages } from './editor-messages.tsx';
-import { FindReplace } from './find-replace.tsx';
+import { EditorFindPanel } from './find-replace.tsx';
 import { insertHorizontalRule } from './horizontal-rule.ts';
+import { IconButton } from './icon-button.tsx';
 import { openLink } from './link-command.ts';
 import { LinkEditor } from './link-editor.tsx';
 import { captureSelection } from './link-url.ts';
-import { HistoryButtons, IconButton } from './toolbar-controls.tsx';
+import { HistoryButtons } from './toolbar-controls.tsx';
 
 export function ToolbarDivider() {
   return <span aria-hidden="true" className="h-5 w-px shrink-0 bg-separator" />;
@@ -112,7 +113,7 @@ export function ToolbarOverlays({
   return (
     <>
       {builtInImage ? imageDialog : null}
-      <FindReplace />
+      <EditorFindPanel />
       {linkOpen ? (
         <LinkEditor
           editor={editor}

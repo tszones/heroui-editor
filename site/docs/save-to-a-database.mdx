@@ -46,6 +46,10 @@ The page loads the note on the server, so it arrives with the first response:
 
 <RecipeFile path="app/notes/[id]/page.tsx" />
 
+Every page that waits for the database needs something to show until the answer is there. One file does it for all of them. Without it, `next build` stops in a new Next.js project and says `encountered uncached or runtime data`:
+
+<RecipeFile path="app/loading.tsx" />
+
 ## Try it
 
 Open `/notes/welcome`, write something, press **Save** and reload. Every address under `/notes/` is a note of its own, created by its first save.
@@ -56,6 +60,6 @@ Show the note to people who only read it with [`DocumentReader`](/docs/reader).
 
 ## Common mistakes
 
-- **Another note opens with the old text.** The editor reads `initialState` once, when it appears. `key={id}` starts a new editor for each note.
+- **Another note opens with the old text.** The editor reads `defaultValue` once, when it appears. `key={id}` starts a new editor for each note.
 - **Saving fails with `Body exceeded 1 MB limit`.** Next.js caps server actions at 1 MB, and a pasted picture can pass that on its own. [Upload images](/docs/store-images) so the document only keeps their address.
 - **Anybody can save.** A server action is a public address. Check the signed-in user in `saveNoteAction` before you write.

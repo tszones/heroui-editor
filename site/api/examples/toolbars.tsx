@@ -1,21 +1,19 @@
 import {
   DocumentToolbar,
   Editor,
-  EditorActionButton,
   EditorAlignmentMenu,
   EditorBlockTypeMenu,
+  EditorButton,
+  type EditorButtonCommand,
+  type EditorButtonFlag,
   EditorColorMenu,
-  EditorCommandButton,
   EditorFontMenu,
-  type EditorFormatCommand,
   EditorInsertMenu,
   EditorMoreFormatsMenu,
   EditorOutlineMenu,
+  EditorSelectionToolbar,
   EditorTableMenu,
-  EditorToggleButton,
   EditorToolbar,
-  type EditorToolbarAction,
-  FloatingToolbar,
   SelectionCommentButton,
   SelectionLinkButton,
   SelectionMoreMenu,
@@ -36,7 +34,7 @@ export const editorWithShortToolbar = (
 const toolbar = (
   <DocumentToolbar className="flex gap-1">
     <EditorBlockTypeMenu />
-    <EditorToggleButton command="bold">B</EditorToggleButton>
+    <EditorButton command="bold">B</EditorButton>
   </DocumentToolbar>
 );
 export const editorWithOwnToolbar = <Editor toolbar={toolbar} />;
@@ -53,43 +51,35 @@ export function LinkButton() {
 }
 // #endregion
 
-// #region EditorToggleButton
-export const bold = <EditorToggleButton command="bold">B</EditorToggleButton>;
-// #endregion
-
-// #region EditorFormatCommand
-const formats: Record<string, EditorFormatCommand> = { B: 'bold', H2: 'h2' };
-export const toggles = Object.entries(formats).map(([text, command]) => (
-  <EditorToggleButton key={command} command={command}>
-    {text}
-  </EditorToggleButton>
-));
-// #endregion
-
-// #region EditorActionButton
-export const undo = <EditorActionButton action="undo">↶</EditorActionButton>;
-// #endregion
-
-// #region EditorToolbarAction
-const actions: Record<string, EditorToolbarAction> = {
-  '↶': 'undo',
-  '↷': 'redo',
-};
-export const history = Object.entries(actions).map(([text, action]) => (
-  <EditorActionButton key={action} action={action}>
-    {text}
-  </EditorActionButton>
-));
-// #endregion
-
-// #region EditorCommandButton
+// #region EditorButton EditorButtonProps
 export const saveButton = (
-  <EditorCommandButton
+  <EditorButton
     label="Save"
-    onCommand={(editor) => save(editor.getEditorState().toJSON())}
+    onPress={(editor) => save(editor.getEditorState().toJSON())}
   >
     <SaveIcon className="size-4" />
-  </EditorCommandButton>
+  </EditorButton>
+);
+// #endregion
+
+// #region EditorButtonCommand
+const commands: Record<string, EditorButtonCommand> = {
+  B: 'bold',
+  '↶': 'undo',
+};
+export const buttons = Object.entries(commands).map(([text, command]) => (
+  <EditorButton key={command} command={command}>
+    {text}
+  </EditorButton>
+));
+// #endregion
+
+// #region EditorButtonFlag
+const inCode: EditorButtonFlag = ({ selection }) => selection.block === 'code';
+export const addNote = (
+  <EditorButton label="Note" isDisabled={inCode} onPress={() => save('note')}>
+    Note
+  </EditorButton>
 );
 // #endregion
 
@@ -128,12 +118,12 @@ export const outline = <EditorOutlineMenu />;
 // #region SelectionToolbar SelectionToolbarProps SelectionToolbarAlign SelectionToolbarPlacement
 const selectionToolbar = (
   <SelectionToolbar className="flex gap-1 bg-overlay p-1" placement="below">
-    <EditorToggleButton command="bold">B</EditorToggleButton>
+    <EditorButton command="bold">B</EditorButton>
     <SelectionLinkButton />
   </SelectionToolbar>
 );
 export const editorWithOwnSelectionToolbar = (
-  <Editor floatingToolbar={selectionToolbar} />
+  <Editor selectionToolbar={selectionToolbar} />
 );
 // #endregion
 
@@ -162,8 +152,10 @@ export const scripts = (
 );
 // #endregion
 
-// #region FloatingToolbar
+// #region EditorSelectionToolbar
 export const defaultWithButton = (
-  <Editor floatingToolbar={<FloatingToolbar start={<SuggestButton />} />} />
+  <Editor
+    selectionToolbar={<EditorSelectionToolbar start={<SuggestButton />} />}
+  />
 );
 // #endregion

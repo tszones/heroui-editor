@@ -1,5 +1,5 @@
 import { Editor } from 'heroui-editor';
 
 export default function Note() {
-  return <Editor ariaLabel="Note" className="h-56" />;
+  return <Editor aria-label="Note" className="h-56" />;
 }

@@ -101,7 +101,7 @@ export const menuSteps = {
     async run(t) {
       await selectLine(t);
       await t.page
-        .getByRole('toolbar', { name: t.l.floatingToolbar.label })
+        .getByRole('toolbar', { name: t.l.selectionToolbar.label })
         .getByRole('button', { name: t.l.commands.link, exact: true })
         .click();
     },

@@ -128,7 +128,7 @@ export const zhTWBlocks = {
     lost: '原文已刪除',
     you: '你',
   },
-  diff: {
+  suggestions: {
     panelTitle: '建議的變更',
     pending: '{count} 項待處理',
     accept: '接受',

@@ -36,6 +36,10 @@ And a page with the open comments of every note:
 
 <RecipeFile path="app/comments/page.tsx" />
 
+Every page that waits for the database needs something to show until the answer is there. One file does it for all of them. Without it, `next build` stops in a new Next.js project and says `encountered uncached or runtime data`:
+
+<RecipeFile path="app/loading.tsx" />
+
 ## Try it
 
 Open `/reviews/welcome`, select a few words and comment on them. Then open `/comments`: the comment is there, with the words it is about and a link to its note.

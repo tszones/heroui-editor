@@ -61,7 +61,7 @@ export function ContactForm({
       <div className="flex flex-col gap-1">
         <p className="text-sm font-medium">{labels.message}</p>
         <Editor
-          ariaLabel={labels.message}
+          aria-label={labels.message}
           placeholder={labels.placeholder}
           toolbar="compact"
           maxLength={maxCharacters}

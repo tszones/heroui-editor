@@ -60,7 +60,7 @@ export const ar: EditorMessagesOverride = {
     danger: 'أحمر',
     none: 'بدون لون',
   },
-  floatingToolbar: { label: 'تنسيق النص المحدد' },
+  selectionToolbar: { label: 'تنسيق النص المحدد' },
   alignments: {
     start: 'محاذاة إلى بداية السطر',
     center: 'توسيط',

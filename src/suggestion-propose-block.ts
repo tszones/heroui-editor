@@ -10,7 +10,7 @@ import {
   $topLevelAncestor,
   type BlockTarget,
 } from './suggestion-targets.ts';
-import type { DiffEdit, SuggestionSummary } from './suggestion-types.ts';
+import type { SuggestedEdit, SuggestionSummary } from './suggestion-types.ts';
 
 export function $proposeBlockDelete(
   target: BlockTarget,
@@ -31,7 +31,7 @@ export function $proposeBlockDelete(
 }
 
 export function $proposeBlockInsert(
-  edit: Extract<DiffEdit, { type: 'insertBlock' }>,
+  edit: Extract<SuggestedEdit, { type: 'insertBlock' }>,
   id: string
 ): SuggestionSummary | null {
   if (!edit.text) return null;
@@ -57,7 +57,7 @@ export function $proposeBlockInsert(
 }
 
 export function $proposeBlockReplace(
-  edit: Extract<DiffEdit, { type: 'replaceBlock' }>,
+  edit: Extract<SuggestedEdit, { type: 'replaceBlock' }>,
   id: string
 ): SuggestionSummary | null {
   const target = $findBlockTarget(edit.targetText);

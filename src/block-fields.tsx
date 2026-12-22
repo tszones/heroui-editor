@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import {
   $createNodeSelection,
   $getNodeByKey,
@@ -9,6 +8,7 @@ import {
   type NodeKey,
 } from 'lexical';
 import type { FocusEvent, KeyboardEvent } from 'react';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 /** From a field of a block back to the document. */
 function leaveField(
@@ -85,7 +85,7 @@ export function fieldEvents(editor: LexicalEditor, key: NodeKey) {
  * above it to the button below it. This stands in for it.
  */
 export function TextStop({ blockKey }: { blockKey: NodeKey }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   return (
     <span
       data-block-stop=""

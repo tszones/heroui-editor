@@ -103,7 +103,7 @@ describe('review panels follow the editor locale', () => {
     expect(english).not.toContain('建议修改');
     const custom = renderToStaticMarkup(
       <EditorMessagesProvider messages={editorMessagesFor('zh-CN')}>
-        <SuggestionsPanel editor={editor} labels={{ panelTitle: 'Custom' }} />
+        <SuggestionsPanel editor={editor} messages={{ panelTitle: 'Custom' }} />
       </EditorMessagesProvider>
     );
     expect(custom).toContain('Custom');

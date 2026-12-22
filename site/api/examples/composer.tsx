@@ -1,8 +1,8 @@
 import { Button } from '@heroui/react';
 import {
   CommandMenu,
+  type CommandMenuItem,
   type CommandMenuState,
-  type EditorCommand,
   TriggerMenuList,
   TriggerMenuPopover,
 } from 'heroui-editor';
@@ -44,7 +44,7 @@ function Send(options: ComposerOptions) {
 }
 
 export const chat = (
-  <BlockEditor ariaLabel="Message" blocks={blocks} toolbar={false}>
+  <BlockEditor aria-label="Message" blocks={blocks} toolbar={false}>
     <Send draft="chat-42" onSend={({ markdown }) => save(markdown)} />
   </BlockEditor>
 );
@@ -138,8 +138,8 @@ export function SaveNote() {
 }
 // #endregion
 
-// #region CommandMenu EditorCommand
-const commands: EditorCommand[] = [
+// #region CommandMenu CommandMenuItem
+const commands: CommandMenuItem[] = [
   { id: 'refund', name: 'refund', text: 'Your refund is on its way.' },
   { id: 'close', name: 'close', onSelect: () => show('closed') },
 ];

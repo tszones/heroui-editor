@@ -7,10 +7,10 @@ export {
   RubyNode,
 } from './annotation-nodes.tsx';
 export type { Feedback, Poll, Review, Ruby } from './annotations.ts';
-export { type EditorBlock, editorBlocks } from './block-access.ts';
+export { type BlockId, blockIds } from './block-access.ts';
 export {
-  applyBlockType,
   clearInlineFormatting,
+  setBlockType,
   toggleInlineFormat,
 } from './block-commands.ts';
 export {
@@ -20,17 +20,14 @@ export {
   deleteBlocks,
   dropBlocks,
   duplicateBlocks,
+  getBlockSelection,
+  getSelectedBlockKeys,
   indentBlocks,
-  moveBlock,
-  moveBlockBy,
-  moveBlocksBy,
+  moveBlocks,
   paintBlocks,
-  readBlockSelection,
-  readSelectedBlockKeys,
   selectBlocks,
 } from './block-exports.ts';
 export {
-  alignmentLabels,
   type BlockAlignment,
   type BlockFormat,
   blockAlignments,
@@ -44,13 +41,11 @@ export {
   useAlignment,
 } from './block-format-controls.tsx';
 export { insertBlockAfter, insertBlockAtSelection } from './block-insert.ts';
-export type { DropEdge } from './block-move.ts';
 export { EditorBlockTypeMenu } from './block-select.tsx';
 export type { DropPlace } from './block-spot.ts';
 export * from './block-styles.ts';
-export { type BlockType, blockLabels, type InlineFormat } from './blocks.ts';
+export type { BlockType, InlineFormat } from './blocks.ts';
 export { ChecklistCheckboxLayer } from './checklist-checkboxes.tsx';
-export { cn } from './cn.ts';
 export {
   type CodeLanguage,
   codeLanguageLabel,
@@ -66,7 +61,7 @@ export {
   CommentMarkNode,
   type SerializedCommentMarkNode,
 } from './comment-node.tsx';
-export { CommentsPanel } from './comment-panel.tsx';
+export { CommentsPanel, type CommentsPanelProps } from './comment-panel.tsx';
 export type { CommentEntry, CommentThread } from './comment-types.ts';
 export {
   focusCommentThread,
@@ -74,9 +69,13 @@ export {
   setActiveComment,
 } from './comment-ui.ts';
 export * from './composition.ts';
+export * from './deprecated.ts';
+export * from './deprecated-buttons.tsx';
+export * from './deprecated-menus.tsx';
+export * from './deprecated-names.ts';
+export type { SelectionOptions } from './deprecation.ts';
 export {
   $getMentionId,
-  applyTextStyle,
   createCommentThread,
   deleteComment,
   deleteCommentThread,
@@ -85,14 +84,14 @@ export {
   exportMarkdown,
   exportText,
   fontFamilies,
+  getCommentThreads,
   importHtml,
   importMarkdown,
   markdownTransformers,
-  proposeDiff,
   proposeEdits,
   proposeSelectionEdit,
-  readCommentThreads,
   replyToComment,
+  setTextStyle,
 } from './document-exports.ts';
 export {
   type DocumentStats,
@@ -104,27 +103,29 @@ export {
   type EditorProps,
   herouiEditorExtension,
 } from './editor.tsx';
+export {
+  EditorButton,
+  type EditorButtonFlag,
+  type EditorButtonProps,
+} from './editor-button.tsx';
 export type {
   EditorCanvas,
   EditorChangeDetails,
   EditorVariants,
-  FloatingToolbarEditorVariant,
   HeadingEditorVariant,
+  SelectionToolbarEditorVariant,
   SlashMenuEditorVariant,
   TableEditorVariant,
   ToolbarPosition,
   ToolbarVariant,
 } from './editor-config.ts';
 export {
-  defaultEditorVariants,
-  floatingToolbarEditorVariants,
   headingEditorVariants,
-  resolveEditorVariants,
+  selectionToolbarEditorVariants,
   slashMenuEditorVariants,
   tableEditorVariants,
 } from './editor-config.ts';
 export type { EditorControlState } from './editor-control-store.ts';
-export { EditorLabelProvider } from './editor-label.tsx';
 export { EditorLanguageProvider as EditorMessagesProvider } from './editor-language-scope.tsx';
 export type {
   EditorLanguage,
@@ -134,6 +135,7 @@ export type {
 export { useEditorMessages } from './editor-messages.tsx';
 export { EditorStatusBar } from './editor-status-bar.tsx';
 export type {
+  EditorButtonCommand,
   EditorFormatCommand,
   EditorToolbarAction,
 } from './editor-toolbar-commands.ts';
@@ -142,13 +144,12 @@ export { type MediaSource, parseEmbed } from './embed-url.ts';
 export { $createEquationNode, EquationNode } from './equation-node.tsx';
 export * from './file-api.ts';
 export { closeFind, openFind } from './find-command.ts';
-export { FindReplace } from './find-replace.tsx';
+export { EditorFindPanel } from './find-replace.tsx';
 export {
   FullscreenButton,
   type FullscreenState,
   useFullscreen,
 } from './fullscreen.tsx';
-export { headingAnchors } from './heading-anchors.ts';
 export type { HeadingLinkOptions } from './heading-ids.ts';
 export type { HeadingLevel } from './heading-levels.ts';
 export { insertHorizontalRule } from './horizontal-rule.ts';
@@ -159,21 +160,16 @@ export {
   type SerializedImageNode,
 } from './image-node.tsx';
 export type { EditorImage, ImageUploader, NewImage } from './image-source.ts';
-export { applyLink, isWebUrl, normalizeUrl } from './link-url.ts';
+export { isWebUrl, normalizeUrl, setLink } from './link-url.ts';
 export * from './pull-quote-exports.ts';
 export {
   $createSplitBlockNode,
   $splitLanes,
-  $splitLaneText,
   type RegionLayout,
   SplitBlockNode,
   SplitLaneNode,
 } from './split-block.ts';
-export {
-  $escapeLaneStart,
-  $moveBetweenLanes,
-  registerSplitBlock,
-} from './split-block-keys.ts';
+export { registerSplitBlock } from './split-block-keys.ts';
 export {
   $createSuggestionBlockNode,
   $createSuggestionMarkNode,
@@ -188,53 +184,40 @@ export {
 } from './suggestion-nodes.tsx';
 export {
   SuggestionsPanel,
-  SuggestionsPanel as DiffReviewPanel,
+  type SuggestionsPanelProps,
 } from './suggestion-panel.tsx';
+export type { ProposeOptions } from './suggestion-propose.ts';
 export {
-  $readPendingSuggestions,
-  acceptAll,
+  $getPendingSuggestions,
   acceptAllSuggestions,
   acceptSuggestion,
   getPendingSuggestions,
-  rejectAll,
   rejectAllSuggestions,
   rejectSuggestion,
 } from './suggestion-resolve.ts';
 export type {
-  DiffBlockType,
-  DiffEdit,
-  DiffInput,
-  EditsDiffInput,
+  SuggestedBlockType,
+  SuggestedEdit,
   SuggestionChange,
   SuggestionScope,
   SuggestionStatus,
   SuggestionSummary,
-  TextDiffInput,
 } from './suggestion-types.ts';
 export * from './table-api.ts';
 export type { TextStyleState } from './text-style.ts';
 export { editorTheme } from './theme.ts';
 export { EditorToolbar } from './toolbar.tsx';
-export {
-  EditorActionButton,
-  EditorCommandButton,
-  EditorToggleButton,
-} from './toolbar-primitives.tsx';
-export type {
-  SuggestionMenuContext,
-  SuggestionMenuDefinition,
-  SuggestionMenuItem,
-  SuggestionMenusProps,
-} from './trigger-menu-types.ts';
+export type { EditorInstanceOptions } from './use-editor-instance.ts';
 export { useEditorSelector } from './use-editor-selector.ts';
 export { useMessageFormat } from './use-message-format.ts';
+export { usePendingSuggestions } from './use-pending-suggestions.ts';
 export {
   type SelectionKind,
   type SelectionState,
   useSelectionState,
 } from './use-selection-state.ts';
 export {
-  FloatingToolbar,
-  SlashMenu,
-  SuggestionMenus,
+  EditorSelectionToolbar,
+  EditorSlashMenu,
+  TriggerMenus,
 } from './writing-exports.ts';

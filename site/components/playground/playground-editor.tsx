@@ -46,14 +46,14 @@ export function PlaygroundEditor({
   return (
     <Editor
       key={schemaKey}
-      ariaLabel={t.playground.editorLabel}
+      aria-label={t.playground.editorLabel}
       className="playground-editor"
       seed={() =>
         effective.extendedNodes
           ? $seedPlayground(t.playgroundDocument)
           : $seedBasePlayground(t.playgroundDocument)
       }
-      initialState={initialState}
+      defaultValue={initialState}
       onEditorReady={onEditorReady}
       onChange={onChange}
       toolbar={
@@ -66,7 +66,7 @@ export function PlaygroundEditor({
       toolbarPosition={config.toolbarPosition}
       variants={{
         table: config.tableVariant,
-        floatingToolbar: config.floatingToolbarVariant,
+        selectionToolbar: config.selectionToolbarVariant,
         heading: config.headingVariant,
         slashMenu: config.slashMenuVariant,
       }}
@@ -74,7 +74,7 @@ export function PlaygroundEditor({
       headingLinks={config.headingLinks}
       fullscreen={config.fullscreen}
       slashMenu={config.slashMenu}
-      floatingToolbar={config.floatingToolbar}
+      selectionToolbar={config.selectionToolbar}
       comments={effective.comments}
       blockHandle={config.blockHandle}
       tableHoverActions={config.tableHoverActions}

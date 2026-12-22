@@ -32,7 +32,7 @@ createRoot(document.getElementById('fixture')).render(
       style: { padding: `${query.get('pad') ?? 96}px 24px 24px` },
     },
     React.createElement(Editor, {
-      ariaLabel: 'Fixture',
+      'aria-label': 'Fixture',
       comments: true,
       locale: rtl ? 'ar' : 'en',
       readOnly: query.has('readonly'),

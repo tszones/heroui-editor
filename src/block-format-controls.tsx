@@ -1,4 +1,4 @@
-import { Button, Dropdown, Tooltip } from '@heroui/react';
+import { Button, Dropdown } from '@heroui/react';
 import type { LexicalEditor } from 'lexical';
 import {
   AlignCenter,
@@ -9,7 +9,6 @@ import {
   IndentIncrease,
   type LucideIcon,
 } from 'lucide-react';
-
 import {
   type BlockAlignment,
   blockAlignments,
@@ -18,9 +17,11 @@ import {
   setBlockAlignment,
 } from './block-format.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { IconButton } from './icon-button.tsx';
 import { mirrored } from './mirrored-icon.tsx';
 import { AlignmentList } from './panels-on-demand.tsx';
-import { useEditorComposer, useEditorSelector } from './use-editor-selector.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
+import { useEditorSelector } from './use-editor-selector.ts';
 
 const iconClassName = 'size-4';
 
@@ -100,6 +101,9 @@ export function AlignmentMenu({
   );
 }
 
+const OutdentIcon = mirrored(IndentDecrease);
+const IndentIcon = mirrored(IndentIncrease);
+
 /** Indent and outdent for the selected blocks. */
 export function IndentButtons({
   editor,
@@ -111,33 +115,17 @@ export function IndentButtons({
   const { commands } = useEditorMessages();
   return (
     <>
-      <Tooltip delay={600}>
-        <Button
-          isIconOnly
-          size="sm"
-          variant="ghost"
-          aria-label={commands.outdent}
-          isDisabled={indent === 0}
-          className="size-8 min-w-8 rounded-md"
-          onPress={() => outdentBlock(editor)}
-        >
-          <IndentDecrease className={`${iconClassName} rtl:-scale-x-100`} />
-        </Button>
-        <Tooltip.Content>{commands.outdent}</Tooltip.Content>
-      </Tooltip>
-      <Tooltip delay={600}>
-        <Button
-          isIconOnly
-          size="sm"
-          variant="ghost"
-          aria-label={commands.indent}
-          className="size-8 min-w-8 rounded-md"
-          onPress={() => indentBlock(editor)}
-        >
-          <IndentIncrease className={`${iconClassName} rtl:-scale-x-100`} />
-        </Button>
-        <Tooltip.Content>{commands.indent}</Tooltip.Content>
-      </Tooltip>
+      <IconButton
+        label={commands.outdent}
+        icon={OutdentIcon}
+        isDisabled={indent === 0}
+        onPress={() => outdentBlock(editor)}
+      />
+      <IconButton
+        label={commands.indent}
+        icon={IndentIcon}
+        onPress={() => indentBlock(editor)}
+      />
     </>
   );
 }

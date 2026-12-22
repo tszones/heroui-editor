@@ -9,7 +9,7 @@ import {
   type LexicalEditor,
 } from 'lexical';
 
-import { applyBlockType, readBlockType } from '../src/block-commands.ts';
+import { readBlockType, setBlockType } from '../src/block-commands.ts';
 import { $createPullQuoteNode, PullQuoteNode } from '../src/pull-quote-node.ts';
 
 function pullQuoteEditor() {
@@ -94,7 +94,7 @@ describe('pull quote serialization', () => {
         if (!$isTextNode(text)) throw new Error('Missing text');
         text.select(0, 3);
         expect(readBlockType()).toBe('paragraph');
-        applyBlockType(editor, 'pullQuote');
+        setBlockType(editor, 'pullQuote');
       },
       { discrete: true }
     );

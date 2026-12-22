@@ -1,10 +1,13 @@
-import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { $getNodeByKey, $isElementNode, type LexicalEditor } from 'lexical';
-import { useContext, useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import type { OutlineEntry } from './outline.ts';
 import { readActiveHeading, scrollToHeading } from './outline-position.ts';
 import { isTouchScreen } from './platform.ts';
 import { returnToEditor } from './return-to-editor.ts';
+import {
+  type EditorInstanceOptions,
+  useEditorInstance,
+} from './use-editor-instance.ts';
 import { useOutline } from './use-outline.ts';
 
 /** Follows the heading at the top of the screen. */
@@ -85,15 +88,16 @@ export interface DocumentOutline {
   goTo: (key: string) => void;
 }
 
-/**
- * Headings of the document and the one being read. Inside `Editor` it needs
- * no argument; anywhere else pass the instance from `onEditorReady`.
- */
-export function useDocumentOutline(instance?: LexicalEditor): DocumentOutline {
-  const context = useContext(LexicalComposerContext);
-  const editor = instance ?? context?.[0];
-  if (!editor)
-    throw new Error('useDocumentOutline needs an editor or a place in Editor.');
+/** Headings of the document and the one being read. */
+export function useDocumentOutline(
+  options?: EditorInstanceOptions
+): DocumentOutline;
+/** @deprecated Pass `{ editor }`. */
+export function useDocumentOutline(editor: LexicalEditor): DocumentOutline;
+export function useDocumentOutline(
+  options?: EditorInstanceOptions | LexicalEditor
+): DocumentOutline {
+  const editor = useEditorInstance('useDocumentOutline', options);
   const entries = useOutline(editor);
   const { key, choose } = useActiveHeading(editor);
   return {

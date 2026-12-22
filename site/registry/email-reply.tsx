@@ -101,7 +101,7 @@ export function EmailReply({
   const reply = useReply(original, signature, labels);
   return (
     <BlockEditor
-      ariaLabel={labels.reply}
+      aria-label={labels.reply}
       blocks={blocks}
       placeholder={labels.placeholder}
       className="bg-surface text-surface-foreground transition-colors focus-within:border-foreground/25 data-dropping:border-accent data-dropping:bg-accent-soft"

@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import type { LexicalEditor, NodeKey } from 'lexical';
 import { type ComponentType, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
@@ -8,6 +7,7 @@ import { useBlockStyle } from './block-style-context.tsx';
 import type { BlockStylePartProps } from './block-style-model.ts';
 import { DefinedBlocks } from './defined-blocks.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 function Caption({ blockKey }: BlockStylePartProps) {
   const { blockStyles } = useEditorMessages();
@@ -57,7 +57,7 @@ function Parts({
 
 /** Views of `extensions`, and what styles draw before and after the text of their blocks. */
 export function BlockParts() {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   return (
     <>
       <Parts editor={editor} name="head" Part={Head} />

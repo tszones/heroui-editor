@@ -414,7 +414,7 @@ export default function CustomImageToolbar() {
 - Command /（Control /）打开同一个菜单，可以一起转换或上色。
 - Enter 回到正文；再按一次 Escape 会离开编辑器。
 
-撤销会同时恢复内容和选中状态。屏幕阅读器会读出选中了什么、移到了哪里。`blockSelection` 可以单独开关这项功能，默认与 `blockHandle` 一致。在代码里可以用 `selectBlocks`、`readBlockSelection` 和 `clearBlockSelection`。
+撤销会同时恢复内容和选中状态。屏幕阅读器会读出选中了什么、移到了哪里。`blockSelection` 可以单独开关这项功能，默认与 `blockHandle` 一致。在代码里可以用 `selectBlocks`、`getBlockSelection` 和 `clearBlockSelection`。
 
 在代码里也能调用同样的命令。它们接收块的 key，不受光标位置影响：
 
@@ -424,18 +424,17 @@ import {
   dropBlocks,
   duplicateBlocks,
   insertBlockAfter,
-  moveBlock,
-  moveBlocksBy,
-  readSelectedBlockKeys,
+  moveBlocks,
+  getSelectedBlockKeys,
 } from 'heroui-editor';
 
-const keys = readSelectedBlockKeys(editor);
+const keys = getSelectedBlockKeys(editor);
 convertBlocks(editor, keys, 'h2');
 duplicateBlocks(editor, keys);
-moveBlocksBy(editor, keys, 'up');
+moveBlocks(editor, keys, 'up');
 
 insertBlockAfter(editor, blockKey, 'h2');
-moveBlock(editor, blockKey, targetKey, 'before');
+dropBlocks(editor, keys, { target: targetKey, side: 'before' });
 dropBlocks(editor, keys, { target: targetKey, side: 'end' });
 ```
 
@@ -572,7 +571,7 @@ editor.dispatchCommand(TOGGLE_LINK_COMMAND, null); // remove
 
 输入或粘贴 `[文字](https://example.com)` 也会变成链接，见[粘贴 Markdown](/docs/markdown#paste-markdown)。
 
-想和编辑器用同一套网址检查，用 `applyLink` 和 `normalizeUrl`，见[命令与辅助函数](/docs/commands#links)。
+想和编辑器用同一套网址检查，用 `setLink` 和 `normalizeUrl`，见[命令与辅助函数](/docs/commands#links)。
 
 ## 行内格式 \{#inline-formats}
 

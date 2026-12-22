@@ -17,14 +17,14 @@ export function BlockStage({ id }: { id: BlockStyleId }) {
     <StageFrame>
       {() => (
         <Editor
-          ariaLabel={componentStyles.editorLabel}
+          aria-label={componentStyles.editorLabel}
           blockHandle={false}
           blockStyles={allBlockStyles}
           canvas="transparent"
           className="style-editor"
           contentClassName="style-document"
           embeds={id === 'embed-card'}
-          initialState={sampleState(block, style, componentStyles.blockSamples)}
+          defaultValue={sampleState(block, style, componentStyles.blockSamples)}
           toolbar={false}
         />
       )}

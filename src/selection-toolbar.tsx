@@ -1,5 +1,4 @@
 import { useLocale } from '@heroui/react';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import {
   type ComponentPropsWithoutRef,
   type CSSProperties,
@@ -31,10 +30,11 @@ import type {
   SelectionToolbarOptions,
   SelectionToolbarSnapshot,
 } from './selection-toolbar-session.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { useEditorSelector } from './use-editor-selector.ts';
 
 function useController(options: SelectionToolbarOptions) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const [held, setHeld] = useState(
     () => new SelectionToolbarController(editor, options)
   );
@@ -143,7 +143,7 @@ export function SelectionToolbar({
     keepOpen,
     container,
   });
-  const { floatingToolbar } = useEditorMessages();
+  const { selectionToolbar } = useEditorMessages();
   const { direction } = useLocale();
   const documentRoot = portal.useFloatingToolbarPortalRoot();
   const { open, position, view } = snapshot;
@@ -157,7 +157,7 @@ export function SelectionToolbar({
     container ?? documentRoot,
     <StateContext.Provider value={state}>
       <div
-        aria-label={floatingToolbar.label}
+        aria-label={selectionToolbar.label}
         dir={direction}
         {...props}
         ref={controller.attach}

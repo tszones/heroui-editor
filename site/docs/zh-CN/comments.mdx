@@ -37,7 +37,7 @@ import {
   createCommentThread,
   deleteComment,
   deleteCommentThread,
-  readCommentThreads,
+  getCommentThreads,
   replyToComment,
 } from 'heroui-editor';
 import { $getSelection } from 'heroui-editor/runtime';
@@ -55,7 +55,7 @@ const thread = createCommentThread(editor, {
 replyToComment(editor, thread!.id, { content: 'Done.', author: 'Leo' });
 deleteComment(editor, thread!.id, thread!.comments[0].id);
 deleteCommentThread(editor, thread!.id);
-const threads = readCommentThreads(editor);
+const threads = getCommentThreads(editor);
 ```
 
 | 导出 | 行为 |
@@ -64,7 +64,7 @@ const threads = readCommentThreads(editor);
 | `replyToComment` | 在讨论里加一条回复 |
 | `deleteComment` | 删除一条评论，原处留一句“评论已删除”；删的是最后一条时，整条讨论一起去掉 |
 | `deleteCommentThread` | 删除整条讨论，并去掉它的高亮 |
-| `readCommentThreads` | 按正文里的先后顺序读出所有讨论，不重复 |
+| `getCommentThreads` | 按正文里的先后顺序读出所有讨论，不重复 |
 | `CommentsPanel` | 可以折叠的讨论面板，能回复、跳到原文，删除前会确认，带 aria 标签 |
 | `focusCommentThread` | 滚到原文并选中，同时亮起对应的讨论 |
 
@@ -72,6 +72,6 @@ const threads = readCommentThreads(editor);
 
 想把评论存进自己的数据库，照着[保存评论](/docs/store-comments)做。
 
-讨论存在 Lexical JSON 的 `heroui-comment-mark` 节点里。存下 `onChange` 返回的 JSON，下次传给 `initialState`，讨论就都回来了。几段评论的文字可以互相重叠。改动高亮里的文字，讨论仍跟着剩下的文字；高亮全部去掉后，讨论也从文档里消失。
+讨论存在 Lexical JSON 的 `heroui-comment-mark` 节点里。存下 `onChange` 返回的 JSON，下次传给 `defaultValue`，讨论就都回来了。几段评论的文字可以互相重叠。改动高亮里的文字，讨论仍跟着剩下的文字；高亮全部去掉后，讨论也从文档里消失。
 
 导出成 Markdown、HTML 或纯文本时只留正文，评论的 ID、作者和回复都不会混进去。`exportMarkdown` 和 `exportText` 不用多传选项。

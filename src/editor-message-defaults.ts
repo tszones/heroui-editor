@@ -127,7 +127,7 @@ export const code = {
   copyFailed: 'Copy failed',
 };
 
-export const floatingToolbar = { label: 'Selection formatting' };
+export const selectionToolbar = { label: 'Selection formatting' };
 
 export const blocks = {
   paragraph: 'Text',

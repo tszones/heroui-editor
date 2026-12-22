@@ -18,7 +18,9 @@ import { exampleSource } from './site/lib/example-source.ts';
 import { noTimeLimit } from './site/lib/highlight.ts';
 import { i18nCheckPlugin } from './site/lib/i18n-check.ts';
 import { landingCodePlugin } from './site/lib/landing-code-plugin.ts';
+import { proManualPlugin } from './site/lib/pro-manual.ts';
 import { codeFileName, recipeFiles } from './site/lib/recipe-files.ts';
+import { rehypeCodeTokens } from './site/lib/rehype-code-tokens.ts';
 import { rehypeExplicitHeadingIds } from './site/lib/rehype-heading-ids.ts';
 import { searchPlugin } from './site/lib/search-plugin.ts';
 import { themeHtmlPlugin } from './site/lib/theme-html-plugin.ts';
@@ -97,6 +99,7 @@ export default defineConfig({
     changelogPlugin(),
     recipeFiles(),
     apiPlugin(),
+    proManualPlugin(),
     {
       enforce: 'pre',
       ...mdx({
@@ -116,6 +119,7 @@ export default defineConfig({
               parseMetaString: codeFileName,
             },
           ],
+          rehypeCodeTokens,
         ],
       }),
     },

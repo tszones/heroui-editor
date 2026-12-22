@@ -32,7 +32,7 @@ import { EditorPanelLayout } from './editor-panel.tsx';
 import { EditorStatusBar } from './editor-status-bar.tsx';
 import { CompactSurfaceProvider } from './editor-surface.tsx';
 import { EditorVariantsProvider } from './editor-variants.tsx';
-import { FindPanelContext, FindReplace } from './find-replace.tsx';
+import { EditorFindPanel, FindPanelContext } from './find-replace.tsx';
 import { FullscreenLayer, FullscreenProvider } from './fullscreen.tsx';
 import { HeadingLevelsProvider } from './heading-levels-provider.tsx';
 import { HeadingLinks } from './heading-links.tsx';
@@ -143,7 +143,7 @@ function Frame(props: EditorFrameProps) {
     () => resolveEditorVariants(props.variants),
     [
       props.variants?.table,
-      props.variants?.floatingToolbar,
+      props.variants?.selectionToolbar,
       props.variants?.heading,
       props.variants?.slashMenu,
     ]
@@ -161,7 +161,7 @@ function Frame(props: EditorFrameProps) {
       data-editor-frame=""
       data-editor-variant-table={variants.table}
       data-editor-variant-heading={variants.heading}
-      data-editor-variant-floating-toolbar={variants.floatingToolbar}
+      data-editor-variant-floating-toolbar={variants.selectionToolbar}
       data-editor-variant-slash-menu={variants.slashMenu}
       data-toolbar-position={position}
       data-toolbar-variant={toolbarVariantOf(toolbar, showToolbar)}
@@ -195,7 +195,7 @@ function Frame(props: EditorFrameProps) {
                 <>
                   {!loadError && !showToolbar ? (
                     <EditorChromePlate>
-                      <FindReplace />
+                      <EditorFindPanel />
                     </EditorChromePlate>
                   ) : null}
                   {position === 'top' ? toolbarNode : null}

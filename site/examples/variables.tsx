@@ -1,9 +1,6 @@
 import { Button, Input, Label, TextField } from '@heroui/react';
-import {
-  Editor,
-  exportHtmlSource,
-  type SuggestionMenuDefinition,
-} from 'heroui-editor';
+import { Editor, exportHtmlSource } from 'heroui-editor';
+import { defineTrigger } from 'heroui-editor/extend';
 import { DocumentReader } from 'heroui-editor/reader';
 import {
   $create,
@@ -96,27 +93,27 @@ export function registerVariables(
   });
 }
 
-export function variableMenu(
-  variables: readonly Variable[]
-): SuggestionMenuDefinition {
-  return {
+export function variableMenu(variables: readonly Variable[], label: string) {
+  return defineTrigger({
     trigger: '{{',
+    label,
     items: ({ query }) =>
       variables
         .filter(({ id, label }) =>
           `${id} ${label}`.toLowerCase().includes(query.toLowerCase())
         )
         .map(({ id, label }) => ({
-          id,
           title: label,
-          command: () => {
-            const selection = $getSelection();
-            const chip = $createVariable(id, label);
-            if ($isRangeSelection(selection)) chip.setFormat(selection.format);
-            $insertNodes([chip]);
-          },
+          run: ({ editor }) =>
+            editor.update(() => {
+              const selection = $getSelection();
+              const chip = $createVariable(id, label);
+              if ($isRangeSelection(selection))
+                chip.setFormat(selection.format);
+              $insertNodes([chip]);
+            }),
         })),
-  };
+  });
 }
 
 /** A copy of the document with text in place of every variable. */
@@ -149,6 +146,7 @@ const english = {
     'Thanks for trying the editor. Everything is ready for {{company}}.',
   ],
   copy: 'Copy HTML',
+  menu: 'Variables',
 };
 
 const chinese: typeof english = {
@@ -158,6 +156,7 @@ const chinese: typeof english = {
   ],
   draft: ['{{name}}，你好：', '感谢试用编辑器，{{company}}的账号已经开通。'],
   copy: '复制 HTML',
+  menu: '变量',
 };
 
 const sample: Record<string, string> = { name: 'Mina' };
@@ -165,8 +164,11 @@ const nodes = [VariableNode];
 
 export default function VariablesExample() {
   const chineseUi = useLocale().locale.startsWith('zh');
-  const { variables, draft, copy } = chineseUi ? chinese : english;
-  const menus = useMemo(() => [variableMenu(variables)], [variables]);
+  const { variables, draft, copy, menu } = chineseUi ? chinese : english;
+  const extensions = useMemo(
+    () => [variableMenu(variables, menu)],
+    [variables, menu]
+  );
   const [editor, setEditor] = useState<LexicalEditor | null>(null);
   const [content, setContent] = useState<SerializedEditorState | null>(null);
   const [values, setValues] = useState(sample);
@@ -183,7 +185,7 @@ export default function VariablesExample() {
     <div className="flex flex-col gap-4">
       <Editor
         nodes={nodes}
-        suggestionMenus={menus}
+        extensions={extensions}
         seed={() => {
           const lines = draft.map((line) =>
             $createParagraphNode().append($createTextNode(line))

@@ -1,5 +1,4 @@
 import { Button, Tooltip } from '@heroui/react';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { mergeRegister } from '@lexical/utils';
 import type { LexicalEditor } from 'lexical';
 import { Check, Link2, Link2Off } from 'lucide-react';
@@ -13,6 +12,7 @@ import {
   registerHeadingIds,
   sectionUrl,
 } from './heading-ids.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { useLatest } from './use-latest.ts';
 
 const size = 28;
@@ -121,7 +121,7 @@ const icons = { idle: Link2, copied: Check, failed: Link2Off };
 
 /** Heading ids, the copy button beside them and opening a copied address. */
 export default function HeadingLinkLayer(options: HeadingLinkOptions) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const { outline, code } = useEditorMessages();
   const { status, copy } = useCopySection(options);
   const [place, setPlace] = useState<Place | null>(null);

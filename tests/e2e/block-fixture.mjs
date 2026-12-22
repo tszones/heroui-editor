@@ -74,7 +74,7 @@ window.blocks = {
 const editor = (index) =>
   React.createElement(Editor, {
     key: index,
-    ariaLabel: `Fixture ${index + 1}`,
+    'aria-label': `Fixture ${index + 1}`,
     blockHandle: !query.has('nohandle'),
     blockStyles: query.has('styles') ? allBlockStyles : undefined,
     blockSelection: query.has('noselection') ? false : undefined,

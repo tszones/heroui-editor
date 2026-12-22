@@ -116,7 +116,7 @@ export function CommentBox({
       }
     >
       <BlockEditor
-        ariaLabel={label}
+        aria-label={label}
         blocks={blocks}
         placeholder={placeholder}
         className="scroll-my-3 max-h-[min(28rem,60svh)] bg-surface text-surface-foreground transition-colors focus-within:border-foreground/25 data-dropping:border-accent data-dropping:bg-accent-soft"

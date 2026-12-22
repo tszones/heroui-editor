@@ -148,6 +148,7 @@ export const account = {
       pending: 'If you have just paid, this page updates by itself.',
       failed: 'The bank did not accept the payment. Nothing was bought.',
     },
+    manual: 'Installation, step by step',
     notices: {
       paid: {
         title: 'Thank you. {product} is yours.',

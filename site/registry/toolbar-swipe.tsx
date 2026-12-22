@@ -3,8 +3,7 @@
 import { Button, ToggleButton, ToggleButtonGroup } from '@heroui/react';
 import {
   DocumentToolbar,
-  EditorActionButton,
-  EditorToggleButton,
+  EditorButton,
   insertHorizontalRule,
   insertTable,
   ToolbarItem,
@@ -45,18 +44,18 @@ function TextPage() {
   return (
     <>
       <ToolbarItem name="history" className="gap-1">
-        <EditorActionButton action="undo">
+        <EditorButton command="undo">
           <Undo2 aria-hidden="true" className="size-5 rtl:-scale-x-100" />
-        </EditorActionButton>
-        <EditorActionButton action="redo">
+        </EditorButton>
+        <EditorButton command="redo">
           <Redo2 aria-hidden="true" className="size-5 rtl:-scale-x-100" />
-        </EditorActionButton>
+        </EditorButton>
       </ToolbarItem>
       {formats.map(([command, Icon]) => (
         <ToolbarItem key={command} name={command}>
-          <EditorToggleButton command={command}>
+          <EditorButton command={command}>
             <Icon aria-hidden="true" className="size-5" />
-          </EditorToggleButton>
+          </EditorButton>
         </ToolbarItem>
       ))}
     </>

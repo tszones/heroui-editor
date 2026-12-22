@@ -32,7 +32,7 @@ export const blockOptions = {
   image: [],
   embed: [],
 } as const satisfies Record<StyledBlock, readonly string[]>;
-export type BlockOption = (typeof blockOptions)[StyledBlock][number];
+export type BlockSwitch = (typeof blockOptions)[StyledBlock][number];
 
 export interface BlockStylePartProps {
   editor: LexicalEditor;

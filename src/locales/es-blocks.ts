@@ -132,7 +132,7 @@ export const esBlocks = {
     lost: 'El texto se eliminó',
     you: 'Tú',
   },
-  diff: {
+  suggestions: {
     panelTitle: 'Cambios sugeridos',
     pending: '{count, plural, one {# pendiente} other {# pendientes}}',
     accept: 'Aceptar',

@@ -1,4 +1,4 @@
-export interface DocumentStats {
+export interface TextCounts {
   words: number;
   characters: number;
 }

@@ -11,7 +11,7 @@ import {
   convertBlocks,
   deleteBlocks,
   duplicateBlocks,
-  moveBlocksBy,
+  moveBlocks,
   paintBlocks,
 } from './block-edit.ts';
 import { insertBlockAfter, readSelectionBelow } from './block-insert.ts';
@@ -47,7 +47,7 @@ function insertBelow(
 ): void {
   const key = keys[keys.length - 1];
   if (type === 'table')
-    insertTable(editor, 3, 3, readSelectionBelow(editor, key));
+    insertTable(editor, { selection: readSelectionBelow(editor, key) });
   else if (type === 'image') onImage?.(readSelectionBelow(editor, key));
   else insertBlockAfter(editor, key, type);
 }
@@ -77,8 +77,8 @@ export function runBlockAction(
   else if (id === 'duplicate') duplicateBlocks(editor, keys);
   else if (id === 'numbering') openListNumbering(editor, keys[0]);
   else if (id === 'copy') copyBlocks(editor, keys);
-  else if (id === 'moveUp') moveBlocksBy(editor, keys, 'up');
-  else if (id === 'moveDown') moveBlocksBy(editor, keys, 'down');
+  else if (id === 'moveUp') moveBlocks(editor, keys, 'up');
+  else if (id === 'moveDown') moveBlocks(editor, keys, 'down');
   else if (id === 'delete') deleteBlocks(editor, keys);
   else if (id === 'removeLink' && link) removeLink(editor, link);
 }

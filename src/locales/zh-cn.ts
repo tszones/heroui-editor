@@ -51,7 +51,7 @@ export const zhCN: EditorLanguage = {
     copied: '已复制',
     copyFailed: '复制失败',
   },
-  floatingToolbar: {
+  selectionToolbar: {
     label: '选中文本格式',
   },
   composer: zhComposerMessages,
@@ -86,7 +86,7 @@ export const zhCN: EditorLanguage = {
     lost: '原文已删除',
     you: '你',
   },
-  diff: {
+  suggestions: {
     panelTitle: '建议修改',
     pending: '{count} 条待处理',
     accept: '接受',

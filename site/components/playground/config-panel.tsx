@@ -23,7 +23,7 @@ import {
 const readOnlyDisabled = new Set<BooleanConfigKey>([
   'toolbar',
   'slashMenu',
-  'floatingToolbar',
+  'selectionToolbar',
   'blockHandle',
   'tableHoverActions',
   'contextMenu',

@@ -16,13 +16,12 @@ The [API reference](/docs/api-editor) lists every prop with an example.
 | `className` | `string` | — | Classes on the outer frame |
 | `contentClassName` | `string` | — | Classes on the editable surface |
 | `canvas` | `'background' \| 'surface' \| 'transparent'` | `background` | Writing-area fill. `background` follows the theme background and foreground. `surface` is the card. `transparent` paints no fill |
-| `variants` | `EditorVariants` | each group `default` | Visual treatment for `table`, `floatingToolbar`, `heading` and `slashMenu`. Unknown values fall back to `default` |
+| `variants` | `EditorVariants` | each group `default` | Visual treatment for `table`, `selectionToolbar`, `heading` and `slashMenu`. Unknown values fall back to `default` |
 | `toolbar` | `boolean \| 'compact' \| ReactElement` | `true` | Show the default toolbar, a short built-in toolbar, hide it, or pass a custom element |
 | `toolbarPosition` | `'top' \| 'bottom'` | `'top'` | Place the built-in or custom toolbar above or below the document |
 | `slashMenu` | `boolean \| ReactElement` | `true` | Enable the slash insert menu, or render your own |
-| `blocks` | `readonly EditorBlock[]` | all | [Blocks people can create](#allowed-blocks) by typing, pasting or choosing from a menu |
-| `suggestionMenus` | `readonly SuggestionMenuDefinition[]` | — | [Host-defined trigger menus](/docs/slash-menu#custom-triggers) with sync or async items |
-| `floatingToolbar` | `boolean \| ReactElement` | `true` | Show formatting controls for selected text, or [your own](/docs/floating-toolbar#custom-composition) |
+| `blocks` | `readonly BlockId[]` | all | [Blocks people can create](#allowed-blocks) by typing, pasting or choosing from a menu |
+| `selectionToolbar` | `boolean \| ReactElement` | `true` | Show formatting controls for selected text, or [your own](/docs/floating-toolbar#custom-composition) |
 | `imageToolbar` | `boolean \| ReactElement` | `true` | Show the controls of the selected image, or [your own](/docs/blocks#your-own-image-toolbar) |
 | `findPanel` | `boolean \| ReactElement` | `true` | Use the default find bar, turn find off, or render [your own](/docs/source-registry#link-find-outline-and-comment-panels) |
 | `comments` | `boolean` | `false` | Offer a Comment action on the selection toolbar |
@@ -51,23 +50,21 @@ The [API reference](/docs/api-editor) lists every prop with an example.
 | `uploadImage` | `(file: File, signal: AbortSignal) => Promise<string>` | — | Return the image URL for a selected, pasted or dropped file |
 | `uploadFile` | `(file: File, signal: AbortSignal, onProgress: (fraction: number) => void) => Promise<string>` | — | Turn on videos and files, and return the URL of each one. See [Uploads](/docs/uploads#videos-and-files) |
 | `placeholder` | `string` | Built-in prompt | Text displayed when the document has no text |
-| `ariaLabel` | `string` | `Document` | Accessible name of the editable surface |
+| `aria-label` | `string` | `Document` | Accessible name of the editable surface |
 | `seed` | `() => void` | — | Initialize an empty document inside an editor update |
-| `initialState` | `SerializedEditorState \| string \| null` | — | Document shown on mount. Skips `seed` |
+| `defaultValue` | `SerializedEditorState \| string \| null` | — | Document shown on mount: a saved document, its JSON as a string, or Markdown. Skips `seed` |
 | `extensions` | stable array | — | [Blocks](/docs/your-own-block) and [commands](/docs/your-own-commands) of your own |
 | `nodes` | stable node array | — | Extra nodes from this package's Lexical copy |
 | `messages` | partial copy map | English | Replaces visible control text. [Simplified Chinese](#language) is included |
 | `children` | `ReactNode` | — | Plugins inside the composer |
-| `onChange` | `(state: SerializedEditorState) => void` | — | Serialized state after a content change |
-| `onChangeDetails` | `(details: EditorChangeDetails) => void` | — | Optional state, text, emptiness and counts after a content change |
+| `onChange` | `(state: SerializedEditorState, details: EditorChangeDetails) => void` | — | The document after a content change, with its [text, emptiness and counts](#change-and-ready-callbacks) |
 | `onEditorReady` | `(editor: LexicalEditor) => void` | — | Receive the editor instance after it mounts |
 
 `EditorProps` and `EditorChangeDetails` are exported from `heroui-editor`. `LexicalEditor` and
 `SerializedEditorState` are also available from `heroui-editor/runtime`.
 
-When several editors appear on one page, wrap each one in `EditorLabelProvider` or pass
-`ariaLabel` so screen readers can tell the editing surfaces apart. Explicit `ariaLabel`
-props take precedence over the provider.
+When several editors appear on one page, give each its own `aria-label` so screen readers
+can tell them apart.
 
 ## Height and scrolling \{#page-scroll}
 
@@ -78,14 +75,14 @@ the comments stay on the screen either way.
 ### A fixed height \{#fixed-height}
 
 ```tsx
-<Editor ariaLabel="Note" className="h-[40rem]" />
+<Editor aria-label="Note" className="h-[40rem]" />
 ```
 
 ### The page scrolls \{#whole-page}
 
 ```tsx
 <main className="mx-auto w-full max-w-3xl p-4">
-  <Editor ariaLabel="Guide" />
+  <Editor aria-label="Guide" />
 </main>
 ```
 
@@ -99,7 +96,7 @@ matching scroll margin, so your own links to them stop there, too.
 <>
   <header className="sticky top-0 z-50 h-16 border-b border-border bg-background" />
   <main className="mx-auto w-full max-w-3xl p-4 [--editor-sticky-top:4rem]">
-    <Editor ariaLabel="Guide" />
+    <Editor aria-label="Guide" />
   </main>
 </>
 ```
@@ -108,7 +105,7 @@ matching scroll margin, so your own links to them stop there, too.
 
 ```tsx
 <div className="h-dvh overflow-y-auto p-4">
-  <Editor ariaLabel="Guide" />
+  <Editor aria-label="Guide" />
 </div>
 ```
 
@@ -122,9 +119,9 @@ The writing area follows the active theme background. The toolbar, status bar, b
 code blocks, tables, and menus do not.
 
 ```tsx
-<Editor ariaLabel="Document" className="h-56" />
-<Editor canvas="surface" ariaLabel="Card" className="h-56" />
-<Editor canvas="transparent" ariaLabel="Inline" className="h-56" />
+<Editor aria-label="Document" className="h-56" />
+<Editor canvas="surface" aria-label="Card" className="h-56" />
+<Editor canvas="transparent" aria-label="Inline" className="h-56" />
 ```
 
 `background` is the default, so a palette change or a `--background` override shows up
@@ -139,10 +136,10 @@ the list, and that group stays on `default`.
 
 ```tsx
 <Editor
-  ariaLabel="Document"
+  aria-label="Document"
   variants={{
     table: "card",
-    floatingToolbar: "pill",
+    selectionToolbar: "pill",
     heading: "editorial",
     slashMenu: "spacious",
   }}
@@ -152,7 +149,7 @@ the list, and that group stays on `default`.
 | Group | Values | What changes |
 | --- | --- | --- |
 | `table` | `default`, `striped`, `minimal`, `card` | Border, row bands, radius and shadow |
-| `floatingToolbar` | `default`, `pill`, `minimal` | Radius, border, shadow and density |
+| `selectionToolbar` | `default`, `pill`, `minimal` | Radius, border, shadow and density |
 | `heading` | `default`, `editorial`, `compact` | H1–H4 size, weight, spacing and heading font |
 | `slashMenu` | `default`, `compact`, `spacious` | Row density, icon size, hints and panel radius |
 
@@ -315,30 +312,30 @@ covers your own endpoint, presigned uploads and third-party storage.
 
 ## Change and ready callbacks
 
-Use `onChange` for serialized content and `onEditorReady` when you need commands or
-Lexical’s state APIs. Add `onChangeDetails` for `{ state, text, isEmpty,
-characterCount, wordCount }`. Both callbacks skip selection-only and initialization
-updates (including `seed` and `initialState`). Read-only editors still report
-programmatic content changes. `onChange` continues to receive exactly one argument.
-Debounce network writes in the host.
-
-Details use raw document text (including unresolved suggestions) and the same
-grapheme/CJK counting rules and state cache as `useDocumentStats`. `isEmpty` is true
-for an empty root or one blank paragraph; images, tables, headings and extra blocks
-count as content even without text. Details are calculated only when subscribed.
-HTML is not included: call `exportHtml(editor)` explicitly, for example on submit.
+`onChange` receives the saved document and, as a second argument, what else you may want to
+know about it: `text`, `isEmpty`, `words` and `characters`. Each is worked out when you read
+it, so a handler that only saves costs nothing extra. Use `onEditorReady` when you need
+commands or Lexical’s state APIs.
 
 ```tsx
 import { Editor } from 'heroui-editor';
 
 <Editor
-  onChange={(state) => console.log(state.root)}
-  onChangeDetails={({ text, isEmpty, wordCount }) =>
-    console.log(text, isEmpty, wordCount)
-  }
+  onChange={(state, { isEmpty, words }) => {
+    console.log(state.root, isEmpty, words);
+  }}
   onEditorReady={(editor) => editor.focus()}
 />;
 ```
+
+`onChange` skips selection-only and initialization updates, including `seed` and
+`defaultValue`. Read-only editors still report changes made by your code. Debounce network
+writes in the host.
+
+`text` is the raw document text, including unresolved suggestions. The counts follow the same
+grapheme and CJK rules as `useDocumentStats`. `isEmpty` is true for an empty root or one blank
+paragraph; images, tables, headings and extra blocks count as content even without text.
+For HTML, call `exportHtml(editor)`, for example on submit.
 
 See [content and state](/docs/content-state) for restoration and
 [commands and helpers](/docs/commands) for document operations.
@@ -398,7 +395,7 @@ import { BlockEditor, headings, links, lists } from 'heroui-editor/blocks';
 
 const blocks = [headings, lists, links];
 
-<BlockEditor blocks={blocks} initialState={saved} onChange={save} />
+<BlockEditor blocks={blocks} defaultValue={saved} onChange={save} />
 ```
 
 | First download in a Vite app, gzip, without React | `Editor` | `BlockEditor` above |

@@ -52,39 +52,39 @@
 
 ## 自己做一个菜单 \{#build-your-own-menu}
 
-给 `slashMenu` 传一个元素，每次打开菜单时会重新挂载。`SlashMenuPopover` 负责定位和按键，焦点始终留在正文里。
+给 `slashMenu` 传一个元素，每次打开菜单时会重新挂载。`TriggerMenuPopover` 负责定位和按键，焦点始终留在正文里。
 
 ```tsx
 'use client';
 
 import {
   Editor,
-  SlashMenuList,
-  SlashMenuOption,
-  SlashMenuPopover,
+  TriggerMenuList,
+  TriggerMenuOption,
+  TriggerMenuPopover,
   useSlashMenu,
 } from 'heroui-editor';
 
 function GridMenu() {
   const { items } = useSlashMenu();
   return (
-    <SlashMenuPopover
+    <TriggerMenuPopover
       data-editor-overlay=""
       className="w-80 rounded-xl border border-separator bg-overlay p-2 shadow-overlay"
     >
-      <SlashMenuList className="grid grid-cols-4 gap-1">
+      <TriggerMenuList className="grid grid-cols-4 gap-1">
         {items.map((item) => (
-          <SlashMenuOption
+          <TriggerMenuOption
             key={item.id}
             item={item}
             className="rounded-md p-2 text-xs data-active:bg-default"
           >
             <item.icon aria-hidden="true" className="size-4" />
             {item.label}
-          </SlashMenuOption>
+          </TriggerMenuOption>
         ))}
-      </SlashMenuList>
-    </SlashMenuPopover>
+      </TriggerMenuList>
+    </TriggerMenuPopover>
   );
 }
 
@@ -97,10 +97,10 @@ export default function Example() {
 
 | 部件 | 用途 |
 | --- | --- |
-| `SlashMenuPopover` | 面板。`placement` 为 `caret` 或 `center`；当前选项左右没有别的选项时，左右键会调用 `onStep(1 \| -1)`，可以用来切换分类 |
-| `SlashMenuList` | 放选项。预览和分类放在它外面 |
-| `SlashMenuSection` | 一组选项，标题是 `label` |
-| `SlashMenuOption` | 一个 `item`；`data-active` 标记高亮项。同一项可以出现两次 |
+| `TriggerMenuPopover` | 面板。`placement` 为 `caret` 或 `center`；当前选项左右没有别的选项时，左右键会调用 `onStep(1 \| -1)`，可以用来切换分类 |
+| `TriggerMenuList` | 放选项。预览和分类放在它外面 |
+| `TriggerMenuSection` | 一组选项，标题是 `label` |
+| `TriggerMenuOption` | 一个 `item`；`data-active` 标记高亮项。同一项可以出现两次 |
 
 | `useSlashMenu()` | 含义 |
 | --- | --- |
@@ -110,7 +110,7 @@ export default function Example() {
 | `active` | 高亮项，可以用来做预览 |
 | `select(id)`、`close()` | 插入某一项；关闭菜单并保留文字 |
 
-`--slash-menu-height` 和 `--slash-menu-width` 是可用空间。自己用 Lexical 搭编辑器时，把元素放进 `<SlashMenu>`。
+`--slash-menu-height` 和 `--slash-menu-width` 是可用空间。自己用 Lexical 搭编辑器时，把元素放进 `<EditorSlashMenu>`。
 
 ## 关闭菜单 \{#disable-the-menu}
 
@@ -120,52 +120,37 @@ export default function Example() {
 
 ## 自定义触发符 \{#custom-triggers}
 
-用 `suggestionMenus` 加自己的触发符，数组要定义在组件外面。示例里试试输入 `#` 或 `$`，
-原有的 `/`、`@M` 和 `rel` 照常能用。
+用 `defineTrigger` 让你选的字符打开一个菜单。示例里试试输入 `#` 或 `$`；原有的 `/`、`@M` 和 `rel` 照常能用。
 
 <Preview example="suggestion-menus" />
 
 ```tsx
-import { Editor, type SuggestionMenuDefinition } from 'heroui-editor';
-import { $getSelection, $isRangeSelection } from 'heroui-editor/runtime';
+import { Editor } from 'heroui-editor';
+import { defineTrigger } from 'heroui-editor/extend';
 
-const menus: readonly SuggestionMenuDefinition[] = [{
+const topics = defineTrigger({
   trigger: '#',
-  items: ({ query }) => ['HeroUI', 'Lexical']
-    .filter((title) => title.toLowerCase().includes(query.toLowerCase()))
-    .map((title) => ({
-      id: title,
-      title,
-      command: () => {
-        const selection = $getSelection();
-        if ($isRangeSelection(selection)) selection.insertText(title + ' ');
-      },
-    })),
-}];
+  label: 'Topics',
+  items: ({ query }) =>
+    ['HeroUI', 'Lexical']
+      .filter((title) => title.toLowerCase().includes(query.toLowerCase()))
+      .map((title) => ({
+        title,
+        run: ({ insertText }) => insertText(title + ' '),
+      })),
+});
+const extensions = [topics];
 
-<Editor suggestionMenus={menus} />
+<Editor extensions={extensions} />;
 ```
 
-`items({ query, editor, signal })` 返回数组或 Promise，筛选和排序由你来做。
-每项包含 `title`、`command(editor)`，以及可选的 `id`、`description`、`icon`（React 内容）。
-继续输入或关掉菜单时，`signal` 会中止；慢到的旧结果不会盖掉新的。出错时显示「没有结果」。
+每个字段的说明见[自己的命令](/docs/your-own-commands#characters-that-open-a-menu)。数组要定义在组件外面，每次渲染都新建一个会重建编辑器。
 
-| 选项 | 行为 |
-| --- | --- |
-| `trigger` | 触发的字符，一个或几个都可以，比如 `#`、`::`，不能有空格 |
-| `startOfLine` | 只在一行开头触发，默认 `false` |
-| `allowedPrefixes` | 触发符前面可以是什么字符，默认空格或 `(`；`null` 不限制，`[]` 表示只能在开头 |
-| `allowSpaces` | 搜索的文字里可以有空格，默认 `false` |
-| `maxHeight` | 菜单最高多少像素，屏幕放不下时会更矮 |
-| `ariaLabel`、`emptyContent` | 菜单的无障碍名称，和没有结果时显示的内容 |
-| `disabled` | 只关掉这一个菜单 |
-| `onSelect({ item, query, editor })` | 代替 `item.command`。调用前，触发符和搜索的文字已经去掉 |
-| `renderItem({ item, query, active, editor })` | 自己画每一项，键盘照常能用。里面不要再放按钮 |
+`items` 可以从服务器取数据。继续输入、关掉菜单或卸载编辑器时，`signal` 会中止；慢到的旧结果不会显示。出错时显示「没有结果」。
 
-链接和代码里不会触发。几个触发符同时符合时，取离光标最近的，再取最长的。自己定义了 `/`，就会换掉
-内置的斜杠菜单。
+菜单只看同一块里的文字，中间有加粗、斜体也行。链接、代码、只读文档里，以及输入法组字时不会打开。几个触发符同时符合时，取离光标最近的，再取最长的，最后按数组里的顺序。你的菜单排在自带的提及、表情和补全前面。
 
-按键和斜杠菜单一样：方向键移动，Enter 选择，Escape 关闭并留下文字。
+方向键移动，Enter 选择，Escape 关闭并留下文字。Tab 会关闭菜单，再做它平时做的事。焦点一直在正文里。滚动页面、调整窗口或点别处会关闭菜单，继续输入又会打开。
 
 ## 变量 \{#variables}
 
@@ -192,11 +177,11 @@ const html = exportHtmlSource(editor, {
 
 ## 自己搭编辑器时 \{#custom-composition}
 
-`SlashMenu` 里是固定的内置块。要加自己的菜单，把下面的组件放进 `LexicalExtensionComposer`：
+`EditorSlashMenu` 里是固定的内置块。要加自己的菜单，把 `TriggerMenus` 放进 `LexicalExtensionComposer`：
 
 ```tsx
-<SuggestionMenus menus={menus} disabled={false} />
+<TriggerMenus triggers={triggers} />
 ```
 
-用 `Editor` 的 `suggestionMenus` 时，菜单之间不会冲突；自己搭时，同一个触发符只放一个菜单。
+用 `Editor` 的 `extensions` 时，菜单之间不会冲突；自己搭时，同一个触发符只放一个菜单。
 怎么搭编辑器见[扩展](/docs/extensions)，块操作见[命令与辅助函数](/docs/commands)。

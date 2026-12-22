@@ -93,14 +93,14 @@ function Fixture() {
     React.createElement(
       api.Editor,
       {
-        ariaLabel: 'Fixture',
+        'aria-label': 'Fixture',
         comments: true,
         commentAuthor: 'Mina',
         readOnly: query.has('readonly'),
         toolbar: !query.has('bare'),
         seed: query.has('empty') ? undefined : seed,
-        ...(isColor ? { floatingToolbar: inToolbar(Panel) } : {}),
-        initialState: sessionStorage.getItem('saved') || undefined,
+        ...(isColor ? { selectionToolbar: inToolbar(Panel) } : {}),
+        defaultValue: sessionStorage.getItem('saved') || undefined,
         className: height ? 'fixture-fixed' : undefined,
         uploadImage,
         imageToolbar: isImage ? React.createElement(Panel) : undefined,

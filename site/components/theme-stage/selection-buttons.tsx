@@ -1,5 +1,5 @@
 import { Button, Separator } from '@heroui/react';
-import { EditorToggleButton, useEditorMessages } from 'heroui-editor';
+import { EditorButton, useEditorMessages } from 'heroui-editor';
 import {
   Bold,
   Code,
@@ -25,9 +25,9 @@ export function SelectionButtons({ onLink }: { onLink: () => void }) {
   return (
     <div className="flex items-center gap-0.5">
       {formats.map(([command, Icon]) => (
-        <EditorToggleButton key={command} command={command}>
+        <EditorButton key={command} command={command}>
           <Icon className="size-4" aria-hidden="true" />
-        </EditorToggleButton>
+        </EditorButton>
       ))}
       <Separator
         orientation="vertical"

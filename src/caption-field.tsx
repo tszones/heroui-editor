@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import {
   $getNodeByKey,
   $isElementNode,
@@ -9,6 +8,7 @@ import {
 import { setBlockCaption } from './block-style-commands.ts';
 import { cn } from './cn.ts';
 import { Input } from './text-input.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 /** Puts the caret in the text the title belongs to, or right after it. */
 function returnToBlock(editor: LexicalEditor, key: NodeKey) {
@@ -37,7 +37,7 @@ export function CaptionField({
   caption: string;
   className?: string;
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   return (
     <Input
       key={caption}

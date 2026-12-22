@@ -1,5 +1,3 @@
-import { Button, Tooltip } from '@heroui/react';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { defineExtension, type LexicalEditor } from 'lexical';
 import { builtInItems } from './built-in-types.ts';
 import { parseShortcut, shortcutId } from './command-check.ts';
@@ -13,7 +11,10 @@ import type {
   CommandPlace,
   TriggerDefinition,
 } from './define-command.ts';
+import { IconButton } from './icon-button.tsx';
 import { useApplePlatform } from './platform.ts';
+import { ShortcutTip } from './shortcuts.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { useLocalizedText } from './use-localized-text.ts';
 
 interface Own {
@@ -77,7 +78,7 @@ export function CommandButtons({
 }: {
   place?: 'toolbar' | 'selection';
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const text = useLocalizedText();
   const apple = useApplePlatform();
   const commands = commandsAt(editor, place);
@@ -85,29 +86,17 @@ export function CommandButtons({
   return (
     <div className="flex shrink-0 items-center gap-0.5">
       {commands.map((command) => {
-        const { id, icon: Icon, shortcut } = command;
+        const { id, icon, shortcut } = command;
         const label = text(command.label);
+        const keys = shortcut && shortcutLabel(shortcut, apple);
         return (
-          <Tooltip key={id} delay={600}>
-            <Button
-              isIconOnly
-              size="sm"
-              variant="ghost"
-              aria-label={label}
-              className="size-8 min-w-8 rounded-md"
-              onPress={() => runCommand(editor, command)}
-            >
-              <Icon aria-hidden="true" className="size-4" />
-            </Button>
-            <Tooltip.Content>
-              {label}
-              {shortcut ? (
-                <span className="ms-1 text-muted">
-                  {shortcutLabel(shortcut, apple)}
-                </span>
-              ) : null}
-            </Tooltip.Content>
-          </Tooltip>
+          <IconButton
+            key={id}
+            label={label}
+            icon={icon}
+            tooltip={<ShortcutTip label={label} text={keys} />}
+            onPress={() => runCommand(editor, command)}
+          />
         );
       })}
     </div>

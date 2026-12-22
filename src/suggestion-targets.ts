@@ -12,11 +12,11 @@ import {
   $isSuggestionBlockNode,
   $isSuggestionMarkNode,
 } from './suggestion-nodes.tsx';
-import type { DiffBlockType } from './suggestion-types.ts';
+import type { SuggestedBlockType } from './suggestion-types.ts';
 
 export interface BlockTarget {
   block: ElementNode;
-  kind: DiffBlockType;
+  kind: SuggestedBlockType;
 }
 
 export interface TextTarget extends BlockTarget {
@@ -24,7 +24,7 @@ export interface TextTarget extends BlockTarget {
   end: number;
 }
 
-function listItemKind(node: LexicalNode): DiffBlockType | null {
+function listItemKind(node: LexicalNode): SuggestedBlockType | null {
   if (!$isListItemNode(node)) return null;
   const list = node.getParent();
   if (!$isListNode(list)) return null;
@@ -34,7 +34,7 @@ function listItemKind(node: LexicalNode): DiffBlockType | null {
     : null;
 }
 
-export function $blockKind(node: LexicalNode): DiffBlockType | null {
+export function $blockKind(node: LexicalNode): SuggestedBlockType | null {
   if ($isParagraphNode(node)) return 'paragraph';
   if ($isHeadingNode(node)) {
     const tag = node.getTag();

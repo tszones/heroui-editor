@@ -1,13 +1,13 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useCallback } from 'react';
 import { documentParts } from './document-parts-store.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 /** Marks patterns and text over the limit while the surface is mounted. */
 export function useWritingSurface(
   patterns: boolean,
   limit: number | undefined
 ) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   return useCallback(
     (element: HTMLDivElement | null) => {
       if (!element || (!patterns && limit === undefined)) return;

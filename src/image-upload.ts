@@ -18,6 +18,7 @@ import {
   pendingImageSource,
 } from './image-source.ts';
 import type { ImageUploadTask as Task } from './image-upload-task.ts';
+import { checkUploadAddress } from './prop-check.ts';
 import { registerFileStore } from './unstored-files.ts';
 import type { ImageUpload, ImageUploadItem } from './use-image-upload.ts';
 
@@ -138,11 +139,11 @@ export class ImageUploads {
     if (!task.preview) void this.showPreview(key, task);
     const { signal } = task.controller;
     try {
-      const url = imageSource(
-        await task.upload(task.file, signal, (fraction) =>
-          this.report(key, signal, fraction)
-        )
+      const given = await task.upload(task.file, signal, (fraction) =>
+        this.report(key, signal, fraction)
       );
+      const url = imageSource(given);
+      checkUploadAddress(given, url);
       if (!url) throw new TypeError('Invalid image source');
       // Loading it first lets the page swap the preview without a gap.
       const size = await measureImage(url);

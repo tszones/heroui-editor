@@ -60,7 +60,7 @@ export const ptBR: EditorMessagesOverride = {
     danger: 'Vermelho',
     none: 'Sem cor',
   },
-  floatingToolbar: { label: 'Formatação da seleção' },
+  selectionToolbar: { label: 'Formatação da seleção' },
   alignments: {
     start: 'Alinhar à esquerda',
     center: 'Centralizar',

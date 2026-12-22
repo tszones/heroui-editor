@@ -15,7 +15,8 @@ import { returnToEditor } from './return-to-editor.ts';
 import type { SlashMenuPlacement } from './slash-menu-geometry.ts';
 import { revealOption, SlashMenuSurface } from './slash-menu-surface.ts';
 
-export interface SlashMenuPopoverProps extends ComponentPropsWithoutRef<'div'> {
+export interface TriggerMenuPopoverProps
+  extends ComponentPropsWithoutRef<'div'> {
   /**
    * At the slash, in the middle of the screen, or along its bottom edge.
    * @default 'caret'
@@ -34,15 +35,15 @@ export interface SlashMenuPopoverProps extends ComponentPropsWithoutRef<'div'> {
  * layout they have. The text keeps focus. `--slash-menu-height` and
  * `--slash-menu-width` hold the room there is.
  */
-export function SlashMenuPopover({
+export function TriggerMenuPopover({
   placement = 'caret',
   onStep,
   className,
   style,
   onMouseDown,
   ...props
-}: SlashMenuPopoverProps) {
-  const { controller, activeOption } = useMenuSurface('SlashMenuPopover');
+}: TriggerMenuPopoverProps) {
+  const { controller, activeOption } = useMenuSurface('TriggerMenuPopover');
   const { container } = useContext(OverlayContext);
   const overlayRoot = useOverlayRoot();
   const options = useRef({ placement, container, onStep });
@@ -101,8 +102,8 @@ export function SlashMenuPopover({
 }
 
 /** Holds the options. Keep a preview or a category list outside it. */
-export function SlashMenuList(props: ComponentPropsWithoutRef<'div'>) {
-  const { controller, label } = useMenuSurface('SlashMenuList');
+export function TriggerMenuList(props: ComponentPropsWithoutRef<'div'>) {
+  const { controller, label } = useMenuSurface('TriggerMenuList');
   return (
     <div
       aria-label={label}
@@ -116,19 +117,20 @@ export function SlashMenuList(props: ComponentPropsWithoutRef<'div'>) {
   );
 }
 
-export interface SlashMenuSectionProps extends ComponentPropsWithoutRef<'div'> {
+export interface TriggerMenuSectionProps
+  extends ComponentPropsWithoutRef<'div'> {
   label: string;
   /** Style of the visible heading. */
   labelClassName?: string;
 }
 
 /** Options under a heading. */
-export function SlashMenuSection({
+export function TriggerMenuSection({
   label,
   labelClassName,
   children,
   ...props
-}: SlashMenuSectionProps) {
+}: TriggerMenuSectionProps) {
   const id = useId();
   return (
     // biome-ignore lint/a11y/useSemanticElements: a listbox takes groups, not fieldsets
@@ -141,7 +143,8 @@ export function SlashMenuSection({
   );
 }
 
-export interface SlashMenuOptionProps extends ComponentPropsWithoutRef<'div'> {
+export interface TriggerMenuOptionProps
+  extends ComponentPropsWithoutRef<'div'> {
   item: { id: string };
 }
 
@@ -149,14 +152,14 @@ export interface SlashMenuOptionProps extends ComponentPropsWithoutRef<'div'> {
  * One item. `data-active` marks the highlighted one. The same item may appear
  * twice, for example under "Recent" and in its group.
  */
-export function SlashMenuOption({
+export function TriggerMenuOption({
   item,
   onClick,
   onPointerMove,
   ...props
-}: SlashMenuOptionProps) {
+}: TriggerMenuOptionProps) {
   const { controller, select, activeOption } =
-    useMenuSurface('SlashMenuOption');
+    useMenuSurface('TriggerMenuOption');
   const id = useId();
   const active = activeOption === id;
   return (

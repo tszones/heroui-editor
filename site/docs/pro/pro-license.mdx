@@ -1,0 +1,43 @@
+You pay once and get the source. This page says how to work with that source, how updates arrive and what you may do with it.
+
+<FromArchive part="the-source-and-an-example" />
+
+<FromArchive part="change-the-source" />
+
+## Updates
+
+Run this in your app, or in the folder that `install` made:
+
+```sh
+npx heroui-editor-pro@latest update
+```
+
+With pnpm, keep the version number. Without it pnpm can take an old version:
+
+```sh
+pnpm dlx heroui-editor-pro@{proCliVersion} update
+```
+
+It says what is new and what it is going to change, and asks before it writes. In your app, commit `vendor/` afterwards.
+
+The purchase includes every version released within 12 months. Versions you received keep working after that, and nothing renews by itself.
+
+If you changed the source, run `update` in the folder that `install` made. It merges the new version with your changes. Where both changed the same lines, both stay in the file, and it names each place. In the same folder, `diff` instead of `update` lists the files you changed. `undo` takes the last update back.
+
+## License
+
+This is a short version. The [terms](/terms) and the `LICENSE` file in the download are what counts.
+
+You may:
+
+- use it in any number of your own and client apps, commercial ones too;
+- change the source and ship the result inside your app;
+- keep using every version you received.
+
+You may not:
+
+- resell, sublicense or publish the source;
+- make templates, starters, component libraries, courses or other products out of it that hand on the source;
+- remove copyright, license or third-party notices.
+
+One purchase is for one developer. Everyone who reads or changes the source needs their own; people who only use your app need none. The price is on the [product page](/pro), and refunds are in the [terms](/terms#legal-refunds).

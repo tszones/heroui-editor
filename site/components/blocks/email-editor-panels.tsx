@@ -72,7 +72,7 @@ export function EmailBodyEditor({
   const editor = useRef<LexicalEditor | null>(null);
   return (
     <Editor
-      ariaLabel={copy.editorLabel}
+      aria-label={copy.editorLabel}
       placeholder={copy.bodyPlaceholder}
       locale={locale}
       toolbar={false}

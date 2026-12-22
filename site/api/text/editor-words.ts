@@ -1,28 +1,6 @@
 export const en: Record<string, string> = {
   localizedText:
     'Picks the text for a language: the exact tag first, then the same language, then the first one.',
-  SuggestionMenuDefinition:
-    'A menu that opens when somebody types a character of your choice.',
-  'SuggestionMenuDefinition.items':
-    'Entries for the text typed so far. May be async; stop work when `signal` aborts.',
-  'SuggestionMenuDefinition.startOfLine': 'Open only at the start of a line.',
-  'SuggestionMenuDefinition.allowSpaces': 'Keep the menu open after a space.',
-  'SuggestionMenuDefinition.maxHeight': 'Tallest the menu may be, in pixels.',
-  'SuggestionMenuDefinition.ariaLabel': 'Name for screen readers.',
-  'SuggestionMenuDefinition.emptyContent': 'Shown when nothing matches.',
-  'SuggestionMenuDefinition.disabled': 'Turns this menu off.',
-  SuggestionMenuContext: 'What the functions of a menu receive.',
-  'SuggestionMenuContext.query': 'Text typed after the trigger.',
-  SuggestionMenuItem: 'One entry of a menu.',
-  'SuggestionMenuItem.id': 'Set it when two entries share a title.',
-  'SuggestionMenuItem.title': 'Main text.',
-  'SuggestionMenuItem.description': 'Second line.',
-  'SuggestionMenuItem.icon': 'Shown before the title.',
-  SuggestionMenus:
-    'Your menus as a child of `Editor`. The `suggestionMenus` prop does the same.',
-  'SuggestionMenus.menus':
-    'The menus. Keep the array the same between renders.',
-  'SuggestionMenus.disabled': 'Turns all of them off.',
   EditorMessagesOverride:
     'Any part of `EditorMessages`. What you leave out stays English.',
   EditorMessages: 'Every text the editor shows, in groups.',
@@ -47,9 +25,8 @@ export const en: Record<string, string> = {
   'EditorMessages.outline': 'The list of headings.',
   'EditorMessages.code': 'The copy button on code blocks.',
   'EditorMessages.colors': 'Names of the colors.',
-  'EditorMessages.floatingToolbar': 'Name of the selection toolbar.',
+  'EditorMessages.selectionToolbar': 'Name of the selection toolbar.',
   'EditorMessages.comments': 'Comments.',
-  'EditorMessages.diff': 'Suggested changes.',
   'EditorMessages.blocks': 'Names of the block types.',
   'EditorMessages.blockStyles': 'The style panel.',
   'EditorMessages.callout': 'Tones of a callout.',
@@ -64,57 +41,22 @@ export const en: Record<string, string> = {
   'EditorMessagesProvider.messages': 'Texts to replace.',
   'EditorMessagesProvider.children': 'The part of the page it covers.',
   useEditorMessages: 'The texts in use, for a control of your own.',
-  EditorLabelProvider:
-    'Names an editor for screen readers from the outside, for pages with several.',
-  'EditorLabelProvider.label': 'The name.',
-  'EditorLabelProvider.children': 'The part of the page it covers.',
   'EditorVariants.table': 'Look of tables.',
-  'EditorVariants.floatingToolbar': 'Look of the selection toolbar.',
+  'EditorVariants.selectionToolbar': 'Look of the selection toolbar.',
   'EditorVariants.heading': 'Size and spacing of headings.',
   'EditorVariants.slashMenu': 'Density of the slash menu.',
-  defaultEditorVariants: 'The look every group has until you change it.',
   TableEditorVariant: 'One of those names.',
   HeadingEditorVariant: 'One of those names.',
-  FloatingToolbarEditorVariant: 'One of those names.',
+  SelectionToolbarEditorVariant: 'One of those names.',
   SlashMenuEditorVariant: 'One of those names.',
   editorTheme:
     'The classes the editor puts on its content, for text of yours that should look the same.',
   herouiEditorExtension:
     'The Lexical extension `Editor` is built on. You need it only to build an editor without `Editor`.',
-  cn: 'Joins class names and skips the empty ones.',
+  'EditorMessages.suggestions': 'Suggested changes.',
 };
 
 export const zh: Record<string, string> = {
-  SuggestionMenuDefinition: '打出某个字符后弹出的菜单，字符由你定。',
-  'SuggestionMenuDefinition.trigger':
-    '触发字符，不能为空。几个都符合时，长的优先。',
-  'SuggestionMenuDefinition.items':
-    '根据已经打的字给出选项，可以是异步的。`signal` 中止时就别再查了。',
-  'SuggestionMenuDefinition.onSelect':
-    '代替选项自己的 `command`。运行时触发的文字已经删掉。',
-  'SuggestionMenuDefinition.renderItem':
-    '自己画选项的内容，键盘操作和焦点仍由菜单处理。',
-  'SuggestionMenuDefinition.startOfLine': '只在行首弹出。',
-  'SuggestionMenuDefinition.allowedPrefixes':
-    '触发字符前面可以是什么。默认是空白或左括号，null 表示都行。',
-  'SuggestionMenuDefinition.allowSpaces': '打了空格菜单也不关。',
-  'SuggestionMenuDefinition.maxHeight': '菜单最高多少像素。',
-  'SuggestionMenuDefinition.ariaLabel': '给读屏软件的名字。',
-  'SuggestionMenuDefinition.emptyContent': '没有符合的选项时显示什么。',
-  'SuggestionMenuDefinition.disabled': '关掉这个菜单。',
-  SuggestionMenuContext: '菜单的几个函数收到的参数。',
-  'SuggestionMenuContext.query': '触发字符后面打的字。',
-  SuggestionMenuItem: '菜单里的一项。',
-  'SuggestionMenuItem.id': '两项标题相同时要写。',
-  'SuggestionMenuItem.title': '主要文字。',
-  'SuggestionMenuItem.description': '第二行文字。',
-  'SuggestionMenuItem.icon': '显示在标题前面。',
-  'SuggestionMenuItem.command':
-    '选中后运行，可以直接改文档。触发的文字已经删掉。',
-  SuggestionMenus:
-    '把你的菜单放在 `Editor` 里面，和 `suggestionMenus` 属性效果一样。',
-  'SuggestionMenus.menus': '菜单列表。数组在多次渲染之间要保持同一个。',
-  'SuggestionMenus.disabled': '全部关掉。',
   EditorMessagesOverride: '`EditorMessages` 的任意一部分，没写的保持英文。',
   EditorMessages: '编辑器里所有的界面文字，按组分好。',
   'EditorMessages.keys': '快捷键里按键的名字。',
@@ -137,9 +79,8 @@ export const zh: Record<string, string> = {
   'EditorMessages.outline': '标题列表。',
   'EditorMessages.code': '代码块的复制按钮。',
   'EditorMessages.colors': '颜色的名字。',
-  'EditorMessages.floatingToolbar': '选区工具栏的名字。',
+  'EditorMessages.selectionToolbar': '选区工具栏的名字。',
   'EditorMessages.comments': '评论。',
-  'EditorMessages.diff': '修改建议。',
   'EditorMessages.blocks': '各种块的名字。',
   'EditorMessages.blockStyles': '款式面板。',
   'EditorMessages.callout': '提示框的几种语气。',
@@ -154,10 +95,6 @@ export const zh: Record<string, string> = {
   'EditorMessagesProvider.messages': '要替换的文字。',
   'EditorMessagesProvider.children': '覆盖页面的哪一部分。',
   useEditorMessages: '正在用的界面文字，给你自己的按钮用。',
-  EditorLabelProvider:
-    '从外面给编辑器取名，读屏软件会念。一页有好几个编辑器时用。',
-  'EditorLabelProvider.label': '名字。',
-  'EditorLabelProvider.children': '覆盖页面的哪一部分。',
   LocalizedText:
     "一段文字，或者每种语言一段，比如 `{ en: 'Zebra', 'zh-CN': '斑马纹' }`。",
   localizedText:
@@ -165,40 +102,29 @@ export const zh: Record<string, string> = {
   useLocalizedText: '按编辑器的语言取文字，适合写在样式文件里。',
   EditorVariants: '几处界面的样子，没写的保持原样。',
   'EditorVariants.table': '表格的样子。',
-  'EditorVariants.floatingToolbar': '选区工具栏的样子。',
+  'EditorVariants.selectionToolbar': '选区工具栏的样子。',
   'EditorVariants.heading': '标题的大小和间距。',
   'EditorVariants.slashMenu': '斜杠菜单的疏密。',
-  defaultEditorVariants: '没改之前每一组的样子。',
-  resolveEditorVariants:
-    '把来路不明的设置整理成可用的值，认不出的那组用默认值。',
   tableEditorVariants: '表格能选的样子。`default` 是现在带边框的格子。',
   TableEditorVariant: '上面的名字之一。',
   headingEditorVariants: '一到四级标题能选的样子。',
   HeadingEditorVariant: '上面的名字之一。',
-  floatingToolbarEditorVariants: '选区工具栏能选的样子。',
-  FloatingToolbarEditorVariant: '上面的名字之一。',
+  selectionToolbarEditorVariants: '选区工具栏能选的样子。',
+  SelectionToolbarEditorVariant: '上面的名字之一。',
   slashMenuEditorVariants: '斜杠菜单能选的疏密。',
   SlashMenuEditorVariant: '上面的名字之一。',
   editorTheme: '编辑器给正文用的样式类，你自己的文字想长得一样时用。',
   herouiEditorExtension:
     '`Editor` 底下的 Lexical 扩展。只有不用 `Editor`、自己搭编辑器时才需要。',
-  cn: '拼接样式类，跳过空的。',
+  'EditorMessages.suggestions': '修改建议。',
+  'EditorMessagesOverride.locale':
+    '这些文字是哪种语言，比如 `zh-CN`。数字和日期按它显示。',
 };
 
 export const defaults: Record<string, string> = {
   'EditorMessagesProvider.messages': '',
   'EditorVariants.table': "'default'",
-  'EditorVariants.floatingToolbar': "'default'",
+  'EditorVariants.selectionToolbar': "'default'",
   'EditorVariants.heading': "'default'",
   'EditorVariants.slashMenu': "'default'",
-  'SuggestionMenuDefinition.onSelect': '',
-  'SuggestionMenuDefinition.renderItem': '',
-  'SuggestionMenuDefinition.startOfLine': 'false',
-  'SuggestionMenuDefinition.allowedPrefixes': '',
-  'SuggestionMenuDefinition.allowSpaces': 'false',
-  'SuggestionMenuDefinition.maxHeight': '',
-  'SuggestionMenuDefinition.ariaLabel': "'Suggestions'",
-  'SuggestionMenuDefinition.emptyContent': '',
-  'SuggestionMenuDefinition.disabled': 'false',
-  'SuggestionMenus.disabled': 'false',
 };

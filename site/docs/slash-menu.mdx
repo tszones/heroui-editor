@@ -62,7 +62,7 @@ wrapping arrow navigation and Tab acceptance; Shift+Enter inserts a line break.
 
 ## Build your own menu
 
-Pass an element to `slashMenu`. It mounts each time the menu opens. `SlashMenuPopover`
+Pass an element to `slashMenu`. It mounts each time the menu opens. `TriggerMenuPopover`
 places it and handles the keys; the text keeps focus.
 
 ```tsx
@@ -70,32 +70,32 @@ places it and handles the keys; the text keeps focus.
 
 import {
   Editor,
-  SlashMenuList,
-  SlashMenuOption,
-  SlashMenuPopover,
+  TriggerMenuList,
+  TriggerMenuOption,
+  TriggerMenuPopover,
   useSlashMenu,
 } from 'heroui-editor';
 
 function GridMenu() {
   const { items } = useSlashMenu();
   return (
-    <SlashMenuPopover
+    <TriggerMenuPopover
       data-editor-overlay=""
       className="w-80 rounded-xl border border-separator bg-overlay p-2 shadow-overlay"
     >
-      <SlashMenuList className="grid grid-cols-4 gap-1">
+      <TriggerMenuList className="grid grid-cols-4 gap-1">
         {items.map((item) => (
-          <SlashMenuOption
+          <TriggerMenuOption
             key={item.id}
             item={item}
             className="rounded-md p-2 text-xs data-active:bg-default"
           >
             <item.icon aria-hidden="true" className="size-4" />
             {item.label}
-          </SlashMenuOption>
+          </TriggerMenuOption>
         ))}
-      </SlashMenuList>
-    </SlashMenuPopover>
+      </TriggerMenuList>
+    </TriggerMenuPopover>
   );
 }
 
@@ -109,10 +109,10 @@ need no settings. The menu closes when nothing matches.
 
 | Part | Use |
 | --- | --- |
-| `SlashMenuPopover` | The panel. `placement` is `caret` or `center`; `onStep(1 \| -1)` gets right and left when no option is beside the current one, for example to change category |
-| `SlashMenuList` | Holds the options. Keep a preview or categories outside it |
-| `SlashMenuSection` | Options under a `label` |
-| `SlashMenuOption` | One `item`; `data-active` marks the highlighted one. An item may appear twice |
+| `TriggerMenuPopover` | The panel. `placement` is `caret` or `center`; `onStep(1 \| -1)` gets right and left when no option is beside the current one, for example to change category |
+| `TriggerMenuList` | Holds the options. Keep a preview or categories outside it |
+| `TriggerMenuSection` | Options under a `label` |
+| `TriggerMenuOption` | One `item`; `data-active` marks the highlighted one. An item may appear twice |
 
 | `useSlashMenu()` | Meaning |
 | --- | --- |
@@ -123,7 +123,7 @@ need no settings. The menu closes when nothing matches.
 | `select(id)`, `close()` | Insert an item; close and keep the text |
 
 `--slash-menu-height` and `--slash-menu-width` hold the room there is. For a custom
-composer, put the element inside `<SlashMenu>`.
+composer, put the element inside `<EditorSlashMenu>`.
 
 ## Disable the menu
 
@@ -133,62 +133,45 @@ This leaves the default toolbar, selection toolbar, and Markdown shortcuts avail
 
 ## Custom triggers
 
-Pass a stable `suggestionMenus` array to `Editor`. Type `#` or `$` in this example;
+`defineTrigger` opens a menu on characters of your choice. Type `#` or `$` in this example;
 `/`, `@M` and `rel` keep their built-in behavior.
 
 <Preview example="suggestion-menus" />
 
 ```tsx
-import { Editor, type SuggestionMenuDefinition } from 'heroui-editor';
-import { $getSelection, $isRangeSelection } from 'heroui-editor/runtime';
+import { Editor } from 'heroui-editor';
+import { defineTrigger } from 'heroui-editor/extend';
 
-const menus: readonly SuggestionMenuDefinition[] = [{
+const topics = defineTrigger({
   trigger: '#',
-  items: ({ query }) => ['HeroUI', 'Lexical']
-    .filter((title) => title.toLowerCase().includes(query.toLowerCase()))
-    .map((title) => ({
-      id: title,
-      title,
-      command: () => {
-        const selection = $getSelection();
-        if ($isRangeSelection(selection)) selection.insertText(title + ' ');
-      },
-    })),
-}];
+  label: 'Topics',
+  items: ({ query }) =>
+    ['HeroUI', 'Lexical']
+      .filter((title) => title.toLowerCase().includes(query.toLowerCase()))
+      .map((title) => ({
+        title,
+        run: ({ insertText }) => insertText(title + ' '),
+      })),
+});
+const extensions = [topics];
 
-<Editor suggestionMenus={menus} />
+<Editor extensions={extensions} />;
 ```
 
-`items({ query, editor, signal })` returns items or a Promise. The provider owns
-filtering and ordering. Each item has `title`, `command(editor)` and optional
-`id`, `description`, `icon` (React content). Replaced queries, dismissal and
-unmount abort `signal`; late results are ignored even if the provider ignores it.
-Thrown errors and rejected Promises produce the empty state.
+[Your own commands](/docs/your-own-commands#characters-that-open-a-menu) lists every field.
+Define the array outside the component, because a new one recreates the editor.
 
-| Option | Behavior |
-| --- | --- |
-| `trigger` | Non-empty literal without whitespace; supports characters and strings such as `::` |
-| `startOfLine` | Match only immediately after a block start or line break; default `false` |
-| `allowedPrefixes` | Characters allowed before the trigger; defaults to whitespace or `(`. Use `null` for any character, `[]` for block start only |
-| `allowSpaces` | Allow spaces in the query, never line breaks; default `false` |
-| `maxHeight` | Maximum menu height in pixels, also bounded by viewport space |
-| `ariaLabel`, `emptyContent` | Default to `messages.writing.suggestions` and `messages.writing.noResults` |
-| `disabled` | Disable this definition without disabling the editor |
-| `onSelect({ item, query, editor })` | Override `item.command`; runs after removing trigger through caret, inside the same Lexical update |
-| `renderItem({ item, query, active, editor })` | Customize option content while keeping ListBox selection, keyboard and ARIA. Use non-interactive content |
+`items` can fetch from a server. A newer query, closing the menu and unmounting abort
+`signal`, and late results are ignored. An error shows the empty state.
 
-Matches stay within a block, cross adjacent inline formats, and exclude links,
-code, token nodes, non-collapsed selections, read-only mode and IME composition.
-The trigger ending closest to the caret wins; ties prefer the longest trigger,
-then declaration order. An enabled custom `/` definition replaces the built-in
-slash menu. Other custom matches take priority over built-in mentions, emoji and
-completions only while their trigger matches.
+A menu opens inside one block of text, across bold or italic parts, and stays closed in
+links, code, read-only documents and while an input method composes. When two triggers fit,
+the one closest to the caret wins, then the longer one, then the one listed first. Yours go
+before the built-in mentions, emoji and completions.
 
-Arrow keys highlight results; Enter selects; Escape dismisses without deleting
-text. Tab and Shift+Tab dismiss and retain the editor's normal focus/indentation
-behavior. Focus stays in the editor while navigating or selecting. Internal list
-scrolling keeps the menu open; scrolling outside, resizing, losing focus or
-clicking outside closes it. Changing the query reopens a dismissed menu.
+Arrow keys move, Enter selects and Escape closes without deleting text. Tab closes the menu
+and keeps its usual meaning. Focus stays in the text. Scrolling the page, resizing or
+clicking elsewhere closes the menu, and typing on opens it again.
 
 ## Variables
 
@@ -222,14 +205,14 @@ return `{{${id}}}` for every variable.
 
 ## Custom composition
 
-`SlashMenu` keeps its fixed built-in block list. Render the exported
-`SuggestionMenus` inside a Lexical composer for host-defined menus:
+`EditorSlashMenu` keeps its fixed built-in block list. In a Lexical composer of your own,
+render `TriggerMenus` for the menus you define:
 
 ```tsx
-<SuggestionMenus menus={menus} disabled={false} />
+<TriggerMenus triggers={triggers} />
 ```
 
-Use `Editor.suggestionMenus` to coordinate with built-in menus automatically.
+`Editor` takes them in `extensions` and coordinates them with the built-in menus.
 In manual compositions, avoid mounting other menus for the same trigger.
 See [extensions](/docs/extensions) for the composer boundary and
 [commands and helpers](/docs/commands) for block actions.

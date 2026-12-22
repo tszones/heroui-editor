@@ -63,7 +63,7 @@ export function CommentReplyLine({
   const attachments = useAttachments({ upload });
   return (
     <BlockEditor
-      ariaLabel={label}
+      aria-label={label}
       blocks={blocks}
       placeholder={placeholder}
       className="grid scroll-my-3 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-end rounded-none border-0 bg-transparent text-inherit shadow-none data-dropping:bg-accent-soft [&>[data-editor-head]]:contents [&>[data-editor-scroll]]:max-h-60"

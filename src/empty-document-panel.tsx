@@ -1,14 +1,14 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { $getRoot, HISTORY_PUSH_TAG } from 'lexical';
 import { type ReactNode, useSyncExternalStore } from 'react';
-import { applyBlockType } from './block-commands.ts';
+import { setBlockType } from './block-commands.ts';
 import type { BlockType } from './blocks.ts';
 import { importMarkdown } from './document-io.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { EditorPanel } from './editor-panel.tsx';
 import { $isEmptyDocument } from './empty-document.ts';
 import { returnToEditor } from './return-to-editor.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 export interface EmptyDocumentActions {
   /** Turns the first line into this kind of block and starts writing. */
@@ -24,7 +24,7 @@ const isText = ({ name, type }: File) =>
   /^text\/(plain|markdown)$/.test(type) || /\.(md|markdown|txt)$/i.test(name);
 
 function useIsEmpty(): boolean {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   return useSyncExternalStore(
     (notify) => editor.registerUpdateListener(notify),
     () => editor.getEditorState().read($isEmptyDocument),
@@ -43,7 +43,7 @@ export function EmptyDocument({
   className?: string;
   children: (actions: EmptyDocumentActions) => ReactNode;
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const { empty } = useEditorMessages();
   const isEditable = useLexicalEditable();
   const isEmpty = useIsEmpty();
@@ -60,7 +60,7 @@ export function EmptyDocument({
       {children({
         start: (type) => {
           editor.update(() => $getRoot().selectStart(), { discrete: true });
-          applyBlockType(editor, type);
+          setBlockType(editor, type);
           returnToEditor(editor);
         },
         fill,

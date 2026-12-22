@@ -4,12 +4,9 @@ import {
   clearBlockSelection,
   type DropPlace,
   dropBlocks,
+  getBlockSelection,
   isActionMenu,
-  MARK_BLOCKS_COMMAND,
   measureAreas,
-  moveBlock,
-  moveBlockBy,
-  readBlockSelection,
   registerBlockSelection,
   searchBlockMenu,
   selectBlocks,
@@ -24,17 +21,11 @@ export function selection(neighbor: NodeKey) {
   // #region selectBlocks
   selectBlocks(editor, [key]);
   // #endregion
-  // #region readBlockSelection
-  const count = readBlockSelection(editor).length;
+  // #region getBlockSelection
+  const count = getBlockSelection(editor).length;
   // #endregion
   // #region clearBlockSelection
   clearBlockSelection(editor);
-  // #endregion
-  // #region moveBlockBy
-  moveBlockBy(editor, key, 'down');
-  // #endregion
-  // #region moveBlock DropEdge
-  moveBlock(editor, key, neighbor, 'before');
   // #endregion
   // #region dropBlocks DropPlace
   const beside: DropPlace = { target: neighbor, side: 'end' };
@@ -42,9 +33,6 @@ export function selection(neighbor: NodeKey) {
   // #endregion
   // #region registerBlockSelection
   const stop = registerBlockSelection(editor);
-  // #endregion
-  // #region MARK_BLOCKS_COMMAND
-  editor.dispatchCommand(MARK_BLOCKS_COMMAND, [key]);
   // #endregion
   return { count, stop };
 }

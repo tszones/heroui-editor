@@ -20,6 +20,7 @@ import {
   usedKeys,
 } from '../site/lib/api-text.ts';
 import type { ApiEntry } from '../site/lib/api-types.ts';
+import { docSource } from '../site/lib/recipe-files.ts';
 
 const model = readModel();
 const current = [...model.values()].filter(
@@ -97,7 +98,7 @@ describe('API reference', () => {
       expect(Object.keys(words).filter((key) => !used.has(key))).toEqual([]);
   });
 
-  test('pages list every name, its members, and old names in one table', () => {
+  test('pages list every name and its members', () => {
     const pages = (locale: Locale) =>
       apiPageNames.map((page) => apiReference(page, locale)).join('\n\n');
     for (const locale of locales) {
@@ -112,7 +113,16 @@ describe('API reference', () => {
           ...(old.length > 0 ? [messages[locale].apiReference.renamed] : []),
         ].toSorted()
       );
-      for (const [name] of old) expect(text).toContain(`| \`${name}\` | `);
     }
   });
+});
+
+test.each([...locales])('the upgrade page has every old name: %s', (locale) => {
+  const page = docSource(locale, 'upgrade-0-9');
+  const names = renamedNames(model).map(([name]) => name.replace(/^.*\./, ''));
+  expect(
+    names.filter(
+      (name) => !new RegExp(`(?<![\\w$])${RegExp.escape(name)}\\b`).test(page)
+    )
+  ).toEqual([]);
 });

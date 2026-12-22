@@ -103,18 +103,8 @@ function $siblingBlock(block: BlockNode, step: 1 | -1): BlockNode | undefined {
   return siblings[siblings.findIndex((entry) => entry.is(block)) + step];
 }
 
+/** Moves blocks one step up or down, past the next block or out of a list. */
 export function moveBlocks(
-  editor: LexicalEditor,
-  keys: Iterable<NodeKey>,
-  $place: () => BlockPlace | null
-): void {
-  editBlocks(editor, keys, (blocks) => {
-    const place = $alongRow(blocks, $place());
-    if (place) $moveBlocks(blocks, place);
-  });
-}
-
-export function moveBlocksBy(
   editor: LexicalEditor,
   keys: Iterable<NodeKey>,
   direction: MoveDirection

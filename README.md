@@ -40,7 +40,7 @@ Render the editor:
 import { Editor } from 'heroui-editor';
 
 export default function Page() {
-  return <Editor ariaLabel="Note" className="h-56" />;
+  return <Editor aria-label="Note" className="h-56" />;
 }
 ```
 
@@ -108,18 +108,18 @@ import { Editor, gridTable, plainCode } from 'heroui-editor';
 
 const blockStyles = { table: [gridTable], code: [plainCode] };
 
-<Editor ariaLabel="Note" blockHandle blockStyles={blockStyles} />;
+<Editor aria-label="Note" blockHandle blockStyles={blockStyles} />;
 ```
 
 ## Save and change it
 
-`onChange` receives the document as JSON, and `initialState` shows it again:
+`onChange` receives the document as JSON, and `defaultValue` shows it again:
 
 ```tsx
 <Editor
-  ariaLabel="Note"
+  aria-label="Note"
   className="h-56"
-  initialState={note}
+  defaultValue={note}
   onChange={(state) => save(JSON.stringify(state))}
 />
 ```
@@ -191,30 +191,25 @@ borders, code blocks, tables, and menus keep their own tokens. Choose a card or 
 see-through canvas explicitly:
 
 ```tsx
-<Editor ariaLabel="Document" className="h-56" />
-<Editor canvas="surface" ariaLabel="Card" className="h-56" />
-<Editor canvas="transparent" ariaLabel="Inline" className="h-56" />
+<Editor aria-label="Document" className="h-56" />
+<Editor canvas="surface" aria-label="Card" className="h-56" />
+<Editor canvas="transparent" aria-label="Inline" className="h-56" />
 ```
 
-Use `onChangeDetails` when a host also needs text, emptiness and counts:
+`onChange` receives the saved document, and text, emptiness and counts as a second argument:
 
 ```tsx
-import { Editor, type EditorChangeDetails } from 'heroui-editor';
-
-const inspectDocument = (details: EditorChangeDetails) => {
-  console.log(details.state, details.text, details.isEmpty);
-  console.log(details.characterCount, details.wordCount);
-};
-
-<Editor onChangeDetails={inspectDocument} />;
+<Editor
+  onChange={(state, { text, isEmpty, words, characters }) => {
+    console.log(state, text, isEmpty, words, characters);
+  }}
+/>
 ```
 
-`onChange` still receives only serialized JSON. Both callbacks skip initialization
-and selection-only updates; read-only editors still report programmatic content
-changes. Details use the same raw document text and counting rules as
-`useDocumentStats`; non-text blocks count as content for `isEmpty`. No counts are
-computed for this callback unless it is supplied. For HTML, call `exportHtml(editor)`
-explicitly through an instance captured by `onEditorReady`, for example on submit.
+Each detail is worked out when it is read. `onChange` skips initialization and
+selection-only updates; read-only editors still report programmatic content changes.
+Non-text blocks count as content for `isEmpty`. For HTML, call `exportHtml(editor)`
+through an instance captured by `onEditorReady`, for example on submit.
 
 See the [installation guide](site/docs/installation.mdx) for TypeScript settings.
 
@@ -263,20 +258,20 @@ components alias. You can also copy the two files manually and add `lucide-react
 - For a few controls, use the exported primitives inside the same `Editor`:
 
 ```tsx
-import { Editor, EditorActionButton, EditorToggleButton } from 'heroui-editor';
+import { Editor, EditorButton} from 'heroui-editor';
 
 function CompactToolbar() {
   return (
     <>
-      <EditorToggleButton command="bold" />
-      <EditorActionButton action="undo" />
-      <EditorActionButton action="redo" />
+      <EditorButton command="bold" />
+      <EditorButton command="undo" />
+      <EditorButton command="redo" />
     </>
   );
 }
 
 export function Note() {
-  return <Editor ariaLabel="Note" toolbar={<CompactToolbar />} />;
+  return <Editor aria-label="Note" toolbar={<CompactToolbar />} />;
 }
 ```
 
@@ -311,32 +306,31 @@ visible copy and aria names can be localized (omitted keys keep English defaults
 Use `extendedNodes={false}` if your storage schema cannot accept the additional document
 nodes. See the [Editor props](site/docs/editor.mdx) before enabling them for existing data.
 
-### Custom suggestion triggers
+### Menus on characters of your choice
 
 ```tsx
-import { Editor, type SuggestionMenuDefinition } from 'heroui-editor';
-import { $getSelection, $isRangeSelection } from 'lexical';
+import { Editor } from 'heroui-editor';
+import { defineTrigger } from 'heroui-editor/extend';
 
-const menus: readonly SuggestionMenuDefinition[] = [{
+const topics = defineTrigger({
   trigger: '#',
-  items: ({ query }) => ['HeroUI', 'Lexical']
-    .filter((title) => title.toLowerCase().includes(query.toLowerCase()))
-    .map((title) => ({ title, command: () => {
-      const selection = $getSelection();
-      if ($isRangeSelection(selection)) selection.insertText(title + ' ');
-    } })),
-}];
+  label: 'Topics',
+  items: ({ query }) =>
+    ['HeroUI', 'Lexical']
+      .filter((title) => title.toLowerCase().includes(query.toLowerCase()))
+      .map((title) => ({
+        title,
+        run: ({ insertText }) => insertText(title + ' '),
+      })),
+});
+const extensions = [topics];
 
-<Editor suggestionMenus={menus} />
+<Editor extensions={extensions} />;
 ```
 
-Sources can return a Promise and receive an `AbortSignal`; old requests cannot
-replace newer queries. Selection removes trigger through caret before running
-`command(editor)` or the optional menu `onSelect`. Definitions also accept
-`renderItem`, `startOfLine`, `allowedPrefixes`, `allowSpaces`, `maxHeight`,
-`ariaLabel`, `emptyContent` and `disabled`. The built-in slash, mentions and
-completions remain available; a custom `/` replaces the built-in slash menu.
-Use `<SuggestionMenus menus={menus} />` inside a manual Lexical composition.
+`items` can return a Promise and receives an `AbortSignal`; old requests cannot replace newer
+queries. The built-in slash menu, mentions and completions remain available. Use
+`<TriggerMenus triggers={extensions} />` inside a manual Lexical composition.
 
 `Editor` combines custom triggers, slash commands and built-in suggestions into
 one `TriggerMenuController` session. Internal rule adapters own matching and
@@ -406,7 +400,7 @@ handles pipe tables with a header row and standalone images with a link and a ca
 the interactive 100-row by 20-column limit are rejected before nodes are built. Links
 accept only http(s), mailto, tel, sms and site-relative `/` or `#` destinations: unsafe
 schemes are rejected on input, removed from imported content and stripped on export.
-Programmatic writes such as `importMarkdown`, `importHtml`, `proposeDiff`, `proposeEdits`
+Programmatic writes such as `importMarkdown`, `importHtml`, `proposeEdits`
 and comment CRUD commit before returning, so reading or exporting in the same tick sees
 the updated state. The blocks guide has
 [table and image demos](site/docs/blocks.mdx).

@@ -60,6 +60,7 @@ export const pro = {
     title: '你的应用里只多三行',
     body: '在应用的文件夹里运行两条命令，加一行样式，引入页面，渲染出来。内容先存在浏览器里，要存到自己的服务器，实现三个方法就行。',
     needs: '项目需要先有 React 19、HeroUI 3 和 Tailwind CSS 4。',
+    manual: '买之前先看完整的说明书',
   },
   compare: {
     title: '编辑器免费，整页收费',

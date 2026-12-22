@@ -38,7 +38,7 @@ export function DocumentScene() {
       <Neighbour step={-1} />
       <Editor
         key={locale}
-        ariaLabel={t.themes.scenes.document}
+        aria-label={t.themes.scenes.document}
         blockHandle
         canvas="surface"
         className="sheet"

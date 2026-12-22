@@ -124,7 +124,7 @@ export function IssueForm({
       <div className="flex flex-col gap-1.5">
         <Label>{labels.description}</Label>
         <BlockEditor
-          ariaLabel={labels.description}
+          aria-label={labels.description}
           blocks={blocks}
           placeholder=""
           className="bg-field text-field-foreground transition-colors focus-within:border-foreground/25"

@@ -2,8 +2,9 @@ import { readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { extname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
-import { locales } from '../i18n/config.ts';
+import { type Locale, locales } from '../i18n/config.ts';
 import { docCatalog } from './doc-catalog.ts';
+import { docFile } from './doc-file.ts';
 
 const packageRoot = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -45,13 +46,12 @@ export function recipeFence(path: string, meta = ''): string {
   return ['```' + languages[extname(path)] + meta, code, '```'].join('\n');
 }
 
-export function docSource(locale: string, slug: string): string {
-  const folder = locale === 'en' ? 'site/docs' : `site/docs/${locale}`;
-  return readFileSync(join(packageRoot, folder, `${slug}.mdx`), 'utf8');
+export function docSource(locale: Locale, slug: string): string {
+  return readFileSync(join(packageRoot, docFile(locale, slug)), 'utf8');
 }
 
 /** Files a guide shows, in page order. */
-export function filesOnPage(locale: string, slug: string): string[] {
+export function filesOnPage(locale: Locale, slug: string): string[] {
   return docSource(locale, slug)
     .split('\n')
     .flatMap((line) => recipePath(line) ?? []);

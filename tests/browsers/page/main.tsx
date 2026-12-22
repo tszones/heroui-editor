@@ -1,14 +1,14 @@
 import { $convertFromMarkdownString } from '@lexical/markdown';
 import {
   CommentsPanel,
-  type DiffEdit,
   Editor,
   type EditorMessagesOverride,
   EditorPanel,
   type EditorProps,
   exportMarkdown,
   markdownTransformers,
-  proposeDiff,
+  proposeEdits,
+  type SuggestedEdit,
   SuggestionsPanel,
 } from 'heroui-editor';
 import type { LexicalEditor, SerializedEditorState } from 'lexical';
@@ -37,7 +37,7 @@ interface Scene {
   language?: string;
   theme?: 'dark';
   panel?: 'comments' | 'suggestions' | 'notes' | 'emoji';
-  edits?: DiffEdit[];
+  edits?: SuggestedEdit[];
   /** Show the editor before the parts it loads on demand are there. */
   early?: boolean;
   /** Who scrolls: the editor, the page, or a box around the editor. */
@@ -161,7 +161,7 @@ function Panels({ editor }: { editor: LexicalEditor }) {
       {edits && (
         <button
           type="button"
-          onClick={() => proposeDiff(editor, { idPrefix: 'scene', edits })}
+          onClick={() => proposeEdits(editor, edits, { idPrefix: 'scene' })}
         >
           Suggest edits
         </button>
@@ -178,7 +178,7 @@ function App({ messages }: { messages?: EditorMessagesOverride }) {
   return (
     <Layout>
       <Editor
-        ariaLabel="Document"
+        aria-label="Document"
         className={scene.layout && scene.layout !== 'fixed' ? '' : 'h-96'}
         findPanel={findPanel}
         placeholder="Write something"

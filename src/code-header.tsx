@@ -1,6 +1,5 @@
 import { Button } from '@heroui/react';
 import { $isCodeNode } from '@lexical/code';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { $getNodeByKey, type LexicalEditor, type NodeKey } from 'lexical';
 import { Check, ChevronDown, ChevronUp, Copy, CopyX } from 'lucide-react';
@@ -14,6 +13,7 @@ import { toggleCodeFold } from './code-fold.ts';
 import { CodeLanguageMenu } from './code-language-menu.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
 import { useBlockLook } from './use-block-look.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { useMessageFormat } from './use-message-format.ts';
 
 /** Source without what the style draws or marks around it. */
@@ -40,7 +40,7 @@ export function CopyCodeButton({
   compact?: boolean;
   className?: string;
 }) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const { code } = useEditorMessages();
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   const reset = useRef<number>(undefined);

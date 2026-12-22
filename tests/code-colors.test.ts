@@ -87,9 +87,9 @@ describe('late colors', () => {
   test('color the block without reporting an edit', async () => {
     const editor = codeEditor();
     let changes = 0;
-    const stop = registerDocumentChanges(editor, () => ({
-      onChange: () => changes++,
-    }));
+    const stop = registerDocumentChanges(editor, () => () => {
+      changes++;
+    });
     const stopColors = registerCodeColors(editor);
     await Promise.resolve();
     const { text, colors } = readCode(editor);

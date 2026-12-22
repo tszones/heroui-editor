@@ -4,10 +4,10 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import {
   $createFeedbackNode,
   $createPullQuoteNode,
-  applyLink,
   Editor,
   type EditorProps,
   markdownTransformers,
+  setLink,
 } from 'heroui-editor';
 import {
   $createTextNode,
@@ -37,7 +37,7 @@ export function Piece({
   markdown: string;
   after?: () => void;
   children?: ReactNode;
-} & Pick<EditorProps, 'onEditorReady' | 'ariaLabel'>) {
+} & Pick<EditorProps, 'onEditorReady' | 'aria-label'>) {
   const { locale } = useI18n();
   return (
     <div className="piece" data-piece={name}>
@@ -47,7 +47,7 @@ export function Piece({
         locale={locale}
         tableHoverActions={false}
         toolbar={false}
-        floatingToolbar={false}
+        selectionToolbar={false}
         seed={() => {
           $convertFromMarkdownString(markdown, markdownTransformers);
           after?.();
@@ -104,7 +104,7 @@ function $selectMarked() {
 
 export function SelectionBar() {
   const [editor] = useLexicalComposerContext();
-  const { floatingToolbar } = useEditorMessages();
+  const { selectionToolbar } = useEditorMessages();
   const select = () =>
     editor.update($selectMarked, {
       discrete: true,
@@ -114,14 +114,14 @@ export function SelectionBar() {
     <div
       className="piece-toolbar"
       role="toolbar"
-      aria-label={floatingToolbar.label}
+      aria-label={selectionToolbar.label}
       onFocusCapture={select}
       onPointerDownCapture={select}
     >
       <SelectionButtons
         onLink={() => {
           const selection = editor.getEditorState().read($getSelection);
-          applyLink(editor, 'https://heroui-editor.tszones.com', selection);
+          setLink(editor, 'https://heroui-editor.tszones.com', { selection });
         }}
       />
     </div>

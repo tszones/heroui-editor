@@ -1,0 +1,196 @@
+0.9 让接口的每一部分只有一个名字、一种用法。更新后你的代码照常运行：旧名字都还在，代码编辑器会给它们加删除线，开发环境的控制台会提示一次新名字。旧名字到 1.0 才删。
+
+已保存的文档、导入路径和样式文件都没有变化。
+
+## Editor 的属性 \{#editor-props}
+
+| 以前 | 现在 |
+| --- | --- |
+| `ariaLabel` | `aria-label` |
+| `initialState` | `defaultValue`，也可以传 Markdown |
+| `floatingToolbar` | `selectionToolbar` |
+| `onChangeDetails` | `onChange` 的第二个参数 |
+| `variants={{ floatingToolbar }}` | `variants={{ selectionToolbar }}` |
+| `messages={{ floatingToolbar, diff }}` | `messages={{ selectionToolbar, suggestions }}` |
+
+```tsx
+// Before
+<Editor
+  ariaLabel="Note"
+  initialState={saved}
+  onChange={save}
+  onChangeDetails={({ isEmpty, wordCount }) => setStatus(isEmpty, wordCount)}
+/>;
+
+// Now
+<Editor
+  aria-label="Note"
+  defaultValue={saved}
+  onChange={(state, { isEmpty, words }) => {
+    save(state);
+    setStatus(isEmpty, words);
+  }}
+/>;
+```
+
+计数改叫 `words` 和 `characters`，与 `useDocumentStats` 一致；以前是 `wordCount` 和 `characterCount`。
+
+## 工具栏按钮 \{#toolbar-buttons}
+
+`EditorButton` 代替原来的三种按钮。传 `command` 时自带图标、名称和按下状态；其他操作传 `label`、图标和 `onPress`（以前叫 `onAction` 或 `onCommand`）。
+
+```tsx
+// Before
+<EditorToggleButton command="heading-1" />;
+<EditorActionButton action="undo" />;
+<EditorCommandButton label="Sign" onCommand={sign}><PenLine /></EditorCommandButton>;
+
+// Now
+<EditorButton command="h1" />;
+<EditorButton command="undo" />;
+<EditorButton label="Sign" onPress={sign}><PenLine /></EditorButton>;
+```
+
+命令名与其他接口里的块名称一致：
+
+| 以前 | 现在 |
+| --- | --- |
+| `heading-1` 到 `heading-6` | `h1` 到 `h6` |
+| `blockquote` | `quote` |
+| `bulletList`、`orderedList`、`checkList` | `bullet`、`number`、`check` |
+| `strike` | `strikethrough` |
+
+## 组件 \{#components}
+
+| 以前 | 现在 |
+| --- | --- |
+| `FloatingToolbar` | `EditorSelectionToolbar` |
+| `SlashMenu` | `EditorSlashMenu` |
+| `FindReplace` | `EditorFindPanel` |
+| `DiffReviewPanel` | `SuggestionsPanel` |
+| `SlashMenuPopover`、`SlashMenuList`、`SlashMenuOption`、`SlashMenuSection` | `TriggerMenuPopover`、`TriggerMenuList`、`TriggerMenuOption`、`TriggerMenuSection`，也用于 `@` 和 `:` 的菜单 |
+| `CommentsPanel` 和 `SuggestionsPanel` 的 `labels` | `messages` |
+
+## 函数 \{#functions}
+
+读取用 `get` 开头，修改用 `set` 开头。
+
+| 以前 | 现在 |
+| --- | --- |
+| `applyBlockType` | `setBlockType` |
+| `applyTextStyle` | `setTextStyle` |
+| `applyLink` | `setLink` |
+| `setBlockOption` | `setBlockSwitch` |
+| `readBlockText` | `getBlockText` |
+| `readCodeSource` | `getCodeSource` |
+| `readBlockSelection` | `getBlockSelection` |
+| `readSelectedBlockKeys` | `getSelectedBlockKeys` |
+| `readCommentThreads` | `getCommentThreads` |
+| `$readPendingSuggestions` | `$getPendingSuggestions` |
+| `moveBlocksBy` | `moveBlocks` |
+| `moveBlockBy(editor, key, direction)` | `moveBlocks(editor, [key], direction)` |
+| `moveBlock(editor, key, target, side)` | `dropBlocks(editor, [key], { target, side })` |
+| `acceptAll`、`rejectAll` | `acceptAllSuggestions`、`rejectAllSuggestions` |
+| `proposeDiff` | [`proposeEdits`](#suggest-changes) |
+| `editorBlocks` | `blockIds` |
+| `floatingToolbarEditorVariants` | `selectionToolbarEditorVariants` |
+
+可选参数改成带名字的对象：
+
+| 以前 | 现在 |
+| --- | --- |
+| `insertTable(editor, 3, 4)` | `insertTable(editor, { rows: 3, columns: 4 })` |
+| `openFind(editor, true)` | `openFind(editor, { replace: true })` |
+| `insertImage(editor, image, selection)` | `insertImage(editor, image, { selection })` |
+| `applyLink(editor, url, selection)` | `setLink(editor, url, { selection })` |
+| `proposeSelectionEdit(editor, text, selection)` | `proposeSelectionEdit(editor, text, { selection })` |
+| `proposeEdits(editor, edits, 'ai')` | `proposeEdits(editor, edits, { idPrefix: 'ai' })` |
+| `useDocumentOutline(editor)` | `useDocumentOutline({ editor })` |
+
+## 提出修改建议 \{#suggest-changes}
+
+`proposeEdits` 接收一个列表，每一项写明要做什么。
+
+```ts
+// Before
+proposeDiff(editor, { oldText: 'teh', newText: 'the' });
+proposeDiff(editor, { oldText: 'Old paragraph', newText: 'New one', scope: 'block' });
+
+// Now
+proposeEdits(editor, [
+  { type: 'replace', targetText: 'teh', text: 'the' },
+  { type: 'replaceBlock', targetText: 'Old paragraph', text: 'New one' },
+]);
+```
+
+以前 `newText` 为空表示删除，现在写 `delete`；删除整个块写 `deleteBlock`。
+
+## 自己的触发菜单 \{#menus-of-your-own}
+
+`defineTrigger` 代替 `Editor` 的 `suggestionMenus`。suggestion 这个词现在只表示等待审核的修改。
+
+```tsx
+// Before
+const menus = [
+  {
+    trigger: '#',
+    ariaLabel: 'Topics',
+    items: () => [{ title: 'News', command: () => $insert('News') }],
+  },
+];
+<Editor suggestionMenus={menus} />;
+
+// Now
+const extensions = [
+  defineTrigger({
+    trigger: '#',
+    label: 'Topics',
+    items: () => [
+      { title: 'News', run: ({ insertText }) => insertText('News') },
+    ],
+  }),
+];
+<Editor extensions={extensions} />;
+```
+
+`defineTrigger` 从 `heroui-editor/extend` 引入。在自己搭的组合器里，用 `<TriggerMenus triggers={extensions} />` 代替 `<SuggestionMenus menus={menus} />`。`run` 也会拿到 `editor`，需要 `editor.update` 时用它。
+
+## 类型 \{#types}
+
+| 以前 | 现在 |
+| --- | --- |
+| `EditorBlock` | `BlockId` |
+| `BlockOption` | `BlockSwitch` |
+| `DiffEdit` | `SuggestedEdit` |
+| `DiffBlockType` | `SuggestedBlockType` |
+| `DiffInput`、`TextDiffInput`、`EditsDiffInput` | `SuggestedEdit` |
+| `SuggestionMenuDefinition`、`SuggestionMenuItem` | `heroui-editor/extend` 的 `TriggerOptions`、`TriggerItem` |
+| `SuggestionMenuContext`、`SuggestionMenusProps` | 不用写：`defineTrigger` 自己会推出类型 |
+| `EditorCommand` | `CommandMenuItem` |
+| `DropEdge` | `DropPlace['side']` |
+| `FloatingToolbarEditorVariant` | `SelectionToolbarEditorVariant` |
+| `EditorFormatCommand`、`EditorToolbarAction` | `EditorButtonCommand` |
+
+## 一个名字只从一处引入 \{#one-import-path-per-name}
+
+有三个名字原来能从两处引入。
+
+| 名字 | 从哪里引入 |
+| --- | --- |
+| `insertTable`、`editTable` | `heroui-editor`，不再用 `heroui-editor/table` |
+| `headingAnchors` | `heroui-editor/reader`，不再用 `heroui-editor` |
+
+`EditorMessagesProvider`、`useEditorMessages` 和 `$getMentionId` 也能从 `heroui-editor/blocks` 引入，这样小编辑器只用引入一处。
+
+## 不再公开的部分 \{#no-longer-part-of-the-api}
+
+下面这些是编辑器自己用的零件，1.0 不再导出。
+
+| 导出 | 改用 |
+| --- | --- |
+| `blockLabels`、`alignmentLabels` | `useEditorMessages()`，会跟随界面语言 |
+| `EditorLabelProvider` | 每个编辑器各自的 `aria-label` |
+| `MARK_BLOCKS_COMMAND` | `selectBlocks` 和 `clearBlockSelection` |
+| `resolveEditorVariants`、`defaultEditorVariants` | `Editor` 的 `variants` |
+| `$splitLaneText`、`$escapeLaneStart`、`$moveBetweenLanes` | `registerSplitBlock` |
+| `cn` | 你自己的类名工具 |

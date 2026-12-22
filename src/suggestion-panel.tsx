@@ -1,41 +1,25 @@
 import { Button, useLocale } from '@heroui/react';
-import type { EditorState, LexicalEditor } from 'lexical';
-import { useSyncExternalStore } from 'react';
+import type { LexicalEditor } from 'lexical';
 import { cn } from './cn.ts';
+import { warnOld } from './deprecation.ts';
 import { type EditorMessages, useEditorMessages } from './editor-messages.tsx';
 import { formatCount } from './message-format.ts';
 import {
-  $readPendingSuggestions,
   acceptAllSuggestions,
   acceptSuggestion,
   rejectAllSuggestions,
   rejectSuggestion,
 } from './suggestion-resolve.ts';
 import type { SuggestionSummary } from './suggestion-types.ts';
-
-const snapshots = new WeakMap<EditorState, SuggestionSummary[]>();
-const emptySuggestions: SuggestionSummary[] = [];
-
-function readSuggestions(editor: LexicalEditor): SuggestionSummary[] {
-  const state = editor.getEditorState();
-  const cached = snapshots.get(state);
-  if (cached) return cached;
-  const next = state.read($readPendingSuggestions);
-  snapshots.set(state, next);
-  return next;
-}
-
-function usePendingSuggestions(editor: LexicalEditor): SuggestionSummary[] {
-  return useSyncExternalStore(
-    (onChange) => editor.registerUpdateListener(onChange),
-    () => readSuggestions(editor),
-    () => emptySuggestions
-  );
-}
+import {
+  type EditorInstanceOptions,
+  useEditorInstance,
+} from './use-editor-instance.ts';
+import { usePendingSuggestions } from './use-pending-suggestions.ts';
 
 function changeLabel(
   item: SuggestionSummary,
-  labels: EditorMessages['diff'],
+  labels: EditorMessages['suggestions'],
   { blocks, writing }: EditorMessages
 ): string {
   if (item.scope !== 'block' || item.change === 'delete')
@@ -49,7 +33,7 @@ function SuggestionPreview({
   labels,
 }: {
   item: SuggestionSummary;
-  labels: EditorMessages['diff'];
+  labels: EditorMessages['suggestions'];
 }) {
   return (
     <div className="flex flex-col items-start gap-1 text-sm">
@@ -76,7 +60,7 @@ function SuggestionItem({
 }: {
   item: SuggestionSummary;
   editor: LexicalEditor;
-  labels: EditorMessages['diff'];
+  labels: EditorMessages['suggestions'];
 }) {
   const label = changeLabel(item, labels, useEditorMessages());
   return (
@@ -112,18 +96,26 @@ function SuggestionItem({
   );
 }
 
-export function SuggestionsPanel({
-  editor,
-  labels: overrides,
-  className,
-}: {
-  editor: LexicalEditor;
-  labels?: Partial<EditorMessages['diff']>;
+export interface SuggestionsPanelProps extends EditorInstanceOptions {
   className?: string;
-}) {
+  /** Wording of this panel. Defaults to the editor's `messages`. */
+  messages?: Partial<EditorMessages['suggestions']>;
+  /** @deprecated Use `messages`. */
+  labels?: Partial<EditorMessages['suggestions']>;
+}
+
+/** Suggestions nobody has decided on yet, with buttons for one and for all. */
+export function SuggestionsPanel({
+  editor: given,
+  labels: oldMessages,
+  messages = oldMessages,
+  className,
+}: SuggestionsPanelProps) {
+  if (oldMessages) warnOld('SuggestionsPanel `labels`', '`messages`');
+  const editor = useEditorInstance('SuggestionsPanel', { editor: given });
+  const labels = { ...useEditorMessages().suggestions, ...messages };
+  const pending = usePendingSuggestions({ editor });
   const { locale } = useLocale();
-  const labels = { ...useEditorMessages().diff, ...overrides };
-  const pending = usePendingSuggestions(editor);
   return (
     <aside
       aria-label={labels.panelTitle}

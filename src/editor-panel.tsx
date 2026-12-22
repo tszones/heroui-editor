@@ -1,4 +1,3 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import {
   type ComponentPropsWithoutRef,
   createContext,
@@ -11,6 +10,7 @@ import { createPortal } from 'react-dom';
 import { cn } from './cn.ts';
 import { registerPanel } from './editor-panel-focus.ts';
 import { returnToEditor } from './return-to-editor.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { useLatest } from './use-latest.ts';
 
 /**
@@ -118,7 +118,7 @@ export function EditorPanel({
   className,
   ...props
 }: EditorPanelProps) {
-  const [editor] = useLexicalComposerContext();
+  const editor = useEditorComposer();
   const slots = useContext(SlotsContext);
   const close = useLatest(onClose);
   const ref = useCallback(

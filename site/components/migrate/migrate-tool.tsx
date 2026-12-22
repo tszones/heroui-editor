@@ -101,8 +101,8 @@ export function MigrateTool({ from }: { from: MigrationSource }) {
             <Editor
               key={settled}
               readOnly
-              ariaLabel={copy.result}
-              initialState={result.state}
+              aria-label={copy.result}
+              defaultValue={result.state}
               className="migrate-preview"
             />
           </section>

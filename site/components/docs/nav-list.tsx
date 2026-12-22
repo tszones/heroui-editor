@@ -6,6 +6,16 @@ import { Link } from 'wouter';
 import { useI18n } from '../../i18n/provider.tsx';
 import { docGroups, docPagesForLocale } from '../../lib/doc-pages.ts';
 
+/** The page that is open can be far down the list, out of sight. */
+function reveal(link: HTMLAnchorElement | null) {
+  const list = link?.closest('.docs-sidebar-viewport');
+  if (!link || !list) return;
+  const row = link.getBoundingClientRect();
+  const box = list.getBoundingClientRect();
+  if (row.top < box.top || row.bottom > box.bottom)
+    list.scrollTop += row.top - box.top - box.height / 2;
+}
+
 export function DocsNavList({
   currentSlug,
   onNavigate,
@@ -26,6 +36,7 @@ export function DocsNavList({
               <Link
                 key={page.slug}
                 href={`/docs/${page.slug}`}
+                ref={page.slug === currentSlug ? reveal : undefined}
                 aria-current={page.slug === currentSlug ? 'page' : undefined}
                 className="docs-nav-row"
                 onClick={onNavigate}
