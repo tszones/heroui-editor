@@ -11,8 +11,8 @@ export const componentStyles: (typeof en)['componentStyles'] = {
   metaTitle: '组件 | HeroUI Editor',
   metaDescription:
     'HeroUI Editor 的工具条、菜单、面板、表格、代码块、提示块等款式。每个款式都能在真实编辑器里试用，再把源码复制到你的项目。',
-  title: '选中文字，',
-  titleAfter: '挑一款工具条。',
+  title: '组件，',
+  titleAfter: '试好就拿走。',
   chooser: '选中工具条款式',
   editorLabel: '可编辑的文档',
   viewCode: '查看代码',

@@ -33,6 +33,8 @@ const same = (left: StyleTarget | null, right: StyleTarget | null) =>
 /** Height of the style button and the gap below it. */
 const buttonRoom = 26;
 
+const opensStyles = ({ key, altKey }: KeyboardEvent) => key === 'F10' && altKey;
+
 /** Follows the pointer and the caret, and keeps the button on its block. */
 export class BlockStyleTracker {
   private state: TrackerState = { active: null, open: null };
@@ -126,14 +128,28 @@ export class BlockStyleTracker {
     );
   };
 
+  private keyAt(target: EventTarget | null): NodeKey | null {
+    const root = this.editor.getRootElement();
+    if (!(target instanceof Node) || !root?.contains(target)) return null;
+    return this.editor.read(() => {
+      const node = $getNearestNodeFromDOMNode(target);
+      return (node && $closestStyledBlock(node)?.getKey()) ?? null;
+    });
+  }
+
+  /** From a title or a tab name. The text has the editor command below. */
+  private onFieldKey = (event: KeyboardEvent) => {
+    const { target } = event;
+    if (!opensStyles(event) || target === this.editor.getRootElement()) return;
+    const key = this.keyAt(target);
+    if (key && this.open(key)) event.preventDefault();
+  };
+
   private onPointer = ({ target }: PointerEvent) => {
     const root = this.editor.getRootElement();
     if (!(target instanceof Node) || !root || this.state.open) return;
     if (!root.contains(target)) return;
-    const key = this.editor.read(() => {
-      const node = $getNearestNodeFromDOMNode(target);
-      return (node && $closestStyledBlock(node)?.getKey()) ?? null;
-    });
+    const key = this.keyAt(target);
     if (key === this.hovered) return;
     this.hovered = key;
     this.refresh();
@@ -147,6 +163,7 @@ export class BlockStyleTracker {
     const { signal } = events;
     container.addEventListener('pointermove', this.onPointer, { signal });
     container.addEventListener('pointerdown', this.onPointer, { signal });
+    container.addEventListener('keydown', this.onFieldKey, { signal });
     container.addEventListener(
       'pointerleave',
       () => {
@@ -163,8 +180,7 @@ export class BlockStyleTracker {
       this.editor.registerCommand(
         KEY_DOWN_COMMAND,
         (event) => {
-          if (event.key !== 'F10' || !event.altKey) return false;
-          if (!this.open()) return false;
+          if (!opensStyles(event) || !this.open()) return false;
           event.preventDefault();
           return true;
         },

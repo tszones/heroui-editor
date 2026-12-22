@@ -14,6 +14,7 @@ import {
 } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import { EditorPanel, type EditorPanelProps } from './editor-panel.tsx';
+import { takesFocus } from './editor-panel-focus.ts';
 import {
   closeFind,
   findSession,
@@ -161,8 +162,13 @@ function OpenFindPanel({
 }: FindPanelProps & { session: SearchSession }) {
   const { find: labels } = useEditorMessages();
   const { keepOpen } = useContext(OverlayContext);
+  const [editor] = useLexicalComposerContext();
   const replaced = useRef(false);
-  const { value, mark } = useFindState(session, !keepOpen, replaced);
+  const { value, mark } = useFindState(
+    session,
+    takesFocus(editor, keepOpen),
+    replaced
+  );
   const selectQuery = (event: KeyboardEvent<HTMLElement>) => {
     if (isComposingKey(event) || !(event.ctrlKey || event.metaKey)) return;
     if (event.altKey || event.key.toLowerCase() !== 'f') return;

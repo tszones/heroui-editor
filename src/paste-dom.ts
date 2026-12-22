@@ -21,6 +21,18 @@ export function renameElement(element: Element, tag: string): HTMLElement {
   return next;
 }
 
+/** Content copied from this editor names its style on the block's own tag. */
+export function copyLook(from: Element, to: Element): void {
+  for (const name of [
+    'data-block-style',
+    'data-block-options',
+    'data-block-caption',
+  ]) {
+    const value = from.getAttribute(name);
+    if (value !== null) to.setAttribute(name, value);
+  }
+}
+
 export function unwrapElement(element: Element): void {
   const { parentNode } = element;
   if (!parentNode) return;

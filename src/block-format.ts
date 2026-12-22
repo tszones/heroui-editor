@@ -2,12 +2,14 @@ import {
   $getSelection,
   $isRangeSelection,
   $isRootOrShadowRoot,
+  $setSelection,
   type ElementFormatType,
   type ElementNode,
   FORMAT_ELEMENT_COMMAND,
   INDENT_CONTENT_COMMAND,
   type LexicalEditor,
   OUTDENT_CONTENT_COMMAND,
+  SKIP_SCROLL_INTO_VIEW_TAG,
 } from 'lexical';
 import { ensureSelection } from './ensure-selection.ts';
 
@@ -53,7 +55,12 @@ export function indentBlock(editor: LexicalEditor): void {
 
 export function outdentBlock(editor: LexicalEditor): void {
   if (!editor.isEditable()) return;
+  ensureSelection(editor);
   editor.dispatchCommand(OUTDENT_CONTENT_COMMAND, undefined);
+  // At the margin nothing changes. Typing still goes on in the text.
+  editor.update(() => $setSelection($getSelection()?.clone() ?? null), {
+    tag: SKIP_SCROLL_INTO_VIEW_TAG,
+  });
 }
 
 /** Reads alignment and indent from the block that owns the selection. */

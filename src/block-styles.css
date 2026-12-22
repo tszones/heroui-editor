@@ -24,8 +24,10 @@
     order: 1;
   }
 
+  /* Comes before the rows. As a grid or flex item it needs the order. */
   [data-table-totals] {
     display: table-footer-group;
+    order: 1;
   }
 
   [data-table-totals] > [role="row"] {

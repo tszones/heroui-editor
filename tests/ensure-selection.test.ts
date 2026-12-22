@@ -9,7 +9,7 @@ import {
   createEditor,
 } from 'lexical';
 import { applyBlockType, toggleInlineFormat } from '../src/block-commands.ts';
-import { setBlockAlignment } from '../src/block-format.ts';
+import { outdentBlock, setBlockAlignment } from '../src/block-format.ts';
 
 const paragraph = (text: string) =>
   $createParagraphNode().append($createTextNode(text));
@@ -73,4 +73,18 @@ test('an existing selection is left alone, and read-only stays untouched', async
   await settle();
   expect(types(locked)).toEqual(['paragraph', 'paragraph']);
   expect(locked.read($getSelection)).toBeNull();
+});
+
+test('outdent at the margin still puts the caret back into the text', async () => {
+  const editor = setup();
+  outdentBlock(editor);
+  await settle();
+  expect(editor.read($getSelection)).not.toBeNull();
+  let updates = 0;
+  editor.registerUpdateListener(() => {
+    updates += 1;
+  });
+  outdentBlock(editor);
+  await settle();
+  expect(updates).toBeGreaterThan(0);
 });

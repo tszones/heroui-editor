@@ -7,34 +7,19 @@ import type {
   StageDocumentId,
   StyleId,
 } from '../../lib/component-styles.ts';
-import { queueMount } from '../../lib/mount-queue.ts';
+import { mountNearby } from '../../lib/mount-queue.ts';
 import { isPanelStyle } from '../../lib/panel-styles.ts';
 import { BlockStage } from './block-stage.tsx';
 import { StyleActions } from './style-actions.tsx';
 import { StageFrame, StyleStage } from './style-stage.tsx';
 
-/** Mounts on the screen, and unmounts again unless somebody typed in it. */
-function useOnScreen() {
+/** Mounts near the screen. It can leave again unless somebody typed in it. */
+function useNearScreen() {
   const [isMounted, setMounted] = useState(false);
   const used = useRef(false);
   const ref = useCallback((element: HTMLElement | null) => {
     if (!element) return;
-    let cancel = () => {};
-    const observer = new IntersectionObserver(
-      (entries) => {
-        cancel();
-        const isNear = entries.at(-1)?.isIntersecting ?? false;
-        if (isNear || !used.current)
-          cancel = queueMount(() => setMounted(isNear));
-      },
-      // The first screen holds the hero's editor only, also on tall screens.
-      { rootMargin: '160px 0px -32px' }
-    );
-    observer.observe(element);
-    return () => {
-      cancel();
-      observer.disconnect();
-    };
+    return mountNearby(element, { setMounted, isUsed: () => used.current });
   }, []);
   const keep = () => {
     used.current = true;
@@ -81,7 +66,7 @@ function Stage({ id, index }: { id: StyleId; index: number }) {
 
 export function StyleCard({ id, index }: { id: StyleId; index: number }) {
   const { componentStyles: t } = useMessages();
-  const { isMounted, keep, ref } = useOnScreen();
+  const { isMounted, keep, ref } = useNearScreen();
   return (
     <article
       ref={ref}

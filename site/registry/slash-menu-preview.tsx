@@ -43,7 +43,7 @@ function Lines({ marker }: { marker?: (index: number) => ReactNode }) {
 function Sample({ id, icon: Icon, label }: SlashMenuItem) {
   if (headings[id]) return <p className={headings[id]}>{label}</p>;
   if (markers[id]) return <Lines marker={markers[id]} />;
-  if (id === 'paragraph') return <Lines />;
+  if (id === 'paragraph') return <p className="text-base">{label}</p>;
   if (id === 'quote' || id === 'pullQuote')
     return (
       <div className="w-full border-s-2 border-foreground ps-3">

@@ -2,7 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import manifest from '../package.json';
-import { starters } from '../scripts/framework-starters.ts';
+import { onlyIdsDiffer, starters } from '../scripts/framework-starters.ts';
+import { nameExports } from '../scripts/named-exports.ts';
 import { coreManifest } from '../scripts/pack-core.ts';
 import { missingStyles } from '../src/style-check.ts';
 
@@ -101,4 +102,40 @@ test('a missing setup step is named', () => {
   expect(missingStyles(read([]))).toContain('Tailwind CSS v4');
   expect(missingStyles(read(all.slice(0, 1)))).toContain('@heroui/styles');
   expect(missingStyles(read(all))).toBeUndefined();
+});
+
+test('published entries name every export, which Next.js with webpack needs', () => {
+  const files: Record<string, string> = {
+    './a.js': '/** Parts. */\nexport { A, b as B, } from "./x.js";\n',
+    './nested.js': 'export * from "./a.js";',
+  };
+  const read = (path: string) => files[path] ?? '';
+  expect(nameExports('"use client";\nexport * from "./a.js";\n', read)).toBe(
+    '"use client";\nexport { A, B } from "./a.js";\n'
+  );
+  expect(() => nameExports('export * from "./nested.js";', read)).toThrow(
+    './nested.js must only contain'
+  );
+});
+
+test('the Next.js 15 exception covers generated ids and nothing else', () => {
+  const report = (lines: string) =>
+    `- Invalid HTML tag nesting.\nhttps://react.dev/link/hydration-mismatch\n  <button\n${lines}\n  >`;
+  const ids = '+   id="react-aria-_R_a_"\n-   id="react-aria-_R_b_"';
+  expect(onlyIdsDiffer(report(ids))).toBe(true);
+  expect(onlyIdsDiffer(report(`${ids}\n+   dir="rtl"\n-   dir="ltr"`))).toBe(
+    false
+  );
+  expect(onlyIdsDiffer(report(''))).toBe(false);
+  expect(starters.next?.devNoise).toBeUndefined();
+});
+
+test('every release builds Next.js 15 with webpack', () => {
+  // `test:frameworks` runs all starters; Turbopack accepts what webpack rejects.
+  const starter = starters['next-webpack'];
+  expect(starter?.create).toContain('create-next-app@15');
+  expect(starter?.build).toBe('next build');
+  expect(manifest.scripts['test:frameworks']).toBe(
+    'bun scripts/check-frameworks.ts'
+  );
 });

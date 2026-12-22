@@ -111,6 +111,77 @@ const checks = {
     ])
       assert(text.includes(part), part);
   },
+  async 'block styles and panels come with their usage'(page) {
+    const examples = {
+      'table-lines': 'blockStyles={{ table: [linesTable] }}',
+      'find-dock': 'findPanel={<FindDock />}',
+      'comment-margin': '<CommentMargin />',
+    };
+    for (const [id, usage] of Object.entries(examples)) {
+      const card = await show(page, id);
+      await card.locator('.style-actions button').first().click();
+      const dialog = page.getByRole('dialog');
+      await dialog.waitFor({ timeout: 4000 });
+      assert((await dialog.innerText()).includes(usage), id);
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'detached' });
+    }
+  },
+  async 'the caret leaves a table that shows its totals'(page) {
+    const card = await show(page, 'table-grid');
+    await card.locator('td').last().click();
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(150);
+    await page.keyboard.type('below');
+    await page.waitForTimeout(250);
+    assert(!(await card.locator('table').innerText()).includes('below'));
+    assert((await blocks(card)).includes('below'), 'typed below the table');
+  },
+  async 'a table that is the whole document survives cut and paste'(page) {
+    const card = await show(page, 'table-zebra');
+    await card.locator('td').first().click();
+    const before = await card.locator('table').innerText();
+    for (let press = 0; press < 3; press += 1)
+      await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.press('ControlOrMeta+x');
+    await page.waitForTimeout(250);
+    assert((await card.locator('table').count()) === 0, 'the table was cut');
+    await page.keyboard.press('ControlOrMeta+v');
+    await page.waitForTimeout(400);
+    assert((await card.locator('table').innerText()) === before, 'same table');
+  },
+  async 'styles open from a title field and follow the arrow keys'(page) {
+    const card = await show(page, 'image-figure');
+    await card.locator('input').last().focus();
+    await page.keyboard.press('Alt+F10');
+    const panel = page.locator('[data-block-style-panel]');
+    await panel.waitFor({ timeout: 3000 });
+    await page.waitForTimeout(400);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(400);
+    assert(await panel.isVisible(), 'the panel stays open');
+    const chosen = await panel
+      .getByRole('radio', { checked: true })
+      .innerText();
+    assert(chosen === 'Beside text', `chose ${chosen}`);
+  },
+  async 'the link shortcut moves to the address field'(page) {
+    const card = await show(page, 'link-picker');
+    await card.locator('.style-document p').first().dblclick();
+    await page.keyboard.press('ControlOrMeta+k');
+    await page.waitForTimeout(400);
+    assert(!(await inText(page)), 'typing would replace the selected word');
+  },
+  async 'undo leaves the sample comments alone'(page) {
+    const card = await show(page, 'comment-margin');
+    await card.locator('.style-document p').first().click();
+    for (let press = 0; press < 3; press += 1)
+      await page.keyboard.press('ControlOrMeta+z');
+    await page.waitForTimeout(250);
+    const marks = await card.locator('[data-heroui-comment-id]').count();
+    assert(marks === 3, `${marks} marked words`);
+  },
   async 'every group is one press away'(page) {
     await page
       .locator('.style-jump a[href="#toolbars"]')
@@ -126,6 +197,25 @@ const checks = {
 };
 
 const phoneChecks = {
+  async 'cards are ready before a reader scrolls to them'(page) {
+    await page.locator('.style-card-hero [contenteditable="true"]').waitFor();
+    await page.waitForTimeout(1500);
+    let empty = 0;
+    for (let swipe = 0; swipe < 8; swipe += 1) {
+      await page.evaluate(() => window.scrollBy(0, window.innerHeight * 0.6));
+      await page.waitForTimeout(150);
+      empty += await page.locator('.style-grid .style-card').evaluateAll(
+        (cards) =>
+          cards.filter((card) => {
+            const { top, bottom } = card.getBoundingClientRect();
+            const isSeen = top < window.innerHeight - 80 && bottom > 80;
+            return isSeen && !card.querySelector('[contenteditable]');
+          }).length
+      );
+      await page.waitForTimeout(900);
+    }
+    assert(empty === 0, `${empty} empty cards`);
+  },
   async 'the side rail stays inside its sheet on a phone'(page) {
     const card = await show(page, 'selection-toolbar-side-rail');
     const over = await card.evaluate((element) => {

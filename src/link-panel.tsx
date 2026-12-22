@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { AnchoredPanel, type AnchoredPanelProps } from './anchored-panel.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
-import { focusPanel, whenShown } from './editor-panel-focus.ts';
+import { focusPanel, takesFocus, whenShown } from './editor-panel-focus.ts';
 import { addHighlights } from './find-highlights.ts';
 import { LinkController, type LinkOptions } from './link-controller.ts';
 import { removeLink, saveLink } from './link-edit.ts';
@@ -186,7 +186,7 @@ export function LinkPanel({
         hidden
       />
       {key ? null : <Selected editor={editor} />}
-      {session.isEditing && !keepOpen ? <TakeFocus /> : null}
+      {session.isEditing && takesFocus(editor, keepOpen) ? <TakeFocus /> : null}
       {children(stateFor(controller, session, canEdit))}
     </AnchoredPanel>
   );

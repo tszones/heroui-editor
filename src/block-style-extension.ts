@@ -143,7 +143,7 @@ export const blockStyleExtension = defineExtension({
             const slot = $next();
             const table = slot.element;
             const totals = totalsOf(table);
-            return totals ? slot.withBefore(totals) : slot;
+            return totals ? slot.withAfter(totals) : slot;
           },
         }),
       ],

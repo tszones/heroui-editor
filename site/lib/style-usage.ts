@@ -34,11 +34,14 @@ function editorProps(id: StyleId, name: string): string | undefined {
   return undefined;
 }
 
-/** Panels beside the text need a height, so the text scrolls next to them. */
-const besideText: readonly string[] = [
+/** Panels that stay in place need a height, so the text scrolls next to them. */
+const staysInPlace: readonly string[] = [
+  'find-bar',
+  'find-dock',
   'find-sidebar',
   'outline-tree',
   'outline-lines',
+  'outline-bar',
   'comment-margin',
   'comment-sidebar',
 ];
@@ -50,8 +53,10 @@ export function styleUsage(id: StyleId, source: string): string | undefined {
   const isChild = isPanelStyle(id) && !id.startsWith('find-');
   const props = [
     'ariaLabel="Note"',
-    besideText.includes(id) ? 'className="h-[40rem]"' : undefined,
+    staysInPlace.includes(id) ? 'className="h-[40rem]"' : undefined,
     editorProps(id, name),
+    // Without it a pasted link stays a link.
+    id.startsWith('embed-') ? 'embeds' : undefined,
   ].filter((prop) => prop !== undefined);
   if (props.length === 1 && !isChild) return undefined;
   const parts = props.some((prop) => prop.includes('<SelectionToolbar'))

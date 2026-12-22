@@ -1,4 +1,4 @@
-import { moveChildren, nextSiblingElement } from './paste-dom.ts';
+import { copyLook, moveChildren, nextSiblingElement } from './paste-dom.ts';
 
 /** A list entry from a source that writes lists as separate blocks. */
 export interface FlatListItem {
@@ -107,6 +107,7 @@ function regroupItems(
       element.tagName === 'LI' ? readKind(element) : (previous ?? 'bullet');
     if (!current || kind !== previous) {
       current = createList({ element, kind, level: 0 });
+      copyLook(list, current);
       previous = kind;
       list.parentNode?.insertBefore(current, list);
     }

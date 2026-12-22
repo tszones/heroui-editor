@@ -65,11 +65,14 @@ export async function freePort() {
   return port;
 }
 
+/** Wait until the server answers, and fail with its output if it answers badly. */
 export async function waitFor(url: string, output: () => string) {
+  let last = 'no answer';
   for (let attempt = 0; attempt < 120; attempt++) {
     const response = await fetch(url).catch(() => null);
-    if (response) return response.status;
+    if (response?.ok) return;
+    if (response) last = `HTTP ${response.status} ${await response.text()}`;
     await sleep(250);
   }
-  throw new Error('The production server did not start\n' + output());
+  throw new Error(`The server failed: ${last}\n${output()}`);
 }

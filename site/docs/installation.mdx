@@ -32,7 +32,7 @@ export default function Page() {
 
 <Framework id="vite" label="Vite">
 
-Start from `npm create vite@latest`, or open your project.
+Start from `npm create vite@latest`, or open your project. To try the result without installing anything, [open it in StackBlitz](https://stackblitz.com/github/tszones/heroui-editor/tree/main/examples/vite?file=src/app.tsx).
 
 <PmTabs packageName="heroui-editor @heroui/react @heroui/styles tailwindcss @tailwindcss/vite" />
 
@@ -125,7 +125,7 @@ function Home() {
 
 <Framework id="astro" label="Astro">
 
-Start from `npm create astro@latest`, or open your project.
+Start from `npm create astro@latest`, or open your project. To try the result without installing anything, [open it in StackBlitz](https://stackblitz.com/github/tszones/heroui-editor/tree/main/examples/astro?file=src/components/note.tsx).
 
 Add React and Tailwind CSS:
 
@@ -143,12 +143,22 @@ Replace `src/styles/global.css` with:
 @import "heroui-editor/styles.css";
 ```
 
+Create `src/components/note.tsx` with:
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function Note() {
+  return <Editor ariaLabel="Note" className="h-56" />;
+}
+```
+
 Replace `src/pages/index.astro` with:
 
 ```astro
 ---
 import '../styles/global.css';
-import { Editor } from 'heroui-editor';
+import Note from '../components/note.tsx';
 ---
 
 <html lang="en">
@@ -156,7 +166,7 @@ import { Editor } from 'heroui-editor';
     <title>Editor</title>
   </head>
   <body>
-    <Editor client:load ariaLabel="Note" className="h-56" />
+    <Note client:load />
   </body>
 </html>
 ```
@@ -173,10 +183,12 @@ Continue with the [quick start](/docs/quick-start) to save a document, or [add t
 
 | What you see | What to do |
 | --- | --- |
-| A column of plain icons, or `[heroui-editor] The editor styles are not loaded` in the console | Load the three imports in the order above and check that Tailwind CSS v4 runs: `@tailwindcss/vite` in the Vite config, or `@tailwindcss/postcss` in the PostCSS config. In Astro, the page also needs a `<head>`. |
+| A column of plain icons, or `[heroui-editor] The editor styles are not loaded` in the console | Load the three imports in the order above and check that Tailwind CSS v4 runs: `@tailwindcss/vite` in the Vite config, or `@tailwindcss/postcss` in the PostCSS config. A new Next.js 16 project sets Tailwind up for Turbopack only, so `next build --webpack` needs that PostCSS config too. In Astro, the page also needs a `<head>`. |
+| The editor shows in Astro but takes no typing, and the console says `does not provide an export named 'useSyncExternalStore'` | Import the editor in a `.tsx` file of your own, as above. The Astro dev server cannot load it straight from an `.astro` page. |
 | `Can't resolve '@heroui/styles'` | Install `@heroui/react` and `@heroui/styles` in the app. pnpm and yarn do not add them for you. |
 | `"TextField" is not exported by "node_modules/@heroui/react/…"` | The app has HeroUI v2. The editor needs `@heroui/react` v3. |
 | `ERESOLVE unable to resolve dependency tree`, or `Unknown at rule: @theme` | The app has Tailwind CSS v3. The editor needs v4. |
 | A light toolbar on a dark page | Remove `--background` and `--foreground` from the starter's CSS. HeroUI sets both, for light and dark. |
+| A hydration warning in the Next.js 15 dev server where only `id="react-aria-…"` differs | Harmless, and not in production or Next.js 16. The dev server does this with any large client component. A `'use client'` line at the top of the page avoids it. |
 | `Prism is not defined` or `Unknown file extension ".css"` | Update `heroui-editor`. Versions up to 0.2.0 have these bugs. |
 | `Cannot find name 'Disposable'` | Your `tsconfig.json` turns `skipLibCheck` off. Add `ESNext.Disposable` to `lib`. |

@@ -5,6 +5,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -13,6 +14,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import manifest from '../package.json';
+import { nameExports } from './named-exports.ts';
 import { runBun } from './run-bun.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -159,6 +161,15 @@ export async function stageCore(options: { publicRelease?: boolean } = {}) {
       join(dir, 'dist')
     );
     copyStyles(join(root, 'src'), join(dir, 'dist'));
+    for (const { import: source } of Object.values(manifest.exports)) {
+      const entry = join(
+        dir,
+        source.replace('./src/', './dist/').replace(/\.tsx?$/, '.js')
+      );
+      const read = (path: string) =>
+        readFileSync(join(dirname(entry), path), 'utf8');
+      writeFileSync(entry, nameExports(readFileSync(entry, 'utf8'), read));
+    }
     writeFileSync(
       join(dir, 'package.json'),
       JSON.stringify(coreManifest(options.publicRelease), null, 2) + '\n'

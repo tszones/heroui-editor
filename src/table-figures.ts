@@ -71,7 +71,11 @@ const flag = (element: HTMLElement, name: string, value: string | null) => {
     element.setAttribute(name, value);
 };
 
-/** The sum row uses plain elements: Lexical counts every `td` as a cell. */
+/**
+ * The sum row uses plain elements: Lexical counts every `td` as a cell. It also
+ * counts what follows the last row as rows, and the caret could not leave the
+ * table, so this sits in front of them. A footer group is drawn at the end.
+ */
 function totalsRow(columns: TableColumn[], label: string): HTMLElement {
   const group = document.createElement('div');
   group.setAttribute('role', 'rowgroup');
@@ -127,5 +131,5 @@ export function $renderTableFigures(
   const next = totals ? totalsRow(columns, label) : null;
   if (current && next?.isEqualNode(current)) return;
   current?.remove();
-  if (next) target.appendChild(next);
+  if (next) target.insertBefore(next, target.querySelector(':scope > tr'));
 }

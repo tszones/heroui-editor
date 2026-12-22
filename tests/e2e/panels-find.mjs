@@ -106,6 +106,31 @@ async function jump(browser) {
   await page.close();
 }
 
+/** Without a height the page scrolls, so it has to go to the match itself. */
+async function pageJump(browser) {
+  for (const id of ['find-bar', 'find-dock']) {
+    const { page, editor } = await open(browser, id, 'header');
+    await editor.locator('p').first().click();
+    await page.keyboard.press('Control+f');
+    await page.keyboard.type('section');
+    await counted(page, 6);
+    const shown = (index) =>
+      editor
+        .locator('h2, h3')
+        .nth(index)
+        .evaluate((heading) => {
+          const { top, bottom } = heading.getBoundingClientRect();
+          return top >= 64 && bottom <= innerHeight;
+        });
+    // While typing, the browser itself keeps the field on the screen.
+    for (const index of [1, 2, 3, 4, 5, 0]) {
+      await page.keyboard.press('Enter');
+      await until(() => shown(index), `${id}: match ${index + 1} is shown`, 15);
+    }
+    await page.close();
+  }
+}
+
 async function slowestKeys(page) {
   await page.evaluate(() => {
     window.slow = [];
@@ -147,5 +172,6 @@ async function typing(browser) {
 await runChecks({
   ...Object.fromEntries(ids.map((id) => [id, (b) => flow(b, id)])),
   jump,
+  pageJump,
   typing,
 });

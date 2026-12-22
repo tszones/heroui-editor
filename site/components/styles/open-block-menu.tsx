@@ -20,6 +20,23 @@ function onEscape(close: () => void) {
   };
 }
 
+const nextFrame = () => new Promise(requestAnimationFrame);
+
+/** In an app the open menu has the focus. Here a pressed submenu asks for it. */
+async function enterSubmenu({ target }: SyntheticEvent) {
+  if (!(target instanceof Element)) return;
+  const item = target.closest('[role="menuitem"][aria-haspopup]');
+  if (!item) return;
+  await nextFrame();
+  await nextFrame();
+  const submenu = item.getAttribute('aria-controls');
+  if (!submenu) return;
+  document
+    .getElementById(submenu)
+    ?.querySelector<HTMLElement>('[role^="menuitem"]')
+    ?.focus({ preventScroll: true });
+}
+
 /**
  * On this page the menu starts open inside the sheet, so all of them can be
  * compared. Once closed, the trigger opens its own popover as it does in an app.
@@ -76,6 +93,7 @@ export function OpenBlockMenu({
           data-editor-overlay=""
           className="style-open-menu w-fit"
           ref={closeOnEscape}
+          onClickCapture={enterSubmenu}
         >
           {panel}
         </div>

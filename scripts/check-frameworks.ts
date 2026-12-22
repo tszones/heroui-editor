@@ -1,6 +1,6 @@
 /**
  * Follow the installation page in a new project from each official starter,
- * then type in the production build.
+ * then type in the production build and in the dev server.
  *
  *   bun scripts/check-frameworks.ts                     every starter, npm, latest release
  *   bun scripts/check-frameworks.ts next vite:pnpm      only these starters and managers
@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { type Browser, chromium } from 'playwright';
-import { useEditor } from './editor-walkthrough.ts';
+import { useEditor, warmUp } from './editor-walkthrough.ts';
 import { type Manager, managers, starters } from './framework-starters.ts';
 import { type FrameworkGuide, installGuide } from './install-guide.ts';
 import {
@@ -48,6 +48,26 @@ async function followGuide({ app, guide, manager, oldest, spec }: Setup) {
   }
 }
 
+async function visit(
+  browser: Browser,
+  app: string,
+  command: (port: number) => string,
+  dev: boolean
+) {
+  const port = await freePort();
+  const server = start(app, command(port), { PORT: String(port) });
+  try {
+    const url = `http://localhost:${port}/`;
+    await waitFor(url, server.output);
+    if (dev) await warmUp(browser, url);
+    const problems = await useEditor(browser, url, false);
+    if (!dev) problems.push(...(await useEditor(browser, url, true)));
+    return problems.map((problem) => (dev ? `dev: ${problem}` : problem));
+  } finally {
+    await stop(server.child);
+  }
+}
+
 async function check(browser: Browser, target: string, spec: string) {
   const [name, manager = 'npm'] = target.split(':') as [string, Manager];
   const starter = starters[name];
@@ -68,35 +88,30 @@ async function check(browser: Browser, target: string, spec: string) {
       oldest: starter.oldest ?? {},
     });
     const installed = performance.now();
-    await run(app, `${managers[manager].bin} run build`);
-    const built = performance.now();
-    const port = await freePort();
-    const server = start(
+    const { bin, exec } = managers[manager];
+    await run(
       app,
-      `${managers[manager].exec} ${starter.serve(port)}`,
-      { PORT: String(port) }
+      starter.build ? `${exec} ${starter.build}` : `${bin} run build`
     );
-    try {
-      const url = `http://localhost:${port}/`;
-      const status = await waitFor(url, server.output);
-      const problems = [
-        ...(status === 200 ? [] : [`HTTP ${status}\n${server.output()}`]),
-        ...(await useEditor(browser, url, false)),
-        ...(await useEditor(browser, url, true)),
-      ];
-      const seconds = (from: number, to: number) =>
-        `${Math.round((to - from) / 1000)}s`;
-      return {
-        target,
-        steps: guide.commands.length + 1 + guide.files.length,
-        create: seconds(began, created),
-        install: seconds(created, installed),
-        build: seconds(installed, built),
-        problems,
-      };
-    } finally {
-      await stop(server.child);
-    }
+    const built = performance.now();
+    const serve = (command: (port: number) => string, dev = false) =>
+      visit(browser, app, (port) => `${exec} ${command(port)}`, dev);
+    const problems = [
+      ...(await serve(starter.serve)),
+      ...(await serve(starter.dev, true)).filter(
+        (problem) => !starter.devNoise?.(problem)
+      ),
+    ];
+    const seconds = (from: number, to: number) =>
+      `${Math.round((to - from) / 1000)}s`;
+    return {
+      target,
+      steps: guide.commands.length + 1 + guide.files.length,
+      create: seconds(began, created),
+      install: seconds(created, installed),
+      build: seconds(installed, built),
+      problems,
+    };
   } finally {
     rmSync(work, {
       recursive: true,

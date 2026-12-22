@@ -11,6 +11,7 @@ import {
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
+import source from '../package.json';
 import { registryFiles } from '../site/lib/registry.ts';
 import { registryCli, registryPath } from '../site/lib/registry-catalog.ts';
 import { createHost } from './check-install-host.ts';
@@ -47,7 +48,7 @@ function checkArchive(host: string) {
   const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
   assert.equal(manifest.private, undefined);
   assert.deepEqual(manifest.publishConfig, { access: 'public' });
-  assert.equal(manifest.version, '0.3.0');
+  assert.equal(manifest.version, source.version);
   assert.equal(manifest.author, 'Tszones');
   assert.deepEqual(manifest.bugs, {
     url: 'https://github.com/tszones/heroui-editor/issues',
@@ -65,8 +66,19 @@ function checkArchive(host: string) {
     JSON.stringify(manifest),
     /catalog:|workspace:|file:|link:/
   );
-  for (const file of readdirSync(join(dir, 'dist')))
-    assert.match(file, /\.(js|d\.ts|css)$/);
+  for (const file of readdirSync(join(dir, 'dist'), {
+    recursive: true,
+    withFileTypes: true,
+  }))
+    if (file.isFile()) assert.match(file.name, /\.(js|d\.ts|css)$/);
+  for (const { import: entry } of Object.values<{ import?: string }>(
+    manifest.exports
+  ))
+    if (entry)
+      assert.doesNotMatch(
+        readFileSync(join(dir, entry), 'utf8'),
+        /^export \*/m
+      );
   const css = relativeCssFiles(join(dir, 'src'));
   assert.ok(css.includes('editor-variants.css'));
   assert.ok(css.includes('editor-overlays.css'));

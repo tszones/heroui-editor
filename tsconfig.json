@@ -14,7 +14,6 @@
     "noEmit": true,
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
-    "baseUrl": ".",
     "types": [
       "vite/client",
       "node",

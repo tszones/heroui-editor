@@ -3,6 +3,8 @@ import { $getNodeByKey, type LexicalEditor } from 'lexical';
 
 import type { TextMatch } from './find-text.ts';
 import { styleHighlights } from './highlight-styles.ts';
+import { scrollerOf } from './outline-position.ts';
+import { readVisibleArea } from './selection-toolbar-measure.ts';
 
 export function $matchRange(editor: LexicalEditor, match: TextMatch) {
   const first = match.parts[0];
@@ -35,12 +37,23 @@ function uncover(range: Range, root: HTMLElement, panel: HTMLElement) {
   if (missing > 0) viewport.style.paddingTop = `${missing}px`;
 }
 
+/** An editor that grows with its text is moved by the page around it. */
+function revealInPage(range: Range, root: HTMLElement) {
+  const scroller = scrollerOf(root);
+  if (scroller.matches('[data-editor-scroll]')) return;
+  const { top, bottom } = readVisibleArea(root, null);
+  const rect = range.getBoundingClientRect();
+  if (rect.top >= top && rect.bottom <= bottom) return;
+  scroller.scrollBy({
+    top: rect.top - (top + bottom - rect.height) / 2,
+    behavior: 'instant',
+  });
+}
+
 function revealMatch(range: Range, root: HTMLElement, panel: HTMLElement) {
+  revealInPage(range, root);
   const viewport = root.closest<HTMLElement>('[data-editor-scroll]');
-  if (!viewport) {
-    range.startContainer.parentElement?.scrollIntoView({ block: 'nearest' });
-    return;
-  }
+  if (!viewport) return;
   const rect = range.getBoundingClientRect();
   const box = viewport.getBoundingClientRect();
   const bottom = visibleBottom(box, panel);

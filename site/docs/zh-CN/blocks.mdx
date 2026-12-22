@@ -204,7 +204,7 @@ moveBlock(editor, blockKey, targetKey, 'before');
 dropBlocks(editor, keys, { target: targetKey, side: 'end' });
 ```
 
-`dropBlocks` 用 `before`、`after`、`inside` 把块放到另一个块的上面、下面或里面，用 `start`、`end` 放到它旁边。想自己做拖动外观时，`heroui-editor/composition` 里的 `trackBlockDrag` 会跟踪指针，并报告找到的每个位置。
+`dropBlocks` 用 `before`、`after`、`inside` 把块放到另一个块的上面、下面或里面，用 `start`、`end` 放到它旁边。想自己做拖动外观时，`heroui-editor` 里的 `trackBlockDrag` 会跟踪指针，并报告找到的每个位置。
 
 想自己做菜单外观时，`useBlockMenu({ keys }, onImage)` 会返回同样的分组操作和 `run(id)` 函数，`searchBlockMenu(menu, query)` 用来筛选。
 

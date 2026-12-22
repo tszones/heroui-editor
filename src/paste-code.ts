@@ -1,5 +1,5 @@
 import { codeLanguageValue } from './code-languages.ts';
-import { nextSiblingElement } from './paste-dom.ts';
+import { copyLook, nextSiblingElement } from './paste-dom.ts';
 
 const blockTags = new Set(['DIV', 'P', 'LI', 'SECTION', 'TR']);
 
@@ -71,6 +71,7 @@ export function replaceWithCode(
   const pre = block.ownerDocument.createElement('pre');
   if (language) pre.setAttribute('data-language', language);
   pre.textContent = text;
+  copyLook(block, pre);
   block.replaceWith(pre);
   return pre;
 }

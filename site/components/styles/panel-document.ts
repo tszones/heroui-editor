@@ -5,6 +5,7 @@ import {
   $createTextNode,
   $getRoot,
   $setSelection,
+  HISTORY_MERGE_TAG,
   type LexicalEditor,
   type RangeSelection,
   SKIP_DOM_SELECTION_TAG,
@@ -71,6 +72,8 @@ export function preparePanel(
     editor.update(
       () => {
         $addUpdateTag(SKIP_DOM_SELECTION_TAG);
+        // Undo must not take the sample's own comments away.
+        $addUpdateTag(HISTORY_MERGE_TAG);
         run();
       },
       { discrete: true }

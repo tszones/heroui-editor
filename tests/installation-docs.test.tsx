@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { installGuide } from '../scripts/install-guide.ts';
+import { coreManifest } from '../scripts/pack-core.ts';
 import { PmTabs } from '../site/components/docs/pm-tabs.tsx';
 import { SiteI18nProvider } from '../site/i18n/provider.tsx';
 
@@ -74,7 +75,7 @@ test('installation guides explain setup errors and leave out what is not sold', 
 });
 
 test('the example projects match the installation guide', () => {
-  for (const id of ['next', 'vite']) {
+  for (const id of ['next', 'vite', 'astro']) {
     const framework = guide.find((entry) => entry.id === id);
     const example = JSON.parse(read(`examples/${id}/package.json`));
     const declared = { ...example.dependencies, ...example.devDependencies };
@@ -84,4 +85,48 @@ test('the example projects match the installation guide', () => {
     for (const { path, code } of framework?.files ?? [])
       expect(read(`examples/${id}/${path.toLowerCase()}`)).toBe(code);
   }
+});
+
+test('every online example link opens a file that is in the repository', () => {
+  const online = (source: string) =>
+    [
+      ...source.matchAll(
+        /https:\/\/stackblitz\.com\/github\/tszones\/heroui-editor\/tree\/main\/([^?)]+)\?file=([^)]+)\)/g
+      ),
+    ].map(([, project, file]) => `${project}/${file}`);
+  const links = online(sources.en);
+  expect(links).toHaveLength(2);
+  expect(online(sources['zh-CN'])).toEqual(links);
+  for (const readme of ['README.md', 'scripts/core-readme.md'])
+    expect(online(read(readme))).toEqual(links.slice(0, 1));
+  for (const path of links)
+    expect(read(path)).toContain("from 'heroui-editor'");
+});
+
+test('the docs only name import paths the package has', () => {
+  const paths = new Set(
+    Object.keys(coreManifest(true).exports).map((key) =>
+      key.replace('.', 'heroui-editor')
+    )
+  );
+  const pages = readdirSync(new URL('site/docs/', root), {
+    recursive: true,
+    encoding: 'utf8',
+  }).filter((file) => file.endsWith('.mdx'));
+  const unknown = [
+    ...pages.map((file) => `site/docs/${file}`),
+    'README.md',
+    // The public repository does not carry the changelog.
+    ...(existsSync(new URL('CHANGELOG.md', root)) ? ['CHANGELOG.md'] : []),
+    'scripts/core-readme.md',
+  ].flatMap((file) =>
+    [
+      ...read(file).matchAll(
+        /(?:`|(?:from|import) ['"])(heroui-editor\/[\w./-]+)['"`]/g
+      ),
+    ]
+      .filter(([, path]) => !paths.has(path))
+      .map(([, path]) => `${file}: ${path}`)
+  );
+  expect(unknown).toEqual([]);
 });

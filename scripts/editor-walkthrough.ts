@@ -35,6 +35,26 @@ export async function useEditor(browser: Browser, url: string, dark: boolean) {
   }
 }
 
+/** The first visit to a dev server compiles the page and may reload it. */
+export async function warmUp(browser: Browser, url: string) {
+  const page = await browser.newPage();
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  try {
+    await page.goto(url, { timeout: 180_000 });
+    await surface(page)
+      .waitFor({ timeout: 90_000 })
+      .catch(() => {
+        throw new Error('No editor in the dev server. ' + errors.join('\n'));
+      });
+    await page.waitForTimeout(3000);
+  } finally {
+    await page.close();
+  }
+}
+
 const surface = (page: Page) => page.locator('[contenteditable=true]').first();
 
 async function typeHeading(page: Page) {

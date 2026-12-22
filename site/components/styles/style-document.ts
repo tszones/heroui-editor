@@ -10,6 +10,7 @@ import {
   $getSelection,
   $setSelection,
   type ElementNode,
+  HISTORY_MERGE_TAG,
   type LexicalEditor,
   type RangeSelection,
   SKIP_DOM_SELECTION_TAG,
@@ -76,6 +77,8 @@ export function prepareStage(
   editor.update(() => {
     // Neither may move the caret of the editor somebody is using.
     $addUpdateTag(SKIP_DOM_SELECTION_TAG);
+    // Undo must not take the sample's own comment and change away.
+    $addUpdateTag(HISTORY_MERGE_TAG);
     if (change)
       proposeEdits(editor, [
         { type: 'replace', targetText: change.from, text: change.to },

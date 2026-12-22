@@ -97,6 +97,7 @@ export default function Page() {
 
 The [installation guide](https://heroui-editor.tszones.com/docs/installation) has the exact files for Next.js, Vite, React
 Router, TanStack Start and Astro, and [explains common setup errors](https://heroui-editor.tszones.com/docs/installation#fix-setup).
+To try the editor without installing anything, [open the Vite example in StackBlitz](https://stackblitz.com/github/tszones/heroui-editor/tree/main/examples/vite?file=src/app.tsx).
 For local development of this repository, run `bun install` and `bun run dev`
 from this directory to start the docs site.
 

@@ -9,10 +9,13 @@ import {
   CopyCodeButton,
 } from 'heroui-editor';
 
-/** No bar: the controls float in the corner while the block is in use. */
+/**
+ * No bar: the controls float in the corner while the block is in use. With a
+ * finger there is no hover, so they stay, in a row of their own.
+ */
 function Header({ editor, blockKey, language }: CodeHeaderProps) {
   return (
-    <span className="absolute end-0 top-0 flex select-none items-center rounded-lg bg-overlay text-muted opacity-0 shadow-surface transition-opacity group-focus-within/code:opacity-100 group-hover/code:opacity-100 focus-within:opacity-100 motion-reduce:transition-none pointer-coarse:opacity-100">
+    <span className="absolute end-0 top-0 flex select-none items-center rounded-lg bg-overlay text-muted opacity-0 shadow-surface transition-opacity group-focus-within/code:opacity-100 group-hover/code:opacity-100 focus-within:opacity-100 motion-reduce:transition-none pointer-coarse:static pointer-coarse:-ms-2.5 pointer-coarse:bg-transparent pointer-coarse:opacity-100 pointer-coarse:shadow-none">
       <CodeLanguageMenu
         editor={editor}
         language={language}

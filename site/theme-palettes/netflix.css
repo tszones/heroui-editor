@@ -1,5 +1,6 @@
 /*! HeroUI docs theme tokens, Apache-2.0. Captured 2026-12-17; see THIRD_PARTY_NOTICES.md. Contrast
- * adjusted 2026-12-22: text and button labels reach 4.5:1. */
+ * adjusted 2026-12-22: text and button labels reach 4.5:1. The dark danger color is a pink, so it
+ * does not look like the red accent. */
 :where(html[data-theme="netflix-light"]) {
   --background: lab(96.4741% 2.38109 1.4551);
   --border: lab(88.3309% 2.38135 1.4554);
@@ -66,7 +67,7 @@
   --success-foreground: lab(3.37449% -6.87775 4.30688);
   --warning: lab(79.432% 20.4861 67.5054);
   --warning-foreground: lab(2.99079% 4.14159 5.73255);
-  --danger: lab(39.6002% 62.6301 50.8198);
+  --danger: lab(48% 60 -14);
   --danger-foreground: lab(98.9676% -0.0000298023 -0.0000119209);
   --accent-hover: color-mix(in oklab, var(--accent) 90%, oklch(0 0 0));
 }

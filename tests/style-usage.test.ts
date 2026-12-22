@@ -52,3 +52,13 @@ test('panels go where the editor takes them', () => {
   );
   expect(usage('table-grid')).toContain('blockStyles={{ table: [gridTable] }}');
 });
+
+test('styles for embeds turn embeds on', () => {
+  for (const id of ['embed-card', 'embed-row', 'embed-button'] as const)
+    expect(styleUsage(id, source(id)), id).toContain('  embeds\n');
+});
+
+test('bars above the text stay while it scrolls', () => {
+  for (const id of ['find-bar', 'find-dock', 'outline-bar'] as const)
+    expect(styleUsage(id, source(id)), id).toContain('className="h-[40rem]"');
+});

@@ -63,8 +63,8 @@ function expectManifestContract(source: CoreManifestSource) {
   expect('private' in release).toBe(false);
   expect(release.publishConfig).toEqual({ access: 'public' });
   expect(release.name).toBe('heroui-editor');
-  expect(release.version).toBe('0.5.0');
-  expect(local.version).toBe('0.5.0');
+  expect(release.version).toBe('0.5.1');
+  expect(local.version).toBe('0.5.1');
   expect(release.description).toContain('React 19');
   expect(release.keywords).toEqual([
     'block-editor',

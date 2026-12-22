@@ -9,7 +9,7 @@ import {
   useEditorMessages,
   useLinkSearch,
 } from 'heroui-editor';
-import { FileText, Globe, Search, Unlink } from 'lucide-react';
+import { ExternalLink, FileText, Globe, Search, Unlink } from 'lucide-react';
 import { type KeyboardEvent, useId, useState } from 'react';
 
 /** Replace this with your own pages, or pass `search`. */
@@ -170,11 +170,33 @@ function Picker({ link, search }: PickerProps) {
   );
 }
 
+/** All there is to do with a link in a read-only document. */
+function Visit({ url, visit }: LinkPanelState) {
+  const { link: labels } = useEditorMessages();
+  return (
+    <button
+      type="button"
+      aria-label={`${labels.visit}: ${url}`}
+      className="flex h-12 w-full cursor-pointer items-center gap-2 px-3.5 text-start text-sm outline-none hover:bg-default focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
+      onClick={visit}
+    >
+      <ExternalLink aria-hidden="true" className="size-4 shrink-0 text-muted" />
+      <span className="truncate">{url}</span>
+    </button>
+  );
+}
+
 /** Search your own pages or paste a URL. Ctrl+K opens it for the selection. */
 export function LinkPicker({ search = searchPages }: { search?: LinkSearch }) {
   return (
     <LinkPanel className="w-96 overflow-hidden rounded-2xl border border-separator bg-overlay text-overlay-foreground shadow-overlay">
-      {(link) => <Picker link={link} search={search} />}
+      {(link) =>
+        link.canEdit ? (
+          <Picker link={link} search={search} />
+        ) : (
+          <Visit {...link} />
+        )
+      }
     </LinkPanel>
   );
 }

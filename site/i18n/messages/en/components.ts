@@ -11,8 +11,8 @@ export const componentStyles = {
   metaTitle: 'Components | HeroUI Editor',
   metaDescription:
     'Toolbars, menus, panels, tables, code blocks, callouts and more for HeroUI Editor. Try each style in a live editor, then copy its source into your project.',
-  title: 'Select text.',
-  titleAfter: ' Pick a toolbar.',
+  title: 'Components.',
+  titleAfter: ' Try one, copy it.',
   chooser: 'Selection toolbar style',
   editorLabel: 'Editable document',
   viewCode: 'View code',

@@ -27,13 +27,14 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.25rem;
+    gap: 0.125rem;
     margin-top: 1.25rem;
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
   }
   .style-jump a {
+    flex: none;
     border-radius: calc(var(--radius) * 1.5);
-    padding: 0.5rem 0.875rem;
+    padding: 0.4375rem 0.6875rem;
     color: var(--foreground);
     transition: background-color 150ms ease;
   }
@@ -119,6 +120,19 @@
     }
     .style-card-hero .style-stage {
       height: 24rem;
+    }
+    /* One row to swipe, so the first editor stays on the first screen. */
+    .style-jump {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      overflow-x: auto;
+      margin-inline: -1rem;
+      padding-inline: 0.5rem;
+      scrollbar-width: none;
+      mask-image: linear-gradient(to left, transparent, black 3rem);
+    }
+    .style-jump a {
+      padding-block: 0.6875rem;
     }
     .style-foot {
       gap: 0.25rem;

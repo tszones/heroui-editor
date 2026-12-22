@@ -73,7 +73,7 @@ function StylePicker({
           key={id}
           id={id}
           variant="ghost"
-          autoFocus={id === current}
+          autoFocus={id === (current ?? styles[0].id)}
           className="h-auto w-full min-w-16 flex-col gap-1.5 rounded-lg px-1 pt-2 pb-1.5 text-xs font-normal text-muted sm:w-18 sm:min-w-18 data-[selected=true]:bg-accent-soft data-[selected=true]:font-medium data-[selected=true]:text-accent-soft-foreground [&_svg]:h-7.5 [&_svg]:w-11.5"
         >
           {preview}
@@ -156,7 +156,7 @@ function PanelBody({
   );
 }
 
-/** How long a scroll can still come from an edit that resized the text. */
+/** How long a scroll can still come from the panel's own keys or edits. */
 const SETTLE_MS = 300;
 
 /** Styles and switches of one block, in a popover above it. */
@@ -171,14 +171,14 @@ export function BlockStylePanel({
 }) {
   const { blockStyles } = useEditorMessages();
   const anchor = useRef<HTMLSpanElement>(null);
-  const editedAt = useRef(Number.NEGATIVE_INFINITY);
+  const changedAt = useRef(Number.NEGATIVE_INFINITY);
   return (
     <>
       <span
         ref={(span) => {
           anchor.current = span;
           return editor.registerUpdateListener(({ dirtyElements }) => {
-            if (dirtyElements.size) editedAt.current = performance.now();
+            if (dirtyElements.size) changedAt.current = performance.now();
           });
         }}
         aria-hidden="true"
@@ -195,10 +195,11 @@ export function BlockStylePanel({
         className="max-w-[calc(100vw-1rem)] rounded-2xl border border-separator bg-overlay p-1.5 text-overlay-foreground shadow-overlay motion-reduce:data-[entering=true]:animate-none"
         onOpenChange={(open) => {
           if (open) return;
-          // A shorter block moves the scroll position. Nobody scrolled away,
-          // so the panel stays and measures its place again.
-          const edited = performance.now() - editedAt.current < SETTLE_MS;
-          if (edited && window.event?.type === 'scroll') {
+          // A shorter block moves the scroll position, and so does focus on a
+          // choice near the edge. Nobody scrolled away, so the panel stays and
+          // measures its place again.
+          const isOwn = performance.now() - changedAt.current < SETTLE_MS;
+          if (isOwn && window.event?.type === 'scroll') {
             window.dispatchEvent(new Event('resize'));
             return;
           }
@@ -210,7 +211,13 @@ export function BlockStylePanel({
         }}
       >
         <Popover.Dialog aria-label={blockStyles.open} className="p-0">
-          <PanelBody editor={editor} target={target} />
+          <div
+            onFocus={() => {
+              changedAt.current = performance.now();
+            }}
+          >
+            <PanelBody editor={editor} target={target} />
+          </div>
         </Popover.Dialog>
       </Popover.Content>
     </>

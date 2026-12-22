@@ -6,6 +6,9 @@
     "build": "next build",
     "start": "next start"
   },
+  "stackblitz": {
+    "startCommand": "npm run dev -- --webpack"
+  },
   "dependencies": {
     "@heroui/react": "^3.2.9",
     "@heroui/styles": "^3.2.9",

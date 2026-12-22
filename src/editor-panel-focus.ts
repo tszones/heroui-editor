@@ -25,6 +25,19 @@ export function whenShown(panel: HTMLElement, run: () => void): void {
   });
 }
 
+/**
+ * A panel that starts out open leaves the focus alone. Asking for it from the
+ * text, as with a shortcut, moves there: typing must not go on in the document.
+ */
+export function takesFocus(editor: LexicalEditor, keepOpen: boolean): boolean {
+  if (!keepOpen) return true;
+  const places = [
+    editor.getRootElement(),
+    ...(groups.get(editor)?.panels ?? []),
+  ];
+  return places.some((place) => place?.contains(document.activeElement));
+}
+
 /** Moves focus into a panel: its current item, else its first control. */
 export function focusPanel(panel: HTMLElement): void {
   const items = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
