@@ -19,6 +19,7 @@ function useNavigation() {
   const t = useMessages();
   return [
     { href: '/docs/introduction', label: t.header.nav.docs },
+    { href: '/components', label: t.header.nav.components },
     { href: '/playground', label: t.header.nav.playground },
     { href: '/pricing', label: t.header.nav.pricing },
   ];

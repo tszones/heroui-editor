@@ -9,6 +9,7 @@ import {
   localizedExamples,
 } from '../i18n/localized-catalog.ts';
 import { messages } from '../i18n/messages/index.ts';
+import { componentsMarkdown } from './agent-components.ts';
 import { setLlmsFull } from './agent-full-text.ts';
 import { addLocalizedResources } from './agent-localized.ts';
 import { formatAgent, guide } from './agent-markdown.ts';
@@ -128,6 +129,7 @@ function addIndex(files: Map<string, string>, origin: string) {
     `- [${copy.resourceRegistry}](${origin}/r/registry.json)`,
     `- [${copy.resourceExamples}](${origin}/examples.md)`,
     `- [${copy.resourcePlayground}](${origin}/playground.md)`,
+    `- [${messages.en.header.nav.components}](${origin}/components.md)`,
     `- [${copy.resourceBlocks}](${origin}/blocks.md)`,
     `- [${copy.resourcePricing}](${origin}/pricing.md)`,
     '',
@@ -181,6 +183,7 @@ export function agentFiles(origin: string) {
   for (const page of localizedDocCatalog('en'))
     files.set(`/docs/${page.slug}.md`, guide(page, origin, 'en'));
   files.set('/playground.md', playgroundMarkdown('en', origin));
+  files.set('/components.md', componentsMarkdown('en', origin));
   addLocalizedResources(files, origin, 'zh-CN');
   files.set(
     '/pricing.md',

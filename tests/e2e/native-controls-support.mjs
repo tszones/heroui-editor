@@ -21,7 +21,14 @@ export const LOCALES = [
     suggestionLabel: 'Suggestions',
     linkLabel: 'Link',
     linkInputLabel: 'Link URL',
-    comments: { add: 'Comment', placeholder: 'Write a comment' },
+    comments: {
+      add: 'Comment',
+      placeholder: 'Write a comment',
+      deleteThread: 'Delete thread',
+      question: 'Delete this thread and its highlight?',
+      cancel: 'Cancel',
+      confirm: 'Delete',
+    },
   },
   {
     id: 'zh-CN',
@@ -30,7 +37,14 @@ export const LOCALES = [
     suggestionLabel: '建议',
     linkLabel: '链接',
     linkInputLabel: '链接地址',
-    comments: { add: '评论', placeholder: '写下评论' },
+    comments: {
+      add: '评论',
+      placeholder: '写下评论',
+      deleteThread: '删除线程',
+      question: '删除这个线程及其高亮？',
+      cancel: '取消',
+      confirm: '删除',
+    },
   },
 ];
 

@@ -44,6 +44,7 @@ export const common = {
     openMenu: '打开站点菜单',
     closeMenu: '关闭站点菜单',
     nav: {
+      components: '组件',
       docs: '文档',
       playground: 'Playground',
       pricing: '定价',

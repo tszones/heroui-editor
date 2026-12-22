@@ -29,7 +29,7 @@ export function BlockStage({ entry }: { entry: LocalizedBlockEntry }) {
         <p className="mb-3 text-sm text-muted">
           <InlineText
             text={t.templates.withCorePackage}
-            linkClassName="text-accent underline underline-offset-4"
+            linkClassName="text-(--accent-text) underline underline-offset-4"
           />
         </p>
         <CommandLine
@@ -63,14 +63,14 @@ export function BlockStage({ entry }: { entry: LocalizedBlockEntry }) {
       <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
         <Link
           href="/pricing"
-          className="text-accent hover:underline hover:underline-offset-4"
+          className="text-(--accent-text) underline underline-offset-4"
         >
           {t.templates.seePricing}
         </Link>
         {otherPreview ? (
           <Link
             href={'/blocks/' + otherPreview.id}
-            className="text-accent hover:underline hover:underline-offset-4"
+            className="text-(--accent-text) underline underline-offset-4"
           >
             {t.templates.tryOtherPro}
           </Link>

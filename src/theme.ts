@@ -1,3 +1,4 @@
+import './accent-text.css';
 import type { EditorThemeClasses } from 'lexical';
 
 declare module 'lexical' {
@@ -18,7 +19,7 @@ declare module 'lexical' {
 export const editorTheme: EditorThemeClasses = {
   // Lexical places text classes inside mark, sub and sup. Neutralize the
   // browser's outer highlight color and avoid sizing scripts twice.
-  root: 'relative min-h-full outline-none [&_mark]:bg-transparent [&_mark]:text-inherit [&_:is(sub,sup)]:static [&_:is(sub,sup)]:text-[1em] [&_*::highlight(heroui-topic)]:text-accent [&_*::highlight(heroui-placeholder)]:bg-accent-soft [&_*::highlight(heroui-overflow)]:bg-danger/20 [&_*::highlight(heroui-find)]:bg-warning/40 [&_*::highlight(heroui-current)]:bg-accent [&_*::highlight(heroui-current)]:text-accent-foreground',
+  root: 'relative min-h-full outline-none [&_mark]:bg-transparent [&_mark]:text-inherit [&_:is(sub,sup)]:static [&_:is(sub,sup)]:text-[1em] [&_*::highlight(heroui-topic)]:text-(--accent-text) [&_*::highlight(heroui-placeholder)]:bg-accent-soft [&_*::highlight(heroui-overflow)]:bg-danger/20 [&_*::highlight(heroui-selection)]:bg-accent/25 [&_*::highlight(heroui-find)]:bg-warning/40 [&_*::highlight(heroui-current)]:bg-accent [&_*::highlight(heroui-current)]:text-accent-foreground',
   paragraph: 'relative m-0 mb-2 last:mb-0',
   heading: {
     h1: 'relative mb-3 mt-6 scroll-m-20 text-3xl font-semibold leading-9 tracking-tight first:mt-0 last:mb-0',
@@ -65,26 +66,26 @@ export const editorTheme: EditorThemeClasses = {
   },
   code: 'heroui-code-block relative my-4 block overflow-x-auto rounded-lg border border-separator bg-surface-secondary px-4 py-3 font-mono text-sm leading-6 text-foreground whitespace-pre-wrap wrap-anywhere [scrollbar-width:thin] first:mt-0 last:mb-0',
   codeHighlight: {
-    'attr-name': 'text-accent',
+    'attr-name': 'text-(--accent-text)',
     'attr-value': 'text-success-soft-foreground',
     boolean: 'text-warning-soft-foreground',
-    builtin: 'text-accent',
+    builtin: 'text-(--accent-text)',
     'class-name': 'text-warning-soft-foreground',
     comment: 'italic text-muted',
     constant: 'text-warning-soft-foreground',
     deleted: 'text-danger-soft-foreground',
-    function: 'text-accent',
+    function: 'text-(--accent-text)',
     inserted: 'text-success-soft-foreground',
     keyword: 'font-medium text-danger-soft-foreground',
     number: 'text-warning-soft-foreground',
     operator: 'text-muted',
-    property: 'text-accent',
+    property: 'text-(--accent-text)',
     punctuation: 'text-muted',
     regex: 'text-success-soft-foreground',
-    selector: 'text-accent',
+    selector: 'text-(--accent-text)',
     string: 'text-success-soft-foreground',
     tag: 'text-danger-soft-foreground',
-    variable: 'text-accent',
+    variable: 'text-(--accent-text)',
   },
   tableScrollableWrapper:
     'heroui-editor-table scroll-shadow scroll-shadow--horizontal scroll-shadow--fade [--scroll-shadow-size:24px] my-4 min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-lg border border-separator bg-surface [scrollbar-width:thin] [&_tr:last-child_td]:border-b-0 [&_tr:last-child_th]:border-b-0 first:mt-0 last:mb-0 pointer-fine:mt-7! pointer-coarse:mt-14!',
@@ -94,8 +95,8 @@ export const editorTheme: EditorThemeClasses = {
   tableCellHeader: 'bg-surface-secondary/75 font-semibold text-foreground',
   tableCellSelected: 'bg-accent/10! shadow-[inset_0_0_0_2px_var(--accent)]',
   tableSelection: 'selection:bg-transparent',
-  link: 'cursor-pointer text-accent underline underline-offset-2',
-  hashtag: 'text-accent',
+  link: 'cursor-pointer text-(--accent-text) underline underline-offset-2',
+  hashtag: 'text-(--accent-text)',
   hr: 'my-6 border-0 border-t border-separator',
   hrSelected: 'outline outline-2 outline-offset-2 outline-focus',
 };

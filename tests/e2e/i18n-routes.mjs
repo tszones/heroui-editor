@@ -298,8 +298,6 @@ async function verifyNotFound(page, baseUrl, item) {
 async function verifyAliases(page, baseUrl) {
   for (const [route, expected] of [
     ['/zh-CN/docs', '/zh-CN/docs/introduction'],
-    ['/zh-CN/components', '/zh-CN/docs/blocks'],
-    ['/components', '/docs/blocks'],
     ['/examples', '/examples/basic-editor'],
     ['/zh-CN/examples', '/zh-CN/examples/basic-editor'],
   ]) {

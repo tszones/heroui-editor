@@ -4,6 +4,7 @@ import {
   localizedExamples,
 } from '../i18n/localized-catalog.ts';
 import { messages } from '../i18n/messages/index.ts';
+import { styleGroups } from './component-styles.ts';
 import type { DocPage } from './doc-pages.ts';
 import type { DocSearchEntry } from './doc-search.ts';
 
@@ -27,6 +28,23 @@ type IndexedDoc = {
   description: string;
   icon?: DocPage['icon'];
 };
+
+/** One entry per group on the components page. */
+function componentEntries(locale: Locale): DocSearchEntry<SiteSearchPage>[] {
+  const { groups, names } = messages[locale].componentStyles;
+  return styleGroups.map(({ id, styles }) => ({
+    page: {
+      slug: id,
+      title: groups[id],
+      description: styles.map((style) => names[style]).join(', '),
+      kind: 'examples',
+      path: `/components#${id}`,
+      keywords: styles.join(' '),
+      titleWeight: 8,
+    },
+    sections: [],
+  }));
+}
 
 /** Docs keep section search. Examples and templates add localized titles, descriptions and categories. */
 export function buildSiteSearchIndex(
@@ -76,5 +94,10 @@ export function buildSiteSearchIndex(
     },
     sections: [],
   }));
-  return [...docEntries, ...exampleEntries, ...templateEntries];
+  return [
+    ...docEntries,
+    ...exampleEntries,
+    ...componentEntries(locale),
+    ...templateEntries,
+  ];
 }

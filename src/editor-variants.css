@@ -76,7 +76,7 @@
   color: var(--foreground);
 }
 
-[data-editor-variant-heading="editorial"] :is(h1, h2, h3) {
+[data-editor-variant-heading="editorial"] :is(h1, h2, h3, h4) {
   font-family: var(--font-heading, var(--font-sans));
   font-weight: 500;
   letter-spacing: -0.034em;
@@ -105,7 +105,14 @@
   margin-bottom: calc(var(--spacing) * 2);
 }
 
-[data-editor-variant-heading="compact"] :is(h1, h2, h3) {
+[data-editor-variant-heading="editorial"] h4 {
+  font-size: 1.1875rem;
+  line-height: 1.4;
+  margin-top: calc(var(--spacing) * 5);
+  margin-bottom: calc(var(--spacing) * 1.5);
+}
+
+[data-editor-variant-heading="compact"] :is(h1, h2, h3, h4) {
   font-family: var(--font-sans);
   font-weight: 600;
   letter-spacing: 0;
@@ -128,6 +135,13 @@
 [data-editor-variant-heading="compact"] h3 {
   font-size: 1rem;
   line-height: 1.45;
+  margin-top: calc(var(--spacing) * 2);
+  margin-bottom: calc(var(--spacing) * 0.5);
+}
+
+[data-editor-variant-heading="compact"] h4 {
+  font-size: 0.9375rem;
+  line-height: 1.5;
   margin-top: calc(var(--spacing) * 2);
   margin-bottom: calc(var(--spacing) * 0.5);
 }

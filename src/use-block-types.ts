@@ -1,0 +1,100 @@
+import type { LucideIcon } from 'lucide-react';
+import { useMemo } from 'react';
+import { applyBlockType } from './block-commands.ts';
+import {
+  type BlockSpec,
+  blockSpec,
+  blockSpecs,
+  supportsBlock,
+  textBlockSpecs,
+} from './block-registry.ts';
+import { blockShortcutLabel } from './block-shortcuts.ts';
+import type { BlockType } from './blocks.ts';
+import { useEditorMessages } from './editor-messages.tsx';
+import { useApplePlatform } from './platform.ts';
+import { useEditorComposer, useEditorSelector } from './use-editor-selector.ts';
+
+export type BlockTypeGroup = 'heading' | 'list' | 'text';
+
+export interface BlockTypeOption {
+  id: BlockType;
+  label: string;
+  /** English name, so a search field finds it in every language. */
+  name: string;
+  /** Markdown marker, for example `##`. */
+  hint?: string;
+  icon: LucideIcon;
+  shortcut?: string;
+  group: BlockTypeGroup;
+  /** Every selected block already has this type. */
+  isActive: boolean;
+}
+
+export interface BlockTypes {
+  options: BlockTypeOption[];
+  /** Type of the first selected block. */
+  current: BlockTypeOption;
+  /** The selection covers blocks of different types. */
+  isMixed: boolean;
+  /** Label for a trigger: the current type, or "Mixed". */
+  label: string;
+  isDisabled: boolean;
+  /** Converts every selected block; the selection stays. */
+  apply: (type: BlockType) => void;
+}
+
+const groups: Record<string, BlockTypeGroup> = {
+  h1: 'heading',
+  h2: 'heading',
+  h3: 'heading',
+  h4: 'heading',
+  h5: 'heading',
+  h6: 'heading',
+  bullet: 'list',
+  number: 'list',
+  check: 'list',
+};
+
+/** Every text block in the registry, in menu order. */
+export const defaultBlockTypes: readonly BlockType[] = textBlockSpecs.map(
+  ({ id }) => id
+);
+
+/** Read and change the block type of the selection, for any kind of menu. */
+export function useBlockTypes(
+  include: readonly BlockType[] = defaultBlockTypes
+): BlockTypes {
+  const editor = useEditorComposer();
+  const { blocks, commands } = useEditorMessages();
+  const apple = useApplePlatform();
+  const block = useEditorSelector((state) => state.selection.block);
+  const isMixed = useEditorSelector((state) => state.selection.blockMixed);
+  const locked = useEditorSelector(
+    (state) => !state.editable || state.selection.kind === 'cells'
+  );
+  return useMemo(() => {
+    const toOption = (spec: BlockSpec): BlockTypeOption => ({
+      id: spec.id,
+      label: blocks[spec.id] ?? spec.label,
+      name: spec.label,
+      hint: spec.hint,
+      icon: spec.icon,
+      shortcut: blockShortcutLabel(spec.id, apple),
+      group: groups[spec.id] ?? 'text',
+      isActive: !isMixed && spec.id === block,
+    });
+    const spec = blockSpec(block) ?? blockSpecs[0];
+    const current = toOption(spec);
+    return {
+      options: include.flatMap((id) => {
+        const entry = blockSpec(id);
+        return entry && supportsBlock(editor, id) ? [toOption(entry)] : [];
+      }),
+      current,
+      isMixed,
+      label: isMixed ? commands.mixedBlocks : current.label,
+      isDisabled: locked || spec.surface === 'regions',
+      apply: (type: BlockType) => applyBlockType(editor, type),
+    };
+  }, [apple, block, blocks, commands, editor, include, isMixed, locked]);
+}

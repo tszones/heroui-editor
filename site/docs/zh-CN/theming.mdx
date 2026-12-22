@@ -11,11 +11,11 @@
 /* Official Design System / Pro theme export CSS goes here (optional) */
 ```
 
-修改 `--accent` 会改变链接、选区和高亮控件；`--radius`、`--field-radius`、`--spacing`、`--font-sans`、`--font-heading`、`--font-mono`、`--text-*`、阴影和表面 token 会同时作用于站点与编辑器，无需逐组件补丁。
+修改 `--accent` 会改变链接、选区和高亮控件。链接用的是编辑器推算出来的 `--accent-text`，强调色很浅时也看得清。`--radius`、`--field-radius`、`--spacing`、`--font-sans`、`--font-heading`、`--font-mono`、`--text-*`、阴影和表面 token 会同时作用于站点与编辑器，无需逐组件补丁。
 
 写作区默认跟随 `--background` 和 `--foreground`，所以切换色板或覆盖 `--background` 会改变文档底色。`canvas="surface"` 保持卡片填充，`canvas="transparent"` 不绘制这块底色。工具栏、状态栏、代码块、表格和菜单仍使用各自的 token。
 
-打开 `/themes`（中文 `/zh-CN/themes`），也可从主题菜单的 **编辑主题** 进入。页面是一整屏当前主题的舞台，有文档、改稿、组件三个场景，内容都是真实编辑器。舞台下面每个主题是一条窄带，再下面一行是强调色、基底、字体、圆角、撤销、随机和重置。**复制 CSS** 会复制整套主题：浅色和深色各 44 个变量，加上你的自定义 CSS。代码按钮打开侧栏，里面有这份 CSS、全部变量和 CSS 导入。自定义覆盖保存在 `localStorage`（`heroui-editor-custom-theme`），可以重置为官方主题；`?custom=` 分享链接会带上预设、明暗和这些覆盖。选择官方预设会清除自定义覆盖，让预设样式正常生效。
+打开 `/themes`（中文 `/zh-CN/themes`），也可从主题菜单的 **编辑主题** 进入。页面是一整屏当前主题的舞台，有文档、改稿、组件三个场景，内容都是真实编辑器。舞台下面每个主题是一条窄带，再下面一行是强调色、基底、字体、圆角、撤销、随机和重置。**复制 CSS** 会复制整套主题：浅色和深色各 44 个变量，加上你的自定义 CSS。代码按钮打开侧栏，里面有这份 CSS、全部变量和 CSS 导入。自定义覆盖保存在 `localStorage`（`heroui-editor-custom-theme`），可以重置为官方主题；`?custom=` 分享链接会带上预设、明暗和这些覆盖。打开分享链接只在 `/themes` 预览；修改或保存后才会替换你自己的主题。分享主题里会从其他网站加载文件的样式不会生效。选择官方预设会清除自定义覆盖，让预设样式正常生效。
 
 ## 接入官方 Design System 导出 \{#integrate-an-official-design-system-export}
 
@@ -108,7 +108,8 @@ HeroUI 读取解析后的颜色模式类和 data 属性。站点始终设置 `li
 
 | Token | 使用位置 |
 | --- | --- |
-| `--accent` | 链接、选区和高亮控件 |
+| `--accent` | 选区和高亮控件 |
+| `--accent-text` | 链接、话题标签和代码里的强调色 |
 | `--background` / `--foreground` | 默认文档画布 |
 | `--muted` | 引用、占位符和次要文字 |
 | `--surface` / `--surface-secondary` | 可选卡片画布、工具栏底、代码块、表头 |
@@ -120,6 +121,18 @@ HeroUI 读取解析后的颜色模式类和 data 属性。站点始终设置 `li
 | `--glass-blur` / `--background-gradient` | Glass 主题的模糊与页面背景 |
 | `--font-sans` / `--font-heading` / `--font-mono` | 正文、标题、代码和元信息 |
 | `--text-*` | 正文、标题和编辑器块排版 |
+
+## 强调色当文字用 \{#accent-as-text}
+
+强调色通常是给按钮做底色的，很多都太浅，直接拿来写链接会看不清。编辑器会从 `--accent` 和 `--background` 推算出 `--accent-text`：浅色页面上加深，深色页面上提亮，只调到 4.5:1 为止。本来就看得清的强调色保持原样。背景是中间调时，什么颜色都不够清楚，链接会变成接近黑色或白色，并保留下划线。
+
+一般不用管它。想自己指定颜色，就在 `:root` 上定义。如果页面里某一块有自己的 `--accent` 或 `--background`，又没有 `data-theme`，给那个元素加上 `data-accent-text`，颜色会在那里重新推算：
+
+```html
+<section data-accent-text style="--background: white">
+  <!-- Editor on a sheet that stays white in dark mode -->
+</section>
+```
 
 ## 定义自己的预设 \{#defining-your-own-preset}
 

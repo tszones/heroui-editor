@@ -116,6 +116,58 @@ export function Note() {
 The editor still handles keyboard search and hides custom controls in read-only mode.
 Use `useEditorMessages()` inside the toolbar to read the host’s labels.
 
+### Choose a finished look
+
+[Components](/components) has six toolbars to try and copy, from every tool in one row
+to a small bar in the corner. Each is one file built on `DocumentToolbar`, which has the
+behavior and no look: arrow keys, sideways scrolling, the link field and the image dialog.
+
+```tsx
+'use client';
+
+import {
+  DocumentToolbar,
+  Editor,
+  EditorBlockTypeMenu,
+  EditorInsertMenu,
+  EditorToggleButton,
+  useDocumentToolbar,
+} from 'heroui-editor';
+import { Bold } from 'lucide-react';
+
+function LinkButton() {
+  const { isLinkOpen, toggleLink } = useDocumentToolbar();
+  return (
+    <button type="button" aria-expanded={isLinkOpen} onClick={toggleLink}>
+      Link
+    </button>
+  );
+}
+
+function MyToolbar() {
+  return (
+    <DocumentToolbar className="flex items-center gap-1 border-b border-separator p-1">
+      <EditorBlockTypeMenu />
+      <EditorToggleButton command="bold">
+        <Bold aria-hidden="true" className="size-4" />
+      </EditorToggleButton>
+      <LinkButton />
+      <EditorInsertMenu />
+    </DocumentToolbar>
+  );
+}
+
+export default function Example() {
+  return <Editor toolbar={<MyToolbar />} />;
+}
+```
+
+`className` styles the row and `frameClassName` the area around it, including the fields
+that open beside it. `useDocumentToolbar()` returns `editor`, `isLinkOpen`, `toggleLink()`,
+`openFind()` and, unless the host inserts images itself, `openImage()`.
+`EditorInsertMenu`, `EditorTableMenu`, `EditorOutlineMenu`, `EditorMoreFormatsMenu` and
+`EditorFontMenu` are finished menus to put inside.
+
 ## Use a custom layout
 
 `EditorToolbar` is exported for use inside your own Lexical composer. It reads the

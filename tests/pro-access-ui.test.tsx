@@ -31,6 +31,7 @@ test('CLI authorization form shows a short error and never a token', () => {
   const html = render(
     'zh-CN',
     <CliCodeForm
+      email="buyer@example.test"
       code="ABCD-EFGH"
       busy={false}
       error="expired"
@@ -42,9 +43,13 @@ test('CLI authorization form shows a short error and never a token', () => {
   expect(html).toContain('这个代码已过期');
   expect(html).toContain('ABCD-EFGH');
   expect(html).not.toContain('hep_');
+  // Consent names the account and says when to stop.
+  expect(html).toContain('buyer@example.test');
+  expect(html).toContain('请不要授权');
   const success = render(
     'en',
     <CliCodeForm
+      email="buyer@example.test"
       code="ABCD-EFGH"
       busy={false}
       error={null}

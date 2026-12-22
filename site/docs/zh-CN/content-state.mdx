@@ -88,6 +88,16 @@ importHtml(editor, html);
 
 `importHtml` 使用 `DOMParser`，因此只能在浏览器中运行。需要支持 SSR 时，请在服务端解析并发送 Lexical JSON。
 
+## 打开别人写的文档 \{#documents-from-other-people}
+
+保存的文档可以在文字上带任意行内 CSS。编辑器和 `exportHtml` 只渲染其中用来排版文字的部分：
+
+- 保留颜色、渐变、字体、字重、装饰线和大小写。
+- 尺寸、间距和内边距在限度内保留：字号最大 128px，内边距最大 16px。
+- 去掉定位、display、外边距、变形、阴影、自定义属性，以及任何会加载文件的样式。
+
+保存的 JSON 不会被改动。Mermaid 图可以选择主题，但不能加入自己的 CSS；在新窗口打开的链接也不能控制原来的页面。如果用自己的代码渲染 JSON，请在那里做同样的检查。
+
 ## 文档兼容性 \{#document-compatibility}
 
 保存的 JSON 依赖已注册的 Lexical 节点。如果文档包含表格和图片，接收端编辑器应使用 `herouiEditorExtension`，或注册兼容的表格、行、单元格和 `ImageNode` 类。JSON 会保留表头标记和图片替代文本。外部图片 URL 必须对读者保持可访问。

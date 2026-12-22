@@ -4,13 +4,16 @@ import {
   Baseline,
   CaseSensitive,
   Check,
+  ChevronDown,
   Highlighter,
-  type LucideIcon,
   Type,
 } from 'lucide-react';
+import { cn } from './cn.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import {
   applyTextStyle,
+  type ColorName,
+  currentHighlight,
   fontFamilies,
   fontSizes,
   highlightColors,
@@ -19,40 +22,96 @@ import {
 } from './text-style.ts';
 import type { SelectionState } from './use-selection-state.ts';
 
-type StyleMenuProps = {
-  editor: LexicalEditor;
-  label: string;
-  icon: LucideIcon;
-  options: readonly { id: string; label: string }[];
-  property: keyof TextStyleState;
-  selected: string;
-};
+const styles = {
+  fontFamily: { icon: CaseSensitive, options: fontFamilies },
+  fontSize: { icon: Type, options: fontSizes },
+  color: { icon: Baseline, options: textColors },
+  backgroundColor: { icon: Highlighter, options: highlightColors },
+} as const;
 
-function StyleMenu({
+function useStyleLabels(property: keyof TextStyleState) {
+  const { colors, writing } = useEditorMessages();
+  const { icon, options } = styles[property];
+  return {
+    icon,
+    label:
+      property === 'backgroundColor'
+        ? writing.highlightColor
+        : property === 'color'
+          ? writing.textColor
+          : writing[property],
+    custom: writing.customValue,
+    options: options.map((option) => ({
+      id: option.id,
+      label:
+        option.name in colors
+          ? colors[option.name as ColorName]
+          : writing[option.name as keyof typeof writing],
+    })),
+  };
+}
+
+function Swatch({
+  property,
+  value,
+}: {
+  property: keyof TextStyleState;
+  value: string;
+}) {
+  const fallback = property === 'color' ? 'var(--foreground)' : 'transparent';
+  return (
+    <span
+      aria-hidden
+      className="size-3.5 rounded-sm border border-separator"
+      style={{ background: value || fallback }}
+    />
+  );
+}
+
+/** One text style as a menu. The trigger is an icon, or the current value. */
+export function TextStyleMenu({
   editor,
-  label,
-  icon: Icon,
-  options,
   property,
   selected,
-}: StyleMenuProps) {
+  showValue = false,
+  className,
+}: {
+  editor: LexicalEditor;
+  property: keyof TextStyleState;
+  selected: string;
+  showValue?: boolean;
+  className?: string;
+}) {
+  const { custom, icon: Icon, label, options } = useStyleLabels(property);
   const color = property === 'color' || property === 'backgroundColor';
-  const value = options.find((item) => item.id === selected)?.label ?? 'Custom';
+  const value = options.find((item) => item.id === selected)?.label ?? custom;
   return (
     <Dropdown>
       <Tooltip delay={600}>
         <Button
-          isIconOnly
+          isIconOnly={!showValue}
           aria-label={color ? label : label + ': ' + value}
           size="sm"
-          variant={selected ? 'secondary' : 'ghost'}
-          className="size-8 min-w-8 rounded-md"
+          variant={selected && !showValue ? 'secondary' : 'ghost'}
+          className={cn(
+            showValue
+              ? 'h-8 justify-between gap-1 rounded-md px-2 font-normal'
+              : 'size-8 min-w-8 rounded-md',
+            className
+          )}
         >
-          <Icon className="size-4" />
+          {showValue ? (
+            <>
+              <span className="truncate">{value}</span>
+              <ChevronDown className="size-3.5 text-muted" />
+            </>
+          ) : (
+            <Icon className="size-4" />
+          )}
         </Button>
         <Tooltip.Content>{label}</Tooltip.Content>
       </Tooltip>
-      <Dropdown.Popover>
+      <Dropdown.Popover data-editor-overlay="">
         <Dropdown.Menu
           aria-label={label}
           onAction={(key) =>
@@ -68,19 +127,7 @@ function StyleMenu({
               textValue={option.label}
               className="rounded-md"
             >
-              {color ? (
-                <span
-                  aria-hidden
-                  className="size-3.5 rounded-sm border border-separator"
-                  style={{
-                    background:
-                      option.id ||
-                      (property === 'color'
-                        ? 'var(--foreground)'
-                        : 'transparent'),
-                  }}
-                />
-              ) : null}
+              {color ? <Swatch property={property} value={option.id} /> : null}
               <Label
                 style={
                   property === 'fontFamily'
@@ -108,40 +155,27 @@ export function TextStyleControls({
   editor: LexicalEditor;
   selection: SelectionState;
 }) {
-  const { writing } = useEditorMessages();
   return (
     <>
-      <StyleMenu
+      <TextStyleMenu
         editor={editor}
-        label={writing.fontFamily}
-        icon={CaseSensitive}
         property="fontFamily"
-        options={fontFamilies}
         selected={selection.fontFamily}
       />
-      <StyleMenu
+      <TextStyleMenu
         editor={editor}
-        label={writing.fontSize}
-        icon={Type}
         property="fontSize"
-        options={fontSizes}
         selected={selection.fontSize}
       />
-      <StyleMenu
+      <TextStyleMenu
         editor={editor}
-        label={writing.textColor}
-        icon={Baseline}
         property="color"
-        options={textColors}
         selected={selection.color}
       />
-      <StyleMenu
+      <TextStyleMenu
         editor={editor}
-        label={writing.highlightColor}
-        icon={Highlighter}
         property="backgroundColor"
-        options={highlightColors}
-        selected={selection.backgroundColor}
+        selected={currentHighlight(selection.backgroundColor)}
       />
     </>
   );

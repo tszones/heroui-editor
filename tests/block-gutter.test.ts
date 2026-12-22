@@ -17,7 +17,7 @@ describe('block gutter action menu model', () => {
     const groups = blockActionGroups(true, defaultEditorMessages);
     const items = allItems(groups);
     expect(groups.move.map(({ id }) => id)).toEqual(['moveUp', 'moveDown']);
-    expect(items).toHaveLength(18);
+    expect(items).toHaveLength(19);
     for (const item of items) {
       expect(item.icon).toBeDefined();
       expect(item.label.length).toBeGreaterThan(0);
@@ -28,6 +28,7 @@ describe('block gutter action menu model', () => {
       'Heading 1',
       'Heading 2',
       'Heading 3',
+      'Heading 4',
       'Bulleted list',
       'Numbered list',
       'Checklist',
@@ -52,13 +53,13 @@ describe('block gutter action menu model', () => {
 
   test('the built-in image hook controls whether Image is offered', () => {
     const withoutImage = blockActionGroups(false, defaultEditorMessages);
-    expect(allItems(withoutImage)).toHaveLength(17);
+    expect(allItems(withoutImage)).toHaveLength(18);
     expect(withoutImage.insert.some(({ id }) => id === 'image')).toBe(false);
   });
 
   test('group labels and actions follow host translations', () => {
     const messages = resolveEditorMessages({
-      blocks: { h2: '二级标题', paragraph: '正文' },
+      blocks: { h2: '标题 2', paragraph: '正文' },
       writing: {
         blockActions: '块操作',
         move: '移动',
@@ -73,8 +74,8 @@ describe('block gutter action menu model', () => {
     const groups = blockActionGroups(true, messages);
     expect(groups.move.map(({ label }) => label)).toEqual(['上移', '下移']);
     const h2 = groups.insert.find(({ id }) => id === 'h2');
-    expect(h2?.label).toBe('二级标题');
-    expect(h2?.accessibleLabel).toBe('在下方插入二级标题');
+    expect(h2?.label).toBe('标题 2');
+    expect(h2?.accessibleLabel).toBe('在下方插入标题 2');
     expect(groups.insert.find(({ id }) => id === 'table')?.label).toBe('表格');
     expect(groups.insert.find(({ id }) => id === 'image')?.label).toBe('图片');
   });

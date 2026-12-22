@@ -39,7 +39,7 @@ export function formatSelection(editor: LexicalEditor): void {
 | `importHtml` / `exportHtml` | `(editor, source)` / `(editor, options?)` | 使用相同待处理投影选项解析或序列化 HTML |
 | `useDocumentStats` | `() => { words, characters }` | 在组合器内读取实时计数 |
 
-块注册表提供 `BlockType` ID。`applyBlockType` 支持 `paragraph`、`h1`、`h2`、`h3`、`quote`、`pullQuote`、`code`、`bullet`、`number` 和 `check`。使用 `insertBlockAtSelection(editor, id)` 可以插入 `split`、`columns`、`card` 或 `collapsible`。`InlineFormat` 包括 `bold`、`italic`、`underline`、`strikethrough`、`code`、`highlight`、`subscript` 和 `superscript`。这两个类型以及 `blockLabels` 映射都从 `heroui-editor` 导出。
+块注册表提供 `BlockType` ID。`applyBlockType` 支持 `paragraph`、`h1`、`h2`、`h3`、`h4`、`quote`、`pullQuote`、`code`、`bullet`、`number` 和 `check`。使用 `insertBlockAtSelection(editor, id)` 可以插入 `split`、`columns`、`card` 或 `collapsible`。`InlineFormat` 包括 `bold`、`italic`、`underline`、`strikethrough`、`code`、`highlight`、`subscript` 和 `superscript`。这两个类型以及 `blockLabels` 映射都从 `heroui-editor` 导出。
 
 `BlockAlignment` 包括 `start`、`center`、`end` 和 `justify`；`alignmentLabels` 提供工具栏标签。`codeLanguages` 列出工具栏提供的语言，`codeLanguageLabel` 把保存的值解析为显示标签。
 

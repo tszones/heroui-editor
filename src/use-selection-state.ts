@@ -1,15 +1,16 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-
+import { $isTableSelection, type TableSelection } from '@lexical/table';
 import { mergeRegister } from '@lexical/utils';
 import {
   $getSelection,
+  $isNodeSelection,
   $isRangeSelection,
   CAN_REDO_COMMAND,
   CAN_UNDO_COMMAND,
   COMMAND_PRIORITY_LOW,
 } from 'lexical';
 import { useEffect, useState } from 'react';
-import { readBlockType } from './block-commands.ts';
+import { $readSelectedBlocks } from './block-commands.ts';
 import {
   $readBlockFormat,
   type BlockAlignment,
@@ -25,10 +26,22 @@ import {
   type TextStyleState,
 } from './text-style.ts';
 
+/**
+ * What the selection covers. `cells` is a range of table cells, `node` a
+ * selected image or embed, and `code` text inside a code block.
+ */
+export type SelectionKind = 'none' | 'text' | 'code' | 'cells' | 'node';
+
 export interface SelectionState
   extends Record<InlineFormat, boolean>,
     TextStyleState {
+  /** Type of the first selected block. */
   block: BlockType;
+  /** True when the selection covers blocks of different types. */
+  blockMixed: boolean;
+  /** True when the selection stays inside one top-level block. */
+  singleBlock: boolean;
+  kind: SelectionKind;
   linkUrl: string | null;
   alignment: BlockAlignment | null;
   indent: number;
@@ -46,6 +59,9 @@ const emptySelection: SelectionState = {
   subscript: false,
   superscript: false,
   block: 'paragraph',
+  blockMixed: false,
+  singleBlock: true,
+  kind: 'none',
   linkUrl: null,
   alignment: null,
   indent: 0,
@@ -56,13 +72,35 @@ const emptySelection: SelectionState = {
 
 const selectionKeys = Object.keys(emptySelection) as (keyof SelectionState)[];
 
+function $readCells(selection: TableSelection): Partial<SelectionState> {
+  return {
+    kind: 'cells',
+    bold: selection.hasFormat('bold'),
+    italic: selection.hasFormat('italic'),
+    underline: selection.hasFormat('underline'),
+    strikethrough: selection.hasFormat('strikethrough'),
+    code: selection.hasFormat('code'),
+    highlight: selection.hasFormat('highlight'),
+    subscript: selection.hasFormat('subscript'),
+    superscript: selection.hasFormat('superscript'),
+  };
+}
+
 export function readSelectionState(): SelectionState {
   const selection = $getSelection();
   const tableCellKey = $selectedCell()?.getKey() ?? null;
-  if (!$isRangeSelection(selection)) return { ...emptySelection, tableCellKey };
+  if ($isTableSelection(selection))
+    return { ...emptySelection, ...$readCells(selection), tableCellKey };
+  if (!$isRangeSelection(selection))
+    return {
+      ...emptySelection,
+      kind: $isNodeSelection(selection) ? 'node' : 'none',
+      tableCellKey,
+    };
 
   const format: BlockFormat = $readBlockFormat();
   const textStyle = $readTextStyle();
+  const blocks = $readSelectedBlocks();
 
   return {
     ...textStyle,
@@ -74,7 +112,10 @@ export function readSelectionState(): SelectionState {
     highlight: selection.hasFormat('highlight'),
     subscript: selection.hasFormat('subscript'),
     superscript: selection.hasFormat('superscript'),
-    block: readBlockType(),
+    block: blocks.type,
+    blockMixed: blocks.mixed,
+    singleBlock: blocks.single,
+    kind: blocks.type === 'code' && !blocks.mixed ? 'code' : 'text',
     tableCellKey,
     linkUrl: $readLinkUrl(),
     alignment: format.alignment,

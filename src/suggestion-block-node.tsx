@@ -30,6 +30,8 @@ function blockClass(blockType: DiffBlockType) {
       return `${base} text-2xl font-semibold leading-tight [font-family:var(--font-heading,var(--font-sans))]`;
     case 'h3':
       return `${base} text-lg font-semibold leading-snug [font-family:var(--font-heading,var(--font-sans))]`;
+    case 'h4':
+      return `${base} text-base font-semibold leading-7 [font-family:var(--font-heading,var(--font-sans))]`;
     case 'quote':
       return `${base} border-s-4 border-s-success/60 ps-4 text-muted`;
     case 'bullet':

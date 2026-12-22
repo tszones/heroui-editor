@@ -1,9 +1,10 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import { useMemo } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { supportsBlock } from './block-registry.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { useBuiltInImage, useImageInsertion } from './image-insert.tsx';
 import { useInsertMenu } from './insert-menu.tsx';
+import { rememberSlashItem } from './slash-menu-groups.ts';
 import { runSlashItem, slashItems } from './slash-menu-items.ts';
 import { localizeSlashItems } from './slash-menu-labels.ts';
 import { slashMenuRule } from './slash-menu-rule.ts';
@@ -15,18 +16,25 @@ export function useSlashMenuRule() {
   const builtInImage = useBuiltInImage();
   const { openImage, imageDialog } = useImageInsertion(editor);
   const { items: inserts, dialog } = useInsertMenu(editor);
-  const rule = useMemo(() => {
-    const items = localizeSlashItems(
-      [...slashItems, ...inserts].filter(
-        ({ id }) =>
-          (builtInImage || id !== 'image') && supportsBlock(editor, id)
+  const items = useMemo(
+    () =>
+      localizeSlashItems(
+        [...slashItems, ...inserts].filter(
+          ({ id }) =>
+            (builtInImage || id !== 'image') && supportsBlock(editor, id)
+        ),
+        messages
       ),
-      messages
-    );
-    return {
+    [builtInImage, editor, inserts, messages]
+  );
+  const rule = useMemo(
+    () => ({
       ...slashMenuRule(
         items,
-        (item) => runSlashItem(editor, item, openImage),
+        (item) => {
+          rememberSlashItem(item.id);
+          runSlashItem(editor, item, openImage);
+        },
         messages.commands.insertBlock
       ),
       renderItem: ({ item }: { item: { id?: string; title: string } }) => {
@@ -46,14 +54,26 @@ export function useSlashMenuRule() {
           </>
         );
       },
-    };
-  }, [builtInImage, editor, inserts, messages, openImage]);
-  return { rule, dialog: dialog ?? imageDialog };
+    }),
+    [editor, items, messages, openImage]
+  );
+  return { rule, items, dialog: dialog ?? imageDialog };
 }
 
-/** Standalone slash composition uses the same session as Editor's writing menus. */
-export function SlashMenu() {
-  const { rule, dialog } = useSlashMenuRule();
+/**
+ * The slash menu for a custom composer. Pass an element to replace the default
+ * panel, as with `Editor.slashMenu`.
+ */
+export function SlashMenu({ children }: { children?: ReactNode }) {
+  const { rule, items, dialog } = useSlashMenuRule();
   const menus = useMemo(() => [rule], [rule]);
-  return <>{dialog ?? <MenuSession menus={menus} />}</>;
+  return (
+    <>
+      {dialog ?? (
+        <MenuSession menus={menus} slashItems={items}>
+          {children}
+        </MenuSession>
+      )}
+    </>
+  );
 }

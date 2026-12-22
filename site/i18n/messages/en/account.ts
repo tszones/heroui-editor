@@ -143,6 +143,9 @@ export const account = {
     seoDescription: 'Approve a Blocks Pro CLI login from this browser.',
     title: 'Authorize CLI',
     body: 'Enter the code from your terminal.',
+    check: 'Check that this code matches the one in your terminal.',
+    grant:
+      'This lets the terminal download Blocks Pro as {email}. If you did not start this login, do not authorize it.',
     codeLabel: 'Device code',
     codePlaceholder: 'ABCD-EFGH',
     submit: 'Authorize',

@@ -10,7 +10,9 @@ function isFocusable(target: EventTarget | null): boolean {
 /** Fixed selection UI should close when its document moves under it. */
 export function registerViewportDismiss(
   dismiss: () => void,
-  panel?: { current: HTMLElement | null }
+  panel?: { current: HTMLElement | null },
+  /** Typing can scroll too, and that event may arrive after the menu opened. */
+  hasMoved: () => boolean = () => true
 ): () => void {
   let suppressFocus = false;
   let resetTimer: number | undefined;
@@ -24,7 +26,7 @@ export function registerViewportDismiss(
     // A focused URL input can scroll horizontally to reveal its caret.
     if (event.target instanceof Node && panel?.current?.contains(event.target))
       return;
-    dismiss();
+    if (hasMoved()) dismiss();
   };
   const pointerDown = (event: PointerEvent) => {
     const current = panel?.current;

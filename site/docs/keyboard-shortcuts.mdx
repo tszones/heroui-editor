@@ -17,9 +17,18 @@ formatting command as the toolbar buttons.
 | Strikethrough | Command Shift S | Control Shift S |
 | Inline code | Command E | Control E |
 
-The selection toolbar also has **Highlight**. A collapsed caret applies the format to
-subsequently typed text. See [More formatting](/docs/blocks#inline-formats) for
-subscript, superscript and clearing styles.
+A collapsed caret applies the format to subsequently typed text. See
+[More formatting](/docs/blocks#inline-formats) for highlight, subscript, superscript and
+clearing styles.
+
+## Block type
+
+These change every selected block, keep the selection and undo in one step.
+
+| Action | macOS | Windows / Linux |
+| --- | --- | --- |
+| Text | Command Option 0 | Control Alt 0 |
+| Heading 1 to 4 | Command Option 1 to 4 | Control Alt 1 to 4 |
 
 ## Lists
 
@@ -76,6 +85,7 @@ except for a divider, which uses Enter.
 | `# ` | Heading 1 |
 | `## ` | Heading 2 |
 | `### ` | Heading 3 |
+| `#### ` | Heading 4 |
 | `- ` | Bulleted list |
 | `1. ` | Numbered list |
 | `[] `, `[x] `, or `- [ ] ` | Checklist |
@@ -86,6 +96,9 @@ except for a divider, which uses Enter.
 Inline delimiters and import/export examples are covered in [Markdown](/docs/markdown).
 
 ## Toolbar access
+
+With text selected, Alt + F10 moves into the selection toolbar. Arrow keys, Home and End
+move between its controls, and Escape goes back to the text.
 
 Toolbar controls have accessible names. Undo and redo are also available as
 buttons, with availability driven by Lexical history. Custom controls can dispatch the

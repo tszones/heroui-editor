@@ -20,6 +20,7 @@ import {
   setBlockAlignment,
 } from './block-format.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { useEditorComposer, useEditorSelector } from './use-editor-selector.ts';
 
 const iconClassName = 'size-4';
 
@@ -29,6 +30,42 @@ const alignmentIcons: Record<BlockAlignment, LucideIcon> = {
   end: AlignRight,
   justify: AlignJustify,
 };
+
+export interface AlignmentOption {
+  value: BlockAlignment;
+  label: string;
+  icon: LucideIcon;
+  isActive: boolean;
+}
+
+/** Alignment and indent of the selected blocks, for any kind of control. */
+export function useAlignment() {
+  const editor = useEditorComposer();
+  const { alignments } = useEditorMessages();
+  const alignment = useEditorSelector((state) => state.selection.alignment);
+  const current = alignment ?? 'start';
+  return {
+    options: blockAlignments.map(
+      (value): AlignmentOption => ({
+        value,
+        label: alignments[value],
+        icon: alignmentIcons[value],
+        isActive: value === current,
+      })
+    ),
+    icon: alignmentIcons[current],
+    apply: (value: BlockAlignment) => setBlockAlignment(editor, value),
+    indent: () => indentBlock(editor),
+    outdent: () => outdentBlock(editor),
+  };
+}
+
+/** Alignment menu for the selection, usable in any toolbar. */
+export function EditorAlignmentMenu() {
+  const editor = useEditorComposer();
+  const alignment = useEditorSelector((state) => state.selection.alignment);
+  return <AlignmentMenu editor={editor} alignment={alignment} />;
+}
 
 /**
  * Alignment is an element property, so the menu reads the active value from the
@@ -56,7 +93,7 @@ export function AlignmentMenu({
       >
         <ActiveIcon className={iconClassName} />
       </Button>
-      <Dropdown.Popover>
+      <Dropdown.Popover data-editor-overlay="">
         <Dropdown.Menu
           aria-label={commands.alignment}
           onAction={(key) => {
@@ -77,7 +114,7 @@ export function AlignmentMenu({
                 <Icon className="size-4 text-muted" />
                 <Label>{alignments[value]}</Label>
                 {isActive ? (
-                  <Check className="ms-auto size-3.5 text-accent" />
+                  <Check className="ms-auto size-3.5 text-(--accent-text)" />
                 ) : null}
               </Dropdown.Item>
             );
@@ -91,7 +128,7 @@ export function AlignmentMenu({
             <RemoveFormatting className="size-4 text-muted" />
             <Label>{commands.defaultAlignment}</Label>
             {alignment === null ? (
-              <Check className="ms-auto size-3.5 text-accent" />
+              <Check className="ms-auto size-3.5 text-(--accent-text)" />
             ) : null}
           </Dropdown.Item>
         </Dropdown.Menu>

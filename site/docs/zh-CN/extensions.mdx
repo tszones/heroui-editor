@@ -15,7 +15,7 @@ export const baseEditorExtension = defineExtension({
     CheckListExtension,  // checkboxes
     codeHighlightExtension, // fenced code with syntax highlighting
     codeFrameExtension,     // language label, copy control and diagram slot
-    LinkExtension,          // links
+    safeRenderingExtension, // LinkExtension, plus a filter for saved inline CSS
     TableExtension,         // cells, selection and Tab navigation
   ],
   nodes: [HorizontalRuleNode, ImageNode],

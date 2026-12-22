@@ -9,6 +9,7 @@ import {
   localizedExamples,
 } from '../i18n/localized-catalog.ts';
 import { messages } from '../i18n/messages/index.ts';
+import { componentsMarkdown } from './agent-components.ts';
 import { formatAgent, guide } from './agent-markdown.ts';
 import { playgroundMarkdown } from './agent-playground.ts';
 import { proPrice } from './block-catalog.ts';
@@ -33,6 +34,10 @@ function addGuides(files: Map<string, string>, origin: string, locale: Locale) {
   files.set(
     localizePath(locale, '/playground.md'),
     playgroundMarkdown(locale, origin)
+  );
+  files.set(
+    localizePath(locale, '/components.md'),
+    componentsMarkdown(locale, origin)
   );
 }
 
@@ -120,6 +125,7 @@ function addIndex(files: Map<string, string>, origin: string, locale: Locale) {
     `- [${copy.resourceRegistry}](${origin}/r/registry.json)`,
     `- [${copy.resourceExamples}](${link('/examples.md')})`,
     `- [${copy.resourcePlayground}](${link('/playground.md')})`,
+    `- [${messages[locale].header.nav.components}](${link('/components.md')})`,
     `- [${copy.resourceBlocks}](${link('/blocks.md')})`,
     `- [${copy.resourcePricing}](${link('/pricing.md')})`,
     '',

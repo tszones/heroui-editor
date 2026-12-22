@@ -11,7 +11,7 @@ import { ImagePlus, Minus, Table2 } from 'lucide-react';
 
 import { applyBlockType } from './block-commands.ts';
 import { $insertDocumentBlock } from './block-insert.ts';
-import { type BlockSpec, blockSpecs } from './block-registry.ts';
+import { type BlockSpec, menuBlockSpecs } from './block-registry.ts';
 import { insertHorizontalRule } from './horizontal-rule.ts';
 import { insertTable } from './table.ts';
 
@@ -55,7 +55,7 @@ function blockItem(spec: BlockSpec): SlashItem {
 }
 
 export const slashItems: SlashItem[] = [
-  ...blockSpecs.map(blockItem),
+  ...menuBlockSpecs.map(blockItem),
   {
     id: 'table',
     label: 'Table',

@@ -1,0 +1,238 @@
+import { $getSelection, type LexicalEditor } from 'lexical';
+import { getEditorControlSnapshot } from './editor-control-store.ts';
+import { isComposingKey } from './ime.ts';
+import { paintSelection } from './selection-paint.ts';
+import { SelectionToolbarFocus } from './selection-toolbar-focus.ts';
+import {
+  canHold,
+  placeSelectionToolbar,
+} from './selection-toolbar-geometry.ts';
+import { focusFirstControl } from './selection-toolbar-keyboard.ts';
+import {
+  listen,
+  registerToolbarCommands,
+  watchPanel,
+} from './selection-toolbar-listeners.ts';
+import {
+  coarsePointer,
+  isOutOfView,
+  readPlacementInput,
+  readSelectionRect,
+} from './selection-toolbar-measure.ts';
+import {
+  closed,
+  type SelectionToolbarOptions,
+  type SelectionToolbarSnapshot,
+  type SelectionToolbarView,
+  sameSnapshot,
+  selectionSignature,
+} from './selection-toolbar-session.ts';
+
+/**
+ * Decides when the selection toolbar is open and where it sits. One instance
+ * per toolbar; it reads the DOM only in response to events, never on render.
+ */
+export class SelectionToolbarController {
+  private snapshot = closed;
+  private readonly focus: SelectionToolbarFocus;
+  private notify = () => {};
+  private dragging = false;
+  /** Selection the toolbar was last placed for. */
+  private placedFor = '';
+  /** Selection dismissed with Escape. */
+  private dismissed = '';
+  private frame = 0;
+  private settle = 0;
+
+  constructor(
+    readonly editor: LexicalEditor,
+    private options: SelectionToolbarOptions
+  ) {
+    this.focus = new SelectionToolbarFocus(editor, () => ({
+      ...this.snapshot,
+      keepOpen: this.options.keepOpen,
+    }));
+  }
+
+  getSnapshot = () => this.snapshot;
+  getServerSnapshot = () => closed;
+
+  configure(options: SelectionToolbarOptions) {
+    const keys = Object.keys(options) as (keyof SelectionToolbarOptions)[];
+    const changed = keys.some((key) => options[key] !== this.options[key]);
+    this.options = options;
+    if (!changed) return;
+    this.placedFor = '';
+    this.schedule();
+  }
+
+  /** Callback ref for the panel element. */
+  attach = (panel: HTMLElement | null) => {
+    if (!panel) return;
+    this.focus.panel = panel;
+    const stopWatching = watchPanel(panel, this.schedule, () => {
+      this.focus.menusChanged();
+      this.schedule();
+    });
+    this.schedule();
+    return () => {
+      stopWatching();
+      this.focus.panel = null;
+    };
+  };
+
+  subscribe = (notify: () => void) => {
+    this.notify = notify;
+    const { editor } = this;
+    const stopListening = listen({
+      down: this.onPointerDown,
+      up: this.onPointerUp,
+      focus: this.schedule,
+      view: this.onViewport,
+      key: this.focus.onKey,
+    });
+    const unregister = registerToolbarCommands(editor, {
+      update: this.onUpdate,
+      editable: this.schedule,
+      key: this.onEditorKey,
+      escape: this.onEscape,
+    });
+    this.schedule();
+    return () => {
+      stopListening();
+      unregister();
+      cancelAnimationFrame(this.frame);
+      window.clearTimeout(this.settle);
+      this.frame = 0;
+      paintSelection(editor, false);
+      this.snapshot = closed;
+      this.notify = () => {};
+    };
+  };
+
+  /** Swaps the buttons for a field, keeping the selection it applies to. */
+  show = (view: SelectionToolbarView) => {
+    const { editor } = this;
+    const draft =
+      view === 'tools'
+        ? null
+        : editor.getEditorState().read(() => $getSelection()?.clone() ?? null);
+    this.publish({ ...this.snapshot, view, draft });
+    this.schedule();
+  };
+
+  private onPointerDown = (event: PointerEvent) => {
+    this.focus.lastKey = '';
+    const root = this.editor.getRootElement();
+    if (!(event.target instanceof Node) || !root?.contains(event.target))
+      return;
+    if (event.button !== 0) return;
+    // A press starts a new selection, so wait until the pointer is released.
+    this.dragging = true;
+    this.dismissed = '';
+    this.close();
+  };
+
+  private onPointerUp = (event: PointerEvent) => {
+    this.focus.released(event);
+    if (!this.dragging) return;
+    this.dragging = false;
+    // The browser collapses or finishes the selection after this event.
+    window.setTimeout(this.schedule, 0);
+  };
+
+  private onUpdate = () => {
+    if (coarsePointer() && !this.snapshot.open) {
+      // Dragging the native handles sends no pointer events to the page.
+      window.clearTimeout(this.settle);
+      this.settle = window.setTimeout(this.schedule, 220);
+      return;
+    }
+    this.schedule();
+  };
+
+  /** Follow the page exactly; only a change of block type holds the toolbar. */
+  private onViewport = () => {
+    this.placedFor = '';
+    this.schedule();
+  };
+
+  private onEditorKey = (event: KeyboardEvent) => {
+    if (event.key !== 'F10' || !event.altKey || !this.snapshot.open)
+      return false;
+    event.preventDefault();
+    focusFirstControl(this.focus.panel);
+    return true;
+  };
+
+  private onEscape = (event: KeyboardEvent) => {
+    if (!this.snapshot.open || isComposingKey(event)) return false;
+    event.preventDefault();
+    this.dismissed = selectionSignature(this.editor);
+    this.close();
+    return true;
+  };
+
+  private wantsOpen(): boolean {
+    const { editor } = this;
+    if (!editor.isEditable() || editor.isComposing() || this.dragging)
+      return false;
+    const { kind } = getEditorControlSnapshot(editor).selection;
+    if (kind === 'none' || kind === 'node' || !this.focus.isInside())
+      return false;
+    const signature = selectionSignature(this.editor);
+    if (signature !== this.dismissed) this.dismissed = '';
+    return !this.dismissed;
+  }
+
+  schedule = () => {
+    if (this.frame) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0;
+      this.refresh();
+    });
+  };
+
+  private refresh() {
+    const root = this.editor.getRootElement();
+    const { panel } = this.focus;
+    if (!root || !panel || !this.wantsOpen()) return this.close();
+    const rect = readSelectionRect(this.editor);
+    if (!rect) return this.close();
+    if (isOutOfView(root, rect)) return this.close();
+    paintSelection(this.editor, document.activeElement !== root);
+    // Menus are anchored to the toolbar, so it stays put while one is open.
+    if (this.snapshot.open && this.focus.hasOpenMenu()) return;
+    const input = readPlacementInput(this.options, root, panel, rect);
+    const signature = selectionSignature(this.editor);
+    const current = this.snapshot.position;
+    const position =
+      this.snapshot.open &&
+      current &&
+      signature === this.placedFor &&
+      canHold(current, input)
+        ? current
+        : placeSelectionToolbar(input);
+    this.placedFor = signature;
+    this.publish({
+      ...this.snapshot,
+      open: true,
+      position: panel.childElementCount > 0 ? position : null,
+      availableWidth: input.area.right - input.area.left - 16,
+    });
+  }
+
+  private close() {
+    paintSelection(this.editor, false);
+    if (!this.snapshot.open) return;
+    // Keep the last position, so the exit fades where the toolbar was.
+    const { position, availableWidth } = this.snapshot;
+    this.publish({ ...closed, position, availableWidth });
+  }
+
+  private publish(next: SelectionToolbarSnapshot) {
+    if (sameSnapshot(this.snapshot, next)) return;
+    this.snapshot = next;
+    this.notify();
+  }
+}

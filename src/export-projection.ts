@@ -79,14 +79,14 @@ function blockTypeOf(value: unknown) {
     case 'h1':
     case 'h2':
     case 'h3':
+    case 'h4':
     case 'quote':
     case 'bullet':
     case 'number':
     case 'check':
       return value;
-    default:
-      return 'paragraph';
   }
+  return 'paragraph';
 }
 
 function paragraphNode(children: JsonNode[]): JsonNode {
@@ -129,10 +129,10 @@ function listBlock(type: string, children: JsonNode[]): JsonNode {
 
 function materializeBlock(node: JsonNode, children: JsonNode[]): JsonNode {
   const type = blockTypeOf(node.blockType);
-  if (type === 'paragraph') return paragraphNode(children);
-  if (type === 'h1' || type === 'h2' || type === 'h3')
-    return { ...paragraphNode(children), type: 'heading', tag: type };
-  if (type === 'quote') return { ...paragraphNode(children), type: 'quote' };
+  const paragraph = paragraphNode(children);
+  if (type === 'paragraph') return paragraph;
+  if (type[0] === 'h') return { ...paragraph, type: 'heading', tag: type };
+  if (type === 'quote') return { ...paragraph, type };
   return listBlock(type, children);
 }
 

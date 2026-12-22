@@ -46,7 +46,7 @@ unimplemented features explicitly.
 - Undo and redo, read-only mode, seeded documents
 - HeroUI formatting toolbar, slash insert menu, and floating selection toolbar
 - Light, dark, and system modes, eleven HeroUI docs palettes, a persistent Vibrant palette option, and compatibility with saved Glass, Brutalism, and Mouve themes
-- In-browser Design System editor at `/themes` (and `/zh-CN/themes`): a full-screen stage with document, review, and component scenes, every theme as a strip, and one row for accent, base, font, radius, undo, random, and reset. Copy CSS exports the whole theme; a side panel lists every variable and imports Web CSS. Custom themes persist locally, reset, and share through `?custom=` links
+- In-browser Design System editor at `/themes` (and `/zh-CN/themes`): a full-screen stage with document, review, and component scenes, every theme as a strip, and one row for accent, base, font, radius, undo, random, and reset. Copy CSS exports the whole theme; a side panel lists every variable and imports Web CSS. Custom themes persist locally, reset, and share through `?custom=` links. A share link is a preview on `/themes` until it is edited or saved, styles that load files from other hosts are dropped, and account pages (`/login`, `/register`, `/purchases`, `/cli`, `/admin`) always use the official theme
 
 For the full comparison with shadcn-editor's 60 examples, see [PARITY.md](PARITY.md).
 Real-time collaboration, provider-backed AI calls and chat remain outside this build.
@@ -543,8 +543,11 @@ the ChatGPT and Claude links encode the public page URL. Add a plain Markdown
 representation for each new MDX component in [agent-content.ts](site/lib/agent-content.ts).
 Only registered public examples can appear in the CLI and generated documents.
 Each browser route advertises its Markdown counterpart and site index through HTTP Link
-headers. Markdown, text, JSON and XML assets share one extension-wide rule per type
-(`/*.md`, `/*.txt`, `/*.json`, `/*.xml`) for `Content-Type` and `nosniff`; Cloudflare Workers
+headers. One `/*` rule sets the security headers for every static asset: `nosniff`,
+Referrer-Policy, HSTS and a Content-Security-Policy that limits framing, `base`, form
+targets and plugins. Markdown, text, JSON and XML assets share one extension-wide rule per type
+(`/*.md`, `/*.txt`, `/*.json`, `/*.xml`) for `Content-Type`. Two matching rules that set the
+same header are joined with a comma, so set each header in one rule only. Cloudflare Workers
 Static Assets allows at most 100 top-level `_headers` rules, and the generator fails the build
 above that ceiling. Keep [the static routes](site/lib/markdown-routes.ts) in sync with [the router](site/app.tsx)
 so direct navigation works and missing documents return HTTP 404.

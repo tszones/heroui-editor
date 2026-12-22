@@ -1,7 +1,13 @@
+import { componentStyles } from '../i18n/messages/en/components.ts';
 import { freeBlocks } from './block-catalog.ts';
+import { styleIds } from './component-styles.ts';
 
 export const registryCli = 'shadcn@4.21.4';
-export const editorFiles = ['basic-editor', 'format-toolbar'] as const;
+export const editorFiles = [
+  'basic-editor',
+  'format-toolbar',
+  ...styleIds,
+] as const;
 
 /** Each address is self-contained so a local preview never pulls files from production. */
 export const registryItems = [
@@ -11,7 +17,7 @@ export const registryItems = [
     description:
       'A writing surface with a toolbar you can edit in your project.',
     type: 'registry:block',
-    files: editorFiles,
+    files: ['basic-editor', 'format-toolbar'],
   },
   {
     name: 'format-toolbar',
@@ -19,8 +25,15 @@ export const registryItems = [
     description:
       'Inline formatting and history buttons for an existing editor.',
     type: 'registry:component',
-    files: [editorFiles[1]],
+    files: ['format-toolbar'],
   },
+  ...styleIds.map((id) => ({
+    name: id,
+    title: componentStyles.names[id],
+    description: componentStyles.descriptions[id],
+    type: 'registry:component',
+    files: [id],
+  })),
   ...freeBlocks.map(({ id, title, description }) => ({
     name: id,
     title,

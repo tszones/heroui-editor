@@ -1,5 +1,16 @@
-import type { LexicalEditor } from 'lexical';
+import {
+  $getSelection,
+  $isRangeSelection,
+  type BaseSelection,
+  HISTORY_PUSH_TAG,
+  type LexicalEditor,
+} from 'lexical';
+import { $readSelectedBlocks } from './block-commands.ts';
 import { createEntityId } from './comment-types.ts';
+import {
+  $restoreRangeSelection,
+  $selectedTextParts,
+} from './selection-text.ts';
 import {
   $proposeBlockDelete,
   $proposeBlockInsert,
@@ -10,8 +21,13 @@ import {
   $proposeInlineInsert,
   $proposeInlineReplace,
   $proposeTextEdit,
+  $replaceTextParts,
 } from './suggestion-propose-text.ts';
-import { $findBlockTarget, $findTextTarget } from './suggestion-targets.ts';
+import {
+  $findBlockTarget,
+  $findTextTarget,
+  $isInsideSuggestion,
+} from './suggestion-targets.ts';
 import type {
   DiffEdit,
   DiffInput,
@@ -94,4 +110,34 @@ export function proposeDiff(
     { discrete: true, tag: 'heroui-editor:propose-diff' }
   );
   return summary ? [summary] : [];
+}
+
+/**
+ * Proposes new text for exactly the selected words, even when the same words
+ * appear elsewhere. The selection has to stay inside one block.
+ */
+export function proposeSelectionEdit(
+  editor: LexicalEditor,
+  text: string,
+  selection?: BaseSelection | null
+): SuggestionSummary | null {
+  if (!editor.isEditable()) return null;
+  let summary: SuggestionSummary | null = null;
+  editor.update(
+    () => {
+      const range = $restoreRangeSelection(selection ?? $getSelection());
+      if (!$isRangeSelection(range) || range.isCollapsed()) return;
+      const oldText = range.getTextContent();
+      if (oldText === text || !$readSelectedBlocks().single) return;
+      if (range.getNodes().some($isInsideSuggestion)) return;
+      summary = $replaceTextParts(
+        $selectedTextParts(range),
+        createEntityId('suggestion'),
+        oldText,
+        text
+      );
+    },
+    { discrete: true, tag: HISTORY_PUSH_TAG }
+  );
+  return summary;
 }

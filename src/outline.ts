@@ -1,9 +1,9 @@
 import { $isHeadingNode } from '@lexical/rich-text';
-import { $getRoot, $isElementNode, type LexicalEditor } from 'lexical';
+import { $getRoot, type LexicalEditor } from 'lexical';
 
 export interface OutlineEntry {
   key: string;
-  level: 1 | 2 | 3;
+  level: 1 | 2 | 3 | 4 | 5 | 6;
   text: string;
 }
 
@@ -12,12 +12,10 @@ export function $readOutline(): OutlineEntry[] {
   const entries: OutlineEntry[] = [];
   for (const node of $getRoot().getChildren()) {
     if (!$isHeadingNode(node)) continue;
-    if (!$isElementNode(node)) continue;
     const tag = node.getTag();
-    if (tag !== 'h1' && tag !== 'h2' && tag !== 'h3') continue;
     entries.push({
       key: node.getKey(),
-      level: Number(tag[1]) as 1 | 2 | 3,
+      level: Number(tag[1]) as OutlineEntry['level'],
       text: node.getTextContent().trim(),
     });
   }

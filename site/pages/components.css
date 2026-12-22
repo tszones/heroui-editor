@@ -1,0 +1,190 @@
+/* Component styles page: live editors on the same sheets as the home page. */
+@layer components {
+  .styles-hero {
+    padding-top: 2.75rem;
+  }
+  .styles-hero .landing-title {
+    text-align: center;
+  }
+  .styles-hero .landing-title > span {
+    display: inline;
+  }
+
+  .style-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    border-radius: var(--sheet-radius);
+    background: var(--surface);
+    box-shadow: var(--surface-shadow);
+    color: var(--surface-foreground);
+  }
+  .style-card-hero {
+    margin-top: 2rem;
+  }
+
+  /* The toolbar is placed inside this box, never outside the sheet. */
+  .style-stage {
+    position: relative;
+    /* Toolbars stay under the page header. */
+    isolation: isolate;
+    display: flex;
+    height: 16rem;
+    flex: none;
+    flex-direction: column;
+  }
+  .style-card-hero .style-stage {
+    height: 26rem;
+  }
+
+  .style-foot {
+    display: flex;
+    min-height: 3.25rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-inline: 1.75rem 0.75rem;
+  }
+  .style-foot :is(h3, p) {
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .style-actions {
+    display: flex;
+    min-width: 0;
+    gap: 0.125rem;
+  }
+
+  /* A phone bar belongs on a phone, whatever the width of the card. */
+  .style-card:is([data-style$="-bottom-bar"], [data-style$="-swipe"])
+  .style-stage {
+    width: min(100%, 24.375rem);
+    align-self: center;
+    border-inline: 1px solid var(--separator);
+  }
+  .style-open-bar,
+  .style-open-toolbar:not([data-view="tools"]) {
+    border: 1px solid var(--separator);
+    border-radius: min(0.75rem, calc(var(--radius) * 1.5));
+    background: var(--overlay);
+    box-shadow: var(--overlay-shadow);
+    padding: 0.25rem;
+  }
+  .style-open-menu {
+    overflow: hidden;
+    margin-top: 0.375rem;
+    border-radius: min(1.25rem, calc(var(--radius) * 2));
+    background: var(--overlay);
+    box-shadow: var(--overlay-shadow);
+  }
+
+  @media (max-width: 767px) {
+    .styles-hero {
+      padding-top: 1.75rem;
+    }
+    .styles-hero .landing-title > span {
+      display: block;
+    }
+    .style-card-hero .style-stage {
+      height: 24rem;
+    }
+    .style-foot {
+      padding-inline-start: 1.25rem;
+    }
+  }
+}
+
+/* Outside the layer, because the editor sets its own spacing with utilities. */
+.style-editor {
+  min-height: 0;
+  flex: 1;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow: none;
+}
+.style-document {
+  padding: 5.25rem 2rem 1.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+.style-document h1 {
+  margin: 0 0 0.35em;
+  font-size: 1.625rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.style-document h2 {
+  font-size: 1.375rem;
+}
+.style-document h3 {
+  font-size: 1.1875rem;
+}
+
+.style-card-hero .style-document {
+  padding: 7rem clamp(1.5rem, 5vw, 4.5rem) 1rem;
+  font-size: 1.25rem;
+}
+.style-card-hero .style-document :is(h1, h2, h3, h4) {
+  font-family: var(--font-heading, var(--font-sans));
+  font-weight: 600;
+  letter-spacing: var(--display-tracking);
+  line-height: 1.12;
+}
+.style-card-hero .style-document h1 {
+  font-size: clamp(2rem, 4.6vw, 3.125rem);
+}
+.style-card-hero .style-document h2 {
+  font-size: clamp(1.75rem, 3.8vw, 2.5rem);
+}
+.style-card-hero .style-document h3 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+.style-card-hero .style-document h4 {
+  font-size: clamp(1.25rem, 2.4vw, 1.625rem);
+  letter-spacing: -0.02em;
+}
+
+.style-grid[data-group="selectionToolbars"] .style-document {
+  padding-top: 5rem;
+  font-size: 1.25rem;
+}
+
+.style-grid:is([data-group="blockMenus"], [data-group="slashMenus"])
+  .style-document,
+.style-grid[data-group="toolbars"] .style-document {
+  padding-top: 1.75rem;
+}
+
+@media (max-width: 767px) {
+  .style-document {
+    padding-inline: 1.25rem;
+  }
+  .style-card-hero .style-document {
+    padding-top: 6.5rem;
+    font-size: 1.0625rem;
+  }
+}
+
+/* These sit beside or below the words, so the text starts at the top. */
+.style-card:is(
+  [data-style="selection-toolbar-side-rail"],
+  [data-style="selection-toolbar-bottom-bar"],
+  [data-style="selection-toolbar-minimal"]
+)
+.style-document.style-document {
+  padding-top: 1.75rem;
+}
+.style-card:is(
+    [data-style="selection-toolbar-side-rail"],
+    [data-style="selection-toolbar-minimal"]
+  )
+  .style-document.style-document {
+  padding-inline-end: 4.5rem;
+}
+.style-card[data-style="selection-toolbar-two-row"]
+  .style-document.style-document {
+  padding-top: 7rem;
+}

@@ -1,6 +1,9 @@
+import { textStyleNames } from './text-style-names.ts';
+
 export const writing = {
   fontFamily: 'Font family',
   fontSize: 'Font size',
+  ...textStyleNames,
   textColor: 'Text color',
   highlightColor: 'Highlight color',
   insert: 'Insert',
@@ -144,6 +147,9 @@ export const blocks = {
   h1: 'Heading 1',
   h2: 'Heading 2',
   h3: 'Heading 3',
+  h4: 'Heading 4',
+  h5: 'Heading 5',
+  h6: 'Heading 6',
   bullet: 'Bulleted list',
   number: 'Numbered list',
   check: 'Checklist',
@@ -154,6 +160,17 @@ export const blocks = {
   card: 'Card',
   columns: 'Three columns',
   collapsible: 'Collapsible section',
+};
+
+/** Names of the theme colors in the text color and highlight menus. */
+export const colors = {
+  default: 'Default',
+  muted: 'Muted',
+  accent: 'Accent',
+  success: 'Green',
+  warning: 'Amber',
+  danger: 'Red',
+  none: 'No highlight',
 };
 
 export const alignments = {
@@ -168,6 +185,7 @@ export const slash = {
   h1: 'Heading 1',
   h2: 'Heading 2',
   h3: 'Heading 3',
+  h4: 'Heading 4',
   bullet: 'Bulleted list',
   number: 'Numbered list',
   check: 'Checklist',
@@ -209,25 +227,4 @@ export const link = {
   label: 'Link URL',
 };
 
-export const commands = {
-  undo: 'Undo',
-  redo: 'Redo',
-  link: 'Link',
-  divider: 'Divider',
-  insertImage: 'Insert image',
-  findReplace: 'Find and replace',
-  indent: 'Indent',
-  outdent: 'Outdent',
-  formatting: 'Formatting',
-  insertBlock: 'Insert block',
-  alignment: 'Alignment',
-  defaultAlignment: 'Default alignment',
-  plainText: 'Plain text',
-  codeLanguage: 'Code language',
-  diagram: 'Diagram',
-  diagramError: 'Diagram error',
-  loadError: 'This document could not be opened, so editing is disabled.',
-  scrollLeft: 'Scroll toolbar left',
-  scrollRight: 'Scroll toolbar right',
-  blockType: 'Block type',
-};
+export { commands } from './command-names.ts';

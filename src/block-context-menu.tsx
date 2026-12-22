@@ -86,6 +86,7 @@ function BlockMenu({ target, close }: { target: Position; close: () => void }) {
         style={{ left: target.left, top: target.top }}
       />
       <Popover.Content
+        data-editor-overlay=""
         triggerRef={anchor}
         isOpen
         placement="bottom start"

@@ -13,6 +13,12 @@ const PAIRS = [
   ['muted', 'surface-tertiary'],
   ['muted', 'default'],
   ['muted', 'overlay'],
+  ['accent-text', 'background'],
+  ['accent-text', 'surface'],
+  ['accent-text', 'surface-secondary'],
+  ['accent-text', 'surface-tertiary'],
+  ['accent-text', 'default'],
+  ['accent-text', 'overlay'],
 ] as const;
 
 async function ratios(page: Page) {
@@ -25,7 +31,8 @@ async function ratios(page: Page) {
     probe.style.transition = 'none';
     document.body.append(probe);
     const resolve = (name: string) => {
-      probe.style.color = `var(--${name})`;
+      // A missing variable would inherit the readable text colour and pass.
+      probe.style.color = `var(--${name}, transparent)`;
       return getComputedStyle(probe).color;
     };
     /** Translucent colours are read as painted, on top of the page. */
@@ -55,7 +62,7 @@ async function ratios(page: Page) {
   }, PAIRS);
 }
 
-/** Button labels and secondary text in all fourteen themes, both modes. */
+/** Button labels, links and secondary text in all fourteen themes, both modes. */
 export async function verifyContrast(browser: Browser, ctx: Ctx) {
   const { context, page } = await newTrackedContext(browser);
   await page.goto(`${base}/themes`, { waitUntil: 'networkidle' });

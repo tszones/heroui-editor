@@ -9,6 +9,7 @@ import {
   localizedAgentPrompts,
   localizedBlocks,
   localizedExamples,
+  localizedRegistryItems,
 } from '../site/i18n/localized-catalog.ts';
 import { messages } from '../site/i18n/messages/index.ts';
 import { agentFiles, siteOrigin } from '../site/lib/agent-content.ts';
@@ -55,7 +56,7 @@ describe('locale routing', () => {
     expect(pageMarkdown('/zh-CN/docs/blocks')).toBe('/zh-CN/docs/blocks.md');
     expect(pageMarkdown('/zh-CN')).toBe('/zh-CN/index.md');
     expect(pageMarkdown('/zh-CN/docs')).toBe('/zh-CN/docs/introduction.md');
-    expect(pageMarkdown('/zh-CN/components')).toBe('/zh-CN/docs/blocks.md');
+    expect(pageMarkdown('/zh-CN/components')).toBe('/zh-CN/components.md');
     expect(pageMarkdown('/zh-CN/blocks/unknown')).toBeUndefined();
     for (const locale of locales)
       for (const route of [
@@ -93,9 +94,11 @@ describe('message catalog parity', () => {
       expect(messages.en.blockMeta[entry.id]).toBeDefined();
       expect(messages['zh-CN'].blockMeta[entry.id]).toBeDefined();
     }
-    for (const entry of registryItems) {
-      expect(messages.en.registryMeta[entry.name]).toBeDefined();
-      expect(messages['zh-CN'].registryMeta[entry.name]).toBeDefined();
+    for (const locale of locales) {
+      const items = localizedRegistryItems(locale);
+      expect(items).toHaveLength(registryItems.length);
+      for (const { title, description } of items)
+        expect(title && description).toBeTruthy();
     }
     for (const entry of agentPrompts) {
       expect(messages.en.agentPromptsMeta[entry.id]).toBeDefined();
@@ -142,9 +145,10 @@ describe('message catalog parity', () => {
   });
 });
 
-test('header keeps only Docs, Playground and Pricing in each locale', () => {
+test('header links Components, Docs, Playground and Pricing in each locale', () => {
   for (const locale of locales) {
     expect(Object.keys(messages[locale].header.nav)).toEqual([
+      'components',
       'docs',
       'playground',
       'pricing',
@@ -273,7 +277,7 @@ describe('site document shell and editor labels', () => {
   test('Chinese editor message overrides fill the package groups', () => {
     const override = editorMessagesFor('zh-CN');
     expect(override?.commands?.undo).toBe('撤销');
-    expect(override?.blocks?.h2).toBe('二级标题');
+    expect(override?.blocks?.h2).toBe('标题 2');
     expect(override?.diff?.acceptAll).toBe('全部接受');
     expect(override?.comments?.confirmDeleteThread).toContain('线程');
     expect(editorMessagesFor('en')).toBeUndefined();

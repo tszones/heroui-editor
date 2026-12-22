@@ -6,7 +6,7 @@ import { Seo } from '../i18n/seo.tsx';
 function LegalText({ text }: { text: string }) {
   return text.split(/(support@tszones\.com|\/purchases)/).map((part, index) => {
     const key = `${index}-${part}`;
-    const className = 'underline underline-offset-4 hover:text-accent';
+    const className = 'underline underline-offset-4 hover:text-(--accent-text)';
     if (part === 'support@tszones.com')
       return (
         <a key={key} href="mailto:support@tszones.com" className={className}>

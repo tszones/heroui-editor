@@ -5,6 +5,7 @@
  * downloads it, and rendering is serialized because Mermaid draws into one
  * scratch element at a time.
  */
+import type { MermaidConfig } from 'mermaid';
 import { isMermaidColor, surfaceColor } from './mermaid-color.ts';
 
 export const mermaidLanguage = 'mermaid';
@@ -51,6 +52,35 @@ export function diagramThemeVariables(
   return variables;
 }
 
+export function diagramConfig(
+  theme: DiagramTheme,
+  font: string,
+  edgeLabelBackground: string | null
+): MermaidConfig {
+  return {
+    startOnLoad: false,
+    // Diagram source comes from the document, so labels are sandboxed.
+    securityLevel: 'strict',
+    // Settings a diagram may not change for itself: Mermaid's own list, plus
+    // free-form CSS, which could load files from other sites.
+    secure: [
+      'secure',
+      'securityLevel',
+      'startOnLoad',
+      'maxTextSize',
+      'suppressErrorRendering',
+      'maxEdges',
+      'themeCSS',
+    ],
+    // Mermaid would otherwise draw its own error graphic into the page.
+    suppressErrorRendering: true,
+    theme: theme === 'dark' ? 'dark' : 'default',
+    // The font and a resolved edge-label surface travel from the host; diagram
+    // colors stay Mermaid's own palette so the editor keeps one token set.
+    themeVariables: diagramThemeVariables(font, edgeLabelBackground),
+  };
+}
+
 let configured: {
   theme: DiagramTheme;
   font: string;
@@ -70,17 +100,7 @@ async function configuredMermaid(
   ) {
     return mermaid;
   }
-  mermaid.initialize({
-    startOnLoad: false,
-    // Diagram source comes from the document, so labels are sandboxed.
-    securityLevel: 'strict',
-    // Mermaid would otherwise draw its own error graphic into the page.
-    suppressErrorRendering: true,
-    theme: theme === 'dark' ? 'dark' : 'default',
-    // The font and a resolved edge-label surface travel from the host; diagram
-    // colors stay Mermaid's own palette so the editor keeps one token set.
-    themeVariables: diagramThemeVariables(font, edgeLabelBackground),
-  });
+  mermaid.initialize(diagramConfig(theme, font, edgeLabelBackground));
   configured = { theme, font, edgeLabelBackground };
   return mermaid;
 }

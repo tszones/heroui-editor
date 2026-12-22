@@ -82,6 +82,52 @@ export function Note() {
 
 编辑器仍会处理键盘搜索，并在只读模式下隐藏自定义控件。在工具栏内使用 `useEditorMessages()` 可以读取宿主传入的标签。
 
+### 选一款现成的样子 \{#choose-a-finished-look}
+
+[组件](/components)页有六款工具栏可以直接试用和复制，从一行放下全部工具，到角落里的一小条。每款都是一个文件，建立在 `DocumentToolbar` 上。它只有行为，没有外观：方向键、横向滚动、链接输入框和图片对话框都由它处理。
+
+```tsx
+'use client';
+
+import {
+  DocumentToolbar,
+  Editor,
+  EditorBlockTypeMenu,
+  EditorInsertMenu,
+  EditorToggleButton,
+  useDocumentToolbar,
+} from 'heroui-editor';
+import { Bold } from 'lucide-react';
+
+function LinkButton() {
+  const { isLinkOpen, toggleLink } = useDocumentToolbar();
+  return (
+    <button type="button" aria-expanded={isLinkOpen} onClick={toggleLink}>
+      Link
+    </button>
+  );
+}
+
+function MyToolbar() {
+  return (
+    <DocumentToolbar className="flex items-center gap-1 border-b border-separator p-1">
+      <EditorBlockTypeMenu />
+      <EditorToggleButton command="bold">
+        <Bold aria-hidden="true" className="size-4" />
+      </EditorToggleButton>
+      <LinkButton />
+      <EditorInsertMenu />
+    </DocumentToolbar>
+  );
+}
+
+export default function Example() {
+  return <Editor toolbar={<MyToolbar />} />;
+}
+```
+
+`className` 控制工具栏这一行，`frameClassName` 控制它的外层，包括在旁边展开的输入框。`useDocumentToolbar()` 返回 `editor`、`isLinkOpen`、`toggleLink()`、`openFind()`，以及 `openImage()`；宿主自己处理图片插入时没有 `openImage()`。`EditorInsertMenu`、`EditorTableMenu`、`EditorOutlineMenu`、`EditorMoreFormatsMenu` 和 `EditorFontMenu` 是可以直接放进去的现成菜单。
+
 ## 使用自定义布局 \{#use-a-custom-layout}
 
 `EditorToolbar` 也可以导出，在自己的 Lexical 组合器中使用。它从上下文读取编辑器。可选的 `variant`（`full` 或 `compact`）和 `position`（`top` 或 `bottom`）与 `Editor` 的属性一致；省略时为顶部的完整工具栏。放在 `Editor` 外部的兄弟节点无法访问 `Editor` 内部创建的组合器。

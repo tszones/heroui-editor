@@ -35,7 +35,7 @@ export function CodeLanguageMenu({
         <span className="truncate text-sm font-medium">{current}</span>
         <ChevronDown className="size-3.5 shrink-0 text-muted" />
       </Button>
-      <Dropdown.Popover>
+      <Dropdown.Popover data-editor-overlay="">
         <Dropdown.Menu
           aria-label={commands.codeLanguage}
           onAction={(key) => {
@@ -56,7 +56,7 @@ export function CodeLanguageMenu({
               >
                 <Label>{label}</Label>
                 {isActive ? (
-                  <Check className="ms-auto size-3.5 text-accent" />
+                  <Check className="ms-auto size-3.5 text-(--accent-text)" />
                 ) : null}
               </Dropdown.Item>
             );

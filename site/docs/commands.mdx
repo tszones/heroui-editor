@@ -42,7 +42,7 @@ export function formatSelection(editor: LexicalEditor): void {
 | `useDocumentStats` | `() => { words, characters }` | Live counts inside a composer |
 
 The block registry supplies `BlockType` IDs. `applyBlockType` supports `paragraph`, `h1`,
-`h2`, `h3`, `quote`, `pullQuote`, `code`, `bullet`, `number` and `check`. Use
+`h2`, `h3`, `h4`, `quote`, `pullQuote`, `code`, `bullet`, `number` and `check`. Use
 `insertBlockAtSelection(editor, id)` to insert `split`, `columns`, `card` or `collapsible`. `InlineFormat` is `bold`, `italic`, `underline`, `strikethrough`, `code`,
 `highlight`, `subscript` or `superscript`.
 Both types and the `blockLabels` map are exported from `heroui-editor`.

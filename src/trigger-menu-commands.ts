@@ -2,6 +2,8 @@ import { mergeRegister } from '@lexical/utils';
 import {
   COMMAND_PRIORITY_CRITICAL,
   KEY_ARROW_DOWN_COMMAND,
+  KEY_ARROW_LEFT_COMMAND,
+  KEY_ARROW_RIGHT_COMMAND,
   KEY_ARROW_UP_COMMAND,
   KEY_ENTER_COMMAND,
   KEY_ESCAPE_COMMAND,
@@ -14,6 +16,8 @@ export interface TriggerMenuActions {
   isOpen: () => boolean;
   hasItems: () => boolean;
   move: (delta: number) => void;
+  /** Left and right belong to the text unless the menu has a use for them. */
+  moveSideways: (direction: 'left' | 'right') => boolean;
   select: () => void;
   close: () => void;
   selectOnTab: () => boolean;
@@ -38,6 +42,22 @@ function menuKeyHandler(editor: LexicalEditor, actions: TriggerMenuActions) {
     };
 }
 
+function sidewaysHandler(
+  editor: LexicalEditor,
+  actions: TriggerMenuActions,
+  direction: 'left' | 'right'
+) {
+  return (event: KeyboardEvent) => {
+    if (event.shiftKey || event.altKey || event.metaKey || event.ctrlKey)
+      return false;
+    if (!editor.isEditable() || isComposingKey(event) || !actions.isOpen())
+      return false;
+    const handled = actions.moveSideways(direction);
+    if (handled) event.preventDefault();
+    return handled;
+  };
+}
+
 export function registerTriggerMenuCommands(
   editor: LexicalEditor,
   actions: TriggerMenuActions
@@ -52,6 +72,16 @@ export function registerTriggerMenuCommands(
     editor.registerCommand(
       KEY_ARROW_UP_COMMAND,
       handle(() => actions.move(-1), true, true),
+      COMMAND_PRIORITY_CRITICAL
+    ),
+    editor.registerCommand(
+      KEY_ARROW_LEFT_COMMAND,
+      sidewaysHandler(editor, actions, 'left'),
+      COMMAND_PRIORITY_CRITICAL
+    ),
+    editor.registerCommand(
+      KEY_ARROW_RIGHT_COMMAND,
+      sidewaysHandler(editor, actions, 'right'),
       COMMAND_PRIORITY_CRITICAL
     ),
     editor.registerCommand(

@@ -30,8 +30,8 @@ function expectManifestContract(source: CoreManifestSource) {
   expect('private' in release).toBe(false);
   expect(release.publishConfig).toEqual({ access: 'public' });
   expect(release.name).toBe('heroui-editor');
-  expect(release.version).toBe('0.1.2');
-  expect(local.version).toBe('0.1.2');
+  expect(release.version).toBe('0.2.0');
+  expect(local.version).toBe('0.2.0');
   expect(release.description).toContain('React 19');
   expect(release.keywords).toEqual([
     'block-editor',
@@ -53,7 +53,7 @@ function expectManifestContract(source: CoreManifestSource) {
   expect(release.repository.url).toBe(
     'git+https://github.com/tszones/heroui-editor.git'
   );
-  expect(release.files).toEqual(['dist', 'src', 'styles.css']);
+  expect(release.files).toEqual(['dist', 'src', 'styles.css', 'CHANGELOG.md']);
   expect(release.exports).toEqual({
     '.': { types: './dist/index.d.ts', import: './dist/index.js' },
     './runtime': {
@@ -85,8 +85,14 @@ function expectManifestContract(source: CoreManifestSource) {
     expect(local.dependencies[name]).toBe(installedVersion(name));
   }
   expect(release.dependencies.prismjs).toMatch(/^\d+\.\d+\.\d+$/);
-  expect(release.dependencies.mermaid).toContain('11.');
-  expect(release.dependencies['react-aria']).toContain('3.');
+  // HeroUI brings its own copy of these; a range lets a project share one.
+  for (const name of [
+    '@internationalized/date',
+    'mermaid',
+    'react-aria',
+    'react-aria-components',
+  ])
+    expect(release.dependencies[name]).toBe('^' + installedVersion(name));
 }
 
 describe('Core package manifest', () => {

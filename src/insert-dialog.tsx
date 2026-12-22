@@ -180,23 +180,21 @@ export function InsertDialog({
     );
   const Fields = fields[action];
   return (
-    <Modal
+    <Modal.Backdrop
       isOpen
       onOpenChange={(open) => {
         if (!open) close();
       }}
     >
-      <Modal.Backdrop>
-        <Modal.Container>
-          <Modal.Dialog aria-label={writing[action]} className="gap-4">
-            <Modal.CloseTrigger />
-            <Modal.Header>
-              <Modal.Heading>{writing[action]}</Modal.Heading>
-            </Modal.Header>
-            <Fields insert={insert} />
-          </Modal.Dialog>
-        </Modal.Container>
-      </Modal.Backdrop>
-    </Modal>
+      <Modal.Container>
+        <Modal.Dialog aria-label={writing[action]} className="gap-4">
+          <Modal.CloseTrigger />
+          <Modal.Header>
+            <Modal.Heading>{writing[action]}</Modal.Heading>
+          </Modal.Header>
+          <Fields insert={insert} />
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 }

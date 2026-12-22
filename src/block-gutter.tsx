@@ -184,6 +184,7 @@ export function BlockGutter({
           <Tooltip.Content>{writing.blockActionsHint}</Tooltip.Content>
         </Tooltip>
         <Popover.Content
+          data-editor-overlay=""
           placement="bottom start"
           maxHeight={480}
           className="flex w-[min(16.5rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-separator bg-overlay p-0 text-overlay-foreground shadow-overlay [backdrop-filter:blur(var(--glass-blur,0px))] motion-reduce:data-[entering=true]:animate-none motion-reduce:data-[exiting=true]:animate-none"

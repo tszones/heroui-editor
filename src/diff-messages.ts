@@ -11,6 +11,8 @@ export interface DiffMessages {
   replace: string;
   old: string;
   next: string;
+  suggest: string;
+  suggestLabel: string;
 }
 
 export const diffMessages: DiffMessages = {
@@ -26,4 +28,6 @@ export const diffMessages: DiffMessages = {
   replace: 'Replacement',
   old: 'Old',
   next: 'New',
+  suggest: 'Suggest edit',
+  suggestLabel: 'Suggested text',
 };

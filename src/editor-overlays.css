@@ -1,0 +1,34 @@
+/*
+ * Floating surfaces. In dark mode HeroUI gives overlays and cards the same
+ * fill, so a toolbar over a card needs its own step up and a visible edge.
+ */
+:is(.dark, [data-theme="dark"]) [data-editor-overlay] {
+  --overlay-edge: color-mix(in oklab, var(--foreground) 20%, transparent);
+  /* Highlighted rows and hairlines are drawn on that lighter fill. */
+  --default: color-mix(in oklab, var(--overlay) 76%, var(--foreground));
+  --separator: color-mix(in oklab, var(--overlay) 78%, var(--foreground));
+  --border: color-mix(in oklab, var(--overlay) 70%, var(--foreground));
+  border-color: transparent;
+  background: color-mix(in oklab, var(--overlay) 90%, var(--foreground));
+  box-shadow:
+    0 0 0 1px var(--overlay-edge),
+    0 12px 32px color-mix(in oklab, var(--background) 60%, transparent);
+}
+
+/* Fingers get 40 px targets. A toolbar that no longer fits scrolls sideways. */
+@media (pointer: coarse) {
+  [data-editor-floating-toolbar][data-view="tools"] {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  [data-editor-floating-toolbar] button,
+  [data-editor-overlay] :is([role^="menuitem"], [role="option"], button) {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    flex-shrink: 0;
+  }
+  [data-editor-overlay] kbd {
+    display: none;
+  }
+}

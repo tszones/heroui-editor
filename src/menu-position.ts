@@ -23,3 +23,15 @@ export function readMenuPosition(maxHeight?: number): CSSProperties | null {
         maxHeight: Math.max(0, Math.min(limit, below)),
       };
 }
+
+export function sameMenuPosition(
+  before: CSSProperties | null | undefined,
+  after: CSSProperties | null
+): boolean {
+  if (!before || !after) return false;
+  return (['top', 'bottom', 'left'] as const).every((edge) => {
+    const [was, is] = [before[edge], after[edge]];
+    if (was === undefined || is === undefined) return was === is;
+    return Math.abs(Number(was) - Number(is)) < 1;
+  });
+}

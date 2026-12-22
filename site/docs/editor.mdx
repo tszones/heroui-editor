@@ -17,9 +17,9 @@ Open the [Playground](/playground?preset=full) to toggle the real props live and
 | `variants` | `EditorVariants` | each group `default` | Visual treatment for `table`, `floatingToolbar`, `heading` and `slashMenu`. Unknown values fall back to `default` |
 | `toolbar` | `boolean \| 'compact' \| ReactElement` | `true` | Show the default toolbar, a short built-in toolbar, hide it, or pass a custom element |
 | `toolbarPosition` | `'top' \| 'bottom'` | `'top'` | Place the built-in or custom toolbar above or below the document |
-| `slashMenu` | `boolean` | `true` | Enable the slash insert menu |
+| `slashMenu` | `boolean \| ReactElement` | `true` | Enable the slash insert menu, or render your own |
 | `suggestionMenus` | `readonly SuggestionMenuDefinition[]` | — | [Host-defined trigger menus](/docs/slash-menu#custom-triggers) with sync or async items |
-| `floatingToolbar` | `boolean` | `true` | Show formatting controls for selected text |
+| `floatingToolbar` | `boolean \| ReactElement` | `true` | Show formatting controls for selected text, or [your own](/docs/floating-toolbar#custom-composition) |
 | `comments` | `boolean` | `false` | Offer a Comment action on the selection toolbar |
 | `commentAuthor` | `string` | `You` | Author stored on new comments |
 | `blockHandle` | `boolean` | `false` | Gutter controls to insert below and reorder the hovered block |
@@ -94,7 +94,7 @@ the list, and that group stays on `default`.
 | --- | --- | --- |
 | `table` | `default`, `striped`, `minimal`, `card` | Border, row bands, radius and shadow |
 | `floatingToolbar` | `default`, `pill`, `minimal` | Radius, border, shadow and density |
-| `heading` | `default`, `editorial`, `compact` | H1–H3 size, weight, spacing and heading font |
+| `heading` | `default`, `editorial`, `compact` | H1–H4 size, weight, spacing and heading font |
 | `slashMenu` | `default`, `compact`, `spacious` | Row density, icon size, hints and panel radius |
 
 Colors come from the active theme. The [Playground](/playground) can switch all four

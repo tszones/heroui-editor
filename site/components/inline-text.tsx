@@ -43,7 +43,7 @@ function renderToken(
 /** Renders the small `code` and [link](/path) subset used in catalog copy. */
 export function InlineText({
   text,
-  linkClassName = 'text-accent hover:underline',
+  linkClassName = 'text-(--accent-text) underline underline-offset-4',
 }: {
   text: string;
   linkClassName?: string;

@@ -19,8 +19,14 @@ export {
   outdentBlock,
   setBlockAlignment,
 } from './block-format.ts';
+export {
+  type AlignmentOption,
+  EditorAlignmentMenu,
+  useAlignment,
+} from './block-format-controls.tsx';
 export { insertBlockAfter, insertBlockAtSelection } from './block-insert.ts';
 export { type DropEdge, moveBlock, moveBlockBy } from './block-move.ts';
+export { EditorBlockTypeMenu } from './block-select.tsx';
 export { type BlockType, blockLabels, type InlineFormat } from './blocks.ts';
 export { ChecklistCheckboxLayer } from './checklist-checkboxes.tsx';
 export { cn } from './cn.ts';
@@ -31,6 +37,7 @@ export {
   setCodeLanguage,
 } from './code-block.ts';
 export { CodeBlockControls } from './code-controls.tsx';
+export { EditorColorMenu } from './color-menu.tsx';
 export {
   type CommentInput,
   type CreateCommentInput,
@@ -53,6 +60,7 @@ export {
   getActiveComment,
   setActiveComment,
 } from './comment-ui.ts';
+export * from './composition.ts';
 export {
   type ExportOptions,
   exportHtml,
@@ -155,7 +163,11 @@ export {
   SuggestionsPanel,
   SuggestionsPanel as DiffReviewPanel,
 } from './suggestion-panel.tsx';
-export { proposeDiff, proposeEdits } from './suggestion-propose.ts';
+export {
+  proposeDiff,
+  proposeEdits,
+  proposeSelectionEdit,
+} from './suggestion-propose.ts';
 export {
   $readPendingSuggestions,
   acceptAll,
@@ -200,6 +212,7 @@ export type {
 export { SuggestionMenus } from './trigger-menus.tsx';
 export { useEditorSelector } from './use-editor-selector.ts';
 export {
+  type SelectionKind,
   type SelectionState,
   useSelectionState,
 } from './use-selection-state.ts';

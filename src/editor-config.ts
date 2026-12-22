@@ -97,10 +97,18 @@ export interface EditorProps {
   toolbar?: boolean | 'compact' | ReactElement;
   /** Puts the built-in or custom toolbar above or below the document. */
   toolbarPosition?: ToolbarPosition;
-  slashMenu?: boolean;
+  /**
+   * Use the default slash menu, hide it, or render your own, usually built on
+   * `SlashMenuPopover`. It mounts each time the menu opens.
+   */
+  slashMenu?: boolean | ReactElement;
   /** Host-defined trigger menus. Keep the definitions array stable between renders. */
   suggestionMenus?: readonly SuggestionMenuDefinition[];
-  floatingToolbar?: boolean;
+  /**
+   * Use the default selection toolbar, hide it, or render your own inside the
+   * composer, usually built on `SelectionToolbar`.
+   */
+  floatingToolbar?: boolean | ReactElement;
   /** Offer a Comment action on the selection toolbar. */
   comments?: boolean;
   /** Author stored on new comment entries. Defaults to You. */

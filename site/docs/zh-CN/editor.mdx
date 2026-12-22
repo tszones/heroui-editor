@@ -16,9 +16,9 @@
 | `variants` | `EditorVariants` | 各组均为 `default` | `table`、`floatingToolbar`、`heading` 与 `slashMenu` 的外观。未知值回退到 `default` |
 | `toolbar` | `boolean \| 'compact' \| ReactElement` | `true` | 显示默认工具栏、简洁内置工具栏、隐藏，或传入自定义元素 |
 | `toolbarPosition` | `'top' \| 'bottom'` | `'top'` | 把内置或自定义工具栏放在文档上方或下方 |
-| `slashMenu` | `boolean` | `true` | 启用斜杠插入菜单 |
+| `slashMenu` | `boolean \| ReactElement` | `true` | 启用斜杠插入菜单，或传入自己的菜单 |
 | `suggestionMenus` | `readonly SuggestionMenuDefinition[]` | — | 支持同步或异步结果的[自定义触发菜单](/docs/slash-menu#custom-triggers) |
-| `floatingToolbar` | `boolean` | `true` | 为选中文字显示格式控件 |
+| `floatingToolbar` | `boolean \| ReactElement` | `true` | 为选中文字显示格式控件，或传入[自己的工具条](/docs/floating-toolbar#custom-composition) |
 | `comments` | `boolean` | `false` | 在选区工具栏提供“评论”操作 |
 | `commentAuthor` | `string` | `You` | 新评论保存的作者 |
 | `blockHandle` | `boolean` | `false` | 边栏控件：在下方插入、调整悬停块的顺序 |
@@ -85,7 +85,7 @@
 | --- | --- | --- |
 | `table` | `default`、`striped`、`minimal`、`card` | 边框、斑马纹、圆角和阴影 |
 | `floatingToolbar` | `default`、`pill`、`minimal` | 圆角、边框、阴影和密度 |
-| `heading` | `default`、`editorial`、`compact` | H1–H3 的字号、字重、间距和标题字体 |
+| `heading` | `default`、`editorial`、`compact` | H1–H4 的字号、字重、间距和标题字体 |
 | `slashMenu` | `default`、`compact`、`spacious` | 行密度、图标、提示和面板圆角 |
 
 颜色来自当前主题。[Playground](/zh-CN/playground) 可以切换这四组，并复制对应的 `variants` 属性。

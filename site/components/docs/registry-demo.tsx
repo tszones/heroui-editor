@@ -5,6 +5,7 @@ import {
 } from 'heroui-editor/runtime';
 import { localizedRegistryItems } from '../../i18n/localized-catalog.ts';
 import { useI18n } from '../../i18n/provider.tsx';
+import { isStyleId } from '../../lib/component-styles.ts';
 import { installCommand, registryPath } from '../../lib/registry-catalog.ts';
 import { BasicEditor } from '../../registry/basic-editor.tsx';
 import editorSource from '../../registry/basic-editor.tsx?registry-source';
@@ -31,7 +32,10 @@ function seedNote(title: string, body: string) {
 
 function RegistryTabs({ locale }: { locale: 'en' | 'zh-CN' }) {
   const t = useI18n().t;
-  const [editor, ...others] = localizedRegistryItems(locale);
+  // Component styles have their own page with a live preview of each.
+  const [editor, ...others] = localizedRegistryItems(locale).filter(
+    ({ name }) => !isStyleId(name)
+  );
   return (
     <>
       <CodeTabs

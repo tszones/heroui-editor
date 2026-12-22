@@ -41,8 +41,11 @@ export function safeNext(
   try {
     const origin = siteOrigin();
     const url = new URL(raw, origin);
-    if (url.origin !== origin || !url.pathname.startsWith('/')) return fallback;
-    return url.pathname + url.search + url.hash;
+    const next = url.pathname + url.search + url.hash;
+    // Dot segments collapse while parsing, so the result is checked again.
+    if (url.origin !== origin || new URL(next, origin).origin !== origin)
+      return fallback;
+    return next;
   } catch {
     return fallback;
   }

@@ -9,6 +9,7 @@ import {
 import { docMeta } from './catalog-docs.ts';
 import { exampleCategories, exampleMeta } from './catalog-examples.ts';
 import { common } from './common.ts';
+import { componentStyles } from './components.ts';
 import { docGroups, docs } from './docs.ts';
 import { exampleActions } from './example-actions.ts';
 import { home } from './home.ts';
@@ -22,6 +23,7 @@ export const en = {
   ...home,
   ...pages,
   ...themes,
+  componentStyles,
   docMeta,
   exampleCategories,
   exampleMeta,

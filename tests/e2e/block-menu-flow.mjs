@@ -22,7 +22,7 @@ async function openPage(width, height, options = {}) {
     touch = false,
     locale = 'en',
     reducedMotion = 'no-preference',
-    path = locale === 'zh-CN' ? '/zh-CN' : '/',
+    path = `${locale === 'zh-CN' ? '/zh-CN' : ''}/playground?preset=full`,
   } = options;
   const context = await browser.newContext({
     viewport: { width, height },
@@ -47,7 +47,9 @@ async function openPage(width, height, options = {}) {
 }
 
 async function homeEditor(page) {
-  const editor = page.locator('[contenteditable="true"]').first();
+  const editor = page
+    .locator('.playground-editor [contenteditable="true"]')
+    .first();
   await editor.waitFor({ timeout: 30000 });
   await page.evaluate(() => document.fonts?.ready);
   return editor;
@@ -75,7 +77,7 @@ async function homeCase(name, width, height, options = {}) {
       name + ': move names'
     );
     assert(
-      names.includes(zh ? '在下方插入一级标题' : 'Insert Heading 1 below') &&
+      names.includes(zh ? '在下方插入标题 1' : 'Insert Heading 1 below') &&
         names.includes(zh ? '在下方插入表格' : 'Insert Table below') &&
         names.includes(zh ? '在下方插入图片' : 'Insert Image below'),
       name + ': insert accessible names'
@@ -84,7 +86,7 @@ async function homeCase(name, width, height, options = {}) {
       .locator('[role="menuitem"] [data-slot="label"]')
       .allTextContents();
     assert(
-      visibleLabels.includes(zh ? '一级标题' : 'Heading 1') &&
+      visibleLabels.includes(zh ? '标题 1' : 'Heading 1') &&
         !visibleLabels.some((t) => t.includes(zh ? '在下方插入' : 'below')),
       name + ': insert labels stay concise'
     );
@@ -148,7 +150,9 @@ async function keyboardActionCase() {
       editor.evaluate((el) => [...el.children].map((child) => child.tagName));
     await editor.locator(':scope > p').first().click();
     await page.keyboard.press('Alt+Shift+KeyB');
-    const grip = page.getByRole('button', { name: /Block actions/ }).first();
+    const grip = page
+      .getByRole('button', { name: /Block actions|块操作/ })
+      .first();
     assert(
       await grip.evaluate((el) => el === document.activeElement),
       'Alt+Shift+B focuses grip'
@@ -258,15 +262,24 @@ async function motionCase() {
   const normal = await openPage(1296, 900);
   try {
     const editor = await homeEditor(normal.page);
+    // The animation is over, and its name gone, by the time the menu is read.
+    await normal.page.evaluate(() => {
+      window.started = [];
+      document.addEventListener(
+        'animationstart',
+        ({ target, animationName }) => {
+          if (target.closest('[data-slot="popover"], [data-trigger]'))
+            window.started.push(animationName);
+        }
+      );
+    });
     const { menu } = await openMenuFrom(
       normal.page,
       editor.locator('h2').first()
     );
     const metrics = await menuMetrics(normal.page);
-    assert(
-      metrics.popAnimation.includes('heroui-overlay-enter'),
-      'popover keeps enter animation'
-    );
+    const started = await normal.page.evaluate(() => window.started);
+    assert(started.length > 0, 'popover keeps enter animation');
     assert(metrics.withinViewport, 'animated popover stays in viewport');
     await normal.page.keyboard.press('Escape');
     await menu.waitFor({ state: 'detached' });
@@ -278,7 +291,7 @@ async function motionCase() {
     const editor = await homeEditor(reduced.page);
     await editor.locator('h2').first().hover();
     const grip = reduced.page
-      .getByRole('button', { name: /Block actions/ })
+      .getByRole('button', { name: /Block actions|块操作/ })
       .first();
     await grip.waitFor();
     await grip.click();

@@ -2,7 +2,7 @@ import { ScrollShadow } from '@heroui/react';
 import type { RefObject } from 'react';
 import { useRef } from 'react';
 import { AlignmentMenu, IndentButtons } from './block-format-controls.tsx';
-import { BlockSelect } from './block-select.tsx';
+import { EditorBlockTypeMenu } from './block-select.tsx';
 import { CodeLanguageMenu } from './code-language-menu.tsx';
 import { openFind } from './find-command.ts';
 import { InsertMenu } from './insert-menu.tsx';
@@ -87,7 +87,7 @@ function ToolbarNarrowOverflow({
       className="flex w-full min-w-0 flex-nowrap items-center gap-x-1.5 overflow-x-auto overscroll-x-contain px-2 py-1 [scrollbar-width:thin]"
     >
       <div className="flex shrink-0 items-center gap-0.5">
-        <BlockSelect editor={editor} block={selection.block} />
+        <EditorBlockTypeMenu />
         <InsertMenu editor={editor} />
       </div>
       <ToolbarDivider />

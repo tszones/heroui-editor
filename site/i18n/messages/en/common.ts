@@ -44,6 +44,7 @@ export const common = {
     openMenu: 'Open site menu',
     closeMenu: 'Close site menu',
     nav: {
+      components: 'Components',
       docs: 'Docs',
       playground: 'Playground',
       pricing: 'Pricing',

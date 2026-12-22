@@ -67,9 +67,9 @@ export const blockDemoLabels = {
   defaultShortcut: '默认',
   titles: {
     paragraph: '段落',
-    'heading-1': '一级标题',
-    'heading-2': '二级标题',
-    'heading-3': '三级标题',
+    'heading-1': '标题 1',
+    'heading-2': '标题 2',
+    'heading-3': '标题 3',
     'bulleted-list': '无序列表',
     'numbered-list': '有序列表',
     checklist: '清单',

@@ -85,7 +85,7 @@ function TableActions({
         <span>{table.actions}</span>
         <ChevronDown className="size-3 shrink-0" />
       </Button>
-      <Dropdown.Popover>
+      <Dropdown.Popover data-editor-overlay="">
         <Dropdown.Menu
           aria-label={table.actions}
           onAction={(key) =>
@@ -136,7 +136,7 @@ export function TableControl({
       >
         <Table2 className="size-4" />
       </Button>
-      <Popover.Content placement="bottom start">
+      <Popover.Content data-editor-overlay="" placement="bottom start">
         <Popover.Dialog aria-label={table.insert}>
           <TableSize
             onInsert={(rows, columns) => {

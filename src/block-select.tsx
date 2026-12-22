@@ -1,62 +1,78 @@
 import { Button, Dropdown, Label } from '@heroui/react';
-import type { LexicalEditor } from 'lexical';
-import { ChevronDown, Pilcrow } from 'lucide-react';
-
-import { applyBlockType } from './block-commands.ts';
-import { blockSpec, supportsBlock, textBlockSpecs } from './block-registry.ts';
-import type { BlockType } from './blocks.ts';
+import { Check, ChevronDown } from 'lucide-react';
+import { cn } from './cn.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { useBlockTypes } from './use-block-types.ts';
 
-const iconClassName = 'size-4';
+/** Headings show their own weight and relative size before they are chosen. */
+const previewClassName: Record<string, string> = {
+  h1: 'text-xl/7 font-bold tracking-tight',
+  h2: 'text-lg/6 font-semibold tracking-tight',
+  h3: 'text-base/6 font-semibold',
+  h4: 'text-sm font-semibold',
+  code: 'font-mono text-[0.8125rem]',
+};
 
-/** Block-type dropdown shared by the toolbar. */
-export function BlockSelect({
-  editor,
-  block,
-}: {
-  editor: LexicalEditor;
-  block: BlockType;
-}) {
-  const { blocks: labels, commands } = useEditorMessages();
-  const active = blockSpec(block) ?? blockSpec('paragraph');
-  const ActiveBlockIcon = active?.icon ?? Pilcrow;
-
+/**
+ * Block type menu for the selection. Shared by the toolbar above the document
+ * and the selection toolbar.
+ */
+export function EditorBlockTypeMenu({ className }: { className?: string }) {
+  const { commands } = useEditorMessages();
+  const { apply, current, isDisabled, isMixed, label, options } =
+    useBlockTypes();
+  const Icon = current.icon;
   return (
     <Dropdown>
       <Button
         size="sm"
         variant="ghost"
-        className="h-8 gap-1.5 rounded-md pe-1.5"
-        isDisabled={active?.surface === 'regions'}
+        aria-label={`${commands.blockType}: ${label}`}
+        className={cn('h-8 gap-1.5 rounded-md px-2 pe-1.5', className)}
+        isDisabled={isDisabled}
       >
-        <ActiveBlockIcon className={iconClassName} />
-        <span className="text-sm font-medium">
-          {labels[block] ?? active?.label}
+        {isMixed ? null : <Icon aria-hidden="true" className="size-4" />}
+        <span className="min-w-0 flex-1 truncate text-start text-sm font-medium">
+          {label}
         </span>
-        <ChevronDown className="size-3.5 text-muted" />
+        <ChevronDown aria-hidden="true" className="size-3.5 text-muted" />
       </Button>
-      <Dropdown.Popover>
+      <Dropdown.Popover data-editor-overlay="" placement="bottom start">
         <Dropdown.Menu
           aria-label={commands.blockType}
-          onAction={(key) => applyBlockType(editor, String(key))}
+          className="min-w-60 gap-0 p-1.5"
+          selectionMode="single"
+          disallowEmptySelection
+          selectedKeys={isMixed ? [] : [current.id]}
+          onAction={(key) => apply(String(key))}
         >
-          {textBlockSpecs
-            .filter(({ id }) => supportsBlock(editor, id))
-            .map((spec) => {
-              const Icon = spec.icon;
-              const label = labels[spec.id] ?? spec.label;
-              return (
-                <Dropdown.Item
-                  key={spec.id}
-                  id={spec.id}
-                  textValue={label}
-                  className="rounded-md"
-                >
-                  <Icon className="size-4 text-muted" />
-                  <Label>{label}</Label>
-                </Dropdown.Item>
-              );
-            })}
+          {options.map(({ id, icon: ItemIcon, ...option }) => (
+            <Dropdown.Item
+              key={id}
+              id={id}
+              textValue={option.label}
+              className={cn(
+                'min-h-8 rounded-md py-1',
+                id === 'bullet' && 'mt-2.5 overflow-visible',
+                id === 'bullet' &&
+                  "before:absolute before:inset-x-2 before:-top-1.5 before:h-px before:bg-separator before:content-['']"
+              )}
+            >
+              <ItemIcon aria-hidden="true" className="size-4 text-muted" />
+              <Label className={previewClassName[id]}>{option.label}</Label>
+              <span className="ms-auto flex shrink-0 items-center gap-2 ps-4">
+                {option.shortcut ? (
+                  <kbd className="font-sans text-xs text-muted">
+                    {option.shortcut}
+                  </kbd>
+                ) : null}
+                <Check
+                  aria-hidden="true"
+                  className={cn('size-4', !option.isActive && 'invisible')}
+                />
+              </span>
+            </Dropdown.Item>
+          ))}
         </Dropdown.Menu>
       </Dropdown.Popover>
     </Dropdown>

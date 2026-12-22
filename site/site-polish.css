@@ -61,7 +61,7 @@
   }
 
   .landing-faq-item summary:hover {
-    color: var(--accent);
+    color: var(--accent-text);
   }
 
   /* Documentation shell */

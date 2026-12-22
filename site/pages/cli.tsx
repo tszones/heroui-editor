@@ -3,7 +3,7 @@ import { useState, useSyncExternalStore } from 'react';
 import { Redirect, useSearch } from 'wouter';
 import { LoadingButton } from '../components/loading-button.tsx';
 import { LoadingIcon } from '../components/loading-icon.tsx';
-import { useI18n } from '../i18n/provider.tsx';
+import { formatMessage, useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
 import {
   getAuthServerSnapshot,
@@ -13,6 +13,7 @@ import {
 import { approveCliDevice, type CliAuthError } from '../lib/pro-tokens-api.ts';
 
 export function CliCodeForm({
+  email,
   code,
   busy,
   error,
@@ -20,6 +21,7 @@ export function CliCodeForm({
   onCode,
   onSubmit,
 }: {
+  email: string;
   code: string;
   busy: boolean;
   error: CliAuthError | null;
@@ -56,7 +58,13 @@ export function CliCodeForm({
           {copy.errors[error]}
         </p>
       ) : null}
-      {success ? <p className="text-sm">{copy.success}</p> : null}
+      {success ? (
+        <p className="text-sm">{copy.success}</p>
+      ) : (
+        <p className="text-sm wrap-anywhere">
+          {formatMessage(copy.grant, { email })}
+        </p>
+      )}
       {success ? null : (
         <LoadingButton
           type="submit"
@@ -124,9 +132,12 @@ export function CliPage() {
           <h1 className="text-2xl font-semibold tracking-tight">
             {copy.title}
           </h1>
-          <p className="mt-2 text-sm text-muted">{copy.body}</p>
+          <p className="mt-2 text-sm text-muted">
+            {prefilled ? copy.check : copy.body}
+          </p>
         </header>
         <CliCodeForm
+          email={auth.user.email}
           code={code}
           busy={busy}
           error={error}

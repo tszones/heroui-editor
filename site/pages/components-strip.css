@@ -1,0 +1,82 @@
+/* The row of toolbar outlines under the first editor. */
+@layer components {
+  .style-strip {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .style-option {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    border-radius: calc(var(--radius) * 1.5);
+    padding: 0.625rem 0.375rem 0.5rem;
+    color: var(--muted);
+    cursor: var(--cursor-interactive);
+    font-size: 0.8125rem;
+    outline: none;
+    transition: color 150ms ease;
+  }
+  .style-option[data-hovered] {
+    color: var(--foreground);
+  }
+  .style-option[data-selected] {
+    background: var(--surface);
+    box-shadow: var(--surface-shadow);
+    color: var(--foreground);
+    font-weight: 500;
+  }
+  .style-option[data-focus-visible] {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .style-thumbnail {
+    width: 100%;
+    max-width: 6rem;
+    height: auto;
+  }
+  .style-thumbnail rect {
+    fill: currentColor;
+  }
+  .style-thumbnail .thumb-text {
+    fill: color-mix(in oklab, currentColor 22%, transparent);
+  }
+  .style-thumbnail .thumb-selection {
+    fill: color-mix(in oklab, var(--accent) 30%, transparent);
+  }
+  .style-thumbnail .thumb-panel {
+    fill: var(--overlay);
+    stroke: color-mix(in oklab, currentColor 50%, transparent);
+  }
+  .style-thumbnail .thumb-mark {
+    fill: color-mix(in oklab, currentColor 45%, transparent);
+  }
+  .style-thumbnail .thumb-knockout {
+    fill: var(--background);
+  }
+
+  @media (max-width: 1023px) {
+    .style-strip {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 767px) {
+    .style-strip {
+      display: flex;
+      gap: 0.25rem;
+      overflow-x: auto;
+      margin-inline: calc(var(--landing-gutter) * -1);
+      padding: 0.25rem var(--landing-gutter);
+      scroll-padding-inline: var(--landing-gutter);
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+    }
+    .style-option {
+      width: 6.25rem;
+      flex: none;
+      scroll-snap-align: start;
+    }
+  }
+}

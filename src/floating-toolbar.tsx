@@ -1,182 +1,91 @@
-import { Surface } from '@heroui/react';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import type { BaseSelection, LexicalEditor } from 'lexical';
-import { type RefObject, useEffect, useRef, useState } from 'react';
-import { useEditorMessages } from './editor-messages.tsx';
+import { Bold, Code, Italic, Strikethrough, Underline } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { EditorAlignmentMenu } from './block-format-controls.tsx';
+import { EditorBlockTypeMenu } from './block-select.tsx';
+import type { InlineFormat } from './blocks.ts';
+import { EditorColorMenu } from './color-menu.tsx';
 import { useEditorVariants } from './editor-variants.tsx';
+import { EditorOverlayScope } from './overlay-scope.tsx';
+import { SelectionToolbar } from './selection-toolbar.tsx';
+import { useSelectionToolbar } from './selection-toolbar-context.tsx';
 import {
-  measurePanel,
-  readSelectionAnchor,
-} from './floating-toolbar-anchor.ts';
-import { FloatingToolbarBody } from './floating-toolbar-body.tsx';
-import * as portal from './floating-toolbar-portal.ts';
-import {
-  type FloatingPlacement,
-  movedBeyondThreshold,
-  placeFloatingPanel,
-} from './floating-toolbar-position.ts';
-import { applyLink } from './link-url.ts';
-import { registerViewportDismiss } from './viewport-dismiss.ts';
+  SelectionCommentButton,
+  SelectionLinkButton,
+  SelectionMoreMenu,
+} from './selection-toolbar-controls.tsx';
+import { ToolbarDivider } from './toolbar-groups.tsx';
+import { EditorToggleButton } from './toolbar-primitives.tsx';
 
-type LinkDraft = { selection: BaseSelection | null; url: string | null };
-type CommentDraft = { selection: BaseSelection | null };
+const formats = [
+  ['bold', Bold],
+  ['italic', Italic],
+  ['underline', Underline],
+  ['strikethrough', Strikethrough],
+  ['code', Code],
+] as const;
 
-function trackFloatingPlacement({
-  editor,
-  toolbarRef,
-  onPlacement,
-  onDismiss,
-}: {
-  editor: LexicalEditor;
-  toolbarRef: RefObject<HTMLDivElement | null>;
-  onPlacement: (next: FloatingPlacement | null, force: boolean) => void;
-  onDismiss: () => void;
-}) {
-  let lastRead: NonNullable<ReturnType<typeof readSelectionAnchor>> | null =
-    null;
-  const update = (force = false, allowPanelFocus = false) => {
-    const panel = toolbarRef.current;
-    const focusedInside = panel?.contains(document.activeElement) ?? false;
-    if (focusedInside && !allowPanelFocus) return;
-    const read = readSelectionAnchor(editor, panel);
-    if (read) lastRead = read;
-    if (!read && focusedInside && lastRead) {
-      onPlacement(placeForAnchor(lastRead, panel), force);
-      return;
-    }
-    if (!read) {
-      lastRead = null;
-      onPlacement(null, force);
-      return;
-    }
-    onPlacement(placeForAnchor(read, panel), force);
-  };
-  const onSelectionChange = () => update();
-  const onResize = () => update(true, true);
+/** Below this width the last formats and alignment move into the menu. */
+const FULL_WIDTH = 480;
 
-  const unregister = editor.registerUpdateListener(() => update());
-  const observer = new ResizeObserver(() => update(true, true));
-  if (toolbarRef.current) observer.observe(toolbarRef.current);
-  const unregisterViewport = registerViewportDismiss(onDismiss, toolbarRef);
-  // Selection can move into another editor without updating this document.
-  document.addEventListener('selectionchange', onSelectionChange);
-  window.addEventListener('resize', onResize);
+const compactMenu: readonly InlineFormat[] = [
+  'strikethrough',
+  'code',
+  'subscript',
+  'superscript',
+];
 
-  return () => {
-    unregister();
-    observer.disconnect();
-    unregisterViewport();
-    document.removeEventListener('selectionchange', onSelectionChange);
-    window.removeEventListener('resize', onResize);
-  };
+function Controls({ start }: { start?: ReactNode }) {
+  const { availableWidth, can } = useSelectionToolbar();
+  const compact = availableWidth < FULL_WIDTH;
+  return (
+    <div className="flex items-center gap-0.5">
+      {start}
+      {can.block ? <EditorBlockTypeMenu className="w-36" /> : null}
+      {can.block && can.inline ? <ToolbarDivider /> : null}
+      {can.inline
+        ? formats.slice(0, compact ? 3 : undefined).map(([command, Icon]) => (
+            <EditorToggleButton key={command} command={command}>
+              <Icon aria-hidden="true" className="size-4" />
+            </EditorToggleButton>
+          ))
+        : null}
+      {can.color ? (
+        <>
+          <ToolbarDivider />
+          <EditorColorMenu />
+          {compact ? null : <EditorAlignmentMenu />}
+        </>
+      ) : null}
+      {can.link && !compact ? <ToolbarDivider /> : null}
+      <SelectionLinkButton />
+      <SelectionCommentButton />
+      <SelectionMoreMenu formats={compact ? compactMenu : undefined} />
+    </div>
+  );
 }
 
 /**
- * Keeps the panel inside the window next to the selection. The panel is
- * measured while hidden, so the first paint already has its real size.
+ * The built-in selection toolbar. `comments` adds a comment action and `start`
+ * is a slot for the host's own action.
  */
-function useFloatingPlacement(
-  editor: LexicalEditor,
-  setLink: (value: null) => void,
-  toolbarRef: RefObject<HTMLDivElement | null>,
-  portalRoot: HTMLElement | null
-) {
-  const [placement, setPlacement] = useState<FloatingPlacement | null>(null);
-  const placementRef = useRef<FloatingPlacement | null>(null);
-
-  useEffect(() => {
-    const commit = (next: FloatingPlacement | null, force: boolean) => {
-      if (!force && !movedBeyondThreshold(placementRef.current, next)) return;
-      placementRef.current = next;
-      setPlacement(next);
-      if (!next) setLink(null);
-    };
-    const dismiss = () => {
-      placementRef.current = null;
-      setPlacement(null);
-      setLink(null);
-    };
-    return trackFloatingPlacement({
-      editor,
-      toolbarRef,
-      onPlacement: commit,
-      onDismiss: dismiss,
-    });
-  }, [editor, setLink, toolbarRef, portalRoot]);
-
-  return placement;
-}
-
-/**
- * Where the panel belongs for a checked selection anchor. A caret inside the
- * panel means "skip this tick": the user is typing in the link field, not
- * moving the selection. A panel resize while typing still needs the new width
- * to stay inside the viewport, so it reuses the saved anchor.
- */
-function placeForAnchor(
-  read: NonNullable<ReturnType<typeof readSelectionAnchor>>,
-  panel: HTMLElement | null
-): FloatingPlacement | null {
-  return placeFloatingPanel(read.anchor, measurePanel(panel), {
-    width: window.innerWidth,
-    height: window.innerHeight,
-    topInset: read.topInset,
-  });
-}
-
 export function FloatingToolbar({
-  comments = false,
-  commentAuthor,
+  start,
+  ...scope
 }: {
   comments?: boolean;
   commentAuthor?: string;
+  start?: ReactNode;
 }) {
-  const [editor] = useLexicalComposerContext();
-  const { floatingToolbar } = useEditorMessages();
   const variants = useEditorVariants();
-  const [link, setLink] = useState<LinkDraft | null>(null);
-  const [comment, setComment] = useState<CommentDraft | null>(null);
-  const toolbarRef = useRef<HTMLDivElement>(null);
-  const portalRoot = portal.useFloatingToolbarPortalRoot();
-  const placement = useFloatingPlacement(
-    editor,
-    setLink,
-    toolbarRef,
-    portalRoot
-  );
-  const apply = (url: string | null) => {
-    applyLink(editor, url, link?.selection);
-    setLink(null);
-  };
-  return portal.renderFloatingToolbarPortal(
-    portalRoot,
-    <Surface
-      ref={toolbarRef}
-      role="toolbar"
-      aria-label={floatingToolbar.label}
-      data-editor-floating-toolbar=""
-      data-editor-variant-floating-toolbar={variants.floatingToolbar}
-      className="fixed z-50 max-w-[calc(100vw-1rem)] rounded-xl border border-separator bg-overlay p-1 text-overlay-foreground shadow-overlay [backdrop-filter:blur(var(--glass-blur,0px))]"
-      style={{
-        top: placement?.top ?? 0,
-        left: placement?.left ?? 0,
-        width: link || comment ? '22rem' : undefined,
-        visibility: placement ? undefined : 'hidden',
-      }}
-      onMouseDown={(event) => {
-        if (!link && !comment) event.preventDefault();
-      }}
-    >
-      <FloatingToolbarBody
-        apply={apply}
-        comment={comment}
-        commentAuthor={commentAuthor}
-        comments={comments}
-        editor={editor}
-        link={link}
-        setComment={setComment}
-        setLink={setLink}
-      />
-    </Surface>
+  return (
+    <EditorOverlayScope {...scope}>
+      <SelectionToolbar
+        data-editor-overlay=""
+        data-editor-variant-floating-toolbar={variants.floatingToolbar}
+        className="rounded-xl border border-separator bg-overlay p-1 text-overlay-foreground shadow-overlay [backdrop-filter:blur(var(--glass-blur,0px))]"
+      >
+        <Controls start={start} />
+      </SelectionToolbar>
+    </EditorOverlayScope>
   );
 }

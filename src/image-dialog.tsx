@@ -157,24 +157,22 @@ export function ImageDialog(props: ImageDialogProps) {
   const { image } = useEditorMessages();
   const title = props.initial ? image.editTitle : image.insertTitle;
   return (
-    <Modal
+    <Modal.Backdrop
       isOpen
       onOpenChange={(open) => {
         if (!open) props.onClose();
       }}
     >
-      <Modal.Backdrop>
-        <Modal.Container>
-          <Modal.Dialog aria-label={title} className="gap-4">
-            <Modal.CloseTrigger />
-            <Modal.Header>
-              <Modal.Heading>{title}</Modal.Heading>
-            </Modal.Header>
-            <ImageForm {...props} />
-          </Modal.Dialog>
-        </Modal.Container>
-      </Modal.Backdrop>
-    </Modal>
+      <Modal.Container>
+        <Modal.Dialog aria-label={title} className="gap-4">
+          <Modal.CloseTrigger />
+          <Modal.Header>
+            <Modal.Heading>{title}</Modal.Heading>
+          </Modal.Header>
+          <ImageForm {...props} />
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 }
 

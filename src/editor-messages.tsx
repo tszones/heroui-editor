@@ -8,6 +8,7 @@ import {
   alignments,
   blocks,
   code,
+  colors,
   commands,
   find,
   floatingToolbar,
@@ -35,6 +36,7 @@ export interface EditorMessages {
   moreFormats: typeof moreFormats;
   outline: typeof outline;
   code: typeof code;
+  colors: typeof colors;
   floatingToolbar: typeof floatingToolbar;
   comments: CommentMessages;
   diff: DiffMessages;
@@ -71,6 +73,16 @@ export interface EditorMessages {
     scrollLeft: string;
     scrollRight: string;
     blockType: string;
+    mixedBlocks: string;
+    color: string;
+    searchBlocks: string;
+    moreHeadings: string;
+    headings: string;
+    lists: string;
+    textBlocks: string;
+    layoutBlocks: string;
+    insertBlocks: string;
+    recentBlocks: string;
   };
 }
 
@@ -82,6 +94,7 @@ export type EditorMessagesOverride = {
   moreFormats?: Partial<EditorMessages['moreFormats']>;
   outline?: Partial<EditorMessages['outline']>;
   code?: Partial<EditorMessages['code']>;
+  colors?: Partial<EditorMessages['colors']>;
   floatingToolbar?: Partial<EditorMessages['floatingToolbar']>;
   comments?: Partial<EditorMessages['comments']>;
   diff?: Partial<EditorMessages['diff']>;
@@ -102,6 +115,7 @@ export const defaultEditorMessages: EditorMessages = {
   moreFormats,
   outline,
   code,
+  colors,
   floatingToolbar,
   comments: commentMessages,
   diff: diffMessages,
@@ -132,6 +146,7 @@ export function resolveEditorMessages(
     moreFormats: { ...moreFormats, ...override.moreFormats },
     outline: { ...outline, ...override.outline },
     code: { ...code, ...override.code },
+    colors: { ...colors, ...override.colors },
     floatingToolbar: { ...floatingToolbar, ...override.floatingToolbar },
     comments: { ...defaultEditorMessages.comments, ...override.comments },
     diff: { ...defaultEditorMessages.diff, ...override.diff },

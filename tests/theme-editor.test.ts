@@ -136,4 +136,30 @@ describe('share links', () => {
     expect(readCustomThemeFromSearch(new URL(url).search)).toEqual(state);
     expect(readCustomThemeFromSearch('?custom=bad')).toBeNull();
   });
+
+  test('a shared theme cannot load files from another host', () => {
+    const read = (light: Record<string, string>, customCss: string) =>
+      decodeCustomTheme(
+        encodeRawState(JSON.stringify({ v: 1, light, dark: {}, customCss }))
+      );
+    for (const css of [
+      '.a { background: url(https://files.example/a.png) }',
+      '.a { background: URL( "//files.example/a.png" ) }',
+      '.a { background: \\75rl(https://files.example/a.png) }',
+      '.a { background: image-set("https://files.example/a.png" 1x) }',
+      '@imp<style>ort "https://files.example/a.css";',
+    ])
+      expect(read({ '--accent': 'red' }, css)).toEqual({
+        light: { '--accent': 'red' },
+        dark: {},
+        customCss: '',
+      });
+    expect(
+      read({ '--background-gradient': 'url(https://files.example/a.png)' }, '')
+        ?.light
+    ).toEqual({});
+    const local =
+      '.a { background: url("data:image/png;base64,AA=="); filter: url(#soft) }';
+    expect(read({}, local)?.customCss).toBe(local);
+  });
 });

@@ -28,6 +28,16 @@ const nonCoreDependencies = new Set([
   'stripe',
 ]);
 
+// Hosts and @heroui/react use these packages too. An exact version here makes a
+// project install a second copy as soon as HeroUI moves on, and two copies do
+// not share locale or overlay context.
+const sharedDependencies = new Set([
+  '@internationalized/date',
+  'mermaid',
+  'react-aria',
+  'react-aria-components',
+]);
+
 export type CoreManifestSource = {
   name: string;
   description: string;
@@ -60,7 +70,8 @@ export function coreManifest(
   for (const name of Object.keys(dependencies)) {
     // Resolve installed exact versions for both workspace catalogs and the
     // public export, where Copybara rewrites catalog specs to semver ranges.
-    dependencies[name] = require(name + '/package.json').version;
+    const { version } = require(name + '/package.json');
+    dependencies[name] = sharedDependencies.has(name) ? '^' + version : version;
   }
   const { name, description, version, type, license } = source;
   const entries = Object.entries(source.exports).map(([key, entry]) => {
@@ -94,7 +105,7 @@ export function coreManifest(
       './styles.css': './styles.css',
       './package.json': './package.json',
     },
-    files: ['dist', 'src', 'styles.css'],
+    files: ['dist', 'src', 'styles.css', 'CHANGELOG.md'],
     ...(release ? { publishConfig: { access: 'public' } } : {}),
     dependencies,
     peerDependencies,
@@ -139,6 +150,7 @@ export async function stageCore(options: { publicRelease?: boolean } = {}) {
     );
     writeFileSync(join(dir, 'styles.css'), '@source "./dist";\n');
     copyFileSync(join(root, 'LICENSE'), join(dir, 'LICENSE'));
+    copyFileSync(join(root, 'CHANGELOG.md'), join(dir, 'CHANGELOG.md'));
     copyFileSync(join(root, 'scripts/core-readme.md'), join(dir, 'README.md'));
     cpSync(join(root, 'src'), join(dir, 'src'), { recursive: true });
     return {

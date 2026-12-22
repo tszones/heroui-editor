@@ -56,7 +56,7 @@ describe('gallery example actions', () => {
     expect(html).toContain('aria-label="撤销"');
     expect(html).toContain('重置示例文档');
     expect(buttonLabels(html)).toEqual(
-      expect.arrayContaining(['二级标题', '正文', '加粗'])
+      expect.arrayContaining(['标题 2', '正文', '加粗'])
     );
     expect(html).toContain('保存快照');
     expect(html).toContain('恢复快照');

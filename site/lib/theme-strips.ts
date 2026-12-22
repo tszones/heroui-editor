@@ -104,6 +104,7 @@ function stripSources(root: string) {
   return {
     base: read(join(heroui, 'dist/themes/default/variables.css')),
     site: read(join(root, 'site/defaults.css')),
+    accentText: accentText(read(join(root, 'src/accent-text.css'))),
     palette: (name: string) => read(palette(name)),
     hasPalette: (name: string) => existsSync(palette(name)),
     pro: (name: string) => read(proTheme(name)),
@@ -139,11 +140,27 @@ function themeTokens(sources: StripSources, theme: StripTheme): Declarations {
   return tokens;
 }
 
-function stripRule(theme: StripTheme, tokens: Declarations) {
+/**
+ * The core derives its text accent where a theme is set, so a strip repeats the
+ * derivation next to its own accent.
+ */
+function accentText(source: string) {
+  const css = source.replace(/\/\*[\s\S]*?\*\//g, '');
+  return css
+    .slice(css.indexOf('{') + 1, css.lastIndexOf('}'))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function stripRule(
+  theme: StripTheme,
+  tokens: Declarations,
+  accentText: string
+) {
   const body = closeOver(tokens, TOKENS)
     .map(([name, value]) => `${name}:${value}`)
     .join(';');
-  return `[data-strip="${stripId(theme)}"]{color-scheme:${theme.mode};${body}}`;
+  return `[data-strip="${stripId(theme)}"]{color-scheme:${theme.mode};${body};${accentText}}`;
 }
 
 export function resolveStrips(root: string) {
@@ -154,7 +171,7 @@ export function resolveStrips(root: string) {
     return OSS_FALLBACK[preset as keyof typeof OSS_FALLBACK];
   });
   const css = themes.map((theme) =>
-    stripRule(theme, themeTokens(sources, theme))
+    stripRule(theme, themeTokens(sources, theme), sources.accentText)
   );
   return { themes, css: css.join('\n') };
 }
@@ -170,7 +187,7 @@ export function resolveCatalog(root: string) {
   for (const preset of presets) {
     const read = (mode: StripTheme['mode']) => {
       const tokens = themeTokens(sources, { preset, mode });
-      css.push(stripRule({ preset, mode }, tokens));
+      css.push(stripRule({ preset, mode }, tokens, sources.accentText));
       return editableTokens(tokens, mode);
     };
     values[preset] = { light: read('light'), dark: read('dark') };

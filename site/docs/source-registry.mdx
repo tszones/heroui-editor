@@ -26,6 +26,25 @@ export function Note() {
 by default. For an existing `Editor`, install just `format-toolbar` and pass
 `toolbar={<FormatToolbar />}`. Each toolbar reads the selection of its own editor.
 
+## Selection toolbars, menus and toolbars
+
+[Components](/components) shows every selection toolbar, block type menu, slash menu and
+fixed toolbar running in an editor. **Code** copies the file; **Install** copies a command
+that adds it to the same `editor` directory. They need `heroui-editor` 0.2.0 or later.
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { TwoRowSelectionToolbar } from '@/components/editor/selection-toolbar-two-row';
+
+export function Note() {
+  return <Editor ariaLabel="Note" floatingToolbar={<TwoRowSelectionToolbar />} />;
+}
+```
+
+Pass slash menus to `slashMenu` and fixed toolbars to `toolbar`. The files hold layout and
+controls. Position, selection and keyboard behavior stay in the package, so they improve
+when you update it.
+
 ## Make your first change
 
 Open `format-toolbar.tsx` and remove the `['underline', Underline]` entry from `formats`.

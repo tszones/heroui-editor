@@ -131,7 +131,7 @@ function MediaPreview({
       )}
       <div className="flex flex-col gap-2 p-2 sm:flex-row sm:items-center">
         <a
-          className="flex min-w-0 flex-1 items-center gap-2 px-1 text-sm text-accent hover:underline"
+          className="flex min-w-0 flex-1 items-center gap-2 px-1 text-sm text-(--accent-text) hover:underline"
           href={source.url}
           target="_blank"
           rel="noopener noreferrer"

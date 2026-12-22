@@ -228,6 +228,23 @@ test('_headers stays below the Cloudflare 100-rule limit', () => {
   }
 });
 
+test('every static response carries the site-wide headers once', () => {
+  const rules = parseHeaderRules(files.get('/_headers') ?? '');
+  const names = (rules.get('/*') ?? []).map((line) => line.split(':')[0]);
+  expect(names).toContain('Strict-Transport-Security');
+  for (const path of ['/', '/cli', '/zh-CN/login', '/docs/introduction']) {
+    const headers = headersFor(path);
+    expect(headers.get('Content-Security-Policy')).toContain(
+      "frame-ancestors 'self'"
+    );
+    expect(headers.get('X-Content-Type-Options')).toBe('nosniff');
+  }
+  // Cloudflare joins repeated headers with a comma.
+  for (const [pattern, lines] of rules)
+    if (pattern !== '/*')
+      for (const line of lines) expect(names).not.toContain(line.split(':')[0]);
+});
+
 test('static agent resources declare exact Content-Type and nosniff', () => {
   for (const path of [
     '/docs/introduction.md',
@@ -315,7 +332,7 @@ test('llms-full identifies every resource without dropping markdown URLs', () =>
         path !== '/skills/heroui-editor/SKILL.md'
     )
     .map((path) => origin + path);
-  expect(markdownUrls).toHaveLength(144);
+  expect(markdownUrls).toHaveLength(146);
   for (const url of markdownUrls) expect(full).toContain(url);
 
   const guide = `URL: ${origin}/docs/comments.md\nLocale: en\nType: guide\n\n`;

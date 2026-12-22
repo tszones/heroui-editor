@@ -63,7 +63,7 @@ export function TemplateIndex({
       <p className="text-sm text-muted">
         <Link
           href="/playground?preset=writing"
-          className="text-accent hover:underline hover:underline-offset-4"
+          className="text-(--accent-text) underline underline-offset-4"
         >
           {t.templates.openPlayground}
         </Link>

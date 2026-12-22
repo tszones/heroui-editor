@@ -1,0 +1,43 @@
+'use client';
+
+import {
+  SlashMenuList,
+  SlashMenuOption,
+  SlashMenuPopover,
+  useEditorMessages,
+  useSlashMenu,
+} from 'heroui-editor';
+import { Search } from 'lucide-react';
+
+/** A command palette in the middle of the screen. It shows what you type. */
+export function PaletteSlashMenu() {
+  const { commands } = useEditorMessages();
+  const { groups, items, query } = useSlashMenu();
+  const kind = (id: string) =>
+    groups.find((group) => group.id === id)?.label ?? '';
+  return (
+    <SlashMenuPopover
+      data-editor-overlay=""
+      placement="center"
+      className="flex w-[34rem] flex-col rounded-2xl border border-separator bg-overlay text-overlay-foreground shadow-overlay"
+    >
+      <p className="flex h-14 shrink-0 items-center gap-3 border-b border-separator px-4 text-lg">
+        <Search aria-hidden="true" className="size-5 text-muted" />
+        {query || <span className="text-muted">{commands.searchBlocks}</span>}
+      </p>
+      <SlashMenuList className="max-h-72 overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin]">
+        {items.map((item) => (
+          <SlashMenuOption
+            key={item.id}
+            item={item}
+            className="flex min-h-10 cursor-default items-center gap-3 rounded-lg px-3 text-[0.9375rem] data-active:bg-foreground data-active:text-background"
+          >
+            <item.icon aria-hidden="true" className="size-4.5 shrink-0" />
+            <span className="min-w-0 flex-1 truncate">{item.label}</span>
+            <span className="text-xs opacity-80">{kind(item.group)}</span>
+          </SlashMenuOption>
+        ))}
+      </SlashMenuList>
+    </SlashMenuPopover>
+  );
+}

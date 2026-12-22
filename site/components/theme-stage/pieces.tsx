@@ -19,12 +19,12 @@ import {
 } from 'lexical';
 import { type ReactNode, useMemo, useRef, useState } from 'react';
 import { useEditorMessages } from '../../../src/editor-messages.tsx';
-import { FloatingToolbarPanel } from '../../../src/floating-toolbar-panel.tsx';
 import { slashItems } from '../../../src/slash-menu-items.ts';
 import { localizeSlashItems } from '../../../src/slash-menu-labels.ts';
 import { SlashMenuPanel } from '../../../src/slash-menu-panel.tsx';
 import { useI18n } from '../../i18n/provider.tsx';
 import { leadParagraph } from './release-notes.ts';
+import { SelectionButtons } from './selection-buttons.tsx';
 
 export function Piece({
   name,
@@ -118,7 +118,7 @@ export function SelectionBar() {
       onFocusCapture={select}
       onPointerDownCapture={select}
     >
-      <FloatingToolbarPanel
+      <SelectionButtons
         onLink={() => {
           const selection = editor.getEditorState().read($getSelection);
           applyLink(editor, 'https://heroui-editor.tszones.com', selection);

@@ -1,3 +1,4 @@
+import type { TextNode } from 'lexical';
 import { $textPartsInOffsets } from './selection-text.ts';
 import {
   $insertAfterTextEnd,
@@ -21,6 +22,16 @@ export function $proposeInlineReplace(
   const oldText = target.block.getTextContent().slice(target.start, target.end);
   if (oldText === text) return null;
   const parts = $textPartsInOffsets(target.block, target.start, target.end);
+  return $replaceTextParts(parts, id, oldText, text);
+}
+
+/** Marks the parts as deleted and puts the new text right after them. */
+export function $replaceTextParts(
+  parts: TextNode[],
+  id: string,
+  oldText: string,
+  text: string
+): SuggestionSummary | null {
   if (parts.length === 0) return null;
   const inserts = text
     ? insertMark(id, 'replace', 'text', text, parts[0])

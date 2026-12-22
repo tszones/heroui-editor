@@ -18,9 +18,9 @@ import {
   SKIP_DOM_SELECTION_TAG,
 } from 'lexical';
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
-import { FloatingToolbarPanel } from '../../../src/floating-toolbar-panel.tsx';
 import { useMessages } from '../../i18n/provider.tsx';
 import type { HeroTitleEditorProps } from './hero-title.tsx';
+import { HeroToolbar } from './hero-toolbar.tsx';
 import { type Script, useReducedMotion, useStage } from './stage.ts';
 
 /** The demo edits the document without taking focus from the page. */
@@ -129,7 +129,7 @@ function TitleStage({
       {phase === 'done' || reduced ? null : (
         <div className="hero-title-toolbar" aria-hidden="true" inert>
           <Surface className="rounded-xl border border-separator bg-overlay p-1 text-overlay-foreground shadow-overlay">
-            <FloatingToolbarPanel onLink={() => undefined} />
+            <HeroToolbar onLink={() => undefined} />
           </Surface>
         </div>
       )}

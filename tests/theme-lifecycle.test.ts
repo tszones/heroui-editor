@@ -315,9 +315,15 @@ test('reset clears overrides and leaves the selected preset in place', () => {
   }
 });
 
-test('shared ?custom= overrides stored overrides on startup', async () => {
+test.each([
+  ['/themes', 'shared'],
+  ['/zh-CN/themes', 'shared'],
+  ['/', 'stored'],
+  ['/cli', 'official'],
+  ['/zh-CN/login', 'official'],
+])('a theme link opened at %s shows the %s theme', async (path, expected) => {
   const script = new URL('./support/theme-query-startup.ts', import.meta.url);
-  const child = Bun.spawn([process.execPath, script.pathname], {
+  const child = Bun.spawn([process.execPath, script.pathname, path, expected], {
     stdout: 'pipe',
     stderr: 'pipe',
   });

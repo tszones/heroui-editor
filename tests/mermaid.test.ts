@@ -7,6 +7,7 @@ import { exportMarkdown } from '../src/document-io.ts';
 import { markdownTransformers } from '../src/markdown-transformers.ts';
 import { isMermaidColor } from '../src/mermaid-color.ts';
 import {
+  diagramConfig,
   diagramErrorMessage,
   diagramThemeVariables,
   isMermaidLanguage,
@@ -114,4 +115,20 @@ describe('Mermaid theme colors', () => {
       edgeLabelBackground: resolved,
     });
   });
+});
+
+test('a diagram can pick a theme but not add its own stylesheet', async () => {
+  const { default: mermaid } = await import('mermaid');
+  mermaid.initialize(diagramConfig('light', 'Inter', null));
+  const css = '.node rect { fill: red }';
+  for (const source of [
+    `%%{init: ${JSON.stringify({ theme: 'forest', themeCSS: css })}}%%\ngraph TD\nA-->B`,
+    `---\nconfig:\n  theme: forest\n  themeCSS: "${css}"\n---\ngraph TD\nA-->B`,
+  ]) {
+    await mermaid.parse(source);
+    const config = mermaid.mermaidAPI.getConfig();
+    expect(config.theme).toBe('forest');
+    expect(config.themeCSS).toBeUndefined();
+    expect(config.securityLevel).toBe('strict');
+  }
 });

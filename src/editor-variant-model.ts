@@ -16,7 +16,7 @@ export const floatingToolbarEditorVariants = [
 export type FloatingToolbarEditorVariant =
   (typeof floatingToolbarEditorVariants)[number];
 
-/** H1–H3 rhythm. `default` is the current heading scale. */
+/** H1–H4 rhythm. `default` is the current heading scale. */
 export const headingEditorVariants = [
   'default',
   'editorial',

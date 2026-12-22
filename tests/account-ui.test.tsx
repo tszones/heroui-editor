@@ -46,6 +46,9 @@ test('login redirects stay on internal routes and reject bypass variants', () =>
     '//evil.com',
     'https://evil.com',
     'javascript:alert(1)',
+    '/.//evil.com',
+    '/a/..//evil.com/login',
+    '/%2e//evil.com',
   ]) {
     expect(
       new URL(safeNext(raw), 'https://heroui-editor.tszones.com').origin

@@ -16,7 +16,7 @@ export function materializeBlockNode(node: SuggestionBlockNode) {
     return;
   }
   const block =
-    type === 'h1' || type === 'h2' || type === 'h3'
+    type === 'h1' || type === 'h2' || type === 'h3' || type === 'h4'
       ? $createHeadingNode(type)
       : type === 'quote'
         ? $createQuoteNode()

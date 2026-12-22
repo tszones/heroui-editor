@@ -1,5 +1,6 @@
 /** Snapshot resolution: stored selection, query, `?custom=`, and document. */
 
+import { stripLocale } from '../i18n/config.ts';
 import {
   configuredDesignSystem,
   DEFAULT_THEME_STATE,
@@ -12,11 +13,7 @@ import {
 import { systemPrefersDark } from './theme-browser.ts';
 import type { CustomThemeState } from './theme-editor-state.ts';
 import { readCustomThemeFromSearch } from './theme-share.ts';
-import {
-  readCustomRecord,
-  readThemeRecord,
-  writeCustomRecord,
-} from './theme-storage.ts';
+import { readCustomRecord, readThemeRecord } from './theme-storage.ts';
 
 let selectionSnapshot: ThemeState | null = null;
 let customSnapshot: CustomThemeState | null = null;
@@ -63,20 +60,20 @@ export function commitSelection(next: ThemeState): boolean {
   return true;
 }
 
-export function ensureCustom(): CustomThemeState {
-  if (customSnapshot) return customSnapshot;
-  let next = readCustomRecord();
-  let fromQuery: CustomThemeState | null = null;
+/** Share links open the theme editor; other pages ignore the parameter. */
+function sharedCustomTheme(): CustomThemeState | null {
   try {
-    fromQuery = readCustomThemeFromSearch(window.location.search);
+    const { pathname, search } = window.location;
+    const path = stripLocale(pathname).path.replace(/\/+$/, '');
+    return path === '/themes' ? readCustomThemeFromSearch(search) : null;
   } catch {
-    fromQuery = null;
+    return null;
   }
-  if (fromQuery) {
-    next = fromQuery;
-    writeCustomRecord(next);
-  }
-  customSnapshot = next;
+}
+
+/** A shared theme is a preview. It replaces the saved one on edit or save. */
+export function ensureCustom(): CustomThemeState {
+  customSnapshot ??= sharedCustomTheme() ?? readCustomRecord();
   return customSnapshot;
 }
 

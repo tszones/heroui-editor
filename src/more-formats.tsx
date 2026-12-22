@@ -38,7 +38,7 @@ export function MoreFormats({
       >
         <Ellipsis className="size-4" />
       </Button>
-      <Dropdown.Popover>
+      <Dropdown.Popover data-editor-overlay="">
         <Dropdown.Menu
           aria-label={moreFormats.label}
           onAction={(key) => {

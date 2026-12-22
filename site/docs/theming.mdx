@@ -13,7 +13,8 @@ official HeroUI Design System Web CSS export or Pro theme can own the editor and
 /* Official Design System / Pro theme export CSS goes here (optional) */
 ```
 
-Changing `--accent` recolors links, selections, and accent-driven controls. `--radius`,
+Changing `--accent` recolors links, selections, and accent-driven controls. Links use
+`--accent-text`, a shade the editor derives so that a pale accent still reads as text. `--radius`,
 `--field-radius`, `--spacing`, `--font-sans`, `--font-heading`, `--font-mono`, `--text-*`,
 shadows, and surface tokens flow through the site and editor without per-component patches.
 
@@ -22,7 +23,7 @@ palette or overriding `--background` changes the document. `canvas="surface"` ke
 card fill, and `canvas="transparent"` leaves that area unpainted. The toolbar, status
 bar, code blocks, tables, and menus keep their own tokens.
 
-Open `/themes` (or `/zh-CN/themes`), also linked from the theme menu’s **Edit theme**. The page is one stage in the current theme with three scenes of real editor content: a document, a review, and components. Every theme is a strip under the stage, and one row below it holds accent, base, font, radius, undo, random, and reset. **Copy CSS** copies the whole theme: all 44 variables for light and dark, plus your custom CSS. The code button opens a side panel with that CSS, every variable, and CSS import. Custom overrides are kept in `localStorage` (`heroui-editor-custom-theme`), reset back to the official theme, and travel with the preset and mode in a `?custom=` share link. Choosing an official preset clears custom overrides so the preset stylesheet applies cleanly.
+Open `/themes` (or `/zh-CN/themes`), also linked from the theme menu’s **Edit theme**. The page is one stage in the current theme with three scenes of real editor content: a document, a review, and components. Every theme is a strip under the stage, and one row below it holds accent, base, font, radius, undo, random, and reset. **Copy CSS** copies the whole theme: all 44 variables for light and dark, plus your custom CSS. The code button opens a side panel with that CSS, every variable, and CSS import. Custom overrides are kept in `localStorage` (`heroui-editor-custom-theme`), reset back to the official theme, and travel with the preset and mode in a `?custom=` share link. Opening a share link previews the theme on `/themes`; your own saved theme is replaced only when you change or save it. Styles in a shared theme that load files from other sites are left out. Choosing an official preset clears custom overrides so the preset stylesheet applies cleanly.
 
 ## Integrate an official Design System export
 
@@ -164,7 +165,8 @@ including overlays portaled to `document.body`.
 
 | Token          | Where it appears                                         |
 | -------------- | -------------------------------------------------------- |
-| `--accent`     | Links, selection, and accent-driven controls             |
+| `--accent`     | Selection and accent-driven controls                     |
+| `--accent-text` | Links, hashtags, and accent colors in code              |
 | `--background` / `--foreground` | Document canvas by default |
 | `--muted`      | Quotes, placeholders, secondary text                     |
 | `--surface` / `--surface-secondary` | Optional card canvas, toolbar plate, code blocks, table headers |
@@ -177,6 +179,24 @@ including overlays portaled to `document.body`.
 | `--glass-blur` / `--background-gradient` | Glass theme surfaces and page background       |
 | `--font-sans` / `--font-heading` / `--font-mono` | Body, headings, code and metadata        |
 | `--text-*`     | Prose, headings, and editor block typography             |
+
+## Accent as text
+
+An accent is made to sit behind a label, so many are too pale for a link. The editor derives
+`--accent-text` from `--accent` and `--background`: it darkens the accent on a light page and
+lightens it on a dark one, only as far as 4.5:1 needs. An accent that already passes stays as
+it is. On a mid-tone page no tint is readable, so links turn nearly black or white and keep
+their underline.
+
+You do not need to set it. To pick the color yourself, define it on `:root`. When part of the
+page has its own `--accent` or `--background` without a `data-theme`, add `data-accent-text`
+to that element so the color is worked out again there:
+
+```html
+<section data-accent-text style="--background: white">
+  <!-- Editor on a sheet that stays white in dark mode -->
+</section>
+```
 
 ## Defining your own preset
 

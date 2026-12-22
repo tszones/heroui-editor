@@ -1,5 +1,6 @@
 /**
- * Fresh-process check: `?custom=` beats stored overrides on first load.
+ * Fresh-process check: which theme a `?custom=` link shows on first load.
+ * Usage: theme-query-startup.ts <pathname> <shared|stored|official>
  * The theme module is a process singleton, so this file is spawned, not
  * imported by the suite.
  */
@@ -8,6 +9,7 @@ import { THEME_STORAGE_KEY } from '../../site/lib/theme.ts';
 import { CUSTOM_THEME_STORAGE_KEY } from '../../site/lib/theme-editor-state.ts';
 import { encodeCustomTheme } from '../../site/lib/theme-share.ts';
 
+const [pathname = '/themes', expected = 'shared'] = process.argv.slice(2);
 const storedValue = 'stored-accent';
 const sharedValue = 'shared-accent';
 const storage = new Map<string, string>([
@@ -22,12 +24,17 @@ const storage = new Map<string, string>([
 ]);
 const props = new Map<string, string>();
 const dataset: Record<string, string | undefined> = {};
-const styles: Array<{ id: string; textContent: string; remove: () => void }> =
-  [];
+const styles: Array<{
+  id: string;
+  dataset: Record<string, string>;
+  textContent: string;
+  remove: () => void;
+}> = [];
 
 function createStyleElement(): (typeof styles)[number] {
   const element = {
     id: '',
+    dataset: {},
     textContent: '',
     remove() {
       const index = styles.indexOf(element);
@@ -79,7 +86,7 @@ function installWindow(): void {
   Object.defineProperty(globalThis, 'window', {
     configurable: true,
     value: {
-      location: { search: `?custom=${encoded}` },
+      location: { pathname, search: `?custom=${encoded}` },
       addEventListener() {},
       removeEventListener() {},
       matchMedia: () => ({
@@ -100,21 +107,27 @@ function installBrowser(): void {
 installBrowser();
 const theme = await import('../../site/lib/theme-module.ts');
 await theme.prepareTheme();
-const snapshot = theme.getCustomThemeSnapshot();
 const persisted = storage.get(CUSTOM_THEME_STORAGE_KEY) ?? '';
-if (snapshot.light['--accent'] !== sharedValue) {
-  throw new Error(`query lost: ${JSON.stringify(snapshot)}`);
-}
-if (!persisted.includes(sharedValue) || persisted.includes(storedValue)) {
-  throw new Error(`query was not stored: ${persisted}`);
-}
-if (props.get('--accent') !== sharedValue) {
-  throw new Error(`query was not applied: ${props.get('--accent')}`);
-}
-if (dataset.customTheme !== 'true') {
-  throw new Error('custom theme flag missing');
-}
-if (storage.has(THEME_STORAGE_KEY)) {
+const accent = {
+  shared: sharedValue,
+  stored: storedValue,
+  official: undefined,
+}[expected];
+if (props.get('--accent') !== accent)
+  throw new Error(`wrong accent on ${pathname}: ${props.get('--accent')}`);
+if ((dataset.customTheme === 'true') !== (expected !== 'official'))
+  throw new Error(`wrong custom theme flag on ${pathname}`);
+if (styles.length > 0 !== (expected === 'stored'))
+  throw new Error(`wrong custom CSS on ${pathname}`);
+// Opening a link is not a decision to replace the saved theme.
+if (!persisted.includes(storedValue) || persisted.includes(sharedValue))
+  throw new Error(`the saved theme changed: ${persisted}`);
+if (storage.has(THEME_STORAGE_KEY))
   throw new Error('custom share wrote the preset key');
-}
+theme.saveCustomTheme();
+if (
+  expected === 'shared' &&
+  !storage.get(CUSTOM_THEME_STORAGE_KEY)?.includes(sharedValue)
+)
+  throw new Error('saving did not keep the shared theme');
 process.stdout.write('ok\n');

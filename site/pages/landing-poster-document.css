@@ -70,7 +70,7 @@
     white-space: nowrap;
   }
   .poster-lead u {
-    color: var(--accent);
+    color: var(--accent-text);
     text-underline-offset: 0.2em;
   }
   .poster-lead mark {
@@ -160,7 +160,7 @@
     font-size: 0.95em;
   }
   .poster-row pre b {
-    color: var(--accent);
+    color: var(--accent-text);
     font-weight: 500;
   }
 

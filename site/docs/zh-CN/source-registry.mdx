@@ -20,6 +20,21 @@ export function Note() {
 
 `BasicEditor` 接受全部 [Editor 属性](/docs/editor)，默认关闭浮动工具栏。如果项目中已经有 `Editor`，只需要安装 `format-toolbar`，然后传入 `toolbar={<FormatToolbar />}`。每个工具栏都会读取各自编辑器的选区状态。
 
+## 选区工具条、菜单和工具栏 \{#selection-toolbars-menus-and-toolbars}
+
+[组件](/components)页里，每款选区工具条、块类型下拉、斜杠菜单和顶部工具栏都在真实编辑器中运行。**代码**复制文件内容，**安装**复制一条命令，把文件加进同一个 `editor` 目录。它们需要 `heroui-editor` 0.2.0 或更高版本。
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { TwoRowSelectionToolbar } from '@/components/editor/selection-toolbar-two-row';
+
+export function Note() {
+  return <Editor ariaLabel="Note" floatingToolbar={<TwoRowSelectionToolbar />} />;
+}
+```
+
+斜杠菜单传给 `slashMenu`，顶部工具栏传给 `toolbar`。文件里只有布局和控件，位置、选区和键盘行为留在核心包里，升级核心包就能得到改进。
+
 ## 做第一次修改 \{#make-your-first-change}
 
 打开 `format-toolbar.tsx`，从 `formats` 中移除 `['underline', Underline]` 条目，并删掉不再使用的图标导入。按钮会消失，但对应快捷键和已有的下划线文本仍然有效。调整数组顺序即可改变按钮顺序。

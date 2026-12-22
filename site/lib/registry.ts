@@ -2,6 +2,7 @@ import { readFileSync, realpathSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { freeBlocks } from './block-catalog.ts';
+import { styleIds } from './component-styles.ts';
 import { publicExamplePath } from './public-examples.ts';
 import {
   editorFiles,
@@ -22,6 +23,16 @@ export function registrySourcePath(file: string) {
     throw new Error('Unregistered registry file: ' + basename(path));
   return path;
 }
+
+/** Copied controls bring their own icons; the basic editor only needs its toolbar. */
+function usesIcons(id: string) {
+  if (!editorFiles.some((file) => file === id)) return false;
+  const file = registrySourcePath(join(site, 'registry', id + '.tsx'));
+  return readFileSync(file, 'utf8').includes("from 'lucide-react'");
+}
+
+/** Component styles build on parts the package exports since 0.2.0. */
+const isStyle = (id: string) => styleIds.some((style) => style === id);
 
 export function licensedSource(code: string) {
   return (
@@ -56,11 +67,11 @@ export function registryFiles(origin: string) {
     // a package manager to resolve the registry files' imports as dependencies.
     const item = {
       ...entry,
-      dependencies: files.some((file) => file === 'format-toolbar')
-        ? ['lucide-react']
-        : [],
+      dependencies: files.some(usesIcons) ? ['lucide-react'] : [],
       docs:
-        'Requires the heroui-editor package. See ' +
+        (files.some(isStyle)
+          ? 'Requires heroui-editor 0.2.0 or later. See '
+          : 'Requires the heroui-editor package. See ') +
         origin +
         '/docs/installation',
       files: files.map(registryFile),

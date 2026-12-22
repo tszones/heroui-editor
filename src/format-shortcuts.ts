@@ -5,6 +5,8 @@ import {
   type LexicalEditor,
   type TextFormatType,
 } from 'lexical';
+import { registerBlockShortcuts } from './block-shortcuts.ts';
+import { registerTableFormat } from './table-format.ts';
 
 interface FormatShortcut {
   key: string;
@@ -25,7 +27,7 @@ const shortcuts: FormatShortcut[] = [
  * rich-text extension no longer binds these itself, so the editor owns them.
  */
 export function registerFormatShortcuts(editor: LexicalEditor): () => void {
-  return editor.registerCommand(
+  const unregister = editor.registerCommand(
     KEY_DOWN_COMMAND,
     (event) => {
       const modifier = event.metaKey || event.ctrlKey;
@@ -44,4 +46,11 @@ export function registerFormatShortcuts(editor: LexicalEditor): () => void {
     },
     COMMAND_PRIORITY_LOW
   );
+  const unregisterBlocks = registerBlockShortcuts(editor);
+  const unregisterTable = registerTableFormat(editor);
+  return () => {
+    unregister();
+    unregisterBlocks();
+    unregisterTable();
+  };
 }

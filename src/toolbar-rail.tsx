@@ -1,7 +1,7 @@
 import type { BaseSelection, LexicalEditor } from 'lexical';
 import { useRef } from 'react';
 import { AlignmentMenu, IndentButtons } from './block-format-controls.tsx';
-import { BlockSelect } from './block-select.tsx';
+import { EditorBlockTypeMenu } from './block-select.tsx';
 import { CodeLanguageMenu } from './code-language-menu.tsx';
 import type { ToolbarVariant } from './editor-config.ts';
 import type { useEditorMessages } from './editor-messages.tsx';
@@ -38,7 +38,7 @@ function ToolbarPrimaryControls({
   return (
     <>
       <div className="flex shrink-0 items-center gap-0.5">
-        <BlockSelect editor={editor} block={selection.block} />
+        <EditorBlockTypeMenu />
         <InsertMenu editor={editor} />
       </div>
       <ToolbarDivider />

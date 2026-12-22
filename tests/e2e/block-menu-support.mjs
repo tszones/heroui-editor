@@ -3,7 +3,9 @@ import { assert } from './support.mjs';
 export async function openMenuFrom(page, block, { touch = false } = {}) {
   if (touch) await block.tap();
   else await block.hover();
-  const grip = page.getByRole('button', { name: /Block actions/ }).first();
+  const grip = page
+    .getByRole('button', { name: /Block actions|块操作/ })
+    .first();
   await grip.waitFor();
   if (touch) await grip.tap();
   else await grip.click();
@@ -110,7 +112,7 @@ export async function assertMenuLayout(page, label, options = {}) {
     label + ': popover clips scrolling content'
   );
   assert(metrics.overflowY === 'auto', label + ': menu scrolls internally');
-  assert(metrics.itemCount === 18, label + ': 18 actions');
+  assert(metrics.itemCount === 19, label + ': 19 actions');
   assert(metrics.allItemsHaveSvg, label + ': every action has an icon');
   assert(metrics.iconsSized, label + ': icons use 14-16px box');
   assert(metrics.labelsInside, label + ': labels stay inside popover');

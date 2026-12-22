@@ -75,33 +75,31 @@ function DeleteConfirm({
     if (!open) onCancel();
   };
   return (
-    <AlertDialog isOpen onOpenChange={onOpenChange}>
-      <AlertDialog.Backdrop
-        isDismissable
-        isKeyboardDismissDisabled={false}
-        isOpen
-        onOpenChange={onOpenChange}
-      >
-        <AlertDialog.Container>
-          <AlertDialog.Dialog>
-            <AlertDialog.Header>
-              <AlertDialog.Icon status="danger" />
-              <AlertDialog.Heading>
-                {thread ? labels.confirmDeleteThread : labels.confirmDelete}
-              </AlertDialog.Heading>
-            </AlertDialog.Header>
-            <AlertDialog.Footer>
-              <Button variant="tertiary" onPress={onCancel}>
-                {labels.cancel}
-              </Button>
-              <Button variant="danger" onPress={onConfirm}>
-                {labels.delete}
-              </Button>
-            </AlertDialog.Footer>
-          </AlertDialog.Dialog>
-        </AlertDialog.Container>
-      </AlertDialog.Backdrop>
-    </AlertDialog>
+    <AlertDialog.Backdrop
+      isOpen
+      onOpenChange={onOpenChange}
+      isDismissable
+      isKeyboardDismissDisabled={false}
+    >
+      <AlertDialog.Container>
+        <AlertDialog.Dialog>
+          <AlertDialog.Header>
+            <AlertDialog.Icon status="danger" />
+            <AlertDialog.Heading>
+              {thread ? labels.confirmDeleteThread : labels.confirmDelete}
+            </AlertDialog.Heading>
+          </AlertDialog.Header>
+          <AlertDialog.Footer>
+            <Button variant="tertiary" onPress={onCancel}>
+              {labels.cancel}
+            </Button>
+            <Button variant="danger" onPress={onConfirm}>
+              {labels.delete}
+            </Button>
+          </AlertDialog.Footer>
+        </AlertDialog.Dialog>
+      </AlertDialog.Container>
+    </AlertDialog.Backdrop>
   );
 }
 

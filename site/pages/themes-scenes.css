@@ -93,11 +93,6 @@ html[data-theme-resolved="light"] .studio {
   --muted: color-mix(in oklab, currentcolor 78%, var(--surface));
   display: block;
 }
-/* Small text keeps the ink; the accent stays in the underline and marks. */
-.neighbour :is(u, pre b) {
-  color: inherit;
-  text-decoration-color: var(--accent);
-}
 
 .scene-review {
   display: flex;

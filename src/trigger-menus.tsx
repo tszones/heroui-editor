@@ -1,9 +1,18 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import { useId, useMemo, useSyncExternalStore } from 'react';
+import {
+  type ReactNode,
+  useContext,
+  useId,
+  useMemo,
+  useSyncExternalStore,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { useEditorMessages } from './editor-messages.tsx';
 import type { MenuSessionRule } from './menu-session-rules.ts';
+import { OverlayContext } from './overlay-scope.tsx';
+import type { SlashItem } from './slash-menu-items.ts';
 import { TriggerMenuPanel } from './slash-menu-panel.tsx';
+import { SlashMenuProvider } from './slash-menu-state.tsx';
 import { TriggerMenuController } from './trigger-menu-controller.ts';
 import type { SuggestionMenusProps } from './trigger-menu-types.ts';
 
@@ -12,24 +21,46 @@ export function SuggestionMenus({ menus, disabled }: SuggestionMenusProps) {
   return disabled || menus.length === 0 ? null : <MenuSession menus={menus} />;
 }
 
-type MenuSessionProps = { menus: readonly MenuSessionRule[] };
+type MenuSessionProps = {
+  menus: readonly MenuSessionRule[];
+  slashItems?: readonly SlashItem[];
+  /** Replaces the panel of the slash menu. */
+  children?: ReactNode;
+};
 
 /** One active rule owns keyboard, async requests, focus, ARIA and the panel. */
-export function MenuSession({ menus }: MenuSessionProps) {
+export function MenuSession({
+  menus,
+  slashItems = [],
+  children,
+}: MenuSessionProps) {
+  const { keepOpen } = useContext(OverlayContext);
   const [editor] = useLexicalComposerContext();
   const id = `editor-suggestions-${useId()}`;
   const controller = useMemo(
     () => new TriggerMenuController(editor, menus, id),
     [editor, menus, id]
   );
+  controller.keepOpen = keepOpen;
   const state = useSyncExternalStore(
     controller.subscribe,
     controller.getSnapshot,
     controller.getServerSnapshot
   );
   const { writing } = useEditorMessages();
-  if (!state?.position) return null;
+  if (!state) return null;
   const { menu, query } = state.match;
+  if (menu.kind === 'slash' && children != null)
+    return (
+      <SlashMenuProvider
+        controller={controller}
+        snapshot={state}
+        source={slashItems}
+      >
+        {children}
+      </SlashMenuProvider>
+    );
+  if (!state.position) return null;
   const rows = state.items.map((item, index) => ({
     ...item,
     id: `${index}:${item.id ?? ''}`,

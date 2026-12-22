@@ -3,6 +3,7 @@
  * Priority, reset, and application stay here. DOM, storage, and the Pro CSS
  * loader are internal adapters.
  */
+import { isAccountPath } from './account-routes.ts';
 import { loadDesignSystemCss } from './pro-themes.ts';
 import {
   DEFAULT_THEME_STATE,
@@ -50,6 +51,13 @@ const customListeners = createListenerSet(() =>
   listenForCustomChanges(syncCustomFromStorage)
 );
 
+/** What the current page shows. Account pages keep the official theme. */
+function visibleCustom(): CustomThemeState {
+  const pathname =
+    typeof window === 'undefined' ? '/' : (window.location?.pathname ?? '/');
+  return isAccountPath(pathname) ? EMPTY_CUSTOM_THEME : ensureCustom();
+}
+
 function publishSelection(next: ThemeState): void {
   if (!commitSelection(next)) return;
   selectionListeners.notify();
@@ -63,7 +71,7 @@ function applyActiveSelection(selection: ThemeSelection): void {
   }
   const next = themeState(selection, systemPrefersDark());
   applySelection(next);
-  applyCustomOverrides(ensureCustom(), next.resolved);
+  applyCustomOverrides(visibleCustom(), next.resolved);
   publishSelection(next);
 }
 
@@ -113,7 +121,7 @@ export function ensureCustomTheme(): CustomThemeState {
 }
 
 export function applyCustomTheme(resolved?: 'light' | 'dark'): void {
-  applyCustomOverrides(ensureCustom(), resolved ?? currentResolvedMode());
+  applyCustomOverrides(visibleCustom(), resolved ?? currentResolvedMode());
 }
 
 export function syncCustomTheme(resolved: 'light' | 'dark'): void {

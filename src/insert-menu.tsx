@@ -138,7 +138,7 @@ export function InsertMenu({ editor }: { editor: LexicalEditor }) {
           <Plus className="size-4" />
           {writing.insert}
         </Button>
-        <Dropdown.Popover>
+        <Dropdown.Popover data-editor-overlay="">
           <Dropdown.Menu
             aria-label={writing.insert}
             onAction={(key) => {

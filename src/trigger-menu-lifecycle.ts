@@ -12,6 +12,12 @@ export function clearMenuAria(root: AriaRoot | null, id: string) {
   root.removeAttribute('aria-activedescendant');
 }
 
+export function setMenuAria(root: AriaRoot, id: string, active: string | null) {
+  root.setAttribute('aria-controls', id);
+  if (active) root.setAttribute('aria-activedescendant', active);
+  else root.removeAttribute('aria-activedescendant');
+}
+
 /** Rebind focus/IME listeners when Lexical replaces the contenteditable root. */
 export function registerMenuRoot(
   editor: LexicalEditor,
@@ -41,9 +47,10 @@ export function registerMenuRoot(
 
 export function registerMenuViewport(
   close: () => void,
-  panel: { current: HTMLElement | null }
+  panel: { current: HTMLElement | null },
+  hasMoved: () => boolean
 ) {
   return typeof window === 'undefined'
     ? () => {}
-    : registerViewportDismiss(close, panel);
+    : registerViewportDismiss(close, panel, hasMoved);
 }

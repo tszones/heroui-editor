@@ -38,7 +38,9 @@ export function ToolbarLayoutProvider({
   );
 }
 
-function useToolbarLayout(override?: Partial<ToolbarLayout>): ToolbarLayout {
+export function useToolbarLayout(
+  override?: Partial<ToolbarLayout>
+): ToolbarLayout {
   const layout = useContext(ToolbarLayoutContext);
   return {
     variant: override?.variant ?? layout.variant,

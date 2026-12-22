@@ -61,3 +61,19 @@ export function $selectMenuSessionItem(
   if (match.menu.onSelect) match.menu.onSelect(context);
   else item.command(editor);
 }
+
+/** Items may arrive at once or later; a failed source shows none. */
+export function loadItems(
+  menu: MenuSessionRule,
+  context: Parameters<MenuSessionRule['items']>[0],
+  resolve: (items: readonly SuggestionMenuItem[]) => void
+) {
+  try {
+    const items = menu.items(context);
+    if (items instanceof Promise || 'then' in items)
+      Promise.resolve(items).then(resolve, () => resolve([]));
+    else resolve(items);
+  } catch {
+    resolve([]);
+  }
+}

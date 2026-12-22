@@ -39,13 +39,13 @@ export function ProOfferDetails({ entry }: { entry: LocalizedBlockEntry }) {
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
           <a
             href={`${repo}/issues`}
-            className="text-accent hover:underline hover:underline-offset-4"
+            className="text-(--accent-text) underline underline-offset-4"
           >
             {copy.askOnIssues}
           </a>
           <a
             href={`${repo}/releases`}
-            className="text-accent hover:underline hover:underline-offset-4"
+            className="text-(--accent-text) underline underline-offset-4"
           >
             {copy.releaseUpdates}
           </a>

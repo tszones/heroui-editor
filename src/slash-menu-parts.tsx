@@ -1,0 +1,173 @@
+import {
+  type ComponentPropsWithoutRef,
+  useContext,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { createPortal } from 'react-dom';
+import { cn } from './cn.ts';
+import { useEditorMessages } from './editor-messages.tsx';
+import { OverlayContext } from './overlay-scope.tsx';
+import type { SlashMenuPlacement } from './slash-menu-geometry.ts';
+import type { SlashMenuItem } from './slash-menu-groups.ts';
+import { useSlashSession } from './slash-menu-state.tsx';
+import { revealOption, SlashMenuSurface } from './slash-menu-surface.ts';
+
+export interface SlashMenuPopoverProps extends ComponentPropsWithoutRef<'div'> {
+  /** At the slash, or in the middle of the screen. */
+  placement?: SlashMenuPlacement;
+  /**
+   * Called with 1 or -1 for the right and left arrows when no option is
+   * beside the current one, for example to change category.
+   */
+  onStep?: (step: 1 | -1) => void;
+}
+
+/**
+ * The slash menu without a look. It sits at the slash or in the middle of the
+ * screen and moves the highlight through the options inside it, in whatever
+ * layout they have. The text keeps focus. `--slash-menu-height` and
+ * `--slash-menu-width` hold the room there is.
+ */
+export function SlashMenuPopover({
+  placement = 'caret',
+  onStep,
+  className,
+  style,
+  onMouseDown,
+  ...props
+}: SlashMenuPopoverProps) {
+  const { controller, activeOption } = useSlashSession('SlashMenuPopover');
+  const { container } = useContext(OverlayContext);
+  const options = useRef({ placement, container, onStep });
+  options.current = { placement, container, onStep };
+  const [attach] = useState(() => (element: HTMLDivElement | null) => {
+    if (!element) return;
+    const surface = new SlashMenuSurface(
+      controller.editor,
+      element,
+      controller.highlightOption,
+      () => options.current
+    );
+    controller.surface = surface;
+    controller.panel.current = element;
+    const observer = new ResizeObserver(surface.place);
+    observer.observe(element);
+    surface.place();
+    return () => {
+      observer.disconnect();
+      controller.surface = null;
+      controller.panel.current = null;
+    };
+  });
+  useLayoutEffect(() => {
+    const { surface } = controller;
+    if (!surface) return;
+    const active = surface.active();
+    // The highlighted option is gone after typing or changing category.
+    if (!active) controller.highlightOption(surface.first());
+    else if (active.id === activeOption) revealOption(active, surface.element);
+  });
+  return createPortal(
+    <div
+      {...props}
+      ref={attach}
+      data-editor-slash-popover=""
+      className={cn(
+        container ? 'absolute' : 'fixed',
+        'z-50 max-h-(--slash-menu-height) max-w-(--slash-menu-width)',
+        className
+      )}
+      style={{ ...style, visibility: 'hidden' }}
+      onMouseDown={(event) => {
+        // Pressing an option must not take the caret out of the text.
+        event.preventDefault();
+        onMouseDown?.(event);
+      }}
+    />,
+    container ?? document.body
+  );
+}
+
+/** Holds the options. Keep a preview or a category list outside it. */
+export function SlashMenuList(props: ComponentPropsWithoutRef<'div'>) {
+  const { controller } = useSlashSession('SlashMenuList');
+  const { commands } = useEditorMessages();
+  return (
+    <div
+      aria-label={commands.insertBlock}
+      data-editor-scroll=""
+      // The caret stays in the text; this lets a keyboard reach the scroll area.
+      tabIndex={0}
+      {...props}
+      id={controller.id}
+      role="listbox"
+    />
+  );
+}
+
+export interface SlashMenuSectionProps extends ComponentPropsWithoutRef<'div'> {
+  label: string;
+  /** Style of the visible heading. */
+  labelClassName?: string;
+}
+
+/** Options under a heading. */
+export function SlashMenuSection({
+  label,
+  labelClassName,
+  children,
+  ...props
+}: SlashMenuSectionProps) {
+  const id = useId();
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: a listbox takes groups, not fieldsets
+    <div {...props} role="group" aria-labelledby={id}>
+      <div id={id} role="presentation" className={labelClassName}>
+        {label}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export interface SlashMenuOptionProps extends ComponentPropsWithoutRef<'div'> {
+  item: SlashMenuItem;
+}
+
+/**
+ * One item. `data-active` marks the highlighted one. The same item may appear
+ * twice, for example under "Recent" and in its group.
+ */
+export function SlashMenuOption({
+  item,
+  onClick,
+  onPointerMove,
+  ...props
+}: SlashMenuOptionProps) {
+  const { controller, state, activeOption } =
+    useSlashSession('SlashMenuOption');
+  const id = useId();
+  const active = activeOption === id;
+  return (
+    <div
+      {...props}
+      id={id}
+      role="option"
+      tabIndex={-1}
+      aria-selected={active}
+      data-active={active || undefined}
+      data-slash-menu-option={item.id}
+      onPointerMove={(event) => {
+        controller.highlightOption(event.currentTarget);
+        onPointerMove?.(event);
+      }}
+      onClick={(event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) state.select(item.id);
+      }}
+    />
+  );
+}

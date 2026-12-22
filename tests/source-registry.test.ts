@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { agentCommand } from '../scripts/agent.ts';
 import { agentFiles, siteOrigin } from '../site/lib/agent-content.ts';
 import { freeBlocks, proPreviews } from '../site/lib/block-catalog.ts';
+import { styleIds } from '../site/lib/component-styles.ts';
 import { registryFiles, registrySourcePath } from '../site/lib/registry.ts';
 import {
   installCommand,
@@ -17,6 +18,7 @@ const files = agentFiles(origin);
 const names = [
   'basic-editor',
   'format-toolbar',
+  ...styleIds,
   ...freeBlocks.map(({ id }) => id),
 ];
 
@@ -57,11 +59,6 @@ describe('Registry files', () => {
       const item = JSON.parse(files.get(registryPath(entry.name)) ?? '');
       expect(item.name).toBe(entry.name);
       expect(item.type).toBe(entry.type);
-      expect(item.dependencies).toEqual(
-        entry.files.some((file) => file === 'format-toolbar')
-          ? ['lucide-react']
-          : []
-      );
       expect(item.files).toHaveLength(entry.files.length);
       for (const [index, file] of entry.files.entries()) {
         const folder = freeBlocks.some(({ id }) => file === id)
@@ -79,6 +76,10 @@ describe('Registry files', () => {
           /from ['"](?:lexical|@lexical\/|\.\.\/)|FlashcardPreview|WorkspacePreview/
         );
       }
+      const icons = item.files.some(({ content }: { content: string }) =>
+        content.includes("from 'lucide-react'")
+      );
+      expect(item.dependencies).toEqual(icons ? ['lucide-react'] : []);
     }
   });
 });

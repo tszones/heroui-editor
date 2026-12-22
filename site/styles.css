@@ -49,6 +49,9 @@
 @import "./pages/landing-source.css";
 @import "./pages/landing-pro.css";
 @import "./pages/landing-closing.css";
+@import "./pages/components.css";
+@import "./pages/components-grid.css";
+@import "./pages/components-strip.css";
 @import "./pages/playground.css";
 @import "./pages/playground-content.css";
 /* Pill scrollbars only use theme variables, so they do not follow the slot. */

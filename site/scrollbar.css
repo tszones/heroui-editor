@@ -66,7 +66,8 @@
         .alert-dialog__backdrop,
         .drawer__backdrop,
         .docs-drawer-backdrop,
-        .docs-search-backdrop
+        .docs-search-backdrop,
+        [class*="[scrollbar-width:none]"]
       )
   ) {
   --scrollbar-size: 16px;

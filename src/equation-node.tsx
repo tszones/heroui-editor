@@ -139,23 +139,21 @@ function EquationView({
         <EquationPreview {...equation} />
       </Button>
       {open && (
-        <Modal isOpen onOpenChange={setOpen}>
-          <Modal.Backdrop>
-            <Modal.Container>
-              <Modal.Dialog aria-label={writing.equation} className="gap-4">
-                <Modal.CloseTrigger />
-                <Modal.Header>
-                  <Modal.Heading>{writing.equation}</Modal.Heading>
-                </Modal.Header>
-                <EquationFields
-                  initial={equation}
-                  insert={update}
-                  remove={() => update()}
-                />
-              </Modal.Dialog>
-            </Modal.Container>
-          </Modal.Backdrop>
-        </Modal>
+        <Modal.Backdrop isOpen onOpenChange={setOpen}>
+          <Modal.Container>
+            <Modal.Dialog aria-label={writing.equation} className="gap-4">
+              <Modal.CloseTrigger />
+              <Modal.Header>
+                <Modal.Heading>{writing.equation}</Modal.Heading>
+              </Modal.Header>
+              <EquationFields
+                initial={equation}
+                insert={update}
+                remove={() => update()}
+              />
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
       )}
     </>
   );

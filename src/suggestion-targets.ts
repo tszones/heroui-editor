@@ -38,7 +38,7 @@ export function $blockKind(node: LexicalNode): DiffBlockType | null {
   if ($isParagraphNode(node)) return 'paragraph';
   if ($isHeadingNode(node)) {
     const tag = node.getTag();
-    return tag === 'h1' || tag === 'h2' || tag === 'h3' ? tag : null;
+    return tag === 'h5' || tag === 'h6' ? null : tag;
   }
   if ($isQuoteNode(node)) return 'quote';
   return listItemKind(node);
@@ -80,7 +80,7 @@ export function $findBlockTarget(targetText: string): BlockTarget | null {
   return null;
 }
 
-function hasSuggestionAncestor(node: LexicalNode): boolean {
+export function $isInsideSuggestion(node: LexicalNode): boolean {
   let current: LexicalNode | null = node;
   while (current && !$isRootNode(current)) {
     if ($isSuggestionMarkNode(current)) return true;
@@ -102,7 +102,7 @@ export function $textOverlapsSuggestion(
     const nodeEnd = offset + size;
     offset = nodeEnd;
     if (nodeEnd <= start || nodeStart >= end) continue;
-    if (hasSuggestionAncestor(node)) return true;
+    if ($isInsideSuggestion(node)) return true;
   }
   return false;
 }

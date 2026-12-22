@@ -1,5 +1,5 @@
 import { Toast } from '@heroui/react';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useLayoutEffect } from 'react';
 import { I18nProvider } from 'react-aria-components';
 import { Redirect, Route, Router, Switch, useLocation } from 'wouter';
 // The site's locale context must not evaluate the editor barrel before a demo
@@ -19,8 +19,10 @@ import {
 } from './i18n/config.ts';
 import { editorMessagesFor } from './i18n/editor-messages.ts';
 import { SiteI18nProvider, useI18n } from './i18n/provider.tsx';
+import { isAccountPath } from './lib/account-routes.ts';
 import { defaultExampleId } from './lib/example-catalog.ts';
 import { pageMarkdown } from './lib/markdown-routes.ts';
+import { applyCustomTheme } from './lib/theme-module.ts';
 import { DocsPage } from './pages/docs.tsx';
 import { LandingPage } from './pages/landing.tsx';
 
@@ -40,6 +42,11 @@ const FeedbackPage = lazy(() =>
 const BlocksPage = lazy(() =>
   import('./pages/blocks.tsx').then((module) => ({
     default: module.BlocksPage,
+  }))
+);
+const ComponentsPage = lazy(() =>
+  import('./pages/components.tsx').then((module) => ({
+    default: module.ComponentsPage,
   }))
 );
 const ExamplePage = lazy(() =>
@@ -111,6 +118,9 @@ export function RouteLoading() {
 function AppShell() {
   const [location] = useLocation();
   const markdown = pageMarkdown(location);
+  const isAccount = isAccountPath(location);
+  // Custom themes stop at account pages and come back after them.
+  useLayoutEffect(() => applyCustomTheme(), [isAccount]);
   // Docs pages own the whole viewport: sidebar, article, and table of contents
   // are the chrome, the same way the HeroUI documentation site is built.
   const isDocs = ['/docs', '/blocks', '/examples'].some(
@@ -155,9 +165,7 @@ function AppShell() {
             <Route path="/docs/:slug">
               {(params) => <DocsPage slug={params.slug} />}
             </Route>
-            <Route path="/components">
-              <Redirect to="/docs/blocks" />
-            </Route>
+            <Route path="/components" component={ComponentsPage} />
             <Route path="/playground" component={PlaygroundPage} />
             <Route path="/themes">
               {/* One full screen from the start keeps the footer still. */}

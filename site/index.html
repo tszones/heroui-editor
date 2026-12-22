@@ -113,7 +113,10 @@
           root.dataset.themeResolved = resolved;
           root.style.colorScheme = resolved;
           try {
-            const rawCustom = localStorage.getItem('heroui-editor-custom-theme');
+            const page = window.location.pathname.replace(/^\/zh-CN(?=\/)/, '').replace(/\/+$/, '');
+            const rawCustom = __HEROUI_ACCOUNT_ROUTES__.includes(page)
+              ? null
+              : localStorage.getItem('heroui-editor-custom-theme');
             if (rawCustom) {
               const custom = JSON.parse(rawCustom);
               const values = custom && custom[resolved];

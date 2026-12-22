@@ -6,6 +6,7 @@ import { exampleCatalog } from './example-catalog.ts';
 export const pageRoutes = [
   '/',
   '/pricing',
+  '/components',
   '/examples',
   '/playground',
   '/blocks',
@@ -21,10 +22,7 @@ export const exampleDetailRoutes = exampleCatalog.map(
 );
 const exampleDetailSet = new Set(exampleDetailRoutes);
 
-const aliases = new Map([
-  ['/docs', '/docs/introduction'],
-  ['/components', '/docs/blocks'],
-]);
+const aliases = new Map([['/docs', '/docs/introduction']]);
 
 export const browserRoutes = [
   ...pageRoutes,
@@ -82,6 +80,14 @@ export function discoveryLinks(route: string) {
   );
 }
 
+/** Sent with every static response. The site has no reason to be framed. */
+const siteHeaders = [
+  "Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'",
+  'Referrer-Policy: strict-origin-when-cross-origin',
+  'Strict-Transport-Security: max-age=31536000',
+  'X-Content-Type-Options: nosniff',
+];
+
 /** Cloudflare Workers Static Assets allows at most 100 top-level rules. */
 export const maxHeaderRules = 100;
 
@@ -109,9 +115,11 @@ export function staticHeaders(paths: Iterable<string>) {
     .filter(([extension]) => extensions.has(extension))
     .map(
       ([extension, type]) =>
-        `/*.${extension}\n  Content-Type: ${type}; charset=utf-8\n  X-Content-Type-Options: nosniff`
+        `/*.${extension}\n  Content-Type: ${type}; charset=utf-8`
     );
-  const rules = [...links, ...content];
+  // Cloudflare joins a header set by two matching rules, so each name is only
+  // written once per path.
+  const rules = ['/*\n  ' + siteHeaders.join('\n  '), ...links, ...content];
   if (rules.length > maxHeaderRules)
     throw new Error(
       `Generated ${rules.length} _headers rules, exceeding Cloudflare's limit of ${maxHeaderRules}`

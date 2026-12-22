@@ -113,6 +113,7 @@ export function EmailEditorPreview() {
       <div className="email-sheet-frame" data-email-sheet-frame="">
         <fieldset
           className="email-sheet"
+          data-accent-text=""
           aria-labelledby="email-preview-caption"
           data-email-preview=""
           data-email-sheet=""

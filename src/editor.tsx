@@ -1,5 +1,4 @@
 import { HistoryExtension } from '@lexical/history';
-import { LinkExtension } from '@lexical/link';
 import { CheckListExtension, ListExtension } from '@lexical/list';
 import { registerMarkdownShortcuts } from '@lexical/markdown';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
@@ -46,6 +45,7 @@ import { registerLinkPaste } from './link-paste.ts';
 import { registerMarkdownPaste } from './markdown-paste.ts';
 import { markdownTransformers } from './markdown-transformers.ts';
 import { PullQuoteNode } from './pull-quote-node.ts';
+import { safeRenderingExtension } from './safe-rendering.ts';
 import { SplitBlockNode, SplitLaneNode } from './split-block.ts';
 import { registerSplitBlock } from './split-block-keys.ts';
 import {
@@ -72,7 +72,7 @@ export const baseEditorExtension = defineExtension({
     CheckListExtension,
     codeHighlightExtension,
     codeFrameExtension,
-    LinkExtension,
+    safeRenderingExtension,
     TableExtension,
   ],
   nodes: [HorizontalRuleNode, ImageNode],

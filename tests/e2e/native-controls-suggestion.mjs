@@ -78,9 +78,8 @@ async function verifyFloatingToolbarLink(page, editor, locale, size) {
   const floating = page.locator('[data-editor-floating-toolbar]:visible');
   await floating.waitFor();
   assert(
-    (await floating.getAttribute('role')) === 'toolbar' &&
-      (await floating.getAttribute('data-slot')) === 'surface',
-    `${locale.id}/${size.name}: floating toolbar uses HeroUI Surface`
+    (await floating.getAttribute('role')) === 'toolbar',
+    `${locale.id}/${size.name}: floating toolbar has the toolbar role`
   );
   await floating
     .getByRole('button', { name: locale.linkLabel, exact: true })

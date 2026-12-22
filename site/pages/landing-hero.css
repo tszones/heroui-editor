@@ -195,7 +195,7 @@
   }
 
   .copy-command[data-copied] .copy-command-icon {
-    color: var(--accent);
+    color: var(--accent-text);
   }
 
   @keyframes hero-mark {

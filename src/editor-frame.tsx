@@ -46,11 +46,11 @@ type EditorFrameProps = Pick<
 > & {
   ariaLabel: string;
   blockHandle: boolean;
-  floatingToolbar: boolean;
+  floatingToolbar: NonNullable<EditorProps['floatingToolbar']>;
   loadError: string | null;
   placeholder: ReactNode;
   readOnly: boolean;
-  slashMenu: boolean;
+  slashMenu: NonNullable<EditorProps['slashMenu']>;
   statusBar: boolean;
   toolbar: NonNullable<EditorProps['toolbar']>;
 };

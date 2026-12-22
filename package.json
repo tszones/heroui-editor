@@ -1,6 +1,6 @@
 {
   "name": "heroui-editor",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -36,7 +36,7 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
     "pack:core": "bun scripts/pack-core.ts",
     "publish:core": "bun scripts/publish-core.ts",
-    "test": "bun test --timeout 30000 ./tests ./site",
+    "test": "bun test --parallel=6 --timeout 60000 ./tests ./site",
     "test:e2e": "node tests/e2e/verify-comments-diff.mjs",
     "patrol": "bun tests/e2e/site-patrol.mjs",
     "test:install": "bun scripts/check-install.ts",

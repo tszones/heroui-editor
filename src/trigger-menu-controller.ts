@@ -6,36 +6,38 @@ import {
   HISTORY_PUSH_TAG,
   type LexicalEditor,
 } from 'lexical';
-import type { CSSProperties } from 'react';
-import { readMenuPosition } from './menu-position.ts';
+import { readMenuPosition, sameMenuPosition } from './menu-position.ts';
 import {
   $readMenuSessionMatch,
   $selectMenuSessionItem,
+  loadItems,
   type MenuSessionRule,
 } from './menu-session-rules.ts';
+import type { SlashMenuSurface } from './slash-menu-surface.ts';
 import { registerTriggerMenuCommands } from './trigger-menu-commands.ts';
 import {
   clearMenuAria,
   registerMenuRoot,
   registerMenuViewport,
+  setMenuAria,
 } from './trigger-menu-lifecycle.ts';
 import {
   sameTriggerMatch,
   type TriggerMenuMatch,
 } from './trigger-menu-match.ts';
+import {
+  highlightedItem,
+  type TriggerMenuSnapshot,
+} from './trigger-menu-snapshot.ts';
 import type { SuggestionMenuItem } from './trigger-menu-types.ts';
-
-export interface TriggerMenuSnapshot {
-  match: TriggerMenuMatch;
-  items: readonly SuggestionMenuItem[];
-  activeIndex: number;
-  pending: boolean;
-  position: CSSProperties | null;
-}
 
 /** A composer-local subscription to Lexical, DOM selection and asynchronous item sources. */
 export class TriggerMenuController {
   readonly panel = { current: null as HTMLDivElement | null };
+  /** Set while a custom slash menu is on screen. */
+  surface: SlashMenuSurface | null = null;
+  /** Stay open without focus and while the page scrolls. */
+  keepOpen = false;
   private snapshot: TriggerMenuSnapshot | null = null;
   private dismissed: TriggerMenuMatch | null = null;
   private request: AbortController | null = null;
@@ -57,19 +59,20 @@ export class TriggerMenuController {
     const unregister = mergeRegister(
       this.editor.registerUpdateListener(this.refresh),
       this.editor.registerEditableListener(this.refresh),
-      registerMenuRoot(this.editor, this.close, this.panel, this.id, (root) =>
+      registerMenuRoot(this.editor, this.leave, this.panel, this.id, (root) =>
         this.syncAria(root)
       ),
       registerTriggerMenuCommands(this.editor, {
         isOpen: () => this.snapshot !== null,
         hasItems: () => Boolean(this.snapshot?.items.length),
         move: this.move,
+        moveSideways: (side) => this.surface?.move(side) ?? false,
         select: () => this.select(),
         close: this.close,
         selectOnTab: () => Boolean(this.snapshot?.match.menu.selectOnTab),
         allowShiftEnter: () => this.snapshot?.match.menu.kind !== 'suggestion',
       }),
-      registerMenuViewport(this.close, this.panel)
+      registerMenuViewport(this.leave, this.panel, this.hasMoved)
     );
     this.refresh();
     return () => {
@@ -95,15 +98,12 @@ export class TriggerMenuController {
   ) {
     if (!root) return;
     const state = this.snapshot;
-    if (state) {
-      root.setAttribute('aria-controls', this.id);
-      if (state.items[state.activeIndex])
-        root.setAttribute(
-          'aria-activedescendant',
-          `${this.id}-option-${state.activeIndex}`
-        );
-      else root.removeAttribute('aria-activedescendant');
-    } else clearMenuAria(root, this.id);
+    if (!state) return clearMenuAria(root, this.id);
+    const custom = this.surface && state.option?.elementId;
+    const active = state.items[state.activeIndex]
+      ? custom || `${this.id}-option-${state.activeIndex}`
+      : null;
+    setMenuAria(root, this.id, active);
   }
 
   close = () => {
@@ -111,6 +111,17 @@ export class TriggerMenuController {
     this.request?.abort();
     this.request = null;
     if (this.snapshot) this.publish(null);
+  };
+
+  /** Focus or the page moved away. */
+  private leave = () => {
+    if (!this.keepOpen) this.close();
+  };
+
+  /** Whether the words moved since the menu was placed next to them. */
+  private hasMoved = () => {
+    const { position, match } = this.snapshot ?? {};
+    return !sameMenuPosition(position, readMenuPosition(match?.menu.maxHeight));
   };
 
   refresh = () => {
@@ -147,21 +158,12 @@ export class TriggerMenuController {
           ? null
           : readMenuPosition(match.menu.maxHeight),
     });
-    try {
-      const items = match.menu.items({
-        query: match.query,
-        editor: this.editor,
-        signal: request.signal,
-      });
-      if (items instanceof Promise || 'then' in items) {
-        Promise.resolve(items).then(
-          (result) => this.resolve(request, result),
-          () => this.resolve(request, [])
-        );
-      } else this.resolve(request, items);
-    } catch {
-      this.resolve(request, []);
-    }
+    const context = {
+      query: match.query,
+      editor: this.editor,
+      signal: request.signal,
+    };
+    loadItems(match.menu, context, (items) => this.resolve(request, items));
   }
 
   private resolve(
@@ -187,8 +189,23 @@ export class TriggerMenuController {
     this.publish({ ...this.snapshot, activeIndex });
   };
 
+  /** Highlights an option of a custom slash menu. */
+  highlightOption = (element: HTMLElement | null | undefined) => {
+    const itemId = element?.dataset.slashMenuOption;
+    if (!this.snapshot || !element || !itemId) return;
+    if (this.snapshot.option?.elementId === element.id) return;
+    this.publish({
+      ...this.snapshot,
+      option: { elementId: element.id, itemId },
+    });
+  };
+
   move = (delta: number) => {
     if (!this.snapshot) return;
+    if (this.surface) {
+      this.surface.move(delta > 0 ? 'down' : 'up');
+      return;
+    }
     const { items, activeIndex, match } = this.snapshot;
     const next = activeIndex + delta;
     this.highlight(
@@ -198,7 +215,7 @@ export class TriggerMenuController {
     );
   };
 
-  select = (item = this.snapshot?.items[this.snapshot.activeIndex]) => {
+  select = (item = highlightedItem(this.snapshot)) => {
     const expected = this.snapshot?.match;
     if (
       !item ||

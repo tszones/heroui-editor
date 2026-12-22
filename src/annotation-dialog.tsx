@@ -96,23 +96,21 @@ export function AnnotationDialog(props: Props) {
   const { writing } = useEditorMessages();
   const label = writing[props.kind];
   return (
-    <Modal
+    <Modal.Backdrop
       isOpen
       onOpenChange={(open) => {
         if (!open) props.close();
       }}
     >
-      <Modal.Backdrop>
-        <Modal.Container>
-          <Modal.Dialog aria-label={label} className="gap-4">
-            <Modal.CloseTrigger />
-            <Modal.Header>
-              <Modal.Heading>{label}</Modal.Heading>
-            </Modal.Header>
-            <EntryForm {...props} />
-          </Modal.Dialog>
-        </Modal.Container>
-      </Modal.Backdrop>
-    </Modal>
+      <Modal.Container>
+        <Modal.Dialog aria-label={label} className="gap-4">
+          <Modal.CloseTrigger />
+          <Modal.Header>
+            <Modal.Heading>{label}</Modal.Heading>
+          </Modal.Header>
+          <EntryForm {...props} />
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 }

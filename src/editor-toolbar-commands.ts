@@ -35,6 +35,8 @@ const blockCommands = {
   h2: 'h2',
   'heading-3': 'h3',
   h3: 'h3',
+  'heading-4': 'h4',
+  h4: 'h4',
   blockquote: 'quote',
   quote: 'quote',
   bulletList: 'bullet',

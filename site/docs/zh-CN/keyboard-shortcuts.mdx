@@ -16,7 +16,16 @@ macOS 使用 Command，Windows 和 Linux 使用 Control。这些快捷键会派�
 | 删除线 | Command Shift S | Control Shift S |
 | 行内代码 | Command E | Control E |
 
-选区工具栏也提供**高亮**。光标折叠时应用格式，会影响接下来输入的文字。下标、上标和清除样式见[更多格式](/docs/blocks#inline-formats)。
+光标折叠时应用格式，会影响接下来输入的文字。高亮、下标、上标和清除样式见[更多格式](/docs/blocks#inline-formats)。
+
+## 块类型 \{#block-type}
+
+这些快捷键会转换选中的每一个块，选区不变，按一次撤销就能还原。
+
+| 操作 | macOS | Windows / Linux |
+| --- | --- | --- |
+| 正文 | Command Option 0 | Control Alt 0 |
+| 标题 1 到 4 | Command Option 1 到 4 | Control Alt 1 到 4 |
 
 ## 列表 \{#lists}
 
@@ -63,9 +72,10 @@ macOS 使用 Command，Windows 和 Linux 使用 Control。这些快捷键会派�
 
 | 触发符 | 块 |
 | --- | --- |
-| `# ` | 一级标题 |
-| `## ` | 二级标题 |
-| `### ` | 三级标题 |
+| `# ` | 标题 1 |
+| `## ` | 标题 2 |
+| `### ` | 标题 3 |
+| `#### ` | 标题 4 |
 | `- ` | 无序列表 |
 | `1. ` | 有序列表 |
 | `[] `、`[x] ` 或 `- [ ] ` | 清单 |
@@ -76,5 +86,7 @@ macOS 使用 Command，Windows 和 Linux 使用 Control。这些快捷键会派�
 行内分隔符和导入导出示例见 [Markdown](/docs/markdown)。
 
 ## 工具栏入口 \{#toolbar-access}
+
+选中文字后按 Alt + F10 可以进入选区工具栏，用方向键、Home 和 End 在控件间移动，按 Escape 回到正文。
 
 工具栏控件都有无障碍名称。撤销和重做也提供按钮，是否可用由 Lexical 历史状态决定。自定义控件可以派发相同的[命令](/docs/commands)。

@@ -1,5 +1,6 @@
 import { agentPrompts } from '../lib/agent-prompts.ts';
 import { blockCatalog } from '../lib/block-catalog.ts';
+import { isStyleId } from '../lib/component-styles.ts';
 import { type DocGroup, docCatalog } from '../lib/doc-catalog.ts';
 import { exampleCatalog, exampleCategories } from '../lib/example-catalog.ts';
 import { registryItems } from '../lib/registry-catalog.ts';
@@ -72,10 +73,15 @@ export function localizedAgentPrompts(locale: Locale) {
 }
 
 export function localizedRegistryItems(locale: Locale) {
-  const meta = messages[locale].registryMeta;
-  return registryItems.map((item) => ({
-    ...item,
-    title: meta[item.name].title,
-    description: meta[item.name].description,
-  }));
+  const { componentStyles, registryMeta } = messages[locale];
+  return registryItems.map((item) => {
+    if (isStyleId(item.name))
+      return {
+        ...item,
+        title: componentStyles.names[item.name],
+        description: componentStyles.descriptions[item.name],
+      };
+    const { title, description } = registryMeta[item.name];
+    return { ...item, title, description };
+  });
 }

@@ -12,15 +12,16 @@ import {
   $createQuoteNode,
   $isHeadingNode,
   $isQuoteNode,
+  type HeadingTagType,
 } from '@lexical/rich-text';
 import { $setBlocksType } from '@lexical/selection';
 import {
   $createParagraphNode,
   $isParagraphNode,
+  type BaseSelection,
   type LexicalCommand,
   type LexicalEditor,
   type LexicalNode,
-  type RangeSelection,
 } from 'lexical';
 import {
   ChevronsUpDown,
@@ -29,6 +30,9 @@ import {
   Heading1,
   Heading2,
   Heading3,
+  Heading4,
+  Heading5,
+  Heading6,
   List,
   ListChecks,
   ListOrdered,
@@ -40,6 +44,7 @@ import {
   TextQuote,
 } from 'lucide-react';
 
+import { $mergeIntoCodeBlock } from './code-block-convert.ts';
 import {
   $createPullQuoteNode,
   $isPullQuoteNode,
@@ -76,11 +81,40 @@ export interface BlockSpec {
   /** Creates an empty block, ready to insert. */
   create: () => LexicalNode;
   /** Applies the type to the current selection. Present for text blocks only. */
-  transform?: (selection: RangeSelection) => void;
+  transform?: (selection: BaseSelection) => void;
+  /**
+   * Recognised and convertible, but left out of the built-in menus. Headings 5
+   * and 6 arrive through Markdown, HTML and saved documents.
+   */
+  offMenu?: boolean;
   /** Block commands that replace the whole block through Lexical. */
   command?: LexicalCommand<void>;
   /** True when this node is the top-level element of the block. */
   matches: (node: LexicalNode) => boolean;
+}
+
+const headings = [
+  ['h1', 'Heading 1', Heading1],
+  ['h2', 'Heading 2', Heading2],
+  ['h3', 'Heading 3', Heading3],
+  ['h4', 'Heading 4', Heading4],
+  ['h5', 'Heading 5', Heading5],
+  ['h6', 'Heading 6', Heading6],
+] as const satisfies readonly (readonly [HeadingTagType, string, LucideIcon])[];
+
+function headingSpecs(): BlockSpec[] {
+  return headings.map(([tag, label, icon], index) => ({
+    id: tag,
+    label,
+    icon,
+    hint: '#'.repeat(index + 1),
+    surface: 'inline',
+    offMenu: index > 3,
+    create: () => $createHeadingNode(tag),
+    transform: (selection) =>
+      $setBlocksType(selection, () => $createHeadingNode(tag)),
+    matches: (node) => $isHeadingNode(node) && node.getTag() === tag,
+  }));
 }
 
 function regionSpecs(): BlockSpec[] {
@@ -116,39 +150,7 @@ export const blockSpecs: BlockSpec[] = [
       $setBlocksType(selection, () => $createParagraphNode()),
     matches: (node) => $isParagraphNode(node),
   },
-  {
-    id: 'h1',
-    label: 'Heading 1',
-    hint: '#',
-    icon: Heading1,
-    surface: 'inline',
-    create: () => $createHeadingNode('h1'),
-    transform: (selection) =>
-      $setBlocksType(selection, () => $createHeadingNode('h1')),
-    matches: (node) => $isHeadingNode(node) && node.getTag() === 'h1',
-  },
-  {
-    id: 'h2',
-    label: 'Heading 2',
-    hint: '##',
-    icon: Heading2,
-    surface: 'inline',
-    create: () => $createHeadingNode('h2'),
-    transform: (selection) =>
-      $setBlocksType(selection, () => $createHeadingNode('h2')),
-    matches: (node) => $isHeadingNode(node) && node.getTag() === 'h2',
-  },
-  {
-    id: 'h3',
-    label: 'Heading 3',
-    hint: '###',
-    icon: Heading3,
-    surface: 'inline',
-    create: () => $createHeadingNode('h3'),
-    transform: (selection) =>
-      $setBlocksType(selection, () => $createHeadingNode('h3')),
-    matches: (node) => $isHeadingNode(node) && node.getTag() === 'h3',
-  },
+  ...headingSpecs(),
   {
     id: 'bullet',
     label: 'Bulleted list',
@@ -207,8 +209,7 @@ export const blockSpecs: BlockSpec[] = [
     icon: Code,
     surface: 'inline',
     create: () => $createCodeNode(),
-    transform: (selection) =>
-      $setBlocksType(selection, () => $createCodeNode()),
+    transform: $mergeIntoCodeBlock,
     matches: (node) => $isCodeNode(node),
   },
   ...regionSpecs(),
@@ -218,8 +219,11 @@ export const blockSpecsById = new Map(
   blockSpecs.map((spec) => [spec.id, spec])
 );
 
+/** Blocks offered by the slash menu, the gutter menu and the block selector. */
+export const menuBlockSpecs = blockSpecs.filter((spec) => !spec.offMenu);
+
 /** Specs that can replace a text block; insert-only blocks have no transform. */
-export const textBlockSpecs = blockSpecs.filter(
+export const textBlockSpecs = menuBlockSpecs.filter(
   (spec) => spec.transform !== undefined || spec.command !== undefined
 );
 

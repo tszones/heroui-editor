@@ -13,7 +13,7 @@ Keyboard, ARIA and scrolling behavior do not change.
 | Menu item | Result |
 | --- | --- |
 | Text | Paragraph |
-| Heading 1, Heading 2, Heading 3 | Heading at the selected level |
+| Heading 1, Heading 2, Heading 3, Heading 4 | Heading at the selected level |
 | Bulleted list | Unordered list |
 | Numbered list | Ordered list |
 | Checklist | Check list item with a checkbox |
@@ -53,6 +53,71 @@ inside the list keeps it open. Escape leaves the text intact and the same match
 stays dismissed until the query or caret changes. During IME composition, menu
 shortcuts do not consume keys. Built-in mentions, emoji and word completions keep
 wrapping arrow navigation and Tab acceptance; Shift+Enter inserts a line break.
+
+## Build your own menu
+
+Pass an element to `slashMenu`. It mounts each time the menu opens. `SlashMenuPopover`
+places it and handles the keys; the text keeps focus.
+
+```tsx
+'use client';
+
+import {
+  Editor,
+  SlashMenuList,
+  SlashMenuOption,
+  SlashMenuPopover,
+  useSlashMenu,
+} from 'heroui-editor';
+
+function GridMenu() {
+  const { items } = useSlashMenu();
+  return (
+    <SlashMenuPopover
+      data-editor-overlay=""
+      className="w-80 rounded-xl border border-separator bg-overlay p-2 shadow-overlay"
+    >
+      <SlashMenuList className="grid grid-cols-4 gap-1">
+        {items.map((item) => (
+          <SlashMenuOption
+            key={item.id}
+            item={item}
+            className="rounded-md p-2 text-xs data-active:bg-default"
+          >
+            <item.icon aria-hidden="true" className="size-4" />
+            {item.label}
+          </SlashMenuOption>
+        ))}
+      </SlashMenuList>
+    </SlashMenuPopover>
+  );
+}
+
+export default function Example() {
+  return <Editor slashMenu={<GridMenu />} />;
+}
+```
+
+Arrow keys follow where the options are on screen, so lists, grids and grouped columns
+need no settings. The menu closes when nothing matches.
+
+| Part | Use |
+| --- | --- |
+| `SlashMenuPopover` | The panel. `placement` is `caret` or `center`; `onStep(1 \| -1)` gets right and left when no option is beside the current one, for example to change category |
+| `SlashMenuList` | Holds the options. Keep a preview or categories outside it |
+| `SlashMenuSection` | Options under a `label` |
+| `SlashMenuOption` | One `item`; `data-active` marks the highlighted one. An item may appear twice |
+
+| `useSlashMenu()` | Meaning |
+| --- | --- |
+| `query` | Text after the slash |
+| `items`, `groups` | Matches in menu order, or by kind: `text`, `heading`, `list`, `insert`, `layout` |
+| `recent` | Items chosen earlier on this page, or the IDs passed as `recentBlocks` to `EditorOverlayScope` |
+| `active` | Highlighted item, for a preview |
+| `select(id)`, `close()` | Insert an item; close and keep the text |
+
+`--slash-menu-height` and `--slash-menu-width` hold the room there is. For a custom
+composer, put the element inside `<SlashMenu>`.
 
 ## Disable the menu
 

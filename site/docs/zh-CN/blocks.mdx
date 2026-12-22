@@ -18,7 +18,7 @@
 | 块 | 输入方式 | 编程创建 |
 | --- | --- | --- |
 | 段落 | — | `$createParagraphNode()` |
-| 一至三级标题 | `# `、`## `、`### ` | `$createHeadingNode('h2')` |
+| 标题 1–4 | `# `、`## `、`### `、`#### ` | `$createHeadingNode('h2')` |
 | 无序列表 | `- ` | `$createListNode('bullet')` |
 | 有序列表 | `1. ` | `$createListNode('number')` |
 | 清单 | `[] ` 或 `- [ ] ` | `$createListNode('check')` |
@@ -218,7 +218,7 @@ outdentBlock(editor);
 
 ```ts
 const { selection, canUndo, canRedo } = useSelectionState();
-selection.block; // 'paragraph' | 'h1' | 'h2' | 'h3' | 'quote' | 'pullQuote' | 'code' | 'bullet' | 'number' | 'check'
+selection.block; // 'paragraph' | 'h1' | 'h2' | 'h3' | 'h4' | 'quote' | 'pullQuote' | 'code' | 'bullet' | 'number' | 'check'
 selection.bold; // boolean, plus italic, underline, strikethrough, code, highlight, subscript, superscript
 selection.alignment; // 'start' | 'center' | 'end' | 'justify' | null
 selection.codeLanguage; // string | null, inside a code block
@@ -252,7 +252,7 @@ editor.dispatchCommand(TOGGLE_LINK_COMMAND, null); // remove
 | 下划线 | Ctrl/⌘ U | `text.format & IS_UNDERLINE` |
 | 删除线 | Ctrl/⌘ ⇧ S | `text.format & IS_STRIKETHROUGH` |
 | 行内代码 | Ctrl/⌘ E | `text.format & IS_CODE` |
-| 高亮 | 更多格式或选区工具栏 | `text.format & IS_HIGHLIGHT` |
+| 高亮 | 更多格式 | `text.format & IS_HIGHLIGHT` |
 | 下标 | 更多格式 | `text.format & IS_SUBSCRIPT` |
 | 上标 | 更多格式 | `text.format & IS_SUPERSCRIPT` |
 

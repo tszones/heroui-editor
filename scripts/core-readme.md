@@ -76,6 +76,27 @@ stays on `default`.
 />
 ```
 
+### Bring your own toolbar and menus
+
+`floatingToolbar`, `slashMenu` and `toolbar` also accept an element. The package
+exports the behavior without a look: `SelectionToolbar`, `SlashMenuPopover` and
+`DocumentToolbar`, with hooks for block types, colors and the current selection.
+
+```tsx
+import { Editor, SelectionLinkButton, SelectionToolbar } from 'heroui-editor';
+
+<Editor
+  ariaLabel="Note"
+  floatingToolbar={
+    <SelectionToolbar className="rounded-lg bg-overlay p-1 shadow-overlay">
+      <SelectionLinkButton />
+    </SelectionToolbar>
+  }
+/>;
+```
+
+Finished ones to try and copy: <https://heroui-editor.tszones.com/components>
+
 ## Public entries
 
 | Import | Use it for |
@@ -99,6 +120,7 @@ Real-time collaboration is not part of this package. Suggestions are reviewed in
 ## Documentation
 
 - Docs: <https://heroui-editor.tszones.com>
+- Components: <https://heroui-editor.tszones.com/components>
 - Playground: <https://heroui-editor.tszones.com/playground>
 - Source registry: <https://heroui-editor.tszones.com/docs/source-registry>
 - npm: <https://www.npmjs.com/package/heroui-editor>

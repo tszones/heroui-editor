@@ -141,6 +141,9 @@ export const account = {
     seoDescription: '在浏览器中批准 Blocks Pro CLI 登录。',
     title: '授权 CLI',
     body: '输入终端里显示的代码。',
+    check: '请核对这个代码和终端里显示的是否一致。',
+    grant:
+      '授权后，该终端可以用 {email} 下载 Blocks Pro。如果这次登录不是你发起的，请不要授权。',
     codeLabel: '设备代码',
     codePlaceholder: 'ABCD-EFGH',
     submit: '授权',

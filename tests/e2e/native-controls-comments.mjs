@@ -6,9 +6,7 @@ async function openDeleteDialog(trigger, dialog, locale, size) {
   await dialog.waitFor();
   assert(
     (await dialog.getAttribute('data-slot')) === 'alert-dialog-dialog' &&
-      (await dialog.innerText()).includes(
-        'Delete this thread and its highlight?'
-      ),
+      (await dialog.innerText()).includes(locale.comments.question),
     `${locale.id}/${size.name}: delete confirmation uses HeroUI AlertDialog`
   );
   assert(
@@ -27,7 +25,9 @@ async function verifyDialogDismissals(
   locale,
   size
 ) {
-  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await dialog
+    .getByRole('button', { name: locale.comments.cancel, exact: true })
+    .click();
   await dialog.waitFor({ state: 'detached' });
   assert(
     (await root.locator('[data-comment-thread-id]').count()) === 1 &&
@@ -91,7 +91,9 @@ export async function verifyComments(browser, locale, size, report) {
   await editor.waitFor();
   await editor.scrollIntoViewIfNeeded();
   const thread = await createCommentThread(page, editor, root, locale, size);
-  const trigger = thread.getByRole('button', { name: 'Delete thread' });
+  const trigger = thread.getByRole('button', {
+    name: locale.comments.deleteThread,
+  });
   const dialog = page.locator('[role="alertdialog"]');
   await openDeleteDialog(trigger, dialog, locale, size);
   await page.waitForTimeout(250);
@@ -103,7 +105,9 @@ export async function verifyComments(browser, locale, size, report) {
   await verifyDialogDismissals(page, trigger, dialog, root, locale, size);
   await trigger.click();
   await dialog.waitFor();
-  await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
+  await dialog
+    .getByRole('button', { name: locale.comments.confirm, exact: true })
+    .click();
   await dialog.waitFor({ state: 'detached' });
   await page.waitForTimeout(200);
   assert(

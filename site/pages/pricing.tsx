@@ -119,7 +119,7 @@ export function PricingPage() {
           <dd>
             <a
               href={`mailto:${t.pricing.license.supportEmail}`}
-              className="text-accent hover:underline"
+              className="text-(--accent-text) underline underline-offset-4"
             >
               {t.pricing.license.supportEmail}
             </a>

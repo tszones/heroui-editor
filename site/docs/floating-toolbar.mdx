@@ -1,7 +1,8 @@
 ## Format a selection
 
-Select text in an editable document to show the floating toolbar. It provides bold,
-italic, underline, strikethrough, inline code, highlight and a link action above the selection.
+Select text in an editable document to show the floating toolbar. Its first control
+changes the block type; the rest covers inline formats, text and background color,
+alignment, links and, with `comments`, comments. Controls that do not fit move into **More**.
 
 <Preview example="floating-toolbar" />
 
@@ -9,7 +10,9 @@ The preview starts with sample text. Select a few words to try the toolbar; use
 [`seed`](/docs/content-state) to supply your own initial content.
 
 The toolbar is enabled by default. It is hidden for a collapsed caret and is omitted
-when `Editor` is read-only. Moving the selection outside that editor dismisses it.
+when `Editor` is read-only. It follows the page while you scroll and hides once the
+selection leaves the document's visible area or passes under a fixed bar of your page.
+In a code block or a range of table cells it keeps only the actions that work there.
 `variants.floatingToolbar` can be `pill` or `minimal`. `default` keeps this panel.
 The link field, comments and keyboard behavior do not change.
 
@@ -32,12 +35,120 @@ The fixed toolbar and slash menu remain available. To hide all three controls, s
 
 ## Custom composition
 
-The exported `FloatingToolbar` takes no props. Render it inside the same Lexical composer
-as the editable surface so it can read selection and dispatch formatting commands.
+Pass an element to `floatingToolbar` to replace the default. Build it on
+`SelectionToolbar`, which has the behavior and no look: it opens for selected text,
+picks a side, follows the page, handles the keyboard and swaps in the link and comment
+fields. Your file holds the layout, the colors and the controls.
 
-The default `Editor` controls whether it is mounted in read-only mode. A custom composer
-must apply its own visibility rules. Positioning and available actions are internal to
-the component and are not configurable through props.
+```tsx
+'use client';
+
+import {
+  Editor,
+  EditorBlockTypeMenu,
+  EditorToggleButton,
+  SelectionLinkButton,
+  SelectionToolbar,
+} from 'heroui-editor';
+import { Bold } from 'lucide-react';
+
+function MyToolbar() {
+  return (
+    <SelectionToolbar
+      placement="auto"
+      align="center"
+      data-editor-overlay=""
+      className="flex gap-0.5 rounded-xl border border-separator bg-overlay p-1 shadow-overlay"
+    >
+      {({ can }) => (
+        <>
+          {can.block ? <EditorBlockTypeMenu /> : null}
+          {can.inline ? (
+            <EditorToggleButton command="bold">
+              <Bold aria-hidden="true" className="size-4" />
+            </EditorToggleButton>
+          ) : null}
+          <SelectionLinkButton />
+        </>
+      )}
+    </SelectionToolbar>
+  );
+}
+
+export default function Example() {
+  return <Editor floatingToolbar={<MyToolbar />} />;
+}
+```
+
+| `SelectionToolbar` prop | Values |
+| --- | --- |
+| `placement` | `auto` (above, or below near the top and on touch), `below`, `side`, `dock` (bottom of the screen) |
+| `align` | `frame` (same place for every selection), or `start`, `center`, `end` of the selection |
+| `children` | Controls, or a function that receives the state below |
+
+`useSelectionToolbar()` returns the same state to components inside the toolbar.
+
+| State | Meaning |
+| --- | --- |
+| `can` | `block`, `inline`, `color`, `align`, `link`, `comment`, `suggest`: what works for this selection |
+| `availableWidth` | Room in pixels; drop controls when it is short |
+| `side`, `isOpen` | `above`, `below` or `side`; whether it is visible |
+| `openLink()`, `openComment()`, `openSuggestion()` | Replace the controls with that field |
+| `returnToEditor()` | Move focus back to the text with the selection intact |
+
+`data-state`, `data-side` and `data-view` are on the element for styling, and
+`--selection-x` is the middle of the selection, for an arrow. Add `data-editor-overlay`
+to get an edge in dark themes and 40px controls on touch screens.
+`EditorOverlayScope` sets `comments`, `commentAuthor`, `keepOpen` and `container` for
+every toolbar and slash menu below it.
+
+`FloatingToolbar` is the default toolbar. It accepts `start` for controls of your own
+before the block type. In a custom composer, render either one beside the editable surface.
+
+## Block type, alignment and color
+
+These hooks read the selection and change it, so a control needs no Lexical code.
+Changing a type keeps the selection and is one undo step, also across blocks.
+
+```tsx
+import { useBlockTypes } from 'heroui-editor';
+
+function Headings() {
+  const { options, apply } = useBlockTypes([
+    'paragraph',
+    'h1',
+    'h2',
+  ]);
+  return options.map(({ id, label, isActive }) => (
+    <button
+      key={id}
+      type="button"
+      aria-pressed={isActive}
+      onClick={() => apply(id)}
+    >
+      {label}
+    </button>
+  ));
+}
+```
+
+| Hook | Returns |
+| --- | --- |
+| `useBlockTypes(types?)` | `options`, `current`, `isMixed`, `label`, `isDisabled`, `apply(type)` |
+| `useAlignment()` | `options`, `icon`, `apply(value)`, `indent()`, `outdent()` |
+| `useTextColors()` | Text and background colors, the current ones and their setters |
+| `useSelectionState()` | Active formats, block type, link and the kind of selection |
+
+`EditorBlockTypeMenu`, `EditorAlignmentMenu`, `EditorColorMenu`, `SelectionLinkButton`,
+`SelectionCommentButton` and `SelectionMoreMenu` are finished controls on top of them.
+
+## Keyboard
+
+| Key | Action |
+| --- | --- |
+| Alt + F10 | Move into the toolbar |
+| Arrow keys, Home, End | Move between controls |
+| Escape | Close an open menu; from a control, go back to the text |
 
 See [toolbar](/docs/toolbar) for a custom composer example and
 [keyboard shortcuts](/docs/keyboard-shortcuts) for formatting without opening the panel.

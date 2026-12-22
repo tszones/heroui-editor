@@ -5,6 +5,27 @@ import {
   normalizeCustomThemeState,
 } from './theme-editor-state.ts';
 
+/**
+ * A link comes from someone else, so nothing in it may load a file from
+ * another host. Escapes are refused too: they can spell the same functions.
+ */
+const EXTERNAL_REFERENCE =
+  /\\|@import|(?:image-set|src)\s*\(|url\s*\((?!\s*["']?(?:data:|#))/i;
+
+function withoutExternalFiles(state: CustomThemeState): CustomThemeState {
+  const local = (tokens: CustomThemeState['light']) =>
+    Object.fromEntries(
+      Object.entries(tokens).filter(
+        ([, value]) => !EXTERNAL_REFERENCE.test(value)
+      )
+    );
+  return {
+    light: local(state.light),
+    dark: local(state.dark),
+    customCss: EXTERNAL_REFERENCE.test(state.customCss) ? '' : state.customCss,
+  };
+}
+
 function bytesToBase64Url(bytes: Uint8Array): string {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
@@ -46,7 +67,7 @@ export function decodeCustomTheme(encoded: string): CustomThemeState | null {
     const record = parsed as Record<string, unknown>;
     if (!('light' in record || 'dark' in record || 'customCss' in record))
       return null;
-    return normalizeCustomThemeState(record);
+    return withoutExternalFiles(normalizeCustomThemeState(record));
   } catch {
     return null;
   }

@@ -19,7 +19,6 @@ import {
 } from 'lexical';
 import { type ReactNode, useMemo, useRef, useState } from 'react';
 import { useEditorMessages } from '../../../src/editor-messages.tsx';
-import { FloatingToolbarPanel } from '../../../src/floating-toolbar-panel.tsx';
 import { slashItems } from '../../../src/slash-menu-items.ts';
 import { localizeSlashItems } from '../../../src/slash-menu-labels.ts';
 import { SlashMenuPanel } from '../../../src/slash-menu-panel.tsx';

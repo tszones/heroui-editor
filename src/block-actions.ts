@@ -7,11 +7,14 @@ import {
   Table2,
 } from 'lucide-react';
 
-import { blockSpec } from './block-registry.ts';
-import { blockLabels } from './blocks.ts';
+import { blockSpec, menuBlockSpecs } from './block-registry.ts';
 import type { EditorMessages } from './editor-messages.tsx';
 
-const insertableBlocks = { ...blockLabels, table: 'Table', image: 'Image' };
+const insertableBlocks: Record<string, string> = {
+  ...Object.fromEntries(menuBlockSpecs.map(({ id, label }) => [id, label])),
+  table: 'Table',
+  image: 'Image',
+};
 
 const extraBlockIcons: Record<string, LucideIcon> = {
   table: Table2,

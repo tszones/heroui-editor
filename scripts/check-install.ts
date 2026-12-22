@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import {
   existsSync,
-  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -10,130 +9,14 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { createServer } from 'node:http';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { registryFiles } from '../site/lib/registry.ts';
 import { registryCli, registryPath } from '../site/lib/registry-catalog.ts';
+import { createHost } from './check-install-host.ts';
+import { addStyles } from './check-install-styles.ts';
 import { packCore } from './pack-core.ts';
 import { runBun } from './run-bun.ts';
-
-const require = createRequire(import.meta.url);
-function versions(names: string[]) {
-  return Object.fromEntries(
-    names.map((name) => [name, require(name + '/package.json').version])
-  );
-}
-
-function createHost(host: string) {
-  mkdirSync(host);
-  const write = (file: string, content: string | object) =>
-    writeFileSync(
-      join(host, file),
-      typeof content === 'string' ? content : JSON.stringify(content)
-    );
-  write('package.json', {
-    name: 'editor-install-check',
-    private: true,
-    type: 'module',
-    dependencies: {
-      ...versions(['react', 'react-dom', '@heroui/react', '@heroui/styles']),
-      'heroui-editor': 'file:../editor.tgz',
-    },
-    devDependencies: versions([
-      'vite',
-      '@vitejs/plugin-react',
-      'tailwindcss',
-      '@tailwindcss/vite',
-      'typescript',
-      '@types/react',
-      '@types/react-dom',
-    ]),
-  });
-  write('tsconfig.json', typeConfig);
-  write('components.json', componentConfig);
-  writeApp(write);
-}
-
-const typeConfig = {
-  compilerOptions: {
-    target: 'ES2022',
-    module: 'ESNext',
-    moduleResolution: 'bundler',
-    jsx: 'react-jsx',
-    lib: ['ES2022', 'DOM', 'DOM.Iterable', 'ES2023.Intl', 'ESNext.Disposable'],
-    strict: true,
-    noEmit: true,
-    noUnusedLocals: true,
-    verbatimModuleSyntax: true,
-    paths: { '@/*': ['./src/*'] },
-  },
-  include: ['src', 'main.tsx'],
-};
-
-const componentConfig = {
-  style: 'new-york',
-  rsc: false,
-  tsx: true,
-  tailwind: {
-    config: '',
-    css: 'index.css',
-    baseColor: 'neutral',
-    cssVariables: true,
-  },
-  aliases: {
-    components: '@/widgets',
-    ui: '@/widgets/ui',
-    lib: '@/lib',
-    utils: '@/lib/utils',
-    hooks: '@/hooks',
-  },
-};
-
-function writeApp(write: (file: string, content: string) => void) {
-  write(
-    'index.html',
-    '<div id="root"></div><script type="module" src="/main.tsx"></script>'
-  );
-  write(
-    'vite.config.ts',
-    `import react from '@vitejs/plugin-react';
-    import tailwind from '@tailwindcss/vite';
-    export default { plugins: [react(), tailwind()] };`
-  );
-  write(
-    'index.css',
-    `@import "tailwindcss";
-    @import "@heroui/styles";
-    @import "heroui-editor/styles.css";`
-  );
-  write(
-    'main.tsx',
-    `import { createRoot } from 'react-dom/client';
-    import { Editor } from 'heroui-editor';
-    import { BasicEditor } from './src/widgets/editor/basic-editor';
-    import './index.css';
-    function App() {
-      return (
-        <>
-          <BasicEditor ariaLabel="Note" />
-          <Editor
-            ariaLabel="Document"
-            className="h-56"
-            variants={{
-              table: 'striped',
-              floatingToolbar: 'pill',
-              heading: 'editorial',
-              slashMenu: 'compact',
-            }}
-            onChange={() => {}}
-          />
-        </>
-      );
-    }
-    createRoot(document.getElementById('root')!).render(<App />);`
-  );
-}
 
 function relativeCssFiles(directory: string, base = directory): string[] {
   const found: string[] = [];
@@ -147,7 +30,13 @@ function relativeCssFiles(directory: string, base = directory): string[] {
 
 function checkArchive(host: string) {
   const dir = join(host, 'node_modules/heroui-editor');
-  assert.deepEqual(readdirSync(dir).sort(), [
+  // Bun adds its own marker and nested dependencies while installing.
+  const added = ['.bun-tag', 'node_modules'];
+  const shipped = readdirSync(dir).filter((name) => !added.includes(name));
+  for (const name of ['react-aria', 'react-aria-components', 'lexical'])
+    assert.equal(existsSync(join(dir, 'node_modules', name)), false, name);
+  assert.deepEqual(shipped.sort(), [
+    'CHANGELOG.md',
     'LICENSE',
     'README.md',
     'dist',
@@ -158,7 +47,7 @@ function checkArchive(host: string) {
   const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
   assert.equal(manifest.private, undefined);
   assert.deepEqual(manifest.publishConfig, { access: 'public' });
-  assert.equal(manifest.version, '0.1.2');
+  assert.equal(manifest.version, '0.2.0');
   assert.equal(manifest.author, 'Tszones');
   assert.deepEqual(manifest.bugs, {
     url: 'https://github.com/tszones/heroui-editor/issues',
@@ -186,6 +75,7 @@ function checkArchive(host: string) {
     assert.match(file, /\.(js|d\.ts|css)$/);
   const css = relativeCssFiles(join(dir, 'src'));
   assert.ok(css.includes('editor-variants.css'));
+  assert.ok(css.includes('editor-overlays.css'));
   for (const file of css)
     assert.equal(existsSync(join(dir, 'dist', file)), true);
   assert.match(
@@ -240,11 +130,14 @@ async function addFiles(host: string) {
     writeFileSync(toolbar, edited);
     assert.match(await add('--diff'), /Underline/);
     assert.equal(readFileSync(toolbar, 'utf8'), edited);
+    await addStyles(host, origin);
   } finally {
     server.close();
   }
 }
 
+/** `--keep` leaves the project behind, to open its build in a browser. */
+const keep = process.argv.includes('--keep');
 const work = mkdtempSync(join(tmpdir(), 'editor-install-'));
 const host = join(work, 'host');
 try {
@@ -256,8 +149,9 @@ try {
   await runBun(host, 'run', 'tsc', '--noEmit');
   await runBun(host, 'run', 'vite', 'build');
   process.stdout.write(
-    'Verified the archive, registry paths, local toolbar edits, diff, types and build.\n'
+    'Verified the archive, registry paths, local toolbar edits, diff, every component style, types and build.\n'
   );
+  if (keep) process.stdout.write('Kept ' + host + '\n');
 } finally {
-  rmSync(work, { recursive: true, force: true });
+  if (!keep) rmSync(work, { recursive: true, force: true });
 }

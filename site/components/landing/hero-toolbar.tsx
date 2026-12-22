@@ -12,9 +12,9 @@ import {
   Underline,
 } from 'lucide-react';
 
-import type { InlineFormat } from './blocks.ts';
-import { useEditorMessages } from './editor-messages.tsx';
-import { useSelectionState } from './use-selection-state.ts';
+import type { InlineFormat } from '../../../src/blocks.ts';
+import { useEditorMessages } from '../../../src/editor-messages.tsx';
+import { useSelectionState } from '../../../src/use-selection-state.ts';
 
 const formats: Array<{
   format: InlineFormat;
@@ -28,7 +28,7 @@ const formats: Array<{
   { format: 'highlight', Icon: Highlighter },
 ];
 
-export function FloatingToolbarPanel({
+export function HeroToolbar({
   onLink,
   onComment,
 }: {

@@ -3,6 +3,7 @@ export type DiffBlockType =
   | 'h1'
   | 'h2'
   | 'h3'
+  | 'h4'
   | 'quote'
   | 'bullet'
   | 'number'
@@ -60,6 +61,7 @@ export const diffBlockTypes: readonly DiffBlockType[] = [
   'h1',
   'h2',
   'h3',
+  'h4',
   'quote',
   'bullet',
   'number',
