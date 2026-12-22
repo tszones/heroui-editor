@@ -8,7 +8,7 @@ export const home = {
     titleLine1: 'Rich text.',
     titleLine2: 'Made for HeroUI.',
     body: 'An open source block editor for React that takes on your HeroUI theme.',
-    primaryCta: 'Read the quick start',
+    primaryCta: 'Read the install guide',
     editorLabel: 'Editable headline',
   },
   stage: {
@@ -86,12 +86,12 @@ export const home = {
       {
         question: 'How do I install the editor?',
         answer:
-          'Install heroui-editor with `bun add heroui-editor`, `npm install heroui-editor`, `pnpm add heroui-editor`, or `yarn add heroui-editor`. Styles and the first Editor are in the [installation guide](/docs/installation). Toolbar and layout files are in the [source registry](/docs/source-registry). Saving a document is in the [quick start](/docs/quick-start).',
+          'Run `npm install heroui-editor @heroui/react @heroui/styles`. The [installation guide](/docs/installation) has the files to copy for Next.js, Vite, React Router, TanStack Start and Astro. Toolbar and layout files are in the [source registry](/docs/source-registry). Saving a document is in the [quick start](/docs/quick-start).',
       },
       {
         question: 'What stack do I need?',
         answer:
-          'React 19, Tailwind CSS v4 and HeroUI v3 (`@heroui/react` and `@heroui/styles`). The editor uses Lexical 0.54. Strict TypeScript projects may need ES2023.Intl and ESNext.Disposable in their lib list; see [installation](/docs/installation).',
+          'React 19, Tailwind CSS v4 and HeroUI v3 (`@heroui/react` and `@heroui/styles`). The editor uses Lexical 0.54.',
       },
       {
         question:
@@ -113,7 +113,7 @@ export const home = {
   },
   closing: {
     title: 'Start with one command.',
-    quickStart: 'Quick start',
+    installation: 'Install guide',
     playground: 'Playground',
     agentSkill: 'Agent skill',
   },

@@ -1,3 +1,4 @@
+import { I18nProvider } from '@heroui/react';
 import { HistoryExtension } from '@lexical/history';
 import { CheckListExtension, ListExtension } from '@lexical/list';
 import { registerMarkdownShortcuts } from '@lexical/markdown';
@@ -9,7 +10,6 @@ import { TableExtension } from '@lexical/table';
 import { mergeRegister } from '@lexical/utils';
 import { defineExtension } from 'lexical';
 import { useEffect, useMemo, useState } from 'react';
-import { I18nProvider } from 'react-aria-components';
 import { registerAccessibleLists } from './accessible-lists.ts';
 import { FeedbackNode, RubyNode } from './annotation-nodes.tsx';
 import { registerAutoLink } from './auto-link.ts';

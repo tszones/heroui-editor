@@ -15,7 +15,7 @@ unimplemented features explicitly.
 ## Demo
 
 - [19-second product tour](https://github.com/tszones/heroui-editor/releases/download/demo-2026-12-22/landing-promo.mp4) — floating selection toolbar, slash commands, Markdown tables, code and Mermaid diagrams, light and dark themes.
-- [28-second setup walkthrough](https://github.com/tszones/heroui-editor/releases/download/demo-2026-12-22/demo-30s.mp4) — a new project, `bun add heroui-editor`, a 10-line `App.tsx`, and a first edit.
+- [28-second setup walkthrough](https://github.com/tszones/heroui-editor/releases/download/demo-2026-12-22/demo-30s.mp4) — a new project, the install command, a 10-line `App.tsx`, and a first edit.
 - Posters: [light](https://github.com/tszones/heroui-editor/releases/download/demo-2026-12-22/landing-poster.jpg), [dark](https://github.com/tszones/heroui-editor/releases/download/demo-2026-12-22/landing-poster-dark.jpg). [All demo files](https://github.com/tszones/heroui-editor/releases/tag/demo-2026-12-22).
 
 ## Features
@@ -66,31 +66,37 @@ checks and the workflow for adding another locale.
 
 ## Installation
 
-Use React 19, React DOM 19, Tailwind CSS v4 and HeroUI v3 (`@heroui/react` and `@heroui/styles`).
-`heroui-editor` is published on npm.
+The editor runs on React 19, HeroUI v3 and Tailwind CSS v4. Install it with one of:
 
 ```bash
-bun add heroui-editor
-npm install heroui-editor
-pnpm add heroui-editor
-yarn add heroui-editor
+npm install heroui-editor @heroui/react @heroui/styles
+pnpm add heroui-editor @heroui/react @heroui/styles
+yarn add heroui-editor @heroui/react @heroui/styles
+bun add heroui-editor @heroui/react @heroui/styles
 ```
 
-See [installation](site/docs/installation.mdx) and [pricing](site/pages/pricing.tsx).
-The package contains compiled ESM, TypeScript declarations, its MIT-licensed `src/`
-source and a Tailwind entry. For local development of this repository, run
-`bun install` and `bun run dev` from this directory to start the docs site.
-
-Load these imports in order. The last one scans the compiled editor classes.
+Put these imports, in this order, in the stylesheet that Tailwind processes:
 
 ```css
 @import "tailwindcss";
 @import "@heroui/styles";
-/* Optional: only when using HeroUI Pro components or themes */
-/* @import "@heroui-pro/react/css"; */
-/* Official Design System / Pro theme export CSS goes here (optional) */
 @import "heroui-editor/styles.css";
 ```
+
+Render the editor:
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function Page() {
+  return <Editor ariaLabel="Note" className="h-56" />;
+}
+```
+
+The [installation guide](https://heroui-editor.tszones.com/docs/installation) has the exact files for Next.js, Vite, React
+Router, TanStack Start and Astro, and [explains common setup errors](https://heroui-editor.tszones.com/docs/installation#fix-setup).
+For local development of this repository, run `bun install` and `bun run dev`
+from this directory to start the docs site.
 
 The editor core only requires the open source `@heroui/react` and `@heroui/styles` packages.
 `@heroui-pro/react` is an optional enhancement and is not installed by default; install it
@@ -102,14 +108,6 @@ CSS export. Paste the export after the official imports or into
 [`site/design-system.css`](site/design-system.css), then activate names on `<html>` with the
 resolved `light`/`dark` class and `data-theme="<name>-light|dark"`. See
 [theming](site/docs/theming.mdx).
-
-```tsx
-import { Editor } from 'heroui-editor';
-
-export function Document() {
-  return <Editor ariaLabel="Document" className="h-56" />;
-}
-```
 
 The writing canvas follows `--background` and `--foreground`. Toolbar, status bar,
 borders, code blocks, tables, and menus keep their own tokens. Choose a card or a

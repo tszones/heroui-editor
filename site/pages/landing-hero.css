@@ -165,6 +165,27 @@
     transition: transform 400ms var(--spring);
   }
 
+  .copy-command code {
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  .copy-command-peers {
+    color: var(--muted);
+  }
+
+  @media (width < 30rem) {
+    .copy-command {
+      height: auto;
+      min-height: calc(var(--spacing) * 11);
+      padding-block: 0.625rem;
+    }
+
+    .copy-command-peers {
+      display: block;
+    }
+  }
+
   .copy-command:active {
     transform: scale(0.97);
     transition-duration: 140ms;

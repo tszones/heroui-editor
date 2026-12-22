@@ -1,57 +1,87 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { installGuide } from '../scripts/install-guide.ts';
 import { PmTabs } from '../site/components/docs/pm-tabs.tsx';
 import { SiteI18nProvider } from '../site/i18n/provider.tsx';
 
-const commands = [
-  'bun add heroui-editor',
-  'npm install heroui-editor',
-  'pnpm add heroui-editor',
-  'yarn add heroui-editor',
-];
-
+const root = new URL('../', import.meta.url);
+const read = (path: string) => readFileSync(new URL(path, root), 'utf8');
 const sources = {
-  en: new URL('../site/docs/installation.mdx', import.meta.url),
-  'zh-CN': new URL('../site/docs/zh-CN/installation.mdx', import.meta.url),
+  en: read('site/docs/installation.mdx'),
+  'zh-CN': read('site/docs/zh-CN/installation.mdx'),
 } as const;
-const tabsSource = readFileSync(
-  new URL('../site/components/docs/pm-tabs.tsx', import.meta.url),
-  'utf8'
-);
+const guide = installGuide();
+const packages = 'heroui-editor @heroui/react @heroui/styles';
 
-test('installation guides publish heroui-editor with four package-manager commands', () => {
+test('both languages give every framework the same commands and files', () => {
+  expect(guide.map(({ id }) => id)).toEqual([
+    'next',
+    'vite',
+    'react-router',
+    'tanstack-start',
+    'astro',
+  ]);
+  expect(installGuide('zh-CN')).toEqual(guide);
+});
+
+test('each framework installs HeroUI and loads the styles in order', () => {
+  for (const framework of guide) {
+    // pnpm and yarn do not expose peer dependencies to the app by themselves.
+    expect(framework.packages.join(' ')).toStartWith(packages);
+    const css = framework.files.find(({ path }) => path.endsWith('.css'));
+    expect(css?.code).toBe(
+      '@import "tailwindcss";\n@import "@heroui/styles";\n@import "heroui-editor/styles.css";\n'
+    );
+    expect(
+      framework.files.some(({ code }) =>
+        code.includes("import { Editor } from 'heroui-editor';")
+      )
+    ).toBe(true);
+  }
+  const [starter] = guide;
+  for (const file of ['README.md', 'scripts/core-readme.md']) {
+    const readme = read(file);
+    for (const command of ['npm install', 'pnpm add', 'yarn add', 'bun add'])
+      expect(readme).toContain(`${command} ${packages}\n`);
+    for (const { code } of starter.files) expect(readme).toContain(code);
+  }
+});
+
+test('the install command has a tab for each package manager', () => {
   for (const locale of ['en', 'zh-CN'] as const) {
-    const source = readFileSync(sources[locale], 'utf8');
-    expect(source).toContain('<PmTabs packageName="heroui-editor" />');
-    expect(source).toContain(
-      locale === 'en' ? 'published on npm' : '已发布到 npm'
-    );
-    expect(source).not.toMatch(/heroui-editor@\d/);
-    expect(source).toContain(locale === 'en' ? 'compiled ESM' : '编译后的 ESM');
-    expect(source).toContain('src/');
-    expect(source).toContain('ES2023.Intl');
-    expect(source).toContain('ESNext.Disposable');
-    expect(source).toContain("import { Editor } from 'heroui-editor'");
-    expect(source).toContain('@heroui/styles');
-    expect(source).toContain('heroui-editor/styles.css');
-    expect(source).toContain('React 19');
-    expect(source).not.toMatch(/heroui-editor-pro|Blocks Pro|EDITOR_PRO_TOKEN/);
-    expect(source).not.toMatch(
-      /not published|尚未发布|private development|私有开发|planned package|没有公开/
-    );
     const html = renderToStaticMarkup(
       <SiteI18nProvider locale={locale} path="/docs/installation">
-        <PmTabs packageName="heroui-editor" />
+        <PmTabs packageName={packages} />
       </SiteI18nProvider>
     );
-    // HeroUI Tabs SSR only mounts the selected panel. The component source
-    // still has every command, and the tab list exposes the other managers.
-    for (const command of commands) expect(tabsSource).toContain(command);
-    expect(html).toContain('bun add heroui-editor');
-    expect(html).toContain('>npm</div>');
-    expect(html).toContain('>pnpm</div>');
-    expect(html).toContain('>yarn</div>');
+    expect(html).toContain('bun add ' + packages);
+    for (const name of ['npm', 'pnpm', 'yarn'])
+      expect(html).toContain(`>${name}</div>`);
     expect(html).toContain(locale === 'en' ? 'Copy code' : '复制代码');
+  }
+});
+
+test('installation guides explain setup errors and leave out what is not sold', () => {
+  for (const locale of ['en', 'zh-CN'] as const) {
+    const source = sources[locale];
+    expect(source).not.toMatch(/heroui-editor@\d/);
+    expect(source).toMatch(
+      locale === 'en' ? /^## Fix setup$/m : /^## .+\\\{#fix-setup}$/m
+    );
+    expect(source).not.toMatch(/heroui-editor-pro|Blocks Pro|EDITOR_PRO_TOKEN/);
+  }
+});
+
+test('the example projects match the installation guide', () => {
+  for (const id of ['next', 'vite']) {
+    const framework = guide.find((entry) => entry.id === id);
+    const example = JSON.parse(read(`examples/${id}/package.json`));
+    const declared = { ...example.dependencies, ...example.devDependencies };
+    for (const name of framework?.packages ?? [])
+      expect(declared).toHaveProperty(name);
+    // File names in this repository are lower case; the Vite starter's is not.
+    for (const { path, code } of framework?.files ?? [])
+      expect(read(`examples/${id}/${path.toLowerCase()}`)).toBe(code);
   }
 });

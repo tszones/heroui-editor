@@ -76,10 +76,10 @@ function DeleteConfirm({
   };
   return (
     <AlertDialog.Backdrop
-      isOpen
-      onOpenChange={onOpenChange}
       isDismissable
       isKeyboardDismissDisabled={false}
+      isOpen
+      onOpenChange={onOpenChange}
     >
       <AlertDialog.Container>
         <AlertDialog.Dialog>

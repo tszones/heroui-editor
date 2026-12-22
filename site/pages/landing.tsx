@@ -23,7 +23,7 @@ function HeroSection() {
       <p className="landing-lead">{hero.body}</p>
       <div className="landing-hero-actions">
         <Link
-          href="/docs/quick-start"
+          href="/docs/installation"
           className={buttonVariants({ size: 'lg' })}
         >
           {hero.primaryCta}

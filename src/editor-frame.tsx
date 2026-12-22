@@ -1,7 +1,12 @@
+import { useLocale } from '@heroui/react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { ContentEditable } from '@lexical/react/LexicalContentEditable';
-import { type ReactNode, useCallback, useMemo } from 'react';
-import { useLocale } from 'react-aria-components';
+import {
+  type ReactNode,
+  useCallback,
+  useMemo,
+  useSyncExternalStore,
+} from 'react';
 import { useBlockContextMenu } from './block-context-menu.tsx';
 import { ChecklistCheckboxLayer } from './checklist-checkboxes.tsx';
 import { cn } from './cn.ts';
@@ -66,6 +71,29 @@ function useWritingSurface(patterns: boolean, limit: number | undefined) {
   );
 }
 
+const subscribeToHydration = () => () => {};
+
+/**
+ * Server HTML must not accept typing: React would find text it did not render
+ * and discard it. The ref opens the surface in the commit that attaches the
+ * editor, so `onEditorReady` can already focus it.
+ */
+function useEditableAfterHydration() {
+  const [editor] = useLexicalComposerContext();
+  const hydrated = useSyncExternalStore(
+    subscribeToHydration,
+    () => true,
+    () => false
+  );
+  const ref = useCallback(
+    (element: HTMLDivElement | null) => {
+      if (element && editor.isEditable()) element.contentEditable = 'true';
+    },
+    [editor]
+  );
+  return hydrated ? { ref } : { ref, contentEditable: false };
+}
+
 function DocumentSurface(props: EditorFrameProps) {
   const { blockHandle, tableHoverActions, readOnly, textPatterns, maxLength } =
     props;
@@ -73,6 +101,7 @@ function DocumentSurface(props: EditorFrameProps) {
     Boolean(textPatterns),
     characterLimit(maxLength)
   );
+  const editable = useEditableAfterHydration();
   const context = useBlockContextMenu();
   const { table } = useEditorMessages();
   const showMenu = props.contextMenu && !readOnly;
@@ -87,6 +116,7 @@ function DocumentSurface(props: EditorFrameProps) {
       >
         <EditorDirection />
         <ContentEditable
+          {...editable}
           onContextMenu={showMenu ? context.onContextMenu : undefined}
           aria-label={props.ariaLabel}
           data-table-label={table.label}

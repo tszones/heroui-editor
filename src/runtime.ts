@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Re-export the Lexical copy this package was built with.
  *

@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Table nodes and operations. The editor registers the node classes through
  * `TableExtension`; a host that passes its own `nodes` must use these classes,

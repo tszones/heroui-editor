@@ -1,4 +1,3 @@
-import './accent-text.css';
 import type { EditorThemeClasses } from 'lexical';
 
 declare module 'lexical' {
@@ -19,7 +18,7 @@ declare module 'lexical' {
 export const editorTheme: EditorThemeClasses = {
   // Lexical places text classes inside mark, sub and sup. Neutralize the
   // browser's outer highlight color and avoid sizing scripts twice.
-  root: 'relative min-h-full outline-none [&_mark]:bg-transparent [&_mark]:text-inherit [&_:is(sub,sup)]:static [&_:is(sub,sup)]:text-[1em] [&_*::highlight(heroui-topic)]:text-(--accent-text) [&_*::highlight(heroui-placeholder)]:bg-accent-soft [&_*::highlight(heroui-overflow)]:bg-danger/20 [&_*::highlight(heroui-selection)]:bg-accent/25 [&_*::highlight(heroui-find)]:bg-warning/40 [&_*::highlight(heroui-current)]:bg-accent [&_*::highlight(heroui-current)]:text-accent-foreground',
+  root: 'relative min-h-full outline-none [&_mark]:bg-transparent [&_mark]:text-inherit [&_:is(sub,sup)]:static [&_:is(sub,sup)]:text-[1em]',
   paragraph: 'relative m-0 mb-2 last:mb-0',
   heading: {
     h1: 'relative mb-3 mt-6 scroll-m-20 text-3xl font-semibold leading-9 tracking-tight first:mt-0 last:mb-0',

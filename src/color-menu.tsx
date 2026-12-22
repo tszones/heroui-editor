@@ -1,12 +1,16 @@
-import { Button, Popover } from '@heroui/react';
+import {
+  Button,
+  Popover,
+  ToggleButton,
+  ToggleButtonGroup,
+} from '@heroui/react';
 import { Ban, ChevronDown } from 'lucide-react';
-import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { cn } from './cn.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { type ColorOption, useTextColors } from './use-text-colors.ts';
 
 const swatchClassName =
-  'grid size-8 cursor-(--cursor-interactive) place-items-center rounded-md border border-separator text-sm font-semibold outline-none data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-focus data-hovered:border-border data-selected:border-foreground';
+  'size-8 min-w-8 rounded-md border border-separator bg-transparent text-sm font-semibold data-hovered:border-border data-hovered:bg-transparent data-selected:border-foreground data-selected:bg-transparent data-selected:text-foreground';
 
 function Swatches({
   label,
@@ -25,6 +29,7 @@ function Swatches({
       <ToggleButtonGroup
         aria-label={label}
         selectionMode="single"
+        isDetached
         className="flex gap-1.5"
         selectedKeys={options
           .filter(({ isActive }) => isActive)
@@ -36,6 +41,9 @@ function Swatches({
       >
         {options.map((option) => (
           <ToggleButton
+            isIconOnly
+            size="sm"
+            variant="ghost"
             key={option.value || 'reset'}
             id={option.value || 'reset'}
             aria-label={option.label}

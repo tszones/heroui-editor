@@ -8,7 +8,7 @@ export const home = {
     titleLine1: '自在书写',
     titleLine2: '融入 HeroUI',
     body: '开源的 React 块编辑器，跟随你的 HeroUI 主题。',
-    primaryCta: '阅读快速开始',
+    primaryCta: '阅读安装指南',
     editorLabel: '可编辑的标题',
   },
   stage: {
@@ -86,12 +86,12 @@ export const home = {
       {
         question: '如何安装编辑器？',
         answer:
-          '用 `bun add heroui-editor`、`npm install heroui-editor`、`pnpm add heroui-editor` 或 `yarn add heroui-editor` 安装 heroui-editor。样式和第一个 Editor 见[安装说明](/docs/installation)，工具栏和布局在[源码注册表](/docs/source-registry)，保存文档见[快速开始](/docs/quick-start)。',
+          '运行 `npm install heroui-editor @heroui/react @heroui/styles`。[安装说明](/docs/installation)里有 Next.js、Vite、React Router、TanStack Start 和 Astro 可以直接复制的文件；工具栏和布局在[源码注册表](/docs/source-registry)，保存文档见[快速开始](/docs/quick-start)。',
       },
       {
         question: '需要什么技术栈？',
         answer:
-          'React 19、Tailwind CSS v4 和 HeroUI v3（`@heroui/react` 与 `@heroui/styles`）。编辑器使用 Lexical 0.54。严格的 TypeScript 项目可能需要在 lib 列表中加入 ES2023.Intl 和 ESNext.Disposable，详见[安装说明](/docs/installation)。',
+          'React 19、Tailwind CSS v4 和 HeroUI v3（`@heroui/react` 与 `@heroui/styles`）。编辑器使用 Lexical 0.54。',
       },
       {
         question:
@@ -113,7 +113,7 @@ export const home = {
   },
   closing: {
     title: '从一条命令开始',
-    quickStart: '快速开始',
+    installation: '安装指南',
     playground: 'Playground',
     agentSkill: 'Agent 技能',
   },

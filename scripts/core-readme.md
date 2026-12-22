@@ -9,52 +9,36 @@ repository. Later package updates do not overwrite the copied files.
 
 ## Install
 
-The host needs React 19, React DOM 19, HeroUI v3 (`@heroui/react` and
-`@heroui/styles`) and Tailwind CSS v4. Install `@heroui-pro/react` only when the
-app uses HeroUI Pro components or Pro themes. The editor core does not require it.
+The editor runs on React 19, HeroUI v3 and Tailwind CSS v4. Install it with one of:
 
 ```bash
-bun add heroui-editor
-npm install heroui-editor
-pnpm add heroui-editor
-yarn add heroui-editor
+npm install heroui-editor @heroui/react @heroui/styles
+pnpm add heroui-editor @heroui/react @heroui/styles
+yarn add heroui-editor @heroui/react @heroui/styles
+bun add heroui-editor @heroui/react @heroui/styles
 ```
 
-Strict TypeScript projects that set an explicit `lib` list should include
-`ES2023.Intl` and `ESNext.Disposable` beside the DOM and ECMAScript libraries
-already in use.
-
-## Styles
-
-Add these imports, in order, to the stylesheet Tailwind processes.
-`heroui-editor/styles.css` scans classes in the compiled `dist`.
+Put these imports, in this order, in the stylesheet that Tailwind processes:
 
 ```css
 @import "tailwindcss";
 @import "@heroui/styles";
-/* Optional: only when using HeroUI Pro components or themes */
-/* @import "@heroui-pro/react/css"; */
-/* Optional: an official Design System or Pro theme export */
 @import "heroui-editor/styles.css";
 ```
 
-## Use the editor
+Render the editor:
 
 ```tsx
 import { Editor } from 'heroui-editor';
 
-export function Note() {
-  return (
-    <Editor
-      ariaLabel="Note"
-      className="h-56"
-      onChange={(state) => {
-        void state;
-      }}
-    />
-  );
+export default function Page() {
+  return <Editor ariaLabel="Note" className="h-56" />;
 }
 ```
+
+The [installation guide](https://heroui-editor.tszones.com/docs/installation)
+has the exact files for Next.js, Vite, React Router, TanStack Start and Astro,
+and [explains common setup errors](https://heroui-editor.tszones.com/docs/installation#fix-setup).
 
 `ariaLabel` names the editable surface. `className` sets the editor height.
 `onChange` receives serialized Lexical state for the host to store. There is no
@@ -104,7 +88,7 @@ Finished ones to try and copy: <https://heroui-editor.tszones.com/components>
 | `heroui-editor` | `Editor` and the public document API |
 | `heroui-editor/runtime` | Lexical context and commands bound to this editor's Lexical instance |
 | `heroui-editor/table` | Table editing helpers |
-| `heroui-editor/styles.css` | Tailwind scan of the compiled package |
+| `heroui-editor/styles.css` | Editor styles and the Tailwind class scan |
 | `heroui-editor/package.json` | Package metadata |
 
 ## What is included

@@ -1,7 +1,7 @@
+import { useLocale } from '@heroui/react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { $getRoot, HISTORY_MERGE_TAG, RootNode } from 'lexical';
 import { useEffect, useLayoutEffect } from 'react';
-import { useLocale } from 'react-aria-components';
 
 const useIsomorphicLayoutEffect =
   typeof window === 'undefined' ? useEffect : useLayoutEffect;

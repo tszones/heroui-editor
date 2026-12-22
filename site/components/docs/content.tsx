@@ -5,6 +5,7 @@ import type { DocSlug } from '../../lib/doc-icons.ts';
 import { CodeBlock } from '../code-block.tsx';
 import { AgentPrompts } from '../docs/agent-prompts.tsx';
 import { DocumentExample } from '../docs/document-example.tsx';
+import { Framework, Frameworks } from '../docs/frameworks.tsx';
 import { MdxHeading } from '../docs/mdx-heading.tsx';
 import { PmTabs } from '../docs/pm-tabs.tsx';
 import { Preview } from '../docs/preview.tsx';
@@ -26,6 +27,8 @@ const components = {
   AgentPrompts,
   DocumentExample,
   BlockGallery,
+  Framework,
+  Frameworks,
   PmTabs,
   Preview,
   RegistryDemo,

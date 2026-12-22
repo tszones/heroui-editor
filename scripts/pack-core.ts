@@ -28,15 +28,21 @@ const nonCoreDependencies = new Set([
   'stripe',
 ]);
 
-// Hosts and @heroui/react use these packages too. An exact version here makes a
-// project install a second copy as soon as HeroUI moves on, and two copies do
-// not share locale or overlay context.
-const sharedDependencies = new Set([
-  '@internationalized/date',
-  'mermaid',
-  'react-aria',
-  'react-aria-components',
-]);
+// `src` must not import these: a copy of our own would not share the app's
+// locale and overlays. They are listed because HeroUI 3.2.3 and later expects
+// the project to have them, and yarn 1 installs no peer dependencies. The wide
+// ranges accept whatever release the project already uses.
+const heroUiPeers: Record<string, string> = {
+  '@internationalized/date': '^3.12.0',
+  'react-aria': '^3.47.0',
+  'react-aria-components': '^1.16.0',
+};
+
+// The oldest release that `check-frameworks.ts vite-min` builds and types in.
+const heroUi = '^3.0.0';
+
+// Hosts use this package too; an exact version would install a second copy.
+const sharedDependencies = new Set(['mermaid']);
 
 export type CoreManifestSource = {
   name: string;
@@ -64,12 +70,16 @@ export function coreManifest(
     ...source.peerDependencies,
   };
   for (const name of ['@heroui/react', '@heroui/styles']) {
-    peerDependencies[name] = dependencies[name];
+    peerDependencies[name] = heroUi;
     delete dependencies[name];
   }
   for (const name of Object.keys(dependencies)) {
     // Resolve installed exact versions for both workspace catalogs and the
     // public export, where Copybara rewrites catalog specs to semver ranges.
+    if (name in heroUiPeers) {
+      dependencies[name] = heroUiPeers[name];
+      continue;
+    }
     const { version } = require(name + '/package.json');
     dependencies[name] = sharedDependencies.has(name) ? '^' + version : version;
   }
@@ -92,7 +102,9 @@ export function coreManifest(
     ],
     author: 'Tszones',
     bugs: { url: 'https://github.com/tszones/heroui-editor/issues' },
-    sideEffects: ['*.css'],
+    // Bundlers drop bare imports from files missing here. prism-global.js must
+    // run before the Prism grammars or production bundles fail to start.
+    sideEffects: ['*.css', './dist/prism-global.js'],
     type,
     license,
     homepage: source.homepage,
@@ -148,7 +160,10 @@ export async function stageCore(options: { publicRelease?: boolean } = {}) {
       join(dir, 'package.json'),
       JSON.stringify(coreManifest(options.publicRelease), null, 2) + '\n'
     );
-    writeFileSync(join(dir, 'styles.css'), '@source "./dist";\n');
+    writeFileSync(
+      join(dir, 'styles.css'),
+      '@import "./dist/styles.css";\n@source "./dist";\n'
+    );
     copyFileSync(join(root, 'LICENSE'), join(dir, 'LICENSE'));
     copyFileSync(join(root, 'CHANGELOG.md'), join(dir, 'CHANGELOG.md'));
     copyFileSync(join(root, 'scripts/core-readme.md'), join(dir, 'README.md'));

@@ -16,6 +16,12 @@
     letter-spacing: -0.06em;
     line-height: 1.1;
   }
+  .copy-command-large .copy-command-peers {
+    display: block;
+    margin-top: 0.35em;
+    font-size: 0.5em;
+    letter-spacing: -0.03em;
+  }
   .copy-command-large:hover {
     background: color-mix(in oklab, var(--foreground) 5%, transparent);
   }

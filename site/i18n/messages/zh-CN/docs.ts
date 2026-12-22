@@ -92,6 +92,9 @@ export const docs = {
     formatLabel: '文档输出格式',
     preparing: '正在生成文档输出…',
   },
+  frameworks: {
+    label: '框架',
+  },
   pmTabs: {
     label: '包管理器',
   },

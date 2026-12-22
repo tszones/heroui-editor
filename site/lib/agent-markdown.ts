@@ -62,8 +62,11 @@ export function markdownLine(line: string, origin: string, locale: Locale) {
     const path = localizePath(locale, '/docs/blocks') + '#block-examples';
     return `[${copy.blockGalleryLink}](${origin}${path})`;
   }
-  const install = line.match(/^<PmTabs packageName="([\w.:/-]+)" \/>$/)?.[1];
+  const install = line.match(/^<PmTabs packageName="([\w.:/@ -]+)" \/>$/)?.[1];
   if (install) return ['```bash', 'bun add ' + install, '```'].join('\n');
+  const framework = line.match(/^<Framework id="[\w-]+" label="([^"]+)">$/);
+  if (framework) return '### ' + framework[1];
+  if (/^<\/?Frameworks?>$/.test(line)) return '';
   if (line === '</Callout>') return '';
   if (line.startsWith('<Callout'))
     return line.includes('warning') ? copy.warning : copy.note;

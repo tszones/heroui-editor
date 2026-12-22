@@ -2,6 +2,7 @@ import { createDOMRange } from '@lexical/selection';
 import { $getNodeByKey, type LexicalEditor } from 'lexical';
 
 import type { TextMatch } from './find-text.ts';
+import { styleHighlights } from './highlight-styles.ts';
 
 export function $matchRange(editor: LexicalEditor, match: TextMatch) {
   const first = match.parts[0];
@@ -38,6 +39,7 @@ function revealMatch(range: Range, root: HTMLElement) {
 // ranges, so multiple open panels can coexist without touching each other.
 export function addHighlights(name: string, ranges: Range[], priority: number) {
   if (!CSS.highlights || !ranges.length) return () => {};
+  styleHighlights();
   const group = CSS.highlights.get(name) ?? new Highlight();
   group.priority = priority;
   for (const range of ranges) group.add(range);

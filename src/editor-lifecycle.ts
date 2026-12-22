@@ -6,6 +6,7 @@ import type { EditorProps } from './editor-config.ts';
 import { applyInitialState, applySeed } from './editor-history.ts';
 import { registerEmbedPaste } from './embed.ts';
 import { InsertOptions } from './insert-options.ts';
+import { checkStyles } from './style-check.ts';
 import { useLatest } from './use-latest.ts';
 
 type EditorLifecycleOptions = {
@@ -49,6 +50,7 @@ export function useEditorLifecycle({
   const onEditorReadyRef = useLatest(onEditorReady);
   useEffect(() => {
     onEditorReadyRef.current?.(editor);
+    return checkStyles();
   }, [editor]);
 
   useEditorEditability(editor, !readOnly && loadError === null);

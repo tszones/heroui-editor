@@ -1,44 +1,182 @@
-## Install the core package
+## Add the editor
 
-Use a React 19 project with HeroUI v3 (`@heroui/react` and `@heroui/styles`) and Tailwind CSS v4 configured.
+`heroui-editor` runs on React 19, HeroUI v3 and Tailwind CSS v4. In an existing project, keep your stylesheet and add the imports it is missing, in the order shown.
 
-`heroui-editor` is published on npm under the MIT license.
+<Frameworks>
 
-<PmTabs packageName="heroui-editor" />
+<Framework id="next" label="Next.js">
 
-The package includes compiled ESM, TypeScript declarations, its MIT-licensed `src/` source and a Tailwind entry. It uses the app’s React and HeroUI dependencies. For strict projects with an explicit TypeScript `lib` list, include `ES2023.Intl` and `ESNext.Disposable` alongside your existing DOM and ECMAScript libraries.
+Start from `npx create-next-app@latest`, or open your project.
 
-The [Playground](/playground?preset=full) shows the public props, and the [source registry](/docs/source-registry) provides editable MIT toolbar, layout and free template files.
+<PmTabs packageName="heroui-editor @heroui/react @heroui/styles" />
 
-## Load the styles
-
-Add these imports to the stylesheet processed by Tailwind, in this order. If your app
-already imports Tailwind and HeroUI, add just the final line.
+Replace `app/globals.css` with:
 
 ```css
 @import "tailwindcss";
 @import "@heroui/styles";
-/* Optional: only when using HeroUI Pro components or themes */
-/* @import "@heroui-pro/react/css"; */
-/* Official Design System / Pro theme export CSS goes here (optional) */
 @import "heroui-editor/styles.css";
 ```
 
-Load Tailwind and `@heroui/styles` in that official order. Add `@heroui-pro/react/css` only when using HeroUI Pro components or Pro themes, then any exported Design System CSS, and finally the package scan entry. The editor core itself only requires the open source HeroUI packages. The last import
-tells Tailwind to scan the compiled editor. If headings look like plain text, check that
-the imports reach the page in this order. See [theming](/docs/theming) for the export
-slot, arbitrary theme activation, dark mode, and token overrides.
-
-## Type your first line
+Replace `app/page.tsx` with:
 
 ```tsx
 import { Editor } from 'heroui-editor';
 
-export function Note() {
+export default function Page() {
   return <Editor ariaLabel="Note" className="h-56" />;
 }
 ```
 
-Type `#` and a space to create a heading. Select a word, apply bold and undo it.
-Continue with the [quick start](/docs/quick-start) to save a document, or
-[add the toolbar source](/docs/source-registry) to change its buttons.
+</Framework>
+
+<Framework id="vite" label="Vite">
+
+Start from `npm create vite@latest`, or open your project.
+
+<PmTabs packageName="heroui-editor @heroui/react @heroui/styles tailwindcss @tailwindcss/vite" />
+
+Replace `vite.config.ts` with:
+
+```ts
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+});
+```
+
+Replace `src/index.css` with:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+Replace `src/App.tsx` with:
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function App() {
+  return <Editor ariaLabel="Note" className="h-56" />;
+}
+```
+
+</Framework>
+
+<Framework id="react-router" label="React Router">
+
+Start from `npx create-react-router@latest`, or open your project.
+
+<PmTabs packageName="heroui-editor @heroui/react @heroui/styles" />
+
+Replace `app/app.css` with:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+Replace `app/routes/home.tsx` with:
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function Home() {
+  return <Editor ariaLabel="Note" className="h-56" />;
+}
+```
+
+</Framework>
+
+<Framework id="tanstack-start" label="TanStack Start">
+
+Start from `npx @tanstack/cli@latest create`, or open your project.
+
+<PmTabs packageName="heroui-editor @heroui/react @heroui/styles" />
+
+Replace `src/styles.css` with:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+Replace `src/routes/index.tsx` with:
+
+```tsx
+import { createFileRoute } from '@tanstack/react-router';
+import { Editor } from 'heroui-editor';
+
+export const Route = createFileRoute('/')({ component: Home });
+
+function Home() {
+  return <Editor ariaLabel="Note" className="h-56" />;
+}
+```
+
+</Framework>
+
+<Framework id="astro" label="Astro">
+
+Start from `npm create astro@latest`, or open your project.
+
+Add React and Tailwind CSS:
+
+```bash
+npx astro add react tailwind
+```
+
+<PmTabs packageName="heroui-editor @heroui/react @heroui/styles" />
+
+Replace `src/styles/global.css` with:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+Replace `src/pages/index.astro` with:
+
+```astro
+---
+import '../styles/global.css';
+import { Editor } from 'heroui-editor';
+---
+
+<html lang="en">
+  <head>
+    <title>Editor</title>
+  </head>
+  <body>
+    <Editor client:load ariaLabel="Note" className="h-56" />
+  </body>
+</html>
+```
+
+</Framework>
+
+</Frameworks>
+
+Start the dev server, then type `#` and a space. The line becomes a heading.
+
+Continue with the [quick start](/docs/quick-start) to save a document, or [add the toolbar source](/docs/source-registry) to change its buttons. If you use HeroUI Pro or an exported Design System, import its CSS before `heroui-editor/styles.css`. [Theming](/docs/theming) covers that order and dark mode.
+
+## Fix setup
+
+| What you see | What to do |
+| --- | --- |
+| A column of plain icons, or `[heroui-editor] The editor styles are not loaded` in the console | Load the three imports in the order above and check that Tailwind CSS v4 runs: `@tailwindcss/vite` in the Vite config, or `@tailwindcss/postcss` in the PostCSS config. In Astro, the page also needs a `<head>`. |
+| `Can't resolve '@heroui/styles'` | Install `@heroui/react` and `@heroui/styles` in the app. pnpm and yarn do not add them for you. |
+| `"TextField" is not exported by "node_modules/@heroui/react/…"` | The app has HeroUI v2. The editor needs `@heroui/react` v3. |
+| `ERESOLVE unable to resolve dependency tree`, or `Unknown at rule: @theme` | The app has Tailwind CSS v3. The editor needs v4. |
+| A light toolbar on a dark page | Remove `--background` and `--foreground` from the starter's CSS. HeroUI sets both, for light and dark. |
+| `Prism is not defined` or `Unknown file extension ".css"` | Update `heroui-editor`. Versions up to 0.2.0 have these bugs. |
+| `Cannot find name 'Disposable'` | Your `tsconfig.json` turns `skipLibCheck` off. Add `ESNext.Disposable` to `lib`. |

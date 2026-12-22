@@ -15,10 +15,10 @@ export function TableDeleteColumnDialog({
   const { table } = useEditorMessages();
   return (
     <AlertDialog.Backdrop
-      isOpen={open}
-      onOpenChange={onOpenChange}
       isDismissable
       isKeyboardDismissDisabled={false}
+      isOpen={open}
+      onOpenChange={onOpenChange}
     >
       <AlertDialog.Container>
         <AlertDialog.Dialog>

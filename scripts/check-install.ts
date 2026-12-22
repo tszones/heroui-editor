@@ -47,22 +47,16 @@ function checkArchive(host: string) {
   const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
   assert.equal(manifest.private, undefined);
   assert.deepEqual(manifest.publishConfig, { access: 'public' });
-  assert.equal(manifest.version, '0.2.0');
+  assert.equal(manifest.version, '0.2.1');
   assert.equal(manifest.author, 'Tszones');
   assert.deepEqual(manifest.bugs, {
     url: 'https://github.com/tszones/heroui-editor/issues',
   });
-  assert.deepEqual(manifest.sideEffects, ['*.css']);
+  assert.deepEqual(manifest.sideEffects, ['*.css', './dist/prism-global.js']);
   assert.ok(manifest.keywords?.includes('lexical'));
   assert.equal(manifest.exports['./package.json'], './package.json');
   assert.equal(manifest.dependencies['@modelcontextprotocol/sdk'], undefined);
-  for (const name of [
-    'lexical',
-    '@lexical/react',
-    'mermaid',
-    'prismjs',
-    'react-aria',
-  ])
+  for (const name of ['lexical', '@lexical/react', 'mermaid', 'prismjs'])
     assert.equal(typeof manifest.dependencies[name], 'string', name);
   assert.equal(typeof manifest.peerDependencies.react, 'string');
   assert.equal(typeof manifest.peerDependencies['@heroui/react'], 'string');
@@ -78,17 +72,13 @@ function checkArchive(host: string) {
   assert.ok(css.includes('editor-overlays.css'));
   for (const file of css)
     assert.equal(existsSync(join(dir, 'dist', file)), true);
-  assert.match(
-    readFileSync(join(dir, 'dist/editor-variants.js'), 'utf8'),
-    /import ['"]\.\/editor-variants\.css['"]/
-  );
   const app = readFileSync(join(host, 'main.tsx'), 'utf8');
   assert.match(app, /import \{ Editor \} from 'heroui-editor'/);
   assert.match(app, /variants=\{\{/);
   assert.ok(readdirSync(join(dir, 'src')).includes('index.ts'));
   assert.equal(
     readFileSync(join(dir, 'styles.css'), 'utf8').trim(),
-    '@source "./dist";'
+    '@import "./dist/styles.css";\n@source "./dist";'
   );
 }
 

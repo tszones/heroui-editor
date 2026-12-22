@@ -92,6 +92,9 @@ export const docs = {
     formatLabel: 'Document output format',
     preparing: 'Preparing document output…',
   },
+  frameworks: {
+    label: 'Framework',
+  },
   pmTabs: {
     label: 'Package manager',
   },

@@ -4,7 +4,9 @@ import { useMessages } from '../../i18n/provider.tsx';
 import { cn } from '../../lib/cn.ts';
 import { useCopyFeedback } from '../copy-button.tsx';
 
-export const installCommand = 'bun add heroui-editor';
+const command = 'bun add heroui-editor';
+const peers = '@heroui/react @heroui/styles';
+export const installCommand = `${command} ${peers}`;
 
 /** The install command is its own copy button. */
 export function CopyCommand({ className }: { className?: string }) {
@@ -19,7 +21,9 @@ export function CopyCommand({ className }: { className?: string }) {
       data-copied={feedback === 'copied' || undefined}
       onPress={copy}
     >
-      <code>{installCommand}</code>
+      <code>
+        {command} <span className="copy-command-peers">{peers}</span>
+      </code>
       <span className="copy-command-icon" aria-hidden="true">
         <Copy strokeWidth={1.75} />
         <Check strokeWidth={2} />

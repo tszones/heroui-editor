@@ -1,6 +1,12 @@
-import { Button, Label, Modal, TextArea, TextField } from '@heroui/react';
+import {
+  Button,
+  Label,
+  Modal,
+  TextArea,
+  TextField,
+  useLocale,
+} from '@heroui/react';
 import { useCallback, useRef, useState } from 'react';
-import { useLocale } from 'react-aria-components';
 import { useEditorMessages } from './editor-messages.tsx';
 
 interface Recognition {

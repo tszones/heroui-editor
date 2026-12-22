@@ -15,7 +15,7 @@ export function ClosingSection() {
       </h2>
       <CopyCommand className="copy-command-large" />
       <nav aria-label={closing.title}>
-        <Link href="/docs/quick-start">{closing.quickStart}</Link>
+        <Link href="/docs/installation">{closing.installation}</Link>
         <Link href="/playground">{closing.playground}</Link>
         <a href="/llms.txt">llms.txt</a>
         <a href="/skills/heroui-editor/SKILL.md">{closing.agentSkill}</a>

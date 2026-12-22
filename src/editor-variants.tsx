@@ -4,8 +4,6 @@ import {
   defaultEditorVariants,
   type EditorVariants,
 } from './editor-variant-model.ts';
-import './editor-overlays.css';
-import './editor-variants.css';
 
 const EditorVariantsContext = createContext(defaultEditorVariants);
 

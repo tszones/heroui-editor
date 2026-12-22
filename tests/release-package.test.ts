@@ -30,8 +30,8 @@ function expectManifestContract(source: CoreManifestSource) {
   expect('private' in release).toBe(false);
   expect(release.publishConfig).toEqual({ access: 'public' });
   expect(release.name).toBe('heroui-editor');
-  expect(release.version).toBe('0.2.0');
-  expect(local.version).toBe('0.2.0');
+  expect(release.version).toBe('0.2.1');
+  expect(local.version).toBe('0.2.1');
   expect(release.description).toContain('React 19');
   expect(release.keywords).toEqual([
     'block-editor',
@@ -45,7 +45,7 @@ function expectManifestContract(source: CoreManifestSource) {
   expect(release.bugs).toEqual({
     url: 'https://github.com/tszones/heroui-editor/issues',
   });
-  expect(release.sideEffects).toEqual(['*.css']);
+  expect(release.sideEffects).toEqual(['*.css', './dist/prism-global.js']);
   expect(local.keywords).toEqual(release.keywords);
   expect(local.author).toBe('Tszones');
   expect(local.private).toBe(true);
@@ -67,9 +67,13 @@ function expectManifestContract(source: CoreManifestSource) {
   expect(JSON.stringify(release)).not.toMatch(
     /catalog:|workspace:|file:|link:/
   );
-  expect(release.peerDependencies).toHaveProperty('@heroui/react');
-  expect(release.peerDependencies).toHaveProperty('@heroui/styles');
-  expect(release.peerDependencies).toHaveProperty('react');
+  expect(release.peerDependencies).toEqual({
+    react: '^19.0.0',
+    'react-dom': '^19.0.0',
+    tailwindcss: '>=4.0.0',
+    '@heroui/react': '^3.0.0',
+    '@heroui/styles': '^3.0.0',
+  });
   expect(release.dependencies).not.toHaveProperty('@heroui/react');
   expect(release.dependencies).not.toHaveProperty('@heroui/styles');
   expect(release.dependencies).not.toHaveProperty('@modelcontextprotocol/sdk');
@@ -85,14 +89,13 @@ function expectManifestContract(source: CoreManifestSource) {
     expect(local.dependencies[name]).toBe(installedVersion(name));
   }
   expect(release.dependencies.prismjs).toMatch(/^\d+\.\d+\.\d+$/);
-  // HeroUI brings its own copy of these; a range lets a project share one.
-  for (const name of [
-    '@internationalized/date',
-    'mermaid',
-    'react-aria',
-    'react-aria-components',
-  ])
-    expect(release.dependencies[name]).toBe('^' + installedVersion(name));
+  expect(release.dependencies.mermaid).toBe('^' + installedVersion('mermaid'));
+  // yarn 1 leaves HeroUI without these unless a package asks for them.
+  expect(release.dependencies).toMatchObject({
+    '@internationalized/date': '^3.12.0',
+    'react-aria': '^3.47.0',
+    'react-aria-components': '^1.16.0',
+  });
 }
 
 describe('Core package manifest', () => {
