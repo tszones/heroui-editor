@@ -79,6 +79,22 @@ test('login and register forms expose email, password, GitHub and switch links',
   expect(register).toContain('href="/login?next=%2Fpurchases"');
 });
 
+test('a sign-in GitHub refused is explained and can be retried', () => {
+  const cancelled = '/login?next=%2Fpricing&error=access_denied';
+  expect(render(cancelled, <AuthPage mode="login" />)).toContain(
+    messages.en.account.errors.githubCancelled
+  );
+  expect(
+    renderLocale('zh-CN', '/zh-CN' + cancelled, <AuthPage mode="login" />)
+  ).toContain(messages['zh-CN'].account.errors.githubCancelled);
+  expect(
+    render('/login?error=state_mismatch', <AuthPage mode="login" />)
+  ).toContain(messages.en.account.errors.signInFailed);
+  expect(render('/login', <AuthPage mode="login" />)).not.toContain(
+    'role="alert"'
+  );
+});
+
 test('Chinese account, login and register pages render localized copy', () => {
   const login = renderLocale(
     'zh-CN',

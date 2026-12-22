@@ -12,6 +12,8 @@ export const account = {
     invalidEmail: 'Enter a valid email address.',
     githubNotConfigured: 'GitHub sign-in is not configured.',
     githubUnavailable: 'GitHub sign-in is unavailable.',
+    githubCancelled:
+      'GitHub sign-in was cancelled. Try again, or use your email.',
     signInFailed: 'Could not sign in. Try again.',
     tooManyAttempts: 'Too many attempts. Wait a minute, then try again.',
     signUpFailed: 'Could not create the account.',

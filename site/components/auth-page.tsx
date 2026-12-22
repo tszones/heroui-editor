@@ -186,7 +186,11 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       next.startsWith(base + '?') ||
       next.startsWith(base + '#'));
   const destination = alreadyLocalized ? next : localizePath(locale, next);
-  const state = useAuthActions(mode, destination);
+  const state = useAuthActions(
+    mode,
+    destination,
+    `${localizePath(locale, `/${mode}`)}?next=${encodeURIComponent(next)}`
+  );
   const isLogin = mode === 'login';
   const copy = isLogin ? t.account.auth.login : t.account.auth.register;
   return (

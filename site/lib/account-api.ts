@@ -26,6 +26,7 @@ export type AccountErrorCode =
   | 'invalidEmail'
   | 'githubNotConfigured'
   | 'githubUnavailable'
+  | 'githubCancelled'
   | 'signInFailed'
   | 'tooManyAttempts'
   | 'signUpFailed'
@@ -129,10 +130,21 @@ export async function signOutAccount() {
   await postJson('/api/auth/sign-out', {});
 }
 
-export async function startGithubSignIn(callbackURL: string): Promise<Result> {
+/** What the login page says when GitHub sends somebody back without a session. */
+export function returnedSignInError(search: string): AccountErrorCode | null {
+  const reason = new URLSearchParams(search).get('error');
+  if (!reason) return null;
+  return reason === 'access_denied' ? 'githubCancelled' : 'signInFailed';
+}
+
+export async function startGithubSignIn(
+  callbackURL: string,
+  errorCallbackURL: string
+): Promise<Result> {
   const response = await postJson('/api/auth/sign-in/social', {
     provider: 'github',
     callbackURL,
+    errorCallbackURL,
   });
   if (!response.ok) {
     return {

@@ -1,17 +1,23 @@
 import { type FormEvent, useState } from 'react';
-import type { AccountErrorCode } from './account-api.ts';
+import { useSearch } from 'wouter';
+import { type AccountErrorCode, returnedSignInError } from './account-api.ts';
 import { githubSignIn, signInEmail, signUpEmail } from './auth-store.ts';
 
 type Pending = 'form' | 'github' | null;
 
 export function useAuthActions(
   mode: 'login' | 'register',
-  destination: string
+  destination: string,
+  /** This page again, with the same destination, for a sign-in GitHub refused. */
+  retryUrl: string
 ) {
+  const search = useSearch();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState<AccountErrorCode | null>(null);
+  const [error, setError] = useState<AccountErrorCode | null>(() =>
+    returnedSignInError(search)
+  );
   const [pending, setPending] = useState<Pending>(null);
   const isLogin = mode === 'login';
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -31,7 +37,7 @@ export function useAuthActions(
   async function github() {
     setError(null);
     setPending('github');
-    const result = await githubSignIn(destination);
+    const result = await githubSignIn(destination, retryUrl);
     if (!result.ok) {
       setError(result.error);
       setPending(null);

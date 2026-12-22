@@ -88,8 +88,11 @@ export async function signOut() {
   await signOutAccount().catch(() => undefined);
 }
 
-export async function githubSignIn(callbackURL: string) {
-  return startGithubSignIn(callbackURL);
+export async function githubSignIn(
+  callbackURL: string,
+  errorCallbackURL: string
+) {
+  return startGithubSignIn(callbackURL, errorCallbackURL);
 }
 
 /** Test-only session replacement. Does not call the network. */

@@ -11,6 +11,7 @@ export const account = {
     invalidEmail: '请输入有效的邮箱地址。',
     githubNotConfigured: 'GitHub 登录尚未配置。',
     githubUnavailable: 'GitHub 登录暂不可用。',
+    githubCancelled: '你取消了 GitHub 登录。可以重试，或改用邮箱登录。',
     signInFailed: '无法登录，请重试。',
     tooManyAttempts: '尝试次数过多，请等一分钟再试。',
     signUpFailed: '无法创建账号。',
