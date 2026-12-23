@@ -90,6 +90,14 @@ export const common = {
     terms: '服务条款',
     privacy: '隐私政策',
   },
+  subscribe: {
+    heading: '发行说明',
+    note: '偶尔发送新版本和更新内容。提交后会收到一封确认邮件，随时可以退订。',
+    emailLabel: '邮箱地址',
+    emailPlaceholder: 'you@example.com',
+    submit: '订阅',
+    docsLink: '订阅发行说明',
+  },
   language: {
     switcherLabel: '切换语言，当前语言：{language}',
     menuLabel: '选择语言',

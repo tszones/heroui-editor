@@ -46,6 +46,15 @@ for (const [locale, prefix, free] of [
       expect(html).toContain(item);
   });
 
+  test(`${locale}: an offer on sale names the free core and Pro in its head`, () => {
+    const html = render(locale, pageOffer);
+    const { pageTitle, metaDescription } = messages[locale].pricing.pro;
+    expect(html).toContain(`<title>${pageTitle}</title>`);
+    expect(html).toContain(`content="${metaDescription}"`);
+    expect(metaDescription).toContain('MIT');
+    expect(metaDescription).toContain('$29');
+  });
+
   test(`${locale}: without an offer pricing sells nothing`, () => {
     expect(render(locale, null)).not.toMatch(
       /[$¥]\s?\d|\bPro\b|Buy|购买|买断|[Pp]lanned|计划中|coming soon|即将/

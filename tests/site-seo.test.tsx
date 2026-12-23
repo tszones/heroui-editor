@@ -6,6 +6,7 @@ import { embedArticle } from '../site/examples/use-reader-article.ts';
 import { searchTitles } from '../site/i18n/messages/en/search-titles.ts';
 import { searchTitles as zhSearchTitles } from '../site/i18n/messages/zh-CN/search-titles.ts';
 import { templateStyles } from '../site/i18n/messages/en/templates.ts';
+import { pricingMeta } from '../site/i18n/pricing-meta.ts';
 import { structuredData } from '../site/i18n/structured-data.ts';
 import { readerArticleEn } from '../site/reader/article.en.ts';
 
@@ -59,6 +60,17 @@ test('the homepage structured data names the source and free app', () => {
     price: '29.00',
     priceCurrency: 'USD',
   });
+});
+
+test('pricing head copy names the free MIT core and the optional Pro editor', () => {
+  for (const locale of ['en', 'zh-CN'] as const) {
+    const { proTitle, proDescription } = pricingMeta[locale];
+    expect(proTitle.length).toBeLessThanOrEqual(60);
+    expect(proDescription.length).toBeGreaterThanOrEqual(100);
+    expect(proDescription.length).toBeLessThanOrEqual(160);
+    expect(proDescription).toContain('MIT');
+    expect(proDescription).toContain('$29');
+  }
 });
 
 test('the disambiguation page names both editors in its search title', () => {

@@ -1,10 +1,11 @@
 import { expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
+import { DocsSidebar } from '../site/components/docs/sidebar.tsx';
 import { SiteFooter } from '../site/components/site-footer.tsx';
 import { type Locale, localeBase } from '../site/i18n/config.ts';
 import { messages } from '../site/i18n/messages/index.ts';
-import { SiteI18nProvider } from '../site/i18n/provider.tsx';
+import { SiteI18nProvider, formatMessage } from '../site/i18n/provider.tsx';
 
 function renderFooter(locale: Locale) {
   return renderToStaticMarkup(
@@ -47,6 +48,32 @@ test('footer keeps every public link and groups them without new claims', () => 
   expect(html).not.toContain('newsletter');
 });
 
+test('footer carries a plain release-notes form for the HeroUI Editor list', () => {
+  for (const locale of ['en', 'zh-CN'] as const) {
+    const html = renderFooter(locale);
+    expect(html).toContain(
+      'action="https://lists.tszones.com/subscription/form"'
+    );
+    expect(html).toContain('method="post"');
+    expect(html).toContain('name="email"');
+    expect(html).toContain('type="email"');
+    expect(html).toContain('required');
+    expect(html).toContain('name="l"');
+    expect(html).toContain(
+      'value="ecc09ee4-5c27-4ec1-b325-ab3271517ce7"'
+    );
+    expect(html).toContain('name="nonce"');
+    expect(html).toContain('tabindex="-1"');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain(
+      `aria-label="${messages[locale].subscribe.emailLabel}"`
+    );
+    expect(html).toContain(messages[locale].subscribe.heading);
+    expect(html).toContain(messages[locale].subscribe.note);
+    expect(html).toContain(messages[locale].subscribe.submit);
+  }
+});
+
 test('Chinese footer uses the same groups and localized routes', () => {
   const html = renderFooter('zh-CN');
   expect(html).toContain('编辑器代码采用 MIT 许可');
@@ -65,4 +92,29 @@ test('Chinese footer uses the same groups and localized routes', () => {
   expect(html).toContain('href="/licenses/NOTICE.txt"');
   expect(messages.en.footer.groups.product).toBe('Product');
   expect(messages['zh-CN'].footer.groups.product).toBe('产品');
+});
+
+test('docs sidebar offers the same release-notes signup in both locales', () => {
+  for (const locale of ['en', 'zh-CN'] as const) {
+    const html = renderToStaticMarkup(
+      <SiteI18nProvider locale={locale} path="/docs/introduction">
+        <Router
+          ssrPath={`${localeBase(locale)}/docs/introduction`}
+          base={localeBase(locale)}
+        >
+          <DocsSidebar currentSlug="introduction" />
+        </Router>
+      </SiteI18nProvider>
+    );
+    expect(html).toContain(
+      'href="https://lists.tszones.com/subscription/form"'
+    );
+    expect(html).toContain(messages[locale].subscribe.docsLink);
+    const label = formatMessage(messages[locale].footer.externalLabel, {
+      label: messages[locale].subscribe.docsLink,
+    });
+    expect(html).toContain(`aria-label="${label}"`);
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('rel="noreferrer"');
+  }
 });

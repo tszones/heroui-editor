@@ -95,6 +95,14 @@ export const common = {
     terms: 'Terms of Service',
     privacy: 'Privacy Policy',
   },
+  subscribe: {
+    heading: 'Release notes',
+    note: 'Occasional emails about new releases and updates. You will get a confirmation email; unsubscribe any time.',
+    emailLabel: 'Email address',
+    emailPlaceholder: 'you@example.com',
+    submit: 'Subscribe',
+    docsLink: 'Get release notes',
+  },
   language: {
     switcherLabel: 'Change language, current language: {language}',
     menuLabel: 'Choose a language',

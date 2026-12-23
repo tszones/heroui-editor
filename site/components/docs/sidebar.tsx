@@ -2,11 +2,12 @@
  * Apache-2.0; modified for HeroUI Editor. See ../../../THIRD_PARTY_NOTICES.md.
  */
 import { Label, ListBox, Select } from '@heroui/react';
-import { BookOpen, LayoutGrid } from 'lucide-react';
+import { ArrowUpRight, BookOpen, LayoutGrid } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 
-import { useI18n } from '../../i18n/provider.tsx';
+import { formatMessage, useI18n } from '../../i18n/provider.tsx';
 import { SiteBrand } from '../site-brand.tsx';
+import { SUBSCRIBE_URL } from '../subscribe-form.tsx';
 import { DocsExamplesNav } from './examples-nav.tsx';
 import { DocsNavList } from './nav-list.tsx';
 import { DocsTemplatesNav } from './template-nav.tsx';
@@ -111,6 +112,19 @@ function DocsSidebarHeader({
           <Link href="/pricing" className="docs-nav-row" onClick={onNavigate}>
             {t.shell.pricing}
           </Link>
+          <a
+            href={SUBSCRIBE_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="docs-nav-row"
+            onClick={onNavigate}
+            aria-label={formatMessage(t.footer.externalLabel, {
+              label: t.subscribe.docsLink,
+            })}
+          >
+            {t.subscribe.docsLink}
+            <ArrowUpRight aria-hidden="true" />
+          </a>
         </div>
       </nav>
     </div>

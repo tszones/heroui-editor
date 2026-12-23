@@ -4,6 +4,7 @@ import { Link } from 'wouter';
 import { formatMessage, useMessages } from '../i18n/provider.tsx';
 import { SiteBrand } from './site-brand.tsx';
 import { type FooterItem, footerModel } from './site-footer-model.ts';
+import { SubscribeForm } from './subscribe-form.tsx';
 
 function FooterAnchor({ item }: { item: FooterItem }) {
   const t = useMessages();
@@ -62,6 +63,8 @@ function FooterGroup({ title, items }: { title: string; items: FooterItem[] }) {
 export function SiteFooter() {
   const t = useMessages();
   const { groups, legal } = footerModel(t);
+  const subscribeHeadingId = useId();
+  const subscribeNoteId = useId();
 
   return (
     <footer className="site-footer">
@@ -81,6 +84,21 @@ export function SiteFooter() {
               ))}
             </div>
           </div>
+          <section
+            className="mt-10 max-w-xl"
+            aria-labelledby={subscribeHeadingId}
+          >
+            <h2 id={subscribeHeadingId} className="site-footer-heading">
+              {t.subscribe.heading}
+            </h2>
+            <p
+              id={subscribeNoteId}
+              className="text-sm leading-6 text-muted"
+            >
+              {t.subscribe.note}
+            </p>
+            <SubscribeForm className="mt-4" describedBy={subscribeNoteId} />
+          </section>
           <div className="site-footer-meta">
             <p className="site-footer-tagline">{t.footer.tagline}</p>
             <ul className="site-footer-meta-list">

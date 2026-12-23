@@ -1,3 +1,4 @@
+import { pricingMeta } from '../../pricing-meta.ts';
 import { account } from './account.ts';
 import { playground } from './playground.ts';
 
@@ -39,8 +40,8 @@ export const pages = {
   },
   pricing: {
     pro: {
-      metaDescription:
-        'HeroUI Editor Pro 是 Notion 式的 React 文档页，带数据库、评论、历史版本、Word 和 PDF 导出。付一次钱，拿到全部源码。',
+      pageTitle: pricingMeta['zh-CN'].proTitle,
+      metaDescription: pricingMeta['zh-CN'].proDescription,
       body: 'Notion 式的整页文档编辑器，交付 React 源码，直接用在你的 HeroUI 应用里。',
       once: '每位开发者，一次付清',
       buy: '购买',

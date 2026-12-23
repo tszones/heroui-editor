@@ -1,3 +1,4 @@
+import { pricingMeta } from '../../pricing-meta.ts';
 import { account } from './account.ts';
 import { playground } from './playground.ts';
 
@@ -40,8 +41,8 @@ export const pages = {
   pricing: {
     /** Shown while the page editor is on sale. */
     pro: {
-      metaDescription:
-        'HeroUI Editor Pro is a Notion-style document page for React, with databases, comments, version history, and Word and PDF export. One payment, full source.',
+      pageTitle: pricingMeta.en.proTitle,
+      metaDescription: pricingMeta.en.proDescription,
       body: 'A Notion-style document page for your HeroUI app, delivered as React source.',
       once: 'once, per developer',
       buy: 'Buy',

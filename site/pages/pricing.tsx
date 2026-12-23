@@ -50,7 +50,7 @@ export function PricingPage({ offer = offerOnSale }: { offer?: Offer | null }) {
   return (
     <div className="pricing-page site-container py-12 sm:py-20">
       <Seo
-        title={pricing.pageTitle}
+        title={offer ? pricing.pro.pageTitle : pricing.pageTitle}
         description={
           offer ? pricing.pro.metaDescription : pricing.metaDescription
         }

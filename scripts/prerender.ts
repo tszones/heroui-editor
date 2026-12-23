@@ -148,9 +148,10 @@ async function writtenPage(locale: Locale, path: string): Promise<WrittenPage> {
     .join('');
   const data = dataScript(head, locale, path);
   // Last in the page: the Worker looks up the checkout switch when it gets here.
+  const productPath = productPaths.find((candidate) => candidate === path);
   const product =
-    offerOnSale && productPaths.includes(path)
-      ? productScript(offerOnSale, locale)
+    offerOnSale && productPath
+      ? productScript(offerOnSale, locale, productPath)
       : '';
   let html = fill(template, '<html lang="en"', `<html lang="${locale}"`);
   html = fill(html, '<title>HeroUI Editor</title>', head + data);
