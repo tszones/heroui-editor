@@ -1,5 +1,6 @@
 import './shell-component-styles.ts';
 import bodyFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import displayFont from '@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2?url';
 import {
   type ReactNode,
   Suspense,
@@ -112,9 +113,14 @@ const ownsViewport = (location: string) =>
 function AppShell() {
   const [location] = useLocation();
   const markdown = pageMarkdown(location);
-  // Lines would wrap differently if the font arrived after the text. The home
-  // page has its own display font.
-  if (location !== '/')
+  // Lines would wrap differently if the font arrived after the text. Preload
+  // only the Inter face the page draws with: the landing layout (home,
+  // components, templates) uses the display file, preloaded by landing.tsx;
+  // the theme stage picks its face by width (see themes.css); the rest use the
+  // text file.
+  if (location === '/components' || location === '/templates')
+    preload(displayFont, { as: 'font', type: 'font/woff2', crossOrigin: '' });
+  else if (location !== '/' && location !== '/themes')
     preload(bodyFont, { as: 'font', type: 'font/woff2', crossOrigin: '' });
   const isAccount = isAccountPath(location);
   // Custom themes stop at account pages and come back after them.
@@ -123,6 +129,26 @@ function AppShell() {
 
   return (
     <div className="flex min-h-svh flex-col">
+      {location === '/themes' ? (
+        <>
+          <link
+            rel="preload"
+            as="font"
+            type="font/woff2"
+            crossOrigin=""
+            href={displayFont}
+            media="(min-width: 900px)"
+          />
+          <link
+            rel="preload"
+            as="font"
+            type="font/woff2"
+            crossOrigin=""
+            href={bodyFont}
+            media="(width < 900px)"
+          />
+        </>
+      ) : null}
       {markdown && (
         <link rel="alternate" type="text/markdown" href={markdown} />
       )}

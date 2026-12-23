@@ -61,16 +61,23 @@ export function ProOffer({ offer }: { offer: Offer }) {
         className="mt-10 block overflow-hidden rounded-2xl border border-separator"
       >
         {(['light', 'dark'] as const).map((mode) => (
-          <img
-            key={mode}
-            src={`${picture}-${mode}.webp`}
-            alt={pro.picture}
-            width={2560}
-            height={1600}
-            decoding="async"
-            loading={mode === 'light' ? 'eager' : 'lazy'}
-            className={`w-full max-sm:aspect-[4/5] max-sm:object-cover max-sm:object-[48%_top] ${mode === 'light' ? 'dark:hidden' : 'hidden dark:block'}`}
-          />
+          <picture key={mode}>
+            {/* Phones crop the image to 4:5; this file is that crop, so the
+                picture on screen is the same and the download is smaller. */}
+            <source
+              media="(width < 40rem)"
+              srcSet={`${picture}-${mode}-phone.webp`}
+            />
+            <img
+              src={`${picture}-${mode}.webp`}
+              alt={pro.picture}
+              width={2560}
+              height={1600}
+              decoding="async"
+              loading={mode === 'light' ? 'eager' : 'lazy'}
+              className={`w-full max-sm:aspect-[4/5] max-sm:object-cover max-sm:object-[48%_top] ${mode === 'light' ? 'dark:hidden' : 'hidden dark:block'}`}
+            />
+          </picture>
         ))}
       </a>
       <ul className="mt-10 grid gap-x-10 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">

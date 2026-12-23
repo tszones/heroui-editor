@@ -14,7 +14,8 @@ export function SiteBrand({ className }: { className?: string }) {
       )}
     >
       <img
-        src="/icon.png"
+        src="/icon-72.png"
+        srcSet="/favicon-32.png 1x, /icon-72.png 2x"
         // The page text should not wait for the logo.
         loading="lazy"
         width="30"

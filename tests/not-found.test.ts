@@ -6,7 +6,8 @@ test('the static 404 page keeps site branding, recovery links and saved theme', 
     new URL('../site/public/404.html', import.meta.url),
     'utf8'
   );
-  expect(html).toContain('/icon.png');
+  expect(html).toContain('/favicon-32.png');
+  expect(html).toContain('/icon-72.png');
   expect(html).toContain('href="/"');
   expect(html).toContain('href="/docs/introduction"');
   expect(html).toContain('href="/examples"');

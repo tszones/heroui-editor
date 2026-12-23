@@ -108,3 +108,32 @@ test('the page can be found exactly while its product is on sale', () => {
   for (const [path, content] of agentFiles('https://example.com'))
     expect(`${path} ${content}`).not.toMatch(/(?<!\/)\/pro(?![\w./-])/);
 });
+
+test('the pricing picture loads its phone crop on narrow screens', async () => {
+  const { ProOffer } = await import('../site/components/pro-offer.tsx');
+  for (const locale of ['en', 'zh-CN'] as const) {
+    const language = locale === 'en' ? 'en' : 'zh';
+    const html = render(
+      locale,
+      <SiteI18nProvider locale={locale} path="/pricing">
+        <ProOffer offer={pageOffer} />
+      </SiteI18nProvider>
+    );
+    for (const mode of ['light', 'dark'] as const) {
+      expect(html).toContain(
+        `<source media="(width &lt; 40rem)" srcSet="/pro/page-${language}-${mode}-phone.webp"/>`
+      );
+      expect(html).toContain(`src="/pro/page-${language}-${mode}.webp"`);
+    }
+    const phone = readFileSync(
+      new URL(
+        `../site/public/pro/page-${language}-light-phone.webp`,
+        import.meta.url
+      )
+    );
+    const wide = readFileSync(
+      new URL(`../site/public/pro/page-${language}-light.webp`, import.meta.url)
+    );
+    expect(phone.length).toBeLessThan(wide.length / 2);
+  }
+});

@@ -14,6 +14,18 @@ html[data-soften="fade"]::view-transition-old(root) {
   }
 }
 
+/* Where the stage shows its neighbour posters (same width as the `.neighbour`
+ * rule in themes-scenes.css), the page draws all its text with the display
+ * file. With optical sizing off that file draws the same letters as the text
+ * file, and the neighbour headline keeps its display drawing; phones, which
+ * show no neighbours, keep the text file. So one page downloads one Inter. */
+@media (min-width: 900px) {
+  :root:has(.studio) {
+    --site-inter: "Inter Display Variable";
+    font-optical-sizing: none;
+  }
+}
+
 @layer components {
   .studio {
     --column: min(64rem, 100% - var(--gutter) * 2);

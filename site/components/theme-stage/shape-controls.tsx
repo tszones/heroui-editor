@@ -97,7 +97,20 @@ export function FontControl() {
       label={t.font}
       choices={choices}
       value={known?.value ?? current}
-      sample={(value) => <b style={{ fontFamily: value }}>Aa</b>}
+      sample={(value) => (
+        // Where the page draws Inter with its display file (see
+        // `--site-inter`), the sample follows it too.
+        <b
+          style={{
+            fontFamily: value.replace(
+              /^"Inter Variable"/,
+              'var(--site-inter, "Inter Variable")'
+            ),
+          }}
+        >
+          Aa
+        </b>
+      )}
       onChange={(value) =>
         soften(() => setCustomThemeTokens(mode, fontEdit(value)))
       }
