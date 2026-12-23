@@ -19,10 +19,10 @@ export const pro = {
     frame: 'HeroUI Editor Pro playing its features',
     steps: [
       {
-        id: 'database',
-        name: 'Databases',
-        title: 'One list as a board, a table or a calendar',
-        body: 'Drag a card and the row changes in every view. Each row opens at the side, with a page of its own.',
+        id: 'columns',
+        name: 'Columns',
+        title: 'Drag a block beside another',
+        body: 'They become columns, up to five side by side. A column you empty goes away by itself.',
       },
       {
         id: 'comments',

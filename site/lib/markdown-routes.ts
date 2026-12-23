@@ -146,7 +146,7 @@ export function discoveryLinks(route: string) {
 
 /** Sent with every static response. The site has no reason to be framed. */
 const siteHeaders = [
-  "Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'",
+  "Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; form-action 'self' https://lists.tszones.com; object-src 'none'",
   'Referrer-Policy: strict-origin-when-cross-origin',
   'Strict-Transport-Security: max-age=31536000',
   'X-Content-Type-Options: nosniff',

@@ -185,7 +185,7 @@ const extensions = [topics];
 - `fillVariables` 返回一份新文档，每个变量都换成文字。没有值或值为空时，用 `fallback` 里的备用文字。
 
 `fillVariables` 直接处理保存的 JSON，不需要编辑器，所以可以在服务器上为每个收件人调用一次，再把结果交给
-[`renderDocumentHtml`](/zh-CN/docs/reader#html-for-feeds-and-email)。在浏览器里，把它作为 `prepare` 传给导出函数：
+[`renderDocumentHtml`](/docs/reader#html-for-feeds-and-email)。在浏览器里，把它作为 `prepare` 传给导出函数：
 
 ```ts
 const html = exportHtmlSource(editor, {

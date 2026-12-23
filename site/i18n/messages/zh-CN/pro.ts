@@ -18,10 +18,10 @@ export const pro = {
     frame: 'HeroUI Editor Pro 正在演示各项功能',
     steps: [
       {
-        id: 'database',
-        name: '数据库',
-        title: '同一份数据，看板、表格、日历随时切换',
-        body: '拖动一张卡片，这一行在三种视图里一起变。点开任意一行，侧边就是它自己的页面。',
+        id: 'columns',
+        name: '分栏',
+        title: '拖到旁边就成分栏',
+        body: '把一个块拖到另一个块旁边，两块就并排成栏，最多五栏。空出来的一栏会自动消失。',
       },
       {
         id: 'comments',

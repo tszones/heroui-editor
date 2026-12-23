@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
 import { SiteHeader } from '../site/components/site-header.tsx';
@@ -58,6 +58,29 @@ for (const locale of ['en', 'zh-CN'] as const) {
     expect(html).not.toMatch(/<video[^>]*autoplay/);
   });
 }
+
+test('every still the product page shows exists in both languages and modes', () => {
+  for (const locale of ['en', 'zh-CN'] as const) {
+    const language = locale === 'en' ? 'en' : 'zh';
+    const names = [
+      'hero',
+      ...proMessages[locale].tour.steps.map(({ id }) => id),
+    ];
+    for (const name of names) {
+      const files =
+        name === 'phone'
+          ? ['light', 'dark'].map((mode) => `${name}-${language}-${mode}.webp`)
+          : ['light', 'dark'].flatMap((mode) => [
+              `${name}-${language}-${mode}.webp`,
+              `${name}-${language}-${mode}-phone.webp`,
+            ]);
+      for (const file of files)
+        expect(
+          existsSync(new URL(`../site/public/pro/${file}`, import.meta.url))
+        ).toBe(true);
+    }
+  }
+});
 
 test('the film of the product page and its poster are under 600 KB', () => {
   const film = readFileSync(

@@ -19,9 +19,12 @@ test('every static response carries the site-wide headers once', () => {
   expect(names).toContain('Strict-Transport-Security');
   for (const path of ['/', '/cli', '/zh-CN/login', '/docs/introduction']) {
     const headers = headersFor(path);
-    expect(headers.get('Content-Security-Policy')).toContain(
-      "frame-ancestors 'self'"
-    );
+    const csp = headers.get('Content-Security-Policy');
+    expect(csp).toContain("frame-ancestors 'self'");
+    expect(csp).toContain("base-uri 'self'");
+    // The footer signup form posts cross-origin to the newsletter list.
+    expect(csp).toContain("form-action 'self' https://lists.tszones.com");
+    expect(csp).toContain("object-src 'none'");
     expect(headers.get('X-Content-Type-Options')).toBe('nosniff');
   }
   // Cloudflare joins repeated headers with a comma.

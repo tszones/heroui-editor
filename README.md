@@ -645,8 +645,9 @@ representation for each new MDX component in [agent-content.ts](site/lib/agent-c
 Only registered public examples can appear in the CLI and generated documents.
 Each browser route advertises its Markdown counterpart and site index through HTTP Link
 headers. One `/*` rule sets the security headers for every static asset: `nosniff`,
-Referrer-Policy, HSTS and a Content-Security-Policy that limits framing, `base`, form
-targets and plugins. Markdown, text, JSON and XML assets share one extension-wide rule per type
+Referrer-Policy, HSTS and a Content-Security-Policy that limits framing, `base`, plugins and
+the destinations of forms: the site's own origin and the newsletter form on
+`lists.tszones.com`. Markdown, text, JSON and XML assets share one extension-wide rule per type
 (`/*.md`, `/*.txt`, `/*.json`, `/*.xml`) for `Content-Type`. Two matching rules that set the
 same header are joined with a comma, so set each header in one rule only. Cloudflare Workers
 Static Assets allows at most 100 top-level `_headers` rules, and the generator fails the build

@@ -2,7 +2,7 @@ import { useI18n } from '../../i18n/provider.tsx';
 
 export type StillName =
   | 'hero'
-  | 'database'
+  | 'columns'
   | 'comments'
   | 'versions'
   | 'theme'
