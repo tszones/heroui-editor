@@ -88,6 +88,11 @@ export const searchTitles = {
       description:
         'Compare open source BlockNote alternatives for React: heroui-editor, Tiptap, Plate and Lexical, with licenses, prices, download sizes and migration.',
     },
+    'quill-alternatives': {
+      title: 'Open source Quill alternatives for React',
+      description:
+        'Compare Quill and react-quill with heroui-editor, Tiptap, Plate and Lexical: maintenance, React 19 support, licenses, prices and migration.',
+    },
     uploads: {
       title: 'Image uploads in a React editor',
       description:

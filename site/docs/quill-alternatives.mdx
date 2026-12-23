@@ -1,0 +1,245 @@
+Quill is an open source rich text editor for plain JavaScript. Its license is
+[BSD-3-Clause](https://github.com/slab/quill/blob/main/LICENSE), its
+[latest release 2.0.3](https://www.npmjs.com/package/quill) is from November 2024, and npm
+counted [8,162,814 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/quill)
+of `quill` in the week of December 15 to 21, 2026. The usual React wrapper,
+[react-quill](https://www.npmjs.com/package/react-quill), last released 2.0.0 in August 2022,
+accepts React up to 18, and still depends on Quill 1.x (`^1.3.7`). Its
+[repository](https://github.com/react-quill/react-quill) moved to its own organisation, and its
+README now says you probably do not need the library to use Quill with React. The community
+fork [react-quill-new](https://www.npmjs.com/package/react-quill-new) 3.8.3 does accept React
+19 and depends on Quill 2.0.3.
+
+I'm the author of heroui-editor, one of the editors on this page. I checked every fact and
+price here on December 23, 2026.
+
+## Do you have to move away from Quill? \{#do-you-have-to-move}
+
+No. Quill 2.0.3 is still on npm, the repository is not archived, and its 62 KB first load with
+controls is smaller than every other editor in the
+[download size table](/docs/compare#download-size). Stay on Quill if you render a page without
+React and only need simple formatting.
+
+Look at another editor if:
+
+- You use React 19 with `react-quill`. Version 2.0.0 lists React 16, 17 and 18 as its only
+  accepted peer dependencies in the [package metadata](https://registry.npmjs.org/react-quill/latest),
+  depends on Quill 1.3.7, and calls `findDOMNode`, which React 19 removed; the
+  [migration guide](/docs/migrate-quill#from-react-quill) shows what to do instead.
+- You want comments, suggested changes, Markdown or documented table controls. Quill's
+  [modules](https://quilljs.com/docs/modules) list none of them, and resizing table columns is
+  [not documented](https://github.com/slab/quill/issues/117). [heroui-editor](/docs/comments)
+  and [Plate](https://platejs.org/docs/suggestion) include comments and suggested changes for
+  free, and both document tables and Markdown.
+- You need real-time collaboration without adding a service. Quill's docs list no collaboration
+  module; [Tiptap](https://tiptap.dev/docs/editor/extensions/functionality/collaboration),
+  [Plate](https://platejs.org/docs/yjs), [Lexical](https://lexical.dev/docs/collaboration/react)
+  and [BlockNote](https://www.blocknotejs.org/docs/features/collaboration) link free setups.
+- Your app uses React 19, HeroUI 3 and Tailwind CSS 4, and you want a finished editor that
+  follows your HeroUI theme. [heroui-editor](/docs/installation) is MIT and includes the
+  toolbar, slash menu, tables, images, comments and suggested changes.
+- You use shadcn/ui and want the most features under a free MIT license.
+  [Plate](/docs/compare#plate) covers more for free than any other editor here, including Word
+  and PDF export.
+- You need Vue, a hosted service or a support contract. Stay on
+  [Tiptap](https://tiptap.dev/pricing) or look at [CKEditor 5](/docs/compare#ckeditor-5).
+
+## Which one fits \{#which-one-fits}
+
+| Your project | Look at |
+| --- | --- |
+| Renders without React, needs simple formatting and wants the smallest download | Stay on [Quill](https://quilljs.com/docs/quickstart) |
+| Uses React 19, HeroUI 3 and Tailwind CSS 4, and wants a finished MIT editor | [heroui-editor](#heroui-editor) |
+| Uses shadcn/ui, and wants free comments, suggested changes and Word export | [Plate](#plate) |
+| Wants to design every control, or wants the smallest base with Markdown | [Lexical](#lexical) |
+| Uses Vue, or needs the widest extension set, a hosted service or a support contract | [Tiptap](#tiptap) |
+| Uses React 18 or 19, and wants Notion-style blocks with free real-time collaboration | [BlockNote](/docs/compare#blocknote) |
+
+## Side by side \{#side-by-side}
+
+| | Quill | heroui-editor | Tiptap | Plate | Lexical |
+| --- | --- | --- | --- | --- | --- |
+| License and price | [BSD-3-Clause](https://github.com/slab/quill/blob/main/LICENSE), [free](https://github.com/slab/quill/blob/main/LICENSE) | [MIT](https://github.com/tszones/heroui-editor); [free](/pricing), optional [Pro page paid once](/pricing) | [MIT core; paid features separate](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md); [free, plans from $49 a month](https://tiptap.dev/pricing) | [MIT](https://github.com/udecode/plate/blob/main/LICENSE); [free, Plate Plus closed to new buyers](https://pro.platejs.org/pricing) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE), [free](https://github.com/meta/lexical/blob/main/LICENSE) |
+| Works with | [Plain JavaScript](https://quilljs.com/docs/quickstart) | [React 19, HeroUI 3, Tailwind CSS 4](/docs/installation) | [React, Vue, plain JavaScript and more](https://tiptap.dev/docs/editor/getting-started/overview) | [React 18 or later, shadcn/ui](https://platejs.org/docs/installation) | [Plain JavaScript](https://lexical.dev/docs/intro), [React 18 or later](https://registry.npmjs.org/@lexical/react/latest) |
+| Ready-made toolbar | [Free](https://quilljs.com/docs/modules/toolbar) | [Free](/docs/toolbar) | [Free template](https://tiptap.dev/docs/ui-components/templates/simple-editor) | [Free](https://platejs.org/docs/toolbar) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) |
+| Slash menu | [Not found](https://quilljs.com/docs/modules) | [Free](/docs/slash-menu) | [Paid](https://tiptap.dev/docs/ui-components/components/slash-dropdown-menu) | [Free](https://platejs.org/docs/slash-command) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ComponentPickerPlugin) |
+| Comments | [Not found](https://quilljs.com/docs/modules) | [Free](/docs/comments) | [Paid](https://tiptap.dev/docs/comments/getting-started/overview) | [Free](https://platejs.org/docs/comment) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/CommentPlugin) |
+| Suggested changes | [Not found](https://quilljs.com/docs/modules) | [Free](/docs/ai-diff) | [Paid, tracked changes](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | [Free](https://platejs.org/docs/suggestion) | [Not found](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) |
+| Real-time collaboration | [Not found](https://quilljs.com/docs/modules) | [No](/docs/roadmap) | [Free](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [Free](https://platejs.org/docs/yjs) | [Free](https://lexical.dev/docs/collaboration/react) |
+| Word or PDF export | [Not found](https://quilljs.com/docs/modules) | [Paid](/pro) | [Paid](https://tiptap.dev/docs/conversion/getting-started/overview) | [Free](https://platejs.org/docs/docx-io) | [Not found](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) |
+| First load | [62&nbsp;KB](/docs/compare#download-size), includes controls | [313&nbsp;KB](/docs/compare#download-size) first load, [1236&nbsp;KB](/docs/compare#download-size) loaded when needed, includes controls | [129&nbsp;KB](/docs/compare#download-size), no controls | [163&nbsp;KB](/docs/compare#download-size), no controls | [91&nbsp;KB](/docs/compare#download-size), no controls |
+| Downloads, December 15 to 21, 2026 | [8,162,814](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/quill) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [781,000](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/platejs) | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) |
+
+First-load figures are minified JavaScript plus CSS after gzip, without React itself,
+measured with Vite 7.3.6 on December 23, 2026. More features, prices and sizes for ten editors
+are on [React rich text editors compared](/docs/compare).
+
+## Quill and react-quill \{#quill-and-react-quill}
+
+- **Quill itself** is a plain JavaScript editor with a free toolbar module, formulas
+  ([formats](https://quilljs.com/docs/formats)), HTML or Delta output, and a 62 KB first load
+  with controls. It is BSD-3-Clause, its latest release 2.0.3 is from November 2024, and the
+  [slab/quill repository](https://github.com/slab/quill) is not archived. Its latest commit on
+  main is from July 2025.
+- **react-quill** is the wrapper many React apps installed. Its latest release 2.0.0 is from
+  August 3, 2022 ([npm](https://www.npmjs.com/package/react-quill)), its peer dependencies
+  accept React 16, 17 and 18 only
+  ([package metadata](https://registry.npmjs.org/react-quill/latest)), and it depends on Quill
+  1.3.7 rather than Quill 2. On React 19 it does not start because it calls `findDOMNode`,
+  which React 19 removed; the [migration guide](/docs/migrate-quill#from-react-quill) shows
+  how to take a Delta from `onChange` instead. Its
+  [repository](https://github.com/react-quill/react-quill) moved to the react-quill
+  organisation in November 2026, and its
+  [README](https://github.com/react-quill/react-quill#readme) has a 2025 note that you
+  probably do not need the library to use Quill with React, pointing to
+  [Quill's React example](https://quilljs.com/playground/react).
+- **react-quill-new** is a community fork, not maintained by Quill. Version 3.8.3 accepts React
+  16 through 19 and depends on Quill 2.0.3
+  ([npm](https://registry.npmjs.org/react-quill-new/latest)), and npm counted
+  [932,915 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/react-quill-new)
+  in the week of December 15 to 21, 2026. If you want to keep Quill inside React 19, check its
+  [README](https://github.com/VaguelySerious/react-quill#readme) before relying on it.
+
+## heroui-editor \{#heroui-editor}
+
+- **Choose it** if your app already uses React 19, HeroUI 3 and Tailwind CSS 4. It includes the
+  toolbar, slash menu, tables, images, comments, suggested changes and Markdown under MIT,
+  without a subscription. [Install it](/docs/installation).
+- **Look elsewhere** if you are on React 18, do not use HeroUI or Tailwind CSS, or need
+  real-time collaboration, which is [not built in](/docs/roadmap).
+- **Know the risk.** Its first npm release was on December 21, 2026, and the version is still
+  below 1.0. Pin it and read the [changelog](/docs/changelog) before you update.
+- **Coming from Quill or react-quill?** [You can convert your saved documents](/docs/migrate-quill)
+  in a script or in the browser. The converter lists everything it changed or left out.
+
+## Tiptap \{#tiptap}
+
+- **Choose it** for the widest extension set, Vue, or a hosted service and support. The core
+  is MIT, and the toolbar template, drag handles, tables, images, Markdown, equations,
+  real-time collaboration and static renderer are free. Release 3.35.3 came out in December
+  2026 ([npm](https://www.npmjs.com/package/@tiptap/core)).
+- **Look elsewhere** if the slash menu, comments, tracked changes or Word export must be free,
+  or if [paid features](https://tiptap.dev/pricing) and plans from $49 a month do not fit. Its
+  first load is 129 KB without controls, so you wire the toolbar and menus yourself.
+- **Moving off Quill:** Tiptap saves ProseMirror JSON, so your Quill Deltas have to be
+  converted to HTML or ProseMirror JSON first; Tiptap's HTML import is free.
+
+## Plate and Slate \{#plate}
+
+- **Choose Plate** if you use shadcn/ui and React 18 or later. It covers more features for free
+  than any other editor here: toolbar, slash menu, drag handles, tables, image resizing,
+  comments, suggested changes, version history, real-time collaboration, Markdown, equations,
+  Word and PDF export, static rendering and AI. Its license is MIT, and Plate Plus is
+  [closed to new buyers](https://pro.platejs.org/pricing).
+- **Look elsewhere** if you use HeroUI and want one styled component you can render straight
+  away, or if you prefer not to own the interface code that ships with shadcn/ui.
+- **Plate is built on Slate.** Slate itself is MIT, its latest release 0.148.2 is from December
+  2026 ([npm](https://www.npmjs.com/package/slate)), and npm counted
+  [4,933,606 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/slate) of
+  `slate` in the week of December 15 to 21, 2026. Like Lexical, bare Slate leaves the toolbar
+  and menus to you. [migrate-slate](/docs/migrate-slate) converts both Slate and Plate
+  documents; we ran it on 189 documents from the official examples and 29 other public
+  repositories, in Chinese, German, Norwegian and English; no text was lost and every result
+  opened in the editor.
+
+## Lexical \{#lexical}
+
+- **Choose it** if you want to design every control yourself or start from a smaller base. It
+  is MIT, works with plain JavaScript and React bindings, loads 91 KB first without controls,
+  and includes Markdown and real-time collaboration for free.
+- **Look elsewhere** if you want an editor that is ready to use. The toolbar, slash menu,
+  tables, image resizing, comments, version history and equations are
+  [demo code in the playground](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins)
+  to copy, not packaged controls.
+
+heroui-editor is built on Lexical and saves the same JSON format. You can still add your own
+[Lexical extensions](/docs/extensions).
+
+## Other alternatives \{#other-alternatives}
+
+If none of the four fit, the [full comparison](/docs/compare) covers these as well:
+
+- [BlockNote](/docs/compare#blocknote): a finished Notion-style block editor for React 18 or
+  19, with free real-time collaboration and comments; its core is MPL-2.0 and its XL packages
+  are GPL-3.0 or commercial, [XL $195 a month billed yearly](https://www.blocknotejs.org/pricing).
+  Suggested changes are listed as coming soon.
+- [CKEditor 5](/docs/compare#ckeditor-5): Word-like documents, React, Vue, Angular, Svelte and
+  plain JavaScript; GPL 2+ or commercial, free to 1,000 editor loads a month and plans from
+  [$160 a month](https://ckeditor.com/pricing/).
+- [HeroUI Pro](/docs/compare#heroui-pro): 226 KB with controls, paid once
+  [from $299](https://heroui.pro/pricing), and stores Tiptap JSON.
+
+If your app is not on React at all, staying on Quill is reasonable; Tiptap and CKEditor 5 also
+cover other frameworks.
+
+## Move from Quill or start fresh \{#move-or-start}
+
+Starting a new editor with heroui-editor:
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+Then load the stylesheet and render `Editor`, as in the
+[installation guide](/docs/installation).
+
+If you already have Quill documents, [migrate-quill](/docs/migrate-quill) shows
+`fromQuill(delta)`. It takes what `quill.getContents()` returned: the Delta object, its `ops`
+array, or either as a JSON string. Headings, lists, checklists, tables with merged cells,
+colors, images, formulas and dividers are kept, and `notes` lists what was removed or changed.
+We ran it on 76 Quill samples from public repositories, in Chinese, Polish, Portuguese and
+English. No text was lost, and every result opened in the editor. The largest one is 2.2 MB
+and took less than 0.1 seconds. If your react-quill app saved HTML, read it once as described
+in the same guide, or import it once with `importHtml` and save Lexical JSON.
+
+## Frequently asked questions \{#faq}
+
+### Is Quill free? \{#is-quill-free}
+
+Yes. Quill is [BSD-3-Clause](https://github.com/slab/quill/blob/main/LICENSE) and free. Its
+latest release is [2.0.3 from November 2024](https://www.npmjs.com/package/quill).
+
+### Does react-quill work with React 19? \{#does-react-quill-work-with-react-19}
+
+No, not version 2.0.0. Its [package metadata](https://registry.npmjs.org/react-quill/latest)
+accepts React 16, 17 and 18, and it calls `findDOMNode`, which React 19 removed; the
+[migration guide](/docs/migrate-quill#from-react-quill) explains the failure. You can use
+[Quill's own React example](https://quilljs.com/playground/react), switch to the community
+fork `react-quill-new` 3.8.3, which accepts React 19, or move to a React editor.
+
+### Is Quill still maintained? \{#is-quill-still-maintained}
+
+The [slab/quill repository](https://github.com/slab/quill) is not archived, and its latest
+commit on main is from July 2025. Its latest npm release, 2.0.3, is from November 2024. The
+`react-quill` wrapper's latest release is 2.0.0 from August 2022
+([npm](https://www.npmjs.com/package/react-quill)).
+
+### Can I move Quill documents to heroui-editor? \{#can-i-move-quill-documents}
+
+Yes. `fromQuill` takes what `quill.getContents()` returned and runs in a script, on a server or
+in the browser. The [migration guide](/docs/migrate-quill) lists what is kept. We tested it on
+76 Quill samples from public repositories; no text was lost and every result opened in the
+editor.
+
+### Which alternative has free comments and suggested changes? \{#free-comments-and-suggested-changes}
+
+heroui-editor and Plate include both in their free packages. BlockNote includes comments for
+free and lists suggested changes as coming soon. Tiptap sells comments and tracked changes as
+paid features, and Quill's modules docs list neither.
+
+### Which alternatives support real-time collaboration? \{#real-time-collaboration}
+
+Tiptap, Plate and Lexical link to free collaboration setups in their docs. BlockNote includes
+real-time collaboration for free; heroui-editor does not support it yet, and the
+[roadmap](/docs/roadmap) lists what is missing. Quill's docs list no collaboration module, so
+you connect its Delta format to your own backend.
+
+### What about Slate? \{#what-about-slate}
+
+Plate is built on Slate. Bare Slate is [MIT](https://github.com/ianstormtaylor/slate/blob/main/LICENSE),
+its latest release 0.148.2 is from December 2026
+([npm](https://www.npmjs.com/package/slate)), and [migrate-slate](/docs/migrate-slate)
+converts both Slate and Plate documents. Like Lexical, Slate leaves the toolbar and menus to
+you.
+
+Did something here change? Tell us through [feedback](/feedback).

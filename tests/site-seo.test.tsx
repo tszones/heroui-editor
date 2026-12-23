@@ -72,6 +72,7 @@ test('the alternatives pages keep search titles and descriptions in range', () =
   for (const slug of [
     'tiptap-alternatives',
     'blocknote-alternatives',
+    'quill-alternatives',
   ] as const) {
     const copy = searchTitles.docs[slug];
     expect(`${copy.title} | HeroUI`.length).toBeLessThanOrEqual(60);

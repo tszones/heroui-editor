@@ -69,17 +69,21 @@ describe('documentation search', () => {
   test.each([
     ['tiptap alternatives', 'tiptap-alternatives'],
     ['blocknote alternatives', 'blocknote-alternatives'],
+    ['quill alternatives', 'quill-alternatives'],
   ] as const)('%s finds the alternatives guide first', (query, slug) => {
     expect(searchDocs(index, query)[0].slug).toBe(slug);
   });
 
-  test('keeps the Tiptap and BlockNote migration guides first while finding the alternatives pages', () => {
+  test('keeps the Tiptap, BlockNote and Quill migration guides first while finding the alternatives pages', () => {
     const tiptap = searchDocs(index, 'tiptap').map(({ slug }) => slug);
     expect(tiptap[0]).toBe('migrate-tiptap');
     expect(tiptap).toContain('tiptap-alternatives');
     const blocknote = searchDocs(index, 'blocknote').map(({ slug }) => slug);
     expect(blocknote[0]).toBe('migrate-blocknote');
     expect(blocknote).toContain('blocknote-alternatives');
+    const quill = searchDocs(index, 'quill').map(({ slug }) => slug);
+    expect(quill[0]).toBe('migrate-quill');
+    expect(quill).toContain('quill-alternatives');
   });
 
   test('normalizes case and whitespace, and preserves catalog order when cleared', () => {

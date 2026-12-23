@@ -109,6 +109,11 @@ export const docMeta = {
     description:
       '什么时候该换掉 BlockNote，以及各替代编辑器的许可、价格、下载体积，还有怎么处理旧的 BlockNote 文档。',
   },
+  'quill-alternatives': {
+    title: 'Quill 替代方案',
+    description:
+      '什么时候该换掉 Quill，以及各替代编辑器的许可、价格、下载体积，还有怎么处理旧的 Quill 文档。',
+  },
   uploads: {
     title: '上传',
     description: '把图片传到自己的服务器、S3 兼容存储或第三方服务。',

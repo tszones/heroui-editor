@@ -1,0 +1,130 @@
+Quill 是用原生 JavaScript 编写的开源富文本编辑器。它采用 [BSD-3-Clause](https://github.com/slab/quill/blob/main/LICENSE) 许可，[最新版 2.0.3](https://www.npmjs.com/package/quill) 发布于 2024 年 11 月，2026 年 12 月 15 日到 21 日这一周，npm 上 `quill` 有 [8,162,814 次下载](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/quill)。常用的 React 封装 [react-quill](https://www.npmjs.com/package/react-quill) 最后发布于 2022 年 8 月的 2.0.0 版，接受的 React 最高到 18，依赖的仍是 Quill 1.x（`^1.3.7`）。它的[仓库](https://github.com/react-quill/react-quill)迁到了独立组织，README 现在写着用 Quill 配 React 可能并不需要这个库。社区分支 [react-quill-new](https://www.npmjs.com/package/react-quill-new) 3.8.3 则接受 React 19，依赖 Quill 2.0.3。
+
+我是 heroui-editor 的作者，它是这一页上的编辑器之一。本页所有事实和价格都在 2026 年 12 月 23 日核对过。
+
+## 需要换掉 Quill 吗？ \{#do-you-have-to-move}
+
+不用。Quill 2.0.3 还在 npm 上，仓库没有归档，带控件的首次加载是 62 KB，比[下载体积表](/docs/compare#download-size)里其他编辑器都小。如果在不用 React 的页面上只需要简单排版，继续用 Quill 就好。
+
+遇到下面这些情况，再看别的编辑器：
+
+- 在 React 19 里用 `react-quill`。2.0.0 版的[包元数据](https://registry.npmjs.org/react-quill/latest)只接受 React 16、17 和 18，依赖 Quill 1.3.7，还会调用 `findDOMNode`，而 React 19 已经把它去掉了；[迁移指南](/docs/migrate-quill#from-react-quill)里写了替代做法。
+- 想要评论、修改建议、Markdown 或文档里写明支持表格控件。Quill 的[模块文档](https://quilljs.com/docs/modules)里都没提到这些，拖动表格列宽也[没有文档](https://github.com/slab/quill/issues/117)。[heroui-editor](/docs/comments) 和 [Plate](https://platejs.org/docs/suggestion) 免费提供评论和修改建议，表格与 Markdown 也都有文档。
+- 不想另接服务就要实时协作。Quill 的文档里没有协作模块；[Tiptap](https://tiptap.dev/docs/editor/extensions/functionality/collaboration)、[Plate](https://platejs.org/docs/yjs)、[Lexical](https://lexical.dev/docs/collaboration/react) 和 [BlockNote](https://www.blocknotejs.org/docs/features/collaboration) 的文档都指向免费的协作方案。
+- 应用使用 React 19、HeroUI 3 和 Tailwind CSS 4，想要一个跟着 HeroUI 主题走、装上就能用的编辑器。[heroui-editor](/docs/installation) 是 MIT 许可，自带工具栏、斜杠菜单、表格、图片、评论和修改建议。
+- 用 shadcn/ui，想要在免费 MIT 许可下尽可能多的功能。[Plate](/docs/compare#plate) 免费覆盖的功能比这一页其他编辑器都多，包括 Word 和 PDF 导出。
+- 需要 Vue、托管服务或技术支持合同。继续用 [Tiptap](https://tiptap.dev/pricing)，或者看 [CKEditor 5](/docs/compare#ckeditor-5)。
+
+## 哪个适合你 \{#which-one-fits}
+
+| 你的项目 | 可以看 |
+| --- | --- |
+| 不用 React 渲染，只需要简单排版，而且希望下载体积最小 | 继续用 [Quill](https://quilljs.com/docs/quickstart) |
+| 用 React 19、HeroUI 3 和 Tailwind CSS 4，想要 MIT 许可下现成的编辑器 | [heroui-editor](#heroui-editor) |
+| 用 shadcn/ui，想要免费的评论、修改建议和 Word 导出 | [Plate](#plate) |
+| 想自己设计每个控件，或者想要带 Markdown 的最小基础 | [Lexical](#lexical) |
+| 用 Vue，或者需要最丰富的扩展、托管服务和技术支持 | [Tiptap](#tiptap) |
+| 用 React 18 或 19，想要 Notion 式块编辑器和免费的实时协作 | [BlockNote](/docs/compare#blocknote) |
+
+## 放在一起看 \{#side-by-side}
+
+| | Quill | heroui-editor | Tiptap | Plate | Lexical |
+| --- | --- | --- | --- | --- | --- |
+| 许可和价格 | [BSD-3-Clause](https://github.com/slab/quill/blob/main/LICENSE)，[免费](https://github.com/slab/quill/blob/main/LICENSE) | [MIT](https://github.com/tszones/heroui-editor)；[免费](/pricing)，可选 [Pro 整页一次付清](/pricing) | [MIT 核心；付费功能另算](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md)；[免费，套餐每月 49 美元起](https://tiptap.dev/pricing) | [MIT](https://github.com/udecode/plate/blob/main/LICENSE)；[免费，Plate Plus 暂停新购](https://pro.platejs.org/pricing) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE)，[免费](https://github.com/meta/lexical/blob/main/LICENSE) |
+| 适用环境 | [原生 JavaScript](https://quilljs.com/docs/quickstart) | [React 19、HeroUI 3、Tailwind CSS 4](/docs/installation) | [React、Vue、原生 JavaScript 等](https://tiptap.dev/docs/editor/getting-started/overview) | [React 18 及以上、shadcn/ui](https://platejs.org/docs/installation) | [原生 JavaScript](https://lexical.dev/docs/intro)、[React 18 及以上](https://registry.npmjs.org/@lexical/react/latest) |
+| 现成工具栏 | [免费](https://quilljs.com/docs/modules/toolbar) | [免费](/docs/toolbar) | [免费模板](https://tiptap.dev/docs/ui-components/templates/simple-editor) | [免费](https://platejs.org/docs/toolbar) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) |
+| 斜杠菜单 | [没查到](https://quilljs.com/docs/modules) | [免费](/docs/slash-menu) | [付费](https://tiptap.dev/docs/ui-components/components/slash-dropdown-menu) | [免费](https://platejs.org/docs/slash-command) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ComponentPickerPlugin) |
+| 评论 | [没查到](https://quilljs.com/docs/modules) | [免费](/docs/comments) | [付费](https://tiptap.dev/docs/comments/getting-started/overview) | [免费](https://platejs.org/docs/comment) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/CommentPlugin) |
+| 修改建议 | [没查到](https://quilljs.com/docs/modules) | [免费](/docs/ai-diff) | [付费，修订功能](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | [免费](https://platejs.org/docs/suggestion) | [没查到](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) |
+| 实时协作 | [没查到](https://quilljs.com/docs/modules) | [没有](/docs/roadmap) | [免费](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [免费](https://platejs.org/docs/yjs) | [免费](https://lexical.dev/docs/collaboration/react) |
+| 导出 Word 或 PDF | [没查到](https://quilljs.com/docs/modules) | [付费](/pro) | [付费](https://tiptap.dev/docs/conversion/getting-started/overview) | [免费](https://platejs.org/docs/docx-io) | [没查到](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) |
+| 首次加载 | [62&nbsp;KB](/docs/compare#download-size)，带控件 | [313&nbsp;KB](/docs/compare#download-size) 首次加载，[1236&nbsp;KB](/docs/compare#download-size) 用到时加载，带控件 | [129&nbsp;KB](/docs/compare#download-size)，不带控件 | [163&nbsp;KB](/docs/compare#download-size)，不带控件 | [91&nbsp;KB](/docs/compare#download-size)，不带控件 |
+| 2026 年 12 月 15 日到 21 日的下载量 | [8,162,814](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/quill) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [781,000](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/platejs) | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) |
+
+“首次加载”是压缩并 gzip 后的 JavaScript 加 CSS，不含 React 本身，2026 年 12 月 23 日用 Vite 7.3.6 测量。更多功能、价格和体积见 [React 富文本编辑器对比](/docs/compare)，一共十个编辑器。
+
+## Quill 和 react-quill \{#quill-and-react-quill}
+
+- **Quill 本身**是用原生 JavaScript 写的编辑器，免费带工具栏模块、公式（[格式文档](https://quilljs.com/docs/formats)），可以输出 HTML 或 Delta，带控件的首次加载为 62 KB。它是 BSD-3-Clause 许可，最新版 2.0.3 发布于 2024 年 11 月，[slab/quill 仓库](https://github.com/slab/quill)没有归档。主分支最近一次提交在 2025 年 7 月。
+- **react-quill** 是很多 React 应用装过的封装。最新版 2.0.0 发布于 2022 年 8 月 3 日（[npm](https://www.npmjs.com/package/react-quill)），它的对等依赖只接受 React 16、17 和 18（[包元数据](https://registry.npmjs.org/react-quill/latest)），依赖的是 Quill 1.3.7，而不是 Quill 2。在 React 19 上它打不开，因为它调用了 `findDOMNode`，React 19 已经去掉了；[迁移指南](/docs/migrate-quill#from-react-quill)里写了怎么改从 `onChange` 取 Delta。它的[仓库](https://github.com/react-quill/react-quill)在 2026 年 11 月迁到了 react-quill 组织，[README](https://github.com/react-quill/react-quill#readme) 里有一条 2025 年的说明，写着用 Quill 配 React 可能并不需要这个库，并指向 [Quill 的 React 示例](https://quilljs.com/playground/react)。
+- **react-quill-new** 是社区分支，不由 Quill 维护。3.8.3 版接受 React 16 到 19，依赖 Quill 2.0.3（[npm](https://registry.npmjs.org/react-quill-new/latest)），2026 年 12 月 15 日到 21 日这一周 npm 上有 [932,915 次下载](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/react-quill-new)。如果想在 React 19 里继续用 Quill，先看它的 [README](https://github.com/VaguelySerious/react-quill#readme) 再决定能不能依赖。
+
+## heroui-editor \{#heroui-editor}
+
+- **适合**：应用已经在用 React 19、HeroUI 3 和 Tailwind CSS 4。它用 MIT 许可提供工具栏、斜杠菜单、表格、图片、评论、修改建议和 Markdown，不用订阅。[安装方法](/docs/installation)。
+- **不适合**：还在用 React 18，不用 HeroUI 或 Tailwind CSS，或者需要实时协作——目前[没有内置](/docs/roadmap)。
+- **要知道的风险**：它在 2026 年 12 月 21 日才第一次发布到 npm，版本还没到 1.0。建议锁定版本，升级前先看[更新日志](/docs/changelog)。
+- **从 Quill 或 react-quill 搬过来？** 旧的文档可以[用脚本或在浏览器里转换](/docs/migrate-quill)，每一处改动和没带过来的内容都会列出来。
+
+## Tiptap \{#tiptap}
+
+- **适合**：需要最丰富的扩展、使用 Vue，或者要托管服务和技术支持。核心是 MIT，工具栏模板、拖块、表格、图片、Markdown、公式、实时协作和静态渲染免费。当前版本 3.35.3 发布于 2026 年 12 月（[npm](https://www.npmjs.com/package/@tiptap/core)）。
+- **不适合**：斜杠菜单、评论、修订或 Word 导出必须免费，或者不能接受[付费功能](https://tiptap.dev/pricing)和每月 49 美元起的套餐。它的首次加载是 129 KB，但不带控件，工具栏和菜单要自己接。
+- **从 Quill 搬过来：** Tiptap 保存的是 ProseMirror JSON，旧的 Quill Delta 要先转成 HTML 或 ProseMirror JSON；Tiptap 的 HTML 导入是免费的。
+
+## Plate 和 Slate \{#plate}
+
+- **适合 Plate**：使用 shadcn/ui 和 React 18 及以上。它免费覆盖的功能比这一页其他编辑器都多：工具栏、斜杠菜单、拖块、表格、图片缩放、评论、修改建议、版本历史、实时协作、Markdown、公式、Word 与 PDF 导出、静态渲染和 AI。许可为 MIT，Plate Plus 已[暂停新购](https://pro.platejs.org/pricing)。
+- **不适合**：你在用 HeroUI，想要一个渲染出来就带样式、能直接用的组件；或者不想自己维护随 shadcn/ui 一起交付的界面代码。
+- **Plate 建立在 Slate 上。** Slate 本身是 MIT，最新版 0.148.2 发布于 2026 年 12 月（[npm](https://www.npmjs.com/package/slate)），2026 年 12 月 15 日到 21 日这一周 npm 上 `slate` 有 [4,933,606 次下载](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/slate)。和 Lexical 一样，单用 Slate 时工具栏和菜单要自己做。[migrate-slate](/docs/migrate-slate) 能转换 Slate 和 Plate 的文档；我们用 Slate 和 Plate 的官方示例以及另外 29 个公开仓库里的 189 份文档试过，包括中文、德语、挪威语和英语；没有丢失文字，每份结果都能在编辑器里打开。
+
+## Lexical 编辑器 \{#lexical}
+
+- **适合**：想自己设计每个控件，或者想从更小的基础开始。它是 MIT，支持原生 JavaScript 和 React 绑定，不带控件时首次加载 91 KB，Markdown 和实时协作免费。
+- **不适合**：想要装上就能用的编辑器。工具栏、斜杠菜单、表格、图片缩放、评论、版本历史和公式都是演示站里的[示例代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins)，可以复制，不是现成的包。
+
+heroui-editor 建立在 Lexical 上，保存的也是同一种 JSON。你也可以继续加自己的 [Lexical 扩展](/docs/extensions)。
+
+## 其他替代品 \{#other-alternatives}
+
+如果这四个都不合适，[完整对比](/docs/compare)里还有：
+
+- [BlockNote](/docs/compare#blocknote)：面向 React 18 或 19 的现成 Notion 式块编辑器，免费带实时协作和评论；核心是 MPL-2.0，XL 包为 GPL-3.0 或商业许可，[XL 许可每月 195 美元、按年付费](https://www.blocknotejs.org/pricing)。修改建议列为即将推出。
+- [CKEditor 5](/docs/compare#ckeditor-5)：适合 Word 式文档，支持 React、Vue、Angular、Svelte 和原生 JavaScript；GPL 2+ 或商业许可，每月 1,000 次编辑器加载内免费，套餐 [每月 160 美元起](https://ckeditor.com/pricing/)。
+- [HeroUI Pro](/docs/compare#heroui-pro)：带控件 226 KB，[299 美元起](https://heroui.pro/pricing)一次性付费，保存的是 Tiptap JSON。
+
+如果你的应用根本不用 React，继续用 Quill 是合理的；Tiptap 和 CKEditor 5 也覆盖其他框架。
+
+## 从 Quill 迁移，或者从头开始 \{#move-or-start}
+
+新项目直接用 heroui-editor：
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+然后引入样式表并渲染 `Editor`，步骤见[安装指南](/docs/installation)。
+
+如果已经有 Quill 文档，[migrate-quill](/docs/migrate-quill) 里介绍了 `fromQuill(delta)`。它接收 `quill.getContents()` 的返回值：Delta 对象、它的 `ops` 数组，或者两者的 JSON 字符串。标题、列表、待办、表格（含合并单元格）、颜色、图片、公式和分隔线都会保留，`notes` 会列出被去掉或改变的内容。我们用公开仓库里的 76 份 Quill 样本试过，包括中文、波兰语、葡萄牙语和英语。没有丢失文字，每份结果都能在编辑器里打开。最大的一份有 2.2 MB，用时不到 0.1 秒。如果 react-quill 保存的是 HTML，可以按同一篇指南让 Quill 读一遍，或者用 `importHtml` 导入一次，再保存为 Lexical JSON。
+
+## 常见问题 \{#faq}
+
+### Quill 免费吗？ \{#is-quill-free}
+
+免费。Quill 采用 [BSD-3-Clause](https://github.com/slab/quill/blob/main/LICENSE) 许可，本身免费。最新版是 [2024 年 11 月的 2.0.3](https://www.npmjs.com/package/quill)。
+
+### react-quill 支持 React 19 吗？ \{#does-react-quill-work-with-react-19}
+
+不支持，2.0.0 版不行。它的[包元数据](https://registry.npmjs.org/react-quill/latest)只接受 React 16、17 和 18，而且调用了 `findDOMNode`，React 19 已经把它去掉了；[迁移指南](/docs/migrate-quill#from-react-quill)里说明了会怎么失败。可以用 [Quill 自带的 React 示例](https://quilljs.com/playground/react)，换成接受 React 19 的社区分支 `react-quill-new` 3.8.3，或者迁到别的 React 编辑器。
+
+### Quill 还在维护吗？ \{#is-quill-still-maintained}
+
+[slab/quill 仓库](https://github.com/slab/quill)没有归档，主分支最近一次提交在 2025 年 7 月。npm 上最新一版 2.0.3 发布于 2024 年 11 月。`react-quill` 封装的最新版 2.0.0 发布于 2022 年 8 月（[npm](https://www.npmjs.com/package/react-quill)）。
+
+### 能把 Quill 文档搬到 heroui-editor 吗？ \{#can-i-move-quill-documents}
+
+可以。`fromQuill` 接收 `quill.getContents()` 的返回值，在脚本、服务器或浏览器里都能运行，[迁移指南](/docs/migrate-quill)列出了保留的内容。我们用公开仓库里的 76 份 Quill 样本试过；没有丢失文字，每份结果都能在编辑器里打开。
+
+### 哪个替代品免费带评论和修改建议？ \{#free-comments-and-suggested-changes}
+
+heroui-editor 和 Plate 的免费包里都有这两项。BlockNote 免费带评论，修改建议列为即将推出；Tiptap 的评论和修订都属于付费功能，Quill 的模块文档里两项都没有。
+
+### 哪些替代品支持实时协作？ \{#real-time-collaboration}
+
+Tiptap、Plate 和 Lexical 的文档里都有免费的协作方案链接。BlockNote 本身免费支持实时协作；heroui-editor 目前没有实时协作，[路线图](/docs/roadmap)里列了还缺什么。Quill 的文档里没有协作模块，需要自己把 Delta 接到后端。
+
+### Slate 呢？ \{#what-about-slate}
+
+Plate 建立在 Slate 上。单用 Slate 的话，它是 [MIT](https://github.com/ianstormtaylor/slate/blob/main/LICENSE) 许可，最新版 0.148.2 发布于 2026 年 12 月（[npm](https://www.npmjs.com/package/slate)），[migrate-slate](/docs/migrate-slate) 能转换 Slate 和 Plate 的文档。和 Lexical 一样，工具栏和菜单要自己搭。
+
+这里有内容过时了？请通过[反馈](/feedback)告诉我们。

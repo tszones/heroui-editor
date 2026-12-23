@@ -115,6 +115,11 @@ export const docMeta = {
     description:
       'When to pick another React editor instead of BlockNote, with licenses, prices, download sizes and what each does with your BlockNote documents.',
   },
+  'quill-alternatives': {
+    title: 'Quill alternatives for React',
+    description:
+      'When to pick another React editor instead of Quill, with licenses, prices, download sizes and what each does with your Quill documents.',
+  },
   uploads: {
     title: 'Uploads',
     description:

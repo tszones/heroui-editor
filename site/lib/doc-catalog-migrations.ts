@@ -63,4 +63,11 @@ export const migrationPages = [
     description:
       'When to pick another React editor instead of BlockNote, with licenses, prices, download sizes and what each does with your BlockNote documents.',
   },
+  {
+    slug: 'quill-alternatives',
+    group: 'Guides',
+    title: 'Quill alternatives for React',
+    description:
+      'When to pick another React editor instead of Quill, with licenses, prices, download sizes and what each does with your Quill documents.',
+  },
 ] as const;

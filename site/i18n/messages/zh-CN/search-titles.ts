@@ -90,6 +90,11 @@ export const searchTitles: typeof en = {
       description:
         '对比 BlockNote 与 heroui-editor、Tiptap、Plate、Lexical 的开源许可、价格、下载体积和迁移办法，说明什么时候该换掉 BlockNote。',
     },
+    'quill-alternatives': {
+      title: 'Quill 开源替代方案：React 编辑器怎么选',
+      description:
+        '对比 Quill、react-quill 与 heroui-editor、Tiptap、Plate、Lexical 的维护状态、React 19 兼容、许可、价格、体积和迁移办法。',
+    },
     uploads: {
       title: 'React 编辑器图片上传',
       description:
