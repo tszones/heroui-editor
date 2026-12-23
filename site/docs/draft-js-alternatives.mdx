@@ -1,26 +1,74 @@
-Draft.js is finished. Its [repository](https://github.com/facebookarchive/draft-js) is archived,
-the [last release](https://registry.npmjs.org/draft-js), 0.11.7, is from August 17, 2020, and its
-README points to Lexical. npm still counted
-[1,295,509 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/draft-js) in the
-week of December 15 to 21, 2026.
+Draft.js is a React rich text framework from Meta that is no longer maintained. Its
+[repository](https://github.com/facebookarchive/draft-js) is archived, and its
+[README](https://github.com/facebookarchive/draft-js#status) says the project is in maintenance
+mode, will not receive feature updates, and that the repository would be fully archived on
+December 31, 2022. The same README points readers to Lexical instead. The
+[last release](https://registry.npmjs.org/draft-js), 0.11.7, is from August 17, 2020, and npm
+counted [1,295,509 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/draft-js)
+in the week of December 15 to 21, 2026. The toolbar wrapper many projects used,
+[react-draft-wysiwyg](https://www.npmjs.com/package/react-draft-wysiwyg) 1.15.0, was last
+published on July 17, 2022, and its
+[package metadata](https://registry.npmjs.org/react-draft-wysiwyg/latest) accepts React up to 18,
+so npm reports a peer conflict in a React 19 app.
 
-We make heroui-editor, one of the four editors on this page. We checked every fact here on
-December 22, 2026.
+I'm the author of heroui-editor, one of the editors on this page. I checked every fact and price
+here on December 23, 2026.
 
-## Do you have to move now?
+## Do you have to move now? \{#do-you-have-to-move-now}
 
-Not today. We opened a document in Draft.js 0.11.7 and in react-draft-wysiwyg 1.15.0 on React
+Not today. We opened a document in Draft.js 0.11.7 and react-draft-wysiwyg 1.15.0 on React
 19.3.1 and could type in both. That is all we tested.
 
 Plan the move anyway:
 
 - Nobody fixes Draft.js when a browser changes or a security problem turns up.
-- react-draft-wysiwyg [allows React up to 18](https://registry.npmjs.org/react-draft-wysiwyg/latest),
-  so npm reports a conflict on React 19. Its last release is from July 17, 2022.
+- react-draft-wysiwyg accepts React up to 18, so npm reports a conflict on React 19, and its
+  last release is from July 17, 2022
+  ([package metadata](https://registry.npmjs.org/react-draft-wysiwyg/latest)).
 - The plugins at [draft-js-plugins](https://github.com/draft-js-plugins/draft-js-plugins) are
   archived too.
 
-## Which one fits
+## How Draft.js and its wrapper work \{#draft-js-and-its-wrapper}
+
+- **How it edits.** Draft.js is a framework, not a finished editor. `Editor` renders the text,
+  and you decide how each block looks through `blockRendererFn` and a block render map; the
+  package ships no toolbar, slash menu or block inserter
+  ([getting started](https://draftjs.org/docs/getting-started/),
+  [block components](https://draftjs.org/docs/advanced-topics-block-components),
+  [block render map](https://draftjs.org/docs/advanced-topics-custom-block-render-map)).
+- **What it saves.** `convertToRaw` returns the content as JSON and `convertFromRaw` reads it
+  back; the editor state is an immutable record from `immutable`, which has to be installed next
+  to React and React DOM ([data conversion](https://draftjs.org/docs/api-reference-data-conversion),
+  [README](https://github.com/facebookarchive/draft-js#readme)).
+- **The wrapper.** react-draft-wysiwyg 1.15.0 adds a toolbar and a WYSIWYG surface around
+  Draft.js, still depends on `draft-js` `^0.10.x || ^0.11.x`, and has not shipped since July
+  2022 ([package metadata](https://registry.npmjs.org/react-draft-wysiwyg/latest)).
+- **Plugins.** The [draft-js-plugins](https://github.com/draft-js-plugins/draft-js-plugins)
+  repository is archived, so mentions, emoji and resize plugins get no upstream fixes either.
+- **License.** MIT ([repository](https://github.com/facebookarchive/draft-js)).
+
+## When not to choose heroui-editor \{#when-not-to-choose-heroui-editor}
+
+heroui-editor is a React 19 editor for HeroUI 3 and Tailwind CSS 4, and its first npm release was
+on December 21, 2026. Stay on another editor if:
+
+- Your app is not React 19 with HeroUI 3 and Tailwind CSS 4. heroui-editor only targets that
+  stack ([installation](/docs/installation)); Draft.js, Lexical and Tiptap reach wider.
+- You are on React 18. heroui-editor requires React 19, while
+  [BlockNote](/docs/compare#blocknote), [Tiptap](/docs/compare#tiptap) and
+  [Plate](/docs/compare#plate) accept React 18.
+- You liked that Draft.js left the rendering to you and want to keep writing your own blocks.
+  [Lexical](#lexical) gives you the same freedom on a maintained codebase.
+- Several people edit one document at the same time. heroui-editor has
+  [no real-time collaboration](/docs/roadmap); Tiptap, BlockNote, Plate and Lexical link free
+  setups.
+- Word or PDF export has to be in the free package. Export is [part of Pro](/pro) here, while
+  [Plate](/docs/compare#plate) exports Word for free.
+- You need a long track record or a support contract. [Tiptap](https://tiptap.dev/pricing) sells
+  plans from $49 a month and [CKEditor 5](/docs/compare#ckeditor-5) from $160 a month.
+- You use shadcn/ui. [Plate](/docs/compare#plate) is built for it and ships as source you keep.
+
+## Which one fits \{#which-one-fits}
 
 | Your project | Look at |
 | --- | --- |
@@ -31,21 +79,28 @@ Plan the move anyway:
 | Needs several people typing in one document | [Tiptap](#tiptap), [BlockNote](#blocknote), [Lexical](#lexical) |
 | Uses shadcn/ui | [Plate](/docs/compare#plate) |
 
-## Side by side
+## Side by side \{#side-by-side}
 
 | | heroui-editor | Lexical | Tiptap | BlockNote |
 | --- | --- | --- | --- | --- |
 | Your Draft.js documents | [Converter for JSON and HTML](/docs/migrate-draft) | HTML, through [`@lexical/html`](https://lexical.dev/docs/packages/lexical-html). We found no official Draft.js guide | [Official guide](https://tiptap.dev/docs/guides/migrate-from-draftjs) and [converter](https://github.com/ueberdosis/draft-js-to-tiptap) | HTML, through an import its docs call [lossy](https://www.blocknotejs.org/docs/features/import/html) |
 | Works with | [React 19, HeroUI 3, Tailwind CSS 4](/docs/installation) | [Plain JavaScript](https://lexical.dev/docs/intro), [React 18 or later](https://registry.npmjs.org/@lexical/react/latest) | [React, Vue, plain JavaScript and more](https://tiptap.dev/docs/editor/getting-started/overview) | [React 18 or 19](https://registry.npmjs.org/@blocknote/react/latest) |
+| Saves | [Lexical JSON](/docs/content-state#save-json) | [JSON](https://lexical.dev/docs/intro) | [ProseMirror JSON](/docs/migrate-tiptap) | [Its own block JSON](/docs/migrate-blocknote) |
 | Toolbar and menus | [Included](/docs/toolbar) | [Demo code to copy](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) | [Toolbar free](https://tiptap.dev/docs/ui-components/templates/simple-editor), [slash menu paid](https://tiptap.dev/docs/ui-components/components/slash-dropdown-menu) | [Included](https://www.blocknotejs.org/docs/react/components/formatting-toolbar) |
+| Comments | [Free](/docs/comments) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/CommentPlugin) | [Paid](https://tiptap.dev/docs/comments/getting-started/overview) | [Free](https://www.blocknotejs.org/docs/features/collaboration/comments) |
+| Suggested changes | [Free](/docs/ai-diff) | [Not found](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) | [Paid, tracked changes](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | [Coming soon](https://www.blocknotejs.org/) |
 | Live collaboration | [No](/docs/roadmap) | [Yes](https://lexical.dev/docs/collaboration/react) | [Yes](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [Yes](https://www.blocknotejs.org/docs/features/collaboration) |
-| License | [MIT](https://github.com/tszones/heroui-editor) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE) | [MIT; paid features are separate](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md) | [MPL-2.0; XL packages GPL-3.0 or commercial](https://www.blocknotejs.org/pricing) |
+| Word or PDF export | [Paid](/pro) | [Not found](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) | [Paid](https://tiptap.dev/docs/conversion/getting-started/overview) | [GPL or paid](https://www.blocknotejs.org/docs/features/export/docx) |
+| License and price | [MIT](https://github.com/tszones/heroui-editor); [free](/pricing), optional [Pro page paid once](/pricing) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE), [free](https://github.com/meta/lexical/blob/main/LICENSE) | [MIT core; paid features separate](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md); [free, plans from $49 a month](https://tiptap.dev/pricing) | [MPL-2.0; XL packages GPL-3.0 or commercial](https://www.blocknotejs.org/pricing); [XL $195 a month billed yearly](https://www.blocknotejs.org/pricing) |
+| First load | [313&nbsp;KB](/docs/compare#download-size) first load, [1236&nbsp;KB](/docs/compare#download-size) loaded when needed, includes controls | [91&nbsp;KB](/docs/compare#download-size), no controls | [129&nbsp;KB](/docs/compare#download-size), no controls | [353&nbsp;KB](/docs/compare#download-size) first load, [1011&nbsp;KB](/docs/compare#download-size) loaded when needed, includes controls |
 | Downloads, December 15 to 21, 2026 | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [1,263,894](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@blocknote/core) |
 
-[React rich text editors compared](/docs/compare) has more features, prices and download sizes,
-for ten editors.
+First-load figures are minified JavaScript plus CSS after gzip, without React itself, measured
+with Vite 7.3.6 on December 23, 2026. Draft.js is not in that table because we have not measured
+it the same way. [React rich text editors compared](/docs/compare) has more features, prices and
+sizes for ten editors.
 
-## heroui-editor
+## heroui-editor \{#heroui-editor}
 
 - **Choose it** if your app already uses HeroUI 3 and you want tables, images, comments and
   Markdown without building the controls. Your Draft.js documents
@@ -55,7 +110,7 @@ for ten editors.
 - **Know the risk.** Its first npm release was on December 21, 2026, and the version is below 1.0.
   The other three have years of use behind them.
 
-## Lexical
+## Lexical \{#lexical}
 
 - **Choose it** if you liked that Draft.js left the design to you. Meta built both, and the
   Draft.js README names Lexical as the framework it was moving to.
@@ -65,7 +120,7 @@ for ten editors.
 heroui-editor is built on Lexical and saves the same JSON format, so a document you convert here
 also opens in your own Lexical editor once you register the same nodes.
 
-## Tiptap
+## Tiptap \{#tiptap}
 
 - **Choose it** for the widest choice of extensions, for Vue, or for hosted collaboration and
   support. It has its own Draft.js guide and converter.
@@ -73,13 +128,89 @@ also opens in your own Lexical editor once you register the same nodes.
   [paid features](https://tiptap.dev/pricing). The converter covers the standard blocks, and you
   add the mapping for your own ones.
 
-## BlockNote
+## BlockNote \{#blocknote}
 
 - **Choose it** for a finished block editor with live collaboration that does not need HeroUI.
 - **Look elsewhere** if your Draft.js documents hold custom entities, since only what survives as
-  HTML can be imported, or if a GPL or commercial license for Word export and AI is a problem.
+  HTML can be imported, or if a GPL or commercial license for Word export is a problem.
 
-## Next step
+## Other alternatives \{#other-alternatives}
+
+If none of the four fit, the [full comparison](/docs/compare) covers these as well:
+
+- [Plate](/docs/compare#plate): MIT and built for shadcn/ui on React 18 or later. It covers more
+  features for free than any other editor here, including comments, suggested changes, real-time
+  collaboration and Word export; Plate Plus is
+  [closed to new buyers](https://pro.platejs.org/pricing).
+- [Quill](/docs/compare#quill): 62 KB with controls, BSD-3-Clause, plain JavaScript only; its
+  module docs list no tables, comments or Markdown.
+- [CKEditor 5](/docs/compare#ckeditor-5): GPL 2+ or commercial, 231 KB with controls, and
+  comments, track changes and Word export are paid features.
+- [HeroUI Pro](/docs/compare#heroui-pro): 226 KB with controls, paid once
+  [from $299](https://heroui.pro/pricing), and stores Tiptap JSON.
+
+If your app is not on React at all, staying on Draft.js or moving to Tiptap or CKEditor 5 is
+reasonable: heroui-editor only renders in React.
+
+## Move from Draft.js or start fresh \{#move-or-start}
+
+Starting a new editor with heroui-editor:
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+Then load the stylesheet and render `Editor`, as in the
+[installation guide](/docs/installation).
+
+If you already have Draft.js documents, `heroui-editor/migrate` has a `fromDraft` converter for
+what `convertToRaw()` returned, and it also reads the HTML that `draftjs-to-html` or
+`draft-js-export-html` produced:
+
+```ts
+import { fromDraft } from 'heroui-editor/migrate';
+
+const { state, notes } = fromDraft(raw);
+```
+
+Pass `state` to the editor or save it, and read `notes` for anything that was not carried over.
+[Join the move from Draft.js](/docs/migrate-draft) has a browser converter and a folder script.
+
+## Frequently asked questions \{#faq}
+
+### Is Draft.js still maintained? \{#is-draft-js-still-maintained}
+
+No. The [repository](https://github.com/facebookarchive/draft-js) is archived, and its
+[README](https://github.com/facebookarchive/draft-js#status) says feature updates stopped and the
+repository would be fully archived on December 31, 2022. The [last npm release](https://registry.npmjs.org/draft-js),
+0.11.7, is from August 17, 2020.
+
+### Does Draft.js work with React 19? \{#does-draft-js-work-with-react-19}
+
+Draft.js 0.11.7 itself declares no React peer range and we could type in it on React 19.3.1.
+react-draft-wysiwyg 1.15.0 accepts React up to 18, so npm reports a peer conflict when you install
+it on React 19 ([package metadata](https://registry.npmjs.org/react-draft-wysiwyg/latest)). That
+is the limit of what we tested.
+
+### Can I move Draft.js content to heroui-editor? \{#can-i-move-draft-js-content}
+
+Yes. Run `fromDraft` from `heroui-editor/migrate` on `convertToRaw()` output, or on the HTML from
+`draftjs-to-html` or `draft-js-export-html`, and save the result as Lexical JSON. The converter
+returns notes for anything it could not carry over; the browser version on
+[Migrate from Draft.js](/docs/migrate-draft) runs in the tab and uploads nothing.
+
+### Which alternative has free comments and suggested changes? \{#free-comments-and-suggested-changes}
+
+heroui-editor and Plate include both in their free packages. BlockNote has comments for free and
+lists suggested changes as coming soon, Tiptap sells comments and tracked changes, and Lexical
+ships a comment plugin as demo code. Draft.js has neither in its package.
+
+### Which alternatives support real-time collaboration? \{#real-time-collaboration}
+
+Tiptap, Plate, Lexical and BlockNote link free collaboration setups in their docs. heroui-editor
+does not support it yet, and the [roadmap](/docs/roadmap) lists what is missing.
+
+## Next step \{#next-step}
 
 Take ten real documents, including your oldest and your longest, and
 [convert them in the browser](/docs/migrate-draft). The list of what was not carried over tells you

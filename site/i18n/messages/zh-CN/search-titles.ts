@@ -110,6 +110,16 @@ export const searchTitles: typeof en = {
       description:
         '对比 Froala 与 heroui-editor、Tiptap、TinyMCE、CKEditor 5 的商业许可、价格、域名限制、包含功能和 HTML 迁移。',
     },
+    'editorjs-alternatives': {
+      title: 'Editor.js 开源替代方案：React 编辑器怎么选',
+      description:
+        '对比 Editor.js 与 heroui-editor、Tiptap、Plate、Lexical 的开源许可、工具包、React 封装、价格和 JSON 迁移。',
+    },
+    'slate-alternatives': {
+      title: 'Slate 开源替代方案：React 编辑器怎么选',
+      description:
+        '对比 Slate 与 heroui-editor、Plate、Lexical、Tiptap 的 beta 状态、MIT 许可、工具栏、协作方案、价格和 JSON 迁移。',
+    },
     uploads: {
       title: 'React 编辑器图片上传',
       description:

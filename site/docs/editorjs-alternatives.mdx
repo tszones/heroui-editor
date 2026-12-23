@@ -1,0 +1,261 @@
+Editor.js is an open source block editor from CodeX Team, licensed under
+[Apache-2.0](https://github.com/codex-team/editor.js/blob/next/LICENSE). Its
+[latest npm release 2.31.7](https://www.npmjs.com/package/@editorjs/editorjs) is from September
+2026, the [repository](https://github.com/codex-team/editor.js) is not archived, and npm counted
+[476,448 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@editorjs/editorjs)
+of `@editorjs/editorjs` in the week of December 15 to 21, 2026. The core bundles only the
+Paragraph block; every other block is a separate package you install, such as
+[@editorjs/header](https://www.npmjs.com/package/@editorjs/header) 2.8.9 from May 2026 or
+[@editorjs/list](https://www.npmjs.com/package/@editorjs/list) 2.0.9 from November 2025
+([getting started](https://editorjs.io/getting-started/)). editorjs.io documents plain JavaScript
+only, and it lists no paid plan or hosted service.
+
+I'm the author of heroui-editor, one of the editors on this page. I checked every fact and price
+here on December 23, 2026.
+
+## Do you have to move away from Editor.js? \{#do-you-have-to-move}
+
+No. Editor.js 2.31.7 shipped in September 2026, the repository is active, and clean block JSON is
+still a good fit when your own pages render the content and the editor is only the writing end.
+Stay on Editor.js if your app is plain JavaScript or you are happy to mount it yourself, and if
+the plugin blocks you need are published.
+
+Look at another editor if:
+
+- You want a React component instead of a DOM holder. `@editorjs/react` is not on npm
+  ([registry](https://registry.npmjs.org/@editorjs%2freact)); the community wrapper
+  [react-editor-js](https://www.npmjs.com/package/react-editor-js) 2.1.0 was last published on
+  July 2, 2022 and its [repository](https://github.com/Jungwoo-An/react-editor-js) calls itself
+  the unofficial component. heroui-editor, Tiptap, Plate and Lexical all ship React bindings.
+- You want tables, embeds, checklists and image uploads working out of the box. Editor.js keeps
+  those in separate packages with their own versions and configuration
+  ([tools list](https://github.com/editor-js/awesome-editorjs)); Tiptap's starter kit and
+  heroui-editor's block set arrive with the editor.
+- Comments, suggested changes or real-time collaboration are on your list. The
+  [README roadmap](https://github.com/codex-team/editor.js#roadmap) lists collaborative editing
+  and block drag and drop as work in progress, and editorjs.io documents no comments, tracked
+  changes or collaboration plan. [heroui-editor](/docs/comments) includes comments and suggested
+  changes for free, and [Tiptap](https://tiptap.dev/pricing) and
+  [CKEditor 5](/docs/compare#ckeditor-5) sell their collaboration features.
+- You need a vendor contract, an SLA or an official support plan. editorjs.io offers Open
+  Collective donations and asks you to contact the team for anything else; for a commercial
+  contract, ask the official site.
+- Your app uses React 19, HeroUI 3 and Tailwind CSS 4, and you want a finished editor that follows
+  your HeroUI theme. [heroui-editor](/docs/installation) is MIT and includes the toolbar, slash
+  menu, tables, images, comments and suggested changes.
+- You use shadcn/ui and want the most features under a free MIT license.
+  [Plate](/docs/compare#plate) covers more for free than any other editor here, including Word
+  export.
+
+## When not to choose heroui-editor \{#when-not-to-choose-heroui-editor}
+
+heroui-editor is a React 19 editor for HeroUI 3 and Tailwind CSS 4, and it is much newer than
+Editor.js. Stay on Editor.js or pick another editor if:
+
+- Your app is not React 19 with HeroUI 3 and Tailwind CSS 4. Editor.js works with plain
+  JavaScript in any framework; heroui-editor only targets
+  [React 19, HeroUI 3 and Tailwind CSS 4](/docs/installation).
+- You want to keep Editor.js's block JSON as your stored format, or you already render it on
+  several platforms. heroui-editor saves [Lexical JSON](/docs/content-state#save-json).
+- Your pages render the saved blocks themselves and only mount the editor for writing. Editor.js
+  returns `{ time, blocks, version }` and leaves rendering to you
+  ([saving data](https://editorjs.io/saving-data)); heroui-editor ships its own renderer
+  ([reader](/docs/reader)).
+- Comments or suggested changes are not needed and you want the smallest possible editor. Editor.js
+  loads no toolbar you did not ask for; heroui-editor ships 313 KB first load and 1236 KB loaded
+  when needed, including controls, in our [size table](/docs/compare#download-size).
+- You are on React 18. heroui-editor requires React 19; [Tiptap](/docs/compare#tiptap),
+  [Plate](/docs/compare#plate) and [BlockNote](/docs/compare#blocknote) accept React 18.
+- Several people edit one document at the same time. heroui-editor has
+  [no real-time collaboration](/docs/roadmap).
+- Word or PDF export must be free. Export is [part of Pro](/pro) here.
+
+## Which one fits \{#which-one-fits}
+
+| Your project | Look at |
+| --- | --- |
+| Writes in plain JavaScript and renders the saved blocks yourself | Stay on [Editor.js](https://editorjs.io/getting-started/) |
+| Uses React 19, HeroUI 3 and Tailwind CSS 4, and wants a finished MIT editor | [heroui-editor](#heroui-editor) |
+| Uses Vue, or wants the widest extension set, a hosted service or a support contract | [Tiptap](#tiptap) |
+| Uses shadcn/ui, and wants free comments, suggested changes and Word export | [Plate](#plate) |
+| Wants to design every control, or wants the smallest base with Markdown | [Lexical](#lexical) |
+| Uses React 18 or 19, and wants Notion-style blocks with free real-time collaboration | [BlockNote](/docs/compare#blocknote) |
+
+## Side by side \{#side-by-side}
+
+| | Editor.js | heroui-editor | Tiptap | Plate | Lexical |
+| --- | --- | --- | --- | --- | --- |
+| License and price | [Apache-2.0](https://github.com/codex-team/editor.js/blob/next/LICENSE), [free](https://github.com/codex-team/editor.js/blob/next/LICENSE); no paid plan on editorjs.io | [MIT](https://github.com/tszones/heroui-editor); [free](/pricing), optional [Pro page paid once](/pricing) | [MIT core; paid features separate](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md); [free, plans from $49 a month](https://tiptap.dev/pricing) | [MIT](https://github.com/udecode/plate/blob/main/LICENSE); [free, Plate Plus closed to new buyers](https://pro.platejs.org/pricing) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE), [free](https://github.com/meta/lexical/blob/main/LICENSE) |
+| Works with | [Plain JavaScript](https://editorjs.io/getting-started/); no official React package | [React 19, HeroUI 3, Tailwind CSS 4](/docs/installation) | [React, Vue, plain JavaScript and more](https://tiptap.dev/docs/editor/getting-started/overview) | [React 18 or later, shadcn/ui](https://platejs.org/docs/installation) | [Plain JavaScript](https://lexical.dev/docs/intro), [React 18 or later](https://registry.npmjs.org/@lexical/react/latest) |
+| Saves | [Block JSON](https://editorjs.io/saving-data) | [Lexical JSON](/docs/content-state#save-json) | [ProseMirror JSON](/docs/migrate-tiptap) | [Slate JSON](/docs/migrate-slate) | [JSON](https://lexical.dev/docs/intro) |
+| Ready-made toolbar | [Toolbox and inline toolbar](https://editorjs.io/tools-api), blocks from separate packages | [Free](/docs/toolbar) | [Free template](https://tiptap.dev/docs/ui-components/templates/simple-editor) | [Free](https://platejs.org/docs/toolbar) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) |
+| Slash menu | [Toolbox, not a slash menu](https://editorjs.io/tools-api) | [Free](/docs/slash-menu) | [Paid](https://tiptap.dev/docs/ui-components/components/slash-dropdown-menu) | [Free](https://platejs.org/docs/slash-command) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ComponentPickerPlugin) |
+| Comments | [Not documented](https://editorjs.io/base-concepts) | [Free](/docs/comments) | [Paid](https://tiptap.dev/docs/comments/getting-started/overview) | [Free](https://platejs.org/docs/comment) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/CommentPlugin) |
+| Suggested changes | [Not documented](https://editorjs.io/base-concepts) | [Free](/docs/ai-diff) | [Paid, tracked changes](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | [Free](https://platejs.org/docs/suggestion) | [Not found](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) |
+| Real-time collaboration | [On the roadmap](https://github.com/codex-team/editor.js#roadmap) | [No](/docs/roadmap) | [Free](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [Free](https://platejs.org/docs/yjs) | [Free](https://lexical.dev/docs/collaboration/react) |
+| Word or PDF export | [Not documented](https://editorjs.io/base-concepts) | [Paid](/pro) | [Paid](https://tiptap.dev/docs/conversion/getting-started/overview) | [Free](https://platejs.org/docs/docx-io) | [Not found](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) |
+| First load | Not in our size table | [313&nbsp;KB](/docs/compare#download-size) first load, [1236&nbsp;KB](/docs/compare#download-size) loaded when needed, includes controls | [129&nbsp;KB](/docs/compare#download-size), no controls | [163&nbsp;KB](/docs/compare#download-size), no controls | [91&nbsp;KB](/docs/compare#download-size), no controls |
+| Downloads, December 15 to 21, 2026 | [476,448](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@editorjs/editorjs) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [781,000](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/platejs) | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) |
+
+First-load figures are minified JavaScript plus CSS after gzip, without React itself, measured
+with Vite 7.3.6 on December 23, 2026. Editor.js is not in that table because we have not measured
+it the same way, and its total depends on which tools you install. More features, prices and sizes
+for ten editors are on [React rich text editors compared](/docs/compare).
+
+## Editor.js and react-editor-js \{#editorjs-and-react}
+
+- **How it edits.** Editor.js renders a list of blocks, each of them its own contenteditable
+  element provided by a plugin and joined by the core
+  ([base concepts](https://editorjs.io/base-concepts)). You pass a `holder` element and a `tools`
+  map to `new EditorJS()`, and the core shows a Toolbox to insert blocks and an Inline Toolbar for
+  the tools you registered ([configuration](https://editorjs.io/configuration),
+  [tools API](https://editorjs.io/tools-api)).
+- **What you install.** Only the Paragraph block ships in the core. Headers, lists, images,
+  tables, embeds and inline tools are separate packages with their own releases: `@editorjs/header`
+  2.8.9 was published in May 2026, `@editorjs/list` 2.0.9 in November 2025, `@editorjs/image`
+  2.10.3 in July 2025, and `@editorjs/table`, `@editorjs/embed` and `@editorjs/delimiter` are
+  maintained in the [editor-js organisation](https://github.com/editor-js).
+- **What it saves.** `editor.save()` resolves with `{ time, blocks, version }`, where each block
+  carries `id`, `type` and `data` in the shape its tool defines
+  ([saving data](https://editorjs.io/saving-data)). That JSON is what you store and what you
+  render on other platforms.
+- **Pricing.** The code is Apache-2.0. editorjs.io lists no paid plan, no cloud editor and no
+  editor load limit on December 23, 2026; it links donations through
+  [Open Collective](https://opencollective.com/editorjs). For a commercial contract or hosted
+  service, check the official site.
+- **React.** There is no official React package: `@editorjs/react` is not on npm, and the
+  community [react-editor-js](https://www.npmjs.com/package/react-editor-js) 2.1.0 was last
+  published on July 2, 2022, with a repository that calls itself the unofficial component and
+  last received a push in January 2024. In React you mount the editor into a ref in an effect.
+
+## heroui-editor \{#heroui-editor}
+
+- **Choose it** if your app already uses React 19, HeroUI 3 and Tailwind CSS 4. It includes the
+  toolbar, slash menu, tables, images, comments, suggested changes and Markdown under MIT, with
+  no license key and no separate tools to install. [Install it](/docs/installation).
+- **Look elsewhere** if you are not on React 19 and HeroUI, if you want to keep the block JSON
+  format, or if you need real-time collaboration, which is [not built in](/docs/roadmap).
+- **Know the risk.** Its first npm release was on December 21, 2026, and the version is still
+  below 1.0. Pin it and read the [changelog](/docs/changelog) before you update.
+- **Coming from Editor.js?** `heroui-editor/migrate` has a `fromEditorJs` converter that takes
+  what `editor.save()` returned ([Migrate from Editor.js](/docs/migrate-editorjs)). It runs in
+  Node or in the browser and returns notes for anything it could not carry over.
+
+## Tiptap \{#tiptap}
+
+- **Choose it** for the widest extension set, Vue, or a hosted service and support. The core is
+  MIT, and the toolbar template, drag handles, tables, images, Markdown, equations, real-time
+  collaboration and static renderer are free. Release 3.35.3 came out in December 2026
+  ([npm](https://www.npmjs.com/package/@tiptap/core)).
+- **Look elsewhere** if the slash menu, comments, tracked changes or Word export must be free, or
+  if [paid features](https://tiptap.dev/pricing) and plans from $49 a month do not fit. Its first
+  load is 129 KB without controls, so you wire the toolbar and menus yourself.
+- **Moving off Editor.js:** Tiptap saves ProseMirror JSON, so your block types have to be mapped
+  to Tiptap nodes by hand. Start from a paragraph and heading mapping, then add one extension per
+  block type you actually use.
+
+## Plate \{#plate}
+
+- **Choose it** if you use shadcn/ui and want the most features for free. It is MIT, works with
+  React 18 or later, includes comments, suggested changes, real-time collaboration and Word export
+  in its free packages, and loads 163 KB without controls in our
+  [size table](/docs/compare#download-size). Plate Plus is
+  [closed to new buyers](https://pro.platejs.org/pricing).
+- **Look elsewhere** if you do not want to own the component code, since Plate UI is copied into
+  your project through the shadcn CLI ([installation](https://platejs.org/docs/installation)).
+- **Moving off Editor.js:** Plate uses Slate's document model; map each Editor.js block `type` to
+  a Plate element and keep the inline `data` fields you care about.
+
+## Lexical \{#lexical}
+
+- **Choose it** if you want to design every control yourself or start from a smaller base. It is
+  MIT, works with plain JavaScript and React bindings, loads 91 KB first without controls, and
+  includes Markdown and real-time collaboration for free.
+- **Look elsewhere** if you want an editor that is ready to use. The toolbar, slash menu, tables,
+  image resizing, comments, version history and equations are
+  [demo code in the playground](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins)
+  to copy, not packaged controls.
+
+heroui-editor is built on Lexical and saves the same JSON format. You can still add your own
+[Lexical extensions](/docs/extensions).
+
+## Other alternatives \{#other-alternatives}
+
+If none of the four fit, the [full comparison](/docs/compare) covers these as well:
+
+- [BlockNote](/docs/compare#blocknote): a finished Notion-style block editor for React 18 or 19,
+  with free real-time collaboration and comments; its core is MPL-2.0 and its XL packages are
+  GPL-3.0 or commercial, [XL $195 a month billed yearly](https://www.blocknotejs.org/pricing).
+- [Quill](/docs/compare#quill): 62 KB with controls, BSD-3-Clause, plain JavaScript only; its
+  module docs list no tables, comments or Markdown.
+- [CKEditor 5](/docs/compare#ckeditor-5): GPL 2+ or commercial, 231 KB with controls, Word-like
+  documents and a paid collaboration add-on.
+- [HeroUI Pro](/docs/compare#heroui-pro): 226 KB with controls, paid once
+  [from $299](https://heroui.pro/pricing), and stores Tiptap JSON.
+
+If your app is not on React at all, staying on Editor.js is reasonable; Tiptap and CKEditor 5
+also cover other frameworks.
+
+## Move from Editor.js or start fresh \{#move-or-start}
+
+Starting a new editor with heroui-editor:
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+Then load the stylesheet and render `Editor`, as in the
+[installation guide](/docs/installation).
+
+If you already have Editor.js documents, `heroui-editor/migrate` takes what `editor.save()`
+returned, as the object, its `blocks` array, or either one as a JSON string, and needs no copy of
+Editor.js:
+
+```ts
+import { fromEditorJs } from 'heroui-editor/migrate';
+
+const { state, notes } = fromEditorJs(data);
+```
+
+Pass `state` to the editor or save it, and read `notes` for blocks that were not carried over.
+[Migrate from Editor.js](/docs/migrate-editorjs) has a browser converter that uploads nothing and
+a folder script for a whole collection.
+
+## Frequently asked questions \{#faq}
+
+### Is Editor.js free? \{#is-editorjs-free}
+
+Yes. The core and the official tools are [Apache-2.0](https://github.com/codex-team/editor.js/blob/next/LICENSE).
+editorjs.io lists no paid plan and no cloud editor on December 23, 2026; it links donations
+through [Open Collective](https://opencollective.com/editorjs). A commercial contract or hosted
+service would have to come from the team, so check the official site.
+
+### Does Editor.js work with React 19? \{#does-editorjs-work-with-react-19}
+
+Editor.js is plain JavaScript: it renders into the `holder` element you pass, so it does not
+depend on a React version, and you mount it in an effect and destroy it on unmount
+([getting started](https://editorjs.io/getting-started/)). The unofficial `react-editor-js`
+wrapper was last published on July 2, 2022
+([npm](https://www.npmjs.com/package/react-editor-js)); we did not test it on React 19.
+
+### How do I move Editor.js content to heroui-editor? \{#can-i-move-editorjs-content}
+
+Run `fromEditorJs` from `heroui-editor/migrate` on `editor.save()` output and save the result as
+Lexical JSON. It returns notes for blocks it could not convert, so render a few documents and read
+the notes before you migrate a whole collection. The browser version on
+[Migrate from Editor.js](/docs/migrate-editorjs) runs in the tab.
+
+### Which alternative has free comments and suggested changes? \{#free-comments-and-suggested-changes}
+
+heroui-editor and Plate include both in their free packages. Editor.js documents neither, Tiptap
+sells comments and tracked changes, CKEditor 5 sells them in its Collaboration add-on, and Lexical
+ships a comment plugin as demo code.
+
+### Which alternatives support real-time collaboration? \{#real-time-collaboration}
+
+Tiptap, Plate, Lexical and BlockNote link free collaboration setups in their docs. Editor.js
+lists collaborative editing on its [roadmap](https://github.com/codex-team/editor.js#roadmap) with
+no documented plan, and heroui-editor does not support it yet; the
+[roadmap](/docs/roadmap) lists what is missing.
+
+Did something here change? Tell us through [feedback](/feedback).

@@ -81,6 +81,8 @@ export const docIcons: Record<DocSlug, LucideIcon> = {
   'tinymce-alternatives': Scale,
   'ckeditor-alternatives': Scale,
   'froala-alternatives': Scale,
+  'editorjs-alternatives': Scale,
+  'slate-alternatives': Scale,
   'heroui-rich-text-editor': SquarePen,
   'how-we-test': FlaskConical,
   installation: Terminal,

@@ -1,0 +1,146 @@
+Editor.js 是 CodeX Team 出品的开源块编辑器，采用 [Apache-2.0](https://github.com/codex-team/editor.js/blob/next/LICENSE) 许可。[最新 npm 版本 2.31.7](https://www.npmjs.com/package/@editorjs/editorjs) 发布于 2026 年 9 月，[仓库](https://github.com/codex-team/editor.js)没有归档，2026 年 12 月 15 日到 21 日这一周，npm 上 `@editorjs/editorjs` 有 [476,448 次下载](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@editorjs/editorjs)。核心只带 Paragraph 块，其他块都要单独装包，例如 [@editorjs/header](https://www.npmjs.com/package/@editorjs/header) 2.8.9（2026 年 5 月）、[@editorjs/list](https://www.npmjs.com/package/@editorjs/list) 2.0.9（2025 年 11 月）（[快速开始](https://editorjs.io/getting-started/)）。editorjs.io 的文档只有原生 JavaScript，页面上也没有付费套餐或托管服务。
+
+我是 heroui-editor 的作者，它是这一页上的编辑器之一。本页所有事实和价格都在 2026 年 12 月 23 日核对过。
+
+## 需要换掉 Editor.js 吗？ \{#do-you-have-to-move}
+
+不用。Editor.js 2.31.7 于 2026 年 9 月发布，仓库仍在维护，干净的块 JSON 依然适合「自己做展示页、编辑器只负责写作」的场景。应用是原生 JavaScript，或者你愿意自己挂载编辑器，需要的块插件都有现成包，继续用 Editor.js 就好。
+
+遇到下面这些情况，再看别的编辑器：
+
+- 想要一个 React 组件，而不是一个 DOM 容器。npm 上没有 `@editorjs/react`（[registry](https://registry.npmjs.org/@editorjs%2freact)）；社区封装 [react-editor-js](https://www.npmjs.com/package/react-editor-js) 2.1.0 最后一版发布于 2022 年 7 月 2 日，它的[仓库](https://github.com/Jungwoo-An/react-editor-js)自称非官方组件。heroui-editor、Tiptap、Plate 和 Lexical 都提供 React 绑定。
+- 想要表格、嵌入、清单和图片上传开箱可用。Editor.js 把这些拆成独立包，各有各的版本和配置（[工具列表](https://github.com/editor-js/awesome-editorjs)）；Tiptap 的 starter kit 和 heroui-editor 的块集合随编辑器一起装。
+- 需要评论、修改建议或实时协作。[README 路线图](https://github.com/codex-team/editor.js#roadmap)把协作编辑和拖块列为在做的功能，editorjs.io 的文档里没有评论、修订或协作方案。[heroui-editor](/docs/comments) 免费带评论和修改建议，[Tiptap](https://tiptap.dev/pricing) 和 [CKEditor 5](/docs/compare#ckeditor-5) 把协作功能做成付费项。
+- 需要厂商合同、SLA 或官方支持套餐。editorjs.io 上只有 Open Collective 捐助入口，其余要联系团队；需要商业合同时看官网说明。
+- 应用使用 React 19、HeroUI 3 和 Tailwind CSS 4，想要跟着 HeroUI 主题走的现成编辑器。[heroui-editor](/docs/installation) 是 MIT 许可，自带工具栏、斜杠菜单、表格、图片、评论和修改建议。
+- 用 shadcn/ui，想要免费 MIT 许可下功能最多的方案。[Plate](/docs/compare#plate) 免费覆盖的功能比这一页其他编辑器都多，包括 Word 导出。
+
+## 什么情况下别选 heroui-editor \{#when-not-to-choose-heroui-editor}
+
+heroui-editor 是面向 React 19、HeroUI 3 和 Tailwind CSS 4 的编辑器，比 Editor.js 新得多。遇到下面这些情况，继续用 Editor.js 或选别的编辑器：
+
+- 应用不是 React 19 + HeroUI 3 + Tailwind CSS 4。Editor.js 是原生 JavaScript，在任何框架里都能跑；heroui-editor 只面向 [React 19、HeroUI 3 和 Tailwind CSS 4](/docs/installation)。
+- 想继续把 Editor.js 的块 JSON 当作存储格式，或者在多个平台上渲染它。heroui-editor 保存的是 [Lexical JSON](/docs/content-state#save-json)。
+- 展示页自己渲染保存好的块，只把编辑器当作写作入口。Editor.js 返回 `{ time, blocks, version }`，渲染交给你（[保存数据](https://editorjs.io/saving-data)）；heroui-editor 自带渲染器（[阅读器](/docs/reader)）。
+- 不需要评论和修改建议，并且希望编辑器尽量小。Editor.js 不会加载你没装的工具栏；heroui-editor 在我们的[体积表](/docs/compare#download-size)里首次加载 313 KB，用到时加载 1236 KB，带控件。
+- 应用还在 React 18。heroui-editor 要求 React 19；[Tiptap](/docs/compare#tiptap)、[Plate](/docs/compare#plate) 和 [BlockNote](/docs/compare#blocknote) 支持 React 18。
+- 需要多人同时编辑同一份文档。heroui-editor [没有实时协作](/docs/roadmap)。
+- Word 或 PDF 导出必须免费。这里的导出属于 [Pro](/pro)。
+
+## 哪个适合你 \{#which-one-fits}
+
+| 你的项目 | 可以看 |
+| --- | --- |
+| 用原生 JavaScript 写作，保存的块由自己的页面渲染 | 继续用 [Editor.js](https://editorjs.io/getting-started/) |
+| 用 React 19、HeroUI 3 和 Tailwind CSS 4，想要现成的 MIT 编辑器 | [heroui-editor](#heroui-editor) |
+| 用 Vue，或者需要最丰富的扩展、托管服务和技术支持 | [Tiptap](#tiptap) |
+| 用 shadcn/ui，想要免费的评论、修改建议和 Word 导出 | [Plate](#plate) |
+| 想自己设计每个控件，或者从最小的基础开始 | [Lexical](#lexical) |
+| 用 React 18 或 19，想要 Notion 式块和免费的实时协作 | [BlockNote](/docs/compare#blocknote) |
+
+## 放在一起看 \{#side-by-side}
+
+| | Editor.js | heroui-editor | Tiptap | Plate | Lexical |
+| --- | --- | --- | --- | --- | --- |
+| 许可和价格 | [Apache-2.0](https://github.com/codex-team/editor.js/blob/next/LICENSE)，[免费](https://github.com/codex-team/editor.js/blob/next/LICENSE)；editorjs.io 上没有付费套餐 | [MIT](https://github.com/tszones/heroui-editor)；[免费](/pricing)，可选 [Pro 整页一次付清](/pricing) | [MIT 核心；付费功能另算](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md)；[免费，套餐每月 49 美元起](https://tiptap.dev/pricing) | [MIT](https://github.com/udecode/plate/blob/main/LICENSE)；[免费，Plate Plus 暂停新购](https://pro.platejs.org/pricing) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE)，[免费](https://github.com/meta/lexical/blob/main/LICENSE) |
+| 适用环境 | [原生 JavaScript](https://editorjs.io/getting-started/)；没有官方 React 包 | [React 19、HeroUI 3、Tailwind CSS 4](/docs/installation) | [React、Vue、原生 JavaScript 等](https://tiptap.dev/docs/editor/getting-started/overview) | [React 18 及以上、shadcn/ui](https://platejs.org/docs/installation) | [原生 JavaScript](https://lexical.dev/docs/intro)、[React 18 及以上](https://registry.npmjs.org/@lexical/react/latest) |
+| 保存格式 | [块 JSON](https://editorjs.io/saving-data) | [Lexical JSON](/docs/content-state#save-json) | [ProseMirror JSON](/docs/migrate-tiptap) | [Slate JSON](/docs/migrate-slate) | [JSON](https://lexical.dev/docs/intro) |
+| 现成工具栏 | [Toolbox 和行内工具栏](https://editorjs.io/tools-api)，块来自独立包 | [免费](/docs/toolbar) | [免费模板](https://tiptap.dev/docs/ui-components/templates/simple-editor) | [免费](https://platejs.org/docs/toolbar) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) |
+| 斜杠菜单 | [是 Toolbox，不是斜杠菜单](https://editorjs.io/tools-api) | [免费](/docs/slash-menu) | [付费](https://tiptap.dev/docs/ui-components/components/slash-dropdown-menu) | [免费](https://platejs.org/docs/slash-command) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ComponentPickerPlugin) |
+| 评论 | [文档里没有](https://editorjs.io/base-concepts) | [免费](/docs/comments) | [付费](https://tiptap.dev/docs/comments/getting-started/overview) | [免费](https://platejs.org/docs/comment) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/CommentPlugin) |
+| 修改建议 | [文档里没有](https://editorjs.io/base-concepts) | [免费](/docs/ai-diff) | [付费，修订功能](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | [免费](https://platejs.org/docs/suggestion) | [没查到](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) |
+| 实时协作 | [在路线图上](https://github.com/codex-team/editor.js#roadmap) | [没有](/docs/roadmap) | [免费](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [免费](https://platejs.org/docs/yjs) | [免费](https://lexical.dev/docs/collaboration/react) |
+| 导出 Word 或 PDF | [文档里没有](https://editorjs.io/base-concepts) | [付费](/pro) | [付费](https://tiptap.dev/docs/conversion/getting-started/overview) | [免费](https://platejs.org/docs/docx-io) | [没查到](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) |
+| 首次加载 | 我们的体积表里没有测量 | [313&nbsp;KB](/docs/compare#download-size) 首次加载，[1236&nbsp;KB](/docs/compare#download-size) 用到时加载，带控件 | [129&nbsp;KB](/docs/compare#download-size)，不带控件 | [163&nbsp;KB](/docs/compare#download-size)，不带控件 | [91&nbsp;KB](/docs/compare#download-size)，不带控件 |
+| 2026 年 12 月 15 日到 21 日的下载量 | [476,448](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@editorjs/editorjs) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [781,000](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/platejs) | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) |
+
+“首次加载”是压缩并 gzip 后的 JavaScript 加 CSS，不含 React 本身，2026 年 12 月 23 日用 Vite 7.3.6 测量。Editor.js 不在表里，我们没有用同样的方法量过，而且它的总体积取决于装哪些工具。更多功能、价格和体积见 [React 富文本编辑器对比](/docs/compare)，一共十个编辑器。
+
+## Editor.js 和 react-editor-js \{#editorjs-and-react}
+
+- **编辑方式。** Editor.js 渲染一系列块，每个块是插件提供的独立 contenteditable 元素，由核心串起来（[基础概念](https://editorjs.io/base-concepts)）。把 `holder` 元素和 `tools` 映射传给 `new EditorJS()`，核心会显示插入块的 Toolbox 和已注册工具的行内工具栏（[配置](https://editorjs.io/configuration)、[工具 API](https://editorjs.io/tools-api)）。
+- **要装什么。** 核心只带 Paragraph 块。标题、列表、图片、表格、嵌入和行内工具都是独立包，各自单独发版：`@editorjs/header` 2.8.9 发布于 2026 年 5 月，`@editorjs/list` 2.0.9 于 2025 年 11 月，`@editorjs/image` 2.10.3 于 2025 年 7 月，`@editorjs/table`、`@editorjs/embed` 和 `@editorjs/delimiter` 都在 [editor-js 组织](https://github.com/editor-js)里维护。
+- **保存格式。** `editor.save()` 返回 `{ time, blocks, version }`，每个块带 `id`、`type` 和由该工具定义的 `data`（[保存数据](https://editorjs.io/saving-data)）。这份 JSON 就是你要存的内容，也是你在其他平台上渲染的内容。
+- **价格。** 代码是 Apache-2.0。截至 2026 年 12 月 23 日，editorjs.io 上没有付费套餐、云端编辑器或编辑器加载次数限制，只有 [Open Collective](https://opencollective.com/editorjs) 捐助入口。需要商业合同或托管服务，要看官网说明。
+- **React。** 没有官方 React 包：npm 上没有 `@editorjs/react`，社区的 [react-editor-js](https://www.npmjs.com/package/react-editor-js) 2.1.0 最后一版发布于 2022 年 7 月 2 日，仓库自称非官方组件，最后一次推送在 2024 年 1 月。在 React 里是在 effect 中把编辑器挂到 ref 上。
+
+## heroui-editor \{#heroui-editor}
+
+- **适合**：应用已经在用 React 19、HeroUI 3 和 Tailwind CSS 4。它用 MIT 许可提供工具栏、斜杠菜单、表格、图片、评论、修改建议和 Markdown，没有 license key，也不用单独装工具包。[安装方法](/docs/installation)。
+- **不适合**：应用不在 React 19 和 HeroUI 上，想保留原来的块 JSON 格式，或者需要实时协作（[没有内置](/docs/roadmap)）。
+- **风险提示**：它第一个 npm 版本发布于 2026 年 12 月 21 日，版本号仍小于 1.0。锁定版本，并在更新前看[更新日志](/docs/changelog)。
+- **从 Editor.js 搬过来？** `heroui-editor/migrate` 提供 `fromEditorJs` 转换器，接收 `editor.save()` 的返回值（[从 Editor.js 迁移](/docs/migrate-editorjs)），在 Node 或浏览器里都能跑，没带过来的块会列在返回的 notes 里。
+
+## Tiptap \{#tiptap}
+
+- **适合**：需要最丰富的扩展、使用 Vue，或者要托管服务和技术支持。核心是 MIT，工具栏模板、拖块、表格、图片、Markdown、公式、实时协作和静态渲染免费。当前版本 3.35.3 发布于 2026 年 12 月（[npm](https://www.npmjs.com/package/@tiptap/core)）。
+- **不适合**：斜杠菜单、评论、修订或 Word 导出必须免费，或者不能接受[付费功能](https://tiptap.dev/pricing)和每月 49 美元起的套餐。它的首次加载是 129 KB，但不带控件，工具栏和菜单要自己接。
+- **从 Editor.js 搬过来：** Tiptap 保存的是 ProseMirror JSON，块类型要自己对应到 Tiptap 节点。先从段落和标题的对应关系开始，再为实际用到的每种块加一个扩展。
+
+## Plate 编辑器 \{#plate}
+
+- **适合**：用 shadcn/ui，想要免费功能最多的方案。它是 MIT，支持 React 18 及以上，免费包里包含评论、修改建议、实时协作和 Word 导出，在我们的[体积表](/docs/compare#download-size)里不带控件首次加载 163 KB。Plate Plus 已[暂停新购](https://pro.platejs.org/pricing)。
+- **不适合**：不想自己拥有组件代码。Plate UI 是通过 shadcn CLI 复制进项目的（[安装](https://platejs.org/docs/installation)）。
+- **从 Editor.js 搬过来：** Plate 使用 Slate 的文档模型，把每种 Editor.js 块 `type` 对应到一个 Plate 元素，并保留你需要的 `data` 字段。
+
+## Lexical \{#lexical}
+
+- **适合**：想自己设计每个控件，或者想从更小的基础开始。它是 MIT，支持原生 JavaScript 和 React 绑定，不带控件时首次加载 91 KB，Markdown 和实时协作免费。
+- **不适合**：想要装上就能用的编辑器。工具栏、斜杠菜单、表格、图片缩放、评论、版本历史和公式都是演示站里的[示例代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins)，可以复制，不是现成的包。
+
+heroui-editor 建立在 Lexical 上，保存的也是同一种 JSON。你也可以继续加自己的 [Lexical 扩展](/docs/extensions)。
+
+## 其他替代品 \{#other-alternatives}
+
+如果这四个都不合适，[完整对比](/docs/compare)里还有：
+
+- [BlockNote](/docs/compare#blocknote)：面向 React 18 或 19 的现成 Notion 式块编辑器，免费带实时协作和评论；核心是 MPL-2.0，XL 包为 GPL-3.0 或商业许可，[XL 许可每月 195 美元、按年付费](https://www.blocknotejs.org/pricing)。
+- [Quill](/docs/compare#quill)：带控件 62 KB，BSD-3-Clause，只支持原生 JavaScript；模块文档里没有表格、评论或 Markdown。
+- [CKEditor 5](/docs/compare#ckeditor-5)：GPL 2+ 或商业许可，带控件 231 KB，Word 式文档经验，协作功能是付费附加项。
+- [HeroUI Pro](/docs/compare#heroui-pro)：带控件 226 KB，[299 美元起](https://heroui.pro/pricing)一次性付费，保存的是 Tiptap JSON。
+
+如果你的应用根本不用 React，继续用 Editor.js 是合理的；Tiptap 和 CKEditor 5 也覆盖其他框架。
+
+## 从 Editor.js 迁移，或者从头开始 \{#move-or-start}
+
+新项目直接用 heroui-editor：
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+然后引入样式表并渲染 `Editor`，步骤见[安装指南](/docs/installation)。
+
+如果已经有 Editor.js 文档：`heroui-editor/migrate` 接收 `editor.save()` 的返回值，可以是对象、它的 `blocks` 数组，或者任何一种的 JSON 字符串，不需要装 Editor.js：
+
+```ts
+import { fromEditorJs } from 'heroui-editor/migrate';
+
+const { state, notes } = fromEditorJs(data);
+```
+
+把 `state` 交给编辑器或保存起来，`notes` 里列出没带过来的块。[从 Editor.js 迁移](/docs/migrate-editorjs)里有不上传内容的浏览器转换页面，也有处理整个文件夹的脚本。
+
+## 常见问题 \{#faq}
+
+### Editor.js 免费吗？ \{#is-editorjs-free}
+
+免费。核心和官方工具都是 [Apache-2.0](https://github.com/codex-team/editor.js/blob/next/LICENSE)。截至 2026 年 12 月 23 日，editorjs.io 上没有付费套餐和云端编辑器，只有 [Open Collective](https://opencollective.com/editorjs) 捐助入口。商业合同或托管服务要找团队谈，以官网为准。
+
+### Editor.js 支持 React 19 吗？ \{#does-editorjs-work-with-react-19}
+
+Editor.js 是原生 JavaScript，渲染在你传入的 `holder` 元素里，不依赖 React 版本，在 effect 里挂载、卸载时销毁即可（[快速开始](https://editorjs.io/getting-started/)）。非官方的 `react-editor-js` 封装最后一版发布于 2022 年 7 月 2 日（[npm](https://www.npmjs.com/package/react-editor-js)），我们没有在 React 19 上测过它。
+
+### 怎么把 Editor.js 的内容搬到 heroui-editor？ \{#can-i-move-editorjs-content}
+
+对 `editor.save()` 的输出运行 `heroui-editor/migrate` 里的 `fromEditorJs`，再存成 Lexical JSON。转换器会返回 `notes` 列出没转过来的块，批量迁移前先渲染几份文档看看清单。[从 Editor.js 迁移](/docs/migrate-editorjs)里的浏览器版本在标签页里直接转换。
+
+### 哪个替代品免费带评论和修改建议？ \{#free-comments-and-suggested-changes}
+
+heroui-editor 和 Plate 的免费包里都有。Editor.js 文档里两样都没有，Tiptap 把评论和修订做成付费功能，CKEditor 5 放在 Collaboration 附加项里，Lexical 的评论是演示代码。
+
+### 哪些替代品支持实时协作？ \{#real-time-collaboration}
+
+Tiptap、Plate、Lexical 和 BlockNote 的文档里都有免费协作方案。Editor.js 把协作编辑列在[路线图](https://github.com/codex-team/editor.js#roadmap)里，但没有说明方案；heroui-editor 目前不支持，[路线图](/docs/roadmap)里列了还缺什么。
+
+这里有内容过时了？请通过[反馈](/feedback)告诉我们。

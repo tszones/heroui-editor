@@ -73,11 +73,13 @@ describe('documentation search', () => {
     ['tinymce alternatives', 'tinymce-alternatives'],
     ['ckeditor alternatives', 'ckeditor-alternatives'],
     ['froala alternatives', 'froala-alternatives'],
+    ['editor.js alternatives', 'editorjs-alternatives'],
+    ['slate alternatives', 'slate-alternatives'],
   ] as const)('%s finds the alternatives guide first', (query, slug) => {
     expect(searchDocs(index, query)[0].slug).toBe(slug);
   });
 
-  test('keeps the Tiptap, BlockNote and Quill migration guides first while finding the alternatives pages', () => {
+  test('keeps the migration guides first for Tiptap, BlockNote, Quill, Editor.js and Slate while finding the alternatives pages', () => {
     const tiptap = searchDocs(index, 'tiptap').map(({ slug }) => slug);
     expect(tiptap[0]).toBe('migrate-tiptap');
     expect(tiptap).toContain('tiptap-alternatives');
@@ -87,6 +89,12 @@ describe('documentation search', () => {
     const quill = searchDocs(index, 'quill').map(({ slug }) => slug);
     expect(quill[0]).toBe('migrate-quill');
     expect(quill).toContain('quill-alternatives');
+    const editorjs = searchDocs(index, 'editor.js').map(({ slug }) => slug);
+    expect(editorjs[0]).toBe('migrate-editorjs');
+    expect(editorjs).toContain('editorjs-alternatives');
+    const slate = searchDocs(index, 'slate').map(({ slug }) => slug);
+    expect(slate[0]).toBe('migrate-slate');
+    expect(slate).toContain('slate-alternatives');
   });
 
   test('normalizes case and whitespace, and preserves catalog order when cleared', () => {

@@ -76,6 +76,9 @@ test('the alternatives pages keep search titles and descriptions in range', () =
     'tinymce-alternatives',
     'ckeditor-alternatives',
     'froala-alternatives',
+    'draft-js-alternatives',
+    'editorjs-alternatives',
+    'slate-alternatives',
   ] as const) {
     const copy = searchTitles.docs[slug];
     expect(`${copy.title} | HeroUI`.length).toBeLessThanOrEqual(60);

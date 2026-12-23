@@ -108,6 +108,16 @@ export const searchTitles = {
       description:
         'Compare Froala with heroui-editor, Tiptap, TinyMCE and CKEditor 5: commercial licenses, prices, domain limits, included features and HTML import.',
     },
+    'editorjs-alternatives': {
+      title: 'Open source Editor.js alternatives for React',
+      description:
+        'Compare Editor.js and its plugin tools with heroui-editor, Tiptap, Plate and Lexical: Apache-2.0 core, React support, prices and JSON migration.',
+    },
+    'slate-alternatives': {
+      title: 'Open source Slate alternatives for React',
+      description:
+        'Compare Slate with heroui-editor, Plate, Lexical and Tiptap: beta status, MIT license, missing toolbar, collaboration options and JSON migration.',
+    },
     uploads: {
       title: 'Image uploads in a React editor',
       description:

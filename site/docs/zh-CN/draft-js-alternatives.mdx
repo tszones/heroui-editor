@@ -1,6 +1,6 @@
-Draft.js 已经停了。它的[仓库](https://github.com/facebookarchive/draft-js)已归档，[最后一版](https://registry.npmjs.org/draft-js) 0.11.7 发布于 2020 年 8 月 17 日，README 里写着转向 Lexical。2026 年 12 月 15 日到 21 日这一周，npm 上仍有 [1,295,509 次下载](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/draft-js)。
+Draft.js 是 Meta 出品的 React 富文本框架，现在已无人维护。它的[仓库](https://github.com/facebookarchive/draft-js)已归档，[README](https://github.com/facebookarchive/draft-js#status) 写明项目处于维护模式、不再更新功能，仓库在 2022 年 12 月 31 日彻底归档，并指向 Lexical。[最后一版](https://registry.npmjs.org/draft-js) 0.11.7 发布于 2020 年 8 月 17 日，2026 年 12 月 15 日到 21 日这一周，npm 上仍有 [1,295,509 次下载](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/draft-js)。很多项目用过的工具栏封装 [react-draft-wysiwyg](https://www.npmjs.com/package/react-draft-wysiwyg) 1.15.0 最后一版发布于 2022 年 7 月 17 日，[包元数据](https://registry.npmjs.org/react-draft-wysiwyg/latest)只接受到 React 18，在 React 19 项目里安装时 npm 会报 peer 冲突。
 
-这一页比较四个编辑器，其中 heroui-editor 是我们做的。所有内容都在 2026 年 12 月 22 日核对过。
+我是 heroui-editor 的作者，它是这一页上的编辑器之一。本页所有事实和价格都在 2026 年 12 月 23 日核对过。
 
 ## 现在就得换吗？ \{#do-you-have-to-move-now}
 
@@ -9,8 +9,28 @@ Draft.js 已经停了。它的[仓库](https://github.com/facebookarchive/draft-
 但还是该安排起来：
 
 - 浏览器有变化，或出现安全问题时，没有人再修 Draft.js。
-- react-draft-wysiwyg [最高只支持 React 18](https://registry.npmjs.org/react-draft-wysiwyg/latest)，在 React 19 项目里安装时 npm 会报冲突。它的最后一版发布于 2022 年 7 月 17 日。
+- react-draft-wysiwyg 最高只支持 React 18，在 React 19 项目里安装时 npm 会报冲突，它的最后一版发布于 2022 年 7 月 17 日（[包元数据](https://registry.npmjs.org/react-draft-wysiwyg/latest)）。
 - [draft-js-plugins](https://github.com/draft-js-plugins/draft-js-plugins) 的插件也已归档。
+
+## Draft.js 和它的工具栏封装 \{#draft-js-and-its-wrapper}
+
+- **编辑方式。** Draft.js 是框架，不是现成的编辑器。`Editor` 负责渲染文字，每个块长什么样由你的 `blockRendererFn` 和块渲染表决定；包里没有工具栏、斜杠菜单或插入块的按钮（[快速开始](https://draftjs.org/docs/getting-started/)、[块组件](https://draftjs.org/docs/advanced-topics-block-components)、[块渲染表](https://draftjs.org/docs/advanced-topics-custom-block-render-map)）。
+- **保存格式。** `convertToRaw` 把内容存成 JSON，`convertFromRaw` 读回来；编辑器状态是 `immutable` 的不可变记录，除了 React 和 React DOM 还要单独装它（[数据转换](https://draftjs.org/docs/api-reference-data-conversion)、[README](https://github.com/facebookarchive/draft-js#readme)）。
+- **工具栏封装。** react-draft-wysiwyg 1.15.0 在 Draft.js 外面加了一层所见即所得工具栏，仍然依赖 `draft-js` 的 `^0.10.x || ^0.11.x`，2022 年 7 月之后没有再发版（[包元数据](https://registry.npmjs.org/react-draft-wysiwyg/latest)）。
+- **插件。** [draft-js-plugins](https://github.com/draft-js-plugins/draft-js-plugins) 仓库也已归档，@提及、表情和图片缩放插件同样没有上游修复。
+- **许可证。** MIT（[仓库](https://github.com/facebookarchive/draft-js)）。
+
+## 什么情况下别选 heroui-editor \{#when-not-to-choose-heroui-editor}
+
+heroui-editor 是面向 React 19、HeroUI 3 和 Tailwind CSS 4 的编辑器，第一个 npm 版本发布于 2026 年 12 月 21 日。遇到下面这些情况，继续用别的编辑器：
+
+- 应用不是 React 19 + HeroUI 3 + Tailwind CSS 4。heroui-editor 只面向这套技术栈（[安装指南](/docs/installation)）；Draft.js、Lexical 和 Tiptap 覆盖的范围更宽。
+- 应用还在 React 18。heroui-editor 要求 React 19，而 [BlockNote](/docs/compare#blocknote)、[Tiptap](/docs/compare#tiptap) 和 [Plate](/docs/compare#plate) 都支持 React 18。
+- 你喜欢 Draft.js 把渲染交给你自己，想继续自己写块。[Lexical](#lexical) 在持续维护的代码上给你同样的自由。
+- 需要多人同时编辑同一份文档。heroui-editor [没有实时协作](/docs/roadmap)；Tiptap、BlockNote、Plate 和 Lexical 的文档里都有免费方案。
+- Word 或 PDF 导出必须在免费包里。这里的导出属于 [Pro](/pro)，而 [Plate](/docs/compare#plate) 免费导出 Word。
+- 需要多年使用记录或厂商支持合同。[Tiptap](https://tiptap.dev/pricing) 的套餐每月 49 美元起，[CKEditor 5](/docs/compare#ckeditor-5) 每月 160 美元起。
+- 用 shadcn/ui。[Plate](/docs/compare#plate) 就是为它做的，代码也归你。
 
 ## 哪个适合你 \{#which-one-fits}
 
@@ -29,12 +49,17 @@ Draft.js 已经停了。它的[仓库](https://github.com/facebookarchive/draft-
 | --- | --- | --- | --- | --- |
 | 旧的 Draft.js 文档 | [可转换 JSON 和 HTML](/docs/migrate-draft) | 通过 [`@lexical/html`](https://lexical.dev/docs/packages/lexical-html) 导入 HTML。没查到官方的 Draft.js 迁移说明 | [官方指南](https://tiptap.dev/docs/guides/migrate-from-draftjs)和[转换工具](https://github.com/ueberdosis/draft-js-to-tiptap) | 导入 HTML，官方文档注明[会有损失](https://www.blocknotejs.org/docs/features/import/html) |
 | 适用环境 | [React 19、HeroUI 3、Tailwind CSS 4](/docs/installation) | [原生 JavaScript](https://lexical.dev/docs/intro)、[React 18 及以上](https://registry.npmjs.org/@lexical/react/latest) | [React、Vue、原生 JavaScript 等](https://tiptap.dev/docs/editor/getting-started/overview) | [React 18 或 19](https://registry.npmjs.org/@blocknote/react/latest) |
+| 保存格式 | [Lexical JSON](/docs/content-state#save-json) | [JSON](https://lexical.dev/docs/intro) | [ProseMirror JSON](/docs/migrate-tiptap) | [自己的块 JSON](/docs/migrate-blocknote) |
 | 工具栏和菜单 | [自带](/docs/toolbar) | [有示例代码可复制](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) | [工具栏免费](https://tiptap.dev/docs/ui-components/templates/simple-editor)，[斜杠菜单付费](https://tiptap.dev/docs/ui-components/components/slash-dropdown-menu) | [自带](https://www.blocknotejs.org/docs/react/components/formatting-toolbar) |
+| 评论 | [免费](/docs/comments) | [示例代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/CommentPlugin) | [付费](https://tiptap.dev/docs/comments/getting-started/overview) | [免费](https://www.blocknotejs.org/docs/features/collaboration/comments) |
+| 修改建议 | [免费](/docs/ai-diff) | [没查到](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) | [付费，修订功能](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | [即将推出](https://www.blocknotejs.org/) |
 | 多人实时协作 | [没有](/docs/roadmap) | [有](https://lexical.dev/docs/collaboration/react) | [有](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [有](https://www.blocknotejs.org/docs/features/collaboration) |
-| 许可证 | [MIT](https://github.com/tszones/heroui-editor) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE) | [MIT，付费功能另算](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md) | [MPL-2.0，XL 包为 GPL-3.0 或商业许可](https://www.blocknotejs.org/pricing) |
+| Word 或 PDF 导出 | [付费](/pro) | [没查到](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) | [付费](https://tiptap.dev/docs/conversion/getting-started/overview) | [GPL 或付费](https://www.blocknotejs.org/docs/features/export/docx) |
+| 许可和价格 | [MIT](https://github.com/tszones/heroui-editor)；[免费](/pricing)，可选 [Pro 整页一次付清](/pricing) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE)，[免费](https://github.com/meta/lexical/blob/main/LICENSE) | [MIT 核心；付费功能另算](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md)；[免费，套餐每月 49 美元起](https://tiptap.dev/pricing) | [MPL-2.0；XL 包为 GPL-3.0 或商业许可](https://www.blocknotejs.org/pricing)；[XL 每月 195 美元、按年付费](https://www.blocknotejs.org/pricing) |
+| 首次加载 | [313&nbsp;KB](/docs/compare#download-size) 首次加载，[1236&nbsp;KB](/docs/compare#download-size) 用到时加载，带控件 | [91&nbsp;KB](/docs/compare#download-size)，不带控件 | [129&nbsp;KB](/docs/compare#download-size)，不带控件 | [353&nbsp;KB](/docs/compare#download-size) 首次加载，[1011&nbsp;KB](/docs/compare#download-size) 用到时加载，带控件 |
 | 2026 年 12 月 15 日到 21 日的下载量 | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [1,263,894](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@blocknote/core) |
 
-更多功能、价格和下载大小见 [React 富文本编辑器对比](/docs/compare)，一共十个编辑器。
+“首次加载”是压缩并 gzip 后的 JavaScript 加 CSS，不含 React 本身，2026 年 12 月 23 日用 Vite 7.3.6 测量。Draft.js 不在表里，我们没有用同样的方法量过。更多功能、价格和体积见 [React 富文本编辑器对比](/docs/compare)，一共十个编辑器。
 
 ## heroui-editor
 
@@ -57,7 +82,60 @@ heroui-editor 建立在 Lexical 上，保存的也是同一种 JSON。在这里�
 ## BlockNote
 
 - **适合**：想要现成的块编辑器和多人实时协作，又不用 HeroUI。
-- **不适合**：Draft.js 文档里有自定义实体，因为只有能写成 HTML 的内容才能导入；或者不能接受 Word 导出和 AI 使用 GPL 或商业许可。
+- **不适合**：Draft.js 文档里有自定义实体，因为只有能写成 HTML 的内容才能导入；或者不能接受 Word 导出使用 GPL 或商业许可。
+
+## 其他替代品 \{#other-alternatives}
+
+如果这四个都不合适，[完整对比](/docs/compare)里还有：
+
+- [Plate](/docs/compare#plate)：MIT 许可，面向 React 18 及以上和 shadcn/ui。它免费覆盖的功能比这一页其他编辑器都多，包括评论、修改建议、实时协作和 Word 导出；Plate Plus 已[暂停新购](https://pro.platejs.org/pricing)。
+- [Quill](/docs/compare#quill)：带控件 62 KB，BSD-3-Clause，只支持原生 JavaScript；模块文档里没有表格、评论或 Markdown。
+- [CKEditor 5](/docs/compare#ckeditor-5)：GPL 2+ 或商业许可，带控件 231 KB，评论、修订和 Word 导出都是付费功能。
+- [HeroUI Pro](/docs/compare#heroui-pro)：带控件 226 KB，[299 美元起](https://heroui.pro/pricing)一次性付费，保存的是 Tiptap JSON。
+
+如果你的应用根本不用 React，继续用 Draft.js，或者改用 Tiptap、CKEditor 5 都是合理的：heroui-editor 只在 React 里渲染。
+
+## 从 Draft.js 迁移，或者从头开始 \{#move-or-start}
+
+新项目直接用 heroui-editor：
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+然后引入样式表并渲染 `Editor`，步骤见[安装指南](/docs/installation)。
+
+如果已经有 Draft.js 文档：`heroui-editor/migrate` 提供 `fromDraft` 转换器，接收 `convertToRaw()` 的结果，也能读 `draftjs-to-html` 或 `draft-js-export-html` 生成的 HTML：
+
+```ts
+import { fromDraft } from 'heroui-editor/migrate';
+
+const { state, notes } = fromDraft(raw);
+```
+
+把 `state` 交给编辑器或保存起来，`notes` 里列出没带过来的内容。[从 Draft.js 迁移](/docs/migrate-draft)里有浏览器里的转换页面和文件夹脚本。
+
+## 常见问题 \{#faq}
+
+### Draft.js 还在维护吗？ \{#is-draft-js-still-maintained}
+
+不维护了。[仓库](https://github.com/facebookarchive/draft-js)已归档，[README](https://github.com/facebookarchive/draft-js#status) 写明不再更新功能、仓库在 2022 年 12 月 31 日彻底归档。[最后一次 npm 发布](https://registry.npmjs.org/draft-js) 0.11.7 停在 2020 年 8 月 17 日。
+
+### Draft.js 支持 React 19 吗？ \{#does-draft-js-work-with-react-19}
+
+Draft.js 0.11.7 本身没有声明 React peer 范围，我们在 React 19.3.1 上能打字。react-draft-wysiwyg 1.15.0 只接受到 React 18，在 React 19 里安装时 npm 会报 peer 冲突（[包元数据](https://registry.npmjs.org/react-draft-wysiwyg/latest)）。我们只试了这些。
+
+### 能把 Draft.js 内容搬到 heroui-editor 吗？ \{#can-i-move-draft-js-content}
+
+可以。对 `convertToRaw()` 的输出，或者对 `draftjs-to-html`、`draft-js-export-html` 生成的 HTML 运行 `heroui-editor/migrate` 里的 `fromDraft`，再存成 Lexical JSON。转换器会返回 `notes` 列出没带过来的内容；[从 Draft.js 迁移](/docs/migrate-draft)里的浏览器版本直接在标签页里转换，不上传任何东西。
+
+### 哪个替代品免费带评论和修改建议？ \{#free-comments-and-suggested-changes}
+
+heroui-editor 和 Plate 的免费包里都有。BlockNote 免费带评论、修改建议标为即将推出，Tiptap 的评论和修订是付费功能，Lexical 的评论是演示代码。Draft.js 包里两样都没有。
+
+### 哪些替代品支持实时协作？ \{#real-time-collaboration}
+
+Tiptap、Plate、Lexical 和 BlockNote 的文档里都有免费协作方案。heroui-editor 目前不支持，[路线图](/docs/roadmap)里列了还缺什么。
 
 ## 下一步 \{#next-step}
 

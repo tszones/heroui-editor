@@ -129,6 +129,16 @@ export const docMeta = {
     description:
       '什么时候该换掉 Froala，以及它的商业许可条款、价格、域名限制、包含的功能，还有旧 HTML 文档怎么处理。',
   },
+  'editorjs-alternatives': {
+    title: 'Editor.js 替代方案',
+    description:
+      '什么时候该换掉 Editor.js，以及它的 Apache-2.0 核心、独立工具包、没有官方 React 封装的情况，还有旧块 JSON 怎么处理。',
+  },
+  'slate-alternatives': {
+    title: 'Slate 替代方案',
+    description:
+      '什么时候该换掉 Slate，以及它的 beta 状态、MIT 许可、包里没有工具栏的情况，还有旧 Slate JSON 怎么处理。',
+  },
   uploads: {
     title: '上传',
     description: '把图片传到自己的服务器、S3 兼容存储或第三方服务。',

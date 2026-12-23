@@ -1,0 +1,153 @@
+Slate 是一个采用 MIT 许可的富文本编辑器框架，由 Ian Storm Taylor 发起、由社区维护（[仓库](https://github.com/ianstormtaylor/slate)、[许可证](https://github.com/ianstormtaylor/slate/blob/main/License.md)）。[最新 npm 版本 0.148.2](https://www.npmjs.com/package/slate) 发布于 2026 年 12 月 23 日，2026 年 12 月 15 日到 21 日这一周，npm 上 `slate` 有 [4,933,606 次下载](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/slate)。React 渲染层 [slate-react](https://www.npmjs.com/package/slate-react) 同样是 0.148.2，这一周有 [4,502,429 次下载](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/slate-react)，[包元数据](https://registry.npmjs.org/slate-react/latest)接受 React 18.2 及以上。文档至今仍写着 Slate 处于 beta：「Its core API is usable now, but you might need to pull request fixes for advanced use cases. Some of its APIs are not 'finalized' and will (breaking) change over time」（[介绍](https://docs.slatejs.org/)）。
+
+我是 heroui-editor 的作者，它是这一页上的编辑器之一。本页所有事实和价格都在 2026 年 12 月 23 日核对过。
+
+## 需要换掉 Slate 吗？ \{#do-you-have-to-move}
+
+不用。Slate 在 2026 年 12 月 23 日还在发版，仓库没有归档，也没有任何东西逼着你搬家：文档是普通 JSON，许可证是 MIT，没有套餐和用量限制。已经把元素类型、规范化规则和工具栏建在 Slate 上的项目，或者想要完全掌控 schema 的项目，继续用 Slate 就好。
+
+遇到下面这些情况，再看别的编辑器：
+
+- 你在意 beta 提示。Slate 自己的文档提醒部分 API 尚未定稿，会以破坏性方式变化（[介绍](https://docs.slatejs.org/)）。heroui-editor 也还没到 1.0，同样要看它的[更新日志](/docs/changelog)；Tiptap、CKEditor 5 和 TinyMCE 有更长的发布历史。
+- 不想自己写工具栏、菜单和粘贴处理。Slate 的核心没有加粗、引用块或工具栏的概念（[FAQ](https://docs.slatejs.org/general/faq)），粘贴的内容默认按纯文本处理，要保留格式就得自己改写 `insert_data`。仓库里的[示例](https://github.com/ianstormtaylor/slate/tree/main/site/examples)（富文本、悬浮工具栏、表格、@提及、图片）都是复制后自己改的代码。
+- 想要包里就带评论、修改建议或 Word 导出。Slate 的文档里没有这些；[Plate](/docs/compare#plate) 在 Slate 的数据模型上免费实现了它们，[heroui-editor](/docs/comments) 也用 MIT 许可自带评论和修改建议。
+- 应用使用 React 19、HeroUI 3 和 Tailwind CSS 4，想要跟着 HeroUI 主题走的现成编辑器。[heroui-editor](/docs/installation) 自带工具栏、斜杠菜单、表格、图片、评论和修改建议，还能转换你的 Slate 文档（[迁移指南](/docs/migrate-slate)）。
+- 用 shadcn/ui。[Plate](/docs/compare#plate) 就是为它做的，免费覆盖的功能比这一页其他编辑器都多。
+- 需要 Vue 或不带 React 的原生 JavaScript，或者需要厂商支持。[Tiptap](https://tiptap.dev/pricing) 覆盖更多框架，套餐每月 49 美元起。
+- 需要多人同时编辑，又不想自己搭服务。Slate 的协作指南要自己接 Yjs 和 `slate-yjs`（[指南](https://docs.slatejs.org/walkthroughs/07-enabling-collaborative-editing)）；[Tiptap 的协作](https://tiptap.dev/docs/editor/extensions/functionality/collaboration)同样免费，[BlockNote](/docs/compare#blocknote) 直接内置。
+
+## 什么情况下别选 heroui-editor \{#when-not-to-choose-heroui-editor}
+
+heroui-editor 是面向 React 19、HeroUI 3 和 Tailwind CSS 4 的编辑器，比 Slate 新得多。遇到下面这些情况，继续用 Slate 或选别的编辑器：
+
+- 应用不是 React 19 + HeroUI 3 + Tailwind CSS 4。Slate 通过 `slate-react` 支持 React 18.2 到 19；heroui-editor 只面向 [React 19、HeroUI 3 和 Tailwind CSS 4](/docs/installation)。
+- 你有自己的 schema 和自定义元素，希望编辑器保持原有的灵活度。Slate 里加一个节点就是一个渲染函数加一条规范化规则；heroui-editor 里要么用内置块，要么写 [Lexical 扩展](/docs/extensions)。
+- 想继续用 Slate 的 JSON 当存储格式。heroui-editor 保存的是 [Lexical JSON](/docs/content-state#save-json)。
+- 应用还在 React 18。heroui-editor 要求 React 19；[Plate](/docs/compare#plate)、[Tiptap](/docs/compare#tiptap) 和 [BlockNote](/docs/compare#blocknote) 支持 React 18。
+- 想自己拥有界面代码，并且用 shadcn/ui。[Plate](/docs/compare#plate) 就是基于 Slate 的那条路线。
+- 需要多人同时编辑同一份文档。heroui-editor [没有实时协作](/docs/roadmap)；Slate 的文档给了 Yjs 方案，Plate、Tiptap、Lexical 和 BlockNote 的文档里也都有免费方案。
+- Word 或 PDF 导出必须免费。这里的导出属于 [Pro](/pro)。
+- 需要支持合同。heroui-editor 背后没有厂商团队；Tiptap 和 [CKEditor 5](/docs/compare#ckeditor-5) 出售付费套餐。
+
+## 哪个适合你 \{#which-one-fits}
+
+| 你的项目 | 可以看 |
+| --- | --- |
+| 有自己的 Slate schema、元素和工具栏，而且用得挺顺 | 继续用 [Slate](https://docs.slatejs.org/) |
+| 用 React 19、HeroUI 3 和 Tailwind CSS 4，想要现成的 MIT 编辑器 | [heroui-editor](#heroui-editor) |
+| 用 shadcn/ui，想在 Slate 的数据模型上免费拿到评论、修改建议和 Word 导出 | [Plate](#plate) |
+| 想自己设计每个控件，或者从最小的基础开始 | [Lexical](#lexical) |
+| 用 Vue，或者需要最丰富的扩展、托管服务和技术支持 | [Tiptap](#tiptap) |
+| 用 React 18 或 19，想要 Notion 式块和免费的实时协作 | [BlockNote](/docs/compare#blocknote) |
+
+## 放在一起看 \{#side-by-side}
+
+| | Slate | heroui-editor | Plate | Lexical | Tiptap |
+| --- | --- | --- | --- | --- | --- |
+| 许可和价格 | [MIT](https://github.com/ianstormtaylor/slate/blob/main/License.md)，[免费](https://github.com/ianstormtaylor/slate/blob/main/License.md)；没有付费套餐 | [MIT](https://github.com/tszones/heroui-editor)；[免费](/pricing)，可选 [Pro 整页一次付清](/pricing) | [MIT](https://github.com/udecode/plate/blob/main/LICENSE)；[免费，Plate Plus 暂停新购](https://pro.platejs.org/pricing) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE)，[免费](https://github.com/meta/lexical/blob/main/LICENSE) | [MIT 核心；付费功能另算](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md)；[免费，套餐每月 49 美元起](https://tiptap.dev/pricing) |
+| 适用环境 | 通过 `slate-react` 支持 [React 18.2 及以上](https://registry.npmjs.org/slate-react/latest) | [React 19、HeroUI 3、Tailwind CSS 4](/docs/installation) | [React 18 及以上、shadcn/ui](https://platejs.org/docs/installation) | [原生 JavaScript](https://lexical.dev/docs/intro)、[React 18 及以上](https://registry.npmjs.org/@lexical/react/latest) | [React、Vue、原生 JavaScript 等](https://tiptap.dev/docs/editor/getting-started/overview) |
+| 保存格式 | [普通 JSON](https://docs.slatejs.org/walkthroughs/06-saving-to-a-database) | [Lexical JSON](/docs/content-state#save-json) | [Slate JSON](/docs/migrate-slate) | [JSON](https://lexical.dev/docs/intro) | [ProseMirror JSON](/docs/migrate-tiptap) |
+| 现成工具栏 | [包里没有](https://github.com/ianstormtaylor/slate/tree/main/site/examples) | [免费](/docs/toolbar) | [免费](https://platejs.org/docs/toolbar) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) | [免费模板](https://tiptap.dev/docs/ui-components/templates/simple-editor) |
+| 斜杠菜单 | [包里没有](https://docs.slatejs.org/general/faq) | [免费](/docs/slash-menu) | [免费](https://platejs.org/docs/slash-command) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ComponentPickerPlugin) | [付费](https://tiptap.dev/docs/ui-components/components/slash-dropdown-menu) |
+| 评论 | [包里没有](https://docs.slatejs.org/general/faq) | [免费](/docs/comments) | [免费](https://platejs.org/docs/comment) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/CommentPlugin) | [付费](https://tiptap.dev/docs/comments/getting-started/overview) |
+| 修改建议 | [包里没有](https://docs.slatejs.org/general/faq) | [免费](/docs/ai-diff) | [免费](https://platejs.org/docs/suggestion) | [没查到](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) | [付费，修订功能](https://tiptap.dev/docs/tracked-changes/getting-started/overview) |
+| 实时协作 | [通过 `slate-yjs` 接 Yjs](https://docs.slatejs.org/walkthroughs/07-enabling-collaborative-editing) | [没有](/docs/roadmap) | [免费](https://platejs.org/docs/yjs) | [免费](https://lexical.dev/docs/collaboration/react) | [免费](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) |
+| 导出 Word 或 PDF | [包里没有](https://docs.slatejs.org/general/faq) | [付费](/pro) | [免费](https://platejs.org/docs/docx-io) | [没查到](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) | [付费](https://tiptap.dev/docs/conversion/getting-started/overview) |
+| 首次加载 | 我们的体积表里没有测量 | [313&nbsp;KB](/docs/compare#download-size) 首次加载，[1236&nbsp;KB](/docs/compare#download-size) 用到时加载，带控件 | [163&nbsp;KB](/docs/compare#download-size)，不带控件 | [91&nbsp;KB](/docs/compare#download-size)，不带控件 | [129&nbsp;KB](/docs/compare#download-size)，不带控件 |
+| 2026 年 12 月 15 日到 21 日的下载量 | [4,933,606](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/slate) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [781,000](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/platejs) | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) |
+
+“首次加载”是压缩并 gzip 后的 JavaScript 加 CSS，不含 React 本身，2026 年 12 月 23 日用 Vite 7.3.6 测量。Slate 不在表里，我们没有用同样的方法量过；`slate` 的下载量不含 `slate-react`，后者当周是 4,502,429 次。更多功能、价格和体积见 [React 富文本编辑器对比](/docs/compare)，一共十个编辑器。
+
+## Slate 和 slate-react \{#slate-and-slate-react}
+
+- **编辑方式。** Slate 是框架，不是现成的编辑器。`slate` 负责数据模型和变换，`slate-react` 负责渲染，元素组件、叶子组件、行内工具栏和业务命令都要自己写。文档明确说它的核心没有引用块或加粗的概念（[介绍](https://docs.slatejs.org/)、[FAQ](https://docs.slatejs.org/general/faq)）。
+- **粘贴和 HTML。** 因为 Slate 不规定 schema，粘贴的内容默认按纯文本解析；要保留格式，得自己改写 `insert_data` 并反序列化 `text/html`（[FAQ](https://docs.slatejs.org/general/faq)）。导入旧 HTML 也一样。
+- **保存格式。** 存下来的就是 `editor.children` 数组，普通 JSON；所以序列化成 HTML 或 Markdown 的函数也要自己写（[保存到数据库](https://docs.slatejs.org/walkthroughs/06-saving-to-a-database)、[序列化](https://docs.slatejs.org/concepts/10-serializing)）。
+- **包组成。** 数据模型在 `slate`，渲染在 `slate-react`，历史在 `slate-history`，DOM 绑定在 `slate-dom`；四个包都是 0.148.x，发布于 2026 年 12 月 22 日和 23 日。
+- **协作。** 文档里的协作教程用 [Yjs](https://github.com/yjs/yjs) 加 [slate-yjs](https://github.com/BitPhinix/slate-yjs) 3.2.0，再配一个你自己搭的 provider（[教程](https://docs.slatejs.org/walkthroughs/07-enabling-collaborative-editing)）。
+- **价格。** MIT 许可。截至 2026 年 12 月 23 日，slatejs.org 和仓库里都没有付费套餐或托管服务。Slate 的 FAQ 说项目处于 beta、由社区驱动（[FAQ](https://docs.slatejs.org/general/faq)）。
+
+## heroui-editor \{#heroui-editor}
+
+- **适合**：应用已经在用 React 19、HeroUI 3 和 Tailwind CSS 4。它用 MIT 许可提供工具栏、斜杠菜单、表格、图片、评论、修改建议和 Markdown，没有 license key，也不用订阅。[安装方法](/docs/installation)。
+- **不适合**：应用不在 React 19 和 HeroUI 上，想保留自己的 Slate schema，或者需要实时协作（[没有内置](/docs/roadmap)）。
+- **风险提示**：它第一个 npm 版本发布于 2026 年 12 月 21 日，版本号仍小于 1.0。锁定版本，并在更新前看[更新日志](/docs/changelog)。
+- **从 Slate 搬过来？** `heroui-editor/migrate` 提供 `fromSlate` 转换器，接收 Slate 和 Plate 交给 `onChange` 的 `editor.children` 数组（[从 Slate 和 Plate 迁移](/docs/migrate-slate)）。没带过来的内容会列在返回的 notes 里，导入后记得检查自定义元素。
+
+## Plate 编辑器 \{#plate}
+
+- **适合**：用 shadcn/ui，并且想留在 Slate 的数据模型上。Plate 53.6.1 是 MIT 许可，支持 React 18 及以上，免费覆盖的功能比这一页其他编辑器都多：评论、修改建议、实时协作、Markdown、公式和 Word 导出（[文档](https://platejs.org/docs)）。Plate Plus 已[暂停新购](https://pro.platejs.org/pricing)。
+- **不适合**：不想自己拥有组件代码。Plate UI 是通过 shadcn CLI 复制进项目的（[安装](https://platejs.org/docs/installation)）。
+- **离开 Slate：** Plate 用的是同一套数据模型，已有的 Slate 文档本来就接近 Plate 需要的格式；如果最后选 heroui-editor，[迁移指南](/docs/migrate-slate)用同一个函数处理 Slate 和 Plate 文档。
+
+## Lexical \{#lexical}
+
+- **适合**：想自己设计每个控件，或者想从更小的基础开始。它是 MIT，支持原生 JavaScript 和 React 绑定，不带控件时首次加载 91 KB，Markdown 和实时协作免费。
+- **不适合**：想要装上就能用的编辑器。工具栏、斜杠菜单、表格、图片缩放、评论、版本历史和公式都是演示站里的[示例代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins)，可以复制，不是现成的包。
+
+heroui-editor 建立在 Lexical 上，保存的也是同一种 JSON。你也可以继续加自己的 [Lexical 扩展](/docs/extensions)。
+
+## Tiptap \{#tiptap}
+
+- **适合**：需要最丰富的扩展、使用 Vue，或者要托管服务和技术支持。核心是 MIT，工具栏模板、拖块、表格、图片、Markdown、公式、实时协作和静态渲染免费。当前版本 3.35.3 发布于 2026 年 12 月（[npm](https://www.npmjs.com/package/@tiptap/core)）。
+- **不适合**：斜杠菜单、评论、修订或 Word 导出必须免费，或者不能接受[付费功能](https://tiptap.dev/pricing)和每月 49 美元起的套餐。它的首次加载是 129 KB，但不带控件。
+- **离开 Slate：** Tiptap 保存的是 ProseMirror JSON，每种 Slate 元素都要对应一个 Tiptap 节点；我们在 tiptap.dev 上没有找到官方的 Slate 导入器。
+
+## 其他替代品 \{#other-alternatives}
+
+如果这四个都不合适，[完整对比](/docs/compare)里还有：
+
+- [BlockNote](/docs/compare#blocknote)：面向 React 18 或 19 的现成 Notion 式块编辑器，免费带实时协作和评论；核心是 MPL-2.0，XL 包为 GPL-3.0 或商业许可，[XL 许可每月 195 美元、按年付费](https://www.blocknotejs.org/pricing)。
+- [Quill](/docs/compare#quill)：带控件 62 KB，BSD-3-Clause，只支持原生 JavaScript；模块文档里没有表格、评论或 Markdown。
+- [CKEditor 5](/docs/compare#ckeditor-5)：GPL 2+ 或商业许可，带控件 231 KB，Word 式文档经验，协作功能是付费附加项。
+- [HeroUI Pro](/docs/compare#heroui-pro)：带控件 226 KB，[299 美元起](https://heroui.pro/pricing)一次性付费，保存的是 Tiptap JSON。
+
+如果你的应用根本不用 React，继续用 Slate 是合理的；Tiptap 和 CKEditor 5 也覆盖其他框架。
+
+## 从 Slate 迁移，或者从头开始 \{#move-or-start}
+
+新项目直接用 heroui-editor：
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+然后引入样式表并渲染 `Editor`，步骤见[安装指南](/docs/installation)。
+
+如果已经有 Slate 文档：`heroui-editor/migrate` 接收 `editor.children`，也就是 Slate 和 Plate 交给 `onChange` 的值，数组或 JSON 字符串都行，不需要装 Slate：
+
+```ts
+import { fromSlate } from 'heroui-editor/migrate';
+
+const { state, notes } = fromSlate(value);
+```
+
+把 `state` 交给编辑器或保存起来，`notes` 里列出没带过来的元素。[从 Slate 和 Plate 迁移](/docs/migrate-slate)里有不上传内容的浏览器转换页面，也有处理整个文件夹的脚本。
+
+## 常见问题 \{#faq}
+
+### Slate 还在 beta 吗？ \{#is-slate-still-in-beta}
+
+是，截至 2026 年 12 月 23 日。文档写着「Slate is currently in beta. Its core API is usable now, but you might need to pull request fixes for advanced use cases. Some of its APIs are not 'finalized' and will (breaking) change over time」（[介绍](https://docs.slatejs.org/)），GitHub 上的项目描述也以「Currently in beta」结尾。0.148.2 就是当天发布的（[npm](https://www.npmjs.com/package/slate)）。
+
+### Slate 支持 React 19 吗？ \{#does-slate-work-with-react-19}
+
+`slate-react` 0.148.2 的 peer 依赖写的是 `react` 和 `react-dom` 18.2.0 及以上（[包元数据](https://registry.npmjs.org/slate-react/latest)），React 19 在这个范围内。装 `slate` 和 `slate-react` 就够了，文档还要求装 `react` 和 `react-dom`（[安装 Slate](https://docs.slatejs.org/walkthroughs/01-installing-slate)）。
+
+### Slate 自带工具栏吗？ \{#does-slate-include-a-toolbar}
+
+不带。Slate 的核心没有加粗或引用块的概念，FAQ 里写明粘贴的内容默认变成纯文本，除非你改写 `insert_data`（[FAQ](https://docs.slatejs.org/general/faq)）。仓库的[示例](https://github.com/ianstormtaylor/slate/tree/main/site/examples)里有富文本工具栏、悬浮工具栏、表格、@提及和 Markdown 快捷键，都是复制后自己改的代码。Plate 和 heroui-editor 把工具栏做成了直接可用的包。
+
+### 怎么把 Slate 的内容搬到 heroui-editor？ \{#can-i-move-slate-content}
+
+对 `editor.children` 数组运行 `heroui-editor/migrate` 里的 `fromSlate`，再存成 Lexical JSON。转换器会返回 `notes` 列出没转过来的元素类型，先检查自定义元素和行内节点。[从 Slate 和 Plate 迁移](/docs/migrate-slate)里的浏览器版本在标签页里直接转换。
+
+### 哪个替代品免费带评论和修改建议？ \{#free-comments-and-suggested-changes}
+
+heroui-editor 和 Plate 的免费包里都有。Slate 自己的文档里两样都没有，Tiptap 把评论和修订做成付费功能，CKEditor 5 放在 Collaboration 附加项里，Lexical 的评论是演示代码。
+
+### 哪些替代品支持实时协作？ \{#real-time-collaboration}
+
+Slate 的文档给了 Yjs 加 `slate-yjs` 的方案，Tiptap、Plate、Lexical 和 BlockNote 的文档里也都有免费协作方案。heroui-editor 目前不支持，[路线图](/docs/roadmap)里列了还缺什么。
+
+这里有内容过时了？请通过[反馈](/feedback)告诉我们。

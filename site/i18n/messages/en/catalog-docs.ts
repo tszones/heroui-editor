@@ -135,6 +135,16 @@ export const docMeta = {
     description:
       'When to pick another React editor instead of Froala, with its commercial license terms, prices, domain limits and what to do with saved HTML.',
   },
+  'editorjs-alternatives': {
+    title: 'Editor.js alternatives for React',
+    description:
+      'When to pick another React editor instead of Editor.js, with its Apache-2.0 core, separate plugin tools, missing React wrapper and saved JSON.',
+  },
+  'slate-alternatives': {
+    title: 'Slate alternatives for React',
+    description:
+      'When to pick another React editor instead of Slate, with its beta status, MIT license, missing toolbar and what to do with Slate JSON.',
+  },
   uploads: {
     title: 'Uploads',
     description:
