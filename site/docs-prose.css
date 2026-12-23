@@ -4,7 +4,8 @@
  */
 @layer components {
   .docs-prose .docs-mdx-heading > .docs-heading-title {
-    min-width: 0;
+    /* A two-letter name is narrower than a finger. */
+    min-width: calc(var(--spacing) * 6);
     color: inherit;
     font-weight: inherit;
     text-decoration: none;

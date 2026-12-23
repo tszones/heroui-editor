@@ -1,7 +1,13 @@
-import { $createListItemNode, $createListNode } from '@lexical/list';
-import { $createHeadingNode, $createQuoteNode } from '@lexical/rich-text';
 import { Editor } from 'heroui-editor';
-import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
+import {
+  $createHeadingNode,
+  $createListItemNode,
+  $createListNode,
+  $createParagraphNode,
+  $createQuoteNode,
+  $createTextNode,
+  $getRoot,
+} from 'heroui-editor/runtime';
 
 function $seed() {
   $getRoot()

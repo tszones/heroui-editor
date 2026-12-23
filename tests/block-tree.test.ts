@@ -6,9 +6,9 @@ import {
 } from '@lexical/list';
 import { $isTableNode } from '@lexical/table';
 import { $createTextNode, $getRoot, $isElementNode } from 'lexical';
+import { $allBlocks, $blockAt } from '../src/block-around.ts';
 import { deleteBlocks } from '../src/block-edit.ts';
 import { selectBlocks } from '../src/block-selection.ts';
-import { $allBlocks, $blockAt } from '../src/block-tree.ts';
 import { editorWith, flush, keysOf } from './block-doc.ts';
 
 test('a table is one block, whatever part of it is asked for', () => {

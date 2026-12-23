@@ -24,10 +24,10 @@ async function verifySearch(page, baseUrl) {
         'zh search finds 表格'
       );
       await input.fill('侧边面板');
-      await page.waitForTimeout(200);
       const sheet = page.locator(
-        '.docs-search-result[data-kind="templates"][href="/zh-CN/blocks/sheet-editor"]'
+        '.docs-search-result[data-kind="layouts"][href="/zh-CN/blocks/sheet-editor"]'
       );
+      await sheet.waitFor();
       assert((await sheet.count()) === 1, 'zh search finds the sheet template');
       assert(
         (await sheet.innerText()).includes('侧边面板编辑器'),
@@ -51,20 +51,20 @@ async function verifySearch(page, baseUrl) {
         'en search finds mermaid'
       );
       await input.fill('right-to-left');
-      await page.waitForTimeout(200);
       const rtl = page.locator(
         '.docs-search-result[data-kind="examples"][href="/examples/right-to-left"]'
       );
+      await rtl.waitFor();
       assert((await rtl.count()) === 1, 'en search finds right-to-left');
       assert(
         (await rtl.innerText()).includes('Right-to-left writing'),
         'right-to-left result uses the example title'
       );
       await input.fill('sheet');
-      await page.waitForTimeout(200);
       const sheet = page.locator(
-        '.docs-search-result[data-kind="templates"][href="/blocks/sheet-editor"]'
+        '.docs-search-result[data-kind="layouts"][href="/blocks/sheet-editor"]'
       );
+      await sheet.waitFor();
       assert((await sheet.count()) === 1, 'en search finds the sheet template');
       await input.fill('no-such-feature-23851');
       await page.waitForTimeout(150);
@@ -193,8 +193,8 @@ async function verifyHistoryNavigation(page, baseUrl) {
     new URL(page.url()).pathname === '/zh-CN/pricing',
     'forward returns to pricing'
   );
-  const heading = await page.locator('h1').first().innerText();
-  assert(heading === '免费，开源', 'forward renders zh pricing');
+  const pricing = await page.locator('.pricing-page').innerText();
+  assert(pricing.includes('免费，开源'), 'forward renders zh pricing');
 }
 
 async function verifyLanguageSwitchAndHistory(page, baseUrl) {

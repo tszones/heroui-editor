@@ -1,7 +1,6 @@
 import { useLocale } from '@heroui/react';
 import { ContentEditable } from '@lexical/react/LexicalContentEditable';
-import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
-import { type ReactNode, useRef, useState } from 'react';
+import { type ReactNode, type RefObject, useRef, useState } from 'react';
 import { imageBleed } from './block-classes.ts';
 import { createBlockExtension } from './block-editor-extension.ts';
 import type { BlockKit } from './block-editor-parts.tsx';
@@ -10,6 +9,7 @@ import { withBlockFailures } from './block-failure.tsx';
 import { cn } from './cn.ts';
 import { currentProps, type OldEditorProps } from './deprecated-props.ts';
 import { useEditableAfterHydration } from './editable-after-hydration.ts';
+import { EditorComposer } from './editor-composer.tsx';
 import type { EditorProps } from './editor-config.ts';
 import { useEditorLabelContext } from './editor-label.tsx';
 import { EditorLanguageScope } from './editor-language-scope.tsx';
@@ -17,7 +17,7 @@ import { useEditorLifecycle } from './editor-lifecycle.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { EditorPlaceholder } from './editor-placeholder.tsx';
 import { watchEditorView } from './editor-view.ts';
-import { nothingOpened } from './rebuilt-check.ts';
+import { nothingOpened, type OpenedEditor } from './rebuilt-check.ts';
 import { TextDirection } from './text-direction-scope.tsx';
 
 /** The names of 0.8 that this editor also had. */
@@ -63,13 +63,16 @@ export function BlockEditor({ blocks, toolbar, ...rest }: BlockEditorProps) {
     blocks,
     extension: withBlockFailures(createBlockExtension(blocks)),
   }));
+  const opened = useRef(nothingOpened());
   const inner = (
-    <LexicalExtensionComposer
-      extension={setup.extension}
-      contentEditable={null}
-    >
-      <BlockEditorFrame {...props} blocks={setup.blocks} toolbar={toolbar} />
-    </LexicalExtensionComposer>
+    <EditorComposer extension={setup.extension} opened={opened}>
+      <BlockEditorFrame
+        {...props}
+        opened={opened}
+        blocks={setup.blocks}
+        toolbar={toolbar}
+      />
+    </EditorComposer>
   );
   const provided = setup.blocks.reduceRight<ReactNode>(
     (child, { name, Provider }) =>
@@ -136,16 +139,18 @@ function BlockEditorFrame({
   defaultValue,
   onChange,
   onEditorReady,
+  opened,
   placeholder = 'Write something.',
   readOnly = false,
   seed,
   toolbar = true,
-}: Omit<BlockEditorProps, 'locale' | 'messages' | keyof OldProps>) {
+}: Omit<BlockEditorProps, 'locale' | 'messages' | keyof OldProps> & {
+  opened: RefObject<OpenedEditor>;
+}) {
   const { commands } = useEditorMessages();
   const label = useEditorLabelContext();
   const { locale, direction } = useLocale();
   const [loadError, setLoadError] = useState(false);
-  const opened = useRef(nothingOpened());
   // The prompt would show through a document that loads after the first paint.
   const [isLoaded, setLoaded] = useState(!defaultValue && !seed);
   useEditorLifecycle({

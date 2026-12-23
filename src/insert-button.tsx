@@ -2,14 +2,14 @@ import { Button, Dropdown } from '@heroui/react';
 import type { BaseSelection, LexicalEditor } from 'lexical';
 import { Plus } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import type { InsertSession } from './insert-menu.tsx';
 import { captureSelection } from './link-url.ts';
 import { InsertForm, InsertList } from './panels-on-demand.tsx';
 import { useHasInserts } from './use-insert-actions.ts';
 
 export function InsertMenu({ editor }: { editor: LexicalEditor }) {
-  const { writing } = useEditorMessages();
+  const { writing } = useFirstMessages();
   const saved = useRef<BaseSelection | null>(null);
   const [session, setSession] = useState<InsertSession | null>(null);
   if (!useHasInserts(editor)) return null;

@@ -84,23 +84,30 @@ export function dragColumnEdge(
       tracker.refresh();
     },
     onEnd(done, pointer) {
-      preview?.restore();
       tracker.setDragging(null);
       release?.(pointer ?? undefined);
-      if (done) saveWidths(editor, table, next);
+      if (done) preview?.keep(() => saveWidths(editor, table, next));
+      else preview?.restore();
     },
   });
 }
 
-function saveWidths(editor: LexicalEditor, key: NodeKey, next: TableWidths) {
+/** Whether the widths were saved. */
+function saveWidths(
+  editor: LexicalEditor,
+  key: NodeKey,
+  next: TableWidths
+): boolean {
+  if (!editor.isEditable()) return false;
   const widths = next.widths && wholeWidths(next.widths);
   const columns = editor.getEditorState().read(() => {
     const table = $getNodeByKey(key);
     return $isTableNode(table) ? $readGrid(table).size[1] : 0;
   });
-  // Somebody else added or removed a column meanwhile.
-  if (widths && widths.length !== columns) return;
+  // Somebody else added or removed a column meanwhile, or the table.
+  if (columns === 0 || (widths && widths.length !== columns)) return false;
   setTableWidths(editor, key, { widths, fit: next.fit });
+  return true;
 }
 
 /** Scrolls a wide table to the column whose end moves. */
@@ -151,9 +158,10 @@ export function stepColumnEdge(
       tracker.refresh();
     },
     onEnd(keep: boolean) {
-      preview.restore();
       release();
-      if (keep && moved !== 0) saveWidths(editor, table, next);
+      if (keep && moved !== 0)
+        preview.keep(() => saveWidths(editor, table, next));
+      else preview.restore();
     },
   };
 }

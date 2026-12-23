@@ -2,7 +2,7 @@
 
 import { Check, Copy, CopyX } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { codeClasses } from './block-classes.ts';
+import { codeClasses } from './code-classes.ts';
 
 /** The page writes line breaks as `<br>`, which `textContent` leaves out. */
 function codeText(block: Element | null) {

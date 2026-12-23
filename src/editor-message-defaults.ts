@@ -1,17 +1,9 @@
-import { layoutNames } from './layout-names.ts';
-import { textStyleNames } from './text-style-names.ts';
+import { first } from './first-texts.ts';
 
 export { alignments } from './alignment-names.ts';
 
 export const writing = {
-  document: 'Document',
-  placeholder: 'Write something. Type "/" to insert a block.',
-  fontFamily: 'Font family',
-  fontSize: 'Font size',
-  ...textStyleNames,
-  textColor: 'Text color',
-  highlightColor: 'Highlight color',
-  insert: 'Insert',
+  ...first.writing,
   edit: 'Edit',
   ruby: 'Ruby annotation',
   baseText: 'Base text',
@@ -34,22 +26,15 @@ export const writing = {
   startListening: 'Start dictation',
   stopListening: 'Stop dictation',
   transcript: 'Transcript',
-  word: 'word',
-  words: 'words',
-  character: 'character',
-  characters: 'characters',
   includeTime: 'Include time',
   emoji: 'Emoji',
   searchEmoji: 'Search emoji',
   noResults: 'No results',
   suggestions: 'Suggestions',
-  equation: 'Equation',
   inline: 'Inline equation',
   embed: 'Embed',
   embedUrl: 'YouTube, Figma or X URL',
   invalidEmbed: 'Enter a supported public link.',
-  load: 'Load preview',
-  remove: 'Remove',
   blockActions: 'Block actions',
   blockActionsHint: 'Block actions',
   searchActions: 'Search actions',
@@ -67,17 +52,9 @@ export const writing = {
   insertBelow: 'Insert below',
   insertBlockBelow: 'Insert {block} below',
   table: 'Table',
-  image: 'Image',
   duplicateBlock: 'Duplicate',
   deleteBlock: 'Delete',
   removeLink: 'Remove link',
-  overLimit: 'Over the limit',
-  firstLane: 'First lane',
-  secondLane: 'Second lane',
-  thirdLane: 'Third lane',
-  fourthLane: 'Fourth lane',
-  fifthLane: 'Fifth lane',
-  laneTitle: 'Title',
   latex: 'LaTeX',
   latexPlaceholder: 'x^2 + y^2 = r^2',
 };
@@ -104,12 +81,12 @@ export const find = {
 };
 
 export const moreFormats = {
-  label: 'More formatting',
+  ...first.moreFormats,
   clear: 'Clear formatting',
 };
 
 export const outline = {
-  label: 'Outline',
+  ...first.outline,
   menuLabel: 'Document outline',
   untitled: 'Untitled heading',
   copyLink: 'Copy link to section',
@@ -129,49 +106,15 @@ export const code = {
 
 export const selectionToolbar = { label: 'Selection formatting' };
 
-export const blocks = {
-  paragraph: 'Text',
-  h1: 'Heading 1',
-  h2: 'Heading 2',
-  h3: 'Heading 3',
-  h4: 'Heading 4',
-  h5: 'Heading 5',
-  h6: 'Heading 6',
-  bullet: 'Bulleted list',
-  number: 'Numbered list',
-  check: 'Checklist',
-  quote: 'Quote',
-  pullQuote: 'Pull quote',
-  code: 'Code block',
-  callout: 'Callout',
-  ...layoutNames,
-  sideBySide: 'Columns',
-};
+export const { blocks } = first;
 
-/** Names of the theme colors in the text color and highlight menus. */
-export const colors = {
-  default: 'Default',
-  muted: 'Muted',
-  accent: 'Accent',
-  success: 'Green',
-  warning: 'Amber',
-  danger: 'Red',
-  none: 'No color',
-};
+export const { colors } = first;
 
-export const formats = {
-  bold: 'Bold',
-  italic: 'Italic',
-  underline: 'Underline',
-  strikethrough: 'Strikethrough',
-  code: 'Inline code',
-  highlight: 'Highlight',
-  subscript: 'Subscript',
-  superscript: 'Superscript',
-};
+export const { formats } = first;
 
 export const link = {
   placeholder: 'Paste or type a link',
+  placeholderSections: 'Paste a link or find a heading',
   apply: 'Apply',
   remove: 'Remove',
   cancel: 'Cancel',
@@ -190,12 +133,6 @@ export const link = {
   linkTo: 'Link to {url}',
 };
 
-/** Key names in shortcuts, as printed on the keyboard. macOS uses symbols. */
-export const keys = {
-  Ctrl: 'Ctrl',
-  Shift: 'Shift',
-  Alt: 'Alt',
-  Del: 'Del',
-};
+export const { keys } = first;
 
 export { commands } from './command-names.ts';

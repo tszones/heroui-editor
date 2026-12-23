@@ -9,7 +9,8 @@ import {
 } from 'lucide-react';
 import { toggleInlineFormat } from './block-commands.ts';
 import type { InlineFormat } from './blocks.ts';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
+import { isFormatAllowed } from './format-access.ts';
 import { IconButton } from './icon-button.tsx';
 import type { SelectionState } from './use-selection-state.ts';
 
@@ -21,19 +22,26 @@ const inlineFormats = [
   { format: 'code', icon: Code },
 ] as const satisfies readonly { format: InlineFormat; icon: LucideIcon }[];
 
+/** What the buttons show of the selection. */
+export type ShownFormats = Pick<
+  SelectionState,
+  (typeof inlineFormats)[number]['format']
+>;
+
 export function FormatButtons({
   editor,
   selection,
   include,
 }: {
   editor: LexicalEditor;
-  selection: SelectionState;
+  selection: ShownFormats;
   include?: readonly InlineFormat[];
 }) {
-  const { formats } = useEditorMessages();
-  const shown = include
-    ? inlineFormats.filter((item) => include.includes(item.format))
-    : inlineFormats;
+  const { formats } = useFirstMessages();
+  const shown = inlineFormats.filter(
+    ({ format }) =>
+      (include?.includes(format) ?? true) && isFormatAllowed(editor, format)
+  );
   return shown.map(({ format, icon }) => (
     <IconButton
       key={format}

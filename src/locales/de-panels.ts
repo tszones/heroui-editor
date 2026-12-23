@@ -91,19 +91,6 @@ export const dePanels = {
   mentions: {
     label: 'Erwähnung',
   },
-  composer: {
-    send: 'Senden',
-    stop: 'Stoppen',
-    attach: 'Dateien anhängen',
-    attachments: 'Angehängte Dateien',
-    removeFile: '{name} entfernen',
-    retryFile: '{name} erneut hochladen',
-    wrongType: 'Dateityp nicht unterstützt',
-    tooLarge: 'Datei ist zu groß',
-    uploadFailed: 'Hochladen fehlgeschlagen',
-    sendFailed: 'Nicht gesendet. Der Text ist noch da, bitte erneut versuchen.',
-    commands: 'Befehle',
-  },
   emoji: {
     label: 'Emoji',
     recent: 'Zuletzt verwendet',

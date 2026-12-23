@@ -46,6 +46,9 @@ With `places: []` only the shortcut runs it. In a toolbar of your own, put
 | --- | --- |
 | `insertText(text)` | Types at the caret, in place of the selected text |
 | `insertBlock(block, data)` | Adds one of your blocks |
+| `insertDocument(state)` | Adds a saved document, or fills an empty editor with it |
+| `notice(text, tone)` | Shows a line at the bottom of the window: `'progress'` or `'error'`. `null` takes it away |
+| `files` | The files that were chosen, dropped or pasted |
 | `selectedText` | The selected text |
 | `editor` | The Lexical editor, for everything else |
 
@@ -67,6 +70,24 @@ const translate = defineCommand({
   },
 });
 ```
+
+## Open files
+
+With `accept`, choosing the command asks for a file. The command also runs when such a file is
+dropped or pasted into the editor.
+
+```tsx
+const openText = defineCommand({
+  id: 'open-text',
+  label: 'Text file',
+  icon: FileText,
+  accept: '.txt,text/plain',
+  run: async ({ files, insertText }) => insertText(await files[0].text()),
+});
+```
+
+`accept` is written as for a file input. For Word documents, use
+[`wordFiles`](/docs/open-word-files).
 
 ## Characters that open a menu
 

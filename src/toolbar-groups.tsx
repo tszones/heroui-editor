@@ -2,14 +2,14 @@ import type { BaseSelection, LexicalEditor } from 'lexical';
 import { ImagePlus, Link2, Minus, Search } from 'lucide-react';
 import type { ReactNode, RefObject } from 'react';
 import { supportsBlock } from './block-support.ts';
-import type { useEditorMessages } from './editor-messages.tsx';
 import { EditorFindPanel } from './find-replace.tsx';
+import type { useFirstMessages } from './first-messages.tsx';
+import { isFormatAllowed } from './format-access.ts';
 import { insertHorizontalRule } from './horizontal-rule.ts';
 import { IconButton } from './icon-button.tsx';
 import { openLink } from './link-command.ts';
 import { LinkEditor } from './link-editor.tsx';
 import { captureSelection } from './link-url.ts';
-import { HistoryButtons } from './toolbar-controls.tsx';
 
 export function ToolbarDivider() {
   return <span aria-hidden="true" className="h-5 w-px shrink-0 bg-separator" />;
@@ -24,7 +24,7 @@ export function DocumentActions({
   divider = true,
 }: {
   editor: LexicalEditor;
-  commands: ReturnType<typeof useEditorMessages>['commands'];
+  commands: ReturnType<typeof useFirstMessages>['commands'];
   linkOpen: boolean;
   linkSelection: RefObject<BaseSelection | null>;
   setLinkOpen: (update: (open: boolean) => boolean) => void;
@@ -32,16 +32,18 @@ export function DocumentActions({
 }) {
   return (
     <>
-      <IconButton
-        label={commands.link}
-        icon={Link2}
-        shortcut="link"
-        onPress={() => {
-          if (!linkOpen && openLink(editor)) return;
-          if (!linkOpen) linkSelection.current = captureSelection(editor);
-          setLinkOpen((open) => !open);
-        }}
-      />
+      {isFormatAllowed(editor, 'link') ? (
+        <IconButton
+          label={commands.link}
+          icon={Link2}
+          shortcut="link"
+          onPress={() => {
+            if (!linkOpen && openLink(editor)) return;
+            if (!linkOpen) linkSelection.current = captureSelection(editor);
+            setLinkOpen((open) => !open);
+          }}
+        />
+      ) : null}
       {divider && supportsBlock(editor, 'divider') ? (
         <IconButton
           label={commands.divider}
@@ -50,44 +52,6 @@ export function DocumentActions({
         />
       ) : null}
     </>
-  );
-}
-
-export function HistoryControls({
-  editor,
-  commands,
-  canUndo,
-  canRedo,
-  linkOpen,
-  linkSelection,
-  setLinkOpen,
-  divider = true,
-  showUndo = true,
-}: {
-  editor: LexicalEditor;
-  commands: ReturnType<typeof useEditorMessages>['commands'];
-  canUndo: boolean;
-  canRedo: boolean;
-  linkOpen: boolean;
-  linkSelection: RefObject<BaseSelection | null>;
-  setLinkOpen: (update: (open: boolean) => boolean) => void;
-  divider?: boolean;
-  showUndo?: boolean;
-}) {
-  return (
-    <div className="flex shrink-0 items-center gap-0.5">
-      {showUndo ? (
-        <HistoryButtons editor={editor} canUndo={canUndo} canRedo={canRedo} />
-      ) : null}
-      <DocumentActions
-        editor={editor}
-        commands={commands}
-        linkOpen={linkOpen}
-        linkSelection={linkSelection}
-        setLinkOpen={setLinkOpen}
-        divider={divider}
-      />
-    </div>
   );
 }
 

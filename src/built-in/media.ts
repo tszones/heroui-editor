@@ -1,16 +1,16 @@
-import { FileUp, Film, PanelsTopLeft, Sigma } from 'lucide-react';
 import { defineNodeBlock } from '../define-node-block.ts';
 import { EmbedNode } from '../embed-node.tsx';
 import { EquationNode } from '../equation-node.tsx';
 import { FileNode } from '../file-node.tsx';
 import { $liftImage } from '../image-lift.ts';
+import { lateIcon } from '../late-icon.tsx';
 import { VideoNode } from '../video-node.tsx';
 
 /** Both ask for an address or a formula first, in a dialog. */
 export const embed = defineNodeBlock({
   type: 'embed',
   label: 'Embed media',
-  icon: PanelsTopLeft,
+  icon: lateIcon('PanelsTopLeft'),
   nodes: [EmbedNode],
 });
 
@@ -19,14 +19,14 @@ export const files = [
   defineNodeBlock({
     type: 'video',
     label: 'Video',
-    icon: Film,
+    icon: lateIcon('Film'),
     nodes: [VideoNode],
     register: (editor) => editor.registerNodeTransform(VideoNode, $liftImage),
   }),
   defineNodeBlock({
     type: 'file',
     label: 'File',
-    icon: FileUp,
+    icon: lateIcon('FileUp'),
     nodes: [FileNode],
     register: (editor) => editor.registerNodeTransform(FileNode, $liftImage),
   }),
@@ -35,6 +35,6 @@ export const files = [
 export const equation = defineNodeBlock({
   type: 'equation',
   label: 'Equation',
-  icon: Sigma,
+  icon: lateIcon('Sigma'),
   nodes: [EquationNode],
 });

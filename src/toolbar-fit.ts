@@ -25,6 +25,11 @@ export function useCoarsePointer() {
   return useSyncExternalStore(subscribe, isTouchScreen, () => false);
 }
 
+/** The same, but a server cannot know, so its page works for a finger too. */
+export function useMayBeCoarse() {
+  return useSyncExternalStore(subscribe, isTouchScreen, () => true);
+}
+
 export interface FitEntry {
   id: string;
   /** Lower numbers leave first. A divider has none and follows its neighbours. */

@@ -72,7 +72,7 @@ export function AccessErrorMessage({ error }: { error: AccessError | null }) {
   return (
     <p
       role="alert"
-      className="rounded-lg border border-[var(--danger)]/35 px-3 py-2 text-sm leading-5 text-[var(--danger)]"
+      className="rounded-lg border border-[var(--danger)]/35 px-3 py-2 text-sm leading-5 text-danger-soft-foreground"
     >
       {before}
       {after === undefined ? null : (

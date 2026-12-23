@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { cn } from './cn.ts';
 import type { ToolbarPosition, ToolbarVariant } from './editor-config.ts';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { FullscreenButton, useFullscreen } from './fullscreen.tsx';
 import { useBuiltInImage, useImageInsertion } from './image-insert.tsx';
 import { useLinkField } from './link-field.ts';
@@ -84,7 +84,7 @@ export function EditorToolbar({
   const [linkOpen, setLinkOpen] = useState(false);
   const linkSelection = useRef<BaseSelection | null>(null);
   const frame = useLinkField(editor, linkSelection, setLinkOpen);
-  const { commands } = useEditorMessages();
+  const { commands } = useFirstMessages();
   const linkEdge = position === 'bottom' ? 'bottom' : 'top';
   const overlays = (
     <ToolbarOverlays

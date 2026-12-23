@@ -6,12 +6,26 @@ import {
   type LinkPanelState,
   type LinkSearch,
   type LinkTarget,
+  searchSections,
   useEditorMessages,
   useLinkSearch,
   useMessageFormat,
 } from 'heroui-editor';
-import { ExternalLink, FileText, Globe, Search, Unlink } from 'lucide-react';
-import { type KeyboardEvent, useId, useState } from 'react';
+import {
+  ExternalLink,
+  FileText,
+  Globe,
+  Heading,
+  Search,
+  Unlink,
+} from 'lucide-react';
+import {
+  type KeyboardEvent,
+  type PointerEvent,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 
 /** Replace this with your own pages, or pass `search`. */
 const pages: LinkTarget[] = [
@@ -28,6 +42,10 @@ const searchPages: LinkSearch = (query) =>
 const looksLikeUrl = (text: string) =>
   /^(https?:|mailto:|tel:|\/|#)|^[\w-]+(\.[\w-]+)+/i.test(text.trim());
 
+/** The arrow keys also reach options further down the list. */
+const reveal = (option: HTMLElement | null) =>
+  option?.scrollIntoView({ block: 'nearest' });
+
 function Option({
   id,
   target,
@@ -38,16 +56,18 @@ function Option({
   id: string;
   target: LinkTarget;
   isActive: boolean;
-  onPoint: () => void;
+  onPoint: (event: PointerEvent) => void;
   onChoose: () => void;
 }) {
   const { link: labels } = useEditorMessages();
   const format = useMessageFormat();
-  const Icon = target.title ? FileText : Globe;
+  const Page = target.title ? FileText : Globe;
+  const Icon = target.url.startsWith('#') ? Heading : Page;
   return (
     // The input keeps the focus and handles the keys.
     <div
       id={id}
+      ref={isActive ? reveal : undefined}
       role="option"
       tabIndex={-1}
       aria-selected={isActive}
@@ -79,8 +99,10 @@ interface PickerProps {
 function useOptions({ link, search }: PickerProps) {
   const { query, results, setQuery, ...status } = useLinkSearch(search);
   const [active, setActive] = useState(0);
+  const mouse = useRef('');
   const options = [
     ...(looksLikeUrl(query) ? [{ url: query.trim(), title: '' }] : []),
+    ...(looksLikeUrl(query) ? [] : searchSections(link.editor, query)),
     ...results,
   ];
   const choose = (target: LinkTarget | undefined) => {
@@ -95,6 +117,12 @@ function useOptions({ link, search }: PickerProps) {
     else return;
     event.preventDefault();
   };
+  const point = (index: number, { clientX, clientY }: PointerEvent) => {
+    const place = `${clientX},${clientY}`;
+    // Safari reports a resting mouse again when the list scrolls under it.
+    if (mouse.current !== place) setActive(index);
+    mouse.current = place;
+  };
   const type = (text: string) => {
     setQuery(text);
     setActive(0);
@@ -105,8 +133,8 @@ function useOptions({ link, search }: PickerProps) {
     choose,
     onKeyDown,
     options,
+    point,
     query,
-    setActive,
     type,
   };
 }
@@ -158,7 +186,7 @@ function Picker({ link, search }: PickerProps) {
             id={`${id}-${index}`}
             target={target}
             isActive={index === active}
-            onPoint={() => picker.setActive(index)}
+            onPoint={(event) => picker.point(index, event)}
             onChoose={() => picker.choose(target)}
           />
         ))}

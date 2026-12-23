@@ -67,7 +67,7 @@ function ColorDots() {
       variant="ghost"
       aria-label={`${writing.textColor}: ${label}`}
       isSelected={isActive}
-      className="h-8 w-6 min-w-5 flex-1 rounded-md px-0"
+      className="h-8 w-6 min-w-6 flex-1 rounded-md px-0"
       onPress={() => setColor(value)}
     >
       <span
@@ -94,7 +94,7 @@ export function TwoRowSelectionToolbar({ start }: { start?: ReactNode }) {
             <div className="flex items-center gap-0.5">
               {start}
               {formats
-                .slice(0, availableWidth < 360 ? 4 : 5)
+                .slice(0, availableWidth < 360 ? 3 : 5)
                 .map(([command, Icon]) => (
                   <EditorButton key={command} command={command}>
                     <Icon aria-hidden="true" className="size-4" />

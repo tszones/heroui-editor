@@ -3,7 +3,7 @@ import { $getNodeByKey, type LexicalEditor, setDOMUnmanaged } from 'lexical';
 
 import { $measureColumns } from './table-boxes.ts';
 import type { TableElements } from './table-elements.ts';
-import { $readGrid } from './table-grid.ts';
+import { $lookAtGrid } from './table-grid-view.ts';
 import { minColumnWidth, wholeWidths } from './table-widths.ts';
 
 /** Widest a double click makes a column. Longer text wraps. */
@@ -55,7 +55,20 @@ export function previewWidths({ wrapper, table }: TableElements) {
     if (!hadWidths) table.toggleAttribute('data-table-widths', false);
     delete wrapper.dataset.tablePreview;
   };
-  return { show, restore };
+  /**
+   * Saves what is shown. The columns stay in place meanwhile, or a long table
+   * would be laid out twice more: without the new widths, and with them again.
+   */
+  const keep = (save: () => boolean) => {
+    let isSaved = false;
+    try {
+      isSaved = save();
+    } finally {
+      if (isSaved) delete wrapper.dataset.tablePreview;
+      else restore();
+    }
+  };
+  return { show, restore, keep };
 }
 
 /** Widths as they are on the page, saved or not. */
@@ -67,7 +80,7 @@ export const readColumnWidths = (
     () => {
       const node = $getNodeByKey(elements.key);
       return $isTableNode(node)
-        ? $measureColumns(editor, elements, $readGrid(node))
+        ? $measureColumns(editor, elements, $lookAtGrid(node))
         : [];
     },
     { editor }

@@ -78,6 +78,7 @@ export const ja: EditorMessagesOverride = {
   },
   link: {
     placeholder: 'リンクを貼り付けまたは入力',
+    placeholderSections: 'リンクを貼り付け、または見出しを検索',
     apply: '適用',
     remove: '解除',
     cancel: 'キャンセル',

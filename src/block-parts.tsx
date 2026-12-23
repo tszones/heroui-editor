@@ -6,11 +6,11 @@ import { blockSlots, type SlotName } from './block-slots.ts';
 import { useBlockStyle } from './block-style-context.tsx';
 import type { BlockStylePartProps } from './block-style-model.ts';
 import { DefinedBlocks } from './defined-blocks.tsx';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { useEditorComposer } from './use-editor-instance.ts';
 
 function Caption({ blockKey }: BlockStylePartProps) {
-  const { blockStyles } = useEditorMessages();
+  const { blockStyles } = useFirstMessages();
   return (
     <BlockCaption
       blockKey={blockKey}

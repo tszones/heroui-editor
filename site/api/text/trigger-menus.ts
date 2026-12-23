@@ -72,7 +72,7 @@ export const zh: Record<string, string> = {
   'TriggerMenuSection.labelClassName': '小标题的样式类。',
   TriggerMenuList: '装选项的地方。预览和分类列表放在它外面。',
   TriggerMenuOption:
-    '一个选项，高亮的那个带 `data-active`。同一项可以出现两次，比如在「最近」和它自己的组里。',
+    '一个选项，高亮的那个带 `data-active`。同一项可以出现两次，比如在“最近”和它自己的组里。',
   'TriggerMenuOption.item': '代表哪一项。',
   ToolbarRow:
     '一行工具栏，不会出现滚动条。用鼠标时，放不下的按钮收进最后的菜单；触屏时左右滑动，两边渐隐。',

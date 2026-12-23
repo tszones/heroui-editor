@@ -2,6 +2,7 @@ import type { LexicalEditor } from 'lexical';
 import { type RefObject, useRef, useSyncExternalStore } from 'react';
 
 import { useEditorMessages } from './editor-messages.tsx';
+import { isFormatAllowed } from './format-access.ts';
 import { isTouchScreen } from './platform.ts';
 import type { Axis } from './table-grid.ts';
 import { TableGrip, TableInsert } from './table-grips.tsx';
@@ -96,6 +97,7 @@ function Grip({
 function resizable(spot: TableSpot, keyed: number | undefined) {
   if (keyed !== undefined) return keyed;
   if (spot.edge !== null) return spot.edge;
+  if (spot.boxes.isCards) return null;
   // A finger finds the end of a column it has selected.
   return isTouchScreen() && hasWholeLines(spot, 1) && spot.area
     ? spot.area.columns.last
@@ -116,7 +118,9 @@ export function TableToolsView(props: TableToolsProps) {
   const { table, boxes, dragging } = spot;
   const isIdle = controls && spot.isInUse && dragging === null && !resize;
   const edge =
-    drag || !(controls || resize) ? null : resizable(spot, resize?.column);
+    drag || !(controls || resize) || !isFormatAllowed(editor, 'tableLayout')
+      ? null
+      : resizable(spot, resize?.column);
   return (
     <div
       ref={tracker.layer}

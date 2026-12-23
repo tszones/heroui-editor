@@ -124,7 +124,7 @@ const toolbar = (
 <table>
 <tr>
 <td width="50%" valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/heading.webp" alt="Selecting a line and turning it into a heading" width="100%"><br><b>Format what you select.</b> Headings, lists, colors and links, from a toolbar beside the words.</td>
-<td width="50%" valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/table.webp" alt="Typing a slash to insert a table, then picking another look for it" width="100%"><br><b>Type / to insert.</b> Tables, images, code, equations and diagrams.</td>
+<td width="50%" valign="top"><img src="https://heroui-editor.tszones.com/readme/slash.webp" alt="Typing a slash to add a heading, then dragging it above the list" width="100%"><br><b>Type / for any block, drag to move it.</b> Tables, images, code, equations and diagrams.</td>
 </tr>
 <tr>
 <td valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/code.webp" alt="Changing a code block to the terminal style" width="100%"><br><b>Give one block another look.</b> Tables, code, callouts, quotes and lists come with several styles.</td>
@@ -132,11 +132,14 @@ const toolbar = (
 </tr>
 <tr>
 <td valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/blocks.webp" alt="Selecting two blocks and moving them together" width="100%"><br><b>Move several blocks at once.</b> Drag a box around them, or use the keyboard.</td>
-<td valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/paste.webp" alt="Pasting a Word document that keeps its heading, list and table" width="100%"><br><b>Paste from Word.</b> Headings, lists and tables stay; Word's fonts and text colors don't come along. Google Docs and Notion work too.</td>
+<td valign="top"><img src="https://heroui-editor.tszones.com/readme/paste.webp" alt="Pasting a Word document that keeps its heading, list and table" width="100%"><br><b>Paste from Word.</b> Headings, lists and tables stay; Word's fonts and text colors don't come along. Google Docs and Notion work too.</td>
 </tr>
 <tr>
 <td valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/phone.webp" alt="Writing a shopping list on a phone and ticking two items" width="100%"><br><b>Write on a phone.</b> The toolbar scrolls sideways and the text stays above the keyboard.</td>
-<td valign="top"><b>And also</b><ul>
+<td valign="top"><img src="https://heroui-editor.tszones.com/readme/images.webp" alt="Dragging a picture next to two others, then changing their order" width="100%"><br><b>Pictures side by side.</b> Drop one next to another, and drag to change the order.</td>
+</tr>
+<tr>
+<td colspan="2" valign="top"><b>And also</b><ul>
 <li>Comments on selected words, and suggested changes to accept or reject</li>
 <li>Markdown and HTML, in and out</li>
 <li>Find and replace, mentions, word count, read-only mode</li>
@@ -209,6 +212,7 @@ const blockStyles = { table: [gridTable], code: [plainCode] };
 | `heroui-editor/blocks` | `BlockEditor`: a smaller editor with only the blocks you import |
 | `heroui-editor/locales/*` | The editor in another language, for `messages`: `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ar` |
 | `heroui-editor/migrate` | Convert documents saved by Quill, Tiptap, ProseMirror, BlockNote, Editor.js, Slate, Plate or Draft.js, in a script or on a server |
+| `heroui-editor/word` | Open Word documents in the editor: from the menus, by drop and by paste |
 | `heroui-editor/docx` | Turn a Word document (.docx) into an editable document, in the browser or on a server |
 | `heroui-editor/zip` | Read a .zip archive safely, in the browser or on a server |
 | `heroui-editor/reader` | `DocumentReader`: show saved documents without the editor, also in server components |

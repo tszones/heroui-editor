@@ -1,7 +1,6 @@
 import { type LexicalEditor, REDO_COMMAND, UNDO_COMMAND } from 'lexical';
 import { Redo2, Undo2 } from 'lucide-react';
-
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { IconButton } from './icon-button.tsx';
 import { mirrored } from './mirrored-icon.tsx';
 
@@ -17,7 +16,7 @@ export function HistoryButtons({
   canUndo: boolean;
   canRedo: boolean;
 }) {
-  const { commands } = useEditorMessages();
+  const { commands } = useFirstMessages();
   return (
     <>
       <IconButton

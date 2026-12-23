@@ -155,6 +155,10 @@ export const exampleMeta = {
     description:
       'Search across formats, tables and code, then replace one match or all of them.',
   },
+  'open-word': {
+    title: 'Open Word documents',
+    description: 'Drop a .docx file into the editor and go on editing it.',
+  },
   'own-blocks': {
     title: 'Your own blocks',
     description: 'A product card, a poll and a ticket, each made in one file.',

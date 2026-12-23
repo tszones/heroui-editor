@@ -31,11 +31,11 @@ export async function waitForDrawerSettled(page) {
 function assertPrimaryLinks(labels, locale) {
   const expected =
     locale === 'en'
-      ? ['Docs', 'Components', 'Playground', 'Pricing']
-      : ['文档', '组件', 'Playground', '定价'];
+      ? ['Docs', 'Components', 'Templates', 'Playground', 'Pro', 'Pricing']
+      : ['文档', '组件', '模板', 'Playground', 'Pro', '定价'];
   assert(
     JSON.stringify(labels) === JSON.stringify(expected),
-    `${locale} header navigation lists the four main pages: ${labels}`
+    `${locale} header navigation lists the main pages: ${labels}`
   );
 }
 

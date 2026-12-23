@@ -91,19 +91,6 @@ export const frPanels = {
   mentions: {
     label: 'Mention',
   },
-  composer: {
-    send: 'Envoyer',
-    stop: 'Arrêter',
-    attach: 'Joindre des fichiers',
-    attachments: 'Fichiers joints',
-    removeFile: 'Supprimer {name}',
-    retryFile: 'Réessayer d’importer {name}',
-    wrongType: 'Type de fichier non pris en charge',
-    tooLarge: 'Fichier trop volumineux',
-    uploadFailed: 'Échec de l’importation',
-    sendFailed: 'L’envoi a échoué. Votre texte est toujours là, réessayez.',
-    commands: 'Commandes',
-  },
   emoji: {
     label: 'Émoji',
     recent: 'Récents',

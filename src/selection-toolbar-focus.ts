@@ -1,8 +1,8 @@
 import type { LexicalEditor } from 'lexical';
-import { tabbableIn } from './focus-step.ts';
 import { returnToEditor } from './return-to-editor.ts';
 import { type Reach, watchReach } from './scroll-reach.ts';
 import { focusFirstControl } from './selection-toolbar-keyboard.ts';
+import { tabbableIn } from './tabbable.ts';
 
 interface FocusState {
   open: boolean;

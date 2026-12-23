@@ -3,7 +3,8 @@ import type { Locale } from '../i18n/config.ts';
 import { chineseExampleText } from '../i18n/example-text.zh-cn.ts';
 
 function printed(node: ts.Node, text: string) {
-  if (ts.isNoSubstitutionTemplateLiteral(node)) return '`' + text + '`';
+  if (ts.isNoSubstitutionTemplateLiteral(node))
+    return '`' + text.replaceAll(/\\|`|\$\{/g, '\\$&') + '`';
   const inner = text
     .replaceAll('\\', '\\\\')
     .replaceAll("'", "\\'")

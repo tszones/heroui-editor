@@ -1,3 +1,4 @@
+import '../../../site/styles.css';
 import { Button } from '@heroui/react';
 import { $convertFromMarkdownString } from '@lexical/markdown';
 import {
@@ -12,16 +13,16 @@ import {
   type SuggestedEdit,
   SuggestionsPanel,
 } from 'heroui-editor';
-import type { BlockDefinition } from 'heroui-editor/extend';
+import { DocumentReader } from 'heroui-editor/reader';
 import type { LexicalEditor, SerializedEditorState } from 'lexical';
-import { type ReactElement, type ReactNode, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { EmojiList } from '../../../site/registry/emoji-list.tsx';
 import { loadDocumentParts } from '../../../src/document-parts-store.ts';
 import { loadPanels } from '../../../src/panels-on-demand.tsx';
 import { loadWriting } from '../../../src/writing-on-demand.tsx';
+import { tableDocument, textDocument } from './big-documents.ts';
 import { loadBlock, loadPanel } from './registry-parts.tsx';
-import '../../../site/styles.css';
 
 /** What a scene asks for, passed in the query string. */
 interface Scene {
@@ -30,16 +31,22 @@ interface Scene {
   sections?: number;
   /** A saved document, for what Markdown cannot describe. */
   document?: SerializedEditorState;
+  /** A table of this many rows and columns, too large for the query string. */
+  table?: [rows: number, columns: number];
+  /** The words of such a table as plain paragraphs. */
+  text?: [rows: number, columns: number];
+  /** Show the document as a page to read, without an editor. */
+  reader?: boolean;
   props?: Partial<EditorProps>;
   /** A language the package ships, e.g. `ar`. */
   language?: string;
   theme?: 'dark';
   panel?: 'comments' | 'suggestions' | 'notes' | 'emoji';
   edits?: SuggestedEdit[];
-  /** The host takes files and pictures. */
-  uploads?: boolean;
   /** A button that writes the Markdown to the plain text field. */
   exports?: boolean;
+  /** The host takes files and pictures. */
+  uploads?: boolean;
   /** Show the editor before the parts it loads on demand are there. */
   early?: boolean;
   /** Who scrolls: the editor, the page, or a box around the editor. */
@@ -76,6 +83,11 @@ async function labels() {
 
 window.scene = { markdown: () => '', state: null };
 
+const saved =
+  (scene.table && tableDocument(scene.table)) ??
+  (scene.text && textDocument(scene.text)) ??
+  scene.document;
+
 const line = (index: number) =>
   `Paragraph ${index} of the harbor guide. The boats leave early and the market opens behind them, long before the first visitors walk along the pier.`;
 
@@ -96,6 +108,17 @@ function guide(sections: number): string {
       line(first + 4),
     ].join('\n\n');
   }).join('\n\n');
+}
+
+/** What the scene takes from `site/registry`. */
+async function registryParts() {
+  const panels = await Promise.all((scene.panels ?? []).map(loadPanel));
+  const isFind = ({ key }: { key: string | null }) => key?.startsWith('find-');
+  return {
+    findPanel: panels.find(isFind),
+    otherPanels: panels.filter((panel) => !isFind(panel)),
+    extensions: await Promise.all((scene.blocks ?? []).map(loadBlock)),
+  };
 }
 
 /** The ways a host places an editor. */
@@ -169,19 +192,19 @@ const uploads: Pick<EditorProps, 'uploadFile' | 'uploadImage'> = {
 
 function App({
   messages,
-  panels,
-  extensions,
+  parts: { findPanel, otherPanels, extensions },
 }: {
   messages?: EditorMessagesOverride;
-  panels: { id: string; panel: ReactElement }[];
-  extensions: BlockDefinition[];
+  parts: Awaited<ReturnType<typeof registryParts>>;
 }) {
-  const findPanel = panels.find(({ id }) => id.startsWith('find-'))?.panel;
-  const otherPanels = panels
-    .filter(({ id }) => !id.startsWith('find-'))
-    .map(({ panel }) => panel);
   const [editor, setEditor] = useState<LexicalEditor | null>(null);
   const markdown = scene.sections ? guide(scene.sections) : scene.markdown;
+  if (scene.reader)
+    return (
+      <Layout>
+        <DocumentReader document={saved} />
+      </Layout>
+    );
   return (
     <Layout>
       <Editor
@@ -203,8 +226,7 @@ function App({
         }}
         onEditorReady={(ready) => {
           window.scene.markdown = () => exportMarkdown(ready);
-          if (scene.document)
-            ready.setEditorState(ready.parseEditorState(scene.document));
+          if (saved) ready.setEditorState(ready.parseEditorState(saved));
           setEditor(ready);
         }}
       >
@@ -231,23 +253,12 @@ function App({
 async function start() {
   const root = document.getElementById('app');
   if (scene.theme === 'dark') document.documentElement.classList.add('dark');
-  const [messages, panels, extensions] = await Promise.all([
-    labels(),
-    Promise.all(
-      (scene.panels ?? []).map(async (id) => ({
-        id,
-        panel: await loadPanel(id),
-      }))
-    ),
-    Promise.all((scene.blocks ?? []).map(loadBlock)),
-  ]);
+  const messages = await labels();
+  const parts = await registryParts();
   // The scenes start typing at once; a person would be a second behind.
   if (!scene.early)
     await Promise.all([loadWriting(), loadPanels(), loadDocumentParts()]);
-  if (root)
-    createRoot(root).render(
-      <App messages={messages} panels={panels} extensions={extensions} />
-    );
+  if (root) createRoot(root).render(<App messages={messages} parts={parts} />);
 }
 
 // Not awaited here: the parts import this file and would wait for it in turn.

@@ -1,4 +1,5 @@
 export const en: Record<string, string> = {
+  FormatId: 'One id from `formatIds`.',
   BlockId: 'One id from `blockIds`.',
   BlockTypes: 'The block types and the one in use.',
   'BlockTypes.options': 'Types to choose from.',
@@ -73,6 +74,10 @@ export const en: Record<string, string> = {
 };
 
 export const zh: Record<string, string> = {
+  formatIds: '`Editor` 的 `formats` 能写的所有格式。',
+  FormatId: '`formatIds` 里的一个 id。',
+  markdownOnly:
+    '给存 Markdown 的应用用，只留存得下的：能用 `exportMarkdown` 写出、再用 `importMarkdown` 读回来不变的块和格式。展开传给 `Editor`。',
   blockIds:
     '菜单能提供的所有块，按 id 列出。`blocks` 属性和斜杠菜单用的就是这些 id。',
   BlockId: '`blockIds` 里的一个 id。',
@@ -84,7 +89,7 @@ export const zh: Record<string, string> = {
   'BlockTypes.options': '可选的类型。',
   'BlockTypes.current': '选中的第一个块是哪种类型。',
   'BlockTypes.isMixed': '选中了几种不同类型的块。',
-  'BlockTypes.label': '按钮上的文字：现在的类型，或者「混合」。',
+  'BlockTypes.label': '按钮上的文字：现在的类型，或者“混合”。',
   'BlockTypes.isDisabled': '这里不能改类型。',
   'BlockTypes.apply': '把选中的块都换成这种，选区不变。',
   BlockTypeGroup: '属于哪一类，用来给菜单分组。',

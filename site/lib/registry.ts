@@ -3,6 +3,7 @@ import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { freeBlocks } from './block-catalog.ts';
 import { styleIds } from './component-styles.ts';
+import { inlineChips } from './inline-chips.ts';
 import { requiredVersion } from './panel-styles.ts';
 import { publicExamplePath } from './public-examples.ts';
 import { readyBlocks } from './ready-blocks.ts';
@@ -29,10 +30,20 @@ export function registrySourcePath(file: string) {
 }
 
 /** Copied controls bring their own icons; the basic editor only needs its toolbar. */
-function usesIcons(id: string) {
-  if (!editorFiles.some((file) => file === id)) return false;
-  const file = registrySourcePath(join(site, 'registry', id + '.tsx'));
-  return readFileSync(file, 'utf8').includes("from 'lucide-react'");
+const packages = ['lucide-react', '@internationalized/date'];
+
+function packagesOf(ids: readonly string[]): string[] {
+  const sources = ids
+    .filter((id) => editorFiles.some((file) => file === id))
+    .map((id) =>
+      readFileSync(
+        registrySourcePath(join(site, 'registry', id + '.tsx')),
+        'utf8'
+      )
+    );
+  return packages.filter((name) =>
+    sources.some((source) => source.includes(`from '${name}'`))
+  );
 }
 
 /**
@@ -59,6 +70,10 @@ export const templatePackages = [
 function requirement(id: string) {
   if (isTemplateId(id))
     return 'In a new app, keep only the imports in your stylesheet: its starter colors would replace those of HeroUI. Every template: ';
+  if (inlineChips.some((chip) => chip.id === id))
+    return 'Requires heroui-editor 0.11.0 or later. See ';
+  if (id === 'block-contents')
+    return 'Requires heroui-editor 0.11.0 or later. See ';
   if (readyBlocks.some((block) => block.id === id))
     return 'Requires heroui-editor 0.10.0 or later. See ';
   if (ownExtensions.some((block) => block.id === id))
@@ -104,7 +119,7 @@ export function registryFiles(origin: string) {
       ...(isTemplateId(entry.name) ? templateHost : {}),
       dependencies: [
         ...(isTemplateId(entry.name) ? templatePackages : []),
-        ...(files.some(usesIcons) ? ['lucide-react'] : []),
+        ...packagesOf(files),
       ],
       docs:
         requirement(entry.name) +

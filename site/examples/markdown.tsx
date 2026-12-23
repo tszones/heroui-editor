@@ -1,22 +1,17 @@
 import { Button, TextArea } from '@heroui/react';
-import { $convertFromMarkdownString } from '@lexical/markdown';
 import {
   Editor,
   exportMarkdown,
   importMarkdown,
-  markdownTransformers,
+  markdownOnly,
 } from 'heroui-editor';
-import type { LexicalEditor } from 'lexical';
+import type { LexicalEditor } from 'heroui-editor/runtime';
 import { useId, useState } from 'react';
 
 import { useExampleActions } from './use-example-actions.ts';
 
 const initialMarkdown =
   '## Release notes\n\n- [x] Write the draft\n- [ ] Share with the team\n\nA **small** update worth sharing.';
-
-function $seed() {
-  $convertFromMarkdownString(initialMarkdown, markdownTransformers);
-}
 
 export default function MarkdownExample() {
   const actions = useExampleActions().markdown;
@@ -26,7 +21,12 @@ export default function MarkdownExample() {
 
   return (
     <div className="flex flex-col gap-3">
-      <Editor seed={$seed} onEditorReady={setEditor} className="h-72" />
+      <Editor
+        {...markdownOnly}
+        defaultValue={initialMarkdown}
+        onEditorReady={setEditor}
+        className="h-72"
+      />
       <label
         htmlFor={sourceId}
         className="flex flex-col gap-2 text-xs text-muted"

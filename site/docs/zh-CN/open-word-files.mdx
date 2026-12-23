@@ -1,6 +1,33 @@
-`heroui-editor/docx` 读取 Word 文档，返回编辑器能打开的文档。Word、WPS、Google Docs 和 LibreOffice 存的文件都能读。它是单独的入口，不用它的页面不会变大。
+把 Word 文档拖进编辑器，就能接着改。Word、WPS、Google Docs 和 LibreOffice 存的文件都能读。读取文件的代码等到打开第一个文件时才下载。
 
-## 打开一个文件 \{#open-a-file}
+<Preview example="open-word" />
+
+## 在编辑器里打开 \{#in-the-editor}
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { wordFiles } from 'heroui-editor/word';
+
+const extensions = [wordFiles()];
+
+export function Notes() {
+  return <Editor extensions={extensions} />;
+}
+```
+
+把文件拖进来、粘贴进来，或者输入 `/word` 选一个。编辑器是空的，就填进整篇文档；已经有内容，就加在你放下的位置。撤销一次就能去掉。读不了的文件会用一句话说明原因。
+
+| 选项 | 作用 |
+| --- | --- |
+| `uploadImage` | 保存图片。不传就用编辑器的 `uploadImage` |
+| `changes` | 设成 `'suggest'` 会[保留修订](#keep-tracked-changes) |
+| `onOpen(result, file)` | 文件加进来之后调用，`result.notes` 列出[没带过来的内容](#check-what-was-left-out) |
+| `onError(error, file)` | 文件读不了时调用 |
+| `maxSize`、`resolveUrl` | 和 `fromDocx` 的一样 |
+
+## 自己转换文件 \{#convert-a-file-yourself}
+
+`heroui-editor/docx` 的 `fromDocx` 只返回文档，不放进编辑器。
 
 ```tsx
 import { useState } from 'react';
@@ -31,7 +58,7 @@ export function OpenWord() {
 
 ## 保存图片 \{#store-the-pictures}
 
-默认把图片存在文档里。传入编辑器用的那个 `uploadImage`，图片就会存到你的服务器，文档里只留地址。
+`fromDocx` 默认把图片存在文档里。传入编辑器用的那个 `uploadImage`，图片就会存到你的服务器，文档里只留地址。
 
 ```ts
 const { state, notes } = await fromDocx(file, { uploadImage });
@@ -39,7 +66,7 @@ const { state, notes } = await fromDocx(file, { uploadImage });
 
 ## 保留修订 \{#keep-tracked-changes}
 
-默认按「所有修订都已接受」来读。设成 `changes: 'suggest'` 后，每处修订会变成一条建议，读者可以接受或拒绝。见[AI 差异建议](/docs/ai-diff)。
+默认按“所有修订都已接受”来读。设成 `changes: 'suggest'` 后，每处修订会变成一条建议，读者可以接受或拒绝。见[AI 差异建议](/docs/ai-diff)。
 
 ```ts
 const { state } = await fromDocx(file, { changes: 'suggest' });
@@ -82,8 +109,8 @@ const { state } = await fromDocx(await readFile('report.docx'), {
 | 文字颜色、底色 | 换成主题里最接近的颜色。黑字和灰底跟随页面 |
 | 字号 | 明显比正文大或小时保留 |
 | 字体 | 不保留。等宽字体的文字变成行内代码或代码块 |
-| 列表的层级、起始编号、复选框 | 保留。「1.1」「一、」这类编号换成编辑器里最接近的 |
-| 标题的编号，比如「第一章」 | 写进标题文字里 |
+| 列表的层级、起始编号、复选框 | 保留。“1.1”“一、”这类编号换成编辑器里最接近的 |
+| 标题的编号，比如“第一章” | 写进标题文字里 |
 | 表格 | 保留合并的单元格、表头、底色和列宽 |
 | 用一格表格画的框 | 变成提示框、引用或代码块 |
 | 图片和题注 | 保留大小，单独占一行 |

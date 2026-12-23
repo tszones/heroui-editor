@@ -5,6 +5,7 @@ import {
   blockStyleNames,
 } from './component-blocks.ts';
 import { componentDocuments } from './component-documents.ts';
+import { componentInline } from './component-inline.ts';
 import { componentItems } from './component-items.ts';
 import { componentPanels } from './component-panels.ts';
 import { componentReady } from './component-ready.ts';
@@ -122,5 +123,6 @@ export const componentStyles = {
   ...componentDocuments,
   items: componentItems,
   ready: componentReady,
+  inline: componentInline,
   blockSamples,
 };

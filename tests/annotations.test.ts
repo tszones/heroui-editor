@@ -6,6 +6,7 @@ import {
   $getSelection,
   createEditor,
 } from 'lexical';
+import { parseOptions, toggleVote } from '../src/annotation-edit.ts';
 import {
   $createFeedbackNode,
   $createRubyNode,
@@ -14,10 +15,8 @@ import {
 } from '../src/annotation-nodes.tsx';
 import {
   type Poll,
-  parseOptions,
   readFeedback,
   rubyLanguage,
-  toggleVote,
   validOptions,
 } from '../src/annotations.ts';
 import { exportMarkdown } from '../src/document-io.ts';

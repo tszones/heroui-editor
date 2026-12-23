@@ -1,8 +1,16 @@
 import type { LexicalEditor, SerializedEditorState } from 'lexical';
-import { type RefObject, useContext, useEffect, useRef } from 'react';
+import {
+  type RefObject,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { registerDocumentChanges } from './editor-changes.ts';
 import type { EditorProps } from './editor-config.ts';
 import { applySeed } from './editor-history.ts';
+import { placeCheck, ValueCheck } from './host-check.ts';
 import { InsertOptions } from './insert-options.ts';
 import { isMarkdown, openDocument } from './open-document.ts';
 import { checkRebuilt, type OpenedEditor } from './rebuilt-check.ts';
@@ -77,6 +85,12 @@ export function useEditorLifecycle({
     setLoaded(true);
   }, [editor, hasDefault, opened, seed, setLoaded]);
 
+  const [check] = useState(() => new ValueCheck(defaultValue));
+  useEffect(
+    () => check.given(defaultValue, !onChange || isMarkdown(defaultValue)),
+    [check, defaultValue, onChange]
+  );
+
   const defaultValueRef = useRef(defaultValue);
   // Other nodes or blocks make a new editor. It goes on with what is written,
   // not with what the document was at first.
@@ -97,7 +111,47 @@ export function useEditorLifecycle({
 
   const onChangeRef = useLatest(onChange);
   useEffect(
-    () => registerDocumentChanges(editor, () => onChangeRef.current),
-    [editor]
+    () =>
+      registerDocumentChanges(editor, () => {
+        const change = onChangeRef.current;
+        if (!change) return;
+        return (state, details) => {
+          check.wrote(state);
+          change(state, details);
+        };
+      }),
+    [editor, check]
   );
+}
+
+/**
+ * Lexical ends its editor when React hides it, in an `Activity` and, in Strict
+ * Mode, below a `Suspense`, and shows the same one again: undo, Enter and all
+ * shortcuts are dead. The number changes then, for a new editor that has the
+ * text of the last.
+ */
+export function useEditorLife(opened: RefObject<OpenedEditor>): number {
+  const [life, setLife] = useState(0);
+  const ended = useRef(false);
+  useLayoutEffect(() => {
+    placeCheck.opened();
+    return () => placeCheck.left(opened.current.editor);
+  }, [opened]);
+  useEffect(() => {
+    if (ended.current) {
+      ended.current = false;
+      // Nothing the app does wrong, so it does not count.
+      opened.current.before -= 1;
+      setLife((count) => count + 1);
+    }
+    // The composer spares an editor that Strict Mode starts twice in a row.
+    let isStarted = false;
+    queueMicrotask(() => {
+      isStarted = true;
+    });
+    return () => {
+      ended.current = isStarted;
+    };
+  }, [opened]);
+  return life;
 }

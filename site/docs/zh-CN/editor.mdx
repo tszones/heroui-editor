@@ -20,6 +20,7 @@
 | `toolbarPosition` | `'top' \| 'bottom'` | `'top'` | 工具栏在正文上面还是下面 |
 | `slashMenu` | `boolean \| ReactElement` | `true` | 输入 `/` 时的菜单，或你自己的菜单 |
 | `blocks` | `readonly BlockId[]` | 全部 | [允许创建的块](#allowed-blocks)，输入、粘贴和菜单都按它来 |
+| `formats` | `readonly FormatId[]` | 全部 | [允许使用的格式](#allowed-formats)，工具栏、菜单、快捷键和粘贴都按它来 |
 | `selectionToolbar` | `boolean \| ReactElement` | `true` | 选中文字时出现的工具栏，或[你自己的](/docs/floating-toolbar#custom-composition) |
 | `imageToolbar` | `boolean \| ReactElement` | `true` | 选中图片时出现的工具栏，或[你自己的](/docs/blocks#your-own-image-toolbar) |
 | `findPanel` | `boolean \| ReactElement` | `true` | 查找栏，或[你自己的面板](/docs/source-registry#link-find-outline-and-comment-panels) |
@@ -52,7 +53,7 @@
 | `aria-label` | `string` | `Document` | 读屏软件念出的名称 |
 | `seed` | `() => void` | — | 给空文档写入[初始内容](/docs/content-state#initial-content) |
 | `defaultValue` | `SerializedEditorState \| string \| null` | — | 一开始的文档：保存过的 JSON、它的字符串，或 Markdown。有它就不运行 `seed` |
-| `extensions` | 稳定的数组 | — | [自己的块](/docs/your-own-block)和[自己的命令](/docs/your-own-commands) |
+| `extensions` | 稳定的数组 | — | [自己的块](/docs/your-own-block)、[自己的命令](/docs/your-own-commands)和[句子里的小件](/docs/status-and-dates) |
 | `nodes` | 稳定的节点数组 | — | 你自己的 Lexical 节点，数组要定义在组件外面 |
 | `messages` | 部分文案映射 | 英文 | [界面文字和语言](#language) |
 | `children` | `ReactNode` | — | 放在编辑器里的 Lexical 插件和面板 |
@@ -152,6 +153,29 @@
 ```
 
 正文始终可用。输入 `# ` 会原样留下；粘贴的标题和表格会变成文字，图片不会进来。已保存文档里原有的块保持不变。这份列表只在挂载时读取一次。ID 见[可用块](/docs/slash-menu#available-blocks)，粘贴的标题另有 `h5` 和 `h6`，把一块拖到另一块旁边变成分栏是 `sideBySide`。限制只在浏览器里生效，保存前请在服务端再检查一遍文档。
+
+## 限制可用格式 \{#allowed-formats}
+
+`formats` 管的是加粗、颜色、对齐这些格式。没列出来的会从工具栏、菜单和快捷键里消失，粘贴进来的文字也不带它。
+
+```tsx
+<Editor formats={['bold', 'italic', 'link']} />
+```
+
+| ID | |
+| --- | --- |
+| `bold`、`italic`、`underline`、`strikethrough`、`code`、`highlight`、`subscript`、`superscript` | 文字格式 |
+| `link` | 文字和图片上的链接 |
+| `fontFamily`、`fontSize`、`color`、`backgroundColor` | 文字样式 |
+| `alignment`、`indent` | 段落和标题。列表总能嵌套 |
+| `listNumbering` | 字母和罗马数字编号 |
+| `tableLayout` | 合并单元格、宽度、单元格颜色、首列表头、固定的首列，以及单元格里的列表和标题 |
+| `imageLayout` | 图片的宽度和对齐，以及并排的图片 |
+| `calloutStyle` | 提示块自选的图标和中性的颜色 |
+
+上面这个例子没有写 `tableLayout` 和 `imageLayout`，所以合并单元格和图片宽度也一起关掉了。已保存文档里原有的格式保持不变。这份列表只在挂载时读取一次。
+
+存的是 Markdown 时，直接用现成的 [`markdownOnly`](/docs/markdown#only-what-markdown-can-save)。
 
 ## 写作工具 \{#writing-tools}
 
@@ -278,7 +302,7 @@ import { Editor } from 'heroui-editor';
 
 只读编辑器里由代码改动内容时，`onChange` 仍会触发。
 
-`text` 是原始文档文本，含未决建议。计数与 `useDocumentStats` 使用相同的字素和中日韩文字规则。空根节点或仅含一个空白段落时 `isEmpty` 为 true；图片、表格、标题或额外的块即使没有文本也算内容。需要 HTML 时调用 `exportHtml(editor)`，例如在提交时。
+`text` 是原始文档文本，含未决建议。计数与 `useDocumentStats` 使用相同的字素和中日韩文字规则。空根节点或仅含一个空白段落时 `isEmpty` 为 true；图片、表格、标题或额外的块即使没有文本也算内容。要保存 HTML 时调用 `exportHtmlSource(editor)`，例如在提交时。
 
 恢复文档方式见[内容与状态](/docs/content-state)，文档操作见[命令与辅助函数](/docs/commands)。
 
@@ -320,8 +344,8 @@ const blocks = [headings, lists, links];
 
 | Vite 项目的第一次下载（gzip，不含 React） | `Editor` | 上面的 `BlockEditor` |
 | --- | --- | --- |
-| 项目已经在用 HeroUI | 235 KB | 127 KB |
-| 单独使用 | 316 KB | 165 KB |
+| 项目已经在用 HeroUI | 199 KB | 122 KB |
+| 单独使用 | 279 KB | 161 KB |
 
 | 块 | 带来什么 |
 | --- | --- |

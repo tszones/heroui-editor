@@ -2,6 +2,24 @@ import { ok, same } from '../editor-page.mjs';
 
 const text = 'Make this word bold.';
 
+/** Names of the buttons that are cut off, and how many lines they take. */
+function measureBar(bar) {
+  const { left, right } = bar.getBoundingClientRect();
+  const shown = [...bar.querySelectorAll('button')]
+    .map((button) => ({
+      name: button.getAttribute('aria-label'),
+      box: button.getBoundingClientRect(),
+    }))
+    .filter(({ box }) => box.width > 0);
+  return {
+    whole: shown
+      .filter(({ box }) => box.left >= left && box.right <= right)
+      .map(({ name }) => name),
+    cut: shown.filter(({ box }) => box.right > right).map(({ name }) => name),
+    lines: new Set(shown.map(({ box }) => Math.round(box.top))).size,
+  };
+}
+
 export const toolbar = {
   id: 'toolbar',
   title: '工具条',
@@ -106,6 +124,44 @@ export const toolbar = {
         await t.choose(t.mainToolbarButton(/^Block type/), 'Heading 2');
         await t.type('!');
         same(await t.markdown(), '## Title!', 'document');
+      },
+    },
+    {
+      id: 'compact',
+      title: '精简工具条在 390 宽也有标题、列表和引用，一行放得下',
+      context: { viewport: { width: 390, height: 780 } },
+      async run(t) {
+        await t.open({ markdown: 'One', props: { toolbar: 'compact' } });
+        await t.click('One', 3);
+        const press = async (name) => {
+          // The block menu is called "Block type: Quote" by then.
+          const button = t.mainToolbarButton(new RegExp(`^${name}$`));
+          if (t.touch) await button.tap();
+          else await button.click();
+          await t.settle();
+        };
+        await t.choose(t.mainToolbarButton(/^Block type/), 'Heading 2');
+        same(await t.markdown(), '## One', 'heading');
+        await press('Quote');
+        same(await t.markdown(), '> One', 'quote');
+        await press('Quote');
+        same(await t.markdown(), 'One', 'quote pressed again');
+        await press('Bulleted list');
+        same(await t.markdown(), '- One', 'bulleted list');
+        await press('Numbered list');
+        same(await t.markdown(), '1. One', 'numbered list');
+
+        const bar = await t.page.getByRole('toolbar').first();
+        const { whole, cut, lines } = await bar.evaluate(measureBar);
+        const wanted = 'Bold Italic Bulleted_list Numbered_list Quote Link';
+        const missing = [
+          ...wanted.split(' ').map((name) => name.replace('_', ' ')),
+          ...(t.touch ? [] : ['More tools']),
+        ].filter((name) => !whole.includes(name));
+        same(missing.join(), '', `not on screen, there are ${whole}`);
+        same(lines, 1, 'lines');
+        // A finger swipes to the rest; a mouse finds it in the menu.
+        if (!t.touch) same(cut.join(), '', 'cut off');
       },
     },
     {

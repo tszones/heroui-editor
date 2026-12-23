@@ -11,9 +11,19 @@ export const searchTitles: typeof en = {
         '开源的 React 块编辑器，用 Lexical 编辑，用 HeroUI v3 做界面。这一页介绍它包含什么、各部分怎么配合。',
     },
     compare: {
-      title: 'React 富文本编辑器对比',
+      title: 'React 富文本编辑器对比：体积、价格、功能',
       description:
-        '从功能、价格和体积对比 heroui-editor 与另外九个编辑器，并说明什么时候该选别家。',
+        '把 Tiptap、BlockNote、Plate、Lexical、Quill、CKEditor 等九个编辑器和 heroui-editor 放在一起比：实测下载体积、价格、功能，以及什么时候该选别家。',
+    },
+    'heroui-rich-text-editor': {
+      title: 'HeroUI 富文本编辑器：四种办法',
+      description:
+        'HeroUI 的免费组件里没有富文本编辑器。对比 heroui-editor、tiptop-editor、HeroUI Pro，以及用 Tiptap 配 HeroUI 工具栏，附可以直接复制的代码。',
+    },
+    'how-we-test': {
+      title: '编辑器怎么测的，哪些还没测',
+      description:
+        'Chrome、Edge、Firefox 和 WebKit、九种框架、随机编辑、打字速度和安全测试的结果，附公开的运行记录和自己重跑的命令。',
     },
     installation: {
       title: '在 React 项目中安装富文本编辑器',
@@ -110,7 +120,7 @@ export const searchTitles: typeof en = {
         '在默认编辑器下方或你自己组合的编辑器里显示实时字数和字符数。',
     },
     'ai-diff': {
-      title: '把 AI 修改显示成可审阅的建议',
+      title: '在 React 编辑器里接受或拒绝 AI 修改',
       description:
         '在文档里标出 AI 建议的插入、删除和替换，由读者逐条接受、拒绝或撤销。',
     },

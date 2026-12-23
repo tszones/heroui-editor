@@ -18,7 +18,7 @@ import {
   type SerializedEditorState,
   type SerializedLexicalNode,
   TextNode,
-} from 'lexical';
+} from 'heroui-editor/runtime';
 import { useMemo, useState } from 'react';
 import { useLocale } from 'react-aria-components';
 

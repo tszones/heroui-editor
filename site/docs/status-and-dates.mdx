@@ -1,0 +1,138 @@
+Writers put a status, a date, progress or a rating between two words, in a list or in a table
+cell. Try all twelve looks on the [components page](/components#inline).
+
+## Add one
+
+One command copies one of them into your project. Take only those you need: the others are not
+in your app, and an editor without any stays as small as before.
+
+```bash
+bunx --bun shadcn@4.21.4 add https://heroui-editor.tszones.com/r/inline-status.json
+```
+
+| File | Name to import | Looks |
+| --- | --- | --- |
+| [`inline-status`](/r/inline-status.json) | `status` | Label, dot and text, icon only |
+| [`inline-date`](/r/inline-date.json) | `date` | Today or Friday, written out, days left |
+| [`inline-progress`](/r/inline-progress.json) | `progress` | Bar to drag, ring, five steps to press |
+| [`inline-rating`](/r/inline-rating.json) | `rating` | Stars, number, face |
+
+They need `heroui-editor` 0.11.0 or later. The paid editor has them from 1.1.1 on. Pass the same array to the editor and to the reader:
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { DocumentReader } from 'heroui-editor/reader';
+import { date } from '@/components/editor/inline-date';
+import { status } from '@/components/editor/inline-status';
+
+const extensions = [status, date];
+
+export function Plan({ content }: { content: string }) {
+  return (
+    <>
+      <Editor aria-label="Plan" extensions={extensions} defaultValue={content} />
+      <DocumentReader document={content} extensions={extensions} />
+    </>
+  );
+}
+```
+
+## Write with them
+
+| | |
+| --- | --- |
+| Insert | Type a space and `/status`, anywhere in a sentence. Dates also come after `@`: `@tomorrow`, `@friday`, `@12-25` |
+| Change | Click it. With the keyboard, move onto it with the arrow keys and press Enter |
+| Delete | Backspace selects it, and Backspace again deletes it |
+
+The caret goes on behind it, so the next words can be typed right away. The same panel switches
+the look.
+
+## Your own statuses
+
+The list is in `inline-statuses.tsx`. Change the names, colors and icons, add some, or
+delete those you do not use:
+
+```tsx
+export const statuses: readonly StatusOption[] = [
+  {
+    id: 'todo',
+    name: { en: 'Waiting', 'zh-CN': '排队中' },
+    tone: 'default',
+    icon: Circle,
+  },
+  {
+    id: 'done',
+    name: { en: 'Shipped', 'zh-CN': '已上线' },
+    tone: 'success',
+    icon: CircleCheck,
+  },
+];
+
+export const canAdd: boolean = false;
+```
+
+- `id` is what documents save. Keep it, and a new name shows in old documents as well.
+- `tone` is one of the HeroUI colors: `default`, `accent`, `success`, `warning` or `danger`.
+- The first one is where a new status starts.
+- With `canAdd` set to `false` writers choose from your list and cannot add a status.
+- Documents with a status you deleted keep showing the name it had.
+
+`data.look` at the end of `inline-status.tsx` and the others is the look a new one starts with.
+
+## What is saved
+
+Documents keep the fields and a readable text. Markdown and plain text say the same:
+
+| | Markdown | Plain text |
+| --- | --- | --- |
+| Status | `:status[Done]` | Done |
+| Date | `:date[2026-12-25]` | 2026-12-25 |
+| Progress | `:progress[60%]` | 60% |
+| Rating | `:rating[★★★★☆]` | ★★★★☆ |
+
+A look or color that the text does not tell stands behind it, as in
+`:status[Done]{"look":"dot"}`. Importing the Markdown again gives the same document. Dates are
+saved as a day, so “tomorrow” becomes “today” the next morning. A page that does not get
+`extensions` shows the plain text.
+
+## Insert one from a button
+
+```tsx
+import { insertInline } from 'heroui-editor/extend';
+
+await insertInline(editor, date, { date: '2026-12-25', look: 'due' });
+```
+
+`editor` comes from [`onEditorReady`](/docs/editor).
+
+## Make your own kind
+
+The four files use `defineInline`, and so can you. This one shows an order number:
+
+```tsx
+import { Input } from '@heroui/react';
+import { defineInline } from 'heroui-editor/extend';
+import { Hash } from 'lucide-react';
+
+export const order = defineInline({
+  type: 'order',
+  label: 'Order',
+  icon: Hash,
+  data: { number: '1001' },
+  toText: ({ number }) => `#${number}`,
+  fromText: (text) => ({ number: text.replace('#', '') }),
+  View: ({ data }) => <span className="font-mono">#{data.number}</span>,
+  Panel: ({ data, update }) => (
+    <Input
+      aria-label="Order number"
+      value={data.number}
+      onChange={(event) => update({ number: event.target.value })}
+    />
+  ),
+});
+```
+
+`View` is what everybody sees. `Panel` opens on a click, and `Control` takes the place of `View`
+while editing for something to press right in the sentence. `suggest` adds rows after `@`. All
+fields are in the [API reference](/docs/api-extend).

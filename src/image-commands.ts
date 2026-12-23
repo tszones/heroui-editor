@@ -10,10 +10,11 @@ import {
   SKIP_SCROLL_INTO_VIEW_TAG,
 } from 'lexical';
 import { CONTINUED_EDIT_TAG } from './editor-history.ts';
-import { $ensureCaption, $removeCaption } from './image-caption.ts';
+import { $ensureCaption } from './image-caption.ts';
+import { $removeCaption } from './image-caption-remove.ts';
 import type { ImageNode } from './image-node.tsx';
-import { $getImageNode } from './image-query.ts';
 import { $rowOf } from './image-row.ts';
+import { $getImageNode } from './image-select-query.ts';
 import type { EditorImage } from './image-source.ts';
 
 export function $selectImage(image: ImageNode): void {

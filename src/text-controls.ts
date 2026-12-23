@@ -4,23 +4,16 @@ import {
   IS_FIREFOX,
   type LexicalEditor,
 } from 'lexical';
+import { $blockAt } from './block-around.ts';
 import { focusDocument } from './block-focus.ts';
-import { $selectionBlocks } from './block-range.ts';
-import { $isBlockSelection, $selectBlocks } from './block-selection.ts';
-import { $blockAt } from './block-tree.ts';
-import { isTabbing, stepPast, tabbableIn } from './focus-step.ts';
+import { $selectionBlocks } from './block-runs.ts';
+import { $selectBlocks } from './block-selection.ts';
+import { controlOf } from './control-of.ts';
+import { stepPast } from './focus-step.ts';
 import { returnToEditor } from './return-to-editor.ts';
-
-/** A button or a field inside the text, such as the language of a code block. */
-export function controlOf(
-  root: HTMLElement | null,
-  target: EventTarget | null
-): HTMLElement | null {
-  if (!root || !(target instanceof HTMLElement) || target === root) return null;
-  // A nested editor has keys of its own.
-  if (target.closest('[data-lexical-editor]') !== root) return null;
-  return target.isContentEditable ? null : target;
-}
+import { $isBlockSelection } from './selected-blocks.ts';
+import { tabbableIn } from './tabbable.ts';
+import { isTabbing } from './tabbing.ts';
 
 /**
  * True inside a part of a block that has the attribute of an editor. It moves

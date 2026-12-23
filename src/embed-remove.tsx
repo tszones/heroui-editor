@@ -3,7 +3,7 @@ import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { $getNodeByKey, HISTORY_PUSH_TAG, type NodeKey } from 'lexical';
 import { Trash2 } from 'lucide-react';
 import { cn } from './cn.ts';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { useEditorComposer } from './use-editor-instance.ts';
 
 /** Removes a link preview. Renders nothing in a read-only document. */
@@ -19,7 +19,7 @@ export function EmbedRemoveButton({
 }) {
   const editor = useEditorComposer();
   const editable = useLexicalEditable();
-  const { writing } = useEditorMessages();
+  const { writing } = useFirstMessages();
   if (!editable) return null;
   return (
     <Button

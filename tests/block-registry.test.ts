@@ -12,8 +12,6 @@ import {
   createEditor,
   type LexicalEditor,
 } from 'lexical';
-
-import { readBlockType, setBlockType } from '../src/block-commands.ts';
 import { $createBlockOfType } from '../src/block-insert.ts';
 import {
   blockSpec,
@@ -21,7 +19,9 @@ import {
   blockSpecsById,
   textBlockSpecs,
 } from '../src/block-registry.ts';
+import { setBlockType } from '../src/block-type-command.ts';
 import { CalloutNode } from '../src/callout-node.ts';
+import { readBlockType } from '../src/clear-formatting.ts';
 import { PullQuoteNode } from '../src/pull-quote-node.ts';
 import {
   $createSplitBlockNode,

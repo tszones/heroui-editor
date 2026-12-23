@@ -197,14 +197,74 @@ async function checkMerged() {
   await context.close();
 }
 
+async function checkCards() {
+  for (const [style, width] of [
+    ['card-wall', 1100],
+    ['card-rows', 520],
+  ]) {
+    const { page, context } = await openTables(browser, {
+      query: { style },
+      viewport: { width, height: 760 },
+    });
+    for (const at of [0.02, 0.5, 0.98]) {
+      await hover(page, 'Owner', at);
+      const handles = await page.locator('[data-table-resize]').count();
+      assertEqual(handles, 0, `${style} offers a width at ${at}`);
+    }
+    await openGrip(page, 'Owner', 'column');
+    const names = await page.locator('[role^=menuitem]').allInnerTexts();
+    assert(names.length > 3, `the menu has ${names.length} entries`);
+    assert(!names.includes('Column width'), `${style} has a width menu`);
+    await context.close();
+  }
+  step('no column widths where the rows are cards');
+}
+
+async function checkOthers() {
+  const { page, errors, context } = await openTables(browser);
+  const before = await edges(page);
+  const { y, height } = await boxOf(page, 'Owner 2');
+  await press(page, { x: before[2], y: y + height / 2 });
+  await page.mouse.move(before[2] + 40, y + height / 2);
+  await settle(page);
+  // Somebody else removes the last column before the pointer is released.
+  await page.evaluate(() => {
+    const [editor] = window.tables.editors;
+    const nodes = [...editor.getEditorState()._nodeMap.values()];
+    const rows = nodes.filter((node) => node.getType() === 'tablerow');
+    editor.update(() => {
+      for (const row of rows) row.getLatest().getLastChildOrThrow().remove();
+    });
+  });
+  await settle(page);
+  await page.mouse.up();
+  await settle(page);
+  assertEqual((await saved(page)).colWidths, undefined, 'saved old widths');
+  const left = await page.evaluate(() => ({
+    columns: document.querySelectorAll('[role=textbox] colgroup').length,
+    preview: document.querySelectorAll('[data-table-preview]').length,
+  }));
+  assertEqual(left, { columns: 0, preview: 0 }, 'left from the drag');
+  // The tools of the table go on working.
+  const [, , edge] = await edges(page);
+  await page.mouse.move(edge - 30, y + height / 2);
+  await page.mouse.move(edge - 1, y + height / 2);
+  await page.locator('[data-table-resize]').waitFor();
+  await context.close();
+  assertEqual(errors, [], 'errors');
+  step('widths go back when somebody else removes a column meanwhile');
+}
+
 const checks = [
   checkDrag,
+  checkOthers,
   checkUndo,
   checkEnds,
   checkFit,
   checkKeys,
   checkRtl,
   checkMerged,
+  checkCards,
 ];
 let failures = 0;
 await Promise.all(

@@ -1,20 +1,14 @@
-import { $convertFromMarkdownString } from '@lexical/markdown';
-import { Editor, markdownTransformers } from 'heroui-editor';
+import { Editor } from 'heroui-editor';
 
-function $seed() {
-  $convertFromMarkdownString(
-    [
-      '| Task | Owner | Status |',
-      '| --- | --- | --- |',
-      '| Draft | Mina | Done |',
-      '| Review | Leo | In progress |',
-      '| Cover photo | Ada | Waiting for the printer |',
-      '| Final copy | Mina | Not started |',
-    ].join('\n'),
-    markdownTransformers
-  );
-}
+const tasks = [
+  '| Task | Owner | Status |',
+  '| --- | --- | --- |',
+  '| Draft | Mina | Done |',
+  '| Review | Leo | In progress |',
+  '| Cover photo | Ada | Waiting for the printer |',
+  '| Final copy | Mina | Not started |',
+].join('\n');
 
 export default function TablesExample() {
-  return <Editor seed={$seed} className="h-80" />;
+  return <Editor defaultValue={tasks} className="h-80" />;
 }

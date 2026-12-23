@@ -8,8 +8,10 @@ import {
   $isRangeSelection,
   createEditor,
 } from 'lexical';
-import { setBlockType, toggleInlineFormat } from '../src/block-commands.ts';
-import { outdentBlock, setBlockAlignment } from '../src/block-format.ts';
+import { setBlockAlignment } from '../src/block-align.ts';
+import { toggleInlineFormat } from '../src/block-commands.ts';
+import { outdentBlock } from '../src/block-format.ts';
+import { setBlockType } from '../src/block-type-command.ts';
 
 const paragraph = (text: string) =>
   $createParagraphNode().append($createTextNode(text));

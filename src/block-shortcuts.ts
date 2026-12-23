@@ -3,32 +3,11 @@ import {
   KEY_DOWN_COMMAND,
   type LexicalEditor,
 } from 'lexical';
-import { setBlockType } from './block-commands.ts';
+import { blockShortcutDigits } from './block-shortcut-label.ts';
+import { setBlockType } from './block-type-command.ts';
 import type { BlockType } from './blocks.ts';
 import { headingLevelsOf, offersBlock } from './heading-levels.ts';
 import { isApplePlatform } from './platform.ts';
-import { type KeyNames, shortcutText } from './shortcut-text.ts';
-
-/** Digit pressed with Command Option, or Control Alt outside macOS. */
-export const blockShortcutDigits: Readonly<Record<string, number>> = {
-  paragraph: 0,
-  h1: 1,
-  h2: 2,
-  h3: 3,
-  h4: 4,
-  h5: 5,
-  h6: 6,
-};
-
-export function blockShortcutLabel(
-  type: BlockType,
-  apple: boolean,
-  keys: KeyNames
-): string | undefined {
-  const digit = blockShortcutDigits[type];
-  if (digit === undefined) return undefined;
-  return shortcutText(apple ? `⌘⌥${digit}` : `Ctrl+Alt+${digit}`, keys);
-}
 
 function blockTypeFor(event: KeyboardEvent): BlockType | undefined {
   const modifier = isApplePlatform()

@@ -1,5 +1,159 @@
 # Changelog
 
+## 0.11.0
+
+- Writers can drop a Word document into the editor, paste it or choose it from the
+  menus, with `wordFiles` from `heroui-editor/word`.
+- Status, date, progress and rating stand in a sentence, and `defineInline` makes your
+  own.
+- Typing in a table of 300 rows takes about half as long, and a table can have 2,000
+  rows.
+- Enter, undo and shortcuts work after React hid the editor and showed it again, and
+  Escape in a small field no longer closes the dialog around the editor.
+- `formats` and `markdownOnly` limit what people can use, for example to what Markdown
+  can store.
+
+### Added
+
+- A table of contents to copy, with three looks: indented, numbered, and in a row. It follows
+  the headings, marks the section on the screen, and works in `DocumentReader` without the
+  editor. Markdown gets a list of links. `defineContents` is for a look of your own.
+- The link field finds headings of the document, so words can link to a section. The link stays
+  right when the heading is renamed. `searchSections` lists the headings for a link panel of
+  your own.
+- `heroui-editor/runtime` also has `LinkExtension` and `configExtension`, to change how
+  links work.
+- `formats` on `Editor` lists the formats people can use, as `blocks` does for blocks:
+  the toolbars, menus, shortcuts and paste follow it. `formatIds` has every name.
+- `markdownOnly` is for apps that store Markdown. `<Editor {...markdownOnly} />` offers
+  only what is still there after the document is saved as Markdown and opened again.
+- `heroui-editor/runtime` has what the examples take from Lexical: `ContentEditable`,
+  `LexicalExtensionComposer` and `defineExtension` for a layout of your own,
+  `$createHeadingNode`, `$createQuoteNode`, `$createListNode`, `$createListItemNode` and
+  `$createCodeNode` for `seed`, and `$create`, `createState`, `$getState`, `$setState`,
+  `TextNode` and `ParagraphNode` for nodes of your own. `$isHeadingNode`, `$isQuoteNode`,
+  `$isListNode`, `$isListItemNode` and `$isCodeNode` are for code that reads a document.
+  `$convertFromMarkdownString` and `$convertToMarkdownString` are for Markdown rules you
+  changed yourself, `$setBlocksType` for block buttons of your own.
+- `heroui-editor/word`: put `wordFiles()` in `extensions` and writers can drop a
+  Word document into the editor, paste it, or choose it from the menus. The
+  reader is downloaded with the first file.
+- `defineCommand` takes `accept`, so a command can open files that are chosen,
+  dropped or pasted. In `run`, `files` has them, `insertDocument` adds a saved
+  document, and `notice` tells the writer what is going on.
+- Status, date, progress and rating to put in a sentence, a list or a table cell, one
+  command each to copy, with three looks. Insert them from the slash menu, and dates after `@` too.
+  Editors that do not import them stay the same size.
+- `defineInline` makes your own, and `insertInline` puts one at the caret.
+- With such an extension, `/` opens a menu in the middle of a sentence as well. It lists only
+  what can stand there.
+
+### Changed
+
+- The first download is smaller again: 279 instead of 316 KB in a Vite app, gzip and
+  without React, and 199 instead of 235 KB when the app already uses HeroUI.
+- Moving the caret, undo and selecting everything redraw only the toolbar buttons
+  that change. The phone toolbar is built on touch screens only.
+- The editor no longer loads Lexical's second HTML importer, which it never used.
+  An extension that builds on `herouiEditorExtension` and reads `ListExtension`,
+  `TableExtension`, `LinkExtension`, `CodeExtension` or `RichTextExtension`, or
+  pastes through `ClipboardDOMImportExtension`, now names them in its own
+  `dependencies`.
+- An app that calls Lexical's `$generateHtmlFromNodes` itself, without `exportHtml`, gets
+  plain elements until the editor has loaded its writing part. `exportHtml` is complete at
+  any time.
+- Large tables keep up: in a table of 300 rows, typing takes about half as long as
+  before and scrolling is smoother. Pasting 1,000 rows is faster, too.
+- `insertTable` and the insert dialog take up to 2,000 rows instead of 100. A table
+  from imported HTML with more than 100 rows is no longer left out, and more rows
+  can be added to one that has 100.
+- Every example in the docs imports Lexical from `heroui-editor/runtime`. They used to
+  import `lexical` and fail in a project that has another version of it installed.
+- `toolbar="compact"` also has the block type menu, both lists and quote. They
+  fit on one row of a phone together with bold, italic and link.
+- Pressing a list button of the toolbar again turns the list back into text.
+- The docs recommend `exportHtmlSource` for saving HTML: without class names, a short
+  notice takes about a sixth of the space.
+- Tab in the last cell of a table adds a row. It used to leave the table, and the next
+  words ended up below it.
+- Enter in the title of a card or section goes to the text below it, together with what
+  is behind the caret. It used to add a second line to the title.
+- An image pasted over a selected one takes its place. It used to be added as another one.
+
+### Fixed
+
+- Ctrl+K right after leaving selected words opens the link field and keeps it
+  open. Now and then it closed at once and took the caret with it.
+- What is pasted while the editor is still loading goes where it was pasted, and the
+  caret stays where you are writing by then. Before, it landed at the caret, even in
+  another paragraph, or pulled the caret out of another field.
+- On a phone a word is no longer written twice when the colors of a code block
+  arrive while you are writing it.
+- Dragging a column edge in the card styles of a table, for example
+  `table-card-wall`, no longer causes an error. Cards have no column widths, so
+  the edge and the width entries of the menu are not offered there.
+- The editor did not start in a project that has another version of `@lexical/react` and
+  installs with npm or bun: `Multiple extensions registered with name
+  @lexical/html/CoreImport`. This works from Lexical 0.47 on. For older ones the message
+  says what to do.
+- `heroui-editor doctor` names the empty placeholder package first, before the other
+  packages that are missing.
+- The first `importHtml` after the editor opened split a code block in two: an empty one
+  with the language, and the code without it.
+- `imageToolbar` with an `ImageToolbar` of your own failed on the server with
+  `ResizeObserver is not defined`.
+- A click beside or between blocks, such as a table, a card, a chart or a callout, puts
+  the caret into the closest text. It could jump to the start of the document.
+- Numbered steps go on counting below a picture, code or another block, and follow when a
+  step is added above. So does a typed `3. ` below a list of two.
+- The undo and redo buttons keep working after the toolbar was hidden or moved, for
+  example to full screen. They stayed gray until the next edit.
+- The down arrow leaves a code block that has nothing below it.
+- Terminal output pasted into a code block leaves the caret at its end, and no empty line
+  above it.
+- Several paragraphs pasted into a column, a card or a section stay paragraphs. They
+  became one line.
+- Closing find without a match stays where you read. It used to go back to the caret, even
+  after **Replace all**.
+- **Replace all** stays where you read. It used to scroll to the first match.
+- Closing the menu of a block or a table far from the caret leaves you there. It used to
+  jump back to the caret.
+- After a block was selected, a click in the margin puts the caret back into the text.
+- A new code block at the bottom edge shows its caret. Its header pushed the caret out of
+  sight.
+- Setting `fullscreen` on an open editor keeps the caret and the place in the document.
+- Three clicks select a paragraph right above a callout. They selected nothing.
+- Enter in a pull quote goes on below it, and Backspace at its start turns it into a
+  paragraph.
+- A divider from the `/` menu leaves no empty line above it.
+- After React hid an editor and showed it again, in an `Activity` or, in development, below
+  a `Suspense`, Enter, undo and every shortcut were dead. They work, and the text is still
+  there. Undo starts anew.
+- What you copy in the editor keeps its form when you paste it into a column, a
+  card or a toggle: pictures, tables, lists and headings.
+- A picture in `EditorReader` that opens large, and a question of the copied FAQ block, show the
+  focus ring when you reach them with Tab.
+- The handle of a block inside a card, column or quote, and the button that adds a table row, are
+  at least 24 pixels in each direction and no longer lie under one another.
+- On a phone every color in the two-row selection toolbar is at least 24 pixels wide. Strikethrough
+  is in the main toolbar there.
+- Escape in the field of a link, a comment or a suggestion closes that field. A dialog or
+  drawer around the editor stays open.
+- Fields in your own blocks no longer belong to a form around the editor: Enter in one does
+  not send the form, and checkboxes and lists keep what was chosen when React resets the
+  form after its action.
+- In development the console explains two ways to lose words: another document in
+  `defaultValue` without a `key`, and an editor that is replaced while somebody writes, for
+  example with `key={note.updatedAt}`.
+- In a dialog or a drawer the buttons under **More tools** work with the mouse. In an app
+  without animations they did nothing anywhere.
+- In Safari too, a mouse that rests on a menu opened by typing leaves the highlight
+  to the arrow keys. It jumped back each time the list scrolled.
+- In the link picker to copy, the arrow keys keep the chosen page in sight when there
+  are more pages than fit. Copy it again to get this.
+- Dragging an image into or out of a row no longer logs a change in the order of Hooks in
+  development.
+
 ## 0.10.0
 
 - Your text stays when the app changes its language, renders with new arrays or loses

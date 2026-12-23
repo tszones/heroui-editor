@@ -1,10 +1,9 @@
+import { first } from './first-texts.ts';
 /** Copy of tables, their handles and their menu. */
 export const table = {
+  ...first.table,
   rows: 'Rows',
   columns: 'Columns',
-  insert: 'Insert table',
-  actions: 'Table actions',
-  label: 'Table',
   row: 'Row',
   column: 'Column',
   cells: 'Cells',

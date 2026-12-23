@@ -1,9 +1,11 @@
-import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
+import { DecoratorNode, type LexicalEditor } from 'lexical';
 import { type RefObject, useMemo, useRef, useState } from 'react';
 import { BlockStylesContext, noStyles } from './block-style-context.tsx';
 import type { EditorExtension } from './define-command.ts';
 import { DefinedLabels } from './defined-labels.tsx';
+import { DemandNotice } from './demand-notice.tsx';
 import { currentProps } from './deprecated-props.ts';
+import { EditorComposer } from './editor-composer.tsx';
 import { type EditorProps, hostSuppliesNode } from './editor-config.ts';
 import {
   baseEditorExtension,
@@ -13,11 +15,10 @@ import { EditorFrame } from './editor-frame.tsx';
 import { useEditorLabelContext } from './editor-label.tsx';
 import { EditorLanguageScope } from './editor-language-scope.tsx';
 import { useEditorLifecycle } from './editor-lifecycle.ts';
-import { useEditorMessages } from './editor-messages.tsx';
 import { EditorPlaceholder } from './editor-placeholder.tsx';
-import { registerEmbedPaste } from './embed.ts';
 import { sortExtensions } from './extension-list.ts';
 import { FileUploadProvider } from './file-upload-provider.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { useHostExtension } from './host-extension.ts';
 import { BuiltInImageContext } from './image-insert.tsx';
 import { ImageToolbarContext } from './image-options.ts';
@@ -26,9 +27,11 @@ import {
   ImageUploadContext,
 } from './image-upload-context.ts';
 import { InsertOptions } from './insert-options.ts';
+import { assertOneLexical } from './one-lexical.ts';
 import { checkProps } from './prop-check.ts';
 import { nothingOpened, type OpenedEditor } from './rebuilt-check.ts';
 import { useSameList } from './same-list.ts';
+import { withWriting } from './writing-on-demand.tsx';
 
 export type { EditorProps } from './editor-config.ts';
 export {
@@ -36,7 +39,12 @@ export {
   herouiEditorExtension,
 } from './editor-extensions.ts';
 
+/** Turns pasted links into embeds, once pasting is there. */
+const registerEmbeds = (editor: LexicalEditor) =>
+  withWriting((part) => part.registerEmbedPaste(editor));
+
 const noExtensions: readonly EditorExtension[] = [];
+const inlineKit = { Base: DecoratorNode, Notice: DemandNotice };
 
 export function Editor(allProps: EditorProps) {
   const {
@@ -47,6 +55,7 @@ export function Editor(allProps: EditorProps) {
     uploadFile,
     extendedNodes = true,
     blocks,
+    formats,
     locale,
     dictation = false,
     embeds = false,
@@ -55,10 +64,11 @@ export function Editor(allProps: EditorProps) {
     ...props
   } = currentProps(allProps);
   checkProps(props);
+  assertOneLexical();
   const insertOptions = useMemo(
     () => ({
       embeds: extendedNodes && embeds,
-      registerEmbeds: extendedNodes && embeds ? registerEmbedPaste : undefined,
+      registerEmbeds: extendedNodes && embeds ? registerEmbeds : undefined,
       emoji,
       dictation,
       equations: extendedNodes && equations,
@@ -66,10 +76,10 @@ export function Editor(allProps: EditorProps) {
     [extendedNodes, embeds, emoji, equations, dictation]
   );
   const entries = useSameList(extensions);
-  const own = useMemo(() => sortExtensions(entries), [entries]);
+  const own = useMemo(() => sortExtensions(entries, inlineKit), [entries]);
   const base = extendedNodes ? herouiEditorExtension : baseEditorExtension;
   const opened = useRef(nothingOpened());
-  const extension = useHostExtension(base, nodes, blocks, own);
+  const extension = useHostExtension(base, nodes, { blocks, formats }, own);
   const builtInImage =
     !hostSuppliesNode(nodes, 'image') && (blocks?.includes('image') ?? true);
 
@@ -83,17 +93,14 @@ export function Editor(allProps: EditorProps) {
                 value={props.imageToolbar !== false}
               >
                 <InsertOptions.Provider value={insertOptions}>
-                  <LexicalExtensionComposer
-                    extension={extension}
-                    contentEditable={null}
-                  >
+                  <EditorComposer extension={extension} opened={opened}>
                     <FileUploadProvider
                       uploader={uploadFile}
                       images={!!uploadImage}
                     >
                       <EditorShell {...props} opened={opened} />
                     </FileUploadProvider>
-                  </LexicalExtensionComposer>
+                  </EditorComposer>
                 </InsertOptions.Provider>
               </ImageToolbarContext.Provider>
             </FileUploadContext>
@@ -128,7 +135,7 @@ function EditorShell({
   children,
   ...frame
 }: EditorProps & { opened: RefObject<OpenedEditor> }) {
-  const messages = useEditorMessages();
+  const messages = useFirstMessages();
   const [loadError, setLoadError] = useState(false);
   const contextLabel = useEditorLabelContext();
   // The document given loads after the first paint. The editor is empty until

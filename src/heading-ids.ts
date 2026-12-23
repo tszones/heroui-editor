@@ -2,13 +2,11 @@ import { HeadingNode } from '@lexical/rich-text';
 import {
   $getNodeByKey,
   $getSelection,
-  $isElementNode,
   $isRangeSelection,
   type LexicalEditor,
-  type LexicalNode,
 } from 'lexical';
 import { headingAnchors } from './heading-anchors.ts';
-import { SuggestionMarkNode } from './suggestion-mark-node.tsx';
+import { $textOnPage } from './section-list.ts';
 
 export interface HeadingLinkOptions {
   /**
@@ -18,15 +16,6 @@ export interface HeadingLinkOptions {
   idPrefix?: string;
   /** The address to copy. Defaults to the current page with `#` and the id. */
   url?: (id: string) => string;
-}
-
-/** What the page shows: a suggested deletion is gone there already. */
-function $textOnPage(node: LexicalNode | null): string {
-  if (node instanceof SuggestionMarkNode && node.getRole() === 'delete')
-    return '';
-  return $isElementNode(node)
-    ? node.getChildren().map($textOnPage).join('')
-    : (node?.getTextContent() ?? '');
 }
 
 /** Headings at any depth, in the order a reader meets them. */

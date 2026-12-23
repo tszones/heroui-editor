@@ -9,11 +9,8 @@ import {
 } from '@lexical/table';
 import { $getRoot, createEditor, type LexicalEditor } from 'lexical';
 import { exportMarkdown, importMarkdown } from '../src/document-io.ts';
-import {
-  maxColumns,
-  maxRows,
-  removeOversizedTables,
-} from '../src/table-insert.ts';
+import { maxColumns, maxRows } from '../src/table-insert.ts';
+import { removeOversizedTables } from '../src/table-too-large.ts';
 
 function setup(): LexicalEditor {
   return createEditor({

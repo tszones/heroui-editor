@@ -12,16 +12,14 @@ import {
   createEditor,
   type LexicalEditor,
 } from 'lexical';
-import {
-  indentBlock,
-  outdentBlock,
-  setBlockAlignment,
-} from '../src/block-format.ts';
+import { setBlockAlignment } from '../src/block-align.ts';
+import { indentBlock, outdentBlock } from '../src/block-format.ts';
 import { exportMarkdown, importMarkdown } from '../src/document-io.ts';
 import {
   insertHorizontalRule,
   registerHorizontalRule,
 } from '../src/horizontal-rule.ts';
+import { $insertDivider } from '../src/horizontal-rule-insert.ts';
 import { normalizeUrl, setLink } from '../src/link-url.ts';
 
 function setup(source = 'Click me'): LexicalEditor {
@@ -39,7 +37,7 @@ function setup(source = 'Click me'): LexicalEditor {
     },
     { discrete: true }
   );
-  registerHorizontalRule(editor);
+  registerHorizontalRule(editor, $insertDivider);
   editor.registerCommand(
     TOGGLE_LINK_COMMAND,
     (payload) => {

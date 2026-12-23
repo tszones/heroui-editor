@@ -31,18 +31,26 @@ function readableTop(root: HTMLElement, scroller: Element) {
 }
 
 /** Scrolls so the heading is the first line, clear of toolbars and headers. */
-export function scrollToHeading(editor: LexicalEditor, key: string) {
+export function scrollToHeading(
+  editor: LexicalEditor,
+  key: string,
+  behavior: 'instant' | 'smooth' = 'instant'
+) {
   const root = editor.getRootElement();
   const heading = editor.getElementByKey(key);
   if (!root || !heading) return;
   const scroller = scrollerOf(root);
+  const isSmooth =
+    behavior === 'smooth' &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const move = () =>
     scroller.scrollBy({
       top:
         heading.getBoundingClientRect().top - readableTop(root, scroller) - GAP,
-      behavior: 'instant',
+      behavior: isSmooth ? 'smooth' : 'instant',
     });
   move();
+  if (isSmooth) return;
   // A sticky header only shows its height once the page has scrolled, and
   // the rest of the page cannot be measured while a menu is closing.
   const settle = () => {

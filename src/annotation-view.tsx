@@ -8,17 +8,13 @@ import {
 } from 'lexical';
 import { Pencil, Star } from 'lucide-react';
 import { useState } from 'react';
+import { toggleVote } from './annotation-edit.ts';
 import {
   $createRubyNode,
   FeedbackNode,
   RubyNode,
 } from './annotation-nodes.tsx';
-import {
-  type Entry,
-  type Feedback,
-  rubyLanguage,
-  toggleVote,
-} from './annotations.ts';
+import { type Entry, type Feedback, rubyLanguage } from './annotations.ts';
 import { feedbackClasses } from './block-classes.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { AnnotationDialog, PollOption } from './panels-on-demand.tsx';

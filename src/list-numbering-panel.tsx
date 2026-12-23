@@ -8,16 +8,16 @@ import {
 } from '@heroui/react';
 import { $getNodeByKey, type LexicalEditor, type NodeKey } from 'lexical';
 import { useCallback, useRef, useSyncExternalStore } from 'react';
-import { switchBorder } from './block-classes.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import type { ListNumbering } from './list-numbering.ts';
 import {
   $getListNumbering,
   $numberedListOf,
-  type ListNumbering,
   type ListNumberingChange,
   type ListNumberingInfo,
   setListNumbering,
-} from './list-numbering.ts';
+} from './list-numbering-commands.ts';
+import { switchBorder } from './switch-border.ts';
 
 const styles = [
   { id: '1', sample: '1 2 3', name: 'numbers' },

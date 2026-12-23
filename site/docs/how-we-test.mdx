@@ -1,0 +1,216 @@
+heroui-editor is new, and we have no customer stories to show you. This page lists what we
+tested, what came out, and how to run the same tests yourself. The results are from
+December 23, 2026, and each section names the version. The [roadmap](/docs/roadmap) lists what the editor cannot do.
+
+## What we tested
+
+- **Browsers:** Chrome and Firefox on Windows and Linux, Edge on Windows, WebKit on Linux. Nothing
+  failed in 0.9.0. In WebKit, 16 tests could not run.
+- **Safari:** 203 tests passed on a Mac and two failed. We are looking into
+  [one of them](#safari).
+- **Phones:** an Android 14 emulator with its own keyboard. 37 of 37 passed.
+- **Frameworks:** nine new projects, from Next.js to Astro. All passed.
+- **Speed:** typing in a text of 8,400 words meets our target. A table of 300 rows misses it in
+  four of six browsers.
+- **Keyboard:** a whole document, written without a mouse.
+- **Security:** unsafe links in saved documents, HTML and Markdown.
+- **Pro:** the package a customer downloads, in Chromium. 1.0.2 still has nine problems.
+  [What you may run into](#the-paid-version).
+
+## What we have not tested
+
+- Any iPhone, or any phone you can hold.
+- A screen reader such as NVDA, JAWS or VoiceOver.
+- Texts longer than 8,400 words, or full of pictures.
+- No outside company has reviewed the security.
+
+## Browsers
+
+Each test opens the editor in a browser and works like a person: it types, selects, pastes,
+drags, undoes, and uses tables, comments and the toolbar. These are the results of 0.9.0 on
+GitHub's computers.
+
+| Browser | Passed | Failed | Could not be tested |
+| --- | --- | --- | --- |
+| Chrome 159, Windows and Linux | 223 on each | 0 | 0 |
+| Edge 159, Windows | 223 | 0 | 0 |
+| Firefox 162, Windows and Linux | 222 on each | 0 | 0 |
+| WebKit 27.2, Linux | 205 | 0 | 16 |
+| Chrome at phone size, with touch | 122 | 0 | 0 |
+| WebKit at phone size, with touch | 85 | 0 | 26 |
+
+WebKit is the engine inside Safari, but it is not Safari. The phone sizes are desktop browsers
+with a small window. Most of the tests that could not run type Chinese through an input method,
+which the tools for WebKit cannot do.
+
+### Safari
+
+In Safari 27.2 on macOS 15, 203 tests passed, two failed and 16 could not be tested. The code was
+0.9.0 with one later fix for phones.
+
+One failure was a mistake in the test. In the other, somebody closes the find panel and types
+right away, and the first two letters are lost. We do not know yet how often this happens.
+
+### Phones
+
+**iPhone:** we are still making the tests work in Apple's simulator, and no full run has passed.
+One real problem so far: Safari's address bar can cover part of the toolbar while the keyboard
+is open.
+
+**Android:** the 37 tests tap the keys of Gboard on an emulator with Android 14 and Chrome 113,
+in English and Chinese. They ran on the code that became 0.8.0.
+
+Check it: open the [run for 0.9.0](https://github.com/tszones/heroui-editor/actions/runs/51157525794)
+or the [Safari run](https://github.com/tszones/heroui-editor/actions/runs/51172081193). GitHub
+shows the logs when you are signed in, and deletes them after 90 days. To run the tests
+yourself, clone the [repository](https://github.com/tszones/heroui-editor) and use:
+
+```bash
+bun install
+bun run test:browsers --browser chrome
+```
+
+## Frameworks
+
+For each starter, a script makes a new project, follows our
+[installation guide](/docs/installation) word for word, builds it, opens the page and types in
+the editor. The newest Next.js, Next.js 15 with Turbopack and with webpack, the newest React
+Router and version 7, TanStack Start, Astro, Vite, and a Vite project with the oldest React and
+HeroUI we support all passed with 0.9.0. So did an install into an empty project.
+
+Check it: the results are in the same
+[run for 0.9.0](https://github.com/tszones/heroui-editor/actions/runs/51157525794), or use:
+
+```bash
+bun run test:frameworks next vite
+```
+
+## Random tests
+
+People do things in an order nobody plans. Three tests make up that order by themselves.
+
+- **Tables:** 150 random tables get up to 20 random changes each, such as merging, sorting and
+  moving. No text may go missing, and undo has to go back through every step. All pass.
+- **Markdown:** 1,500 random documents are saved as Markdown and read again. They have to come
+  back the same. All pass.
+- **Everything at once:** a browser pastes, types, drags and presses random buttons. Eight
+  rounds made 19,000 short sessions with about 460,000 steps, all in Chromium, on code from
+  before 0.8.0. We did not count the failures of the first round. In the next seven, 47, 35, 21,
+  4, 7, 2 and 2 of 2,500 sessions failed. Of the last four, two were mistakes in the test. The other two were in the editor: a crash in the
+  dialog for phonetic text, and an error in a table with a title. Both are fixed in 0.10.0. We
+  have not repeated the rounds on a released version, and this test is not in the public
+  repository.
+
+Check it:
+
+```bash
+bun test tests/table-random.test.ts tests/markdown-roundtrip.test.ts
+```
+
+## Speed
+
+We typed in the middle of two documents on GitHub's computers: a text of 300 paragraphs and
+8,400 words, and a table with 300 rows and 12 columns. The code was 0.9.0 with
+the faster tables of the version after 0.10.0. The numbers are milliseconds from a key
+press until the page is drawn again. Half of the keys stay within the first number, and 95% within
+the second.
+
+| Browser | Long text | Large table |
+| --- | --- | --- |
+| Chrome, Linux | 5 / 18 | 12 / 28 |
+| Chrome, Windows | 6 / 17 | 15 / 37 |
+| Edge, Windows | 6 / 17 | 17 / 44 |
+| Firefox, Linux | 4 / 7 | 14 / 20 |
+| Firefox, Windows | 7 / 14 | 24 / 41 |
+| WebKit, Linux | 10 / 14 | 38 / 130 |
+
+We aim for 95% within 32. The long text reaches it everywhere. The large table misses it in four
+of the six, and by a lot in WebKit. Pasting 1,000 rows of 10 columns took 1.3 to 3.1 seconds.
+The numbers change with the computer and from run to run. We have not measured a longer text, or
+one with many pictures.
+
+Check it:
+
+```bash
+bun run test:browsers --browser chrome --scene table-speed
+```
+
+## Keyboard and screen readers
+
+One test writes a whole document, from the title to the export, with no mouse. Another presses
+every key on the [Keyboard shortcuts](/docs/keyboard-shortcuts) page. Others check that the
+focus stays visible in Windows high contrast mode, and read the messages the page sends to a
+screen reader. They are part of the browser runs above.
+
+We have not tested with NVDA, JAWS or VoiceOver yet. If you use one and something is
+wrong, please [tell us](/feedback).
+
+Check it:
+
+```bash
+bun run test:browsers --browser chrome --scene write-document,keyboard,announcements,shortcuts
+```
+
+## Security
+
+A saved document can come from somebody else. The tests put 15 unsafe addresses, such as
+`javascript:` in different spellings, `data:` pages and local files, into links, pictures,
+videos and attachments, in 0.9.0. They try them in saved documents, in HTML and in Markdown, and none may
+reach the page. Others check that names, code and text styles cannot turn into markup or change
+the page around the editor.
+
+Some rules are yours to add on the server.
+[Documents from other people](/docs/content-state#documents-from-other-people) lists them. No
+outside company has reviewed the code.
+
+Check it: the test with the 15 addresses is not in the public repository. These are:
+
+```bash
+bun test tests/reader.test.tsx tests/file-blocks.test.ts tests/media.test.ts
+```
+
+Found a problem? [Report it privately on GitHub](https://github.com/tszones/heroui-editor/security/advisories/new).
+
+## Reading the code
+
+Before 0.10.0, AI reviewers that had not worked on the code read the source of the editor in
+nine parts. We kept a finding only when we could make it happen again. That left 125 problems,
+and the worst ones lost text: when the language of the editor changed, or when a slow save
+finished after a newer one. 0.10.0 fixes 123. The other two are behavior the documentation
+describes, so we left them.
+
+The reviewers found no way to run a script from a document.
+
+## The paid version
+
+[HeroUI Editor Pro](/pro) has its own tests. They install the file a customer downloads, version
+1.0.2, and use the page in Chromium.
+
+**No problems found:**
+
+- Writing while the app around the editor refreshes.
+- Changing the language halfway through a document.
+- Saving when the server is slow, down or loses the answer, and with the page open in two tabs.
+- Copying text and code from the page your readers see.
+
+**Nine problems in 1.0.2:**
+
+- **Suggestions:** if the selected text ends at an equation, accepting the suggestion also deletes
+  the words before it.
+- **Comments:** pasting an older copy of text with a comment drops the replies added since.
+- **Pasting:** when a page has loose text beside a heading, the heading arrives twice. Loose text
+  beside a list does not arrive at all in a table cell.
+- **Quotes:** Backspace at the start of a quote with a list in it runs the lines together.
+- **Lists:** deleting an item leaves its sub-items behind, under the item above.
+- **Columns:** if you select everything and make it a list, the columns come apart.
+- **Pictures:** after a pasted picture uploads, the saved page can still hold the pasted copy
+  instead of the new address.
+- **Dialogs:** in an editor inside a dialog, you cannot add a link, and the toolbar and the `/`
+  menu do not respond to the mouse.
+- **Your own blocks:** if a block you wrote throws an error, the whole page goes blank.
+
+We plan to fix all of these in 1.1.
+
+In Firefox and WebKit we tried only the situations that 1.0.2 repairs, and found no problems. We
+have not run these tests in Safari, on macOS or Windows, or on a phone. The source of Pro is not
+public, so you cannot run them, but you can [try the page](/pro) before you buy.

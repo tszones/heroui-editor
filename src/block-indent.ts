@@ -1,9 +1,10 @@
 import { $isListItemNode } from '@lexical/list';
 import type { LexicalEditor, NodeKey } from 'lexical';
+import { $blockHolder } from './block-around.ts';
 import { $keepSelection } from './block-caret.ts';
 import { $moveBlocks, editBlocks } from './block-edit.ts';
 import type { BlockPlace } from './block-place.ts';
-import { $blockHolder, $heldBlocks, type BlockNode } from './block-tree.ts';
+import { $heldBlocks, type BlockNode } from './block-tree.ts';
 
 /** True when Tab has something to do: only list items can be nested. */
 export const $canIndent = (blocks: BlockNode[]) =>

@@ -123,6 +123,7 @@ export function alignMenu({
   messages,
   facts,
 }: TableMenuOptions): BlockActionMenu[] {
+  if (facts.isPlain) return [];
   const { alignments, commands, table } = messages;
   const across = (
     [
@@ -166,6 +167,7 @@ export function fillMenu({
   messages,
   facts,
 }: TableMenuOptions): BlockActionMenu[] {
+  if (facts.isPlain) return [];
   const { colors, table } = messages;
   return menu('fill', table.background, PaintBucket, [
     {
@@ -186,6 +188,7 @@ export function widthMenu({
   messages,
   facts,
 }: TableMenuOptions): BlockActionMenu[] {
+  if (facts.isPlain || facts.isCards) return [];
   const { table } = messages;
   const { first, last } = facts.columns;
   const item = (

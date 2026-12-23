@@ -1,4 +1,3 @@
-import { registerMarkdownShortcuts } from '@lexical/markdown';
 import {
   type ExportOptions,
   exportHtml,
@@ -17,6 +16,10 @@ import {
   type MigrationOptions,
   type QuillDelta,
 } from 'heroui-editor/migrate';
+import {
+  $convertFromMarkdownString,
+  $convertToMarkdownString,
+} from 'heroui-editor/runtime';
 import { editor, save, show } from './your-app.ts';
 
 export function exports() {
@@ -49,8 +52,12 @@ export function imports() {
   // #region importMarkdown
   importMarkdown(editor, '# Hello\n\nFrom a file.');
   // #endregion
-  // #region markdownTransformers
-  registerMarkdownShortcuts(editor, [...markdownTransformers]);
+  // #region markdownTransformers $convertToMarkdownString $convertFromMarkdownString
+  const rules = markdownTransformers.filter(
+    ({ type }) => type !== 'text-match'
+  );
+  editor.update(() => $convertFromMarkdownString('[Not a link](/a)', rules));
+  save(editor.read(() => $convertToMarkdownString(rules)));
   // #endregion
 }
 

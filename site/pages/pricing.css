@@ -1,0 +1,13 @@
+@layer components {
+  /* Ink, like the main action on the home and product pages. */
+  .pricing-page .button--primary {
+    --button-bg: var(--foreground);
+    --button-bg-hover: color-mix(
+      in oklab,
+      var(--foreground) 86%,
+      var(--background)
+    );
+    --button-bg-pressed: var(--button-bg-hover);
+    --button-fg: var(--background);
+  }
+}

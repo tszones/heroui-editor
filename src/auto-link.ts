@@ -9,6 +9,7 @@ import {
   TextNode,
 } from 'lexical';
 
+import { registerLateTransform } from './late-transform.ts';
 import { $isCodeBlock, isWebUrl, LINK_REMOVED_TAG } from './link-url.ts';
 
 /**
@@ -86,7 +87,7 @@ function $keepBlocksOut(link: LinkNode): void {
 
 export function registerAutoLink(editor: LexicalEditor): () => void {
   return mergeRegister(
-    editor.registerNodeTransform(TextNode, $autoLinkTypedUrl),
-    editor.registerNodeTransform(LinkNode, $keepBlocksOut)
+    registerLateTransform(editor, TextNode, $autoLinkTypedUrl),
+    registerLateTransform(editor, LinkNode, $keepBlocksOut)
   );
 }

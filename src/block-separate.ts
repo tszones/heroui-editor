@@ -19,7 +19,7 @@ import {
   type LexicalNode,
 } from 'lexical';
 import { $isBlock } from './is-block.ts';
-import { $setListNumbering } from './list-numbering.ts';
+import { $setListNumbering } from './list-numbering-set.ts';
 import { $wrapLooseText } from './root-blocks.ts';
 
 const visibleText = /[^\s\u00a0\u200b\ufeff]/;

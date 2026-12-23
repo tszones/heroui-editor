@@ -6,10 +6,10 @@ import {
   type NodeKey,
 } from 'lexical';
 import { useCallback } from 'react';
+import { $blockAt } from './block-around.ts';
 import { useBlockMenuHost } from './block-menu-host.tsx';
-import { $blockAt } from './block-tree.ts';
 import { useImageInsertion } from './image-insert.tsx';
-import { isLongPress } from './platform.ts';
+import { isLongPress } from './phone.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
 import { useLatest } from './use-latest.ts';
 import { useTableMenu } from './use-table-menu.tsx';

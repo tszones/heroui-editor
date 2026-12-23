@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react';
 import { useMessages } from '../../i18n/provider.tsx';
 import { isStyleId } from '../../lib/component-styles.ts';
 import type { ExampleSource } from '../../lib/example-types.ts';
+import { inlineParts } from '../../lib/inline-chips.ts';
 import { readyParts } from '../../lib/ready-blocks.ts';
 import {
   installCommand,
@@ -147,7 +148,7 @@ export function StyleCodeButton({ file, name, usage }: StyleFile) {
     <SourceButton
       id={file}
       name={name}
-      files={[file, ...(readyParts[file] ?? [])]}
+      files={[file, ...(readyParts[file] ?? inlineParts[file] ?? [])]}
       usage={(source) =>
         usage ?? (isStyleId(file) ? styleUsage(file, source) : undefined)
       }

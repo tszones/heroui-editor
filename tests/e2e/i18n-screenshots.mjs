@@ -39,7 +39,9 @@ async function setStoredTheme(page, baseUrl, preset, mode) {
 }
 
 async function waitForPage(page, locator) {
-  await page.locator(locator).first().waitFor({ timeout: 15000 });
+  // The 404 page holds the title in both languages and hides one of them.
+  const shown = page.locator(locator).filter({ visible: true });
+  await shown.first().waitFor({ timeout: 15000 });
   await page.waitForTimeout(160);
 }
 

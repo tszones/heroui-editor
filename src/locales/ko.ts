@@ -78,6 +78,7 @@ export const ko: EditorMessagesOverride = {
   },
   link: {
     placeholder: '링크를 붙여넣거나 입력하세요',
+    placeholderSections: '링크를 붙여넣거나 제목을 검색하세요',
     apply: '적용',
     remove: '삭제',
     cancel: '취소',

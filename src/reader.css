@@ -7,5 +7,6 @@
 @import "./block-styles.css";
 @import "./forced-colors.css";
 @import "./table-styles.css";
+@import "./section-scroll.css";
 @source "./reader*.{js,ts,tsx}";
 @source "./{theme,block-classes,diagram-preview,diagram-svg,image-zoom,image-lightbox}.{js,ts,tsx}";

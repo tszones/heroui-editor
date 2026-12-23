@@ -56,7 +56,7 @@ To try the editor without installing anything, [open the Vite example in StackBl
 <table>
 <tr>
 <td width="50%" valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/heading.webp" alt="Selecting a line and turning it into a heading" width="100%"><br><b>Format what you select.</b> Headings, lists, colors and links, from a toolbar beside the words.</td>
-<td width="50%" valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/table.webp" alt="Typing a slash to insert a table, then picking another look for it" width="100%"><br><b>Type / to insert.</b> Tables, images, code, equations and diagrams.</td>
+<td width="50%" valign="top"><img src="https://heroui-editor.tszones.com/readme/slash.webp" alt="Typing a slash to add a heading, then dragging it above the list" width="100%"><br><b>Type / for any block, drag to move it.</b> Tables, images, code, equations and diagrams.</td>
 </tr>
 <tr>
 <td valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/code.webp" alt="Changing a code block to the terminal style" width="100%"><br><b>Give one block another look.</b> Tables, code, callouts, quotes and lists come with several styles.</td>
@@ -64,11 +64,14 @@ To try the editor without installing anything, [open the Vite example in StackBl
 </tr>
 <tr>
 <td valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/blocks.webp" alt="Selecting two blocks and moving them together" width="100%"><br><b>Move several blocks at once.</b> Drag a box around them, or use the keyboard.</td>
-<td valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/paste.webp" alt="Pasting a Word document that keeps its heading, list and table" width="100%"><br><b>Paste from Word.</b> Headings, lists and tables stay; Word's fonts and text colors don't come along. Google Docs and Notion work too.</td>
+<td valign="top"><img src="https://heroui-editor.tszones.com/readme/paste.webp" alt="Pasting a Word document that keeps its heading, list and table" width="100%"><br><b>Paste from Word.</b> Headings, lists and tables stay; Word's fonts and text colors don't come along. Google Docs and Notion work too.</td>
 </tr>
 <tr>
 <td valign="top"><img src="https://github.com/tszones/heroui-editor/releases/download/showcase/phone.webp" alt="Writing a shopping list on a phone and ticking two items" width="100%"><br><b>Write on a phone.</b> The toolbar scrolls sideways and the text stays above the keyboard.</td>
-<td valign="top"><b>And also</b><ul>
+<td valign="top"><img src="https://heroui-editor.tszones.com/readme/images.webp" alt="Dragging a picture next to two others, then changing their order" width="100%"><br><b>Pictures side by side.</b> Drop one next to another, and drag to change the order.</td>
+</tr>
+<tr>
+<td colspan="2" valign="top"><b>And also</b><ul>
 <li>Comments on selected words, and suggested changes to accept or reject</li>
 <li>Markdown and HTML, in and out</li>
 <li>Find and replace, mentions, word count, read-only mode</li>
@@ -208,7 +211,7 @@ see-through canvas explicitly:
 
 Each detail is worked out when it is read. `onChange` skips initialization and
 selection-only updates; read-only editors still report programmatic content changes.
-Non-text blocks count as content for `isEmpty`. For HTML, call `exportHtml(editor)`
+Non-text blocks count as content for `isEmpty`. To save HTML, call `exportHtmlSource(editor)`
 through an instance captured by `onEditorReady`, for example on submit.
 
 See the [installation guide](site/docs/installation.mdx) for TypeScript settings.
@@ -352,9 +355,11 @@ See the [trigger guide](site/docs/slash-menu.mdx#custom-triggers) and
 `ContentEditable` so check lists paint real HeroUI `Checkbox` markers:
 
 ```tsx
-import { ContentEditable } from '@lexical/react/LexicalContentEditable';
-import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
 import { ChecklistCheckboxLayer, herouiEditorExtension } from 'heroui-editor';
+import {
+  ContentEditable,
+  LexicalExtensionComposer,
+} from 'heroui-editor/runtime';
 
 export function CustomEditor() {
   return (

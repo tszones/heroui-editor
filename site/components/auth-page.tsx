@@ -97,7 +97,7 @@ export function CredentialFields({
       {state.error ? (
         <p
           role="alert"
-          className="rounded-lg border border-[var(--danger)]/35 px-3 py-2 text-sm leading-5 text-[var(--danger)]"
+          className="rounded-lg border border-[var(--danger)]/35 px-3 py-2 text-sm leading-5 text-danger-soft-foreground"
         >
           {t.account.errors[state.error]}
         </p>

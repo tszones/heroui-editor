@@ -21,6 +21,7 @@ import {
 import { mergeRegister } from '@lexical/utils';
 import type { EditorState, LexicalEditor, NodeKey } from 'lexical';
 import { registerCaretInView } from './caret-in-view.ts';
+import { registerClickBeside } from './click-beside.ts';
 import { codeTransformer } from './markdown-code.ts';
 import { registerMarkdownPaste } from './markdown-paste.ts';
 import { replayTyping } from './replay-typing.ts';
@@ -85,6 +86,7 @@ export function registerMarkdown(
     registerMarkdownShortcuts(editor, all),
     registerMarkdownPaste(editor, all),
     registerCaretInView(editor),
+    registerClickBeside(editor),
     replayTyping(editor, typed)
   );
 }

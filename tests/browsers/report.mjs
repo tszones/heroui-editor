@@ -43,6 +43,10 @@ export function writeReport(file, reports) {
         lines.push(
           `- ${column.system} ${column.title}，${r.title}（\`${r.scene}/${r.test}\`）：${r.reason}`
         );
+  for (const column of columns)
+    for (const { title, notes } of column.results)
+      for (const note of notes ?? [])
+        lines.push(`- ${column.system} ${column.title}，${title}：${note}`);
   writeFileSync(file, `${lines.join('\n')}\n`);
 }
 

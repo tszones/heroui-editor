@@ -24,7 +24,7 @@ import {
 import { mentionsBlock } from './defined-markdown.ts';
 import { externalClipboardData } from './link-paste.ts';
 import { inlineReferences } from './markdown-references.ts';
-import { $insertPastedNodes } from './paste-insert.ts';
+import { $insertPastedNodes } from './paste-commands.ts';
 import { $cleanLinks } from './paste-nodes.ts';
 
 // Skip plain prose before parsing. The resulting nodes decide whether to take over.

@@ -169,6 +169,13 @@ export const checks = {
       await t.press(back);
       same(await caretText(t), 'c', back);
     },
+    async 'Add a row, in the last cell'(t, [key]) {
+      await open(t, table);
+      await t.click('d', 1);
+      await t.press(key);
+      await t.type('e');
+      ok((await t.markdown()).endsWith('| c | d |\n| e |  |'), key);
+    },
     async 'Select cells'(t, keys) {
       const from = { Up: 'c', Down: 'a', Left: 'b', Right: 'a' };
       for (const key of keys) {
@@ -207,12 +214,30 @@ export const checks = {
       await t.press(back);
       same(await caretText(t), 'left', back);
     },
+    async 'Go to the text, from the title of a card or section'(t, [key]) {
+      await open(t, '');
+      await t.type('/collapsible');
+      await t.page.getByRole('option').first().waitFor();
+      await t.press('Enter');
+      await t.type('title');
+      await t.press(key);
+      await t.type('text');
+      same(await caretText(t), 'text', key);
+      await t.press('Shift+Tab');
+      same(await caretText(t), 'title', `${key}, then Shift+Tab`);
+    },
     async 'Indent / unindent a line of code'(t, [next, back]) {
       await open(t, '```js\ncode\n```');
       await t.press('Home', next);
       same(await t.markdown(), '```js\n\tcode\n```', next);
       await t.press(back);
       same(await t.markdown(), '```js\ncode\n```', back);
+    },
+    async 'Write below the code, at its end when nothing follows'(t, [key]) {
+      await open(t, '```js\ncode\n```');
+      await t.press('End', key);
+      await t.type('below');
+      same(await t.markdown(), '```js\ncode\n```\n\nbelow', key);
     },
   },
   'search-and-replace': {

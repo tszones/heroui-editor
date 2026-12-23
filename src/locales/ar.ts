@@ -79,6 +79,7 @@ export const ar: EditorMessagesOverride = {
   },
   link: {
     placeholder: 'ألصق رابطًا أو اكتبه',
+    placeholderSections: 'ألصق رابطًا أو ابحث في العناوين',
     apply: 'تطبيق',
     remove: 'إزالة',
     cancel: 'إلغاء',

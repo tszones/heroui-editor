@@ -8,7 +8,7 @@ import {
   X,
 } from 'lucide-react';
 import { type KeyboardEvent, type RefObject, useRef, useState } from 'react';
-import { hasAnnouncer } from './announce.ts';
+import { hasAnnouncer } from './announcer.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { FindField } from './find-field.tsx';
 import { isComposingKey } from './ime.ts';

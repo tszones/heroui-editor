@@ -7,7 +7,7 @@ import { BlockParts } from './block-parts.tsx';
 import { HostWrapContext } from './block-style-context.tsx';
 import { BlockStyleLayer } from './block-style-layer.tsx';
 import { CalloutHeads } from './callout-heads.tsx';
-import { ChecklistCheckboxLayer } from './checklist-checkboxes.tsx';
+import { ChecklistLayer } from './checklist-on-demand.tsx';
 import { cn } from './cn.ts';
 import { CodeBlockControls } from './code-controls.tsx';
 import { CodeBlockPreviews } from './code-previews.tsx';
@@ -27,12 +27,12 @@ import {
 } from './editor-frame-look.ts';
 import type { EditorFrameProps } from './editor-frame-props.ts';
 import { EditorDocumentLanguage } from './editor-language.tsx';
-import { useEditorMessages } from './editor-messages.tsx';
 import { EditorPanelLayout } from './editor-panel.tsx';
 import { EditorStatusBar } from './editor-status-bar.tsx';
 import { CompactSurfaceProvider } from './editor-surface.tsx';
 import { EditorVariantsProvider } from './editor-variants.tsx';
 import { EditorFindPanel, FindPanelContext } from './find-replace.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { FullscreenLayer, FullscreenProvider } from './fullscreen.tsx';
 import { HeadingLevelsProvider } from './heading-levels-provider.tsx';
 import { HeadingLinks } from './heading-links.tsx';
@@ -49,7 +49,7 @@ function DocumentSurface(props: EditorFrameProps) {
     characterLimit(maxLength)
   );
   const editable = useEditableAfterHydration();
-  const { table } = useEditorMessages();
+  const { table } = useFirstMessages();
   return (
     <EditorContent
       blockHandle={blockHandle && !readOnly}
@@ -77,7 +77,7 @@ function DocumentSurface(props: EditorFrameProps) {
           )}
         />
         {props.placeholder}
-        <ChecklistCheckboxLayer />
+        <ChecklistLayer />
         <CodeBlockControls />
         <CodeBlockPreviews />
         <HeadingLinks links={props.headingLinks} />
@@ -125,13 +125,14 @@ function CanvasRegion({
 }
 
 export function EditorFrame(props: EditorFrameProps) {
-  const frame = (
-    <HeadingLevelsProvider levels={props.headingLevels}>
-      <Frame {...props} />
-    </HeadingLevelsProvider>
+  // Always there: added later it would rebuild the editor and lose the caret.
+  return (
+    <FullscreenProvider isOn={Boolean(props.fullscreen)}>
+      <HeadingLevelsProvider levels={props.headingLevels}>
+        <Frame {...props} />
+      </HeadingLevelsProvider>
+    </FullscreenProvider>
   );
-  if (!props.fullscreen) return frame;
-  return <FullscreenProvider>{frame}</FullscreenProvider>;
 }
 
 function Frame(props: EditorFrameProps) {

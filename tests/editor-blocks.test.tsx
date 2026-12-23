@@ -15,9 +15,9 @@ import {
 } from 'lexical';
 import { renderToString } from 'react-dom/server';
 import { type BlockId, blockIds } from '../src/block-access.ts';
-import { setBlockType } from '../src/block-commands.ts';
 import { blockSpecs } from '../src/block-registry.ts';
 import { supportsBlock } from '../src/block-support.ts';
+import { setBlockType } from '../src/block-type-command.ts';
 import { $createCalloutNode } from '../src/callout-node.ts';
 import { $createCodeGroupNode } from '../src/code-group-node.ts';
 import { exportMarkdown, importMarkdown } from '../src/document-io.ts';
@@ -30,6 +30,9 @@ import { insertActions } from '../src/insert-actions.ts';
 import { typingRules } from '../src/markdown-limits.ts';
 import { slashItems } from '../src/slash-menu-items.ts';
 import { $createVideoNode } from '../src/video-node.tsx';
+import { loadWriting } from '../src/writing-on-demand.tsx';
+
+await loadWriting();
 
 const comment: BlockId[] = ['bullet', 'quote'];
 

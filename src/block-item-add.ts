@@ -11,7 +11,7 @@ import {
   type LexicalNode,
   type NodeKey,
 } from 'lexical';
-import { $enterNewBlock, $enterText } from './block-focus-new.ts';
+import { $enterNewBlock, $enterText } from './block-enter-new.ts';
 import { $isBlank, $isItem } from './block-items.ts';
 import { $dataOf, $isDefinedNode, definitionOf } from './block-node.ts';
 import { $createDefinedBlock } from './block-node-class.tsx';

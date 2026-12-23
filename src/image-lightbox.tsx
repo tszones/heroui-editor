@@ -6,6 +6,8 @@ import type { MouseEvent } from 'react';
 import { swipe, useTurning } from './image-lightbox-turning.ts';
 import type { LightboxLabels } from './image-zoom.tsx';
 
+export { readPictures } from './image-pictures.ts';
+
 export interface LightboxPicture {
   src: string;
   alt: string;

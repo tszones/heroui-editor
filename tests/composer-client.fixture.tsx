@@ -18,6 +18,8 @@ import {
   TriggerMenuOption,
   TriggerMenuPopover,
 } from '../src/composition.ts';
+import { defineTrigger } from '../src/extend.ts';
+import { TriggerMenus } from '../src/trigger-menus.tsx';
 
 type Reply = { resolve: () => void; reject: (reason: Error) => void };
 
@@ -94,6 +96,13 @@ function Actions(options: ComposerOptions) {
 }
 
 const blocks = [lists, codeBlocks];
+const triggers = [
+  defineTrigger({
+    trigger: '#',
+    label: 'Topics',
+    items: () => ['tea', 'milk'].map((title) => ({ title, run() {} })),
+  }),
+];
 const people = [
   { id: 'aiko', name: '爱子' },
   { id: 'leo', name: 'Leo' },
@@ -128,6 +137,7 @@ function Menus() {
       <CommandMenu commands={commands}>
         {({ items }) => <List items={items} />}
       </CommandMenu>
+      <TriggerMenus triggers={triggers} />
     </>
   );
 }

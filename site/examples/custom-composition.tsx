@@ -1,6 +1,3 @@
-import { $convertFromMarkdownString } from '@lexical/markdown';
-import { ContentEditable } from '@lexical/react/LexicalContentEditable';
-import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
 import {
   ChecklistCheckboxLayer,
   CodeBlockControls,
@@ -8,9 +5,13 @@ import {
   EditorSlashMenu,
   EditorToolbar,
   herouiEditorExtension,
-  markdownTransformers,
+  importMarkdown,
 } from 'heroui-editor';
-import { defineExtension } from 'lexical';
+import {
+  ContentEditable,
+  defineExtension,
+  LexicalExtensionComposer,
+} from 'heroui-editor/runtime';
 
 import { useExampleActions } from './use-example-actions.ts';
 
@@ -18,15 +19,7 @@ const customCompositionExtension = defineExtension({
   name: 'site/custom-composition',
   dependencies: [herouiEditorExtension],
   register: (editor) => {
-    editor.update(
-      () => {
-        $convertFromMarkdownString(
-          '- [x] Check the shortcuts\n- [ ] Add a screenshot',
-          markdownTransformers
-        );
-      },
-      { discrete: true }
-    );
+    importMarkdown(editor, '- [x] Check the shortcuts\n- [ ] Add a screenshot');
     return () => {};
   },
 });

@@ -52,14 +52,14 @@ import {
 import { isAccountPath } from './lib/account-routes.ts';
 import { pageMarkdown } from './lib/markdown-routes.ts';
 import { proOffer } from './lib/pro-sale.ts';
+import { startAtTop } from './lib/start-page.ts';
 import { applyCustomTheme } from './lib/theme-module.ts';
 import { DocsPage } from './pages/docs.tsx';
 import { LandingPage } from './pages/landing.tsx';
 
 // A visitor opening a preview from the bottom of Pricing should see its title.
 function startPage(main: HTMLElement | null) {
-  if (main && !window.location.hash)
-    window.scrollTo({ top: 0, behavior: 'instant' });
+  if (main && !window.location.hash) startAtTop();
 }
 
 export function RouteLoading() {

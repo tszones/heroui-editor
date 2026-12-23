@@ -5,6 +5,7 @@ import {
   type AnyLexicalExtension,
   configExtension,
   DecoratorNode,
+  type DOMConversion,
   type DOMConversionMap,
   type DOMExportOutput,
   type LexicalEditor,
@@ -15,10 +16,11 @@ import {
 } from 'lexical';
 import type { JSX } from 'react';
 import { captionHint, imageClasses } from './block-classes.ts';
+import { readWithRules } from './html-readers.ts';
+import { htmlWriters } from './html-writers.ts';
 import { $adoptPlainCaption, $setCaptionContent } from './image-caption.ts';
+import { imageElement } from './image-element.ts';
 import { $figureOf, layOutFigure } from './image-figure.ts';
-import { $exportImage } from './image-html.ts';
-import { imageConversions } from './image-html-import.ts';
 import { type ImageLayout, readImageLayout } from './image-layout.ts';
 import { captionSlot } from './image-query.ts';
 import { $rowOf, $splitRow } from './image-row.ts';
@@ -40,6 +42,16 @@ const imageOf = (node: ImageNode): EditorImage => ({
   altText: node.__altText,
   ...node.__size,
   ...node.__layout,
+});
+
+/** Address and description only, before the rules for HTML have loaded. */
+const plainImage = (element: HTMLElement): DOMConversion => ({
+  priority: 0,
+  conversion() {
+    const src = imageSource(element.getAttribute('src') ?? '');
+    const altText = element.getAttribute('alt') ?? '';
+    return { node: src ? $createImageNode({ src, altText }) : null };
+  },
 });
 
 export class ImageNode extends DecoratorNode<JSX.Element> {
@@ -93,10 +105,13 @@ export class ImageNode extends DecoratorNode<JSX.Element> {
     return { ...super.exportJSON(), ...this.getImage() };
   }
   static importDOM(): DOMConversionMap {
-    return imageConversions($createImageNode);
+    return readWithRules('images', ['img', 'figure', 'div', 'p', 'a'], {
+      img: plainImage,
+    });
   }
   exportDOM(editor: LexicalEditor): DOMExportOutput {
-    return { element: $exportImage(this, editor) };
+    const full = htmlWriters.image?.(this, editor);
+    return { element: full ?? imageElement(this.getImage()) };
   }
   getImage(): EditorImage {
     return imageOf(this.getLatest());

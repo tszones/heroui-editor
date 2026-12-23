@@ -60,6 +60,28 @@ export const herouiEditorExtension = defineExtension({
 `register` runs once, after the editor exists and before the initial state is set. It
 returns a cleanup function, which is how Lexical knows what to tear down.
 
+The list names Lexical's extensions for what they do. The editor connects the same nodes,
+keys and commands itself, because Lexical's versions also load a second HTML importer that
+the editor does not use. To configure one, name it next to `herouiEditorExtension` in an
+extension of your own. It then takes over from the editor's:
+
+```ts
+import { herouiEditorExtension } from 'heroui-editor';
+import {
+  configExtension,
+  defineExtension,
+  LinkExtension,
+} from 'heroui-editor/runtime';
+
+export const myEditorExtension = defineExtension({
+  name: 'my-editor',
+  dependencies: [
+    herouiEditorExtension,
+    configExtension(LinkExtension, { attributes: { target: '_blank' } }),
+  ],
+});
+```
+
 ## What each extension buys
 
 | Extension          | Nodes it registers                | Behavior                          |
@@ -91,9 +113,9 @@ examples and the format limits.
 ## Compose your own editor
 
 To change only the toolbar, use the [source registry](/docs/source-registry) and pass
-`toolbar={<FormatToolbar />}` to `Editor`. The full composer example below also needs
-matching versions of `lexical` and `@lexical/react`. Use `heroui-editor/runtime` for
-the shared context and commands whenever possible.
+`toolbar={<FormatToolbar />}` to `Editor`. For the full composer below, import Lexical from
+`heroui-editor/runtime`. That is the copy the editor uses, so it also works in a project
+that has another version of `lexical` installed.
 
 <Preview example="custom-composition" />
 
@@ -110,9 +132,11 @@ they still work: CSS draws the box, and clicks, Space, touch and read-only mode 
 same.
 
 ```tsx
-import { ContentEditable } from '@lexical/react/LexicalContentEditable';
-import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
 import { ChecklistCheckboxLayer, herouiEditorExtension } from 'heroui-editor';
+import {
+  ContentEditable,
+  LexicalExtensionComposer,
+} from 'heroui-editor/runtime';
 
 export function CustomEditor() {
   return (
@@ -135,7 +159,7 @@ on the existing root extension:
 
 ```ts
 import { herouiEditorExtension } from 'heroui-editor';
-import { defineExtension } from 'lexical';
+import { defineExtension } from 'heroui-editor/runtime';
 
 export const applicationEditorExtension = defineExtension({
   name: 'application/editor',
@@ -143,7 +167,8 @@ export const applicationEditorExtension = defineExtension({
 });
 ```
 
-Pass that extension to your own composer. Custom composition also owns the placeholder,
+Pass that extension to your own composer. The `extensions` prop of `Editor` does not take it.
+Custom composition also owns the placeholder,
 change subscriptions, and read-only handling supplied by the default `Editor`.
 
 ## Adding a block
@@ -155,24 +180,18 @@ should survive Markdown, and add a button or menu item that inserts it.
 
 ## Commands, not props
 
-The toolbar never reaches into the document directly. It dispatches Lexical commands,
-which means keyboard shortcuts and buttons take the same code path:
+Toolbar buttons, keyboard shortcuts and your own buttons take the same path. Each command is
+a function that takes the editor:
 
 ```ts
-editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold');
-editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined);
+import { setBlockType, toggleInlineFormat } from 'heroui-editor';
+
+toggleInlineFormat(editor, 'bold');
+setBlockType(editor, 'bullet');
+setBlockType(editor, 'h2');
 ```
 
-Block transforms go through `$setBlocksType` inside an update, because they replace the
-selected blocks rather than toggle an attribute:
-
-```ts
-editor.update(() => {
-  const selection = $getSelection();
-  if (!$isRangeSelection(selection)) return;
-  $setBlocksType(selection, () => $createHeadingNode('h2'));
-});
-```
+All of them are in [commands and helpers](/docs/commands).
 
 ## Reading state back
 

@@ -86,17 +86,4 @@ export const zhTWWriting = {
     latex: 'LaTeX',
     latexPlaceholder: 'x^2 + y^2 = r^2',
   },
-  composer: {
-    send: '傳送',
-    stop: '停止',
-    attach: '新增附件',
-    attachments: '已附加的檔案',
-    removeFile: '移除 {name}',
-    retryFile: '重新上傳 {name}',
-    wrongType: '不支援這種檔案',
-    tooLarge: '檔案太大',
-    uploadFailed: '上傳失敗',
-    sendFailed: '沒有傳送出去，內容還在，請再試一次。',
-    commands: '指令',
-  },
 } satisfies EditorMessagesOverride;

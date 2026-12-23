@@ -76,6 +76,7 @@ export const common = {
     externalLabel: '{label}，在新标签页打开',
     documentation: '文档',
     compare: '编辑器对比',
+    howWeTest: '我们怎么测的',
     examples: '示例',
     playground: 'Playground',
     aiTools: 'AI 工具',

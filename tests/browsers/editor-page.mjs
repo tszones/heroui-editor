@@ -1,6 +1,27 @@
-/** The files the editor asks for after its first paint, built or not. */
-const laterParts =
-  /\/(writing|document-parts|panels|link-input|code-part|code-layer|file-view|video-view|file-uploads|fullscreen-layer|fullscreen-button|heading-link-layer|image-toolbar-default|image-editing|image-writing|list-numbering-panel)(-[\w-]{8})?\.(js|tsx?)(\?|$)/;
+/** The files the editor asks for after its first paint. */
+export const laterParts = [
+  'writing',
+  'document-parts',
+  'panels',
+  'link-input',
+  'code-part',
+  'code-layer',
+  'file-view',
+  'video-view',
+  'file-uploads',
+  'fullscreen-layer',
+  'fullscreen-button',
+  'heading-link-layer',
+  'image-toolbar-default',
+  'image-editing',
+  'image-writing',
+  'list-numbering-panel',
+  'held-place',
+];
+
+/** Those files by address, built or not. */
+const addressOf = (parts) =>
+  new RegExp(String.raw`/(${parts.join('|')})(-[\w-]{8})?\.(js|tsx?)(\?|$)`);
 
 /** What a scene can do with the page: real keys, a real pointer, and reading. */
 export class EditorPage {
@@ -10,6 +31,8 @@ export class EditorPage {
     this.browser = browser;
     this.base = base;
     this.touch = Boolean(browser.touch);
+    /** What a scene measured, for the report. */
+    this.notes = [];
     /** Command on Apple systems, Control elsewhere. */
     this.mod = browser.apple ? 'Meta' : 'Control';
     this.editor = page.getByRole('textbox', { name: 'Document' });
@@ -66,19 +89,23 @@ export class EditorPage {
   /**
    * Opens the editor while the network keeps back every part that is downloaded
    * later. `arrive` lets them through, `cut` breaks the connection off, and
-   * `gone` answers like a site that has just put a new version up.
+   * `gone` answers like a site that has just put a new version up. With `part`
+   * only that one is late.
    */
-  async openOnSlowNetwork(scene) {
+  async openOnSlowNetwork(scene, part) {
     let end;
     const ended = new Promise((done) => {
       end = done;
     });
-    await this.page.route(laterParts, async (route) => {
-      const how = await ended;
-      if (how === 'arrive') await route.continue();
-      else if (how === 'gone') await route.fulfill({ status: 404, body: '' });
-      else await route.abort('internetdisconnected');
-    });
+    await this.page.route(
+      addressOf(part ? [part] : laterParts),
+      async (route) => {
+        const how = await ended;
+        if (how === 'arrive') await route.continue();
+        else if (how === 'gone') await route.fulfill({ status: 404, body: '' });
+        else await route.abort('internetdisconnected');
+      }
+    );
     await this.open({ ...scene, early: true });
     return {
       arrive: () => end('arrive'),
@@ -287,6 +314,21 @@ export class EditorPage {
   async paste() {
     await this.press('Control+v');
     await this.page.waitForTimeout(60);
+  }
+
+  /** Bold text from another page. Firefox drops data given at the start. */
+  pasteBold(text) {
+    return this.page.evaluate((text) => {
+      const data = new DataTransfer();
+      data.setData('text/html', `<b>${text}</b>`);
+      data.setData('text/plain', text);
+      const paste = new ClipboardEvent('paste', {
+        bubbles: true,
+        cancelable: true,
+      });
+      Object.defineProperty(paste, 'clipboardData', { value: data });
+      document.activeElement.dispatchEvent(paste);
+    }, text);
   }
 
   /** Copy a page region with the real clipboard. */

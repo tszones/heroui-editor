@@ -15,12 +15,13 @@ import {
   renderFloatingToolbarPortal,
   useDockYielding,
 } from './floating-toolbar-portal.ts';
-import { useOverlayRoot } from './fullscreen.tsx';
 import { openLink } from './link-command.ts';
+import { useOverlayRoot } from './overlay-root.ts';
 import { OverlayContext } from './overlay-scope.tsx';
 import { ToolbarField } from './panels-on-demand.tsx';
 import { returnToEditor } from './return-to-editor.ts';
 import {
+  allowedTools,
   type SelectionToolbarState,
   StateContext,
   selectionTools,
@@ -72,7 +73,7 @@ function useToolbarState(
       isOpen: open,
       side,
       availableWidth,
-      can: selectionTools(kind, comments, singleBlock),
+      can: allowedTools(editor, selectionTools(kind, comments, singleBlock)),
       commentAuthor,
       openLink: () => {
         if (!openLink(editor)) controller.show('link');

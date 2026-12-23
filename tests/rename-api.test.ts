@@ -197,7 +197,7 @@ test('every text gives the same version for the end of the old names', () => {
     'site/docs/zh-CN/upgrade-0-9.mdx',
     'site/i18n/messages/en/catalog-docs.ts',
     'site/i18n/messages/zh-CN/catalog-docs.ts',
-    'site/lib/doc-catalog.ts',
+    'site/lib/doc-catalog-project.ts',
   ].map((file) => readFileSync(join(import.meta.dirname, '..', file), 'utf8'));
   const ends =
     /Version ([\d.]+)\s(?:removes them|stops exporting)|keep working until ([\d.]+)\.|旧名字[到在] ([\d.]+) (?:才删|之前都能用)|([\d.]+) (?:不再导出|会删掉旧名字)/g;

@@ -1,8 +1,9 @@
-import { $convertFromMarkdownString } from '@lexical/markdown';
-import { ContentEditable } from '@lexical/react/LexicalContentEditable';
-import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
-import { herouiEditorExtension, markdownTransformers } from 'heroui-editor';
-import { defineExtension } from 'lexical';
+import { herouiEditorExtension, importMarkdown } from 'heroui-editor';
+import {
+  ContentEditable,
+  defineExtension,
+  LexicalExtensionComposer,
+} from 'heroui-editor/runtime';
 
 import { useExampleActions } from './use-example-actions.ts';
 
@@ -10,14 +11,9 @@ const bareCompositionExtension = defineExtension({
   name: 'site/bare-composition',
   dependencies: [herouiEditorExtension],
   register: (editor) => {
-    editor.update(
-      () => {
-        $convertFromMarkdownString(
-          '- [x] Fallback checkbox\n- [ ] Click and type Space',
-          markdownTransformers
-        );
-      },
-      { discrete: true }
+    importMarkdown(
+      editor,
+      '- [x] Fallback checkbox\n- [ ] Click and type Space'
     );
     return () => {};
   },

@@ -1,24 +1,7 @@
 import type { LexicalEditor, NodeKey } from 'lexical';
 import { useCallback, useSyncExternalStore } from 'react';
-import type { EditorImage } from './image-source.ts';
 import { imageUploads } from './image-upload.ts';
-
-export interface ImageUpload {
-  status: 'uploading' | 'failed' | 'done';
-  name: string;
-  /** 0 to 1, or nothing while the host does not report it. */
-  progress?: number;
-  /**
-   * Local address of the file, shown until the stored image has loaded. It is
-   * missing until the size is known, so the picture appears at its final size.
-   */
-  preview?: string;
-  size?: { width: number; height: number };
-  /** What the document gets when the upload is done. */
-  stored?: Partial<EditorImage>;
-  /** The image was already in the document, so undo must bring it back. */
-  replaces: boolean;
-}
+import type { ImageUpload } from './image-upload-state.ts';
 
 export interface ImageUploadItem
   extends Pick<ImageUpload, 'name' | 'status' | 'progress'> {
@@ -90,13 +73,4 @@ export function useImageUploads(
   );
   const items = useSyncExternalStore(subscribe, list, () => nothing);
   return { items, retry, dismiss };
-}
-
-export function useImageUpload(
-  editor: LexicalEditor,
-  key: NodeKey
-): ImageUpload | undefined {
-  const uploads = imageUploads(editor);
-  const read = useCallback(() => uploads.get(key), [uploads, key]);
-  return useSyncExternalStore(uploads.subscribe, read, () => undefined);
 }

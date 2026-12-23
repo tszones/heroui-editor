@@ -143,7 +143,8 @@ export function useFindMatches(
       speaker.replaced(all ? count : 1);
       const query = { text, matchCase, wholeWord };
       replaceText(editor, query, value, all ? 'all' : offset);
-      setOffset(all ? 0 : matches[index].start + value.length);
+      // After all of them the reader stays: the first can be pages away.
+      if (!all) setOffset(matches[index].start + value.length);
     },
   };
 }

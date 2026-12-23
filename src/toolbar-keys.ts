@@ -9,9 +9,10 @@ import {
   type RefObject,
   useCallback,
 } from 'react';
-import { isTabbing, stepPast } from './focus-step.ts';
+import { stepPast } from './focus-step.ts';
 import { returnToEditor } from './return-to-editor.ts';
-import { revealToolbarControl } from './toolbar-scroll.tsx';
+import { isTabbing } from './tabbing.ts';
+import { revealToolbarControl } from './toolbar-reveal.ts';
 
 /** Fields need these keys themselves. */
 const FIELDS = 'input, textarea, select, [contenteditable="true"]';
@@ -44,7 +45,7 @@ function entryOf(container: HTMLElement): HTMLElement | undefined {
  * Tab: moving focus for a click would scroll the rail under the pointer and
  * drop the click on the wrong button.
  */
-function onToolbarFocus(event: ReactFocusEvent<HTMLElement>) {
+export function onToolbarFocus(event: ReactFocusEvent<HTMLElement>) {
   const { currentTarget: container, target, relatedTarget } = event;
   // Focus inside a portalled menu reaches the toolbar through React.
   if (!container.contains(target)) return;
@@ -95,7 +96,7 @@ const hasTooltip = (control: Element) =>
     .split(' ')
     .some((id) => document.getElementById(id)?.role === 'tooltip');
 
-function onToolbarKeyDown(
+export function onToolbarKeyDown(
   event: ReactKeyboardEvent<HTMLElement>,
   editor: LexicalEditor
 ) {
@@ -114,11 +115,13 @@ function onToolbarKeyDown(
 }
 
 /** Alt+F10 goes from the text to the toolbar. */
-const registerToolbarShortcut = (
+export function registerToolbarShortcut(
   editor: LexicalEditor,
   container: HTMLElement
-) =>
-  editor.registerCommand(
+): () => void {
+  // From here on it knows whether Tab moved the focus.
+  isTabbing(container.ownerDocument);
+  return editor.registerCommand(
     KEY_DOWN_COMMAND,
     (event) => {
       if (event.key !== 'F10' || !event.altKey) return false;
@@ -131,6 +134,7 @@ const registerToolbarShortcut = (
     // After the selection toolbar and the styles of the block.
     COMMAND_PRIORITY_BEFORE_EDITOR
   );
+}
 
 /**
  * The keyboard in a fixed toolbar. Alt+F10 goes there from the text, arrow

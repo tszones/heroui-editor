@@ -4,7 +4,6 @@ import {
   $createTextNode,
   $isDecoratorNode,
   $isElementNode,
-  $removeSlot,
   $setSlot,
   type ElementNode,
   type LexicalNode,
@@ -19,10 +18,6 @@ export function $ensureCaption(image: ImageNode): ElementNode {
   const caption = $createParagraphNode();
   $setSlot(image, captionSlot, caption);
   return caption;
-}
-
-export function $removeCaption(image: ImageNode): void {
-  if ($getCaption(image)) $removeSlot(image, captionSlot);
 }
 
 /** An inline equation has no text, so look for decorators as well. */

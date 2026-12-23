@@ -1,11 +1,11 @@
 import { $appendNodeToHTML } from '@lexical/html';
 import type { LexicalEditor } from 'lexical';
 import { $filledCaption } from './image-caption.ts';
+import { imageElement } from './image-element.ts';
 import { hasImageLayout, imagePercent, rowShareStyle } from './image-layout.ts';
 import type { ImageNode } from './image-node.tsx';
 import { $rowPlace } from './image-row.ts';
 import type { RowPlace } from './image-row-math.ts';
-import type { EditorImage } from './image-source.ts';
 
 const margins = {
   start: 'margin-inline:0 auto',
@@ -31,17 +31,6 @@ function rowStyle({ index, count, share }: RowPlace): string {
     'min-width:min(100%,max(3rem,(30rem - 100%)*999))',
     `margin-inline:${index === 0 ? 0 : before} ${index === count - 1 ? '-1rem' : 0}`,
   ].join(';');
-}
-
-function imageElement(image: EditorImage): HTMLElement {
-  const element = document.createElement('img');
-  element.setAttribute('src', image.src);
-  element.alt = image.altText;
-  if (image.width && image.height) {
-    element.setAttribute('width', String(image.width));
-    element.setAttribute('height', String(image.height));
-  }
-  return element;
 }
 
 /**

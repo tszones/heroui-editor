@@ -18,14 +18,6 @@ export function rubyLanguage(reading: string): 'ja' | 'zh-TW' | undefined {
   if (first) return first < '\u3100' ? 'ja' : 'zh-TW';
 }
 
-/** One choice per line. A renamed choice must never inherit another choice's vote. */
-export function parseOptions(value: string): string[] {
-  return value
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean);
-}
-
 export function validOptions(labels: string[]) {
   return (
     labels.length >= 2 &&
@@ -78,16 +70,6 @@ export function readFeedback(data: unknown): Feedback | null {
     options: [...options],
     selected: options.filter((label) => selected.includes(label)),
   };
-}
-
-export function toggleVote(poll: Poll, label: string): Poll {
-  if (!poll.options.includes(label)) return poll;
-  const selected = poll.options.filter((option) =>
-    option === label
-      ? !poll.selected.includes(option)
-      : poll.selected.includes(option)
-  );
-  return { ...poll, selected };
 }
 
 export function feedbackText(item: Feedback): string {

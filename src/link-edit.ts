@@ -35,7 +35,11 @@ function $editLink(key: NodeKey, url: string, text: string) {
 /** Writes the edited or new link in one undo step. False for an unsafe URL. */
 export function saveLink(
   editor: LexicalEditor,
-  { key, selection, text: before }: LinkSession,
+  {
+    key,
+    selection,
+    text: before,
+  }: Pick<LinkSession, 'key' | 'selection' | 'text'>,
   value: string,
   text: string
 ): boolean {

@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import { $getSelection, $isRangeSelection, type LexicalEditor } from 'lexical';
-import { setBlockType } from '../src/block-commands.ts';
 import {
   deleteBlocks,
   duplicateBlocks,
@@ -9,20 +8,20 @@ import {
 } from '../src/block-edit.ts';
 import { indentBlocks } from '../src/block-indent.ts';
 import { $paintableText } from '../src/block-paint.ts';
-import { $blockRuns } from '../src/block-range.ts';
+import { $blockRuns } from '../src/block-runs.ts';
 import {
-  $isBlockSelection,
-  $selectedBlocks,
   $selectUpTo,
   getBlockSelection,
   selectBlocks,
 } from '../src/block-selection.ts';
 import { $blocksByKey } from '../src/block-tree.ts';
+import { setBlockType } from '../src/block-type-command.ts';
 import {
   $extendSelection,
   $selectAllBlocks,
   $stepSelection,
 } from '../src/block-walk.ts';
+import { $isBlockSelection, $selectedBlocks } from '../src/selected-blocks.ts';
 import { readSelectionState } from '../src/use-selection-state.ts';
 import { editorWith, flush, keysOf, read, text, undo } from './block-doc.ts';
 

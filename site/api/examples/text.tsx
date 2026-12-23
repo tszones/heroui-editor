@@ -25,7 +25,7 @@ import {
   useLinkSearch,
   useTextColors,
 } from 'heroui-editor';
-import { $getSelection } from 'lexical';
+import { $getSelection } from 'heroui-editor/runtime';
 import { editor, show } from './your-app.ts';
 
 export function format() {

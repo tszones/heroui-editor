@@ -136,9 +136,8 @@ the menu of a numbered list. Other blocks do not show it.
 <Preview example="list-numbering" />
 
 ```ts
-import { $isListNode } from '@lexical/list';
 import { $setListNumbering } from 'heroui-editor';
-import { $getRoot } from 'lexical';
+import { $getRoot, $isListNode } from 'heroui-editor/runtime';
 
 editor.update(() => {
   const list = $getRoot().getFirstChild();
@@ -215,7 +214,7 @@ Both actions support undo. The editor does not collect votes across users.
 ## Tables
 
 Type `/table` on a new line for a three-by-three table with a header row. To choose a
-size, use **Insert table** next to the block selector. Start with 1–100 rows and 1–20 columns.
+size, use **Insert table** next to the block selector. Start with 1–2,000 rows and 1–20 columns.
 `variants.table` can be `striped`, `minimal` or `card`; `default` keeps this grid.
 
 <Preview example="tables" />
@@ -572,10 +571,17 @@ groups of actions and a `run(id)` function. `searchBlockMenu(menu, query)` filte
 
 Inside an update, append what you need:
 
-```ts
-import { $createHeadingNode, $createQuoteNode } from '@lexical/rich-text';
-import { $createListNode, $createListItemNode } from '@lexical/list';
-import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
+```tsx
+import { Editor } from 'heroui-editor';
+import {
+  $createHeadingNode,
+  $createListItemNode,
+  $createListNode,
+  $createParagraphNode,
+  $createQuoteNode,
+  $createTextNode,
+  $getRoot,
+} from 'heroui-editor/runtime';
 
 function seed() {
   const root = $getRoot();
@@ -606,29 +612,11 @@ The toolbar does not insert blocks by pasting HTML. It replaces the selected blo
 what keeps marks and nesting intact:
 
 ```ts
-import { $setBlocksType } from '@lexical/selection';
-import { $createHeadingNode } from '@lexical/rich-text';
-import { $createParagraphNode, $getSelection, $isRangeSelection } from 'lexical';
+import { setBlockType } from 'heroui-editor';
 
-editor.update(() => {
-  const selection = $getSelection();
-  if (!$isRangeSelection(selection)) return;
-  $setBlocksType(selection, () => $createHeadingNode('h2'));
-});
-
-// back to a paragraph
-editor.update(() => {
-  const selection = $getSelection();
-  if (!$isRangeSelection(selection)) return;
-  $setBlocksType(selection, () => $createParagraphNode());
-});
-```
-
-Lists go through commands instead, so nesting and indentation keep working:
-
-```ts
-editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined);
-editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined);
+setBlockType(editor, 'h2');
+setBlockType(editor, 'bullet');
+setBlockType(editor, 'paragraph');
 ```
 
 ## Code blocks
@@ -715,10 +703,10 @@ containing a URL follows the usual paste behavior. Code blocks keep pasted addre
 <Preview example="link-paste" />
 
 ```ts
-import { TOGGLE_LINK_COMMAND } from '@lexical/link';
+import { setLink } from 'heroui-editor';
 
-editor.dispatchCommand(TOGGLE_LINK_COMMAND, 'https://heroui.com');
-editor.dispatchCommand(TOGGLE_LINK_COMMAND, null); // remove
+setLink(editor, 'https://heroui.com');
+setLink(editor, null); // remove
 ```
 
 Type or paste `[text](https://example.com)` as plain text to insert a link.
@@ -746,10 +734,12 @@ Choose **More formatting** next to inline code to highlight text or format a sub
 or superscript. **Clear formatting** resets the selected text styles and keeps the links
 and block structure. With no selection, it resets the styles for what you type next.
 
-Each toggle dispatches the same command with a different format.
+Your own button can do the same:
 
 ```ts
-editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold');
+import { toggleInlineFormat } from 'heroui-editor';
+
+toggleInlineFormat(editor, 'bold');
 ```
 
 <Callout>

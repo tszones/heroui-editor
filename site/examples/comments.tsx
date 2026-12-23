@@ -1,6 +1,8 @@
-import { $convertFromMarkdownString } from '@lexical/markdown';
-import { CommentsPanel, Editor, markdownTransformers } from 'heroui-editor';
-import type { LexicalEditor, SerializedEditorState } from 'lexical';
+import { CommentsPanel, Editor } from 'heroui-editor';
+import type {
+  LexicalEditor,
+  SerializedEditorState,
+} from 'heroui-editor/runtime';
 import { useState } from 'react';
 
 const STORAGE_KEY = 'heroui-editor-comments-example';
@@ -27,21 +29,16 @@ function saveState(state: SerializedEditorState) {
   }
 }
 
-function $seed() {
-  $convertFromMarkdownString(
-    [
-      '## Launch notes',
-      '',
-      'The draft is ready for review.',
-      '',
-      'Select a few words, choose Comment in the selection toolbar, then reply or click a thread to jump to its highlight.',
-      '',
-      '- Draft the changelog',
-      '- Share the release notes',
-    ].join('\n'),
-    markdownTransformers
-  );
-}
+const draft = [
+  '## Launch notes',
+  '',
+  'The draft is ready for review.',
+  '',
+  'Select a few words, choose Comment in the selection toolbar, then reply or click a thread to jump to its highlight.',
+  '',
+  '- Draft the changelog',
+  '- Share the release notes',
+].join('\n');
 
 export default function CommentsExample() {
   const [editor, setEditor] = useState<LexicalEditor | null>(null);
@@ -52,8 +49,7 @@ export default function CommentsExample() {
       <Editor
         comments
         commentAuthor="Mina"
-        seed={$seed}
-        defaultValue={initial}
+        defaultValue={initial ?? draft}
         onEditorReady={setEditor}
         onChange={saveState}
         className="h-[28rem] min-w-0"

@@ -1,12 +1,12 @@
 /** Made by `bun scripts/rename-api.ts`. Change scripts/rename-api/names.ts. */
 
 import { type BlockId, blockIds } from './block-access.ts';
-import { setBlockType } from './block-commands.ts';
 import { moveBlocks } from './block-edit.ts';
-import { getSelectedBlockKeys } from './block-range.ts';
+import { getSelectedBlockKeys } from './block-runs.ts';
 import { getBlockSelection } from './block-selection.ts';
 import { setBlockSwitch } from './block-style-commands.ts';
 import type { BlockSwitch } from './block-style-model.ts';
+import { setBlockType } from './block-type-command.ts';
 import type { CommandMenuItem } from './command-menu.tsx';
 import { getCommentThreads } from './comment-commands.ts';
 import { renamed } from './deprecation.ts';
@@ -31,7 +31,7 @@ import {
   rejectAllSuggestions,
 } from './suggestion-resolve.ts';
 import type { SuggestedBlockType, SuggestedEdit } from './suggestion-types.ts';
-import { setTextStyle } from './text-style.ts';
+import { setTextStyle } from './text-style-command.ts';
 import { getBlockText } from './use-block-content.ts';
 import { getCodeSource } from './use-code-block.ts';
 

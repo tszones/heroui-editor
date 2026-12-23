@@ -82,8 +82,8 @@ export function ProPage({ offer }: { offer: Offer }) {
       <Hero offer={offer} />
       <Tour />
       <Files />
-      <Install />
       <Compare />
+      <Install offer={offer} />
       <Price offer={offer} />
       <Questions />
     </div>

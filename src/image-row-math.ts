@@ -1,5 +1,3 @@
-import { roundPercent } from './image-layout.ts';
-
 /** More pictures than this in a row are too small to look at. */
 export const mostInRow = 4;
 /** Until a file has been measured. */
@@ -24,14 +22,6 @@ export interface RowPlace {
 export const ratioOf = ({ width, height }: RowImage): number =>
   width && height ? width / height : usualRatio;
 
-/** Divides pictures into rows as evenly as possible: 5 become 3 and 2. */
-export function rowSizes(count: number): number[] {
-  const rows = Math.ceil(count / mostInRow);
-  return Array.from({ length: rows }, (_, row) =>
-    Math.ceil((count - row) / rows)
-  );
-}
-
 /** Pictures without a share get the same height as their neighbors. */
 export function rowShares(images: readonly RowImage[]): number[] {
   const isSet = images.every(({ rowShare }) => rowShare !== undefined);
@@ -52,13 +42,6 @@ export function rowPlace(
 ): RowPlace | undefined {
   if (row.length < 2) return undefined;
   return { index, count: row.length, share: rowShares(row)[index] };
-}
-
-/** Shares as they are saved: percents with one decimal that add up to 100. */
-export function savedShares(shares: readonly number[]): number[] {
-  const percents = shares.map((share) => roundPercent(share * 100));
-  const others = percents.slice(1).reduce((sum, value) => sum + value, 0);
-  return [roundPercent(100 - others), ...percents.slice(1)];
 }
 
 /**

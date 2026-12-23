@@ -12,6 +12,8 @@ import {
   deleteBlocks,
   duplicateBlocks,
   Editor,
+  type FormatId,
+  formatIds,
   getBlockText,
   getSelectedBlockKeys,
   indentBlock,
@@ -21,6 +23,7 @@ import {
   insertHorizontalRule,
   insertTable,
   type MediaSource,
+  markdownOnly,
   moveBlocks,
   outdentBlock,
   paintBlocks,
@@ -48,6 +51,17 @@ export function typeOfBlocks() {
   // #endregion
   return types;
 }
+
+// #region formatIds FormatId
+const withoutColors: FormatId[] = formatIds.filter(
+  (id) => id !== 'color' && id !== 'backgroundColor'
+);
+export const calmEditor = <Editor formats={withoutColors} />;
+// #endregion
+
+// #region markdownOnly
+export const markdownEditor = <Editor {...markdownOnly} />;
+// #endregion
 
 // #region blockIds BlockId
 const withoutImages: BlockId[] = blockIds.filter(

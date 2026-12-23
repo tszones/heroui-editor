@@ -1,11 +1,13 @@
 import './prism-global.ts';
 import { CodePrismExtension, PrismTokenizer } from '@lexical/code-prism';
+import { mergeRegister } from '@lexical/utils';
 import {
   HISTORY_MERGE_TAG,
   type LexicalEditor,
   SKIP_DOM_SELECTION_TAG,
 } from 'lexical';
-import { keepCodeSelection } from './code-caret.ts';
+import { $keepCodeCaret, keepCodeSelection } from './code-caret.ts';
+import { registerCodeExit } from './code-exit.ts';
 // Prism's JSX and TSX grammars build on the JavaScript and TypeScript
 // grammars loaded by @lexical/code-prism. Keep that import first.
 // `reader-code.ts` loads the same five.
@@ -18,7 +20,14 @@ import 'prismjs/components/prism-yaml.js';
 const config = {
   disabled: false,
   // A bare Markdown fence must stay bare when exported again.
-  tokenizer: { ...PrismTokenizer, defaultLanguage: null },
+  tokenizer: {
+    ...PrismTokenizer,
+    defaultLanguage: null,
+    $tokenize(code, language) {
+      $keepCodeCaret(code);
+      return PrismTokenizer.$tokenize.call(this, code, language);
+    },
+  } satisfies typeof PrismTokenizer,
 };
 
 /**
@@ -44,7 +53,8 @@ export function registerCodeColors(editor: LexicalEditor): () => void {
         tag: [HISTORY_MERGE_TAG, SKIP_DOM_SELECTION_TAG],
       });
   });
-  return stop;
+  // Here because it is only needed once there is a code block.
+  return mergeRegister(stop, registerCodeExit(editor));
 }
 
 /** Lexical would take the focus back from somebody who has left the text. */

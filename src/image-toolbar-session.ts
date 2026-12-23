@@ -1,5 +1,5 @@
 import type { NodeKey } from 'lexical';
-import type { ImageToolbarView } from './image-options.ts';
+import type { ImageToolbarView } from './image-field-request.ts';
 import { isTouchScreen } from './platform.ts';
 import {
   type PlacementInput,

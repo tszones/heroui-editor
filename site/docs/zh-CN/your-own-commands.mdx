@@ -31,7 +31,7 @@ export function Notes() {
 
 | `places` | 出现在哪 |
 | --- | --- |
-| `'menu'` | 斜杠菜单和「插入」菜单，默认就是它 |
+| `'menu'` | 斜杠菜单和“插入”菜单，默认就是它 |
 | `'toolbar'` | 正文上方的工具栏 |
 | `'selection'` | 选中文字旁边的工具栏 |
 
@@ -43,6 +43,9 @@ export function Notes() {
 | --- | --- |
 | `insertText(text)` | 在光标处写字，选中的文字会被替换 |
 | `insertBlock(block, data)` | 插入一个自己的块 |
+| `insertDocument(state)` | 插入一份保存过的文档；编辑器是空的，就填进整篇 |
+| `notice(text, tone)` | 在窗口底部显示一句话，`tone` 是 `'progress'` 或 `'error'`。传 `null` 就收起来 |
+| `files` | 选中、拖进来或粘贴进来的文件 |
 | `selectedText` | 选中的文字 |
 | `editor` | Lexical 编辑器，做其他事情时用 |
 
@@ -63,6 +66,22 @@ const translate = defineCommand({
   },
 });
 ```
+
+## 打开文件 \{#open-files}
+
+写了 `accept`，选这个命令时会先让人选文件。把这类文件拖进编辑器或粘贴进来，也会运行它。
+
+```tsx
+const openText = defineCommand({
+  id: 'open-text',
+  label: 'Text file',
+  icon: FileText,
+  accept: '.txt,text/plain',
+  run: async ({ files, insertText }) => insertText(await files[0].text()),
+});
+```
+
+`accept` 的写法和文件输入框一样。打开 Word 文档请用 [`wordFiles`](/docs/open-word-files)。
 
 ## 打开菜单的字符 \{#characters-that-open-a-menu}
 

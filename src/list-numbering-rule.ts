@@ -5,7 +5,8 @@ import {
   ListNode,
 } from '@lexical/list';
 import type { ElementTransformer } from '@lexical/markdown';
-import { $setListNumbering, type ListNumbering } from './list-numbering.ts';
+import type { ListNumbering } from './list-numbering.ts';
+import { $setListNumbering } from './list-numbering-set.ts';
 
 /**
  * Typing `a. ` or `i. ` starts a list numbered that way. Only for typing: in

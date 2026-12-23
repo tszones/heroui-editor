@@ -53,6 +53,28 @@
 }
 
 /*
+ * A long table has thousands of cells. For every frame and every move of the
+ * pointer a browser visits all that is positioned, so cells and their lines are
+ * not, and each row is painted by itself. Chrome only remembers what a row looks
+ * like when two things in it are positioned: the lines of the first two cells
+ * (see `tableCell` in `theme.ts`). Left out are rows with something that reaches
+ * over the next ones: a header that stays in view, a merged cell, or a control
+ * that is in use.
+ */
+@layer components {
+  .heroui-editor-table
+    > table
+    tr:has(> td):not(:has(> [rowspan]), :focus-within) {
+    isolation: isolate;
+  }
+}
+
+/* The fade at the sides changes with every step sideways. Cells inherit it. */
+.heroui-editor-table > table {
+  --scroll-linear-gradient: initial;
+}
+
+/*
  * The first column stays while the others scroll past. Its fill can be partly
  * transparent, so it is drawn once more on top of a solid one.
  */

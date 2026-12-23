@@ -6,14 +6,20 @@ import {
   type LexicalEditor,
   type NodeKey,
 } from 'lexical';
-import { $caretIn, $caretInCopy, $keepSelection } from './block-caret.ts';
+import {
+  $allBlocks,
+  $blockHolder,
+  $isWithinBlock,
+  $parentBlock,
+} from './block-around.ts';
+import { $caretInCopy, $keepSelection } from './block-caret.ts';
 import { $convertBlocks } from './block-convert.ts';
 import {
   BLOCKS_DELETED_TAG,
   BLOCKS_DUPLICATED_TAG,
   BLOCKS_MOVED_TAG,
 } from './block-edit-tags.ts';
-import { $paintBlocks, type BlockPaint } from './block-paint.ts';
+import { $paintBlocks, type BlockPaint } from './block-paint-commands.ts';
 import {
   $copyPiece,
   $pieceOf,
@@ -21,23 +27,21 @@ import {
   $tidyHolder,
   type BlockPlace,
 } from './block-place.ts';
-import { $isBlockSelection, $selectBlocks } from './block-selection.ts';
+import { $selectBlocks } from './block-selection.ts';
 import {
-  $allBlocks,
-  $blockHolder,
   $blocksByKey,
   $heldBlocks,
   $isTitledBlock,
-  $isWithinBlock,
-  $parentBlock,
   type BlockNode,
 } from './block-tree.ts';
 import type { BlockType } from './blocks.ts';
+import { $caretIn } from './caret-in.ts';
 import {
   $alongRow,
   $copyAroundRows,
   $placeAroundRows,
 } from './image-row-move.ts';
+import { $isBlockSelection } from './selected-blocks.ts';
 import { $isSplitBlockNode } from './split-block.ts';
 
 export type MoveDirection = 'up' | 'down';

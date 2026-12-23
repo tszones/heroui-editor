@@ -6,6 +6,7 @@ import { PUBLIC_SITE_ORIGIN } from '../../lib/site-origin.ts';
 import { audio } from '../../registry/block-audio.tsx';
 import { buttons } from '../../registry/block-buttons.tsx';
 import { chart } from '../../registry/block-chart.tsx';
+import { contents } from '../../registry/block-contents.tsx';
 import { faq } from '../../registry/block-faq.tsx';
 import { gallery } from '../../registry/block-gallery.tsx';
 import { people } from '../../registry/block-people.tsx';
@@ -22,6 +23,7 @@ import { useNearScreen } from './use-near-screen.ts';
 
 const extensions = [
   buttons,
+  contents,
   steps,
   timeline,
   faq,

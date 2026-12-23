@@ -35,6 +35,10 @@ export const registryMeta = {
     title: '按钮',
     description: '一个或几个按钮，按下打开链接。',
   },
+  'block-contents': {
+    title: '目录',
+    description: '把文章的标题列成链接，跟着标题自动更新。',
+  },
   'block-steps': {
     title: '步骤',
     description: '带编号的步骤，每步有标题，下面放什么都行。',
@@ -70,6 +74,22 @@ export const registryMeta = {
   'block-audio': {
     title: '音频',
     description: '填一个地址就能播放，带倍速和快进。',
+  },
+  'inline-status': {
+    title: '状态',
+    description: '放在句子里的状态，名字和颜色能换成自己的。',
+  },
+  'inline-date': {
+    title: '日期',
+    description: '放在句子里的日期：今天、周五，或者还剩几天。',
+  },
+  'inline-progress': {
+    title: '进度',
+    description: '做到了百分之几，在句子里拖一下或点一下就能改。',
+  },
+  'inline-rating': {
+    title: '评分',
+    description: '句子里的一到五颗星，也能显示成数字或表情。',
   },
   'block-product': {
     title: '商品卡片',

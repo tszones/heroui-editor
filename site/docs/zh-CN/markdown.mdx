@@ -4,6 +4,38 @@
 
 <Preview example="markdown" />
 
+## 只留 Markdown 存得下的 \{#only-what-markdown-can-save}
+
+如果应用存的是 Markdown，把 `markdownOnly` 展开传进去。这样写的人能用到的，重新打开时都还在：
+
+```tsx
+import { Editor, exportMarkdown, markdownOnly } from 'heroui-editor';
+
+<Editor
+  {...markdownOnly}
+  defaultValue={article.markdown}
+  onEditorReady={(editor) => {
+    editorRef.current = editor;
+  }}
+/>;
+
+// when saving
+const markdown = exportMarkdown(editorRef.current);
+```
+
+颜色、字体、下划线、对齐、合并单元格和分栏会从工具栏、菜单和快捷键里消失，粘贴进来的内容也不带它们。提示块存成 GitHub 的写法 `> [!NOTE]`，颜色是它有的那四种。在表格单元格里按 Enter 是换行。只有空段落 Markdown 存不下。
+
+`markdownOnly` 就是 [`blocks`](/docs/editor#allowed-blocks) 和 [`formats`](/docs/editor#allowed-formats) 两份列表，所以还能再去掉几项：
+
+```tsx
+<Editor
+  {...markdownOnly}
+  formats={markdownOnly.formats.filter((id) => id !== 'highlight')}
+/>
+```
+
+有些 Markdown 阅读器会把 `==高亮==` 当成普通文字显示。
+
 ## 粘贴 Markdown \{#paste-markdown}
 
 把 Markdown 直接粘贴进来，会插在光标处，或者替换选中的内容。标题、列表、引用、表格和代码块各自成块，粗体这类格式留在段落里。撤销一次就能还原整次粘贴。
@@ -83,25 +115,9 @@ import { exportMarkdown } from 'heroui-editor';
 const source = exportMarkdown(editor);
 ```
 
-想自己调用 Lexical 的转换函数，就传入 `markdownTransformers`，清单和分隔线的规则已经在里面：
-
-```ts
-import { $convertToMarkdownString } from '@lexical/markdown';
-import { markdownTransformers } from 'heroui-editor';
-import type { LexicalEditor } from 'lexical';
-
-export function exportMarkdown(editor: LexicalEditor): string {
-  return editor.getEditorState().read(() =>
-    $convertToMarkdownString(markdownTransformers),
-  );
-}
-```
-
-页面开头的示例就是这样导出的。
-
 ## 导入 Markdown \{#import-markdown}
 
-`importMarkdown` 会用新内容替换整份文档，适合在打开文档或用户点「导入」时调用：
+`importMarkdown` 会用新内容替换整份文档，适合在打开文档或用户点“导入”时调用：
 
 ```ts
 import { importMarkdown } from 'heroui-editor';
@@ -109,21 +125,11 @@ import { importMarkdown } from 'heroui-editor';
 importMarkdown(editor, '## Release notes\n\n- [x] Shipped\n- [ ] Planned');
 ```
 
-也可以自己写在 `editor.update()` 里，规则用同一组：
+新文档要从 Markdown 开始时，把文字直接传给 `defaultValue`：
 
-```ts
-import { $convertFromMarkdownString } from '@lexical/markdown';
-import { markdownTransformers } from 'heroui-editor';
-import type { LexicalEditor } from 'lexical';
-
-export function importMarkdown(editor: LexicalEditor, source: string): void {
-  editor.update(() => {
-    $convertFromMarkdownString(source, markdownTransformers);
-  });
-}
+```tsx
+<Editor defaultValue={'## Release notes\n\n- [ ] Share with the team'} />
 ```
-
-想一打开就显示 Markdown 内容，直接传给 `Editor`：`defaultValue="# 会议记录"`，见[初始内容](/docs/content-state#restore-a-saved-document)。
 
 ## 编辑源代码 \{#edit-the-source}
 
@@ -194,7 +200,7 @@ Markdown 会把第一行当作表头。表格里这些内容存不进去：
 
 ## 公式与媒体 \{#equations-and-media}
 
-句子里的公式写在 `\(` 和 `\)` 之间，单独一行的公式用两个美元符号包起来，所以 $5 这样的价格不会被当成公式。单独一行、文字写成「Embed YouTube」这样的链接会变成媒体预览，其他链接还是链接。
+句子里的公式写在 `\(` 和 `\)` 之间，单独一行的公式用两个美元符号包起来，所以 $5 这样的价格不会被当成公式。单独一行、文字写成“Embed YouTube”这样的链接会变成媒体预览，其他链接还是链接。
 
 ```md
 The radius is \(r\).

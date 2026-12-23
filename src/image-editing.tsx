@@ -1,15 +1,17 @@
 import { Button, Spinner } from '@heroui/react';
 import { useContext, useState } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
+import { isFormatAllowed } from './format-access.ts';
 import { selectImage } from './image-commands.ts';
 import { floatingSide, readBounds, shownWidth } from './image-drag.ts';
+import { openImageField } from './image-field-request.ts';
 import { ImageHandle, type ImageHandleProps } from './image-handle.tsx';
-import { ImageToolbarContext, openImageField } from './image-options.ts';
+import { ImageToolbarContext } from './image-options.ts';
 import { type ResizeSide, resizeSides } from './image-resize-math.ts';
 import { RowHandle, rowSides } from './image-row-handle.tsx';
 import { imageUploads } from './image-upload.ts';
+import type { ImageUpload } from './image-upload-state.ts';
 import { useImageRow } from './use-image-row.ts';
-import type { ImageUpload } from './use-image-upload.ts';
 import { usePercent } from './use-percent.ts';
 
 interface ImageEditingProps
@@ -112,7 +114,9 @@ export default function ImageEditing(props: ImageEditingProps) {
   } | null>(null);
   const hasToolbar = useContext(ImageToolbarContext);
   const row = useImageRow(editor, nodeKey);
-  const sides = drag?.sides ?? (row ? rowSides(row, figure) : ownSides(props));
+  const own = () => (row ? rowSides(row, figure) : ownSides(props));
+  const sides =
+    drag?.sides ?? (isFormatAllowed(editor, 'imageLayout') ? own() : []);
   const uploading = upload !== undefined && upload.status !== 'done';
   const handleOf = (side: ResizeSide) => ({
     side,

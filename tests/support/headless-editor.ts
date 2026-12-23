@@ -11,9 +11,9 @@ import { ImageNode } from '../../src/image-node.tsx';
 import { outline } from './paste-outline.ts';
 import type { DocumentNode } from './random-document.ts';
 
-/** An editor without a page, for conversions that do not need one. */
-export function createConverter() {
-  const editor = createEditor({
+/** An editor without a page that knows the blocks of Markdown. */
+export const createDocumentEditor = () =>
+  createEditor({
     nodes: [
       CodeNode,
       AutoLinkNode,
@@ -33,6 +33,10 @@ export function createConverter() {
       throw error;
     },
   });
+
+/** Conversions that do not need a page. */
+export function createConverter() {
+  const editor = createDocumentEditor();
   const convert = (document: { root: DocumentNode }) => {
     editor.setEditorState(editor.parseEditorState(JSON.stringify(document)));
     const before = outline(editor.getEditorState().toJSON());

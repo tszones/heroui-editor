@@ -7,7 +7,7 @@ import {
   HISTORY_PUSH_TAG,
   type LexicalEditor,
 } from 'lexical';
-import { composesEveryWord } from './ime.ts';
+import { composesEveryWord } from './ime-words.ts';
 import { readMenuPosition } from './menu-position.ts';
 import {
   $readMenuSessionMatch,

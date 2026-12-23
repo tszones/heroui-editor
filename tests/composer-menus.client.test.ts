@@ -108,3 +108,38 @@ test('the / key of a Chinese input method opens the commands', async () => {
   expect(errors).toEqual([]);
   await context.close();
 }, 30_000);
+
+test('a mouse that rests on a menu leaves the highlight to the arrow keys', async () => {
+  const { context, page, errors } = await open();
+  const options = page.getByRole('option');
+  const lit = () =>
+    options.evaluateAll((all) =>
+      all.map((option) => option.getAttribute('aria-selected')).join()
+    );
+  // The first menu is made of the menu parts, the second is the ready one.
+  for (const trigger of ['/', '#']) {
+    await page.keyboard.type(trigger);
+    await options.nth(1).waitFor();
+    const box = await options.nth(1).boundingBox();
+    if (!box) throw new Error('The menu is not there.');
+    const spot = {
+      clientX: Math.round(box.x) + 9,
+      clientY: Math.round(box.y) + 9,
+    };
+    await page.mouse.move(spot.clientX, spot.clientY);
+    expect(await lit()).toStartWith('false,true');
+    await page.keyboard.press('ArrowUp');
+    expect(await lit()).toStartWith('true,false');
+    // Safari reports the resting mouse again after the list has scrolled.
+    await options.nth(1).dispatchEvent('pointermove', spot);
+    await page.waitForTimeout(50);
+    expect(await lit()).toStartWith('true,false');
+    await page.mouse.move(spot.clientX + 2, spot.clientY);
+    expect(await lit()).toStartWith('false,true');
+    await page.keyboard.press('Escape');
+    await options.first().waitFor({ state: 'detached' });
+    await page.keyboard.press('Backspace');
+  }
+  expect(errors).toEqual([]);
+  await context.close();
+}, 30_000);

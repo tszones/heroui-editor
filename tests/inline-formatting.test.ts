@@ -16,10 +16,8 @@ import {
   createEditor,
   type LexicalEditor,
 } from 'lexical';
-import {
-  clearInlineFormatting,
-  toggleInlineFormat,
-} from '../src/block-commands.ts';
+import { toggleInlineFormat } from '../src/block-commands.ts';
+import { clearInlineFormatting } from '../src/clear-formatting.ts';
 import { exportMarkdown } from '../src/document-io.ts';
 import { $pasteWebUrl } from '../src/link-paste.ts';
 

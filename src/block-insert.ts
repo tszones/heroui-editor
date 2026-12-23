@@ -11,23 +11,19 @@ import {
   type LexicalNode,
   type NodeKey,
 } from 'lexical';
-
-import { $caretIn } from './block-caret.ts';
-import { $enterNewBlock, focusOnceShown } from './block-focus-new.ts';
+import { $enterNewBlock, focusOnceShown } from './block-enter-new.ts';
 import { $changeItemType } from './block-lists.ts';
 import { $pieceOf, $placePieces } from './block-place.ts';
 import { blockSpec } from './block-registry.ts';
 import { supportsBlock } from './block-support.ts';
 import { $blocksByKey, type BlockNode } from './block-tree.ts';
 import type { BlockType } from './blocks.ts';
+import { $caretIn } from './caret-in.ts';
 import { definedSpec } from './defined-specs.ts';
 import { $insertDocumentBlock } from './insert-document-block.ts';
 
-export {
-  $insertDocumentBlock,
-  $restoreBlockSelection,
-  $savedText,
-} from './insert-document-block.ts';
+export { $insertDocumentBlock } from './insert-document-block.ts';
+export { $restoreBlockSelection, $savedText } from './restore-selection.ts';
 
 /** Creates an empty block of the requested type, ready to be inserted. */
 export function $createBlockOfType(type: BlockType) {

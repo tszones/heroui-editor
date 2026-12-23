@@ -1,4 +1,4 @@
-import { $createCodeNode, $isCodeNode, CodeNode } from '@lexical/code';
+import { $isCodeNode, CodeNode } from '@lexical/code';
 import { mergeRegister } from '@lexical/utils';
 import {
   $applyNodeReplacement,
@@ -105,15 +105,6 @@ export function $codeParts(group: CodeGroupNode): CodeNode[] {
 export function $codeHost(node: LexicalNode): LexicalNode {
   const parent = node.getParent();
   return $isCodeNode(node) && $isCodeGroupNode(parent) ? parent : node;
-}
-
-/** Adds an empty code block to a group and returns it. */
-export function $addCodePart(group: CodeGroupNode, after?: CodeNode): CodeNode {
-  const last = after ?? $codeParts(group).at(-1);
-  const part = $createCodeNode(last?.getLanguage());
-  if (last) last.insertAfter(part);
-  else group.append(part);
-  return part;
 }
 
 /**

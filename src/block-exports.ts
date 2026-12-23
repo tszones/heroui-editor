@@ -1,9 +1,3 @@
-/**
- * Public names from the part of the editor that loads on demand. Each is a
- * constant, not `export … from`: esbuild follows a re-export and would put the
- * whole part in the first download of every page, used or not.
- */
-
 import { measureAreas as _measureAreas } from './block-boxes.ts';
 import { copyBlocks as _copyBlocks } from './block-clipboard.ts';
 import { trackBlockDrag as _trackBlockDrag } from './block-drag-gesture.ts';
@@ -19,7 +13,7 @@ import { indentBlocks as _indentBlocks } from './block-indent.ts';
 import { bindBlockMarquee as _bindBlockMarquee } from './block-marquee.ts';
 import { searchBlockMenu as _searchBlockMenu } from './block-menu-filter.ts';
 import { isActionMenu as _isActionMenu } from './block-menu-model.ts';
-import { getSelectedBlockKeys as _getSelectedBlockKeys } from './block-range.ts';
+import { getSelectedBlockKeys as _getSelectedBlockKeys } from './block-runs.ts';
 import {
   clearBlockSelection as _clearBlockSelection,
   getBlockSelection as _getBlockSelection,
@@ -28,6 +22,11 @@ import {
 } from './block-selection.ts';
 import { registerBlockSelection as _registerBlockSelection } from './block-selection-keys.ts';
 import { useBlockMenu as _useBlockMenu } from './use-block-menu.ts';
+/**
+ * Public names from the part of the editor that loads on demand. Each is a
+ * constant, not `export … from`: esbuild follows a re-export and would put the
+ * whole part in the first download of every page, used or not.
+ */
 
 export const measureAreas = _measureAreas;
 export const copyBlocks = _copyBlocks;

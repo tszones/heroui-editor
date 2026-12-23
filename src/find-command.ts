@@ -1,9 +1,12 @@
 import {
+  $addUpdateTag,
   $getSelection,
   $isRangeSelection,
+  $setSelection,
   COMMAND_PRIORITY_LOW,
   createCommand,
   type LexicalEditor,
+  SKIP_SCROLL_INTO_VIEW_TAG,
 } from 'lexical';
 import { warnOld } from './deprecation.ts';
 import { isEditingArea } from './editing-area.ts';
@@ -44,16 +47,25 @@ export function openFind(
 export function closeFind(editor: LexicalEditor) {
   const $select = found.get(editor);
   editor.dispatchCommand(FIND_COMMAND, 'close');
-  const hasCaret = editor.getEditorState().read(() => $getSelection() !== null);
-  if (editor.isEditable() && ($select || hasCaret)) {
-    if ($select) editor.update($select);
+  const isEditable = editor.isEditable();
+  if (isEditable && $select) {
+    editor.update($select);
     editor.focus();
     return;
   }
-  // Without a caret, Lexical would put one at the end and scroll there. The
-  // reader stays in place, and on a phone the keyboard stays closed.
-  if (!editor.isEditable() || !isTouchScreen())
+  // The caret can be pages away, or missing: Lexical would put one at the end.
+  // The reader stays in place, and on a phone without a caret the keyboard
+  // stays closed.
+  const hasCaret = editor.getEditorState().read(() => $getSelection() !== null);
+  if (!isEditable || hasCaret || !isTouchScreen())
     editor.getRootElement()?.focus({ preventScroll: true });
+  if (isEditable && hasCaret) editor.update($returnCaret);
+}
+
+/** The caret takes over again, and nobody is scrolled to it. */
+export function $returnCaret() {
+  $setSelection($getSelection()?.clone() ?? null);
+  $addUpdateTag(SKIP_SCROLL_INTO_VIEW_TAG);
 }
 
 // A root listener also receives shortcuts while the document is read-only.

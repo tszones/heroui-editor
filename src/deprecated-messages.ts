@@ -19,7 +19,7 @@ export interface OldMessagesOverride {
   diff?: Partial<DiffMessages>;
 }
 
-interface CurrentGroups {
+export interface CurrentGroups {
   selectionToolbar: ToolbarMessages;
   suggestions: DiffMessages;
 }
@@ -36,28 +36,15 @@ const oldGroups = {
 type OldGroup = keyof typeof oldGroups;
 
 /** Passes on what is written under an old name. */
-function eachOld(use: (old: OldGroup, current: keyof CurrentGroups) => void) {
+export function eachOld(
+  use: (old: OldGroup, current: keyof CurrentGroups) => void
+) {
   for (const old of Object.keys(oldGroups) as OldGroup[])
     use(old, oldGroups[old]);
 }
 
-function hint(old: OldGroup) {
+export function hint(old: OldGroup) {
   warnOld(`messages.${old}`, `messages.${oldGroups[old]}`);
-}
-
-/** Copied controls still read the old groups. `{ ...messages }` leaves them out. */
-export function withOldGroups<Messages extends CurrentGroups>(
-  messages: Messages
-): Messages & OldMessages {
-  const all = { ...messages };
-  eachOld((old, current) => {
-    const get = () => {
-      hint(old);
-      return messages[current];
-    };
-    Object.defineProperty(all, old, { get });
-  });
-  return all as Messages & OldMessages;
 }
 
 /** An old group counts when someone wrote it, also over messages they spread. */

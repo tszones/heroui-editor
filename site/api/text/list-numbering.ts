@@ -12,7 +12,7 @@ export const en: Record<string, string> = {
 export const zh: Record<string, string> = {
   setListNumbering: '改一个列表的编号。',
   openListNumbering:
-    '打开一个列表的「编号设置」。编辑器不显示它时返回 `false`，比如只读的时候。',
+    '打开一个列表的“编号设置”。编辑器不显示它时返回 `false`，比如只读的时候。',
   $getListNumbering: '一个列表怎么编号，在 `editor.read` 里用。',
   $setListNumbering: '改一个列表的编号，在 `editor.update` 里用。',
   ListNumbering: '数字、字母或罗马数字。',

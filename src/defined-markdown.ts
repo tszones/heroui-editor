@@ -18,6 +18,7 @@ import { $isEntering } from './block-enter.ts';
 import { $dataOf, $isDefinedNode, definedBlocks } from './block-node.ts';
 import { $createDefinedBlock, nodeClassOf } from './block-node-class.tsx';
 import type { BlockDefinition } from './define-block.ts';
+import type { ContentsParts } from './define-contents.ts';
 import { $markdownRules, rememberRules, rulesOf } from './markdown-rules.ts';
 import { markdownTransformers } from './markdown-transformers.ts';
 import { nodeBlocks } from './node-blocks.ts';
@@ -161,6 +162,8 @@ export function markdownRules(editor: LexicalEditor): Transformer[] {
   const current = rulesOf(editor);
   if (current) return current;
   const own = definedBlocks(editor).flatMap((definition): Transformer[] => {
+    const { rule } = definition as Partial<ContentsParts>;
+    if (rule) return [rule(nodeClassOf(definition))];
     const line = lineRule(definition);
     const directive = directiveRule(definition);
     return line ? [directive, line] : [directive];
@@ -175,7 +178,7 @@ export function markdownRules(editor: LexicalEditor): Transformer[] {
 export function mentionsBlock(editor: LexicalEditor, text: string): boolean {
   const blocks = definedBlocks(editor);
   if (blocks.length === 0) return false;
-  if (/^:{2,}[a-z]/m.test(text)) return true;
+  if (/^(?::{2,}[a-z]|<!-- toc\b)/m.test(text)) return true;
   const patterns = blocks.flatMap(({ fromText }) =>
     fromText ? [lineOf(fromText.pattern)] : []
   );

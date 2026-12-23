@@ -6,16 +6,15 @@ import {
   type LexicalEditor,
 } from 'lexical';
 import { ImagePlus, Table2 } from 'lucide-react';
-
-import { setBlockType } from './block-commands.ts';
-import { $enterNewBlock } from './block-focus-new.ts';
+import { $enterNewBlock } from './block-enter-new.ts';
 import { $insertDocumentBlock } from './block-insert.ts';
 import { menuBlockSpecs } from './block-registry.ts';
 import type { BlockSpec } from './block-spec.ts';
+import { setBlockType } from './block-type-command.ts';
 import { divider } from './built-in/divider.ts';
 import { insertHorizontalRule } from './horizontal-rule.ts';
 import { searchText } from './search-text.ts';
-import { insertTable } from './table-insert.ts';
+import { insertTable } from './table-insert-command.ts';
 
 type OpenImage = (selection: BaseSelection | null) => void;
 
@@ -26,6 +25,8 @@ export interface SlashItem {
   icon: BlockSpec['icon'];
   /** Section of the menu, for blocks from `extensions`. */
   group?: 'text' | 'insert' | 'layout';
+  /** Stands in a sentence, so the menu also offers it in the middle of one. */
+  isInline?: boolean;
   /** English labels and hints kept searchable after the visible copy is localized. */
   aliases?: readonly string[];
   run: (

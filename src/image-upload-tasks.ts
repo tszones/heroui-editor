@@ -1,7 +1,8 @@
 import type { LexicalEditor, NodeKey } from 'lexical';
 import type { EditorImage, ImageUploader } from './image-source.ts';
+import { type ImageUpload, imageUploadState } from './image-upload-state.ts';
 import { registerFileStore } from './unstored-files.ts';
-import type { ImageUpload, ImageUploadItem } from './use-image-upload.ts';
+import type { ImageUploadItem } from './use-image-upload.ts';
 
 export interface UploadTask extends ImageUpload {
   file: File;
@@ -24,11 +25,15 @@ export class UploadTasks {
   readonly tasks = new Map<NodeKey, UploadTask>();
   /** Upload ids of images that were copied while they waited. */
   readonly copies = new Map<NodeKey, string>();
-  private readonly listeners = new Set<() => void>();
+  private readonly listeners: Set<() => void>;
   private items: readonly ImageUploadItem[] | null = null;
   private readonly tellComposer: () => void;
 
   constructor(editor: LexicalEditor) {
+    // Pictures ask there, so they need none of this to be drawn.
+    const state = imageUploadState(editor);
+    state.get = this.get;
+    this.listeners = state.listeners;
     this.tellComposer = registerFileStore(editor, () =>
       this.list().some(({ status }) => status !== 'done')
     );

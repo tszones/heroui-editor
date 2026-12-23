@@ -20,10 +20,16 @@ function placeAgain(caret: Selection | null): void {
  * no typing and may stay out of sight. A click names its own place.
  */
 export function registerTextEntry(editor: LexicalEditor): () => void {
+  // Tab inside the text indents a list or goes to the next cell.
+  let hasArrived = false;
+  const onFocus = () => {
+    hasArrived = true;
+  };
   const onKeyUp = ({ key, target }: KeyboardEvent) => {
     const root = editor.getRootElement();
-    if (!root || target !== root || key !== 'Tab') return;
-    if (!editor.isEditable()) return;
+    if (!hasArrived || !root || target !== root) return;
+    hasArrived = false;
+    if (key !== 'Tab' || !editor.isEditable()) return;
     const { _selection: selected } = editor.getEditorState();
     if (selected && !$isRangeSelection(selected)) return;
     placeAgain(root.ownerDocument.getSelection());
@@ -32,7 +38,11 @@ export function registerTextEntry(editor: LexicalEditor): () => void {
     });
   };
   return editor.registerRootListener((root) => {
+    root?.addEventListener('focus', onFocus);
     root?.addEventListener('keyup', onKeyUp);
-    return () => root?.removeEventListener('keyup', onKeyUp);
+    return () => {
+      root?.removeEventListener('focus', onFocus);
+      root?.removeEventListener('keyup', onKeyUp);
+    };
   });
 }

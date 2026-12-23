@@ -6,6 +6,6 @@ export {
   setCellStyle,
   setTableWidths,
 } from './table-exports.ts';
-export { insertTable } from './table-insert.ts';
+export { insertTable } from './table-insert-command.ts';
 export type { TableAction } from './table-operations.ts';
 export type { TableWidths } from './table-widths.ts';

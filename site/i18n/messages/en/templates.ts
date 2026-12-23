@@ -3,7 +3,8 @@ import { templateEmails } from './template-emails.ts';
 import { templateIssues } from './template-issues.ts';
 
 export const templateStyles = {
-  metaTitle: 'Templates | HeroUI Editor',
+  metaTitle:
+    'React comment box, chat input and changelog templates | HeroUI Editor',
   metaDescription:
     'Free chat inputs, comment boxes, changelogs and email replies for React and HeroUI. Try each one on the page, then add its source to your project with one command.',
   title: 'Ready to send, ',

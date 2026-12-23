@@ -1,7 +1,5 @@
 import type { TableNode } from '@lexical/table';
 
-const frozenTable = 'table[data-lexical-frozen-column]';
-
 /** Rows whose first cell is not in the first column, as one above covers it. */
 export function coveredRows(firstSpans: readonly number[]): boolean[] {
   let end = 0;
@@ -26,13 +24,3 @@ export function $renderFrozenColumn(table: TableNode, element: HTMLElement) {
   for (const [index, row] of rows.entries())
     row.toggleAttribute('data-covered', isFrozen && covered[index]);
 }
-
-/** Whether a cell stays in view while the others scroll sideways. */
-export const isFrozenCell = (cell: HTMLElement) =>
-  cell.matches(`${frozenTable} tr:not([data-covered]) > :first-child`);
-
-/** A cell of the column that stays in view, or null when none does. */
-export const frozenCell = (table: HTMLTableElement) =>
-  table.matches(frozenTable)
-    ? table.querySelector<HTMLElement>('tr:not([data-covered]) > :first-child')
-    : null;

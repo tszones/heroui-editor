@@ -6,6 +6,8 @@ import type { ReaderOptions } from './reader-types.ts';
 export interface ReaderScope {
   options: ReaderOptions;
   messages: ResolvedReaderMessages;
+  /** The blocks of the document. */
+  nodes: ReaderNode[];
   ids: Map<ReaderNode, string>;
   /** False for an HTML string, where nothing would react to a press. */
   interactive: boolean;

@@ -54,7 +54,7 @@ export {
   CodeGroupNode,
 } from './code-group-node.ts';
 export { toggleCodeLinePrefix } from './code-line-prefix.ts';
-export { type CodeTab, useCodeTabs } from './code-tabs.ts';
+export type { CodeTab } from './code-tabs.ts';
 export {
   BlockStyleButton,
   CalloutIcon,
@@ -69,7 +69,7 @@ export { EmbedRemoveButton } from './embed-remove.tsx';
 export { CalloutChoices } from './panels-on-demand.tsx';
 export { setSectionOpen, useSectionOpen } from './section-open.ts';
 export type { TableColumn } from './table-figures.ts';
-export { setFocusColumn } from './table-focus.ts';
+export { setFocusColumn } from './table-focus-set.ts';
 export {
   getBlockText,
   type ListItemInfo,
@@ -82,4 +82,5 @@ export {
   useCodePart,
   useCodeSource,
 } from './use-code-block.ts';
+export { useCodeTabs } from './use-code-tabs.ts';
 export { useTableColumns } from './use-table-columns.ts';

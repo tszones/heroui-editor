@@ -1,8 +1,9 @@
-import type { LexicalEditor } from 'lexical';
+import type { LexicalEditor, SerializedEditorState } from 'lexical';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactElement, ReactNode } from 'react';
 import { checkCommand, checkTrigger } from './command-check.ts';
 import type { BlockDefinition, BlockGroup } from './define-block.ts';
+import type { InlineDefinition } from './define-inline.ts';
 import type { NodeBlockDefinition } from './define-node-block.ts';
 import type { LocalizedText } from './localized-text.ts';
 
@@ -15,6 +16,19 @@ export interface CommandContext {
     block: BlockDefinition<Data>,
     data?: Partial<Data>
   ): void;
+  /**
+   * Adds a saved document at the caret, or fills an empty editor with it. Takes
+   * the JSON of `onChange`, also as a string.
+   */
+  insertDocument(state: SerializedEditorState | string): void;
+  /**
+   * Tells the writer something at the bottom of the window: that work goes on,
+   * or what went wrong. `null` takes it away. A new one replaces the last.
+   * @default tone 'progress'
+   */
+  notice(text: LocalizedText | null, tone?: 'progress' | 'error'): void;
+  /** What was chosen, dropped or pasted. Empty without `accept`. */
+  files: readonly File[];
   /** The selected text, or an empty string. */
   selectedText: string;
   /** For everything else: the Lexical editor. */
@@ -40,6 +54,12 @@ export interface CommandOptions {
   shortcut?: `Mod+${string}` | `Alt+${string}`;
   /** Where it is offered. Defaults to `['menu']`; `[]` leaves the shortcut. */
   places?: readonly CommandPlace[];
+  /**
+   * Files it works with, written as for a file input: `.csv,image/*`. Choosing
+   * the command then asks for a file, and it also runs when one is dropped or
+   * pasted into the editor.
+   */
+  accept?: string;
   /** More words that find it in the slash menu. */
   keywords?: readonly string[];
   /** Part of the slash menu. Defaults to `insert`. */
@@ -47,7 +67,11 @@ export interface CommandOptions {
 }
 
 /** A command to pass to `Editor` in `extensions`. */
-export type CommandDefinition = CommandOptions & { readonly kind: 'command' };
+export type CommandDefinition = CommandOptions & {
+  readonly kind: 'command';
+  /** Made by `defineInline`. Its item stands in for a built-in one. */
+  readonly isInline?: true;
+};
 
 /** One menu item, toolbar button and shortcut that run the same code. */
 export function defineCommand(options: CommandOptions): CommandDefinition {
@@ -114,6 +138,7 @@ export function defineTrigger(options: TriggerOptions): TriggerDefinition {
 /** Anything `Editor` takes in `extensions`. `DocumentReader` uses the blocks. */
 export type EditorExtension =
   | BlockDefinition
+  | InlineDefinition
   | NodeBlockDefinition
   | CommandDefinition
   | TriggerDefinition;

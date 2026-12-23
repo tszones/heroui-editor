@@ -10,7 +10,7 @@ import {
   SELECTION_INSERT_CLIPBOARD_NODES_COMMAND,
 } from 'lexical';
 import { $inlineContent } from './image-caption.ts';
-import { $selectedCaption } from './image-query.ts';
+import { $selectedCaption } from './image-caption-selected.ts';
 import { externalClipboardData } from './link-paste.ts';
 
 /** Pasted blocks become lines of the caption. Formatting and links stay. */

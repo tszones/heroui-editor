@@ -3,6 +3,7 @@ import {
   $createTextNode,
   $getRoot,
 } from 'heroui-editor/runtime';
+import { ChevronDown } from 'lucide-react';
 import { localizedRegistryItems } from '../../i18n/localized-catalog.ts';
 import { useI18n } from '../../i18n/provider.tsx';
 import { isStyleId } from '../../lib/component-styles.ts';
@@ -67,9 +68,13 @@ function RegistryTabs({ locale }: { locale: 'en' | 'zh-CN' }) {
           })),
         ]}
       />
-      <details className="mt-5 text-sm">
-        <summary className="cursor-pointer font-medium">
+      <details className="group mt-5 px-2 text-sm">
+        <summary className="flex w-fit cursor-pointer list-none items-center gap-2 font-medium">
           {t.registryDemo.moreToggle}
+          <ChevronDown
+            aria-hidden="true"
+            className="size-4 text-muted transition-transform group-open:rotate-180"
+          />
         </summary>
         {others.map(({ name, title, description }) => (
           <div key={name} className="mt-5 space-y-2">

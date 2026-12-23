@@ -14,9 +14,9 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import { cn } from './cn.ts';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { useCoarsePointer, useToolbarFit } from './toolbar-fit.ts';
-import { moveInToolbar } from './toolbar-keys.ts';
+import { readWriting } from './writing-on-demand.tsx';
 
 interface RowState {
   hidden: ReadonlySet<string>;
@@ -127,14 +127,22 @@ function isFinished(target: EventTarget, menu: HTMLElement) {
 }
 
 function MoreMenu({ children }: { children: ReactNode }) {
-  const { toolbar } = useEditorMessages();
+  const { toolbar } = useFirstMessages();
   const [isOpen, setOpen] = useState(false);
-  const close = () => flushSync(() => setOpen(false));
+  const [isPressed, setPressed] = useState(false);
+  // Without animations the menu would leave at once, and its button with it.
+  const close = () => {
+    flushSync(() => {
+      setOpen(false);
+      setPressed(true);
+    });
+    setTimeout(() => setPressed(false), 100);
+  };
   // Closes just before the press counts: the menu then no longer holds the
   // focus when find or link take it. A button hears the key on the document,
   // so this has to listen there too, and first.
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    moveInToolbar(event);
+    readWriting()?.moveInToolbar(event);
     const isPress = event.key === 'Enter' || event.key === ' ';
     if (isPress && isFinished(event.target, event.currentTarget))
       document.addEventListener('keyup', close, { capture: true, once: true });
@@ -151,14 +159,22 @@ function MoreMenu({ children }: { children: ReactNode }) {
       >
         <ChevronsRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
       </Button>
-      <Popover.Content data-editor-overlay="" placement="bottom end">
+      <Popover.Content
+        data-editor-overlay=""
+        placement="bottom end"
+        isExiting={isPressed}
+      >
         <Popover.Dialog aria-label={toolbar.more} className="p-1.5">
           <div
             data-toolbar-menu=""
             className="flex max-w-80 flex-wrap items-center gap-1"
             onKeyDownCapture={onKeyDown}
             onPointerUpCapture={(event) => {
-              if (isFinished(event.target, event.currentTarget)) close();
+              if (!isFinished(event.target, event.currentTarget)) return;
+              // The click comes after the menu is closed. A dialog around the
+              // editor would take it for one outside, and stop it.
+              event.currentTarget.dataset.reactAriaTopLayer = '';
+              close();
             }}
           >
             {children}

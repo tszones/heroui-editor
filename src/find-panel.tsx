@@ -12,7 +12,7 @@ import {
   useState,
 } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
-import { EditorPanel, type EditorPanelProps } from './editor-panel.tsx';
+import type { EditorPanelProps } from './editor-panel.tsx';
 import { takesFocus } from './editor-panel-focus.ts';
 import {
   closeFind,
@@ -24,6 +24,7 @@ import { $findResults, type FindResult } from './find-excerpt.ts';
 import { isComposingKey } from './ime.ts';
 import { OverlayContext } from './overlay-scope.tsx';
 import { hasCommandKey } from './platform.ts';
+import { EditorPanel } from './side-panel.tsx';
 import { useEditorComposer } from './use-editor-instance.ts';
 import { useFindMatches } from './use-find-matches.ts';
 

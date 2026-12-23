@@ -1,6 +1,11 @@
-import { $createListItemNode, $createListNode } from '@lexical/list';
 import { Editor } from 'heroui-editor';
-import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
+import {
+  $createListItemNode,
+  $createListNode,
+  $createParagraphNode,
+  $createTextNode,
+  $getRoot,
+} from 'heroui-editor/runtime';
 
 function $seed() {
   const paragraph = $createParagraphNode();

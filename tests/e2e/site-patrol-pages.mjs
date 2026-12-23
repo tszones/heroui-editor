@@ -3,7 +3,8 @@ export const PAGES = [
   // The home page has one editor, the headline itself, without a slash menu.
   { path: '/', editor: true, headline: true },
   { path: '/components', editor: true },
-  { path: '/templates', editor: true },
+  { path: '/templates' },
+  { path: '/pro' },
   { path: '/themes', editor: true },
   { path: '/playground', editor: true },
   { path: '/docs/introduction', editor: true },

@@ -1,8 +1,15 @@
 import { $isTableSelection } from '@lexical/table';
 import { mergeRegister } from '@lexical/utils';
-import { $isNodeSelection, type LexicalEditor } from 'lexical';
-import { $isBlockSelection, clearBlockSelection } from './block-selection.ts';
+import {
+  $isNodeSelection,
+  $isRangeSelection,
+  type LexicalEditor,
+} from 'lexical';
+import { clearBlockSelection } from './block-selection.ts';
+import { $returnCaret } from './find-command.ts';
 import { isTouchScreen } from './platform.ts';
+import { $isBlockSelection } from './selected-blocks.ts';
+import { isOutOfView } from './window-area.ts';
 
 const hasBlocks = (editor: LexicalEditor) =>
   $isBlockSelection(editor.getEditorState()._selection);
@@ -26,6 +33,27 @@ export function focusDocument(editor: LexicalEditor): void {
   root.focus({ preventScroll: true });
   // The browser adds a caret at the start of the document.
   if (isCells) root.ownerDocument.getSelection()?.removeAllRanges();
+}
+
+/**
+ * For a menu that opens now: gives the focus back once it closes. Far from the
+ * caret the reader stays there, unless the menu moved the caret.
+ */
+export function rememberPlace(editor: LexicalEditor): () => void {
+  const root = editor.getRootElement();
+  const { _selection: before } = editor.getEditorState();
+  const line = $isRangeSelection(before)
+    ? editor.getElementByKey(before.anchor.key)
+    : null;
+  const isAway =
+    root && line && isOutOfView(root, line.getBoundingClientRect());
+  return () => {
+    const { _selection: now } = editor.getEditorState();
+    if (!isAway || !now || !before?.is(now)) return focusDocument(editor);
+    if (!editor.isEditable()) return;
+    root.focus({ preventScroll: true });
+    editor.update($returnCaret);
+  };
 }
 
 /**

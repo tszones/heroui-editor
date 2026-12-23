@@ -110,10 +110,10 @@ async function verifyFirstAndNext(page, baseUrl, pass) {
 }
 
 async function verifyCategoryBoundary(page, baseUrl, pass) {
-  await page.goto(`${baseUrl}/examples/toolbar-bottom`, {
+  await page.goto(`${baseUrl}/examples/variables`, {
     waitUntil: 'domcontentloaded',
   });
-  await waitForExample(page, 'Toolbar bottom');
+  await waitForExample(page, 'Variables');
   const next = bottomLink(page, 'Next example');
   const headerNext = headerLink(page, 'Next example');
   assert(
@@ -127,9 +127,9 @@ async function verifyCategoryBoundary(page, baseUrl, pass) {
   );
   assert(
     (await bottomLink(page, 'Previous example').getAttribute('href')) ===
-      '/examples/toolbar-top' &&
+      '/examples/fullscreen' &&
       (await headerLink(page, 'Previous example').getAttribute('href')) ===
-        '/examples/toolbar-top',
+        '/examples/fullscreen',
     'Writing last example Previous stays inside Writing'
   );
   await next.click();
@@ -137,9 +137,9 @@ async function verifyCategoryBoundary(page, baseUrl, pass) {
   await waitForExample(page, 'Ruby annotations');
   assert(
     (await bottomLink(page, 'Previous example').getAttribute('href')) ===
-      '/examples/toolbar-bottom' &&
+      '/examples/variables' &&
       (await headerLink(page, 'Previous example').getAttribute('href')) ===
-        '/examples/toolbar-bottom',
+        '/examples/variables',
     'Formatting first example Previous returns to Writing last example'
   );
   pass('example pager crosses category boundary toolbar-bottom -> annotations');
@@ -193,13 +193,13 @@ async function verifyLastExample(page, baseUrl, pass) {
   );
   assert(
     (await bottomLink(page, 'Previous example').getAttribute('href')) ===
-      '/examples/commands' &&
+      '/examples/source-view' &&
       (await headerLink(page, 'Previous example').getAttribute('href')) ===
-        '/examples/commands' &&
+        '/examples/source-view' &&
       (await headerLink(page, 'Previous example').getAttribute(
         'aria-label'
-      )) === 'Previous example: Commands',
-    'last example Previous points to commands'
+      )) === 'Previous example: Source view',
+    'last example Previous points to source view'
   );
   pass('last example has Previous only');
 }

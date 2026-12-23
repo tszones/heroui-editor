@@ -1,25 +1,25 @@
 import { ScrollShadow } from '@heroui/react';
 import type { RefObject } from 'react';
 import { useRef } from 'react';
-import { AlignmentMenu, IndentButtons } from './block-format-controls.tsx';
-import { EditorBlockTypeMenu } from './block-select.tsx';
 import { CommandButtons } from './defined-commands.tsx';
-import { CodeLanguageMenu } from './document-parts-on-demand.tsx';
-import { openFind } from './find-command.ts';
-import { FormatButtons } from './format-buttons.tsx';
-import { InsertMenu } from './insert-button.tsx';
-import { MoreFormats } from './more-formats.tsx';
-import { OutlineMenu } from './outline-menu.tsx';
-import { TableControl } from './table-control.tsx';
-import { TextStyleControls } from './text-style-controls.tsx';
-import { HistoryButtons } from './toolbar-controls.tsx';
+import { ToolbarDivider } from './toolbar-groups.tsx';
 import {
-  HistoryControls,
-  ToolbarDivider,
-  ToolbarImageButton,
-  ToolbarSearchButton,
-} from './toolbar-groups.tsx';
-import { ListButtons } from './toolbar-list-buttons.tsx';
+  AlignmentMenu,
+  BlockTypeMenu,
+  CodeLanguageMenu,
+  DocumentActions,
+  FormatButtons,
+  HistoryButtons,
+  ImageButton,
+  IndentButtons,
+  InsertMenu,
+  ListButtons,
+  MoreFormats,
+  OutlineMenu,
+  SearchButton,
+  TableControl,
+  TextStyleControls,
+} from './toolbar-parts.tsx';
 import type { ToolbarRailProps } from './toolbar-rail.tsx';
 import { useToolbarWheel } from './toolbar-scroll.tsx';
 
@@ -90,7 +90,7 @@ function StyleControls({
 function BlockItems({ editor }: Pick<ToolbarRailProps, 'editor'>) {
   return (
     <div className="flex shrink-0 items-center gap-0.5">
-      <EditorBlockTypeMenu />
+      <BlockTypeMenu />
       <InsertMenu editor={editor} />
       <CommandButtons />
     </div>
@@ -102,8 +102,6 @@ function ToolbarNarrowOverflow({
   editor,
   selection,
   commands,
-  canUndo,
-  canRedo,
   builtInImage,
   linkOpen,
   linkSelection,
@@ -126,15 +124,9 @@ function ToolbarNarrowOverflow({
       <div className="flex shrink-0 items-center gap-0.5">
         <TableControl editor={editor} cellKey={selection.tableCellKey} />
         {builtInImage ? (
-          <ToolbarImageButton
-            label={commands.insertImage}
-            onPress={openImage}
-          />
+          <ImageButton label={commands.insertImage} onPress={openImage} />
         ) : null}
-        <ToolbarSearchButton
-          label={commands.findReplace}
-          onPress={() => openFind(editor)}
-        />
+        <SearchButton editor={editor} />
         <OutlineMenu editor={editor} />
       </div>
       <ToolbarDivider />
@@ -153,16 +145,15 @@ function ToolbarNarrowOverflow({
       <ToolbarDivider />
       <StyleControls editor={editor} selection={selection} />
       <ToolbarDivider />
-      <HistoryControls
-        editor={editor}
-        commands={commands}
-        canUndo={canUndo}
-        canRedo={canRedo}
-        linkOpen={linkOpen}
-        linkSelection={linkSelection}
-        setLinkOpen={setLinkOpen}
-        showUndo={false}
-      />
+      <div className="flex shrink-0 items-center gap-0.5">
+        <DocumentActions
+          editor={editor}
+          commands={commands}
+          linkOpen={linkOpen}
+          linkSelection={linkSelection}
+          setLinkOpen={setLinkOpen}
+        />
+      </div>
     </ScrollShadow>
   );
 }

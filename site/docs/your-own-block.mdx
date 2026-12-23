@@ -77,8 +77,10 @@ opens it again, and `exportHtml`, `exportMarkdown` and `exportText` take the edi
 `onEditorReady`.
 
 ```tsx
+import { Button } from '@heroui/react';
 import { Editor, exportMarkdown } from 'heroui-editor';
-import type { LexicalEditor } from 'lexical';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+import { useRef } from 'react';
 
 const editor = useRef<LexicalEditor>(null);
 

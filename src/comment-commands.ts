@@ -7,12 +7,9 @@ import {
   type LexicalEditor,
 } from 'lexical';
 import { $isInCode } from './code-range.ts';
+import { makeCommentThread } from './comment-create.ts';
 import { $createCommentMarkNode, $isCommentMarkNode } from './comment-node.tsx';
-import {
-  type CommentThread,
-  makeCommentThread,
-  readCommentThread,
-} from './comment-types.ts';
+import { type CommentThread, readCommentThread } from './comment-types.ts';
 import { createEntityId } from './entity-id.ts';
 import {
   $restoreRangeSelection,

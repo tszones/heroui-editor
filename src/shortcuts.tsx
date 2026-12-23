@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef } from 'react';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { hasCommandKey, useApplePlatform } from './platform.ts';
 import { type KeyNames, shortcutText } from './shortcut-text.ts';
 
@@ -52,7 +52,7 @@ export const hasShortcut = (control: string): control is ShortcutId =>
  */
 export function useShortcut(id: ShortcutId | undefined) {
   const apple = useApplePlatform();
-  const { keys: names } = useEditorMessages();
+  const { keys: names } = useFirstMessages();
   if (!id) return { text: undefined, render: undefined };
   const { key, shift }: Shortcut = shortcuts[id];
   const keys = `${apple ? 'Meta' : 'Control'}+${shift ? 'Shift+' : ''}${key}`;

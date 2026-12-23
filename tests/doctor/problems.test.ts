@@ -387,3 +387,12 @@ test('pnpm commands name the version, others do not need to', () => {
     'npm install heroui-editor '
   );
 });
+
+test('the empty package comes before what else is missing', () => {
+  const [first, ...rest] = problemsOf({
+    'package.json': manifestText({ 'heroui-editor': '0.0.0-stage' }),
+    ...installed({ 'heroui-editor': '0.0.0-stage' }),
+  });
+  expect(first).toStartWith('empty-package');
+  expect(rest.length).toBeGreaterThan(0);
+});

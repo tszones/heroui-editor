@@ -10,7 +10,7 @@ import {
   $createTextNode,
   $getRoot,
   type LexicalEditor,
-} from 'lexical';
+} from 'heroui-editor/runtime';
 import { useState } from 'react';
 
 function $seed() {

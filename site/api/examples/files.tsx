@@ -12,7 +12,7 @@ import {
   UploadError,
   VideoNode,
 } from 'heroui-editor';
-import { $insertNodes, $nodesOfType } from 'lexical';
+import { $getRoot, $insertNodes } from 'heroui-editor/runtime';
 import { editor, show } from './your-app.ts';
 
 // #region FileUploader
@@ -50,7 +50,8 @@ editor.update(() => $insertNodes([$createFileNode(price)]));
 
 // #region FileNode
 editor.read(() => {
-  for (const node of $nodesOfType(FileNode)) show(node.getFile().name);
+  for (const node of $getRoot().getChildren())
+    if (node instanceof FileNode) show(node.getFile().name);
 });
 // #endregion
 
@@ -66,8 +67,8 @@ editor.update(() => $insertNodes([$createVideoNode(tour)]));
 
 // #region VideoNode
 editor.update(() => {
-  for (const node of $nodesOfType(VideoNode))
-    node.setLayout({ displayWidth: 60 });
+  for (const node of $getRoot().getChildren())
+    if (node instanceof VideoNode) node.setLayout({ displayWidth: 60 });
 });
 // #endregion
 

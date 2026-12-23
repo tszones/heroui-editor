@@ -1,3 +1,4 @@
+import { mergeRegister } from '@lexical/utils';
 import {
   $getSelection,
   $isRangeSelection,
@@ -12,18 +13,17 @@ import {
   type LexicalNode,
 } from 'lexical';
 
-import { laneIds } from './region-dom.ts';
 import { registerSectionCaret } from './section-caret.ts';
 import { registerSectionKeys } from './section-keys.ts';
 import {
-  $createSplitLaneNode,
   $isSplitBlockNode,
   $isSplitLaneNode,
   $splitLanes,
-  SplitBlockNode,
+  type SplitBlockNode,
   type SplitLaneNode,
 } from './split-block.ts';
-import { registerLaneLines } from './split-lane-lines.ts';
+import { registerLanes } from './split-block-lanes.ts';
+import { registerLaneLines } from './split-lane-enter.ts';
 
 function $laneAt(node: LexicalNode | null): SplitLaneNode | null {
   for (
@@ -120,17 +120,8 @@ function $keepLanes(isBackward: boolean): boolean {
   return true;
 }
 
-/** Keeps lanes intact and routes Tab and Backspace through the helpers above. */
-export function registerSplitBlock(editor: LexicalEditor): () => void {
-  const ensureLanes = editor.registerNodeTransform(SplitBlockNode, (block) => {
-    const lanes = $splitLanes(block);
-    const expected = laneIds.slice(0, block.getLaneCount());
-    for (const [index, id] of expected.entries()) {
-      if (lanes.some((lane) => lane.__lane === id)) continue;
-      block.splice(index, 0, [$createSplitLaneNode(id)]);
-    }
-  });
-
+/** Routes Enter, Tab and Backspace through the helpers above. */
+export function registerLaneKeys(editor: LexicalEditor): () => void {
   const lines = registerLaneLines(editor);
 
   const tab = editor.registerCommand(
@@ -170,10 +161,14 @@ export function registerSplitBlock(editor: LexicalEditor): () => void {
   return () => {
     sectionCaret();
     sectionKeys();
-    ensureLanes();
     lines();
     tab();
     backspace();
     for (const stop of deletes) stop();
   };
+}
+
+/** Keeps lanes intact and adds their keys. */
+export function registerSplitBlock(editor: LexicalEditor): () => void {
+  return mergeRegister(registerLanes(editor), registerLaneKeys(editor));
 }

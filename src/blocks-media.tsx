@@ -7,6 +7,9 @@ import {
   insertHorizontalRule,
   registerHorizontalRule,
 } from './horizontal-rule.ts';
+import { $insertDivider } from './horizontal-rule-insert.ts';
+import { htmlWriters } from './html-writers.ts';
+import { $exportImage } from './image-html.ts';
 import { useImageInsertion } from './image-insert.tsx';
 import { ImageNode, imageCaptionExtension } from './image-node.tsx';
 import { registerImages } from './image-register.ts';
@@ -30,10 +33,10 @@ function DividerTools() {
 export const dividers: BlockKit = {
   name: 'dividers',
   nodes: [HorizontalRuleNode],
-  register: registerHorizontalRule,
+  register: (editor) => registerHorizontalRule(editor, $insertDivider),
   Tools: DividerTools,
   markdown: () =>
-    import('./horizontal-rule.ts').then((all) => [
+    import('./horizontal-rule-markdown.ts').then((all) => [
       all.horizontalRuleTransformer,
     ]),
 };
@@ -69,11 +72,18 @@ export const images: BlockKit = {
   name: 'images',
   nodes: [ImageNode],
   extensions: [imageCaptionExtension],
-  register: registerImages,
+  register: (editor) => {
+    // Copied before anybody writes, an image keeps its caption and layout.
+    htmlWriters.image = $exportImage;
+    return registerImages(editor);
+  },
   Tools: ImageButton,
   Layer: ImageLayer,
   markdown: () =>
-    import('./image-markdown.ts').then((all) => [all.imageTransformer]),
+    import('./image-markdown.ts').then((all) => {
+      all.provideImageHtml();
+      return [all.imageTransformer];
+    }),
 };
 
 /** Images by address, by file, dropped or pasted. Stores files your way. */

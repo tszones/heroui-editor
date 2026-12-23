@@ -74,7 +74,7 @@ export const en: Record<string, string> = {
 
 export const zh: Record<string, string> = {
   CommentsPanel: '自带的评论列表，放在页面旁边。',
-  'CommentsPanel.author': '新回复署的名字。不写就是「你」，跟随编辑器的语言。',
+  'CommentsPanel.author': '新回复署的名字。不写就是“你”，跟随编辑器的语言。',
   CommentPopover:
     '光标所在的讨论，显示在那段文字旁边。点一下评论过的文字就打开；用键盘时把光标移进去按 F6。Esc 关闭。',
   'CommentPopover.children': '你画的卡片，参数是这条讨论。',
@@ -93,7 +93,7 @@ export const zh: Record<string, string> = {
   CommentReply: '一行的回复框，回车发送。',
   'CommentReply.onReply': '有人发送时运行，参数是文字。',
   'CommentReply.autoFocus': '出现时光标就在里面。',
-  CommentTime: '评论的时间：「2 小时前」，超过一周显示日期。',
+  CommentTime: '评论的时间：“2 小时前”，超过一周显示日期。',
   'CommentTime.timestamp': '评论里的 ISO 时间。',
   useComments:
     '全部讨论，以及能做什么。在 `Editor` 里面不用传实例，在外面要传 `onEditorReady` 给的那个。新回复用 `author` 署名，不写就用编辑器的 `commentAuthor`。',

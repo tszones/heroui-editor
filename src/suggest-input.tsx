@@ -15,7 +15,7 @@ export function SuggestInput({
   onSubmit: (text: string) => void;
   onCancel: () => void;
 }) {
-  const { diff, link } = useEditorMessages();
+  const { suggestions, link } = useEditorMessages();
   const [value, setValue] = useState(initialText);
   const canSubmit = value !== initialText;
   const submit = () => {
@@ -25,7 +25,7 @@ export function SuggestInput({
   return (
     <div className={inlineField.row}>
       <TextField
-        aria-label={diff.suggestLabel}
+        aria-label={suggestions.suggestLabel}
         value={value}
         onChange={setValue}
         className={inlineField.field}
@@ -43,6 +43,8 @@ export function SuggestInput({
             }
             if (event.key === 'Escape') {
               event.preventDefault();
+              // A dialog around the editor closes with the next Escape.
+              event.stopPropagation();
               onCancel();
             }
           }}
@@ -55,7 +57,7 @@ export function SuggestInput({
         isDisabled={!canSubmit}
         onPress={submit}
       >
-        {diff.suggest}
+        {suggestions.suggest}
       </Button>
       <Button
         type="button"

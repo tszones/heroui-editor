@@ -32,7 +32,7 @@ function TicketView({ data, isSelected }: BlockViewProps<{ id: string }>) {
       <Ticket aria-hidden="true" className="size-4 shrink-0 text-muted" />
       <a
         href={linkOf(data.id)}
-        className="shrink-0 font-medium underline underline-offset-4"
+        className="shrink-0 font-medium leading-6 underline underline-offset-4"
       >
         {data.id}
       </a>

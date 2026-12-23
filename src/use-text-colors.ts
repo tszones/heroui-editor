@@ -1,11 +1,7 @@
 import { useMemo } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
-import {
-  currentHighlight,
-  highlightColors,
-  setTextStyle,
-  textColors,
-} from './text-style.ts';
+import { currentHighlight, highlightColors, textColors } from './text-style.ts';
+import { setTextStyle } from './text-style-command.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
 import { useEditorSelector } from './use-editor-selector.ts';
 

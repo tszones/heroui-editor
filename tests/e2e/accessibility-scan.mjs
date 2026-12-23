@@ -6,7 +6,7 @@
  * BASE_URL=http://localhost:5514 AXE=/path/to/axe.min.js node tests/e2e/accessibility-scan.mjs
  *
  * PAGES=/docs/blocks,/playground scans only these. THEMES=default,mint and
- * WIDTH=390 narrow it down. Exits with 1 when axe finds something serious.
+ * WIDTH=390 narrow it down. Exits with 1 when something serious is found.
  */
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -17,7 +17,6 @@ import {
 
 const { BASE_URL, AXE, PAGES, THEMES, WIDTH = '1440' } = process.env;
 if (!BASE_URL || !AXE) throw new Error('Set BASE_URL and AXE');
-
 const axe = await readFile(AXE, 'utf8');
 const themes = THEMES?.split(',') ?? [...DESIGN_PRESETS, ...LEGACY_PRESETS];
 /** In every theme. The other rules do not depend on colors. */
@@ -36,7 +35,7 @@ async function sitePages() {
   return [...new Set([...pages, '/login', '/register', '/nowhere'])];
 }
 
-async function open(browser, path) {
+async function open(browser) {
   const context = await browser.newContext({
     viewport: { width: Number(WIDTH), height: 900 },
     reducedMotion: 'reduce',
@@ -44,6 +43,10 @@ async function open(browser, path) {
   });
   const page = await context.newPage();
   page.setDefaultTimeout(60_000);
+  return { page, close: () => context.close() };
+}
+
+async function visit(page, path) {
   await page.goto(BASE_URL + path);
   await page.locator('h1, [contenteditable]').first().waitFor();
   await page.evaluate(async () => {
@@ -54,7 +57,6 @@ async function open(browser, path) {
     }
     scrollTo(0, 0);
   });
-  return { page, close: () => context.close() };
 }
 
 const setTheme = (page, preset, mode) =>
@@ -74,6 +76,9 @@ const setTheme = (page, preset, mode) =>
 async function runAxe(options) {
   const { violations } = await window.axe.run(document, options);
   // A row of pictures that slides has its buttons right after it.
+  const hasButtons = ({ nextElementSibling: next, parentElement: outer }) =>
+    next?.querySelector('button') ||
+    (outer.classList.contains('contents') && hasButtons(outer));
   // A drawn formula and the small page inside a theme button are pictures.
   const isPicture = ({ target }) =>
     document.querySelector(
@@ -85,15 +90,12 @@ async function runAxe(options) {
     nodes: nodes
       .filter((node) =>
         id === 'scrollable-region-focusable'
-          ? !document.querySelector(`${node.target[0]}:has(+ * button)`)
+          ? !hasButtons(document.querySelector(node.target[0]))
           : id !== 'label-content-name-mismatch' || !isPicture(node)
       )
       .map(({ html, any }) => {
-        const { fgColor, bgColor, contrastRatio } = any[0]?.data ?? {};
-        const ratio = contrastRatio
-          ? `${fgColor} on ${bgColor} ${contrastRatio} `
-          : '';
-        return { html: ratio + html };
+        const { fgColor, bgColor, contrastRatio: at } = any[0]?.data ?? {};
+        return { html: (at ? `${fgColor} on ${bgColor} ${at} ` : '') + html };
       }),
   }));
 }
@@ -149,19 +151,23 @@ function stop() {
   ].filter(Boolean);
   // The input of a slider is hidden, and its thumb is what people see.
   const shown = element.closest('[data-slot="slider-thumb"]') ?? element;
-  const box = shown.getBoundingClientRect();
   // A long text is never on the screen as a whole.
-  const [left, right] = [box.left, box.right].map((x) =>
-    Math.min(Math.max(x, 0), innerWidth)
-  );
-  const [top, bottom] = [box.top, box.bottom].map((y) =>
-    Math.min(Math.max(y, 0), innerHeight)
-  );
-  const spots = [0.1, 0.3, 0.5, 0.7, 0.9].map((part) =>
-    document.elementFromPoint(
-      left + (right - left) * part,
-      top + (bottom - top) * part
-    )
+  const onScreen = (box) => [
+    Math.min(Math.max(box.left, 0), innerWidth),
+    Math.min(Math.max(box.top, 0), innerHeight),
+    Math.min(Math.max(box.right, 0), innerWidth),
+    Math.min(Math.max(box.bottom, 0), innerHeight),
+  ];
+  const place = onScreen(shown.getBoundingClientRect());
+  // A link can go on in the next line, and has a box in each.
+  const spots = [place, ...[...shown.getClientRects()].map(onScreen)].flatMap(
+    ([left, top, right, bottom]) =>
+      [0.1, 0.3, 0.5, 0.7, 0.9].map((part) =>
+        document.elementFromPoint(
+          left + (right - left) * part,
+          top + (bottom - top) * part
+        )
+      )
   );
   const name =
     element.ariaLabel ||
@@ -170,16 +176,21 @@ function stop() {
       .join(' ') ||
     element.labels?.[0]?.textContent ||
     element.textContent ||
+    element.querySelector('img')?.alt ||
     element.title;
-  // Text shows its caret, and an open search list its highlighted row as well.
-  const hasCaret = element.isContentEditable || element.ariaExpanded === 'true';
+  // Text shows its caret, an open search list its highlighted row as well, and
+  // the focus inside a frame is out of sight for this page and its styles.
+  const hasCaret =
+    element.isContentEditable ||
+    element.ariaExpanded === 'true' ||
+    element.tagName === 'IFRAME';
   const wrong = [
     !name?.trim() && 'no name',
     !hasCaret && !around.some(ringed) && 'no visible focus',
     !spots.some((spot) => (label ?? shown).contains(spot)) && 'covered',
   ].filter(Boolean);
-  const place = [left, top, right, bottom].map(Math.round).join(' ');
-  return { isSeen, wrong, html: `${place} ${element.outerHTML.slice(0, 160)}` };
+  const html = `${place.map(Math.round)} ${element.outerHTML.slice(0, 160)}`;
+  return { isSeen, wrong, html };
 }
 
 async function walk(page, path) {
@@ -202,22 +213,29 @@ async function walk(page, path) {
 const pages = await sitePages();
 const browser = await chromium.launch({ channel: 'chrome' });
 const problems = [];
-let stops = 0;
 const queue = [...pages];
+let stops = 0;
 const work = async () => {
   for (let path = queue.shift(); path; path = queue.shift()) {
-    const { page, close } = await open(browser, path);
-    const { count, found } = await walk(page, path);
-    stops += count;
-    problems.push(...found, ...(await scanColors(page, path)));
+    const { page, close } = await open(browser);
+    const lines = [];
+    try {
+      await visit(page, path);
+      const { count, found } = await walk(page, path);
+      stops += count;
+      lines.push(...found, ...(await scanColors(page, path)));
+    } catch (error) {
+      lines.push(`critical not checked ${path} ${error.message}`);
+    }
     await close();
+    problems.push(...lines);
+    lines.push(`${path}, ${queue.length} left\n`);
+    process.stderr.write(lines.join('\n'));
   }
 };
 await Promise.all([work(), work(), work()]);
 await browser.close();
-const serious = problems.filter((line) =>
-  /^(critical|serious|focus)/.test(line)
-);
+const serious = problems.filter((line) => !/^(minor|moderate)/.test(line));
 process.stdout.write(
   `${problems.sort().join('\n')}\n${pages.length} pages, ${themes.length} themes in light and dark, ${stops} stops with Tab: ${serious.length} serious of ${problems.length}\n`
 );

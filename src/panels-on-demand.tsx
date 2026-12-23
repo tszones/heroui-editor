@@ -2,12 +2,17 @@ import type { ComponentType } from 'react';
 import type { PartName } from './demand-failure.tsx';
 import { demandPart, linkField, type Waiting } from './demand-part.tsx';
 import { demandStore } from './demand-store.ts';
+import { giveMenuIcons } from './late-icon.tsx';
 import { PollOptionSpace } from './reader-checkbox.tsx';
 import { returnToEditor } from './return-to-editor.ts';
 
 type Panels = typeof import('./panels.tsx');
 
-const panels = demandStore(() => import('./panels.tsx'));
+const panels = demandStore(async () => {
+  const part = await import('./panels.tsx');
+  giveMenuIcons(part.menuIcons);
+  return part;
+});
 
 /**
  * Starts the download before the click, when a pointer or the focus reaches a
@@ -26,7 +31,7 @@ const panel = <Props extends object>(
 export const AnnotationDialog: Panels['AnnotationDialog'] = panel(
   (all) => all.AnnotationDialog,
   {
-    name: ({ writing }, { kind }) => writing[kind],
+    name: ({ writing }) => writing.insert,
     onClose: ({ close }) => close,
   }
 );
@@ -48,11 +53,11 @@ export const EquationDialog: Panels['EquationDialog'] = panel(
 );
 export const FindBar: Panels['FindBar'] = panel((all) => all.FindBar, {
   field: { className: 'shrink-0 border-b border-separator px-2 py-1.5' },
-  name: ({ find }) => find.findLabel,
+  name: ({ commands }) => commands.findReplace,
   onClose: ({ close }) => close,
 });
-export const ImageDialog: Panels['ImageDialog'] = panel(
-  (all) => all.ImageDialog,
+export const ImageInsertDialog: Panels['ImageInsertDialog'] = panel(
+  (all) => all.ImageInsertDialog,
   {
     name: ({ commands }) => commands.insertImage,
     onClose: ({ onClose }) => onClose,
@@ -73,16 +78,18 @@ export const PollOption: Panels['PollOption'] = panel((all) => all.PollOption, {
   quiet: true,
 });
 export const TableSize: Panels['TableSize'] = panel((all) => all.TableSize, {
-  name: ({ writing }) => writing.table,
+  name: ({ table }) => table.label,
   placeholder: () => <div className="h-26 w-63" />,
 });
 export const ToolbarField: Panels['ToolbarField'] = panel(
   (all) => all.ToolbarField,
   {
     field: { className: 'w-full' },
-    name: ({ comments, diff, link }, { snapshot }) => {
+    name: ({ comments, commands, suggestions }, { snapshot }) => {
       if (snapshot.view === 'comment') return comments.placeholder;
-      return snapshot.view === 'suggest' ? diff.suggestLabel : link.label;
+      return snapshot.view === 'suggest'
+        ? suggestions.suggestLabel
+        : commands.link;
     },
     onClose:
       ({ controller }) =>

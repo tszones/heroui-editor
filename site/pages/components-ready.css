@@ -1,5 +1,8 @@
 /* The blocks to copy: how much room each look needs. */
 @layer components {
+  .style-grid[data-group="inline"] .style-stage {
+    height: 11rem;
+  }
   .style-grid[data-group="blocks"] .style-stage {
     height: 25rem;
   }
@@ -20,7 +23,7 @@
       [data-style="chart-pie"],
       [data-style="stats-list"],
       [data-style="people-cards"],
-      [data-style="ready-article"]
+      [data-style$="-article"]
     ) {
     grid-column: 1 / -1;
   }
@@ -30,8 +33,11 @@
   .style-card[data-style="faq-cards"] .style-stage {
     height: 20rem;
   }
-  .style-card[data-style="ready-article"] .style-stage {
+  .style-card[data-style$="-article"] .style-stage {
     height: 46rem;
+  }
+  .style-card[data-style="inline-article"] .style-stage {
+    height: 28rem;
   }
   .style-card[data-style="gallery-compare"] .style-stage {
     height: 48rem;
@@ -79,6 +85,9 @@
     .style-card[data-style="faq-cards"] .style-stage {
       height: 30rem;
     }
+    .style-card[data-style="inline-article"] .style-stage {
+      height: 28rem;
+    }
     .style-card[data-style="gallery-compare"] .style-stage {
       height: 20rem;
     }
@@ -93,12 +102,20 @@
       height: 27rem;
     }
   }
+
+  /* A page at 400% is this narrow. The buttons go below a long name. */
+  @media (max-width: 22rem) {
+    .style-foot {
+      flex-wrap: wrap;
+      padding-block: 0.5rem;
+    }
+  }
 }
 
 /* The toolbar of a block needs room above the first line. */
 .style-grid[data-group="blocks"] .style-document {
   padding-top: 3.75rem;
 }
-.style-card[data-style="ready-article"] .style-document {
+.style-card[data-style$="-article"] .style-document {
   padding: 2rem clamp(1.25rem, 8vw, 7rem);
 }

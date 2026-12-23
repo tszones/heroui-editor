@@ -42,6 +42,10 @@ export const registryMeta = {
     title: 'Buttons',
     description: 'One or more buttons that open a link.',
   },
+  'block-contents': {
+    title: 'Table of contents',
+    description: 'The headings of the document as links. It writes itself.',
+  },
   'block-steps': {
     title: 'Steps',
     description: 'Numbered steps with a title and any content below it.',
@@ -77,6 +81,23 @@ export const registryMeta = {
   'block-audio': {
     title: 'Audio',
     description: 'Plays a file from an address, with speed and skipping.',
+  },
+  'inline-status': {
+    title: 'Status',
+    description: 'A status in a sentence, with names and colors of your own.',
+  },
+  'inline-date': {
+    title: 'Date',
+    description:
+      'A date in a sentence: today, Friday, or how many days are left.',
+  },
+  'inline-progress': {
+    title: 'Progress',
+    description: 'How far something is, to drag or press in the sentence.',
+  },
+  'inline-rating': {
+    title: 'Rating',
+    description: 'One to five stars in a sentence, or a number or a face.',
   },
   'block-product': {
     title: 'Product card',

@@ -29,7 +29,7 @@ import {
   useImageToolbar,
   useImageUploads,
 } from 'heroui-editor';
-import type { LexicalEditor } from 'lexical';
+import type { LexicalEditor } from 'heroui-editor/runtime';
 import { editor } from './your-app.ts';
 
 // #region insertImage NewImage

@@ -1,10 +1,10 @@
 import { Bold, Code, Italic, Strikethrough, Underline } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { EditorAlignmentMenu } from './block-format-controls.tsx';
 import { EditorBlockTypeMenu } from './block-select.tsx';
 import type { InlineFormat } from './blocks.ts';
 import { EditorColorMenu } from './color-menu.tsx';
 import { CommandButtons } from './defined-commands.tsx';
+import { EditorAlignmentMenu } from './editor-alignment-menu.tsx';
 import { EditorButton } from './editor-button.tsx';
 import { useEditorVariants } from './editor-variants.tsx';
 import { EditorOverlayScope } from './overlay-scope.tsx';
@@ -55,9 +55,9 @@ function Controls({ start }: { start?: ReactNode }) {
         <>
           <ToolbarDivider />
           <EditorColorMenu />
-          {compact ? null : <EditorAlignmentMenu />}
         </>
       ) : null}
+      {can.align && !compact ? <EditorAlignmentMenu /> : null}
       {can.cells || (can.link && !compact) ? <ToolbarDivider /> : null}
       <SelectionCellsTools />
       <SelectionLinkButton />

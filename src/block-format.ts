@@ -3,9 +3,7 @@ import {
   $isElementNode,
   $isRangeSelection,
   $setSelection,
-  type ElementFormatType,
   type ElementNode,
-  FORMAT_ELEMENT_COMMAND,
   INDENT_CONTENT_COMMAND,
   type LexicalEditor,
   OUTDENT_CONTENT_COMMAND,
@@ -34,18 +32,6 @@ export const alignmentLabels: Record<BlockAlignment, string> = {
 export interface BlockFormat {
   alignment: BlockAlignment | null;
   indent: number;
-}
-
-export function setBlockAlignment(
-  editor: LexicalEditor,
-  alignment: BlockAlignment | null
-): void {
-  if (!editor.isEditable()) return;
-  ensureSelection(editor);
-  editor.dispatchCommand(
-    FORMAT_ELEMENT_COMMAND,
-    (alignment ?? '') as ElementFormatType
-  );
 }
 
 export function indentBlock(editor: LexicalEditor): void {

@@ -19,8 +19,11 @@ import { selection } from './selection.mjs';
 import { shortcuts } from './shortcuts.mjs';
 import { slash } from './slash.mjs';
 import { slowNet } from './slow-net.mjs';
+import { slowParts } from './slow-parts.mjs';
+import { slowPhone } from './slow-phone.mjs';
 import { suggestions } from './suggestions.mjs';
 import { table } from './table.mjs';
+import { tableSpeed } from './table-speed.mjs';
 import { toolbar } from './toolbar.mjs';
 import { touch } from './touch.mjs';
 import { typing } from './typing.mjs';
@@ -38,6 +41,7 @@ export const scenes = [
   paste,
   drag,
   table,
+  tableSpeed,
   code,
   links,
   objects,
@@ -56,4 +60,6 @@ export const scenes = [
   screenKeyboard,
   finger,
   slowNet,
+  slowParts,
+  slowPhone,
 ];

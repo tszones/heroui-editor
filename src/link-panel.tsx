@@ -17,6 +17,7 @@ import { caretRect, type LinkSession, linkRect } from './link-session.ts';
 import { normalizeUrl } from './link-url.ts';
 import { OverlayContext } from './overlay-scope.tsx';
 import { returnToEditor } from './return-to-editor.ts';
+import { visitSection } from './section-click.ts';
 import {
   $selectionRange,
   readSelectionRect,
@@ -43,7 +44,7 @@ export interface LinkPanelState {
   save: (url: string, text?: string) => boolean;
   /** Keeps the words and drops the link. */
   remove: () => void;
-  /** Opens the link in a new tab. */
+  /** Opens the link in a new tab, or scrolls to the section it names. */
   visit: () => void;
   /** Resolves to false when the browser does not allow it. */
   copy: () => Promise<boolean>;
@@ -107,7 +108,10 @@ function stateFor(
     },
     visit: () => {
       const target = normalizeUrl(url);
-      if (target) window.open(target, '_blank', 'noopener,noreferrer');
+      if (target.startsWith('#')) {
+        controller.close();
+        visitSection(editor, target);
+      } else if (target) window.open(target, '_blank', 'noopener,noreferrer');
     },
     copy: () => copyText(url),
     leave: controller.leave,

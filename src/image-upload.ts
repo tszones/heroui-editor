@@ -11,7 +11,7 @@ import { CONTINUED_EDIT_TAG } from './editor-history.ts';
 import { createEntityId } from './entity-id.ts';
 import { removeImage } from './image-commands.ts';
 import { measureImage } from './image-measure.ts';
-import { $getImageNode } from './image-query.ts';
+import { $getImageNode } from './image-select-query.ts';
 import {
   type EditorImage,
   type ImageUploader,
@@ -27,9 +27,6 @@ import { checkUploadAddress } from './prop-check.ts';
  * it only learns the final address, so nothing temporary can be saved.
  */
 export class ImageUploads extends UploadTasks {
-  /** Set while the host stores files and the document can be changed. */
-  uploader: ImageUploader | undefined;
-
   constructor(private readonly editor: LexicalEditor) {
     super(editor);
   }
@@ -231,10 +228,7 @@ export class ImageUploads extends UploadTasks {
 const stores = new WeakMap<LexicalEditor, ImageUploads>();
 
 export function imageUploads(editor: LexicalEditor): ImageUploads {
-  let store = stores.get(editor);
-  if (!store) {
-    store = new ImageUploads(editor);
-    stores.set(editor, store);
-  }
+  const store = stores.get(editor) ?? new ImageUploads(editor);
+  stores.set(editor, store);
   return store;
 }

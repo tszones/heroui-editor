@@ -6,4 +6,4 @@ export {
 export {
   /** @deprecated Import it from `heroui-editor`. */
   insertTable,
-} from './table-insert.ts';
+} from './table-insert-command.ts';

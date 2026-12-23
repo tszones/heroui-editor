@@ -1,7 +1,7 @@
 import type { LexicalEditor, NodeKey } from 'lexical';
+import { $allBlocks } from './block-around.ts';
 import type { Point } from './block-drag-gesture.ts';
 import { blockElements } from './block-ghost.ts';
-import { $allBlocks } from './block-tree.ts';
 
 const DURATION = 180;
 const EASING = 'cubic-bezier(0.2, 0, 0, 1)';

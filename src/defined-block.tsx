@@ -3,25 +3,29 @@ import type { LexicalEditor, NodeKey } from 'lexical';
 import { type ReactNode, useCallback, useMemo } from 'react';
 import { BlockBoundary } from './block-boundary.tsx';
 import { enterFields, fieldEvents } from './block-fields.tsx';
-import { FailedBlock } from './block-html.tsx';
-import { addItem, addItems } from './block-item-add.ts';
 import { removeBlock } from './block-node.ts';
 import { ownerOf } from './block-owner.ts';
-import { BlockSettings } from './block-settings.tsx';
-import { BlockToolbar } from './block-toolbar.tsx';
 import type { BlockDefinition } from './define-block.ts';
-import { useEditorMessages } from './editor-messages.tsx';
+import { FailedBlock } from './failed-block.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { useBlockData } from './use-block-data.ts';
 import { useBlockPlace } from './use-block-place.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
 import { useLocalizedText } from './use-localized-text.ts';
+import {
+  BlockSettings,
+  BlockToolbar,
+  whileWriting,
+} from './writing-on-demand.tsx';
 
 function useBlockActions(editor: LexicalEditor, key: NodeKey) {
   return useMemo(
     () => ({
       remove: () => removeBlock(editor, key),
-      addItem: () => addItem(editor, key),
-      addItems: (list: readonly object[]) => addItems(editor, key, list),
+      addItem: () =>
+        whileWriting(editor, ({ addItem }) => addItem(editor, key)),
+      addItems: (list: readonly object[]) =>
+        whileWriting(editor, ({ addItems }) => addItems(editor, key, list)),
     }),
     [editor, key]
   );
@@ -47,7 +51,7 @@ export function DefinedBlock({
   const editor = useEditorComposer();
   const isEditable = useLexicalEditable();
   const name = useLocalizedText()(definition.label);
-  const { blockStyles } = useEditorMessages();
+  const { blockStyles } = useFirstMessages();
   const { focus, hasToolbar, isHidden, ...place } = useBlockPlace(
     editor,
     blockKey

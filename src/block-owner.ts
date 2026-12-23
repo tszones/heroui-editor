@@ -1,3 +1,4 @@
+import type { RootNode } from 'lexical';
 import type { BlockDefinition } from './define-block.ts';
 
 /** Which block an item belongs to. Known as soon as both are described. */
@@ -33,6 +34,8 @@ export interface ItemPlace {
   count: number;
   parentData: Readonly<Record<string, unknown>>;
   itemsData: readonly Readonly<Record<string, unknown>>[];
+  /** The document around it, while the editor writes HTML. */
+  root?: RootNode;
 }
 
 export const noPlace: ItemPlace = {

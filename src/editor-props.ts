@@ -18,6 +18,7 @@ import type {
 import type { EditorMessagesOverride } from './editor-messages.tsx';
 import type { EditorVariants } from './editor-variant-model.ts';
 import type { FileUploader } from './file-source.ts';
+import type { FormatId } from './format-access.ts';
 import type { HeadingLinkOptions } from './heading-ids.ts';
 import type { HeadingLevel } from './heading-levels.ts';
 import type { ImageUploader } from './image-source.ts';
@@ -136,6 +137,15 @@ export interface EditorProps extends OldEditorProps {
    * do those in `extensions`. Omit to allow every block. Set at mount.
    */
   blocks?: readonly BlockId[];
+  /**
+   * Formats people can use, for example `['bold', 'italic', 'link']`. The rest
+   * leaves the toolbars, menus and shortcuts, and pasted text comes in without
+   * it. That includes merged cells and widths (`tableLayout`) and the width of
+   * images (`imageLayout`). Formats already in a saved document stay. Omit to
+   * allow every format. Set at mount. For documents saved as Markdown, spread
+   * `markdownOnly`: `<Editor {...markdownOnly} />`.
+   */
+  formats?: readonly FormatId[];
   /**
    * Allow media blocks and URL paste into an empty paragraph. YouTube previews
    * load by default; Figma and X load on request.

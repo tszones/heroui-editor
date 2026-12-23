@@ -17,7 +17,7 @@ import { useCommandItems } from './defined-menu-items.ts';
 import { definedSpecs } from './defined-specs.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { $createEmbedNode } from './embed-node.tsx';
-import { $ensureCaret } from './ensure-selection.ts';
+import { $ensureCaret } from './ensure-caret.ts';
 import { $createEquationNode } from './equation-node.tsx';
 import {
   acceptsFiles,
@@ -117,17 +117,20 @@ export function useInsertItems(
       ...own,
       ...commands,
       ...files,
-      ...actions.map(
-        ({ id, icon }) =>
-          ({
-            id,
-            icon,
-            label: writing[id],
-            hint: id === 'emoji' ? ':' : '',
-            run: (_editor, _openImage, selection) =>
-              $onUpdate(() => open({ action: id, selection })),
-          }) satisfies SlashItem
-      ),
+      ...actions
+        // A date from `extensions` takes the place of the one that is text.
+        .filter(({ id }) => !commands.some((command) => command.id === id))
+        .map(
+          ({ id, icon }) =>
+            ({
+              id,
+              icon,
+              label: writing[id],
+              hint: id === 'emoji' ? ':' : '',
+              run: (_editor, _openImage, selection) =>
+                $onUpdate(() => open({ action: id, selection })),
+            }) satisfies SlashItem
+        ),
     ],
     [own, commands, files, actions, writing, open]
   );

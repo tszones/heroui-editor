@@ -1,20 +1,19 @@
 import { $getRoot, $getSelection } from 'lexical';
-import { $blockRange } from './block-range.ts';
-import {
-  $isBlockSelection,
-  $selectBlocks,
-  $selectedBlocks,
-} from './block-selection.ts';
 import {
   $allBlocks,
   $blockHolder,
+  $isWithinBlock,
+  $parentBlock,
+} from './block-around.ts';
+import { $blockRange } from './block-runs.ts';
+import { $selectBlocks } from './block-selection.ts';
+import {
   $blocksByKey,
   $heldBlocks,
   $isBlockContainer,
-  $isWithinBlock,
-  $parentBlock,
   type BlockNode,
 } from './block-tree.ts';
+import { $isBlockSelection, $selectedBlocks } from './selected-blocks.ts';
 import { $isSplitLaneNode } from './split-block.ts';
 
 export type BlockStep = 'up' | 'down' | 'left' | 'right' | 'first' | 'last';

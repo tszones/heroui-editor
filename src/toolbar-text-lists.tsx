@@ -13,10 +13,14 @@ import {
   Subscript,
   Superscript,
 } from 'lucide-react';
-import { clearInlineFormatting, toggleInlineFormat } from './block-commands.ts';
+import { toggleInlineFormat } from './block-commands.ts';
+import { clearInlineFormatting } from './clear-formatting.ts';
 import { useEditorMessages } from './editor-messages.tsx';
-import { setTextStyle, type TextStyleState } from './text-style.ts';
-import type { SelectionState } from './use-selection-state.ts';
+import { isFormatAllowed } from './format-access.ts';
+import type { ShownRareFormats } from './more-formats.tsx';
+import type { TextStyleState } from './text-style.ts';
+import { setTextStyle } from './text-style-command.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { type ColorOption, useTextColors } from './use-text-colors.ts';
 
 /** What opens under the toolbar's buttons. Import it from `panels-on-demand.tsx`. */
@@ -80,21 +84,26 @@ function Swatches({
 
 export function ColorSwatches() {
   const { writing } = useEditorMessages();
+  const editor = useEditorComposer();
   const colors = useTextColors();
   return (
     <>
-      <Swatches
-        kind="text"
-        label={writing.textColor}
-        options={colors.textOptions}
-        onChange={colors.setColor}
-      />
-      <Swatches
-        kind="highlight"
-        label={writing.highlightColor}
-        options={colors.highlightOptions}
-        onChange={colors.setHighlight}
-      />
+      {isFormatAllowed(editor, 'color') ? (
+        <Swatches
+          kind="text"
+          label={writing.textColor}
+          options={colors.textOptions}
+          onChange={colors.setColor}
+        />
+      ) : null}
+      {isFormatAllowed(editor, 'backgroundColor') ? (
+        <Swatches
+          kind="highlight"
+          label={writing.highlightColor}
+          options={colors.highlightOptions}
+          onChange={colors.setHighlight}
+        />
+      ) : null}
     </>
   );
 }
@@ -127,9 +136,10 @@ export function MoreFormatList({
   selection,
 }: {
   editor: LexicalEditor;
-  selection: SelectionState;
+  selection: ShownRareFormats;
 }) {
   const { formats: formatMessages, moreFormats } = useEditorMessages();
+  const offered = formats.filter(([format]) => isFormatAllowed(editor, format));
   return (
     <Dropdown.Menu
       aria-label={moreFormats.label}
@@ -139,7 +149,7 @@ export function MoreFormatList({
         if (option) toggleInlineFormat(editor, option[0]);
       }}
     >
-      {formats.map(([format, Icon]) => (
+      {offered.map(([format, Icon]) => (
         <Dropdown.Item
           key={format}
           id={format}

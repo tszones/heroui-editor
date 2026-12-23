@@ -17,13 +17,9 @@ import {
 } from 'lexical';
 import { $changeItemType, $replaceItem } from './block-lists.ts';
 import { $tidyHolder } from './block-place.ts';
-import { blockSpec, textBlockSpecs } from './block-registry.ts';
-import {
-  $isBlockContainer,
-  $isTitledBlock,
-  $listBlocks,
-  type BlockNode,
-} from './block-tree.ts';
+import { blockSpec } from './block-registry.ts';
+import { $isTitledBlock, $listBlocks, type BlockNode } from './block-tree.ts';
+import { $blockTypeOf, $isTextBlock } from './block-type-of.ts';
 import type { BlockType } from './blocks.ts';
 import { $isCodeGroupNode } from './code-group-node.ts';
 import {
@@ -38,30 +34,6 @@ const listTypes: Record<string, ListType> = {
   number: 'number',
   check: 'check',
 };
-
-/** Holds one run of text, so it can become any other text block. */
-export function $isTextBlock(node: LexicalNode): node is ElementNode {
-  if ($isListItemNode(node)) return true;
-  return (
-    $isElementNode(node) &&
-    !$isCodeGroupNode(node) &&
-    !$isBlockContainer(node) &&
-    textBlockSpecs.some((spec) => spec.matches(node))
-  );
-}
-
-export const $isConvertible = (node: LexicalNode) =>
-  $isTextBlock(node) ||
-  $isTitledBlock(node) ||
-  $isCodeGroupNode(node) ||
-  ($isQuoteNode(node) && node.isShadowRoot());
-
-/** Id of the block type, as in the menus. Lists count per item. */
-export function $blockTypeOf(node: LexicalNode): BlockType | null {
-  const subject = $isListItemNode(node) ? node.getParent() : node;
-  if (!subject) return null;
-  return textBlockSpecs.find((spec) => spec.matches(subject))?.id ?? null;
-}
 
 /** Dissolves a title-and-body block, code tabs or a quote into its blocks. */
 function $openUp(node: LexicalNode): BlockNode[] | null {

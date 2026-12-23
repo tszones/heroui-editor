@@ -5,6 +5,7 @@ import {
   blockStyleNames,
 } from './component-blocks.ts';
 import { componentDocuments } from './component-documents.ts';
+import { componentInline } from './component-inline.ts';
 import { componentItems } from './component-items.ts';
 import { componentPanels } from './component-panels.ts';
 import { componentReady } from './component-ready.ts';
@@ -89,7 +90,7 @@ export const componentStyles: (typeof en)['componentStyles'] = {
     'block-menu-preview': '每种文字样式按自己的字号和字重显示。',
     'block-menu-grid': '图标方块，方向键可以上下左右移动。',
     'block-menu-search': '输入文字筛选块类型。',
-    'block-menu-grouped': '按类别分组，标题 4 到 6 收在「更多标题」里。',
+    'block-menu-grouped': '按类别分组，标题 4 到 6 收在“更多标题”里。',
     'slash-menu-list': '窄列表，只有图标和名称。',
     'slash-menu-grouped': '按类别分组，最前面是本页刚用过的块。',
     'slash-menu-preview': '左边是名称，右边画出高亮的块。',
@@ -106,5 +107,6 @@ export const componentStyles: (typeof en)['componentStyles'] = {
   ...componentDocuments,
   items: componentItems,
   ready: componentReady,
+  inline: componentInline,
   blockSamples,
 };

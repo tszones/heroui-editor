@@ -63,7 +63,7 @@ const isEmpty = (label: unknown) =>
   !label || (typeof label === 'object' && !Object.values(label).length);
 
 function commandProblem(options: CommandOptions): string | null {
-  const { id, label, icon, run, shortcut, places } = options;
+  const { id, label, icon, run, shortcut, places, accept } = options;
   if (typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id))
     return '"id" needs lowercase letters, digits and dashes, for example id: "insert-date".';
   if (isEmpty(label))
@@ -77,7 +77,7 @@ function commandProblem(options: CommandOptions): string | null {
   );
   if (wrong)
     return `"places" has "${wrong}". Use "menu", "toolbar" or "selection".`;
-  if (places?.length === 0 && !shortcut)
+  if (places?.length === 0 && !shortcut && !accept)
     return 'nobody can reach it. Add a "shortcut" or one of the "places".';
   return shortcut ? shortcutProblem(shortcut) : null;
 }

@@ -13,7 +13,7 @@ import {
   UNDO_COMMAND,
 } from 'lexical';
 import { $selectedCellsText } from '../src/copy-cells.ts';
-import { $insertPastedNodes } from '../src/paste-insert.ts';
+import { $insertPastedNodes } from '../src/paste-commands.ts';
 import { registerTablePaste } from '../src/table-paste.ts';
 import { readCells, writeCells } from '../src/table-text.ts';
 import { createRandom } from './support/random-document.ts';

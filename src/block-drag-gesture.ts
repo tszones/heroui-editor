@@ -6,7 +6,7 @@ import { mirror, mirrorBox } from './block-mirror.ts';
 import { $measureDocument, type MeasuredBlock } from './block-snapshot.ts';
 import { type DropPlace, type DropSpot, findDropSpot } from './block-spot.ts';
 import { supportsBlock } from './block-support.ts';
-import { isPhoneLayout } from './platform.ts';
+import { isPhoneLayout } from './phone.ts';
 
 /** Px a mouse moves before a press on the handle turns into a drag. */
 const THRESHOLD = 4;

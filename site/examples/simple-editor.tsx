@@ -1,5 +1,9 @@
 import { Editor } from 'heroui-editor';
-import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
+import {
+  $createParagraphNode,
+  $createTextNode,
+  $getRoot,
+} from 'heroui-editor/runtime';
 
 function $seed() {
   $getRoot()

@@ -99,6 +99,7 @@ const widthNames = Object.keys(widthChoices) as WidthChoice[];
 export function ImageWidthMenu({ className }: { className?: string }) {
   const { image: labels } = useEditorMessages();
   const { image, can, setWidth } = useImageToolbar();
+  const percent = usePercent();
   if (!can.width) return null;
   const names: Record<WidthChoice, string> = {
     original: labels.originalSize,
@@ -113,7 +114,6 @@ export function ImageWidthMenu({ className }: { className?: string }) {
   const preset = widthNames.find(
     (choice) => widthChoices[choice] === displayWidth
   );
-  const percent = usePercent();
   const current = preset ? names[preset] : percent(Number(displayWidth));
   return (
     <Dropdown>

@@ -15,6 +15,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import manifest from '../package.json';
 import { nameExports } from './named-exports.ts';
+import { ownCodeDependencies, ownCodePackages } from './own-code-packages.ts';
 import { runBun } from './run-bun.ts';
 import { splitImports } from './split-imports.ts';
 
@@ -73,9 +74,7 @@ export function coreManifest(
       ([name]) => !nonCoreDependencies.has(name)
     )
   );
-  const peerDependencies: Record<string, string> = {
-    ...source.peerDependencies,
-  };
+  const peerDependencies = { ...source.peerDependencies };
   for (const name of ['@heroui/react', '@heroui/styles']) {
     peerDependencies[name] = heroUi;
     delete dependencies[name];
@@ -130,7 +129,7 @@ export function coreManifest(
     bin: { [name]: './' + command },
     files: ['dist', 'src', 'bin', 'styles.css', 'CHANGELOG.md'],
     ...(release ? { publishConfig: { access: 'public' } } : {}),
-    dependencies,
+    dependencies: ownCodeDependencies(dependencies),
     peerDependencies,
   };
 }
@@ -168,6 +167,7 @@ export async function stageCore(options: { publicRelease?: boolean } = {}) {
     );
     splitImports(join(dir, 'dist'));
     copyStyles(join(root, 'src'), join(dir, 'dist'));
+    ownCodePackages(join(dir, 'dist'));
     await runBun(
       root,
       'build',

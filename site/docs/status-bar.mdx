@@ -23,9 +23,11 @@ their text representation to the count. Only text leaves can receive painted hig
 and must share the composer that owns the document.
 
 ```tsx
-import { ContentEditable } from '@lexical/react/LexicalContentEditable';
-import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
 import { EditorStatusBar, herouiEditorExtension } from 'heroui-editor';
+import {
+  ContentEditable,
+  LexicalExtensionComposer,
+} from 'heroui-editor/runtime';
 
 export function CustomEditor() {
   return (

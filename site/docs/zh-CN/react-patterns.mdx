@@ -1,0 +1,328 @@
+`Editor` 自己管着正文，和带 `defaultValue` 的 `<input>` 一样：打开时读一次 `defaultValue`，之后每次改动都交给
+`onChange`。所以不管数据放在哪里，都有三条规矩：
+
+1. **换一篇文档，就换一个 `key`。** 用文档的 id。不换 key，编辑器里还是第一篇，保存时会盖掉第二篇。
+2. **不要把服务器返回的正文放回去。** 请求还没回来时，用户可能又写了几个字，再保存一次，存进去的就是旧的。
+3. **草稿放在会关掉的东西外面。** 弹窗、标签页和页面关掉时，里面的编辑器也跟着没了。
+
+下面例子里，`./notes` 的 `loadNote` 和 `saveNote` 是你自己的请求。一篇笔记有 `id`、`title` 和 `body`，新建的笔记
+`body` 是 `null`。
+
+## 放在 state 里 \{#state}
+
+可以把 `onChange` 写进去的 state 再传给 `defaultValue`，打字不会变慢，光标也不会跳。
+
+```tsx
+import { Button } from '@heroui/react';
+import { Editor } from 'heroui-editor';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { useEffect, useState } from 'react';
+import { loadNote, saveNote } from './notes';
+
+export function NoteEditor({ id }: { id: string }) {
+  const [body, setBody] = useState<SerializedEditorState | null>();
+
+  useEffect(() => {
+    void loadNote(id).then((note) => setBody(note.body));
+  }, [id]);
+
+  if (body === undefined) return <p>Loading…</p>;
+  return (
+    <>
+      <Editor aria-label="Note" defaultValue={body} onChange={setBody} />
+      <Button onPress={() => saveNote(id, { body })}>Save</Button>
+    </>
+  );
+}
+
+export function Notes() {
+  const [id, setId] = useState('first');
+  return (
+    <>
+      <Button onPress={() => setId('first')}>First note</Button>
+      <Button onPress={() => setId('second')}>Second note</Button>
+      <NoteEditor key={id} id={id} />
+    </>
+  );
+}
+```
+
+## 接上 TanStack Query \{#tanstack-query}
+
+用户切回窗口时，查询会重新取一次数据，正在写的编辑器不受影响。要留意两个条件：
+
+- 用 `isFetchedAfterMount` 等服务器返回。缓存里有旧的一份时，`isPending` 已经是 false，编辑器会拿旧的那份打开。
+- 判断有没有 `data`，不要判断 `isError`。后来的某次请求失败时，笔记明明还在，`isError` 也是 true；写成
+  `if (note.isError) return …`，编辑器会连同没保存的字一起消失。
+
+```tsx
+import { Button } from '@heroui/react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { Editor } from 'heroui-editor';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { useState } from 'react';
+import { loadNote, saveNote } from './notes';
+
+export function NoteEditor({ id }: { id: string }) {
+  const note = useQuery({
+    queryKey: ['note', id],
+    queryFn: () => loadNote(id),
+  });
+  const save = useMutation({
+    mutationFn: (body: SerializedEditorState) => saveNote(id, { body }),
+  });
+  const [draft, setDraft] = useState<SerializedEditorState>();
+
+  if (!note.isFetchedAfterMount) return <p>Loading…</p>;
+  if (!note.data) return <p>The note could not be loaded.</p>;
+  return (
+    <>
+      <Editor
+        aria-label="Note"
+        defaultValue={note.data.body}
+        onChange={setDraft}
+      />
+      <Button onPress={() => draft && save.mutate(draft)}>Save</Button>
+    </>
+  );
+}
+```
+
+用的时候带上 key：`<NoteEditor key={id} id={id} />`。换成 SWR，重新取数据时正在写的内容同样不受影响。
+
+## 接上 Redux Toolkit \{#redux-toolkit}
+
+Redux Toolkit 会冻结 store 里的数据。编辑器会自己复制一份，不需要你先克隆，几个编辑器也可以从同一份冻结的文档开始。
+
+```tsx
+import { Button } from '@heroui/react';
+import {
+  configureStore,
+  createSlice,
+  type PayloadAction,
+} from '@reduxjs/toolkit';
+import { Editor } from 'heroui-editor';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { loadNote, type Note, saveNote } from './notes';
+
+const note = createSlice({
+  name: 'note',
+  initialState: null as Note | null,
+  reducers: {
+    opened: (_, { payload }: PayloadAction<Note>) => payload,
+    written: (state, { payload }: PayloadAction<SerializedEditorState>) =>
+      state && { ...state, body: payload },
+  },
+});
+const { opened, written } = note.actions;
+
+export const store = configureStore({ reducer: { note: note.reducer } });
+type State = ReturnType<typeof store.getState>;
+
+export function NoteEditor({ id }: { id: string }) {
+  const open = useSelector((state: State) => state.note);
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    void loadNote(id).then((loaded) => dispatch(opened(loaded)));
+  }, [id, dispatch]);
+
+  if (open?.id !== id) return <p>Loading…</p>;
+  return (
+    <>
+      <Editor
+        key={id}
+        aria-label="Note"
+        defaultValue={open.body}
+        onChange={(state) => dispatch(written(state))}
+      />
+      <Button onPress={() => saveNote(id, { body: open.body })}>Save</Button>
+    </>
+  );
+}
+```
+
+## 接上 React Hook Form \{#react-hook-form}
+
+把编辑器放进 `Controller`。`keepValues` 会留住保存期间新写的字；只写 `reset(saved)`，下一次保存存进去的就是旧的正文。
+
+```tsx
+import { Button, FieldError, Input, Label, TextField } from '@heroui/react';
+import { Editor } from 'heroui-editor';
+import { Controller, useForm } from 'react-hook-form';
+import { type Note, saveNote } from './notes';
+
+export function NoteForm({ note }: { note: Note }) {
+  const { control, handleSubmit, reset } = useForm({
+    defaultValues: { title: note.title, body: note.body },
+  });
+  const save = handleSubmit(async (values) => {
+    await saveNote(note.id, values);
+    reset(values, { keepValues: true });
+  });
+
+  return (
+    <form onSubmit={save}>
+      <Controller
+        control={control}
+        name="title"
+        rules={{ required: 'Give it a title.' }}
+        render={({ field: { ref, ...field }, fieldState }) => (
+          <TextField
+            {...field}
+            isInvalid={fieldState.invalid}
+            validationBehavior="aria"
+          >
+            <Label>Title</Label>
+            <Input ref={ref} />
+            <FieldError>{fieldState.error?.message}</FieldError>
+          </TextField>
+        )}
+      />
+      <Controller
+        control={control}
+        name="body"
+        render={({ field }) => (
+          <Editor
+            aria-label="Note"
+            defaultValue={field.value}
+            onChange={field.onChange}
+          />
+        )}
+      />
+      <Button type="submit">Save</Button>
+    </form>
+  );
+}
+```
+
+用了 React Compiler 的话，其他字段也要像上面这样用 `Controller`。`reset` 会忘掉所有字段，等着 `register`
+再调用一次，而编译器记住了 `{...register('title')}` 的结果，不会再调用。这时字段里看着有字，提交时却没有。
+
+## 表单动作 \{#form-actions}
+
+`<form action>` 里的函数执行完，React 会清空表单，报错时也一样。编辑器里的正文会留着，其他字段就没了。用
+`onSubmit` 加 `startTransition`，全都会留着：
+
+```tsx
+import { Button, Input, Label, TextField } from '@heroui/react';
+import { Editor } from 'heroui-editor';
+import { startTransition, useActionState, useState } from 'react';
+import { type Note, saveNote } from './notes';
+
+export function NoteForm({ note }: { note: Note }) {
+  const [body, setBody] = useState(note.body);
+  const [message, save, isPending] = useActionState(
+    async (_last: string, data: FormData) => {
+      const sent = String(data.get('title'));
+      if (!sent) return 'Give it a title.';
+      await saveNote(note.id, {
+        title: sent,
+        body: JSON.parse(String(data.get('body'))),
+      });
+      return 'Saved.';
+    },
+    ''
+  );
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => save(data));
+      }}
+    >
+      <TextField name="title" defaultValue={note.title}>
+        <Label>Title</Label>
+        <Input />
+      </TextField>
+      <Editor aria-label="Note" defaultValue={note.body} onChange={setBody} />
+      <input type="hidden" name="body" value={JSON.stringify(body)} />
+      <Button type="submit" isPending={isPending}>
+        Save
+      </Button>
+      <p role="status">{message}</p>
+    </form>
+  );
+}
+```
+
+带 server action、错误显示在字段旁边的完整文件，见[放进表单提交](/docs/submit-with-a-form)。
+
+## 弹窗、抽屉和标签页 \{#dialogs}
+
+关上的弹窗和没选中的标签页都不在页面上，所以草稿要放在外面那一层组件里。按 Esc 会先关掉编辑器里打开的菜单或输入框，再按一次才关弹窗。
+
+```tsx
+import { Button, Modal } from '@heroui/react';
+import { Editor } from 'heroui-editor';
+import { useState } from 'react';
+import { type Note, saveNote } from './notes';
+
+export function NoteDialog({ note }: { note: Note }) {
+  const [draft, setDraft] = useState(note.body);
+
+  return (
+    <Modal>
+      <Button>Write</Button>
+      <Modal.Backdrop>
+        <Modal.Container size="lg">
+          <Modal.Dialog>
+            <Modal.CloseTrigger />
+            <Modal.Header>
+              <Modal.Heading>Note</Modal.Heading>
+            </Modal.Header>
+            <Modal.Body>
+              <Editor
+                aria-label="Note"
+                className="h-96"
+                defaultValue={draft}
+                onChange={setDraft}
+              />
+            </Modal.Body>
+            <Modal.Footer>
+              <Button onPress={() => saveNote(note.id, { body: draft })}>
+                Save
+              </Button>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
+    </Modal>
+  );
+}
+```
+
+关掉再打开以后，撤销记录从头开始。同样的道理，用户会离开又回来的页面，草稿要放进缓存或 store，或者用[自动保存](/docs/autosave)。
+
+## 写着写着字没了 \{#lost-words}
+
+下面两种写法都会在用户打字时换掉整个编辑器。开发时，浏览器控制台会提醒你。
+
+第一种是保存一次就换一个 `key`。`key` 应该是文档的 id：
+
+```tsx
+// Wrong: a new key after every save.
+<Editor key={note.updatedAt} defaultValue={note.body} />;
+
+// Right: the key is the document.
+<Editor key={note.id} defaultValue={note.body} />;
+```
+
+第二种是把组件写在另一个组件里面，每次渲染它都是一个新组件。直接用编辑器，或者把它挪到外面：
+
+```tsx
+// Wrong: a component inside another one is a new one on every render.
+function Page() {
+  const Field = () => <Editor defaultValue={body} onChange={setBody} />;
+  return <Field />;
+}
+
+// Right: use the editor directly, or move the component out of `Page`.
+function Page() {
+  return <Editor defaultValue={body} onChange={setBody} />;
+}
+```

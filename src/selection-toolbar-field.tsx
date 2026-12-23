@@ -83,6 +83,7 @@ export function ToolbarField({
   };
   return (
     <LinkInput
+      editor={editor}
       initialUrl={editor.getEditorState().read($readLinkUrl)}
       onApply={apply}
       onRemove={() => apply(null)}

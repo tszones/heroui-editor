@@ -12,13 +12,14 @@ import {
 import type { Attachment, AttachmentStore } from './attachments.ts';
 import { registerDraft } from './draft.ts';
 import { applyInitialState } from './editor-history.ts';
-import { $isBlankDocument, $trimDocument } from './empty-document.ts';
+import { $isBlankDocument } from './empty-document.ts';
 import { registerFileIntake } from './file-intake.ts';
 import { registerKeepInView } from './keep-in-view.ts';
 import { writeMarkdown } from './markdown-access.ts';
 import { $readMentions } from './mention.ts';
 import { isTouchScreen } from './platform.ts';
 import { registerSendKey, type SendShortcut } from './send-key.ts';
+import { $trimDocument } from './trim-document.ts';
 import { hasUnstoredFiles } from './unstored-files.ts';
 import type { AttachmentsState } from './use-attachments.ts';
 

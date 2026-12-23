@@ -1,0 +1,93 @@
+文章里的目录会自己更新，链接也能指到本文的某一节。
+
+## 目录 \{#table-of-contents}
+
+一条命令复制到你的项目里。三种样式都能在[组件页](/components#blocks)里试。
+
+```bash
+bunx --bun shadcn@4.21.4 add https://heroui-editor.tszones.com/r/block-contents.json
+```
+
+交给编辑器和只读显示，需要 `heroui-editor` 0.11.0 或更新的版本。只显示文档的页面不会为它下载编辑器，没用它的页面大小不变。
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { DocumentReader } from 'heroui-editor/reader';
+import { contents } from '@/components/editor/block-contents';
+
+const extensions = [contents];
+
+export function Guide({ content }: { content: string }) {
+  return (
+    <>
+      <Editor aria-label="Guide" extensions={extensions} defaultValue={content} />
+      <DocumentReader document={content} extensions={extensions} />
+    </>
+  );
+}
+```
+
+写的人输入 `/目录` 插入。标题新写、改名、移动、删除，目录都跟着变，屏幕上正在看的那一节有标记。点一下列表旁边的空白处可以换样式：缩进、带编号（`1`、`1.1`、`1.2`），或者把主要的几节排成一行，适合短文章。
+
+- 列出的标题和[大纲面板](/docs/source-registry#link-find-outline-and-comment-panels)一样：只有正文里的，不含分栏和提示框里面的。
+- 开头只有一个一级标题时，它是文章的题目，不列进去。
+- 文件里的 `deepest` 决定列到第几层，原来是三层。
+
+### Markdown 和 HTML \{#markdown-and-html}
+
+别的软件看到的是一列链接：
+
+```md
+<!-- toc -->
+- [Set up](#set-up)
+  - [On a Mac](#on-a-mac)
+<!-- /toc -->
+```
+
+再导入时，靠前后两行注释认出这是目录；没有注释的链接列表还是列表。HTML 里同样是一层套一层的列表。
+
+### 自己的样式 \{#a-look-of-your-own}
+
+`defineContents` 把标题交给你的组件。每个链接上展开 `linkTo` 的结果：里面有地址、当前小节的标记，在编辑器里还有跳转。
+
+```tsx
+import { defineContents } from 'heroui-editor/extend';
+import { TableOfContents } from 'lucide-react';
+
+export const contents = defineContents({
+  type: 'contents',
+  label: { en: 'Table of contents', 'zh-CN': '目录' },
+  icon: TableOfContents,
+  data: {},
+  View: ({ entries, linkTo }) => (
+    <nav aria-label="Contents">
+      {entries.map((entry) => (
+        <a key={entry.id} {...linkTo(entry)} className="block aria-current:font-medium">
+          {entry.number} {entry.text}
+        </a>
+      ))}
+    </nav>
+  ),
+});
+```
+
+## 链接到某一节 \{#link-to-a-section}
+
+选中文字，按 Ctrl+K，输入标题里的几个字。输入框下面会列出本文对得上的标题，回车选第一个。直接写网址和以前一样。[带搜索的链接面板](/r/link-picker.json)也会列出标题，排在你自己的页面前面。
+
+- **阅读时：**点一下就滚到那一节。它是普通链接，页面代码还没加载完也能用。
+- **编辑时：**按住 Ctrl 再点，Mac 上按 Command。
+- **标题改名：**指向它的链接会一起改，撤销时也一起退回。标题删掉了，链接保持原样。
+
+链接存成 `#` 加[标题的 id](/docs/blocks#links-to-headings)，存成 Markdown 和 HTML 都不会丢。别处分享出去的链接没法跟着改名。
+
+自己写的链接面板，用 `searchSections` 找标题：
+
+```tsx
+import { type LinkTarget, searchSections } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+
+export function targets(editor: LexicalEditor, query: string): LinkTarget[] {
+  return searchSections(editor, query);
+}
+```

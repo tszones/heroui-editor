@@ -151,8 +151,8 @@ export const chineseExampleText: Record<string, Record<string, string>> = {
       '## 更新说明\n\n- [x] 写好草稿\n- [ ] 发给团队\n\n一次**很小**、但值得告诉大家的更新。',
   },
   mermaid: {
-    'flowchart LR\n  A[Draft] --> B{Ready?}\n  B -->|yes| C[Publish]\n  B -->|not yet| D[Revise]\n  D --> A':
-      'flowchart LR\n  A[写草稿] --> B{写好了吗？}\n  B -->|好了| C[发布]\n  B -->|还没有| D[修改]\n  D --> A',
+    '```mermaid\nflowchart LR\n  A[Draft] --> B{Ready?}\n  B -->|yes| C[Publish]\n  B -->|not yet| D[Revise]\n  D --> A\n```':
+      '```mermaid\nflowchart LR\n  A[写草稿] --> B{写好了吗？}\n  B -->|好了| C[发布]\n  B -->|还没有| D[修改]\n  D --> A\n```',
   },
   'plain-editor': {
     'Lunch is at 12:30 on Thursday.': '周四 12:30 一起吃午饭。',

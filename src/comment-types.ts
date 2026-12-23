@@ -1,5 +1,3 @@
-import { createEntityId } from './entity-id.ts';
-
 export interface CommentEntry {
   id: string;
   author: string;
@@ -70,29 +68,5 @@ export function readCommentThread(value: unknown): CommentThread | null {
     comments,
     createdAt: thread.createdAt,
     ...(resolved ? { resolved } : {}),
-  };
-}
-
-export function makeCommentThread(input: {
-  id?: string;
-  content: string;
-  quote: string;
-  author?: string;
-  timestamp?: string;
-}): CommentThread {
-  const timestamp = input.timestamp ?? new Date().toISOString();
-  const author = input.author?.trim() || 'You';
-  return {
-    id: input.id ?? createEntityId('comment'),
-    quote: input.quote,
-    createdAt: timestamp,
-    comments: [
-      {
-        id: createEntityId('reply'),
-        author,
-        content: input.content.trim(),
-        timestamp,
-      },
-    ],
   };
 }

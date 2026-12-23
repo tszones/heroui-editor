@@ -1,0 +1,13 @@
+```tsx
+import {
+  DocumentPage,
+  serverDocuments,
+} from 'heroui-editor-page';
+
+const documents = serverDocuments('/api/documents');
+
+<DocumentPage
+  storageKey="notes/first"
+  repository={documents}
+/>
+```

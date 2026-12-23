@@ -94,6 +94,7 @@ export async function runTest({
     await page.screenshot({ path: join(out, result.shot) }).catch(() => {});
     result.document = await t.markdown().catch(() => null);
   }
+  if (t.notes.length) result.notes = t.notes;
   await t.closeInput();
   await close();
   result.ms = Date.now() - started;

@@ -205,4 +205,5 @@ npx heroui-editor@latest doctor
 | 深色页面上出现浅色工具栏 | 删掉脚手架 CSS 里的 `--background` 和 `--foreground`。HeroUI 已经为明暗两种模式设好了它们。 |
 | Next.js 15 开发时出现水合警告，且只有 `id="react-aria-…"` 不同 | 不影响使用，生产环境和 Next.js 16 都没有。它的开发服务器遇到体积大的客户端组件就会这样。在页面第一行加 `'use client'` 可以避免。 |
 | `Prism is not defined` 或 `Unknown file extension ".css"` | 更新 `heroui-editor`。0.2.0 及更早的版本有这两个问题。 |
+| `This project uses another version of Lexical`，或 `Multiple extensions registered with name @lexical/…` | npm、yarn 和 bun 把编辑器用的 Lexical 装成了好几份。把项目里的 `lexical` 和 `@lexical/*` 升到 0.47 或更新；只装了 `lexical` 的话，再装上 `@lexical/react`。pnpm 不受影响，什么版本都行。 |
 | `Cannot find name 'Disposable'` | 你的 `tsconfig.json` 关掉了 `skipLibCheck`。在 `lib` 里加上 `ESNext.Disposable`。 |

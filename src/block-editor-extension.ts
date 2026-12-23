@@ -1,13 +1,15 @@
 import { HistoryExtension } from '@lexical/history';
-import { RichTextExtension } from '@lexical/rich-text';
+import { HeadingAnnounceExtension } from '@lexical/rich-text';
 import { mergeRegister } from '@lexical/utils';
 import { defineExtension, type LexicalEditor } from 'lexical';
 import type { BlockKit } from './block-editor-parts.tsx';
 import { watchEarlyTyping } from './early-typing.ts';
 import { holdPaste } from './held-paste.ts';
 import { setMarkdownAccess } from './markdown-registry.ts';
+import { plainRichTextExtension } from './plain-rich-text.ts';
 import { safeRenderingExtension } from './safe-rendering.ts';
 import { registerTextShortcuts } from './text-shortcuts.ts';
+import { registerUndoState } from './undo-state.ts';
 import { whenIdle } from './when-idle.ts';
 import { editorTheme } from './writer-theme.ts';
 
@@ -77,7 +79,8 @@ export function createBlockExtension(blocks: readonly BlockKit[]) {
     namespace: 'heroui-editor',
     theme,
     dependencies: [
-      RichTextExtension,
+      plainRichTextExtension,
+      HeadingAnnounceExtension,
       HistoryExtension,
       safeRenderingExtension,
       ...blocks.flatMap((block) => block.extensions ?? []),
@@ -85,6 +88,7 @@ export function createBlockExtension(blocks: readonly BlockKit[]) {
     nodes: blocks.flatMap((block) => block.nodes ?? []),
     register: (editor) =>
       mergeRegister(
+        registerUndoState(editor),
         registerTextShortcuts(editor),
         registerMarkdownLater(editor, blocks),
         ...blocks.map((block) => block.register?.(editor) ?? (() => {}))

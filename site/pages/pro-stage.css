@@ -62,9 +62,8 @@
   }
   .pro-stage[data-state="ready"] .pro-frame {
     opacity: 1;
-    transition:
-      opacity 300ms ease,
-      width 900ms cubic-bezier(0.65, 0, 0.35, 1);
+    /* No fade: the picture never lines up exactly, and its text would show twice. */
+    transition: width 900ms cubic-bezier(0.65, 0, 0.35, 1);
   }
   /* The picture leaves once the frame covers it. */
   .pro-stage[data-state="ready"] .pro-still {
@@ -76,8 +75,9 @@
   }
 
   .pro-tour {
-    height: calc(100svh * (var(--steps) + 1));
-    margin-top: var(--pro-space);
+    height: calc(100svh * (var(--steps) * 0.75 + 1));
+    /* The view inside starts with 6rem of room for the header. */
+    margin-top: max(0px, calc(var(--pro-space) - 6rem));
   }
   .pro-tour-view {
     position: sticky;

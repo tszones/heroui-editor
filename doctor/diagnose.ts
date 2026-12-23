@@ -17,7 +17,12 @@ import { workspaceMembers } from './workspace.ts';
 export type Diagnosis = { project: Project; problems: Problem[] };
 
 /** Without the right packages, what the styles look like says nothing. */
-const first: ProblemId[] = ['not-installed', 'wrong-place', 'not-downloaded'];
+const first: ProblemId[] = [
+  'empty-package',
+  'not-installed',
+  'wrong-place',
+  'not-downloaded',
+];
 
 function diagnose(project: Project): Diagnosis {
   const sources = readSources(project);

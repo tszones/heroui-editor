@@ -42,7 +42,7 @@ export const zh: Record<string, string> = {
   'BlockPlace.itemsData': '给外面的块：每一条的字段，按顺序排列。',
   'BlockViewProps.addItems':
     '一次加几条并带上字段，例如每个选中的文件一条。光标所在的条目还空着时，会被它们替换。',
-  BlockTextButton: '自己的块的小工具条里带字的按钮，例如「添加步骤」。',
+  BlockTextButton: '自己的块的小工具条里带字的按钮，例如“添加步骤”。',
   BlockTextButtonProps: '`BlockTextButton` 的属性。',
   'BlockTextButtonProps.label': '按钮上的字。',
   'BlockTextButtonProps.icon':

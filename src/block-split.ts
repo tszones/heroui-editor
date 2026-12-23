@@ -21,6 +21,7 @@ import {
 } from 'lexical';
 import { $insertInList } from './block-lists.ts';
 import { $isTitleLane } from './block-tree.ts';
+import { $countOn, $countOnAfter } from './list-continue.ts';
 import {
   $createSplitLaneNode,
   $isSplitBlockNode,
@@ -68,7 +69,7 @@ function $openPlace(selection: RangeSelection): PointCaret<'next'> {
     // The entries that follow go on counting.
     const rest = caret.getNodeAtCaret();
     if ($isListItemNode(item) && $isListNode(rest) && item.getParent() === rest)
-      rest.setStart(item.getValue());
+      $countOn(rest, item.getValue());
   }
 }
 
@@ -107,7 +108,8 @@ function $insertBelowTitle(lane: SplitLaneNode, nodes: LexicalNode[]): void {
   rest.at(-1)?.selectEnd();
 }
 
-const $laneOf = (node: LexicalNode): SplitLaneNode | null => {
+/** The column, or the part of a card, that directly holds this text. */
+export const $laneOf = (node: LexicalNode): SplitLaneNode | null => {
   const holder = $findMatchingParent(
     node,
     (parent): parent is ElementNode =>
@@ -135,6 +137,17 @@ export function $insertBlocks(
   nodes.at(-1)?.selectEnd();
 }
 
+/** Reuse the empty slash paragraph as the writing line after a block. */
+export function $insertAboveEmptyLine(node: LexicalNode): boolean {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection) || !selection.isCollapsed()) return false;
+  const line = selection.anchor.getNode();
+  if (!$isParagraphNode(line) || !line.isEmpty()) return false;
+  line.insertBefore(node);
+  line.select();
+  return true;
+}
+
 /** Puts one new block at the selection. */
 export function $insertBlock(node: LexicalNode): void {
   const selection = $getSelection();
@@ -144,9 +157,13 @@ export function $insertBlock(node: LexicalNode): void {
     // There is always a line below to go on writing.
     if (!node.getNextSibling()) node.insertAfter($createParagraphNode());
     node.selectNext(0, 0);
-  } else if ($isRangeSelection(selection))
-    $insertInList(selection.focus.getNode(), node, () =>
-      $insertNodeToNearestRoot(node)
-    );
-  else $insertNodeToNearestRoot(node);
+  } else
+    $countOnAfter(() => {
+      if ($isRangeSelection(selection))
+        $insertInList(selection.focus.getNode(), node, () =>
+          $insertNodeToNearestRoot(node)
+        );
+      else $insertNodeToNearestRoot(node);
+      return node;
+    });
 }

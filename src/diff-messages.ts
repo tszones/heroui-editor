@@ -1,3 +1,5 @@
+import { first } from './first-texts.ts';
+
 export interface DiffMessages {
   panelTitle: string;
   pending: string;
@@ -29,5 +31,5 @@ export const diffMessages: DiffMessages = {
   old: 'Old',
   next: 'New',
   suggest: 'Suggest edit',
-  suggestLabel: 'Suggested text',
+  ...first.suggestions,
 };

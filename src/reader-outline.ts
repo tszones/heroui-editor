@@ -49,7 +49,13 @@ export function documentOutline(
   options: { idPrefix?: string; pending?: PendingExportMode } = {}
 ): DocumentOutlineEntry[] {
   const { nodes } = readReaderDocument(document, options.pending);
-  const ids = headingIds(nodes, options.idPrefix);
+  return outlineOf(nodes, headingIds(nodes, options.idPrefix));
+}
+
+export function outlineOf(
+  nodes: ReaderNode[],
+  ids: ReadonlyMap<ReaderNode, string>
+): DocumentOutlineEntry[] {
   return nodes.flatMap((node) => {
     const id = ids.get(node);
     const level = headingLevel(node);

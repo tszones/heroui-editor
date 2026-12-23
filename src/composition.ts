@@ -44,11 +44,7 @@ export {
   EditorOutlineMenu,
   EditorTableMenu,
 } from './document-toolbar-menus.tsx';
-export {
-  EditorPanel,
-  type EditorPanelProps,
-  type EditorPanelSide,
-} from './editor-panel.tsx';
+export type { EditorPanelProps, EditorPanelSide } from './editor-panel.tsx';
 export type { EmojiGroup, EmojiItem, EmojiMenuState } from './emoji-menu.tsx';
 export type { EmptyDocumentActions } from './empty-document-panel.tsx';
 export type { FindResult } from './find-excerpt.ts';
@@ -59,33 +55,28 @@ export {
   type FindState,
   useFind,
 } from './find-panel.tsx';
-export type { ImageAlign, ImageWidth } from './image-layout.ts';
-export {
-  ImageToolbar,
-  type ImageToolbarPlacement,
-  type ImageToolbarProps,
-} from './image-toolbar.tsx';
-export {
-  type ImageToolbarState,
-  useImageToolbar,
-} from './image-toolbar-context.ts';
 export {
   ImageAlignButtons,
+  ImageAlignMenu,
   ImageAltButton,
   ImageCaptionButton,
   ImageDeleteButton,
   ImageDownloadButton,
   ImageLinkButton,
+  ImageMoreMenu,
   ImageOpenLinkButton,
   ImageReplaceButton,
   ImageRowButton,
   ImageStyleButton,
-} from './image-toolbar-controls.tsx';
-export {
-  ImageAlignMenu,
-  ImageMoreMenu,
+  ImageToolbar,
   ImageWidthMenu,
-} from './image-toolbar-menus.tsx';
+  useImageToolbar,
+  useImageUploads,
+} from './image-exports.ts';
+export type { ImageAlign, ImageWidth } from './image-layout.ts';
+export type { ImageToolbarProps } from './image-toolbar.tsx';
+export type { ImageToolbarState } from './image-toolbar-context.ts';
+export type { ImageToolbarPlacement } from './image-toolbar-session.ts';
 export type { ImageLightboxState } from './image-zoom.tsx';
 export { openLink } from './link-command.ts';
 export {
@@ -107,6 +98,7 @@ export {
   type SaveStatus,
   useSaveState,
 } from './save-state.ts';
+export { searchSections } from './section-search.ts';
 export type { SelectionToolbarProps } from './selection-toolbar.tsx';
 export type {
   SelectionToolbarState,
@@ -117,6 +109,7 @@ export type {
   SelectionToolbarPlacement,
   SelectionToolbarSide,
 } from './selection-toolbar-geometry.ts';
+export { EditorPanel } from './side-panel.tsx';
 export type { SlashMenuPlacement } from './slash-menu-geometry.ts';
 export type {
   SlashMenuGroup,
@@ -156,11 +149,10 @@ export {
   useDocumentOutline,
 } from './use-document-outline.ts';
 export { useImageLightbox } from './use-image-lightbox.ts';
-export {
-  type ImageUploadItem,
-  type ImageUploadsOptions,
-  type ImageUploadsState,
-  useImageUploads,
+export type {
+  ImageUploadItem,
+  ImageUploadsOptions,
+  ImageUploadsState,
 } from './use-image-upload.ts';
 export {
   type LinkSearch,

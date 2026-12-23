@@ -10,8 +10,8 @@ import { $isCalloutNode } from './callout-node.ts';
 import { cn } from './cn.ts';
 import { demandPart } from './demand-part.tsx';
 import { documentParts } from './document-parts-store.ts';
-import { useEditorMessages } from './editor-messages.tsx';
 import type { Equation } from './equation-preview.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { isOffline } from './online.ts';
 import { PollOptionSpace } from './reader-checkbox.tsx';
 import { useBlockLook } from './use-block-look.ts';
@@ -31,7 +31,7 @@ const part = <Props extends object>(
 };
 
 function CalloutSpace({ editor, blockKey }: BlockStylePartProps) {
-  const { callout } = useEditorMessages();
+  const { callout } = useFirstMessages();
   const { caption } = useBlockLook(blockKey);
   const editable = useLexicalEditable();
   const hasIcon = editor.getEditorState().read(() => {

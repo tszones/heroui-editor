@@ -6,6 +6,7 @@ import { type CalloutIconName, calloutIcons } from './callout-icons.ts';
 import { setCallout } from './callout-keys.ts';
 import { calloutTones } from './callout-tones.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { isFormatAllowed } from './format-access.ts';
 import { useCallout } from './use-callout.ts';
 
 const choice =
@@ -14,6 +15,9 @@ const choice =
 function ToneChoice({ editor, blockKey }: BlockStylePartProps) {
   const { callout } = useEditorMessages();
   const { tone } = useCallout(blockKey);
+  const tones = isFormatAllowed(editor, 'calloutStyle')
+    ? calloutTones
+    : calloutTones.filter((item) => item !== 'neutral');
   return (
     <ToggleButtonGroup
       isDetached
@@ -28,7 +32,7 @@ function ToneChoice({ editor, blockKey }: BlockStylePartProps) {
       }}
       className="flex gap-1"
     >
-      {calloutTones.map((item) => (
+      {tones.map((item) => (
         <ToggleButton
           key={item}
           id={item}
@@ -94,7 +98,9 @@ function IconChoice({ editor, blockKey }: BlockStylePartProps) {
 /** Tone and icon choices, for the icon's menu and the style panel. */
 export function CalloutChoices({ editor, blockKey }: BlockStylePartProps) {
   const style = useBlockStyle(blockKey);
-  const hasIcon = style?.block !== 'callout' || style.hasIcon !== false;
+  const hasIcon =
+    isFormatAllowed(editor, 'calloutStyle') &&
+    (style?.block !== 'callout' || style.hasIcon !== false);
   return (
     <div className="mx-auto flex w-fit flex-col gap-1.5">
       <ToneChoice editor={editor} blockKey={blockKey} />

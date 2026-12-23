@@ -1,19 +1,14 @@
 import { type LexicalEditor, REDO_COMMAND, UNDO_COMMAND } from 'lexical';
-import {
-  clearInlineFormatting,
-  readBlockType,
-  setBlockType,
-  toggleInlineFormat,
-} from './block-commands.ts';
-import {
-  $readBlockFormat,
-  type BlockAlignment,
-  setBlockAlignment,
-} from './block-format.ts';
+import { setBlockAlignment } from './block-align.ts';
+import { toggleInlineFormat } from './block-commands.ts';
+import { $readBlockFormat, type BlockAlignment } from './block-format.ts';
+import { setBlockType } from './block-type-command.ts';
 import type { BlockType, InlineFormat } from './blocks.ts';
+import { clearInlineFormatting, readBlockType } from './clear-formatting.ts';
 import { warnOld } from './deprecation.ts';
 import type { EditorControlState } from './editor-control-store.ts';
 import type { EditorMessages } from './editor-messages.tsx';
+import { isFormatAllowed } from './format-access.ts';
 import type { SelectionState } from './use-selection-state.ts';
 
 const inlineCommands = {
@@ -122,6 +117,19 @@ export function assertCommand(command: string) {
 /** The block a command turns the text into, if it is about blocks. */
 export function blockOfCommand(command: EditorButtonCommand): BlockType | null {
   return lookup(blockCommands, command);
+}
+
+/** False for a format that `formats` leaves out. */
+export function offersCommand(
+  editor: LexicalEditor,
+  command: EditorButtonCommand
+): boolean {
+  const inline = lookup(inlineCommands, command);
+  if (inline) return isFormatAllowed(editor, inline);
+  return (
+    lookup(alignCommands, command) === null ||
+    isFormatAllowed(editor, 'alignment')
+  );
 }
 
 /** Formats are on or off. Undo and the like only run. */

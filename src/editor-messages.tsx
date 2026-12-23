@@ -1,16 +1,14 @@
-import { createContext, type ReactNode, useContext, useMemo } from 'react';
-
+import { useContext } from 'react';
 import { announcements } from './announce-messages.ts';
 import type { BlockAlignment } from './block-format.ts';
 import { blockStyles, callout, calloutIcons } from './block-style-messages.ts';
 import type { InlineFormat } from './blocks.ts';
 import { commentMessages } from './comment-messages.ts';
 import { composerMessages } from './composer-messages.ts';
-import {
-  currentGroups,
-  type OldMessages,
-  type OldMessagesOverride,
-  withOldGroups,
+import { withOldGroups } from './deprecated-groups.ts';
+import type {
+  OldMessages,
+  OldMessagesOverride,
 } from './deprecated-messages.ts';
 import { diffMessages } from './diff-messages.ts';
 import {
@@ -29,6 +27,7 @@ import {
   writing,
 } from './editor-message-defaults.ts';
 import { files, list, slash, slashHints } from './editor-message-insert.ts';
+import { EditorMessagesContext, messagesFrom } from './first-messages.tsx';
 import { image } from './image-messages.ts';
 import { panelMessages } from './panel-messages.ts';
 import { table } from './table-messages.ts';
@@ -103,37 +102,18 @@ export type EditorLanguage = { locale: string } & {
 
 export const defaultEditorMessages: CurrentMessages = english;
 
-const defaults = withOldGroups(defaultEditorMessages);
-export const EditorMessagesContext = createContext<EditorMessages>(defaults);
+/** For code that is not a component, such as an announcement. */
+export const readEditorMessages = messagesFrom(
+  defaultEditorMessages,
+  withOldGroups
+);
 
-export function resolveEditorMessages(
+export const resolveEditorMessages = (
   override?: EditorMessagesOverride
-): EditorMessages {
-  if (!override) return defaults;
-  const given = { ...override, ...currentGroups(override) };
-  const resolved = { ...defaultEditorMessages };
-  for (const group of Object.keys(english) as (keyof CurrentMessages)[])
-    Object.assign(resolved, {
-      [group]: { ...defaultEditorMessages[group], ...given[group] },
-    });
-  return withOldGroups(resolved);
-}
+): EditorMessages => readEditorMessages({ override });
 
-export function EditorMessagesProvider({
-  messages,
-  children,
-}: {
-  messages?: EditorMessagesOverride;
-  children: ReactNode;
-}) {
-  const value = useMemo(() => resolveEditorMessages(messages), [messages]);
-  return (
-    <EditorMessagesContext.Provider value={value}>
-      {children}
-    </EditorMessagesContext.Provider>
-  );
-}
+export { EditorMessagesProvider } from './first-messages.tsx';
 
 export function useEditorMessages(): EditorMessages {
-  return useContext(EditorMessagesContext);
+  return readEditorMessages(useContext(EditorMessagesContext));
 }

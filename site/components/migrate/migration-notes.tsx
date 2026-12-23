@@ -8,7 +8,11 @@ export function MigrationNotes({ notes }: { notes: MigrationNote[] }) {
   const reasons: Record<MigrationReason, string> = copy.reasons;
   if (!notes.length) return <p className="migrate-empty">{copy.allKept}</p>;
   return (
-    <ul className="migrate-notes">
+    <ul
+      className="migrate-notes"
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: It scrolls.
+      tabIndex={0}
+    >
       {notes.map((note) => {
         const value = JSON.stringify(note.value);
         const reason = `${note.feature} ${note.result}` as MigrationReason;

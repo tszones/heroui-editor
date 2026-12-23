@@ -1,0 +1,205 @@
+HeroUI 的免费组件里有输入纯文字的 [TextArea](https://heroui.com/cn/docs/react/components/text-area)，没有富文本编辑器。想加一个和界面风格一致的，有四种办法。
+
+四种里的 heroui-editor 是我们做的。这一页的内容都在 2026 年 12 月 23 日核对过。
+
+## 四种办法 \{#the-four-ways}
+
+| | heroui-editor | tiptop-editor | HeroUI Pro | Tiptap 加 HeroUI 按钮 |
+| --- | --- | --- | --- | --- |
+| 价格 | [免费，MIT](https://github.com/tszones/heroui-editor) | [免费，MIT](https://www.npmjs.com/package/tiptop-editor) | [299 美元起，一次付清](https://heroui.pro/pricing) | 免费，[Tiptap](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md) 是 MIT |
+| 运行环境 | [React 19、HeroUI 3](/docs/installation) | [React 18 或 19、HeroUI 3](https://github.com/ds-mbappe/tiptop-editor#compatibility) | [React、HeroUI 3](https://heroui.pro/docs/react/components/rich-text-editor) | React 18 或 19、HeroUI 3 |
+| 底层 | [Lexical](https://lexical.dev) | [Tiptap 3](https://github.com/ds-mbappe/tiptop-editor) | [Tiptap](https://heroui.pro/docs/react/components/rich-text-editor) | Tiptap 3 |
+| 工具栏和 `/` 菜单 | [都有](/docs/toolbar) | [选中文字时的菜单、`/` 菜单](https://github.com/ds-mbappe/tiptop-editor#features) | [都有，自己拼装](https://heroui.pro/docs/react/components/rich-text-editor) | 自己写的工具栏 |
+| 表格和图片 | [有](/docs/blocks) | [有](https://github.com/ds-mbappe/tiptop-editor#features) | [文档里没提到](https://heroui.pro/docs/react/components/rich-text-editor) | [加 Tiptap 扩展](https://tiptap.dev/docs/editor/extensions/nodes/table) |
+| 评论 | [有](/docs/comments) | [有，侧栏自己做](https://github.com/ds-mbappe/tiptop-editor#features) | [文档里没提到](https://heroui.pro/docs/react/components/rich-text-editor) | [Tiptap 付费功能](https://tiptap.dev/docs/comments/getting-started/overview)，或者自己写 |
+| 首次下载 | 231 KB | 710 KB | 156 KB | 131 KB |
+
+首次下载，指已经用了 HeroUI 的应用在编辑器出现之前还要多加载的 JavaScript 和 CSS，按 gzip 压缩后算。四个都用 Vite 7.3.6 构建：heroui-editor 0.8.0、tiptop-editor 4.1.1、HeroUI Pro 1.0.1，以及本页那段 Tiptap 3.35.3 的代码。heroui-editor 的代码高亮、公式和图表，等文档里用到时才加载。
+
+## 怎么选 \{#which-one-fits}
+
+- **已经买了 HeroUI Pro，只想在表单里写带格式的文字**：用 HeroUI Pro 自带的编辑器。
+- **想免费用上完整的文档编辑器**：heroui-editor 和 tiptop-editor 都试一下。项目还在 React 18，或者已经有一批 Tiptap 扩展，选 tiptop-editor。需要修改建议、Markdown 导入导出，或者不加载编辑器就显示保存的内容，选 heroui-editor。
+- **只要五六个按钮**：自己写工具栏，代码在下面。
+- **要几个人同时编辑一篇文档**：heroui-editor 做不到，从 [Tiptap](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) 开始。
+
+## heroui-editor
+
+<PmTabs packageName="heroui-editor @heroui/react @heroui/styles" />
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function Page() {
+  return <Editor aria-label="Note" className="h-72 w-full" />;
+}
+```
+
+<Preview example="basic-editor" />
+
+接下来看[快速开始](/docs/quick-start)。
+
+## 给 Tiptap 配一条 HeroUI 工具栏 \{#tiptap-with-a-heroui-toolbar}
+
+这是一个完整的编辑器，有六个按钮。HeroUI 的 `Toolbar` 支持用方向键在按钮之间移动，`ToggleButton` 会告诉读屏软件哪个按钮开着。
+
+<PmTabs packageName="@tiptap/react @tiptap/pm @tiptap/starter-kit lucide-react" />
+
+```tsx
+// note-editor.tsx
+'use client';
+
+import { ToggleButton, Toolbar } from '@heroui/react';
+import {
+  type Editor,
+  EditorContent,
+  type JSONContent,
+  useEditor,
+  useEditorState,
+} from '@tiptap/react';
+import StarterKit from '@tiptap/starter-kit';
+import { Bold, Heading2, Italic, List, ListOrdered, Quote } from 'lucide-react';
+
+const tools = [
+  {
+    label: 'Bold',
+    icon: Bold,
+    active: (editor: Editor) => editor.isActive('bold'),
+    run: (editor: Editor) => editor.chain().focus().toggleBold().run(),
+  },
+  {
+    label: 'Italic',
+    icon: Italic,
+    active: (editor: Editor) => editor.isActive('italic'),
+    run: (editor: Editor) => editor.chain().focus().toggleItalic().run(),
+  },
+  {
+    label: 'Heading',
+    icon: Heading2,
+    active: (editor: Editor) => editor.isActive('heading', { level: 2 }),
+    run: (editor: Editor) =>
+      editor.chain().focus().toggleHeading({ level: 2 }).run(),
+  },
+  {
+    label: 'Bulleted list',
+    icon: List,
+    active: (editor: Editor) => editor.isActive('bulletList'),
+    run: (editor: Editor) => editor.chain().focus().toggleBulletList().run(),
+  },
+  {
+    label: 'Numbered list',
+    icon: ListOrdered,
+    active: (editor: Editor) => editor.isActive('orderedList'),
+    run: (editor: Editor) => editor.chain().focus().toggleOrderedList().run(),
+  },
+  {
+    label: 'Quote',
+    icon: Quote,
+    active: (editor: Editor) => editor.isActive('blockquote'),
+    run: (editor: Editor) => editor.chain().focus().toggleBlockquote().run(),
+  },
+];
+
+function FormatToolbar({ editor }: { editor: Editor }) {
+  const active = useEditorState({
+    editor,
+    selector: ({ editor }) => tools.map((tool) => tool.active(editor)),
+  });
+  return (
+    <Toolbar aria-label="Text formatting" className="flex-wrap p-2">
+      {tools.map(({ label, icon: Icon, run }, index) => (
+        <ToggleButton
+          key={label}
+          isIconOnly
+          aria-label={label}
+          size="sm"
+          variant="ghost"
+          isSelected={active[index]}
+          onChange={() => run(editor)}
+        >
+          <Icon />
+        </ToggleButton>
+      ))}
+    </Toolbar>
+  );
+}
+
+export function NoteEditor({
+  content,
+  onChange,
+}: {
+  content?: JSONContent;
+  onChange?: (content: JSONContent) => void;
+}) {
+  const editor = useEditor({
+    extensions: [StarterKit],
+    content,
+    immediatelyRender: false,
+    editorProps: {
+      attributes: {
+        'aria-label': 'Note',
+        class: 'min-h-40 px-4 pb-4 outline-none',
+      },
+    },
+    onUpdate: ({ editor }) => onChange?.(editor.getJSON()),
+  });
+  if (!editor) return null;
+  return (
+    <div className="rounded-xl border border-border bg-surface text-surface-foreground focus-within:ring-2 focus-within:ring-focus">
+      <FormatToolbar editor={editor} />
+      <EditorContent editor={editor} />
+    </div>
+  );
+}
+```
+
+Tailwind 会去掉标题、列表和链接的样式，给编辑器里的文字补回来：
+
+```css
+.tiptap {
+  > * + * {
+    margin-top: 0.75rem;
+  }
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  ul, ol {
+    padding-inline-start: 1.5rem;
+  }
+  ul {
+    list-style: disc;
+  }
+  ol {
+    list-style: decimal;
+  }
+  blockquote {
+    border-inline-start: 2px solid var(--border);
+    padding-inline-start: 1rem;
+  }
+  a {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+}
+```
+
+然后像普通组件一样使用：
+
+```tsx
+<NoteEditor content={saved} onChange={save} />
+```
+
+- `content` 只在创建编辑器时读一次。要打开另一篇文档，给 `NoteEditor` 换一个 `key`。
+- `immediatelyRender: false` 是 [Tiptap 对 Next.js 项目的要求](https://tiptap.dev/docs/editor/getting-started/install/nextjs)。
+- `useEditorState` 只在按钮状态变化时重新渲染工具栏，不会每按一个键都渲染。
+
+## 从 NextUI 过来 \{#coming-from-nextui}
+
+HeroUI 就是改名后的 NextUI。NextUI 也不带富文本编辑器，[当年的需求](https://github.com/heroui-inc/heroui/issues/2961)已经关闭。heroui-editor 和 tiptop-editor 都需要 HeroUI 3，还在用 NextUI 或 HeroUI 2 的项目，先按[迁移指南](https://heroui.com/cn/docs/react/migration)升级。

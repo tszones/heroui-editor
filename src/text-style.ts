@@ -1,15 +1,5 @@
-import {
-  $getSelectionStyleValueForProperty,
-  $patchStyleText,
-} from '@lexical/selection';
-import { $isTableSelection } from '@lexical/table';
-import {
-  $getSelection,
-  $isRangeSelection,
-  HISTORY_PUSH_TAG,
-  type LexicalEditor,
-} from 'lexical';
-import { ensureSelection } from './ensure-selection.ts';
+import { $getSelectionStyleValueForProperty } from '@lexical/selection';
+import { $getSelection, $isRangeSelection } from 'lexical';
 
 /**
  * Inline style properties the toolbar can set. They live on the text node, so
@@ -105,34 +95,4 @@ export function $readTextStyle(): TextStyleState {
       ''
     ),
   };
-}
-
-/**
- * Applies inline styles to the selected characters. An empty value removes the
- * property, so the host theme takes over again.
- */
-export function setTextStyle(
-  editor: LexicalEditor,
-  style: Partial<TextStyleState>
-): void {
-  if (!editor.isEditable()) return;
-  ensureSelection(editor);
-  editor.update(
-    () => {
-      const selection = $getSelection();
-      if (!$isRangeSelection(selection) && !$isTableSelection(selection))
-        return;
-      const patch: Record<string, string | null> = {};
-      if (style.fontFamily !== undefined)
-        patch['font-family'] = style.fontFamily || null;
-      if (style.fontSize !== undefined)
-        patch['font-size'] = style.fontSize || null;
-      if (style.color !== undefined) patch.color = style.color || null;
-      if (style.backgroundColor !== undefined) {
-        patch['background-color'] = style.backgroundColor || null;
-      }
-      $patchStyleText(selection, patch);
-    },
-    { tag: HISTORY_PUSH_TAG }
-  );
 }

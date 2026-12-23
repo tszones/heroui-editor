@@ -53,6 +53,26 @@ export const herouiEditorExtension = defineExtension({
 
 `register` 只运行一次，在编辑器创建之后、放进初始内容之前。它返回的函数会在编辑器销毁时做清理。
 
+上面写 Lexical 扩展的名字，是为了说明各自管什么。编辑器自己接上同样的节点、按键和命令，因为 Lexical 的版本还会加载
+第二套 HTML 导入，而编辑器用不到。要调整其中一个，就在自己的扩展里把它和 `herouiEditorExtension` 写在一起，它会代替编辑器自带的那份：
+
+```ts
+import { herouiEditorExtension } from 'heroui-editor';
+import {
+  configExtension,
+  defineExtension,
+  LinkExtension,
+} from 'heroui-editor/runtime';
+
+export const myEditorExtension = defineExtension({
+  name: 'my-editor',
+  dependencies: [
+    herouiEditorExtension,
+    configExtension(LinkExtension, { attributes: { target: '_blank' } }),
+  ],
+});
+```
+
 ## 每个扩展提供什么 \{#what-each-extension-buys}
 
 | 扩展 | 注册的节点 | 行为 |
@@ -80,7 +100,7 @@ import { markdownTransformers } from 'heroui-editor';
 
 ## 自己搭编辑器 \{#compose-your-own-editor}
 
-只想改工具栏，就复制一份[组件源码](/docs/source-registry)，传入 `toolbar={<FormatToolbar />}`。像下面这样从头搭，还要安装版本一致的 `lexical` 和 `@lexical/react`；context 和命令尽量从 `heroui-editor/runtime` 导入。
+只想改工具栏，就复制一份[组件源码](/docs/source-registry)，传入 `toolbar={<FormatToolbar />}`。像下面这样从头搭时，Lexical 的东西都从 `heroui-editor/runtime` 导入：那就是编辑器自己用的那一份，项目里装着别的版本的 `lexical` 也能用。
 
 <Preview example="custom-composition" />
 
@@ -89,9 +109,11 @@ import { markdownTransformers } from 'heroui-editor';
 自己搭编辑器时，把 `ChecklistCheckboxLayer` 放进包着 `ContentEditable` 的 `relative` 容器里，清单就会用 HeroUI 的 `Checkbox`。不放也能用：勾选框改由 CSS 画，点击、空格、触摸和只读都一样。
 
 ```tsx
-import { ContentEditable } from '@lexical/react/LexicalContentEditable';
-import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
 import { ChecklistCheckboxLayer, herouiEditorExtension } from 'heroui-editor';
+import {
+  ContentEditable,
+  LexicalExtensionComposer,
+} from 'heroui-editor/runtime';
 
 export function CustomEditor() {
   return (
@@ -113,7 +135,7 @@ export function CustomEditor() {
 
 ```ts
 import { herouiEditorExtension } from 'heroui-editor';
-import { defineExtension } from 'lexical';
+import { defineExtension } from 'heroui-editor/runtime';
 
 export const applicationEditorExtension = defineExtension({
   name: 'application/editor',
@@ -121,7 +143,7 @@ export const applicationEditorExtension = defineExtension({
 });
 ```
 
-把这个扩展传给 `LexicalExtensionComposer`。占位文字、监听变化和只读这几样，`Editor` 会替你处理，自己搭时要自己写。
+把这个扩展传给 `LexicalExtensionComposer`；`Editor` 的 `extensions` 不收它。占位文字、监听变化和只读这几样，`Editor` 会替你处理，自己搭时要自己写。
 
 ## 添加新块 \{#adding-a-block}
 
@@ -131,22 +153,17 @@ export const applicationEditorExtension = defineExtension({
 
 ## 命令，而不是属性 \{#commands-not-props}
 
-工具栏不直接改文档，而是发出 Lexical 命令，所以按钮和快捷键的效果完全一样：
+工具栏按钮、快捷键和你自己写的按钮，效果完全一样。每个命令都是一个函数，第一个参数是编辑器：
 
 ```ts
-editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold');
-editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined);
+import { setBlockType, toggleInlineFormat } from 'heroui-editor';
+
+toggleInlineFormat(editor, 'bold');
+setBlockType(editor, 'bullet');
+setBlockType(editor, 'h2');
 ```
 
-转换块不是命令，要在 `editor.update()` 里调用 `$setBlocksType`，把选中的块换掉：
-
-```ts
-editor.update(() => {
-  const selection = $getSelection();
-  if (!$isRangeSelection(selection)) return;
-  $setBlocksType(selection, () => $createHeadingNode('h2'));
-});
-```
+全部命令见[命令与辅助函数](/docs/commands)。
 
 ## 读取状态 \{#reading-state-back}
 

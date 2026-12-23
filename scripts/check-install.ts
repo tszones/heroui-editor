@@ -73,7 +73,15 @@ function checkArchive(host: string) {
     recursive: true,
     withFileTypes: true,
   }))
-    if (file.isFile()) assert.match(file.name, /\.(js|d\.ts|css)$/);
+    if (file.isFile() && file.name !== 'LICENSE')
+      assert.match(file.name, /\.(js|d\.ts|css)$/);
+  // The only one of them: the package whose code we ship ourselves.
+  assert.deepEqual(
+    readdirSync(join(dir, 'dist'), { recursive: true })
+      .map(String)
+      .filter((file) => file.endsWith('LICENSE')),
+    [join('code-prism', 'LICENSE')]
+  );
   for (const { import: entry } of Object.values<{ import?: string }>(
     manifest.exports
   ))

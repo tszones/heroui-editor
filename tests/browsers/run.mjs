@@ -27,6 +27,14 @@ function selected(name) {
   return !platforms || platforms.includes(process.platform);
 }
 
+/** Speed depends on the machine, so it is only measured when asked for. */
+const isWanted = (scene, test) =>
+  wanted.some(
+    (part) =>
+      `${scene.id}/${test.id}`.includes(part) &&
+      (!scene.onRequest || part.startsWith(scene.id))
+  );
+
 function testsFor(browser) {
   const rounds = Array.from(
     { length: Number(options.repeat) },
@@ -36,9 +44,7 @@ function testsFor(browser) {
     scenes.flatMap((scene) =>
       scene.tests
         .filter((test) => !test.only || test.only(browser))
-        .filter((test) =>
-          wanted.some((part) => `${scene.id}/${test.id}`.includes(part))
-        )
+        .filter((test) => isWanted(scene, test))
         .map((test) => ({ scene, test, round }))
     )
   );
@@ -65,6 +71,7 @@ async function runBrowser(name, base) {
       say(
         `${marks[result.status]} ${name}/${result.scene}/${result.test} ${result.reason ?? ''}`
       );
+    for (const note of result.notes ?? []) say(`       ${note}`);
   };
   const all = testsFor(browser);
   // The clipboard, a held mouse button and the input method belong to the

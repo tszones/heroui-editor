@@ -1,5 +1,5 @@
 import type { LexicalEditor, NodeKey } from 'lexical';
-import { $blockRuns } from './block-range.ts';
+import { $blockRuns } from './block-runs.ts';
 import { $blocksByKey, $nestingItems, type BlockNode } from './block-tree.ts';
 
 /** Edges in px. On the screen, or from the start of the scrolled content. */

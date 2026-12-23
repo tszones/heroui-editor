@@ -2,8 +2,8 @@ import { useLexicalSubscription } from '@lexical/react/useLexicalSubscription';
 import { $getRoot, $isParagraphNode, type LexicalEditor } from 'lexical';
 
 import { cn } from './cn.ts';
-import { useEditorMessages } from './editor-messages.tsx';
 import { useCompactSurface } from './editor-surface.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 
 function $isEmptyDocument() {
   const root = $getRoot();
@@ -32,7 +32,7 @@ export function EditorPlaceholder({
   text?: string;
   className?: string;
 }) {
-  const { writing } = useEditorMessages();
+  const { writing } = useFirstMessages();
   const text = hostText ?? writing.placeholder;
   const compact = useCompactSurface();
   const isEmpty = useLexicalSubscription(emptyDocument);

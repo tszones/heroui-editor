@@ -13,9 +13,9 @@ import {
   PASTE_TAG,
   type RangeSelection,
 } from 'lexical';
+import { $blockAt } from './block-around.ts';
 import { $writeBelow } from './block-caret.ts';
-import { holdsWholeBlocks } from './block-clipboard.ts';
-import { $blockAt } from './block-tree.ts';
+import { holdsWholeBlocks } from './whole-blocks.ts';
 
 const $blockAtCaret = (selection: RangeSelection) =>
   $blockAt(selection.anchor.getNode());

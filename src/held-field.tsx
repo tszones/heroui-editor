@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { type EditorMessages, useEditorMessages } from './editor-messages.tsx';
+import { type FirstMessages, useFirstMessages } from './first-messages.tsx';
 import { isComposingKey } from './ime.ts';
 import { inlineField } from './inline-field.ts';
 
@@ -37,12 +37,12 @@ export function HeldField({
   onEscape,
 }: {
   held: RefObject<Held>;
-  name: (messages: EditorMessages) => string;
+  name: (messages: FirstMessages) => string;
   className?: string;
   onComposing: (composing: boolean) => void;
   onEscape?: () => void;
 }) {
-  const label = name(useEditorMessages());
+  const label = name(useFirstMessages());
   return (
     <div className={className}>
       <input

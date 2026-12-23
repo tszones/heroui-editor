@@ -1,13 +1,8 @@
-/**
- * Public names from the part of the editor that loads on demand. Each is a
- * constant, not `export … from`: esbuild follows a re-export and would put the
- * whole part in the first download of every page, used or not.
- */
-
 import { BlockStyleButton as blockStyleButton } from './block-style-button.tsx';
 import { openBlockStyles as _openBlockStyles } from './block-style-tracker.ts';
 import { CalloutIcon as calloutIcon } from './callout-controls.tsx';
 import { calloutIcons as _calloutIcons } from './callout-icons.ts';
+import { ChecklistCheckboxLayer as checklistCheckboxLayer } from './checklist-checkboxes.tsx';
 import {
   CodeHeader as codeHeader,
   CopyCodeButton as copyCodeButton,
@@ -27,6 +22,7 @@ import {
   importHtml as _importHtml,
   importMarkdown as _importMarkdown,
 } from './document-io.ts';
+import { useEditorMessages as _useEditorMessages } from './editor-messages.tsx';
 import { exportHtmlSource as _exportHtmlSource } from './html-source.ts';
 import { markdownTransformers as transformers } from './markdown-transformers.ts';
 import {
@@ -34,15 +30,19 @@ import {
   proposeSelectionEdit as _proposeSelectionEdit,
 } from './suggestion-propose.ts';
 import { $getMentionId as getMentionId } from './suggestions.ts';
-import {
-  fontFamilies as _fontFamilies,
-  setTextStyle as _setTextStyle,
-} from './text-style.ts';
+import { fontFamilies as _fontFamilies } from './text-style.ts';
+import { setTextStyle as _setTextStyle } from './text-style-command.ts';
 import { useCallout as _useCallout } from './use-callout.ts';
+/**
+ * Public names from the part of the editor that loads on demand. Each is a
+ * constant, not `export … from`: esbuild follows a re-export and would put the
+ * whole part in the first download of every page, used or not.
+ */
 
 export const BlockStyleButton = blockStyleButton;
 export const openBlockStyles = _openBlockStyles;
 export const CalloutIcon = calloutIcon;
+export const ChecklistCheckboxLayer = checklistCheckboxLayer;
 export const calloutIcons = _calloutIcons;
 export const CodeHeader = codeHeader;
 export const CopyCodeButton = copyCodeButton;
@@ -65,3 +65,4 @@ export const $getMentionId = getMentionId;
 export const setTextStyle = _setTextStyle;
 export const fontFamilies = _fontFamilies;
 export const useCallout = _useCallout;
+export const useEditorMessages = _useEditorMessages;

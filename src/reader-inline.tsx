@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { rubyLanguage } from './annotations.ts';
 import { cn } from './cn.ts';
+import { ownEntry } from './own-entry.ts';
 import { stringOf } from './reader-json.ts';
 import type { Render, RenderInput } from './reader-scope.ts';
 import { textStyle } from './reader-style.ts';
@@ -21,15 +22,10 @@ export const textFormatBits = {
 
 function formatClass(format: number): string {
   const theme = editorTheme.text ?? {};
-  const both = textFormatBits.underline | textFormatBits.strikethrough;
-  const joined = (format & both) === both;
   return cn(
-    joined && theme.underlineStrikethrough,
     ...Object.entries(textFormatBits).map(
       ([name, bit]) =>
-        (format & bit) !== 0 &&
-        !(joined && (bit & both) !== 0) &&
-        theme[name as keyof typeof textFormatBits]
+        (format & bit) !== 0 && theme[name as keyof typeof textFormatBits]
     )
   );
 }
@@ -72,16 +68,19 @@ export function renderText({ node }: RenderInput): ReactNode {
 
 export const renderCodeText: Render = ({ node }) => {
   const type = stringOf(node.highlightType);
-  const colors = editorTheme.codeHighlight ?? {};
-  const className = Object.hasOwn(colors, type) ? colors[type] : undefined;
+  const className = ownEntry(editorTheme.codeHighlight ?? {}, type);
   const text = stringOf(node.text);
   return className ? <span className={className}>{text}</span> : text;
 };
 
 /** A link whose address is not allowed keeps its text and loses the link. */
-export const renderLink: Render = ({ node, children }) => {
-  const href = node.isUnlinked === true ? '' : normalizeUrl(stringOf(node.url));
+export const renderLink: Render = ({ node, children, scope }) => {
+  let href = node.isUnlinked === true ? '' : normalizeUrl(stringOf(node.url));
   if (!href) return children;
+  // The document does not know the prefix of this page.
+  const own = `${scope.options.idPrefix}${href.slice(1)}`;
+  if (href[0] === '#' && [...scope.ids.values()].includes(own))
+    href = `#${own}`;
   const blank = node.target === '_blank';
   return (
     <a

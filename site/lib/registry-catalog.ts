@@ -2,6 +2,7 @@ import { componentStyles } from '../i18n/messages/en/components.ts';
 import { templateStyles } from '../i18n/messages/en/templates.ts';
 import { freeBlocks } from './block-catalog.ts';
 import { styleIds } from './component-styles.ts';
+import { inlineChips, inlineParts } from './inline-chips.ts';
 import { readyBlocks, readyParts } from './ready-blocks.ts';
 import {
   type TemplateId,
@@ -43,6 +44,7 @@ export const ownExtensions = [
     description: 'Type {{ to choose a variable from a menu.',
   },
   ...readyBlocks,
+  ...inlineChips,
 ] as const;
 
 export const editorFiles = [
@@ -51,6 +53,10 @@ export const editorFiles = [
   ...ownExtensions.map(({ id }) => id),
   'audio-player',
   'chart-drawing',
+  'inline-panel',
+  'inline-statuses',
+  'inline-colors',
+  'inline-date-words',
   ...styleIds,
   'composer-controls',
   'composer-menus',
@@ -138,7 +144,7 @@ export const registryItems = [
     title,
     description,
     type: 'registry:block',
-    files: [id, ...(readyParts[id] ?? [])],
+    files: [id, ...(readyParts[id] ?? inlineParts[id] ?? [])],
   })),
   ...freeBlocks.map(({ id, title, description }) => ({
     name: id,

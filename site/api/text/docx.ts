@@ -1,4 +1,5 @@
 export const en: Record<string, string> = {
+  WordFilesOptions: 'Settings for `wordFiles`.',
   DocxInput: 'The file, or its bytes.',
   DocxResult: 'What `fromDocx` returns.',
   DocxNote: 'One kind of content that was removed or changed.',
@@ -12,6 +13,19 @@ export const en: Record<string, string> = {
 };
 
 export const zh: Record<string, string> = {
+  wordFiles:
+    '在编辑器里打开 Word 文档：从菜单里选，或者拖进来、粘贴进来。读取文件的代码等到第一个文件才下载。',
+  WordFilesOptions: '`wordFiles` 的设置。',
+  'WordFilesOptions.changes':
+    '修订变成什么。默认 `accept`，按全部接受来读；`suggest` 把每处修订变成可以接受或拒绝的建议。',
+  'WordFilesOptions.resolveUrl': '改写链接的地址。不返回内容就保持原样。',
+  'WordFilesOptions.maxSize': '文件解压后最多多少字节，默认 256 MB。',
+  'WordFilesOptions.uploadImage':
+    '保存图片。不传就用编辑器的 `uploadImage`；编辑器也没有，图片就存在文档里。',
+  'WordFilesOptions.onOpen':
+    '文件加进来之后调用，比如用来显示 `result.notes`。',
+  'WordFilesOptions.onError':
+    '文件打不开时调用，这时已经告诉写作的人原因了。你自己的函数出错也会传到这里。',
   fromDocx:
     '把 Word 文档（.docx）变成编辑器的文档，浏览器和服务器上都能用。它只读这个文件：不加载外部图片，不运行宏。读不了时抛出 `DocxError`。',
   DocxInput: '文件，或者它的字节。',

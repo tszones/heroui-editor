@@ -19,18 +19,14 @@ import {
   OUTDENT_CONTENT_COMMAND,
   type TextFormatType,
 } from 'lexical';
-import { $caretIn, $writeBelow } from './block-caret.ts';
+import { $writeBelow } from './block-caret.ts';
 import { deleteBlocks } from './block-edit.ts';
 import { claimEscape } from './block-escape.ts';
 import { registerBlockFocus, revealSelected } from './block-focus.ts';
 import { $canIndent, indentBlocks } from './block-indent.ts';
 import { $paintableText } from './block-paint.ts';
-import { $selectionBlocks } from './block-range.ts';
-import {
-  $isBlockSelection,
-  $selectBlocks,
-  $selectedBlocks,
-} from './block-selection.ts';
+import { $selectionBlocks } from './block-runs.ts';
+import { $selectBlocks } from './block-selection.ts';
 import { registerBlockClipboard } from './block-selection-clipboard.ts';
 import {
   $extendSelection,
@@ -38,8 +34,10 @@ import {
   $stepSelection,
   type BlockStep,
 } from './block-walk.ts';
+import { $caretIn } from './caret-in.ts';
 import { isComposingKey } from './ime.ts';
-import { leaveText } from './text-frame.ts';
+import { leaveText } from './leave-text.ts';
+import { $isBlockSelection, $selectedBlocks } from './selected-blocks.ts';
 
 const steps: Record<string, BlockStep> = {
   ArrowUp: 'up',

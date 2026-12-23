@@ -4,14 +4,40 @@ import { useEditorMessages } from './editor-messages.tsx';
 import { HeadingLevels, offersBlock } from './heading-levels.ts';
 import { useBuiltInImage, useImageInsertion } from './image-insert.tsx';
 import { useInsertMenu } from './insert-menu.tsx';
+import type { MenuSessionRule } from './menu-session-rules.ts';
+import { sentenceMenuRule } from './sentence-menu-rule.ts';
 import { rememberSlashItem } from './slash-menu-groups.ts';
-import { runSlashItem, slashItems } from './slash-menu-items.ts';
+import {
+  runSlashItem,
+  type SlashItem,
+  slashItems,
+} from './slash-menu-items.ts';
 import { localizeSlashItems } from './slash-menu-labels.ts';
 import { slashMenuRule } from './slash-menu-rule.ts';
 import { MenuSession } from './trigger-menus.tsx';
 import { useEditorComposer } from './use-editor-instance.ts';
 
-export function useSlashMenuRule() {
+function SlashRow({ title, source }: { title: string; source?: SlashItem }) {
+  const Icon = source?.icon;
+  return (
+    <>
+      {Icon ? (
+        <Icon className="heroui-editor-menu-icon size-4 shrink-0 text-muted" />
+      ) : null}
+      <span className="min-w-0 flex-1 break-words">{title}</span>
+      {source?.hint ? (
+        <span
+          dir="auto"
+          className="heroui-editor-menu-hint font-mono text-xs text-muted"
+        >
+          {source.hint}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
+export function useSlashMenuRules() {
   const editor = useEditorComposer();
   const messages = useEditorMessages();
   const builtInImage = useBuiltInImage();
@@ -31,40 +57,24 @@ export function useSlashMenuRule() {
       ),
     [builtInImage, editor, inserts, levels, messages]
   );
-  const rule = useMemo(
-    () => ({
-      ...slashMenuRule(
-        items,
-        (item) => {
-          rememberSlashItem(item.id);
-          runSlashItem(editor, item, openImage);
-        },
-        messages.commands.insertBlock
-      ),
-      renderItem: ({ item }: { item: { id?: string; title: string } }) => {
-        const source = items.find((candidate) => candidate.id === item.id);
-        const Icon = source?.icon;
-        return (
-          <>
-            {Icon ? (
-              <Icon className="heroui-editor-menu-icon size-4 shrink-0 text-muted" />
-            ) : null}
-            <span className="min-w-0 flex-1 break-words">{item.title}</span>
-            {source?.hint ? (
-              <span
-                dir="auto"
-                className="heroui-editor-menu-hint font-mono text-xs text-muted"
-              >
-                {source.hint}
-              </span>
-            ) : null}
-          </>
-        );
-      },
-    }),
-    [editor, items, messages, openImage]
-  );
-  return { rule, items, dialog: dialog ?? imageDialog };
+  const rules = useMemo(() => {
+    const run = (item: SlashItem) => {
+      rememberSlashItem(item.id);
+      runSlashItem(editor, item, openImage);
+    };
+    const label = messages.commands.insertBlock;
+    const renderItem: MenuSessionRule['renderItem'] = ({ item }) => (
+      <SlashRow
+        title={item.title}
+        source={items.find((candidate) => candidate.id === item.id)}
+      />
+    );
+    return [
+      { ...slashMenuRule(items, run, label), renderItem },
+      { ...sentenceMenuRule(items, run, label), renderItem },
+    ];
+  }, [editor, items, messages, openImage]);
+  return { rules, items, dialog: dialog ?? imageDialog };
 }
 
 /**
@@ -72,12 +82,11 @@ export function useSlashMenuRule() {
  * panel, as with `Editor.slashMenu`.
  */
 export function EditorSlashMenu({ children }: { children?: ReactNode }) {
-  const { rule, items, dialog } = useSlashMenuRule();
-  const menus = useMemo(() => [rule], [rule]);
+  const { rules, items, dialog } = useSlashMenuRules();
   return (
     <>
       {dialog ?? (
-        <MenuSession menus={menus} slashItems={items}>
+        <MenuSession menus={rules} slashItems={items}>
           {children}
         </MenuSession>
       )}

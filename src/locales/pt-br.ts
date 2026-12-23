@@ -79,6 +79,7 @@ export const ptBR: EditorMessagesOverride = {
   },
   link: {
     placeholder: 'Cole ou digite um link',
+    placeholderSections: 'Cole um link ou busque um título',
     apply: 'Aplicar',
     remove: 'Remover',
     cancel: 'Cancelar',

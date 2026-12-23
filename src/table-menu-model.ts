@@ -85,6 +85,10 @@ const lineMenu = (
 function tableMenu(options: TableMenuOptions): BlockActionMenu[] {
   const { messages, facts } = options;
   const { table } = messages;
+  if (facts.isPlain)
+    return menu('table', table.label, Table2, [
+      { actions: actions(options, ['deleteTable']) },
+    ]);
   return menu('table', table.label, Table2, [
     {
       actions: [
@@ -100,11 +104,13 @@ function tableMenu(options: TableMenuOptions): BlockActionMenu[] {
       isToggles: true,
     },
     {
-      actions: [
-        menuAction('table:even', table.evenWidths, Columns3, [
-          english.table.evenWidths,
-        ]),
-      ],
+      actions: facts.isCards
+        ? []
+        : [
+            menuAction('table:even', table.evenWidths, Columns3, [
+              english.table.evenWidths,
+            ]),
+          ],
     },
     { actions: actions(options, ['deleteTable']) },
   ]);

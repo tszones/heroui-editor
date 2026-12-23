@@ -8,7 +8,8 @@ import {
   Type,
 } from 'lucide-react';
 import { cn } from './cn.ts';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
+import { isFormatAllowed } from './format-access.ts';
 import { TextStyleList } from './panels-on-demand.tsx';
 import {
   type ColorName,
@@ -19,7 +20,6 @@ import {
   type TextStyleState,
   textColors,
 } from './text-style.ts';
-import type { SelectionState } from './use-selection-state.ts';
 
 const styles = {
   fontFamily: { icon: CaseSensitive, options: fontFamilies },
@@ -29,7 +29,7 @@ const styles = {
 } as const;
 
 function useStyleLabels(property: keyof TextStyleState) {
-  const { colors, writing } = useEditorMessages();
+  const { colors, writing } = useFirstMessages();
   const { icon, options } = styles[property];
   return {
     icon,
@@ -67,6 +67,7 @@ export function TextStyleMenu({
   const { custom, icon: Icon, label, options } = useStyleLabels(property);
   const color = property === 'color' || property === 'backgroundColor';
   const value = options.find((item) => item.id === selected)?.label ?? custom;
+  if (!isFormatAllowed(editor, property)) return null;
   return (
     <Dropdown>
       <Tooltip delay={600}>
@@ -111,7 +112,7 @@ export function TextStyleControls({
   selection,
 }: {
   editor: LexicalEditor;
-  selection: SelectionState;
+  selection: TextStyleState;
 }) {
   return (
     <>

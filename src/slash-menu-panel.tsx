@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import { useEditorVariants } from './editor-variants.tsx';
+import { hasPointerMoved } from './resting-pointer.ts';
 import type { SlashItem } from './slash-menu-items.ts';
 
 export interface MenuPanelItem {
@@ -186,7 +187,8 @@ export function TriggerMenuPanel<T extends MenuPanelItem>(
       }}
       onMouseDown={(event) => event.preventDefault()}
       // Hovering would also count options that scroll under a resting pointer.
-      onPointerMove={({ target, currentTarget }) => {
+      onPointerMove={({ target, currentTarget, nativeEvent }) => {
+        if (!hasPointerMoved(nativeEvent)) return;
         const option = (target as Element).closest('[role="option"]');
         const options = currentTarget.querySelectorAll('[role="option"]');
         const index = option ? [...options].indexOf(option) : -1;

@@ -2,6 +2,7 @@ import { Fragment, type ReactElement, type ReactNode } from 'react';
 import { imageBleed } from './block-classes.ts';
 import { cn } from './cn.ts';
 import { contentVariants } from './editor-variant-model.ts';
+import { ownEntry } from './own-entry.ts';
 import {
   renderHeading,
   renderLane,
@@ -90,11 +91,9 @@ export const readerRenderers = {
 const renderUnknown: Render = ({ node, parent, children }) => {
   const content = node.children ? children : nodeText(node);
   if (!node.children && !content) return null;
-  const inBlockFlow =
-    parent.type === 'root' ||
-    parent.type === 'split-lane' ||
-    parent.type === 'callout' ||
-    parent.type === 'tablecell';
+  const inBlockFlow = ['root', 'split-lane', 'callout', 'tablecell'].includes(
+    parent.type
+  );
   if (inBlockFlow || node.children?.some(isBlockNode))
     return <div className={editorTheme.paragraph}>{content}</div>;
   return <span>{content}</span>;
@@ -106,12 +105,14 @@ function renderNode(
   index: number,
   scope: ReaderScope
 ): ReactNode {
-  const { components } = scope.options;
-  const render: Render = definitionIn(node)
+  const { components, extensions } = scope.options;
+  for (const entry of extensions ?? []) {
+    const own = 'read' in entry && entry.read(node, scope);
+    if (own) return own;
+  }
+  const render = definitionIn(node)
     ? renderDefined
-    : Object.hasOwn(readerRenderers, node.type)
-      ? readerRenderers[node.type as keyof typeof readerRenderers]
-      : renderUnknown;
+    : (ownEntry<Render>(readerRenderers, node.type) ?? renderUnknown);
   const caption = captionParagraph(node);
   const inside = node.children ?? (caption && [caption]);
   const children = inside ? renderNodes(inside, node, scope) : null;
@@ -119,10 +120,7 @@ function renderNode(
     node,
     render({ node, parent, index, children, scope })
   );
-  const Component =
-    components && Object.hasOwn(components, node.type)
-      ? components[node.type]
-      : undefined;
+  const Component = ownEntry(components ?? {}, node.type);
   if (!Component) return original;
   return (
     <Component node={node} original={original} id={scope.ids.get(node)}>
@@ -159,6 +157,7 @@ export function renderReader(
   const scope: ReaderScope = {
     options,
     messages: resolveReaderMessages(options.messages),
+    nodes,
     ids: headingIds(nodes, options.idPrefix),
     interactive,
   };

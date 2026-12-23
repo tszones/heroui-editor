@@ -2,8 +2,9 @@ import { mergeRegister } from '@lexical/utils';
 import type { LexicalEditor } from 'lexical';
 import { $figureOf, layOutFigure } from './image-figure.ts';
 import { ImageNode } from './image-node.tsx';
-import { $getImageNode, $isImageNode } from './image-query.ts';
+import { $isImageNode } from './image-query.ts';
 import { $rowOf } from './image-row.ts';
+import { $getImageNode } from './image-select-query.ts';
 
 /**
  * An image that comes, goes or changes moves the others in its row. Lexical

@@ -11,7 +11,7 @@ import {
   diagramColors,
   diagramTokens,
 } from './mermaid-color.ts';
-import { onceOnline } from './online.ts';
+import { onceOnline } from './once-online.ts';
 
 type MermaidApi = typeof import('mermaid')['default'];
 

@@ -1,10 +1,10 @@
 import { I18nProvider, useLocale } from '@heroui/react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useContext, useMemo } from 'react';
+import type { EditorMessagesOverride } from './editor-messages.tsx';
 import {
-  type EditorMessagesOverride,
+  EditorMessagesContext,
   EditorMessagesProvider,
-  useEditorMessages,
-} from './editor-messages.tsx';
+} from './first-messages.tsx';
 
 const script = (locale: string) => {
   const { language, script: letters } = new Intl.Locale(locale).maximize();
@@ -51,13 +51,15 @@ export function EditorLanguageScope({
   messages?: EditorMessagesOverride;
   children: ReactNode;
 }) {
-  const app = useEditorMessages();
+  const app = useContext(EditorMessagesContext);
+  const source = useMemo(
+    () => (messages ? { override: messages } : app),
+    [messages, app]
+  );
   const fromLabels = useLabelLocale(messages?.locale);
   return (
     <I18nProvider locale={locale ?? fromLabels}>
-      <EditorMessagesProvider messages={messages ?? app}>
-        {children}
-      </EditorMessagesProvider>
+      <EditorMessagesContext value={source}>{children}</EditorMessagesContext>
     </I18nProvider>
   );
 }

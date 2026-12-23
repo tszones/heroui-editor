@@ -94,7 +94,7 @@ is selected. `TableAction` is `above`, `below`, `left`, `right`, `header`, `head
 Widths are pixels, one for each column; `null` lets columns follow their text. A sort goes by
 the column of the cell; `locale` sets the order of words and how `3/4/2026` is read.
 
-`insertTable` accepts whole numbers from 1 to 100 rows and 1 to 20 columns. Invalid sizes
+`insertTable` accepts whole numbers from 1 to 2,000 rows and 1 to 20 columns. Invalid sizes
 throw a `RangeError`. To [seed an image](/docs/editor) inside a Lexical update, use
 `$createImageNode({ src, altText })`.
 

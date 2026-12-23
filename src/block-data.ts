@@ -26,7 +26,11 @@ const ownFields = (saved: Record<string, unknown>) =>
  * missing or has another kind of value starts over instead of reaching `View`.
  */
 export function readBlockData<Data extends object>(
-  { type, data, upgrade }: BlockDefinition<Data>,
+  {
+    type,
+    data,
+    upgrade,
+  }: Pick<BlockDefinition<Data>, 'type' | 'data' | 'upgrade'>,
   saved: Record<string, unknown>
 ): Data {
   const upgraded: Record<string, unknown> | null = upgrade

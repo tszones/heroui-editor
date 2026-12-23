@@ -5,7 +5,6 @@
  * `imageFigure` writes the variables. On a phone an image keeps at least 12rem
  * (or its own size), so a quarter-width image stays readable. The caption is
  * centred under the image and wraps at its width, or at 16rem under a small one.
- * It is editable on its own, so the browser would frame it while it has focus.
  *
  * Images of a row share the line: 2px of each are its border, and a hair is left
  * so that rounding never wraps the last one. On a phone they stand below each
@@ -18,9 +17,8 @@ export const imageClasses = {
     'group relative w-fit min-w-20 max-w-full rounded-lg [:is([data-image-width],[data-image-row])>&]:min-w-0 max-sm:[--image-floor:12rem] [[data-image-width]>&]:w-[max(var(--image-width),min(100%,var(--image-natural,12rem),var(--image-floor,0px)))] [[data-image-row]>&]:w-full',
   img: 'block h-auto max-w-full rounded-lg border border-separator [[data-image-width]_&]:w-full [[data-image-row]_&]:w-full',
   link: 'block rounded-lg',
-  zoom: 'block w-full cursor-zoom-in rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
   caption:
-    'mt-2 w-fit min-w-[min(100%,var(--image-width,var(--image-natural,100%)))] max-w-[max(var(--image-width,var(--image-natural,100%)),min(100%,16rem))] text-center text-sm leading-6 text-muted wrap-anywhere empty:hidden *:outline-none [[data-image-align=start]>&]:text-start [[data-image-align=end]>&]:text-end',
+    'mt-2 w-fit min-w-[min(100%,var(--image-width,var(--image-natural,100%)))] max-w-[max(var(--image-width,var(--image-natural,100%)),min(100%,16rem))] text-center text-sm leading-6 text-muted wrap-anywhere empty:hidden [[data-image-align=start]>&]:text-start [[data-image-align=end]>&]:text-end',
 };
 
 export const videoClasses = {
@@ -60,13 +58,14 @@ export const imageBox =
   'max-w-full max-sm:[--image-floor:12rem] data-image-width:w-[max(var(--image-width),min(100%,var(--image-natural,12rem),var(--image-floor,0px)))] [&:is([data-image-width=wide],[data-image-width=full])]:w-auto! [&[data-image-align=center]:not([data-image-width=wide],[data-image-width=full])]:mx-auto [&[data-image-align=end]:not([data-image-width=wide],[data-image-width=full])]:ms-auto [&>[data-image-frame]]:w-full! [&>figcaption]:w-full [&>figcaption]:min-w-0! [&>figcaption]:max-w-none! [&_img]:w-full';
 
 /**
- * Editor only. The hint shares one grid cell with the empty line, so it makes
+ * Editor only. The caption is editable on its own, so the browser would frame
+ * it while it has focus. The hint shares one grid cell with the empty line, so it makes
  * room for itself under a small image. An input method adds its text element
  * before the first letter, which hides the hint in time. A read-only document
  * has no hint, and hides the empty line.
  */
 export const captionHint =
-  '[&:not([data-placeholder]):has(p>br:only-child)]:hidden [&:has(p>br:only-child):not(:has([data-lexical-text]))]:grid [&:has(p>br:only-child):not(:has([data-lexical-text]))]:before:content-[attr(data-placeholder)] before:pointer-events-none before:col-start-1 before:row-start-1 before:opacity-70 *:col-start-1 *:row-start-1';
+  '[&:not([data-placeholder]):has(p>br:only-child)]:hidden [&:has(p>br:only-child):not(:has([data-lexical-text]))]:grid [&:has(p>br:only-child):not(:has([data-lexical-text]))]:before:content-[attr(data-placeholder)] before:pointer-events-none before:col-start-1 before:row-start-1 before:opacity-70 *:col-start-1 *:row-start-1 *:outline-none';
 
 /**
  * Goes on the element around the blocks. Only a block directly in the document
@@ -109,13 +108,6 @@ export const equationClasses = {
   source: 'wrap-anywhere data-[invalid]:text-danger-soft-foreground',
 };
 
-export const codeClasses = {
-  header:
-    '-mt-1.5 -me-2 mb-1 flex select-none items-center justify-between gap-2 font-sans text-xs font-medium text-muted',
-  language: 'flex h-8 min-w-0 items-center truncate text-sm font-medium',
-  copy: 'h-8 min-w-0 gap-1.5 rounded-md px-2 text-xs text-muted',
-};
-
 /**
  * An empty box is only its border, and the field border of most themes is
  * near 1.3:1 on white. Mixing the text colour in keeps it above 3:1 in light
@@ -123,7 +115,3 @@ export const codeClasses = {
  */
 export const emptyCheckboxBorder =
   'border-[color-mix(in_oklab,var(--foreground)_60%,var(--background))] [border-width:max(1px,var(--border-width-field,1px))]';
-
-/** A switch that is off is as pale as an empty box, and so is a pale accent. */
-export const switchBorder =
-  'border border-[color-mix(in_oklab,var(--foreground)_60%,var(--background))] in-data-[selected=true]:border-(--accent-text)';

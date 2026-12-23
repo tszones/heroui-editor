@@ -11,8 +11,7 @@ export interface HandlePlace {
 }
 
 /** Side of the handle button, in px. Blocks inside others get a smaller one. */
-export const handleSize = { document: 28, nested: 22 };
-const GAP = 2;
+export const handleSize = { document: 28, nested: 24 };
 /** Px in which the dots of the handle still fit. */
 const NARROWEST = 12;
 /** The same in a narrow margin of the page, where it can stick out a little. */
@@ -81,11 +80,11 @@ export function placeHandle(
   // The handle of a picture beside another sits in its corner.
   if (onPicture) return { top: top + 6, start: start + 8, width: size };
   const room = roomBeside(element, rtl);
-  if (room === null || room >= size + GAP)
-    return { top, start: start - size - GAP, width: size };
+  if (room === null || room >= size)
+    return { top, start: start - size, width: size };
   // The handle must not cover the item before.
   if (room >= NARROWEST) return { top, start: start - room, width: room };
-  return { top, start: start + 2 * GAP, width: size, isInside: true };
+  return { top, start: start + 4, width: size, isInside: true };
 }
 
 /** True between a block and its handle, where another block may lie beneath. */

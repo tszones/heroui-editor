@@ -38,7 +38,7 @@ export const zh: Record<string, string> = {
   'VideoNode.setLayout': '改大小。',
   SerializedVideoNode: '保存下来的视频。',
   'Editor.uploadFile':
-    '菜单里多出「视频」和「文件」，也能拖进来或粘贴。上传函数还会收到报告进度用的函数。',
+    '菜单里多出“视频”和“文件”，也能拖进来或粘贴。上传函数还会收到报告进度用的函数。',
 };
 
 export const defaults: Record<string, string> = {

@@ -2,7 +2,7 @@ import type { LexicalEditor, NodeKey } from 'lexical';
 import { type RefObject, useCallback } from 'react';
 import type { useBlockHover } from './block-hover.ts';
 import { registerBlockKeys } from './block-keys.ts';
-import { readPicture } from './image-query.ts';
+import { readPicture } from './image-picture.ts';
 import { useLatest } from './use-latest.ts';
 
 type HoverEvents = ReturnType<typeof useBlockHover>;

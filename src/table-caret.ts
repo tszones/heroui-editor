@@ -2,7 +2,7 @@ import { $getSelection, type EditorState, type LexicalEditor } from 'lexical';
 
 import { caretRect } from './link-session.ts';
 import { scrollerOf } from './outline-position.ts';
-import { frozenCell, isFrozenCell } from './table-frozen.ts';
+import { frozenCell, isFrozenCell } from './table-frozen-cell.ts';
 
 /** Space between the caret and what stays in place, in px. */
 const gap = 8;

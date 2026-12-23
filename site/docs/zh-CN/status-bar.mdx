@@ -17,9 +17,11 @@
 自己用 Lexical 搭编辑器时，把 `EditorStatusBar` 放进同一个 `LexicalExtensionComposer`。它也接受 `maxLength`。
 
 ```tsx
-import { ContentEditable } from '@lexical/react/LexicalContentEditable';
-import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
 import { EditorStatusBar, herouiEditorExtension } from 'heroui-editor';
+import {
+  ContentEditable,
+  LexicalExtensionComposer,
+} from 'heroui-editor/runtime';
 
 export function CustomEditor() {
   return (

@@ -1,12 +1,12 @@
 import { useLocale } from '@heroui/react';
 import { characterLimit, useDocumentStats } from './document-stats.ts';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { formatCount } from './message-format.ts';
 
 /** Live counts for the document. Render it inside a Lexical composer. */
 export function EditorStatusBar({ maxLength }: { maxLength?: number } = {}) {
   const { words, characters } = useDocumentStats();
-  const { writing } = useEditorMessages();
+  const { writing } = useFirstMessages();
   const { locale } = useLocale();
   const number = new Intl.NumberFormat(locale);
   const limit = characterLimit(maxLength);

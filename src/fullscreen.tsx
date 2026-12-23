@@ -1,14 +1,11 @@
-import type { LexicalEditor } from 'lexical';
 import {
   createContext,
   type ReactNode,
   type RefObject,
-  useCallback,
   useContext,
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
 } from 'react';
 import { demandPart } from './demand-part.tsx';
 import { demandStore } from './demand-store.ts';
@@ -26,30 +23,7 @@ interface FullscreenControl extends FullscreenState {
 }
 
 export const FullscreenContext = createContext<FullscreenControl | null>(null);
-const OverlayRoot = createContext<HTMLElement | null>(null);
-
-const dialogs = 'dialog, [role="dialog"], [role="alertdialog"]';
-
-/**
- * Where the editor renders its own menus: the page, the dialog around the
- * editor, or the frame that covers the page. A modal dialog covers the rest of
- * the page and turns it off. HeroUI overlays need no help, they open above all
- * by themselves. On the server and while the page starts it is null.
- */
-export function useOverlayRoot(editor: LexicalEditor): HTMLElement | null {
-  const root = useContext(OverlayRoot);
-  const subscribe = useCallback(
-    (notify: () => void) => editor.registerRootListener(() => notify()),
-    [editor]
-  );
-  const around = useSyncExternalStore(
-    subscribe,
-    () =>
-      editor.getRootElement()?.closest<HTMLElement>(dialogs) ?? document.body,
-    () => null
-  );
-  return around && (root ?? around);
-}
+export const OverlayRoot = createContext<HTMLElement | null>(null);
 
 /**
  * Whether the editor fills the window, and a way to switch. `null` when
@@ -74,7 +48,13 @@ const Button = demandPart(
   }
 );
 
-export function FullscreenProvider({ children }: { children: ReactNode }) {
+export function FullscreenProvider({
+  isOn,
+  children,
+}: {
+  isOn: boolean;
+  children: ReactNode;
+}) {
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const action = useRef<(() => void) | null>(null);
   const control = useMemo(
@@ -87,7 +67,7 @@ export function FullscreenProvider({ children }: { children: ReactNode }) {
     [root]
   );
   return (
-    <FullscreenContext.Provider value={control}>
+    <FullscreenContext.Provider value={isOn ? control : null}>
       <OverlayRoot.Provider value={root}>{children}</OverlayRoot.Provider>
     </FullscreenContext.Provider>
   );

@@ -41,6 +41,7 @@ const saved = {
     type: 'root',
     version: 1,
     children: [
+      { type: 'contents', version: 1 },
       { type: 'ticket', version: 1, id: 'TICKET-101' },
       {
         type: 'product-card',
@@ -135,11 +136,16 @@ export async function addBlocks(host: string, origin: string) {
     // Nothing internal, and nothing from Lexical.
     const allowed = [
       '@heroui/react',
+      '@internationalized/date',
       'heroui-editor/extend',
       'lucide-react',
       'react',
       './audio-player',
       './chart-drawing',
+      './inline-colors',
+      './inline-date-words',
+      './inline-panel',
+      './inline-statuses',
     ];
     for (const source of sources) assert.ok(allowed.includes(source), source);
   }
@@ -168,7 +174,7 @@ export function OwnBlocks() {
     `import { renderDocumentHtml } from 'heroui-editor/reader';
 import { extensions, saved } from './own-blocks';
 const html = renderDocumentHtml(JSON.stringify(saved), { extensions });
-for (const text of ['TICKET-101', 'Desk lamp', 'Coming?', '<li>No</li>', 'href="/start"', 'Read on</div><svg', 'Dig', 'March', '<details', 'garden.webp', '<rect', '1,284', 'Cheap', 'Greenhouse', 'talk.mp3'])
+for (const text of ['href="#dig"', 'TICKET-101', 'Desk lamp', 'Coming?', '<li>No</li>', 'href="/start"', 'Read on</div><svg', 'Dig', 'March', '<details', 'garden.webp', '<rect', '1,284', 'Cheap', 'Greenhouse', 'talk.mp3'])
   if (!html.includes(text)) throw new Error('Missing ' + text + ' in ' + html);
 `
   );

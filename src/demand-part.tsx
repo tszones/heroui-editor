@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { DemandNotice } from './demand-notice.tsx';
 import type { DemandState, demandStore } from './demand-store.ts';
-import type { EditorMessages } from './editor-messages.tsx';
+import type { FirstMessages } from './first-messages.tsx';
 import { HeldField, nothingHeld, TakesOver } from './held-field.tsx';
 import { useLatest } from './use-latest.ts';
 
@@ -20,7 +20,7 @@ export interface Waiting<Props> {
   /** The part is one field. Takes the keys until it is there. */
   field?: { className?: string };
   /** What the part is called, for a notice that says what did not open. */
-  name?: (messages: EditorMessages, props: Props) => string;
+  name?: (messages: FirstMessages, props: Props) => string;
   /** The placeholder already says everything; do not add a notice. */
   quiet?: boolean | ((props: Props) => boolean);
 }
@@ -113,6 +113,6 @@ export function demandPart<Module, Props extends object>(
 /** The address of a link, wherever its field opens. */
 export const linkField = {
   field: { className: 'w-full' },
-  name: ({ link }: EditorMessages) => link.label,
+  name: ({ commands }: FirstMessages) => commands.link,
   onClose: ({ onCancel }: { onCancel: () => void }) => onCancel,
 };

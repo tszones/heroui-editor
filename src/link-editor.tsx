@@ -1,4 +1,8 @@
-import type { BaseSelection, LexicalEditor } from 'lexical';
+import {
+  $isRangeSelection,
+  type BaseSelection,
+  type LexicalEditor,
+} from 'lexical';
 
 import { useState } from 'react';
 import { cn } from './cn.ts';
@@ -22,8 +26,14 @@ export function LinkEditor({
   onClose: () => void;
 }) {
   const [opener] = useState(() => document.activeElement);
-  const apply = (next: string | null) => {
-    setLink(editor, next, { selection });
+  const apply = (next: string | null, title?: string) => {
+    // Without selected words the heading gives them.
+    const isBare = $isRangeSelection(selection) && selection.isCollapsed();
+    if (next && title && isBare && !url)
+      void import('./link-edit.ts').then(({ saveLink }) =>
+        saveLink(editor, { selection, key: null, text: '' }, next, title)
+      );
+    else setLink(editor, next, { selection });
     onClose();
     returnToEditor(editor);
   };
@@ -42,6 +52,7 @@ export function LinkEditor({
       )}
     >
       <LinkInput
+        editor={editor}
         initialUrl={url}
         onApply={apply}
         onRemove={() => apply(null)}

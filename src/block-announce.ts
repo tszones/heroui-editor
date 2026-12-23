@@ -7,16 +7,17 @@ import {
   type LexicalEditor,
 } from 'lexical';
 import { FeedbackNode } from './annotation-nodes.tsx';
+import { $blockHolder } from './block-around.ts';
 import { $isColumns } from './block-columns.ts';
-import { $blockTypeOf } from './block-convert.ts';
-import { $selectionBlocks } from './block-range.ts';
 import { blockSpecs } from './block-registry.ts';
-import { $selectedBlocks } from './block-selection.ts';
-import { $blockHolder, $heldBlocks, type BlockNode } from './block-tree.ts';
+import { $selectionBlocks } from './block-runs.ts';
+import { $heldBlocks, type BlockNode } from './block-tree.ts';
+import { $blockTypeOf } from './block-type-of.ts';
 import { definedSpecs } from './defined-specs.ts';
 import type { CurrentMessages } from './editor-messages.tsx';
 import { ImageNode } from './image-node.tsx';
 import { formatMessage } from './message-format.ts';
+import { $selectedBlocks } from './selected-blocks.ts';
 import { $isSplitBlockNode, $splitLanes } from './split-block.ts';
 
 const LONGEST_TEXT = 60;

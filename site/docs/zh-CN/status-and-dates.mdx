@@ -1,0 +1,129 @@
+在两个词中间、列表里或表格格子里，放一个状态、日期、进度或评分。十二种样式都能在[组件页](/components#inline)里试。
+
+## 加一种 \{#add-one}
+
+每种一条命令，把源码复制到你的项目里。只拿要用的：没拿的不会进你的应用，一种都不用时编辑器和以前一样大。
+
+```bash
+bunx --bun shadcn@4.21.4 add https://heroui-editor.tszones.com/r/inline-status.json
+```
+
+| 文件 | 引入的名字 | 样式 |
+| --- | --- | --- |
+| [`inline-status`](/r/inline-status.json) | `status` | 标签、圆点加文字、只有图标 |
+| [`inline-date`](/r/inline-date.json) | `date` | 今天或周五、写全、还剩几天 |
+| [`inline-progress`](/r/inline-progress.json) | `progress` | 能拖的横条、圆环、能点的五格 |
+| [`inline-rating`](/r/inline-rating.json) | `rating` | 星星、数字、表情 |
+
+需要 `heroui-editor` 0.11.0 或更新的版本，付费版从 1.1.1 起可用。同一个数组交给编辑器和只读显示：
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { DocumentReader } from 'heroui-editor/reader';
+import { date } from '@/components/editor/inline-date';
+import { status } from '@/components/editor/inline-status';
+
+const extensions = [status, date];
+
+export function Plan({ content }: { content: string }) {
+  return (
+    <>
+      <Editor aria-label="Plan" extensions={extensions} defaultValue={content} />
+      <DocumentReader document={content} extensions={extensions} />
+    </>
+  );
+}
+```
+
+## 写的时候怎么用 \{#write-with-them}
+
+| | |
+| --- | --- |
+| 插入 | 在句子里任何地方，空一格再输入 `/状态`。日期也能用 `@`：`@明天`、`@周五`、`@12-25` |
+| 修改 | 点它。用键盘时，方向键移到它上面，按回车 |
+| 删除 | 退格先选中，再按一次删掉 |
+
+插入后光标停在它后面，可以接着写字。样式也在同一个面板里换。
+
+## 换成自己的状态 \{#your-own-statuses}
+
+状态列表在 `inline-statuses.tsx` 里。名字、颜色、图标都能改，能加，不用的删掉：
+
+```tsx
+export const statuses: readonly StatusOption[] = [
+  {
+    id: 'todo',
+    name: { en: 'Waiting', 'zh-CN': '排队中' },
+    tone: 'default',
+    icon: Circle,
+  },
+  {
+    id: 'done',
+    name: { en: 'Shipped', 'zh-CN': '已上线' },
+    tone: 'success',
+    icon: CircleCheck,
+  },
+];
+
+export const canAdd: boolean = false;
+```
+
+- 文档里存的是 `id`。`id` 不变，改了名字，旧文档里也显示新名字。
+- `tone` 用 HeroUI 的颜色：`default`、`accent`、`success`、`warning`、`danger`。
+- 新插入的状态从第一个开始。
+- `canAdd` 设成 `false` 时，写的人只能从你的列表里选，不能自己加。
+- 删掉的状态，在旧文档里仍显示当时的名字。
+
+`inline-status.tsx` 等文件末尾的 `data.look` 是新插入时用的样式。
+
+## 存下来是什么样 \{#what-is-saved}
+
+文档里存字段，也存一段看得懂的文字。Markdown 和纯文字是这样：
+
+| | Markdown | 纯文字 |
+| --- | --- | --- |
+| 状态 | `:status[已完成]` | 已完成 |
+| 日期 | `:date[2026-12-25]` | 2026-12-25 |
+| 进度 | `:progress[60%]` | 60% |
+| 评分 | `:rating[★★★★☆]` | ★★★★☆ |
+
+文字说不出来的样式和颜色跟在后面，例如 `:status[已完成]{"look":"dot"}`。再导入这段 Markdown，得到的文档一样。日期存的是哪一天，所以「明天」到了第二天会变成「今天」。没有传 `extensions` 的页面显示纯文字。
+
+## 用按钮插入 \{#insert-one-from-a-button}
+
+```tsx
+import { insertInline } from 'heroui-editor/extend';
+
+await insertInline(editor, date, { date: '2026-12-25', look: 'due' });
+```
+
+`editor` 从 [`onEditorReady`](/docs/editor) 拿。
+
+## 做一种自己的 \{#make-your-own-kind}
+
+这四个文件都是用 `defineInline` 写的，你也可以用它。下面这个显示订单号：
+
+```tsx
+import { Input } from '@heroui/react';
+import { defineInline } from 'heroui-editor/extend';
+import { Hash } from 'lucide-react';
+
+export const order = defineInline({
+  type: 'order',
+  label: 'Order',
+  icon: Hash,
+  data: { number: '1001' },
+  toText: ({ number }) => `#${number}`,
+  fromText: (text) => ({ number: text.replace('#', '') }),
+  View: ({ data }) => <span className="font-mono">#{data.number}</span>,
+  Panel: ({ data, update }) => (
+    <Input
+      aria-label="Order number"
+      value={data.number}
+      onChange={(event) => update({ number: event.target.value })}
+    />
+  ),
+});
+```
+
+`View` 是大家看到的样子。`Panel` 点一下打开。`Control` 在编辑时代替 `View`，适合直接在句子里点或拖的。`suggest` 会在 `@` 后面加几行。全部字段见[接口说明](/docs/api-extend)。

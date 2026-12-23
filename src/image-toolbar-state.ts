@@ -2,7 +2,8 @@ import type { LexicalEditor, NodeKey } from 'lexical';
 import { useCallback, useContext, useMemo, useSyncExternalStore } from 'react';
 import { offeredStyles } from './block-style-registry.ts';
 import { openBlockStyles } from './block-style-tracker.ts';
-import { imageBleedRoom } from './image-bleed.ts';
+import { isFormatAllowed } from './format-access.ts';
+import { imageBleedRoom } from './image-bleed-room.ts';
 import {
   changeImage,
   downloadImage,
@@ -12,8 +13,10 @@ import {
   updateImage,
 } from './image-commands.ts';
 import { measureImage } from './image-measure.ts';
-import { $getCaption, $getImageNode } from './image-query.ts';
-import { $rowOf, $rowToJoin, $toggleRow } from './image-row.ts';
+import { $getCaption } from './image-query.ts';
+import { $rowOf } from './image-row.ts';
+import { $rowToJoin, $toggleRow } from './image-row-arrange.ts';
+import { $getImageNode } from './image-select-query.ts';
 import { type EditorImage, imageSource } from './image-source.ts';
 import type { ImageToolbarState } from './image-toolbar-context.ts';
 import type { ImageToolbarController } from './image-toolbar-controller.ts';
@@ -125,6 +128,7 @@ export function useImageToolbarState(
   return useMemo(() => {
     if (!key || !facts) return null;
     const { image, hasCaption, isInRow, hasNeighbor } = facts;
+    const hasLayout = isFormatAllowed(editor, 'imageLayout');
     return {
       editor,
       key,
@@ -135,13 +139,14 @@ export function useImageToolbarState(
       side,
       availableWidth,
       can: {
-        align: !isInRow && typeof image.displayWidth !== 'string',
+        align: hasLayout && !isInRow && typeof image.displayWidth !== 'string',
         bleed: imageBleedRoom(editor.getElementByKey(key)),
         download: true,
-        row: hasNeighbor && showsRows(),
+        link: isFormatAllowed(editor, 'link'),
+        row: hasLayout && hasNeighbor && showsRows(),
         style: offeredStyles(editor).image !== undefined,
         upload: upload !== undefined,
-        width: !isInRow,
+        width: hasLayout && !isInRow,
       },
       ...imageActions(editor, key, image, upload),
       show: controller.show,

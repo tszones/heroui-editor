@@ -2,13 +2,11 @@ import { Dropdown, Label } from '@heroui/react';
 import type { BaseSelection, LexicalEditor, NodeKey } from 'lexical';
 import { Check, RemoveFormatting } from 'lucide-react';
 import type { RefObject } from 'react';
-import {
-  type BlockAlignment,
-  blockAlignments,
-  setBlockAlignment,
-} from './block-format.ts';
+import { setBlockAlignment } from './block-align.ts';
+import { type BlockAlignment, blockAlignments } from './block-format.ts';
 import { alignmentIcons } from './block-format-controls.tsx';
-import { codeLanguages, setCodeLanguage } from './code-block.ts';
+import { codeLanguages } from './code-block.ts';
+import { setCodeLanguage } from './code-language-command.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import {
   type InsertSession,

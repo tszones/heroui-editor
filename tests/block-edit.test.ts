@@ -16,7 +16,7 @@ import {
 } from '../src/block-edit.ts';
 import { $selectBlocks } from '../src/block-selection.ts';
 import type { BlockType } from '../src/blocks.ts';
-import { insertTable } from '../src/table-insert.ts';
+import { insertTable } from '../src/table-insert-command.ts';
 import { editorWith, flush, keysOf, read, text, undo } from './block-doc.ts';
 
 type Editor = ReturnType<typeof editorWith>;

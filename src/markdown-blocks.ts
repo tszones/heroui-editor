@@ -16,12 +16,13 @@ import {
 } from '@lexical/table';
 import { $getEditor, $isElementNode } from 'lexical';
 import { embedTransformer } from './embed.ts';
-import { horizontalRuleTransformer } from './horizontal-rule.ts';
+import { horizontalRuleTransformer } from './horizontal-rule-markdown.ts';
 import { imageTransformer } from './image-markdown.ts';
 import { figureTransformer } from './image-markdown-figure.ts';
 import { codeTransformer } from './markdown-code.ts';
 import { displayMath, inlineMath } from './markdown-equation.ts';
 import { fileTransformer } from './markdown-files.ts';
+import { nodeBlocks } from './node-blocks.ts';
 import { $readGrid, slotsOf } from './table-grid.ts';
 import { maxColumns, maxRows } from './table-insert.ts';
 
@@ -43,6 +44,10 @@ const $cellTransformers = (divided: boolean): Transformer[] => {
       displayMath,
       inlineMath,
     ].filter((rule) => editor.hasNodes(rule.dependencies)),
+    // Things in a sentence from `extensions`, which a cell holds as well.
+    ...nodeBlocks(editor)
+      .flatMap(({ markdown = [] }) => markdown)
+      .filter((rule) => rule.type === 'text-match'),
     ...TEXT_FORMAT_TRANSFORMERS,
     ...TEXT_MATCH_TRANSFORMERS,
   ];

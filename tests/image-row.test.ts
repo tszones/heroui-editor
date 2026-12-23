@@ -1,12 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { imageFigure, readImageLayout } from '../src/image-layout.ts';
-import {
-  rowAround,
-  rowPlace,
-  rowShares,
-  rowSizes,
-  savedShares,
-} from '../src/image-row-math.ts';
+import { rowAround, rowPlace, rowShares } from '../src/image-row-math.ts';
+import { rowSizes, savedShares } from '../src/image-row-sizes.ts';
 
 const sum = (values: readonly number[]) =>
   values.reduce((total, value) => total + value, 0);

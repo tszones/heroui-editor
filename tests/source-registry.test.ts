@@ -86,13 +86,16 @@ describe('Registry files', () => {
           /from ['"](?:lexical|@lexical\/|\.\.\/)|FlashcardPreview|WorkspacePreview/
         );
       }
-      const icons = item.files.some(({ content }: { content: string }) =>
-        content.includes("from 'lucide-react'")
+      const packages = ['lucide-react', '@internationalized/date'].filter(
+        (name) =>
+          item.files.some(({ content }: { content: string }) =>
+            content.includes(`from '${name}'`)
+          )
       );
       const isTemplate = isTemplateId(entry.name);
       expect(item.dependencies).toEqual([
         ...(isTemplate ? templatePackages : []),
-        ...(icons ? ['lucide-react'] : []),
+        ...packages,
       ]);
       // Only a template may be the first thing in a project.
       expect(item.extends).toBe(isTemplate ? 'none' : undefined);

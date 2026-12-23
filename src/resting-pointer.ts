@@ -7,6 +7,16 @@ export function rememberPointer(event: Event): void {
 }
 
 /**
+ * False when only the page moved: after a list scrolls, Safari reports the
+ * resting mouse again, in the same place.
+ */
+export function hasPointerMoved(event: PointerEvent): boolean {
+  const before = last;
+  rememberPointer(event);
+  return before?.clientX !== event.clientX || before.clientY !== event.clientY;
+}
+
+/**
  * Tells controls that have just arrived about a mouse that already rests on
  * the text. It would have to move before they noticed it.
  */

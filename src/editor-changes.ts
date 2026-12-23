@@ -8,6 +8,12 @@ import { readDocumentStats } from './document-stats.ts';
 import type { EditorChangeDetails, EditorProps } from './editor-config.ts';
 import { isInitializationUpdate } from './editor-history.ts';
 
+/** Writes what `toJSON` writes in less time. Comes with the first table. */
+export const quickExports = new WeakMap<
+  LexicalEditor,
+  (editorState: EditorState) => SerializedEditorState
+>();
+
 /** Counting a long document takes time, so nothing runs until it is read. */
 function changeDetails(
   editorState: EditorState,
@@ -47,7 +53,8 @@ export function registerDocumentChanges(
       if (dirtyElements.size === 0 && dirtyLeaves.size === 0) return;
       const onChange = getOnChange();
       if (!onChange) return;
-      const state = editorState.toJSON();
+      const state =
+        quickExports.get(editor)?.(editorState) ?? editorState.toJSON();
       onChange(state, changeDetails(editorState, state));
     }
   );

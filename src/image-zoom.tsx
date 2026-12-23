@@ -1,9 +1,8 @@
-'use client';
-
 import { type ComponentType, type ReactNode, useState } from 'react';
-import { imageClasses } from './block-classes.ts';
-import type { ImageLightboxProps, LightboxPicture } from './image-lightbox.tsx';
+import type { ImageLightboxProps } from './image-lightbox.tsx';
 import { isOffline } from './online.ts';
+
+('use client');
 
 /** The viewer is only downloaded when a picture is about to be enlarged. */
 const load = async () =>
@@ -23,30 +22,6 @@ export interface ImageLightboxState {
   element: ReactNode;
 }
 
-function readPicture(image: HTMLImageElement): LightboxPicture {
-  const caption = image.closest('figure')?.querySelector('figcaption');
-  return {
-    src: image.currentSrc || image.src,
-    alt: image.alt,
-    caption: caption?.innerText.trim() ?? '',
-  };
-}
-
-/** Every picture around this one that can be enlarged. A linked one follows its link. */
-function readPictures(from: Element) {
-  const own = from.closest('figure')?.querySelector('img');
-  if (!own) return null;
-  const document = from.closest('[data-lexical-editor], [data-editor-reader]');
-  const all = document?.querySelectorAll<HTMLImageElement>(
-    '[data-image-frame] img, [data-image-zoom] img'
-  );
-  const images = [...(all ?? [])].filter((image) => !image.closest('a'));
-  const start = images.indexOf(own);
-  return start < 0
-    ? { pictures: [readPicture(own)], start: 0 }
-    : { pictures: images.map(readPicture), start };
-}
-
 /** Opens pictures large, with the others of the document one key away. */
 export function useLightbox(labels: LightboxLabels): ImageLightboxState {
   const [shown, setShown] = useState<
@@ -58,11 +33,11 @@ export function useLightbox(labels: LightboxLabels): ImageLightboxState {
     | null
   >(null);
   const open = async (from: Element) => {
-    const found = readPictures(from);
-    const dir = getComputedStyle(from).direction === 'rtl' ? 'rtl' : 'ltr';
-    const viewer = found && (await load());
+    const viewer = await load();
     // Offline the page stays as it is.
-    if (viewer)
+    const found = viewer?.readPictures(from);
+    const dir = getComputedStyle(from).direction === 'rtl' ? 'rtl' : 'ltr';
+    if (viewer && found)
       setShown((last) => ({
         ...found,
         dir,
@@ -106,7 +81,7 @@ export function ImageZoom({
         data-image-zoom=""
         aria-haspopup="dialog"
         aria-label={alt ? `${labels.enlarge}: ${alt}` : labels.enlarge}
-        className={imageClasses.zoom}
+        className="block w-full cursor-zoom-in rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         onPointerEnter={() => void load()}
         onClick={({ currentTarget }) => {
           // Safari leaves a clicked button without focus, and closing returns there.

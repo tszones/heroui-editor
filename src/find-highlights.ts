@@ -7,7 +7,7 @@ import { scrollerOf } from './outline-position.ts';
 import { pinnedHeaderEnd } from './pinned-bars.ts';
 import { openSectionsAround } from './section-open.ts';
 import { readSelectionRect } from './selection-toolbar-measure.ts';
-import { frozenCell, isFrozenCell } from './table-frozen.ts';
+import { frozenCell, isFrozenCell } from './table-frozen-cell.ts';
 import { readTextArea } from './text-area.ts';
 
 export function $matchRange(editor: LexicalEditor, match: TextMatch) {

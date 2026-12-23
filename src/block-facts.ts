@@ -1,12 +1,9 @@
 import type { LexicalEditor, NodeKey } from 'lexical';
-import { $blockTypeOf, $isConvertible } from './block-convert.ts';
 import { $stepPlace } from './block-edit.ts';
-import {
-  $paintableText,
-  $readBlockPaint,
-  type BlockPaint,
-} from './block-paint.ts';
+import { $paintableText } from './block-paint.ts';
+import { $readBlockPaint, type BlockPaint } from './block-paint-commands.ts';
 import { $blocksByKey } from './block-tree.ts';
+import { $blockTypeOf, $isConvertible } from './block-type-of.ts';
 import type { BlockType } from './blocks.ts';
 
 /** What can be done with the chosen blocks. */

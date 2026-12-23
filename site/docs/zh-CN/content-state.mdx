@@ -24,7 +24,7 @@
 
 ```tsx
 import { Editor } from 'heroui-editor';
-import type { SerializedEditorState } from 'lexical';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
 
 export function Document({
   onSave,
@@ -43,7 +43,7 @@ export function Document({
 
 ```tsx
 import { Editor } from 'heroui-editor';
-import type { SerializedEditorState } from 'lexical';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
 
 export function SavedDocument({
   document,
@@ -83,7 +83,16 @@ importHtml(editor, html);
 
 两个导入函数都会换掉整份内容，撤销一次就能还原。
 
-导出的 HTML 带有编辑器的 Tailwind 类名，文字外面包着 `<span style="white-space: pre-wrap">`。要交给 CMS 或邮件时，把类名去掉。
+`exportHtml` 写出编辑器里看到的样子，带着它的 Tailwind 类名，文字外面包一层 `<span style="white-space: pre-wrap">`，适合放进有同一套样式的页面。
+
+要把 HTML 存进数据库，或者交给 CMS，用 `exportHtmlSource`。它不写类名，也不写只是重复默认值的样式，`importHtml` 打开以后还是同一篇文档。一篇有两个列表、一张表格和一张图的公告，这样存是 0.7 KB，`exportHtml` 是 4.6 KB：
+
+```ts
+import { exportHtmlSource, importHtml } from 'heroui-editor';
+
+await db.notices.update(id, { html: exportHtmlSource(editor) });
+importHtml(editor, notice.html);
+```
 
 `importHtml` 只能在浏览器里运行。服务端渲染时，请直接用 Lexical JSON。
 

@@ -91,17 +91,4 @@ export const ptBRWriting = {
     latex: 'LaTeX',
     latexPlaceholder: 'x^2 + y^2 = r^2',
   },
-  composer: {
-    send: 'Enviar',
-    stop: 'Parar',
-    attach: 'Anexar arquivos',
-    attachments: 'Arquivos anexados',
-    removeFile: 'Remover {name}',
-    retryFile: 'Tentar {name} de novo',
-    wrongType: 'Tipo de arquivo não compatível',
-    tooLarge: 'O arquivo é grande demais',
-    uploadFailed: 'Falha no envio',
-    sendFailed: 'Não foi enviado. Seu texto continua aqui, tente de novo.',
-    commands: 'Comandos',
-  },
 } satisfies EditorMessagesOverride;

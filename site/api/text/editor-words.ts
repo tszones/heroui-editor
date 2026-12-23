@@ -79,7 +79,7 @@ export const zh: Record<string, string> = {
   'EditorMessages.image': '图片对话框。',
   'EditorMessages.table': '插入和编辑表格。',
   'EditorMessages.find': '查找和替换。',
-  'EditorMessages.moreFormats': '「更多格式」菜单。',
+  'EditorMessages.moreFormats': '“更多格式”菜单。',
   'EditorMessages.outline': '标题列表。',
   'EditorMessages.code': '代码块的复制按钮。',
   'EditorMessages.colors': '颜色的名字。',

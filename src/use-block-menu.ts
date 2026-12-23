@@ -7,6 +7,7 @@ import { getBlockSelection } from './block-selection.ts';
 import { supportsBlock } from './block-support.ts';
 import { definedSpecs } from './defined-specs.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { isFormatAllowed } from './format-access.ts';
 import { HeadingLevels, offersBlock } from './heading-levels.ts';
 import { BuiltInImageContext } from './image-insert.tsx';
 import { useApplePlatform } from './platform.ts';
@@ -35,6 +36,7 @@ export function useBlockMenu(
         facts: readBlockFacts(editor, keys),
         apple,
         supports: (id) => supportsBlock(editor, id) && offersBlock(id, levels),
+        allows: (id) => isFormatAllowed(editor, id),
         image,
         own: definedSpecs(editor),
         link: link !== undefined,

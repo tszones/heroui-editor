@@ -205,4 +205,5 @@ If the command finds nothing, look for what you see here:
 | A light toolbar on a dark page | Remove `--background` and `--foreground` from the starter's CSS. HeroUI sets both, for light and dark. |
 | A hydration warning in the Next.js 15 dev server where only `id="react-aria-…"` differs | Harmless, and not in production or Next.js 16. The dev server does this with any large client component. A `'use client'` line at the top of the page avoids it. |
 | `Prism is not defined` or `Unknown file extension ".css"` | Update `heroui-editor`. Versions up to 0.2.0 have these bugs. |
+| `This project uses another version of Lexical`, or `Multiple extensions registered with name @lexical/…` | npm, yarn and bun installed our Lexical in several copies. Update `lexical` and the `@lexical/*` packages to 0.47 or newer, and install `@lexical/react` if you only have `lexical`. pnpm works with any version. |
 | `Cannot find name 'Disposable'` | Your `tsconfig.json` turns `skipLibCheck` off. Add `ESNext.Disposable` to `lib`. |

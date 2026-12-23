@@ -1,7 +1,7 @@
 import { Button, Input, TextField } from '@heroui/react';
 import { useRef, useState } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
-import type { ImageToolbarView } from './image-options.ts';
+import type { ImageToolbarView } from './image-field-request.ts';
 import { useImageToolbar } from './image-toolbar-context.ts';
 import { isComposingKey } from './ime.ts';
 

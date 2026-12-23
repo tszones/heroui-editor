@@ -81,7 +81,7 @@ export const home = {
       {
         question: 'HeroUI Editor 是开源的吗？',
         answer:
-          '编辑器采用 MIT 许可，已以 heroui-editor 发布到 npm。可编辑工具栏、布局和免费模板源码在「组件源码」页。文档界面有一部分改编自 Apache-2.0 的 HeroUI 文档，声明见[许可说明](/licenses/NOTICE.txt)。',
+          '编辑器采用 MIT 许可，已以 heroui-editor 发布到 npm。可编辑工具栏、布局和免费模板源码在“组件源码”页。文档界面有一部分改编自 Apache-2.0 的 HeroUI 文档，声明见[许可说明](/licenses/NOTICE.txt)。',
       },
       {
         question: '如何安装编辑器？',

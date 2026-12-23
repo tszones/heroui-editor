@@ -103,7 +103,8 @@ export function ImageAltButton(props: ControlProps) {
 
 export function ImageLinkButton(props: ControlProps) {
   const { commands } = useEditorMessages();
-  const { image, show } = useImageToolbar();
+  const { image, can, show } = useImageToolbar();
+  if (!can.link) return null;
   return (
     <ToolButton
       {...props}

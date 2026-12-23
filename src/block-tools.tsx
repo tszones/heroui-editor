@@ -12,8 +12,8 @@ import { useBlockMenuHost } from './block-menu-host.tsx';
 import { getBlockSelection, selectBlocks } from './block-selection.ts';
 import { registerBlockSelection } from './block-selection-keys.ts';
 import { useBlockSelectionLayer } from './block-selection-layer.tsx';
+import { selectImage } from './image-block-select.ts';
 import { useImageInsertion } from './image-insert.tsx';
-import { selectImage } from './image-selection.ts';
 import { useLatest } from './use-latest.ts';
 import { useScrollArea } from './use-scroll-area.ts';
 

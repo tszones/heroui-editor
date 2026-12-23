@@ -106,7 +106,8 @@ export function readReaderDocument(
   if (extensions.length) markDefined(nodes, blocksIn(extensions));
   return {
     nodes,
-    ...(direction === 'ltr' || direction === 'rtl' ? { direction } : {}),
+    direction:
+      direction === 'ltr' || direction === 'rtl' ? direction : undefined,
   };
 }
 

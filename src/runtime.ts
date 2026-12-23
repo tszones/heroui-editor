@@ -8,9 +8,30 @@
  * rejects node classes that come from another copy.
  */
 
+export { $createCodeNode, $isCodeNode } from '@lexical/code';
+export { LinkExtension } from '@lexical/link';
+export {
+  $createListItemNode,
+  $createListNode,
+  $isListItemNode,
+  $isListNode,
+} from '@lexical/list';
+export {
+  $convertFromMarkdownString,
+  $convertToMarkdownString,
+} from '@lexical/markdown';
 export { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
+export { ContentEditable } from '@lexical/react/LexicalContentEditable';
+export { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
 export { useLexicalNodeSelection } from '@lexical/react/useLexicalNodeSelection';
-export { DRAG_DROP_PASTE } from '@lexical/rich-text';
+export {
+  $createHeadingNode,
+  $createQuoteNode,
+  $isHeadingNode,
+  $isQuoteNode,
+  DRAG_DROP_PASTE,
+} from '@lexical/rich-text';
+export { $setBlocksType } from '@lexical/selection';
 export { $wrapNodeInElement } from '@lexical/utils';
 export type {
   DOMConversionMap,
@@ -25,22 +46,30 @@ export type {
 } from 'lexical';
 export {
   $applyNodeReplacement,
+  $create,
   $createParagraphNode,
   $createTextNode,
   $getNodeByKey,
   $getRoot,
   $getSelection,
+  $getState,
   $insertNodes,
   $isNodeSelection,
   $isRangeSelection,
   $isRootOrShadowRoot,
+  $setState,
   CLICK_COMMAND,
   COMMAND_PRIORITY_EDITOR,
   COMMAND_PRIORITY_HIGH,
   COMMAND_PRIORITY_LOW,
+  configExtension,
+  createState,
   DecoratorNode,
+  defineExtension,
   KEY_DOWN_COMMAND,
   PASTE_COMMAND,
+  ParagraphNode,
   REDO_COMMAND,
+  TextNode,
   UNDO_COMMAND,
 } from 'lexical';

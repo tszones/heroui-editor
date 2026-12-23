@@ -16,12 +16,13 @@ import type { BlockFacts } from './block-facts.ts';
 import { blockShortcutText } from './block-keys.ts';
 import { insertBelow, menuAction } from './block-menu-insert.ts';
 import { menuBlockSpecs, textBlockSpecs } from './block-registry.ts';
-import { blockShortcutLabel } from './block-shortcuts.ts';
+import { blockShortcutLabel } from './block-shortcut-label.ts';
 import type { DefinedSpec } from './defined-specs.ts';
 import {
   defaultEditorMessages,
   type EditorMessages,
 } from './editor-messages.tsx';
+import type { FormatId } from './format-access.ts';
 import { highlightColors, textColors } from './text-style.ts';
 
 /** One thing to do with the chosen blocks. */
@@ -67,6 +68,8 @@ export interface BlockMenuOptions {
   apple: boolean;
   /** Block types the editor has nodes for and offers. */
   supports: (id: string) => boolean;
+  /** Formats of `formats`. */
+  allows?: (id: FormatId) => boolean;
   /** False when the host replaced the built-in image. */
   image: boolean;
   /** Blocks from `extensions`. */
@@ -106,6 +109,7 @@ function turnInto(options: BlockMenuOptions): BlockActionMenu | null {
 function colorMenu({
   messages,
   facts,
+  allows = () => true,
 }: BlockMenuOptions): BlockActionMenu | null {
   if (!facts.canPaint) return null;
   const { writing, colors, commands } = messages;
@@ -126,20 +130,23 @@ function colorMenu({
       )
     ),
   });
-  return {
-    id: 'color',
-    label: commands.color,
-    icon: Palette,
-    sections: [
-      section('text', writing.textColor, textColors, facts.paint.color),
-      section(
-        'highlight',
-        writing.highlightColor,
-        highlightColors,
-        facts.paint.backgroundColor
-      ),
-    ],
-  };
+  const sections = [
+    ...(allows('color')
+      ? [section('text', writing.textColor, textColors, facts.paint.color)]
+      : []),
+    ...(allows('backgroundColor')
+      ? [
+          section(
+            'highlight',
+            writing.highlightColor,
+            highlightColors,
+            facts.paint.backgroundColor
+          ),
+        ]
+      : []),
+  ];
+  if (sections.length === 0) return null;
+  return { id: 'color', label: commands.color, icon: Palette, sections };
 }
 
 const keyWhenSelected = (
@@ -187,7 +194,9 @@ export function blockMenu(options: BlockMenuOptions): BlockMenuEntry[][] {
   );
   const { list } = options.messages;
   const numbering =
-    options.facts.count === 1 && options.facts.type === 'number'
+    options.facts.count === 1 &&
+    options.facts.type === 'number' &&
+    (options.allows?.('listNumbering') ?? true)
       ? menuAction('numbering', list.numbering, ListOrdered, [
           english.list.numbering,
         ])

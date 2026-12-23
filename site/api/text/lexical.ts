@@ -1,5 +1,36 @@
 /** Names that come from Lexical and are passed on unchanged. */
 export const en: Record<string, string> = {
+  LinkExtension:
+    'Lexical’s link extension. Configure it with `configExtension` to change attributes of links.',
+  configExtension:
+    'Changes one option of a Lexical extension. Pass it next to that extension in `dependencies`.',
+  $convertFromMarkdownString:
+    'Reads Markdown with rules of your own. For the built-in rules use `importMarkdown`.',
+  $convertToMarkdownString:
+    'Writes Markdown with rules of your own. For the built-in rules use `exportMarkdown`.',
+  $createHeadingNode: "Creates a heading, `'h1'` to `'h6'`.",
+  $createQuoteNode: 'Creates a quote.',
+  $setBlocksType:
+    'Turns the selected blocks into the block your function creates. Text and links stay.',
+  $createListNode: "Creates a list: `'bullet'`, `'number'` or `'check'`.",
+  $createListItemNode: 'Creates an item for a list.',
+  $createCodeNode: 'Creates a code block in a language.',
+  $isHeadingNode: 'True for a heading.',
+  $isQuoteNode: 'True for a quote.',
+  $isListNode: 'True for a list.',
+  $isListItemNode: 'True for an item of a list.',
+  $isCodeNode: 'True for a code block.',
+  ContentEditable: 'The text field of an editor you lay out yourself.',
+  LexicalExtensionComposer:
+    'Holds an editor you lay out yourself, in place of `Editor`.',
+  defineExtension:
+    'Makes a Lexical extension for `LexicalExtensionComposer`. The `extensions` prop of `Editor` does not take it.',
+  $create: 'Creates a node of your own class.',
+  createState: 'Names a value that is saved with a node.',
+  $getState: 'Reads such a value from a node.',
+  $setState: 'Writes such a value to a node.',
+  TextNode: 'Text. Extend it for inline text with a meaning of its own.',
+  ParagraphNode: 'A paragraph. Extend it for a text block of your own.',
   $getRoot: 'The document itself. Append blocks to it.',
   $createParagraphNode: 'Creates an empty paragraph.',
   $createTextNode: 'Creates text.',
@@ -45,6 +76,34 @@ export const en: Record<string, string> = {
 };
 
 export const zh: Record<string, string> = {
+  LinkExtension: 'Lexical 的链接扩展。用 `configExtension` 改链接的属性。',
+  configExtension:
+    '改一个 Lexical 扩展的选项。放在 `dependencies` 里那个扩展旁边。',
+  $convertFromMarkdownString:
+    '用自己的规则读 Markdown。用自带的规则时写 `importMarkdown`。',
+  $convertToMarkdownString:
+    '用自己的规则写 Markdown。用自带的规则时写 `exportMarkdown`。',
+  $createHeadingNode: "新建标题，`'h1'` 到 `'h6'`。",
+  $createQuoteNode: '新建引用。',
+  $setBlocksType: '把选中的块换成函数新建的那种块，文字和链接保留。',
+  $createListNode: "新建列表：`'bullet'`、`'number'` 或 `'check'`。",
+  $createListItemNode: '新建列表里的一项。',
+  $createCodeNode: '新建代码块，可以写语言。',
+  $isHeadingNode: '是不是标题。',
+  $isQuoteNode: '是不是引用。',
+  $isListNode: '是不是列表。',
+  $isListItemNode: '是不是列表里的一项。',
+  $isCodeNode: '是不是代码块。',
+  ContentEditable: '自己排版的编辑器里写字的地方。',
+  LexicalExtensionComposer: '自己排版时代替 `Editor`，装着整个编辑器。',
+  defineExtension:
+    '做一个 Lexical 扩展，交给 `LexicalExtensionComposer`。`Editor` 的 `extensions` 不收它。',
+  $create: '新建一个自己的节点。',
+  createState: '给一个跟着节点保存的值起名字。',
+  $getState: '从节点读这个值。',
+  $setState: '把这个值写进节点。',
+  TextNode: '文字。行内有特殊含义的文字从它继承。',
+  ParagraphNode: '段落。自己的文字块从它继承。',
   $getRoot: '整个文档，往里面加块。',
   $createParagraphNode: '新建一个空段落。',
   $createTextNode: '新建一段文字。',

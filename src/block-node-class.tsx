@@ -15,7 +15,7 @@ import {
   type SerializedLexicalNode,
 } from 'lexical';
 import type { JSX } from 'react';
-import { localeOf } from './announce.ts';
+import { localeOf } from './announcer.ts';
 import { $isBlankItem } from './block-blank.ts';
 import { blockText, readBlockData } from './block-data.ts';
 import { type DefinedNode, rememberDefinition } from './block-node.ts';
@@ -23,8 +23,8 @@ import {
   bodyOf,
   createContentHost,
   createHost,
-  exportBlock,
   importBlock,
+  writeBlock,
 } from './block-node-dom.ts';
 import { holdsBlocks } from './block-owner.ts';
 import { $placeOf } from './block-place-of.ts';
@@ -63,7 +63,7 @@ function plainClass(definition: BlockDefinition): NodeClass {
       return importBlock(definition, DefinedPlainNode.create);
     }
     exportDOM() {
-      return exportBlock(definition, this.getLatest().__data);
+      return writeBlock(definition, this.getLatest().__data);
     }
     createDOM(): HTMLElement {
       return createHost(definition);
@@ -124,7 +124,7 @@ function contentClass(definition: BlockDefinition): NodeClass {
     exportDOM() {
       const place = $placeOf(this, true);
       if (place.count > 0 && $isBlankItem(this)) return { element: null };
-      return exportBlock(definition, this.getLatest().__data, place);
+      return writeBlock(definition, this.getLatest().__data, place);
     }
     createDOM(): HTMLElement {
       return createContentHost(definition);

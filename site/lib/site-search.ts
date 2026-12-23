@@ -7,6 +7,7 @@ import { messages } from '../i18n/messages/index.ts';
 import { styleGroups } from './component-styles.ts';
 import type { DocPage } from './doc-pages.ts';
 import type { DocSearchEntry } from './doc-search.ts';
+import { inlineCards } from './inline-chips.ts';
 import { readyCards } from './ready-blocks.ts';
 import { templateGroups } from './template-groups.ts';
 
@@ -38,7 +39,7 @@ type IndexedDoc = {
 
 /** One entry per group on the components page. */
 function componentEntries(locale: Locale): DocSearchEntry<SiteSearchPage>[] {
-  const { groups, names, ready } = messages[locale].componentStyles;
+  const { groups, names, ready, inline } = messages[locale].componentStyles;
   const blocks: DocSearchEntry<SiteSearchPage> = {
     page: {
       slug: 'blocks',
@@ -47,6 +48,18 @@ function componentEntries(locale: Locale): DocSearchEntry<SiteSearchPage>[] {
       kind: 'examples',
       path: '/components#blocks',
       keywords: readyCards.map(({ id }) => id).join(' '),
+      titleWeight: 8,
+    },
+    sections: [],
+  };
+  const chips: DocSearchEntry<SiteSearchPage> = {
+    page: {
+      slug: 'inline',
+      title: inline.group,
+      description: Object.values(inline.names).join(', '),
+      kind: 'examples',
+      path: '/components#inline',
+      keywords: inlineCards.map(({ id }) => id).join(' '),
       titleWeight: 8,
     },
     sections: [],
@@ -65,7 +78,7 @@ function componentEntries(locale: Locale): DocSearchEntry<SiteSearchPage>[] {
       sections: [],
     })
   );
-  return [blocks, ...styled];
+  return [blocks, chips, ...styled];
 }
 
 /** Pages that do one job, for people who may not need an editor. */

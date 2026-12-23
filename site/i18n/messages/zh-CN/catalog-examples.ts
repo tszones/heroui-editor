@@ -137,6 +137,10 @@ export const exampleMeta = {
     title: '查找与替换',
     description: '在正文、表格和代码里查找，替换一处或全部替换。',
   },
+  'open-word': {
+    title: '打开 Word 文档',
+    description: '把 .docx 文件拖进编辑器，接着往下改。',
+  },
   'own-blocks': {
     title: '自己的块',
     description: '商品卡片、投票和工单，每个只写了一个文件。',

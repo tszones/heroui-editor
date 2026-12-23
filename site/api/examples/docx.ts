@@ -8,6 +8,7 @@ import {
   type DocxResult,
   fromDocx,
 } from 'heroui-editor/docx';
+import { type WordFilesOptions, wordFiles } from 'heroui-editor/word';
 import {
   openZip,
   type ZipEntry,
@@ -17,6 +18,14 @@ import {
   type ZipReader,
 } from 'heroui-editor/zip';
 import { save, show } from './your-app.ts';
+
+// #region wordFiles WordFilesOptions
+const options: WordFilesOptions = {
+  changes: 'suggest',
+  onOpen: ({ notes }, file) => show(`${file.name}: ${notes.length} notes`),
+};
+export const extensions = [wordFiles(options)];
+// #endregion
 
 export async function readFiles(file: File) {
   // #region fromDocx DocxOptions DocxResult DocxInput

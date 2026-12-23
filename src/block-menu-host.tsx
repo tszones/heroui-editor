@@ -1,8 +1,9 @@
 import type { BaseSelection, LexicalEditor, NodeKey } from 'lexical';
 import { type RefObject, useRef, useState } from 'react';
-import { focusDocument } from './block-focus.ts';
+import { rememberPlace } from './block-focus.ts';
 import { BlockMenu } from './block-menu.tsx';
-import { $isBlockSelection, MARK_BLOCKS_COMMAND } from './block-selection.ts';
+import { MARK_BLOCKS_COMMAND } from './block-selection.ts';
+import { $isBlockSelection } from './selected-blocks.ts';
 
 interface MenuSession {
   keys: readonly NodeKey[];
@@ -21,6 +22,7 @@ export function useBlockMenuHost(
   const [isOpen, setOpen] = useState(false);
   const point = useRef<HTMLSpanElement>(null);
   const fromText = useRef(false);
+  const goBack = useRef(() => {});
 
   const onClose = (action?: string) => {
     setOpen(false);
@@ -30,7 +32,7 @@ export function useBlockMenuHost(
     const hasBlocks = $isBlockSelection(editor.getEditorState()._selection);
     if (!action && !fromText.current && !hasBlocks) return;
     // The editor puts its own caret back. The browser would go to the start.
-    requestAnimationFrame(() => focusDocument(editor));
+    requestAnimationFrame(goBack.current);
   };
 
   const element = session && (
@@ -57,6 +59,7 @@ export function useBlockMenuHost(
     open: (next: MenuSession) => {
       const root = editor.getRootElement();
       fromText.current = root?.ownerDocument.activeElement === root;
+      goBack.current = rememberPlace(editor);
       editor.dispatchCommand(MARK_BLOCKS_COMMAND, next.keys);
       setSession(next);
       setOpen(true);

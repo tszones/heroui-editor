@@ -1,5 +1,10 @@
 /** Titles and descriptions of the recipes in the docs. */
 export const recipeMeta = {
+  'react-patterns': {
+    title: '在 React 里常见的接法',
+    description:
+      '接上 state、TanStack Query、Redux、表单和弹窗，不丢字，光标也不跳。',
+  },
   'submit-with-a-form': {
     title: '放进表单提交',
     description:

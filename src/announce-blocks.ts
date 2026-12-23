@@ -6,9 +6,10 @@ import {
   type NodeKey,
 } from 'lexical';
 import { $blockName } from './block-announce.ts';
-import { $isTextBlock } from './block-convert.ts';
-import { $selectionBlocks } from './block-range.ts';
-import { $blockAt, $parentBlock, type BlockNode } from './block-tree.ts';
+import { $blockAt, $parentBlock } from './block-around.ts';
+import { $selectionBlocks } from './block-runs.ts';
+import type { BlockNode } from './block-tree.ts';
+import { $isTextBlock } from './block-type-of.ts';
 import type { EditorMessages } from './editor-messages.tsx';
 
 /** Names of the blocks among `keys`, without the blocks they hold. */

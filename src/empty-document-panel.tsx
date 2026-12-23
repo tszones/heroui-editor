@@ -1,13 +1,13 @@
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { $getRoot, HISTORY_PUSH_TAG } from 'lexical';
 import { type ReactNode, useSyncExternalStore } from 'react';
-import { setBlockType } from './block-commands.ts';
+import { setBlockType } from './block-type-command.ts';
 import type { BlockType } from './blocks.ts';
 import { importMarkdown } from './document-io.ts';
 import { useEditorMessages } from './editor-messages.tsx';
-import { EditorPanel } from './editor-panel.tsx';
 import { $isEmptyDocument } from './empty-document.ts';
 import { returnToEditor } from './return-to-editor.ts';
+import { EditorPanel } from './side-panel.tsx';
 import { useEditorComposer } from './use-editor-instance.ts';
 
 export interface EmptyDocumentActions {

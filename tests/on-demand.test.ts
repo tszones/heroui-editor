@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test';
 import {
   $createParagraphNode,
   $getRoot,
@@ -12,18 +12,34 @@ import {
 } from '../src/writing-on-demand.tsx';
 import { fullEditor } from './reader-editor.ts';
 
-describe('a part that loads on demand', () => {
-  test('is downloaded once, however many places ask', async () => {
-    let downloads = 0;
-    const store = demandStore(async () => ({ id: ++downloads }));
-    const seen: unknown[] = [];
-    store.listen(() => seen.push(store.read()));
-    expect(downloads).toBe(0);
-    await Promise.all([store.start(), store.start()]);
-    await store.start();
-    expect(downloads).toBe(1);
-    expect(seen).toEqual([{ module: { id: 1 } }]);
+/** Stands in for the page a browser gives, where a retry asks for one file. */
+function givePage() {
+  const page = {
+    document: { scripts: [] },
+    location: { href: '/', origin: '/' },
+  };
+  const known = Object.keys(page).map(
+    (name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)] as const
+  );
+  for (const [name, value] of Object.entries(page))
+    Object.defineProperty(globalThis, name, { value, configurable: true });
+  const request = spyOn(globalThis, 'fetch');
+  request.mockImplementation((async () => new Response()) as never);
+  const leave = () => {
+    request.mockRestore();
+    for (const [name, before] of known)
+      if (before) Object.defineProperty(globalThis, name, before);
+      else Reflect.deleteProperty(globalThis, name);
+  };
+  return { request, leave };
+}
+
+describe('a part that could not be downloaded', () => {
+  let page: ReturnType<typeof givePage>;
+  beforeEach(() => {
+    page = givePage();
   });
+  afterEach(() => page.leave());
 
   test('says so when the download fails, and tries again when asked', async () => {
     let offline = true;
@@ -59,6 +75,37 @@ describe('a part that loads on demand', () => {
       if (known) Object.defineProperty(navigator, 'onLine', known);
       else Reflect.deleteProperty(navigator, 'onLine');
     }
+  });
+
+  test('tries again only once a request gets through', async () => {
+    const steps: string[] = [];
+    const store = demandStore(async () => {
+      steps.push('download');
+      if (steps.length === 1) throw new Error('broke off');
+      return 'part';
+    });
+    await store.start();
+    page.request.mockImplementationOnce((async () => {
+      steps.push('nothing gets through');
+      throw new TypeError('Failed to fetch');
+    }) as never);
+    await store.start();
+    expect(steps).toEqual(['download', 'nothing gets through', 'download']);
+    expect(store.read()).toEqual({ module: 'part' });
+  });
+});
+
+describe('a part that loads on demand', () => {
+  test('is downloaded once, however many places ask', async () => {
+    let downloads = 0;
+    const store = demandStore(async () => ({ id: ++downloads }));
+    const seen: unknown[] = [];
+    store.listen(() => seen.push(store.read()));
+    expect(downloads).toBe(0);
+    await Promise.all([store.start(), store.start()]);
+    await store.start();
+    expect(downloads).toBe(1);
+    expect(seen).toEqual([{ module: { id: 1 } }]);
   });
 
   test('can be asked for ahead of time, all at once', async () => {

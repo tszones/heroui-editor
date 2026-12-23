@@ -1,5 +1,10 @@
 /** Titles and descriptions of the recipes in the docs. */
 export const recipeMeta = {
+  'react-patterns': {
+    title: 'Common React setups',
+    description:
+      'Connect the editor to state, TanStack Query, Redux, forms and dialogs without losing a word or the caret.',
+  },
   'submit-with-a-form': {
     title: 'Submit with a form',
     description:

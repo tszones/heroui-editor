@@ -13,7 +13,7 @@ import { filterSlashItems, type SlashItem } from './slash-menu-items.ts';
 import type { TriggerMenuMatch } from './trigger-menu-match.ts';
 import { signsOf } from './trigger-signs.ts';
 
-const LONGEST_TEXT = 24;
+export const LONGEST_TEXT = 24;
 
 /**
  * Where the typed part begins. `/` starts the paragraph. `、` may also follow a
@@ -80,6 +80,17 @@ function $removeTyped({ startKey, startOffset }: TriggerMenuMatch): void {
   $setSelection(next);
 }
 
+export const menuItems = (
+  query: string,
+  items: readonly SlashItem[],
+  run: (item: SlashItem) => void
+) =>
+  filterSlashItems(query, items).map((item) => ({
+    id: item.id,
+    title: item.label,
+    command: () => run(item),
+  }));
+
 export function slashMenuRule(
   items: readonly SlashItem[],
   run: (item: SlashItem) => void,
@@ -95,11 +106,6 @@ export function slashMenuRule(
       $removeTyped(match);
       item.command(editor);
     },
-    items: ({ query }) =>
-      filterSlashItems(query, items).map((item) => ({
-        id: item.id,
-        title: item.label,
-        command: () => run(item),
-      })),
+    items: ({ query }) => menuItems(query, items, run),
   };
 }

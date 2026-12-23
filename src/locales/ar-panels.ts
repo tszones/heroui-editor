@@ -89,19 +89,6 @@ export const arPanels = {
   mentions: {
     label: 'إشارة',
   },
-  composer: {
-    send: 'إرسال',
-    stop: 'إيقاف',
-    attach: 'إرفاق ملفات',
-    attachments: 'الملفات المرفقة',
-    removeFile: 'إزالة {name}',
-    retryFile: 'إعادة تحميل {name}',
-    wrongType: 'نوع الملف غير متوافق',
-    tooLarge: 'الملف كبير جدًا',
-    uploadFailed: 'تعذّر التحميل',
-    sendFailed: 'تعذّر الإرسال. لا يزال النص هنا، أعد المحاولة.',
-    commands: 'الأوامر',
-  },
   emoji: {
     label: 'رموز تعبيرية',
     recent: 'المستخدَمة مؤخرًا',

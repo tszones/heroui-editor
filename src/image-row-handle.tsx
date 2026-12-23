@@ -6,9 +6,9 @@ import { $figureOf, layOutFigure } from './image-figure.ts';
 import { ImageGrip, writePercent } from './image-grip.tsx';
 import { roundPercent, rowShareStyle } from './image-layout.ts';
 import { followPointer } from './image-pointer.ts';
-import { $getImageNode } from './image-query.ts';
 import { type ResizeSide, stepWidth } from './image-resize-math.ts';
-import { $rowOf, $setRowShares } from './image-row.ts';
+import { $rowOf } from './image-row.ts';
+import { $setRowShares } from './image-row-arrange.ts';
 import { rowShares } from './image-row-math.ts';
 import {
   dragPair,
@@ -17,6 +17,7 @@ import {
   type RowSplit,
   splitPair,
 } from './image-row-resize.ts';
+import { $getImageNode } from './image-select-query.ts';
 import { pressGrip, useGripDrag, useGripKeys } from './use-image-grip.ts';
 import type { ImageRow } from './use-image-row.ts';
 import { usePercent } from './use-percent.ts';

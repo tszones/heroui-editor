@@ -12,6 +12,16 @@ export const docMeta = {
     description:
       'How heroui-editor compares with nine other editors on features, price and size, and when to pick another one.',
   },
+  'heroui-rich-text-editor': {
+    title: 'Rich text editor for HeroUI',
+    description:
+      'Four ways to add a rich text editor to a HeroUI app, with prices, download sizes and code for a Tiptap toolbar.',
+  },
+  'how-we-test': {
+    title: 'How we test',
+    description:
+      'What we tested in browsers, frameworks, large documents and Pro, what failed, what is not tested yet, and how to run it yourself.',
+  },
   installation: {
     title: 'Installation',
     description:
@@ -111,6 +121,16 @@ export const docMeta = {
     title: 'Your own commands',
     description:
       'Add menu items, toolbar buttons, shortcuts and trigger characters.',
+  },
+  'status-and-dates': {
+    title: 'Status, dates and ratings',
+    description:
+      'Put a status, a date, progress or a rating in a sentence, with names of your own.',
+  },
+  'long-articles': {
+    title: 'Long articles',
+    description:
+      'A table of contents that writes itself, and links to a section of the page.',
   },
   extensions: {
     title: 'Extensions',

@@ -90,19 +90,6 @@ export const esPanels = {
   mentions: {
     label: 'Mención',
   },
-  composer: {
-    send: 'Enviar',
-    stop: 'Detener',
-    attach: 'Adjuntar archivos',
-    attachments: 'Archivos adjuntos',
-    removeFile: 'Quitar {name}',
-    retryFile: 'Volver a subir {name}',
-    wrongType: 'Tipo de archivo no compatible',
-    tooLarge: 'El archivo es demasiado grande',
-    uploadFailed: 'No se pudo subir',
-    sendFailed: 'No se pudo enviar. Tu texto sigue aquí, inténtalo de nuevo.',
-    commands: 'Comandos',
-  },
   emoji: {
     label: 'Emoji',
     recent: 'Recientes',

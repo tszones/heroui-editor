@@ -9,8 +9,6 @@ import {
   $isTextNode,
   createEditor,
   DELETE_CHARACTER_COMMAND,
-  KEY_BACKSPACE_COMMAND,
-  KEY_TAB_COMMAND,
   type LexicalEditor,
   type LexicalNode,
 } from 'lexical';

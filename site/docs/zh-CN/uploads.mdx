@@ -21,7 +21,7 @@ type ImageUploader = (
 
 返回的字符串就是图片的 `src`。可以是 `http://` 或 `https://` 网址（不能带用户名和密码），也可以是 `/uploads/photo.webp` 这样的站内路径。data URL 只收常见的图片格式，适合本地演示。
 
-想在图片上显示百分比，就用 0 到 1 的数字调用 `onProgress`。`fetch` 不知道已经发了多少，要用 `XMLHttpRequest` 或能报告进度的存储 SDK。不调用时，图片上只写「正在上传」。
+想在图片上显示百分比，就用 0 到 1 的数字调用 `onProgress`。`fetch` 不知道已经发了多少，要用 `XMLHttpRequest` 或能报告进度的存储 SDK。不调用时，图片上只写“正在上传”。
 
 上传失败，或者返回的地址不能用时，图片上会写明上传失败，可以**重试**或**移除图片**。替换失败时可以保留原来的图片。
 
@@ -36,7 +36,7 @@ type ImageUploader = (
 ```tsx
 import { Button } from '@heroui/react';
 import { useImageUploads } from 'heroui-editor';
-import type { LexicalEditor } from 'lexical';
+import type { LexicalEditor } from 'heroui-editor/runtime';
 
 export function UploadList({ editor }: { editor: LexicalEditor }) {
   const { items, retry, dismiss } = useImageUploads(editor);

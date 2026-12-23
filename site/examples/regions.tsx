@@ -8,15 +8,14 @@ import {
   $createParagraphNode,
   $createTextNode,
   $getRoot,
-  $isParagraphNode,
-} from 'lexical';
+} from 'heroui-editor/runtime';
 
 function $regions(layout: RegionLayout, values: string[]) {
   const block = $createSplitBlockNode(layout);
   $splitLanes(block).forEach((lane, i) => {
-    const paragraph = lane.getFirstChild();
-    if ($isParagraphNode(paragraph))
-      paragraph.append($createTextNode(values[i]));
+    lane
+      .clear()
+      .append($createParagraphNode().append($createTextNode(values[i])));
   });
   return block;
 }

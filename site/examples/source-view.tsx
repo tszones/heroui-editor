@@ -1,14 +1,12 @@
 import { Tabs, TextArea } from '@heroui/react';
-import { $convertFromMarkdownString } from '@lexical/markdown';
 import {
   Editor,
   exportHtmlSource,
   exportMarkdown,
   importHtml,
   importMarkdown,
-  markdownTransformers,
 } from 'heroui-editor';
-import type { LexicalEditor } from 'lexical';
+import type { LexicalEditor } from 'heroui-editor/runtime';
 import { useRef, useState } from 'react';
 import { useLocale } from 'react-aria-components';
 
@@ -38,10 +36,6 @@ const chinese = `## 上线清单
 | --- | --- |
 | 审核 | 小林 |
 | 发布 | 小周 |`;
-
-function $seed(draft: string) {
-  $convertFromMarkdownString(draft, markdownTransformers);
-}
 
 export default function SourceViewExample() {
   const isChinese = useLocale().locale.startsWith('zh');
@@ -89,7 +83,7 @@ export default function SourceViewExample() {
       {/* The editor stays mounted, so undo still works after a visit. */}
       <Tabs.Panel id="write" shouldForceMount className="p-0 inert:hidden">
         <Editor
-          seed={() => $seed(isChinese ? chinese : english)}
+          defaultValue={isChinese ? chinese : english}
           onEditorReady={setEditor}
           className="h-96"
         />

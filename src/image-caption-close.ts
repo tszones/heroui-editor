@@ -1,6 +1,9 @@
 import { HISTORY_MERGE_TAG, type LexicalEditor, type NodeKey } from 'lexical';
-import { $isBlankCaption, $removeCaption } from './image-caption.ts';
-import { $getCaption, $getImageNode, $selectedCaption } from './image-query.ts';
+import { $isBlankCaption } from './image-caption.ts';
+import { $removeCaption } from './image-caption-remove.ts';
+import { $selectedCaption } from './image-caption-selected.ts';
+import { $getCaption } from './image-query.ts';
+import { $getImageNode } from './image-select-query.ts';
 
 /** Closes a caption that was left empty, once no pointer is down. */
 export function registerEmptyCaptions(editor: LexicalEditor): () => void {

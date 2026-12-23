@@ -15,17 +15,15 @@ import {
   type LexicalEditor,
   type LexicalNode,
 } from 'lexical';
-import { $isBlankCaption, $removeCaption } from './image-caption.ts';
+import { $isBlankCaption } from './image-caption.ts';
+import { $removeCaption } from './image-caption-remove.ts';
+import { $selectedCaption } from './image-caption-selected.ts';
 import { $collapsed, $isAtEdge, $isOnEdgeLine } from './image-caret.ts';
 import { $continueAfter, $selectImage } from './image-commands.ts';
 import type { ImageNode } from './image-node.tsx';
-import {
-  $getCaption,
-  $isImageNode,
-  $selectedCaption,
-  $selectedImage,
-} from './image-query.ts';
+import { $getCaption, $isImageNode } from './image-query.ts';
 import { $rowOf } from './image-row.ts';
+import { $selectedImage } from './image-selected.ts';
 import { isComposingKey } from './ime.ts';
 
 /** The images on the same line. On a phone a row stands below each other. */

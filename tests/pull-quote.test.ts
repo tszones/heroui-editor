@@ -8,8 +8,8 @@ import {
   createEditor,
   type LexicalEditor,
 } from 'lexical';
-
-import { readBlockType, setBlockType } from '../src/block-commands.ts';
+import { setBlockType } from '../src/block-type-command.ts';
+import { readBlockType } from '../src/clear-formatting.ts';
 import { $createPullQuoteNode, PullQuoteNode } from '../src/pull-quote-node.ts';
 
 function pullQuoteEditor() {

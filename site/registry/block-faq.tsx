@@ -95,7 +95,7 @@ function Question({
       open={index === 0}
       className="group/question border-b border-separator"
     >
-      <summary className="flex cursor-pointer list-none items-start gap-3 rounded-md py-4 outline-none focus-visible:outline-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden [&_:is(h1,h2,h3,h4,h5,h6)]:my-0">
+      <summary className="flex cursor-pointer list-none items-start gap-3 rounded-md py-4 focus-visible:outline-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden [&_:is(h1,h2,h3,h4,h5,h6)]:my-0">
         <span className="min-w-0 flex-1">{parts.title}</span>
         <Chevron className="mt-1.5 size-4 shrink-0 text-muted transition-transform group-open/question:rotate-180 motion-reduce:transition-none" />
       </summary>

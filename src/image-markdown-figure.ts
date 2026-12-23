@@ -3,6 +3,7 @@ import type { MultilineElementTransformer } from '@lexical/markdown';
 import { $getEditor } from 'lexical';
 import { $filledCaption } from './image-caption.ts';
 import { $exportImage } from './image-html.ts';
+import { provideImageHtml } from './image-html-rules.ts';
 import { hasImageLayout } from './image-layout.ts';
 import { ImageNode } from './image-node.tsx';
 import { $isImageNode } from './image-query.ts';
@@ -17,6 +18,7 @@ export const figureTransformer: MultilineElementTransformer = {
   handleImportAfterStartMatch({ rootNode, startMatch, startLineIndex }) {
     if (typeof DOMParser === 'undefined') return null;
     const page = new DOMParser().parseFromString(startMatch[0], 'text/html');
+    provideImageHtml();
     const [image, ...rest] = $generateNodesFromDOM($getEditor(), page);
     if (!$isImageNode(image) || rest.length) return null;
     rootNode.append(image);

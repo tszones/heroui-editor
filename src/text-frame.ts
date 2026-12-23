@@ -7,28 +7,14 @@ import {
   type LexicalEditor,
   type NodeKey,
 } from 'lexical';
-import { $caretIn } from './block-caret.ts';
+import { $caretIn } from './caret-in.ts';
 import { stepPast } from './focus-step.ts';
 
 /** The box around the text that scrolls. */
-const frameOf = (editor: LexicalEditor) =>
+export const frameOf = (editor: LexicalEditor) =>
   editor.getRootElement()?.closest<HTMLElement>('[data-editor-scroll]') ?? null;
 
-const left = new WeakMap<LexicalEditor, NodeKey>();
-
-/**
- * Steps out of the text without going anywhere else on the page: the box
- * around it takes the focus. Enter goes back to the block, Tab goes on.
- */
-export function leaveText(editor: LexicalEditor, block?: NodeKey): void {
-  const frame = frameOf(editor);
-  if (!frame) {
-    editor.blur();
-    return;
-  }
-  if (block) left.set(editor, block);
-  frame.focus({ preventScroll: true });
-}
+export const left = new WeakMap<LexicalEditor, NodeKey>();
 
 function returnToText(editor: LexicalEditor): void {
   const key = left.get(editor);

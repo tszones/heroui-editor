@@ -30,7 +30,7 @@ import {
 } from 'lexical';
 
 import { $isBlock } from './is-block.ts';
-import { $insertPastedNodes } from './paste-insert.ts';
+import { $insertPastedNodes } from './paste-commands.ts';
 import { $areaOf, $selectArea } from './table-area.ts';
 import { $readGrid, $repairTable, $writeGrid } from './table-grid.ts';
 import { pasteGrid } from './table-paste-grid.ts';

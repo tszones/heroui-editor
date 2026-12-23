@@ -7,8 +7,8 @@ import {
 } from 'lexical';
 import { undoStateOf } from './undo-state.ts';
 import {
-  readSelectionState,
   type SelectionState,
+  selectionStateOf,
 } from './use-selection-state.ts';
 
 /** Toolbar snapshot. Selectors subscribe to this instead of the whole editor. */
@@ -41,7 +41,7 @@ function createSnapshot(
   canRedo: boolean,
   previous?: SelectionState
 ): EditorControlState {
-  const read = editor.getEditorState().read(readSelectionState);
+  const read = selectionStateOf(editor.getEditorState());
   const selection = previous && sameSelection(previous, read) ? previous : read;
   return {
     selection,
@@ -121,6 +121,8 @@ function ensureStore(editor: LexicalEditor): ControlStore {
     )
   );
   stores.set(editor, store);
+  // The document can change while no toolbar is shown.
+  publish(editor, store);
   return store;
 }
 

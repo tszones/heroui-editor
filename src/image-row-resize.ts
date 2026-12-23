@@ -3,9 +3,9 @@ import {
   type RowImage,
   ratioOf,
   rowShares,
-  savedShares,
   smallestShare,
 } from './image-row-math.ts';
+import { savedShares } from './image-row-sizes.ts';
 
 /** Two neighbors of a row and the line between them. */
 export interface RowPair {

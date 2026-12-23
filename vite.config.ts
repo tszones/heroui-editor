@@ -152,7 +152,7 @@ export default defineConfig({
         replacement: join(packageRoot(), 'src/index.ts'),
       },
       {
-        find: /^heroui-editor\/(runtime|table|migrate|docx|zip)$/,
+        find: /^heroui-editor\/(runtime|table|migrate|docx|word|zip)$/,
         replacement: join(packageRoot(), 'src/$1.ts'),
       },
       {

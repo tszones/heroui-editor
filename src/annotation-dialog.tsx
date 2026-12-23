@@ -7,7 +7,8 @@ import {
   useLocale,
 } from '@heroui/react';
 import { useState } from 'react';
-import { type Entry, parseOptions, validOptions } from './annotations.ts';
+import { parseOptions } from './annotation-edit.ts';
+import { type Entry, validOptions } from './annotations.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { Input } from './text-input.tsx';
 

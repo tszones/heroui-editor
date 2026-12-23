@@ -1,7 +1,7 @@
 import { GetClipboardDataExtension } from '@lexical/clipboard';
 import { $getEditor, type BaseSelection, configExtension } from 'lexical';
-import { WHOLE_BLOCKS } from './block-clipboard.ts';
 import { readDocumentParts } from './document-parts-store.ts';
+import { WHOLE_BLOCKS } from './whole-blocks.ts';
 
 /** Copying is never lost to a conversion: the default format takes over. */
 function attempt(convert: () => string | null | undefined) {

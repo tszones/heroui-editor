@@ -17,13 +17,13 @@ import {
   embedFrameProps,
 } from './block-classes.ts';
 import { useBlockStyle } from './block-style-context.tsx';
-import { useEditorMessages } from './editor-messages.tsx';
 import { EmbedRemoveButton } from './embed-remove.tsx';
 import {
   loadsEmbedByDefault,
   type MediaSource,
   parseEmbed,
 } from './embed-url.ts';
+import { useFirstMessages } from './first-messages.tsx';
 import { InsertOptions } from './insert-options.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
 
@@ -128,7 +128,7 @@ function MediaPreview({
 }) {
   const editable = useLexicalEditable();
   const { embeds } = useContext(InsertOptions);
-  const { writing } = useEditorMessages();
+  const { writing } = useFirstMessages();
   const [loaded, setLoaded] = useState(() => loadsEmbedByDefault(source));
   return (
     <div className={embedClasses.box}>

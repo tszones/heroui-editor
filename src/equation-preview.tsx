@@ -1,6 +1,6 @@
 import { type ReactNode, useCallback, useState } from 'react';
 import { equationClasses } from './block-classes.ts';
-import { onceOnline } from './online.ts';
+import { onceOnline } from './once-online.ts';
 
 export interface Equation {
   latex: string;

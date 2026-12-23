@@ -38,7 +38,7 @@ export function AdminStatus({
   if (state.status === 'error') {
     return (
       <div className="rounded-2xl border border-separator bg-surface p-6">
-        <p role="alert" className="text-sm text-[var(--danger)]">
+        <p role="alert" className="text-sm text-danger-soft-foreground">
           {copy.error}
         </p>
         <Button

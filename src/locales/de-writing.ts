@@ -89,17 +89,4 @@ export const deWriting = {
     latex: 'LaTeX',
     latexPlaceholder: 'x^2 + y^2 = r^2',
   },
-  composer: {
-    send: 'Senden',
-    stop: 'Stoppen',
-    attach: 'Dateien anhängen',
-    attachments: 'Angehängte Dateien',
-    removeFile: '{name} entfernen',
-    retryFile: '{name} erneut versuchen',
-    wrongType: 'Dateityp wird nicht unterstützt',
-    tooLarge: 'Datei ist zu groß',
-    uploadFailed: 'Hochladen fehlgeschlagen',
-    sendFailed: 'Nicht gesendet. Der Text ist noch da, bitte erneut versuchen.',
-    commands: 'Befehle',
-  },
 } satisfies EditorMessagesOverride;

@@ -1,14 +1,7 @@
 import { BlockList } from './block-list.ts';
 import { section } from './frames.ts';
 import type { Run } from './inline.ts';
-import {
-  codeBlock,
-  divider,
-  equation,
-  heading,
-  lineBreak,
-  paragraph,
-} from './nodes.ts';
+import { codeBlock, divider, equation, heading, paragraph } from './nodes.ts';
 import {
   convertedSlate,
   hiddenNodes,

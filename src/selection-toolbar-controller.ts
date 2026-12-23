@@ -162,9 +162,10 @@ export class SelectionToolbarController {
   };
 
   private onLink = () => {
-    // The keys can come before the toolbar is there. Where a field was closed,
-    // the first look only brings back the buttons.
-    for (let i = 0; i < 2 && !this.isPlaced(); i++) this.refresh();
+    // The keys can come before the toolbar is there, or right after the selection
+    // went away. Where a field was closed, the first look brings back the buttons.
+    this.refresh();
+    if (!this.isPlaced()) this.refresh();
     if (!this.snapshot.open) return false;
     this.show('link');
     return true;

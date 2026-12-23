@@ -8,9 +8,10 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from './cn.ts';
-import { useOverlayRoot } from './fullscreen.tsx';
 import { useMenuSurface } from './menu-surface-context.tsx';
+import { useOverlayRoot } from './overlay-root.ts';
 import { OverlayContext } from './overlay-scope.tsx';
+import { hasPointerMoved, rememberPointer } from './resting-pointer.ts';
 import { returnToEditor } from './return-to-editor.ts';
 import type { SlashMenuPlacement } from './slash-menu-geometry.ts';
 import { revealOption, SlashMenuSurface } from './slash-menu-surface.ts';
@@ -41,6 +42,7 @@ export function TriggerMenuPopover({
   className,
   style,
   onMouseDown,
+  onPointerMove,
   ...props
 }: TriggerMenuPopoverProps) {
   const { controller, activeOption } = useMenuSurface('TriggerMenuPopover');
@@ -95,6 +97,10 @@ export function TriggerMenuPopover({
         if (root && document.activeElement !== root)
           returnToEditor(controller.editor);
         onMouseDown?.(event);
+      }}
+      onPointerMove={(event) => {
+        rememberPointer(event.nativeEvent);
+        onPointerMove?.(event);
       }}
     />,
     container ?? overlayRoot ?? document.body
@@ -172,7 +178,8 @@ export function TriggerMenuOption({
       data-active={active || undefined}
       data-slash-menu-option={item.id}
       onPointerMove={(event) => {
-        controller.highlightOption(event.currentTarget);
+        if (hasPointerMoved(event.nativeEvent))
+          controller.highlightOption(event.currentTarget);
         onPointerMove?.(event);
       }}
       onClick={(event) => {

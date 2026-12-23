@@ -151,7 +151,7 @@ export function ProAccessPanel({
           onCreate={onCreate}
         />
         {tokenError ? (
-          <p role="alert" className="mt-3 text-sm text-[var(--danger)]">
+          <p role="alert" className="mt-3 text-sm text-danger-soft-foreground">
             {copy.errors[tokenError]}
           </p>
         ) : null}

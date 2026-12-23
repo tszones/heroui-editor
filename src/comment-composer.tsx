@@ -41,6 +41,8 @@ export function CommentComposer({
             }
             if (event.key === 'Escape') {
               event.preventDefault();
+              // A dialog around the editor closes with the next Escape.
+              event.stopPropagation();
               onCancel();
             }
           }}

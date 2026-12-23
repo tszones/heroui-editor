@@ -9,7 +9,8 @@ import {
 import { $measureTable } from './table-boxes.ts';
 import type { TableElements } from './table-elements.ts';
 import { cellsInside, createLineGhost } from './table-ghost.ts';
-import { $readGrid, end, type TableGrid } from './table-grid.ts';
+import { end, type TableGrid } from './table-grid.ts';
+import { $lookAtGrid } from './table-grid-view.ts';
 import { headerLines, type LineRange } from './table-lines.ts';
 
 export interface HeaderCopy {
@@ -36,7 +37,7 @@ function $findHeader(
 ): Header | null {
   const table = $getNodeByKey(key);
   if (!$isTableNode(table)) return null;
-  const grid = $readGrid(table);
+  const grid = $lookAtGrid(table);
   const count = headerLines(grid, 0);
   if (count === 0 || count === grid.size[0]) return null;
   if (grid.cells.some((cell) => cell.start[0] < count && end(cell, 0) > count))

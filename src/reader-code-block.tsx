@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { codeClasses } from './block-classes.ts';
 import { cn } from './cn.ts';
+import { codeClasses } from './code-classes.ts';
 import { codeLanguageLabel } from './code-languages.ts';
 import { CopyCodeButton } from './reader-copy-button.tsx';
 import { type ReaderNode, stringOf } from './reader-json.ts';

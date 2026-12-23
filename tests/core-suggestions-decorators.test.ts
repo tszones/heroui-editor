@@ -6,12 +6,7 @@ import {
   ListItemNode,
   ListNode,
 } from '@lexical/list';
-import {
-  $createHeadingNode,
-  $createQuoteNode,
-  HeadingNode,
-  QuoteNode,
-} from '@lexical/rich-text';
+import { HeadingNode, QuoteNode } from '@lexical/rich-text';
 import {
   $createParagraphNode,
   $createTextNode,

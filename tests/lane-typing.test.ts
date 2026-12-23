@@ -9,9 +9,10 @@ import {
   type LexicalEditor,
   PASTE_TAG,
 } from 'lexical';
-import { readBlockType, setBlockType } from '../src/block-commands.ts';
 import { $blocksByKey } from '../src/block-tree.ts';
-import { horizontalRuleTransformer } from '../src/horizontal-rule.ts';
+import { setBlockType } from '../src/block-type-command.ts';
+import { readBlockType } from '../src/clear-formatting.ts';
+import { horizontalRuleTransformer } from '../src/horizontal-rule-markdown.ts';
 import { registerLaneShortcuts } from '../src/lane-shortcuts.ts';
 import { $readSlashMatch } from '../src/slash-menu-rule.ts';
 import { editorWith, flush, keysOf, read, text, undo } from './block-doc.ts';

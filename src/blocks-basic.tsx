@@ -1,7 +1,6 @@
 import {
   INSERT_ORDERED_LIST_COMMAND,
   INSERT_UNORDERED_LIST_COMMAND,
-  ListExtension,
 } from '@lexical/list';
 import {
   $createHeadingNode,
@@ -27,6 +26,7 @@ import {
 import { ListButton } from './block-list-button.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
 import { mirrored } from './mirrored-icon.tsx';
+import { listExtension } from './plain-lists.ts';
 import { registerTabIndentation } from './tab-indentation.ts';
 
 const headingTags = [
@@ -101,7 +101,7 @@ function ListTools() {
 /** Bulleted and numbered lists, nested with Tab. */
 export const lists: BlockKit = {
   name: 'lists',
-  extensions: [ListExtension],
+  extensions: [listExtension],
   register: registerTabIndentation,
   Tools: ListTools,
   markdown: () => import('./block-markdown.ts').then((all) => all.listRules),

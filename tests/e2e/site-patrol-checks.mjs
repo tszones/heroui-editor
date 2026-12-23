@@ -90,11 +90,17 @@ async function step(name, action) {
   }
 }
 
-/** Runs in the page: the Bold button of the toolbar next to the selection. */
+/**
+ * Runs in the page: the Bold button of the toolbar nearest to the selection. A
+ * phone keeps that toolbar at an edge of the screen or of the editor, so the
+ * distance has no limit, but it must be on screen.
+ */
 function nearestButton({ bar, bold }) {
   const text = getSelection()?.getRangeAt(0).getBoundingClientRect();
+  const boxOf = (button) =>
+    button.closest('[role="toolbar"]').getBoundingClientRect();
   const away = (button) => {
-    const box = button.closest('[role="toolbar"]').getBoundingClientRect();
+    const box = boxOf(button);
     return (
       Math.max(text.top - box.bottom, box.top - text.bottom, 0) +
       Math.max(text.left - box.right, box.left - text.right, 0)
@@ -105,9 +111,16 @@ function nearestButton({ bar, bold }) {
       `[role="toolbar"][aria-label="${bar}"] [aria-label="${bold}"]`
     ),
   ]
-    .filter((button) => button.checkVisibility({ visibilityProperty: true }))
+    .filter((button) => {
+      const { top, bottom } = boxOf(button);
+      return (
+        top >= 0 &&
+        bottom <= innerHeight &&
+        button.checkVisibility({ visibilityProperty: true })
+      );
+    })
     .sort((left, right) => away(left) - away(right));
-  return nearest && away(nearest) < 120 ? nearest : null;
+  return nearest ?? null;
 }
 
 async function boldLine(page, locale, line) {
@@ -145,7 +158,13 @@ export async function checkEditing(page, locale) {
   await page.waitForTimeout(150);
   await page.keyboard.press('Enter');
   await page.waitForTimeout(150);
-  const menu = page.locator('[role="listbox"][data-editor-scroll]');
+  // The components page also shows menus that are always open.
+  const shown = '[role="listbox"][data-editor-scroll]';
+  await page.evaluate((selector) => {
+    for (const menu of document.querySelectorAll(selector))
+      menu.dataset.shown = '';
+  }, shown);
+  const menu = page.locator(`${shown}:not([data-shown])`).last();
   const typed = editor.locator('h1', { hasText: 'patrol check' });
   await page.keyboard.type('/');
   await step('open slash menu', () => menu.waitFor({ timeout: 5000 }));

@@ -4,6 +4,7 @@
 @import "./editor-variants.css";
 @import "./block-styles.css";
 @import "./table-styles.css";
+@import "./section-scroll.css";
 @import "./code-styles.css";
 @import "./forced-colors.css";
 @import "./defined-blocks.css";

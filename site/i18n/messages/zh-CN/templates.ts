@@ -4,7 +4,7 @@ import { templateEmails } from './template-emails.ts';
 import { templateIssues } from './template-issues.ts';
 
 export const templateStyles: (typeof en)['templateStyles'] = {
-  metaTitle: '模板 | HeroUI Editor',
+  metaTitle: 'React 评论框、聊天输入框和更新日志模板 | HeroUI Editor',
   metaDescription:
     '免费的聊天输入、评论框、更新日志和邮件回复，用 React 和 HeroUI 写成。先在页面上试用，再用一条命令把源码装进你的项目。',
   title: '拿来就能发，',

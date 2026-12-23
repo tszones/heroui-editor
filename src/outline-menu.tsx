@@ -3,14 +3,14 @@ import type { LexicalEditor } from 'lexical';
 import { ListTree } from 'lucide-react';
 import { useState } from 'react';
 
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { jumpToHeading } from './outline.ts';
 import { OutlineList } from './panels-on-demand.tsx';
 import { useOutline } from './use-outline.ts';
 
 /** Heading list for long documents; the jump keeps the caret usable. */
 export function OutlineMenu({ editor }: { editor: LexicalEditor }) {
-  const { outline: labels } = useEditorMessages();
+  const { outline: labels } = useFirstMessages();
   const entries = useOutline(editor);
   const [open, setOpen] = useState(false);
 

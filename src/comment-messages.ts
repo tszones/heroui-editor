@@ -1,3 +1,5 @@
+import { first } from './first-texts.ts';
+
 export interface CommentMessages {
   add: string;
   panelTitle: string;
@@ -33,7 +35,7 @@ export interface CommentMessages {
 export const commentMessages: CommentMessages = {
   add: 'Comment',
   panelTitle: 'Comments',
-  placeholder: 'Write a comment',
+  ...first.comments,
   post: 'Post',
   replyPlaceholder: 'Reply',
   reply: 'Reply',

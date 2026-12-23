@@ -22,20 +22,25 @@ function gripStyle(
   { first, last }: LineRange
 ): CSSProperties | null {
   const { long, short } = isTouchScreen() ? GRIP.coarse : GRIP.fine;
-  if (axis === 0)
+  // The dots that insert sit on both edges, and each needs its whole size.
+  const between = (size: number) => Math.min(long, Math.max(short, size - DOT));
+  if (axis === 0) {
+    const height = between(rows[last + 1] - rows[first]);
     return {
-      top: (rows[first] + rows[last + 1] - long) / 2,
+      top: (rows[first] + rows[last + 1] - height) / 2,
       insetInlineStart: Math.max(columns[0], clip.start) - short / 2,
       width: short,
-      height: long,
+      height,
     };
+  }
   const from = Math.max(columns[first], clip.start);
   const to = Math.min(columns[last + 1], clip.end);
   if (to - from < LEAST_VISIBLE) return null;
+  const width = between(to - from);
   return {
     top: rows[0] - short / 2,
-    insetInlineStart: (from + to - long) / 2,
-    width: long,
+    insetInlineStart: (from + to - width) / 2,
+    width,
     height: short,
   };
 }

@@ -4,10 +4,10 @@ import {
   type LexicalCommand,
   type LexicalEditor,
 } from 'lexical';
-import { FileUp, Film } from 'lucide-react';
 import { createContext } from 'react';
 import { isBlockAllowed } from './block-access.ts';
 import { FileNode } from './file-node.tsx';
+import { lateIcon } from './late-icon.tsx';
 import { VideoNode } from './video-node.tsx';
 
 export type FileKind = 'video' | 'file';
@@ -30,8 +30,8 @@ export function pickFiles(
 }
 
 export const fileItems = [
-  { id: 'video', label: 'Video', icon: Film },
-  { id: 'file', label: 'File', icon: FileUp },
+  { id: 'video', label: 'Video', icon: lateIcon('Film') },
+  { id: 'file', label: 'File', icon: lateIcon('FileUp') },
 ] as const;
 
 /** A host may register a node of its own under one of these names. */

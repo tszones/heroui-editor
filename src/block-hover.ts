@@ -5,19 +5,15 @@ import {
   type LexicalNode,
 } from 'lexical';
 import { type RefObject, useRef, useState } from 'react';
+import { $blockAt, $blockHolder, $parentBlock } from './block-around.ts';
 import {
   type HandlePlace,
   isBesideBlock,
   placeHandle,
 } from './block-measure.ts';
-import { $isBlockSelection } from './block-selection.ts';
-import {
-  $blockAt,
-  $blockHolder,
-  $isBlockContainer,
-  $parentBlock,
-} from './block-tree.ts';
+import { $isBlockContainer } from './block-tree.ts';
 import { $isImageNode } from './image-query.ts';
+import { $isBlockSelection } from './selected-blocks.ts';
 
 export interface BlockHit {
   key: string;

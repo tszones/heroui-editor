@@ -1,5 +1,6 @@
 import type { LexicalEditor } from 'lexical';
 import { createContext, useContext } from 'react';
+import { allowedFormats, isFormatAllowed } from './format-access.ts';
 import type { SelectionToolbarSide } from './selection-toolbar-geometry.ts';
 import type { SelectionKind } from './use-selection-state.ts';
 
@@ -33,6 +34,20 @@ export function selectionTools(
     comment: text && comments,
     cells: kind === 'cells',
     suggest: text && singleBlock,
+  };
+}
+
+/** Leaves out what `formats` does not allow. */
+export function allowedTools(
+  editor: LexicalEditor,
+  tools: SelectionTools
+): SelectionTools {
+  const colors = allowedFormats(editor, ['color', 'backgroundColor']);
+  return {
+    ...tools,
+    color: tools.color && colors.length > 0,
+    align: tools.align && isFormatAllowed(editor, 'alignment'),
+    link: tools.link && isFormatAllowed(editor, 'link'),
   };
 }
 

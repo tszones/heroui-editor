@@ -26,6 +26,8 @@ function block(id: ReadyBlockId, look: string, copy: ReadySamples): Json {
           children: [text(label)],
         })),
       };
+    case 'block-contents':
+      return { ...base, type: 'contents' };
     case 'block-steps':
       return {
         ...base,
@@ -82,11 +84,32 @@ function block(id: ReadyBlockId, look: string, copy: ReadySamples): Json {
 const state = (children: Json[]) =>
   JSON.stringify({ root: { type: 'root', version: 1, children } });
 
+/** What a table of contents lists. */
+const sections = (copy: ReadySamples): Json[] => [
+  heading('h2', copy.stepsTitle),
+  ...copy.steps.flatMap(([title, line]) => [
+    heading('h3', title),
+    paragraph(line),
+  ]),
+  heading('h2', copy.datesTitle),
+  ...copy.dates.map(([, title, line]) => paragraph(`${title}. ${line}`)),
+  heading('h2', copy.questionsTitle),
+  ...copy.questions.flatMap(([title, line]) => [
+    heading('h3', title),
+    paragraph(line),
+  ]),
+];
+
 export const readySample = (
   id: ReadyBlockId,
   look: string,
   copy: ReadySamples
-) => state([block(id, look, copy), paragraph()]);
+) =>
+  state([
+    block(id, look, copy),
+    ...(id === 'block-contents' ? sections(copy) : []),
+    paragraph(),
+  ]);
 
 /** One text that needs all of the blocks. */
 export const readyArticle = (copy: ReadySamples) =>
@@ -96,6 +119,7 @@ export const readyArticle = (copy: ReadySamples) =>
     paragraph(copy.intro),
     block('block-buttons', 'start', copy),
     block('block-gallery', 'grid', copy),
+    block('block-contents', 'list', copy),
     heading('h2', copy.stepsTitle),
     block('block-steps', 'line', copy),
     heading('h2', copy.datesTitle),

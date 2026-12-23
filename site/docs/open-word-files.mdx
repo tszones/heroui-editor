@@ -1,8 +1,36 @@
-`heroui-editor/docx` reads a Word document and returns a document for the editor. It works with
-files from Word, WPS, Google Docs and LibreOffice. It is a separate import, so your page does not
-get larger until you use it.
+Writers can drop a Word document into the editor and go on editing it. Files from Word, WPS,
+Google Docs and LibreOffice work. The code that reads them is downloaded with the first file.
 
-## Open a file
+<Preview example="open-word" />
+
+## In the editor
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { wordFiles } from 'heroui-editor/word';
+
+const extensions = [wordFiles()];
+
+export function Notes() {
+  return <Editor extensions={extensions} />;
+}
+```
+
+Drop a file, paste it, or type `/word` to choose one. An empty editor is filled with the document;
+otherwise it is added where you drop it. One undo removes it. A file that cannot be read gets a
+sentence that says why.
+
+| Option | What it does |
+| --- | --- |
+| `uploadImage` | Stores the pictures. Without it, the `uploadImage` of the editor is used |
+| `changes` | `'suggest'` [keeps tracked changes](#keep-tracked-changes) |
+| `onOpen(result, file)` | Called after a file was added. `result.notes` lists [what was left out](#check-what-was-left-out) |
+| `onError(error, file)` | Called when a file could not be read |
+| `maxSize`, `resolveUrl` | The same as for `fromDocx` |
+
+## Convert a file yourself
+
+`fromDocx` from `heroui-editor/docx` returns the document instead of adding it.
 
 ```tsx
 import { useState } from 'react';
@@ -34,7 +62,7 @@ the page keeps responding.
 
 ## Store the pictures
 
-Without a function of your own, pictures are saved inside the document. Pass the same
+In `fromDocx`, without a function of your own, pictures are saved inside the document. Pass the same
 `uploadImage` that your editor uses to store them and keep only their address.
 
 ```ts

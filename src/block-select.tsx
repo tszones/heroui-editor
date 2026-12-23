@@ -1,7 +1,7 @@
 import { Button, Dropdown } from '@heroui/react';
 import { ChevronDown } from 'lucide-react';
 import { cn } from './cn.ts';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { BlockTypeList } from './panels-on-demand.tsx';
 import { useBlockTypes } from './use-block-types.ts';
 
@@ -10,7 +10,7 @@ import { useBlockTypes } from './use-block-types.ts';
  * and the selection toolbar.
  */
 export function EditorBlockTypeMenu({ className }: { className?: string }) {
-  const { commands } = useEditorMessages();
+  const { commands } = useFirstMessages();
   const { current, isDisabled, isMixed, label, options } = useBlockTypes();
   const Icon = current.icon;
   // Text alone leaves nothing to choose.

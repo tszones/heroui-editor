@@ -12,36 +12,49 @@ import { commandExtension } from './defined-commands.tsx';
 import { definedExtension } from './defined-extension.ts';
 import type { EditorProps } from './editor-config.ts';
 import type { sortExtensions } from './extension-list.ts';
+import type { FormatId } from './format-access.ts';
+import { formatLimitsExtension } from './format-limits.ts';
 import { isSameNode, useSameList } from './same-list.ts';
 
 const noNodes: NonNullable<EditorProps['nodes']> = [];
+
+const split = <Id extends string>(list: string | undefined) =>
+  list?.split(' ').filter(Boolean) as Id[] | undefined;
 
 /** Adds what the host passes to the editor's own extension. */
 export function useHostExtension(
   base: AnyLexicalExtension,
   passed: EditorProps['nodes'],
-  blocks: EditorProps['blocks'],
+  { blocks, formats }: Pick<EditorProps, 'blocks' | 'formats'>,
   own: ReturnType<typeof sortExtensions>
 ): AnyLexicalExtension {
   const nodes = useSameList(passed ?? noNodes, isSameNode);
   // An inline array with the same blocks keeps the editor and its content.
   const list = blocks?.join(' ');
+  const formatList = formats?.join(' ');
   return useMemo(() => {
     const isPlain =
       !own.named.length && !own.commands.length && !own.triggers.length;
-    if (!nodes.length && list === undefined && isPlain)
+    if (
+      !nodes.length &&
+      isPlain &&
+      list === undefined &&
+      formatList === undefined
+    )
       return withBlockFailures(base);
-    const allowed = list?.split(' ').filter(Boolean) as BlockId[] | undefined;
     return defineExtension({
       name: '@heroui-editor/host',
       dependencies: [
         base,
-        configExtension(blockLimitsExtension, { blocks: allowed }),
+        configExtension(blockLimitsExtension, { blocks: split<BlockId>(list) }),
+        configExtension(formatLimitsExtension, {
+          formats: split<FormatId>(formatList),
+        }),
         definedExtension(own.blocks, builtInTypes, own.nodeBlocks),
         commandExtension(own),
         blockFailures,
       ],
       nodes: [...nodes],
     });
-  }, [base, list, nodes, own]);
+  }, [base, list, formatList, nodes, own]);
 }

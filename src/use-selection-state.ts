@@ -7,6 +7,7 @@ import {
   CAN_REDO_COMMAND,
   CAN_UNDO_COMMAND,
   COMMAND_PRIORITY_LOW,
+  type EditorState,
 } from 'lexical';
 import { useEffect, useState } from 'react';
 import { $readSelectedBlocks } from './block-commands.ts';
@@ -125,6 +126,17 @@ export function readSelectionState(): SelectionState {
   };
 }
 
+const states = new WeakMap<EditorState, SelectionState>();
+
+/** Several listeners ask after every change, and a long selection is slow to read. */
+export function selectionStateOf(state: EditorState): SelectionState {
+  const known = states.get(state);
+  if (known) return known;
+  const next = state.read(readSelectionState);
+  states.set(state, next);
+  return next;
+}
+
 /**
  * Mirrors the Lexical selection into React state so toolbar buttons can render
  * their pressed state without re-reading the editor on every render.
@@ -132,7 +144,7 @@ export function readSelectionState(): SelectionState {
 export function useSelectionState() {
   const editor = useEditorComposer();
   const [selection, setSelection] = useState<SelectionState>(() =>
-    editor.getEditorState().read(readSelectionState)
+    selectionStateOf(editor.getEditorState())
   );
   const [canUndo, setCanUndo] = useState(
     () => undoStateOf(editor)?.canUndo ?? false
@@ -145,7 +157,7 @@ export function useSelectionState() {
     () =>
       mergeRegister(
         editor.registerUpdateListener(({ editorState }) => {
-          const next = editorState.read(readSelectionState);
+          const next = selectionStateOf(editorState);
           setSelection((current) =>
             selectionKeys.every((key) => current[key] === next[key])
               ? current

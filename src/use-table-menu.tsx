@@ -3,7 +3,7 @@ import type { LexicalEditor, NodeKey } from 'lexical';
 import { type RefObject, useMemo, useRef, useState } from 'react';
 
 import { ActionMenu } from './action-menu.tsx';
-import { focusDocument } from './block-focus.ts';
+import { rememberPlace } from './block-focus.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import type { TableLines } from './table-area.ts';
 import { readTableFacts } from './table-facts.ts';
@@ -59,13 +59,13 @@ export function useTableMenu(editor: LexicalEditor, onClosed = () => {}) {
   const { locale } = useLocale();
   const point = useRef<HTMLSpanElement>(null);
   const anchor = useRef<HTMLElement | null>(null);
+  const goBack = useRef(() => {});
 
   const close = (action?: string) => {
     setOpen(false);
     onClosed();
     // The keys go to the end of the column, not back to the text.
-    if (action !== 'width:keys')
-      requestAnimationFrame(() => focusDocument(editor));
+    if (action !== 'width:keys') requestAnimationFrame(goBack.current);
   };
   const element = session && (
     <>
@@ -96,6 +96,7 @@ export function useTableMenu(editor: LexicalEditor, onClosed = () => {}) {
     session: isOpen ? session : null,
     open: (next: TableMenuSession, button?: HTMLElement | null) => {
       anchor.current = button ?? null;
+      goBack.current = rememberPlace(editor);
       setSession(next);
       setOpen(true);
     },

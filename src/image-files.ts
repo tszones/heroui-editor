@@ -2,6 +2,8 @@ import { DRAG_DROP_PASTE } from '@lexical/rich-text';
 import { eventFiles, mergeRegister } from '@lexical/utils';
 import {
   $addUpdateTag,
+  $getSelection,
+  $isNodeSelection,
   type BaseSelection,
   COMMAND_PRIORITY_LOW,
   HISTORY_PUSH_TAG,
@@ -15,10 +17,12 @@ import {
 } from './block-insert.ts';
 import { createEntityId } from './entity-id.ts';
 import { $createImageNode, type ImageNode } from './image-node.tsx';
-import { $arrangeInserted } from './image-row.ts';
+import { $isImageNode } from './image-query.ts';
+import { $arrangeInserted } from './image-row-arrange.ts';
 import { pendingImageSource } from './image-source.ts';
 import { imageUploads } from './image-upload.ts';
 import { $setUploadId } from './image-upload-id.ts';
+import { imageUploadState } from './image-upload-state.ts';
 
 /** Shows the files at once and uploads them behind the pictures. */
 function $insertFiles(
@@ -27,7 +31,7 @@ function $insertFiles(
   altText = ''
 ): boolean {
   const uploads = imageUploads(editor);
-  const { uploader } = uploads;
+  const { uploader } = imageUploadState(editor);
   if (!uploader || !editor.isEditable()) return false;
   $addUpdateTag(HISTORY_PUSH_TAG);
   const images: ImageNode[] = [];
@@ -57,6 +61,22 @@ export function insertImageFile(
   });
 }
 
+/** One picture pasted over a selected one takes its place, as text does. */
+function $replaceSelected(
+  editor: LexicalEditor,
+  files: readonly File[]
+): boolean {
+  const selection = $getSelection();
+  const { uploader } = imageUploadState(editor);
+  if (!$isNodeSelection(selection) || !uploader) return false;
+  const [image, ...others] = selection.getNodes();
+  const isOne = files.length === 1 && files[0].type.startsWith('image/');
+  if (!isOne || others.length > 0 || !$isImageNode(image)) return false;
+  if (!editor.isEditable()) return false;
+  imageUploads(editor).start(image.getKey(), files[0], uploader, true);
+  return true;
+}
+
 /** Accepts image files. Leaves rich clipboard content to Lexical's importer. */
 export function registerImageFiles(editor: LexicalEditor): () => void {
   const $accept = (files: File[]) => {
@@ -69,9 +89,10 @@ export function registerImageFiles(editor: LexicalEditor): () => void {
     editor.registerCommand(
       PASTE_COMMAND,
       (event) => {
-        if (!imageUploads(editor).uploader) return false;
+        if (!imageUploadState(editor).uploader) return false;
         const [, files, hasText] = eventFiles(event);
-        if (hasText || !$accept(files)) return false;
+        if (hasText || !($replaceSelected(editor, files) || $accept(files)))
+          return false;
         // Suppress the browser's own image insertion.
         event.preventDefault();
         return true;

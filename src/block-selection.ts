@@ -11,9 +11,10 @@ import {
   type NodeKey,
   type NodeSelection,
 } from 'lexical';
-import { $blockRange } from './block-range.ts';
+import { $blockRange } from './block-runs.ts';
 import { $blocksByKey, $nestingItems, type BlockNode } from './block-tree.ts';
 import { $insertNodesAt } from './paste-insert.ts';
+import { $isBlockSelection, $selectedBlocks } from './selected-blocks.ts';
 
 // Lexical exports this class as a type only.
 const LexicalNodeSelection = $createNodeSelection().constructor as new (
@@ -56,9 +57,6 @@ export class BlockSelection extends LexicalNodeSelection {
 export const MARK_BLOCKS_COMMAND: LexicalCommand<readonly NodeKey[] | null> =
   createCommand('MARK_BLOCKS_COMMAND');
 
-export const $isBlockSelection = (value: unknown): value is BlockSelection =>
-  value instanceof BlockSelection;
-
 /** Selects blocks. The last one is where Shift goes on, unless told otherwise. */
 export function $selectBlocks(
   blocks: BlockNode[],
@@ -70,12 +68,6 @@ export function $selectBlocks(
   const selection = new BlockSelection(keys, anchor.getKey(), head.getKey());
   selection.dirty = true;
   $setSelection(selection);
-}
-
-/** The selected blocks in reading order, or none while text is selected. */
-export function $selectedBlocks(): BlockNode[] {
-  const selection = $getSelection();
-  return $isBlockSelection(selection) ? $blocksByKey(selection._nodes) : [];
 }
 
 /** Selects everything from where the selection started to `head`. */

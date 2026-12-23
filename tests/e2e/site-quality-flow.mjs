@@ -34,7 +34,8 @@ async function readHead(page) {
       ogUrl: meta('meta[property="og:url"]'),
       ogDescription: meta('meta[property="og:description"]'),
       jsonLd: JSON.parse(
-        document.getElementById('site-jsonld')?.textContent ?? '{}'
+        document.querySelector('script[type="application/ld+json"]')
+          ?.textContent ?? '{}'
       ),
     };
   });

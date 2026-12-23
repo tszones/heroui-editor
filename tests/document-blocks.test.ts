@@ -19,7 +19,7 @@ import {
 } from 'lexical';
 import { moveBlocks } from '../src/block-edit.ts';
 import { exportMarkdown, importMarkdown } from '../src/document-io.ts';
-import { insertImage } from '../src/image-insert.tsx';
+import { insertImage } from '../src/image-insert-command.ts';
 import { ImageNode } from '../src/image-node.tsx';
 import { imageSource } from '../src/image-source.ts';
 import {

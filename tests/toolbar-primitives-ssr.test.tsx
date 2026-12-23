@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { LexicalComposer } from '@lexical/react/LexicalComposer';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { EditorButton } from '../src/editor-button.tsx';
-import { Editor } from '../src/index.ts';
+import { Editor, ImageDeleteButton, ImageToolbar } from '../src/index.ts';
 import { missingEditorError } from '../src/use-editor-instance.ts';
 import { useEditorSelector } from '../src/use-editor-selector.ts';
 
@@ -88,4 +88,18 @@ test('built-in commands bring an icon, and children replace it', () => {
   );
   expect(html).toMatch(/data-editor-control="h2"[^>]*><svg/);
   expect(html).toMatch(/data-editor-control="undo"[^>]*>Back</);
+});
+
+test('an image toolbar of your own renders on the server', () => {
+  const html = renderToStaticMarkup(
+    <Editor
+      aria-label="Note"
+      imageToolbar={
+        <ImageToolbar>
+          <ImageDeleteButton />
+        </ImageToolbar>
+      }
+    />
+  );
+  expect(html).toContain('aria-label="Note"');
 });

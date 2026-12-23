@@ -66,3 +66,4 @@ export const imageTransformer: MultilineElementTransformer = {
     return link ? `[${image}](${address(link)})` : image;
   },
 };
+export { provideImageHtml } from './image-html-rules.ts';

@@ -9,23 +9,20 @@ import {
   SKIP_DOM_SELECTION_TAG,
   SKIP_SCROLL_INTO_VIEW_TAG,
 } from 'lexical';
-import {
-  $isBlockSelection,
-  $selectBlocks,
-  $selectedBlocks,
-} from './block-selection.ts';
+import { $selectBlocks } from './block-selection.ts';
 import type { BlockSwitch, CodeGroupStyle } from './block-style-model.ts';
 import { $styledBlockOf } from './block-style-node.ts';
 import { offeredStyles } from './block-style-registry.ts';
 import { $readBlockLook, $writeBlockLook } from './block-style-state.ts';
 import { $blocksByKey, type BlockNode } from './block-tree.ts';
+import { $addCodePart } from './code-group-add.ts';
 import {
-  $addCodePart,
   $codeHost,
   $codeParts,
   $createCodeGroupNode,
   $isCodeGroupNode,
 } from './code-group-node.ts';
+import { $isBlockSelection, $selectedBlocks } from './selected-blocks.ts';
 import { $readSideHeader, $setSideHeader } from './table-side-header.ts';
 
 /**

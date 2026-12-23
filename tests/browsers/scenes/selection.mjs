@@ -42,6 +42,47 @@ export const selection = {
       },
     },
     {
+      id: 'triple-click-above-callout',
+      title: '三击提示块上面的一段，选中整段',
+      only: mouse,
+      async run(t) {
+        await t.open({ markdown: 'Pick me\n\n> [!NOTE]\n> Note' });
+        await t.click('Pick me', 2, { clickCount: 3 });
+        await t.toolbar.waitFor();
+        await t.type('X');
+        same(await t.markdown(), 'X\n\n> [!NOTE]\n> Note', 'document');
+      },
+    },
+    {
+      id: 'click-beside',
+      title: '点提示块和表格左边的空白，光标就在旁边',
+      only: mouse,
+      async run(t) {
+        const table = '| a | b |\n| --- | --- |\n| c | d |';
+        const above = '# Plan\n\nFirst\n\nSecond';
+        const markdown = `${above}\n\n> [!NOTE]\n> Note\n\n${table}\n\nLast`;
+        for (const [selector, line] of [
+          ['[role=note]', 'Note'],
+          ['td', 'c'],
+        ]) {
+          await t.open({ markdown });
+          const root = await t.page
+            .locator('[data-lexical-editor]')
+            .boundingBox();
+          const block = await t.page
+            .locator(`[data-lexical-editor] ${selector}`)
+            .first()
+            .boundingBox();
+          await t.page.mouse.click(root.x + 3, block.y + block.height / 2);
+          await t.type('X');
+          ok(
+            (await t.markdown()).includes(`X${line}`),
+            `${selector}: ${await t.markdown()}`
+          );
+        }
+      },
+    },
+    {
       id: 'across-blocks',
       title: '拖选跨两段，打字替换',
       only: mouse,

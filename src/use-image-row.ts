@@ -1,8 +1,8 @@
 import type { LexicalEditor, NodeKey } from 'lexical';
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
-import { $getImageNode } from './image-query.ts';
 import { $rowOf } from './image-row.ts';
 import type { RowImage } from './image-row-math.ts';
+import { $getImageNode } from './image-select-query.ts';
 
 export interface ImageRow {
   keys: NodeKey[];

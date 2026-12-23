@@ -19,7 +19,7 @@ const isPlain = (value: object) => {
 };
 
 /** Path of the first value JSON cannot hold, or null. */
-function unsavable(value: unknown, path: string): string | null {
+export function unsavable(value: unknown, path: string): string | null {
   if (value === null || typeof value === 'string' || typeof value === 'boolean')
     return null;
   if (typeof value === 'number') return Number.isFinite(value) ? null : path;

@@ -6,12 +6,12 @@ import { createPortal } from 'react-dom';
 import { imageClasses } from './block-classes.ts';
 import { demandPart } from './demand-part.tsx';
 import { demandStore } from './demand-store.ts';
-import { type EditorMessages, useEditorMessages } from './editor-messages.tsx';
+import { type FirstMessages, useFirstMessages } from './first-messages.tsx';
 import { type EditorImage, pendingImageSource } from './image-source.ts';
 import { ImageUnavailable } from './image-unavailable.tsx';
+import { type ImageUpload, useImageUpload } from './image-upload-state.ts';
 import { ImageZoom } from './image-zoom.tsx';
 import { useEditorComposer } from './use-editor-instance.ts';
-import { type ImageUpload, useImageUpload } from './use-image-upload.ts';
 
 /** Resizing and upload controls: only a document with an image loads them. */
 const ImageEditing = demandPart(
@@ -55,7 +55,7 @@ export function ImagePicture({
   onFailed: () => void;
   readOnly: boolean;
 }) {
-  const { image: labels } = useEditorMessages();
+  const { image: labels } = useFirstMessages();
   const picture = (
     <img
       src={src}
@@ -89,7 +89,7 @@ export function ImagePicture({
 function labelCaption(
   figure: HTMLElement,
   editable: boolean,
-  { caption, captionPlaceholder }: EditorMessages['image']
+  { caption, captionPlaceholder }: FirstMessages['image']
 ) {
   const line = figure.querySelector(':scope > figcaption');
   const field = line?.querySelector(':scope > [data-lexical-slot]');
@@ -118,7 +118,7 @@ export function ImageView({
   const editable = useLexicalEditable();
   const [selected] = useLexicalNodeSelection(nodeKey);
   const upload = useImageUpload(editor, nodeKey);
-  const messages = useEditorMessages().image;
+  const messages = useFirstMessages().image;
   const [hovered, setHovered] = useState(false);
   const [broken, setBroken] = useState<string | null>(null);
   const { figure, frame } = imageElements(editor, nodeKey);

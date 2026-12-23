@@ -7,8 +7,8 @@ import {
   type ImageToolbarView,
   OPEN_IMAGE_FIELD_COMMAND,
   takeImageField,
-} from './image-options.ts';
-import { $selectedImage } from './image-query.ts';
+} from './image-field-request.ts';
+import { $selectedImage } from './image-selected.ts';
 import {
   closedImageToolbar,
   type ImageToolbarOptions,
@@ -39,7 +39,8 @@ export class ImageToolbarController {
   private waiting: ImageToolbarView | null = null;
   /** Image whose toolbar was closed with Escape. */
   private dismissed: NodeKey | null = null;
-  private readonly size = new ResizeObserver(() => this.schedule());
+  /** Made when it is needed: this class also runs on the server. */
+  private size: ResizeObserver | null = null;
   private watched: Element | null = null;
 
   constructor(
@@ -109,7 +110,7 @@ export class ImageToolbarController {
       stopListening();
       unregister();
       stopFields();
-      this.size.disconnect();
+      this.size?.disconnect();
       this.watched = null;
       this.frame.cancel();
       this.snapshot = closedImageToolbar;
@@ -216,7 +217,8 @@ export class ImageToolbarController {
   /** The image changes size while it loads and after a width is chosen. */
   private watch(picture: Element) {
     if (this.watched === picture) return;
-    this.size.disconnect();
+    this.size?.disconnect();
+    this.size ??= new ResizeObserver(() => this.schedule());
     this.size.observe(picture);
     this.watched = picture;
   }

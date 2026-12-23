@@ -9,10 +9,10 @@ import {
   configExtension,
   defineExtension,
 } from 'lexical';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 
 function BlockFailure() {
-  const { commands } = useEditorMessages();
+  const { commands } = useFirstMessages();
   return (
     <span
       data-editor-block-failure=""

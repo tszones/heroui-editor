@@ -1,16 +1,18 @@
 import { Button, Dropdown, Label } from '@heroui/react';
-import { $convertFromMarkdownString } from '@lexical/markdown';
 import {
   Editor,
   exportHtml,
   exportMarkdown,
   exportText,
-  markdownTransformers,
   proposeEdits,
   SuggestionsPanel,
   useEditorMessages,
 } from 'heroui-editor';
-import { type LexicalEditor, REDO_COMMAND, UNDO_COMMAND } from 'lexical';
+import {
+  type LexicalEditor,
+  REDO_COMMAND,
+  UNDO_COMMAND,
+} from 'heroui-editor/runtime';
 import { ChevronDown, Redo2, Undo2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 
@@ -18,21 +20,16 @@ import { useExampleActions } from './use-example-actions.ts';
 
 type ExportKind = 'markdown' | 'text' | 'html';
 
-function $seed() {
-  $convertFromMarkdownString(
-    [
-      '## Launch notes',
-      '',
-      'The draft is ready for review.',
-      '',
-      '- Draft the changelog',
-      '- Share the draft',
-      '',
-      'Publish on Friday.',
-    ].join('\n'),
-    markdownTransformers
-  );
-}
+const draft = [
+  '## Launch notes',
+  '',
+  'The draft is ready for review.',
+  '',
+  '- Draft the changelog',
+  '- Share the draft',
+  '',
+  'Publish on Friday.',
+].join('\n');
 
 function suggestEdits(editor: LexicalEditor, run: number) {
   proposeEdits(
@@ -182,7 +179,7 @@ export default function AiDiffExample() {
     <div className="flex min-w-0 flex-col gap-3">
       <div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Editor
-          seed={$seed}
+          defaultValue={draft}
           onEditorReady={setEditor}
           className="h-[28rem] min-w-0"
         />

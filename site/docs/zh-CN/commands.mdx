@@ -80,7 +80,7 @@ if (cell) {
 
 `editTable` 和 `setCellStyle` 作用于选中的单元格；没有选中多个时，只作用于传入的那一格。`TableAction` 包括 `above`、`below`、`left`、`right`、`header`、`headerColumn`、`duplicateRow`、`duplicateColumn`、`moveRowUp`、`moveRowDown`、`moveColumnLeft`、`moveColumnRight`、`sortAscending`、`sortDescending`、`freezeColumn`、`merge`、`split`、`clear`、`deleteRow`、`deleteColumn` 和 `deleteTable`。列宽以像素为单位，每列一个；传 `null` 时各列跟着文字走。排序以单元格所在的列为准；`locale` 决定文字的先后，以及 `3/4/2026` 这类日期怎么读。
 
-`insertTable` 最多 100 行、20 列，超出范围会抛出 `RangeError`。要在[初始内容](/docs/editor)里放图片，用 `$createImageNode({ src, altText })`。
+`insertTable` 最多 2000 行、20 列，超出范围会抛出 `RangeError`。要在[初始内容](/docs/editor)里放图片，用 `$createImageNode({ src, altText })`。
 
 ## 链接 \{#links}
 

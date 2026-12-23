@@ -12,7 +12,6 @@ import {
   renderFloatingToolbarPortal,
   useDockYielding,
 } from './floating-toolbar-portal.ts';
-import { useOverlayRoot } from './fullscreen.tsx';
 import {
   type ImageToolbarState,
   ImageToolbarStateContext,
@@ -25,6 +24,7 @@ import type {
   ImageToolbarSnapshot,
 } from './image-toolbar-session.ts';
 import { useImageToolbarState } from './image-toolbar-state.ts';
+import { useOverlayRoot } from './overlay-root.ts';
 import { OverlayContext } from './overlay-scope.tsx';
 import { returnToEditor } from './return-to-editor.ts';
 import type { SelectionToolbarAlign } from './selection-toolbar-geometry.ts';

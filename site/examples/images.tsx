@@ -1,5 +1,5 @@
 import { $createImageNode, Editor, type ImageUploader } from 'heroui-editor';
-import { $createParagraphNode, $getRoot } from 'lexical';
+import { $createParagraphNode, $getRoot } from 'heroui-editor/runtime';
 
 /** This demo keeps small images inside the document. No files leave the browser. */
 export const readLocalImage: ImageUploader = (file, signal) =>

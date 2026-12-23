@@ -1,6 +1,6 @@
-import type { EditorMessages } from './editor-messages.tsx';
+import type { FirstMessages } from './first-messages.tsx';
 
-export type KeyNames = EditorMessages['keys'];
+export type KeyNames = FirstMessages['keys'];
 
 /** `Ctrl+Shift+S` with the key names printed on that language's keyboards. */
 export function shortcutText(shortcut: string, keys: KeyNames): string {

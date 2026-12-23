@@ -13,6 +13,9 @@ mock.module('../site/components/pro/usage.mdx', () => ({
     <pre>{"import { DocumentPage } from 'heroui-editor-page';"}</pre>
   ),
 }));
+mock.module('../site/components/pro/storage.mdx', () => ({
+  default: () => <pre>serverDocuments('/api/documents')</pre>,
+}));
 const { ProPage } = await import('../site/pages/pro.tsx');
 
 function render(locale: 'en' | 'zh-CN', page: React.ReactNode) {

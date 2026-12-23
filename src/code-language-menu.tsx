@@ -2,10 +2,9 @@ import { Button, Dropdown } from '@heroui/react';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import type { LexicalEditor, NodeKey } from 'lexical';
 import { ChevronDown } from 'lucide-react';
-
-import { codeClasses } from './block-classes.ts';
 import { cn } from './cn.ts';
 import { codeLanguageLabel } from './code-block.ts';
+import { codeClasses } from './code-classes.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { CodeLanguageList } from './panels-on-demand.tsx';
 

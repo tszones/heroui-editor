@@ -64,7 +64,8 @@
     margin-inline-start: 1px;
     background: var(--accent);
     vertical-align: -0.2em;
-    animation: caret 1.06s steps(1) infinite;
+    /* Four times, like the title: it must not go on in a paused scene. */
+    animation: caret 1.06s steps(1) 4;
   }
 
   .scene-slash .scene-stage {

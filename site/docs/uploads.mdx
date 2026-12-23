@@ -58,7 +58,7 @@ empties the list that many milliseconds after the last upload is done.
 ```tsx
 import { Button } from '@heroui/react';
 import { useImageUploads } from 'heroui-editor';
-import type { LexicalEditor } from 'lexical';
+import type { LexicalEditor } from 'heroui-editor/runtime';
 
 export function UploadList({ editor }: { editor: LexicalEditor }) {
   const { items, retry, dismiss } = useImageUploads(editor);

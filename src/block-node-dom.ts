@@ -5,10 +5,9 @@ import {
   setDOMUnmanaged,
 } from 'lexical';
 import { parseBlockData, safely } from './block-data.ts';
-import { blockMarkup } from './block-html.tsx';
 import type { ItemPlace } from './block-owner.ts';
 import type { BlockDefinition } from './define-block.ts';
-import { elementsToHtml } from './reader-html.ts';
+import { htmlWriters } from './html-writers.ts';
 
 /** Where Lexical keeps the text of a block. React moves it into the view. */
 const bodies = new WeakMap<Element, HTMLElement>();
@@ -39,37 +38,25 @@ export function createContentHost(definition: BlockDefinition): HTMLElement {
   return host;
 }
 
+/** The text and the saved fields, for an app that asks Lexical very early. */
+function plainBlock(
+  definition: BlockDefinition,
+  data: object
+): DOMExportOutput {
+  const element = createHost(definition);
+  element.dataset.blockData = JSON.stringify(data);
+  const body = element.appendChild(document.createElement('div'));
+  body.setAttribute('data-block-content', '');
+  return { element, append: (content) => void body.appendChild(content) };
+}
+
 /** HTML for the clipboard and `exportHtml`. */
-export function exportBlock(
+export const writeBlock = (
   definition: BlockDefinition,
   data: object,
   place?: ItemPlace
-): DOMExportOutput {
-  const holdsText = (definition.content ?? 'none') !== 'none';
-  const write = (from: BlockDefinition) =>
-    elementsToHtml(blockMarkup(from, data, holdsText ? [] : null, place));
-  // Components in `toHtml` only run here.
-  const own = safely(definition, () => write(definition), null);
-  const html = own ?? write({ ...definition, toHtml: undefined });
-  const parsed = new DOMParser().parseFromString(html, 'text/html');
-  const [element] = parsed.body.querySelectorAll<HTMLElement>('[data-block]');
-  document.adoptNode(element);
-  // `toHtml` may leave its children out. The text must not get lost with them.
-  const body =
-    element.querySelector('[data-block-content]') ??
-    element.appendChild(document.createElement('div'));
-  if (holdsText) body.setAttribute('data-block-content', '');
-  const title = element.querySelector('[data-block-title]');
-  return {
-    element,
-    append: (content) => {
-      // The first block of a fragment is the title.
-      const first = title && content.firstChild;
-      if (first) title.appendChild(first);
-      body.appendChild(content);
-    },
-  };
-}
+): DOMExportOutput =>
+  htmlWriters.block?.(definition, data, place) ?? plainBlock(definition, data);
 
 type Create = (saved: Record<string, unknown>) => LexicalNode;
 

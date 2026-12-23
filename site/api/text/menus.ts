@@ -67,11 +67,11 @@ export const zh: Record<string, string> = {
     '里面所有选区工具栏和斜杠菜单的共同设置，复制来的款式就不用再传属性。',
   'EditorOverlayScope.comments': '选中文字时可以写评论，`Editor` 会设置它。',
   'EditorOverlayScope.commentAuthor':
-    '新评论署的名字。不写就是「你」，跟随编辑器的语言。',
+    '新评论署的名字。不写就是“你”，跟随编辑器的语言。',
   'EditorOverlayScope.keepOpen': '失去焦点、滚动页面时也不关，用来做展示。',
   'EditorOverlayScope.container': '画在这个元素里面，而不是整个页面的最外层。',
   'EditorOverlayScope.recentBlocks':
-    '还没用过菜单时，「最近」里先放哪些块，比如上次保存的。',
+    '还没用过菜单时，“最近”里先放哪些块，比如上次保存的。',
   'EditorOverlayScope.children': '覆盖页面的哪一部分。',
   ChecklistCheckboxLayer:
     '画待办列表的复选框。`Editor` 里已经有了，不用 `Editor`、自己搭编辑器时才要加。',

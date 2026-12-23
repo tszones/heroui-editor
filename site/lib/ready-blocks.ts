@@ -11,6 +11,13 @@ export const readyBlocks = [
     looks: ['start', 'center', 'fill'],
   },
   {
+    id: 'block-contents',
+    name: 'contents',
+    title: 'Table of contents',
+    description: 'The headings of the document as links. It writes itself.',
+    looks: ['list', 'numbers', 'row'],
+  },
+  {
     id: 'block-steps',
     name: 'steps',
     title: 'Steps',

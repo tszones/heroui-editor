@@ -16,10 +16,11 @@ import {
   mergeRegister,
   type RangeSelection,
 } from 'lexical';
-import { $enterNewBlock } from './block-focus-new.ts';
+import { $enterNewBlock } from './block-enter-new.ts';
 import { $isAtStart } from './block-frame-keys.ts';
 import { $addItemAfter, $isFull, $isUnused } from './block-item-add.ts';
-import { $isBlank, $isItem, $leaveItems, $titleOf } from './block-items.ts';
+import { $leaveItems, $titleOf } from './block-item-moves.ts';
+import { $isBlank, $isItem } from './block-items.ts';
 import { definitionOf } from './block-node.ts';
 import { $createDefinedBlock } from './block-node-class.tsx';
 

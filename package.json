@@ -1,6 +1,6 @@
 {
   "name": "heroui-editor",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -81,6 +81,10 @@
       "types": "./src/docx.ts",
       "import": "./src/docx.ts"
     },
+    "./word": {
+      "types": "./src/word.ts",
+      "import": "./src/word.ts"
+    },
     "./reader": {
       "types": "./src/reader.tsx",
       "import": "./src/reader.tsx"
@@ -134,7 +138,10 @@
     "@internationalized/date": "^3.12.4",
     "@lexical/clipboard": "^0.54.0",
     "@lexical/code": "^0.54.0",
+    "@lexical/code-core": "^0.54.0",
     "@lexical/code-prism": "0.54.0",
+    "@lexical/dragon": "^0.54.0",
+    "@lexical/extension": "^0.54.0",
     "@lexical/history": "^0.54.0",
     "@lexical/html": "0.54.0",
     "@lexical/link": "^0.54.0",

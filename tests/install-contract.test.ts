@@ -51,7 +51,9 @@ describe('the package runs in a new app without extra setup', () => {
 
   test('every package the source imports is declared', () => {
     const { dependencies, peerDependencies } = coreManifest(true, manifest);
-    const declared = { ...dependencies, ...peerDependencies };
+    // Packing replaces these two, see `own-code-packages.ts`.
+    const own = { '@lexical/code': '', '@lexical/code-prism': '' };
+    const declared = { ...dependencies, ...peerDependencies, ...own };
     for (const { file, code } of sources)
       for (const [, name] of code.matchAll(
         /(?:from|import|import\() ?'((?:@[\w-]+\/)?[\w-]+)[^']*'/g

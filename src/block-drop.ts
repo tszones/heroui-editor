@@ -1,21 +1,19 @@
 import { $isListItemNode } from '@lexical/list';
 import {
+  $getEditor,
   $getNodeByKey,
   $isParagraphNode,
   type LexicalEditor,
   type LexicalNode,
   type NodeKey,
 } from 'lexical';
+import { $isWithinBlock } from './block-around.ts';
 import { $addColumn, $isColumns } from './block-columns.ts';
 import { $moveBlocks, editBlocks } from './block-edit.ts';
 import type { BlockPlace } from './block-place.ts';
 import type { DraggedBlocks, DropPlace } from './block-spot.ts';
-import {
-  $blocksByKey,
-  $isTitledBlock,
-  $isWithinBlock,
-  type BlockNode,
-} from './block-tree.ts';
+import { $blocksByKey, $isTitledBlock, type BlockNode } from './block-tree.ts';
+import { isFormatAllowed } from './format-access.ts';
 import { $isImageNode } from './image-query.ts';
 import { $rowBeside } from './image-row-move.ts';
 
@@ -32,7 +30,7 @@ export function readDraggedBlocks(
             (block) => $isListItemNode(block) || $isParagraphNode(block)
           )
         ? 'lines'
-        : blocks.every($isImageNode)
+        : blocks.every($isImageNode) && isFormatAllowed(editor, 'imageLayout')
           ? 'images'
           : 'other';
     return {
@@ -49,7 +47,10 @@ function $openPlace(
   blocks: BlockNode[]
 ): BlockPlace | null {
   if (side === 'start' || side === 'end') {
-    if ($rowBeside(blocks, target))
+    if (
+      isFormatAllowed($getEditor(), 'imageLayout') &&
+      $rowBeside(blocks, target)
+    )
       return {
         target,
         side: side === 'start' ? 'before' : 'after',

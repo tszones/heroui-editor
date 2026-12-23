@@ -54,7 +54,7 @@ export function CliCodeForm({
         />
       </TextField>
       {error ? (
-        <p role="alert" className="text-sm text-[var(--danger)]">
+        <p role="alert" className="text-sm text-danger-soft-foreground">
           {copy.errors[error]}
         </p>
       ) : null}

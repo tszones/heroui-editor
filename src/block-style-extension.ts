@@ -12,8 +12,6 @@ import {
 } from 'lexical';
 import { $renderBlockParts, $slotBetweenParts } from './block-parts-dom.ts';
 import { $renderBlockLook, $renderedLook } from './block-style-dom.ts';
-import { $exportBlockLook } from './block-style-html.ts';
-import { blockLookConversions } from './block-style-html-import.ts';
 import type { BlockStyles } from './block-style-model.ts';
 import { dropSlots, isStyledNode } from './block-style-nodes.ts';
 import { offerBlockStyles, offeredStyles } from './block-style-registry.ts';
@@ -33,12 +31,13 @@ import {
 } from './code-highlight.ts';
 import { $renderCodeLayers, CodeLines } from './code-lines.ts';
 import { $renderCodeTabs, registerCodeTabs } from './code-tabs.ts';
+import { readWithRules } from './html-readers.ts';
+import { htmlWriters } from './html-writers.ts';
 import { SplitLaneNode } from './split-block.ts';
 import { $renderTableCaption } from './table-caption.ts';
 import { $renderTableFigures, totalsOf } from './table-figures.ts';
 import { $isFocusCell } from './table-focus.ts';
 import { $renderFrozenColumn } from './table-frozen.ts';
-import { finishCells } from './table-html.ts';
 import { $renderTableWidths } from './table-widths-render.ts';
 
 const lines = new WeakMap<LexicalEditor, CodeLines>();
@@ -113,6 +112,12 @@ const hasParts = (node: LexicalNode): node is LexicalNode =>
   node instanceof ListNode ||
   node instanceof SplitLaneNode;
 
+/** Tags the export writes a style on, or adds text of its own with. */
+const lookTags =
+  'pre table blockquote ul ol hr div aside details img figure figcaption caption tfoot td th'.split(
+    ' '
+  );
+
 /** Renders, exports and reads back the style and switches of each block. */
 export const blockStyleExtension = defineExtension({
   name: '@heroui-editor/block-styles',
@@ -124,13 +129,14 @@ export const blockStyleExtension = defineExtension({
         domOverride([isStyledNode], {
           $decorateDOM: (node, _prev, element, editor) =>
             $render(editor, node, element),
-          $exportDOM: (node, $next, editor) =>
-            $exportBlockLook(
-              editor,
-              node,
-              $isTableNode(node) ? () => finishCells($next()) : $next,
-              totalLabels.get(editor) ?? 'Total'
-            ),
+          $exportDOM: (node, $next, editor) => {
+            const { cells, look } = htmlWriters;
+            const $write =
+              cells && $isTableNode(node) ? () => cells($next()) : $next;
+            return look
+              ? look(editor, node, $write, totalLabels.get(editor) ?? 'Total')
+              : $write();
+          },
         }),
         domOverride([hasParts], {
           $getDOMSlot: (_node, _element, $next) => $slotBetweenParts($next()),
@@ -159,7 +165,7 @@ export const blockStyleExtension = defineExtension({
       ],
     }),
   ],
-  html: { import: blockLookConversions },
+  html: { import: readWithRules('looks', lookTags) },
   register: registerBlockStyles,
 });
 

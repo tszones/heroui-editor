@@ -14,6 +14,7 @@ import {
   COMMAND_PRIORITY_EDITOR,
   COMMAND_PRIORITY_HIGH,
   COMMAND_PRIORITY_LOW,
+  configExtension,
   DecoratorNode,
   type DOMConversionMap,
   type DOMConversionOutput,
@@ -23,6 +24,7 @@ import {
   KEY_DOWN_COMMAND,
   type LexicalEditor,
   type LexicalNode,
+  LinkExtension,
   type NodeKey,
   PASTE_COMMAND,
   REDO_COMMAND,
@@ -197,3 +199,9 @@ export function tables() {
   // #endregion
   return { stop, columns };
 }
+
+// #region LinkExtension configExtension
+export const externalLinks = configExtension(LinkExtension, {
+  attributes: { target: '_blank' },
+});
+// #endregion

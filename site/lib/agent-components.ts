@@ -1,6 +1,7 @@
 import { type Locale, localizePath } from '../i18n/config.ts';
 import { messages } from '../i18n/messages/index.ts';
 import { styleGroups } from './component-styles.ts';
+import { inlineCards, inlineChips } from './inline-chips.ts';
 import { readyBlocks, readyCards } from './ready-blocks.ts';
 import {
   installCommand,
@@ -60,24 +61,40 @@ function copyableMarkdown<Id extends RegistryName>(
   return lines.join('\n') + '\n';
 }
 
-/** Finished blocks come first, each with the looks it can take. */
+/** Finished blocks and what stands in a sentence come first, each with the looks it can take. */
 function readyMarkdown(locale: Locale, origin: string): string[] {
-  const { ready, code } = messages[locale].componentStyles;
+  const { ready, inline, code } = messages[locale].componentStyles;
+  const entry = (id: RegistryName, looks: readonly string[]) => [
+    '',
+    ...looks.map((look) => `- ${look}`),
+    '',
+    `[${code}](${origin}${registryPath(id)})`,
+    '',
+    '```bash',
+    installCommand(id, origin),
+    '```',
+  ];
   return [
     '',
     `## ${ready.group}`,
-    ...readyBlocks.flatMap(({ id }) => [
-      '',
-      ...readyCards
-        .filter(({ block }) => block === id)
-        .map((card) => `- ${ready.names[card.id]}`),
-      '',
-      `[${code}](${origin}${registryPath(id)})`,
-      '',
-      '```bash',
-      installCommand(id, origin),
-      '```',
-    ]),
+    ...readyBlocks.flatMap(({ id }) =>
+      entry(
+        id,
+        readyCards
+          .filter(({ block }) => block === id)
+          .map((card) => ready.names[card.id])
+      )
+    ),
+    '',
+    `## ${inline.group}`,
+    ...inlineChips.flatMap(({ id }) =>
+      entry(
+        id,
+        inlineCards
+          .filter(({ chip }) => chip === id)
+          .map((card) => inline.names[card.id])
+      )
+    ),
   ];
 }
 

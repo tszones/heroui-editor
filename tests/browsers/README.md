@@ -36,6 +36,8 @@ node tests/browsers/record.mjs --test write-document/whole
 
 改到选区、输入法、剪贴板、拖动或触屏时跑相关的那组场景。上线前跑全套。
 
+改到表格、它的样式，或者跟着每次按键、滚动运行的代码时，跑 `--scene table-speed`。它把 300 行 12 列的表、10 行的小表和同样长的普通文字放在一起量，机器忙的时候看比值；数字写在 `report.md` 里，一个浏览器大约两分钟。数字跟着机器变，所以只在写明这个名字时才跑，不算在全套里。
+
 ## 加一个用例
 
 在 `scenes/` 里对应的文件加一项。`t` 是 [editor-page.mjs](editor-page.mjs) 里的操作：`open` 打开一份文档，`click`、`drag`、`select`、`press`、`type` 都走浏览器的真实输入，`markdown()` 和 `blocks()` 读结果。

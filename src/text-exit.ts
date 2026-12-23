@@ -15,10 +15,11 @@ import {
   type LexicalEditor,
 } from 'lexical';
 import { selectsBlocks } from './block-escape.ts';
+import { controlOf } from './control-of.ts';
 import { stepPast } from './focus-step.ts';
 import { isComposingKey } from './ime.ts';
 import { isShortcut } from './shortcuts.tsx';
-import { controlOf, controlsOf, hasOwnKeys } from './text-controls.ts';
+import { controlsOf, hasOwnKeys } from './text-controls.ts';
 
 /** Lists, tables and code use Tab for themselves. */
 function $usesTab(): boolean {

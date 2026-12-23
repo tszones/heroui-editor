@@ -19,6 +19,8 @@ export type SuggestionSources = Pick<
 > & {
   /** Names in the language of the editor. */
   emojiNames?: Record<string, string>;
+  /** From `defineInline`, listed after the people. */
+  more?: (query: string) => readonly Suggestion[];
 };
 
 // A small offline vocabulary. The inserted value is ordinary Unicode text.
@@ -72,6 +74,8 @@ export interface Suggestion {
   icon?: string;
   text: string;
   mentionId?: string;
+  /** Puts something else than text in the place of what was typed. */
+  $insert?(typed: TextNode): void;
 }
 
 export function suggest(
@@ -90,7 +94,7 @@ export function suggest(
     }));
   }
   if (prefix.startsWith('@')) {
-    return (sources.mentions ?? [])
+    const people = (sources.mentions ?? [])
       .filter(
         ({ id, name }) =>
           id && name.trim() && name.toLowerCase().includes(search)
@@ -100,6 +104,7 @@ export function suggest(
         text: '@' + name,
         mentionId: id,
       }));
+    return [...people, ...(sources.more?.(search) ?? [])];
   }
   if (prefix.length < 2) return [];
   return (sources.completions ?? [])
@@ -142,6 +147,10 @@ export function $suggestionMatch(text: string, sources: SuggestionSources) {
 /** The typeahead plugin has already split just the matched part out of the text. */
 export function $acceptSuggestion(node: TextNode, item: Suggestion) {
   $addUpdateTag(HISTORY_PUSH_TAG);
+  if (item.$insert) {
+    item.$insert(node);
+    return;
+  }
   node.setTextContent(item.text);
   if (item.mentionId) {
     $markMention(node, item.mentionId);

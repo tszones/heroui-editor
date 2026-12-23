@@ -63,13 +63,17 @@ function readLanguage(block: Element): string | null {
   return null;
 }
 
-/** Code blocks read `data-language`. Most HTML has a `language-*` class. */
+/**
+ * Code blocks read `data-language`. Most HTML has a `language-*` class on a
+ * `code` inside, which Lexical would read as a second block in the first one.
+ */
 export function labelCode(document: Document): void {
-  for (const block of document.body.querySelectorAll(
-    'pre:not([data-language])'
-  )) {
+  for (const block of document.body.querySelectorAll('pre')) {
     const language = readLanguage(block);
-    if (language) block.setAttribute('data-language', language);
+    if (language && !block.hasAttribute('data-language'))
+      block.setAttribute('data-language', language);
+    for (const code of block.querySelectorAll('code'))
+      code.replaceWith(...code.childNodes);
   }
 }
 

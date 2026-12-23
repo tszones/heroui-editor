@@ -15,7 +15,6 @@ import {
 } from 'lexical';
 import { registerEnterWatch } from './block-enter.ts';
 import { $normalizeFrame, registerFrameKeys } from './block-frame-keys.ts';
-import { registerItemKeys } from './block-item-keys.ts';
 import { registerItems } from './block-items.ts';
 import {
   $isDefinedContainer,
@@ -83,7 +82,6 @@ function register(editor: LexicalEditor): () => void {
       (event) => $enterToolbar(editor, event),
       COMMAND_PRIORITY_HIGH
     ),
-    registerItemKeys(editor),
     ...classes('blocks').map((klass) => registerFrameKeys(editor, klass)),
     ...classes('item').map((klass) =>
       editor.registerNodeTransform(klass, (node) => {
@@ -107,12 +105,14 @@ function register(editor: LexicalEditor): () => void {
 
 /** Two blocks with one name would read each other's documents. */
 function checkNames(
-  definitions: readonly { type: string }[],
+  definitions: readonly { type: string; isInline?: true }[],
   taken: ReadonlySet<string>
 ): void {
   const seen = new Set<string>();
-  for (const { type } of definitions) {
-    if (taken.has(type))
+  for (const { type, isInline } of definitions) {
+    // The date of the editor is text and saves no type of its own.
+    const isFree = isInline && type === 'date';
+    if (taken.has(type) && !isFree)
       throw new Error(
         `Editor: "${type}" is a block of the editor itself. Give the block in "extensions" another type.`
       );

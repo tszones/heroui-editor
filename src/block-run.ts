@@ -16,8 +16,8 @@ import {
 } from './block-edit.ts';
 import { insertBlockAfter, readSelectionBelow } from './block-insert.ts';
 import { LINK_REMOVED_TAG } from './link-url.ts';
-import { openListNumbering } from './list-numbering.ts';
-import { insertTable } from './table-insert.ts';
+import { openListNumbering } from './list-numbering-commands.ts';
+import { insertTable } from './table-insert-command.ts';
 import { highlightColors, textColors } from './text-style.ts';
 
 export interface BlockActionTarget {

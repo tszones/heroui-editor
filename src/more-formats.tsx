@@ -1,21 +1,27 @@
 import { Button, Dropdown } from '@heroui/react';
 import type { LexicalEditor } from 'lexical';
 import { Ellipsis } from 'lucide-react';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
+import { isFormatAllowed } from './format-access.ts';
 import { MoreFormatList } from './panels-on-demand.tsx';
 import type { SelectionState } from './use-selection-state.ts';
 
 const formats = ['highlight', 'subscript', 'superscript'] as const;
+
+/** What the menu shows of the selection. */
+export type ShownRareFormats = Pick<SelectionState, (typeof formats)[number]>;
 
 export function MoreFormats({
   editor,
   selection,
 }: {
   editor: LexicalEditor;
-  selection: SelectionState;
+  selection: ShownRareFormats;
 }) {
-  const { moreFormats } = useEditorMessages();
-  const active = formats.some((format) => selection[format]);
+  const { moreFormats } = useFirstMessages();
+  const active = formats.some(
+    (format) => selection[format] && isFormatAllowed(editor, format)
+  );
   return (
     <Dropdown>
       <Button

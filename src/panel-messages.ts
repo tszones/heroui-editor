@@ -1,6 +1,8 @@
+import { first } from './first-texts.ts';
+
 /** Copy of the menus and panels that a project adds itself. */
 export const panelMessages = {
-  toolbar: { more: 'More tools' },
+  toolbar: first.toolbar,
   mentions: { label: 'Mention' },
   emoji: {
     label: 'Emoji',

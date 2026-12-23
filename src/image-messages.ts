@@ -1,5 +1,7 @@
+import { first } from './first-texts.ts';
 /** Copy of images, their toolbar and their dialog. */
 export const image = {
+  ...first.image,
   insertTitle: 'Insert image',
   urlLabel: 'Image URL',
   urlPlaceholder: 'https://…',
@@ -13,8 +15,6 @@ export const image = {
   insert: 'Insert',
   uploading: 'Uploading…',
   remove: 'Remove image',
-  couldNotLoad: 'Image could not be loaded',
-  altCouldNotLoad: '{alt} — image could not be loaded',
   toolbar: 'Image tools',
   resize: 'Image width',
   originalSize: 'Original size',
@@ -22,8 +22,6 @@ export const image = {
   textWidth: 'Text width',
   wide: 'Wide',
   fullWidth: 'Full width',
-  caption: 'Caption',
-  captionPlaceholder: 'Write a caption',
   altBadge: 'ALT',
   addAlt: 'Add alt text',
   openLink: 'Open link',
@@ -31,14 +29,9 @@ export const image = {
   replace: 'Replace',
   fromDevice: 'From device',
   download: 'Download',
-  uploadUnfinished: 'Upload did not finish',
   retry: 'Try again',
   keepCurrent: 'Keep current',
   more: 'More image tools',
-  enlarge: 'Enlarge image',
-  previousImage: 'Previous image',
-  nextImage: 'Next image',
-  closeImage: 'Close',
   sizeOf: '{width}% of the text width',
   openImage: 'Open in a new tab',
   // Not shown any more. Kept so that existing translations still type-check.

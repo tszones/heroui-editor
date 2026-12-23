@@ -19,17 +19,13 @@ import {
   Underline,
   Undo2,
 } from 'lucide-react';
-import {
-  type ReactNode,
-  useCallback,
-  useRef,
-  useSyncExternalStore,
-} from 'react';
+import { type ReactNode, useCallback, useSyncExternalStore } from 'react';
 import { BlockButton, type BlockKit } from './block-editor-parts.tsx';
 import { cn } from './cn.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { mirrored } from './mirrored-icon.tsx';
 import { useToolbarKeys } from './toolbar-keys.ts';
+import { type UndoState, undoStateOf } from './undo-state.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
 
 const UndoIcon = mirrored(Undo2);
@@ -51,15 +47,16 @@ function $hasFormat(format: TextFormatType) {
 }
 
 /** Lexical announces what can be undone; it has no way to ask. */
-function useHistoryState(command: LexicalCommand<boolean>) {
+function useHistoryState(
+  command: LexicalCommand<boolean>,
+  key: keyof UndoState
+) {
   const editor = useEditorComposer();
-  const possible = useRef(false);
   const subscribe = useCallback(
     (notify: () => void) =>
       editor.registerCommand(
         command,
-        (value) => {
-          possible.current = value;
+        () => {
           notify();
           return false;
         },
@@ -69,7 +66,7 @@ function useHistoryState(command: LexicalCommand<boolean>) {
   );
   return useSyncExternalStore(
     subscribe,
-    () => possible.current,
+    () => undoStateOf(editor)?.[key] ?? false,
     () => false
   );
 }
@@ -140,8 +137,8 @@ export function BlockTools({ blocks }: { blocks: readonly BlockKit[] }) {
 
 function HistoryButtons() {
   const { commands } = useEditorMessages();
-  const canUndo = useHistoryState(CAN_UNDO_COMMAND);
-  const canRedo = useHistoryState(CAN_REDO_COMMAND);
+  const canUndo = useHistoryState(CAN_UNDO_COMMAND, 'canUndo');
+  const canRedo = useHistoryState(CAN_REDO_COMMAND, 'canRedo');
   return (
     <div className="contents [&>:first-child]:ms-auto">
       <BlockButton

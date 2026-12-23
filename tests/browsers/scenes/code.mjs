@@ -21,6 +21,28 @@ export const code = {
       },
     },
     {
+      id: 'new-at-the-edge',
+      title: '写到最下面时新建代码块，光标看得见',
+      async run(t) {
+        const lines = Array.from({ length: 60 }, (_, i) => `Line ${i + 1}`);
+        await t.open({ markdown: lines.join('\n\n') });
+        await t.click('Line 60');
+        await t.press('End', 'Enter');
+        await t.type('```js ');
+        await t.page.waitForTimeout(400);
+        const hidden = await t.page.evaluate(() => {
+          const line = document.querySelector('[data-lexical-editor] code br');
+          const box = line.closest('[data-editor-scroll]');
+          const edge = Math.min(
+            box.getBoundingClientRect().bottom,
+            innerHeight
+          );
+          return line.getBoundingClientRect().bottom - edge;
+        });
+        ok(hidden <= 0, `caret ${hidden}px below the edge`);
+      },
+    },
+    {
       id: 'phone-capitals',
       title: '光标在代码里时，手机键盘不自动大写；离开后恢复',
       async run(t) {

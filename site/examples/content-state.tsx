@@ -6,7 +6,7 @@ import {
   $getRoot,
   type LexicalEditor,
   type SerializedEditorState,
-} from 'lexical';
+} from 'heroui-editor/runtime';
 import { useState } from 'react';
 
 import { useExampleActions } from './use-example-actions.ts';
@@ -68,7 +68,11 @@ export default function ContentStateExample() {
         className="rounded-lg border border-separator bg-surface px-4 py-3"
       >
         <p className="mb-2 text-xs text-muted">{actions.liveJson}</p>
-        <pre className="max-h-40 overflow-auto font-mono text-xs leading-5">
+        <pre
+          className="max-h-40 overflow-auto font-mono text-xs leading-5"
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: It scrolls.
+          tabIndex={0}
+        >
           {JSON.stringify(current, null, 2)}
         </pre>
       </section>

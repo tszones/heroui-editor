@@ -6,7 +6,7 @@ import {
   $getSelection,
   createEditor,
 } from 'lexical';
-import { $savedText } from '../src/insert-document-block.ts';
+import { $savedText } from '../src/restore-selection.ts';
 
 test('a saved selection has no text once its paragraph is gone', () => {
   const editor = createEditor({

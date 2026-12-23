@@ -10,6 +10,7 @@ import {
   isCommandActive,
   isCommandDisabled,
   isToggleCommand,
+  offersCommand,
   runEditorCommand,
 } from './editor-toolbar-commands.ts';
 import { IconButton } from './icon-button.tsx';
@@ -93,6 +94,7 @@ export function EditorButton({
     throw new Error(
       '[heroui-editor] EditorButton needs `command`, for example <EditorButton command="bold" />, or both `label` and `onPress`.'
     );
+  if (command !== undefined && !offersCommand(editor, command)) return null;
   return (
     <IconButton
       className={className}

@@ -9,7 +9,7 @@ import {
 import { actionSections, entryGroups, MenuRow } from './block-menu-rows.tsx';
 import { listClassName, SearchableMenu } from './block-menu-search.tsx';
 import { SheetMenu } from './block-menu-sheet.tsx';
-import { usePhoneLayout } from './platform.ts';
+import { usePhoneLayout } from './phone.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
 
 const panelClassName =

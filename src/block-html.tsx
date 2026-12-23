@@ -4,13 +4,6 @@ import { type ItemPlace, noPlace } from './block-owner.ts';
 import type { BlockDefinition, BlockParts } from './define-block.ts';
 import { elementsToHtml } from './reader-html.ts';
 
-/** Stands where the code of a block failed. The saved fields stay as they are. */
-export const FailedBlock = ({ name, text }: { name: string; text: string }) => (
-  <p className="rounded-lg bg-default px-3 py-2 text-sm text-muted">
-    {text.replace('{block}', () => name)}
-  </p>
-);
-
 /**
  * The title and the rest of a block with a `title`. The clipboard asks before
  * there is any text, so an empty list stands for both.

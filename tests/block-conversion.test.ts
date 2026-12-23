@@ -16,7 +16,8 @@ import {
   type LexicalEditor,
   UNDO_COMMAND,
 } from 'lexical';
-import { exportMarkdown, importMarkdown, setBlockType } from '../src/index.ts';
+import { setBlockType } from '../src/block-type-command.ts';
+import { exportMarkdown, importMarkdown } from '../src/index.ts';
 import { readOutline } from '../src/outline.ts';
 import { readSelectionState } from '../src/use-selection-state.ts';
 

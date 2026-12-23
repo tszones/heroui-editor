@@ -1,7 +1,7 @@
 import { useLocale } from '@heroui/react';
 import { useEffect, useLayoutEffect } from 'react';
-import { useEditorMessages } from './editor-messages.tsx';
 import { registerTextDirection } from './editor-text-direction.ts';
+import { useFirstMessages } from './first-messages.tsx';
 import { setLaneLabels } from './region-dom.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
 
@@ -12,7 +12,7 @@ const useIsomorphicLayoutEffect =
 export function EditorDocumentLanguage() {
   const editor = useEditorComposer();
   const { direction } = useLocale();
-  const { writing } = useEditorMessages();
+  const { writing } = useFirstMessages();
   const base = direction === 'rtl' ? 'rtl' : 'ltr';
 
   useIsomorphicLayoutEffect(

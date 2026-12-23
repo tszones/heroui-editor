@@ -2,12 +2,12 @@ import { describe, expect, test } from 'bun:test';
 import { $isListNode, type ListNode } from '@lexical/list';
 import { $getRoot, type LexicalEditor } from 'lexical';
 import { exportMarkdown, importMarkdown } from '../src/document-io.ts';
+import { registerListNumbering } from '../src/list-numbering.ts';
 import {
   $getListNumbering,
-  $setListNumbering,
   type ListNumberingChange,
-  registerListNumbering,
-} from '../src/list-numbering.ts';
+} from '../src/list-numbering-commands.ts';
+import { $setListNumbering } from '../src/list-numbering-set.ts';
 import { renderDocumentHtml } from '../src/reader.tsx';
 import { fullEditor } from './reader-editor.ts';
 

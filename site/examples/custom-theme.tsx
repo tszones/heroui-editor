@@ -1,6 +1,10 @@
 import { Button } from '@heroui/react';
 import { Editor } from 'heroui-editor';
-import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
+import {
+  $createParagraphNode,
+  $createTextNode,
+  $getRoot,
+} from 'heroui-editor/runtime';
 import { useState } from 'react';
 
 import { useExampleActions } from './use-example-actions.ts';

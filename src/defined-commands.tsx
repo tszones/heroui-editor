@@ -1,7 +1,7 @@
-import { defineExtension, type LexicalEditor } from 'lexical';
+import { defineExtension, type LexicalEditor, mergeRegister } from 'lexical';
 import { builtInItems } from './built-in-types.ts';
 import { parseShortcut, shortcutId } from './command-check.ts';
-import { runCommand } from './command-context.ts';
+import { registerCommandFiles } from './command-files.ts';
 import {
   registerCommandShortcuts,
   shortcutLabel,
@@ -16,6 +16,7 @@ import { useApplePlatform } from './platform.ts';
 import { ShortcutTip } from './shortcuts.tsx';
 import { useEditorComposer } from './use-editor-instance.ts';
 import { useLocalizedText } from './use-localized-text.ts';
+import { whileWriting } from './writing-on-demand.tsx';
 
 interface Own {
   commands: readonly CommandDefinition[];
@@ -26,7 +27,9 @@ const known = new WeakMap<LexicalEditor, Own>();
 const none: Own = { commands: [], triggers: [] };
 
 function checkNames({ commands, triggers }: Own): void {
-  const used = commands.find(({ id }) => builtInItems.has(id));
+  const used = commands.find(
+    ({ id, isInline }) => !isInline && builtInItems.has(id)
+  );
   if (used)
     throw new Error(
       `Editor: the command "${used.id}" has the id of a built-in menu item. Give it another id.`
@@ -53,7 +56,10 @@ export function commandExtension(own: Own) {
     name: '@heroui-editor/commands',
     register: (editor) => {
       known.set(editor, own);
-      return registerCommandShortcuts(editor, own.commands);
+      return mergeRegister(
+        registerCommandShortcuts(editor, own.commands),
+        registerCommandFiles(editor, own.commands)
+      );
     },
   });
 }
@@ -95,7 +101,11 @@ export function CommandButtons({
             label={label}
             icon={icon}
             tooltip={<ShortcutTip label={label} text={keys} />}
-            onPress={() => runCommand(editor, command)}
+            onPress={() =>
+              whileWriting(editor, ({ runCommand }) =>
+                runCommand(editor, command)
+              )
+            }
           />
         );
       })}

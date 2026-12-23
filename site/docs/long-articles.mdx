@@ -1,0 +1,106 @@
+A table of contents that writes itself, and links that lead to a section of the same page.
+
+## Table of contents
+
+One command copies it into your project. Try its three looks on the
+[components page](/components#blocks).
+
+```bash
+bunx --bun shadcn@4.21.4 add https://heroui-editor.tszones.com/r/block-contents.json
+```
+
+Pass it to the editor and to the reader. It needs `heroui-editor` 0.11.0 or later. A page that
+only shows documents does not download the editor for it, and a page without it stays the same
+size.
+
+```tsx
+import { Editor } from 'heroui-editor';
+import { DocumentReader } from 'heroui-editor/reader';
+import { contents } from '@/components/editor/block-contents';
+
+const extensions = [contents];
+
+export function Guide({ content }: { content: string }) {
+  return (
+    <>
+      <Editor aria-label="Guide" extensions={extensions} defaultValue={content} />
+      <DocumentReader document={content} extensions={extensions} />
+    </>
+  );
+}
+```
+
+Writers insert it with `/contents`. It follows every heading they write, rename, move or delete,
+and marks the section on the screen. Click beside the list to choose a look: indented, numbered
+(`1`, `1.1`, `1.2`), or the main sections in a row for a short text.
+
+- It lists the same headings as the [outline panels](/docs/source-registry#link-find-outline-and-comment-panels):
+  those of the document itself, not the ones inside columns or callouts.
+- A single first-level heading at the top is the title, so it is left out.
+- `deepest` in the file says how many levels are shown. It starts with three.
+
+### Markdown and HTML
+
+Other programs see a list of links:
+
+```md
+<!-- toc -->
+- [Set up](#set-up)
+  - [On a Mac](#on-a-mac)
+<!-- /toc -->
+```
+
+The two comments bring it back as a table of contents when the Markdown is imported again. Without
+them a list of links stays a list. HTML has a nested list in the same way.
+
+### A look of your own
+
+`defineContents` gives your component the headings. Spread `linkTo` on each link: it has the
+address, the mark of the current section and, in the editor, the jump.
+
+```tsx
+import { defineContents } from 'heroui-editor/extend';
+import { TableOfContents } from 'lucide-react';
+
+export const contents = defineContents({
+  type: 'contents',
+  label: { en: 'Table of contents', 'zh-CN': '目录' },
+  icon: TableOfContents,
+  data: {},
+  View: ({ entries, linkTo }) => (
+    <nav aria-label="Contents">
+      {entries.map((entry) => (
+        <a key={entry.id} {...linkTo(entry)} className="block aria-current:font-medium">
+          {entry.number} {entry.text}
+        </a>
+      ))}
+    </nav>
+  ),
+});
+```
+
+## Link to a section
+
+Select words, press Ctrl+K and type part of a heading. The headings of the document that match are
+listed below the field; Enter takes the first one. An address still works as before. The
+[link panel with search](/r/link-picker.json) lists headings too, before your own pages.
+
+- **Reading:** a click scrolls to the section. This is a plain link, so it also works before the
+  page has loaded its code.
+- **Writing:** Ctrl and a click, or Command on a Mac.
+- **Renaming:** when a heading gets another name, the links to it change with it, in the same undo
+  step. A link whose heading was deleted stays as it is.
+
+The link is saved as `#` and the [id of the heading](/docs/blocks#links-to-headings), so Markdown and
+HTML keep it. Links that were shared from outside the document cannot follow a new name.
+
+A link panel of your own gets the headings from `searchSections`:
+
+```tsx
+import { type LinkTarget, searchSections } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+
+export function targets(editor: LexicalEditor, query: string): LinkTarget[] {
+  return searchSections(editor, query);
+}
+```

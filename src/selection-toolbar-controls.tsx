@@ -13,10 +13,12 @@ import {
   Superscript,
   Underline,
 } from 'lucide-react';
-import { clearInlineFormatting, toggleInlineFormat } from './block-commands.ts';
+import { toggleInlineFormat } from './block-commands.ts';
 import type { InlineFormat } from './blocks.ts';
+import { clearInlineFormatting } from './clear-formatting.ts';
 import { cn } from './cn.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { allowedFormats } from './format-access.ts';
 import { IconButton } from './icon-button.tsx';
 import { useSelectionToolbar } from './selection-toolbar-context.tsx';
 import { useEditorSelector } from './use-editor-selector.ts';
@@ -69,7 +71,7 @@ const defaultFormats: readonly InlineFormat[] = ['subscript', 'superscript'];
 
 /** Formats that have no button of their own, plus clear formatting. */
 export function SelectionMoreMenu({
-  formats = defaultFormats,
+  formats: wanted = defaultFormats,
   className,
 }: {
   formats?: readonly InlineFormat[];
@@ -79,6 +81,7 @@ export function SelectionMoreMenu({
   const { formats: labels, moreFormats } = useEditorMessages();
   const selection = useEditorSelector((state) => state.selection);
   if (!can.inline) return null;
+  const formats = allowedFormats(editor, wanted);
   const active = formats.filter((format) => selection[format]);
   return (
     <Dropdown>

@@ -1,12 +1,14 @@
 import {
   $applyNodeReplacement,
+  $createParagraphNode,
   type DOMConversionMap,
   type DOMExportOutput,
   type EditorConfig,
   type ElementFormatType,
   ElementNode,
   type LexicalNode,
-  type NodeKey,
+  type ParagraphNode,
+  type RangeSelection,
   type SerializedElementNode,
   setNodeIndentFromDOM,
 } from 'lexical';
@@ -22,10 +24,6 @@ export class PullQuoteNode extends ElementNode {
 
   static clone(node: PullQuoteNode): PullQuoteNode {
     return new PullQuoteNode(node.__key);
-  }
-
-  constructor(key?: NodeKey) {
-    super(key);
   }
 
   createDOM(config: EditorConfig): HTMLElement {
@@ -77,6 +75,21 @@ export class PullQuoteNode extends ElementNode {
 
   exportJSON(): SerializedElementNode {
     return { ...super.exportJSON(), type: PullQuoteNode.getType() };
+  }
+
+  /** Enter goes on below the quote, as in an ordinary one. */
+  insertNewAfter(_: RangeSelection, restoreSelection = true): ParagraphNode {
+    const line = $createParagraphNode();
+    line.setDirection(this.getDirection());
+    this.insertAfter(line, restoreSelection);
+    return line;
+  }
+
+  /** Backspace at the start turns it back into a paragraph. */
+  collapseAtStart(): true {
+    const line = $createParagraphNode().append(...this.getChildren());
+    this.replace(line);
+    return true;
   }
 
   canBeEmpty(): true {

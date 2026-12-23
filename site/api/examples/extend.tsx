@@ -1,6 +1,10 @@
 import { Input } from '@heroui/react';
-import { LexicalComposer } from '@lexical/react/LexicalComposer';
-import { CommandButtons, Editor, TriggerMenus } from 'heroui-editor';
+import {
+  CommandButtons,
+  Editor,
+  herouiEditorExtension,
+  TriggerMenus,
+} from 'heroui-editor';
 import {
   type BlockDefinition,
   type BlockGroup,
@@ -22,9 +26,12 @@ import {
   type TriggerItem,
   type TriggerOptions,
 } from 'heroui-editor/extend';
-import { $createParagraphNode, type NodeKey, ParagraphNode } from 'lexical';
+import {
+  LexicalExtensionComposer,
+  type NodeKey,
+  ParagraphNode,
+} from 'heroui-editor/runtime';
 import { CalendarDays, Hash, Pilcrow } from 'lucide-react';
-import { show } from './your-app.ts';
 
 type Fact = { value: string; caption: string };
 
@@ -145,9 +152,9 @@ export const topicMenu: TriggerDefinition = defineTrigger(topics);
 
 // #region TriggerMenus
 export const ownComposer = (
-  <LexicalComposer initialConfig={{ namespace: 'notes', onError: show }}>
+  <LexicalExtensionComposer extension={herouiEditorExtension}>
     <TriggerMenus triggers={[variables]} />
-  </LexicalComposer>
+  </LexicalExtensionComposer>
 );
 // #endregion
 
@@ -181,4 +188,3 @@ const note: NodeBlockOptions = {
 };
 export const noteBlock: NodeBlockDefinition = defineNodeBlock(note);
 // #endregion
-show($createParagraphNode);

@@ -114,17 +114,16 @@ export function Article({ content }: { content: string }) {
 ## 列表编号 \{#list-numbers}
 
 编号列表可以从任意数字开始，可以用字母或罗马数字，也可以接着上一个列表往下编。打开 `blockHandle` 或
-`contextMenu`，在编号列表的菜单里选「编号设置」。其他块不会出现这一项。
+`contextMenu`，在编号列表的菜单里选“编号设置”。其他块不会出现这一项。
 
 - 输入 `5. ` 从 5 开始，输入 `a. ` 用字母，输入 `i. ` 用罗马数字。
-- 「接着上一个列表编号」会跳过中间的段落或图片继续编。前一个列表增减条目时，后面的编号跟着变。
+- “接着上一个列表编号”会跳过中间的段落或图片继续编。前一个列表增减条目时，后面的编号跟着变。
 
 <Preview example="list-numbering" />
 
 ```ts
-import { $isListNode } from '@lexical/list';
 import { $setListNumbering } from 'heroui-editor';
-import { $getRoot } from 'lexical';
+import { $getRoot, $isListNode } from 'heroui-editor/runtime';
 
 editor.update(() => {
   const list = $getRoot().getFirstChild();
@@ -177,7 +176,7 @@ Markdown 没有分栏语法，导出时两栏的内容会一前一后写出来�
 
 ## 表格 \{#tables}
 
-在新行输入 `/table`，得到一个带表头的三行三列表格。想选大小，点块选择器旁边的**插入表格**，最多 100 行、20 列。`variants.table` 设置表格的样子：`default` 是网格，还有 `striped`、`minimal` 和 `card`。
+在新行输入 `/table`，得到一个带表头的三行三列表格。想选大小，点块选择器旁边的**插入表格**，最多 2000 行、20 列。`variants.table` 设置表格的样子：`default` 是网格，还有 `striped`、`minimal` 和 `card`。
 
 <Preview example="tables" />
 
@@ -446,10 +445,17 @@ dropBlocks(editor, keys, { target: targetKey, side: 'end' });
 
 在 `editor.update()` 里添加节点：
 
-```ts
-import { $createHeadingNode, $createQuoteNode } from '@lexical/rich-text';
-import { $createListNode, $createListItemNode } from '@lexical/list';
-import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
+```tsx
+import { Editor } from 'heroui-editor';
+import {
+  $createHeadingNode,
+  $createListItemNode,
+  $createListNode,
+  $createParagraphNode,
+  $createQuoteNode,
+  $createTextNode,
+  $getRoot,
+} from 'heroui-editor/runtime';
 
 function seed() {
   const root = $getRoot();
@@ -475,32 +481,14 @@ function seed() {
 
 ## 转换选中的块 \{#transforming-the-selection}
 
-用 `$setBlocksType` 替换选中的块，里面的格式和链接都会保留：
+`setBlockType` 把选中的块换成别的种类，里面的格式和链接都会保留：
 
 ```ts
-import { $setBlocksType } from '@lexical/selection';
-import { $createHeadingNode } from '@lexical/rich-text';
-import { $createParagraphNode, $getSelection, $isRangeSelection } from 'lexical';
+import { setBlockType } from 'heroui-editor';
 
-editor.update(() => {
-  const selection = $getSelection();
-  if (!$isRangeSelection(selection)) return;
-  $setBlocksType(selection, () => $createHeadingNode('h2'));
-});
-
-// back to a paragraph
-editor.update(() => {
-  const selection = $getSelection();
-  if (!$isRangeSelection(selection)) return;
-  $setBlocksType(selection, () => $createParagraphNode());
-});
-```
-
-列表要用命令，嵌套和缩进才不会乱：
-
-```ts
-editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined);
-editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined);
+setBlockType(editor, 'h2');
+setBlockType(editor, 'bullet');
+setBlockType(editor, 'paragraph');
 ```
 
 ## 代码块 \{#code-blocks}
@@ -563,10 +551,10 @@ selection.codeLanguage; // string | null, inside a code block
 <Preview example="link-paste" />
 
 ```ts
-import { TOGGLE_LINK_COMMAND } from '@lexical/link';
+import { setLink } from 'heroui-editor';
 
-editor.dispatchCommand(TOGGLE_LINK_COMMAND, 'https://heroui.com');
-editor.dispatchCommand(TOGGLE_LINK_COMMAND, null); // remove
+setLink(editor, 'https://heroui.com');
+setLink(editor, null); // remove
 ```
 
 输入或粘贴 `[文字](https://example.com)` 也会变成链接，见[粘贴 Markdown](/docs/markdown#paste-markdown)。
@@ -590,10 +578,12 @@ editor.dispatchCommand(TOGGLE_LINK_COMMAND, null); // remove
 
 高亮、下标和上标在行内代码旁边的**更多格式**里。**清除格式**去掉选中文字的格式，链接和块类型不变；没有选中文字时，接下来输入的文字不再带格式。
 
-这些按钮用的是同一个命令，只是格式不同：
+自己的按钮也能这样做：
 
 ```ts
-editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold');
+import { toggleInlineFormat } from 'heroui-editor';
+
+toggleInlineFormat(editor, 'bold');
 ```
 
 <Callout>

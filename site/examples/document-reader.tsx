@@ -8,7 +8,7 @@ import {
   type ReaderOptions,
 } from 'heroui-editor/reader';
 import { ImageLightbox } from 'heroui-editor/reader/lightbox';
-import type { SerializedEditorState } from 'lexical';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
 import { Suspense, use, useMemo } from 'react';
 
 import { useReaderArticle } from './use-reader-article.ts';

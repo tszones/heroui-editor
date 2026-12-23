@@ -62,6 +62,15 @@ function focusOnceEditable(editor: LexicalEditor) {
   const stop = editor.registerEditableListener((editable) => {
     if (!editable) return;
     stop();
-    requestAnimationFrame(() => editor.focus());
+    let frames = 0;
+    const focus = () => {
+      const root = editor.getRootElement();
+      if (root?.isContentEditable) {
+        editor.focus();
+        return;
+      }
+      if (++frames < 12) requestAnimationFrame(focus);
+    };
+    requestAnimationFrame(focus);
   });
 }

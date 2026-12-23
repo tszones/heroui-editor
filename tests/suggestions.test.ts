@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { expect, test } from 'bun:test';
 import { createEmptyHistoryState, registerHistory } from '@lexical/history';
 import { LinkNode } from '@lexical/link';
 import {
@@ -7,12 +7,7 @@ import {
   ListItemNode,
   ListNode,
 } from '@lexical/list';
-import {
-  $createHeadingNode,
-  $createQuoteNode,
-  HeadingNode,
-  QuoteNode,
-} from '@lexical/rich-text';
+import { $createQuoteNode, HeadingNode, QuoteNode } from '@lexical/rich-text';
 import {
   $createParagraphNode,
   $createRangeSelection,
@@ -30,7 +25,6 @@ import {
 import { exportMarkdown, exportText } from '../src/document-io.ts';
 import { projectExportJson } from '../src/export-projection.ts';
 import {
-  $createSuggestionBlockNode,
   SuggestionBlockNode,
   SuggestionMarkNode,
 } from '../src/suggestion-nodes.tsx';

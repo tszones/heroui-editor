@@ -12,6 +12,16 @@ export const docMeta = {
     description:
       '从功能、价格和体积对比 heroui-editor 与另外九个编辑器，并说明什么时候该选别家。',
   },
+  'heroui-rich-text-editor': {
+    title: '给 HeroUI 加富文本编辑器',
+    description:
+      '给 HeroUI 应用加富文本编辑器的四种办法：价格、下载体积，以及一条 Tiptap 工具栏的完整代码。',
+  },
+  'how-we-test': {
+    title: '我们怎么测的',
+    description:
+      '在哪些浏览器和框架里测过、大文档有多快、付费版结果怎样，哪些没过、哪些还没测，以及怎么自己跑一遍。',
+  },
   installation: {
     title: '安装',
     description: '在 React 应用中安装核心包，并引入编辑器样式。',
@@ -101,6 +111,14 @@ export const docMeta = {
   'your-own-commands': {
     title: '自己的命令',
     description: '加菜单项、工具栏按钮、快捷键和触发字符。',
+  },
+  'status-and-dates': {
+    title: '状态、日期和评分',
+    description: '在句子里放状态、日期、进度和评分，名字和颜色都能换成自己的。',
+  },
+  'long-articles': {
+    title: '长文章',
+    description: '自己更新的目录，和指到本文某一节的链接。',
   },
   extensions: {
     title: '扩展',

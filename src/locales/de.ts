@@ -82,6 +82,7 @@ export const de: EditorMessagesOverride = {
   },
   link: {
     placeholder: 'Link einfügen oder eingeben',
+    placeholderSections: 'Link einfügen oder Überschrift suchen',
     apply: 'Anwenden',
     remove: 'Entfernen',
     cancel: 'Abbrechen',

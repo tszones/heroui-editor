@@ -1,25 +1,23 @@
+import { first } from './first-texts.ts';
 export const blockStyles = {
+  ...first.blockStyles,
   /** Options and problems of a block from `extensions`. */
   settings: '{block} options',
-  failed: '{block} could not be shown.',
   open: 'Block style',
   sideHeader: 'Side header',
   totals: 'Total row',
   compact: 'Compact',
-  total: 'Total',
   wrap: 'Wrap lines',
   lineNumbers: 'Line numbers',
   fold: 'Fold long code',
   showAll: 'Show all {count} lines',
   showLess: 'Show less',
   fileName: 'File name',
-  tableTitle: 'Table title',
-  source: 'Source',
 };
 
 export const callout = {
+  ...first.callout,
   change: 'Icon and tone',
-  title: 'Title',
   tone: 'Tone',
   icon: 'Icon',
   noIcon: 'No icon',

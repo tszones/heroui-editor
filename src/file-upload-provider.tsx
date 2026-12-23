@@ -7,8 +7,7 @@ import type { FileUploader } from './file-source.ts';
 // Editors without `uploadFile` never download the upload code.
 const FileUploads = demandPart(
   demandStore(() => import('./file-uploads.tsx')),
-  (part) => part.default,
-  { name: ({ slash }) => slash.file }
+  (part) => part.default
 );
 
 export function FileUploadProvider({

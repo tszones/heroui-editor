@@ -21,6 +21,7 @@ The [API reference](/docs/api-editor) lists every prop with an example.
 | `toolbarPosition` | `'top' \| 'bottom'` | `'top'` | Place the built-in or custom toolbar above or below the document |
 | `slashMenu` | `boolean \| ReactElement` | `true` | Enable the slash insert menu, or render your own |
 | `blocks` | `readonly BlockId[]` | all | [Blocks people can create](#allowed-blocks) by typing, pasting or choosing from a menu |
+| `formats` | `readonly FormatId[]` | all | [Formats people can use](#allowed-formats) from toolbars, menus, shortcuts and paste |
 | `selectionToolbar` | `boolean \| ReactElement` | `true` | Show formatting controls for selected text, or [your own](/docs/floating-toolbar#custom-composition) |
 | `imageToolbar` | `boolean \| ReactElement` | `true` | Show the controls of the selected image, or [your own](/docs/blocks#your-own-image-toolbar) |
 | `findPanel` | `boolean \| ReactElement` | `true` | Use the default find bar, turn find off, or render [your own](/docs/source-registry#link-find-outline-and-comment-panels) |
@@ -53,7 +54,7 @@ The [API reference](/docs/api-editor) lists every prop with an example.
 | `aria-label` | `string` | `Document` | Accessible name of the editable surface |
 | `seed` | `() => void` | — | Initialize an empty document inside an editor update |
 | `defaultValue` | `SerializedEditorState \| string \| null` | — | Document shown on mount: a saved document, its JSON as a string, or Markdown. Skips `seed` |
-| `extensions` | stable array | — | [Blocks](/docs/your-own-block) and [commands](/docs/your-own-commands) of your own |
+| `extensions` | stable array | — | [Blocks](/docs/your-own-block) and [commands](/docs/your-own-commands) of your own, and [what stands in a sentence](/docs/status-and-dates) |
 | `nodes` | stable node array | — | Extra nodes from this package's Lexical copy |
 | `messages` | partial copy map | English | Replaces visible control text. [Simplified Chinese](#language) is included |
 | `children` | `ReactNode` | — | Plugins inside the composer |
@@ -173,6 +174,32 @@ The list is read once at mount. The IDs are in the
 [block table](/docs/slash-menu#available-blocks), plus `h5` and `h6` for pasted headings
 and `sideBySide` for dropping a block beside another.
 The limit applies in the browser, so check the document again on your server before saving it.
+
+## Allowed formats
+
+`formats` does the same for bold, colors, alignment and the like. What is not in the list
+leaves the toolbars, menus and shortcuts, and pasted text comes in without it.
+
+```tsx
+<Editor formats={['bold', 'italic', 'link']} />
+```
+
+| IDs | |
+| --- | --- |
+| `bold`, `italic`, `underline`, `strikethrough`, `code`, `highlight`, `subscript`, `superscript` | Text formats |
+| `link` | Links in text and on images |
+| `fontFamily`, `fontSize`, `color`, `backgroundColor` | Text styles |
+| `alignment`, `indent` | Paragraphs and headings. Lists can always be nested |
+| `listNumbering` | Letters and roman numbers |
+| `tableLayout` | Merged cells, widths, cell colors, header columns, a frozen first column, and lists or headings in cells |
+| `imageLayout` | Width and alignment of images, and images side by side |
+| `calloutStyle` | Icons of your choice and the neutral tone of callouts |
+
+The list above also turns off merged cells and image widths, because it names neither
+`tableLayout` nor `imageLayout`. Formats already in a saved document stay. The list is read
+once at mount.
+
+If you save Markdown, use the ready-made [`markdownOnly`](/docs/markdown#only-what-markdown-can-save).
 
 ## Writing tools
 
@@ -342,7 +369,7 @@ writes in the host.
 `text` is the raw document text, including unresolved suggestions. The counts follow the same
 grapheme and CJK rules as `useDocumentStats`. `isEmpty` is true for an empty root or one blank
 paragraph; images, tables, headings and extra blocks count as content even without text.
-For HTML, call `exportHtml(editor)`, for example on submit.
+To save HTML, call `exportHtmlSource(editor)`, for example on submit.
 
 See [content and state](/docs/content-state) for restoration and
 [commands and helpers](/docs/commands) for document operations.
@@ -407,8 +434,8 @@ const blocks = [headings, lists, links];
 
 | First download in a Vite app, gzip, without React | `Editor` | `BlockEditor` above |
 | --- | --- | --- |
-| Your app already uses HeroUI | 235 KB | 127 KB |
-| On its own | 316 KB | 165 KB |
+| Your app already uses HeroUI | 199 KB | 122 KB |
+| On its own | 279 KB | 161 KB |
 
 | Block | Adds |
 | --- | --- |

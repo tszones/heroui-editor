@@ -1,10 +1,13 @@
 import { Check, ChevronDown, Minus } from 'lucide-react';
 import { Link } from 'wouter';
+import { formatMessage } from '../../i18n/provider.tsx';
+import type { Offer } from '../../lib/offer.ts';
 import { CodeBlock } from '../code-block.tsx';
 import { CodeTokens } from '../code-tokens.tsx';
 import { CommandLine } from '../command-line.tsx';
 import { InlineText } from '../inline-text.tsx';
 import { useProMessages } from './messages.ts';
+import Storage from './storage.mdx';
 import Usage from './usage.mdx';
 
 const commands = [
@@ -12,27 +15,50 @@ const commands = [
   'npx heroui-editor-pro add',
 ].join('\n');
 
-export function Install() {
-  const { install } = useProMessages();
+/** The archive as it is unpacked, top level only. */
+function Archive({ files, version }: { files: string[][]; version: string }) {
   return (
-    <section
-      className="pro-wrap pro-section pro-split"
-      aria-labelledby="pro-install"
-    >
-      <div>
-        <h2 id="pro-install" className="pro-title">
-          {install.title}
-        </h2>
-        <p className="pro-body">{install.body}</p>
-        <p className="pro-body">{install.needs}</p>
-        <Link href="/docs/pro-overview" className="pro-link">
-          {install.manual}
-        </Link>
-      </div>
-      <div className="pro-code">
-        <CommandLine command={commands} />
-        <Usage components={{ CodeTokens, pre: CodeBlock }} />
-      </div>
+    <dl className="pro-archive">
+      {files.map(([name, note]) => (
+        <div key={name}>
+          <dt>{formatMessage(name, { version })}</dt>
+          <dd>{note}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** What happens after paying, with the code the buyer writes at each step. */
+export function Install({ offer }: { offer: Offer }) {
+  const { install } = useProMessages();
+  const code: Record<string, React.ReactNode> = {
+    download: <Archive files={install.files} version={offer.version} />,
+    add: <CommandLine command={commands} />,
+    show: <Usage components={{ CodeTokens, pre: CodeBlock }} />,
+    server: <Storage components={{ CodeTokens, pre: CodeBlock }} />,
+  };
+  return (
+    <section className="pro-wrap pro-section" aria-labelledby="pro-install">
+      <h2 id="pro-install" className="pro-title">
+        {install.title}
+      </h2>
+      <ol className="pro-steps">
+        {install.steps.map(({ id, title, body }) => (
+          <li key={id} className="pro-split">
+            <div>
+              <h3>{title}</h3>
+              <p className="pro-body">{body}</p>
+              {id === 'server' ? (
+                <Link href="/docs/pro-overview" className="pro-link">
+                  {install.manual}
+                </Link>
+              ) : null}
+            </div>
+            <div className="pro-code">{code[id]}</div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -71,8 +97,8 @@ export function Compare() {
           </tr>
         </thead>
         <tbody>
-          {compare.rows.map(({ name, free, paid }) => (
-            <tr key={name}>
+          {compare.rows.map(({ id, name, free, paid }) => (
+            <tr key={id}>
               <th scope="row">{name}</th>
               <td>
                 <Cell value={free} />
@@ -99,8 +125,9 @@ export function Questions() {
         {faq.title}
       </h2>
       <div className="pro-faq">
-        {faq.items.map(({ question, answer }) => (
-          <details key={question} className="group">
+        {faq.items.map(({ question, answer }, index) => (
+          // Limits, age and the mix-up with HeroUI Pro should not wait for a click.
+          <details key={question} className="group" open={index < 4}>
             <summary>
               {question}
               <ChevronDown

@@ -70,9 +70,13 @@ async function readMeta(page) {
       document
         .querySelector('link[rel="alternate"][hreflang="x-default"]')
         ?.getAttribute('href') ?? '',
-    jsonLd: JSON.parse(
-      document.getElementById('site-jsonld')?.textContent ?? '{}'
-    ),
+    // The home page lists the site first, next to its source code.
+    jsonLd: [
+      JSON.parse(
+        document.querySelector('script[type="application/ld+json"]')
+          ?.textContent ?? '{}'
+      ),
+    ].flatMap((data) => data['@graph'] ?? data)[0],
     robots:
       document.querySelector('meta[name="robots"]')?.getAttribute('content') ??
       '',
@@ -87,6 +91,12 @@ async function checkSeo(page, expected) {
     `${expected.path} html lang: ${meta.lang}`
   );
   assert(meta.title.length > 0, `${expected.path} has a title`);
+  assert(
+    meta.robots.includes('noindex') === Boolean(expected.hidden),
+    `${expected.path} robots: ${meta.robots}`
+  );
+  // A page kept only for old links has no address for search engines.
+  if (expected.hidden) return meta;
   assert(meta.description.length > 0, `${expected.path} has a description`);
   assert(
     meta.canonical.endsWith(expected.path),
@@ -105,8 +115,7 @@ async function checkSeo(page, expected) {
     meta.alternateDefault.includes(expected.enPath),
     `${expected.path} x-default`
   );
-  // The home page lists the site next to its source code.
-  const { inLanguage } = meta.jsonLd['@graph']?.[0] ?? meta.jsonLd;
+  const { inLanguage } = meta.jsonLd;
   assert(
     inLanguage === expected.lang,
     `${expected.path} JSON-LD inLanguage: ${inLanguage}`
@@ -160,7 +169,7 @@ async function verifyDocsPages(page, baseUrl, item) {
         `${path} localized heading: ${heading}`
       );
       const body = await page.locator('.docs-article').innerText();
-      assert(!body.includes('{#'), `${path} leaks explicit id marker`);
+      assert(!/\{#[\w-]+\}/.test(body), `${path} leaks explicit id marker`);
     }
     const nav = await page.locator('.docs-sidebar').innerText();
     assert(nav.includes(item.docsLabel), `${path} localized docs nav`);
@@ -225,7 +234,12 @@ async function verifyBlocks(page, baseUrl, item) {
   const indexPath = `${item.prefix}/blocks`;
   await page.goto(baseUrl + indexPath, { waitUntil: 'domcontentloaded' });
   await waitForHeading(page, article);
-  await checkSeo(page, { lang: item.lang, path: indexPath, enPath: '/blocks' });
+  await checkSeo(page, {
+    lang: item.lang,
+    path: indexPath,
+    enPath: '/blocks',
+    hidden: true,
+  });
   assert(
     (await page.locator(article).innerText()) ===
       (item.locale === 'zh-CN' ? '布局' : 'Layouts'),
@@ -246,7 +260,12 @@ async function verifyBlocks(page, baseUrl, item) {
     const path = `${item.prefix}/blocks/${slug}`;
     await page.goto(baseUrl + path, { waitUntil: 'domcontentloaded' });
     await waitForHeading(page, '.docs-article > section h1');
-    await checkSeo(page, { lang: item.lang, path, enPath: `/blocks/${slug}` });
+    await checkSeo(page, {
+      lang: item.lang,
+      path,
+      enPath: `/blocks/${slug}`,
+      hidden: slug === 'flashcards',
+    });
     assert(
       (await page.locator('.docs-article > section h1').innerText()) ===
         expectedTitle,
@@ -268,7 +287,7 @@ async function verifyPricing(page, baseUrl, item) {
     );
   } else {
     assert(
-      text.includes('Free and open source') && !text.includes('Blocks Pro'),
+      text.includes('free and open source') && !text.includes('Blocks Pro'),
       'en pricing'
     );
   }
@@ -277,14 +296,15 @@ async function verifyPricing(page, baseUrl, item) {
 async function verifyNotFound(page, baseUrl, item) {
   const path = `${item.prefix}/missing-page-404`;
   await page.goto(baseUrl + path, { waitUntil: 'domcontentloaded' });
-  await waitForHeading(page, 'h1');
-  const meta = await checkSeo(page, {
+  // The static page holds both languages and shows one.
+  await waitForHeading(page, 'h1:visible');
+  await checkSeo(page, {
     lang: item.lang,
     path,
     enPath: '/missing-page-404',
+    hidden: true,
   });
-  assert(meta.robots.includes('noindex'), `${path} noindex`);
-  const heading = await page.locator('h1').first().innerText();
+  const heading = await page.locator('h1:visible').first().innerText();
   assert(
     heading ===
       (item.locale === 'zh-CN'
@@ -308,7 +328,7 @@ async function verifyAliases(page, baseUrl) {
 }
 
 async function verifyMajorRoutes(page, baseUrl) {
-  const errors = trackErrors(page);
+  const errors = trackErrors(page, /missing-page-404/);
   for (const item of localeCases) {
     await verifyLanding(page, baseUrl, item);
     await verifyDocsPages(page, baseUrl, item);

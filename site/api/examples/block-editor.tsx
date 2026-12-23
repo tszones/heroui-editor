@@ -1,6 +1,4 @@
 import { Button } from '@heroui/react';
-import { $createQuoteNode, $isQuoteNode } from '@lexical/rich-text';
-import { $setBlocksType } from '@lexical/selection';
 import {
   $blockAtSelection,
   $insertMention,
@@ -28,7 +26,13 @@ import {
   useEditorValue,
   useTaskProgress,
 } from 'heroui-editor/blocks';
-import { $getRoot, useLexicalComposerContext } from 'heroui-editor/runtime';
+import {
+  $createQuoteNode,
+  $getRoot,
+  $isQuoteNode,
+  $setBlocksType,
+  useLexicalComposerContext,
+} from 'heroui-editor/runtime';
 import { Quote } from 'lucide-react';
 import { editor, save } from './your-app.ts';
 
@@ -69,7 +73,7 @@ export const withPictures = [
 export const plainQuotes: BlockKit = { ...quotes, Tools: QuoteButton };
 // #endregion
 
-// #region BlockButton $blockAtSelection toggleBlock
+// #region BlockButton $blockAtSelection toggleBlock $setBlocksType
 const isQuote = () => $blockAtSelection($isQuoteNode) !== null;
 
 export function QuoteButton() {

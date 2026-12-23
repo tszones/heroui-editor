@@ -78,6 +78,7 @@ export const zhTW: EditorMessagesOverride = {
   },
   link: {
     placeholder: '貼上或輸入連結',
+    placeholderSections: '貼上連結，或搜尋本文的標題',
     apply: '套用',
     remove: '移除',
     cancel: '取消',

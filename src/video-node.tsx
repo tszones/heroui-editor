@@ -28,7 +28,7 @@ const VideoView = demandPart(
   demandStore(() => import('./video-view.tsx')),
   (part) => part.default,
   {
-    name: ({ slash }, { video }) => video.name || slash.video,
+    name: (_, { video }) => video.name ?? '',
     placeholder: ({ video }) => (
       <div className={videoClasses.frame} style={videoBox(video)} />
     ),

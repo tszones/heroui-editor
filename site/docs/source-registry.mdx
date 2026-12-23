@@ -346,8 +346,8 @@ store files; without it they stay in the browser and arrive as `File` objects.
 [timeline](/r/block-timeline.json), [questions](/r/block-faq.json),
 [pictures](/r/block-gallery.json), [chart](/r/block-chart.json),
 [numbers](/r/block-stats.json), [pros and cons](/r/block-pros-cons.json),
-[people](/r/block-people.json) and [audio](/r/block-audio.json) are finished blocks, one command each. Try every look on the [components page](/components#blocks). They need
-`heroui-editor` 0.10.0 or later. Pass them to the editor and to the reader:
+[people](/r/block-people.json), [audio](/r/block-audio.json) and the [table of contents](/r/block-contents.json) are finished blocks, one command each. Try every look on the [components page](/components#blocks). They need
+`heroui-editor` 0.10.0 or later, the table of contents 0.11.0. Pass them to the editor and to the reader:
 
 ```tsx
 import { Editor } from 'heroui-editor';
@@ -370,6 +370,10 @@ export function Guide({ content }: { content: string }) {
 Type `/steps`, then a title. Enter goes to the text below it, and Enter on an empty line starts
 the next step. Enter in an empty step ends the block. The buttons above a block change its look
 and add an item. Alt + F10 goes there without a mouse, and Escape goes back.
+
+[Status](/r/inline-status.json), [date](/r/inline-date.json),
+[progress](/r/inline-progress.json) and [rating](/r/inline-rating.json) stand in a sentence. See
+[Status, dates and ratings](/docs/status-and-dates).
 
 Pictures take an address, or files when the editor has
 [`uploadImage`](/docs/blocks#images). Readers drag across a picture to compare before and after.

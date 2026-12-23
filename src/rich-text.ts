@@ -1,14 +1,12 @@
-import {
-  HeadingAnnounceExtension,
-  RichTextExtension,
-} from '@lexical/rich-text';
+import { HeadingAnnounceExtension } from '@lexical/rich-text';
 import { configExtension, defineExtension } from 'lexical';
+import { plainRichTextExtension } from './plain-rich-text.ts';
 
 /** Lexical announces headings in English. `EditorAccess` uses our messages. */
 export const richTextExtension = defineExtension({
   name: '@heroui-editor/rich-text',
   dependencies: [
-    RichTextExtension,
+    plainRichTextExtension,
     configExtension(HeadingAnnounceExtension, { disabled: true }),
   ],
 });

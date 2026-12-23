@@ -7,6 +7,7 @@ import { ProOffer } from '../components/pro-offer.tsx';
 import { formatMessage, useMessages } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
 import { type Offer, offerOnSale } from '../lib/offer.ts';
+import './pricing.css';
 
 const supportEmail = 'support@tszones.com';
 

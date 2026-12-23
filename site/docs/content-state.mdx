@@ -28,7 +28,7 @@ suitable for storing as an object in a JSON column or encoding as a string.
 
 ```tsx
 import { Editor } from 'heroui-editor';
-import type { SerializedEditorState } from 'lexical';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
 
 export function Document({
   onSave,
@@ -48,7 +48,7 @@ Load the document before the component mounts, then pass it as `defaultValue`.
 
 ```tsx
 import { Editor } from 'heroui-editor';
-import type { SerializedEditorState } from 'lexical';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
 
 export function SavedDocument({
   document,
@@ -96,9 +96,20 @@ importHtml(editor, html);
 Both import helpers replace the root content in a single update. Neither touches history,
 so the import is undoable like any other edit.
 
-Exported HTML is generated from the editor theme, which means it carries the same Tailwind
-classes the editor renders and wraps text in `<span style="white-space: pre-wrap">`. Strip
-the classes in your serialization layer if the output is going to a CMS or an email.
+`exportHtml` writes what the editor shows, with its Tailwind classes and a
+`<span style="white-space: pre-wrap">` around text, for a page that has the same styles.
+
+To save HTML in a database or send it to a CMS, use `exportHtmlSource`. It leaves out the
+classes and the styles that only repeat the defaults, and `importHtml` opens it as the same
+document. A notice with two lists, a table and a picture is 0.7 KB this way instead of
+4.6 KB:
+
+```ts
+import { exportHtmlSource, importHtml } from 'heroui-editor';
+
+await db.notices.update(id, { html: exportHtmlSource(editor) });
+importHtml(editor, notice.html);
+```
 
 `importHtml` parses with `DOMParser`, so it only runs in a browser. Parse on the server and
 send Lexical JSON when you need to support SSR.

@@ -9,7 +9,7 @@ import {
 import { cn } from './cn.ts';
 import { registerPanel } from './editor-panel-focus.ts';
 import { renderFloatingToolbarPortal } from './floating-toolbar-portal.ts';
-import { useOverlayRoot } from './fullscreen.tsx';
+import { useOverlayRoot } from './overlay-root.ts';
 import { OverlayContext } from './overlay-scope.tsx';
 import { withKnownBars } from './pinned-bars.ts';
 import { followScroll, watchReach } from './scroll-reach.ts';

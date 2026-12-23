@@ -1,5 +1,5 @@
 import { ImageOff } from 'lucide-react';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import type { EditorImage } from './image-source.ts';
 import { formatMessage } from './message-format.ts';
 
@@ -12,7 +12,7 @@ export function ImageUnavailable({
   /** Replaces "could not be loaded" when the cause is known. */
   reason?: string;
 }) {
-  const { image: labels } = useEditorMessages();
+  const { image: labels } = useFirstMessages();
   const failed = reason ?? labels.couldNotLoad;
   return (
     <div

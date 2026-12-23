@@ -1,7 +1,7 @@
 /** Less room than this on a side is a margin, not a place for a picture. */
-const SMALLEST_ROOM = 48;
+export const SMALLEST_ROOM = 48;
 
-const px = (value: string) => Number.parseFloat(value) || 0;
+export const px = (value: string) => Number.parseFloat(value) || 0;
 
 /**
  * Measures the space beside the text and hands it to `imageBleed`, so wide and
@@ -26,14 +26,4 @@ export function watchBleed(root: HTMLElement): () => void {
   observer.observe(scroller);
   observer.observe(root);
   return () => observer.disconnect();
-}
-
-/** Wide and full sizes only make sense where they would look different. */
-export function imageBleedRoom(figure: HTMLElement | null): boolean {
-  const root = figure?.parentElement;
-  if (!root?.hasAttribute('data-lexical-editor')) return false;
-  const style = getComputedStyle(root);
-  return ['--editor-bleed-start', '--editor-bleed-end'].every(
-    (name) => px(style.getPropertyValue(name)) >= SMALLEST_ROOM
-  );
 }

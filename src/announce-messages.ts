@@ -1,5 +1,7 @@
+import { first } from './first-texts.ts';
 /** What a screen reader says after a change. None of it is shown. */
 export const announcements = {
+  ...first.announcements,
   undone: 'Undone',
   redone: 'Redone',
   nothingToUndo: 'Nothing to undo',
@@ -17,6 +19,5 @@ export const announcements = {
   closed: '{block} closed',
   level: 'Level {level}',
   replaced: 'Replaced: {count}',
-  outside: 'Outside the text. Enter goes back, Tab goes on.',
   tabLeaves: 'Tab now leaves the text',
 };

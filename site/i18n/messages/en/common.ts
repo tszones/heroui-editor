@@ -80,6 +80,7 @@ export const common = {
     externalLabel: '{label}, opens in a new tab',
     documentation: 'Documentation',
     compare: 'Compare editors',
+    howWeTest: 'How we test',
     examples: 'Examples',
     playground: 'Playground',
     aiTools: 'AI tools',

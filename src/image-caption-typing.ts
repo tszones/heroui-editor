@@ -10,12 +10,10 @@ import {
   type LexicalEditor,
 } from 'lexical';
 import { $ensureCaption } from './image-caption.ts';
+import { $selectedCaption } from './image-caption-selected.ts';
 import { type ImageAlign, readImageAlign } from './image-layout.ts';
-import {
-  $isImageNode,
-  $selectedCaption,
-  $selectedImage,
-} from './image-query.ts';
+import { $isImageNode } from './image-query.ts';
+import { $selectedImage } from './image-selected.ts';
 import { isComposingKey } from './ime.ts';
 import { isApplePlatform } from './platform.ts';
 

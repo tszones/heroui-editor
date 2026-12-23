@@ -80,6 +80,9 @@
       "heroui-editor/docx": [
         "./src/docx.ts"
       ],
+      "heroui-editor/word": [
+        "./src/word.ts"
+      ],
       "heroui-editor/zip": [
         "./src/zip.ts"
       ]

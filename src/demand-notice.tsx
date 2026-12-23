@@ -1,7 +1,7 @@
-import { createPortal } from 'react-dom';
-import { DemandFailure, noticeBox, type PartName } from './demand-failure.tsx';
+import { DemandFailure, type PartName } from './demand-failure.tsx';
 import type { DemandStatus } from './demand-store.ts';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
+import { NoticeBar } from './notice-bar.tsx';
 
 /** Says why nothing opened yet, once the wait is noticeable. */
 export function DemandNotice({
@@ -13,13 +13,8 @@ export function DemandNotice({
   onRetry: () => void;
   onClose?: () => void;
 }) {
-  const { commands } = useEditorMessages();
+  const { commands } = useFirstMessages();
   if (status === 'loading') return null;
   if (status === 'failed') return <DemandFailure {...failure} />;
-  return createPortal(
-    <output data-editor-overlay="" className={noticeBox}>
-      {commands.partLoading}
-    </output>,
-    document.body
-  );
+  return <NoticeBar>{commands.partLoading}</NoticeBar>;
 }

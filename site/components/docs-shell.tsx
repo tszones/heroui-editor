@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useMessages } from '../i18n/provider.tsx';
 import { resolveDocScroll } from '../lib/doc-anchor.ts';
 import type { DocPage } from '../lib/doc-pages.ts';
+import { startAtTop } from '../lib/start-page.ts';
 import { DocsControls } from './docs/controls.tsx';
 import { DocsMobileBar } from './docs/mobile-bar.tsx';
 import { DocsPageHeader } from './docs/page-header.tsx';
@@ -90,7 +91,7 @@ function useDocScroll(
     const target = resolveDocScroll(hash, (id) => document.getElementById(id));
 
     if (target.kind === 'top') {
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      startAtTop();
       return;
     }
 

@@ -21,6 +21,7 @@ const instead: Readonly<Record<string, string>> = {
   bubbleMenu: '`selectionToolbar`',
   labels: '`messages`',
   translations: '`messages`',
+  markdownOnly: '`<Editor {...markdownOnly} />`, imported from `heroui-editor`',
   autoFocus: '`onEditorReady={(editor) => editor.focus()}`',
 };
 

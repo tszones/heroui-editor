@@ -1,8 +1,4 @@
-import {
-  $createHeadingNode,
-  $isHeadingNode,
-  type HeadingNode,
-} from '@lexical/rich-text';
+import { $createHeadingNode, $isHeadingNode } from '@lexical/rich-text';
 import {
   $createParagraphNode,
   $getEditor,
@@ -15,18 +11,16 @@ import {
   mergeRegister,
 } from 'lexical';
 import { isBlockAllowed } from './block-access.ts';
-import {
-  $dataOf,
-  $isDefinedNode,
-  definedBlocks,
-  definitionOf,
-} from './block-node.ts';
+import { definedBlocks, definitionOf } from './block-node.ts';
 import { nodeClassOf } from './block-node-class.tsx';
 import { ownerOf } from './block-owner.ts';
 import type { BlockDefinition } from './define-block.ts';
 
 /** An empty block with nothing in it, not even an item. */
-function $emptyBlock(definition: BlockDefinition, data?: object): ElementNode {
+export function $emptyBlock(
+  definition: BlockDefinition,
+  data?: object
+): ElementNode {
   const node = nodeClassOf(definition).create({ ...definition.data, ...data });
   if (!$isElementNode(node)) throw new Error('This block holds no blocks');
   return node;
@@ -41,13 +35,6 @@ export const $isBlank = (frame: ElementNode): boolean =>
       (child) =>
         ($isParagraphNode(child) || $isHeadingNode(child)) && child.isEmpty()
     );
-
-/** The title line of a block that has one. */
-export function $titleOf(frame: LexicalNode | null): HeadingNode | null {
-  if (!definitionOf(frame)?.title || !$isElementNode(frame)) return null;
-  const first = frame.getFirstChild();
-  return $isHeadingNode(first) ? first : null;
-}
 
 export const $isItem = (
   node: LexicalNode | null | undefined
@@ -155,21 +142,4 @@ export function registerItems(editor: LexicalEditor): () => void {
       });
     })
   );
-}
-
-/** Splits the block with items at an empty one and goes on writing there. */
-export function $leaveItems(item: ElementNode): void {
-  const block = item.getParent();
-  if (!block) return;
-  const line = $createParagraphNode();
-  const rest = item.getNextSiblings();
-  block.insertAfter(line);
-  const definition = definitionOf(block);
-  if (rest.length > 0 && definition && $isDefinedNode(block)) {
-    const tail = $emptyBlock(definition, $dataOf(block));
-    line.insertAfter(tail);
-    tail.append(...rest);
-  }
-  item.remove();
-  line.select();
 }

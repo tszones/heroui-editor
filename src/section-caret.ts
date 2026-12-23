@@ -12,6 +12,7 @@ import {
   RootNode,
   SELECTION_CHANGE_COMMAND,
 } from 'lexical';
+import { registerLateTransform } from './late-transform.ts';
 import { $isSplitBlockNode, type SplitBlockNode } from './split-block.ts';
 
 /** Closed sections whose hidden text holds this node, innermost first. */
@@ -62,7 +63,7 @@ export function registerSectionCaret(editor: LexicalEditor): () => void {
       COMMAND_PRIORITY_LOW
     ),
     // The root is transformed after every edit, and not when a caret moves.
-    editor.registerNodeTransform(RootNode, () => {
+    registerLateTransform(editor, RootNode, () => {
       if ($hasUpdateTag(COLLABORATION_TAG)) return;
       for (const section of $closedAtCaret()) section.setOpen(true);
     })

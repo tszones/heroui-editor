@@ -2,7 +2,7 @@
 
 <Preview example="own-blocks" />
 
-输入 `/`，选「商品卡片」或「快速投票」；也可以输入 `TICKET-101` 再按空格。
+输入 `/`，选“商品卡片”或“快速投票”；也可以输入 `TICKET-101` 再按空格。
 
 ## 第一个块 \{#your-first-block}
 
@@ -72,8 +72,10 @@ export function Article() {
 有自己的块也还是原来的用法：`onChange` 给你整篇文档的 JSON，`defaultValue` 再打开它，`exportHtml`、`exportMarkdown`、`exportText` 收 `onEditorReady` 给的编辑器。
 
 ```tsx
+import { Button } from '@heroui/react';
 import { Editor, exportMarkdown } from 'heroui-editor';
-import type { LexicalEditor } from 'lexical';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+import { useRef } from 'react';
 
 const editor = useRef<LexicalEditor>(null);
 
@@ -106,7 +108,7 @@ import { DocumentReader } from 'heroui-editor/reader';
 
 ### 一个块坏了 \{#when-one-block-fails}
 
-保存的文档里，字段可能不是你的代码以为的样子。抛错的块只影响它自己，在服务器上渲染也一样：页面其余部分照样出来，坏的块显示一行「Key number could not be shown.」，后面是它的文字和写在里面的内容。保存的字段不会改动，原因在控制台里。
+保存的文档里，字段可能不是你的代码以为的样子。抛错的块只影响它自己，在服务器上渲染也一样：页面其余部分照样出来，坏的块显示一行“Key number could not be shown.”，后面是它的文字和写在里面的内容。保存的字段不会改动，原因在控制台里。
 
 这一行跟随[编辑器的语言](/docs/editor#language)，`DocumentReader` 也收同样的 `messages`。
 
@@ -396,7 +398,7 @@ bunx --bun shadcn@4.21.4 add https://heroui-editor.tszones.com/r/block-poll.json
 | 看到的情况 | 怎么办 |
 | --- | --- |
 | 光标乱跳，或者重新渲染后不能撤销 | 把 `defineBlock` 和 `defineCommand` 移到组件外面 |
-| 文档里出现「……无法显示」 | `View` 抛了错，控制台里有原因 |
+| 文档里出现“……无法显示” | `View` 抛了错，控制台里有原因 |
 | 文档打不开 | 里面有一种块没放进 `extensions` |
 | 正文不见了 | 设了 `content`，但 `View` 没有渲染 `children` |
 | `data` 的类型是 `never[]` | 给列表写上类型：`[] as string[]` |

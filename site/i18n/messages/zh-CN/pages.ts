@@ -53,7 +53,9 @@ export const pages = {
         '导出 Word、PDF 和 Markdown',
         '手机、深色模式、中文和英文',
         'React 源码，12 个月更新',
+        '14 天内全额退款',
       ],
+      compare: 'Pro 和免费编辑器的对照',
     },
     pageTitle: '定价 | HeroUI Editor',
     metaDescription:

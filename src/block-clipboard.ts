@@ -9,21 +9,14 @@ import {
   type SerializedElementNode,
   type SerializedLexicalNode,
 } from 'lexical';
+import { provideBlockHtml } from './block-html-rules.ts';
 import { $pieceOf } from './block-place.ts';
 import { $blocksByKey, $listBlocks } from './block-tree.ts';
 import { readDocumentParts } from './document-parts-store.ts';
+import { WHOLE_BLOCKS } from './whole-blocks.ts';
 
 /** Clipboard formats by MIME type. */
 export type ClipboardFormats = Record<string, string>;
-
-/**
- * Tells whole blocks from selected text, which can hold the same paragraphs.
- * It is part of the HTML, because some clipboards drop custom formats.
- */
-export const WHOLE_BLOCKS = '<!--heroui-editor-blocks-->';
-
-export const holdsWholeBlocks = (data: DataTransfer): boolean =>
-  data.getData('text/html').includes(WHOLE_BLOCKS);
 
 const childrenOf = (node: SerializedLexicalNode) =>
   (node as SerializedElementNode).children;
@@ -92,6 +85,7 @@ export function readBlockClipboard(
   const fragment = editor.parseEditorState({
     root: { ...root, children: nodes },
   });
+  provideBlockHtml();
   const [html, text] = fragment.read(
     () => [$generateHtmlFromNodes(editor, null), $getRoot().getTextContent()],
     { editor }

@@ -1,17 +1,7 @@
 import { expect, test } from 'bun:test';
 import { LinkNode } from '@lexical/link';
-import {
-  $createListItemNode,
-  $createListNode,
-  ListItemNode,
-  ListNode,
-} from '@lexical/list';
-import {
-  $createHeadingNode,
-  $createQuoteNode,
-  HeadingNode,
-  QuoteNode,
-} from '@lexical/rich-text';
+import { ListItemNode, ListNode } from '@lexical/list';
+import { HeadingNode, QuoteNode } from '@lexical/rich-text';
 import {
   $createParagraphNode,
   $createRangeSelection,

@@ -68,7 +68,7 @@ export function PurchaseList({
   if (snapshot.status === 'error')
     return (
       <div className="rounded-2xl border border-separator bg-surface p-6">
-        <p role="alert" className="text-sm text-[var(--danger)]">
+        <p role="alert" className="text-sm text-danger-soft-foreground">
           {t.account.errors[snapshot.error ?? 'purchasesLoadFailed']}
         </p>
         <Button
@@ -91,7 +91,7 @@ export function PurchaseList({
       {snapshot.downloadError ? (
         <p
           role="alert"
-          className="rounded-lg border border-[var(--danger)]/35 px-3 py-2 text-sm text-[var(--danger)]"
+          className="rounded-lg border border-[var(--danger)]/35 px-3 py-2 text-sm text-danger-soft-foreground"
         >
           {t.account.errors[snapshot.downloadError]}
         </p>

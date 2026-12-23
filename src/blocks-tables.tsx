@@ -1,5 +1,4 @@
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
-import { TableExtension } from '@lexical/table';
 import { mergeRegister } from '@lexical/utils';
 import { Table } from 'lucide-react';
 import {
@@ -8,9 +7,12 @@ import {
   useEditorValue,
 } from './block-editor-parts.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
+import { tableExtension } from './plain-table.ts';
 import { registerTableArrows } from './table-arrows.ts';
 import { registerTableFormat } from './table-format.ts';
-import { $selectedCell, insertTable } from './table-insert.ts';
+import { $selectedCell } from './table-insert.ts';
+import { insertTable } from './table-insert-command.ts';
+import { registerTableTab } from './table-tab.ts';
 import { TableTools } from './table-tools.tsx';
 import { useEditorComposer } from './use-editor-instance.ts';
 
@@ -34,9 +36,13 @@ function TableLayer() {
 /** Tables. Rows and columns are added and removed from their edges. */
 export const tables: BlockKit = {
   name: 'tables',
-  extensions: [TableExtension],
+  extensions: [tableExtension],
   register: (editor) =>
-    mergeRegister(registerTableFormat(editor), registerTableArrows(editor)),
+    mergeRegister(
+      registerTableFormat(editor),
+      registerTableArrows(editor),
+      registerTableTab(editor)
+    ),
   Tools: TableButton,
   Layer: TableLayer,
   markdown: () =>

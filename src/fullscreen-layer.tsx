@@ -36,7 +36,7 @@ export default function FullscreenLayer() {
       return () => {
         action.current = null;
         frame.removeEventListener('keydown', onKeyDown);
-        restore?.();
+        if (restore) leave();
       };
     },
     [action, editor, setRoot]

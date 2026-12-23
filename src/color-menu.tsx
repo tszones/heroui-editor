@@ -2,13 +2,21 @@ import { Button, Popover } from '@heroui/react';
 import { ChevronDown } from 'lucide-react';
 import { cn } from './cn.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { isFormatAllowed } from './format-access.ts';
 import { ColorSwatches } from './panels-on-demand.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 import { useTextColors } from './use-text-colors.ts';
 
 /** Text color and highlight in one panel. */
 export function EditorColorMenu({ className }: { className?: string }) {
+  const editor = useEditorComposer();
   const { commands } = useEditorMessages();
   const colors = useTextColors();
+  if (
+    !isFormatAllowed(editor, 'color') &&
+    !isFormatAllowed(editor, 'backgroundColor')
+  )
+    return null;
   return (
     <Popover>
       <Button

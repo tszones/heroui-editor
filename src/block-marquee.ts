@@ -6,10 +6,10 @@ import {
   type NodeKey,
 } from 'lexical';
 import { createAutoScroll } from './auto-scroll.ts';
+import { $blockAt } from './block-around.ts';
 import { type Box, contentOffset } from './block-boxes.ts';
 import { focusDocument } from './block-focus.ts';
 import {
-  $isBlockSelection,
   $selectBlocks,
   $selectUpTo,
   clearBlockSelection,
@@ -19,7 +19,8 @@ import {
   blocksInBox,
   type MeasuredBlock,
 } from './block-snapshot.ts';
-import { $blockAt, $blocksByKey, $heldBlocks } from './block-tree.ts';
+import { $blocksByKey, $heldBlocks } from './block-tree.ts';
+import { $isBlockSelection } from './selected-blocks.ts';
 import { isAtTextStart } from './text-start.ts';
 
 /** Movement that turns a click into a drag, in px. */

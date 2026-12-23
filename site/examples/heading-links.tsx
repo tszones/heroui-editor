@@ -1,6 +1,10 @@
-import { $createHeadingNode } from '@lexical/rich-text';
 import { Editor } from 'heroui-editor';
-import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
+import {
+  $createHeadingNode,
+  $createParagraphNode,
+  $createTextNode,
+  $getRoot,
+} from 'heroui-editor/runtime';
 import { useLocale } from 'react-aria-components';
 
 const english = [

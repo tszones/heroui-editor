@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import ts from 'typescript';
 import { chineseExampleText } from '../site/i18n/example-text.zh-cn.ts';
 import { exampleStrings, localizedExample } from '../site/lib/example-text.ts';
 import { publicExampleIds } from '../site/lib/public-examples.ts';
@@ -31,11 +32,27 @@ describe('examples on Chinese pages', () => {
       const english = exampleStrings(source)
         .map(({ text }) => text)
         // Typing `rel` brings up the release phrases, as the guides say.
-        .filter((text) => !/^(?:release |use client|flowchart )/.test(text))
+        .filter(
+          (text) =>
+            !/^(?:release |use client|(?:```mermaid\n)?flowchart )/.test(text)
+        )
         .filter((text) => /[a-z]{2,},? [a-z]{2,}/i.test(text));
       expect(english).toEqual([]);
     });
   }
+
+  test('every example with Chinese text still compiles', () => {
+    for (const id of Object.keys(chineseExampleText)) {
+      const { diagnostics } = ts.transpileModule(
+        localizedExample(id, read(id), 'zh-CN'),
+        { fileName: `${id}.tsx`, reportDiagnostics: true }
+      );
+      expect({ id, problems: diagnostics?.length }).toEqual({
+        id,
+        problems: 0,
+      });
+    }
+  });
 
   test('only the words change, not the code', () => {
     const source = read('seeded-editor');

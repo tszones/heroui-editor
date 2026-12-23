@@ -1,6 +1,6 @@
 import { $paintableText } from './block-paint.ts';
-import { $selectedBlocks } from './block-selection.ts';
 import type { InlineFormat } from './blocks.ts';
+import { $selectedBlocks } from './selected-blocks.ts';
 
 const formats: readonly InlineFormat[] = [
   'bold',

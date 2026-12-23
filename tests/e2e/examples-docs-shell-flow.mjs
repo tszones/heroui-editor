@@ -443,7 +443,7 @@ try {
     permissions: ['clipboard-read', 'clipboard-write'],
   });
   const page = await context.newPage();
-  const errors = trackErrors(page);
+  const errors = trackErrors(page, /no-such-example/);
   await verifyRoutes(page);
   await verifyExampleContent(page);
   await verifyExamplePager(page, baseUrl, pass);

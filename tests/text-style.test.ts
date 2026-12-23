@@ -7,8 +7,8 @@ import {
   $isTextNode,
   createEditor,
 } from 'lexical';
-
-import { $readTextStyle, setTextStyle } from '../src/text-style.ts';
+import { $readTextStyle } from '../src/text-style.ts';
+import { setTextStyle } from '../src/text-style-command.ts';
 
 type TestEditor = ReturnType<typeof editorWith>;
 

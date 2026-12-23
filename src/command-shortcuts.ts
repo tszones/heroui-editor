@@ -4,9 +4,9 @@ import {
   type LexicalEditor,
 } from 'lexical';
 import { parseShortcut, type Shortcut } from './command-check.ts';
-import { runCommand } from './command-context.ts';
 import type { CommandDefinition } from './define-command.ts';
 import { isApplePlatform } from './platform.ts';
+import { whileWriting } from './writing-on-demand.tsx';
 
 const appleNames: Record<string, string> = {
   mod: '⌘',
@@ -71,7 +71,9 @@ export function registerCommandShortcuts(
       );
       if (!found) return false;
       event.preventDefault();
-      runCommand(editor, found.command);
+      whileWriting(editor, ({ runCommand }) =>
+        runCommand(editor, found.command)
+      );
       return true;
     },
     COMMAND_PRIORITY_NORMAL

@@ -55,7 +55,9 @@ export const pages = {
         'Word, PDF and Markdown export',
         'Phone, dark mode, English and Chinese',
         'React source, 12 months of updates',
+        'Full refund within 14 days',
       ],
+      compare: 'Compare Pro with the free editor',
     },
     pageTitle: 'Pricing | HeroUI Editor',
     metaDescription:

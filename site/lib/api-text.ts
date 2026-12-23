@@ -5,12 +5,14 @@ import * as blockTools from '../api/text/block-tools.ts';
 import * as blocks from '../api/text/blocks.ts';
 import * as composer from '../api/text/composer.ts';
 import * as content from '../api/text/content.ts';
+import * as contents from '../api/text/contents.ts';
 import * as docx from '../api/text/docx.ts';
 import * as editor from '../api/text/editor.ts';
 import * as editorWords from '../api/text/editor-words.ts';
 import * as extend from '../api/text/extend.ts';
 import * as files from '../api/text/files.ts';
 import * as images from '../api/text/images.ts';
+import * as inline from '../api/text/inline.ts';
 import * as languages from '../api/text/languages.ts';
 import * as lexical from '../api/text/lexical.ts';
 import * as listNumbering from '../api/text/list-numbering.ts';
@@ -36,6 +38,7 @@ const wordFiles: Record<string, WordFile> = {
   extend,
   files,
   images,
+  inline,
   listNumbering,
   window,
   blockEditor,
@@ -45,6 +48,7 @@ const wordFiles: Record<string, WordFile> = {
   blocks,
   composer,
   content,
+  contents,
   docx,
   editorWords,
   editor,

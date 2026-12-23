@@ -1,4 +1,3 @@
-import { ListNode } from '@lexical/list';
 import {
   $getListNumbering,
   $setListNumbering,
@@ -8,7 +7,7 @@ import {
   openListNumbering,
   setListNumbering,
 } from 'heroui-editor';
-import { $nodesOfType, type NodeKey } from 'lexical';
+import { $getRoot, $isListNode, type NodeKey } from 'heroui-editor/runtime';
 import { editor, show } from './your-app.ts';
 
 // #region setListNumbering ListNumberingChange
@@ -28,7 +27,7 @@ export const roman: ListNumbering[] = ['I', 'i'];
 
 // #region $getListNumbering ListNumberingInfo
 editor.read(() => {
-  for (const list of $nodesOfType(ListNode)) {
+  for (const list of $getRoot().getChildren().filter($isListNode)) {
     const { style, start }: ListNumberingInfo = $getListNumbering(list);
     show(`Counts in ${style} from ${start}`);
   }
@@ -37,7 +36,7 @@ editor.read(() => {
 
 // #region $setListNumbering
 editor.update(() => {
-  const [, second] = $nodesOfType(ListNode);
+  const [, second] = $getRoot().getChildren().filter($isListNode);
   if (second) $setListNumbering(second, { continued: true });
 });
 // #endregion

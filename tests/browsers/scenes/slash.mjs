@@ -105,6 +105,34 @@ export const slash = {
       },
     },
     {
+      id: 'resting-mouse',
+      title: '鼠标停在菜单上，方向键照样一次走一项',
+      only: (browser) => !browser.touch,
+      async run(t) {
+        await t.open();
+        await t.clickStart();
+        await t.type('/');
+        const menu = t.page.getByRole('listbox');
+        await menu.waitFor();
+        const names = await menu.getByRole('option').allInnerTexts();
+        const box = await menu.boundingBox();
+        // The mouse waits where the menu opens next, first on the text.
+        await t.press('Escape');
+        await menu.waitFor({ state: 'hidden' });
+        await t.press('Backspace');
+        await t.page.mouse.move(box.x + 40, box.y + box.height - 40);
+        await t.type('/');
+        await menu.waitFor();
+        await t.page.waitForTimeout(300);
+        const active = menu.locator('[aria-selected="true"]');
+        for (const name of names.slice(0, 12)) {
+          same(await active.allInnerTexts(), [name], 'active option');
+          await t.page.keyboard.press('ArrowDown');
+          await t.page.waitForTimeout(300);
+        }
+      },
+    },
+    {
       id: 'inside-view',
       title: '在窗口底部打开，不超出窗口',
       async run(t) {

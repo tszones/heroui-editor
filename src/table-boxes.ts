@@ -1,6 +1,6 @@
 import type { LexicalEditor } from 'lexical';
-import type { TableElements } from './table-elements.ts';
-import { frozenCell, isFrozenCell } from './table-frozen.ts';
+import { hasCardRows, type TableElements } from './table-elements.ts';
+import { frozenCell, isFrozenCell } from './table-frozen-cell.ts';
 import { type Axis, end, type TableGrid } from './table-grid.ts';
 import type { LineRange } from './table-lines.ts';
 
@@ -17,6 +17,8 @@ export interface TableBoxes {
   /** The part that is not scrolled out of the table's own box. */
   clip: { start: number; end: number };
   isRtl: boolean;
+  /** The rows are cards, so there is no column to make wider. */
+  isCards: boolean;
 }
 
 export interface Place {
@@ -134,7 +136,8 @@ export function $measureTable(
   const columns = frozenCell(table)
     ? behindFrozen(edges, start + wrapper.clientLeft)
     : edges;
-  return { rows, columns, clip: { start, end: stop }, isRtl };
+  const isCards = hasCardRows(table);
+  return { rows, columns, clip: { start, end: stop }, isRtl, isCards };
 }
 
 /** The row or column at a coordinate, or null outside the table. */
@@ -172,6 +175,7 @@ export function sameBoxes(a: TableBoxes, b: TableBoxes): boolean {
     one.every((value, index) => Math.abs(value - other[index]) < 0.05);
   return (
     a.isRtl === b.isRtl &&
+    a.isCards === b.isCards &&
     same([a.clip.start, a.clip.end], [b.clip.start, b.clip.end]) &&
     same(a.columns, b.columns) &&
     same(a.rows, b.rows)

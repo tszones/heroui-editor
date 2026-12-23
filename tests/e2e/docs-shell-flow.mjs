@@ -21,7 +21,7 @@ async function measureColdLoad(width) {
   });
   await page.goto(`${origin}/docs/blocks`, { waitUntil: 'domcontentloaded' });
   // A built site has the article in its HTML; the dev server loads it first.
-  const status = page.locator('output[aria-live="polite"]');
+  const status = page.locator('.docs-body-loading output');
   await status.or(page.locator('h2[id]')).first().waitFor();
   const before = await page.locator('h1').first().boundingBox();
   await page.screenshot({ path: join(output, `loading-${width}.png`) });
@@ -64,12 +64,12 @@ async function captureSizes(page, prefix) {
 
 async function assertSidebarBrowse(page, locale) {
   const links = page.locator('.docs-sidebar .docs-browse-links a');
-  assert((await links.count()) === 2, 'Browse keeps Playground and Pricing');
+  assert((await links.count()) === 3, 'Browse has three pages');
   const hrefs = await links.evaluateAll((nodes) =>
     nodes.map((node) => new URL(node.href).pathname.replace(/^\/zh-CN/, ''))
   );
   assert(
-    JSON.stringify(hrefs) === JSON.stringify(['/playground', '/pricing']),
+    JSON.stringify(hrefs) === '["/templates","/playground","/pricing"]',
     'Browse does not repeat what the groups below list'
   );
   const sectionTrigger = triggerOf(page, '.docs-sidebar');
@@ -377,7 +377,7 @@ async function templates() {
   );
   assert(
     (await triggerOf(page, '.docs-drawer').count()) === 1 &&
-      (await page.locator('.docs-drawer .docs-browse-links a').count()) === 2,
+      (await page.locator('.docs-drawer .docs-browse-links a').count()) === 3,
     'mobile drawer keeps section dropdown and two Browse links'
   );
   assert(await noOverflow(page), 'template drawer overflow');

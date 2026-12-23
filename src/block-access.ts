@@ -64,3 +64,7 @@ export function isBlockAllowed(editor: LexicalEditor, id: string): boolean {
   const isOwn = !(blockIds as readonly string[]).includes(id);
   return isOwn || (access.get(editor)?.has(id) ?? true);
 }
+
+/** False while every block is allowed, as without `blocks`. */
+export const hasBlockLimits = (editor: LexicalEditor): boolean =>
+  access.has(editor);

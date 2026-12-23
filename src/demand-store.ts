@@ -1,4 +1,4 @@
-import { isOffline } from './online.ts';
+import { connected, isOffline } from './online.ts';
 
 /** `slow` follows `loading` once a person would wonder whether it worked. */
 export type DemandStatus = 'loading' | 'slow' | 'failed';
@@ -52,9 +52,10 @@ export function demandStore<T>(load: () => Promise<T>) {
         });
       return pending;
     }
-    if (state !== waiting) set(waiting);
+    const again = state !== waiting;
+    if (again) set(waiting);
     const timer = setTimeout(() => set({ status: 'slow' }), noticeDelay);
-    pending = load()
+    pending = (again ? connected().then(load) : load())
       .then((module) => set({ module }), fail)
       .finally(() => {
         pending = null;

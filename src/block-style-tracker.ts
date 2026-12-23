@@ -8,12 +8,12 @@ import {
   type NodeKey,
 } from 'lexical';
 import type { StyledBlock } from './block-style-model.ts';
+import { $styledBlockOf } from './block-style-node.ts';
+import { offeredStyles } from './block-style-registry.ts';
 import {
   $closestStyledBlock,
   $selectedStyledBlock,
-  $styledBlockOf,
-} from './block-style-node.ts';
-import { offeredStyles } from './block-style-registry.ts';
+} from './styled-block-around.ts';
 
 export interface StyleTarget {
   key: NodeKey;

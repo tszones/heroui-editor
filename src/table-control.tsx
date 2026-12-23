@@ -3,11 +3,10 @@ import type { BaseSelection, LexicalEditor, NodeKey } from 'lexical';
 import { ChevronDown, Table2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { isBlockAllowed } from './block-access.ts';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { captureSelection } from './link-url.ts';
 import { TableSize } from './panels-on-demand.tsx';
-import { insertTable } from './table-insert.ts';
-import { TableCellMenu } from './writing-on-demand.tsx';
+import { TableCellMenu, whileWriting } from './writing-on-demand.tsx';
 
 function TableActions({
   editor,
@@ -16,7 +15,7 @@ function TableActions({
   editor: LexicalEditor;
   cellKey: NodeKey;
 }) {
-  const { table } = useEditorMessages();
+  const { table } = useFirstMessages();
   const button = useRef<HTMLButtonElement>(null);
   const [menu, setMenu] = useState({ asked: 0, isOpen: false });
   return (
@@ -57,7 +56,7 @@ export function TableControl({
   editor: LexicalEditor;
   cellKey: NodeKey | null;
 }) {
-  const { table } = useEditorMessages();
+  const { table } = useFirstMessages();
   const selection = useRef<BaseSelection | null>(null);
   const [open, setOpen] = useState(false);
   if (cellKey) return <TableActions editor={editor} cellKey={cellKey} />;
@@ -84,11 +83,13 @@ export function TableControl({
           <TableSize
             onInsert={(rows, columns) => {
               setOpen(false);
-              insertTable(editor, {
-                rows,
-                columns,
-                selection: selection.current,
-              });
+              whileWriting(editor, ({ insertTable }) =>
+                insertTable(editor, {
+                  rows,
+                  columns,
+                  selection: selection.current,
+                })
+              );
             }}
           />
         </Popover.Dialog>

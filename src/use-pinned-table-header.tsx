@@ -1,19 +1,29 @@
 import { $isTableCellNode } from '@lexical/table';
+import { mergeRegister } from '@lexical/utils';
 import { $getNodeByKey, type LexicalEditor } from 'lexical';
 import { type MouseEvent, useCallback, useMemo, useRef } from 'react';
 
 import { focusDocument } from './block-focus.ts';
+import { exportQuickly } from './document-json.ts';
 import { PinnedTableHeader } from './table-pinned-header.ts';
 import { useScrollArea } from './use-scroll-area.ts';
 
-/** The header of a long table, shown at the top while its rows scroll past. */
+/**
+ * The header of a long table, shown at the top while its rows scroll past. It
+ * also makes changes to a long table quick to report.
+ */
 function usePinnedTableHeader(editor: LexicalEditor) {
   const host = useRef<HTMLDivElement>(null);
   const pinned = useMemo(() => new PinnedTableHeader(editor), [editor]);
   const bind = useCallback(
     (container: HTMLElement) =>
-      host.current ? pinned.start(container, host.current) : undefined,
-    [pinned]
+      host.current
+        ? mergeRegister(
+            pinned.start(container, host.current),
+            exportQuickly(editor)
+          )
+        : undefined,
+    [editor, pinned]
   );
   /** Editing happens in the document, so a click goes to the real cell. */
   const onClick = (event: MouseEvent) => {

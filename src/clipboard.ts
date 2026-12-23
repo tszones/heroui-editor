@@ -4,7 +4,6 @@ import { configExtension, defineExtension } from 'lexical';
 import { registerClipboardOnDemand } from './clipboard-on-demand.ts';
 import { copyExtension } from './copy.ts';
 import { readDocumentParts } from './document-parts-store.ts';
-import { registerLinkPaste } from './link-paste.ts';
 import { registerRootLine } from './root-blocks.ts';
 import { themeStyleImport } from './text-import.ts';
 
@@ -23,11 +22,6 @@ export const clipboardExtension = defineExtension({
   name: '@heroui-editor/clipboard',
   dependencies: [pasteHtmlExtension, copyExtension],
   html: themeStyleImport,
-  // Links go before the editor's Markdown paste, which would read marks in a URL.
   register: (editor) =>
-    mergeRegister(
-      registerLinkPaste(editor),
-      registerRootLine(editor),
-      registerClipboardOnDemand(editor)
-    ),
+    mergeRegister(registerRootLine(editor), registerClipboardOnDemand(editor)),
 });

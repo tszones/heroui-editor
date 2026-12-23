@@ -1,4 +1,4 @@
-import { CodeIndentExtension, CodeNode } from '@lexical/code';
+import { CodeNode } from '@lexical/code';
 import { DOMRenderExtension, domOverride } from '@lexical/html';
 import { mergeRegister } from '@lexical/utils';
 import {
@@ -9,8 +9,10 @@ import {
   type LexicalExtensionConfig,
   setDOMUnmanaged,
 } from 'lexical';
+import { betweenWords } from './between-words.ts';
 import { codePart } from './code-on-demand.ts';
 import { registerPlainCode } from './plain-code.ts';
+import { codeIndentExtension } from './plain-code-block.ts';
 
 // Keep the public declaration expressible without Lexical's private build types.
 type Configured<E extends AnyLexicalExtension> = [
@@ -30,7 +32,9 @@ function registerColorsOnDemand(editor: LexicalEditor): () => void {
   const attach = () => {
     const state = codePart.read();
     if (wanted && 'module' in state)
-      stopColors ??= state.module.registerCodeColors(editor);
+      stopColors ??= betweenWords(editor, () =>
+        state.module.registerCodeColors(editor)
+      );
   };
   const stopListening = codePart.listen(attach);
   const stopWatching = editor.registerMutationListener(
@@ -58,7 +62,7 @@ function registerColorsOnDemand(editor: LexicalEditor): () => void {
 
 export const codeHighlightExtension = defineExtension({
   name: '@heroui-editor/code-colors',
-  dependencies: [CodeIndentExtension],
+  dependencies: [codeIndentExtension],
   register: (editor) =>
     mergeRegister(registerPlainCode(editor), registerColorsOnDemand(editor)),
 });
@@ -100,12 +104,20 @@ export const codeFrameExtension: Configured<typeof DOMRenderExtension> =
         },
         $getDOMSlot(_node, element, $next) {
           let header: Element | null = null;
-          let preview: Element | null = null;
+          let end: Element | null = null;
           for (const child of element.children) {
             if (child.hasAttribute('data-code-header')) header = child;
-            else if (child.hasAttribute('data-code-preview')) preview = child;
+            // Text goes before Lexical's line break for an empty last line. It
+            // would stay above the code that is pasted into an empty block.
+            else if (
+              child.hasAttribute('data-code-preview') ||
+              child === Reflect.get(element, '__lexicalLineBreak')
+            ) {
+              end = child;
+              break;
+            }
           }
-          return $next().withAfter(header).withBefore(preview);
+          return $next().withAfter(header).withBefore(end);
         },
       }),
     ],

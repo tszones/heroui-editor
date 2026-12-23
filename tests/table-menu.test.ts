@@ -67,6 +67,24 @@ test('only what would change something is offered', () => {
   expect(ids(open('cells', 4).menu).flat()).not.toContain('merge');
 });
 
+test('no widths are offered where a style shows the rows as cards', () => {
+  const { editor, key } = open('column', 4);
+  const facts = readTableFacts(editor, key);
+  if (!facts) throw new Error('no cell');
+  const entries = (kind: TableMenuKind, isCards: boolean) =>
+    JSON.stringify(
+      tableMenuEntries(kind, {
+        messages: resolveEditorMessages(),
+        facts: { ...facts, isCards },
+      })
+    );
+  for (const kind of ['column', 'cells'] as const) {
+    expect(entries(kind, false)).toContain('width:fit');
+    expect(entries(kind, true)).not.toContain('width:');
+    expect(entries(kind, true)).not.toContain('table:even');
+  }
+});
+
 test('every action has a name, an icon and a translation', () => {
   const zh = resolveEditorMessages(editorMessagesFor('zh-CN'));
   for (const kind of ['row', 'column', 'cells'] as const) {

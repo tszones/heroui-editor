@@ -8,7 +8,7 @@ import {
   COMMAND_PRIORITY_LOW,
   type LexicalEditor,
 } from 'lexical';
-import { isAndroidDesktopSite } from './platform.ts';
+import { isAndroidDesktopSite } from './phone.ts';
 
 /**
  * Chrome on Android deletes text even when the page cancels it, so Lexical

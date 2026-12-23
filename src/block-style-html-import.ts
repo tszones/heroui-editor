@@ -16,18 +16,15 @@ import {
 } from 'lexical';
 import { generated } from './block-style-html.ts';
 import { $styledBlockOf } from './block-style-node.ts';
-import {
-  $writeBlockLook,
-  type BlockLook,
-  readOptions,
-} from './block-style-state.ts';
+import { readOptions } from './block-style-options.ts';
+import { $writeBlockLook, type BlockLook } from './block-style-state.ts';
 import { CalloutNode } from './callout-node.ts';
 import { CodeGroupNode } from './code-group-node.ts';
 import { EmbedNode } from './embed-node.tsx';
 import { $adoptPlainCaption } from './image-caption.ts';
 import { ImageNode } from './image-node.tsx';
 import { $isImageNode } from './image-query.ts';
-import { withNumbering } from './list-numbering.ts';
+import { withNumbering } from './list-numbering-html.ts';
 import { SplitBlockNode } from './split-block.ts';
 import { $setFocusCell } from './table-focus.ts';
 

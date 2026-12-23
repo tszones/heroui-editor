@@ -1,25 +1,36 @@
-import { $getSelection, type LexicalEditor } from 'lexical';
+import type { LexicalEditor } from 'lexical';
 import { type ComponentProps, useState, useSyncExternalStore } from 'react';
+import { betweenWords } from './between-words.ts';
 import { cn } from './cn.ts';
 import { DemandNotice } from './demand-notice.tsx';
 import { demandStore } from './demand-store.ts';
 import { documentParts } from './document-parts-store.ts';
+import { watchEarlyBlocks } from './early-blocks.ts';
+import { watchEarlyShortcut } from './early-shortcut.ts';
 import { watchEarlyTyping } from './early-typing.ts';
 import { holdPaste } from './held-paste.ts';
+import { imageWriting } from './image-writing-on-demand.ts';
+import { giveMenuIcons } from './late-icon.tsx';
 import { warmPanels } from './panels-on-demand.tsx';
 import { rememberPointer } from './resting-pointer.ts';
 import { whenIdle } from './when-idle.ts';
+import { askBeforeWriting, whenLoaded } from './when-loaded.ts';
 
 type Writing = typeof import('./writing.tsx');
 
-const writing = demandStore(() => import('./writing.tsx'));
+const writing = demandStore(async () => {
+  const part = await import('./writing.tsx');
+  giveMenuIcons(part.menuIcons);
+  return part;
+});
 
 /** For tests that type into an editor right after creating it. */
-export const loadWriting = writing.start;
+export const loadWriting = () =>
+  Promise.all([writing.start(), imageWriting.start()]);
 
 /** What a paste has to wait for, or null when it is there or cannot be had. */
 function loadingConverters() {
-  const parts = [writing, documentParts];
+  const parts = [writing, documentParts, imageWriting];
   const states = parts.map((part) => part.read());
   if (states.every((state) => 'module' in state)) return null;
   if (states.some((state) => 'status' in state && state.status === 'failed'))
@@ -27,7 +38,7 @@ function loadingConverters() {
   return Promise.all(parts.map((part) => part.start()));
 }
 
-const signals = ['pointerover', 'focusin', 'keydown'] as const;
+const pointing = ['pointerover', 'pointermove'] as const;
 
 /**
  * Downloads the writing half after the first paint of an editor people can
@@ -39,48 +50,76 @@ const signals = ['pointerover', 'focusin', 'keydown'] as const;
  * nothing.
  */
 export function registerWritingOnDemand(editor: LexicalEditor): () => void {
-  let stopWriting: (() => void) | null = null;
   const early = watchEarlyTyping(editor);
-  const attach = () => {
-    const state = writing.read();
-    if (stopWriting || !('module' in state)) return;
-    early.stop();
-    stopWriting = state.module.registerWriting(editor, early.paragraphs);
-  };
+  const shortcut = watchEarlyShortcut(editor);
+  const blocks = watchEarlyBlocks(editor, writing.warm);
   const stopPaste = holdPaste(editor, loadingConverters);
-  const start = () => {
-    if (editor.isEditable()) writing.warm();
-  };
-  const stopListening = writing.listen(attach);
+  const stopAsking = askBeforeWriting(editor, writing.warm);
   const stopRoot = editor.registerRootListener((root) => {
     if (!root) return;
-    if (root.contains(root.ownerDocument.activeElement)) start();
-    const stopIdle = whenIdle(start);
     const warm = () => whenIdle(warmPanels);
     root.addEventListener('focusin', warm, { once: true });
-    root.addEventListener('pointerover', rememberPointer);
-    for (const signal of signals) root.addEventListener(signal, start);
+    for (const signal of pointing)
+      root.addEventListener(signal, rememberPointer);
     return () => {
-      stopIdle();
       root.removeEventListener('focusin', warm);
-      root.removeEventListener('pointerover', rememberPointer);
-      for (const signal of signals) root.removeEventListener(signal, start);
+      for (const signal of pointing)
+        root.removeEventListener(signal, rememberPointer);
     };
   });
-  const stopCaret = editor.registerUpdateListener(({ editorState }) => {
-    if (!editorState.read($getSelection)) return;
-    stopCaret();
-    start();
-  });
-  attach();
+  const stopWriting = withWriting(({ registerWriting }) =>
+    betweenWords(editor, () => {
+      early.stop();
+      shortcut.stop();
+      blocks.stop();
+      const stop = registerWriting(editor, early.paragraphs, blocks.added);
+      shortcut.replay();
+      return stop;
+    })
+  );
   return () => {
     early.stop();
+    shortcut.stop();
+    blocks.stop();
     stopPaste();
-    stopCaret();
-    stopListening();
+    stopAsking();
     stopRoot();
-    stopWriting?.();
+    stopWriting();
   };
+}
+
+/** Connects something as soon as the writing half is there. */
+export const withWriting = (run: (writing: Writing) => () => void) =>
+  whenLoaded(writing, run);
+
+/** The writing half for keys that cannot wait, or null before it is there. */
+export function readWriting(): Writing | null {
+  const state = writing.read();
+  return 'module' in state ? state.module : null;
+}
+
+/**
+ * Runs a command of a button. One pressed very early waits for its code, and
+ * the caret goes back to the text meanwhile, for whoever writes on.
+ */
+export function whileWriting(
+  editor: LexicalEditor,
+  run: (writing: Writing) => void
+): void {
+  const part = readWriting();
+  if (part) {
+    run(part);
+    return;
+  }
+  editor.getRootElement()?.focus({ preventScroll: true });
+  void writing.start().then(() => {
+    const late = readWriting();
+    if (late)
+      betweenWords(editor, () => {
+        run(late);
+        return undefined;
+      });
+  });
 }
 
 const useWriting = (now = false) =>
@@ -120,6 +159,16 @@ export function BlockStyleCorner() {
   return 'module' in state ? <state.module.BlockStyleCorner /> : null;
 }
 
+export function BlockSettings(props: ComponentProps<Writing['BlockSettings']>) {
+  const state = useWriting();
+  return 'module' in state ? <state.module.BlockSettings {...props} /> : null;
+}
+
+export function BlockToolbar(props: ComponentProps<Writing['BlockToolbar']>) {
+  const state = useWriting();
+  return 'module' in state ? <state.module.BlockToolbar {...props} /> : null;
+}
+
 export function BlockTools(props: ComponentProps<Writing['BlockTools']>) {
   const state = useWriting();
   return 'module' in state ? <state.module.BlockTools {...props} /> : null;
@@ -154,18 +203,5 @@ export function TableTools(props: ComponentProps<Writing['TableTools']>) {
 }
 
 /** Keeps the toolbar in reach while writing on a phone. Returns the cleanup. */
-export function dockOnKeyboard(
-  ...bar: Parameters<Writing['dockOnKeyboard']>
-): () => void {
-  let release: (() => void) | undefined;
-  const attach = () => {
-    const state = writing.read();
-    if ('module' in state) release ??= state.module.dockOnKeyboard(...bar);
-  };
-  const stopListening = writing.listen(attach);
-  attach();
-  return () => {
-    stopListening();
-    release?.();
-  };
-}
+export const dockOnKeyboard = (...bar: Parameters<Writing['dockOnKeyboard']>) =>
+  withWriting((part) => part.dockOnKeyboard(...bar));

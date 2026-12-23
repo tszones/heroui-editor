@@ -7,12 +7,13 @@ import {
   $isRangeSelection,
   type BaseSelection,
 } from 'lexical';
+import { provideBlockHtml } from './block-html-rules.ts';
 import { $normalizeTables } from './html-tables.ts';
 import { $importCallouts } from './paste-callouts.ts';
 import { importCode, importMonospace, readCode } from './paste-code.ts';
 import { importColors } from './paste-colors.ts';
+import { $insertPastedNodes } from './paste-commands.ts';
 import { importImages } from './paste-images.ts';
-import { $insertPastedNodes } from './paste-insert.ts';
 import { importTaskLists, importTypedLists } from './paste-lists.ts';
 import { importMarks } from './paste-marks.ts';
 import { $cleanPastedNodes } from './paste-nodes.ts';
@@ -67,6 +68,7 @@ export const $importHtml: ImportMimeTypeFunction = (
   data
 ) => {
   try {
+    provideBlockHtml();
     const editor = $getEditor();
     const document = new DOMParser().parseFromString(html, 'text/html');
     importSpaces(document);

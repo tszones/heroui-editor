@@ -7,7 +7,7 @@ import {
 } from 'lexical';
 import { duplicateBlocks, moveBlocks } from './block-edit.ts';
 import { revealSelected } from './block-focus.ts';
-import { $selectionBlocks } from './block-range.ts';
+import { $selectionBlocks } from './block-runs.ts';
 import { isApplePlatform } from './platform.ts';
 import { type KeyNames, shortcutText } from './shortcut-text.ts';
 

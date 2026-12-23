@@ -1,0 +1,9 @@
+/*
+ * A link to a section of the page scrolls there. The browser does the jump, so
+ * this needs no code. The section stays `:target` until the scroll has ended.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html:has([data-editor-reader] :target) {
+    scroll-behavior: smooth;
+  }
+}

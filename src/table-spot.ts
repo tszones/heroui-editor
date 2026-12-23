@@ -22,7 +22,8 @@ import {
   type TableBoxes,
 } from './table-boxes.ts';
 import { tableElements } from './table-elements.ts';
-import { $readGrid, placeOf, slotsOf, type TableGrid } from './table-grid.ts';
+import { placeOf, slotsOf, type TableGrid } from './table-grid.ts';
+import { $lookAtGrid } from './table-grid-view.ts';
 import type { LineRange } from './table-lines.ts';
 
 /** Px on each side of a column edge that grab it. */
@@ -110,7 +111,8 @@ function pointedAt(
   const { rows, columns } = boxes;
   const isInside = y > rows[0] && y < (rows.at(-1) ?? 0);
   const row = lineAt(rows, y) ?? before?.row ?? 0;
-  const near = isInside ? edgeNear(columns, x, EDGE_REACH) : null;
+  const near =
+    isInside && !boxes.isCards ? edgeNear(columns, x, EDGE_REACH) : null;
   return {
     row,
     column: lineAt(columns, x) ?? before?.column ?? 0,
@@ -130,7 +132,7 @@ export function $findSpot(finding: Finding): TableSpot | null {
   if (!$isTableNode(node)) return null;
   const elements = tableElements(editor, node.getKey());
   if (!elements) return null;
-  const grid = $readGrid(node);
+  const grid = $lookAtGrid(node);
   const boxes = $measureTable(editor, container, elements, grid);
   if (!boxes) return null;
   const caret = own?.table.is(node) ? own : null;

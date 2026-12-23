@@ -1,6 +1,7 @@
 import { apiReferencePages } from './doc-catalog-api.ts';
 import { migrationPages } from './doc-catalog-migrations.ts';
 import { proPages } from './doc-catalog-pro.ts';
+import { projectPages } from './doc-catalog-project.ts';
 import { recipePages } from './doc-catalog-recipes.ts';
 import { offerOnSale } from './offer.ts';
 
@@ -60,7 +61,28 @@ export const docCatalog = [
     description:
       'How heroui-editor compares with nine other editors on features, price and size, and when to pick another one.',
   },
+  {
+    slug: 'heroui-rich-text-editor',
+    group: 'Getting started',
+    title: 'Rich text editor for HeroUI',
+    description:
+      'Four ways to add a rich text editor to a HeroUI app, with prices, download sizes and code for a Tiptap toolbar.',
+  },
+  {
+    slug: 'how-we-test',
+    group: 'Getting started',
+    title: 'How we test',
+    description:
+      'What we tested in browsers, frameworks, large documents and Pro, what failed, what is not tested yet, and how to run it yourself.',
+  },
   ...recipePages,
+  {
+    slug: 'react-patterns',
+    group: 'Guides',
+    title: 'Common React setups',
+    description:
+      'Connect the editor to state, TanStack Query, Redux, forms and dialogs without losing a word or the caret.',
+  },
   {
     slug: 'blocks',
     group: 'Guides',
@@ -123,6 +145,20 @@ export const docCatalog = [
     title: 'Your own commands',
     description:
       'Add menu items, toolbar buttons, shortcuts and trigger characters.',
+  },
+  {
+    slug: 'status-and-dates',
+    group: 'Guides',
+    title: 'Status, dates and ratings',
+    description:
+      'Put a status, a date, progress or a rating in a sentence, with names of your own.',
+  },
+  {
+    slug: 'long-articles',
+    group: 'Guides',
+    title: 'Long articles',
+    description:
+      'A table of contents that writes itself, and links to a section of the page.',
   },
   {
     slug: 'extensions',
@@ -193,25 +229,7 @@ export const docCatalog = [
   ...apiReferencePages,
   // Before the sale nobody finds them: not here, in search or in files for AI.
   ...(offerOnSale ? proPages : []),
-  {
-    slug: 'upgrade-0-9',
-    group: 'Project',
-    title: 'Upgrade to 0.9',
-    description:
-      'Every name that changed from 0.8 to 0.9. The old ones keep working until 1.0.',
-  },
-  {
-    slug: 'roadmap',
-    group: 'Project',
-    title: 'Roadmap',
-    description: 'What is missing, and what works today.',
-  },
-  {
-    slug: 'changelog',
-    group: 'Project',
-    title: 'Changelog',
-    description: 'What is new, changed and fixed in each version.',
-  },
+  ...projectPages,
 ] as const satisfies readonly {
   slug: string;
   title: string;

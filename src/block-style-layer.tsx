@@ -2,7 +2,7 @@ import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { useCallback, useContext } from 'react';
 import { BlockStylesContext } from './block-style-context.tsx';
 import { setOfferedStyles } from './block-style-extension.ts';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { useEditorComposer } from './use-editor-instance.ts';
 import { BlockStyleCorner } from './writing-on-demand.tsx';
 
@@ -14,7 +14,7 @@ export function BlockStyleLayer() {
   const editor = useEditorComposer();
   const editable = useLexicalEditable();
   const styles = useContext(BlockStylesContext);
-  const { blockStyles } = useEditorMessages();
+  const { blockStyles } = useFirstMessages();
   const offer = useCallback(
     (element: HTMLSpanElement | null) => {
       if (element) setOfferedStyles(editor, styles, blockStyles.total);

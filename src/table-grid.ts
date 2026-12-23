@@ -12,6 +12,7 @@ import {
   $createParagraphNode,
   $deepCopy,
   $isElementNode,
+  type ElementNode,
   type LexicalNode,
 } from 'lexical';
 import { $isFocusCell, $setFocusCell } from './table-focus.ts';
@@ -71,6 +72,12 @@ export function fillHoles(
     header: 0,
   })
 ): void {
+  // Cells never overlap, so they leave no hole when they add up to the table.
+  const filled = grid.cells.reduce(
+    (sum, { span }) => sum + span[0] * span[1],
+    0
+  );
+  if (filled === grid.size[0] * grid.size[1]) return;
   const holes: PlacedCell[] = [];
   for (const [y, line] of slotsOf(grid).entries())
     for (const [x, cell] of line.entries())
@@ -144,8 +151,9 @@ export const placeOf = (grid: TableGrid, node: LexicalNode) =>
  * Office and Word cannot read such a row, so it becomes part of the merge.
  */
 function dropEmptyLines(grid: TableGrid, axis: Axis): void {
+  const used = new Set(grid.cells.map((cell) => cell.start[axis]));
   for (let line = grid.size[axis] - 1; line >= 0; line--) {
-    if (grid.cells.some((cell) => cell.start[axis] === line)) continue;
+    if (used.has(line)) continue;
     for (const cell of grid.cells) {
       if (cell.start[axis] > line) cell.start[axis]--;
       else if (end(cell, axis) > line) cell.span[axis]--;
@@ -169,8 +177,19 @@ function $createCell({ copyOf, like }: PlacedCell): TableCellNode {
   return like ? cell.setVerticalAlign(like.getVerticalAlign()) : cell;
 }
 
-const sameNodes = (left: LexicalNode[], right: LexicalNode[]) =>
-  left.length === right.length && left.every((node, i) => node.is(right[i]));
+/** Replaces the part that differs, as every node in it is drawn again. */
+function $setChildren(parent: ElementNode, next: LexicalNode[]): void {
+  const now = parent.getChildren();
+  const most = Math.min(now.length, next.length);
+  let start = 0;
+  while (start < most && now[start].is(next[start])) start++;
+  let rest = 0;
+  while (rest < most - start && now.at(-1 - rest)?.is(next.at(-1 - rest)))
+    rest++;
+  const added = next.slice(start, next.length - rest);
+  const gone = now.length - start - rest;
+  if (gone > 0 || added.length > 0) parent.splice(start, gone, added);
+}
 
 function $writeCell(placed: PlacedCell): TableCellNode {
   placed.node ??= $createCell(placed);
@@ -191,17 +210,13 @@ export function $writeGrid(table: TableNode, grid: TableGrid): void {
   dropEmptyLines(grid, 1);
   const rows = grid.rows.map((row) => row ?? $createTableRowNode());
   grid.rows = rows;
-  const lines = rows.map((_, y) =>
-    grid.cells
-      .filter((cell) => cell.start[0] === y)
-      .sort((left, right) => left.start[1] - right.start[1])
-      .map($writeCell)
+  const cells = rows.map((): PlacedCell[] => []);
+  for (const cell of grid.cells) cells[cell.start[0]].push(cell);
+  const lines = cells.map((line) =>
+    line.sort((left, right) => left.start[1] - right.start[1]).map($writeCell)
   );
-  if (!sameNodes(table.getChildren(), rows))
-    table.splice(0, table.getChildrenSize(), rows);
-  for (const [y, row] of rows.entries())
-    if (!sameNodes(row.getChildren(), lines[y]))
-      row.splice(0, row.getChildrenSize(), lines[y]);
+  $setChildren(table, rows);
+  for (const [y, row] of rows.entries()) $setChildren(row, lines[y]);
   const { widths, focus } = grid;
   const saved = table.getColWidths();
   if (widths?.join() !== saved?.join()) table.setColWidths(widths ?? undefined);

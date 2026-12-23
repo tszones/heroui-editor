@@ -66,7 +66,7 @@ export const zh: Record<string, string> = {
   'Editor.findPanel':
     '默认的查找条、关掉查找，或者换成你自己的（一般用 `FindPanel` 搭）。',
   'Editor.comments': '选中文字时可以写评论。',
-  'Editor.commentAuthor': '新评论署的名字。不写就是「你」，跟随编辑器的语言。',
+  'Editor.commentAuthor': '新评论署的名字。不写就是“你”，跟随编辑器的语言。',
   'Editor.locale':
     '语言代码，比如 `zh-CN`，影响日期、文字方向和听写。不写就用外层 HeroUI 应用的语言。',
   'Editor.dictation': '提供浏览器自带的语音输入。用户点了才开始。',
@@ -95,6 +95,8 @@ export const zh: Record<string, string> = {
     '把图片存到你自己的地方。有了它，才能选文件、粘贴和拖入图片。',
   'Editor.placeholder':
     '文档为空时显示的文字。不写就用界面文字里的提示，会跟着语言变。',
+  'Editor.formats':
+    "能用的格式，比如 `['bold', 'italic', 'link']`。没列出来的会从工具栏、菜单和快捷键里消失，粘贴的文字也不带它；合并单元格、宽度（`tableLayout`）和图片宽度（`imageLayout`）也算在内。已保存文档里的格式保持不变。只在挂载时读取。存 Markdown 时展开 `markdownOnly`。",
   'Editor.blocks':
     "可以新建的块，比如 `['bullet', 'quote', 'code']`。菜单里只有这些，打字或粘贴出其他的块都会变成普通文字。正文始终可用，文档里已有的块不受影响。不写就都能用，打开时读取一次。",
   'Editor.seed': '文档为空、又没有给 `defaultValue` 时，用它写入初始内容。',
@@ -173,6 +175,7 @@ export const defaults: Record<string, string> = {
   'Editor.equations': 'true',
   'Editor.blockSelection': 'blockHandle',
   'Editor.blocks': '',
+  'Editor.formats': '',
   'Editor.placeholder': '',
   'Editor.blockStyles': '',
   'Editor.uploadImage': '',

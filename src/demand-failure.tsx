@@ -1,11 +1,11 @@
 import { Button } from '@heroui/react';
 import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { type EditorMessages, useEditorMessages } from './editor-messages.tsx';
+import { type FirstMessages, useFirstMessages } from './first-messages.tsx';
 import { useLatest } from './use-latest.ts';
 
 /** Picks what the part is called, so a notice can say what did not open. */
-export type PartName = (messages: EditorMessages) => string;
+export type PartName = (messages: FirstMessages) => string;
 
 interface Failure {
   name?: string;
@@ -39,7 +39,7 @@ export const noticeBox =
   'fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[min(32rem,calc(100vw-2rem))] flex-wrap items-center gap-2 rounded-xl border border-separator bg-overlay px-3 py-2 text-sm text-overlay-foreground shadow-overlay';
 
 function FailureNotice({ all }: { all: readonly Failure[] }) {
-  const { commands } = useEditorMessages();
+  const { commands } = useFirstMessages();
   const from = useRef<Element | null>(null);
   /** The notice goes away with its buttons, so the focus returns first. */
   const press = (run: (failure: Failure) => void) => () => {
@@ -89,7 +89,7 @@ export function DemandFailure({
   onRetry: () => void;
   onClose?: () => void;
 }) {
-  const label = name?.(useEditorMessages());
+  const label = name?.(useFirstMessages());
   const latest = useLatest({ onRetry, onClose });
   const [mine, setMine] = useState<Failure | null>(null);
   const [closed, setClosed] = useState(false);

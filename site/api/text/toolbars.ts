@@ -100,10 +100,10 @@ export const zh: Record<string, string> = {
   'EditorButton.onPress': '你自己的操作，参数是编辑器实例。',
   EditorButtonFlag: '一个值，或者按选区和撤销记录算出来的函数。',
   EditorButtonCommand: '`EditorButton` 自带的操作。',
-  EditorSelectionToolbar: '自带的选中文字工具栏。',
+  EditorSelectionToolbar: '自带的选区工具栏。',
   'EditorSelectionToolbar.comments': '加上评论按钮。',
   'EditorSelectionToolbar.commentAuthor':
-    '新评论署的名字。不写就是「你」，跟随编辑器的语言。',
+    '新评论署的名字。不写就是“你”，跟随编辑器的语言。',
   'EditorSelectionToolbar.start': '你自己的按钮，放在最前面。',
 };
 

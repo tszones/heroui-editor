@@ -1,0 +1,338 @@
+`Editor` keeps the text itself, like an `<input>` with a `defaultValue`. It reads `defaultValue`
+once, when it opens, and gives you every change in `onChange`. Three rules follow, whatever
+holds your data:
+
+1. **Another document, another `key`.** Use the id of the document. Without a new key the editor
+   still shows the first one, and saves it over the second.
+2. **Do not put the answer of the server back.** Somebody may have gone on typing while it was
+   on its way, and the next save would store the older text.
+3. **Keep the draft outside of whatever closes.** A dialog, a tab or a page takes its editor along.
+
+In the examples, `loadNote` and `saveNote` in `./notes` are your own requests. A note has an `id`,
+a `title` and a `body`, which is `null` when it is new.
+
+## State \{#state}
+
+It is fine to pass the state you write to in `onChange` back as `defaultValue`. Typing stays fast
+and the caret stays where it is.
+
+```tsx
+import { Button } from '@heroui/react';
+import { Editor } from 'heroui-editor';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { useEffect, useState } from 'react';
+import { loadNote, saveNote } from './notes';
+
+export function NoteEditor({ id }: { id: string }) {
+  const [body, setBody] = useState<SerializedEditorState | null>();
+
+  useEffect(() => {
+    void loadNote(id).then((note) => setBody(note.body));
+  }, [id]);
+
+  if (body === undefined) return <p>Loading…</p>;
+  return (
+    <>
+      <Editor aria-label="Note" defaultValue={body} onChange={setBody} />
+      <Button onPress={() => saveNote(id, { body })}>Save</Button>
+    </>
+  );
+}
+
+export function Notes() {
+  const [id, setId] = useState('first');
+  return (
+    <>
+      <Button onPress={() => setId('first')}>First note</Button>
+      <Button onPress={() => setId('second')}>Second note</Button>
+      <NoteEditor key={id} id={id} />
+    </>
+  );
+}
+```
+
+## TanStack Query \{#tanstack-query}
+
+A query is loaded again when somebody comes back to the window. The open editor does not mind.
+Two conditions matter:
+
+- `isFetchedAfterMount` waits for the server. `isPending` is already false when an older copy is
+  in the cache, and the editor would open with that one.
+- Ask for `data`, not for `isError`. When a later request fails, `isError` is true although the note
+  is there, and `if (note.isError) return …` takes the editor away with everything not saved yet.
+
+```tsx
+import { Button } from '@heroui/react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { Editor } from 'heroui-editor';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { useState } from 'react';
+import { loadNote, saveNote } from './notes';
+
+export function NoteEditor({ id }: { id: string }) {
+  const note = useQuery({
+    queryKey: ['note', id],
+    queryFn: () => loadNote(id),
+  });
+  const save = useMutation({
+    mutationFn: (body: SerializedEditorState) => saveNote(id, { body }),
+  });
+  const [draft, setDraft] = useState<SerializedEditorState>();
+
+  if (!note.isFetchedAfterMount) return <p>Loading…</p>;
+  if (!note.data) return <p>The note could not be loaded.</p>;
+  return (
+    <>
+      <Editor
+        aria-label="Note"
+        defaultValue={note.data.body}
+        onChange={setDraft}
+      />
+      <Button onPress={() => draft && save.mutate(draft)}>Save</Button>
+    </>
+  );
+}
+```
+
+Render it with a key: `<NoteEditor key={id} id={id} />`. With SWR, too, loading the
+note again leaves the open editor alone.
+
+## Redux Toolkit \{#redux-toolkit}
+
+Redux Toolkit freezes what is in the store. The editor makes a copy, so nothing has to be
+cloned. Several editors can start from the same frozen document.
+
+```tsx
+import { Button } from '@heroui/react';
+import {
+  configureStore,
+  createSlice,
+  type PayloadAction,
+} from '@reduxjs/toolkit';
+import { Editor } from 'heroui-editor';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { loadNote, type Note, saveNote } from './notes';
+
+const note = createSlice({
+  name: 'note',
+  initialState: null as Note | null,
+  reducers: {
+    opened: (_, { payload }: PayloadAction<Note>) => payload,
+    written: (state, { payload }: PayloadAction<SerializedEditorState>) =>
+      state && { ...state, body: payload },
+  },
+});
+const { opened, written } = note.actions;
+
+export const store = configureStore({ reducer: { note: note.reducer } });
+type State = ReturnType<typeof store.getState>;
+
+export function NoteEditor({ id }: { id: string }) {
+  const open = useSelector((state: State) => state.note);
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    void loadNote(id).then((loaded) => dispatch(opened(loaded)));
+  }, [id, dispatch]);
+
+  if (open?.id !== id) return <p>Loading…</p>;
+  return (
+    <>
+      <Editor
+        key={id}
+        aria-label="Note"
+        defaultValue={open.body}
+        onChange={(state) => dispatch(written(state))}
+      />
+      <Button onPress={() => saveNote(id, { body: open.body })}>Save</Button>
+    </>
+  );
+}
+```
+
+## React Hook Form \{#react-hook-form}
+
+The editor goes into a `Controller`. `keepValues` keeps what somebody types while the form is being
+saved. After `reset(saved)` alone, the next save would store the older text.
+
+```tsx
+import { Button, FieldError, Input, Label, TextField } from '@heroui/react';
+import { Editor } from 'heroui-editor';
+import { Controller, useForm } from 'react-hook-form';
+import { type Note, saveNote } from './notes';
+
+export function NoteForm({ note }: { note: Note }) {
+  const { control, handleSubmit, reset } = useForm({
+    defaultValues: { title: note.title, body: note.body },
+  });
+  const save = handleSubmit(async (values) => {
+    await saveNote(note.id, values);
+    reset(values, { keepValues: true });
+  });
+
+  return (
+    <form onSubmit={save}>
+      <Controller
+        control={control}
+        name="title"
+        rules={{ required: 'Give it a title.' }}
+        render={({ field: { ref, ...field }, fieldState }) => (
+          <TextField
+            {...field}
+            isInvalid={fieldState.invalid}
+            validationBehavior="aria"
+          >
+            <Label>Title</Label>
+            <Input ref={ref} />
+            <FieldError>{fieldState.error?.message}</FieldError>
+          </TextField>
+        )}
+      />
+      <Controller
+        control={control}
+        name="body"
+        render={({ field }) => (
+          <Editor
+            aria-label="Note"
+            defaultValue={field.value}
+            onChange={field.onChange}
+          />
+        )}
+      />
+      <Button type="submit">Save</Button>
+    </form>
+  );
+}
+```
+
+With React Compiler, use a `Controller` for the other fields too, as above. `reset` forgets every
+field and waits for `register` to be called again, but the compiler remembers
+`{...register('title')}` and skips it. The field then looks filled in, and its text is not saved.
+
+## Form actions \{#form-actions}
+
+React empties a form after the function in `<form action>` has run, also after an error. The text
+in the editor stays, but the other fields are gone. `onSubmit` with `startTransition` keeps them all:
+
+```tsx
+import { Button, Input, Label, TextField } from '@heroui/react';
+import { Editor } from 'heroui-editor';
+import { startTransition, useActionState, useState } from 'react';
+import { type Note, saveNote } from './notes';
+
+export function NoteForm({ note }: { note: Note }) {
+  const [body, setBody] = useState(note.body);
+  const [message, save, isPending] = useActionState(
+    async (_last: string, data: FormData) => {
+      const sent = String(data.get('title'));
+      if (!sent) return 'Give it a title.';
+      await saveNote(note.id, {
+        title: sent,
+        body: JSON.parse(String(data.get('body'))),
+      });
+      return 'Saved.';
+    },
+    ''
+  );
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => save(data));
+      }}
+    >
+      <TextField name="title" defaultValue={note.title}>
+        <Label>Title</Label>
+        <Input />
+      </TextField>
+      <Editor aria-label="Note" defaultValue={note.body} onChange={setBody} />
+      <input type="hidden" name="body" value={JSON.stringify(body)} />
+      <Button type="submit" isPending={isPending}>
+        Save
+      </Button>
+      <p role="status">{message}</p>
+    </form>
+  );
+}
+```
+
+[Submit with a form](/docs/submit-with-a-form) has the complete files with a server action and errors
+next to each field.
+
+## Dialogs, drawers and tabs \{#dialogs}
+
+A closed dialog and a tab that is not selected are not on the page. Keep the draft in the
+component around them. Escape closes the menu or the field that is open in the editor
+first, then the dialog.
+
+```tsx
+import { Button, Modal } from '@heroui/react';
+import { Editor } from 'heroui-editor';
+import { useState } from 'react';
+import { type Note, saveNote } from './notes';
+
+export function NoteDialog({ note }: { note: Note }) {
+  const [draft, setDraft] = useState(note.body);
+
+  return (
+    <Modal>
+      <Button>Write</Button>
+      <Modal.Backdrop>
+        <Modal.Container size="lg">
+          <Modal.Dialog>
+            <Modal.CloseTrigger />
+            <Modal.Header>
+              <Modal.Heading>Note</Modal.Heading>
+            </Modal.Header>
+            <Modal.Body>
+              <Editor
+                aria-label="Note"
+                className="h-96"
+                defaultValue={draft}
+                onChange={setDraft}
+              />
+            </Modal.Body>
+            <Modal.Footer>
+              <Button onPress={() => saveNote(note.id, { body: draft })}>
+                Save
+              </Button>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
+    </Modal>
+  );
+}
+```
+
+Closing and opening again starts a new undo history. For the same reason a page that people leave and
+come back to needs its draft in a cache or a store, or [autosave](/docs/autosave).
+
+## When words disappear \{#lost-words}
+
+Both of these make a new editor while somebody is typing. In development the browser console says so.
+
+```tsx
+// Wrong: a new key after every save.
+<Editor key={note.updatedAt} defaultValue={note.body} />;
+
+// Right: the key is the document.
+<Editor key={note.id} defaultValue={note.body} />;
+```
+
+```tsx
+// Wrong: a component inside another one is a new one on every render.
+function Page() {
+  const Field = () => <Editor defaultValue={body} onChange={setBody} />;
+  return <Field />;
+}
+
+// Right: use the editor directly, or move the component out of `Page`.
+function Page() {
+  return <Editor defaultValue={body} onChange={setBody} />;
+}
+```

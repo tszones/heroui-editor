@@ -9,14 +9,15 @@ import {
   IndentIncrease,
   type LucideIcon,
 } from 'lucide-react';
+import { setBlockAlignment } from './block-align.ts';
 import {
   type BlockAlignment,
   blockAlignments,
   indentBlock,
   outdentBlock,
-  setBlockAlignment,
 } from './block-format.ts';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
+import { isFormatAllowed } from './format-access.ts';
 import { IconButton } from './icon-button.tsx';
 import { mirrored } from './mirrored-icon.tsx';
 import { AlignmentList } from './panels-on-demand.tsx';
@@ -42,7 +43,7 @@ export interface AlignmentOption {
 /** Alignment and indent of the selected blocks, for any kind of control. */
 export function useAlignment() {
   const editor = useEditorComposer();
-  const { alignments } = useEditorMessages();
+  const { alignments } = useFirstMessages();
   const alignment = useEditorSelector((state) => state.selection.alignment);
   const current = alignment ?? 'start';
   return {
@@ -61,13 +62,6 @@ export function useAlignment() {
   };
 }
 
-/** Alignment menu for the selection, usable in any toolbar. */
-export function EditorAlignmentMenu() {
-  const editor = useEditorComposer();
-  const alignment = useEditorSelector((state) => state.selection.alignment);
-  return <AlignmentMenu editor={editor} alignment={alignment} />;
-}
-
 /**
  * Alignment is an element property, so the menu reads the active value from the
  * selection state and dispatches a single element-format command.
@@ -79,9 +73,10 @@ export function AlignmentMenu({
   editor: LexicalEditor;
   alignment: BlockAlignment | null;
 }) {
-  const { alignments } = useEditorMessages();
+  const { alignments } = useFirstMessages();
   const ActiveIcon = alignmentIcons[alignment ?? 'start'];
   const activeLabel = alignment ? alignments[alignment] : alignments.start;
+  if (!isFormatAllowed(editor, 'alignment')) return null;
 
   return (
     <Dropdown>
@@ -112,7 +107,13 @@ export function IndentButtons({
   editor: LexicalEditor;
   indent: number;
 }) {
-  const { commands } = useEditorMessages();
+  const { commands } = useFirstMessages();
+  // Without the format only lists nest.
+  const canIndent = useEditorSelector(
+    ({ selection }) =>
+      isFormatAllowed(editor, 'indent') ||
+      ['bullet', 'number', 'check'].includes(selection.block)
+  );
   return (
     <>
       <IconButton
@@ -124,6 +125,7 @@ export function IndentButtons({
       <IconButton
         label={commands.indent}
         icon={IndentIcon}
+        isDisabled={!canIndent}
         onPress={() => indentBlock(editor)}
       />
     </>

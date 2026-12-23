@@ -4,7 +4,7 @@ import {
   $convertToMarkdownString,
 } from '@lexical/markdown';
 import { $getRoot, type EditorState, type LexicalEditor } from 'lexical';
-
+import { provideBlockHtml } from './block-html-rules.ts';
 import { generated } from './block-style-html.ts';
 import { markdownRules } from './defined-markdown.ts';
 import { projectExportJson } from './export-projection.ts';
@@ -17,7 +17,7 @@ import { inlineReferences } from './markdown-references.ts';
 import { labelCode } from './paste-code.ts';
 import { $wrapLooseText } from './root-blocks.ts';
 import { $sanitizeLinks } from './sanitize-links.ts';
-import { removeOversizedTables } from './table-insert.ts';
+import { removeOversizedTables } from './table-too-large.ts';
 
 export type { ExportOptions } from './export-state.ts';
 
@@ -90,6 +90,7 @@ export function exportHtml(
   editor: LexicalEditor,
   options?: ExportOptions
 ): string {
+  provideBlockHtml();
   const projected = projectedState(editor, options);
   if (projected)
     return projected.read(() => $generateHtmlFromNodes(editor), { editor });
@@ -122,6 +123,7 @@ export function importHtml(editor: LexicalEditor, source: string): void {
   editor.update(
     () => {
       $normalizeTables(dom);
+      provideBlockHtml();
       const nodes = $generateNodesFromDOM(editor, dom);
       const root = $getRoot();
       root.clear();

@@ -80,7 +80,7 @@ export const zh: Record<string, string> = {
   CommandOptions: '交给 `defineCommand` 的内容。',
   CommandDefinition: '一个命令，放进 `Editor` 的 `extensions`。',
   CommandPlace:
-    '命令出现在哪里。`menu` 是斜杠菜单和「插入」菜单，`toolbar` 是工具栏，`selection` 是选区工具栏。',
+    '命令出现在哪里。`menu` 是斜杠菜单和“插入”菜单，`toolbar` 是工具栏，`selection` 是选区工具栏。',
   'CommandOptions.id': '用小写字母、数字和短横线，例如 `insert-date`。',
   'CommandOptions.label':
     "一段文字，或者每种语言各写一个：`{ en: 'Date', 'zh-CN': '日期' }`。",
@@ -89,11 +89,19 @@ export const zh: Record<string, string> = {
   'CommandOptions.shortcut':
     '例如 `Mod+Shift+D`。`Mod` 在 Mac 上是 Command，其他系统是 Control。菜单和按钮提示里会显示。',
   'CommandOptions.places': '放在哪些地方。写 `[]` 就只留快捷键。',
+  'CommandOptions.accept':
+    '能处理哪些文件，写法和文件输入框一样：`.csv,image/*`。写了以后，选这个命令会先让人选文件；把文件拖进编辑器或粘贴进来也会运行它。',
   'CommandOptions.keywords': '在斜杠菜单里还能用哪些词找到它。',
   'CommandOptions.group': '列在斜杠菜单的哪一组。',
   CommandContext: '命令能做的事。每次调用都能一步撤销，`await` 之后也能用。',
   'CommandContext.insertText': '在光标处写字，选中的文字会被替换。',
   'CommandContext.insertBlock': '在光标处插入一个 `extensions` 里的块。',
+  'CommandContext.insertDocument':
+    '在光标处插入一份保存过的文档；编辑器是空的，就填进整篇。收 `onChange` 给出的 JSON，也可以是它的字符串。',
+  'CommandContext.notice':
+    '在窗口底部告诉写作的人一句话：正在做什么，或者哪里出错了。传 `null` 就收起来，新的一句会换掉上一句。',
+  'CommandContext.files':
+    '选中、拖进来或粘贴进来的文件。没写 `accept` 就是空的。',
   'CommandContext.selectedText': '选中的文字，没有就是空字符串。',
   'CommandContext.editor': 'Lexical 编辑器，做其他事情时用。',
 
@@ -179,6 +187,7 @@ export const defaults: Record<string, string> = {
   'BlockViewProps.children': '',
   'CommandOptions.shortcut': '',
   'CommandOptions.places': "['menu']",
+  'CommandOptions.accept': '',
   'CommandOptions.keywords': '',
   'CommandOptions.group': "'insert'",
   'TriggerItem.description': '',

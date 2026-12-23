@@ -79,6 +79,7 @@ export const es: EditorMessagesOverride = {
   },
   link: {
     placeholder: 'Pega o escribe un enlace',
+    placeholderSections: 'Pega un enlace o busca un título',
     apply: 'Aplicar',
     remove: 'Quitar',
     cancel: 'Cancelar',

@@ -1,5 +1,5 @@
 import { $getSelection, $isRangeSelection, type LexicalEditor } from 'lexical';
-import { composesEveryWord } from './ime.ts';
+import { composesEveryWord } from './ime-words.ts';
 import { announceEmptyMenu } from './menu-empty.ts';
 import {
   $readTriggerMenuMatch,

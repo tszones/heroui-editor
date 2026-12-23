@@ -22,7 +22,7 @@ declare module 'lexical' {
 export const editorTheme: EditorThemeClasses = {
   // Lexical places text classes inside mark, sub and sup. Neutralize the
   // browser's outer highlight color and avoid sizing scripts twice.
-  root: 'relative min-h-full outline-none [&_mark]:bg-transparent [&_mark]:text-inherit [&_:is(sub,sup)]:static [&_:is(sub,sup)]:text-[1em]',
+  root: 'relative min-h-full [&_mark]:bg-transparent [&_mark]:text-inherit [&_:is(sub,sup)]:static [&_:is(sub,sup)]:text-[1em]',
   paragraph: 'relative m-0 mb-2 last:mb-0',
   heading: {
     h1: 'relative mb-3 mt-6 scroll-m-20 text-3xl font-semibold leading-9 tracking-tight first:mt-0 last:mb-0',
@@ -54,7 +54,7 @@ export const editorTheme: EditorThemeClasses = {
     listitem: 'relative',
     nested: {
       // This item only holds the nested list, so it has no checkbox of its own.
-      listitem: 'list-none ps-0! before:hidden! after:hidden!',
+      listitem: 'list-none ps-0!',
     },
     listitemChecked:
       'relative list-none ps-7 text-muted line-through decoration-muted/80',
@@ -65,7 +65,6 @@ export const editorTheme: EditorThemeClasses = {
     italic: 'italic',
     underline: 'underline underline-offset-2',
     strikethrough: 'line-through',
-    underlineStrikethrough: 'underline underline-offset-2 line-through',
     code: 'rounded-md bg-default px-1.5 py-0.5 font-mono text-[0.85em] text-default-foreground',
     subscript: 'align-sub text-[0.8em]',
     superscript: 'align-super text-[0.8em]',
@@ -96,10 +95,10 @@ export const editorTheme: EditorThemeClasses = {
     variable: 'text-(--accent-text)',
   },
   tableScrollableWrapper:
-    'heroui-editor-table scroll-shadow scroll-shadow--horizontal scroll-shadow--fade [--scroll-shadow-size:24px] my-4 min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-lg border border-separator bg-surface [--table-fill:var(--surface)] [scrollbar-width:thin] [&_tr:last-child_td]:border-b-0 [&_tr:last-child_th]:border-b-0 first:mt-0 last:mb-0 [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:mt-6!',
+    'heroui-editor-table relative scroll-shadow scroll-shadow--horizontal scroll-shadow--fade [--scroll-shadow-size:24px] my-4 min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-lg border border-separator bg-surface [--table-fill:var(--surface)] [scrollbar-width:thin] [&_tr:last-child_td]:border-b-0 [&_tr:last-child_th]:border-b-0 first:mt-0 last:mb-0 [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:mt-6!',
   table: 'w-full border-separate border-spacing-0 text-sm leading-6',
   tableCell:
-    'relative min-w-32 max-w-96 border-b border-e border-separator px-3 py-3 text-start align-top [overflow-wrap:anywhere] last:border-e-0',
+    'min-w-32 max-w-96 border-b border-e border-separator px-3 py-3 text-start align-top [overflow-wrap:anywhere] last:border-e-0 nth-[n+3]:[&>p]:static',
   tableCellHeader: 'bg-surface-secondary/75 font-semibold text-foreground',
   link: 'cursor-pointer text-(--accent-text) underline underline-offset-2',
   hr: 'my-6 border-0 border-t border-separator',

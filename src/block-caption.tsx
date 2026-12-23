@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { blockSlots } from './block-slots.ts';
 import { useBlockStyle } from './block-style-context.tsx';
 import { cn } from './cn.ts';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { useBlockLook } from './use-block-look.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
 import { CaptionField } from './writing-on-demand.tsx';
@@ -51,7 +51,7 @@ export function TableCaptions() {
     store.getSnapshot,
     store.getSnapshot
   );
-  const { blockStyles } = useEditorMessages();
+  const { blockStyles } = useFirstMessages();
   return Array.from(slots, ([key, slot]) =>
     createPortal(
       <BlockCaption

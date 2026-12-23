@@ -12,12 +12,9 @@ import {
 import { $writeBelow } from './block-caret.ts';
 import { readBlockClipboard, writeClipboard } from './block-clipboard.ts';
 import { deleteBlocks } from './block-edit.ts';
-import { $selectionBlocks } from './block-range.ts';
-import {
-  $isBlockSelection,
-  $selectBlocks,
-  $selectedBlocks,
-} from './block-selection.ts';
+import { $selectionBlocks } from './block-runs.ts';
+import { $selectBlocks } from './block-selection.ts';
+import { $isBlockSelection, $selectedBlocks } from './selected-blocks.ts';
 
 type CopyEvent = ClipboardEvent | KeyboardEvent | InputEvent | null;
 

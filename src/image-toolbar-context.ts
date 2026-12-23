@@ -1,7 +1,7 @@
 import type { LexicalEditor, NodeKey } from 'lexical';
 import { createContext, useContext } from 'react';
+import type { ImageToolbarView } from './image-field-request.ts';
 import type { ImageAlign, ImageWidth } from './image-layout.ts';
-import type { ImageToolbarView } from './image-options.ts';
 import type { EditorImage } from './image-source.ts';
 import type { ImageToolbarSide } from './image-toolbar-session.ts';
 
@@ -20,6 +20,8 @@ export interface ImageToolbarState {
     /** The page has room past the text on both sides. */
     bleed: boolean;
     download: boolean;
+    /** False when `formats` leaves out `link`. */
+    link: boolean;
     /** Another image is next to it, and the page is wide enough for a row. */
     row: boolean;
     /** The host offers `blockStyles` for images. */

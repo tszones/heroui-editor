@@ -1,4 +1,4 @@
-import type { SerializedEditorState } from 'lexical';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
 import { formatMessage, useI18n, useMessages } from '../i18n/provider.tsx';
 import { readerArticleEn } from '../reader/article.en.ts';
 import { readerArticleZh } from '../reader/article.zh.ts';

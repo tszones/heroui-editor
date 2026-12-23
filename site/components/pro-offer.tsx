@@ -35,7 +35,8 @@ export function ProOffer({ offer }: { offer: Offer }) {
             </span>
             <span className="text-muted">{pro.once}</span>
           </p>
-          <div className="mt-5 flex flex-wrap items-start gap-3">
+          {/* The checkout notice comes and goes, and must not move the page. */}
+          <div className="relative mt-5 flex flex-wrap items-start gap-3 [&_p]:absolute [&_p]:top-full [&_p]:left-0 [&_p]:w-max [&_p]:max-w-full">
             <PurchaseButton label={pro.buy} size="lg" />
             {/* A full load: the trial is its own app, not a page of this one. */}
             <a
@@ -75,6 +76,13 @@ export function ProOffer({ offer }: { offer: Offer }) {
           </li>
         ))}
       </ul>
+      {/* A full load, so the browser itself goes to the table. */}
+      <a
+        href={`${localizePath(locale, '/pro')}#pro-compare`}
+        className="mt-8 inline-block underline underline-offset-4"
+      >
+        {pro.compare}
+      </a>
     </section>
   );
 }

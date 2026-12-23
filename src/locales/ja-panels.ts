@@ -91,20 +91,6 @@ export const jaPanels = {
   mentions: {
     label: 'メンション',
   },
-  composer: {
-    send: '送信',
-    stop: '停止',
-    attach: 'ファイルを添付',
-    attachments: '添付ファイル',
-    removeFile: '{name} を削除',
-    retryFile: '{name} を再アップロード',
-    wrongType: '対応していないファイル形式です',
-    tooLarge: 'ファイルが大きすぎます',
-    uploadFailed: 'アップロード失敗',
-    sendFailed:
-      '送信できませんでした。入力した内容は残っています。もう一度お試しください。',
-    commands: 'コマンド',
-  },
   emoji: {
     label: '絵文字',
     recent: '最近使用した絵文字',

@@ -2,7 +2,8 @@ import type { BlockPlace } from './block-place.ts';
 import type { BlockNode } from './block-tree.ts';
 import type { ImageNode } from './image-node.tsx';
 import { $isImageNode } from './image-query.ts';
-import { $joinRow, $rowOf, $splitRow } from './image-row.ts';
+import { $rowOf, $splitRow } from './image-row.ts';
+import { $joinRow } from './image-row-arrange.ts';
 import { mostInRow } from './image-row-math.ts';
 
 const has = (images: readonly BlockNode[], image: BlockNode) =>

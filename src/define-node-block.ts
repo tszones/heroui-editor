@@ -9,6 +9,7 @@ import type {
 import type { LucideIcon } from 'lucide-react';
 import type { BlockGroup } from './define-block.ts';
 import type { LocalizedText } from './localized-text.ts';
+import type { Suggestion } from './suggestions.ts';
 
 /**
  * A block with a Lexical node class of its own. The built-in blocks are written
@@ -45,6 +46,10 @@ export interface NodeBlockOptions {
 
 export type NodeBlockDefinition = NodeBlockOptions & {
   readonly kind: 'node-block';
+  /** Made by `defineInline`. */
+  readonly isInline?: true;
+  /** Offered after `@`, next to the people of `mentions`. */
+  suggest?(query: string, lang: string): readonly Suggestion[];
 };
 
 /** Puts a Lexical node class into the menus, Markdown and the block handle. */

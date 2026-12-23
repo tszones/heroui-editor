@@ -1,5 +1,5 @@
 import { DOMRenderExtension, domOverride } from '@lexical/html';
-import { LinkExtension, LinkNode } from '@lexical/link';
+import { LinkNode } from '@lexical/link';
 import {
   configExtension,
   defineExtension,
@@ -7,6 +7,7 @@ import {
   setDOMStyleObject,
   TextNode,
 } from 'lexical';
+import { linkExtension } from './plain-link.ts';
 import { isSafeDeclaration } from './text-style-policy.ts';
 
 /** Splits an inline style into what may be rendered and what may not. */
@@ -67,7 +68,7 @@ function protectOpener(element: HTMLElement): void {
 export const safeRenderingExtension = defineExtension({
   name: '@heroui-editor/safe-rendering',
   dependencies: [
-    LinkExtension,
+    linkExtension,
     configExtension(DOMRenderExtension, {
       overrides: [
         domOverride([TextNode], {

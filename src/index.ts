@@ -8,11 +8,8 @@ export {
 } from './annotation-nodes.tsx';
 export type { Feedback, Poll, Review, Ruby } from './annotations.ts';
 export { type BlockId, blockIds } from './block-access.ts';
-export {
-  clearInlineFormatting,
-  setBlockType,
-  toggleInlineFormat,
-} from './block-commands.ts';
+export { setBlockAlignment } from './block-align.ts';
+export { toggleInlineFormat } from './block-commands.ts';
 export {
   clearBlockSelection,
   convertBlocks,
@@ -33,26 +30,23 @@ export {
   blockAlignments,
   indentBlock,
   outdentBlock,
-  setBlockAlignment,
 } from './block-format.ts';
 export {
   type AlignmentOption,
-  EditorAlignmentMenu,
   useAlignment,
 } from './block-format-controls.tsx';
-export { insertBlockAfter, insertBlockAtSelection } from './block-insert.ts';
 export { EditorBlockTypeMenu } from './block-select.tsx';
 export type { DropPlace } from './block-spot.ts';
 export * from './block-styles.ts';
 export type { BlockType, InlineFormat } from './blocks.ts';
-export { ChecklistCheckboxLayer } from './checklist-checkboxes.tsx';
+export { clearInlineFormatting } from './clear-formatting.ts';
 export {
   type CodeLanguage,
   codeLanguageLabel,
   codeLanguages,
-  setCodeLanguage,
 } from './code-block.ts';
 export { CodeBlockControls } from './code-controls.tsx';
+export { setCodeLanguage } from './code-language-command.ts';
 export { EditorColorMenu } from './color-menu.tsx';
 export type { CommentInput, CreateCommentInput } from './comment-commands.ts';
 export {
@@ -77,6 +71,7 @@ export * from './deprecated-names.ts';
 export type { SelectionOptions } from './deprecation.ts';
 export {
   $getMentionId,
+  ChecklistCheckboxLayer,
   createCommentThread,
   deleteComment,
   deleteCommentThread,
@@ -93,17 +88,23 @@ export {
   proposeSelectionEdit,
   replyToComment,
   setTextStyle,
+  useEditorMessages,
 } from './document-exports.ts';
-export {
-  type DocumentStats,
-  useDocumentStats,
-} from './document-stats.ts';
+export { type DocumentStats, useDocumentStats } from './document-stats.ts';
 export * from './document-tools.ts';
+export {
+  insertBlockAfter,
+  insertBlockAtSelection,
+  insertImage,
+  registerSplitBlock,
+  setBlockType,
+} from './edit-exports.ts';
 export {
   Editor,
   type EditorProps,
   herouiEditorExtension,
 } from './editor.tsx';
+export { EditorAlignmentMenu } from './editor-alignment-menu.tsx';
 export {
   EditorButton,
   type EditorButtonFlag,
@@ -133,7 +134,6 @@ export type {
   EditorMessages,
   EditorMessagesOverride,
 } from './editor-messages.tsx';
-export { useEditorMessages } from './editor-messages.tsx';
 export { EditorStatusBar } from './editor-status-bar.tsx';
 export type {
   EditorButtonCommand,
@@ -146,6 +146,7 @@ export { $createEquationNode, EquationNode } from './equation-node.tsx';
 export * from './file-api.ts';
 export { closeFind, openFind } from './find-command.ts';
 export { EditorFindPanel } from './find-replace.tsx';
+export { type FormatId, formatIds } from './format-access.ts';
 export {
   FullscreenButton,
   type FullscreenState,
@@ -154,7 +155,6 @@ export {
 export type { HeadingLinkOptions } from './heading-ids.ts';
 export type { HeadingLevel } from './heading-levels.ts';
 export { insertHorizontalRule } from './horizontal-rule.ts';
-export { insertImage } from './image-insert.tsx';
 export {
   $createImageNode,
   ImageNode,
@@ -162,6 +162,7 @@ export {
 } from './image-node.tsx';
 export type { EditorImage, ImageUploader, NewImage } from './image-source.ts';
 export { isWebUrl, normalizeUrl, setLink } from './link-url.ts';
+export { markdownOnly } from './markdown-only.ts';
 export * from './pull-quote-exports.ts';
 export {
   $createSplitBlockNode,
@@ -170,7 +171,6 @@ export {
   SplitBlockNode,
   SplitLaneNode,
 } from './split-block.ts';
-export { registerSplitBlock } from './split-block-keys.ts';
 export {
   $createSuggestionBlockNode,
   $createSuggestionMarkNode,

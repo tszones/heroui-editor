@@ -10,8 +10,8 @@ test('error messages use the red that can be read', async () => {
     lines.forEach((line, index) => {
       // `text-danger` is about 3.5:1 on white: enough for an icon, not for words.
       const isIcon = /\bsize-[\d.]+/.test(line);
-      if (/\btext-danger(?![\w-])/.test(line) && !isIcon)
-        weak.push(`${file}:${index + 1}`);
+      const isPale = /\btext-(?:danger(?![\w-])|\[?(?:var)?\(--danger\))/;
+      if (isPale.test(line) && !isIcon) weak.push(`${file}:${index + 1}`);
     });
   }
   expect(weak).toEqual([]);

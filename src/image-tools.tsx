@@ -2,7 +2,7 @@ import { useCallback, useState, useSyncExternalStore } from 'react';
 import { demandPart } from './demand-part.tsx';
 import { demandStore } from './demand-store.ts';
 import type { EditorProps } from './editor-config.ts';
-import { $selectedImage } from './image-query.ts';
+import { $selectedImage } from './image-selected.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
 
 const DefaultImageToolbar = demandPart(

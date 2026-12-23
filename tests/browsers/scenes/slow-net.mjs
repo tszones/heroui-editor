@@ -87,6 +87,24 @@ export const slowNet = {
       },
     },
     {
+      id: 'back-in-steps',
+      title: '浏览器说连上了，其实过一会儿才通：还是自己接着打开',
+      losesFiles: true,
+      async run(t) {
+        await t.open({ markdown: objects });
+        await goOffline(t);
+        await t.page.locator('[data-image-frame] img').click();
+        await notice(t).getByText('Image').waitFor();
+        const nothing = (route) => route.abort('internetdisconnected');
+        await t.page.route('**/*', nothing);
+        await t.page.context().setOffline(false);
+        await t.page.waitForTimeout(1000);
+        await t.page.unroute('**/*', nothing);
+        await t.page.getByRole('toolbar', { name: 'Image' }).waitFor();
+        await notice(t).waitFor({ state: 'detached' });
+      },
+    },
+    {
       id: 'formula-and-diagram',
       title: '断网时写公式和流程图：不说写错了，连上以后自己画出来',
       losesFiles: true,
@@ -199,6 +217,80 @@ export const slowNet = {
         const linked = text.replace('needle', '[needle](https://example.com)');
         await t.editor.locator('a').waitFor();
         same(await t.markdown(), linked, 'document after');
+      },
+    },
+    {
+      id: 'paste-then-write',
+      title:
+        '粘贴的内容还没到就接着写：到了以后在原来的地方，光标留在写字的地方',
+      async run(t) {
+        const network = await t.openOnSlowNetwork({ markdown: text });
+        await t.click('beta', 4);
+        await t.pasteBold('one');
+        await t.type(' after ');
+        await t.pasteBold('two');
+        await t.click('Second line', 11);
+        await t.type(' and');
+        network.arrive();
+        await t.editor.locator('strong').nth(1).waitFor();
+        await t.type(' more');
+        same(
+          await t.markdown(),
+          'Alpha needle beta**one** after **two**\n\nSecond line and more',
+          'document'
+        );
+      },
+    },
+    {
+      id: 'paste-then-leave',
+      title: '粘贴的内容还没到就去了别的输入框：到了也不抢光标',
+      async run(t) {
+        const network = await t.openOnSlowNetwork({ markdown: text });
+        await t.select('needle');
+        await t.pasteBold('thread');
+        await t.page.locator('#plain').click();
+        await t.type('note');
+        network.arrive();
+        await t.editor.locator('strong').waitFor();
+        await t.type(' more');
+        same(await t.page.locator('#plain').inputValue(), 'note more', 'field');
+        same(
+          await t.markdown(),
+          text.replace('needle', '**thread**'),
+          'document'
+        );
+      },
+    },
+    {
+      id: 'tab-in-list',
+      title: '快捷键还没到就在列表里按 Tab：马上缩进，后面打的字不丢',
+      losesFiles: true,
+      async run(t) {
+        const network = await t.openOnSlowNetwork({
+          markdown: '- one\n- two',
+        });
+        await t.click('two', 3);
+        await t.press('Tab');
+        await t.type(' more');
+        same(await t.markdown(), '- one\n    - two more', 'document');
+        network.cut();
+        await t.press('Shift+Tab');
+        await t.type(' text');
+        same(await t.markdown(), '- one\n- two more text', 'without network');
+      },
+    },
+    {
+      id: 'heading-key',
+      title: '快捷键还没到就按「变成标题」：到了以后变成标题',
+      skip: (browser) => browser.touch && '手机上没有这个快捷键',
+      async run(t) {
+        const network = await t.openOnSlowNetwork({ markdown: text });
+        await t.click('beta', 4);
+        await t.press(`${t.mod}+Alt+2`);
+        await t.type('!');
+        network.arrive();
+        await t.editor.locator('h2').waitFor();
+        same(await t.markdown(), `## ${text.replace('beta', 'beta!')}`, 'text');
       },
     },
   ],

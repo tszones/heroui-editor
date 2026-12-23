@@ -41,10 +41,12 @@ export async function launchBrowser(options = {}) {
   });
 }
 
-export function trackErrors(page) {
+/** `expected` matches addresses that are meant to fail. */
+export function trackErrors(page, expected) {
   const errors = [];
   page.on('console', (msg) => {
-    if (msg.type() === 'error') errors.push(msg.text());
+    if (msg.type() === 'error' && !expected?.test(msg.location().url))
+      errors.push(msg.text());
   });
   page.on('pageerror', (error) => errors.push(String(error)));
   return errors;

@@ -6,6 +6,43 @@ edit its Markdown source and import it back.
 
 <Preview example="markdown" />
 
+## Only what Markdown can save
+
+If your app stores Markdown, spread `markdownOnly`. People then only get what is still
+there when the document is opened again:
+
+```tsx
+import { Editor, exportMarkdown, markdownOnly } from 'heroui-editor';
+
+<Editor
+  {...markdownOnly}
+  defaultValue={article.markdown}
+  onEditorReady={(editor) => {
+    editorRef.current = editor;
+  }}
+/>;
+
+// when saving
+const markdown = exportMarkdown(editorRef.current);
+```
+
+Colors, fonts, underline, alignment, merged cells and columns are gone from the toolbars,
+menus and shortcuts, and pasted content arrives without them. Callouts are saved as GitHub
+alerts, `> [!NOTE]`, in the four colors those have. In a table cell, Enter starts a new
+line. Empty paragraphs are the one thing Markdown does not keep.
+
+`markdownOnly` is two lists, [`blocks`](/docs/editor#allowed-blocks) and
+[`formats`](/docs/editor#allowed-formats), so you can take something out:
+
+```tsx
+<Editor
+  {...markdownOnly}
+  formats={markdownOnly.formats.filter((id) => id !== 'highlight')}
+/>
+```
+
+Some Markdown readers show `==highlight==` as plain text.
+
 ## Paste Markdown
 
 Paste Markdown directly into the editor to insert it at the cursor or replace a selection.
@@ -101,23 +138,6 @@ import { exportMarkdown } from 'heroui-editor';
 const source = exportMarkdown(editor);
 ```
 
-If you need the converter directly, read from the live Lexical state and pass the
-package’s `markdownTransformers`. This includes the checklist and divider transformers.
-
-```ts
-import { $convertToMarkdownString } from '@lexical/markdown';
-import { markdownTransformers } from 'heroui-editor';
-import type { LexicalEditor } from 'lexical';
-
-export function exportMarkdown(editor: LexicalEditor): string {
-  return editor.getEditorState().read(() =>
-    $convertToMarkdownString(markdownTransformers),
-  );
-}
-```
-
-The live example above uses this helper for its Markdown output.
-
 ## Import Markdown
 
 `importMarkdown` converts inside an editor update and replaces the root content. Use it
@@ -129,22 +149,11 @@ import { importMarkdown } from 'heroui-editor';
 importMarkdown(editor, '## Release notes\n\n- [x] Shipped\n- [ ] Planned');
 ```
 
-To do it by hand, convert inside an editor update with the same transformers.
+To start a document from Markdown, pass the text to `defaultValue`:
 
-```ts
-import { $convertFromMarkdownString } from '@lexical/markdown';
-import { markdownTransformers } from 'heroui-editor';
-import type { LexicalEditor } from 'lexical';
-
-export function importMarkdown(editor: LexicalEditor, source: string): void {
-  editor.update(() => {
-    $convertFromMarkdownString(source, markdownTransformers);
-  });
-}
+```tsx
+<Editor defaultValue={'## Release notes\n\n- [ ] Share with the team'} />
 ```
-
-To start with Markdown, pass it to `Editor`: `defaultValue="# Meeting notes"`. See
-[initial content](/docs/content-state#restore-a-saved-document).
 
 ## Edit the source
 

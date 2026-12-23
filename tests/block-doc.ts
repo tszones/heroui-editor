@@ -45,7 +45,7 @@ import {
   type LexicalNode,
   UNDO_COMMAND,
 } from 'lexical';
-import { $allBlocks } from '../src/block-tree.ts';
+import { $allBlocks } from '../src/block-around.ts';
 import {
   $createCalloutNode,
   $isCalloutNode,

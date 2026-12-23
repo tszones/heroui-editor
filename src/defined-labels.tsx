@@ -1,9 +1,5 @@
-import { type ReactNode, useMemo } from 'react';
-import { withOldGroups } from './deprecated-messages.ts';
-import {
-  EditorMessagesContext,
-  useEditorMessages,
-} from './editor-messages.tsx';
+import { type ReactNode, useContext, useMemo } from 'react';
+import { EditorMessagesContext } from './first-messages.tsx';
 import type { LocalizedText } from './localized-text.ts';
 import { useLocalizedText } from './use-localized-text.ts';
 
@@ -19,19 +15,15 @@ export function DefinedLabels({
   definitions: readonly { type: string; label: LocalizedText }[];
   children: ReactNode;
 }) {
-  const messages = useEditorMessages();
+  const source = useContext(EditorMessagesContext);
   const text = useLocalizedText();
   const names = JSON.stringify(
     definitions.map(({ type, label }) => [type, text(label)])
   );
-  const value = useMemo(() => {
-    const own = Object.fromEntries(JSON.parse(names));
-    return withOldGroups({
-      ...messages,
-      blocks: { ...own, ...messages.blocks },
-      slash: { ...own, ...messages.slash },
-    });
-  }, [messages, names]);
+  const value = useMemo(
+    () => ({ ...source, names: Object.fromEntries(JSON.parse(names)) }),
+    [source, names]
+  );
   return (
     <EditorMessagesContext value={value}>{children}</EditorMessagesContext>
   );

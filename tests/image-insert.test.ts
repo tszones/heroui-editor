@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { $createParagraphNode, $getRoot, createEditor } from 'lexical';
-import { insertImage } from '../src/image-insert.tsx';
+import { insertImage } from '../src/image-insert-command.ts';
 import { ImageNode } from '../src/image-node.tsx';
 
 function insert(image: Parameters<typeof insertImage>[1]) {
