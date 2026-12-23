@@ -163,6 +163,21 @@ describe('documentation search', () => {
     );
   });
 
+  test('finds the Vue 3 and Angular integration guides', () => {
+    expect(searchDocs(index, 'vue rich text editor')[0]?.slug).toBe(
+      'vue-rich-text-editor'
+    );
+    expect(searchDocs(index, 'angular rich text editor')[0]?.slug).toBe(
+      'angular-rich-text-editor'
+    );
+    expect(searchDocs(index, 'onMounted')[0]?.href).toBe(
+      '/docs/vue-rich-text-editor#mount'
+    );
+    expect(searchDocs(index, 'ngAfterViewInit')[0]?.href).toBe(
+      '/docs/angular-rich-text-editor#mount'
+    );
+  });
+
   test('finds the Notion-like block editor guide', () => {
     expect(searchDocs(index, 'notion-like block editor')[0]?.slug).toBe(
       'build-a-notion-like-editor'

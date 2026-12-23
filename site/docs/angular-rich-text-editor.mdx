@@ -1,0 +1,412 @@
+`heroui-editor` is a block editor for React 19, HeroUI v3 and Tailwind CSS v4. An Angular app
+renders Angular components and has no React renderer. Mount the editor in a standalone
+component's `ngAfterViewInit` hook with React's `createRoot`, and unmount it in `ngOnDestroy`:
+that is where the host element exists and where React DOM can run. The package entry starts
+with `'use client'` for React Server Components; Angular's application builder ignores that
+directive, so keep React and the editor in a dynamic import inside `ngAfterViewInit`. This
+guide follows [installation](/docs/installation) and covers the Angular parts. Facts checked
+on December 23, 2026 for `heroui-editor` 0.12.1, Angular 22.3, React 19.3 and Tailwind CSS
+4.3, on a standalone app built with the application builder without SSR. The core package is
+free under the MIT license; the optional Pro editor is a separate one-time purchase
+([pricing](/pricing)).
+
+## Install React, Tailwind CSS and the editor \{#install}
+
+A new Angular CLI project has no React. Start from
+`npx @angular/cli@latest new my-app --style=css --ssr=false`, or open your project, and add
+React 19, Tailwind CSS v4 and the editor packages. Angular runs Tailwind CSS v4 through
+PostCSS, so install `@tailwindcss/postcss` instead of `@tailwindcss/vite`. pnpm 11 and later
+skip a version published in the last 24 hours, so name the version there:
+
+```bash
+bun add heroui-editor @heroui/react @heroui/styles react@19 react-dom@19 tailwindcss @tailwindcss/postcss
+bun add -d @types/react@19 @types/react-dom@19
+pnpm add heroui-editor@0.12.1 @heroui/react @heroui/styles react@19 react-dom@19 tailwindcss @tailwindcss/postcss
+pnpm add -D @types/react@19 @types/react-dom@19
+```
+
+Add a `.postcssrc.json` file next to `angular.json` so the application builder runs Tailwind
+through PostCSS:
+
+```json
+{
+  "plugins": {
+    "@tailwindcss/postcss": {}
+  }
+}
+```
+
+Without it the editor has no styles, and a Tailwind v3 project fails with
+`Unknown at rule: @theme` or `ERESOLVE`. Keep your existing `.postcssrc.json` plugins and
+options if the project already has them.
+
+## Enable React JSX in tsconfig.app.json \{#jsx}
+
+Angular CLI type-checks the app with `tsconfig.app.json`, and its compiler does not compile
+`.tsx` files by default. Without a JSX setting, `ng build` stops with
+`TS6142: Module './note-editor' was resolved to '.../note-editor.tsx', but '--jsx' is not set`
+and `TS17004: Cannot use JSX unless the '--jsx' flag is provided`. Add the two JSX options and
+list `.tsx` files in `include`, keeping the template's other values:
+
+```json
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    "jsx": "react-jsx",
+    "jsxImportSource": "react"
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "exclude": ["src/**/*.spec.ts"]
+}
+```
+
+`jsx: "react-jsx"` turns JSX on and points `.tsx` files at React's JSX runtime;
+`jsxImportSource: "react"` states the runtime explicitly. With this config, `ng build` and
+`tsc -p tsconfig.app.json --noEmit` both passed in the test project, and Angular resolves
+`./note-editor` from the component to `src/app/note-editor.tsx` without any extra Angular
+compiler option.
+
+## Load the styles in order \{#styles}
+
+Put the three imports in `src/styles.css`, the global stylesheet already listed under
+`styles` in `angular.json`:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+:root {
+  --accent: oklch(0.55 0.17 155);
+  --radius: 0.75rem;
+}
+```
+
+Keep the order: Tailwind first, HeroUI second, the editor last. If you use a HeroUI Pro theme
+or an exported Design System, import it before `heroui-editor/styles.css`
+([theming](/docs/theming)). HeroUI v3 needs no provider around the editor; it reads the HeroUI
+CSS variables directly.
+
+Set the theme on `<html>` in `src/index.html` and give `<body>` the page colors so the editor
+canvas matches. Use `class="dark" data-theme="dark"` for dark mode:
+
+```html
+<!doctype html>
+<html lang="en" class="light" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <title>My app</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head>
+  <body class="bg-background text-foreground">
+    <app-root></app-root>
+  </body>
+</html>
+```
+
+`src/styles.css` is global, so Angular's view encapsulation leaves the editor's classes alone;
+the React root renders inside the component's host element and receives both your Tailwind
+utilities and the editor stylesheet. In the test project `bg-background` resolved to
+`oklch(0.9702 0 0)` and the `h-96` host measured 384 px. The editor portals its menus to
+`document.body`, where they use `z-50` (the docked toolbar uses `z-index: 40` from the
+editor stylesheet), so they are not clipped by the Angular component; keep sticky page
+headers below those layers. Run `npx heroui-editor@latest doctor` after setup. It finds rules
+of your own that also change the editor ([Fix setup](/docs/installation#fix-setup)).
+
+## Mount the editor in ngAfterViewInit \{#mount}
+
+Create the React component in `src/app/note-editor.tsx`:
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function NoteEditor() {
+  return <Editor aria-label="Note" className="h-96" />;
+}
+```
+
+Create the standalone Angular component `src/app/note-editor.component.ts`:
+
+```ts
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnDestroy,
+  ViewChild,
+} from '@angular/core';
+
+type ReactModule = typeof import('react');
+type ReactDomClientModule = typeof import('react-dom/client');
+
+@Component({
+  selector: 'app-note-editor',
+  standalone: true,
+  template: '<div #host class="h-96"></div>',
+})
+export class NoteEditorComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('host', { static: true }) host!: ElementRef<HTMLDivElement>;
+  private cancelled = false;
+  private unmount?: () => void;
+
+  async ngAfterViewInit() {
+    const [reactModule, clientModule, editorModule] = await Promise.all([
+      import('react'),
+      import('react-dom/client'),
+      import('./note-editor'),
+    ]);
+    if (this.cancelled) return;
+    const React = (reactModule.default ?? reactModule) as ReactModule;
+    const client = (clientModule.default ?? clientModule) as ReactDomClientModule;
+    const NoteEditor = editorModule.default;
+    const root = client.createRoot(this.host.nativeElement);
+    root.render(React.createElement(NoteEditor));
+    this.unmount = () => root.unmount();
+  }
+
+  ngOnDestroy() {
+    this.cancelled = true;
+    this.unmount?.();
+  }
+}
+```
+
+Angular's application builder bundles the CommonJS `react` and `react-dom/client` packages
+for the browser, and a dynamic `import()` of them returns a namespace whose exports sit on
+`default`. In the test project, destructuring `const { createRoot } = await import('react-dom/client')`
+failed at runtime with `createRoot is not a function`; the `.default ?? module` fallback above
+works for both forms. `ngAfterViewInit` is not awaited by Angular, so the component can be
+destroyed while the imports are still loading: `cancelled` stops a late mount, and
+`ngOnDestroy` unmounts the React root when the user leaves the page.
+
+Render the component from `src/app/app.ts` and `src/app/app.html`:
+
+```ts
+import { Component, signal } from '@angular/core';
+import { NoteEditorComponent } from './note-editor.component';
+
+@Component({
+  imports: [NoteEditorComponent],
+  selector: 'app-root',
+  styleUrl: './app.css',
+  templateUrl: './app.html',
+})
+export class App {
+  protected readonly title = signal('my-app');
+}
+```
+
+```html
+<main class="mx-auto w-full max-w-3xl p-6">
+  <app-note-editor />
+</main>
+```
+
+`ngAfterViewInit` runs in the browser after the view is created, which is where React DOM
+needs `document`. In the test project, `ng build` succeeded and headless Chrome rendered
+`contenteditable="true"` inside `[data-editor-frame]` with no console errors. The project was
+created with `--ssr=false`; if your app uses Angular SSR, guard the dynamic import with
+`isPlatformBrowser(inject(PLATFORM_ID))` from `@angular/common` so React only loads in the
+browser.
+
+## Save and load documents \{#save}
+
+`onChange` gives you the document as plain JSON, and `exportMarkdown(editor)` reads the same
+document as Markdown. Replace `src/app/note-editor.tsx` with a component that loads a saved
+note, saves changes to your endpoint and exports Markdown:
+
+```tsx
+import { Button } from '@heroui/react';
+import { Editor, exportMarkdown } from 'heroui-editor';
+import type {
+  LexicalEditor,
+  SerializedEditorState,
+} from 'heroui-editor/runtime';
+import { useEffect, useState } from 'react';
+
+export default function NoteEditor() {
+  const [content, setContent] = useState<SerializedEditorState | null>();
+  const [draft, setDraft] = useState<SerializedEditorState>();
+  const [editor, setEditor] = useState<LexicalEditor | null>(null);
+  const [markdown, setMarkdown] = useState('');
+  const [status, setStatus] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch('/api/notes/1')
+      .then((response) => response.json())
+      .then((note: { content: SerializedEditorState | null }) => {
+        if (!cancelled) setContent(note.content);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function handleSave() {
+    if (!draft) return;
+    setStatus('Saving…');
+    const response = await fetch('/api/notes/1', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ content: draft }),
+    });
+    setStatus(response.ok ? 'Saved' : 'Save failed');
+  }
+
+  if (content === undefined) return <p>Loading…</p>;
+
+  return (
+    <div>
+      <Editor
+        aria-label="Note"
+        className="h-96"
+        defaultValue={content ?? undefined}
+        onChange={setDraft}
+        onEditorReady={setEditor}
+      />
+      <div className="mt-3 flex items-center gap-3">
+        <Button onPress={handleSave}>Save</Button>
+        <Button onPress={() => editor && setMarkdown(exportMarkdown(editor))}>
+          Export Markdown
+        </Button>
+        <output className="text-sm text-muted">{status}</output>
+      </div>
+      {markdown ? (
+        <pre className="mt-3 whitespace-pre-wrap">{markdown}</pre>
+      ) : null}
+    </div>
+  );
+}
+```
+
+`/api/notes/1` is your own endpoint: an Angular dev-server proxy to a serverless function, an
+Express or NestJS route, or your backend. The editor never sends anything by itself. Wait for
+the note before you mount the editor, as the code above does: `Editor` reads `defaultValue`
+once, when it mounts. Give each note its own `key`. See [Content and state](/docs/content-state),
+[Common React setups](/docs/react-patterns), [Autosave](/docs/autosave) and
+[Save to a database](/docs/save-to-a-database) for retries, versions and the server half.
+
+## Save Markdown and HTML \{#export}
+
+The same document can leave as Markdown or as HTML. `exportMarkdown` and `exportHtmlSource` run
+in the browser, where the editor instance is:
+
+```tsx
+import { exportHtmlSource, exportMarkdown } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+
+export function exportNote(editor: LexicalEditor) {
+  return {
+    markdown: exportMarkdown(editor),
+    html: exportHtmlSource(editor),
+  };
+}
+```
+
+`exportHtmlSource` writes HTML that `importHtml` opens again as the same document; store it in
+a database or send it to a CMS. `exportHtml` keeps the Tailwind classes a page needs to show
+the document. To open saved Markdown or HTML, call `importMarkdown(editor, markdown)` or
+`importHtml(editor, html)` on the instance from `onEditorReady`. `importHtml` parses with
+`DOMParser`, so it only runs in a browser. Store Lexical JSON when the editor has to reopen the
+document with every block intact ([Markdown](/docs/markdown),
+[Content and state](/docs/content-state#import-and-export)). If your app stores Markdown
+instead of JSON, spread `markdownOnly` on `Editor` so the toolbar only offers what Markdown
+keeps.
+
+## Show saved documents \{#reader}
+
+A page that only shows a saved note does not need the editor. Write a `.tsx` component with
+`DocumentReader` from `heroui-editor/reader`:
+
+```tsx
+import { DocumentReader } from 'heroui-editor/reader';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+
+export default function Article({
+  content,
+}: {
+  content: SerializedEditorState;
+}) {
+  return <DocumentReader document={content} />;
+}
+```
+
+Mount it the same way from `ngAfterViewInit` with
+`React.createElement(Article, { content })`, or call `renderDocumentHtml(content)` from the
+same package in an API route to return the reader markup as an HTML string without React
+([Show saved documents](/docs/reader),
+[HTML for feeds and email](/docs/reader#html-for-feeds-and-email)). Pages that also load
+`heroui-editor/styles.css` need nothing else; a site that never loads the editor can import
+`heroui-editor/reader.css` instead. Pass the result of `loadReaderFeatures(content)` to
+`DocumentReader` when documents contain equations or diagrams.
+
+## Common mistakes \{#mistakes}
+
+`heroui-editor` 0.12.1 declares `react` and `react-dom` ^19 as peer dependencies, alongside
+HeroUI v3 and Tailwind CSS v4. Install React 19 and its type packages first:
+
+```bash
+bun add react@19 react-dom@19
+bun add -d @types/react@19 @types/react-dom@19
+```
+
+- **`TS6142` or `TS17004` during `ng build`.** Angular's build has no JSX flag until you add
+  it. Put `"jsx": "react-jsx"` and `"jsxImportSource": "react"` in `tsconfig.app.json` and add
+  `src/**/*.tsx` to `include`. Without `jsx`, the build stops with
+  `Module './note-editor' was resolved to '.../note-editor.tsx', but '--jsx' is not set`.
+- **`createRoot is not a function` or `createElement is not a function`.** Angular's
+  application builder returns `import('react')` and `import('react-dom/client')` as a
+  namespace with a `default` property. Read `module.default ?? module` as the mount code above
+  does instead of destructuring named exports.
+- **CommonJS and budget warnings in `ng build`.** The production build prints warnings such as
+  `Module 'react-dom/client' ... is not ESM` and `bundle initial exceeded maximum budget`
+  (Angular's default warning budget is 500 kB, and the global stylesheet from Tailwind, HeroUI
+  and the editor is large). They are warnings, not errors. List the reported modules under
+  `allowedCommonJsDependencies` in `angular.json` and raise the `initial` budget under
+  `configurations.production.budgets` to quiet them.
+- **`window is not defined`, or the editor runs during server rendering.** Keep React and
+  `heroui-editor` in the dynamic import inside `ngAfterViewInit`; do not import them at the top
+  of a component used with Angular SSR, and call `importHtml` only in the browser. With
+  Angular SSR, check `isPlatformBrowser` before the first import.
+- **Missing styles, or a light toolbar on a dark page.** Load the three imports in `src/styles.css`
+  in the order above, set `class` and `data-theme` on `<html>`, add `bg-background
+  text-foreground` to `<body>`, and remove `--background` and `--foreground` from your own
+  CSS so HeroUI keeps them. Run `npx heroui-editor@latest doctor` and see
+  [Fix setup](/docs/installation#fix-setup).
+- **A sticky header covers the editor menus.** Menus and floating surfaces are portaled to
+  `document.body` with `z-50`. Keep your header's z-index below them, or the dropdown will
+  open behind it.
+- **Tailwind CSS v3.** `Unknown at rule: @theme` or `ERESOLVE` means the project has Tailwind
+  v3; the editor needs v4. Configure `@tailwindcss/postcss` in `.postcssrc.json` as shown
+  above.
+- **Another note opens with the old text.** `Editor` reads `defaultValue` once. Give each
+  document its own `key` and keep drafts outside dialogs, tabs and pages that close
+  ([Common React setups](/docs/react-patterns), [Content and state](/docs/content-state)).
+- **Two copies of Lexical.** With npm, yarn or bun, a second copy prints
+  `This project uses another version of Lexical` or
+  `Multiple extensions registered with name @lexical/…`. Update `lexical` and `@lexical/*` to
+  0.47 or newer, and install `@lexical/react` if you only have `lexical`; pnpm avoids the
+  duplicate.
+- **The editor grows with the text.** Without a height the editor expands and the page scrolls.
+  Give it `className="h-96"` or wrap it in a scrolling box
+  ([Editor](/docs/editor#page-scroll)).
+
+## Next steps \{#next-steps}
+
+- [Vue 3 rich text editor](/docs/vue-rich-text-editor),
+  [Next.js rich text editor](/docs/nextjs-rich-text-editor),
+  [Vite rich text editor](/docs/vite-rich-text-editor),
+  [Remix and React Router rich text editor](/docs/remix-rich-text-editor),
+  [Astro rich text editor](/docs/astro-rich-text-editor),
+  [SvelteKit rich text editor](/docs/sveltekit-rich-text-editor) and
+  [Nuxt rich text editor](/docs/nuxt-rich-text-editor) for the other frameworks, and
+  [Installation](/docs/installation) for the full setup table.
+- [Quick start](/docs/quick-start), [Common React setups](/docs/react-patterns) and
+  [Save to a database](/docs/save-to-a-database) for state and storage.
+- [Show saved documents](/docs/reader) and [Markdown](/docs/markdown) for the read-only and
+  interchange sides.
+- [React rich text editors compared](/docs/compare),
+  [Editor alternatives](/docs/alternatives) and [Theming](/docs/theming) for the rest.

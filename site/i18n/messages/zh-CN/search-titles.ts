@@ -75,6 +75,16 @@ export const searchTitles: typeof en = {
       description:
         '在 Nuxt 里接入 heroui-editor：在 Vue 组件里挂载 React 编辑器、加载 Tailwind v4 样式、保存 JSON 并导出 Markdown 和 HTML。',
     },
+    'vue-rich-text-editor': {
+      title: 'Vue 3 接入富文本编辑器',
+      description:
+        '在 Vue 3 + Vite 里接入 heroui-editor：onMounted 挂载 React 编辑器，配置 React JSX 与 Tailwind v4 样式并导出 Markdown。',
+    },
+    'angular-rich-text-editor': {
+      title: 'Angular 接入富文本编辑器',
+      description:
+        '在 Angular 里接入 heroui-editor：ngAfterViewInit 挂载 React 编辑器，配置 JSX 与 Tailwind v4 样式并导出 Markdown。',
+    },
     'react-rich-text-editor': {
       title: 'React 接入富文本编辑器',
       description:

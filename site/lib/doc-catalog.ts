@@ -74,6 +74,20 @@ export const docCatalog = [
       'Use HeroUI Editor in a Nuxt app: mount the React editor from a Vue component, load HeroUI and Tailwind CSS v4 styles in order, save JSON, export Markdown and HTML, and avoid SSR errors.',
   },
   {
+    slug: 'vue-rich-text-editor',
+    group: 'Getting started',
+    title: 'Vue rich text editor',
+    description:
+      'Use HeroUI Editor in a Vue 3 + Vite app: mount the React editor in onMounted with createRoot, set React JSX in tsconfig, load HeroUI and Tailwind CSS v4 styles, save JSON, export Markdown and HTML, and avoid SSR errors.',
+  },
+  {
+    slug: 'angular-rich-text-editor',
+    group: 'Getting started',
+    title: 'Angular rich text editor',
+    description:
+      'Use HeroUI Editor in an Angular app: mount the React editor in ngAfterViewInit with createRoot, enable JSX in tsconfig, load HeroUI and Tailwind CSS v4 styles, save JSON, export Markdown and HTML, and avoid SSR errors.',
+  },
+  {
     slug: 'react-rich-text-editor',
     group: 'Getting started',
     title: 'React rich text editor',
