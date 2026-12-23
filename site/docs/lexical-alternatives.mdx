@@ -151,7 +151,8 @@ prices and sizes for ten editors are on [React rich text editors compared](/docs
 - **Coming from Lexical?** heroui-editor is built on Lexical and saves
   [Lexical JSON](/docs/content-state#save-json), but it registers its own node set. Check your
   custom nodes against the built-in blocks and register them as
-  [extensions](/docs/extensions).
+  [extensions](/docs/extensions); the [Lexical migration guide](/docs/migrate-lexical) has the node
+  table.
 
 ## Tiptap \{#tiptap}
 
@@ -224,7 +225,8 @@ heroui-editor is built on Lexical and saves the same JSON format
 ([content and state](/docs/content-state#save-json)). Its node set is registered by
 `herouiEditorExtension`; for your own nodes, write a
 [Lexical extension](/docs/extensions) and add it to the editor. There is no separate Lexical importer in
-`heroui-editor/migrate`; the conversion work is matching node types and registering custom nodes.
+`heroui-editor/migrate`; the conversion work is matching node types and registering custom nodes
+([Migrate from Lexical](/docs/migrate-lexical)).
 
 ## Frequently asked questions \{#faq}
 
@@ -265,7 +267,9 @@ suggested changes under MIT.
 heroui-editor is built on Lexical and saves [Lexical JSON](/docs/content-state#save-json), so the
 document format is the same; what changes is the node set. Check the blocks you use against the
 built-in ones, then register custom nodes through a
-[Lexical extension](/docs/extensions). `heroui-editor/migrate` has no separate Lexical importer.
+[Lexical extension](/docs/extensions). `heroui-editor/migrate` has no separate Lexical importer;
+[Migrate from Lexical](/docs/migrate-lexical) lists what loads as it is, what needs converting and
+the limits.
 
 ### Which alternative has free comments and suggested changes? \{#free-comments-and-suggested-changes}
 

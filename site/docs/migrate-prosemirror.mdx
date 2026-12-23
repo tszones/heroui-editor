@@ -1,0 +1,286 @@
+ProseMirror saves a document as plain JSON: `doc.toJSON()` returns an object with a `type` and a
+`content` array ([reference](https://prosemirror.net/docs/ref/#model.Node.toJSON)). Tiptap's
+`editor.getJSON()` returns the same shape. `heroui-editor/migrate` reads that shape directly, so
+a ProseMirror document does not need HTML or Markdown in between.
+
+I'm the author of heroui-editor. I ran the documents on this page through the converter and the
+editor on December 24, 2026.
+
+## Convert a document
+
+`heroui-editor/migrate` has one converter for this shape, exported as `fromTiptap`. It takes the
+object from `doc.toJSON()`, the same JSON as a string, or a bare `content` array. It needs no
+browser, no editor and no copy of ProseMirror.
+
+```ts
+import { fromTiptap } from 'heroui-editor/migrate';
+
+const { state, notes } = fromTiptap(view.state.doc.toJSON());
+```
+
+Pass `state` to the editor, or save it. It is the same format as
+[Lexical JSON](/docs/content-state#save-json).
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor defaultValue={state} />;
+```
+
+`notes` lists every part of the old document that was changed or removed, with its original
+value and its place in the document. Read it before you drop the old JSON.
+
+## A ProseMirror document
+
+This sample uses the node names of `prosemirror-schema-basic`, `prosemirror-schema-list` and
+`prosemirror-tables`: snake_case for lists, code, rules and tables.
+
+```json
+{
+  "type": "doc",
+  "content": [
+    {
+      "type": "heading",
+      "attrs": { "level": 2 },
+      "content": [{ "type": "text", "text": "Release notes" }]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        { "type": "text", "marks": [{ "type": "strong" }, { "type": "em" }], "text": "Bold italic" },
+        { "type": "text", "text": " and " },
+        {
+          "type": "text",
+          "marks": [{ "type": "link", "attrs": { "href": "https://example.com", "title": "Example" } }],
+          "text": "a link"
+        },
+        { "type": "hard_break" },
+        { "type": "text", "marks": [{ "type": "code" }], "text": "inline code" }
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "content": [
+        { "type": "list_item", "content": [
+          { "type": "paragraph", "content": [{ "type": "text", "text": "First item" }] }
+        ] },
+        { "type": "list_item", "content": [
+          { "type": "paragraph", "content": [{ "type": "text", "text": "Second item" }] },
+          { "type": "ordered_list", "attrs": { "start": 3 }, "content": [
+            { "type": "list_item", "content": [
+              { "type": "paragraph", "content": [{ "type": "text", "text": "Nested ordered" }] }
+            ] }
+          ] }
+        ] }
+      ]
+    },
+    { "type": "blockquote", "content": [
+      { "type": "paragraph", "content": [{ "type": "text", "text": "A quote" }] }
+    ] },
+    { "type": "code_block", "content": [{ "type": "text", "text": "const x = 1;\nconst y = 2;" }] },
+    { "type": "paragraph", "content": [
+      { "type": "image", "attrs": { "src": "https://example.com/pic.png", "alt": "A photo", "title": "Title" } }
+    ] },
+    { "type": "horizontal_rule" },
+    {
+      "type": "table",
+      "content": [
+        { "type": "table_row", "content": [
+          { "type": "table_header", "attrs": { "colspan": 1, "rowspan": 1 }, "content": [
+            { "type": "paragraph", "content": [{ "type": "text", "text": "Name" }] }
+          ] },
+          { "type": "table_header", "attrs": { "colspan": 1, "rowspan": 1 }, "content": [
+            { "type": "paragraph", "content": [{ "type": "text", "text": "Value" }] }
+          ] }
+        ] },
+        { "type": "table_row", "content": [
+          { "type": "table_cell", "attrs": { "colspan": 1, "rowspan": 1, "background": "#f0f0f0" }, "content": [
+            { "type": "paragraph", "content": [{ "type": "text", "text": "alpha" }] }
+          ] },
+          { "type": "table_cell", "attrs": { "colspan": 1, "rowspan": 1 }, "content": [
+            { "type": "paragraph", "content": [{ "type": "text", "text": "beta" }] }
+          ] }
+        ] }
+      ]
+    }
+  ]
+}
+```
+
+`fromTiptap` turns it into a heading, a paragraph with bold, italic, a link, a line break and
+inline code, a nested list, a quote, a code block, an image, a divider and a table with header
+cells. `notes` is empty for this document: every part of it has a place in the editor.
+
+The same converter reads the camelCase names Tiptap gives those nodes (`bulletList`,
+`orderedList`, `listItem`, `codeBlock`, `hardBreak`, `horizontalRule`, `tableRow`, `tableCell`,
+`tableHeader`). Its full list of what it keeps is on [Migrate from Tiptap](/docs/migrate-tiptap).
+
+## What is carried over
+
+| ProseMirror | Result |
+| --- | --- |
+| `paragraph`, `heading` (`level`), `textAlign`, `indent`, `dir` | Kept |
+| `strong`, `em`, `underline`, `strike`, `code`, `subscript`, `superscript` marks | Kept |
+| `link` mark (`href`, `title`, `target`, `rel`) | Kept as one link |
+| `textStyle` and `textColor` marks (`color`, `backgroundColor`, `fontFamily`, `fontSize`) | Kept. Black text and white backgrounds follow the theme |
+| `highlight` mark | Kept as a background color, with readable text |
+| `bullet_list`, `ordered_list`, `list_item`, `start` | Kept, including nested lists |
+| `blockquote` | Kept. Lists, images and tables inside a quote follow it as blocks |
+| `code_block` | Kept, with its language from `language`, `lang` or `params` |
+| `hard_break`, `horizontal_rule` | Kept |
+| `image` | Kept. A relative address is dropped unless `resolveUrl` rewrites it. Width, height, link and other layout attributes are listed in `notes` |
+| `table`, `table_row`, `table_cell`, `table_header` | Kept, with header cells, `colspan`, `rowspan`, `colwidth` and cell `background`/`backgroundColor`. Header, body and footer groups are flattened, and a cell taller or wider than its table is clipped (`table-layout changed`) |
+| `mention`, `emoji`, `hashtag` | Become text, such as `@Ada`, and are listed in `notes` |
+| `mathInline`, `mathBlock` and their aliases | Kept as equations, from `latex` or from their text |
+| Callout, column and details names | Kept as callouts, columns and collapsible sections; settings the editor does not have are listed in `notes` |
+| Any other node | Its content is kept and its frame is listed in `notes`. A node without content is dropped unless `convertEmbed` answers for it |
+| Any other mark | Dropped, the text is kept, and `text-format removed` is added to `notes` |
+
+`notes` has one entry for each kind of content that was removed or changed. `value` is the
+complete original, and `at` lists every place it was in the old document.
+
+```json
+{
+  "feature": "media-layout",
+  "result": "removed",
+  "value": { "width": 640, "height": 480 },
+  "at": ["content[5].content[0]"],
+  "message": "The image or video was kept. Its size, position or link was not."
+}
+```
+
+## JSON, HTML or Markdown
+
+Use the JSON when you have it. `fromTiptap` reads it without a browser, keeps marks, links,
+alignment, colors, tables and lists, and reports on anything it cannot place.
+
+Markdown and HTML both lose information on the way. [Markdown](/docs/markdown#only-what-markdown-can-save)
+does not carry underline, alignment, colors, merged cells or columns. [`importHtml`](/docs/content-state#import-and-export)
+only runs in a browser, and HTML cannot say which of your own node types made a tag. Keep one of
+them for the case where that is all you saved: [migrate from HTML](/docs/migrate-html).
+
+A JSON-to-JSON pre-pass of your own is useful for the nodes and marks that only your schema has.
+Rewrite them into standard nodes first, then hand the result to `fromTiptap`.
+
+```js
+/** Rewrite your own node types before `fromTiptap` sees them. */
+function normalize(node) {
+  if (node.type === 'ticket') {
+    const { id, title } = node.attrs;
+    return {
+      type: 'paragraph',
+      content: [{ type: 'text', text: `#${id} ${title}` }],
+    };
+  }
+  if (!node.content) return node;
+  return { ...node, content: node.content.map(normalize) };
+}
+
+const { state, notes } = fromTiptap(normalize(doc.toJSON()));
+```
+
+## Your own nodes
+
+`convertEmbed` answers for one of your node names and returns text or a registered node.
+For a node without content, `value` is its attrs. For a node with content, `value` is
+`{ attrs, content }`. `resolveUrl` rewrites an address before it is checked.
+
+```ts
+const { state, notes } = fromTiptap(doc.toJSON(), {
+  resolveUrl(url, kind) {
+    if (kind === 'image' && url.startsWith('uploads/'))
+      return 'https://cdn.example.com/' + url;
+  },
+  convertEmbed(name, value) {
+    if (name === 'chart') {
+      const attrs = value as { kind: string };
+      return `[chart: ${attrs.kind}]`;
+    }
+  },
+});
+```
+
+`notes` still shows the frame of a node whose content was kept. That is a reminder to add a
+matching [block of your own](/docs/extensions) if the frame matters.
+
+## Convert a folder
+
+Put one document in each `.json` file. The script leaves the old files as they are and writes
+`migration-report.json` with everything you should check.
+
+```js
+// migrate-prosemirror.mjs
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fromTiptap } from 'heroui-editor/migrate';
+
+const [from = 'prosemirror', to = 'converted'] = process.argv.slice(2);
+if (resolve(from) === resolve(to)) throw new Error('Use two folders');
+await mkdir(to, { recursive: true });
+
+const report = {};
+let done = 0;
+for (const name of await readdir(from)) {
+  if (!name.endsWith('.json')) continue;
+  try {
+    const { state, notes } = fromTiptap(await readFile(join(from, name), 'utf8'));
+    await writeFile(join(to, name), JSON.stringify(state));
+    if (notes.length) report[name] = notes;
+    done += 1;
+  } catch (error) {
+    report[name] = { error: String(error) };
+  }
+}
+
+await writeFile('migration-report.json', JSON.stringify(report, null, 2));
+console.log(`${done} converted, ${Object.keys(report).length} to check`);
+```
+
+```bash
+node migrate-prosemirror.mjs ./prosemirror ./converted
+```
+
+For a database column, write to a new column and keep the old one until you have checked the
+result. Replace `db.query` with your own database client.
+
+```ts
+import { fromTiptap } from 'heroui-editor/migrate';
+
+const rows = await db.query('select id, json from posts where doc is null');
+
+for (const { id, json } of rows) {
+  const { state, notes } = fromTiptap(json);
+  await db.query('update posts set doc = $1, doc_notes = $2 where id = $3', [
+    JSON.stringify(state),
+    JSON.stringify(notes),
+    id,
+  ]);
+}
+```
+
+## Check the result
+
+- Open a sample of converted documents in `<Editor defaultValue={state} />` and compare them
+  with the old editor.
+- Read `notes` once per kind: `embed removed` and `text-format removed` mean content went away,
+  while `media-layout removed` and `table-layout changed` mean it is still there in a simpler
+  form.
+- Check images: relative addresses and non-http(s) sources need `resolveUrl` or your own
+  storage address.
+- Check tables with merged cells and column widths, and lists with their starting numbers.
+- Check text colors and highlights in both light and dark mode.
+- Check the nodes you mapped yourself, and add an [extension](/docs/extensions) for a custom
+  node you want to keep as a node.
+- Keep the old column or files until the checked documents are live.
+
+## Other migration guides
+
+- [Quill](/docs/migrate-quill), [Tiptap](/docs/migrate-tiptap), [BlockNote](/docs/migrate-blocknote),
+  [Editor.js](/docs/migrate-editorjs), [Slate and Plate](/docs/migrate-slate),
+  [Draft.js](/docs/migrate-draft), [Lexical](/docs/migrate-lexical) and
+  [HTML from any editor](/docs/migrate-html).
+- [Content API](/docs/api-content) for reading and writing documents in the editor.
+- [ProseMirror alternatives](/docs/prosemirror-alternatives) and
+  [all editor alternatives](/docs/alternatives) for choosing the editor.
+- [Tiptap](/docs/tiptap-alternatives) and [Lexical](/docs/lexical-alternatives) alternatives if
+  you are still deciding between them.

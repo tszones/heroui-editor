@@ -170,6 +170,16 @@ export const docMeta = {
     description:
       'Convert saved Draft.js and react-draft-wysiwyg documents in a script or in the browser, with a list of what was not carried over.',
   },
+  'migrate-prosemirror': {
+    title: 'Migrate from ProseMirror',
+    description:
+      'Convert saved ProseMirror documents with the fromTiptap converter, with a list of what was not carried over.',
+  },
+  'migrate-lexical': {
+    title: 'Migrate from Lexical',
+    description:
+      'Load a native Lexical EditorState in heroui-editor, see which nodes work as they are and what to convert first.',
+  },
   'migrate-html': {
     title: 'Migrating from TinyMCE, CKEditor or Froala (HTML) to HeroUI Editor',
     description:

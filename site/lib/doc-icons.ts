@@ -143,6 +143,8 @@ export const docIcons: Record<DocSlug, LucideIcon> = {
   'migrate-slate': FileInput,
   'migrate-editorjs': FileInput,
   'migrate-blocknote': FileInput,
+  'migrate-prosemirror': FileInput,
+  'migrate-lexical': FileInput,
   'migrate-html': FileInput,
   uploads: ImageUp,
   markdown: FileCode,

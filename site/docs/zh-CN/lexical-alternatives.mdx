@@ -72,7 +72,7 @@ heroui-editor 是面向 React 19、HeroUI 3 和 Tailwind CSS 4 的编辑器，�
 - **适合**：应用已经在用 React 19、HeroUI 3 和 Tailwind CSS 4。它建在 Lexical 上，保存同一种 JSON 格式，用 MIT 许可提供工具栏、斜杠菜单、表格、图片、评论、修改建议和 Markdown，没有 license key，也不用订阅。[安装方法](/docs/installation)，也可以继续加自己的 [Lexical 扩展](/docs/extensions)。
 - **不适合**：应用不在 React 19 和 HeroUI 上，想自己设计每个控件，需要不带 React 的原生 JavaScript，或者需要实时协作（[没有内置](/docs/roadmap)）。
 - **风险提示**：它第一个 npm 版本发布于 2026 年 12 月 21 日，版本号仍小于 1.0。锁定版本，并在更新前看[更新日志](/docs/changelog)。
-- **从 Lexical 搬过来？** heroui-editor 建在 Lexical 上，保存 [Lexical JSON](/docs/content-state#save-json)，但它注册的是自己那套节点。先对照内置块检查自定义节点，再用[扩展](/docs/extensions)注册。
+- **从 Lexical 搬过来？** heroui-editor 建在 Lexical 上，保存 [Lexical JSON](/docs/content-state#save-json)，但它注册的是自己那套节点。先对照内置块检查自定义节点，再用[扩展](/docs/extensions)注册；节点对照见[从 Lexical 迁移](/docs/migrate-lexical)。
 
 ## Tiptap \{#tiptap}
 
@@ -113,7 +113,7 @@ npm install heroui-editor @heroui/react @heroui/styles
 
 然后引入样式表并渲染 `Editor`，步骤见[安装指南](/docs/installation)。
 
-heroui-editor 建在 Lexical 上，保存同一种 JSON 格式（[内容和状态](/docs/content-state#save-json)）。它的节点集由 `herouiEditorExtension` 注册；自己的节点需要写一个 [Lexical 扩展](/docs/extensions)再加进编辑器。`heroui-editor/migrate` 里没有单独的 Lexical 导入器，迁移主要工作是匹配节点类型并注册自定义节点。
+heroui-editor 建在 Lexical 上，保存同一种 JSON 格式（[内容和状态](/docs/content-state#save-json)）。它的节点集由 `herouiEditorExtension` 注册；自己的节点需要写一个 [Lexical 扩展](/docs/extensions)再加进编辑器。`heroui-editor/migrate` 里没有单独的 Lexical 导入器，迁移主要工作是匹配节点类型并注册自定义节点（[从 Lexical 迁移](/docs/migrate-lexical)）。
 
 ## 常见问题 \{#faq}
 
@@ -135,7 +135,7 @@ Lexical 的文档有[评论和标注](https://lexical.dev/docs/collaboration/com
 
 ### 怎么把 Lexical 的内容搬到 heroui-editor？ \{#can-i-move-lexical-content}
 
-heroui-editor 建在 Lexical 上，保存的是 [Lexical JSON](/docs/content-state#save-json)，所以文档格式相同，变化的是节点集。先对照内置块检查你在用的块，再通过 [Lexical 扩展](/docs/extensions)注册自定义节点。`heroui-editor/migrate` 里没有单独的 Lexical 导入器。
+heroui-editor 建在 Lexical 上，保存的是 [Lexical JSON](/docs/content-state#save-json)，所以文档格式相同，变化的是节点集。先对照内置块检查你在用的块，再通过 [Lexical 扩展](/docs/extensions)注册自定义节点。`heroui-editor/migrate` 里没有单独的 Lexical 导入器；[从 Lexical 迁移](/docs/migrate-lexical)列出了哪些节点可以直接载入、哪些要先转换，以及限制。
 
 ### 哪个替代品免费带评论和修改建议？ \{#free-comments-and-suggested-changes}
 

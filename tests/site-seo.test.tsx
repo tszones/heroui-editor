@@ -110,6 +110,19 @@ test('the alternatives pages keep search titles and descriptions in range', () =
   }
 });
 
+test('the ProseMirror and Lexical migration guides keep search titles and descriptions in range', () => {
+  for (const slug of ['migrate-prosemirror', 'migrate-lexical'] as const) {
+    const copy = searchTitles.docs[slug];
+    expect(`${copy.title} | HeroUI`.length).toBeLessThanOrEqual(60);
+    expect(copy.description.length).toBeGreaterThanOrEqual(120);
+    expect(copy.description.length).toBeLessThanOrEqual(155);
+    const zh = zhSearchTitles.docs[slug];
+    expect(zh.title.length).toBeLessThanOrEqual(30);
+    expect(zh.description.length).toBeGreaterThanOrEqual(60);
+    expect(zh.description.length).toBeLessThanOrEqual(100);
+  }
+});
+
 test('the framework integration guides keep search titles and descriptions in range', () => {
   for (const slug of [
     'nextjs-rich-text-editor',

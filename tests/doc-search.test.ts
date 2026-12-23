@@ -102,10 +102,12 @@ describe('documentation search', () => {
     expect(slate[0]).toBe('migrate-slate');
     expect(slate).toContain('slate-alternatives');
     const prosemirror = searchDocs(index, 'prosemirror').map(({ slug }) => slug);
-    expect(prosemirror[0]).toBe('prosemirror-alternatives');
+    expect(prosemirror[0]).toBe('migrate-prosemirror');
+    expect(prosemirror).toContain('prosemirror-alternatives');
     expect(prosemirror).toContain('migrate-tiptap');
     const lexical = searchDocs(index, 'lexical').map(({ slug }) => slug);
     expect(lexical[0]).toBe('heroui-editor-vs-heroui-lexical-editor');
+    expect(lexical).toContain('migrate-lexical');
     expect(lexical).toContain('lexical-alternatives');
     const plate = searchDocs(index, 'plate').map(({ slug }) => slug);
     expect(plate[0]).toBe('migrate-slate');

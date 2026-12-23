@@ -143,6 +143,16 @@ export const searchTitles = {
       description:
         'Convert saved Draft.js and react-draft-wysiwyg documents in a script or in the browser, and get a list of what did not carry over.',
     },
+    'migrate-prosemirror': {
+      title: 'Migrate from ProseMirror to a Lexical editor',
+      description:
+        'Convert ProseMirror JSON from doc.toJSON() with fromTiptap, see which nodes, marks and tables are kept, and list what was dropped.',
+    },
+    'migrate-lexical': {
+      title: 'Migrate from Lexical to heroui-editor',
+      description:
+        'Load a native Lexical EditorState in heroui-editor, see which nodes work as they are, and what to convert before defaultValue.',
+    },
     'migrate-html': {
       title: 'Migrate TinyMCE, CKEditor or Froala HTML',
       description:

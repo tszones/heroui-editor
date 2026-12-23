@@ -1,0 +1,166 @@
+heroui-editor 基于 Lexical 构建，它保存的 JSON 就是一个 Lexical `SerializedEditorState`。如果你的应用已经在保存 `editor.getEditorState().toJSON()`，通常不需要转换器：把 JSON 传给 `defaultValue`，编辑器就能打开。
+
+我是 heroui-editor 的作者。本页提到的原生 Lexical EditorState 文档都在 2026 年 12 月 24 日通过编辑器自己的节点集合实际载入过。
+
+## 直接载入 EditorState \{#load-a-saved-editorstate}
+
+在旧 Lexical 应用里，保存编辑器给出的结果（[EditorState](https://lexical.dev/docs/concepts/editor-state)）：
+
+```ts
+const json = editor.getEditorState().toJSON();
+```
+
+把对象传给 heroui-editor：
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor defaultValue={json} />;
+```
+
+`defaultValue` 也接受 JSON 字符串。要替换已经打开的编辑器里的文档，可以在 `onEditorReady` 里调用 `editor.setEditorState(editor.parseEditorState(json))`，见[还原保存的文档](/docs/content-state#restore-a-saved-document)。
+
+`heroui-editor/migrate` 没有 `fromLexical` 转换器；对下面这些节点来说也不需要：`defaultValue` 会通过 Lexical 自己的 `parseEditorState` 载入 JSON。会让文档打不开的，是编辑器没有注册的节点类型。
+
+## 哪些节点可以直接载入 \{#what-loads-as-it-is}
+
+| Lexical 节点 | 结果 |
+| --- | --- |
+| `root`、`paragraph`、`heading`（`tag` 为 `h1` 到 `h6`）、`quote` | 保留 |
+| 带 `format`（粗体、斜体、删除线、下划线、代码、下标、上标、高亮）和行内 `style` 的 `text` | 保留，格式位和样式不变 |
+| `link`（`url`、`rel`、`target`、`title`） | 保留 |
+| `list`（`listType` 为 `bullet`、`number`、`check`）和 `listitem`（`value`、`checked`），包括嵌套列表 | 保留 |
+| `code` 及其 `code-highlight`（`language`、`highlightType`） | 保留 |
+| `linebreak`、`tab` | 保留 |
+| `horizontalrule` | 保留为分隔线 |
+| `table`、`tablerow`、`tablecell`（`headerState`、`colSpan`、`rowSpan`、`backgroundColor`） | 保留 |
+| `image` | 保留 `src`、`altText`、`width`、`height`。Lexical Playground 的 `showCaption`、`caption` 和 `layout` 不会被读取 |
+| `equation` | 类型存在，但 heroui-editor 读取的是自己的字段：`latex` 和 `inline`。Playground 的 `equation` 字段会抛出 `TypeError: Expected equation source` |
+| `autolink` | 没有注册。请改成 `link` |
+| 其他节点，例如 `mention`、`excalidraw`、`mark`、`tweet` 或你自己的节点 | 没有注册：文档打不开 |
+
+编辑器还会注册自己增加的节点类型：`callout`、`pull-quote`、`media-embed`、`video`、`attachment`、`equation`、`footnote`、`ruby`、`feedback`、`split`、`split-lane`、`code-group`、评论和修订的标记节点，以及修订块节点。另一个 heroui-editor 应用保存的文档可以直接载入。
+
+## 遇到编辑器没有的节点类型 \{#when-a-node-type-is-missing}
+
+编辑器没有注册的节点类型会让整份文档打不开。Lexical 不会跳过未知节点：`parseEditorState` 会以 `Error: parseEditorState: type "mention" + not found` 报错，在 `Editor` 里控制台会写出类型名（`[heroui-editor] defaultValue could not be loaded: ...`）。编辑器会保持只读，所以旧文档不会被覆盖。第一次打开转换后的文档时看一下控制台，消息里会写要处理的是哪个节点类型。
+
+有两种 Playground 节点类型不是「缺名字」却同样会失败：`autolink` 和 `link` 是两个不同的节点类型；Playground 的 `equation` 和 heroui-editor 的公式节点同名，但字段名不同。
+
+每个节点还带一个 `version`。我们把段落和文本节点的 `version` 设成 2 做过测试，能正常打开，保存后变回 `version: 1`；需要注册的是节点类型。
+
+## 载入前先转换 \{#convert-before-loading}
+
+在文档交给 `defaultValue` 之前，先改写编辑器没有注册的节点类型。下面的脚本会把 `autolink` 改成 `link`，读取 Playground 的 `equation`，把图片的 `caption` 移到图片下方的一个段落里，并保留其他未知节点的文字。
+
+```js
+// normalize-lexical.mjs
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+
+const text = (value) => ({
+  type: 'text', text: value, format: 0, style: '', mode: 'normal', detail: 0, version: 1,
+});
+const paragraph = (children) => ({
+  type: 'paragraph', format: '', indent: 0, direction: null, version: 1,
+  textFormat: 0, textStyle: '', children,
+});
+const words = (node) =>
+  (node.text ?? '') + (node.children ?? []).map(words).join('');
+
+/** heroui-editor's equation node reads `latex`; Playground saves `equation`. */
+const equation = (node, inline) => ({
+  type: 'equation', latex: node.equation ?? node.latex ?? '', inline,
+  version: 1, format: '', indent: 0, direction: null,
+});
+
+/** Children of a paragraph, heading or link. */
+const inline = (node) => {
+  if (node.type === 'autolink') return inline({ ...node, type: 'link' });
+  if (node.type === 'link')
+    return [{ ...node, children: (node.children ?? []).flatMap(inline) }];
+  if (node.type === 'text' || node.type === 'linebreak' || node.type === 'tab')
+    return [{ ...node }];
+  if (node.type === 'equation') return [equation(node, true)];
+  // Mention and other inline nodes the editor does not register keep their text.
+  const value = words(node);
+  return value ? [text(value)] : [];
+};
+
+/** One block node -> the block nodes heroui-editor registers. */
+const block = (node) => {
+  const children = node.children ?? [];
+  if (node.type === 'paragraph' || node.type === 'heading')
+    return [{ ...node, children: children.flatMap(inline) }];
+  if (node.type === 'quote')
+    return [{ ...node, children: children.flatMap(block) }];
+  if (node.type === 'list' || node.type === 'listitem')
+    return [{ ...node, children: children.flatMap((child) =>
+      child.type === 'list' || child.type === 'listitem' || child.type === 'paragraph'
+        ? block(child)
+        : inline(child)) }];
+  if (node.type === 'code' || node.type === 'table' || node.type === 'tablerow'
+      || node.type === 'tablecell')
+    return [{ ...node }];
+  if (node.type === 'equation') return [equation(node, node.inline === true)];
+  if (node.type === 'image') {
+    const { showCaption, caption, layout, ...image } = node;
+    return typeof caption === 'string' && caption.trim()
+      ? [image, paragraph([text(caption)])]
+      : [image];
+  }
+  // A block the editor does not register: keep its text in a paragraph.
+  const value = words(node);
+  return value ? [paragraph([text(value)])] : [];
+};
+
+/** A saved Lexical EditorState with only nodes heroui-editor registers. */
+export const normalize = (state) => ({
+  root: { ...state.root, children: state.root.children.flatMap(block) },
+});
+
+if (process.argv[1]?.endsWith('normalize-lexical.mjs')) {
+  const [from = 'lexical', to = 'converted'] = process.argv.slice(2);
+  if (resolve(from) === resolve(to)) throw new Error('Use two folders');
+  await mkdir(to, { recursive: true });
+  for (const name of await readdir(from)) {
+    if (!name.endsWith('.json')) continue;
+    const state = JSON.parse(await readFile(join(from, name), 'utf8'));
+    await writeFile(join(to, name), JSON.stringify(normalize(state)));
+  }
+}
+```
+
+在脚本里处理单份文档时，使用导出的函数：
+
+```js
+import { normalize } from './normalize-lexical.mjs';
+
+const state = normalize(JSON.parse(saved));
+```
+
+## 转换一个文件夹 \{#convert-a-folder}
+
+每个 `.json` 文件放一份文档，然后运行上一节的脚本。它把规范化后的文档写进第二个文件夹，不改动旧文件。
+
+```bash
+node normalize-lexical.mjs ./lexical ./converted
+```
+
+这里没有 `notes` 清单：规范化只改动节点，被丢掉的节点编辑器不会提示。切换之前请保留旧文件并抽查，做法见下面的核对清单。如果需要一个报告，可以在 `block` 和 `inline` 里记下被替换或跳过的节点类型。
+
+## 核对结果 \{#check-the-result}
+
+- 用 `<Editor defaultValue={json} />` 抽开几份文档，留意控制台。出现 `parseEditorState: type "..." + not found` 时，消息里就是下一个要处理的节点类型。
+- 和旧编辑器对照文字与格式：标题、粗体、斜体、下划线、链接、列表（包括待办和嵌套列表）、引用、带语言的代码块，以及带表头的表格。
+- 检查图片：完整地址、替代文本、宽高；移到段落里的图注也要检查。
+- 检查公式：heroui-editor 需要 `latex`，不是 Playground 的 `equation`。
+- 检查从自定义节点保留下来的文字：mention 或自定义块会变成普通文字，原来的结构没有了。
+- 核对过的文档上线之前，保留旧的 JSON。
+
+## 其他迁移指南 \{#other-migration-guides}
+
+- [ProseMirror](/docs/migrate-prosemirror)、[Tiptap](/docs/migrate-tiptap)、[Quill](/docs/migrate-quill)、[BlockNote](/docs/migrate-blocknote)、[Editor.js](/docs/migrate-editorjs)、[Slate 和 Plate](/docs/migrate-slate)、[Draft.js](/docs/migrate-draft)，以及[从 HTML 迁移](/docs/migrate-html)。
+- 在编辑器里读写文档的 [Content API](/docs/api-content)。
+- [Lexical 替代方案](/docs/lexical-alternatives)、[heroui-editor 与 heroui-lexical-editor 的区别](/docs/heroui-editor-vs-heroui-lexical-editor)和[编辑器替代方案汇总](/docs/alternatives)。
+- 保存与还原文档的 [Lexical JSON](/docs/content-state#save-json)，以及编辑器在 Lexical 之上增加的内容见[块](/docs/blocks)。

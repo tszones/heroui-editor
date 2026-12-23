@@ -43,6 +43,20 @@ export const migrationPages = [
       'Convert saved Draft.js and react-draft-wysiwyg documents in a script or in the browser, with a list of what was not carried over.',
   },
   {
+    slug: 'migrate-prosemirror',
+    group: 'Guides',
+    title: 'Migrate from ProseMirror',
+    description:
+      'Convert saved ProseMirror documents with the fromTiptap converter, with a list of what was not carried over.',
+  },
+  {
+    slug: 'migrate-lexical',
+    group: 'Guides',
+    title: 'Migrate from Lexical',
+    description:
+      'Load a native Lexical EditorState in heroui-editor, see which nodes work as they are and what to convert first.',
+  },
+  {
     slug: 'migrate-html',
     group: 'Guides',
     title:

@@ -145,6 +145,16 @@ export const searchTitles: typeof en = {
       description:
         '用脚本或在浏览器里转换 Draft.js 和 react-draft-wysiwyg 保存的文档，并得到一份没带过来的内容清单。',
     },
+    'migrate-prosemirror': {
+      title: 'ProseMirror 迁移到 Lexical',
+      description:
+        '把 ProseMirror 的 doc.toJSON() 文档用 fromTiptap 转成 heroui-editor 的 Lexical JSON，并列出哪些节点、标记和表格保留，哪些会丢掉。',
+    },
+    'migrate-lexical': {
+      title: '从原生 Lexical 迁移',
+      description:
+        '把原生 Lexical 的 editor.getEditorState().toJSON() 文档交给 heroui-editor，说明哪些节点可直接载入，哪些要先转换。',
+    },
     'migrate-html': {
       title: '从 TinyMCE、CKEditor、Froala 迁移',
       description:

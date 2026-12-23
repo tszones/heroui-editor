@@ -58,7 +58,7 @@ ProseMirror. Stay on ProseMirror or pick another editor if:
   [React 19, HeroUI 3 and Tailwind CSS 4](/docs/installation).
 - You want to keep ProseMirror's schema, plugins and JSON as your stored format. heroui-editor
   saves [Lexical JSON](/docs/content-state#save-json); its ProseMirror converter covers the
-  standard blocks and lists the rest in notes ([migration guide](/docs/migrate-tiptap)).
+  standard blocks and lists the rest in notes ([ProseMirror migration guide](/docs/migrate-prosemirror)).
 - You need real-time collaboration out of the editor itself. heroui-editor has
   [no real-time collaboration](/docs/roadmap); ProseMirror ships `prosemirror-collab` and
   `y-prosemirror`.
@@ -88,7 +88,7 @@ ProseMirror. Stay on ProseMirror or pick another editor if:
 | --- | --- | --- | --- | --- | --- |
 | License and price | [MIT](https://code.haverbeke.berlin/prosemirror/prosemirror/src/branch/main/LICENSE), [free](https://prosemirror.net/); no paid plan on prosemirror.net | [MIT](https://github.com/tszones/heroui-editor); [free](/pricing), optional [Pro page paid once](/pricing) | [MIT core; paid features separate](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md); [free, plans from $49 a month](https://tiptap.dev/pricing) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE), [free](https://github.com/meta/lexical/blob/main/LICENSE) | [MIT](https://github.com/udecode/plate/blob/main/LICENSE); [free, Plate Plus closed to new buyers](https://pro.platejs.org/pricing) |
 | Works with | [Plain JavaScript](https://prosemirror.net/docs/guide/); no official React package | [React 19, HeroUI 3, Tailwind CSS 4](/docs/installation) | [React, Vue, plain JavaScript and more](https://tiptap.dev/docs/editor/getting-started/overview) | [Plain JavaScript](https://lexical.dev/docs/intro), [React 18 or later](https://registry.npmjs.org/@lexical/react/latest) | [React 18 or later, shadcn/ui](https://platejs.org/docs/installation) |
-| Saves | [ProseMirror JSON](https://prosemirror.net/docs/ref/#model.Node.toJSON) | [Lexical JSON](/docs/content-state#save-json) | [ProseMirror JSON](/docs/migrate-tiptap) | [JSON](https://lexical.dev/docs/intro) | [Slate JSON](/docs/migrate-slate) |
+| Saves | [ProseMirror JSON](https://prosemirror.net/docs/ref/#model.Node.toJSON) | [Lexical JSON](/docs/content-state#save-json) | [ProseMirror JSON](/docs/migrate-prosemirror) | [JSON](https://lexical.dev/docs/intro) | [Slate JSON](/docs/migrate-slate) |
 | Ready-made toolbar | [Not in the packages](https://prosemirror.net/examples/) | [Free](/docs/toolbar) | [Free template](https://tiptap.dev/docs/ui-components/templates/simple-editor) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) | [Free](https://platejs.org/docs/toolbar) |
 | Slash menu | [Not in the packages](https://prosemirror.net/examples/) | [Free](/docs/slash-menu) | [Paid](https://tiptap.dev/docs/ui-components/components/slash-dropdown-menu) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ComponentPickerPlugin) | [Free](https://platejs.org/docs/slash-command) |
 | Comments | [Not in the packages](https://prosemirror.net/examples/) | [Free](/docs/comments) | [Paid](https://tiptap.dev/docs/comments/getting-started/overview) | [Primitives in `@lexical/mark`](https://lexical.dev/docs/collaboration/comments), UI is yours | [Free](https://platejs.org/docs/comment) |
@@ -132,7 +132,7 @@ and sizes for ten editors are on [React rich text editors compared](/docs/compar
 - **Saving.** `doc.toJSON()` returns plain JSON
   ([reference](https://prosemirror.net/docs/ref/#model.Node.toJSON)). Tiptap's `editor.getJSON()`
   has the same shape, and `heroui-editor/migrate` accepts it
-  ([migration guide](/docs/migrate-tiptap)).
+  ([ProseMirror migration guide](/docs/migrate-prosemirror)).
 - **Maintenance and cost.** The latest packages came out on December 22, 2026. The GitHub
   repositories we checked are archived and their READMEs point to
   [code.haverbeke.berlin](https://code.haverbeke.berlin/prosemirror/prosemirror). The license is
@@ -150,7 +150,7 @@ and sizes for ten editors are on [React rich text editors compared](/docs/compar
   below 1.0. Pin it and read the [changelog](/docs/changelog) before you update.
 - **Coming from ProseMirror?** `heroui-editor/migrate` has a `fromTiptap` converter that takes the
   JSON from `view.state.doc.toJSON()` or Tiptap's `editor.getJSON()` as an object or a string
-  ([migration guide](/docs/migrate-tiptap)). It returns notes for anything it could not carry
+  ([ProseMirror migration guide](/docs/migrate-prosemirror)). It returns notes for anything it could not carry
   over, so check custom nodes after the import.
 
 ## Tiptap \{#tiptap}
@@ -192,7 +192,7 @@ and sizes for ten editors are on [React rich text editors compared](/docs/compar
 - **Look elsewhere** if you do not want to own the component code: Plate UI is copied into your
   project through the shadcn CLI ([installation](https://platejs.org/docs/installation)).
 - **Moving off ProseMirror:** Plate stores Slate JSON, so ProseMirror documents need a converter.
-  If you pick heroui-editor instead, the [migration guide](/docs/migrate-tiptap) runs `fromTiptap`
+  If you pick heroui-editor instead, the [ProseMirror migration guide](/docs/migrate-prosemirror) runs `fromTiptap`
   on the ProseMirror JSON.
 
 ## Other alternatives \{#other-alternatives}
@@ -234,8 +234,9 @@ const { state, notes } = fromTiptap(proseMirrorDoc);
 ```
 
 Pass `state` to the editor or save it, and read `notes` for nodes that were not carried over.
-[Migrate from Tiptap and ProseMirror](/docs/migrate-tiptap) has a browser converter that uploads
-nothing and a folder script for a whole collection.
+[Migrate from ProseMirror](/docs/migrate-prosemirror) covers the converter, a folder script and a
+checklist, and [Migrate from Tiptap](/docs/migrate-tiptap) has a browser converter that uploads
+nothing.
 
 ## Frequently asked questions \{#faq}
 
@@ -266,8 +267,9 @@ Plate and heroui-editor package a toolbar; Tiptap offers a free toolbar template
 ### How do I move ProseMirror content to heroui-editor? \{#can-i-move-prosemirror-content}
 
 Run `fromTiptap` from `heroui-editor/migrate` on the JSON from `view.state.doc.toJSON()`. It
-returns Lexical state and notes for nodes it could not convert, so check custom nodes first. The
-browser version on [Migrate from Tiptap and ProseMirror](/docs/migrate-tiptap) runs in the tab.
+returns Lexical state and notes for nodes it could not convert, so check custom nodes first.
+[Migrate from ProseMirror](/docs/migrate-prosemirror) explains the node mapping, and the browser
+version on [Migrate from Tiptap and ProseMirror](/docs/migrate-tiptap) runs in the tab.
 
 ### Which alternative has free comments and suggested changes? \{#free-comments-and-suggested-changes}
 

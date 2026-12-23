@@ -164,6 +164,16 @@ export const docMeta = {
     description:
       '用脚本或在浏览器里转换 Draft.js 和 react-draft-wysiwyg 保存的文档，并列出没带过来的内容。',
   },
+  'migrate-prosemirror': {
+    title: '从 ProseMirror 迁移',
+    description:
+      '把 ProseMirror 的 doc.toJSON() 文档转换成 heroui-editor 使用的 Lexical JSON，并列出没带过来的内容。',
+  },
+  'migrate-lexical': {
+    title: '从 Lexical 迁移',
+    description:
+      '直接载入原生 Lexical 的 EditorState JSON，了解哪些节点可以直接用、哪些要先转换。',
+  },
   'migrate-html': {
     title: '从 TinyMCE、CKEditor、Froala（HTML 内容）迁移到 heroui-editor',
     description:

@@ -1,0 +1,201 @@
+heroui-editor is built on Lexical, and the JSON it saves is a Lexical
+`SerializedEditorState`. If your app already saves `editor.getEditorState().toJSON()`, you usually
+do not need a converter: pass the JSON to `defaultValue` and the editor opens it.
+
+I'm the author of heroui-editor. I loaded native Lexical EditorState documents, built with
+Lexical's own node packages, through the editor's node set on December 24, 2026.
+
+## Load a saved EditorState
+
+In the Lexical app, save what the editor gives you ([EditorState](https://lexical.dev/docs/concepts/editor-state)):
+
+```ts
+const json = editor.getEditorState().toJSON();
+```
+
+Pass the object to heroui-editor:
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor defaultValue={json} />;
+```
+
+`defaultValue` also takes the JSON as a string. To replace the document of an open editor, call
+`editor.setEditorState(editor.parseEditorState(json))` through `onEditorReady`; see
+[restore a saved document](/docs/content-state#restore-a-saved-document).
+
+`heroui-editor/migrate` has no `fromLexical` converter, and none is needed for the nodes below:
+`defaultValue` loads the JSON through Lexical's own `parseEditorState`. What can stop a document
+is a node type the editor does not register.
+
+## What loads as it is
+
+| Lexical node | Result |
+| --- | --- |
+| `root`, `paragraph`, `heading` (`tag` from `h1` to `h6`), `quote` | Kept |
+| `text` with `format` (bold, italic, strikethrough, underline, code, subscript, superscript, highlight) and inline `style` | Kept with the same format bits and style |
+| `link` (`url`, `rel`, `target`, `title`) | Kept |
+| `list` (`listType`: `bullet`, `number`, `check`) and `listitem` (`value`, `checked`), including nested lists | Kept |
+| `code` with `code-highlight` (`language`, `highlightType`) | Kept |
+| `linebreak`, `tab` | Kept |
+| `horizontalrule` | Kept as a divider |
+| `table`, `tablerow`, `tablecell` (`headerState`, `colSpan`, `rowSpan`, `backgroundColor`) | Kept |
+| `image` | Kept with `src`, `altText`, `width` and `height`. Lexical Playground's `showCaption`, `caption` and `layout` are not read |
+| `equation` | The type exists, but heroui-editor reads its own fields: `latex` and `inline`. Playground's `equation` field throws `TypeError: Expected equation source` |
+| `autolink` | Not registered. Convert it to `link` |
+| Any other node, such as `mention`, `excalidraw`, `mark`, `tweet` or your own nodes | Not registered: the document does not open |
+
+The editor also registers the node types it adds itself: `callout`, `pull-quote`, `media-embed`,
+`video`, `attachment`, `equation`, `footnote`, `ruby`, `feedback`, `split`, `split-lane`,
+`code-group`, the comment and suggestion marks, and the suggestion block. A document saved by
+another heroui-editor app loads as it is.
+
+## When a node type is missing
+
+A node type the editor does not register stops the whole document. Lexical does not skip an
+unknown node: `parseEditorState` fails with
+`Error: parseEditorState: type "mention" + not found`, and in `Editor` the console names the type
+(`[heroui-editor] defaultValue could not be loaded: ...`). The editor stays read-only, so the old
+document is not overwritten. Check the console the first time you open a converted document; the
+message names the node type to fix.
+
+Two Playground node types fail this way without a missing name: `autolink` is a separate node type
+from `link`, and Playground's `equation` uses the same type name as heroui-editor's with a field
+name it does not read.
+
+Each node also carries a `version`. A paragraph and a text node saved as `version: 2` opened and
+were saved back as `version: 1` in our test; the node type is what has to be registered.
+
+## Convert before loading
+
+Rewrite the node types the editor does not register before the document reaches `defaultValue`.
+This script renames `autolink`, reads Playground's `equation`, moves an image `caption` to a
+paragraph below the image, and keeps the text of any other unknown node.
+
+```js
+// normalize-lexical.mjs
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+
+const text = (value) => ({
+  type: 'text', text: value, format: 0, style: '', mode: 'normal', detail: 0, version: 1,
+});
+const paragraph = (children) => ({
+  type: 'paragraph', format: '', indent: 0, direction: null, version: 1,
+  textFormat: 0, textStyle: '', children,
+});
+const words = (node) =>
+  (node.text ?? '') + (node.children ?? []).map(words).join('');
+
+/** heroui-editor's equation node reads `latex`; Playground saves `equation`. */
+const equation = (node, inline) => ({
+  type: 'equation', latex: node.equation ?? node.latex ?? '', inline,
+  version: 1, format: '', indent: 0, direction: null,
+});
+
+/** Children of a paragraph, heading or link. */
+const inline = (node) => {
+  if (node.type === 'autolink') return inline({ ...node, type: 'link' });
+  if (node.type === 'link')
+    return [{ ...node, children: (node.children ?? []).flatMap(inline) }];
+  if (node.type === 'text' || node.type === 'linebreak' || node.type === 'tab')
+    return [{ ...node }];
+  if (node.type === 'equation') return [equation(node, true)];
+  // Mention and other inline nodes the editor does not register keep their text.
+  const value = words(node);
+  return value ? [text(value)] : [];
+};
+
+/** One block node -> the block nodes heroui-editor registers. */
+const block = (node) => {
+  const children = node.children ?? [];
+  if (node.type === 'paragraph' || node.type === 'heading')
+    return [{ ...node, children: children.flatMap(inline) }];
+  if (node.type === 'quote')
+    return [{ ...node, children: children.flatMap(block) }];
+  if (node.type === 'list' || node.type === 'listitem')
+    return [{ ...node, children: children.flatMap((child) =>
+      child.type === 'list' || child.type === 'listitem' || child.type === 'paragraph'
+        ? block(child)
+        : inline(child)) }];
+  if (node.type === 'code' || node.type === 'table' || node.type === 'tablerow'
+      || node.type === 'tablecell')
+    return [{ ...node }];
+  if (node.type === 'equation') return [equation(node, node.inline === true)];
+  if (node.type === 'image') {
+    const { showCaption, caption, layout, ...image } = node;
+    return typeof caption === 'string' && caption.trim()
+      ? [image, paragraph([text(caption)])]
+      : [image];
+  }
+  // A block the editor does not register: keep its text in a paragraph.
+  const value = words(node);
+  return value ? [paragraph([text(value)])] : [];
+};
+
+/** A saved Lexical EditorState with only nodes heroui-editor registers. */
+export const normalize = (state) => ({
+  root: { ...state.root, children: state.root.children.flatMap(block) },
+});
+
+if (process.argv[1]?.endsWith('normalize-lexical.mjs')) {
+  const [from = 'lexical', to = 'converted'] = process.argv.slice(2);
+  if (resolve(from) === resolve(to)) throw new Error('Use two folders');
+  await mkdir(to, { recursive: true });
+  for (const name of await readdir(from)) {
+    if (!name.endsWith('.json')) continue;
+    const state = JSON.parse(await readFile(join(from, name), 'utf8'));
+    await writeFile(join(to, name), JSON.stringify(normalize(state)));
+  }
+}
+```
+
+For one document in a script, use the exported function:
+
+```js
+import { normalize } from './normalize-lexical.mjs';
+
+const state = normalize(JSON.parse(saved));
+```
+
+## Convert a folder
+
+Put one document in each `.json` file and run the script from the section above. It writes the
+normalized documents to the second folder and leaves the old files as they are.
+
+```bash
+node normalize-lexical.mjs ./lexical ./converted
+```
+
+There is no `notes` list here: normalization only changes nodes, and the editor shows nothing for
+the ones it dropped. Keep the old files and compare a sample before you switch, as in the
+checklist below. If you want a report, collect the node types your `block` and `inline` functions
+replace or skip.
+
+## Check the result
+
+- Open a sample of documents with `<Editor defaultValue={json} />` and watch the console. A
+  `parseEditorState: type "..." + not found` message names the next node type to convert.
+- Compare the text and formatting with the old editor: headings, bold, italic, underline, links,
+  lists (including checklists and nested lists), quotes, code blocks with their language, and
+  tables with headers.
+- Check images: full addresses, alt text, width and height. Add any caption you moved into a
+  paragraph.
+- Check equations: heroui-editor needs `latex`, not Playground's `equation`.
+- Check the text you kept from custom nodes: a mention or a custom block becomes plain text, and
+  its structure is gone.
+- Keep the old JSON until the checked documents are live.
+
+## Other migration guides
+
+- [ProseMirror](/docs/migrate-prosemirror), [Tiptap](/docs/migrate-tiptap),
+  [Quill](/docs/migrate-quill), [BlockNote](/docs/migrate-blocknote),
+  [Editor.js](/docs/migrate-editorjs), [Slate and Plate](/docs/migrate-slate),
+  [Draft.js](/docs/migrate-draft) and [HTML from any editor](/docs/migrate-html).
+- [Content API](/docs/api-content) for reading and writing documents in the editor.
+- [Lexical alternatives](/docs/lexical-alternatives),
+  [heroui-editor vs heroui-lexical-editor](/docs/heroui-editor-vs-heroui-lexical-editor) and
+  [all editor alternatives](/docs/alternatives).
+- [Lexical JSON](/docs/content-state#save-json) for saving and restoring a document, and
+  [blocks](/docs/blocks) for what the editor adds on top of Lexical.

@@ -1,0 +1,252 @@
+ProseMirror 把文档保存成普通 JSON：`doc.toJSON()` 返回一个带 `type` 和 `content` 数组的对象（[参考](https://prosemirror.net/docs/ref/#model.Node.toJSON)）。Tiptap 的 `editor.getJSON()` 返回同样的结构。`heroui-editor/migrate` 直接读取这种结构，所以 ProseMirror 文档不需要先转成 HTML 或 Markdown。
+
+我是 heroui-editor 的作者。本页提到的文档都在 2026 年 12 月 24 日用转换器和编辑器实际跑过。
+
+## 转换一份文档 \{#convert-a-document}
+
+`heroui-editor/migrate` 里处理这种结构的转换器叫 `fromTiptap`。它接收 `doc.toJSON()` 得到的对象、同样的 JSON 字符串，或者只含 `content` 的数组。它不需要浏览器、编辑器，也不需要安装 ProseMirror。
+
+```ts
+import { fromTiptap } from 'heroui-editor/migrate';
+
+const { state, notes } = fromTiptap(view.state.doc.toJSON());
+```
+
+把 `state` 传给编辑器，或者直接保存。它和 [Lexical JSON](/docs/content-state#save-json) 是同一种格式。
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor defaultValue={state} />;
+```
+
+`notes` 会列出旧文档里被改变或去掉的每一部分，包括原始值和它在文档里的位置。删除旧 JSON 之前先看一遍。
+
+## 一份 ProseMirror 文档 \{#a-prosemirror-document}
+
+下面的示例使用 `prosemirror-schema-basic`、`prosemirror-schema-list` 和 `prosemirror-tables` 的节点名：列表、代码块、分隔线和表格使用下划线命名。
+
+```json
+{
+  "type": "doc",
+  "content": [
+    {
+      "type": "heading",
+      "attrs": { "level": 2 },
+      "content": [{ "type": "text", "text": "Release notes" }]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        { "type": "text", "marks": [{ "type": "strong" }, { "type": "em" }], "text": "Bold italic" },
+        { "type": "text", "text": " and " },
+        {
+          "type": "text",
+          "marks": [{ "type": "link", "attrs": { "href": "https://example.com", "title": "Example" } }],
+          "text": "a link"
+        },
+        { "type": "hard_break" },
+        { "type": "text", "marks": [{ "type": "code" }], "text": "inline code" }
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "content": [
+        { "type": "list_item", "content": [
+          { "type": "paragraph", "content": [{ "type": "text", "text": "First item" }] }
+        ] },
+        { "type": "list_item", "content": [
+          { "type": "paragraph", "content": [{ "type": "text", "text": "Second item" }] },
+          { "type": "ordered_list", "attrs": { "start": 3 }, "content": [
+            { "type": "list_item", "content": [
+              { "type": "paragraph", "content": [{ "type": "text", "text": "Nested ordered" }] }
+            ] }
+          ] }
+        ] }
+      ]
+    },
+    { "type": "blockquote", "content": [
+      { "type": "paragraph", "content": [{ "type": "text", "text": "A quote" }] }
+    ] },
+    { "type": "code_block", "content": [{ "type": "text", "text": "const x = 1;\nconst y = 2;" }] },
+    { "type": "paragraph", "content": [
+      { "type": "image", "attrs": { "src": "https://example.com/pic.png", "alt": "A photo", "title": "Title" } }
+    ] },
+    { "type": "horizontal_rule" },
+    {
+      "type": "table",
+      "content": [
+        { "type": "table_row", "content": [
+          { "type": "table_header", "attrs": { "colspan": 1, "rowspan": 1 }, "content": [
+            { "type": "paragraph", "content": [{ "type": "text", "text": "Name" }] }
+          ] },
+          { "type": "table_header", "attrs": { "colspan": 1, "rowspan": 1 }, "content": [
+            { "type": "paragraph", "content": [{ "type": "text", "text": "Value" }] }
+          ] }
+        ] },
+        { "type": "table_row", "content": [
+          { "type": "table_cell", "attrs": { "colspan": 1, "rowspan": 1, "background": "#f0f0f0" }, "content": [
+            { "type": "paragraph", "content": [{ "type": "text", "text": "alpha" }] }
+          ] },
+          { "type": "table_cell", "attrs": { "colspan": 1, "rowspan": 1 }, "content": [
+            { "type": "paragraph", "content": [{ "type": "text", "text": "beta" }] }
+          ] }
+        ] }
+      ]
+    }
+  ]
+}
+```
+
+`fromTiptap` 会把它转换成一个标题、一个带粗体、斜体、链接、换行和行内代码的段落、一个嵌套列表、一段引用、一个代码块、一张图片、一条分隔线，以及一张带表头的表格。这份文档的 `notes` 是空的：每一部分在编辑器里都有对应。
+
+同一个转换器也能识别 Tiptap 给这些节点的驼峰名称（`bulletList`、`orderedList`、`listItem`、`codeBlock`、`hardBreak`、`horizontalRule`、`tableRow`、`tableCell`、`tableHeader`）。完整的保留清单见 [从 Tiptap 迁移](/docs/migrate-tiptap)。
+
+## 哪些内容会带过来 \{#what-is-carried-over}
+
+| ProseMirror | 结果 |
+| --- | --- |
+| `paragraph`、`heading`（`level`）、`textAlign`、`indent`、`dir` | 保留 |
+| `strong`、`em`、`underline`、`strike`、`code`、`subscript`、`superscript` 标记 | 保留 |
+| `link` 标记（`href`、`title`、`target`、`rel`） | 合并成一个链接 |
+| `textStyle` 和 `textColor` 标记（`color`、`backgroundColor`、`fontFamily`、`fontSize`） | 保留。黑色文字和白色背景改为跟随主题 |
+| `highlight` 标记 | 保留为文字背景色，并配上可读的文字颜色 |
+| `bullet_list`、`ordered_list`、`list_item`、`start` | 保留，包括嵌套列表 |
+| `blockquote` | 保留。引用里的列表、图片和表格会跟在引用后面 |
+| `code_block` | 保留，并从 `language`、`lang` 或 `params` 读取语言 |
+| `hard_break`、`horizontal_rule` | 保留 |
+| `image` | 保留。相对地址不会带过来，除非用 `resolveUrl` 改写。宽高、链接和其他排版属性会列在 `notes` 里 |
+| `table`、`table_row`、`table_cell`、`table_header` | 保留，包括表头、`colspan`、`rowspan`、`colwidth` 和单元格的 `background`/`backgroundColor`。表头、表体和表尾分组会拍平，超出表格边缘的单元格会被截到边缘（`table-layout changed`） |
+| `mention`、`emoji`、`hashtag` | 变成文字，例如 `@Ada`，并列在 `notes` 里 |
+| `mathInline`、`mathBlock` 及其别名 | 保留为公式，取自 `latex` 或节点文字 |
+| 提示块、分栏和折叠块这类名称 | 保留为提示块、分栏和可折叠区块；编辑器没有的设置会列在 `notes` 里 |
+| 其他节点 | 内容保留，外框列在 `notes` 里。没有内容的节点会被去掉，除非 `convertEmbed` 为它给出结果 |
+| 其他标记 | 去掉，文字保留，并在 `notes` 里记一条 `text-format removed` |
+
+`notes` 为每一种被去掉或改变的内容列一条。`value` 是完整的原始值，`at` 列出它在旧文档里的每个位置。
+
+```json
+{
+  "feature": "media-layout",
+  "result": "removed",
+  "value": { "width": 640, "height": 480 },
+  "at": ["content[5].content[0]"],
+  "message": "The image or video was kept. Its size, position or link was not."
+}
+```
+
+## JSON、HTML 还是 Markdown \{#json-html-or-markdown}
+
+有 JSON 就用 JSON。`fromTiptap` 不需要浏览器就能读取，会保留标记、链接、对齐、颜色、表格和列表，并把无法安放的内容报告出来。
+
+Markdown 和 HTML 在路上都会丢信息。[Markdown](/docs/markdown#only-what-markdown-can-save) 不保留下划线、对齐、颜色、合并单元格和分栏。[`importHtml`](/docs/content-state#import-and-export) 只能在浏览器里运行，而且 HTML 说不出一个标签来自你自己的哪种节点。如果你只保存了其中一种，就按那种来处理：[从 HTML 迁移](/docs/migrate-html)。
+
+自己的 JSON 转 JSON 预处理，适合处理只有你的 schema 才有的节点和标记。先把它们改写成标准节点，再交给 `fromTiptap`。
+
+```js
+/** Rewrite your own node types before `fromTiptap` sees them. */
+function normalize(node) {
+  if (node.type === 'ticket') {
+    const { id, title } = node.attrs;
+    return {
+      type: 'paragraph',
+      content: [{ type: 'text', text: `#${id} ${title}` }],
+    };
+  }
+  if (!node.content) return node;
+  return { ...node, content: node.content.map(normalize) };
+}
+
+const { state, notes } = fromTiptap(normalize(doc.toJSON()));
+```
+
+## 你自己的节点 \{#your-own-nodes}
+
+`convertEmbed` 为一种自定义节点名给出结果，可以返回一段文字，也可以返回[已注册节点](/docs/extensions)的保存 JSON。没有内容的节点，`value` 是它的属性；有内容的节点，`value` 是 `{ attrs, content }`。`resolveUrl` 会在检查地址之前改写它。
+
+```ts
+const { state, notes } = fromTiptap(doc.toJSON(), {
+  resolveUrl(url, kind) {
+    if (kind === 'image' && url.startsWith('uploads/'))
+      return 'https://cdn.example.com/' + url;
+  },
+  convertEmbed(name, value) {
+    if (name === 'chart') {
+      const attrs = value as { kind: string };
+      return `[chart: ${attrs.kind}]`;
+    }
+  },
+});
+```
+
+内容被保留的自定义节点仍然会在 `notes` 里留下外框记录。如果你在意这个外框，就按它添加一个匹配的[自定义块](/docs/extensions)。
+
+## 转换一个文件夹 \{#convert-a-folder}
+
+每个 `.json` 文件放一份文档。脚本不会改动旧文件，并把需要检查的内容写进 `migration-report.json`。
+
+```js
+// migrate-prosemirror.mjs
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fromTiptap } from 'heroui-editor/migrate';
+
+const [from = 'prosemirror', to = 'converted'] = process.argv.slice(2);
+if (resolve(from) === resolve(to)) throw new Error('Use two folders');
+await mkdir(to, { recursive: true });
+
+const report = {};
+let done = 0;
+for (const name of await readdir(from)) {
+  if (!name.endsWith('.json')) continue;
+  try {
+    const { state, notes } = fromTiptap(await readFile(join(from, name), 'utf8'));
+    await writeFile(join(to, name), JSON.stringify(state));
+    if (notes.length) report[name] = notes;
+    done += 1;
+  } catch (error) {
+    report[name] = { error: String(error) };
+  }
+}
+
+await writeFile('migration-report.json', JSON.stringify(report, null, 2));
+console.log(`${done} converted, ${Object.keys(report).length} to check`);
+```
+
+```bash
+node migrate-prosemirror.mjs ./prosemirror ./converted
+```
+
+数据库里的一列也一样：写进新的一列，确认无误之前保留旧列。请把 `db.query` 换成你自己的数据库客户端。
+
+```ts
+import { fromTiptap } from 'heroui-editor/migrate';
+
+const rows = await db.query('select id, json from posts where doc is null');
+
+for (const { id, json } of rows) {
+  const { state, notes } = fromTiptap(json);
+  await db.query('update posts set doc = $1, doc_notes = $2 where id = $3', [
+    JSON.stringify(state),
+    JSON.stringify(notes),
+    id,
+  ]);
+}
+```
+
+## 核对结果 \{#check-the-result}
+
+- 抽一批转换后的文档，用 `<Editor defaultValue={state} />` 打开，和旧编辑器里的内容对照。
+- 每类 `notes` 看一遍：`embed removed` 和 `text-format removed` 表示有内容没了，`media-layout removed` 和 `table-layout changed` 表示内容还在，只是形式更简单。
+- 检查图片：相对地址和非 http(s) 地址需要 `resolveUrl` 或你自己的存储地址。
+- 检查有合并单元格和列宽的表格，以及列表的起始编号。
+- 在浅色和深色模式下检查文字颜色和高亮。
+- 检查你自己映射过的节点；想保留为节点的自定义内容，就添加[扩展](/docs/extensions)。
+- 核对过的文档上线之前，保留旧列或旧文件。
+
+## 其他迁移指南 \{#other-migration-guides}
+
+- [Quill](/docs/migrate-quill)、[Tiptap](/docs/migrate-tiptap)、[BlockNote](/docs/migrate-blocknote)、[Editor.js](/docs/migrate-editorjs)、[Slate 和 Plate](/docs/migrate-slate)、[Draft.js](/docs/migrate-draft)、[Lexical](/docs/migrate-lexical)，以及[从 HTML 迁移](/docs/migrate-html)。
+- 在编辑器里读写文档的 [Content API](/docs/api-content)。
+- 挑选编辑器时看 [ProseMirror 替代方案](/docs/prosemirror-alternatives)和[编辑器替代方案汇总](/docs/alternatives)。
+- 还在 Tiptap 和 Lexical 之间犹豫，可以看 [Tiptap 替代方案](/docs/tiptap-alternatives)和 [Lexical 替代方案](/docs/lexical-alternatives)。
