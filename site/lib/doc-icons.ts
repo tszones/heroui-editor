@@ -73,6 +73,7 @@ export type DocSlug = (typeof docCatalog)[number]['slug'];
 export const docIcons: Record<DocSlug, LucideIcon> = {
   introduction: BookOpen,
   compare: Scale,
+  'heroui-editor-vs-heroui-lexical-editor': Scale,
   'draft-js-alternatives': Scale,
   'heroui-rich-text-editor': SquarePen,
   'how-we-test': FlaskConical,

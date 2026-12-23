@@ -39,15 +39,32 @@ test('the homepage structured data names the source and free app', () => {
     'https://www.npmjs.com/package/heroui-editor',
   ]);
   expect(app).toMatchObject({
+    name: 'heroui-editor',
+    alternateName: 'HeroUI Editor',
     applicationCategory: 'DeveloperApplication',
     operatingSystem: 'Web browser',
     softwareVersion: version,
   });
-  expect(app?.offers).toMatchObject({
+  const offers = app?.offers as Record<string, unknown>[];
+  expect(offers).toHaveLength(2);
+  expect(offers[0]).toMatchObject({
     '@type': 'Offer',
     price: '0',
     priceCurrency: 'USD',
   });
+  expect(offers[1]).toMatchObject({
+    '@type': 'Offer',
+    name: 'HeroUI Editor Pro',
+    price: '29.00',
+    priceCurrency: 'USD',
+  });
+});
+
+test('the disambiguation page names both editors in its search title', () => {
+  const title = `${searchTitles.docs['heroui-editor-vs-heroui-lexical-editor'].title} | HeroUI`;
+  expect(title).toContain('heroui-editor');
+  expect(title).toContain('heroui-lexical-editor');
+  expect(title.length).toBeLessThanOrEqual(60);
 });
 
 test('the three core pages keep search titles within 60 characters', () => {

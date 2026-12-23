@@ -1,13 +1,13 @@
 export const home = {
   seo: {
-    title: 'HeroUI Editor: rich text editor for React and HeroUI v3',
+    title: 'heroui-editor: HeroUI v3 rich text editor for React',
     description:
-      'An open source, Notion-style block editor for React. Built on Lexical, it follows your HeroUI v3 theme.',
+      'heroui-editor is a free, MIT-licensed rich text editor for React and HeroUI v3. HeroUI Editor Pro is a one-time $29 option.',
   },
   hero: {
     titleLine1: 'Rich text.',
     titleLine2: 'Made for HeroUI.',
-    body: 'An open source block editor for React that takes on your HeroUI theme.',
+    body: 'heroui-editor is a free, MIT-licensed block editor for React that takes on your HeroUI theme.',
     primaryCta: 'Read the install guide',
     editorLabel: 'Editable headline',
   },
@@ -79,9 +79,9 @@ export const home = {
     body: 'Licensing, installation and stack.',
     items: [
       {
-        question: 'Is HeroUI Editor open source?',
+        question: 'Is heroui-editor open source?',
         answer:
-          'The editor is MIT-licensed and published on npm as heroui-editor. Editable toolbar, layout and free template source are in the source registry. The documentation presentation includes Apache-2.0 HeroUI adaptations noted in [the notices](/licenses/NOTICE.txt).',
+          'Yes. The editor is MIT-licensed and published on npm as heroui-editor. Editable toolbar, layout and free template source are in the source registry. HeroUI Editor Pro is a separate, optional one-time purchase; the core package stays MIT-licensed and free. The documentation presentation includes Apache-2.0 HeroUI adaptations noted in [the notices](/licenses/NOTICE.txt).',
       },
       {
         question: 'How do I install the editor?',
@@ -102,7 +102,7 @@ export const home = {
       {
         question: 'Can I use it in a commercial app?',
         answer:
-          'Yes. The editor, toolbar source and templates are MIT-licensed, with no limit on users or documents. See [what is included](/pricing).',
+          'Yes. The core heroui-editor package, toolbar source and templates are MIT-licensed, with no limit on users or documents. HeroUI Editor Pro is optional and costs $29 once. See [what is included](/pricing).',
       },
       {
         question: 'How do I contact support?',

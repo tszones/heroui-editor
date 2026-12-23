@@ -84,7 +84,7 @@ export const legal = {
     title: 'Privacy Policy',
     pageTitle: 'Privacy Policy | HeroUI Editor',
     description:
-      'How HeroUI Editor handles accounts, purchases, access tokens, feedback and site analytics.',
+      'How HeroUI Editor handles accounts, purchases, access tokens, feedback and site analytics, what stays in your browser, and how to ask for deletion.',
     sections: [
       {
         id: 'account-data',

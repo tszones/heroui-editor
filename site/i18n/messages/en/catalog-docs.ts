@@ -13,6 +13,11 @@ export const docMeta = {
     description:
       'How heroui-editor compares with nine other editors on features, price and size, and when to pick another one.',
   },
+  'heroui-editor-vs-heroui-lexical-editor': {
+    title: 'heroui-editor vs heroui-lexical-editor',
+    description:
+      'heroui-editor (npm: heroui-editor) and dan6erbond/heroui-lexical-editor are different projects. Compare engine, install, license, comments and Word paste.',
+  },
   'heroui-rich-text-editor': {
     title: 'Rich text editor for HeroUI',
     description:
@@ -127,12 +132,12 @@ export const docMeta = {
   'status-and-dates': {
     title: 'Status, dates and ratings',
     description:
-      'Put a status, a date, progress or a rating in a sentence, with names of your own.',
+      'Put a status, a date, progress or a rating between two words, in a list or a table cell, with your own names and twelve ready-made looks.',
   },
   'long-articles': {
     title: 'Long articles',
     description:
-      'A table of contents that writes itself, and links to a section of the page.',
+      'Long documents get a table of contents that builds itself from your headings, plus links that jump straight to any section of the page.',
   },
   extensions: {
     title: 'Extensions',
@@ -184,7 +189,7 @@ export const docMeta = {
   'upgrade-0-9': {
     title: 'Upgrade to 0.9',
     description:
-      'Every name that changed from 0.8 to 0.9. The old ones keep working until 1.0.',
+      'Every API name that changed from 0.8 to 0.9, with the new name beside each old one and what to use instead. Old names keep working until 1.0.',
   },
   ...apiMeta,
   ...proMeta,

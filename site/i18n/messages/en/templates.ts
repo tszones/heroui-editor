@@ -5,7 +5,7 @@ import { templateIssues } from './template-issues.ts';
 export const templateStyles = {
   metaTitle: 'React templates: chat input, comments, changelog | HeroUI',
   metaDescription:
-    'Free chat inputs, comment boxes, changelogs and email replies for React and HeroUI. Try each one on the page, then add its source to your project with one command.',
+    'Free chat inputs, comment boxes, changelogs and email replies for React and HeroUI. Try each on the page, then add its source to your project with one command.',
   title: 'Ready to send, ',
   titleAfter: 'free to change.',
   jump: 'Templates on this page',

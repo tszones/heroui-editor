@@ -15,6 +15,11 @@ export const searchTitles: typeof en = {
       description:
         '把 Tiptap、BlockNote、Plate、Lexical、Quill、CKEditor 等九个编辑器和 heroui-editor 放在一起比：实测下载体积、价格、功能，以及什么时候该选别家。',
     },
+    'heroui-editor-vs-heroui-lexical-editor': {
+      title: 'heroui-editor 和 heroui-lexical-editor 的区别',
+      description:
+        'heroui-editor 与 dan6erbond/heroui-lexical-editor 不是同一个项目：对比引擎、安装方式、许可、表格、评论和 Word 粘贴。',
+    },
     'heroui-rich-text-editor': {
       title: 'HeroUI 富文本编辑器：四种办法',
       description:

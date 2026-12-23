@@ -12,7 +12,7 @@ export const agentContent = {
   tryDemo: '试用演示',
   pricingTitle: '定价',
   pricingBody:
-    'HeroUI Editor 和它的[可编辑工具栏]({origin}{guidePath})采用 MIT 许可，免费使用，也可用于商业应用。',
+    'HeroUI Editor 和它的[可编辑工具栏]({origin}{guidePath})采用 MIT 许可，免费使用，也可用于商业应用。HeroUI Editor Pro 是另售的可选产品，一次付清；核心包继续免费。',
   indexTitle: 'HeroUI Editor',
   installHeading: '安装',
   releaseHeading: '当前版本',

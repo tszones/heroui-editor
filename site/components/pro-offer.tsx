@@ -1,20 +1,25 @@
 import { buttonVariants } from '@heroui/react';
 import { Check } from 'lucide-react';
-import { localizePath } from '../i18n/config.ts';
-import { useI18n } from '../i18n/provider.tsx';
+import { type Locale, localizePath } from '../i18n/config.ts';
+import { formatMessage, useI18n } from '../i18n/provider.tsx';
 import type { Offer } from '../lib/offer.ts';
 import { PurchaseButton } from './purchase-button.tsx';
 
-/** The paid page editor. The pricing page shows it while an offer is on sale. */
-export function ProOffer({ offer }: { offer: Offer }) {
-  const { locale, t } = useI18n();
-  const { pro } = t.pricing;
-  const price = new Intl.NumberFormat(locale, {
+/** The price as the visitor reads it, for example `$29`. */
+function priceLabel(locale: Locale, offer: Offer) {
+  return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: offer.currency,
     currencyDisplay: 'narrowSymbol',
     minimumFractionDigits: offer.cents % 100 ? 2 : 0,
   }).format(offer.cents / 100);
+}
+
+/** The paid page editor. The pricing page shows it while an offer is on sale. */
+export function ProOffer({ offer }: { offer: Offer }) {
+  const { locale, t } = useI18n();
+  const { pro } = t.pricing;
+  const price = priceLabel(locale, offer);
   const picture = `/pro/page-${locale === 'en' ? 'en' : 'zh'}`;
   return (
     <section aria-labelledby="pro-title">
@@ -27,6 +32,9 @@ export function ProOffer({ offer }: { offer: Offer }) {
             {offer.name}
           </h1>
           <p className="mt-5 text-lg leading-8 text-muted">{pro.body}</p>
+          <p className="mt-4 max-w-xl text-base leading-7 text-muted">
+            {formatMessage(pro.tierNote, { price })}
+          </p>
         </div>
         <div>
           <p className="flex items-baseline gap-2">

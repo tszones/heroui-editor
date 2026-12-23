@@ -12,7 +12,7 @@ export const agentContent = {
   tryDemo: 'Try the demo',
   pricingTitle: 'Pricing',
   pricingBody:
-    'HeroUI Editor and its [editable toolbar]({origin}{guidePath}) are free under the MIT license, including for commercial apps.',
+    'HeroUI Editor and its [editable toolbar]({origin}{guidePath}) are free under the MIT license, including for commercial apps. HeroUI Editor Pro is a separate, optional one-time purchase; the core package stays free.',
   indexTitle: 'HeroUI Editor',
   installHeading: 'Install',
   releaseHeading: 'Current release',

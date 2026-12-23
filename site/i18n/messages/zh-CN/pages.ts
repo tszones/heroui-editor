@@ -46,6 +46,8 @@ export const pages = {
       trial: '在线试用',
       picture: '在 HeroUI Editor Pro 里打开的发布计划',
       freeTitle: '核心编辑器免费，开源',
+      tierNote:
+        '核心 heroui-editor 包免费、MIT 许可、已在 npm 开源（npm install heroui-editor）。HeroUI Editor Pro 是另售的可选整页编辑器，一次性 {price}。',
       included: [
         '封面、图标、标题和目录',
         '数据库：看板、表格和日历',

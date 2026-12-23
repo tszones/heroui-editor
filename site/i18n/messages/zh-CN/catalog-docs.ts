@@ -13,6 +13,11 @@ export const docMeta = {
     description:
       '从功能、价格和体积对比 heroui-editor 与另外九个编辑器，并说明什么时候该选别家。',
   },
+  'heroui-editor-vs-heroui-lexical-editor': {
+    title: 'heroui-editor 与 heroui-lexical-editor 的区别',
+    description:
+      'heroui-editor（npm 包名 heroui-editor）和 dan6erbond/heroui-lexical-editor 不是同一个项目。对比引擎、安装方式、许可、评论、表格和 Word 粘贴。',
+  },
   'heroui-rich-text-editor': {
     title: '给 HeroUI 加富文本编辑器',
     description:

@@ -3,7 +3,7 @@ export const proMeta = {
   'pro-overview': {
     title: 'What you get with Pro',
     description:
-      'What HeroUI Editor Pro does, the files in the download, and the versions it works with.',
+      'What HeroUI Editor Pro does, the files in the download, the versions it works with, and whether the finished document page fits your React app.',
   },
   'pro-install': {
     title: 'Install HeroUI Editor Pro',
@@ -63,7 +63,7 @@ export const proMeta = {
   'pro-look': {
     title: 'Colors, fonts and language',
     description:
-      'Give HeroUI Editor Pro the look of your app through HeroUI theme variables, and change its wording.',
+      'Give HeroUI Editor Pro the look of your app through HeroUI theme variables, and change its wording and language with the page and editor messages.',
   },
   'pro-license': {
     title: 'Source, updates and license',

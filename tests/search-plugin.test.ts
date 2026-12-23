@@ -120,6 +120,7 @@ describe('production documentation search', () => {
       '/components#commentPanels',
       '/docs/source-registry#link-find-outline-and-comment-panels',
       '/templates#comments',
+      '/docs/heroui-editor-vs-heroui-lexical-editor',
       '/docs/api-review',
     ]);
     // A guide comes before the reference, unless the name is typed in full.

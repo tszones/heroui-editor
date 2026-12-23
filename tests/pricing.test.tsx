@@ -37,6 +37,7 @@ for (const [locale, prefix, free] of [
     const html = render(locale, pageOffer);
     expect(html).toContain('HeroUI Editor Pro');
     expect(html).toMatch(/>\$29</);
+    expect(html).toContain('npm install heroui-editor');
     expect(html).toContain(`href="${prefix}/try"`);
     expect(html).not.toContain('Blocks Pro');
     expect(html.match(/<h1/g)).toHaveLength(1);

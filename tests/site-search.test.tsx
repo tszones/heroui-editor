@@ -106,6 +106,7 @@ test('fixed queries rank focused pages and exclude incidental body matches', () 
       '/components#commentPanels',
       '/docs/source-registry#link-find-outline-and-comment-panels',
       '/templates#comments',
+      '/docs/heroui-editor-vs-heroui-lexical-editor',
       '/docs/api-review',
     ]
   );
@@ -170,6 +171,7 @@ test('search dialog labels results and uses the locale route', async () => {
     '/zh-CN/examples/comments',
     '/zh-CN/components#commentPanels',
     '/zh-CN/templates#comments',
+    '/zh-CN/docs/heroui-editor-vs-heroui-lexical-editor',
     '/zh-CN/docs/api-review',
   ]);
 

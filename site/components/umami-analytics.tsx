@@ -1,3 +1,4 @@
+import { UmamiAnalytics as UmamiScript } from 'react-umami-analytics';
 import { isVisitor } from '../lib/visits.ts';
 
 export type UmamiAnalyticsProps = {
@@ -38,14 +39,13 @@ export function UmamiAnalytics({
   const config = umamiConfig(scriptUrl, websiteId, production && visitor);
   if (!config) return null;
   return (
-    <script
-      async
+    <UmamiScript
+      scriptUrl={config.scriptUrl}
+      websiteId={config.websiteId}
       // One-time account links carry their token in the hash.
-      data-exclude-hash="true"
+      excludeHash
       // Drops the parameters of an address, see `visits.ts`.
-      data-before-send="cleanVisit"
-      data-website-id={config.websiteId}
-      src={config.scriptUrl}
+      beforeSend="cleanVisit"
     />
   );
 }

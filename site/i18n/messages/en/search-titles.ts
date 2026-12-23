@@ -1,7 +1,7 @@
 /** Titles and descriptions shown in search results and link previews. */
 export const searchTitles = {
-  exampleTitle: '{title}: React editor example | HeroUI Editor',
-  exampleDescription: '{description} Run it in the browser and copy the code.',
+  exampleTitle: '{title}: React editor example',
+  exampleDescription: '{description}',
   docs: {
     introduction: {
       title: 'What is HeroUI Editor? React block editor',
@@ -12,6 +12,11 @@ export const searchTitles = {
       title: 'React rich text editors compared: size, price',
       description:
         'Tiptap, BlockNote, Plate, Lexical, Quill, CKEditor and others next to heroui-editor: measured download size, price, features, and when to pick another one.',
+    },
+    'heroui-editor-vs-heroui-lexical-editor': {
+      title: 'heroui-editor vs heroui-lexical-editor',
+      description:
+        'heroui-editor and dan6erbond/heroui-lexical-editor are different projects: engine, install, license, tables, comments and Word paste compared.',
     },
     'heroui-rich-text-editor': {
       title: 'HeroUI rich text editor: four ways to add one',
@@ -26,7 +31,7 @@ export const searchTitles = {
     installation: {
       title: 'Install HeroUI Editor in a React app',
       description:
-        'Install the editor in a React 19 project with HeroUI v3 and Tailwind CSS v4, then load its styles.',
+        'Install the editor in a React 19 project with HeroUI v3 and Tailwind CSS v4, load its styles, and run the doctor to catch conflicting CSS.',
     },
     'quick-start': {
       title: 'Quick start: add a rich text editor to React',
@@ -56,7 +61,7 @@ export const searchTitles = {
     reader: {
       title: 'Show saved editor content without the editor',
       description:
-        'Render saved documents in a React server component or in the browser, without loading the editor.',
+        'Render saved documents in a React server component or in the browser, without loading the editor, with the same look and a table of contents.',
     },
     'migrate-quill': {
       title: 'Migrate from Quill to a Lexical editor',
@@ -81,7 +86,7 @@ export const searchTitles = {
     markdown: {
       title: 'Markdown import, export and shortcuts',
       description:
-        'Type Markdown and see it formatted, or convert a whole document to and from a Markdown string.',
+        'Type Markdown and see it formatted as you write, or convert a whole document to and from a Markdown string while keeping lists, tables and code.',
     },
     theming: {
       title: 'Theme a Tailwind CSS v4 editor with HeroUI tokens',
@@ -91,12 +96,12 @@ export const searchTitles = {
     extensions: {
       title: 'Compose a custom Lexical editor',
       description:
-        'What the root extension provides, and how to build your own Lexical editor from the same parts.',
+        'What the root extension provides, and how to build your own Lexical 0.54 editor from the same nodes, theme and behavior, without the default toolbar.',
     },
     editor: {
       title: 'Editor component: props and callbacks',
       description:
-        'All props and callbacks of the Editor component, and when to compose the parts yourself instead.',
+        'All props and callbacks of the Editor component, from toolbar and placeholder to read-only mode, and when to compose the parts yourself instead.',
     },
     toolbar: {
       title: 'Lexical toolbar component for React',
@@ -111,12 +116,12 @@ export const searchTitles = {
     'floating-toolbar': {
       title: 'Selection toolbar on text selection',
       description:
-        'Select text to format it or add a link without leaving the line. How to turn it on and compose it.',
+        'Select text to format it, change colors or add a link without leaving the line. See how to turn the selection toolbar on, customize it or compose it.',
     },
     'status-bar': {
       title: 'Word and character count for the editor',
       description:
-        'Show live word and character counts under the default editor or inside your own composition.',
+        'Show live word and character counts under the default editor or inside your own composition, with an optional limit that highlights extra text.',
     },
     'ai-diff': {
       title: 'Accept or reject AI edits in a React editor',
@@ -131,22 +136,22 @@ export const searchTitles = {
     commands: {
       title: 'Editor commands and helper functions',
       description:
-        'Format blocks and text, insert tables, images and dividers, and manage links from your own buttons.',
+        'Format blocks and text, insert tables, images and dividers, and manage links from your own buttons with the editor commands and helper functions.',
     },
     'keyboard-shortcuts': {
       title: 'Editor keyboard shortcuts',
       description:
-        'Every formatting key, insert-menu control and Markdown trigger in HeroUI Editor.',
+        'Every formatting key, insert-menu control and Markdown trigger in HeroUI Editor, listed for macOS and Windows or Linux, with a live editor to try them.',
     },
     roadmap: {
       title: 'Roadmap: what works and what comes next',
       description:
-        'What HeroUI Editor does today, which blocks are planned and what stays out of scope.',
+        'What HeroUI Editor does today, which blocks and features are planned next, and what stays out of scope, including real-time collaboration and export.',
     },
     changelog: {
       title: 'Changelog: what is new in each version',
       description:
-        'New features, changes and fixes in every version of heroui-editor on npm.',
+        'New features, bug fixes and breaking changes in every version of heroui-editor on npm, from the first release to the current 0.12.0.',
     },
   },
 };

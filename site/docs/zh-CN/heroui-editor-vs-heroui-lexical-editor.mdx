@@ -1,0 +1,42 @@
+**heroui-editor**（npm 包名 `heroui-editor`）和
+[dan6erbond/heroui-lexical-editor](https://github.com/Dan6erbond/heroui-lexical-editor)
+不是同一个项目。前者是我们在 npm 上发布、面向 HeroUI v3 的包；后者是 Dan6erbond 做的社区编辑器，需要把源码复制到自己的项目里。heroui-editor 是我们做的，两个仓库都在 2026 年 12 月 23 日核对过。
+
+## 并排对比 \{#side-by-side}
+
+| | heroui-editor | HeroUI Lexical Editor |
+| --- | --- | --- |
+| 仓库 | [tszones/heroui-editor](https://github.com/tszones/heroui-editor) | [dan6erbond/heroui-lexical-editor](https://github.com/Dan6erbond/heroui-lexical-editor) |
+| 引擎 | [Lexical 0.54](https://lexical.dev)，界面用 HeroUI v3 控件 | [Lexical 0.39](https://github.com/Dan6erbond/heroui-lexical-editor/blob/main/package.json)，界面用 HeroUI 2.8 控件 |
+| 适用环境 | [React 19、HeroUI v3、Tailwind CSS v4](/docs/installation) | [React 18.3、HeroUI 2.8、Tailwind CSS 4](https://github.com/Dan6erbond/heroui-lexical-editor/blob/main/package.json) |
+| 安装方式 | `npm install heroui-editor @heroui/react @heroui/styles`，再从 `heroui-editor` 引入 `Editor`（[安装说明](/docs/installation)） | 先装上它 [README](https://github.com/Dan6erbond/heroui-lexical-editor#readme) 列出的 Lexical 包，再把 `src/components/editor` 和 `src/components/ui` 复制到项目里。npm 上没有叫 `heroui-lexical-editor` 的包 |
+| 许可与价格 | [MIT](https://github.com/tszones/heroui-editor)、[免费](/pricing)；[Pro 整页版](/pricing)按需购买，一次付清 | [MIT](https://github.com/Dan6erbond/heroui-lexical-editor/blob/main/LICENSE)，免费 |
+| 评论和修改建议 | [评论](/docs/comments)和[修改建议](/docs/ai-diff)都在免费包里 | 不在它的[插件目录](https://github.com/Dan6erbond/heroui-lexical-editor/tree/main/src/components/editor/plugins)里 |
+| 表格 | [调整列宽、合并单元格](/docs/blocks#tables)；粘贴表格单元格会填进表格 | [表格插件](https://github.com/Dan6erbond/heroui-lexical-editor/tree/main/src/components/editor/plugins)和 [Markdown 表格转换器](https://github.com/Dan6erbond/heroui-lexical-editor/tree/main/src/components/editor/transformers) |
+| Word 粘贴 | [把 Word、WPS、Google Docs 的 HTML 读成编辑器块](/docs/markdown#paste-from-other-apps)，也能打开 [.docx 文件](/docs/open-word-files) | [插件目录](https://github.com/Dan6erbond/heroui-lexical-editor/tree/main/src/components/editor/plugins)里没有处理 Word 或 `.docx` 的代码；粘贴的 HTML 由它自带的 Lexical 节点读取 |
+| 更新方式 | 一个 npm 包，改动见[更新日志](/docs/changelog) | 想要新改动时从[仓库](https://github.com/Dan6erbond/heroui-lexical-editor/commits/main)再复制一遍文件 |
+
+GitHub 上 HeroUI Lexical Editor 仓库的最后一次提交在 2026 年 1 月 8 日。heroui-editor 首次发布到 npm 是 2026 年 12 月 21 日，当前版本 [0.12.0](https://www.npmjs.com/package/heroui-editor)。
+
+## 哪个适合你 \{#which-one-fits}
+
+| 你的项目 | 可以看 |
+| --- | --- |
+| 用 React 19、HeroUI v3 和 Tailwind CSS v4，希望从 npm 拿更新 | [heroui-editor](/docs/installation) |
+| 用 React 18 或 HeroUI 2，或者想把编辑器组件放在自己的文件里改 | [HeroUI Lexical Editor](https://github.com/Dan6erbond/heroui-lexical-editor) |
+| 用 Payload CMS，它的 README 自称 Payload CMS ready | [HeroUI Lexical Editor](https://github.com/Dan6erbond/heroui-lexical-editor) |
+| 用其他框架，或者需要多人实时协作、技术支持合同 | [编辑器对比](/docs/compare) |
+
+[编辑器对比](/docs/compare)把 heroui-editor 和 Tiptap、BlockNote、Plate、Lexical、Quill、CKEditor 等放在一起比，也写明什么时候该选别家；其中的[什么时候别选 heroui-editor](/docs/compare#when-not-to-choose-heroui-editor)就是简版。
+
+## 先试 heroui-editor \{#start-with-heroui-editor}
+
+heroui-editor 是面向 HeroUI v3 的 React 19 富文本编辑器。运行：
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+然后按[安装说明](/docs/installation)引入样式并渲染 `Editor`。
+
+这里的内容有变化？请通过[反馈](/feedback)告诉我们。

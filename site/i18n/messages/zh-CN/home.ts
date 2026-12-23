@@ -1,13 +1,13 @@
 export const home = {
   seo: {
-    title: 'HeroUI Editor：React 富文本编辑器，适配 HeroUI v3',
+    title: 'heroui-editor：适配 HeroUI v3 的 React 富文本编辑器',
     description:
-      '开源的 React 块编辑器，用起来像 Notion。基于 Lexical，自动跟随你的 HeroUI v3 主题，工具栏源码可以直接修改。',
+      'heroui-editor 是免费、MIT 许可的 React 富文本编辑器，适配 HeroUI v3。HeroUI Editor Pro 是一次性 $29 的可选付费整页编辑器。',
   },
   hero: {
     titleLine1: '自在书写',
     titleLine2: '融入 HeroUI',
-    body: '开源的 React 块编辑器，跟随你的 HeroUI 主题。',
+    body: 'heroui-editor 是免费、MIT 许可的开源 React 块编辑器，跟随你的 HeroUI 主题。',
     primaryCta: '阅读安装指南',
     editorLabel: '可编辑的标题',
   },
@@ -79,9 +79,9 @@ export const home = {
     body: '许可、安装与技术栈。',
     items: [
       {
-        question: 'HeroUI Editor 是开源的吗？',
+        question: 'heroui-editor 是开源的吗？',
         answer:
-          '编辑器采用 MIT 许可，已以 heroui-editor 发布到 npm。可编辑工具栏、布局和免费模板源码在“组件源码”页。文档界面有一部分改编自 Apache-2.0 的 HeroUI 文档，声明见[许可说明](/licenses/NOTICE.txt)。',
+          '是。编辑器采用 MIT 许可，已以 heroui-editor 发布到 npm。可编辑工具栏、布局和免费模板源码在“组件源码”页。HeroUI Editor Pro 是另售的可选产品，一次付清；核心包继续采用 MIT 许可，免费使用。文档界面有一部分改编自 Apache-2.0 的 HeroUI 文档，声明见[许可说明](/licenses/NOTICE.txt)。',
       },
       {
         question: '如何安装编辑器？',
@@ -102,7 +102,7 @@ export const home = {
       {
         question: '可以用在商业应用里吗？',
         answer:
-          '可以。编辑器、工具栏源码和模板都采用 MIT 许可，不限用户数和文档数。具体内容见[定价](/pricing)。',
+          '可以。核心 heroui-editor 包、工具栏源码和模板都采用 MIT 许可，不限用户数和文档数。HeroUI Editor Pro 可买可不买，一次性 $29。具体内容见[定价](/pricing)。',
       },
       {
         question: '如何联系支持？',

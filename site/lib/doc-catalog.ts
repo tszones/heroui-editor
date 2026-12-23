@@ -53,6 +53,13 @@ export const docCatalog = [
       'How heroui-editor compares with nine other editors on features, price and size, and when to pick another one.',
   },
   {
+    slug: 'heroui-editor-vs-heroui-lexical-editor',
+    group: 'Getting started',
+    title: 'heroui-editor vs heroui-lexical-editor',
+    description:
+      'heroui-editor (npm: heroui-editor) and dan6erbond/heroui-lexical-editor are different projects. Compare engine, install, license, comments and Word paste.',
+  },
+  {
     slug: 'heroui-rich-text-editor',
     group: 'Getting started',
     title: 'Rich text editor for HeroUI',

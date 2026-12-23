@@ -48,6 +48,8 @@ export const pages = {
       trial: 'Try it online',
       picture: 'A launch plan open in HeroUI Editor Pro',
       freeTitle: 'The core editor is free and open source',
+      tierNote:
+        'The core heroui-editor package is free, MIT-licensed and published on npm (npm install heroui-editor). HeroUI Editor Pro is a separate, optional one-time {price} purchase.',
       included: [
         'Cover, icon, title and outline',
         'Databases as a board, table or calendar',

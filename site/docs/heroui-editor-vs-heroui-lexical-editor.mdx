@@ -1,0 +1,50 @@
+**heroui-editor** (npm: `heroui-editor`) and
+[dan6erbond/heroui-lexical-editor](https://github.com/Dan6erbond/heroui-lexical-editor)
+are not the same project. One is the package we publish on npm for HeroUI v3; the other
+is a community editor by Dan6erbond that you copy into your app. We make heroui-editor,
+and we checked both repositories on December 23, 2026.
+
+## Side by side
+
+| | heroui-editor | HeroUI Lexical Editor |
+| --- | --- | --- |
+| Repository | [tszones/heroui-editor](https://github.com/tszones/heroui-editor) | [dan6erbond/heroui-lexical-editor](https://github.com/Dan6erbond/heroui-lexical-editor) |
+| Engine | [Lexical 0.54](https://lexical.dev) with HeroUI v3 controls | [Lexical 0.39](https://github.com/Dan6erbond/heroui-lexical-editor/blob/main/package.json) with HeroUI 2.8 controls |
+| Works with | [React 19, HeroUI v3, Tailwind CSS v4](/docs/installation) | [React 18.3, HeroUI 2.8, Tailwind CSS 4](https://github.com/Dan6erbond/heroui-lexical-editor/blob/main/package.json) |
+| Install | `npm install heroui-editor @heroui/react @heroui/styles`, then import `Editor` from `heroui-editor` ([guide](/docs/installation)) | Copy `src/components/editor` and `src/components/ui` into your project after adding the Lexical packages its [README](https://github.com/Dan6erbond/heroui-lexical-editor#readme) lists. npm has no package named `heroui-lexical-editor` |
+| License and price | [MIT](https://github.com/tszones/heroui-editor), [free](/pricing); the optional [Pro page](/pricing) is paid once | [MIT](https://github.com/Dan6erbond/heroui-lexical-editor/blob/main/LICENSE), free |
+| Comments and suggested changes | [Comments](/docs/comments) and [suggested changes](/docs/ai-diff) are part of the free package | Not among its [plugins](https://github.com/Dan6erbond/heroui-lexical-editor/tree/main/src/components/editor/plugins) |
+| Tables | [Resize columns, merge cells](/docs/blocks#tables); pasting spreadsheet cells fills them | [Table plugin](https://github.com/Dan6erbond/heroui-lexical-editor/tree/main/src/components/editor/plugins) and [Markdown table transformer](https://github.com/Dan6erbond/heroui-lexical-editor/tree/main/src/components/editor/transformers) |
+| Paste from Word | [Reads Word, WPS and Google Docs HTML as editor blocks](/docs/markdown#paste-from-other-apps), and opens [.docx files](/docs/open-word-files) | No Word or `.docx` code in its [plugins](https://github.com/Dan6erbond/heroui-lexical-editor/tree/main/src/components/editor/plugins); pasted HTML is read by the Lexical nodes it ships |
+| Updates | One npm package; changes are listed in the [changelog](/docs/changelog) | Copy the files again from the [repository](https://github.com/Dan6erbond/heroui-lexical-editor/commits/main) |
+
+GitHub shows the last commit in the HeroUI Lexical Editor repository on January 8, 2026.
+heroui-editor's first npm release was on December 21, 2026, and its current version is
+[0.12.0](https://www.npmjs.com/package/heroui-editor).
+
+## Which one fits
+
+| Your project | Look at |
+| --- | --- |
+| Uses React 19, HeroUI v3 and Tailwind CSS v4, and wants updates from npm | [heroui-editor](/docs/installation) |
+| Uses React 18 or HeroUI 2, or wants to keep the editor components in its own files | [HeroUI Lexical Editor](https://github.com/Dan6erbond/heroui-lexical-editor) |
+| Uses Payload CMS, which its README calls Payload CMS ready | [HeroUI Lexical Editor](https://github.com/Dan6erbond/heroui-lexical-editor) |
+| Uses another framework, or needs live collaboration or a support contract | [Compare editors](/docs/compare) |
+
+The [editor comparison](/docs/compare) puts heroui-editor next to Tiptap, BlockNote, Plate,
+Lexical, Quill, CKEditor and others, and says when to pick another one. Its
+[when not to choose heroui-editor](/docs/compare#when-not-to-choose-heroui-editor) table is
+the short version.
+
+## Start with heroui-editor
+
+heroui-editor is a HeroUI v3 rich text editor for React 19. Run:
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+Then load the stylesheet and render `Editor`, as in the
+[installation guide](/docs/installation).
+
+Did something here change? Tell us through [feedback](/feedback).

@@ -8,7 +8,7 @@ export const recipeMeta = {
   'submit-with-a-form': {
     title: 'Submit with a form',
     description:
-      'Send the document with the other fields, check it on the server and show errors next to each field.',
+      'Send the document with the other form fields, check its shape and length on the server, and show errors next to each field when validation fails.',
   },
   'save-to-a-database': {
     title: 'Save to a database',
@@ -38,7 +38,7 @@ export const recipeMeta = {
   'send-as-email': {
     title: 'Send as an email',
     description:
-      'Turn a saved document into HTML for mail programs, with styled headings, lists and tables.',
+      'Turn a saved document into HTML for mail programs, with inline styles on headings, lists and tables, and edit the text beside the live email preview.',
   },
   'connect-your-ai': {
     title: 'Connect your own AI',

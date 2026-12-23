@@ -1,4 +1,5 @@
 import { version } from '../../package.json';
+import { offerOnSale } from '../lib/offer.ts';
 import { PUBLIC_SITE_ORIGIN } from '../lib/site-origin.ts';
 import { type Locale, localizePath } from './config.ts';
 
@@ -17,8 +18,34 @@ function site(locale: Locale) {
   return {
     '@type': 'WebSite',
     name: 'HeroUI Editor',
+    alternateName: 'heroui-editor',
     url: PUBLIC_SITE_ORIGIN + localizePath(locale, '/'),
   };
+}
+
+/** The free core and, while it is on sale, the optional paid page editor. */
+function offers(locale: Locale) {
+  return [
+    {
+      '@type': 'Offer',
+      name: 'heroui-editor (MIT)',
+      price: '0',
+      priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
+    },
+    ...(offerOnSale
+      ? [
+          {
+            '@type': 'Offer',
+            name: offerOnSale.name,
+            price: (offerOnSale.cents / 100).toFixed(2),
+            priceCurrency:
+              offerOnSale.currency === 'usd' ? 'USD' : offerOnSale.currency,
+            url: PUBLIC_SITE_ORIGIN + localizePath(locale, '/pricing'),
+          },
+        ]
+      : []),
+  ];
 }
 
 function home({ description, locale }: PageDescription) {
@@ -29,7 +56,8 @@ function home({ description, locale }: PageDescription) {
       {
         '@type': 'SoftwareSourceCode',
         '@id': PUBLIC_SITE_ORIGIN + '/#source',
-        name: 'HeroUI Editor',
+        name: 'heroui-editor',
+        alternateName: 'HeroUI Editor',
         description,
         url: PUBLIC_SITE_ORIGIN + '/',
         codeRepository: 'https://github.com/tszones/heroui-editor',
@@ -44,19 +72,15 @@ function home({ description, locale }: PageDescription) {
       {
         '@type': 'SoftwareApplication',
         '@id': PUBLIC_SITE_ORIGIN + '/#app',
-        name: 'HeroUI Editor',
+        name: 'heroui-editor',
+        alternateName: 'HeroUI Editor',
         description,
         url: PUBLIC_SITE_ORIGIN + '/',
         applicationCategory: 'DeveloperApplication',
         operatingSystem: 'Web browser',
         softwareVersion: version,
         license: 'https://opensource.org/license/mit',
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: 'USD',
-          availability: 'https://schema.org/InStock',
-        },
+        offers: offers(locale),
       },
     ],
   };

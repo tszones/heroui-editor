@@ -56,6 +56,16 @@ describe('documentation search', () => {
       expect(found).toContain('draft-js-alternatives');
   });
 
+  test('finds the page that tells heroui-editor apart from heroui-lexical-editor', () => {
+    expect(searchDocs(index, 'heroui-lexical-editor')[0]).toMatchObject({
+      slug: 'heroui-editor-vs-heroui-lexical-editor',
+      href: '/docs/heroui-editor-vs-heroui-lexical-editor',
+    });
+    expect(searchDocs(index, 'dan6erbond').map(({ slug }) => slug)).toContain(
+      'heroui-editor-vs-heroui-lexical-editor'
+    );
+  });
+
   test('normalizes case and whitespace, and preserves catalog order when cleared', () => {
     expect(searchDocs(index, '  FIND   AND\nreplace  ')).toEqual(
       searchDocs(index, 'Find and replace')
