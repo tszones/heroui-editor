@@ -24,6 +24,9 @@ const alternatives = [
   'prosemirror-alternatives',
   'lexical-alternatives',
   'plate-alternatives',
+  'wangeditor-alternatives',
+  'umo-editor-alternatives',
+  'vditor-alternatives',
 ] as const;
 
 function source(locale: 'en' | 'zh-CN', slug: string) {

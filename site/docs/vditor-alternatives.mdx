@@ -1,0 +1,255 @@
+Vditor is a browser-side Markdown editor from Vanessa219 and the B3log community, licensed
+under [MIT](https://github.com/Vanessa219/vditor/blob/master/LICENSE). It is written in
+TypeScript and offers three editing modes: WYSIWYG, instant rendering (IR, similar to Typora)
+and split preview (SV). It implements CommonMark and GFM, and its feature list includes
+outlines, math, Mermaid and Graphviz diagrams, mind maps, ECharts, task lists, footnotes, a
+36+ item toolbar, image upload on drag or paste, themes, Chinese, English and Korean interface
+text, and mobile support ([README](https://github.com/Vanessa219/vditor),
+[site](https://b3log.org/vditor)).
+
+The latest stable npm release of `vditor` is
+[4.0.1](https://www.npmjs.com/package/vditor), published on October 18, 2026, with an alpha
+release 4.0.2-alpha.15 on December 16, 2026. npm counted
+[76,072 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/vditor) in the
+week of December 15 to 21, 2026. The [repository](https://github.com/Vanessa219/vditor) is not
+archived and was updated in December 2026.
+
+I'm the author of heroui-editor, one of the editors on this page. I checked every fact and price
+here on December 24, 2026.
+
+## Do you have to move away from Vditor? \{#do-you-have-to-move}
+
+No. Vditor is MIT-licensed, still gets releases and is one of the few editors that covers
+WYSIWYG, Typora-like instant rendering and split preview from one package. If your product
+writes Markdown and you like its modes, stay on Vditor.
+
+Look at another editor if:
+
+- Your product needs a React component built for HeroUI 3 and Tailwind CSS 4, with a toolbar,
+  slash menu, tables, comments, suggested changes and Lexical JSON out of the box.
+  [heroui-editor](/docs/installation) includes those under MIT.
+- You need comments, suggested changes or real-time collaboration. Vditor's README does not
+  document them. [heroui-editor](/docs/comments) includes comments and suggested changes free;
+  [Plate](https://platejs.org/docs/suggestion) includes both plus Word export;
+  [Tiptap](https://tiptap.dev/docs/comments/getting-started/overview) and
+  [CKEditor 5](/docs/compare#ckeditor-5) sell collaboration and review features.
+- You want a Word-like document editor with pagination and page setup. Vditor is a Markdown
+  editor; [Umo Editor](/docs/umo-editor-alternatives) (Vue 3) and
+  [CKEditor 5](/docs/compare#ckeditor-5) target documents with pages.
+- You want to choose every extension on a React editor engine, or need a hosted service and
+  support. [Tiptap](/docs/compare#tiptap) is MIT core with paid features and plans
+  [from $49 a month](https://tiptap.dev/pricing).
+- You want a complete React editor and a small base to extend yourself.
+  [Plate](/docs/compare#plate) covers more features for free; [Lexical](/docs/compare#lexical)
+  loads 91 KB first without controls.
+- You need Word `.docx` export. Vditor exports Markdown, HTML and PDF from its export menu
+  ([source](https://github.com/Vanessa219/vditor/blob/master/src/ts/toolbar/Export.ts));
+  [Plate](https://platejs.org/docs/docx-io) exports Word for free, and heroui-editor has
+  Word and PDF export in [Pro](/pro).
+
+## When not to choose heroui-editor \{#when-not-to-choose-heroui-editor}
+
+heroui-editor is a React 19 block editor for HeroUI 3 and Tailwind CSS 4. Vditor is a
+framework-agnostic Markdown editor that also runs in plain JavaScript and Vue. Stay on Vditor
+or pick another editor if:
+
+- Your app is not React 19 with HeroUI 3 and Tailwind CSS 4. Vditor mounts into a DOM element
+  and its README lists native JavaScript, Vue, React, Angular and Svelte usage
+  ([README](https://github.com/Vanessa219/vditor)); heroui-editor only targets
+  [React 19, HeroUI 3 and Tailwind CSS 4](/docs/installation).
+- Markdown is your source of truth, or you want WYSIWYG, instant rendering and split preview
+  as three switchable modes. heroui-editor works with Markdown but stores
+  [Lexical JSON](/docs/content-state#save-json) and is a block editor, not a three-mode
+  Markdown workspace.
+- You want equations, Mermaid, Graphviz, ECharts, mind maps and footnotes available in the
+  free editor. Vditor lists those renderers; in heroui-editor, equations and Mermaid are
+  covered in the free editor, while Word and PDF export is [part of Pro](/pro).
+- You need real-time collaboration. heroui-editor has
+  [no real-time collaboration](/docs/roadmap); Vditor does not document it either, and
+  [BlockNote](/docs/compare#blocknote) and [Plate](/docs/compare#plate) link free setups.
+- You want a smaller Markdown-focused download. Vditor's CDN `dist/index.min.js` and
+  `dist/index.css` transferred 69.5 KB and 8.6 KB gzipped on December 24, 2026, before
+  optional renderers; heroui-editor loads
+  [313&nbsp;KB first and 1236&nbsp;KB when needed](/docs/compare#download-size), including
+  controls.
+- You are on React 18. heroui-editor requires React 19; [Tiptap](/docs/compare#tiptap),
+  [Plate](/docs/compare#plate) and [BlockNote](/docs/compare#blocknote) accept React 18.
+- You need a vendor support contract. Vditor is a community project; Tiptap and
+  [CKEditor 5](/docs/compare#ckeditor-5) sell support plans.
+
+## Which one fits \{#which-one-fits}
+
+| Your project | Look at |
+| --- | --- |
+| Writes Markdown and wants WYSIWYG, instant rendering and split preview in one package | Stay on [Vditor](https://b3log.org/vditor) |
+| Uses React 19, HeroUI 3 and Tailwind CSS 4, and wants a finished MIT editor with comments and suggested changes | [heroui-editor](#heroui-editor) |
+| Uses React, Vue or plain JavaScript, and wants the widest extension set and a hosted service | [Tiptap](#tiptap) |
+| Wants to design every control or start from the smallest base | [Lexical](#lexical) |
+| Uses shadcn/ui, and wants free comments, suggested changes and Word export | [Plate](/docs/compare#plate) |
+| Wants Word-like pages in Vue 3 | [Umo Editor](/docs/umo-editor-alternatives) |
+
+## Side by side \{#side-by-side}
+
+| Feature | Vditor | heroui-editor | Tiptap | Lexical |
+| --- | --- | --- | --- | --- |
+| License and price | [MIT](https://github.com/Vanessa219/vditor/blob/master/LICENSE); [free, no paid plan listed](https://b3log.org/vditor) | [MIT](https://github.com/tszones/heroui-editor); [free](/pricing), optional [Pro page paid once](/pricing) | [MIT core; paid features separate](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md); [free, plans from $49 a month](https://tiptap.dev/pricing) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE), [free](https://github.com/meta/lexical/blob/main/LICENSE) |
+| Works with | [Plain JavaScript, Vue, React, Angular, Svelte](https://github.com/Vanessa219/vditor) | [React 19, HeroUI 3, Tailwind CSS 4](/docs/installation) | [React, Vue, plain JavaScript and more](https://tiptap.dev/docs/editor/getting-started/overview) | [Plain JavaScript](https://lexical.dev/docs/intro), [React 18 or later](https://registry.npmjs.org/@lexical/react/latest) |
+| Saves | [Markdown text; `getHTML()` returns preview HTML](https://github.com/Vanessa219/vditor) | [Lexical JSON](/docs/content-state#save-json) | [ProseMirror JSON](/docs/migrate-tiptap) | [Lexical JSON](https://lexical.dev/docs/intro) |
+| Editing modes | [WYSIWYG, IR, split preview](https://b3log.org/vditor) | Blocks | Rich text blocks | Rich text blocks |
+| Ready-made toolbar | [Free, 36+ items](https://b3log.org/vditor) | [Free](/docs/toolbar) | [Free template](https://tiptap.dev/docs/ui-components/templates/simple-editor) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) |
+| Tables | [GFM tables](https://b3log.org/vditor) | [Free](/docs/blocks#tables) | Free | Demo code |
+| Comments | Not documented | [Free](/docs/comments) | [Paid](https://tiptap.dev/docs/comments/getting-started/overview) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/CommentPlugin) |
+| Suggested changes | Not documented | [Free](/docs/ai-diff) | [Paid, tracked changes](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | Not found |
+| Real-time collaboration | Not documented | [No](/docs/roadmap) | [Free](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [Free](https://lexical.dev/docs/collaboration/react) |
+| Word or PDF export | [Markdown, HTML and PDF; no Word](https://github.com/Vanessa219/vditor/blob/master/src/ts/toolbar/Export.ts) | [Paid](/pro) | [Paid](https://tiptap.dev/docs/conversion/getting-started/overview) | Not found |
+| First load | [~78&nbsp;KB gzipped CDN files, before optional renderers](#vditor-and-markdown-modes) | [313&nbsp;KB](/docs/compare#download-size) first load, [1236&nbsp;KB](/docs/compare#download-size) loaded when needed, includes controls | [129&nbsp;KB](/docs/compare#download-size), no controls | [91&nbsp;KB](/docs/compare#download-size), no controls |
+| Downloads, December 15 to 21, 2026 | [76,072](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/vditor) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) |
+
+The heroui-editor, Tiptap and Lexical first-load figures are minified JavaScript plus CSS after
+gzip, without React itself, measured with Vite 7.3.6 on December 23, 2026. Vditor is not in
+that table; its 69.5 KB and 8.6 KB figures are the gzipped sizes of `dist/index.min.js` and
+`dist/index.css` from jsDelivr on December 24, 2026, not a Vite bundle. More features, prices
+and sizes for ten editors are on [React rich text editors compared](/docs/compare).
+
+## Vditor and its Markdown modes \{#vditor-and-markdown-modes}
+
+- **How it edits.** Vditor attaches to an element id or an `HTMLElement` and renders either
+  WYSIWYG, instant rendering (IR) or split preview (SV). `mode` chooses the starting mode, and
+  the toolbar's edit-mode menu switches between them. It parses CommonMark and GFM, including
+  tables, task lists, strikethrough and autolinks, plus footnotes, table of contents and custom
+  heading IDs ([README](https://github.com/Vanessa219/vditor)).
+- **What you get in the box.** A 36+ item toolbar with headings, bold, italic, links, tables,
+  upload, record, code theme, content theme, outline, fullscreen, preview and export; Lute is
+  used for Markdown parsing and HTML-to-Markdown conversion on paste; images upload on drag or
+  paste with progress and CORS support; built-in themes, dark mode and Chinese, English and
+  Korean text ([README](https://github.com/Vanessa219/vditor)).
+- **Diagrams and math.** Mermaid, Graphviz, PlantUML, ECharts, mind maps, abc.js music notation,
+  KaTeX and MathJax are listed as supported renderers and load their libraries separately.
+- **Saving and exporting.** `getValue()` returns the editor content, `getHTML()` returns the
+  preview HTML, and the export menu offers Markdown, HTML and PDF; there is no Word export in
+  that menu ([API](https://github.com/Vanessa219/vditor),
+  [export menu](https://github.com/Vanessa219/vditor/blob/master/src/ts/toolbar/Export.ts)).
+- **Size.** On December 24, 2026 we fetched `vditor@4.0.1/dist/index.min.js` (69.5 KB) and
+  `dist/index.css` (8.6 KB) from jsDelivr with gzip enabled: about 78 KB before optional
+  renderers and language files. The npm tarball also carries 653 files, including those
+  renderer libraries and themes.
+- **Maintenance and pricing.** Stable 4.0.1 shipped on October 18, 2026, alpha
+  4.0.2-alpha.15 on December 16, 2026, and the repository had 11,493 GitHub stars on
+  December 24, 2026. It is MIT and free; b3log.org/vditor lists a sponsor link, no paid plan and
+  no editor load counter.
+
+## heroui-editor \{#heroui-editor}
+
+- **Choose it** if your app already uses React 19, HeroUI 3 and Tailwind CSS 4. It includes the
+  toolbar, slash menu, tables, images, comments, suggested changes and Markdown under MIT, with
+  no license key and no subscription. [Install it](/docs/installation).
+- **Look elsewhere** if you want a Markdown-first workspace with split preview, use Vue or
+  plain JavaScript, or need real-time collaboration, which is [not built in](/docs/roadmap).
+- **Know the risk.** Its first npm release was on December 21, 2026, and the version is still
+  below 1.0. Pin it and read the [changelog](/docs/changelog) before you update.
+- **Coming from Vditor?** There is no Vditor-specific converter. `getValue()` returns Markdown,
+  so import it once with `importMarkdown` and save the resulting Lexical JSON. Check tables,
+  footnotes, math and custom heading IDs against the notes the importer returns
+  ([content and state](/docs/content-state)).
+
+## Tiptap \{#tiptap}
+
+- **Choose it** if you want the widest extension set, Vue or plain JavaScript, or a hosted
+  service and support. The core is MIT, and the toolbar template, drag handles, tables, images,
+  Markdown, equations, real-time collaboration and static renderer are free. Release 3.35.3
+  came out in December 2026 ([npm](https://www.npmjs.com/package/@tiptap/core)).
+- **Look elsewhere** if the slash menu, comments, tracked changes or Word export must be free,
+  or if [paid features](https://tiptap.dev/pricing) and plans from $49 a month do not fit. Its
+  first load is 129 KB without controls, so you wire the toolbar and menus yourself.
+- **Markdown note:** Tiptap's Markdown support is part of the free extension set, but Vditor's
+  three modes and Typora-like instant rendering are not a Tiptap default; you assemble those
+  interactions. Tiptap saves ProseMirror JSON, not Markdown strings.
+
+## Lexical \{#lexical}
+
+- **Choose it** if you want to design every control yourself or start from a smaller base. It
+  is MIT, works with plain JavaScript and React 18 or later, loads 91 KB first without
+  controls, and includes Markdown and real-time collaboration for free.
+- **Look elsewhere** if you want an editor that is ready to use. The toolbar, slash menu,
+  tables, image resizing, comments, version history and equations are
+  [demo code in the playground](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins)
+  to copy, not packaged controls.
+
+heroui-editor is built on Lexical and saves the same JSON format. You can still add your own
+[Lexical extensions](/docs/extensions).
+
+## Other alternatives \{#other-alternatives}
+
+If none of the four fit, the [full comparison](/docs/compare) covers these as well:
+
+- [Plate](/docs/compare#plate): MIT, React 18 or later with shadcn/ui, 163 KB first load
+  without controls, plus free comments, suggested changes, real-time collaboration, Markdown
+  and Word and PDF export. Plate Plus is [closed to new buyers](https://pro.platejs.org/pricing).
+- [BlockNote](/docs/compare#blocknote): a finished Notion-style block editor for React 18 or 19
+  with free real-time collaboration and comments; its core is MPL-2.0 and XL packages are
+  GPL-3.0 or commercial, [XL $195 a month billed yearly](https://www.blocknotejs.org/pricing).
+- [Quill](/docs/compare#quill): 62 KB first load, BSD-3-Clause, plain JavaScript only; its docs
+  do not mention tables, comments or Markdown.
+
+## Move from Vditor or start fresh \{#move-or-start}
+
+Starting a new editor with heroui-editor:
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+Then load the stylesheet and render `Editor`, as in the
+[installation guide](/docs/installation).
+
+If you already have Vditor content, read it with `getValue()` and import the Markdown once with
+`importMarkdown`, then save the Lexical JSON. Headings, lists, tables, code blocks and images
+carry over; check footnotes, math and custom anchors in the returned notes. Keep the original
+Markdown until you have compared both versions.
+
+## Frequently asked questions \{#faq}
+
+### Is Vditor free? \{#is-vditor-free}
+
+Yes. Vditor is MIT-licensed. b3log.org/vditor lists a sponsor link and no paid plan, editor
+load counter or watermark on December 24, 2026.
+
+### Is Vditor still maintained? \{#is-vditor-still-maintained}
+
+Yes. Stable 4.0.1 was published on October 18, 2026, alpha 4.0.2-alpha.15 on December 16,
+2026, and the repository was updated in December 2026. It counted 76,072 npm downloads in the
+week of December 15 to 21, 2026.
+
+### Does Vditor work with React? \{#does-vditor-work-with-react}
+
+It runs in React by mounting into an element in an effect. Its README lists native JavaScript,
+Vue, React, Angular and Svelte as supported frameworks, and community wrappers exist on npm,
+but the core package has no React peer dependency and is not a React component.
+
+### How large is Vditor? \{#how-large-is-vditor}
+
+On December 24, 2026, `dist/index.min.js` and `dist/index.css` for 4.0.1 from jsDelivr were
+69.5 KB and 8.6 KB after gzip. Mermaid, Graphviz, PlantUML, ECharts, KaTeX, MathJax and other
+optional renderers add their own files, and the npm package includes them for self-hosting.
+
+### Can I move Vditor Markdown to heroui-editor? \{#can-i-move-vditor-markdown}
+
+Yes. Take the Markdown string from `getValue()` and import it once with `importMarkdown`, then
+check the notes and save the Lexical JSON. There is no Vditor-specific converter in
+`heroui-editor/migrate`.
+
+### Which alternative has free comments and suggested changes? \{#free-comments-and-suggested-changes}
+
+heroui-editor and Plate include both in their free packages. BlockNote includes comments for
+free and lists suggested changes as coming soon. Tiptap sells comments and tracked changes as
+paid features.
+
+### Which alternatives support real-time collaboration? \{#real-time-collaboration}
+
+Tiptap, Plate, Lexical and BlockNote link free collaboration setups in their docs. Vditor does
+not document real-time collaboration; heroui-editor does not include it yet and the
+[roadmap](/docs/roadmap) lists what is missing.
+
+Every editor we cover has a guide under [all editor alternatives](/docs/alternatives).
+
+Did something here change? Tell us through [feedback](/feedback).

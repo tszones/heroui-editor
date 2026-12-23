@@ -219,6 +219,21 @@ export const docMeta = {
     description:
       '什么时候该换掉 Plate，以及它的 Slate 底层、shadcn/ui 工作流、MIT 许可、Plate Plus 暂停新购和 Slate JSON 怎么处理。',
   },
+  'wangeditor-alternatives': {
+    title: 'wangEditor 替代方案',
+    description:
+      '什么时候该换掉 wangEditor，以及它的 MIT 许可、维护状态、wangEditor-next 分支和旧 HTML 文档怎么处理。',
+  },
+  'umo-editor-alternatives': {
+    title: 'Umo Editor 替代方案',
+    description:
+      '什么时候该换掉 Umo Editor，以及它的 Vue 3 技术栈、MIT 许可、商业版 Umo Editor Next 价格和文档 JSON 怎么处理。',
+  },
+  'vditor-alternatives': {
+    title: 'Vditor 替代方案',
+    description:
+      '什么时候该换掉 Vditor，以及它的 Markdown 模式、MIT 许可、下载体积和 Markdown 文档怎么处理。',
+  },
   uploads: {
     title: '上传',
     description: '把图片传到自己的服务器、S3 兼容存储或第三方服务。',

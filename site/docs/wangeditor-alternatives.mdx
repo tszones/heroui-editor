@@ -1,0 +1,278 @@
+wangEditor 5 is an open source rich text editor from the wangEditor team, licensed under
+[MIT](https://github.com/wangeditor-team/wangEditor/blob/master/LICENSE). It works in plain
+JavaScript and ships official React and Vue adapters. The latest npm release of
+`@wangeditor/editor` is [5.1.23](https://www.npmjs.com/package/@wangeditor/editor), published on
+November 14, 2022, and npm counted
+[74,263 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@wangeditor/editor)
+in the week of December 15 to 21, 2026. GitHub does not mark the
+[repository](https://github.com/wangeditor-team/wangEditor) archived, but the last commit on
+`master` is from July 18, 2023, and no npm release has followed 5.1.23. The official site still
+describes it as an open source web rich text editor that works out of the box, with its own
+toolbar, menus, image and video upload settings, themes and languages
+([site](https://www.wangeditor.com/), [menu config](https://www.wangeditor.com/v5/menu-config.html)).
+
+A community fork, [wangEditor-next](https://github.com/wangeditor-next/wangEditor-next), says
+the original author paused maintenance for personal reasons and that the fork continues the
+work. Its `@wangeditor-next/editor` 6.7.4 was published on December 17, 2026 and counted
+[17,797 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@wangeditor-next/editor)
+that same week ([npm](https://www.npmjs.com/package/@wangeditor-next/editor)). Its packages use
+Slate.js and support plain JavaScript, Vue 2, Vue 3 and React
+([repository description](https://github.com/wangeditor-next/wangEditor-next)).
+
+I'm the author of heroui-editor, one of the editors on this page. I checked every fact and price
+here on December 24, 2026.
+
+## Do you have to move away from wangEditor? \{#do-you-have-to-move}
+
+No. wangEditor 5 is MIT-licensed, its toolbar and rich text features ship in the main package,
+and wangeditor.com lists no paid plan or editor load limit. If your forms already work with
+wangEditor 5 and its stored HTML, stay on it. If you want current releases in the same family,
+wangEditor-next is the maintained fork.
+
+Look at another editor if:
+
+- You want releases and fixes on a current branch without changing packages. wangEditor-next
+  published 6.7.4 in December 2026, while `@wangeditor/editor` has stayed at 5.1.23 since
+  November 2022. Moving from `@wangeditor/editor` to `@wangeditor-next/editor` changes package
+  names and dependencies.
+- Your app is React 19 with HeroUI 3 and Tailwind CSS 4, and you want an editor whose toolbar
+  and menus follow your HeroUI theme. [heroui-editor](/docs/installation) is MIT, includes the
+  toolbar, slash menu, tables, images, comments, suggested changes and Markdown, and saves
+  Lexical JSON.
+- You need a React editor with a long release history, Vue support or a support contract.
+  [Tiptap](/docs/compare#tiptap) publishes 3.35.3 in December 2026 and offers plans
+  [from $49 a month](https://tiptap.dev/pricing).
+- You need comments, suggested changes or real-time collaboration. wangeditor.com does not
+  document them for wangEditor 5. [heroui-editor](/docs/comments) includes comments and
+  suggested changes under MIT; [Plate](https://platejs.org/docs/suggestion) includes both plus
+  free Word export; [BlockNote](https://www.blocknotejs.org/docs/features/collaboration)
+  includes real-time collaboration for free.
+- You want the smallest base and will build your own toolbar.
+  [Lexical](/docs/compare#lexical) loads 91 KB first without controls and
+  [Tiptap](/docs/compare#tiptap) loads 129 KB; wangEditor 5 is not in our size table, so we
+  have not measured it the same way.
+- You need a Word- or PDF-like export in the free package. [Plate](https://platejs.org/docs/docx-io)
+  includes Word export under MIT; in heroui-editor, Word and PDF export is
+  [part of Pro](/pro).
+
+## When not to choose heroui-editor \{#when-not-to-choose-heroui-editor}
+
+heroui-editor is a React 19 editor for HeroUI 3 and Tailwind CSS 4. It is newer than wangEditor
+and only fits one stack. Stay on wangEditor or pick another editor if:
+
+- Your app is not React 19 with HeroUI 3 and Tailwind CSS 4. wangEditor 5 works in plain
+  JavaScript, Vue and React, and wangEditor-next adds Vue 2 and Vue 3 packages that are updated
+  together; heroui-editor requires [React 19 and HeroUI 3](/docs/installation).
+- You want a classic rich text editor with its own HTML-oriented API and stored HTML.
+  wangEditor 5 returns HTML with `getHtml()`
+  ([API](https://www.wangeditor.com/v5/API.html)); heroui-editor saves
+  [Lexical JSON](/docs/content-state#save-json).
+- You use Vue or plain JavaScript. heroui-editor is React only; wangEditor-next and
+  [Tiptap](/docs/compare#tiptap) cover those apps.
+- You need real-time collaboration. heroui-editor has
+  [no real-time collaboration](/docs/roadmap); [BlockNote](/docs/compare#blocknote) and
+  [Plate](/docs/compare#plate) link free setups, and wangEditor-next's repository includes
+  Yjs demo apps for React and Vue 3.
+- You are on React 18. heroui-editor requires React 19;
+  [Tiptap](/docs/compare#tiptap), [Plate](/docs/compare#plate) and
+  [BlockNote](/docs/compare#blocknote) accept React 18.
+- A support contract or an SLA matters. Tiptap and
+  [CKEditor 5](/docs/compare#ckeditor-5) sell support plans; heroui-editor is a single MIT
+  package with no vendor team.
+- Your bundle budget is tight. heroui-editor loads
+  [313&nbsp;KB first and 1236&nbsp;KB when needed](/docs/compare#download-size), including
+  controls; Lexical loads 91 KB without controls.
+- You need free Word or PDF export. It is [part of Pro](/pro) here, and free in Plate.
+
+## Which one fits \{#which-one-fits}
+
+| Your project | Look at |
+| --- | --- |
+| Already uses wangEditor 5 and saves its HTML, and does not need a new release | Stay on [wangEditor 5](https://www.wangeditor.com/) |
+| Wants the maintained fork in the wangEditor family with Vue 2, Vue 3 and React adapters | [wangEditor-next](https://github.com/wangeditor-next/wangEditor-next) |
+| Uses React 19, HeroUI 3 and Tailwind CSS 4, and wants a finished MIT editor with comments and suggested changes | [heroui-editor](#heroui-editor) |
+| Uses Vue or plain JavaScript, or wants a hosted service and support | [Tiptap](#tiptap) |
+| Wants to design every control or start from the smallest base | [Lexical](#lexical) |
+| Uses shadcn/ui, and wants free comments, suggested changes and Word export | [Plate](/docs/compare#plate) |
+
+## Side by side \{#side-by-side}
+
+| Feature | wangEditor 5 | wangEditor-next | heroui-editor | Tiptap | Lexical |
+| --- | --- | --- | --- | --- | --- |
+| License and price | [MIT](https://github.com/wangeditor-team/wangEditor/blob/master/LICENSE); [free, no paid plan listed](https://www.wangeditor.com/) | [MIT](https://github.com/wangeditor-next/wangEditor-next/blob/master/LICENSE); [free](https://wangeditor-next.github.io/docs/) | [MIT](https://github.com/tszones/heroui-editor); [free](/pricing), optional [Pro page paid once](/pricing) | [MIT core; paid features separate](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md); [free, plans from $49 a month](https://tiptap.dev/pricing) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE), [free](https://github.com/meta/lexical/blob/main/LICENSE) |
+| Works with | [Plain JavaScript, Vue, React](https://www.wangeditor.com/) | [Plain JavaScript, Vue 2, Vue 3, React](https://github.com/wangeditor-next/wangEditor-next) | [React 19, HeroUI 3, Tailwind CSS 4](/docs/installation) | [React, Vue, plain JavaScript and more](https://tiptap.dev/docs/editor/getting-started/overview) | [Plain JavaScript](https://lexical.dev/docs/intro), [React 18 or later](https://registry.npmjs.org/@lexical/react/latest) |
+| Saves | [HTML](https://www.wangeditor.com/v5/API.html) | HTML | [Lexical JSON](/docs/content-state#save-json) | [ProseMirror JSON](/docs/migrate-tiptap) | [Lexical JSON](https://lexical.dev/docs/intro) |
+| Ready-made toolbar | [Free](https://www.wangeditor.com/v5/toolbar-config.html) | [Free](https://wangeditor-next.github.io/docs/) | [Free](/docs/toolbar) | [Free template](https://tiptap.dev/docs/ui-components/templates/simple-editor) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) |
+| Tables and images | [Free menus](https://www.wangeditor.com/v5/menu-config.html) | Free menus | [Free](/docs/blocks#tables) | Free | Demo code |
+| Comments | Not documented | Not documented | [Free](/docs/comments) | [Paid](https://tiptap.dev/docs/comments/getting-started/overview) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/CommentPlugin) |
+| Suggested changes | Not documented | Not documented | [Free](/docs/ai-diff) | [Paid, tracked changes](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | Not found |
+| Real-time collaboration | Not documented | [Yjs demo apps in repo](https://github.com/wangeditor-next/wangEditor-next) | [No](/docs/roadmap) | [Free](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [Free](https://lexical.dev/docs/collaboration/react) |
+| Word or PDF export | Not documented | Not documented | [Paid](/pro) | [Paid](https://tiptap.dev/docs/conversion/getting-started/overview) | Not found |
+| First load | Not in our size table | Not in our size table | [313&nbsp;KB](/docs/compare#download-size) first load, [1236&nbsp;KB](/docs/compare#download-size) loaded when needed, includes controls | [129&nbsp;KB](/docs/compare#download-size), no controls | [91&nbsp;KB](/docs/compare#download-size), no controls |
+| Downloads, December 15 to 21, 2026 | [74,263](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@wangeditor/editor) | [17,797](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@wangeditor-next/editor) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) |
+
+First-load figures are minified JavaScript plus CSS after gzip, without React itself, measured
+with Vite 7.3.6 on December 23, 2026. wangEditor is not in that table because we have not
+measured it the same way, and its total depends on which modules and upload plugins you use.
+More features, prices and sizes for ten editors are on
+[React rich text editors compared](/docs/compare).
+
+## wangEditor 5 and its packages \{#wangeditor-5}
+
+- **How it edits.** wangEditor 5 mounts on a DOM element, renders its own toolbar and menus,
+  and keeps an internal Slate.js document ([repository description](https://github.com/wangeditor-team/wangEditor)).
+  The official site lists rich text formatting, images, video, tables, code blocks, links,
+  lists, themes and languages; images and videos upload through `MENU_CONF`, which you can
+  point at your own server ([menu config](https://www.wangeditor.com/v5/menu-config.html)).
+- **What you install.** The core package is `@wangeditor/editor` 5.1.23. The official React
+  adapter is `@wangeditor/editor-for-react` 1.0.6, last published on October 17, 2022, and it
+  lists `react >=17.0.2` as a peer dependency. The Vue adapter is
+  `@wangeditor/editor-for-vue`: its `latest` tag is 1.0.2 for Vue 2 and its `next` tag is
+  5.1.12 for Vue 3, both last published in June 2022
+  ([React registry](https://registry.npmjs.org/@wangeditor/editor-for-react/latest),
+  [Vue registry](https://registry.npmjs.org/@wangeditor/editor-for-vue)).
+- **What it saves.** `editor.getHtml()` returns the editor HTML and `editor.getText()` returns
+  plain text ([API](https://www.wangeditor.com/v5/API.html)). Store that HTML; wangEditor 5
+  does not document a supported JSON export in the same API list.
+- **Maintenance.** The repository is not archived, but its last commit is from July 2023 and
+  the only npm release is 5.1.23 from November 2022. The official site still publishes the v5
+  documentation and demos.
+- **Pricing.** The license is MIT and wangeditor.com lists donations and sponsors, no paid
+  plan, no editor load counter and no watermark on December 24, 2026.
+
+## wangEditor-next \{#wangeditor-next}
+
+- **What it is.** A community fork that keeps the wangEditor API and package layout, described
+  by its README as a continuation while the original author is not maintaining the project
+  ([README](https://github.com/wangeditor-next/wangEditor-next)). The repository describes it
+  as based on Slate.js, with support for Vue 2, Vue 3, React, Markdown and collaboration.
+- **What is current.** `@wangeditor-next/editor` 6.7.4 was published on December 17, 2026.
+  The React adapter `@wangeditor-next/editor-for-react`, the Vue 3 adapter
+  `@wangeditor-next/editor-for-vue` and the Vue 2 adapter
+  `@wangeditor-next/editor-for-vue2` are all version 6.7.4 and published the same day
+  ([npm](https://www.npmjs.com/package/@wangeditor-next/editor)). The repository was updated
+  on December 23, 2026.
+- **Packages and changes.** Its packages are scoped `@wangeditor-next/*` instead of
+  `@wangeditor/*`, and its README says all runtime packages share one version per release. The
+  v6 release notes change video alignment to block-level `align` values and add responsive
+  `<figure>` output for HTML ([release notes](https://github.com/wangeditor-next/wangEditor-next/releases/tag/v6.0.0)).
+- **Collaboration.** The repository includes `demo-yjs-react` and `demo-yjs-vue3` apps in
+  `apps/` ([README](https://github.com/wangeditor-next/wangEditor-next)); collaboration is
+  illustrated there, not packaged as a single switch in the core editor.
+- **Pricing.** MIT and free. Its docs list no paid plan or editor load limit on
+  [wangeditor-next.github.io/docs](https://wangeditor-next.github.io/docs/).
+
+## heroui-editor \{#heroui-editor}
+
+- **Choose it** if your app already uses React 19, HeroUI 3 and Tailwind CSS 4. It includes the
+  toolbar, slash menu, tables, images, comments, suggested changes and Markdown under MIT, with
+  no license key and no subscription. [Install it](/docs/installation).
+- **Look elsewhere** if you are not on React 19 and HeroUI, want to keep HTML as the stored
+  format, use Vue or plain JavaScript, or need real-time collaboration, which is
+  [not built in](/docs/roadmap).
+- **Know the risk.** Its first npm release was on December 21, 2026, and the version is still
+  below 1.0. Pin it and read the [changelog](/docs/changelog) before you update.
+- **Coming from wangEditor?** There is no dedicated wangEditor converter in
+  `heroui-editor/migrate`. If all you saved is HTML from `getHtml()`, import it once with
+  `importHtml`, then check tables, colors and inline styles and read the notes the importer
+  returns ([content and state](/docs/content-state)).
+
+## Tiptap \{#tiptap}
+
+- **Choose it** for the widest extension set, Vue, or a hosted service and support. The core
+  is MIT, and the toolbar template, drag handles, tables, images, Markdown, equations,
+  real-time collaboration and static renderer are free. Release 3.35.3 came out in December
+  2026 ([npm](https://www.npmjs.com/package/@tiptap/core)).
+- **Look elsewhere** if the slash menu, comments, tracked changes or Word export must be free,
+  or if [paid features](https://tiptap.dev/pricing) and plans from $49 a month do not fit. Its
+  first load is 129 KB without controls, so you wire the toolbar and menus yourself.
+- **Coming from wangEditor:** Tiptap stores ProseMirror JSON, so you would parse saved HTML
+  into Tiptap nodes during a one-time import. Tiptap's extension set covers tables, images and
+  links; upload handlers are yours to connect.
+
+## Lexical \{#lexical}
+
+- **Choose it** if you want to design every control yourself or start from a smaller base. It
+  is MIT, works with plain JavaScript and React 18 or later, loads 91 KB first without
+  controls, and includes Markdown and real-time collaboration for free.
+- **Look elsewhere** if you want an editor that is ready to use. The toolbar, slash menu,
+  tables, image resizing, comments, version history and equations are
+  [demo code in the playground](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins)
+  to copy, not packaged controls.
+
+heroui-editor is built on Lexical and saves the same JSON format. You can still add your own
+[Lexical extensions](/docs/extensions).
+
+## Other alternatives \{#other-alternatives}
+
+If none of the five fit, the [full comparison](/docs/compare) covers these as well:
+
+- [Plate](/docs/compare#plate): MIT, React 18 or later with shadcn/ui, 163 KB first load without
+  controls, and free comments, suggested changes, real-time collaboration and Word export.
+  Plate Plus is [closed to new buyers](https://pro.platejs.org/pricing).
+- [CKEditor 5](/docs/compare#ckeditor-5): Word-like documents for React, Vue, Angular, Svelte
+  and plain JavaScript; GPL 2+ or commercial, free to 1,000 editor loads a month and plans
+  from [$160 a month](https://ckeditor.com/pricing/), 231 KB with controls.
+- [Quill](/docs/compare#quill): 62 KB first load, BSD-3-Clause and plain JavaScript only; its
+  docs do not mention tables, comments or Markdown.
+
+## Move from wangEditor or start fresh \{#move-or-start}
+
+Starting a new editor with heroui-editor:
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+Then load the stylesheet and render `Editor`, as in the
+[installation guide](/docs/installation).
+
+If you already save wangEditor HTML, keep that HTML in your database, import it once with
+`importHtml`, and save the resulting Lexical JSON. The importer lists what it changed or left
+out, so check tables, merged cells, colors and inline images before you delete the old data.
+There is no browser or CLI converter dedicated to wangEditor in `heroui-editor/migrate`.
+
+## Frequently asked questions \{#faq}
+
+### Is wangEditor free? \{#is-wangeditor-free}
+
+Yes. wangEditor 5 and wangEditor-next are MIT-licensed. wangeditor.com and the
+wangEditor-next docs list no paid plan, editor load limit or watermark on December 24, 2026;
+the original site links donations and sponsors.
+
+### Is wangEditor still maintained? \{#is-wangeditor-still-maintained}
+
+The original package has not been released since 5.1.23 on November 14, 2022, and the last
+commit on `master` is from July 2023, although GitHub does not mark the repository archived.
+The [wangEditor-next](https://github.com/wangeditor-next/wangEditor-next) fork is active:
+6.7.4 shipped on December 17, 2026.
+
+### Does wangEditor work with React 19? \{#does-wangeditor-work-with-react-19}
+
+`@wangeditor/editor-for-react` 1.0.6 lists `react >=17.0.2` as a peer dependency, so npm does
+not block React 19, but the package was last published in October 2022 and predates React 19.
+Test it in your app before relying on it, or use `@wangeditor-next/editor-for-react` 6.7.4,
+which was published in December 2026 with the same peer range.
+
+### Can I move wangEditor documents to heroui-editor? \{#can-i-move-wangeditor-documents}
+
+There is no dedicated converter. Save the HTML with `editor.getHtml()`, import it with
+`importHtml`, and check the notes for anything that was not carried over; then store the
+Lexical JSON heroui-editor saves.
+
+### Which alternative has free comments and suggested changes? \{#free-comments-and-suggested-changes}
+
+heroui-editor and Plate include both in their free packages. BlockNote includes comments for
+free and lists suggested changes as coming soon. Tiptap sells comments and tracked changes as
+paid features.
+
+### Which alternatives support real-time collaboration? \{#real-time-collaboration}
+
+Tiptap, Plate, Lexical and BlockNote link free collaboration setups in their docs.
+heroui-editor does not include real-time collaboration yet; the
+[roadmap](/docs/roadmap) lists what is missing. wangEditor-next has Yjs demo apps in its
+repository rather than a packaged collaboration service.
+
+Every editor we cover has a guide under [all editor alternatives](/docs/alternatives).
+
+Did something here change? Tell us through [feedback](/feedback).

@@ -225,6 +225,21 @@ export const docMeta = {
     description:
       'When to pick another React editor instead of Plate, with its Slate base, shadcn/ui workflow, MIT license, paused Plate Plus and Slate JSON.',
   },
+  'wangeditor-alternatives': {
+    title: 'wangEditor alternatives for React',
+    description:
+      'When to pick another React editor instead of wangEditor, with its MIT license, maintenance status, wangEditor-next fork and saved HTML.',
+  },
+  'umo-editor-alternatives': {
+    title: 'Umo Editor alternatives for React',
+    description:
+      'When to pick another React editor instead of Umo Editor, with its Vue 3 stack, MIT license, commercial Umo Editor Next pricing and document JSON.',
+  },
+  'vditor-alternatives': {
+    title: 'Vditor alternatives for React',
+    description:
+      'When to pick another React editor instead of Vditor, with its Markdown modes, MIT license, bundle size and Markdown handling.',
+  },
   uploads: {
     title: 'Uploads',
     description:

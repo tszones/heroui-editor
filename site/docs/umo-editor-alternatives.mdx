@@ -1,0 +1,262 @@
+Umo Editor is an open source document editor from Umo Team, licensed under
+[MIT](https://github.com/umodoc/editor/blob/main/LICENSE). It is built on Vue 3 and Tiptap 3 and
+gives a Microsoft Word-like editing experience with pagination and a normal web layout, page
+settings, Markdown syntax, export and printing, custom extensions, languages and a dark theme
+([README](https://github.com/umodoc/editor), [features](https://dev.umodoc.com/en/docs/editor/features)).
+The latest npm release of `@umoteam/editor` is
+[11.1.1](https://www.npmjs.com/package/@umoteam/editor), published on August 4, 2026, and npm
+counted
+[4,021 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@umoteam/editor)
+in the week of December 15 to 21, 2026. The [repository](https://github.com/umodoc/editor) is
+active and was last updated on December 20, 2026; it has a separate preview package,
+[Umo Viewer](https://github.com/umodoc/viewer) 1.2.0.
+
+The open-source editor is free under MIT. A separate enhanced commercial product,
+[Umo Editor Next](https://www.umodoc.com/en/business), adds real-time collaboration, comments,
+track changes, annotation, AI assistants, document forms and business blocks. On December 24,
+2026 its business page listed three plans: Basic at 5,000 USD, Business at 15,000 USD plus a
+4,500 USD yearly updates fee, and OEM at 60,000 USD and up. The
+[commercial license agreement](https://dev.umodoc.com/en/docs/license) applies to those plans.
+
+I'm the author of heroui-editor, one of the editors on this page. I checked every fact and price
+here on December 24, 2026.
+
+## Do you have to move away from Umo Editor? \{#do-you-have-to-move}
+
+No. Umo Editor is MIT-licensed, still maintained and unusually complete for a free Vue 3 editor:
+it adds Word-style pages to Tiptap, with Markdown, page settings, export, printing and a
+preview component. If you build a Vue 3 document product and the open-source edition covers
+your needs, keep it.
+
+Look at another editor if:
+
+- Your app uses React 19, HeroUI 3 and Tailwind CSS 4. Umo Editor is a Vue 3 plugin; non-Vue
+  projects are expected to embed it through an `iframe`
+  ([getting started](https://dev.umodoc.com/en/docs/editor/getting-started)).
+  [heroui-editor](/docs/installation) is a native React component with HeroUI controls and
+  saves Lexical JSON.
+- You want to own the document model and controls directly on Tiptap. Umo wraps Tiptap 3 in a
+  Vue document shell; [Tiptap](/docs/compare#tiptap) lets you choose every extension, supports
+  React, Vue and plain JavaScript, and has MIT core with paid features and plans
+  [from $49 a month](https://tiptap.dev/pricing).
+- Comments, suggested changes, real-time collaboration or AI must be free. The open-source Umo
+  Editor does not list those in its core feature set; the commercial
+  [Umo Editor Next](https://www.umodoc.com/en/business) adds them under its license.
+  [heroui-editor](/docs/comments) includes comments and suggested changes free;
+  [Plate](https://platejs.org/docs/suggestion) includes both plus collaboration and Word export;
+  [BlockNote](https://www.blocknotejs.org/docs/features/collaboration) includes collaboration
+  free.
+- You use shadcn/ui and want the interface source in your project.
+  [Plate](/docs/compare#plate) is MIT, works with React 18 or later, and includes comments,
+  suggested changes, real-time collaboration and Word export for free.
+- You want a long enterprise track record and a direct support contract.
+  [CKEditor 5](/docs/compare#ckeditor-5) offers Word-like editing with GPL or commercial
+  licensing, a free tier of 1,000 editor loads a month and plans
+  [from $160 a month](https://ckeditor.com/pricing/).
+
+## When not to choose heroui-editor \{#when-not-to-choose-heroui-editor}
+
+heroui-editor is a React 19 editor for HeroUI 3 and Tailwind CSS 4, not a Vue document suite.
+Stay with Umo Editor or pick another editor if:
+
+- Your app is Vue 3, or not on React 19 and HeroUI 3. Umo Editor is a Vue 3 plugin, and its
+  README lists Node 18 or later, Vue 3 and Tiptap 3 as requirements; heroui-editor only targets
+  [React 19, HeroUI 3 and Tailwind CSS 4](/docs/installation).
+- Word-like pagination, page setup, print preview and presentation mode are core features.
+  Umo Editor includes those out of the box; heroui-editor is a block editor without page
+  layout controls.
+- You want to keep Umo's document JSON and API (`getJSON()`, `getHTML()`, `setContent()`,
+  `print()` and the rest) ([methods](https://dev.umodoc.com/en/docs/editor/methods)).
+  heroui-editor saves [Lexical JSON](/docs/content-state#save-json).
+- You need real-time collaboration, comments or track changes from the open-source package.
+  Umo lists collaboration and review tools under its commercial Next product; heroui-editor
+  has comments and suggested changes free, but [no real-time collaboration](/docs/roadmap).
+- You want a smaller bundle without a Word-like shell. heroui-editor loads
+  [313&nbsp;KB first and 1236&nbsp;KB when needed](/docs/compare#download-size), including
+  controls; [Lexical](/docs/compare#lexical) loads 91 KB without controls.
+- You are on React 18. heroui-editor requires React 19; [Tiptap](/docs/compare#tiptap),
+  [Plate](/docs/compare#plate) and [BlockNote](/docs/compare#blocknote) accept React 18.
+- You need a formal support contract. Umo sells commercial plans for Umo Editor Next; for
+  React editors, Tiptap and [CKEditor 5](/docs/compare#ckeditor-5) sell support.
+
+## Which one fits \{#which-one-fits}
+
+| Your project | Look at |
+| --- | --- |
+| Uses Vue 3 and wants Word-like pages, Markdown, print and export under MIT | Stay on [Umo Editor](https://dev.umodoc.com/en/docs/editor) |
+| Needs real-time collaboration, comments, track changes and AI in a Vue document editor, and has a commercial budget | [Umo Editor Next](https://www.umodoc.com/en/business) |
+| Uses React 19, HeroUI 3 and Tailwind CSS 4, and wants a finished MIT editor with comments and suggested changes | [heroui-editor](#heroui-editor) |
+| Uses React, Vue or plain JavaScript, and wants to pick every Tiptap extension | [Tiptap](#tiptap) |
+| Uses shadcn/ui and React 18 or later, and wants free comments, suggested changes and Word export | [Plate](#plate) |
+| Needs a vendor support contract and Word-like editing with GPL or commercial licensing | [CKEditor 5](#ckeditor-5) |
+
+## Side by side \{#side-by-side}
+
+| Feature | Umo Editor | heroui-editor | Tiptap | Plate | CKEditor 5 |
+| --- | --- | --- | --- | --- | --- |
+| License and price | Open source [MIT](https://github.com/umodoc/editor/blob/main/LICENSE), free; commercial [Umo Editor Next from 5,000 USD](https://www.umodoc.com/en/business) | [MIT](https://github.com/tszones/heroui-editor); [free](/pricing), optional [Pro page paid once](/pricing) | [MIT core; paid features separate](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md); [free, plans from $49 a month](https://tiptap.dev/pricing) | [MIT](https://github.com/udecode/plate/blob/main/LICENSE); [free, Plate Plus closed to new buyers](https://pro.platejs.org/pricing) | [GPL 2+ or commercial](https://github.com/ckeditor/ckeditor5/blob/master/packages/ckeditor5/LICENSE.md); [free to 1,000 editor loads a month, plans from $160 a month](https://ckeditor.com/pricing/) |
+| Works with | [Vue 3, Tiptap 3, Node 18 or later](https://github.com/umodoc/editor); iframe for other frameworks | [React 19, HeroUI 3, Tailwind CSS 4](/docs/installation) | [React, Vue, plain JavaScript and more](https://tiptap.dev/docs/editor/getting-started/overview) | [React 18 or later, shadcn/ui](https://platejs.org/docs/installation) | [React, Vue, Angular, Svelte, plain JavaScript](https://ckeditor.com/docs/ckeditor5/latest/getting-started/index.html) |
+| Saves | [HTML or JSON via `getHTML()` / `getJSON()`](https://dev.umodoc.com/en/docs/editor/methods) | [Lexical JSON](/docs/content-state#save-json) | [ProseMirror JSON](/docs/migrate-tiptap) | [Slate JSON](/docs/migrate-slate) | [HTML](https://ckeditor.com/docs/ckeditor5/latest/getting-started/setup/getting-and-setting-data.html) |
+| Ready-made toolbar | [Free](https://dev.umodoc.com/en/docs/editor/features) | [Free](/docs/toolbar) | [Free template](https://tiptap.dev/docs/ui-components/templates/simple-editor) | [Free](https://platejs.org/docs/toolbar) | [Free](https://ckeditor.com/docs/ckeditor5/latest/features/toolbar/toolbar.html) |
+| Word-like pagination | [Free](https://dev.umodoc.com/en/docs/editor/features) | No | Own layout | Own layout | [Free](https://ckeditor.com/docs/ckeditor5/latest/getting-started/index.html) |
+| Comments | [Paid, Umo Editor Next](https://www.umodoc.com/en/business) | [Free](/docs/comments) | [Paid](https://tiptap.dev/docs/comments/getting-started/overview) | [Free](https://platejs.org/docs/comment) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/comments/comments.html) |
+| Suggested changes | [Paid, Umo Editor Next](https://www.umodoc.com/en/business) | [Free](/docs/ai-diff) | [Paid, tracked changes](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | [Free](https://platejs.org/docs/suggestion) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/track-changes/track-changes.html) |
+| Real-time collaboration | [Paid, Umo Editor Next](https://www.umodoc.com/en/business) | [No](/docs/roadmap) | [Free](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [Free](https://platejs.org/docs/yjs) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/real-time-collaboration/real-time-collaboration.html) |
+| Word or PDF export | [Free export and print; high-fidelity DOCX and PDF listed with Next](https://www.umodoc.com/en/business) | [Paid](/pro) | [Paid](https://tiptap.dev/docs/conversion/getting-started/overview) | [Free](https://platejs.org/docs/docx-io) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/converters/export-word.html) |
+| First load | Not in our size table | [313&nbsp;KB](/docs/compare#download-size) first load, [1236&nbsp;KB](/docs/compare#download-size) loaded when needed, includes controls | [129&nbsp;KB](/docs/compare#download-size), no controls | [163&nbsp;KB](/docs/compare#download-size), no controls | [231&nbsp;KB](/docs/compare#download-size), includes controls |
+| Downloads, December 15 to 21, 2026 | [4,021](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@umoteam/editor) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [781,000](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/platejs) | [1,222,535](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/ckeditor5) |
+
+First-load figures are minified JavaScript plus CSS after gzip, without React itself, measured
+with Vite 7.3.6 on December 23, 2026. Umo Editor is not in that table because we have not
+measured it the same way. More features, prices and sizes for ten editors are on
+[React rich text editors compared](/docs/compare).
+
+## Umo Editor and Umo Editor Next \{#umo-editor-and-next}
+
+- **How it edits.** Umo Editor is a Vue 3 plugin: you register it with `app.use(...)` or render
+  a `<umo-editor>` component, and it mounts a Tiptap 3 document with pages, a toolbar, bubble
+  and block menus, page settings, outline and print preview
+  ([getting started](https://dev.umodoc.com/en/docs/editor/getting-started),
+  [features](https://dev.umodoc.com/en/docs/editor/features)). The README says it requires
+  Node 18 or later, Vue 3 and Tiptap 3, and that non-Vue 3 projects can embed it in an
+  `iframe`.
+- **What you install.** `@umoteam/editor` 11.1.1 is the open-source package. Its companion
+  preview component is `@umoteam/viewer` 1.2.0, published on July 18, 2026
+  ([npm](https://www.npmjs.com/package/@umoteam/viewer)).
+- **What it saves.** The methods list includes `getHTML()` for HTML and `getJSON()` for JSON,
+  plus `getContent()`, `setContent()`, `saveContent()` and `print()`
+  ([methods](https://dev.umodoc.com/en/docs/editor/methods)). The editor is built on Tiptap 3,
+  so the document model is ProseMirror-based.
+- **Open-source scope.** The open-source site lists pagination, Markdown, WYSIWYG editing,
+  page settings, export and sharing, presentation mode, print preview, custom extensions,
+  languages, themes and dark mode. Real-time collaboration, comments, track changes,
+  annotation, AI assistants, enhanced tables, asset library, document forms and business
+  blocks are described on the [Umo Editor Next](https://www.umodoc.com/en/business) page.
+- **Pricing and license.** The open-source code is MIT and free. The commercial
+  [license agreement](https://dev.umodoc.com/en/docs/license) covers Umo Editor Next; the
+  business page listed Basic at 5,000 USD, Business at 15,000 USD plus 4,500 USD a year for
+  updates, and OEM at 60,000 USD and up on December 24, 2026.
+
+## heroui-editor \{#heroui-editor}
+
+- **Choose it** if your app already uses React 19, HeroUI 3 and Tailwind CSS 4. It includes the
+  toolbar, slash menu, tables, images, comments, suggested changes and Markdown under MIT, with
+  no license key and no subscription. [Install it](/docs/installation).
+- **Look elsewhere** if you are on Vue 3, want Word-style pages, or need real-time
+  collaboration, which is [not built in](/docs/roadmap).
+- **Know the risk.** Its first npm release was on December 21, 2026, and the version is still
+  below 1.0. Pin it and read the [changelog](/docs/changelog) before you update.
+- **Coming from Umo Editor?** Umo's API can return JSON with `getJSON()`. If that is Tiptap
+  JSON, [migrate-tiptap](/docs/migrate-tiptap) shows `fromTiptap`, which takes Tiptap JSON in
+  a script or the browser and returns notes for what was not carried over. For HTML from
+  `getHTML()`, use `importHtml` once and check the notes.
+
+## Tiptap \{#tiptap}
+
+- **Choose it** if you want to build the editor from extensions yourself, use React, Vue or
+  plain JavaScript, or need a hosted service and support. The core is MIT, and the toolbar
+  template, drag handles, tables, images, Markdown, equations, real-time collaboration and
+  static renderer are free. Release 3.35.3 came out in December 2026
+  ([npm](https://www.npmjs.com/package/@tiptap/core)).
+- **Look elsewhere** if the slash menu, comments, tracked changes or Word export must be free,
+  or if [paid features](https://tiptap.dev/pricing) and plans from $49 a month do not fit. Its
+  first load is 129 KB without controls, so you wire the toolbar and menus yourself.
+- **Umo versus Tiptap:** Umo packages a Vue document shell, pagination and export on top of
+  Tiptap; Tiptap gives you the engine and the extension set without the document interface.
+
+## Plate \{#plate}
+
+- **Choose it** if you use shadcn/ui and React 18 or later. It is MIT, loads 163 KB first
+  without controls, and includes comments, suggested changes, real-time collaboration,
+  Markdown and Word export in its free packages. Plate Plus is
+  [closed to new buyers](https://pro.platejs.org/pricing).
+- **Look elsewhere** if you do not want to own the interface code copied in through the
+  shadcn CLI ([installation](https://platejs.org/docs/installation)), or if you need Vue.
+
+## CKEditor 5 \{#ckeditor-5}
+
+- **Choose it** if you need Word-like documents, a long track record, vendor support and
+  either GPL compatibility or a commercial license. Version 49.3.2 shipped in December 2026
+  ([npm](https://www.npmjs.com/package/ckeditor5)); the free cloud plan allows 1,000 editor
+  loads a month and paid plans start at [$160 a month](https://ckeditor.com/pricing/).
+- **Look elsewhere** if you need a permissive license without a load counter, or if comments,
+  track changes, real-time collaboration and Word export must be free. All of those are paid
+  in CKEditor 5.
+
+## Other alternatives \{#other-alternatives}
+
+If none of the five fit, the [full comparison](/docs/compare) covers these as well:
+
+- [BlockNote](/docs/compare#blocknote): a finished Notion-style block editor for React 18 or
+  19, with free real-time collaboration and comments; its core is MPL-2.0 and its XL packages
+  are GPL-3.0 or commercial, [XL $195 a month billed yearly](https://www.blocknotejs.org/pricing).
+- [Lexical](/docs/compare#lexical): MIT, plain JavaScript and React 18 or later, 91 KB first
+  load without controls, free Markdown and collaboration primitives; controls are demo code.
+- [Quill](/docs/compare#quill): 62 KB first load, BSD-3-Clause and plain JavaScript only; the
+  docs do not mention tables, comments or Markdown.
+
+## Move from Umo Editor or start fresh \{#move-or-start}
+
+Starting a new editor with heroui-editor:
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+Then load the stylesheet and render `Editor`, as in the
+[installation guide](/docs/installation).
+
+If you have Umo Editor documents, export JSON with `getJSON()` and try
+[`fromTiptap`](/docs/migrate-tiptap) on one document first, since Umo is built on Tiptap 3.
+Pages, headers, footers and Umo-specific extensions have no counterpart in a block editor and
+will appear in the notes. If you only have HTML from `getHTML()`, import it once with
+`importHtml` and check tables, colors and images before replacing your stored data.
+
+## Frequently asked questions \{#faq}
+
+### Is Umo Editor free? \{#is-umo-editor-free}
+
+The open-source editor is MIT and free. Umo Editor Next, the enhanced commercial edition, is
+separate: the business page listed Basic at 5,000 USD, Business at 15,000 USD plus 4,500 USD
+a year for updates, and OEM at 60,000 USD and up on December 24, 2026. Check the
+[business page](https://www.umodoc.com/en/business) for current terms.
+
+### Is Umo Editor maintained? \{#is-umo-editor-maintained}
+
+Yes. `@umoteam/editor` 11.1.1 was published on August 4, 2026, and the repository was updated
+on December 20, 2026 with 1,648 stars on GitHub. It counted 4,021 npm downloads in the week
+of December 15 to 21, 2026.
+
+### Does Umo Editor work with Vue 3? \{#does-umo-editor-work-with-vue-3}
+
+Yes. Its README lists Node 18 or later, Vue 3 or later and Tiptap 3 or later, and the docs show
+both `app.use(useUmoEditor, options)` and a `<umo-editor>` component.
+
+### Does Umo Editor work with React? \{#does-umo-editor-work-with-react}
+
+Not as a React component. It is a Vue 3 plugin, and its README says non-Vue 3 projects can
+embed Umo Editor in an `iframe`. For React, [heroui-editor](/docs/installation),
+[Tiptap](/docs/compare#tiptap), [Plate](/docs/compare#plate) and
+[BlockNote](/docs/compare#blocknote) are native options.
+
+### Can I move Umo Editor documents to heroui-editor? \{#can-i-move-umo-editor-documents}
+
+There is no Umo-specific converter. `getJSON()` returns JSON from a Tiptap 3 document, so start
+with [migrate-tiptap](/docs/migrate-tiptap) and `fromTiptap` on one file. If you have HTML from
+`getHTML()`, import it with `importHtml`; both paths report what was changed or left out.
+
+### Which alternative has free comments and suggested changes? \{#free-comments-and-suggested-changes}
+
+heroui-editor and Plate include both in their free packages. BlockNote includes comments for
+free and lists suggested changes as coming soon. Tiptap sells comments and tracked changes as
+paid features; Umo lists them in its commercial Umo Editor Next edition.
+
+### Which alternatives support real-time collaboration? \{#real-time-collaboration}
+
+Tiptap, Plate, Lexical and BlockNote link free collaboration setups in their docs. Umo Editor
+lists real-time collaboration under commercial Umo Editor Next; heroui-editor does not include
+it yet and its [roadmap](/docs/roadmap) lists what is missing.
+
+Every editor we cover has a guide under [all editor alternatives](/docs/alternatives).
+
+Did something here change? Tell us through [feedback](/feedback).

@@ -1,0 +1,233 @@
+Umo Editor 是 Umo Team 开源的文档编辑器，采用
+[MIT](https://github.com/umodoc/editor/blob/main/LICENSE) 许可。它基于 Vue 3 和 Tiptap 3，
+提供类似 Microsoft Word 的在线编辑体验：支持分页和普通 Web 布局、页面设置、Markdown 语法、
+导出和打印、自定义扩展、多语言与深色主题
+（[README](https://github.com/umodoc/editor)、[功能列表](https://dev.umodoc.com/en/docs/editor/features)）。
+`@umoteam/editor` 在 npm 上的最新版本是 [11.1.1](https://www.npmjs.com/package/@umoteam/editor)，
+发布于 2026 年 8 月 4 日；2026 年 12 月 15 日到 21 日这一周，npm 上有
+[4,021 次下载](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@umoteam/editor)。
+[仓库](https://github.com/umodoc/editor)仍在更新，最后一次更新在 2026 年 12 月 20 日；另有单独的
+预览包 [Umo Viewer](https://github.com/umodoc/viewer) 1.2.0。
+
+开源版编辑器采用 MIT 许可，可以免费使用。另有一个增强的商业产品
+[Umo Editor Next](https://www.umodoc.com/en/business)，增加实时协作、评论、修订、批注、AI
+助手、文档表单和业务块等功能。2026 年 12 月 24 日查看时，它的商业页面列出三档：Basic 5,000
+美元，Business 15,000 美元加每年 4,500 美元更新费，OEM 60,000 美元起。这些商业方案适用
+[商业软件许可协议](https://dev.umodoc.com/en/docs/license)。
+
+我是 heroui-editor 的作者，这一页比较的编辑器里就有它。本页所有事实和价格都在
+2026 年 12 月 24 日核对过。
+
+## 需要换掉 Umo Editor 吗？ \{#do-you-have-to-move}
+
+不用。Umo Editor 是 MIT 许可，仍在更新，对免费 Vue 3 编辑器来说功能相当完整：它在 Tiptap
+上补了 Word 式分页，还有 Markdown、页面设置、导出、打印和预览组件。如果你在做 Vue 3 文档产品，
+开源版够用，继续用就好。
+
+遇到下面这些情况，再看别的编辑器：
+
+- 应用使用 React 19、HeroUI 3 和 Tailwind CSS 4。Umo Editor 是 Vue 3 插件；非 Vue 项目按
+  文档要放进 `iframe`（[快速开始](https://dev.umodoc.com/en/docs/editor/getting-started)）。
+  [heroui-editor](/docs/installation) 是原生 React 组件，控件跟随 HeroUI，保存 Lexical JSON。
+- 想直接在 Tiptap 上掌控文档模型和控件。Umo 把 Tiptap 3 包进一层 Vue 文档外壳；
+  [Tiptap](/docs/compare#tiptap) 让你自己选每个扩展，支持 React、Vue 和原生 JavaScript，核心包
+  MIT，付费功能和套餐[每月 49 美元起](https://tiptap.dev/pricing)。
+- 评论、修改建议、实时协作或 AI 必须免费。开源 Umo Editor 的核心功能列表没有包含这些；
+  商业版 [Umo Editor Next](https://www.umodoc.com/en/business) 在商业许可下提供。
+  [heroui-editor](/docs/comments) 免费带评论和修改建议；
+  [Plate](https://platejs.org/docs/suggestion) 两项都免费，还带协作和 Word 导出；
+  [BlockNote](https://www.blocknotejs.org/docs/features/collaboration) 免费带实时协作。
+- 用 shadcn/ui，想把界面源码放进自己的项目。[Plate](/docs/compare#plate) 是 MIT，支持
+  React 18 及以上，免费包含评论、修改建议、实时协作和 Word 导出。
+- 需要长期的企业级记录和直接的技术支持合同。[CKEditor 5](/docs/compare#ckeditor-5) 提供
+  Word 式编辑、GPL 或商业许可，每月 1,000 次编辑器加载内免费，套餐
+  [每月 160 美元起](https://ckeditor.com/pricing/)。
+
+## 什么情况下别选 heroui-editor \{#when-not-to-choose-heroui-editor}
+
+heroui-editor 是面向 React 19、HeroUI 3 和 Tailwind CSS 4 的编辑器，不是 Vue 文档套件。
+遇到下面这些情况，继续用 Umo Editor 或者选别的编辑器：
+
+- 应用用 Vue 3，或者不在 React 19 和 HeroUI 3 上。Umo Editor 是 Vue 3 插件，README 列出
+  Node 18 及以上、Vue 3 和 Tiptap 3 作为环境要求；heroui-editor 只面向
+  [React 19、HeroUI 3 和 Tailwind CSS 4](/docs/installation)。
+- Word 式分页、页面设置、打印预览和演示模式是核心需求。Umo Editor 自带这些功能；heroui-editor
+  是块编辑器，没有页面排版控件。
+- 想继续使用 Umo 的文档 JSON 和 API（`getJSON()`、`getHTML()`、`setContent()`、`print()` 等）
+  （[方法列表](https://dev.umodoc.com/en/docs/editor/methods)）。heroui-editor 保存的是
+  [Lexical JSON](/docs/content-state#save-json)。
+- 需要开源包里就带实时协作、评论或修订。Umo 把这些列在商业版 Next 里；heroui-editor 免费带
+  评论和修改建议，但[没有实时协作](/docs/roadmap)。
+- 想要不带 Word 式外壳、体积更小的包。heroui-editor 带控件
+  [首次加载 313&nbsp;KB，用到时总共 1236&nbsp;KB](/docs/compare#download-size)；
+  [Lexical](/docs/compare#lexical) 不带控件是 91 KB。
+- 还在用 React 18。heroui-editor 要求 React 19；[Tiptap](/docs/compare#tiptap)、
+  [Plate](/docs/compare#plate) 和 [BlockNote](/docs/compare#blocknote) 都接受 React 18。
+- 需要正式的技术支持合同。Umo 为 Umo Editor Next 提供商业套餐；React 编辑器中 Tiptap 和
+  [CKEditor 5](/docs/compare#ckeditor-5) 也卖支持服务。
+
+## 哪个适合你 \{#which-one-fits}
+
+| 你的项目 | 可以看 |
+| --- | --- |
+| 用 Vue 3，想要 MIT 许可下的 Word 式分页、Markdown、打印和导出 | 继续用 [Umo Editor](https://dev.umodoc.com/en/docs/editor) |
+| 需要在 Vue 文档编辑器里用实时协作、评论、修订和 AI，并且有商业预算 | [Umo Editor Next](https://www.umodoc.com/en/business) |
+| 用 React 19、HeroUI 3 和 Tailwind CSS 4，想要 MIT 许可下现成的评论和修改建议 | [heroui-editor](#heroui-editor) |
+| 用 React、Vue 或原生 JavaScript，想自己挑 Tiptap 扩展 | [Tiptap](#tiptap) |
+| 用 shadcn/ui 和 React 18 及以上，想要免费的评论、修改建议和 Word 导出 | [Plate](#plate) |
+| 需要厂商支持合同，以及 GPL 或商业许可下的 Word 式编辑 | [CKEditor 5](#ckeditor-5) |
+
+## 放在一起看 \{#side-by-side}
+
+| 功能 | Umo Editor | heroui-editor | Tiptap | Plate | CKEditor 5 |
+| --- | --- | --- | --- | --- | --- |
+| 许可和价格 | 开源版 [MIT](https://github.com/umodoc/editor/blob/main/LICENSE)，免费；商业版 [Umo Editor Next 5,000 美元起](https://www.umodoc.com/en/business) | [MIT](https://github.com/tszones/heroui-editor)；[免费](/pricing)，可选 [Pro 整页一次付清](/pricing) | [MIT 核心；付费功能另算](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md)；[免费，套餐每月 49 美元起](https://tiptap.dev/pricing) | [MIT](https://github.com/udecode/plate/blob/main/LICENSE)；[免费，Plate Plus 暂停新购](https://pro.platejs.org/pricing) | [GPL 2+ 或商业许可](https://github.com/ckeditor/ckeditor5/blob/master/packages/ckeditor5/LICENSE.md)；[每月 1,000 次编辑器加载内免费，套餐每月 160 美元起](https://ckeditor.com/pricing/) |
+| 适用环境 | [Vue 3、Tiptap 3、Node 18 及以上](https://github.com/umodoc/editor)；其他框架用 iframe | [React 19、HeroUI 3、Tailwind CSS 4](/docs/installation) | [React、Vue、原生 JavaScript 等](https://tiptap.dev/docs/editor/getting-started/overview) | [React 18 及以上、shadcn/ui](https://platejs.org/docs/installation) | [React、Vue、Angular、Svelte、原生 JavaScript](https://ckeditor.com/docs/ckeditor5/latest/getting-started/index.html) |
+| 保存格式 | [通过 `getHTML()` / `getJSON()` 取得 HTML 或 JSON](https://dev.umodoc.com/en/docs/editor/methods) | [Lexical JSON](/docs/content-state#save-json) | [ProseMirror JSON](/docs/migrate-tiptap) | [Slate JSON](/docs/migrate-slate) | [HTML](https://ckeditor.com/docs/ckeditor5/latest/getting-started/setup/getting-and-setting-data.html) |
+| 现成工具栏 | [免费](https://dev.umodoc.com/en/docs/editor/features) | [免费](/docs/toolbar) | [免费模板](https://tiptap.dev/docs/ui-components/templates/simple-editor) | [免费](https://platejs.org/docs/toolbar) | [免费](https://ckeditor.com/docs/ckeditor5/latest/features/toolbar/toolbar.html) |
+| Word 式页面布局 | [免费](https://dev.umodoc.com/en/docs/editor/features) | 没有 | 自己搭 | 自己搭 | [Word 式文档编辑](https://ckeditor.com/docs/ckeditor5/latest/getting-started/index.html) |
+| 评论 | [付费，Umo Editor Next](https://www.umodoc.com/en/business) | [免费](/docs/comments) | [付费](https://tiptap.dev/docs/comments/getting-started/overview) | [免费](https://platejs.org/docs/comment) | [付费](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/comments/comments.html) |
+| 修改建议 | [付费，Umo Editor Next](https://www.umodoc.com/en/business) | [免费](/docs/ai-diff) | [付费，修订功能](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | [免费](https://platejs.org/docs/suggestion) | [付费](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/track-changes/track-changes.html) |
+| 实时协作 | [付费，Umo Editor Next](https://www.umodoc.com/en/business) | [没有](/docs/roadmap) | [免费](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [免费](https://platejs.org/docs/yjs) | [付费](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/real-time-collaboration/real-time-collaboration.html) |
+| 导出 Word 或 PDF | [免费导出和打印；高保真 DOCX 与 PDF 列在 Next 里](https://www.umodoc.com/en/business) | [付费](/pro) | [付费](https://tiptap.dev/docs/conversion/getting-started/overview) | [免费](https://platejs.org/docs/docx-io) | [付费](https://ckeditor.com/docs/ckeditor5/latest/features/converters/export-word.html) |
+| 首次加载 | 不在我们的体积表里 | [313&nbsp;KB](/docs/compare#download-size) 首次加载，[1236&nbsp;KB](/docs/compare#download-size) 用到时加载，带控件 | [129&nbsp;KB](/docs/compare#download-size)，不带控件 | [163&nbsp;KB](/docs/compare#download-size)，不带控件 | [231&nbsp;KB](/docs/compare#download-size)，带控件 |
+| 2026 年 12 月 15 日到 21 日的下载量 | [4,021](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@umoteam/editor) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [781,000](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/platejs) | [1,222,535](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/ckeditor5) |
+
+“首次加载”是压缩并 gzip 后的 JavaScript 加 CSS，不含 React 本身，2026 年 12 月 23 日用
+Vite 7.3.6 测量。Umo Editor 不在那张表里，因为我们没有按同样方法量过。更多功能、价格和体积见
+[React 富文本编辑器对比](/docs/compare)，一共十个编辑器。
+
+## Umo Editor 和 Umo Editor Next \{#umo-editor-and-next}
+
+- **编辑方式。** Umo Editor 是 Vue 3 插件：用 `app.use(...)` 注册，或者渲染
+  `<umo-editor>` 组件，它挂载一个 Tiptap 3 文档，带分页、工具栏、气泡菜单和块菜单、页面设置、
+  大纲和打印预览（[快速开始](https://dev.umodoc.com/en/docs/editor/getting-started)、
+  [功能列表](https://dev.umodoc.com/en/docs/editor/features)）。README 写明需要 Node 18 及以上、
+  Vue 3 和 Tiptap 3，非 Vue 3 项目可以放进 `iframe`。
+- **需要安装什么。** 开源包是 `@umoteam/editor` 11.1.1；配套预览组件是
+  `@umoteam/viewer` 1.2.0，发布于 2026 年 7 月 18 日
+  （[npm](https://www.npmjs.com/package/@umoteam/viewer)）。
+- **保存什么。** 方法列表里有返回 HTML 的 `getHTML()` 和返回 JSON 的 `getJSON()`，还有
+  `getContent()`、`setContent()`、`saveContent()` 和 `print()`
+  （[方法](https://dev.umodoc.com/en/docs/editor/methods)）。它建立在 Tiptap 3 上，文档模型基于
+  ProseMirror。
+- **开源版范围。** 开源站点列出分页、Markdown、所见即所得编辑、页面设置、导出和分享、演示
+  模式、打印预览、自定义扩展、多语言、主题和深色模式。实时协作、评论、修订、批注、AI 助手、
+  增强表格、素材库、文档表单和业务块则在
+  [Umo Editor Next](https://www.umodoc.com/en/business) 页面介绍。
+- **价格和许可。** 开源代码采用 MIT，免费。商业方案适用
+  [商业软件许可协议](https://dev.umodoc.com/en/docs/license)；2026 年 12 月 24 日查看时，商业
+  页面列出 Basic 5,000 美元、Business 15,000 美元加每年 4,500 美元更新费，以及 OEM 60,000
+  美元起。
+
+## heroui-editor \{#heroui-editor}
+
+- **适合**：应用已经在用 React 19、HeroUI 3 和 Tailwind CSS 4。它用 MIT 许可提供工具栏、
+  斜杠菜单、表格、图片、评论、修改建议和 Markdown，不需要许可证密钥，也不用订阅。
+  [安装方法](/docs/installation)。
+- **不适合**：应用用 Vue 3，需要 Word 式分页，或者需要实时协作——目前
+  [没有内置](/docs/roadmap)。
+- **要知道的风险**：它在 2026 年 12 月 21 日才第一次发布到 npm，版本还没到 1.0。建议锁定版本，
+  升级前先看[更新日志](/docs/changelog)。
+- **从 Umo Editor 搬过来？** Umo 的 API 可以用 `getJSON()` 返回 JSON。如果那是 Tiptap JSON，
+  [migrate-tiptap](/docs/migrate-tiptap) 里的 `fromTiptap` 接收 Tiptap JSON，可在脚本或浏览器里
+  转换，并返回没带过来的内容说明。如果是 `getHTML()` 得到的 HTML，用 `importHtml` 导入一次并
+  检查说明。
+
+## Tiptap \{#tiptap}
+
+- **适合**：想自己用扩展搭编辑器，使用 React、Vue 或原生 JavaScript，或者需要托管服务和
+  技术支持。核心包是 MIT，免费提供工具栏模板、拖动块、表格、图片、Markdown、公式、实时协作和
+  静态渲染。3.35.3 于 2026 年 12 月发布（[npm](https://www.npmjs.com/package/@tiptap/core)）。
+- **不适合**：斜杠菜单、评论、修订或 Word 导出必须免费，或者不能接受
+  [付费功能](https://tiptap.dev/pricing)和每月 49 美元起的套餐。它不带控件首次加载 129 KB，
+  工具栏和菜单需要自己接。
+- **Umo 和 Tiptap 的关系：** Umo 在 Tiptap 上包装了 Vue 文档外壳、分页和导出；Tiptap 给你引擎和
+  扩展集，不带文档界面。
+
+## Plate 编辑器 \{#plate}
+
+- **适合**：使用 shadcn/ui 和 React 18 及以上。它是 MIT，不带控件首次加载 163 KB，免费包包含
+  评论、修改建议、实时协作、Markdown 和 Word 导出。Plate Plus 已
+  [暂停新购](https://pro.platejs.org/pricing)。
+- **不适合**：不想自己维护通过 shadcn CLI 复制进项目的界面代码
+  （[安装](https://platejs.org/docs/installation)），或者需要 Vue。
+
+## CKEditor 5 编辑器 \{#ckeditor-5}
+
+- **适合**：需要 Word 式文档、长期使用记录、厂商支持，并且能接受 GPL 或商业许可。49.3.2 于
+  2026 年 12 月发布（[npm](https://www.npmjs.com/package/ckeditor5)）；免费云计划每月允许
+  1,000 次编辑器加载，付费套餐[每月 160 美元起](https://ckeditor.com/pricing/)。
+- **不适合**：需要没有加载次数上限的宽松许可，或者评论、修订、实时协作和 Word 导出必须免费。
+  这些在 CKEditor 5 里都属于付费功能。
+
+## 其他替代品 \{#other-alternatives}
+
+如果这五个都不合适，[完整对比](/docs/compare)里还有：
+
+- [BlockNote](/docs/compare#blocknote)：面向 React 18 或 19 的现成 Notion 式块编辑器，免费带
+  实时协作和评论；核心包是 MPL-2.0，XL 包是 GPL-3.0 或商业许可，
+  [XL 许可每月 195 美元、按年付费](https://www.blocknotejs.org/pricing)。
+- [Lexical](/docs/compare#lexical)：MIT，支持原生 JavaScript 和 React 18 及以上，不带控件
+  首次加载 91 KB，免费带 Markdown 和协作基础能力；控件是演示代码。
+- [Quill](/docs/compare#quill)：首次加载 62 KB，BSD-3-Clause 许可，只支持原生 JavaScript；
+  文档没有提到表格、评论或 Markdown。
+
+## 从 Umo Editor 迁移，或者从头开始 \{#move-or-start}
+
+新项目直接用 heroui-editor：
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+然后引入样式表并渲染 `Editor`，步骤见[安装指南](/docs/installation)。
+
+如果已经有 Umo Editor 文档，先用 `getJSON()` 导出 JSON，再拿一份文档试
+[`fromTiptap`](/docs/migrate-tiptap)，因为 Umo 建立在 Tiptap 3 上。分页、页眉页脚和 Umo 特有的
+扩展在块编辑器里没有对应项，会出现在返回的说明里。如果只有 `getHTML()` 得到的 HTML，用
+`importHtml` 导入一次，替换旧数据前检查表格、颜色和图片。
+
+## 常见问题 \{#faq}
+
+### Umo Editor 免费吗？ \{#is-umo-editor-free}
+
+开源版采用 MIT，免费。增强商业版 Umo Editor Next 单独收费：2026 年 12 月 24 日查看时，商业
+页面列出 Basic 5,000 美元、Business 15,000 美元加每年 4,500 美元更新费，以及 OEM 60,000
+美元起。最新条款请看[商业页面](https://www.umodoc.com/en/business)。
+
+### Umo Editor 还在维护吗？ \{#is-umo-editor-maintained}
+
+在维护。`@umoteam/editor` 11.1.1 发布于 2026 年 8 月 4 日，仓库在 2026 年 12 月 20 日仍有
+更新，GitHub 上有 1,648 个 star。2026 年 12 月 15 日到 21 日这一周 npm 上有 4,021 次下载。
+
+### Umo Editor 支持 Vue 3 吗？ \{#does-umo-editor-work-with-vue-3}
+
+支持。README 列出 Node 18 及以上、Vue 3 及以上和 Tiptap 3 及以上，文档同时给出
+`app.use(useUmoEditor, options)` 和 `<umo-editor>` 组件的用法。
+
+### Umo Editor 支持 React 吗？ \{#does-umo-editor-work-with-react}
+
+不是 React 组件。它是 Vue 3 插件，README 说非 Vue 3 项目可以用 `iframe` 嵌入。React 项目可以
+看 [heroui-editor](/docs/installation)、[Tiptap](/docs/compare#tiptap)、
+[Plate](/docs/compare#plate) 和 [BlockNote](/docs/compare#blocknote)。
+
+### 能把 Umo Editor 文档搬到 heroui-editor 吗？ \{#can-i-move-umo-editor-documents}
+
+没有专门针对 Umo 的转换器。`getJSON()` 返回 Tiptap 3 文档的 JSON，可以先用
+[migrate-tiptap](/docs/migrate-tiptap) 和 `fromTiptap` 拿一份文件试。如果只有 `getHTML()` 得到的
+HTML，用 `importHtml` 导入；两种方式都会报告改动和没带过来的内容。
+
+### 哪个替代品免费带评论和修改建议？ \{#free-comments-and-suggested-changes}
+
+heroui-editor 和 Plate 的免费包里都有这两项。BlockNote 免费带评论，修改建议列为即将推出；
+Tiptap 的评论和修订属于付费功能；Umo 把它们列在商业版 Umo Editor Next 里。
+
+### 哪些替代品支持实时协作？ \{#real-time-collaboration}
+
+Tiptap、Plate、Lexical 和 BlockNote 的文档里都有免费的协作方案链接。Umo Editor 把实时协作列在
+商业版 Umo Editor Next 里；heroui-editor 目前没有内置，[路线图](/docs/roadmap)里列了还缺什么。
+
+所有替代方案都列在[全部替代方案](/docs/alternatives)。
+
+这里有内容过时了？请通过[反馈](/feedback)告诉我们。

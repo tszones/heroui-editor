@@ -1,0 +1,246 @@
+wangEditor 5 是 wangEditor 团队开源的 Web 富文本编辑器，采用
+[MIT](https://github.com/wangeditor-team/wangEditor/blob/master/LICENSE) 许可。它支持原生
+JavaScript，并提供官方 React 和 Vue 适配器。`@wangeditor/editor` 在 npm 上的最新版本是
+[5.1.23](https://www.npmjs.com/package/@wangeditor/editor)，发布于 2022 年 11 月 14 日；
+2026 年 12 月 15 日到 21 日这一周，npm 上有
+[74,263 次下载](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@wangeditor/editor)。
+GitHub 上[原仓库](https://github.com/wangeditor-team/wangEditor)没有标记为归档，但 `master`
+最后一次提交在 2023 年 7 月 18 日，5.1.23 之后也没有再发 npm 版本。官网仍然把它介绍为开箱即用、
+配置简单的开源 Web 富文本编辑器，自带工具栏、菜单、图片和视频上传配置、主题与多语言
+（[官网](https://www.wangeditor.com/)、[菜单配置](https://www.wangeditor.com/v5/menu-config.html)）。
+
+社区分支 [wangEditor-next](https://github.com/wangeditor-next/wangEditor-next) 在 README 里说明，
+原作者因个人原因暂时不再维护，这个分支继续维护。它的 `@wangeditor-next/editor` 6.7.4 于
+2026 年 12 月 17 日发布，同一周 npm 上有
+[17,797 次下载](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@wangeditor-next/editor)
+（[npm](https://www.npmjs.com/package/@wangeditor-next/editor)）。这些包基于 Slate.js，支持原生
+JavaScript、Vue 2、Vue 3 和 React（[仓库说明](https://github.com/wangeditor-next/wangEditor-next)）。
+
+我是 heroui-editor 的作者，这一页比较的编辑器里就有它。本页所有事实和价格都在
+2026 年 12 月 24 日核对过。
+
+## 需要换掉 wangEditor 吗？ \{#do-you-have-to-move}
+
+不用。wangEditor 5 采用 MIT 许可，工具栏和富文本功能都在主包里，wangeditor.com 上也没有列出
+付费套餐或编辑器加载次数限制。如果现有表单用 wangEditor 5 和它保存的 HTML 跑得没问题，继续用
+就行；想要同一技术路线下还在发版的包，可以看 wangEditor-next。
+
+遇到下面这些情况，再看别的编辑器：
+
+- 希望用持续发布的版本获得修复，又不想换一套技术路线。wangEditor-next 在 2026 年 12 月还在发
+  6.7.4，而 `@wangeditor/editor` 从 2022 年 11 月起停在 5.1.23。从 `@wangeditor/editor` 换到
+  `@wangeditor-next/editor` 需要改包名和依赖。
+- 应用使用 React 19、HeroUI 3 和 Tailwind CSS 4，想要工具栏和菜单直接跟随 HeroUI 主题。
+  [heroui-editor](/docs/installation) 是 MIT 许可，自带工具栏、斜杠菜单、表格、图片、评论、
+  修改建议和 Markdown，保存 Lexical JSON。
+- 需要长期有发布记录、支持 Vue 或能买到技术支持合同的 React 编辑器。
+  [Tiptap](/docs/compare#tiptap) 在 2026 年 12 月发布 3.35.3，套餐
+  [每月 49 美元起](https://tiptap.dev/pricing)。
+- 需要评论、修改建议或实时协作。wangeditor.com 没有为 wangEditor 5 记录这些功能。
+  [heroui-editor](/docs/comments) 在 MIT 许可下带评论和修改建议；
+  [Plate](https://platejs.org/docs/suggestion) 两项都免费，还免费导出 Word；
+  [BlockNote](https://www.blocknotejs.org/docs/features/collaboration) 免费带实时协作。
+- 想要尽可能小的基础包，自己搭工具栏。[Lexical](/docs/compare#lexical) 不带控件首次加载
+  91 KB，[Tiptap](/docs/compare#tiptap) 是 129 KB；wangEditor 5 不在我们的体积表里，没有按同样
+  方法量过。
+- 免费包里就要导出 Word 或 PDF。[Plate](https://platejs.org/docs/docx-io) 在 MIT 许可下提供
+  Word 导出；heroui-editor 的 Word 和 PDF 导出属于 [Pro](/pro)。
+
+## 什么情况下别选 heroui-editor \{#when-not-to-choose-heroui-editor}
+
+heroui-editor 是面向 React 19、HeroUI 3 和 Tailwind CSS 4 的编辑器，比 wangEditor 新，也只
+适配这一套技术栈。遇到下面这些情况，继续用 wangEditor 或者选别的编辑器：
+
+- 应用不是 React 19、HeroUI 3 和 Tailwind CSS 4。wangEditor 5 支持原生 JavaScript、Vue 和
+  React，wangEditor-next 还同时维护 Vue 2、Vue 3 和 React 适配器；heroui-editor 要求
+  [React 19 和 HeroUI 3](/docs/installation)。
+- 想保留传统的富文本编辑器用法和 HTML 存储。wangEditor 5 通过 `getHtml()` 返回 HTML
+  （[API](https://www.wangeditor.com/v5/API.html)）；heroui-editor 保存的是
+  [Lexical JSON](/docs/content-state#save-json)。
+- 项目用 Vue 或原生 JavaScript。heroui-editor 只支持 React；wangEditor-next 和
+  [Tiptap](/docs/compare#tiptap) 覆盖这些项目。
+- 需要实时协作。heroui-editor [没有实时协作](/docs/roadmap)；
+  [BlockNote](/docs/compare#blocknote) 和 [Plate](/docs/compare#plate) 的文档里有免费方案，
+  wangEditor-next 仓库里也有 React 和 Vue 3 的 Yjs 演示应用。
+- 还在用 React 18。heroui-editor 要求 React 19；[Tiptap](/docs/compare#tiptap)、
+  [Plate](/docs/compare#plate) 和 [BlockNote](/docs/compare#blocknote) 都接受 React 18。
+- 采购需要技术支持合同或 SLA。Tiptap 和 [CKEditor 5](/docs/compare#ckeditor-5) 卖支持套餐；
+  heroui-editor 是一个 MIT 包，没有厂商支持团队。
+- 对下载体积很敏感。heroui-editor 带控件[首次加载 313&nbsp;KB，用到时总共 1236&nbsp;KB](/docs/compare#download-size)；
+  Lexical 不带控件是 91 KB。
+- 免费包里就要导出 Word 或 PDF。这项在 heroui-editor 里属于 [Pro](/pro)，在 Plate 里免费。
+
+## 哪个适合你 \{#which-one-fits}
+
+| 你的项目 | 可以看 |
+| --- | --- |
+| 已经在用 wangEditor 5 并保存 HTML，不需要新版本 | 继续用 [wangEditor 5](https://www.wangeditor.com/) |
+| 想要 wangEditor 家族里持续维护、带 Vue 2、Vue 3 和 React 适配器的分支 | [wangEditor-next](https://github.com/wangeditor-next/wangEditor-next) |
+| 用 React 19、HeroUI 3 和 Tailwind CSS 4，想要 MIT 许可下现成的评论和修改建议 | [heroui-editor](#heroui-editor) |
+| 用 Vue 或原生 JavaScript，或者需要托管服务和技术支持 | [Tiptap](#tiptap) |
+| 想自己设计每个控件，或者想从最小的基础搭起 | [Lexical](#lexical) |
+| 用 shadcn/ui，想要免费的评论、修改建议和 Word 导出 | [Plate](/docs/compare#plate) |
+
+## 放在一起看 \{#side-by-side}
+
+| 功能 | wangEditor 5 | wangEditor-next | heroui-editor | Tiptap | Lexical |
+| --- | --- | --- | --- | --- | --- |
+| 许可和价格 | [MIT](https://github.com/wangeditor-team/wangEditor/blob/master/LICENSE)；[免费，官网没有付费套餐](https://www.wangeditor.com/) | [MIT](https://github.com/wangeditor-next/wangEditor-next/blob/master/LICENSE)；[免费](https://wangeditor-next.github.io/docs/) | [MIT](https://github.com/tszones/heroui-editor)；[免费](/pricing)，可选 [Pro 整页一次付清](/pricing) | [MIT 核心；付费功能另算](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md)；[免费，套餐每月 49 美元起](https://tiptap.dev/pricing) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE)，[免费](https://github.com/meta/lexical/blob/main/LICENSE) |
+| 适用环境 | [原生 JavaScript、Vue、React](https://www.wangeditor.com/) | [原生 JavaScript、Vue 2、Vue 3、React](https://github.com/wangeditor-next/wangEditor-next) | [React 19、HeroUI 3、Tailwind CSS 4](/docs/installation) | [React、Vue、原生 JavaScript 等](https://tiptap.dev/docs/editor/getting-started/overview) | [原生 JavaScript](https://lexical.dev/docs/intro)、[React 18 及以上](https://registry.npmjs.org/@lexical/react/latest) |
+| 保存格式 | [HTML](https://www.wangeditor.com/v5/API.html) | HTML | [Lexical JSON](/docs/content-state#save-json) | [ProseMirror JSON](/docs/migrate-tiptap) | [Lexical JSON](https://lexical.dev/docs/intro) |
+| 现成工具栏 | [免费](https://www.wangeditor.com/v5/toolbar-config.html) | [免费](https://wangeditor-next.github.io/docs/) | [免费](/docs/toolbar) | [免费模板](https://tiptap.dev/docs/ui-components/templates/simple-editor) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) |
+| 表格和图片 | [免费菜单](https://www.wangeditor.com/v5/menu-config.html) | 免费菜单 | [免费](/docs/blocks#tables) | 免费 | 演示代码 |
+| 评论 | 文档未说明 | 文档未说明 | [免费](/docs/comments) | [付费](https://tiptap.dev/docs/comments/getting-started/overview) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/CommentPlugin) |
+| 修改建议 | 文档未说明 | 文档未说明 | [免费](/docs/ai-diff) | [付费，修订功能](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | 没查到 |
+| 实时协作 | 文档未说明 | [仓库里有 Yjs 演示应用](https://github.com/wangeditor-next/wangEditor-next) | [没有](/docs/roadmap) | [免费](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [免费](https://lexical.dev/docs/collaboration/react) |
+| 导出 Word 或 PDF | 文档未说明 | 文档未说明 | [付费](/pro) | [付费](https://tiptap.dev/docs/conversion/getting-started/overview) | 没查到 |
+| 首次加载 | 不在我们的体积表里 | 不在我们的体积表里 | [313&nbsp;KB](/docs/compare#download-size) 首次加载，[1236&nbsp;KB](/docs/compare#download-size) 用到时加载，带控件 | [129&nbsp;KB](/docs/compare#download-size)，不带控件 | [91&nbsp;KB](/docs/compare#download-size)，不带控件 |
+| 2026 年 12 月 15 日到 21 日的下载量 | [74,263](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@wangeditor/editor) | [17,797](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@wangeditor-next/editor) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) |
+
+“首次加载”是压缩并 gzip 后的 JavaScript 加 CSS，不含 React 本身，2026 年 12 月 23 日用
+Vite 7.3.6 测量。wangEditor 不在那张表里，因为我们没有按同样方法量过，而且它的大小取决于你装了
+哪些模块和上传插件。更多功能、价格和体积见 [React 富文本编辑器对比](/docs/compare)，一共
+十个编辑器。
+
+## wangEditor 5 和它的包 \{#wangeditor-5}
+
+- **编辑方式。** wangEditor 5 挂载在 DOM 元素上，自己渲染工具栏和菜单，内部维护一个 Slate.js
+  文档（[仓库说明](https://github.com/wangeditor-team/wangEditor)）。官网列出的能力包括富文本
+  格式、图片、视频、表格、代码块、链接、列表、主题和多语言；图片和视频通过 `MENU_CONF`
+  上传，可以指向自己的服务器（[菜单配置](https://www.wangeditor.com/v5/menu-config.html)）。
+- **需要安装什么。** 核心包是 `@wangeditor/editor` 5.1.23。官方 React 适配器是
+  `@wangeditor/editor-for-react` 1.0.6，最后一次发布在 2022 年 10 月 17 日，对等依赖写的是
+  `react >=17.0.2`。Vue 适配器 `@wangeditor/editor-for-vue` 的 `latest` 标签是给 Vue 2 的
+  1.0.2，`next` 标签是给 Vue 3 的 5.1.12，两者都在 2022 年 6 月最后一次发布
+  （[React 注册表](https://registry.npmjs.org/@wangeditor/editor-for-react/latest)、
+  [Vue 注册表](https://registry.npmjs.org/@wangeditor/editor-for-vue)）。
+- **保存什么。** `editor.getHtml()` 返回编辑器 HTML，`editor.getText()` 返回纯文本
+  （[API](https://www.wangeditor.com/v5/API.html)）。存 HTML 即可；wangEditor 5 的同一份 API
+  列表里没有记录受支持的 JSON 导出。
+- **维护状态。** 仓库没有归档，但最后一次提交在 2023 年 7 月，npm 上也只有 2022 年 11 月的
+  5.1.23。官网仍在提供 v5 文档和演示。
+- **收费情况。** 许可是 MIT；2026 年 12 月 24 日查看时，wangeditor.com 只有捐赠和赞助商，
+  没有付费套餐、编辑器加载次数上限或水印。
+
+## wangEditor-next 分支 \{#wangeditor-next}
+
+- **它是什么。** 社区分支保留 wangEditor 的 API 和包结构，README 说它是在原作者不再维护原项目
+  期间继续维护的版本（[README](https://github.com/wangeditor-next/wangEditor-next)）。仓库说明
+  称它基于 Slate.js，支持 Vue 2、Vue 3、React、Markdown 和多人协同。
+- **当前版本。** `@wangeditor-next/editor` 6.7.4 发布于 2026 年 12 月 17 日。React 适配器
+  `@wangeditor-next/editor-for-react`、Vue 3 适配器 `@wangeditor-next/editor-for-vue` 和 Vue 2
+  适配器 `@wangeditor-next/editor-for-vue2` 都是 6.7.4，同一天发布
+  （[npm](https://www.npmjs.com/package/@wangeditor-next/editor)）。仓库在 2026 年 12 月 23 日
+  还有更新。
+- **包名和变化。** 包名范围是 `@wangeditor-next/*`，不再是 `@wangeditor/*`；README 说所有
+  运行时包每次发布都使用同一版本号。v6 的发布说明把视频对齐改成块级 `align` 值，并为 HTML
+  输出增加响应式的 `<figure>` 容器（[发布说明](https://github.com/wangeditor-next/wangEditor-next/releases/tag/v6.0.0)）。
+- **协作。** 仓库的 `apps/` 里有 `demo-yjs-react` 和 `demo-yjs-vue3`
+  （[README](https://github.com/wangeditor-next/wangEditor-next)），协作是在演示应用里展示的，
+  核心编辑器没有把它包装成一个开关。
+- **收费情况。** MIT，免费。2026 年 12 月 24 日查看时，
+  [wangeditor-next.github.io/docs](https://wangeditor-next.github.io/docs/) 没有列出付费套餐或
+  编辑器加载次数限制。
+
+## heroui-editor \{#heroui-editor}
+
+- **适合**：应用已经在用 React 19、HeroUI 3 和 Tailwind CSS 4。它用 MIT 许可提供工具栏、
+  斜杠菜单、表格、图片、评论、修改建议和 Markdown，不需要许可证密钥，也不用订阅。
+  [安装方法](/docs/installation)。
+- **不适合**：不在 React 19 和 HeroUI 上，想继续把 HTML 当存储格式，项目用 Vue 或原生
+  JavaScript，或者需要实时协作——目前[没有内置](/docs/roadmap)。
+- **要知道的风险**：它在 2026 年 12 月 21 日才第一次发布到 npm，版本还没到 1.0。建议锁定版本，
+  升级前先看[更新日志](/docs/changelog)。
+- **从 wangEditor 搬过来？** `heroui-editor/migrate` 没有专门转换 wangEditor 的入口。如果只保存了
+  `getHtml()` 得到的 HTML，可以先用 `importHtml` 导入一次，再检查表格、颜色和行内样式，并查看
+  导入器返回的说明（[内容与状态](/docs/content-state)）。
+
+## Tiptap \{#tiptap}
+
+- **适合**：需要最丰富的扩展、Vue，或者需要托管服务和技术支持。核心包是 MIT，免费提供工具栏
+  模板、拖动块、表格、图片、Markdown、公式、实时协作和静态渲染。3.35.3 于 2026 年 12 月发布
+  （[npm](https://www.npmjs.com/package/@tiptap/core)）。
+- **不适合**：斜杠菜单、评论、修订或 Word 导出必须免费，或者不能接受
+  [付费功能](https://tiptap.dev/pricing)和每月 49 美元起的套餐。它不带控件首次加载 129 KB，
+  工具栏和菜单需要自己接。
+- **从 wangEditor 搬过来：** Tiptap 保存 ProseMirror JSON，需要把保存的 HTML 一次性解析成
+  Tiptap 节点。它的扩展集覆盖表格、图片和链接，上传处理函数要自己接。
+
+## Lexical \{#lexical}
+
+- **适合**：想自己设计每个控件，或者想从更小的基础开始。它是 MIT，支持原生 JavaScript 和
+  React 18 及以上，不带控件首次加载 91 KB，Markdown 和实时协作免费。
+- **不适合**：想要装上就能用的编辑器。工具栏、斜杠菜单、表格、图片缩放、评论、版本历史和公式
+  都是演示站里的[示例代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins)，
+  可以复制，不是现成的包。
+
+heroui-editor 建立在 Lexical 上，保存的也是同一种 JSON。你也可以继续加自己的
+[Lexical 扩展](/docs/extensions)。
+
+## 其他替代品 \{#other-alternatives}
+
+如果这五个都不合适，[完整对比](/docs/compare)里还有：
+
+- [Plate](/docs/compare#plate)：MIT，面向 React 18 及以上和 shadcn/ui，不带控件首次加载 163 KB；
+  免费提供评论、修改建议、实时协作和 Word 导出。Plate Plus 已
+  [暂停新购](https://pro.platejs.org/pricing)。
+- [CKEditor 5](/docs/compare#ckeditor-5)：面向 React、Vue、Angular、Svelte 和原生 JavaScript
+  的 Word 式文档编辑器；GPL 2+ 或商业许可，每月 1,000 次编辑器加载内免费，套餐
+  [每月 160 美元起](https://ckeditor.com/pricing/)，带控件 231 KB。
+- [Quill](/docs/compare#quill)：首次加载 62 KB，BSD-3-Clause 许可，只支持原生 JavaScript；
+  它的文档没有提到表格、评论或 Markdown。
+
+## 从 wangEditor 迁移，或者从头开始 \{#move-or-start}
+
+新项目直接用 heroui-editor：
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+然后引入样式表并渲染 `Editor`，步骤见[安装指南](/docs/installation)。
+
+如果已经保存了 wangEditor 的 HTML，可以先留在数据库里，用 `importHtml` 导入一次，再保存得到的
+Lexical JSON。导入器会列出改动或没带过来的内容，删除旧数据前请检查表格、合并单元格、颜色和
+行内图片。`heroui-editor/migrate` 里没有专门针对 wangEditor 的浏览器或命令行转换器。
+
+## 常见问题 \{#faq}
+
+### wangEditor 免费吗？ \{#is-wangeditor-free}
+
+免费。wangEditor 5 和 wangEditor-next 都是 MIT 许可。2026 年 12 月 24 日查看时，
+wangeditor.com 和 wangEditor-next 的文档都没有列出付费套餐、编辑器加载次数限制或水印；原官网
+上只有捐赠和赞助商链接。
+
+### wangEditor 还在维护吗？ \{#is-wangeditor-still-maintained}
+
+原包从 2022 年 11 月 14 日的 5.1.23 之后没有再发版，`master` 最后一次提交在 2023 年 7 月，
+虽然 GitHub 没有把仓库标记为归档。[wangEditor-next](https://github.com/wangeditor-next/wangEditor-next)
+分支仍在维护：6.7.4 在 2026 年 12 月 17 日发布。
+
+### wangEditor 支持 React 19 吗？ \{#does-wangeditor-work-with-react-19}
+
+`@wangeditor/editor-for-react` 1.0.6 把 `react >=17.0.2` 列为对等依赖，所以 npm 不会阻止你
+在 React 19 里安装，但这个包最后一次发布是在 2022 年 10 月，早于 React 19。正式依赖前请在
+自己的应用里实测，或者用 2026 年 12 月发布的 `@wangeditor-next/editor-for-react` 6.7.4，它的
+对等依赖范围相同。
+
+### 能把 wangEditor 文档搬到 heroui-editor 吗？ \{#can-i-move-wangeditor-documents}
+
+没有专门的转换器。把 `editor.getHtml()` 得到的 HTML 用 `importHtml` 导入，检查没带过来的内容，
+再保存 heroui-editor 生成的 Lexical JSON 即可。
+
+### 哪个替代品免费带评论和修改建议？ \{#free-comments-and-suggested-changes}
+
+heroui-editor 和 Plate 的免费包里都有这两项。BlockNote 免费带评论，修改建议列为即将推出；
+Tiptap 的评论和修订属于付费功能。
+
+### 哪些替代品支持实时协作？ \{#real-time-collaboration}
+
+Tiptap、Plate、Lexical 和 BlockNote 的文档里都有免费的协作方案链接。heroui-editor 目前没有
+实时协作，[路线图](/docs/roadmap)里列了还缺什么。wangEditor-next 的仓库里有 Yjs 演示应用，
+不是现成的协作服务。
+
+所有替代方案都列在[全部替代方案](/docs/alternatives)。
+
+这里有内容过时了？请通过[反馈](/feedback)告诉我们。

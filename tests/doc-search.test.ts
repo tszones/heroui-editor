@@ -78,6 +78,9 @@ describe('documentation search', () => {
     ['prosemirror alternatives', 'prosemirror-alternatives'],
     ['lexical alternatives', 'lexical-alternatives'],
     ['plate alternatives', 'plate-alternatives'],
+    ['wangeditor alternatives', 'wangeditor-alternatives'],
+    ['umo editor alternatives', 'umo-editor-alternatives'],
+    ['vditor alternatives', 'vditor-alternatives'],
   ] as const)('%s finds the alternatives guide first', (query, slug) => {
     expect(searchDocs(index, query)[0].slug).toBe(slug);
   });

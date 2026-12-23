@@ -136,7 +136,7 @@ export const searchTitles = {
     alternatives: {
       title: 'Open source editor alternatives for React',
       description:
-        'React editor alternatives compared: Lexical, Tiptap, BlockNote, ProseMirror, Plate, Slate, Draft.js, TinyMCE, CKEditor 5, Froala, Quill, Editor.js.',
+        'React editor alternatives: Tiptap, BlockNote, ProseMirror, Plate, Lexical, wangEditor, Umo Editor, Vditor and more, with licenses and migration.',
     },
     'draft-js-alternatives': {
       title: 'Draft.js alternatives for React',
@@ -197,6 +197,21 @@ export const searchTitles = {
       title: 'Open source Plate alternatives for React',
       description:
         'Compare Plate with heroui-editor, Lexical, Tiptap and Slate: Slate base, MIT license, shadcn/ui workflow, Plate Plus status and migration.',
+    },
+    'wangeditor-alternatives': {
+      title: 'Open source wangEditor alternatives for React',
+      description:
+        'Compare wangEditor and wangEditor-next with heroui-editor, Tiptap and Lexical: maintenance, MIT license, React support and HTML migration.',
+    },
+    'umo-editor-alternatives': {
+      title: 'Open source Umo Editor alternatives for React',
+      description:
+        'Compare Umo Editor with heroui-editor, Tiptap, Plate and CKEditor 5: Vue 3 support, MIT license, commercial pricing and document migration.',
+    },
+    'vditor-alternatives': {
+      title: 'Open source Vditor alternatives for React',
+      description:
+        'Compare Vditor with heroui-editor, Tiptap and Lexical: Markdown modes, MIT license, bundle size, React support and Markdown import.',
     },
     uploads: {
       title: 'Image uploads in a React editor',

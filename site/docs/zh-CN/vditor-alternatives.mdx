@@ -1,0 +1,230 @@
+Vditor 是 Vanessa219 和 B3log 社区做的浏览器端 Markdown 编辑器，采用
+[MIT](https://github.com/Vanessa219/vditor/blob/master/LICENSE) 许可。它用 TypeScript 实现，
+提供三种编辑模式：所见即所得（WYSIWYG）、即时渲染（IR，类似 Typora）和分屏预览（SV）。
+它实现 CommonMark 和 GFM，功能列表包括大纲、数学公式、Mermaid 和 Graphviz 图表、脑图、
+ECharts、任务列表、脚注、36 项以上的工具栏、拖拽或粘贴上传图片、主题、中文/英文/韩文界面以及
+移动端适配（[README](https://github.com/Vanessa219/vditor)、[官网](https://b3log.org/vditor)）。
+
+`vditor` 在 npm 上的最新稳定版是 [4.0.1](https://www.npmjs.com/package/vditor)，发布于
+2026 年 10 月 18 日，另有一个 alpha 版本 4.0.2-alpha.15 发布于 2026 年 12 月 16 日。2026 年
+12 月 15 日到 21 日这一周，npm 上有
+[76,072 次下载](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/vditor)。
+[仓库](https://github.com/Vanessa219/vditor)没有归档，2026 年 12 月仍有更新。
+
+我是 heroui-editor 的作者，这一页比较的编辑器里就有它。本页所有事实和价格都在
+2026 年 12 月 24 日核对过。
+
+## 需要换掉 Vditor 吗？ \{#do-you-have-to-move}
+
+不用。Vditor 是 MIT 许可，仍在发布，也是少数用一个包同时覆盖所见即所得、类似 Typora 的
+即时渲染和分屏预览的编辑器。如果你的产品写的就是 Markdown，而且用得上这几种模式，继续用
+Vditor 就好。
+
+遇到下面这些情况，再看别的编辑器：
+
+- 产品需要面向 HeroUI 3 和 Tailwind CSS 4 的 React 组件，并且开箱就要工具栏、斜杠菜单、
+  表格、评论、修改建议和 Lexical JSON。[heroui-editor](/docs/installation) 在 MIT 许可下都
+  有。
+- 需要评论、修改建议或实时协作。Vditor 的 README 没有记录这些。
+  [heroui-editor](/docs/comments) 免费带评论和修改建议；
+  [Plate](https://platejs.org/docs/suggestion) 两项都免费，还有 Word 导出；
+  [Tiptap](https://tiptap.dev/docs/comments/getting-started/overview) 和
+  [CKEditor 5](/docs/compare#ckeditor-5) 把协作和审阅做成付费功能。
+- 想要带分页和页面设置的 Word 式文档编辑器。Vditor 是 Markdown 编辑器；Vue 3 的
+  [Umo Editor](/docs/umo-editor-alternatives) 和 [CKEditor 5](/docs/compare#ckeditor-5) 面向
+  带页面的文档。
+- 想在 React 编辑器引擎上自己挑每个扩展，或者需要托管服务和技术支持。
+  [Tiptap](/docs/compare#tiptap) 核心包是 MIT，付费功能和套餐
+  [每月 49 美元起](https://tiptap.dev/pricing)。
+- 想要现成的 React 编辑器，又想从较小的基础自己扩展。[Plate](/docs/compare#plate) 免费覆盖
+  的功能更多；[Lexical](/docs/compare#lexical) 不带控件首次加载 91 KB。
+- 需要导出 Word 的 `.docx`。Vditor 的导出菜单提供 Markdown、HTML 和 PDF
+  （[源码](https://github.com/Vanessa219/vditor/blob/master/src/ts/toolbar/Export.ts)）；
+  [Plate](https://platejs.org/docs/docx-io) 免费导出 Word，heroui-editor 的 Word 和 PDF 导出
+  属于 [Pro](/pro)。
+
+## 什么情况下别选 heroui-editor \{#when-not-to-choose-heroui-editor}
+
+heroui-editor 是面向 React 19、HeroUI 3 和 Tailwind CSS 4 的块编辑器。Vditor 是不依赖前端框架
+的 Markdown 编辑器，也能在原生 JavaScript 和 Vue 里运行。遇到下面这些情况，继续用 Vditor
+或者选别的编辑器：
+
+- 应用不是 React 19、HeroUI 3 和 Tailwind CSS 4。Vditor 挂载到 DOM 元素上，README 列出原生
+  JavaScript、Vue、React、Angular 和 Svelte 用法（[README](https://github.com/Vanessa219/vditor)）；
+  heroui-editor 只面向 [React 19、HeroUI 3 和 Tailwind CSS 4](/docs/installation)。
+- Markdown 是唯一的数据源，或者你想要三种可切换模式：所见即所得、即时渲染和分屏预览。
+  heroui-editor 支持 Markdown，但保存的是 [Lexical JSON](/docs/content-state#save-json)，
+  而且是块编辑器，不是三种模式的 Markdown 工作台。
+- 免费编辑器里就要有公式、Mermaid、Graphviz、ECharts、脑图和脚注。Vditor 列出了这些渲染器；
+  heroui-editor 免费版覆盖公式和 Mermaid，但 Word 与 PDF 导出属于 [Pro](/pro)。
+- 需要实时协作。heroui-editor [没有实时协作](/docs/roadmap)；Vditor 的文档也没有记录，
+  [BlockNote](/docs/compare#blocknote) 和 [Plate](/docs/compare#plate) 有免费方案链接。
+- 想要更小的、专注 Markdown 的下载体积。2026 年 12 月 24 日从 CDN 读取 Vditor 的
+  `dist/index.min.js` 和 `dist/index.css`，gzip 后分别是 69.5 KB 和 8.6 KB，还不含可选渲染器；
+  heroui-editor 带控件[首次加载 313&nbsp;KB，用到时总共 1236&nbsp;KB](/docs/compare#download-size)。
+- 还在用 React 18。heroui-editor 要求 React 19；[Tiptap](/docs/compare#tiptap)、
+  [Plate](/docs/compare#plate) 和 [BlockNote](/docs/compare#blocknote) 都接受 React 18。
+- 需要厂商支持合同。Vditor 是社区项目；Tiptap 和 [CKEditor 5](/docs/compare#ckeditor-5) 卖
+  支持套餐。
+
+## 哪个适合你 \{#which-one-fits}
+
+| 你的项目 | 可以看 |
+| --- | --- |
+| 写 Markdown，想要一个包里的所见即所得、即时渲染和分屏预览 | 继续用 [Vditor](https://b3log.org/vditor) |
+| 用 React 19、HeroUI 3 和 Tailwind CSS 4，想要 MIT 许可下现成的评论和修改建议 | [heroui-editor](#heroui-editor) |
+| 用 React、Vue 或原生 JavaScript，想要最丰富的扩展和托管服务 | [Tiptap](#tiptap) |
+| 想自己设计每个控件，或者想从最小的基础搭起 | [Lexical](#lexical) |
+| 用 shadcn/ui，想要免费的评论、修改建议和 Word 导出 | [Plate](/docs/compare#plate) |
+| 想在 Vue 3 里做 Word 式分页文档 | [Umo Editor](/docs/umo-editor-alternatives) |
+
+## 放在一起看 \{#side-by-side}
+
+| 功能 | Vditor | heroui-editor | Tiptap | Lexical |
+| --- | --- | --- | --- | --- |
+| 许可和价格 | [MIT](https://github.com/Vanessa219/vditor/blob/master/LICENSE)；[免费，官网没有付费套餐](https://b3log.org/vditor) | [MIT](https://github.com/tszones/heroui-editor)；[免费](/pricing)，可选 [Pro 整页一次付清](/pricing) | [MIT 核心；付费功能另算](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md)；[免费，套餐每月 49 美元起](https://tiptap.dev/pricing) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE)，[免费](https://github.com/meta/lexical/blob/main/LICENSE) |
+| 适用环境 | [原生 JavaScript、Vue、React、Angular、Svelte](https://github.com/Vanessa219/vditor) | [React 19、HeroUI 3、Tailwind CSS 4](/docs/installation) | [React、Vue、原生 JavaScript 等](https://tiptap.dev/docs/editor/getting-started/overview) | [原生 JavaScript](https://lexical.dev/docs/intro)、[React 18 及以上](https://registry.npmjs.org/@lexical/react/latest) |
+| 保存格式 | [Markdown 文本；`getHTML()` 返回预览 HTML](https://github.com/Vanessa219/vditor) | [Lexical JSON](/docs/content-state#save-json) | [ProseMirror JSON](/docs/migrate-tiptap) | [Lexical JSON](https://lexical.dev/docs/intro) |
+| 编辑模式 | [所见即所得、即时渲染、分屏预览](https://b3log.org/vditor) | 块编辑 | 富文本块 | 富文本块 |
+| 现成工具栏 | [免费，36 项以上](https://b3log.org/vditor) | [免费](/docs/toolbar) | [免费模板](https://tiptap.dev/docs/ui-components/templates/simple-editor) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) |
+| 表格 | [GFM 表格](https://b3log.org/vditor) | [免费](/docs/blocks#tables) | 免费 | 演示代码 |
+| 评论 | 文档未说明 | [免费](/docs/comments) | [付费](https://tiptap.dev/docs/comments/getting-started/overview) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/CommentPlugin) |
+| 修改建议 | 文档未说明 | [免费](/docs/ai-diff) | [付费，修订功能](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | 没查到 |
+| 实时协作 | 文档未说明 | [没有](/docs/roadmap) | [免费](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [免费](https://lexical.dev/docs/collaboration/react) |
+| 导出 Word 或 PDF | [Markdown、HTML 和 PDF；没有 Word](https://github.com/Vanessa219/vditor/blob/master/src/ts/toolbar/Export.ts) | [付费](/pro) | [付费](https://tiptap.dev/docs/conversion/getting-started/overview) | 没查到 |
+| 首次加载 | [CDN 文件 gzip 后约 78&nbsp;KB，不含可选渲染器](#vditor-and-markdown-modes) | [313&nbsp;KB](/docs/compare#download-size) 首次加载，[1236&nbsp;KB](/docs/compare#download-size) 用到时加载，带控件 | [129&nbsp;KB](/docs/compare#download-size)，不带控件 | [91&nbsp;KB](/docs/compare#download-size)，不带控件 |
+| 2026 年 12 月 15 日到 21 日的下载量 | [76,072](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/vditor) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) |
+
+heroui-editor、Tiptap 和 Lexical 的“首次加载”是压缩并 gzip 后的 JavaScript 加 CSS，不含
+React 本身，2026 年 12 月 23 日用 Vite 7.3.6 测量。Vditor 不在那张表里；它的 69.5 KB 和
+8.6 KB 是 2026 年 12 月 24 日从 jsDelivr 读取的 `dist/index.min.js` 和 `dist/index.css` 的
+gzip 大小，不是 Vite 打包结果。更多功能、价格和体积见
+[React 富文本编辑器对比](/docs/compare)，一共十个编辑器。
+
+## Vditor 和它的 Markdown 模式 \{#vditor-and-markdown-modes}
+
+- **编辑方式。** Vditor 挂载到一个元素 id 或 `HTMLElement`，可以渲染所见即所得、即时渲染
+  （IR）或分屏预览（SV）。`mode` 决定初始模式，工具栏里的编辑模式菜单用来切换。它解析
+  CommonMark 和 GFM，包括表格、任务列表、删除线和自动链接，还支持脚注、目录和自定义标题 ID
+  （[README](https://github.com/Vanessa219/vditor)）。
+- **自带功能。** 36 项以上的工具栏包括标题、加粗、斜体、链接、表格、上传、录音、代码主题、
+  内容主题、大纲、全屏、预览和导出；Lute 负责 Markdown 解析以及粘贴时 HTML 转 Markdown；
+  图片支持拖拽或粘贴上传、显示进度和 CORS；内置多套主题、深色模式以及中文、英文、韩文界面
+  （[README](https://github.com/Vanessa219/vditor)）。
+- **图表和公式。** 支持 Mermaid、Graphviz、PlantUML、ECharts、脑图、abc.js 五线谱、KaTeX
+  和 MathJax，这些渲染库按需单独加载。
+- **保存和导出。** `getValue()` 返回编辑内容，`getHTML()` 返回预览区 HTML，导出菜单提供
+  Markdown、HTML 和 PDF；菜单里没有 Word 导出
+  （[API](https://github.com/Vanessa219/vditor)、
+  [导出菜单](https://github.com/Vanessa219/vditor/blob/master/src/ts/toolbar/Export.ts)）。
+- **体积。** 2026 年 12 月 24 日我们从 jsDelivr 用 gzip 读取 `vditor@4.0.1/dist/index.min.js`
+  （69.5 KB）和 `dist/index.css`（8.6 KB）：不含可选渲染器和语言文件时约 78 KB。npm 包共
+  653 个文件，里面也带了那些渲染库和主题。
+- **维护和收费。** 稳定版 4.0.1 于 2026 年 10 月 18 日发布，alpha 4.0.2-alpha.15 于 12 月
+  16 日发布；2026 年 12 月 24 日查看时 GitHub 上有 11,493 个 star。许可为 MIT，免费；
+  b3log.org/vditor 上有赞助链接，没有付费套餐，也没有编辑器加载次数限制。
+
+## heroui-editor \{#heroui-editor}
+
+- **适合**：应用已经在用 React 19、HeroUI 3 和 Tailwind CSS 4。它用 MIT 许可提供工具栏、
+  斜杠菜单、表格、图片、评论、修改建议和 Markdown，不需要许可证密钥，也不用订阅。
+  [安装方法](/docs/installation)。
+- **不适合**：想要 Markdown 优先、带分屏预览的工作台，项目用 Vue 或原生 JavaScript，或者需要
+  实时协作——目前[没有内置](/docs/roadmap)。
+- **要知道的风险**：它在 2026 年 12 月 21 日才第一次发布到 npm，版本还没到 1.0。建议锁定版本，
+  升级前先看[更新日志](/docs/changelog)。
+- **从 Vditor 搬过来？** 没有专门针对 Vditor 的转换器。`getValue()` 返回 Markdown，可以用
+  `importMarkdown` 导入一次，再保存得到的 Lexical JSON。表格、脚注、公式和自定义标题锚点
+  请对照导入器返回的说明检查（[内容与状态](/docs/content-state)）。
+
+## Tiptap \{#tiptap}
+
+- **适合**：需要最丰富的扩展、Vue 或原生 JavaScript，或者需要托管服务和技术支持。核心包是
+  MIT，免费提供工具栏模板、拖动块、表格、图片、Markdown、公式、实时协作和静态渲染。3.35.3
+  于 2026 年 12 月发布（[npm](https://www.npmjs.com/package/@tiptap/core)）。
+- **不适合**：斜杠菜单、评论、修订或 Word 导出必须免费，或者不能接受
+  [付费功能](https://tiptap.dev/pricing)和每月 49 美元起的套餐。它不带控件首次加载 129 KB，
+  工具栏和菜单需要自己接。
+- **Markdown 说明：** Tiptap 的 Markdown 支持属于免费扩展，但 Vditor 的三种模式和类似 Typora
+  的即时渲染不是 Tiptap 的默认交互，需要自己组合；Tiptap 保存的是 ProseMirror JSON，不是
+  Markdown 文本。
+
+## Lexical \{#lexical}
+
+- **适合**：想自己设计每个控件，或者想从更小的基础开始。它是 MIT，支持原生 JavaScript 和
+  React 18 及以上，不带控件首次加载 91 KB，Markdown 和实时协作免费。
+- **不适合**：想要装上就能用的编辑器。工具栏、斜杠菜单、表格、图片缩放、评论、版本历史和公式
+  都是演示站里的[示例代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins)，
+  可以复制，不是现成的包。
+
+heroui-editor 建立在 Lexical 上，保存的也是同一种 JSON。你也可以继续加自己的
+[Lexical 扩展](/docs/extensions)。
+
+## 其他替代品 \{#other-alternatives}
+
+如果这四个都不合适，[完整对比](/docs/compare)里还有：
+
+- [Plate](/docs/compare#plate)：MIT，面向 React 18 及以上和 shadcn/ui，不带控件首次加载
+  163 KB，免费提供评论、修改建议、实时协作、Markdown 以及 Word 和 PDF 导出。Plate Plus 已
+  [暂停新购](https://pro.platejs.org/pricing)。
+- [BlockNote](/docs/compare#blocknote)：面向 React 18 或 19 的现成 Notion 式块编辑器，免费带
+  实时协作和评论；核心包是 MPL-2.0，XL 包是 GPL-3.0 或商业许可，
+  [XL 许可每月 195 美元、按年付费](https://www.blocknotejs.org/pricing)。
+- [Quill](/docs/compare#quill)：首次加载 62 KB，BSD-3-Clause 许可，只支持原生 JavaScript；
+  文档没有提到表格、评论或 Markdown。
+
+## 从 Vditor 迁移，或者从头开始 \{#move-or-start}
+
+新项目直接用 heroui-editor：
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+然后引入样式表并渲染 `Editor`，步骤见[安装指南](/docs/installation)。
+
+如果已经有 Vditor 内容，用 `getValue()` 读出 Markdown，再用 `importMarkdown` 导入一次，保存
+Lexical JSON。标题、列表、表格、代码块和图片会保留；脚注、公式和自定义锚点请查看返回的说明。
+确认两份内容一致之前，保留原始 Markdown。
+
+## 常见问题 \{#faq}
+
+### Vditor 免费吗？ \{#is-vditor-free}
+
+免费。Vditor 采用 MIT 许可。2026 年 12 月 24 日查看时，b3log.org/vditor 上有赞助链接，没有
+付费套餐、编辑器加载次数上限或水印。
+
+### Vditor 还在维护吗？ \{#is-vditor-still-maintained}
+
+在维护。稳定版 4.0.1 于 2026 年 10 月 18 日发布，alpha 4.0.2-alpha.15 于 12 月 16 日发布，
+仓库在 2026 年 12 月仍有更新。2026 年 12 月 15 日到 21 日这一周 npm 上有 76,072 次下载。
+
+### Vditor 支持 React 吗？ \{#does-vditor-work-with-react}
+
+可以在 React 里挂载到元素上使用。README 把原生 JavaScript、Vue、React、Angular 和 Svelte
+列为支持的前端框架，npm 上也有社区封装，但核心包没有 React 对等依赖，本身不是 React 组件。
+
+### Vditor 体积多大？ \{#how-large-is-vditor}
+
+2026 年 12 月 24 日从 jsDelivr 读取 4.0.1 的 `dist/index.min.js` 和 `dist/index.css`，
+gzip 后分别是 69.5 KB 和 8.6 KB。Mermaid、Graphviz、PlantUML、ECharts、KaTeX、MathJax
+等可选渲染器会另外加载文件，npm 包里也为自托管带上了这些文件。
+
+### 能把 Vditor 的 Markdown 搬到 heroui-editor 吗？ \{#can-i-move-vditor-markdown}
+
+可以。用 `getValue()` 取出 Markdown 字符串，用 `importMarkdown` 导入一次，检查说明后再保存
+Lexical JSON。`heroui-editor/migrate` 里没有专门针对 Vditor 的转换器。
+
+### 哪个替代品免费带评论和修改建议？ \{#free-comments-and-suggested-changes}
+
+heroui-editor 和 Plate 的免费包里都有这两项。BlockNote 免费带评论，修改建议列为即将推出；
+Tiptap 的评论和修订属于付费功能。
+
+### 哪些替代品支持实时协作？ \{#real-time-collaboration}
+
+Tiptap、Plate、Lexical 和 BlockNote 的文档里都有免费的协作方案链接。Vditor 的文档没有记录
+实时协作；heroui-editor 目前没有内置，[路线图](/docs/roadmap)里列了还缺什么。
+
+所有替代方案都列在[全部替代方案](/docs/alternatives)。
+
+这里有内容过时了？请通过[反馈](/feedback)告诉我们。

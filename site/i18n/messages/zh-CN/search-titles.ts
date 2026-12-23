@@ -138,7 +138,7 @@ export const searchTitles: typeof en = {
     alternatives: {
       title: 'React 富文本编辑器的开源替代方案',
       description:
-        '汇总 React 富文本编辑器的替代方案页：Lexical、Tiptap、BlockNote、TinyMCE、CKEditor 5 等，含何时该换和迁移。',
+        '汇总 React 富文本编辑器的替代方案页：Lexical、Tiptap、BlockNote、wangEditor、Umo Editor、Vditor 等，含何时该换和迁移。',
     },
     'draft-js-alternatives': {
       title: 'Draft.js 替代方案怎么选',
@@ -199,6 +199,21 @@ export const searchTitles: typeof en = {
       title: 'Plate 替代方案：React 编辑器怎么选',
       description:
         '对比 Plate 与 heroui-editor、Lexical、Tiptap、Slate：Slate 底层、MIT 许可、shadcn/ui 流程、Plate Plus 和 JSON 迁移。',
+    },
+    'wangeditor-alternatives': {
+      title: 'wangEditor 开源替代方案：React 编辑器怎么选',
+      description:
+        '对比 wangEditor、wangEditor-next 与 heroui-editor、Tiptap、Lexical 的维护状态、MIT 许可、React 适配和 HTML 迁移。',
+    },
+    'umo-editor-alternatives': {
+      title: 'Umo Editor 替代方案：Vue 编辑器怎么选',
+      description:
+        '对比 Umo Editor 与 heroui-editor、Tiptap、Plate、CKEditor 5：Vue 3 支持、MIT 许可、商业版价格、Word 式分页和文档迁移。',
+    },
+    'vditor-alternatives': {
+      title: 'Vditor 替代方案：Markdown 编辑器怎么选',
+      description:
+        '对比 Vditor 与 heroui-editor、Tiptap、Lexical：Markdown 三种模式、MIT 许可、下载体积、React 用法和 Markdown 迁移。',
     },
     uploads: {
       title: 'React 编辑器图片上传',
