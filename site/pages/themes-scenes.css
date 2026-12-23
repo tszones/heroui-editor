@@ -7,6 +7,8 @@
   }
 }
 .sheet[data-editor-frame] {
+  /* The stage scrolls the sheet, so the page header is outside its box. */
+  --editor-bar-top: 0px;
   width: 46.5rem;
   max-width: calc(100% - var(--gutter) * 2);
   flex-shrink: 0;
@@ -21,7 +23,8 @@ html[data-theme-resolved="light"] .studio {
   --sheet-shadow: 0 1.5rem 3rem -2rem
     color-mix(in oklab, var(--foreground) 26%, transparent);
 }
-.sheet [contenteditable] {
+.sheet [contenteditable],
+.sheet [data-editor-static] {
   padding: 2rem 3.5rem 3rem;
   font-size: 1.0625rem;
   line-height: 1.7;
@@ -36,6 +39,18 @@ html[data-theme-resolved="light"] .studio {
   letter-spacing: -0.045em;
   line-height: 1.08;
   text-wrap: balance;
+}
+/* The static first screen and the editor's canvas share one grid cell, so the
+ * server HTML has the document's dimensions and the swap never shifts it. */
+.sheet [data-editor-surface] > [contenteditable],
+.sheet [data-editor-surface] > [data-editor-static] {
+  grid-area: 1 / 1;
+}
+/* The first screen steps aside as soon as Lexical writes its blocks. */
+.sheet
+  [data-editor-surface]:has([data-lexical-editor="true"] > *)
+  [data-editor-static] {
+  display: none;
 }
 /* Balancing would cut a Chinese word in half; this size fits the line. */
 .sheet h2:lang(zh) {
@@ -127,7 +142,8 @@ html[data-theme-resolved="light"] .studio {
 }
 
 @media (max-width: 767px) {
-  .sheet [contenteditable] {
+  .sheet [contenteditable],
+  .sheet [data-editor-static] {
     padding: 1.25rem 1.5rem 2rem 2rem;
     font-size: 1rem;
   }

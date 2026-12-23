@@ -1,5 +1,6 @@
 import { Tabs } from '@heroui/react';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { DocumentScene } from '../components/theme-stage/document-scene.tsx';
 import {
   type SceneId,
   StageBar,
@@ -29,15 +30,6 @@ const loadReview = () => import('../components/theme-stage/review-scene.tsx');
 const loadComponents = () =>
   import('../components/theme-stage/components-scene.tsx');
 
-const DocumentScene = lazy(async () => {
-  const module = await loadPart(
-    () => import('../components/theme-stage/document-scene.tsx')
-  );
-  // Fetched next, so the first switch does not open on an empty stage.
-  loadReview().catch(() => undefined);
-  loadComponents().catch(() => undefined);
-  return { default: module.DocumentScene };
-});
 const ReviewScene = lazy(async () => ({
   default: (await loadPart(loadReview)).ReviewScene,
 }));
@@ -57,6 +49,11 @@ export function ThemesPage() {
   const [scene, setScene] = useState<SceneId>('document');
   const [visited, setVisited] = useState<SceneId[]>(['document']);
   const [panelOpen, setPanelOpen] = useState(false);
+  useEffect(() => {
+    // Fetched next, so the first switch does not open on an empty stage.
+    loadReview().catch(() => undefined);
+    loadComponents().catch(() => undefined);
+  }, []);
   return (
     <>
       <Seo title={t.themes.metaTitle} description={t.themes.metaDescription} />

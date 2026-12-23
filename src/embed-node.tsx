@@ -25,6 +25,7 @@ import {
 } from './embed-url.ts';
 import { useFirstMessages } from './first-messages.tsx';
 import { InsertOptions } from './insert-options.ts';
+import { useNearViewport } from './near-viewport.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
 
 type SerializedEmbed = SerializedLexicalNode & { url: string };
@@ -130,14 +131,17 @@ function MediaPreview({
   const { embeds } = useContext(InsertOptions);
   const { writing } = useFirstMessages();
   const [loaded, setLoaded] = useState(() => loadsEmbedByDefault(source));
+  const [box, near] = useNearViewport<HTMLDivElement>();
   return (
-    <div className={embedClasses.box}>
+    <div ref={box} className={embedClasses.box}>
       {embeds && loaded && (
         <iframe
           title={source.provider}
           className={embedFrameClass(source.provider)}
-          src={source.frame}
-          loading={loadsEmbedByDefault(source) ? 'eager' : 'lazy'}
+          // The frame keeps its aspect ratio while its address waits for the
+          // block to reach the screen, so a late video does not shift the page.
+          src={near ? source.frame : undefined}
+          loading={near && loadsEmbedByDefault(source) ? 'eager' : 'lazy'}
           {...embedFrameProps}
         />
       )}

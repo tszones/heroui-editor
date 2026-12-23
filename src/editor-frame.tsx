@@ -29,6 +29,7 @@ import type { EditorFrameProps } from './editor-frame-props.ts';
 import { EditorDocumentLanguage } from './editor-language.tsx';
 import { EditorPanelLayout } from './editor-panel.tsx';
 import { EditorStatusBar } from './editor-status-bar.tsx';
+import { useEditorInitialContent } from './editor-static-content.tsx';
 import { CompactSurfaceProvider } from './editor-surface.tsx';
 import { EditorVariantsProvider } from './editor-variants.tsx';
 import { EditorFindPanel, FindPanelContext } from './find-replace.tsx';
@@ -39,6 +40,7 @@ import { HeadingLevelsProvider } from './heading-levels-provider.tsx';
 import { HeadingLinks } from './heading-links.tsx';
 import { EditorOverlayScope } from './overlay-scope.tsx';
 import { BlockContextMenu, WritingMenus } from './writing-on-demand.tsx';
+import { editorTheme as writerTheme } from './writer-theme.ts';
 import { useWritingSurface } from './writing-surface.ts';
 
 function DocumentSurface(props: EditorFrameProps) {
@@ -51,6 +53,8 @@ function DocumentSurface(props: EditorFrameProps) {
   );
   const editable = useEditableAfterHydration();
   const { table } = useFirstMessages();
+  const initialContent = useEditorInitialContent();
+  const { direction } = useLocale();
   return (
     <EditorContent
       blockHandle={blockHandle && !readOnly}
@@ -78,6 +82,27 @@ function DocumentSurface(props: EditorFrameProps) {
             props.contentClassName
           )}
         />
+        {initialContent ? (
+          <div
+            aria-hidden="true"
+            data-editor-static=""
+            dir={direction}
+            style={{
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-word',
+              userSelect: 'none',
+            }}
+            className={cn(
+              'pointer-events-none ps-8 pe-4 text-base leading-7 [font-synthesis:style_weight] outline-none sm:pe-5',
+              props.toolbar === 'compact' ? 'py-2' : 'py-4',
+              imageBleed,
+              props.contentClassName,
+              writerTheme.root
+            )}
+          >
+            {initialContent}
+          </div>
+        ) : null}
         {props.placeholder}
         <ChecklistLayer />
         <CodeBlockControls />

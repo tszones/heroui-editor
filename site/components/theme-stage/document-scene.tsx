@@ -2,10 +2,12 @@ import { $convertFromMarkdownString } from '@lexical/markdown';
 import { Editor, markdownTransformers } from 'heroui-editor';
 import { useMemo } from 'react';
 import { Button } from 'react-aria-components';
+import { EditorInitialContentProvider } from '../../../src/editor-static-content.tsx';
 import { formatMessage, useI18n } from '../../i18n/provider.tsx';
 import { PosterDocument } from '../landing/poster-document.tsx';
 import { chooseTheme } from './choose-theme.ts';
 import { releaseNotes } from './release-notes.ts';
+import { StaticDocument } from './static-document.tsx';
 import { themeNames, useSelectedTheme } from './use-theme.ts';
 
 /** The same document in the theme before or after this one. */
@@ -36,16 +38,18 @@ export function DocumentScene() {
   return (
     <div className="scene-document">
       <Neighbour step={-1} />
-      <Editor
-        key={locale}
-        aria-label={t.themes.scenes.document}
-        blockHandle
-        canvas="surface"
-        className="sheet"
-        locale={locale}
-        seed={() => $convertFromMarkdownString(markdown, markdownTransformers)}
-        toolbar="compact"
-      />
+      <EditorInitialContentProvider value={<StaticDocument />}>
+        <Editor
+          key={locale}
+          aria-label={t.themes.scenes.document}
+          blockHandle
+          canvas="surface"
+          className="sheet"
+          locale={locale}
+          seed={() => $convertFromMarkdownString(markdown, markdownTransformers)}
+          toolbar="compact"
+        />
+      </EditorInitialContentProvider>
       <Neighbour step={1} />
     </div>
   );

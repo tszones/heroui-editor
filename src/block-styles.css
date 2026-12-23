@@ -132,13 +132,16 @@ li:not([data-editor-checklist-item]):has(> ul)::before {
 
 /* A finger gets 44 px around the box, up to the first letter. */
 @media (pointer: coarse), (pointer: fine) and (hover: none) {
-  [data-lexical-editor] li[data-editor-checklist-item] {
+  :is([data-lexical-editor], [data-editor-static])
+    li[data-editor-checklist-item] {
     padding-block: 0.5rem;
   }
-  [data-lexical-editor] li[data-editor-checklist-item]::before {
+  :is([data-lexical-editor], [data-editor-static])
+    li[data-editor-checklist-item]::before {
     top: 13px;
   }
-  [data-lexical-editor] li[data-editor-checklist-item]::after {
+  :is([data-lexical-editor], [data-editor-static])
+    li[data-editor-checklist-item]::after {
     top: 14px;
   }
   /* The box one sees is drawn above; this one only takes the taps. */

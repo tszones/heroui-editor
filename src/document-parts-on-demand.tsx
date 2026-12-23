@@ -12,7 +12,6 @@ import { demandPart } from './demand-part.tsx';
 import { documentParts } from './document-parts-store.ts';
 import type { Equation } from './equation-preview.tsx';
 import { useFirstMessages } from './first-messages.tsx';
-import { isOffline } from './online.ts';
 import { PollOptionSpace } from './reader-checkbox.tsx';
 import { useBlockLook } from './use-block-look.ts';
 
@@ -54,17 +53,10 @@ function CalloutSpace({ editor, blockKey }: BlockStylePartProps) {
   );
 }
 
-/** KaTeX arrives together with the view that draws with it, not after it. */
-const warmMath = () => {
-  if (!isOffline()) import('./reader-math.ts').catch(() => {});
-};
-
+/** The source stays readable until the part that draws the formula arrives. */
 function EquationSource({ latex, inline }: Equation) {
   return (
-    <span
-      ref={warmMath}
-      className={inline ? equationClasses.inline : equationClasses.block}
-    >
+    <span className={inline ? equationClasses.inline : equationClasses.block}>
       <span className={equationClasses.source}>{latex}</span>
     </span>
   );

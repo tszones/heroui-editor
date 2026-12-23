@@ -49,10 +49,21 @@ const sectionEntries: Record<string, string[]> = {
   docs: ['pages/docs.tsx', 'components/docs/content.tsx'],
   blocks: ['pages/blocks.tsx', 'components/blocks/block-stage.tsx'],
   components: ['pages/components.tsx'],
-  templates: ['pages/templates.tsx'],
+  templates: [
+    'pages/templates.tsx',
+    // The template stages mount right after hydration; their sheets come with
+    // the page instead of as separate requests once each lazy chunk arrives.
+    'components/templates/chat-assistant.tsx',
+    'components/templates/chat-support.tsx',
+    'components/templates/chat-channel.tsx',
+    'components/templates/comment-stages.tsx',
+    'components/templates/issue-stages.tsx',
+    'components/templates/changelog-stages.tsx',
+    'components/templates/email-stages.tsx',
+  ],
   examples: ['pages/examples.tsx'],
   playground: ['pages/playground.tsx'],
-  themes: ['pages/themes.tsx', 'components/theme-stage/document-scene.tsx'],
+  themes: ['pages/themes.tsx'],
   'word-to-markdown': ['pages/word-to-markdown.tsx'],
   pricing: ['pages/pricing.tsx'],
   pro: ['pages/pro.tsx'],

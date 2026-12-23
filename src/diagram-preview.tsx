@@ -1,4 +1,10 @@
-import { useCallback, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
 import { DiagramSvg } from './diagram-svg.tsx';
 import {
@@ -7,12 +13,20 @@ import {
   renderDiagram,
   subscribeDiagramTheme,
 } from './mermaid-diagram.ts';
+import { layoutBox, useNearViewport } from './near-viewport.ts';
+import { whenIdle } from './when-idle.ts';
 
 const empty: DiagramRender = { status: 'empty' };
 
+/** The preview slot is a `contents` box, so watch the block around it. */
+function previewBox(element: HTMLSpanElement) {
+  return layoutBox(element.parentElement);
+}
+
 /**
- * Draws the source once `host` is mounted, and again for a new source or theme.
- * React runs the returned cleanup first, so an outdated drawing never lands.
+ * Draws the source once its block reaches the screen, and again for a new
+ * source or theme. The first drawing waits for an idle moment, so a page with a
+ * diagram below the fold never pays for Mermaid during its first screen.
  */
 function useDiagram(source: string, delay: number) {
   const themeKey = useSyncExternalStore(
@@ -21,22 +35,33 @@ function useDiagram(source: string, delay: number) {
     () => 'light'
   );
   const [result, setResult] = useState(empty);
+  const element = useRef<HTMLSpanElement | null>(null);
+  const [watch, near] = useNearViewport<HTMLSpanElement>(previewBox);
   const host = useCallback(
-    (element: HTMLElement | null) => {
-      if (!element || !themeKey || !source.trim()) return;
-      let cancelled = false;
-      const timer = window.setTimeout(() => {
-        void renderDiagram(source, element).then((next) => {
+    (next: HTMLSpanElement | null) => {
+      element.current = next;
+      return watch(next);
+    },
+    [watch]
+  );
+  useEffect(() => {
+    const target = element.current;
+    if (!near || !target || !themeKey || !source.trim()) return;
+    let cancelled = false;
+    let timer = 0;
+    const stop = whenIdle(() => {
+      timer = window.setTimeout(() => {
+        void renderDiagram(source, target).then((next) => {
           if (!cancelled) setResult(next);
         });
       }, delay);
-      return () => {
-        cancelled = true;
-        window.clearTimeout(timer);
-      };
-    },
-    [source, themeKey, delay]
-  );
+    });
+    return () => {
+      cancelled = true;
+      stop();
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [near, source, themeKey, delay]);
   return { host, result: source.trim() ? result : empty };
 }
 
