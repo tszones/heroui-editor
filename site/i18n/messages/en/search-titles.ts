@@ -118,6 +118,21 @@ export const searchTitles = {
       description:
         'Compare Slate with heroui-editor, Plate, Lexical and Tiptap: beta status, MIT license, missing toolbar, collaboration options and JSON migration.',
     },
+    'prosemirror-alternatives': {
+      title: 'Open source ProseMirror alternatives for React',
+      description:
+        'Compare ProseMirror with heroui-editor, Tiptap, Lexical and Plate: MIT license, plain JavaScript packages, migration and React support.',
+    },
+    'lexical-alternatives': {
+      title: 'Open source Lexical alternatives for React',
+      description:
+        'Compare Lexical with heroui-editor, Tiptap, Plate and BlockNote: MIT license, React support, free collaboration and Lexical JSON migration.',
+    },
+    'plate-alternatives': {
+      title: 'Open source Plate alternatives for React',
+      description:
+        'Compare Plate with heroui-editor, Lexical, Tiptap and Slate: Slate base, MIT license, shadcn/ui workflow, Plate Plus status and migration.',
+    },
     uploads: {
       title: 'Image uploads in a React editor',
       description:

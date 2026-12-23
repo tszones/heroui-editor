@@ -1,0 +1,289 @@
+Plate is an MIT-licensed React framework for building rich-text editors, maintained by Udecode
+([repository](https://github.com/udecode/plate),
+[license](https://github.com/udecode/plate/blob/main/LICENSE)). It is built on Slate: the
+`@platejs/core` package lists `slate` and `slate-react` 0.148.0 as dependencies
+([package.json](https://github.com/udecode/plate/blob/main/packages/core/package.json)). Plate's
+latest release tag is 53.6.3 (December 22, 2026); the stable `platejs` package on npm was 53.6.1
+(December 21, 2026), and a 54.0.0-beta.139 beta was published on December 23, 2026. npm counted
+[781,000 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/platejs) of
+`platejs` in the week of December 15 to 21, 2026. The repository is active and not archived.
+
+I'm the author of heroui-editor, one of the editors on this page. I checked every fact and price
+here on December 23, 2026.
+
+## Do you have to move away from Plate? \{#do-you-have-to-move}
+
+No. Plate shipped a release tag on December 22, 2026, the repository is active, the license is
+MIT, and its document model is Slate's. Stay on Plate if you use shadcn/ui, like owning the
+components, and already rely on its free comment, suggestion and Word export plugins.
+
+Look at another editor if:
+
+- You want to install a finished component and render it, instead of copying UI source into your
+  project. Plate UI "follows the shadcn/ui model: you copy the code, own it, and keep editing it in
+  your app" ([introduction](https://platejs.org/docs)); [heroui-editor](#heroui-editor) is a
+  package built for HeroUI.
+- You use HeroUI 3, React 19 and Tailwind CSS 4, and want an editor that follows your HeroUI theme
+  without copying components. [heroui-editor](/docs/installation) includes the toolbar, slash menu,
+  tables, images, comments and suggested changes.
+- You need to buy templates or support today. [pro.platejs.org](https://pro.platejs.org/pricing)
+  says "Plate v54 is coming soon" and "New Plate Plus purchases are paused ahead of the Plate v54
+  launch"; existing Plate Plus buyers keep lifetime access in Settings. Tiptap sells plans
+  from $49 a month, and CKEditor 5 sells plans too.
+- You want the smallest base or plain JavaScript without React. [Lexical](#lexical) loads 91 KB
+  first without controls and its core is framework-agnostic; Plate loads 163 KB without controls
+  and works with React 18 or later.
+- You need Vue, Angular or Svelte. [Tiptap](#tiptap) covers more frameworks.
+- You want ProseMirror's model and its extension ecosystem. [Tiptap](#tiptap) wraps ProseMirror;
+  Plate stores Slate JSON.
+- You want to stay close to the core without Plate's React plugin layer.
+  [Slate](#slate) itself is MIT, though its docs still call it beta and it ships no toolbar.
+
+## When not to choose heroui-editor \{#when-not-to-choose-heroui-editor}
+
+heroui-editor is a React 19 editor for HeroUI 3 and Tailwind CSS 4, and it is much newer than
+Plate. Stay on Plate or pick another editor if:
+
+- Your app is not React 19 with HeroUI 3 and Tailwind CSS 4. Plate supports React 18 or later and
+  shadcn/ui; heroui-editor only targets
+  [React 19, HeroUI 3 and Tailwind CSS 4](/docs/installation).
+- You use shadcn/ui and want to own the component code. Plate UI is copied into your project
+  through the shadcn CLI ([installation](https://platejs.org/docs/installation)); heroui-editor is
+  a component package styled for HeroUI.
+- Word or PDF export must be free. Plate's [Word export](https://platejs.org/docs/docx-io) is free
+  in its docs; export is [part of Pro](/pro) in heroui-editor.
+- You need free real-time collaboration. Plate documents a free Yjs setup
+  ([yjs](https://platejs.org/docs/yjs)); heroui-editor has
+  [no real-time collaboration](/docs/roadmap).
+- You want a free AI menu plugin. Plate documents [AI](https://platejs.org/docs/ai) among its
+  free plugins; heroui-editor connects to your own AI assistant through
+  [ai-diff](/docs/ai-diff).
+- You want to keep Slate JSON as your stored format. heroui-editor saves
+  [Lexical JSON](/docs/content-state#save-json); `fromSlate` converts Slate and Plate documents
+  ([migration guide](/docs/migrate-slate)) but does not store Slate JSON.
+- You are on React 18. heroui-editor requires React 19; Plate, Slate, Lexical and Tiptap accept
+  React 18.
+- You want to design every control or keep the base small. [Lexical](#lexical) loads 91 KB first
+  without controls; heroui-editor loads 313 KB first and 1236 KB when needed, including controls
+  ([size table](/docs/compare#download-size)).
+- You need a support contract. heroui-editor has no vendor team; Tiptap and
+  [CKEditor 5](/docs/compare#ckeditor-5) sell plans.
+
+## Which one fits \{#which-one-fits}
+
+| Your project | Look at |
+| --- | --- |
+| Uses shadcn/ui and Slate's model, and wants free comments, suggested changes and Word export | Stay on [Plate](https://platejs.org/docs) |
+| Uses React 19, HeroUI 3 and Tailwind CSS 4, and wants a finished MIT editor | [heroui-editor](#heroui-editor) |
+| Wants the Slate core without Plate's React plugin layer | [Slate](#slate) |
+| Wants a plain JavaScript core, React bindings and the smallest base | [Lexical](#lexical) |
+| Uses Vue, or wants the widest extension set, a hosted service or a support contract | [Tiptap](#tiptap) |
+| Uses React 18 or 19, and wants Notion-style blocks with free real-time collaboration | [BlockNote](/docs/compare#blocknote) |
+
+## Side by side \{#side-by-side}
+
+| | Plate | heroui-editor | Slate | Lexical | Tiptap |
+| --- | --- | --- | --- | --- | --- |
+| License and price | [MIT](https://github.com/udecode/plate/blob/main/LICENSE); [free, Plate Plus closed to new buyers](https://pro.platejs.org/pricing) | [MIT](https://github.com/tszones/heroui-editor); [free](/pricing), optional [Pro page paid once](/pricing) | [MIT](https://github.com/ianstormtaylor/slate/blob/main/License.md), [free](https://github.com/ianstormtaylor/slate/blob/main/License.md); no paid plan | [MIT](https://github.com/meta/lexical/blob/main/LICENSE), [free](https://github.com/meta/lexical/blob/main/LICENSE) | [MIT core; paid features separate](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md); [free, plans from $49 a month](https://tiptap.dev/pricing) |
+| Works with | [React 18 or later, shadcn/ui](https://platejs.org/docs/installation) | [React 19, HeroUI 3, Tailwind CSS 4](/docs/installation) | [React 18.2 or later](https://registry.npmjs.org/slate-react/latest) through `slate-react` | [Plain JavaScript](https://lexical.dev/docs/intro), [React 18 or later](https://registry.npmjs.org/@lexical/react/latest) | [React, Vue, plain JavaScript and more](https://tiptap.dev/docs/editor/getting-started/overview) |
+| Saves | [Slate JSON](/docs/migrate-slate) | [Lexical JSON](/docs/content-state#save-json) | [Plain JSON](https://docs.slatejs.org/walkthroughs/06-saving-to-a-database) | [JSON](https://lexical.dev/docs/intro) | [ProseMirror JSON](/docs/migrate-tiptap) |
+| Ready-made toolbar | [Free](https://platejs.org/docs/toolbar) | [Free](/docs/toolbar) | [Not in the package](https://github.com/ianstormtaylor/slate/tree/main/site/examples) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) | [Free template](https://tiptap.dev/docs/ui-components/templates/simple-editor) |
+| Slash menu | [Free](https://platejs.org/docs/slash-command) | [Free](/docs/slash-menu) | [Not in the package](https://docs.slatejs.org/general/faq) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ComponentPickerPlugin) | [Paid](https://tiptap.dev/docs/ui-components/components/slash-dropdown-menu) |
+| Comments | [Free](https://platejs.org/docs/comment) | [Free](/docs/comments) | [Not in the package](https://docs.slatejs.org/general/faq) | [Primitives in `@lexical/mark`](https://lexical.dev/docs/collaboration/comments), UI is yours | [Paid](https://tiptap.dev/docs/comments/getting-started/overview) |
+| Suggested changes | [Free](https://platejs.org/docs/suggestion) | [Free](/docs/ai-diff) | [Not in the package](https://docs.slatejs.org/general/faq) | [Experimental in `@lexical/mark`](https://lexical.dev/docs/collaboration/suggestions) | [Paid, tracked changes](https://tiptap.dev/docs/tracked-changes/getting-started/overview) |
+| Real-time collaboration | [Free](https://platejs.org/docs/yjs) | [No](/docs/roadmap) | [Yjs through `slate-yjs`](https://docs.slatejs.org/walkthroughs/07-enabling-collaborative-editing) | [Free](https://lexical.dev/docs/collaboration/react) | [Free](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) |
+| Word or PDF export | [Free](https://platejs.org/docs/docx-io) | [Paid](/pro) | [Not in the package](https://docs.slatejs.org/general/faq) | [Not found](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) | [Paid](https://tiptap.dev/docs/conversion/getting-started/overview) |
+| First load | [163&nbsp;KB](/docs/compare#download-size), no controls | [313&nbsp;KB](/docs/compare#download-size) first load, [1236&nbsp;KB](/docs/compare#download-size) loaded when needed, includes controls | Not in our size table | [91&nbsp;KB](/docs/compare#download-size), no controls | [129&nbsp;KB](/docs/compare#download-size), no controls |
+| Downloads, December 15 to 21, 2026 | [781,000](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/platejs) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [4,933,606](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/slate) | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) |
+
+First-load figures are minified JavaScript plus CSS after gzip, without React itself, measured
+with Vite 7.3.6 on December 23, 2026. Plate was measured with `platejs` 53.6.1 and
+`@platejs/basic-nodes`; Slate is not in that table because we have not measured it the same way. More
+features, prices and sizes for ten editors are on
+[React rich text editors compared](/docs/compare).
+
+## Plate and Plate UI \{#plate-and-plate-ui}
+
+- **How it edits.** Plate's docs call it "a React framework for building rich-text editors" with
+  "a headless editor runtime, composable plugins, and optional Plate UI components that you copy
+  into your app" ([introduction](https://platejs.org/docs)). Plugins are composed on top of
+  `platejs` 53.6.1, and a `Plate` component connects the runtime to React
+  ([installation](https://platejs.org/docs/installation)).
+- **Built on Slate.** `@platejs/core` 53.6.1 lists `slate` and `slate-react` 0.148.0 as
+  dependencies ([package.json](https://github.com/udecode/plate/blob/main/packages/core/package.json)),
+  and `platejs` asks for `react` and `react-dom` 18.0.0 or later
+  ([registry](https://registry.npmjs.org/platejs/latest)). A Plate document is Slate JSON, which is
+  why `fromSlate` accepts the value Plate passes to `onChange`
+  ([migrate from Slate and Plate](/docs/migrate-slate)).
+- **What you install.** Plate UI is the shadcn layer: `pnpm dlx shadcn@latest add @plate/plate-ui`
+  copies components, kits and starter components into your project. The docs say Plate UI "follows
+  the shadcn/ui model: you copy the code, own it, and keep editing it in your app", and call it
+  "app-local code, not a sealed component package"
+  ([introduction](https://platejs.org/docs), [Plate UI](https://platejs.org/docs/installation/plate-ui)).
+- **Included features.** Plate's docs list a toolbar, slash command, comments, suggestions, Yjs
+  collaboration, Markdown, equations, Word export, static rendering and AI among its plugins
+  ([docs](https://platejs.org/docs)). In the [comparison table](/docs/compare) these are free
+  entries for Plate, and its first load is 163 KB without controls.
+- **Versions.** The latest release tag is 53.6.3 (December 22, 2026), while the newest stable
+  package on npm was `platejs` 53.6.1 (December 21, 2026). A 54.0.0 beta was at 54.0.0-beta.139 on
+  December 23, 2026 ([npm](https://www.npmjs.com/package/platejs)).
+- **Pricing.** Plate is MIT. For Plate Plus, [pro.platejs.org](https://pro.platejs.org/pricing)
+  says "Plate v54 is coming soon", "New Plate Plus purchases are paused ahead of the Plate v54
+  launch", and "Existing Plate Plus buyers keep lifetime access in Settings". The page showed no
+  price on December 23, 2026, and we found no hosted cloud editor listed on platejs.org or
+  pro.platejs.org; check the official site before you plan a purchase.
+- **Maintenance.** The repository is active and not archived, with commits on December 23, 2026 and
+  beta releases the same day. The license is MIT.
+
+## heroui-editor \{#heroui-editor}
+
+- **Choose it** if your app already uses React 19, HeroUI 3 and Tailwind CSS 4. It includes the
+  toolbar, slash menu, tables, images, comments, suggested changes and Markdown under MIT, with no
+  license key and no subscription. [Install it](/docs/installation).
+- **Look elsewhere** if you are not on React 19 and HeroUI, want to own the component code with
+  shadcn/ui, want Slate JSON as your stored format, or need real-time collaboration, which is
+  [not built in](/docs/roadmap).
+- **Know the risk.** Its first npm release was on December 21, 2026, and the version is still
+  below 1.0. Pin it and read the [changelog](/docs/changelog) before you update.
+- **Coming from Plate?** `heroui-editor/migrate` has a `fromSlate` converter that takes the
+  `editor.children` array Plate passes to `onChange`, as an array or a JSON string
+  ([migrate from Slate and Plate](/docs/migrate-slate)). It returns notes for elements it could
+  not carry over, so check custom elements after the import.
+
+## Slate \{#slate}
+
+- **Choose it** if you want the Slate core without Plate's React plugin layer, or already have a
+  schema of your own. Slate is MIT, its latest npm release 0.148.2 was published on December 23,
+  2026, and its docs still call the project beta
+  ([docs](https://docs.slatejs.org/), [npm](https://www.npmjs.com/package/slate)).
+- **Look elsewhere** if you want ready comments, suggestions, Word export or a toolbar. Slate's
+  docs say its core has no concept of bold or a block quote, and its
+  [examples](https://github.com/ianstormtaylor/slate/tree/main/site/examples) are code to copy;
+  Plate ships those plugins as packages.
+- **Coming from Plate:** Plate uses Slate's document model, so a Plate document is already in the
+  shape Slate expects; the [migration guide](/docs/migrate-slate) handles both if you pick
+  heroui-editor instead.
+
+## Lexical \{#lexical}
+
+- **Choose it** if you want the smallest base, a plain JavaScript core or full control of the
+  interface. Lexical is MIT, loads 91 KB without controls, and its 0.54.0 release was published on
+  December 2, 2026 ([npm](https://www.npmjs.com/package/lexical)). `@lexical/markdown`,
+  `@lexical/table`, `@lexical/html`, `@lexical/mark` and `@lexical/yjs` cover optional features;
+  comments and suggestions are documented in `@lexical/mark`, with suggestions marked experimental
+  ([comments](https://lexical.dev/docs/collaboration/comments),
+  [suggestions](https://lexical.dev/docs/collaboration/suggestions)).
+- **Look elsewhere** if you want ready controls; Lexical's toolbar and slash menu are
+  [playground demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin)
+  to copy.
+- **Coming from Plate:** Lexical saves its own JSON, not Slate's, so Plate documents need a
+  converter; [`@lexical/html`](https://lexical.dev/docs/packages/lexical-html) covers HTML.
+
+## Tiptap \{#tiptap}
+
+- **Choose it** for the widest extension set, Vue, or a hosted service and support. It is built on
+  ProseMirror; version 3.35.3 shipped in December 2026
+  ([npm](https://www.npmjs.com/package/@tiptap/core)). The core is MIT, and the toolbar template,
+  drag handles, tables, images, Markdown, equations, real-time collaboration and static renderer
+  are free. The slash menu, comments, tracked changes and Word export are
+  [paid features](https://tiptap.dev/pricing), with plans from $49 a month.
+- **Look elsewhere** if those paid features must be free, or if you want to stay on Slate's
+  document model.
+- **Coming from Plate:** Tiptap saves ProseMirror JSON, so Slate element types need Tiptap nodes.
+  Tiptap's [Migrate from Slate guide](https://tiptap.dev/docs/guides/migrate-from-slate) shows
+  serializing Slate content to HTML or mapping it to Tiptap JSON.
+
+## Other alternatives \{#other-alternatives}
+
+If none of the four fit, the [full comparison](/docs/compare) covers these as well:
+
+- [BlockNote](/docs/compare#blocknote): a finished Notion-style block editor for React 18 or 19
+  with free real-time collaboration and comments; its core is MPL-2.0 and its XL packages are
+  GPL-3.0 or commercial, [XL $195 a month billed yearly](https://www.blocknotejs.org/pricing).
+- [Shadcn Editor](/docs/compare#shadcn-editor): MIT, Lexical source copied into your project, 572 KB
+  with controls; choose it if you use shadcn/ui and want the editor source in your repository.
+- [CKEditor 5](/docs/compare#ckeditor-5): GPL 2+ or commercial, 231 KB with controls, Word-like
+  documents and a paid collaboration add-on.
+- [Quill](/docs/compare#quill): 62 KB with controls, BSD-3-Clause, plain JavaScript only; its
+  module docs list no tables, comments or Markdown.
+
+If your app is not on React at all, Tiptap and CKEditor 5 cover other frameworks.
+
+## Move from Plate or start fresh \{#move-or-start}
+
+Starting a new editor with heroui-editor:
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+Then load the stylesheet and render `Editor`, as in the
+[installation guide](/docs/installation).
+
+If you already have Plate documents, `heroui-editor/migrate` takes `editor.children`, the Slate
+value Plate passes to `onChange`, as an array or a JSON string, and needs no copy of Slate:
+
+```ts
+import { fromSlate } from 'heroui-editor/migrate';
+
+const { state, notes } = fromSlate(plateValue);
+```
+
+Pass `state` to the editor or save it, and read `notes` for elements that were not carried over.
+[Migrate from Slate and Plate](/docs/migrate-slate) has a browser converter that uploads nothing
+and a folder script for a whole collection.
+
+## Frequently asked questions \{#faq}
+
+### Is Plate free? \{#is-plate-free}
+
+Plate is MIT ([license](https://github.com/udecode/plate/blob/main/LICENSE)). Plate Plus, the paid
+templates and components tier on [pro.platejs.org](https://pro.platejs.org/pricing), is paused for
+new purchases ahead of Plate v54; existing buyers keep lifetime access in Settings. The page listed
+no price on December 23, 2026, and we found no hosted cloud editor listed on platejs.org or
+pro.platejs.org. Check the official pricing page before planning a purchase.
+
+### Is Plate built on Slate? \{#is-plate-built-on-slate}
+
+Yes. `@platejs/core` 53.6.1 lists `slate` and `slate-react` 0.148.0 as dependencies
+([package.json](https://github.com/udecode/plate/blob/main/packages/core/package.json)), and a
+Plate document is Slate JSON. `fromSlate` in `heroui-editor/migrate` accepts Plate's
+`editor.children` ([migrate from Slate and Plate](/docs/migrate-slate)).
+
+### Does Plate include a toolbar? \{#does-plate-include-a-toolbar}
+
+Yes. Plate's docs cover a [toolbar](https://platejs.org/docs/toolbar), a
+[slash command](https://platejs.org/docs/slash-command), [comments](https://platejs.org/docs/comment),
+[suggestions](https://platejs.org/docs/suggestion), [Yjs collaboration](https://platejs.org/docs/yjs),
+[Markdown](https://platejs.org/docs/markdown), [Word export](https://platejs.org/docs/docx-io) and
+[AI](https://platejs.org/docs/ai). The UI comes from Plate UI, which is copied into your project
+through the shadcn CLI ([Plate UI](https://platejs.org/docs/installation/plate-ui)).
+
+### Does Plate work with React 19? \{#does-plate-work-with-react-19}
+
+`platejs` 53.6.1 lists `react` and `react-dom` 18.0.0 or later as peer dependencies
+([registry](https://registry.npmjs.org/platejs/latest)), so React 19 is inside the range. Plate UI
+follows shadcn/ui, which targets React 18 or later
+([installation](https://platejs.org/docs/installation)).
+
+### How do I move Plate content to heroui-editor? \{#can-i-move-plate-content}
+
+Run `fromSlate` from `heroui-editor/migrate` on the `editor.children` array Plate passes to
+`onChange`, and save the result as Lexical JSON. It returns notes for element types it could not
+convert, so check your custom elements first. The browser version on
+[Migrate from Slate and Plate](/docs/migrate-slate) runs in the tab.
+
+### Which alternative has free comments and suggested changes? \{#free-comments-and-suggested-changes}
+
+Plate and heroui-editor include both in their free packages. BlockNote includes comments for free
+and lists suggested changes as coming soon, Slate's own docs list neither, Tiptap sells comments
+and tracked changes, CKEditor 5 sells them in its Collaboration add-on, and Lexical documents
+comment primitives in `@lexical/mark` plus experimental suggestions with the UI left to your app.
+
+### Which alternatives support real-time collaboration? \{#real-time-collaboration}
+
+Plate, Lexical, Tiptap and BlockNote link free collaboration setups in their docs. Slate's docs
+show a Yjs setup with `slate-yjs`, and heroui-editor does not support it yet; the
+[roadmap](/docs/roadmap) lists what is missing.
+
+Did something here change? Tell us through [feedback](/feedback).

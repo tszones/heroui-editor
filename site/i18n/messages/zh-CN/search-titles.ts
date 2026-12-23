@@ -120,6 +120,21 @@ export const searchTitles: typeof en = {
       description:
         '对比 Slate 与 heroui-editor、Plate、Lexical、Tiptap 的 beta 状态、MIT 许可、工具栏、协作方案、价格和 JSON 迁移。',
     },
+    'prosemirror-alternatives': {
+      title: 'ProseMirror 替代方案：React 编辑器怎么选',
+      description:
+        '对比 ProseMirror 与 heroui-editor、Tiptap、Lexical、Plate：MIT 许可、原生 JavaScript 包、工具栏、协作和 JSON 迁移。',
+    },
+    'lexical-alternatives': {
+      title: 'Lexical 替代方案：React 编辑器怎么选',
+      description:
+        '对比 Lexical 与 heroui-editor、Tiptap、Plate、BlockNote：MIT 许可、React 绑定、工具栏、协作和 Lexical JSON 迁移。',
+    },
+    'plate-alternatives': {
+      title: 'Plate 替代方案：React 编辑器怎么选',
+      description:
+        '对比 Plate 与 heroui-editor、Lexical、Tiptap、Slate：Slate 底层、MIT 许可、shadcn/ui 流程、Plate Plus 和 JSON 迁移。',
+    },
     uploads: {
       title: 'React 编辑器图片上传',
       description:

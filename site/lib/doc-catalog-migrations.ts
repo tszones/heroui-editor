@@ -105,4 +105,25 @@ export const migrationPages = [
     description:
       'When to pick another React editor instead of Slate, with its beta status, MIT license, missing toolbar and what to do with Slate JSON.',
   },
+  {
+    slug: 'prosemirror-alternatives',
+    group: 'Guides',
+    title: 'ProseMirror alternatives for React',
+    description:
+      'When to pick another React editor instead of ProseMirror, with its MIT license, plain JavaScript packages, missing toolbar and ProseMirror JSON.',
+  },
+  {
+    slug: 'lexical-alternatives',
+    group: 'Guides',
+    title: 'Lexical alternatives for React',
+    description:
+      'When to pick another React editor instead of Lexical, with its MIT license, extension packages, missing toolbar and Lexical JSON handling.',
+  },
+  {
+    slug: 'plate-alternatives',
+    group: 'Guides',
+    title: 'Plate alternatives for React',
+    description:
+      'When to pick another React editor instead of Plate, with its Slate base, shadcn/ui workflow, MIT license, paused Plate Plus and Slate JSON.',
+  },
 ] as const;

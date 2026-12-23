@@ -139,6 +139,21 @@ export const docMeta = {
     description:
       '什么时候该换掉 Slate，以及它的 beta 状态、MIT 许可、包里没有工具栏的情况，还有旧 Slate JSON 怎么处理。',
   },
+  'prosemirror-alternatives': {
+    title: 'ProseMirror 替代方案',
+    description:
+      '什么时候该换掉 ProseMirror，以及它的 MIT 许可、原生 JavaScript 包、包里没有工具栏的情况，还有 ProseMirror JSON 怎么处理。',
+  },
+  'lexical-alternatives': {
+    title: 'Lexical 替代方案',
+    description:
+      '什么时候该换掉 Lexical，以及它的 MIT 许可、扩展包、包里没有现成工具栏的情况，还有 Lexical JSON 怎么处理。',
+  },
+  'plate-alternatives': {
+    title: 'Plate 替代方案',
+    description:
+      '什么时候该换掉 Plate，以及它的 Slate 底层、shadcn/ui 工作流、MIT 许可、Plate Plus 暂停新购和 Slate JSON 怎么处理。',
+  },
   uploads: {
     title: '上传',
     description: '把图片传到自己的服务器、S3 兼容存储或第三方服务。',

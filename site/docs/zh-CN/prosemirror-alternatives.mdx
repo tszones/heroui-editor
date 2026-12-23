@@ -1,0 +1,152 @@
+ProseMirror 是一个采用 MIT 许可的网页富文本编辑器工具集，作者是 Marijn Haverbeke 和其他贡献者（[官网](https://prosemirror.net/)、[许可证](https://code.haverbeke.berlin/prosemirror/prosemirror/src/branch/main/LICENSE)）。它是一组原生 JavaScript 包，而不是一个现成的编辑器：`prosemirror-view` 1.45.0、`prosemirror-model` 1.26.0、`prosemirror-transform` 1.13.1 和 `prosemirror-commands` 1.7.3 发布于 2026 年 12 月 22 日，`prosemirror-state` 则是 2025 年 10 月 23 日发布的 1.4.4。2026 年 12 月 15 日到 21 日这一周，npm 上 `prosemirror-view` 有 [48,070,320 次下载](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/prosemirror-view)。我们查到的 [GitHub 仓库](https://github.com/ProseMirror/prosemirror)已经归档，README 写着开发已移到 [code.haverbeke.berlin](https://code.haverbeke.berlin/prosemirror/prosemirror)，npm 上仍在发版。
+
+我是 heroui-editor 的作者，它是这一页上的编辑器之一。本页所有事实和价格都在 2026 年 12 月 23 日核对过。
+
+## 需要换掉 ProseMirror 吗？ \{#do-you-have-to-move}
+
+不用。2026 年 12 月 22 日还有新版本发布，许可证是 MIT，项目只是换了代码托管地址，并没有停下。已经有自己喜欢的 schema、快捷键和插件，或者希望每个节点长什么样都由自己的代码决定，继续用 ProseMirror 就好。它的指南写着：「The main principle of ProseMirror is that your code gets full control over the document and what happens to it」（[指南](https://prosemirror.net/docs/guide/)）。
+
+遇到下面这些情况，再看别的编辑器：
+
+- 想要现成的编辑器，而不是工具集。这些包里没有工具栏和菜单；[示例](https://prosemirror.net/examples/)教你自己搭，其中有「Writing your own menu」，指南也说 `prosemirror-example-setup`「more as an example than as a production-level library」（[指南](https://prosemirror.net/docs/guide/)）。
+- 想要 React 组件。指南用原生 JavaScript 的 `new EditorView({ state })` 初始化视图，我们在文档和 npm registry 里都没有找到官方 React 包。[Tiptap](#tiptap) 在 ProseMirror 外面包了一层 API，支持 React、Vue 和原生 JavaScript。
+- 想要表格、图片、评论、修改建议或斜杠菜单直接可用。`prosemirror-tables` 是单独的包，评论和修改建议不在包里。[heroui-editor](/docs/comments) 和 [Plate](/docs/compare#plate) 用 MIT 许可自带评论和修改建议。
+- 应用用 React 19、HeroUI 3 和 Tailwind CSS 4，想要跟着 HeroUI 主题走的编辑器。[heroui-editor](/docs/installation) 自带工具栏、斜杠菜单、表格、图片、评论和修改建议。
+- 用 shadcn/ui。[Plate](/docs/compare#plate) 就是为它做的，在[对比页](/docs/compare)上免费覆盖的功能比这一页其他编辑器都多。
+- 需要 Vue，或者需要厂商支持。[Tiptap](https://tiptap.dev/pricing) 覆盖更多框架，套餐每月 49 美元起。
+- 需要多人同时编辑，又不想自己搭同步服务。ProseMirror 带了协作插件和 Yjs 绑定，但传输和服务要自己接（[官网](https://prosemirror.net/)）；Tiptap、Plate、Lexical 和 BlockNote 的文档里都有免费方案。
+
+## 什么情况下别选 heroui-editor \{#when-not-to-choose-heroui-editor}
+
+heroui-editor 是面向 React 19、HeroUI 3 和 Tailwind CSS 4 的编辑器，比 ProseMirror 新得多。遇到下面这些情况，继续用 ProseMirror 或选别的编辑器：
+
+- 应用不是 React 19 + HeroUI 3 + Tailwind CSS 4。ProseMirror 可以用原生 JavaScript；heroui-editor 只面向 [React 19、HeroUI 3 和 Tailwind CSS 4](/docs/installation)。
+- 想保留 ProseMirror 的 schema、插件和 JSON 作为存储格式。heroui-editor 保存的是 [Lexical JSON](/docs/content-state#save-json)；它的 ProseMirror 转换器覆盖标准块，其余内容会列在 notes 里（[迁移指南](/docs/migrate-tiptap)）。
+- 需要编辑器本身就带实时协作。heroui-editor [没有实时协作](/docs/roadmap)；ProseMirror 提供 `prosemirror-collab` 和 `y-prosemirror`。
+- 想自己写每个控件，或者想要更小的包体。[Lexical](#lexical) 不带控件时首次加载 91 KB；heroui-editor 首次加载 313 KB，用到时加载 1236 KB，含控件（[体积表](/docs/compare#download-size)）。
+- 应用还在 React 18。heroui-editor 要求 React 19；[Tiptap](/docs/compare#tiptap)、[Plate](/docs/compare#plate) 和 [BlockNote](/docs/compare#blocknote) 支持 React 18。
+- Word 或 PDF 导出必须免费。这里的导出属于 [Pro](/pro)。
+- 需要支持合同。heroui-editor 背后没有厂商团队；Tiptap 和 [CKEditor 5](/docs/compare#ckeditor-5) 出售付费套餐，ProseMirror 有社区论坛。
+
+## 哪个适合你 \{#which-one-fits}
+
+| 你的项目 | 可以看 |
+| --- | --- |
+| 有自己的 ProseMirror schema，而且编辑器已经用得挺顺 | 继续用 [ProseMirror](https://prosemirror.net/docs/guide/) |
+| 用 React 19、HeroUI 3 和 Tailwind CSS 4，想要现成的 MIT 编辑器 | [heroui-editor](#heroui-editor) |
+| 想在 ProseMirror 的数据模型外面用框架无关的 API，还要 Vue 和更多扩展 | [Tiptap](#tiptap) |
+| 想要最小的基础，同时有原生 JavaScript 和 React 绑定 | [Lexical](#lexical) |
+| 用 shadcn/ui，但想要免费的评论、修改建议和 Word 导出 | [Plate](#plate) |
+| 用 React 18 或 19，想要 Notion 式块和免费的实时协作 | [BlockNote](/docs/compare#blocknote) |
+
+## 放在一起看 \{#side-by-side}
+
+| | ProseMirror | heroui-editor | Tiptap | Lexical | Plate |
+| --- | --- | --- | --- | --- | --- |
+| 许可和价格 | [MIT](https://code.haverbeke.berlin/prosemirror/prosemirror/src/branch/main/LICENSE)，[免费](https://prosemirror.net/)；prosemirror.net 上没有付费套餐 | [MIT](https://github.com/tszones/heroui-editor)；[免费](/pricing)，可选 [Pro 整页一次付清](/pricing) | [MIT 核心；付费功能另算](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md)；[免费，套餐每月 49 美元起](https://tiptap.dev/pricing) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE)，[免费](https://github.com/meta/lexical/blob/main/LICENSE) | [MIT](https://github.com/udecode/plate/blob/main/LICENSE)；[免费，Plate Plus 暂停新购](https://pro.platejs.org/pricing) |
+| 适用环境 | [原生 JavaScript](https://prosemirror.net/docs/guide/)；没有官方 React 包 | [React 19、HeroUI 3、Tailwind CSS 4](/docs/installation) | [React、Vue、原生 JavaScript 等](https://tiptap.dev/docs/editor/getting-started/overview) | [原生 JavaScript](https://lexical.dev/docs/intro)、[React 18 及以上](https://registry.npmjs.org/@lexical/react/latest) | [React 18 及以上、shadcn/ui](https://platejs.org/docs/installation) |
+| 保存格式 | [ProseMirror JSON](https://prosemirror.net/docs/ref/#model.Node.toJSON) | [Lexical JSON](/docs/content-state#save-json) | [ProseMirror JSON](/docs/migrate-tiptap) | [JSON](https://lexical.dev/docs/intro) | [Slate JSON](/docs/migrate-slate) |
+| 现成工具栏 | [包里没有](https://prosemirror.net/examples/) | [免费](/docs/toolbar) | [免费模板](https://tiptap.dev/docs/ui-components/templates/simple-editor) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) | [免费](https://platejs.org/docs/toolbar) |
+| 斜杠菜单 | [包里没有](https://prosemirror.net/examples/) | [免费](/docs/slash-menu) | [付费](https://tiptap.dev/docs/ui-components/components/slash-dropdown-menu) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ComponentPickerPlugin) | [免费](https://platejs.org/docs/slash-command) |
+| 评论 | [包里没有](https://prosemirror.net/examples/) | [免费](/docs/comments) | [付费](https://tiptap.dev/docs/comments/getting-started/overview) | [`@lexical/mark` 提供底层原语](https://lexical.dev/docs/collaboration/comments)，界面自己写 | [免费](https://platejs.org/docs/comment) |
+| 修改建议 | [包里没有](https://prosemirror.net/examples/) | [免费](/docs/ai-diff) | [付费，修订功能](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | [`@lexical/mark` 里实验性提供](https://lexical.dev/docs/collaboration/suggestions) | [免费](https://platejs.org/docs/suggestion) |
+| 实时协作 | [`prosemirror-collab` 或 `y-prosemirror`](https://prosemirror.net/)；传输自己搭 | [没有](/docs/roadmap) | [免费](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [免费](https://lexical.dev/docs/collaboration/react) | [免费](https://platejs.org/docs/yjs) |
+| 导出 Word 或 PDF | 包里没有 | [付费](/pro) | [付费](https://tiptap.dev/docs/conversion/getting-started/overview) | [没查到](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) | [免费](https://platejs.org/docs/docx-io) |
+| 首次加载 | 我们的体积表里没有测量 | [313&nbsp;KB](/docs/compare#download-size) 首次加载，[1236&nbsp;KB](/docs/compare#download-size) 用到时加载，带控件 | [129&nbsp;KB](/docs/compare#download-size)，不带控件 | [91&nbsp;KB](/docs/compare#download-size)，不带控件 | [163&nbsp;KB](/docs/compare#download-size)，不带控件 |
+| 2026 年 12 月 15 日到 21 日的下载量 | [48,070,320](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/prosemirror-view) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) | [781,000](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/platejs) |
+
+“首次加载”是压缩并 gzip 后的 JavaScript 加 CSS，不含 React 本身，2026 年 12 月 23 日用 Vite 7.3.6 测量。ProseMirror 不在表里，因为我们没有用同样的方法量过；`prosemirror-view` 的下载量只是这个工具集里的一个包。更多功能、价格和体积见 [React 富文本编辑器对比](/docs/compare)，一共十个编辑器。
+
+## ProseMirror 的各个包 \{#prosemirror-packages}
+
+- **编辑方式。** schema 规定文档里能出现哪些节点和标记，`EditorState` 保存文档和选区，每次修改都是一个 transaction，`EditorView` 把它渲染到 contenteditable 元素里（[指南](https://prosemirror.net/docs/guide/)）。指南的原话是：「The main principle of ProseMirror is that your code gets full control over the document and what happens to it」。
+- **要装什么。** 核心拆成 `prosemirror-model` 1.26.0、`prosemirror-state` 1.4.4、`prosemirror-view` 1.45.0、`prosemirror-transform` 1.13.1、`prosemirror-commands` 1.7.3、`prosemirror-history` 1.5.3、`prosemirror-keymap` 1.2.3 和 `prosemirror-inputrules` 1.7.0。表格、Markdown 和基础 schema 也都是单独的包：`prosemirror-tables` 1.8.5（2025 年 12 月 24 日）、`prosemirror-markdown` 1.14.3（2026 年 12 月 17 日）和 `prosemirror-schema-basic` 1.2.5（2026 年 9 月 25 日）。
+- **菜单和工具栏。** 不带现成工具栏。`prosemirror-example-setup` 1.2.4 提供「an array of plugins that set up a baseline editor, but as the name suggests, it is meant more as an example than as a production-level library」（[指南](https://prosemirror.net/docs/guide/)）。[示例](https://prosemirror.net/examples/)里有最小富文本编辑器和「Writing your own menu — Building a custom editor menu bar」，都是复制后自己改的代码。
+- **React。** 指南里的初始化代码是原生 JavaScript 的 `new EditorView({ state })`。我们在文档和 npm registry 里都没有找到官方 React 包。[Tiptap](https://tiptap.dev/docs/editor/getting-started/overview) 是建在 ProseMirror 上的框架层；直接的 ProseMirror React 项目要自己写封装。
+- **协作。** ProseMirror 官网把协作编辑列为核心能力（[官网](https://prosemirror.net/)）。`prosemirror-collab` 1.3.1 发布于 2023 年 5 月 17 日，处理它自己的协作协议；`y-prosemirror` 1.3.7 发布于 2025 年 7 月 3 日，负责接 Yjs。两种方案都要自己运行服务端或 provider。
+- **保存格式。** `doc.toJSON()` 返回普通 JSON（[参考](https://prosemirror.net/docs/ref/#model.Node.toJSON)）。Tiptap 的 `editor.getJSON()` 是同样的结构，`heroui-editor/migrate` 可以直接接收（[迁移指南](/docs/migrate-tiptap)）。
+- **维护和费用。** 最新一批包发布于 2026 年 12 月 22 日。我们查到的 GitHub 仓库已经归档，README 指向 [code.haverbeke.berlin](https://code.haverbeke.berlin/prosemirror/prosemirror)。许可证是 MIT；截至 2026 年 12 月 23 日，prosemirror.net 上没有付费套餐或托管服务。
+
+## heroui-editor \{#heroui-editor}
+
+- **适合**：应用已经在用 React 19、HeroUI 3 和 Tailwind CSS 4。它用 MIT 许可提供工具栏、斜杠菜单、表格、图片、评论、修改建议和 Markdown，没有 license key，也不用订阅。[安装方法](/docs/installation)。
+- **不适合**：应用不在 React 19 和 HeroUI 上，需要原生 JavaScript 或 Vue，想保持 ProseMirror 的 schema 和 JSON 不变，或者需要实时协作（[没有内置](/docs/roadmap)）。
+- **风险提示**：它第一个 npm 版本发布于 2026 年 12 月 21 日，版本号仍小于 1.0。锁定版本，并在更新前看[更新日志](/docs/changelog)。
+- **从 ProseMirror 搬过来？** `heroui-editor/migrate` 提供 `fromTiptap` 转换器，接收 `view.state.doc.toJSON()` 或 Tiptap `editor.getJSON()` 的输出，对象或字符串都行（[迁移指南](/docs/migrate-tiptap)）。没带过来的内容会列在返回的 notes 里，导入后记得检查自定义节点。
+
+## Tiptap \{#tiptap}
+
+- **适合**：想要 ProseMirror 的数据模型，同时有 React、Vue 或原生 JavaScript 那一层，以及最丰富的扩展。Tiptap「wraps the proven ProseMirror library in a modern, framework-agnostic API」（[文档](https://tiptap.dev/docs/editor/getting-started/overview)）。当前版本 3.35.3 发布于 2026 年 12 月（[npm](https://www.npmjs.com/package/@tiptap/core)）。工具栏模板、拖块、表格、图片、Markdown、公式、实时协作和静态渲染免费；斜杠菜单、评论、修订和 Word 导出是[付费功能](https://tiptap.dev/pricing)，套餐每月 49 美元起。
+- **不适合**：这些付费功能必须免费，或者你只想要 ProseMirror 自己的包，不想再包一层。
+- **文档怎么办：** Tiptap 保存的是 ProseMirror JSON，已有文档就是[迁移指南](/docs/migrate-tiptap)里说的同一种结构。
+
+## Lexical \{#lexical}
+
+- **适合**：想要更小的基础，并且自己掌控每个控件。Lexical 是 MIT，核心框架无关，另带 React 绑定，不带控件时首次加载 91 KB。`@lexical/table`、`@lexical/markdown`、`@lexical/html`、`@lexical/mark` 和 `@lexical/yjs` 都是可选包；文档里也专门对比了它的文档模型和 ProseMirror（[对比](https://lexical.dev/docs/concepts/compared-with-prosemirror)）。
+- **不适合**：想要装上就能用的编辑器。工具栏、斜杠菜单和表格控件都是要复制的[演示站代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin)，Lexical 文档也说布局、工具栏、菜单、样式和存储由应用自己提供（[介绍](https://lexical.dev/docs/intro)）。
+- **离开 ProseMirror：** Lexical 保存自己的 JSON，ProseMirror 的 schema 需要转换；[`@lexical/html`](https://lexical.dev/docs/packages/lexical-html) 可以走 HTML，Lexical 的文档解释了[文档模型的差别](https://lexical.dev/docs/concepts/compared-with-prosemirror)。
+
+## Plate 编辑器 \{#plate}
+
+- **适合**：用 shadcn/ui。Plate 基于 Slate，支持 React 18 及以上，文档里免费提供评论、修改建议、Word 导出、Markdown、公式和实时协作（[Plate 文档](https://platejs.org/docs)）。Plate 最新的 release tag 是 53.6.3（2026 年 12 月 22 日）；npm 上稳定版的 `platejs` 是 53.6.1（2026 年 12 月 21 日）。Plate v54 发布前，Plate Plus 已[暂停新购](https://pro.platejs.org/pricing)。
+- **不适合**：不想自己拥有组件代码。Plate UI 是通过 shadcn CLI 复制进项目的（[安装](https://platejs.org/docs/installation)）。
+- **离开 ProseMirror：** Plate 保存 Slate JSON，ProseMirror 文档需要转换。如果最后选 heroui-editor，[迁移指南](/docs/migrate-tiptap)用 `fromTiptap` 处理 ProseMirror JSON。
+
+## 其他替代品 \{#other-alternatives}
+
+如果这四个都不合适，[完整对比](/docs/compare)里还有：
+
+- [BlockNote](/docs/compare#blocknote)：面向 React 18 或 19 的现成 Notion 式块编辑器，建在 Tiptap 的 ProseMirror 包上，免费带实时协作和评论；核心是 MPL-2.0，XL 包为 GPL-3.0 或商业许可，[XL 许可每月 195 美元、按年付费](https://www.blocknotejs.org/pricing)。
+- [Quill](/docs/compare#quill)：带控件 62 KB，BSD-3-Clause，只支持原生 JavaScript；模块文档里没有表格、评论或 Markdown。
+- [CKEditor 5](/docs/compare#ckeditor-5)：GPL 2+ 或商业许可，带控件 231 KB，Word 式文档经验，协作功能是付费附加项。
+- [HeroUI Pro](/docs/compare#heroui-pro)：带控件 226 KB，[299 美元起](https://heroui.pro/pricing)一次性付费，保存的是 Tiptap JSON。
+
+如果应用根本不用 React，继续用 ProseMirror 是合理的；Tiptap 和 CKEditor 5 也覆盖其他框架。
+
+## 从 ProseMirror 迁移，或者从头开始 \{#move-or-start}
+
+新项目直接用 heroui-editor：
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+然后引入样式表并渲染 `Editor`，步骤见[安装指南](/docs/installation)。
+
+如果已经有 ProseMirror 文档：`heroui-editor/migrate` 接收 `view.state.doc.toJSON()` 的输出，对象或 JSON 字符串都行，不需要装 ProseMirror：
+
+```ts
+import { fromTiptap } from 'heroui-editor/migrate';
+
+const { state, notes } = fromTiptap(proseMirrorDoc);
+```
+
+把 `state` 交给编辑器或保存起来，`notes` 里列出没带过来的节点。[从 Tiptap 和 ProseMirror 迁移](/docs/migrate-tiptap)里有不上传内容的浏览器转换页面，也有处理整个文件夹的脚本。
+
+## 常见问题 \{#faq}
+
+### ProseMirror 还在维护吗？ \{#is-prosemirror-still-maintained}
+
+是，截至 2026 年 12 月 23 日。`prosemirror-view` 1.45.0、`prosemirror-model` 1.26.0、`prosemirror-transform` 1.13.1 和 `prosemirror-commands` 1.7.3 都发布于 2026 年 12 月 22 日（[npm](https://www.npmjs.com/package/prosemirror-view)）。我们查到的 GitHub 仓库已经归档，README 写着开发搬到了 [code.haverbeke.berlin](https://code.haverbeke.berlin/prosemirror/prosemirror)，版本仍在那里发布。
+
+### ProseMirror 支持 React 吗？ \{#does-prosemirror-work-with-react}
+
+文档和示例都用原生 JavaScript 的 `new EditorView(...)` 初始化（[指南](https://prosemirror.net/docs/guide/)），我们没有找到官方 React 包。Tiptap 在 ProseMirror 外面包了一层框架无关的 API，并提供 React 绑定（[概览](https://tiptap.dev/docs/editor/getting-started/overview)）；heroui-editor 是 React 编辑器，但它建在 Lexical 上。
+
+### ProseMirror 自带工具栏吗？ \{#does-prosemirror-include-a-toolbar}
+
+不带。ProseMirror 的包里是模型、状态和视图。指南说 `prosemirror-example-setup`「meant more as an example than as a production-level library」，[示例](https://prosemirror.net/examples/)里的「Writing your own menu」也是复制后自己改的代码。Plate 和 heroui-editor 把工具栏做成了包；Tiptap 提供免费的工具栏模板。
+
+### 怎么把 ProseMirror 的内容搬到 heroui-editor？ \{#can-i-move-prosemirror-content}
+
+对 `view.state.doc.toJSON()` 的输出运行 `heroui-editor/migrate` 里的 `fromTiptap`。它会返回 Lexical state，以及没转过来的节点 notes，先检查自定义节点。[从 Tiptap 和 ProseMirror 迁移](/docs/migrate-tiptap)里的浏览器版本在标签页里直接转换。
+
+### 哪个替代品免费带评论和修改建议？ \{#free-comments-and-suggested-changes}
+
+heroui-editor 和 Plate 的免费包里都有。ProseMirror 的包两样都没有，Tiptap 把评论和修订做成付费功能，CKEditor 5 放在 Collaboration 附加项里，Lexical 的文档在 `@lexical/mark` 里给了评论原语和实验性的修改建议，界面要应用自己写。
+
+### 哪些替代品支持实时协作？ \{#real-time-collaboration}
+
+ProseMirror 提供 `prosemirror-collab` 和 `y-prosemirror` 这两个 Yjs 绑定，但传输要自己搭。Tiptap、Plate、Lexical 和 BlockNote 的文档里都有免费协作方案。heroui-editor 目前不支持，[路线图](/docs/roadmap)里列了还缺什么。
+
+这里有内容过时了？请通过[反馈](/feedback)告诉我们。

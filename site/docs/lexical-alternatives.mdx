@@ -1,0 +1,283 @@
+Lexical is an MIT-licensed text editor framework from Meta and a community of contributors
+([repository](https://github.com/meta/lexical),
+[license](https://github.com/meta/lexical/blob/main/LICENSE)). Its docs describe it as "an
+extensible text editor framework for the web" with "a small, dependency-free core and a set of
+optional packages that you compose into the editor you need"
+([introduction](https://lexical.dev/docs/intro)). The latest npm release of `lexical` and
+`@lexical/react` is 0.54.0, published on December 2, 2026. npm counted
+[9,986,733 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) of
+`lexical` and
+[8,753,910 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@lexical/react)
+of `@lexical/react` in the week of December 15 to 21, 2026. The repository is active and not
+archived, and `@lexical/react` 0.54.0 lists `react` and `react-dom` 18.x or later as peer
+dependencies ([registry](https://registry.npmjs.org/@lexical/react/latest)). The docs name
+Meta's web products, Bloomberg, Payload CMS, Supabase, Proton Docs and MDXEditor among its users.
+
+I'm the author of heroui-editor, one of the editors on this page. I checked every fact and price
+here on December 23, 2026.
+
+## Do you have to move away from Lexical? \{#do-you-have-to-move}
+
+No. Lexical shipped 0.54.0 on December 2, 2026, the repository is active, the license is MIT, and
+there is no plan or usage limit to pay for. heroui-editor is built on Lexical and saves the same
+JSON format, so staying on Lexical is a fair choice when you want to keep the controls you have
+and the engine you already know.
+
+Look at another editor if:
+
+- You want the toolbar, slash menu and menus written for you. Lexical's docs say it "supplies the
+  editing infrastructure" while "your application supplies the layout, toolbars, menus, styling,
+  and storage" ([introduction](https://lexical.dev/docs/intro)). Its playground has a
+  [ToolbarPlugin](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin),
+  [ComponentPickerPlugin](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ComponentPickerPlugin)
+  and [CommentPlugin](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/CommentPlugin)
+  as demo code to copy; the packages have no ready toolbar.
+- You want a finished React editor on Lexical's model with HeroUI controls.
+  [heroui-editor](#heroui-editor) is built on Lexical, saves the same JSON format, and includes
+  the toolbar, slash menu, tables, images, comments, suggested changes and Markdown under MIT.
+- You want the widest extension set, Vue, or a hosted service and support.
+  [Tiptap](#tiptap) is built on ProseMirror and sells plans from $49 a month.
+- You use shadcn/ui and want free comments, suggested changes and Word export.
+  [Plate](#plate) is built on Slate and covers more features for free than any other editor here.
+- You use React 18 or 19 and want a finished Notion-style block editor with free real-time
+  collaboration. [BlockNote](#blocknote) is built on Tiptap's ProseMirror packages.
+- Word or PDF export must be free. It is [part of Pro](/pro) in heroui-editor and a paid or GPL
+  package in BlockNote; [Plate](/docs/compare#plate) includes it for free.
+
+## When not to choose heroui-editor \{#when-not-to-choose-heroui-editor}
+
+heroui-editor is a React 19 editor for HeroUI 3 and Tailwind CSS 4, built on Lexical. It is much
+newer than Lexical. Stay on Lexical or pick another editor if:
+
+- Your app is not React 19 with HeroUI 3 and Tailwind CSS 4. The Lexical core is
+  [framework-agnostic](https://lexical.dev/docs/intro) and `@lexical/react` accepts React 18 or
+  later; heroui-editor only targets [React 19, HeroUI 3 and Tailwind CSS 4](/docs/installation).
+- You have your own Lexical nodes, extensions and toolbar you like. heroui-editor registers its
+  own extension set; you can still add your own [Lexical extensions](/docs/extensions), but the
+  editor surface and theme are HeroUI's.
+- You want to design every control or keep the base small. Lexical loads 91 KB first without
+  controls; heroui-editor loads 313 KB first and 1236 KB when needed, including controls
+  ([size table](/docs/compare#download-size)).
+- You need plain JavaScript without React, or Vue. Lexical's core works without React, and Tiptap
+  covers Vue and other frameworks; heroui-editor is React only.
+- You want real-time collaboration. Lexical documents free Yjs setups with `@lexical/yjs` or the
+  newer `@lexical/y`; heroui-editor has [no real-time collaboration](/docs/roadmap).
+- You want to keep Lexical's beta expectations in mind. Lexical is still 0.x at 0.54.0, and
+  heroui-editor is also below 1.0; read both changelogs before upgrading.
+- You are on React 18. heroui-editor requires React 19; [Tiptap](/docs/compare#tiptap),
+  [Plate](/docs/compare#plate) and [BlockNote](/docs/compare#blocknote) accept React 18.
+- You need a support contract. heroui-editor has no vendor team; Tiptap and
+  [CKEditor 5](/docs/compare#ckeditor-5) sell plans.
+
+## Which one fits \{#which-one-fits}
+
+| Your project | Look at |
+| --- | --- |
+| Already has Lexical nodes, extensions and a toolbar it likes | Stay on [Lexical](https://lexical.dev/docs/intro) |
+| Uses React 19, HeroUI 3 and Tailwind CSS 4, and wants a finished MIT editor that saves Lexical JSON | [heroui-editor](#heroui-editor) |
+| Uses Vue, or wants the widest extension set, a hosted service or a support contract | [Tiptap](#tiptap) |
+| Uses shadcn/ui, and wants free comments, suggested changes and Word export | [Plate](#plate) |
+| Uses React 18 or 19, and wants Notion-style blocks with free real-time collaboration | [BlockNote](#blocknote) |
+| Wants a plain JavaScript core without React, or wants to design every control | [Lexical](https://lexical.dev/docs/intro) |
+
+## Side by side \{#side-by-side}
+
+| | Lexical | heroui-editor | Tiptap | Plate | BlockNote |
+| --- | --- | --- | --- | --- | --- |
+| License and price | [MIT](https://github.com/meta/lexical/blob/main/LICENSE), [free](https://github.com/meta/lexical/blob/main/LICENSE); no paid plan on lexical.dev | [MIT](https://github.com/tszones/heroui-editor); [free](/pricing), optional [Pro page paid once](/pricing) | [MIT core; paid features separate](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md); [free, plans from $49 a month](https://tiptap.dev/pricing) | [MIT](https://github.com/udecode/plate/blob/main/LICENSE); [free, Plate Plus closed to new buyers](https://pro.platejs.org/pricing) | [MPL-2.0 core; XL packages GPL-3.0 or commercial](https://www.blocknotejs.org/pricing); [XL $195 a month, billed yearly](https://www.blocknotejs.org/pricing) |
+| Works with | [Plain JavaScript](https://lexical.dev/docs/intro), [React 18 or later](https://registry.npmjs.org/@lexical/react/latest) | [React 19, HeroUI 3, Tailwind CSS 4](/docs/installation) | [React, Vue, plain JavaScript and more](https://tiptap.dev/docs/editor/getting-started/overview) | [React 18 or later, shadcn/ui](https://platejs.org/docs/installation) | [React 18 or 19](https://registry.npmjs.org/@blocknote/react/latest) |
+| Saves | [Lexical JSON](https://lexical.dev/docs/intro) | [Lexical JSON](/docs/content-state#save-json) | [ProseMirror JSON](/docs/migrate-tiptap) | [Slate JSON](/docs/migrate-slate) | [Block JSON](https://www.blocknotejs.org/docs/features/export/html) |
+| Ready-made toolbar | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) | [Free](/docs/toolbar) | [Free template](https://tiptap.dev/docs/ui-components/templates/simple-editor) | [Free](https://platejs.org/docs/toolbar) | [Free](https://www.blocknotejs.org/docs/react/components/formatting-toolbar) |
+| Slash menu | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ComponentPickerPlugin) | [Free](/docs/slash-menu) | [Paid](https://tiptap.dev/docs/ui-components/components/slash-dropdown-menu) | [Free](https://platejs.org/docs/slash-command) | [Free](https://www.blocknotejs.org/docs/react/components/suggestion-menus) |
+| Comments | [Primitives in `@lexical/mark`](https://lexical.dev/docs/collaboration/comments), UI is yours | [Free](/docs/comments) | [Paid](https://tiptap.dev/docs/comments/getting-started/overview) | [Free](https://platejs.org/docs/comment) | [Free](https://www.blocknotejs.org/docs/features/collaboration/comments) |
+| Suggested changes | [Experimental in `@lexical/mark`](https://lexical.dev/docs/collaboration/suggestions) | [Free](/docs/ai-diff) | [Paid, tracked changes](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | [Free](https://platejs.org/docs/suggestion) | [Coming soon](https://www.blocknotejs.org/) |
+| Real-time collaboration | [Free](https://lexical.dev/docs/collaboration/react) | [No](/docs/roadmap) | [Free](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [Free](https://platejs.org/docs/yjs) | [Free](https://www.blocknotejs.org/docs/features/collaboration) |
+| Word or PDF export | [Not found](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) | [Paid](/pro) | [Paid](https://tiptap.dev/docs/conversion/getting-started/overview) | [Free](https://platejs.org/docs/docx-io) | [GPL or paid](https://www.blocknotejs.org/docs/features/export/docx) |
+| First load | [91&nbsp;KB](/docs/compare#download-size), no controls | [313&nbsp;KB](/docs/compare#download-size) first load, [1236&nbsp;KB](/docs/compare#download-size) loaded when needed, includes controls | [129&nbsp;KB](/docs/compare#download-size), no controls | [163&nbsp;KB](/docs/compare#download-size), no controls | [353&nbsp;KB](/docs/compare#download-size) first load, [1011&nbsp;KB](/docs/compare#download-size) loaded when needed, includes controls |
+| Downloads, December 15 to 21, 2026 | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [781,000](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/platejs) | [1,263,894](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@blocknote/core) |
+
+First-load figures are minified JavaScript plus CSS after gzip, without React itself, measured
+with Vite 7.3.6 on December 23, 2026. The `lexical` count excludes `@lexical/react`. More features,
+prices and sizes for ten editors are on [React rich text editors compared](/docs/compare).
+
+## Lexical and @lexical/react \{#lexical-and-lexical-react}
+
+- **How it edits.** Lexical attaches to a contenteditable element and keeps its own document
+  model; you read and change it through Lexical APIs while Lexical keeps the DOM, selection and
+  browser quirks in sync ([introduction](https://lexical.dev/docs/intro)). Features come as
+  extensions that bundle nodes, configuration, commands and listeners. The core is
+  framework-agnostic, and `@lexical/react` provides the React bindings.
+- **What you install.** `lexical` 0.54.0 is the core; `@lexical/react` 0.54.0 adds the React
+  bindings. Table, Markdown, HTML, history, marks, rich text and Yjs support are separate
+  packages: `@lexical/table`, `@lexical/markdown`, `@lexical/html`, `@lexical/history`,
+  `@lexical/mark`, `@lexical/rich-text` and `@lexical/yjs`, all 0.54.0 and published on
+  December 2, 2026. `@lexical/react` asks for `react` and `react-dom` 18.x or later; `yjs` and
+  `typescript` are optional peers ([registry](https://registry.npmjs.org/@lexical/react/latest)).
+- **Toolbar and menus.** No prepared toolbar package. The
+  [playground](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins)
+  has a toolbar, a slash menu, a draggable-block plugin and a table cell resizer to copy, while
+  the docs say your application supplies the layout, toolbars, menus, styling and storage
+  ([introduction](https://lexical.dev/docs/intro)).
+- **Comments and suggestions.** Lexical's docs now cover
+  [Comments and Annotations](https://lexical.dev/docs/collaboration/comments): `MarkNode` in
+  `@lexical/mark` is described as the established API, and `MarkStateExtension` is experimental.
+  [Suggestions (track changes)](https://lexical.dev/docs/collaboration/suggestions) are in
+  `@lexical/mark` too and marked experimental, with every API on that page subject to change in a
+  minor release. Author, time, status and discussion stay in your own store, and you build the
+  UI; the playground's `CommentPlugin` is demo code.
+- **Collaboration.** Lexical's docs walk through a free React setup with `@lexical/yjs` for Yjs 13
+  or the newer `@lexical/y` for Yjs 14 and a provider you run
+  ([React collaboration](https://lexical.dev/docs/collaboration/react)).
+- **Saving.** Lexical stores its own JSON; that is the same format heroui-editor saves
+  ([content and state](/docs/content-state#save-json)). Tiptap saves ProseMirror JSON and Plate
+  saves Slate JSON, so those need converters.
+- **Maintenance and cost.** 0.54.0 was published on December 2, 2026, and the repository was
+  updated on December 23, 2026. The license is MIT, and lexical.dev listed no paid plan or hosted
+  service on December 23, 2026. The docs list Meta's web products, Bloomberg, Payload CMS,
+  Supabase, Proton Docs and MDXEditor among the projects using it
+  ([introduction](https://lexical.dev/docs/intro)).
+
+## heroui-editor \{#heroui-editor}
+
+- **Choose it** if your app already uses React 19, HeroUI 3 and Tailwind CSS 4. It is built on
+  Lexical and saves the same JSON format, and includes the toolbar, slash menu, tables, images,
+  comments, suggested changes and Markdown under MIT, with no license key and no subscription.
+  [Install it](/docs/installation), and add your own [Lexical extensions](/docs/extensions).
+- **Look elsewhere** if you are not on React 19 and HeroUI, want to design every control, need
+  plain JavaScript without React, or need real-time collaboration, which is
+  [not built in](/docs/roadmap).
+- **Know the risk.** Its first npm release was on December 21, 2026, and the version is still
+  below 1.0. Pin it and read the [changelog](/docs/changelog) before you update.
+- **Coming from Lexical?** heroui-editor is built on Lexical and saves
+  [Lexical JSON](/docs/content-state#save-json), but it registers its own node set. Check your
+  custom nodes against the built-in blocks and register them as
+  [extensions](/docs/extensions).
+
+## Tiptap \{#tiptap}
+
+- **Choose it** for the widest extension set, Vue, or a hosted service and support. It is built
+  on ProseMirror; version 3.35.3 shipped in December 2026
+  ([npm](https://www.npmjs.com/package/@tiptap/core)). The core is MIT, and the toolbar template,
+  drag handles, tables, images, Markdown, equations, real-time collaboration and static renderer
+  are free. The slash menu, comments, tracked changes and Word export are
+  [paid features](https://tiptap.dev/pricing), with plans from $49 a month.
+- **Look elsewhere** if those paid features must be free, or if you want to stay on Lexical's
+  document model.
+- **Coming from Lexical:** Tiptap has a
+  [Migrate from Lexical guide](https://tiptap.dev/docs/guides/migrate-from-lexical). It notes that Lexical uses its own
+  JSON structure, which needs conversion, and shows serializing Lexical content to HTML with
+  [`@lexical/html`](https://lexical.dev/docs/packages/lexical-html); Tiptap saves ProseMirror JSON.
+
+## Plate \{#plate}
+
+- **Choose it** if you use shadcn/ui and want to stay on Slate's document model. Plate is MIT,
+  supports React 18 or later, and covers more features for free than any other editor here:
+  comments, suggested changes, real-time collaboration, Markdown, equations and Word export
+  ([docs](https://platejs.org/docs)). Plate's latest release tag is 53.6.3 (December 22, 2026);
+  the stable `platejs` package on npm was 53.6.1 (December 21, 2026). Plate Plus is
+  [closed to new buyers](https://pro.platejs.org/pricing) ahead of Plate v54.
+- **Look elsewhere** if you do not want to own the component code, since Plate UI is copied into
+  your project through the shadcn CLI ([installation](https://platejs.org/docs/installation)).
+- **Coming from Lexical:** Plate saves Slate JSON, so a Lexical document needs a converter
+  ([content and state](/docs/content-state#save-json) covers heroui-editor's Lexical JSON).
+
+## BlockNote \{#blocknote}
+
+- **Choose it** for a finished Notion-style block editor with free real-time collaboration and
+  comments, on React 18 or 19, without HeroUI. It is built on Tiptap's ProseMirror packages and
+  loads 353 KB first and 1011 KB when needed, including controls
+  ([comparison](/docs/compare#blocknote)).
+- **Look elsewhere** if a GPL or commercial license for Word export and AI is a problem, or if you
+  want a small base: its core is MPL-2.0 and its XL packages are GPL-3.0 or commercial,
+  [XL $195 a month billed yearly](https://www.blocknotejs.org/pricing).
+- **Coming from Lexical:** BlockNote keeps its own block format and its HTML import is described
+  as [lossy](https://www.blocknotejs.org/docs/features/import/html).
+
+## Other alternatives \{#other-alternatives}
+
+If none of the four fit, the [full comparison](/docs/compare) covers these as well:
+
+- [Shadcn Editor](/docs/compare#shadcn-editor): MIT, Lexical source copied into your app, 572 KB
+  with controls; choose it if you use shadcn/ui and want the Lexical source in your repository.
+- [CKEditor 5](/docs/compare#ckeditor-5): GPL 2+ or commercial, 231 KB with controls, Word-like
+  documents and a paid collaboration add-on.
+- [Quill](/docs/compare#quill): 62 KB with controls, BSD-3-Clause, plain JavaScript only; its
+  module docs list no tables, comments or Markdown.
+- [HeroUI Pro](/docs/compare#heroui-pro): 226 KB with controls, paid once
+  [from $299](https://heroui.pro/pricing), and stores Tiptap JSON.
+
+If your app is not on React at all, staying on Lexical is reasonable, and Tiptap and CKEditor 5
+also cover other frameworks.
+
+## Move from Lexical or start fresh \{#move-or-start}
+
+Starting a new editor with heroui-editor:
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+Then load the stylesheet and render `Editor`, as in the
+[installation guide](/docs/installation).
+
+heroui-editor is built on Lexical and saves the same JSON format
+([content and state](/docs/content-state#save-json)). Its node set is registered by
+`herouiEditorExtension`; for your own nodes, write a
+[Lexical extension](/docs/extensions) and add it to the editor. There is no separate Lexical importer in
+`heroui-editor/migrate`; the conversion work is matching node types and registering custom nodes.
+
+## Frequently asked questions \{#faq}
+
+### Is Lexical still maintained? \{#is-lexical-still-maintained}
+
+Yes, as of December 23, 2026. `lexical` and `@lexical/react` 0.54.0 were published on December 2,
+2026 ([npm](https://www.npmjs.com/package/lexical)), the repository was updated on December 23,
+2026, and the docs list Meta's web products, Bloomberg, Payload CMS, Supabase, Proton Docs and
+MDXEditor among its users ([introduction](https://lexical.dev/docs/intro)).
+
+### Does Lexical include a toolbar? \{#does-lexical-include-a-toolbar}
+
+No. The docs say Lexical "supplies the editing infrastructure" and the application "supplies the
+layout, toolbars, menus, styling, and storage"
+([introduction](https://lexical.dev/docs/intro)). The
+[playground](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins)
+has a toolbar and component picker as demo code to copy; heroui-editor, Plate and BlockNote ship
+toolbars as part of their packages.
+
+### Does Lexical work without React? \{#does-lexical-work-without-react}
+
+Yes. The core is framework-agnostic, and `@lexical/react` is an optional package that adds React
+bindings ([introduction](https://lexical.dev/docs/intro)). `@lexical/react` 0.54.0 lists `react`
+and `react-dom` 18.x or later as peers ([registry](https://registry.npmjs.org/@lexical/react/latest)).
+
+### Does Lexical have comments and track changes? \{#does-lexical-have-comments}
+
+Lexical's docs document
+[Comments and Annotations](https://lexical.dev/docs/collaboration/comments) with `MarkNode` in
+`@lexical/mark`,
+and [Suggestions (track changes)](https://lexical.dev/docs/collaboration/suggestions), which is
+marked experimental and may change in a minor release. Both provide the document primitives; the
+thread metadata, UI and storage are left to your app. heroui-editor ships finished comments and
+suggested changes under MIT.
+
+### How do I move Lexical content to heroui-editor? \{#can-i-move-lexical-content}
+
+heroui-editor is built on Lexical and saves [Lexical JSON](/docs/content-state#save-json), so the
+document format is the same; what changes is the node set. Check the blocks you use against the
+built-in ones, then register custom nodes through a
+[Lexical extension](/docs/extensions). `heroui-editor/migrate` has no separate Lexical importer.
+
+### Which alternative has free comments and suggested changes? \{#free-comments-and-suggested-changes}
+
+heroui-editor and Plate include both in their free packages. BlockNote includes comments for free
+and lists suggested changes as coming soon, Tiptap sells comments and tracked changes, CKEditor 5
+sells them in its Collaboration add-on, and Lexical's docs give comment primitives in
+`@lexical/mark` plus experimental suggestions with the UI left to your app.
+
+### Which alternatives support real-time collaboration? \{#real-time-collaboration}
+
+Lexical's docs show a free Yjs setup with `@lexical/yjs` or `@lexical/y` and a provider you run.
+Tiptap, Plate and BlockNote link free collaboration setups in their docs. heroui-editor does not
+support it yet, and the [roadmap](/docs/roadmap) lists what is missing.
+
+Did something here change? Tell us through [feedback](/feedback).

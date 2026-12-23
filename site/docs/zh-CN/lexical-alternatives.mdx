@@ -1,0 +1,148 @@
+Lexical 是一个采用 MIT 许可的文本编辑器框架，来自 Meta 和一个贡献者社区（[仓库](https://github.com/meta/lexical)、[许可证](https://github.com/meta/lexical/blob/main/LICENSE)）。文档把它描述为「an extensible text editor framework for the web」，有一层「a small, dependency-free core and a set of optional packages that you compose into the editor you need」（[介绍](https://lexical.dev/docs/intro)）。`lexical` 和 `@lexical/react` 的最新 npm 版本是 0.54.0，发布于 2026 年 12 月 2 日。2026 年 12 月 15 日到 21 日这一周，npm 上 `lexical` 有 [9,986,733 次下载](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical)，`@lexical/react` 有 [8,753,910 次下载](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@lexical/react)。仓库还在维护，没有归档；`@lexical/react` 0.54.0 的 peer 依赖写着 `react` 和 `react-dom` 18.x 及以上（[registry](https://registry.npmjs.org/@lexical/react/latest)）。文档里列出的使用方包括 Meta 的网页产品、Bloomberg、Payload CMS、Supabase、Proton Docs 和 MDXEditor。
+
+我是 heroui-editor 的作者，它是这一页上的编辑器之一。本页所有事实和价格都在 2026 年 12 月 23 日核对过。
+
+## 需要换掉 Lexical 吗？ \{#do-you-have-to-move}
+
+不用。Lexical 在 2026 年 12 月 2 日发布了 0.54.0，仓库还在更新，许可证是 MIT，没有套餐和用量限制。heroui-editor 建在 Lexical 上，保存的也是同一种 JSON 格式；如果你已经有一套喜欢的控件和熟悉的引擎，继续用 Lexical 完全合理。
+
+遇到下面这些情况，再看别的编辑器：
+
+- 想让工具栏、斜杠菜单和菜单都现成写好。Lexical 的文档说它「supplies the editing infrastructure」，而「your application supplies the layout, toolbars, menus, styling, and storage」（[介绍](https://lexical.dev/docs/intro)）。演示站里有 [ToolbarPlugin](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin)、[ComponentPickerPlugin](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ComponentPickerPlugin) 和 [CommentPlugin](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/CommentPlugin) 可以复制，包里没有现成工具栏。
+- 想在 Lexical 的数据模型上有现成的 React 编辑器，并且控件跟 HeroUI 风格一致。[heroui-editor](#heroui-editor) 建在 Lexical 上，保存同一种 JSON 格式，用 MIT 许可提供工具栏、斜杠菜单、表格、图片、评论、修改建议和 Markdown。
+- 需要最丰富的扩展、Vue，或者托管服务和技术支持。[Tiptap](#tiptap) 建在 ProseMirror 上，套餐每月 49 美元起。
+- 用 shadcn/ui，想要免费的评论、修改建议和 Word 导出。[Plate](#plate) 建在 Slate 上，免费覆盖的功能比这一页其他编辑器都多。
+- 用 React 18 或 19，想要现成的 Notion 式块编辑器和免费的实时协作。[BlockNote](#blocknote) 建在 Tiptap 的 ProseMirror 包上。
+- Word 或 PDF 导出必须免费。在 heroui-editor 里导出属于 [Pro](/pro)，在 BlockNote 里是付费或 GPL 包；[Plate](/docs/compare#plate) 免费包含。
+
+## 什么情况下别选 heroui-editor \{#when-not-to-choose-heroui-editor}
+
+heroui-editor 是面向 React 19、HeroUI 3 和 Tailwind CSS 4 的编辑器，建在 Lexical 上，比 Lexical 新得多。遇到下面这些情况，继续用 Lexical 或选别的编辑器：
+
+- 应用不是 React 19 + HeroUI 3 + Tailwind CSS 4。Lexical 核心[框架无关](https://lexical.dev/docs/intro)，`@lexical/react` 接受 React 18 及以上；heroui-editor 只面向 [React 19、HeroUI 3 和 Tailwind CSS 4](/docs/installation)。
+- 已经有自己的 Lexical 节点、扩展和工具栏。heroui-editor 注册的是自己那套扩展；你仍然可以加自己的 [Lexical 扩展](/docs/extensions)，但编辑器界面和主题是 HeroUI 的。
+- 想自己设计每个控件，或者想要更小的基础包。Lexical 不带控件时首次加载 91 KB；heroui-editor 首次加载 313 KB，用到时加载 1236 KB，含控件（[体积表](/docs/compare#download-size)）。
+- 需要不带 React 的原生 JavaScript，或者 Vue。Lexical 的核心不依赖 React，Tiptap 覆盖 Vue 和其他框架；heroui-editor 只支持 React。
+- 需要实时协作。Lexical 的文档给出了 `@lexical/yjs` 或更新的 `@lexical/y` 加 Yjs 的免费方案；heroui-editor [没有实时协作](/docs/roadmap)。
+- 在意版本还在 0.x。Lexical 目前是 0.54.0，heroui-editor 也还没到 1.0；升级前两边的更新日志都值得看。
+- 应用还在 React 18。heroui-editor 要求 React 19；[Tiptap](/docs/compare#tiptap)、[Plate](/docs/compare#plate) 和 [BlockNote](/docs/compare#blocknote) 支持 React 18。
+- 需要支持合同。heroui-editor 背后没有厂商团队；Tiptap 和 [CKEditor 5](/docs/compare#ckeditor-5) 出售付费套餐。
+
+## 哪个适合你 \{#which-one-fits}
+
+| 你的项目 | 可以看 |
+| --- | --- |
+| 已经有 Lexical 节点、扩展和喜欢的工具栏 | 继续用 [Lexical](https://lexical.dev/docs/intro) |
+| 用 React 19、HeroUI 3 和 Tailwind CSS 4，想要保存 Lexical JSON 的现成 MIT 编辑器 | [heroui-editor](#heroui-editor) |
+| 用 Vue，或者需要最丰富的扩展、托管服务和技术支持 | [Tiptap](#tiptap) |
+| 用 shadcn/ui，想要免费的评论、修改建议和 Word 导出 | [Plate](#plate) |
+| 用 React 18 或 19，想要 Notion 式块和免费的实时协作 | [BlockNote](#blocknote) |
+| 想要不依赖 React 的原生 JavaScript 核心，或者想自己设计每个控件 | [Lexical](https://lexical.dev/docs/intro) |
+
+## 放在一起看 \{#side-by-side}
+
+| | Lexical | heroui-editor | Tiptap | Plate | BlockNote |
+| --- | --- | --- | --- | --- | --- |
+| 许可和价格 | [MIT](https://github.com/meta/lexical/blob/main/LICENSE)，[免费](https://github.com/meta/lexical/blob/main/LICENSE)；lexical.dev 上没有付费套餐 | [MIT](https://github.com/tszones/heroui-editor)；[免费](/pricing)，可选 [Pro 整页一次付清](/pricing) | [MIT 核心；付费功能另算](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md)；[免费，套餐每月 49 美元起](https://tiptap.dev/pricing) | [MIT](https://github.com/udecode/plate/blob/main/LICENSE)；[免费，Plate Plus 暂停新购](https://pro.platejs.org/pricing) | [核心 MPL-2.0；XL 包 GPL-3.0 或商业许可](https://www.blocknotejs.org/pricing)；[XL 每月 195 美元、按年付费](https://www.blocknotejs.org/pricing) |
+| 适用环境 | [原生 JavaScript](https://lexical.dev/docs/intro)、[React 18 及以上](https://registry.npmjs.org/@lexical/react/latest) | [React 19、HeroUI 3、Tailwind CSS 4](/docs/installation) | [React、Vue、原生 JavaScript 等](https://tiptap.dev/docs/editor/getting-started/overview) | [React 18 及以上、shadcn/ui](https://platejs.org/docs/installation) | [React 18 或 19](https://registry.npmjs.org/@blocknote/react/latest) |
+| 保存格式 | [Lexical JSON](https://lexical.dev/docs/intro) | [Lexical JSON](/docs/content-state#save-json) | [ProseMirror JSON](/docs/migrate-tiptap) | [Slate JSON](/docs/migrate-slate) | [块 JSON](https://www.blocknotejs.org/docs/features/export/html) |
+| 现成工具栏 | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) | [免费](/docs/toolbar) | [免费模板](https://tiptap.dev/docs/ui-components/templates/simple-editor) | [免费](https://platejs.org/docs/toolbar) | [免费](https://www.blocknotejs.org/docs/react/components/formatting-toolbar) |
+| 斜杠菜单 | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ComponentPickerPlugin) | [免费](/docs/slash-menu) | [付费](https://tiptap.dev/docs/ui-components/components/slash-dropdown-menu) | [免费](https://platejs.org/docs/slash-command) | [免费](https://www.blocknotejs.org/docs/react/components/suggestion-menus) |
+| 评论 | [`@lexical/mark` 提供底层原语](https://lexical.dev/docs/collaboration/comments)，界面自己写 | [免费](/docs/comments) | [付费](https://tiptap.dev/docs/comments/getting-started/overview) | [免费](https://platejs.org/docs/comment) | [免费](https://www.blocknotejs.org/docs/features/collaboration/comments) |
+| 修改建议 | [`@lexical/mark` 里实验性提供](https://lexical.dev/docs/collaboration/suggestions) | [免费](/docs/ai-diff) | [付费，修订功能](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | [免费](https://platejs.org/docs/suggestion) | [即将推出](https://www.blocknotejs.org/) |
+| 实时协作 | [免费](https://lexical.dev/docs/collaboration/react) | [没有](/docs/roadmap) | [免费](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [免费](https://platejs.org/docs/yjs) | [免费](https://www.blocknotejs.org/docs/features/collaboration) |
+| 导出 Word 或 PDF | [没查到](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) | [付费](/pro) | [付费](https://tiptap.dev/docs/conversion/getting-started/overview) | [免费](https://platejs.org/docs/docx-io) | [GPL 或付费](https://www.blocknotejs.org/docs/features/export/docx) |
+| 首次加载 | [91&nbsp;KB](/docs/compare#download-size)，不带控件 | [313&nbsp;KB](/docs/compare#download-size) 首次加载，[1236&nbsp;KB](/docs/compare#download-size) 用到时加载，带控件 | [129&nbsp;KB](/docs/compare#download-size)，不带控件 | [163&nbsp;KB](/docs/compare#download-size)，不带控件 | [353&nbsp;KB](/docs/compare#download-size) 首次加载，[1011&nbsp;KB](/docs/compare#download-size) 用到时加载，带控件 |
+| 2026 年 12 月 15 日到 21 日的下载量 | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [781,000](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/platejs) | [1,263,894](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@blocknote/core) |
+
+“首次加载”是压缩并 gzip 后的 JavaScript 加 CSS，不含 React 本身，2026 年 12 月 23 日用 Vite 7.3.6 测量。`lexical` 的下载量不含 `@lexical/react`。更多功能、价格和体积见 [React 富文本编辑器对比](/docs/compare)，一共十个编辑器。
+
+## Lexical 和 @lexical/react \{#lexical-and-lexical-react}
+
+- **编辑方式。** Lexical 挂到一个 contenteditable 元素上，自己维护一份文档模型；你通过 Lexical API 读写，DOM、选区和浏览器差异由 Lexical 处理（[介绍](https://lexical.dev/docs/intro)）。功能以扩展的形式加入，一个扩展把节点、配置、命令和监听器打包在一起。核心框架无关，`@lexical/react` 提供 React 绑定。
+- **要装什么。** `lexical` 0.54.0 是核心，`@lexical/react` 0.54.0 加 React 绑定。表格、Markdown、HTML、历史、标记、富文本和 Yjs 支持是单独的包：`@lexical/table`、`@lexical/markdown`、`@lexical/html`、`@lexical/history`、`@lexical/mark`、`@lexical/rich-text` 和 `@lexical/yjs`，都是 0.54.0，发布于 2026 年 12 月 2 日。`@lexical/react` 要求 `react` 和 `react-dom` 18.x 及以上；`yjs` 和 `typescript` 是可选 peer（[registry](https://registry.npmjs.org/@lexical/react/latest)）。
+- **工具栏和菜单。** 没有现成的工具栏包。[演示站](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins)里有工具栏、斜杠菜单、拖块插件和表格列宽调整可以复制，文档说布局、工具栏、菜单、样式和存储由应用自己提供（[介绍](https://lexical.dev/docs/intro)）。
+- **评论和修改建议。** Lexical 的文档现在有[评论和标注](https://lexical.dev/docs/collaboration/comments)：`@lexical/mark` 里的 `MarkNode` 被称作既有 API，`MarkStateExtension` 还是实验性的。[修改建议（修订）](https://lexical.dev/docs/collaboration/suggestions)也在 `@lexical/mark` 里，标为实验性，该页所有 API 都可能在小版本里变化。作者、时间、状态和讨论留在你自己的存储里，界面也要自己搭；演示站的 `CommentPlugin` 是演示代码。
+- **协作。** Lexical 的文档给出了免费的 React 协作方案：Yjs 13 用 `@lexical/yjs`，新的 Yjs 14 用 `@lexical/y`，再加一个自己运行的 provider（[React 协作](https://lexical.dev/docs/collaboration/react)）。
+- **保存格式。** Lexical 保存自己的 JSON，这也是 heroui-editor 保存的格式（[内容和状态](/docs/content-state#save-json)）。Tiptap 保存 ProseMirror JSON，Plate 保存 Slate JSON，都需要转换器。
+- **维护和费用。** 0.54.0 发布于 2026 年 12 月 2 日，仓库在 2026 年 12 月 23 日还有更新。许可证是 MIT；截至 2026 年 12 月 23 日，lexical.dev 上没有付费套餐或托管服务。文档列出的使用方包括 Meta 的网页产品、Bloomberg、Payload CMS、Supabase、Proton Docs 和 MDXEditor（[介绍](https://lexical.dev/docs/intro)）。
+
+## heroui-editor \{#heroui-editor}
+
+- **适合**：应用已经在用 React 19、HeroUI 3 和 Tailwind CSS 4。它建在 Lexical 上，保存同一种 JSON 格式，用 MIT 许可提供工具栏、斜杠菜单、表格、图片、评论、修改建议和 Markdown，没有 license key，也不用订阅。[安装方法](/docs/installation)，也可以继续加自己的 [Lexical 扩展](/docs/extensions)。
+- **不适合**：应用不在 React 19 和 HeroUI 上，想自己设计每个控件，需要不带 React 的原生 JavaScript，或者需要实时协作（[没有内置](/docs/roadmap)）。
+- **风险提示**：它第一个 npm 版本发布于 2026 年 12 月 21 日，版本号仍小于 1.0。锁定版本，并在更新前看[更新日志](/docs/changelog)。
+- **从 Lexical 搬过来？** heroui-editor 建在 Lexical 上，保存 [Lexical JSON](/docs/content-state#save-json)，但它注册的是自己那套节点。先对照内置块检查自定义节点，再用[扩展](/docs/extensions)注册。
+
+## Tiptap \{#tiptap}
+
+- **适合**：需要最丰富的扩展、Vue，或者托管服务和技术支持。它建在 ProseMirror 上，当前版本 3.35.3 发布于 2026 年 12 月（[npm](https://www.npmjs.com/package/@tiptap/core)）。核心是 MIT，工具栏模板、拖块、表格、图片、Markdown、公式、实时协作和静态渲染免费；斜杠菜单、评论、修订和 Word 导出是[付费功能](https://tiptap.dev/pricing)，套餐每月 49 美元起。
+- **不适合**：这些付费功能必须免费，或者想继续留在 Lexical 的文档模型上。
+- **从 Lexical 搬过来：** Tiptap 有[从 Lexical 迁移的指南](https://tiptap.dev/docs/guides/migrate-from-lexical)。里面说明 Lexical 用自己的 JSON 结构，需要转换，并演示了用 [`@lexical/html`](https://lexical.dev/docs/packages/lexical-html) 把 Lexical 内容序列化成 HTML；Tiptap 保存的是 ProseMirror JSON。
+
+## Plate 编辑器 \{#plate}
+
+- **适合**：用 shadcn/ui，并且想留在 Slate 的数据模型上。Plate 是 MIT 许可，支持 React 18 及以上，免费覆盖的功能比这一页其他编辑器都多：评论、修改建议、实时协作、Markdown、公式和 Word 导出（[文档](https://platejs.org/docs)）。Plate 最新的 release tag 是 53.6.3（2026 年 12 月 22 日）；npm 上稳定版的 `platejs` 是 53.6.1（2026 年 12 月 21 日）。Plate v54 发布前，Plate Plus 已[暂停新购](https://pro.platejs.org/pricing)。
+- **不适合**：不想自己拥有组件代码。Plate UI 是通过 shadcn CLI 复制进项目的（[安装](https://platejs.org/docs/installation)）。
+- **从 Lexical 搬过来：** Plate 保存 Slate JSON，Lexical 文档需要转换器（heroui-editor 保存的 [Lexical JSON](/docs/content-state#save-json) 见「内容和状态」）。
+
+## BlockNote \{#blocknote}
+
+- **适合**：想要现成的 Notion 式块编辑器，免费带实时协作和评论，用 React 18 或 19，不用 HeroUI。它建在 Tiptap 的 ProseMirror 包上，首次加载 353 KB，用到时加载 1011 KB，含控件（[对比](/docs/compare#blocknote)）。
+- **不适合**：Word 导出和 AI 的 GPL 或商业许可不合适，或者想要更小的基础包。它的核心是 MPL-2.0，XL 包为 GPL-3.0 或商业许可，[XL 许可每月 195 美元、按年付费](https://www.blocknotejs.org/pricing)。
+- **从 Lexical 搬过来：** BlockNote 用自己的块格式，官方文档也说它的 HTML 导入[会有损失](https://www.blocknotejs.org/docs/features/import/html)。
+
+## 其他替代品 \{#other-alternatives}
+
+如果这四个都不合适，[完整对比](/docs/compare)里还有：
+
+- [Shadcn Editor](/docs/compare#shadcn-editor)：MIT，把 Lexical 源码复制进你的应用，带控件 572 KB；用 shadcn/ui 并且想把 Lexical 源码放进自己仓库的话可以看它。
+- [CKEditor 5](/docs/compare#ckeditor-5)：GPL 2+ 或商业许可，带控件 231 KB，Word 式文档经验，协作功能是付费附加项。
+- [Quill](/docs/compare#quill)：带控件 62 KB，BSD-3-Clause，只支持原生 JavaScript；模块文档里没有表格、评论或 Markdown。
+- [HeroUI Pro](/docs/compare#heroui-pro)：带控件 226 KB，[299 美元起](https://heroui.pro/pricing)一次性付费，保存的是 Tiptap JSON。
+
+如果应用根本不用 React，继续用 Lexical 是合理的；Tiptap 和 CKEditor 5 也覆盖其他框架。
+
+## 从 Lexical 迁移，或者从头开始 \{#move-or-start}
+
+新项目直接用 heroui-editor：
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+然后引入样式表并渲染 `Editor`，步骤见[安装指南](/docs/installation)。
+
+heroui-editor 建在 Lexical 上，保存同一种 JSON 格式（[内容和状态](/docs/content-state#save-json)）。它的节点集由 `herouiEditorExtension` 注册；自己的节点需要写一个 [Lexical 扩展](/docs/extensions)再加进编辑器。`heroui-editor/migrate` 里没有单独的 Lexical 导入器，迁移主要工作是匹配节点类型并注册自定义节点。
+
+## 常见问题 \{#faq}
+
+### Lexical 还在维护吗？ \{#is-lexical-still-maintained}
+
+是，截至 2026 年 12 月 23 日。`lexical` 和 `@lexical/react` 0.54.0 发布于 2026 年 12 月 2 日（[npm](https://www.npmjs.com/package/lexical)），仓库在 2026 年 12 月 23 日还有更新，文档里列出的使用方包括 Meta 的网页产品、Bloomberg、Payload CMS、Supabase、Proton Docs 和 MDXEditor（[介绍](https://lexical.dev/docs/intro)）。
+
+### Lexical 自带工具栏吗？ \{#does-lexical-include-a-toolbar}
+
+不带。文档说 Lexical「supplies the editing infrastructure」，应用负责「the layout, toolbars, menus, styling, and storage」（[介绍](https://lexical.dev/docs/intro)）。[演示站](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins)里有工具栏和组件选择器可以复制；heroui-editor、Plate 和 BlockNote 把工具栏做进了包里。
+
+### Lexical 能不用 React 吗？ \{#does-lexical-work-without-react}
+
+能。核心框架无关，`@lexical/react` 是可选包，负责加 React 绑定（[介绍](https://lexical.dev/docs/intro)）。`@lexical/react` 0.54.0 的 peer 依赖是 `react` 和 `react-dom` 18.x 及以上（[registry](https://registry.npmjs.org/@lexical/react/latest)）。
+
+### Lexical 有批注和修订吗？ \{#does-lexical-have-comments}
+
+Lexical 的文档有[评论和标注](https://lexical.dev/docs/collaboration/comments)，在 `@lexical/mark` 里提供 `MarkNode`；也有[修改建议（修订）](https://lexical.dev/docs/collaboration/suggestions)，标为实验性，可能在小版本里变化。这两者提供的是文档层的原语；评论串的作者、时间、状态和界面要应用自己保存和实现。heroui-editor 用 MIT 许可自带现成的评论和修改建议。
+
+### 怎么把 Lexical 的内容搬到 heroui-editor？ \{#can-i-move-lexical-content}
+
+heroui-editor 建在 Lexical 上，保存的是 [Lexical JSON](/docs/content-state#save-json)，所以文档格式相同，变化的是节点集。先对照内置块检查你在用的块，再通过 [Lexical 扩展](/docs/extensions)注册自定义节点。`heroui-editor/migrate` 里没有单独的 Lexical 导入器。
+
+### 哪个替代品免费带评论和修改建议？ \{#free-comments-and-suggested-changes}
+
+heroui-editor 和 Plate 的免费包里都有。BlockNote 免费带评论，修改建议标为即将推出；Tiptap 把评论和修订做成付费功能，CKEditor 5 放在 Collaboration 附加项里，Lexical 的文档在 `@lexical/mark` 里给了评论原语和实验性的修改建议，界面要应用自己写。
+
+### 哪些替代品支持实时协作？ \{#real-time-collaboration}
+
+Lexical 的文档给出了免费的 Yjs 方案：`@lexical/yjs` 或 `@lexical/y`，再加一个自己运行的 provider。Tiptap、Plate 和 BlockNote 的文档里也都有免费协作方案。heroui-editor 目前不支持，[路线图](/docs/roadmap)里列了还缺什么。
+
+这里有内容过时了？请通过[反馈](/feedback)告诉我们。

@@ -91,6 +91,9 @@ test('the alternatives pages keep search titles and descriptions in range', () =
     'draft-js-alternatives',
     'editorjs-alternatives',
     'slate-alternatives',
+    'prosemirror-alternatives',
+    'lexical-alternatives',
+    'plate-alternatives',
   ] as const) {
     const copy = searchTitles.docs[slug];
     expect(`${copy.title} | HeroUI`.length).toBeLessThanOrEqual(60);

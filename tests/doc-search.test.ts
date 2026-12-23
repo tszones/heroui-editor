@@ -75,11 +75,14 @@ describe('documentation search', () => {
     ['froala alternatives', 'froala-alternatives'],
     ['editor.js alternatives', 'editorjs-alternatives'],
     ['slate alternatives', 'slate-alternatives'],
+    ['prosemirror alternatives', 'prosemirror-alternatives'],
+    ['lexical alternatives', 'lexical-alternatives'],
+    ['plate alternatives', 'plate-alternatives'],
   ] as const)('%s finds the alternatives guide first', (query, slug) => {
     expect(searchDocs(index, query)[0].slug).toBe(slug);
   });
 
-  test('keeps the migration guides first for Tiptap, BlockNote, Quill, Editor.js and Slate while finding the alternatives pages', () => {
+  test('keeps migration and comparison pages alongside the alternatives pages', () => {
     const tiptap = searchDocs(index, 'tiptap').map(({ slug }) => slug);
     expect(tiptap[0]).toBe('migrate-tiptap');
     expect(tiptap).toContain('tiptap-alternatives');
@@ -95,6 +98,15 @@ describe('documentation search', () => {
     const slate = searchDocs(index, 'slate').map(({ slug }) => slug);
     expect(slate[0]).toBe('migrate-slate');
     expect(slate).toContain('slate-alternatives');
+    const prosemirror = searchDocs(index, 'prosemirror').map(({ slug }) => slug);
+    expect(prosemirror[0]).toBe('prosemirror-alternatives');
+    expect(prosemirror).toContain('migrate-tiptap');
+    const lexical = searchDocs(index, 'lexical').map(({ slug }) => slug);
+    expect(lexical[0]).toBe('heroui-editor-vs-heroui-lexical-editor');
+    expect(lexical).toContain('lexical-alternatives');
+    const plate = searchDocs(index, 'plate').map(({ slug }) => slug);
+    expect(plate[0]).toBe('migrate-slate');
+    expect(plate).toContain('plate-alternatives');
   });
 
   test('normalizes case and whitespace, and preserves catalog order when cleared', () => {

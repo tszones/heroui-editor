@@ -1,0 +1,285 @@
+ProseMirror is an MIT-licensed toolkit for building rich-text editors on the web, by Marijn
+Haverbeke and contributors ([website](https://prosemirror.net/),
+[license](https://code.haverbeke.berlin/prosemirror/prosemirror/src/branch/main/LICENSE)). It is a
+set of plain JavaScript packages rather than one editor: `prosemirror-view` 1.45.0,
+`prosemirror-model` 1.26.0, `prosemirror-transform` 1.13.1 and `prosemirror-commands` 1.7.3 were
+published on December 22, 2026, and `prosemirror-state` is 1.4.4 from October 23, 2025. npm
+counted
+[48,070,320 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/prosemirror-view)
+of `prosemirror-view` in the week of December 15 to 21, 2026. The
+[GitHub repositories](https://github.com/ProseMirror/prosemirror) we checked are archived, and
+their READMEs say development moved to
+[code.haverbeke.berlin](https://code.haverbeke.berlin/prosemirror/prosemirror); releases still go
+out on npm.
+
+I'm the author of heroui-editor, one of the editors on this page. I checked every fact and price
+here on December 23, 2026.
+
+## Do you have to move away from ProseMirror? \{#do-you-have-to-move}
+
+No. Packages shipped on December 22, 2026, the license is MIT, and the project moved its code
+host rather than stopping. Stay on ProseMirror if you have a schema, keymaps and plugins you
+like, or if you want the shape of every node decided in your own code. Its guide states the
+principle: "The main principle of ProseMirror is that your code gets full control over the
+document and what happens to it" ([guide](https://prosemirror.net/docs/guide/)).
+
+Look at another editor if:
+
+- You want a finished editor instead of a toolkit. The packages have no toolbar or menu; the
+  [examples](https://prosemirror.net/examples/) show how to build them, including "Writing your
+  own menu", and the guide describes `prosemirror-example-setup` as "more as an example than as a
+  production-level library" ([guide](https://prosemirror.net/docs/guide/)).
+- You want React components. The guide sets up a view in plain JavaScript with
+  `new EditorView({ state })`, and we found no official React package in the docs or in the npm
+  registry. [Tiptap](#tiptap) wraps ProseMirror in an API for React, Vue and plain JavaScript.
+- You want tables, images, comments, suggested changes or a slash menu in the box.
+  `prosemirror-tables` is a separate package, and comments and suggested changes are not in the
+  packages. [heroui-editor](/docs/comments) and [Plate](/docs/compare#plate) include comments and
+  suggested changes under MIT.
+- You want a React 19 editor that follows HeroUI 3 and Tailwind CSS 4.
+  [heroui-editor](/docs/installation) ships the toolbar, slash menu, tables, images, comments and
+  suggested changes.
+- You use shadcn/ui. [Plate](/docs/compare#plate) is built for it and covers more for free than any
+  other editor on the [comparison page](/docs/compare).
+- You need Vue, or a vendor to call. [Tiptap](https://tiptap.dev/pricing) covers more frameworks and
+  sells support plans from $49 a month.
+- Several people edit one document and you do not want to run the sync server. ProseMirror ships
+  the collaboration plugin and Yjs bindings, but you connect and host the transport
+  ([site](https://prosemirror.net/)); Tiptap, Plate, Lexical and BlockNote link free setups in
+  their docs.
+
+## When not to choose heroui-editor \{#when-not-to-choose-heroui-editor}
+
+heroui-editor is a React 19 editor for HeroUI 3 and Tailwind CSS 4, and it is much newer than
+ProseMirror. Stay on ProseMirror or pick another editor if:
+
+- Your app is not React 19 with HeroUI 3 and Tailwind CSS 4. ProseMirror works with plain
+  JavaScript; heroui-editor only targets
+  [React 19, HeroUI 3 and Tailwind CSS 4](/docs/installation).
+- You want to keep ProseMirror's schema, plugins and JSON as your stored format. heroui-editor
+  saves [Lexical JSON](/docs/content-state#save-json); its ProseMirror converter covers the
+  standard blocks and lists the rest in notes ([migration guide](/docs/migrate-tiptap)).
+- You need real-time collaboration out of the editor itself. heroui-editor has
+  [no real-time collaboration](/docs/roadmap); ProseMirror ships `prosemirror-collab` and
+  `y-prosemirror`.
+- You want to write every control or keep the code small. [Lexical](#lexical) loads 91 KB without
+  controls; heroui-editor loads 313 KB first and 1236 KB when needed, including controls
+  ([size table](/docs/compare#download-size)).
+- You are on React 18. heroui-editor requires React 19; [Tiptap](/docs/compare#tiptap),
+  [Plate](/docs/compare#plate) and [BlockNote](/docs/compare#blocknote) accept React 18.
+- Word or PDF export must be free. Export is [part of Pro](/pro) here.
+- You need a support contract. heroui-editor has no vendor team; Tiptap and
+  [CKEditor 5](/docs/compare#ckeditor-5) sell plans, and ProseMirror has a community forum.
+
+## Which one fits \{#which-one-fits}
+
+| Your project | Look at |
+| --- | --- |
+| Has a ProseMirror schema and an editor it already likes | Stay on [ProseMirror](https://prosemirror.net/docs/guide/) |
+| Uses React 19, HeroUI 3 and Tailwind CSS 4, and wants a finished MIT editor | [heroui-editor](#heroui-editor) |
+| Wants ProseMirror's model behind a framework-agnostic API, with Vue and more extensions | [Tiptap](#tiptap) |
+| Wants the smallest base with plain JavaScript and React bindings | [Lexical](#lexical) |
+| Uses shadcn/ui, and wants free comments, suggested changes and Word export | [Plate](#plate) |
+| Uses React 18 or 19, and wants Notion-style blocks with free real-time collaboration | [BlockNote](/docs/compare#blocknote) |
+
+## Side by side \{#side-by-side}
+
+| | ProseMirror | heroui-editor | Tiptap | Lexical | Plate |
+| --- | --- | --- | --- | --- | --- |
+| License and price | [MIT](https://code.haverbeke.berlin/prosemirror/prosemirror/src/branch/main/LICENSE), [free](https://prosemirror.net/); no paid plan on prosemirror.net | [MIT](https://github.com/tszones/heroui-editor); [free](/pricing), optional [Pro page paid once](/pricing) | [MIT core; paid features separate](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md); [free, plans from $49 a month](https://tiptap.dev/pricing) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE), [free](https://github.com/meta/lexical/blob/main/LICENSE) | [MIT](https://github.com/udecode/plate/blob/main/LICENSE); [free, Plate Plus closed to new buyers](https://pro.platejs.org/pricing) |
+| Works with | [Plain JavaScript](https://prosemirror.net/docs/guide/); no official React package | [React 19, HeroUI 3, Tailwind CSS 4](/docs/installation) | [React, Vue, plain JavaScript and more](https://tiptap.dev/docs/editor/getting-started/overview) | [Plain JavaScript](https://lexical.dev/docs/intro), [React 18 or later](https://registry.npmjs.org/@lexical/react/latest) | [React 18 or later, shadcn/ui](https://platejs.org/docs/installation) |
+| Saves | [ProseMirror JSON](https://prosemirror.net/docs/ref/#model.Node.toJSON) | [Lexical JSON](/docs/content-state#save-json) | [ProseMirror JSON](/docs/migrate-tiptap) | [JSON](https://lexical.dev/docs/intro) | [Slate JSON](/docs/migrate-slate) |
+| Ready-made toolbar | [Not in the packages](https://prosemirror.net/examples/) | [Free](/docs/toolbar) | [Free template](https://tiptap.dev/docs/ui-components/templates/simple-editor) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) | [Free](https://platejs.org/docs/toolbar) |
+| Slash menu | [Not in the packages](https://prosemirror.net/examples/) | [Free](/docs/slash-menu) | [Paid](https://tiptap.dev/docs/ui-components/components/slash-dropdown-menu) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ComponentPickerPlugin) | [Free](https://platejs.org/docs/slash-command) |
+| Comments | [Not in the packages](https://prosemirror.net/examples/) | [Free](/docs/comments) | [Paid](https://tiptap.dev/docs/comments/getting-started/overview) | [Primitives in `@lexical/mark`](https://lexical.dev/docs/collaboration/comments), UI is yours | [Free](https://platejs.org/docs/comment) |
+| Suggested changes | [Not in the packages](https://prosemirror.net/examples/) | [Free](/docs/ai-diff) | [Paid, tracked changes](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | [Experimental in `@lexical/mark`](https://lexical.dev/docs/collaboration/suggestions) | [Free](https://platejs.org/docs/suggestion) |
+| Real-time collaboration | [`prosemirror-collab` or `y-prosemirror`](https://prosemirror.net/); you run the transport | [No](/docs/roadmap) | [Free](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [Free](https://lexical.dev/docs/collaboration/react) | [Free](https://platejs.org/docs/yjs) |
+| Word or PDF export | Not in the packages | [Paid](/pro) | [Paid](https://tiptap.dev/docs/conversion/getting-started/overview) | [Not found](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) | [Free](https://platejs.org/docs/docx-io) |
+| First load | Not in our size table | [313&nbsp;KB](/docs/compare#download-size) first load, [1236&nbsp;KB](/docs/compare#download-size) loaded when needed, includes controls | [129&nbsp;KB](/docs/compare#download-size), no controls | [91&nbsp;KB](/docs/compare#download-size), no controls | [163&nbsp;KB](/docs/compare#download-size), no controls |
+| Downloads, December 15 to 21, 2026 | [48,070,320](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/prosemirror-view) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) | [781,000](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/platejs) |
+
+First-load figures are minified JavaScript plus CSS after gzip, without React itself, measured
+with Vite 7.3.6 on December 23, 2026. ProseMirror is not in that table because we have not measured
+it the same way; the `prosemirror-view` count is one package of the toolkit. More features, prices
+and sizes for ten editors are on [React rich text editors compared](/docs/compare).
+
+## ProseMirror packages \{#prosemirror-packages}
+
+- **How it edits.** A schema lists the nodes and marks your documents may contain, `EditorState`
+  holds the document and selection, each change is a transaction, and `EditorView` renders it
+  into a contenteditable element ([guide](https://prosemirror.net/docs/guide/)). The guide puts it
+  as: "The main principle of ProseMirror is that your code gets full control over the document and
+  what happens to it."
+- **What you install.** The core is split into `prosemirror-model` 1.26.0, `prosemirror-state`
+  1.4.4, `prosemirror-view` 1.45.0, `prosemirror-transform` 1.13.1, `prosemirror-commands` 1.7.3,
+  `prosemirror-history` 1.5.3, `prosemirror-keymap` 1.2.3 and `prosemirror-inputrules` 1.7.0.
+  Tables, Markdown and a starter schema are separate as well: `prosemirror-tables` 1.8.5
+  (December 24, 2025), `prosemirror-markdown` 1.14.3 (December 17, 2026) and
+  `prosemirror-schema-basic` 1.2.5 (September 25, 2026).
+- **Menus and toolbar.** No prepared toolbar ships with it. `prosemirror-example-setup` 1.2.4
+  provides "an array of plugins that set up a baseline editor, but as the name suggests, it is
+  meant more as an example than as a production-level library" ([guide](https://prosemirror.net/docs/guide/)).
+  The [examples](https://prosemirror.net/examples/) include a minimal rich text editor and
+  "Writing your own menu — Building a custom editor menu bar", which is code to copy and adapt.
+- **React.** The guide's setup code is plain JavaScript with `new EditorView({ state })`. We found
+  no official React package in the docs or in the npm registry. [Tiptap](https://tiptap.dev/docs/editor/getting-started/overview)
+  is the framework layer built on ProseMirror; React apps that keep ProseMirror directly write
+  their own wrapper.
+- **Collaboration.** ProseMirror describes collaborative editing as built in
+  ([site](https://prosemirror.net/)). `prosemirror-collab` 1.3.1 from May 17, 2023 handles its
+  collaborative editing protocol, and `y-prosemirror` 1.3.7 from July 3, 2025 connects the
+  document to Yjs. In both cases you run a server or provider.
+- **Saving.** `doc.toJSON()` returns plain JSON
+  ([reference](https://prosemirror.net/docs/ref/#model.Node.toJSON)). Tiptap's `editor.getJSON()`
+  has the same shape, and `heroui-editor/migrate` accepts it
+  ([migration guide](/docs/migrate-tiptap)).
+- **Maintenance and cost.** The latest packages came out on December 22, 2026. The GitHub
+  repositories we checked are archived and their READMEs point to
+  [code.haverbeke.berlin](https://code.haverbeke.berlin/prosemirror/prosemirror). The license is
+  MIT, and prosemirror.net listed no paid plan or hosted service on December 23, 2026.
+
+## heroui-editor \{#heroui-editor}
+
+- **Choose it** if your app already uses React 19, HeroUI 3 and Tailwind CSS 4. It includes the
+  toolbar, slash menu, tables, images, comments, suggested changes and Markdown under MIT, with
+  no license key and no subscription. [Install it](/docs/installation).
+- **Look elsewhere** if you are not on React 19 and HeroUI, need plain JavaScript or Vue, want
+  your ProseMirror schema and JSON untouched, or need real-time collaboration, which is
+  [not built in](/docs/roadmap).
+- **Know the risk.** Its first npm release was on December 21, 2026, and the version is still
+  below 1.0. Pin it and read the [changelog](/docs/changelog) before you update.
+- **Coming from ProseMirror?** `heroui-editor/migrate` has a `fromTiptap` converter that takes the
+  JSON from `view.state.doc.toJSON()` or Tiptap's `editor.getJSON()` as an object or a string
+  ([migration guide](/docs/migrate-tiptap)). It returns notes for anything it could not carry
+  over, so check custom nodes after the import.
+
+## Tiptap \{#tiptap}
+
+- **Choose it** if you want ProseMirror's model with a React, Vue or plain JavaScript layer and
+  the widest extension set. Tiptap "wraps the proven ProseMirror library in a modern,
+  framework-agnostic API" ([docs](https://tiptap.dev/docs/editor/getting-started/overview)).
+  Version 3.35.3 shipped in December 2026 ([npm](https://www.npmjs.com/package/@tiptap/core)).
+  The toolbar template, drag handles, tables, images, Markdown, equations, real-time collaboration
+  and static renderer are free; the slash menu, comments, tracked changes and Word export are
+  [paid features](https://tiptap.dev/pricing), with plans from $49 a month.
+- **Look elsewhere** if those paid features have to be free, or if you prefer ProseMirror's own
+  packages without another layer.
+- **Keeping your documents:** Tiptap saves ProseMirror JSON, so your stored documents already use
+  the shape described in the [migration guide](/docs/migrate-tiptap).
+
+## Lexical \{#lexical}
+
+- **Choose it** if you want a smaller base and full control over every control. Lexical is MIT,
+  has a framework-agnostic core with React bindings, and loads 91 KB first without controls.
+  `@lexical/table`, `@lexical/markdown`, `@lexical/html`, `@lexical/mark` and `@lexical/yjs` are
+  optional packages; the docs also compare its document model with ProseMirror
+  ([comparison](https://lexical.dev/docs/concepts/compared-with-prosemirror)).
+- **Look elsewhere** if you want a ready editor. The toolbar, slash menu and table controls are
+  [playground code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin)
+  you copy, and Lexical's docs say the application supplies the layout, toolbars, menus, styling
+  and storage ([introduction](https://lexical.dev/docs/intro)).
+- **Moving off ProseMirror:** Lexical saves its own JSON, so a ProseMirror schema needs a
+  converter; [`@lexical/html`](https://lexical.dev/docs/packages/lexical-html) covers HTML, and
+  Lexical's docs explain the [document model differences](https://lexical.dev/docs/concepts/compared-with-prosemirror).
+
+## Plate \{#plate}
+
+- **Choose it** if you use shadcn/ui. Plate is built on Slate, supports React 18 or later, and
+  includes free comments, suggested changes, Word export, Markdown, equations and real-time
+  collaboration in its docs ([Plate docs](https://platejs.org/docs)). Plate's latest release tag
+  is 53.6.3 (December 22, 2026); the stable `platejs` package on npm was 53.6.1 (December 21,
+  2026). Plate Plus is [closed to new buyers](https://pro.platejs.org/pricing) ahead of Plate v54.
+- **Look elsewhere** if you do not want to own the component code: Plate UI is copied into your
+  project through the shadcn CLI ([installation](https://platejs.org/docs/installation)).
+- **Moving off ProseMirror:** Plate stores Slate JSON, so ProseMirror documents need a converter.
+  If you pick heroui-editor instead, the [migration guide](/docs/migrate-tiptap) runs `fromTiptap`
+  on the ProseMirror JSON.
+
+## Other alternatives \{#other-alternatives}
+
+If none of the four fit, the [full comparison](/docs/compare) covers these as well:
+
+- [BlockNote](/docs/compare#blocknote): a finished Notion-style block editor for React 18 or 19,
+  built on Tiptap's ProseMirror packages, with free real-time collaboration and comments; its core
+  is MPL-2.0 and its XL packages are GPL-3.0 or commercial,
+  [XL $195 a month billed yearly](https://www.blocknotejs.org/pricing).
+- [Quill](/docs/compare#quill): 62 KB with controls, BSD-3-Clause, plain JavaScript only; its
+  module docs list no tables, comments or Markdown.
+- [CKEditor 5](/docs/compare#ckeditor-5): GPL 2+ or commercial, 231 KB with controls, Word-like
+  documents and a paid collaboration add-on.
+- [HeroUI Pro](/docs/compare#heroui-pro): 226 KB with controls, paid once
+  [from $299](https://heroui.pro/pricing), and stores Tiptap JSON.
+
+If your app is not on React at all, staying on ProseMirror is reasonable, and Tiptap and
+CKEditor 5 also cover other frameworks.
+
+## Move from ProseMirror or start fresh \{#move-or-start}
+
+Starting a new editor with heroui-editor:
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+Then load the stylesheet and render `Editor`, as in the
+[installation guide](/docs/installation).
+
+If you already have ProseMirror documents, `heroui-editor/migrate` accepts the value of
+`view.state.doc.toJSON()`, as an object or a JSON string, and needs no copy of ProseMirror:
+
+```ts
+import { fromTiptap } from 'heroui-editor/migrate';
+
+const { state, notes } = fromTiptap(proseMirrorDoc);
+```
+
+Pass `state` to the editor or save it, and read `notes` for nodes that were not carried over.
+[Migrate from Tiptap and ProseMirror](/docs/migrate-tiptap) has a browser converter that uploads
+nothing and a folder script for a whole collection.
+
+## Frequently asked questions \{#faq}
+
+### Is ProseMirror still maintained? \{#is-prosemirror-still-maintained}
+
+Yes, as of December 23, 2026. `prosemirror-view` 1.45.0, `prosemirror-model` 1.26.0,
+`prosemirror-transform` 1.13.1 and `prosemirror-commands` 1.7.3 were published on December 22,
+2026 ([npm](https://www.npmjs.com/package/prosemirror-view)). The GitHub repositories we checked
+are archived and their READMEs say development moved to
+[code.haverbeke.berlin](https://code.haverbeke.berlin/prosemirror/prosemirror), where releases
+continue.
+
+### Does ProseMirror work with React? \{#does-prosemirror-work-with-react}
+
+The docs and examples set it up in plain JavaScript with `new EditorView(...)`
+([guide](https://prosemirror.net/docs/guide/)), and we found no official React package. Tiptap
+wraps ProseMirror in a framework-agnostic API with React bindings
+([overview](https://tiptap.dev/docs/editor/getting-started/overview)); heroui-editor is a React
+editor, but it is built on Lexical.
+
+### Does ProseMirror include a toolbar? \{#does-prosemirror-include-a-toolbar}
+
+No. ProseMirror's packages hold the model, state and view. Its guide says
+`prosemirror-example-setup` is "meant more as an example than as a production-level library", and
+its [examples](https://prosemirror.net/examples/) include "Writing your own menu" as code to copy.
+Plate and heroui-editor package a toolbar; Tiptap offers a free toolbar template.
+
+### How do I move ProseMirror content to heroui-editor? \{#can-i-move-prosemirror-content}
+
+Run `fromTiptap` from `heroui-editor/migrate` on the JSON from `view.state.doc.toJSON()`. It
+returns Lexical state and notes for nodes it could not convert, so check custom nodes first. The
+browser version on [Migrate from Tiptap and ProseMirror](/docs/migrate-tiptap) runs in the tab.
+
+### Which alternative has free comments and suggested changes? \{#free-comments-and-suggested-changes}
+
+heroui-editor and Plate include both in their free packages. ProseMirror's packages include
+neither, Tiptap sells comments and tracked changes, CKEditor 5 sells them in its Collaboration
+add-on, and Lexical documents comment primitives in `@lexical/mark` plus experimental suggestions
+with the UI left to your app.
+
+### Which alternatives support real-time collaboration? \{#real-time-collaboration}
+
+ProseMirror ships `prosemirror-collab` and the `y-prosemirror` Yjs bindings, and you run the
+transport. Tiptap, Plate, Lexical and BlockNote link free collaboration setups in their docs.
+heroui-editor does not support it yet, and the [roadmap](/docs/roadmap) lists what is missing.
+
+Did something here change? Tell us through [feedback](/feedback).
