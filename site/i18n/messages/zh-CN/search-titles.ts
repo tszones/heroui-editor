@@ -269,6 +269,11 @@ export const searchTitles: typeof en = {
       description:
         'HeroUI Editor 的完整键盘快捷键：格式化文字、打开插入菜单、在工具栏和正文间移动焦点，以及 Markdown 快捷输入和全屏写作等操作。',
     },
+    accessibility: {
+      title: '无障碍与键盘支持',
+      description:
+        '编辑器支持键盘操作、读屏软件播报、主题对比度、减少动效和从右到左排版；这一页说明测过什么、还没测什么，以及哪些要由宿主应用补上。',
+    },
     roadmap: {
       title: '路线图：已有能力和后续计划',
       description:

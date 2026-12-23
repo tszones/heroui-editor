@@ -1,0 +1,181 @@
+The editor is a React block editor built on Lexical, with HeroUI and React Aria for its
+buttons, menus and dialogs. This page lists what it does for keyboard and screen reader
+users, colour contrast, motion and language direction, and what is left to your app. It is
+not a conformance report: we have not audited the editor against WCAG. Facts checked on
+December 23, 2026 for `heroui-editor` 0.12.1.
+
+## Keyboard \{#keyboard}
+
+The text is one editable area and the toolbar is one stop for Tab. The
+[keyboard shortcuts](/docs/keyboard-shortcuts) page has every key: formats, block types,
+tables, images, search and the menus that open while typing. The ones that matter in every
+document:
+
+| Key | Action |
+| --- | --- |
+| Tab / Shift+Tab | Leave the text, or go back to it. Lists, tables, columns and code use Tab themselves; press Escape first and Tab leaves those too. |
+| Alt+F10 (Option+F10 on macOS) | Move into the toolbar, the controls of the selected block or image, or the link field at the caret. |
+| Arrow keys, Home, End | Move between the controls of a toolbar. In a right-to-left layout the keys follow the screen. |
+| Escape | Close the open tooltip or menu, then go back to the text. |
+| F6 / Shift+F6 | Move between the text and the open panels. |
+| Command+B / Control+B | Bold, and the same for italic, underline, strikethrough, inline code and link. |
+
+The toolbar is a single Tab stop, not one per button. It remembers the control you used last
+and focuses it the next time it gets focus. The selection toolbar and the image toolbar
+move with the same arrow keys, Home and End; Alt+F10 opens the block styles too. Escape
+from any of them puts the caret back in the text where it was.
+
+A dialog is a HeroUI modal with a name and a close button. Opening one from the slash menu or
+a toolbar button places focus in its first field, so typing goes straight into it. Escape
+closes the open menu or field first and the dialog next. When the dialog closes, focus goes
+back to the editor.
+
+The slash menu keeps focus in the text: the arrow keys move the highlighted row, Enter picks
+it and Escape leaves the typed text. The block and table menus open a search field with
+focus already in it; Enter runs the command and returns focus to the text. The link field
+takes focus in its URL box, and Enter or Escape returns to the text.
+
+## Screen readers \{#screen-readers}
+
+The editor uses its own semantics and React Aria's for the parts that come from HeroUI:
+
+| Part | What a screen reader gets |
+| --- | --- |
+| The text | A `textbox` with `aria-multiline="true"` and the name from [`aria-label`](/docs/editor#props), **Document** by default; `aria-readonly="true"` when the editor is read-only. |
+| The toolbar | A `toolbar` named **Formatting**. Toggle buttons report whether they are on, and buttons with a shortcut carry `aria-keyshortcuts`. |
+| The slash menu | A `listbox` named **Insert block**; the highlighted row is selected. |
+| The block and table menus | A `menu` with a search field named **Search actions**. Pick a command and focus goes back to the text. |
+| Image width, table columns | A `slider` named **Image width** that reports a percent, or a `separator` named **Width of column 1** that reports pixels. |
+| Dialogs | A modal dialog named by its heading (for example **Insert image** or **Equation**) with a **Close dialog** button. |
+| Errors | `role="alert"` when a document cannot be opened or a field cannot be used. |
+
+`Editor` mounts one polite live region for each editor. It speaks when a shortcut or a
+command changes something, and stays quiet while you type. The words are in
+`messages.announcements`: "Bold on", "Changed to Heading 2", "Text selected: Beta", "Moved
+to 2 of 3", "Duplicated", "Table inserted", "1 of 2" while searching, "Replaced: 2. No
+matches", "No results", and "Outside the text. Enter goes back, Tab goes on." A Chinese
+interface announces in Chinese; [localization](/docs/localization) covers labels, languages
+and announcements.
+
+The read-only [`DocumentReader`](/docs/reader) outputs ordinary headings, paragraphs, lists,
+tables, quotes and images with their alt text, and takes `lang` and `dir` for the document.
+
+## Theme and contrast \{#theme-and-contrast}
+
+The editor has no palette of its own. It draws with the HeroUI variables of your theme, the
+same ones your buttons use: `--foreground` on `--background` and `--surface`, `--muted` for
+quotes and secondary text, `--accent` for links, selection and active controls, and `--focus`
+for the focus ring. The contrast of the editor is the contrast of your theme.
+
+Two things the editor does itself:
+
+- Accent text, `--accent-text`, is derived from `--accent` and `--background` and moved only
+  as far as 4.5:1 needs; an accent that already passes is left alone. Focus rings and active
+  controls inside the editor use the same readable colour. See
+  [Theming](/docs/theming#accent-as-text).
+- A test in this repository measures every theme this site ships, light and dark, with and
+  without the Vibrant palette, on the page and in a menu: body text, muted text, link and
+  status text need 4.5:1 or more, the focus ring 3:1 or more. The three HeroUI Pro themes
+  need a licence to load and are not part of that test.
+
+Windows high contrast mode is supported through `forced-colors`. When it is on, the editor
+draws a line around the focused control, fills pressed buttons and checked boxes with
+system colours, uses the system Mark colours for highlighted text, gives the chosen row of
+a menu the Highlight colours, underlines the current search match, and adds a border to
+panels that only a shadow holds apart. A browser scene checks focus, pressed buttons,
+checkboxes, marked text and the chosen menu row with forced colours on. For your own theme
+or blocks, measure the colours the same way and keep a visible focus ring: do not remove
+`outline` without a replacement.
+
+## Motion \{#motion}
+
+The editor follows `prefers-reduced-motion: reduce`:
+
+- Menus, the selection and image toolbars, table and block handles, the comment rail and
+  other controls drop their transitions and entry animations.
+- Dragging a block and turning to another image in the viewer skip their gliding animation.
+- Scrolling to a heading is smooth only when motion is not reduced; so is the smooth scroll
+  to a section of a read-only page.
+
+## Direction and language \{#direction-and-language}
+
+The editor frame, its menus and its dialogs take `lang` and `dir` from the locale: pass
+`messages={ar}` or `locale="ar-EG"` and the frame turns around. Arrow keys in a toolbar and
+in the selection toolbar follow the layout: in Arabic, ArrowLeft moves to the next control
+on the screen and ArrowRight to the previous one. Each block follows its own letters: an
+Arabic sentence starts on the right in an English editor, and code stays left to right. The
+direction is saved with the document. `DocumentReader` and `renderDocumentHtml` take `lang`
+and `dir` for blocks without a stored direction and for screen readers.
+
+Button names, menu names, dialog names and announcements come from the same `messages`
+catalogue as the rest of the interface, including `messages.announcements`.
+[Localization](/docs/localization) lists the ten languages, partial overrides and the
+read-only output.
+
+## What we test today \{#testing}
+
+The [How we test](/docs/how-we-test) page lists every check and its results. The checks
+about accessibility are browser scenes on real key presses and screen-reader output, plus
+tests that read computed styles and run axe-core:
+
+- `write-document` writes a whole document, from the title to export, with the keyboard only,
+  and checks what is announced on the way.
+- `keyboard` checks Tab, Escape, Alt+F10, the panels, images, tables and where focus goes
+  when a menu or field closes.
+- `announcements` reads the live region in the page and compares the sentences.
+- `shortcuts` presses every row of the [keyboard shortcuts](/docs/keyboard-shortcuts) page.
+- `high-contrast` turns forced colours on and checks focus, pressed buttons, checkboxes,
+  marked text and the chosen menu row.
+- `zoom` opens the editor in a 1440 by 900 window at 200% and checks that the selection
+  toolbar and slash menu fit, and that the page does not scroll sideways.
+- `tests/theme-contrast.client.test.ts` measures the text and focus colours of every theme
+  this site ships, light and dark, on the page and in a menu.
+- `tests/focus-rings.test.ts` checks that a class removing the outline and adding a
+  `focus-visible` outline width also sets the outline style, so the ring is drawn.
+- `tests/e2e/accessibility-scan.mjs` runs axe-core over the built site, in every theme and
+  in light and dark, then walks each page with Tab looking for a stop without a name,
+  without a visible focus, or covered by something else.
+
+Run the browser scenes with `bun run test:browsers`. CI runs the quick part in Chrome:
+typing, composition, selection, history, phone keyboard, keyboard, write-document,
+announcements, high-contrast and shortcuts.
+
+In December 2026 an axe-core scan of the site and its example pages, at desktop width in
+light mode and with the pages at rest, found three things on the site's own pages: the
+accessible name of a formula button in a playground example did not match the visible
+maths, checklist items put a checkbox role on an `<li>`, and one comparison table had an
+empty header cell. All three are fixed. That scan did not open menus, dialogs, the toolbar
+or the editor's own document. It is not a WCAG audit, and we do not claim conformance.
+
+## Limits and your part \{#limits-and-your-part}
+
+We have not tested the editor with NVDA, JAWS or VoiceOver, on a phone you can hold, or with
+voice control. There has been no outside accessibility audit. This page describes what the
+code and tests show, not a certificate.
+
+What stays with your app:
+
+- **Names and landmarks.** Put the editor inside your page's `main` and heading order. Give
+  each editor its own `aria-label` when a page has more than one, and label the form or field
+  around it as you would any other input.
+- **Your theme and styles.** The editor reads your HeroUI colours. If you change
+  `--foreground`, `--muted`, `--accent` or the surfaces, check their contrast yourself, and
+  keep a visible focus ring on your own buttons.
+- **Your own blocks and controls.** The editor passes its labels through
+  `useEditorMessages()`, but it does not name or announce controls you write. Add names,
+  roles, key handling and focus return for them, then check them with a screen reader.
+- **Third-party previews.** YouTube, X and Figma previews are iframes with a `title` from
+  the provider and lazy loading; what happens inside the frame belongs to the provider.
+- **Content.** Write alt text for informative images: uploading does not create it. Reading
+  order, link text and heading levels are content decisions too.
+- **Composed editors.** `BlockEditor` in `heroui-editor/blocks` does not mount the live
+  region or the Tab and Escape helpers that `Editor` has, and `LexicalExtensionComposer`
+  only includes the parts you add. Use `Editor` when you need them, or add your own.
+
+## Related \{#related}
+
+- [Keyboard shortcuts](/docs/keyboard-shortcuts): every key for formats, blocks, tables and menus.
+- [How we test](/docs/how-we-test): what we tested, what failed and how to run it yourself.
+- [Theming](/docs/theming): the HeroUI variables, dark mode and readable accent text.
+- [Localization](/docs/localization): interface languages, labels, announcements and writing direction.
+- [Compare editors](/docs/compare): features, size and price next to other editors.

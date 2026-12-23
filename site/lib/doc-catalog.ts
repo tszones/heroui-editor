@@ -317,6 +317,13 @@ export const docCatalog = [
     title: 'Keyboard shortcuts',
     description: 'Keys for formats and menus, and Markdown you can type.',
   },
+  {
+    slug: 'accessibility',
+    group: 'Reference',
+    title: 'Accessibility',
+    description:
+      'Keyboard operation, screen reader names and announcements, contrast, motion and language direction, with the limits.',
+  },
   ...apiReferencePages,
   // Before the sale nobody finds them: not here, in search or in files for AI.
   ...(offerOnSale ? proPages : []),

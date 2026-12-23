@@ -86,6 +86,7 @@ describe('production documentation search', () => {
       ['installation', '/docs/installation'],
       ['localization', '/docs/localization'],
       ['frequently asked questions', '/docs/faq'],
+      ['accessibility', '/docs/accessibility'],
     ]) {
       expect(searchDocs(index, query)[0]?.href).toBe(href);
     }

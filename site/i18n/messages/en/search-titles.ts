@@ -268,6 +268,11 @@ export const searchTitles = {
       description:
         'Every formatting key, insert-menu control and Markdown trigger in HeroUI Editor, listed for macOS and Windows or Linux, with a live editor to try them.',
     },
+    accessibility: {
+      title: 'Accessibility and keyboard support in HeroUI Editor',
+      description:
+        'Keyboard operation, screen reader roles and announcements, contrast, reduced motion and right-to-left text, with what we tested and the limits.',
+    },
     roadmap: {
       title: 'Roadmap: what works and what comes next',
       description:

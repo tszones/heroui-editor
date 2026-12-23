@@ -1,4 +1,5 @@
 import {
+  Accessibility,
   AppWindow,
   ArrowLeftRight,
   Atom,
@@ -155,6 +156,7 @@ export const docIcons: Record<DocSlug, LucideIcon> = {
   comments: MessageSquare,
   commands: Command,
   'keyboard-shortcuts': Keyboard,
+  accessibility: Accessibility,
   'upgrade-0-9': CircleArrowUp,
   'api-editor': SquareCode,
   'api-content': ArrowLeftRight,

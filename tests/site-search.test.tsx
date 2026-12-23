@@ -140,6 +140,7 @@ test('fixed queries rank focused pages and exclude incidental body matches', () 
     '/docs/faq'
   );
   expect(searchDocs(zh, '常见问题')[0]?.href).toBe('/docs/faq');
+  expect(searchDocs(zh, '无障碍')[0]?.href).toBe('/docs/accessibility');
 });
 
 async function dialogHtml(locale: 'en' | 'zh-CN', query: string) {

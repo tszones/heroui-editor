@@ -292,6 +292,11 @@ export const docMeta = {
     title: '键盘快捷键',
     description: '改格式、用菜单的按键，还有 Markdown 写法。',
   },
+  accessibility: {
+    title: '无障碍与键盘',
+    description:
+      '编辑器对键盘、读屏软件、对比度、动效和文字方向的支持，测过什么，以及哪些要由应用自己补上。',
+  },
   'upgrade-0-9': {
     title: '升级到 0.9',
     description: '从 0.8 升级到 0.9 的改名对照：Editor 属性、variants、messages 和导入路径换成新名字，旧名字在 1.0 之前都能用。',

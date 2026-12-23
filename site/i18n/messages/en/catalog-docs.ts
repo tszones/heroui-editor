@@ -311,6 +311,11 @@ export const docMeta = {
     title: 'Keyboard shortcuts',
     description: 'Keys for formats and menus, and Markdown you can type.',
   },
+  accessibility: {
+    title: 'Accessibility',
+    description:
+      'Keyboard operation, screen reader names and announcements, contrast, motion and language direction, with the limits.',
+  },
   'upgrade-0-9': {
     title: 'Upgrade to 0.9',
     description:

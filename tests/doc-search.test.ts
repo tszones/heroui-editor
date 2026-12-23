@@ -212,6 +212,16 @@ describe('documentation search', () => {
     );
   });
 
+  test('finds the accessibility page and its sections', () => {
+    expect(searchDocs(index, 'accessibility')[0]?.slug).toBe('accessibility');
+    expect(searchDocs(index, 'polite live region')[0]?.href).toBe(
+      '/docs/accessibility#screen-readers'
+    );
+    expect(searchDocs(index, 'theme and contrast')[0]?.href).toBe(
+      '/docs/accessibility#theme-and-contrast'
+    );
+  });
+
   test('normalizes case and whitespace, and preserves catalog order when cleared', () => {
     expect(searchDocs(index, '  FIND   AND\nreplace  ')).toEqual(
       searchDocs(index, 'Find and replace')
