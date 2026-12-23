@@ -120,7 +120,7 @@ test('the hub pages keep title, canonical, hreflang and JSON-LD in range', () =>
       locale === 'en'
         ? searchTitles.docs.alternatives
         : zhSearchTitles.docs.alternatives;
-    const title = `${copy.title} | HeroUI`;
+    const title = `${copy.title} | HeroUI Editor`;
     const data = structuredData({
       title,
       description: copy.description,

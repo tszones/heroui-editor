@@ -1,7 +1,7 @@
 export const themes = {
   themes: {
     nav: 'Themes',
-    metaTitle: 'HeroUI theme generator: colors, radius, fonts | HeroUI',
+    metaTitle: 'Theme generator: colors, radius, fonts | HeroUI Editor',
     metaDescription:
       'Pick a HeroUI theme, change its colors, radius and fonts for light and dark mode on a real page, then copy the CSS variables.',
     randomize: 'Randomize',

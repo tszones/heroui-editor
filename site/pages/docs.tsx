@@ -28,7 +28,7 @@ export function DocsPage({ slug }: { slug?: string }) {
   return (
     <DocsShell key={`${locale}:${page.slug}`} page={page}>
       <Seo
-        title={`${search.title} | HeroUI`}
+        title={`${search.title} | HeroUI Editor`}
         description={search.description}
         type="article"
       />

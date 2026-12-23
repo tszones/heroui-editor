@@ -1,4 +1,4 @@
-`heroui-editor` 是面向 React 19、HeroUI v3 和 Tailwind CSS v4 的块编辑器。Nuxt 应用先在服务端渲染 Vue 组件，再在浏览器里水合，本身没有 React 渲染器。编辑器要在 Vue 组件的 `onMounted` 里用 React 的 `createRoot` 挂载：这样服务端不会加载 React，启动时 DOM 也已经存在。这个包的入口以 `'use client'` 开头是给 React Server Components 用的，Nuxt 会忽略这个指令，所以把 React 和编辑器放在 `onMounted` 里的动态 import 中。Nuxt 默认还会把 `.tsx` 文件编译成 Vue 的 JSX，下面的配置会为你的 React 组件把 TypeScript 和 Vite 指向 React 的 JSX 运行时。本页按[安装指南](/docs/installation)展开，只讲 Nuxt 相关的部分。事实核对日期：2026 年 12 月 23 日，对应 `heroui-editor` 0.12.0、Nuxt 4.7 和 Vite 8。核心包采用 MIT 许可、免费使用；可选的 Pro 版编辑器是单独的一次性购买（[定价](/pricing)）。
+`heroui-editor` 是面向 React 19、HeroUI v3 和 Tailwind CSS v4 的块编辑器。Nuxt 应用先在服务端渲染 Vue 组件，再在浏览器里水合，本身没有 React 渲染器。编辑器要在 Vue 组件的 `onMounted` 里用 React 的 `createRoot` 挂载：这样服务端不会加载 React，启动时 DOM 也已经存在。这个包的入口以 `'use client'` 开头是给 React Server Components 用的，Nuxt 会忽略这个指令，所以把 React 和编辑器放在 `onMounted` 里的动态 import 中。Nuxt 默认还会把 `.tsx` 文件编译成 Vue 的 JSX，下面的配置会为你的 React 组件把 TypeScript 和 Vite 指向 React 的 JSX 运行时。本页按[安装指南](/docs/installation)展开，只讲 Nuxt 相关的部分。事实核对日期：2026 年 12 月 23 日，对应 `heroui-editor` 0.12.1、Nuxt 4.7 和 Vite 8。核心包采用 MIT 许可、免费使用；可选的 Pro 版编辑器是单独的一次性购买（[定价](/pricing)）。
 
 ## 安装 React、Tailwind CSS 和编辑器 \{#install}
 
@@ -230,7 +230,7 @@ export default function Article({
 
 ## 常见问题 \{#mistakes}
 
-`heroui-editor` 0.12.0 声明的 peer 依赖是 `react` 和 `react-dom` ^19，同时还要求 HeroUI v3 和 Tailwind CSS v4。先装好 React 19 和对应的类型包：
+`heroui-editor` 0.12.1 声明的 peer 依赖是 `react` 和 `react-dom` ^19，同时还要求 HeroUI v3 和 Tailwind CSS v4。先装好 React 19 和对应的类型包：
 
 ```bash
 bun add react@19 react-dom@19

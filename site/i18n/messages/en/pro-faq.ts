@@ -5,7 +5,7 @@ export const faq = {
     {
       question: 'What does it not do?',
       answer:
-        'Two people cannot type in the same page at once. If both change it, the first save wins and the other text is kept as a copy to compare and restore. You cannot search across pages. Databases have no relations, rollups or formulas between rows, and we tested them with up to 500 rows. Word, PDF and CSV files hold the rows, but not the page inside each row. The menu lists pages kept in the browser; for your server you write an API route that lists and deletes them. There is no AI writing and no role that may only comment. Bugs we know of in the current version are listed under [How we test](/docs/how-we-test#the-paid-version).',
+        'Two people cannot type in the same page at once. If both change it, the first save wins and the other text is kept as a copy to compare and restore. You cannot search across pages. Databases have no relations, rollups or formulas between rows, and we tested them with up to 500 rows. Word, PDF and CSV files hold the rows, but not the page inside each row. The menu lists pages kept in the browser; for your server you write an API route that lists and deletes them. There is no AI writing and no role that may only comment. Known problems and the fixes in progress are listed under [How we test](/docs/how-we-test#the-paid-version): the last full test run used 1.0.2, while the current version is 1.2.0.',
     },
     {
       question: 'Who maintains it?',
@@ -40,7 +40,7 @@ export const faq = {
     {
       question: 'Can I build this with the free editor?',
       answer:
-        'Yes. The docs have code for [autosave](/docs/autosave) and [a database](/docs/save-to-a-database). The rest you would write yourself. For scale: in Pro 1.1.0, the databases are about 6,900 lines of source, file export 8,250 and the version history 1,250.',
+        'Yes. The docs have code for [autosave](/docs/autosave) and [a database](/docs/save-to-a-database). The rest you would write yourself. For scale: in Pro 1.2.0, the databases are 8,535 lines of source, file export 8,297 and the version history 1,253.',
     },
     {
       question: 'How is it different from Tiptap, BlockNote and Plate?',
@@ -60,7 +60,7 @@ export const faq = {
     {
       question: 'How fast is it with a long document?',
       answer:
-        'We measured Pro 1.0.0 with 13,000 words in 500 blocks, 20 tables and no pictures. On a computer with a Ryzen 9 7945HX, in Chromium, the page opened in 0.5 seconds (slowest 0.8) and a typed letter appeared after 19 ms (slowest 90). At phone size with 4× CPU slowdown, it opened in 2.5 seconds (slowest 2.9) and a letter took 97 ms (slowest 550). The first number is always the median, without network time. We have not measured real phones or documents with many pictures.',
+        'We measured Pro 1.0.0 with 13,000 words in 500 blocks, 20 tables and no pictures; these numbers have not been re-measured on 1.2.0. On a computer with a Ryzen 9 7945HX, in Chromium, the page opened in 0.5 seconds (slowest 0.8) and a typed letter appeared after 19 ms (slowest 90). At phone size with 4× CPU slowdown, it opened in 2.5 seconds (slowest 2.9) and a letter took 97 ms (slowest 550). The first number is always the median, without network time. We have not measured real phones or documents with many pictures.',
     },
     {
       question: 'Where are documents saved, and who can open them?',

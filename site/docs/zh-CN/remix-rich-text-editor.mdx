@@ -1,4 +1,4 @@
-`heroui-editor` 是面向 React 19、HeroUI v3 和 Tailwind CSS v4 的块编辑器。Remix 2 以及 React Router 7 及后续版本先在服务端渲染路由模块，再在浏览器里水合。这个包的入口以 `'use client'` 开头，渲染期间不读取 `window` 或 `document`，所以路由模块可以直接渲染 `<Editor />`；[我们怎么测试](/docs/how-we-test#frameworks)里的框架检查覆盖了 React Router 7 和当前版本。本页按[安装指南](/docs/installation)的步骤展开，只讲 Remix 和 React Router 相关的部分。事实核对日期：2026 年 12 月 23 日，对应 `heroui-editor` 0.12.0。核心包采用 MIT 许可、免费使用；可选的 Pro 版编辑器是单独的一次性购买（[定价](/pricing)）。
+`heroui-editor` 是面向 React 19、HeroUI v3 和 Tailwind CSS v4 的块编辑器。Remix 2 以及 React Router 7 及后续版本先在服务端渲染路由模块，再在浏览器里水合。这个包的入口以 `'use client'` 开头，渲染期间不读取 `window` 或 `document`，所以路由模块可以直接渲染 `<Editor />`；[我们怎么测试](/docs/how-we-test#frameworks)里的框架检查覆盖了 React Router 7 和当前版本。本页按[安装指南](/docs/installation)的步骤展开，只讲 Remix 和 React Router 相关的部分。事实核对日期：2026 年 12 月 23 日，对应 `heroui-editor` 0.12.1。核心包采用 MIT 许可、免费使用；可选的 Pro 版编辑器是单独的一次性购买（[定价](/pricing)）。
 
 ## 安装并引入样式 \{#install}
 
@@ -212,7 +212,7 @@ export default function Article() {
 
 ## 常见问题 \{#mistakes}
 
-`heroui-editor` 0.12.0 声明的 peer 依赖是 `react` 和 `react-dom` ^19，同时还要求 HeroUI v3 和 Tailwind CSS v4。旧的 Remix 2 项目需要先升级 React 和类型包：
+`heroui-editor` 0.12.1 声明的 peer 依赖是 `react` 和 `react-dom` ^19，同时还要求 HeroUI v3 和 Tailwind CSS v4。旧的 Remix 2 项目需要先升级 React 和类型包：
 
 ```bash
 bun add react@19 react-dom@19

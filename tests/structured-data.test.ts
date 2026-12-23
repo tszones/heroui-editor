@@ -46,7 +46,7 @@ describe('docs BreadcrumbList', () => {
       const homeUrl = PUBLIC_SITE_ORIGIN + localizePath(locale, '/');
       for (const page of docCatalog) {
         const data = structuredData({
-          title: `${page.title} | HeroUI`,
+          title: `${page.title} | HeroUI Editor`,
           description: page.description,
           locale,
           path: `/docs/${page.slug}`,
@@ -105,7 +105,7 @@ describe('FAQPage structured data', () => {
   for (const locale of ['en', 'zh-CN'] as const) {
     test(`${locale} FAQPage carries every visible question and its answer`, () => {
       const data = structuredData({
-        title: 'FAQ | HeroUI',
+        title: 'FAQ | HeroUI Editor',
         description: 'Answers',
         locale,
         path: '/docs/faq',
@@ -219,7 +219,7 @@ wrapped with **bold** and a [label](/docs/other).
           }
         }
         const data = structuredData({
-          title: 'FAQ | HeroUI',
+          title: 'FAQ | HeroUI Editor',
           description: 'Answers',
           locale,
           path: '/docs/faq',

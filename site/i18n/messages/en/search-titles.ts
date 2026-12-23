@@ -9,7 +9,7 @@ export const searchTitles = {
         'An open source block editor for React, built on Lexical and styled by HeroUI v3. See what it includes and how its parts fit together.',
     },
     compare: {
-      title: 'React rich text editors compared: size, price',
+      title: 'React rich text editors: size and price',
       description:
         'Tiptap, BlockNote, Plate, Lexical, Quill, CKEditor and others next to heroui-editor: measured download size, price, features, and when to pick another one.',
     },
@@ -19,17 +19,17 @@ export const searchTitles = {
         'heroui-editor and dan6erbond/heroui-lexical-editor are different projects: engine, install, license, tables, comments and Word paste compared.',
     },
     'heroui-rich-text-editor': {
-      title: 'HeroUI rich text editor: four ways to add one',
+      title: 'HeroUI rich text editor: four options',
       description:
         'HeroUI has no free rich text editor. Compare heroui-editor, tiptop-editor, HeroUI Pro and Tiptap with a HeroUI toolbar, with code to copy.',
     },
     'how-we-test': {
-      title: 'How we test the editor, what we have not tested',
+      title: 'How we test: coverage and known limits',
       description:
         'Results from Chrome, Edge, Firefox and WebKit, nine frameworks, random edits, typing speed and security, with public runs and commands to repeat them.',
     },
     faq: {
-      title: 'HeroUI Editor FAQ: pricing, setup and storage',
+      title: 'HeroUI Editor FAQ: pricing, setup, storage',
       description:
         'Quick answers about heroui-editor: free MIT core, optional Pro, React 19 requirements, JSON and Markdown export, storage, uploads, themes and migration.',
     },
@@ -39,7 +39,7 @@ export const searchTitles = {
         'Install the editor in a React 19 project with HeroUI v3 and Tailwind CSS v4, load its styles, and run the doctor to catch conflicting CSS.',
     },
     'quick-start': {
-      title: 'Quick start: add a rich text editor to React',
+      title: 'Quick start: rich text editor in React',
       description:
         'Render the editor, give it a starting document and listen for changes, with code you can paste into your app.',
     },
@@ -64,7 +64,7 @@ export const searchTitles = {
         'Add HeroUI Editor to an Astro site: a React island with client:load or client:only, Tailwind CSS v4 styles, saving JSON and exporting Markdown and HTML.',
     },
     'sveltekit-rich-text-editor': {
-      title: 'SvelteKit rich text editor: React island setup',
+      title: 'SvelteKit rich text editor: React island',
       description:
         'Add HeroUI Editor to a SvelteKit page: a React island in onMount, Tailwind CSS v4 styles, saving JSON, Markdown and HTML export, and SSR fixes.',
     },
@@ -79,17 +79,17 @@ export const searchTitles = {
         'Add HeroUI Editor to a Vue 3 + Vite app: a React island in onMounted, React JSX in tsconfig, Tailwind CSS v4 styles, saving JSON and exporting Markdown.',
     },
     'angular-rich-text-editor': {
-      title: 'Angular rich text editor: React island setup',
+      title: 'Angular rich text editor: React island',
       description:
         'Add HeroUI Editor to an Angular app: a React island in ngAfterViewInit, JSX in tsconfig, Tailwind CSS v4 styles, saving JSON and exporting Markdown.',
     },
     'vanilla-js-rich-text-editor': {
-      title: 'Vanilla JS rich text editor: plain TS setup',
+      title: 'Vanilla JS rich text editor: plain TS',
       description:
         'Add HeroUI Editor to a plain Vite page without a framework: mount the React editor from vanilla TypeScript, load Tailwind CSS v4 styles, and save JSON.',
     },
     'electron-rich-text-editor': {
-      title: 'Electron rich text editor: desktop app setup',
+      title: 'Electron rich text editor: desktop setup',
       description:
         'Add HeroUI Editor to an Electron app: load the Vite build with loadFile, expose open and save over preload IPC, and set a CSP without unsafe-eval.',
     },
@@ -114,7 +114,7 @@ export const searchTitles = {
         'Give Claude Code, Codex or Cursor the editor documentation, an installable skill, an MCP server and examples that run.',
     },
     blocks: {
-      title: 'Editor blocks: headings, tables, code, images',
+      title: 'Editor blocks: headings, tables, images',
       description:
         'Every block and text format in HeroUI Editor, live on the page: headings, lists, quotes, code, tables, images and links.',
     },
@@ -129,7 +129,7 @@ export const searchTitles = {
         'Start from an existing document, save the Lexical JSON as the reader types, and load it again later.',
     },
     reader: {
-      title: 'Show saved editor content without the editor',
+      title: 'Show saved content without the editor',
       description:
         'Render saved documents in a React server component or in the browser, without loading the editor, with the same look and a table of contents.',
     },
@@ -144,7 +144,7 @@ export const searchTitles = {
         'Convert saved Draft.js and react-draft-wysiwyg documents in a script or in the browser, and get a list of what did not carry over.',
     },
     'migrate-prosemirror': {
-      title: 'Migrate from ProseMirror to a Lexical editor',
+      title: 'Migrate ProseMirror to a Lexical editor',
       description:
         'Convert ProseMirror JSON from doc.toJSON() with fromTiptap, see which nodes, marks and tables are kept, and list what was dropped.',
     },
@@ -174,7 +174,7 @@ export const searchTitles = {
         'Compare open source Tiptap alternatives for React: heroui-editor, BlockNote, Plate and Lexical, with licenses, prices, sizes and migration.',
     },
     'blocknote-alternatives': {
-      title: 'Open source BlockNote alternatives for React',
+      title: 'Open source BlockNote alternatives',
       description:
         'Compare open source BlockNote alternatives for React: heroui-editor, Tiptap, Plate and Lexical, with licenses, prices, download sizes and migration.',
     },
@@ -189,7 +189,7 @@ export const searchTitles = {
         'Compare TinyMCE with heroui-editor, Tiptap, CKEditor 5 and Lexical: GPL and commercial licensing, editor loads, prices and HTML import.',
     },
     'ckeditor-alternatives': {
-      title: 'Open source CKEditor alternatives for React',
+      title: 'Open source CKEditor alternatives',
       description:
         'Compare CKEditor 5 with heroui-editor, Tiptap, TinyMCE and Plate: GPL and commercial licensing, the free plan watermark, prices and HTML import.',
     },
@@ -199,7 +199,7 @@ export const searchTitles = {
         'Compare Froala with heroui-editor, Tiptap, TinyMCE and CKEditor 5: commercial licenses, prices, domain limits, included features and HTML import.',
     },
     'editorjs-alternatives': {
-      title: 'Open source Editor.js alternatives for React',
+      title: 'Open source Editor.js alternatives',
       description:
         'Compare Editor.js and its plugin tools with heroui-editor, Tiptap, Plate and Lexical: Apache-2.0 core, React support, prices and JSON migration.',
     },
@@ -209,7 +209,7 @@ export const searchTitles = {
         'Compare Slate with heroui-editor, Plate, Lexical and Tiptap: beta status, MIT license, missing toolbar, collaboration options and JSON migration.',
     },
     'prosemirror-alternatives': {
-      title: 'Open source ProseMirror alternatives for React',
+      title: 'Open source ProseMirror alternatives',
       description:
         'Compare ProseMirror with heroui-editor, Tiptap, Lexical and Plate: MIT license, plain JavaScript packages, migration and React support.',
     },
@@ -224,12 +224,12 @@ export const searchTitles = {
         'Compare Plate with heroui-editor, Lexical, Tiptap and Slate: Slate base, MIT license, shadcn/ui workflow, Plate Plus status and migration.',
     },
     'wangeditor-alternatives': {
-      title: 'Open source wangEditor alternatives for React',
+      title: 'Open source wangEditor alternatives',
       description:
         'Compare wangEditor and wangEditor-next with heroui-editor, Tiptap and Lexical: maintenance, MIT license, React support and HTML migration.',
     },
     'umo-editor-alternatives': {
-      title: 'Open source Umo Editor alternatives for React',
+      title: 'Open source Umo Editor alternatives',
       description:
         'Compare Umo Editor with heroui-editor, Tiptap, Plate and CKEditor 5: Vue 3 support, MIT license, commercial pricing and document migration.',
     },
@@ -249,12 +249,12 @@ export const searchTitles = {
         'Type Markdown and see it formatted as you write, or convert a whole document to and from a Markdown string while keeping lists, tables and code.',
     },
     theming: {
-      title: 'Theme a Tailwind CSS v4 editor with HeroUI tokens',
+      title: 'Tailwind CSS v4 theming with HeroUI tokens',
       description:
         'The editor follows your HeroUI colors, radius and fonts in light and dark mode. See which variables it reads and how to change them.',
     },
     localization: {
-      title: 'Localize the HeroUI Editor interface and labels',
+      title: 'Localize the HeroUI Editor interface',
       description:
         'Switch the editor interface to Chinese or nine other shipped languages, override a few labels, load locales on demand, and localize read-only documents.',
     },
@@ -289,7 +289,7 @@ export const searchTitles = {
         'Show live word and character counts under the default editor or inside your own composition, with an optional limit that highlights extra text.',
     },
     'ai-diff': {
-      title: 'Accept or reject AI edits in a React editor',
+      title: 'Accept or reject AI edits in React',
       description:
         'Show AI changes as insertions, deletions and replacements in the document, and let people accept, reject or undo each one.',
     },
@@ -309,7 +309,7 @@ export const searchTitles = {
         'Every formatting key, insert-menu control and Markdown trigger in HeroUI Editor, listed for macOS and Windows or Linux, with a live editor to try them.',
     },
     accessibility: {
-      title: 'Accessibility and keyboard support in HeroUI Editor',
+      title: 'Accessibility and keyboard in React',
       description:
         'Keyboard operation, screen reader roles and announcements, contrast, reduced motion and right-to-left text, with what we tested and the limits.',
     },

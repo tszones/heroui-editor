@@ -31,7 +31,7 @@ test('the HTML migration guide is in the catalog with an icon and both locales',
 
 test('the HTML migration guide keeps search titles and descriptions in range', () => {
   const copy = searchTitles.docs['migrate-html'];
-  expect(`${copy.title} | HeroUI`.length).toBeLessThanOrEqual(60);
+  expect(`${copy.title} | HeroUI Editor`.length).toBeLessThanOrEqual(60);
   expect(copy.description.length).toBeGreaterThanOrEqual(100);
   expect(copy.description.length).toBeLessThanOrEqual(160);
   const zh = zhSearchTitles.docs['migrate-html'];
@@ -74,7 +74,7 @@ test('the HTML migration guide keeps title, canonical, hreflang and JSON-LD in r
       locale === 'en'
         ? searchTitles.docs['migrate-html']
         : zhSearchTitles.docs['migrate-html'];
-    const title = `${copy.title} | HeroUI`;
+    const title = `${copy.title} | HeroUI Editor`;
     const data = structuredData({
       title,
       description: copy.description,

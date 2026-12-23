@@ -18,6 +18,7 @@ import { EditorMessagesProvider } from '../src/first-messages.tsx';
 
 import { DocsBodyBoundary } from './components/docs/loading.tsx';
 import { LoadingIcon } from './components/loading-icon.tsx';
+import { MarkdownAlternate } from './components/markdown-alternate.tsx';
 import { SiteFooter } from './components/site-footer.tsx';
 import { SiteHeader } from './components/site-header.tsx';
 import { SiteToastHost } from './components/site-toast.tsx';
@@ -61,7 +62,6 @@ import {
   WordToMarkdownPage,
 } from './lazy-pages.ts';
 import { isAccountPath } from './lib/account-routes.ts';
-import { pageMarkdown } from './lib/markdown-routes.ts';
 import { proOffer } from './lib/pro-sale.ts';
 import { startAtTop } from './lib/start-page.ts';
 import { applyCustomTheme } from './lib/theme-module.ts';
@@ -112,7 +112,6 @@ const ownsViewport = (location: string) =>
 
 function AppShell() {
   const [location] = useLocation();
-  const markdown = pageMarkdown(location);
   // Lines would wrap differently if the font arrived after the text. Preload
   // only the Inter face the page draws with: the landing layout (home,
   // components, templates) uses the display file, preloaded by landing.tsx;
@@ -149,9 +148,7 @@ function AppShell() {
           />
         </>
       ) : null}
-      {markdown && (
-        <link rel="alternate" type="text/markdown" href={markdown} />
-      )}
+      <MarkdownAlternate />
       <SkipLink />
       {isDocs ? null : <SiteHeader />}
       <main

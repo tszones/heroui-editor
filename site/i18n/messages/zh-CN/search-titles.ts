@@ -2,7 +2,7 @@ import type { searchTitles as en } from '../en/search-titles.ts';
 
 /** 搜索结果和分享卡片里显示的标题与描述。 */
 export const searchTitles: typeof en = {
-  exampleTitle: '{title}：React 编辑器示例 | HeroUI',
+  exampleTitle: '{title}：React 编辑器示例 | HeroUI Editor',
   exampleDescription: '{description}',
   docs: {
     introduction: {

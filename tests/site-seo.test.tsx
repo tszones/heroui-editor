@@ -74,7 +74,7 @@ test('pricing head copy names the free MIT core and the optional Pro editor', ()
 });
 
 test('the disambiguation page names both editors in its search title', () => {
-  const title = `${searchTitles.docs['heroui-editor-vs-heroui-lexical-editor'].title} | HeroUI`;
+  const title = `${searchTitles.docs['heroui-editor-vs-heroui-lexical-editor'].title} | HeroUI Editor`;
   expect(title).toContain('heroui-editor');
   expect(title).toContain('heroui-lexical-editor');
   expect(title.length).toBeLessThanOrEqual(60);
@@ -100,7 +100,7 @@ test('the alternatives pages keep search titles and descriptions in range', () =
     'vditor-alternatives',
   ] as const) {
     const copy = searchTitles.docs[slug];
-    expect(`${copy.title} | HeroUI`.length).toBeLessThanOrEqual(60);
+    expect(`${copy.title} | HeroUI Editor`.length).toBeLessThanOrEqual(60);
     expect(copy.description.length).toBeGreaterThanOrEqual(120);
     expect(copy.description.length).toBeLessThanOrEqual(155);
     const zh = zhSearchTitles.docs[slug];
@@ -113,7 +113,7 @@ test('the alternatives pages keep search titles and descriptions in range', () =
 test('the ProseMirror and Lexical migration guides keep search titles and descriptions in range', () => {
   for (const slug of ['migrate-prosemirror', 'migrate-lexical'] as const) {
     const copy = searchTitles.docs[slug];
-    expect(`${copy.title} | HeroUI`.length).toBeLessThanOrEqual(60);
+    expect(`${copy.title} | HeroUI Editor`.length).toBeLessThanOrEqual(60);
     expect(copy.description.length).toBeGreaterThanOrEqual(120);
     expect(copy.description.length).toBeLessThanOrEqual(155);
     const zh = zhSearchTitles.docs[slug];
@@ -139,7 +139,7 @@ test('the framework integration guides keep search titles and descriptions in ra
     'electron-rich-text-editor',
   ] as const) {
     const copy = searchTitles.docs[slug];
-    expect(`${copy.title} | HeroUI`.length).toBeLessThanOrEqual(60);
+    expect(`${copy.title} | HeroUI Editor`.length).toBeLessThanOrEqual(60);
     expect(copy.description.length).toBeGreaterThanOrEqual(100);
     expect(copy.description.length).toBeLessThanOrEqual(160);
     const zh = zhSearchTitles.docs[slug];
@@ -151,7 +151,7 @@ test('the framework integration guides keep search titles and descriptions in ra
 
 test('the Notion-like editor guide keeps search titles and descriptions in range', () => {
   const copy = searchTitles.docs['build-a-notion-like-editor'];
-  expect(`${copy.title} | HeroUI`.length).toBeLessThanOrEqual(60);
+  expect(`${copy.title} | HeroUI Editor`.length).toBeLessThanOrEqual(60);
   expect(copy.description.length).toBeGreaterThanOrEqual(120);
   expect(copy.description.length).toBeLessThanOrEqual(155);
   const zh = zhSearchTitles.docs['build-a-notion-like-editor'];
@@ -162,7 +162,7 @@ test('the Notion-like editor guide keeps search titles and descriptions in range
 
 test('the localization guide keeps search titles and descriptions in range', () => {
   const copy = searchTitles.docs.localization;
-  expect(`${copy.title} | HeroUI`.length).toBeLessThanOrEqual(60);
+  expect(`${copy.title} | HeroUI Editor`.length).toBeLessThanOrEqual(60);
   expect(copy.description.length).toBeGreaterThanOrEqual(120);
   expect(copy.description.length).toBeLessThanOrEqual(155);
   const zh = zhSearchTitles.docs.localization;
@@ -173,7 +173,7 @@ test('the localization guide keeps search titles and descriptions in range', () 
 
 test('the FAQ page keeps search titles and descriptions in range', () => {
   const copy = searchTitles.docs.faq;
-  expect(`${copy.title} | HeroUI`.length).toBeLessThanOrEqual(60);
+  expect(`${copy.title} | HeroUI Editor`.length).toBeLessThanOrEqual(60);
   expect(copy.description.length).toBeGreaterThanOrEqual(120);
   expect(copy.description.length).toBeLessThanOrEqual(155);
   const zh = zhSearchTitles.docs.faq;
@@ -184,7 +184,7 @@ test('the FAQ page keeps search titles and descriptions in range', () => {
 
 test('the accessibility page keeps search titles and descriptions in range', () => {
   const copy = searchTitles.docs.accessibility;
-  expect(`${copy.title} | HeroUI`.length).toBeLessThanOrEqual(60);
+  expect(`${copy.title} | HeroUI Editor`.length).toBeLessThanOrEqual(60);
   expect(copy.description.length).toBeGreaterThanOrEqual(120);
   expect(copy.description.length).toBeLessThanOrEqual(155);
   const zh = zhSearchTitles.docs.accessibility;
@@ -194,8 +194,8 @@ test('the accessibility page keeps search titles and descriptions in range', () 
 });
 
 test('the three core pages keep search titles within 60 characters', () => {
-  const docs = `${searchTitles.docs.compare.title} | HeroUI`;
-  const tests = `${searchTitles.docs['how-we-test'].title} | HeroUI`;
+  const docs = `${searchTitles.docs.compare.title} | HeroUI Editor`;
+  const tests = `${searchTitles.docs['how-we-test'].title} | HeroUI Editor`;
   expect(docs.length).toBeLessThanOrEqual(60);
   expect(tests.length).toBeLessThanOrEqual(60);
   expect(templateStyles.metaTitle.length).toBeLessThanOrEqual(60);

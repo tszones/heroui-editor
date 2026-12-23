@@ -6,7 +6,7 @@ export const tutorialMeta = {
       'Write drafts behind a password, paste pictures, publish, and offer an RSS feed. Every file is on the page.',
   },
   'review-a-document': {
-    title: 'Review a document with comments and suggestions',
+    title: 'Review a document with comments and edits',
     description:
       'One person comments and proposes other words, the other accepts or rejects them one by one. No database needed.',
   },

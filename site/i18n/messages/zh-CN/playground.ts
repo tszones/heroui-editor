@@ -2,7 +2,7 @@ import { playgroundMatrix } from './playground-matrix.ts';
 
 export const playground = {
   title: 'Playground',
-  metaTitle: 'Playground：在线试用编辑器 | HeroUI',
+  metaTitle: 'Playground：在线试用编辑器 | HeroUI Editor',
   description:
     '在实时文档里开关真实的 Editor 属性，再复制对应的配置 JSON 或最小 JSX/TSX。未实现与仅源码级定制的能力会明确列出。',
   metaDescription:

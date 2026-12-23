@@ -10,7 +10,7 @@ export const tutorialPages = [
   {
     slug: 'review-a-document',
     group: 'Tutorials',
-    title: 'Review a document with comments and suggestions',
+    title: 'Review a document with comments and edits',
     description:
       'One person comments and proposes other words, the other accepts or rejects them one by one. No database needed.',
   },

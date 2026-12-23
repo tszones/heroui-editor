@@ -3,7 +3,15 @@ import { readFileSync } from 'node:fs';
 import { Editor, EditorMessagesProvider } from 'heroui-editor';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { locales, localizePath, stripLocale } from '../site/i18n/config.ts';
+import { Router } from 'wouter';
+import { MarkdownAlternate } from '../site/components/markdown-alternate.tsx';
+import {
+  localeBase,
+  locales,
+  localizePath,
+  stripLocale,
+} from '../site/i18n/config.ts';
+import { SiteI18nProvider } from '../site/i18n/provider.tsx';
 import { editorMessagesFor } from '../site/i18n/editor-messages.ts';
 import {
   localizedAgentPrompts,
@@ -21,7 +29,11 @@ import { docFile } from '../site/lib/doc-file.ts';
 import { createDocSearchIndex } from '../site/lib/doc-search.ts';
 import { exampleCatalog } from '../site/lib/example-catalog.ts';
 import { assertMessageParity } from '../site/lib/i18n-check.ts';
-import { browserRoutes, pageMarkdown } from '../site/lib/markdown-routes.ts';
+import {
+  browserRoutes,
+  discoveryLinks,
+  pageMarkdown,
+} from '../site/lib/markdown-routes.ts';
 import { registryItems } from '../site/lib/registry-catalog.ts';
 
 const root = new URL('../', import.meta.url);
@@ -67,6 +79,42 @@ describe('locale routing', () => {
         '/docs',
       ])
         expect(browserRoutes).toContain(localizePath(locale, route));
+  });
+});
+
+describe('Markdown alternate link', () => {
+  function alternate(locale: (typeof locales)[number], path: string) {
+    return renderToStaticMarkup(
+      createElement(SiteI18nProvider, {
+        locale,
+        path,
+        children: createElement(Router, {
+          base: localeBase(locale),
+          ssrPath: localizePath(locale, path),
+          children: createElement(MarkdownAlternate),
+        }),
+      })
+    );
+  }
+
+  test('Chinese pages point at their Chinese Markdown, like the Link header', () => {
+    expect(alternate('zh-CN', '/docs/faq')).toBe(
+      '<link rel="alternate" type="text/markdown" href="/zh-CN/docs/faq.md"/>'
+    );
+    expect(alternate('zh-CN', '/')).toBe(
+      '<link rel="alternate" type="text/markdown" href="/zh-CN/index.md"/>'
+    );
+    expect(discoveryLinks('/zh-CN/docs/faq')).toContain(
+      '</zh-CN/docs/faq.md>; rel="alternate"'
+    );
+  });
+
+  test('English pages keep the unprefixed Markdown link', () => {
+    expect(alternate('en', '/docs/faq')).toBe(
+      '<link rel="alternate" type="text/markdown" href="/docs/faq.md"/>'
+    );
+    expect(alternate('en', '/page-without-markdown')).toBe('');
+    expect(alternate('zh-CN', '/page-without-markdown')).toBe('');
   });
 });
 

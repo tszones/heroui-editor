@@ -29,10 +29,10 @@ export const pages = {
   },
   templates: {
     title: '布局',
-    metaTitle: 'React 编辑器布局 | HeroUI',
+    metaTitle: 'React 编辑器布局 | HeroUI Editor',
     metaDescription:
       '点击即编辑和侧边面板编辑器两种 React 布局模板，基于 heroui-editor 块编辑器，可先在页面上试用，再把源码复制进自己的项目。',
-    pageTitle: '{title}：React 布局 | HeroUI',
+    pageTitle: '{title}：React 布局 | HeroUI Editor',
     withCorePackage:
       '安装[核心包](/docs/installation)后，从[组件源码](/docs/source-registry)添加这个文件。',
     retired:

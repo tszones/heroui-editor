@@ -1,4 +1,4 @@
-`heroui-editor` 是面向 React 19、HeroUI v3 和 Tailwind CSS v4 的块编辑器。SvelteKit 先在服务端渲染 Svelte 页面，再在浏览器里水合，它的组件本身不是 React 组件。编辑器要在 Svelte 组件的 `onMount` 里挂载：这时 DOM 已经存在，服务端也不会运行这段代码，再用 `createRoot` 渲染 React 树。这个包的入口以 `'use client'` 开头是给 React Server Components 用的，SvelteKit 会忽略这个指令，所以把 React 和编辑器放在 `onMount` 里的动态 import 中，别让它们进入服务端打包结果。本页按[安装指南](/docs/installation)展开，只讲 SvelteKit 相关的部分。事实核对日期：2026 年 12 月 23 日，对应 `heroui-editor` 0.12.0、SvelteKit 3.2 和 Vite 8。核心包采用 MIT 许可、免费使用；可选的 Pro 版编辑器是单独的一次性购买（[定价](/pricing)）。
+`heroui-editor` 是面向 React 19、HeroUI v3 和 Tailwind CSS v4 的块编辑器。SvelteKit 先在服务端渲染 Svelte 页面，再在浏览器里水合，它的组件本身不是 React 组件。编辑器要在 Svelte 组件的 `onMount` 里挂载：这时 DOM 已经存在，服务端也不会运行这段代码，再用 `createRoot` 渲染 React 树。这个包的入口以 `'use client'` 开头是给 React Server Components 用的，SvelteKit 会忽略这个指令，所以把 React 和编辑器放在 `onMount` 里的动态 import 中，别让它们进入服务端打包结果。本页按[安装指南](/docs/installation)展开，只讲 SvelteKit 相关的部分。事实核对日期：2026 年 12 月 23 日，对应 `heroui-editor` 0.12.1、SvelteKit 3.2 和 Vite 8。核心包采用 MIT 许可、免费使用；可选的 Pro 版编辑器是单独的一次性购买（[定价](/pricing)）。
 
 ## 安装 React、Tailwind CSS 和编辑器 \{#install}
 
@@ -260,7 +260,7 @@ export default function Article({
 
 ## 常见问题 \{#mistakes}
 
-`heroui-editor` 0.12.0 声明的 peer 依赖是 `react` 和 `react-dom` ^19，同时还要求 HeroUI v3 和 Tailwind CSS v4。先装好 React 19 和对应的类型包：
+`heroui-editor` 0.12.1 声明的 peer 依赖是 `react` 和 `react-dom` ^19，同时还要求 HeroUI v3 和 Tailwind CSS v4。先装好 React 19 和对应的类型包：
 
 ```bash
 bun add react@19 react-dom@19
