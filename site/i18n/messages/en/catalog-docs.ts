@@ -38,6 +38,16 @@ export const docMeta = {
     description:
       'Render an editor, add initial content, and listen for changes.',
   },
+  'nextjs-rich-text-editor': {
+    title: 'Next.js rich text editor',
+    description:
+      'Use HeroUI Editor in the Next.js App Router: a client wrapper, HeroUI styles, next/dynamic, server-rendered documents and saving to a route handler.',
+  },
+  'vite-rich-text-editor': {
+    title: 'Vite rich text editor',
+    description:
+      'Use HeroUI Editor in a Vite + React app: Tailwind CSS v4 plugin, CSS import order, onChange JSON, Markdown export and theme setup.',
+  },
   'source-registry': {
     title: 'Source registry',
     description:

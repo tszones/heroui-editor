@@ -36,6 +36,16 @@ export const docMeta = {
     title: '快速开始',
     description: '放一个编辑器，写好初始内容，再拿到用户的改动。',
   },
+  'nextjs-rich-text-editor': {
+    title: 'Next.js 接入指南',
+    description:
+      '在 Next.js App Router 项目里接入 heroui-editor：客户端边界、HeroUI 样式、动态加载、服务端只读显示和保存到路由处理器。',
+  },
+  'vite-rich-text-editor': {
+    title: 'Vite 接入指南',
+    description:
+      '在 Vite + React 项目里接入 heroui-editor：Tailwind CSS v4 插件、样式导入顺序、onChange 拿 JSON、导出 Markdown 和主题设置。',
+  },
   'source-registry': {
     title: '组件源码',
     description:

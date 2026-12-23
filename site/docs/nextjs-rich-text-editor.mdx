@@ -1,0 +1,284 @@
+`heroui-editor` is a block editor for React 19, HeroUI v3 and Tailwind CSS v4. In the
+Next.js App Router its package entry starts with `'use client'`, so a Server Component can
+render `<Editor />` directly; state, refs and callbacks such as `onChange` belong in your
+own Client Component. This guide follows [installation](/docs/installation) and covers the
+Next.js-specific parts. Facts checked on December 23, 2026 for `heroui-editor` 0.12.0. The
+core package is free under the MIT license; the optional Pro editor is a separate one-time
+purchase ([pricing](/pricing)).
+
+## Install and load the styles \{#install}
+
+Install the packages with the command from the [installation guide](/docs/installation):
+
+```bash
+bun add heroui-editor @heroui/react @heroui/styles
+```
+
+Replace `app/globals.css` with the three imports in this order, then add any theme
+variables of your own:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+:root {
+  --accent: oklch(0.55 0.17 155);
+  --radius: 0.75rem;
+}
+```
+
+Keep the order: Tailwind first, HeroUI second, the editor last. If you use a HeroUI Pro
+theme or an exported Design System, import it before `heroui-editor/styles.css`
+([theming](/docs/theming)). In `app/layout.tsx`, set the theme on `<html>` and give the body
+the page colors so the editor canvas matches:
+
+```tsx
+import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
+import './globals.css';
+
+export const metadata: Metadata = { title: 'Notes' };
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" className="light" data-theme="light">
+      <body className="bg-background text-foreground">{children}</body>
+    </html>
+  );
+}
+```
+
+Use `className="dark" data-theme="dark"` for dark mode. HeroUI v3 does not need a provider
+wrapped around the editor; it reads the HeroUI CSS variables directly. Run
+`npx heroui-editor@latest doctor` after setup. It finds conflicting rules, such as the dark
+colors in the Next.js starter ([Fix setup](/docs/installation#fix-setup)).
+
+## Keep the editing UI in a client component \{#client-boundary}
+
+`Editor` can be imported from a Server Component, but `onChange`, `useRef` and `useState`
+cannot. Put the stateful part in a file that starts with `'use client'` and let the server
+page fetch data and pass plain objects:
+
+```tsx
+'use client';
+
+import { Button } from '@heroui/react';
+import { Editor } from 'heroui-editor';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { useRef, useState } from 'react';
+
+export function NoteEditor({
+  id,
+  content,
+  version,
+}: {
+  id: string;
+  content?: SerializedEditorState;
+  version: number;
+}) {
+  const [draft, setDraft] = useState(content);
+  const saved = useRef(version);
+  const [status, setStatus] = useState('');
+
+  async function handleSave() {
+    if (!draft) return;
+    setStatus('Saving…');
+    const response = await fetch(`/api/notes/${id}`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ content: draft, version: saved.current }),
+    });
+    if (!response.ok) {
+      setStatus('Somebody else saved this note first.');
+      return;
+    }
+    const result = (await response.json()) as { version: number };
+    saved.current = result.version;
+    setStatus('Saved');
+  }
+
+  return (
+    <>
+      <Editor
+        aria-label="Note"
+        className="h-96"
+        defaultValue={content}
+        onChange={setDraft}
+      />
+      <div className="mt-3 flex items-center gap-3">
+        <Button onPress={handleSave}>Save</Button>
+        <output className="text-sm text-muted">{status}</output>
+      </div>
+    </>
+  );
+}
+```
+
+The server page loads the note and renders the client wrapper with a `key` for each
+document:
+
+```tsx
+import { getNote } from '@/lib/notes';
+import { NoteEditor } from './note-editor';
+
+export default async function NotePage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const note = await getNote(id);
+  return (
+    <main className="mx-auto w-full max-w-2xl p-6">
+      <NoteEditor
+        key={id}
+        id={id}
+        content={note?.content}
+        version={note?.version ?? 0}
+      />
+    </main>
+  );
+}
+```
+
+`getNote` and `saveNote` are the helpers from [Save to a database](/docs/save-to-a-database).
+The page waits for the database, so add a `loading.tsx` next to it as that guide explains.
+
+## Save through a route handler \{#save}
+
+A minimal pair of handlers in `app/api/notes/[id]/route.ts` reads and writes the document.
+Check the signed-in user before writing in a real app:
+
+```ts
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { getNote, saveNote } from '@/lib/notes';
+
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  return Response.json((await getNote(id)) ?? { content: null, version: 0 });
+}
+
+export async function PUT(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  const { content, version } = (await request.json()) as {
+    content: SerializedEditorState;
+    version: number;
+  };
+  // Check here that the signed-in user may edit this note.
+  const next = await saveNote(id, content, version);
+  if (!next) return Response.json({ error: 'conflict' }, { status: 409 });
+  return Response.json({ version: next });
+}
+```
+
+`PUT` passes the version the client last saved; when somebody else has saved in the
+meantime, `saveNote` returns `undefined` and the route answers `409`. The editor never makes
+network requests itself, so the server action alternative in
+[Save to a database](/docs/save-to-a-database) works as well.
+
+## Show saved documents on the server \{#reader}
+
+For a read-only page, do not load the editor. `DocumentReader` from `heroui-editor/reader`
+renders inside a Server Component, and the text is in the first response. The reader page
+lists 20 KB gzip for the reader and 279 KB gzip for `<Editor readOnly>`, without React
+([Show saved documents](/docs/reader)).
+
+```tsx
+import { DocumentReader } from 'heroui-editor/reader';
+import { getNote } from '@/lib/notes';
+
+export default async function PostPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const note = await getNote(id);
+  if (!note) return <p>Not found</p>;
+  return <DocumentReader document={note.content} />;
+}
+```
+
+Pass the result of `loadReaderFeatures(note.content)` when documents contain equations or
+diagrams. A page that never loads the editor can import the smaller stylesheet instead:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/reader.css";
+```
+
+For a complete HTML string in a route handler, feed or email, use `renderDocumentHtml` from
+`heroui-editor/reader` ([HTML for feeds and email](/docs/reader#html-for-feeds-and-email)).
+Keep `components` passed to `DocumentReader` free of hooks on the server.
+
+## Load the editor on demand \{#dynamic}
+
+The normal import already creates a client boundary. If you want the editor in its own
+chunk and rendered after hydration, use `next/dynamic` from a Client Component:
+
+```tsx
+'use client';
+
+import dynamic from 'next/dynamic';
+
+const Editor = dynamic(
+  () => import('heroui-editor').then((module) => module.Editor),
+  {
+    ssr: false,
+    loading: () => <p>Loading the editor…</p>,
+  }
+);
+
+export function LazyEditor() {
+  return <Editor aria-label="Note" className="h-96" />;
+}
+```
+
+Keep this file behind `'use client'` and import it from the page. `ssr: false` shows the
+loading fallback during prerender and loads the editor after hydration. The editor also
+loads menus, dialogs and other parts on demand ([Editor loading](/docs/editor#preload)); call
+`preloadEditor()` during idle time if you want every part downloaded early.
+
+## Common mistakes \{#mistakes}
+
+- **Hydration warning about `react-aria` ids.** The Next.js 15 dev server sometimes reports
+  a mismatch where only `id="react-aria-…"` differs. The installation guide notes this is
+  harmless and does not appear in production or Next.js 16; a `'use client'` line at the top
+  of the page avoids it. Other hydration mismatches usually come from reading `window`,
+  `localStorage` or `Math.random()` while rendering; read them inside `useEffect` instead.
+- **Event handlers or browser APIs in a Server Component.** The package entry is marked
+  `'use client'`, so rendering `<Editor />` from a Server Component is fine. Defining
+  `onChange` or `onEditorReady` there is not: move that code into a `'use client'` file as
+  shown above. Reaching for `window` during server rendering throws `window is not defined`.
+- **Missing styles, or a light toolbar on a dark page.** Remove the starter's
+  `prefers-color-scheme` dark block and its `--background` and `--foreground` definitions,
+  then use `<html className="dark" data-theme="dark">` with `bg-background text-foreground`
+  on `<body>`. Run `npx heroui-editor@latest doctor` and see
+  [Fix setup](/docs/installation#fix-setup).
+- **`next build --webpack` has no Tailwind.** A new Next.js 16 project configures Tailwind
+  for Turbopack only; building with `--webpack` also needs `@tailwindcss/postcss` in
+  `postcss.config.mjs`, as noted in [installation](/docs/installation#fix-setup).
+- **A second document opens with the first document's text.** `Editor` reads `defaultValue`
+  once. Pass `key={id}` and keep drafts outside dialogs, tabs and pages that close. See
+  [Common React setups](/docs/react-patterns) and [Content and state](/docs/content-state).
+- **A Server Action exceeds 1 MB.** Next.js caps Server Action bodies at 1 MB, which a pasted
+  picture can exceed on its own. Upload images first and save their URLs in the document
+  ([Uploads](/docs/uploads), [Save to a database](/docs/save-to-a-database)).
+
+## Next steps \{#next-steps}
+
+- [Quick start](/docs/quick-start) for the first editor and its props.
+- [Common React setups](/docs/react-patterns) and [Autosave](/docs/autosave) for state and
+  saving.
+- [Show saved documents](/docs/reader) and [Publish a page](/docs/publish-a-page) for the
+  read-only side.
+- [Comments](/docs/comments), [Theming](/docs/theming) and
+  [Compare editors](/docs/compare) for the rest of the editor.

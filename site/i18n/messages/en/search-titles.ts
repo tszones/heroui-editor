@@ -38,6 +38,16 @@ export const searchTitles = {
       description:
         'Render the editor, give it a starting document and listen for changes, with code you can paste into your app.',
     },
+    'nextjs-rich-text-editor': {
+      title: 'Next.js rich text editor: App Router setup',
+      description:
+        'Add HeroUI Editor to a Next.js App Router app: client wrapper, HeroUI styles, next/dynamic, DocumentReader on the server and a save route.',
+    },
+    'vite-rich-text-editor': {
+      title: 'Vite + React rich text editor setup',
+      description:
+        'Add HeroUI Editor to a Vite + React app: Tailwind CSS v4 plugin, CSS import order, onChange JSON, Markdown export, theme and common fixes.',
+    },
     'source-registry': {
       title: 'Copy the editor and toolbar source',
       description:

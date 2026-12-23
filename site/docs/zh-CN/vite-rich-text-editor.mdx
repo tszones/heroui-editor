@@ -1,0 +1,145 @@
+`heroui-editor` 运行在 React 19、HeroUI v3 和 Tailwind CSS v4 上。用 `npm create vite@latest` 新建的 Vite + React 项目已经自带 React 19 和 `@vitejs/plugin-react`；你只需要补上 Tailwind CSS v4 的 Vite 插件和编辑器相关的包。本页按[安装指南](/docs/installation)展开，只讲 Vite 相关的部分。事实核对日期：2026 年 12 月 23 日，对应 `heroui-editor` 0.12.0。核心包采用 MIT 许可、免费使用；可选的 Pro 版编辑器是单独的一次性购买（[定价](/pricing)）。
+
+## 安装依赖与插件 \{#install}
+
+运行[安装指南](/docs/installation)里的 Vite 命令：
+
+```bash
+bun add heroui-editor @heroui/react @heroui/styles tailwindcss @tailwindcss/vite
+```
+
+用 pnpm 11 或更高版本时，按安装页里带版本号的命令写。保留 Vite 模板自带的 `@vitejs/plugin-react`；如果项目里没有，用 `bun add -d @vitejs/plugin-react` 补上。然后在 `vite.config.ts` 里启用两个插件：
+
+```ts
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+});
+```
+
+`@vitejs/plugin-react` 负责编译 JSX 和 Fast Refresh，`@tailwindcss/vite` 负责编译 Tailwind CSS v4 和编辑器样式。没装 Tailwind 插件时编辑器会没有样式；Tailwind v3 项目会报 `Unknown at rule: @theme` 或 `ERESOLVE`。
+
+## 在入口文件里安排样式顺序 \{#styles}
+
+把 `src/index.css` 换成下面三行导入，再在导入之后写自己的主题变量：
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+:root {
+  --accent: oklch(0.55 0.17 155);
+  --radius: 0.75rem;
+}
+```
+
+先 Tailwind，再 HeroUI，最后是编辑器。如果使用 HeroUI Pro 主题或导出的设计系统，把它放在 `heroui-editor/styles.css` 之前（[主题](/docs/theming)）。在 `src/main.tsx` 里先导入样式表，再导入应用：
+
+```tsx
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import './index.css';
+import App from './App.tsx';
+
+const root = document.getElementById('root');
+if (root)
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>
+  );
+```
+
+在 `index.html` 的 `<html>` 上设置主题：浅色写 `class="light" data-theme="light"`，深色写 `class="dark" data-theme="dark"`；再给 `<body>` 加上 `class="bg-background text-foreground"`，让页面背景和编辑器画布一致。
+
+## 渲染编辑器并读取内容 \{#app}
+
+在 `src/App.tsx` 里放一个编辑器。`onChange` 给出的是普通 JSON；需要 Markdown 时，用 `exportMarkdown(editor)` 读取同一份文档：
+
+```tsx
+import { Button } from '@heroui/react';
+import { Editor, exportMarkdown } from 'heroui-editor';
+import type {
+  LexicalEditor,
+  SerializedEditorState,
+} from 'heroui-editor/runtime';
+import { useState } from 'react';
+
+export default function App() {
+  const [json, setJson] = useState<SerializedEditorState>();
+  const [editor, setEditor] = useState<LexicalEditor | null>(null);
+  const [markdown, setMarkdown] = useState('');
+
+  return (
+    <main className="mx-auto w-full max-w-3xl p-6">
+      <Editor
+        aria-label="Note"
+        className="h-96"
+        onChange={setJson}
+        onEditorReady={setEditor}
+      />
+      <div className="mt-3 flex items-center gap-3">
+        <Button onPress={() => editor && setMarkdown(exportMarkdown(editor))}>
+          Export Markdown
+        </Button>
+        <span className="text-sm text-muted">
+          {json ? 'JSON ready' : 'Start writing'}
+        </span>
+      </div>
+      {markdown ? (
+        <pre className="mt-3 whitespace-pre-wrap">{markdown}</pre>
+      ) : null}
+    </main>
+  );
+}
+```
+
+`Editor` 没有受控的 `value` 属性：它只在挂载时读一次 `defaultValue`。如果应用存的是 Markdown 而不是 JSON，可以在 `Editor` 上展开 `markdownOnly`，让工具栏只保留 Markdown 能保存的内容，再用 `exportMarkdown` 导出（[Markdown](/docs/markdown)）。
+
+## 保存和恢复文档 \{#save}
+
+Vite 只提供静态文件，编辑器不会主动把文档发到任何地方。把 `onChange` 拿到的 JSON 发给你自己的接口，保存请求做防抖，并在挂载前用 `defaultValue` 传入已加载的文档：
+
+```ts
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+
+export async function saveNote(id: string, content: SerializedEditorState) {
+  const response = await fetch(`/api/notes/${id}`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ content }),
+  });
+  if (!response.ok) throw new Error('Save failed');
+}
+```
+
+每篇文档用各自的 `key`，并把草稿放在会关闭的弹窗和标签页之外。`defaultValue` 的用法见[内容和状态](/docs/content-state)；状态和请求竞态见[常见 React 场景](/docs/react-patterns)；重试和版本见[自动保存](/docs/autosave)；服务端见[保存到数据库](/docs/save-to-a-database)。
+
+## 接入主题 \{#theme}
+
+编辑器没有自己的配色，它读取 `src/index.css` 里的 HeroUI 变量。`--accent` 决定链接、选区和激活控件的颜色，`--background`、`--foreground` 和 `--radius` 决定画布和边框。深色模式要在 `<html>` 上同时写类名和属性：`class="dark" data-theme="dark"`；浅色则是 `class="light" data-theme="light"`。[主题](/docs/theming)列出了编辑器用到的全部变量，以及怎么定义命名主题。
+
+## 常见问题 \{#mistakes}
+
+`heroui-editor` 0.12.0 声明的 peer 依赖是 `react` 和 `react-dom` ^19，同时还要求 HeroUI v3 和 Tailwind CSS v4。新建的 Vite 模板已经是 React 19；旧项目需要升级 React 和类型包：
+
+```bash
+bun add react@19 react-dom@19
+bun add -d @types/react@19 @types/react-dom@19
+```
+
+- **没有样式或顺序不对。** 出现一列没有样式的图标，或控制台提示 `[heroui-editor] The editor styles are not loaded`，说明三行导入缺失、顺序不对，或者 `vite.config.ts` 里没有 `@tailwindcss/vite`。Tailwind v3 会报 `Unknown at rule: @theme` 或 `ERESOLVE`，编辑器需要 v4。运行 `npx heroui-editor@latest doctor`，并看[修复安装](/docs/installation#fix-setup)。
+- **装了两份 Lexical。** 用 npm、yarn 或 bun 时，重复的一份会提示 `This project uses another version of Lexical` 或 `Multiple extensions registered with name @lexical/…`。把 `lexical` 和 `@lexical/*` 升到 0.47 或更高，只有 `lexical` 时再装上 `@lexical/react`；pnpm 不会出现这个重复问题。
+- **编辑器跟着正文变长。** 不设高度时编辑器会一直变高、由整页滚动。给它 `className="h-96"`，或者放进一个可滚动的容器（[Editor](/docs/editor#page-scroll)）。
+- **旧版本启动报错。** 0.2.0 及更早的版本会出现 `Prism is not defined` 和 `Unknown file extension ".css"`，更新 `heroui-editor` 即可。
+
+## 下一步 \{#next-steps}
+
+- 完整属性和配置修复：[快速开始](/docs/quick-start)、[安装](/docs/installation)。
+- React 状态与存储：[常见 React 场景](/docs/react-patterns)、[内容和状态](/docs/content-state)、[保存到数据库](/docs/save-to-a-database)。
+- 想把编辑器和工具栏源码复制进项目：[组件源码](/docs/source-registry)。
+- 其它部分：[主题](/docs/theming)、[Comments](/docs/comments)、[编辑器对比](/docs/compare)。

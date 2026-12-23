@@ -1,0 +1,193 @@
+`heroui-editor` runs on React 19, HeroUI v3 and Tailwind CSS v4. A Vite + React project
+created with `npm create vite@latest` already includes React 19 and `@vitejs/plugin-react`;
+you add Tailwind CSS v4's Vite plugin and the editor packages. This guide follows
+[installation](/docs/installation) and covers the Vite pieces. Facts checked on December 23,
+2026 for `heroui-editor` 0.12.0. The core package is free under the MIT license; the optional
+Pro editor is a separate one-time purchase ([pricing](/pricing)).
+
+## Install packages and plugins \{#install}
+
+Run the Vite command from the [installation guide](/docs/installation):
+
+```bash
+bun add heroui-editor @heroui/react @heroui/styles tailwindcss @tailwindcss/vite
+```
+
+With pnpm 11 or later, use the versioned command shown on the installation page. Keep
+`@vitejs/plugin-react` from the Vite template, or add it with
+`bun add -d @vitejs/plugin-react` if your project does not have it yet. Then set up both
+plugins in `vite.config.ts`:
+
+```ts
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+});
+```
+
+`@vitejs/plugin-react` compiles JSX and Fast Refresh; `@tailwindcss/vite` compiles Tailwind
+CSS v4 and the editor stylesheet. Without the Tailwind plugin the editor renders without
+styles, and a Tailwind v3 project fails with `Unknown at rule: @theme` or `ERESOLVE`.
+
+## Set the CSS order in the entry file \{#styles}
+
+Replace `src/index.css` with the three imports in order, followed by your own theme
+variables:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+:root {
+  --accent: oklch(0.55 0.17 155);
+  --radius: 0.75rem;
+}
+```
+
+Tailwind comes first, HeroUI second and the editor last. If you import a HeroUI Pro theme or
+an exported Design System, place it before `heroui-editor/styles.css`
+([theming](/docs/theming)). Import the stylesheet before the app in `src/main.tsx`:
+
+```tsx
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import './index.css';
+import App from './App.tsx';
+
+const root = document.getElementById('root');
+if (root)
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>
+  );
+```
+
+In `index.html`, set the theme on `<html>` with `class="light" data-theme="light"` or
+`class="dark" data-theme="dark"`, and add `class="bg-background text-foreground"` to
+`<body>` so the page background matches the editor canvas.
+
+## Render an editor and read its content \{#app}
+
+Put an editor in `src/App.tsx`. `onChange` delivers the document as plain JSON;
+`exportMarkdown(editor)` reads the same document as Markdown when you need it:
+
+```tsx
+import { Button } from '@heroui/react';
+import { Editor, exportMarkdown } from 'heroui-editor';
+import type {
+  LexicalEditor,
+  SerializedEditorState,
+} from 'heroui-editor/runtime';
+import { useState } from 'react';
+
+export default function App() {
+  const [json, setJson] = useState<SerializedEditorState>();
+  const [editor, setEditor] = useState<LexicalEditor | null>(null);
+  const [markdown, setMarkdown] = useState('');
+
+  return (
+    <main className="mx-auto w-full max-w-3xl p-6">
+      <Editor
+        aria-label="Note"
+        className="h-96"
+        onChange={setJson}
+        onEditorReady={setEditor}
+      />
+      <div className="mt-3 flex items-center gap-3">
+        <Button onPress={() => editor && setMarkdown(exportMarkdown(editor))}>
+          Export Markdown
+        </Button>
+        <span className="text-sm text-muted">
+          {json ? 'JSON ready' : 'Start writing'}
+        </span>
+      </div>
+      {markdown ? (
+        <pre className="mt-3 whitespace-pre-wrap">{markdown}</pre>
+      ) : null}
+    </main>
+  );
+}
+```
+
+`Editor` has no controlled `value` prop: it reads `defaultValue` once when it mounts. If
+your app stores Markdown instead of JSON, spread `markdownOnly` on `Editor` so the toolbar
+only offers what Markdown keeps, then export with `exportMarkdown`
+([Markdown](/docs/markdown)).
+
+## Save and restore documents \{#save}
+
+Vite serves static files, so the editor never sends your document anywhere. Send the JSON
+from `onChange` to your own endpoint, debounce writes, and mount with `defaultValue` loaded
+beforehand:
+
+```ts
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+
+export async function saveNote(id: string, content: SerializedEditorState) {
+  const response = await fetch(`/api/notes/${id}`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ content }),
+  });
+  if (!response.ok) throw new Error('Save failed');
+}
+```
+
+Give each document its own `key` and keep drafts outside dialogs or tabs that close. See
+[Content and state](/docs/content-state) for `defaultValue`,
+[Common React setups](/docs/react-patterns) for state and request races,
+[Autosave](/docs/autosave) for retries and versions, and
+[Save to a database](/docs/save-to-a-database) for the server side.
+
+## Theme the editor \{#theme}
+
+The editor has no palette of its own; it reads the HeroUI variables from `src/index.css`.
+`--accent` colors links, selections and active controls, while `--background`,
+`--foreground` and `--radius` control the canvas and frame. For dark mode set both the class
+and the attribute on `<html>`: `class="dark" data-theme="dark"`, and
+`class="light" data-theme="light"` for light mode. [Theming](/docs/theming) lists every
+token the editor uses and how to define a named theme.
+
+## Common mistakes \{#mistakes}
+
+`heroui-editor` 0.12.0 declares `react` and `react-dom` ^19 as peer dependencies, alongside
+HeroUI v3 and Tailwind CSS v4. A new Vite template already uses React 19; for an older app
+upgrade React and its type packages:
+
+```bash
+bun add react@19 react-dom@19
+bun add -d @types/react@19 @types/react-dom@19
+```
+
+- **Styles are missing or out of order.** A column of plain icons or
+  `[heroui-editor] The editor styles are not loaded` in the console means the three imports
+  are missing or reordered, or `@tailwindcss/vite` is absent from `vite.config.ts`. Tailwind
+  v3 reports `Unknown at rule: @theme` or `ERESOLVE`; the editor needs v4. Run
+  `npx heroui-editor@latest doctor` and read
+  [Fix setup](/docs/installation#fix-setup).
+- **Two copies of Lexical.** With npm, yarn or bun, a second copy prints
+  `This project uses another version of Lexical` or
+  `Multiple extensions registered with name @lexical/…`. Update `lexical` and `@lexical/*` to
+  0.47 or newer, and install `@lexical/react` if you only have `lexical`; pnpm avoids the
+  duplicate.
+- **The editor grows with the text.** Without a height the editor expands and the page
+  scrolls. Give it `className="h-96"` or wrap it in a scrolling box
+  ([Editor](/docs/editor#page-scroll)).
+- **An old editor version fails to start.** Versions up to 0.2.0 showed
+  `Prism is not defined` and `Unknown file extension ".css"`; update `heroui-editor`.
+
+## Next steps \{#next-steps}
+
+- [Quick start](/docs/quick-start) and [Installation](/docs/installation) for the full set
+  of props and setup fixes.
+- [Common React setups](/docs/react-patterns), [Content and state](/docs/content-state) and
+  [Save to a database](/docs/save-to-a-database) for React state and storage.
+- [Source registry](/docs/source-registry) to copy the editor and toolbar source into your
+  project.
+- [Theming](/docs/theming), [Comments](/docs/comments) and
+  [Compare editors](/docs/compare) for the rest of the editor.

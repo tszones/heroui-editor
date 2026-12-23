@@ -91,6 +91,8 @@ export const docIcons: Record<DocSlug, LucideIcon> = {
   'how-we-test': FlaskConical,
   installation: Terminal,
   'quick-start': Rocket,
+  'nextjs-rich-text-editor': Route,
+  'vite-rich-text-editor': Container,
   'source-registry': FileCode,
   'ai-tools': Terminal,
   'build-a-blog': Newspaper,

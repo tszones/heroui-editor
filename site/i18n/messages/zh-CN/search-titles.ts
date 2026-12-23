@@ -40,6 +40,16 @@ export const searchTitles: typeof en = {
       description:
         '把 heroui-editor 放进 React 应用：渲染编辑器、设置高度、传入初始文档并用 onChange 接收 JSON 内容，示例代码可以直接粘贴到你的项目里运行。',
     },
+    'nextjs-rich-text-editor': {
+      title: 'Next.js 接入富文本编辑器',
+      description:
+        '在 Next.js App Router 里接入 heroui-editor：客户端边界、样式顺序、动态加载、DocumentReader 只读渲染和保存示例。',
+    },
+    'vite-rich-text-editor': {
+      title: 'Vite 接入富文本编辑器',
+      description:
+        '在 Vite + React 里接入 heroui-editor：Tailwind CSS v4 插件、样式导入顺序、onChange 拿 JSON、导出 Markdown 和主题设置。',
+    },
     'source-registry': {
       title: '把编辑器和工具栏源码复制到项目',
       description:

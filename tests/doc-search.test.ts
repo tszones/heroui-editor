@@ -109,6 +109,15 @@ describe('documentation search', () => {
     expect(plate).toContain('plate-alternatives');
   });
 
+  test('finds the Next.js and Vite integration guides', () => {
+    expect(
+      searchDocs(index, 'next.js rich text editor')[0]?.slug
+    ).toBe('nextjs-rich-text-editor');
+    expect(
+      searchDocs(index, 'vite rich text editor')[0]?.slug
+    ).toBe('vite-rich-text-editor');
+  });
+
   test('normalizes case and whitespace, and preserves catalog order when cleared', () => {
     expect(searchDocs(index, '  FIND   AND\nreplace  ')).toEqual(
       searchDocs(index, 'Find and replace')

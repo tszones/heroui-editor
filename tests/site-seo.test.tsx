@@ -107,6 +107,22 @@ test('the alternatives pages keep search titles and descriptions in range', () =
   }
 });
 
+test('the framework integration guides keep search titles and descriptions in range', () => {
+  for (const slug of [
+    'nextjs-rich-text-editor',
+    'vite-rich-text-editor',
+  ] as const) {
+    const copy = searchTitles.docs[slug];
+    expect(`${copy.title} | HeroUI`.length).toBeLessThanOrEqual(60);
+    expect(copy.description.length).toBeGreaterThanOrEqual(100);
+    expect(copy.description.length).toBeLessThanOrEqual(160);
+    const zh = zhSearchTitles.docs[slug];
+    expect(zh.title.length).toBeLessThanOrEqual(30);
+    expect(zh.description.length).toBeGreaterThanOrEqual(60);
+    expect(zh.description.length).toBeLessThanOrEqual(100);
+  }
+});
+
 test('the three core pages keep search titles within 60 characters', () => {
   const docs = `${searchTitles.docs.compare.title} | HeroUI`;
   const tests = `${searchTitles.docs['how-we-test'].title} | HeroUI`;

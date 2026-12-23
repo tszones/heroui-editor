@@ -32,6 +32,20 @@ export const docCatalog = [
       'Render an editor, add initial content, and listen for changes.',
   },
   {
+    slug: 'nextjs-rich-text-editor',
+    group: 'Getting started',
+    title: 'Next.js rich text editor',
+    description:
+      'Use HeroUI Editor in the Next.js App Router: a client wrapper, HeroUI styles, next/dynamic, server-rendered documents and saving to a route handler.',
+  },
+  {
+    slug: 'vite-rich-text-editor',
+    group: 'Getting started',
+    title: 'Vite rich text editor',
+    description:
+      'Use HeroUI Editor in a Vite + React app: Tailwind CSS v4 plugin, CSS import order, onChange JSON, Markdown export and theme setup.',
+  },
+  {
     slug: 'source-registry',
     group: 'Getting started',
     title: 'Source registry',
