@@ -61,10 +61,18 @@ function sameMarkers(
   });
 }
 
+const checkItemSelector = 'li[data-editor-checklist-item]';
+
+function checkedOf(item: HTMLElement): boolean {
+  return (
+    item
+      .querySelector(':scope > [data-editor-listitem-checkbox]')
+      ?.getAttribute('aria-checked') === 'true'
+  );
+}
+
 function markOverlayItems(root: HTMLElement, marked: boolean) {
-  for (const item of root.querySelectorAll<HTMLLIElement>(
-    'li[role="checkbox"]'
-  )) {
+  for (const item of root.querySelectorAll<HTMLLIElement>(checkItemSelector)) {
     if (marked) item.dataset.editorChecklistOverlay = 'true';
     else delete item.dataset.editorChecklistOverlay;
   }
@@ -79,15 +87,13 @@ function readMarkers(
   if (!root) return [];
   const layerRect = layer.getBoundingClientRect();
   const next: ChecklistMarker[] = [];
-  for (const item of root.querySelectorAll<HTMLLIElement>(
-    'li[role="checkbox"]'
-  )) {
+  for (const item of root.querySelectorAll<HTMLLIElement>(checkItemSelector)) {
     item.dataset.editorChecklistOverlay = 'true';
     const rect = item.getBoundingClientRect();
     if (rect.width === 0 && rect.height === 0) continue;
     next.push({
       id: idOf(item),
-      checked: item.getAttribute('aria-checked') === 'true',
+      checked: checkedOf(item),
       ...markerPosition(item, layerRect),
     });
   }
@@ -126,9 +132,11 @@ function trackInteraction(
 ): () => void {
   let frame = 0;
   const syncFocus = () => {
-    const active = root.querySelector<HTMLElement>(
-      'li[role="checkbox"]:focus-visible'
-    );
+    const active = root
+      .querySelector<HTMLElement>(
+        `${checkItemSelector}:focus-visible, ${checkItemSelector} > [data-editor-listitem-checkbox]:focus-visible`
+      )
+      ?.closest<HTMLLIElement>(checkItemSelector);
     setFocusedId(active ? idOf(active) : null);
   };
   const onFocus = () => {
@@ -141,7 +149,7 @@ function trackInteraction(
   const onPointerOver = (event: PointerEvent) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
-    const item = target.closest<HTMLLIElement>('li[role="checkbox"]');
+    const item = target.closest<HTMLLIElement>(checkItemSelector);
     setHoveredId(item && root.contains(item) ? idOf(item) : null);
   };
   const onPointerLeave = () => setHoveredId(null);

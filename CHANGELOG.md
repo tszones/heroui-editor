@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.1
+
+- The README on npm now states that the core is MIT-licensed and free, and that HeroUI
+  Editor Pro is a separate, optional one-time page editor; it is not HeroUI Pro.
+
 ## 0.12.0
 
 ### Added

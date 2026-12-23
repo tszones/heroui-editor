@@ -9,38 +9,46 @@ export async function checklistDomState(page, editor) {
       const scope =
         root.closest('[data-example], .playground-editor') ?? document;
       return {
-        items: [...editable.querySelectorAll('li[role="checkbox"]')].map(
-          (li) => {
-            const rect = li.getBoundingClientRect();
-            const before = getComputedStyle(li, '::before');
-            const after = getComputedStyle(li, '::after');
-            return {
-              text: li.innerText,
-              checked: li.getAttribute('aria-checked'),
-              role: li.getAttribute('role'),
-              tabIndex: li.getAttribute('tabindex'),
-              overlayMarked: li.getAttribute('data-editor-checklist-overlay'),
-              rect: {
-                x: rect.x,
-                y: rect.y,
-                width: rect.width,
-                height: rect.height,
-              },
-              before: {
-                width: before.width,
-                borderTopWidth: before.borderTopWidth,
-                visibility: before.visibility,
-              },
-              after: { content: after.content, visibility: after.visibility },
-              textDecoration: getComputedStyle(li).textDecorationLine,
-            };
-          }
-        ),
+        items: [
+          ...editable.querySelectorAll('li[data-editor-checklist-item]'),
+        ].map((li) => {
+          const box = li.querySelector(
+            ':scope > [data-editor-listitem-checkbox]'
+          );
+          const rect = li.getBoundingClientRect();
+          const before = getComputedStyle(li, '::before');
+          const after = getComputedStyle(li, '::after');
+          return {
+            text: li.innerText,
+            checked: box?.getAttribute('aria-checked') ?? null,
+            role: box?.getAttribute('role') ?? null,
+            itemRole: li.getAttribute('role'),
+            tabIndex: box?.getAttribute('tabindex') ?? null,
+            itemTabIndex: li.getAttribute('tabindex'),
+            overlayMarked: li.getAttribute('data-editor-checklist-overlay'),
+            rect: {
+              x: rect.x,
+              y: rect.y,
+              width: rect.width,
+              height: rect.height,
+            },
+            before: {
+              width: before.width,
+              borderTopWidth: before.borderTopWidth,
+              visibility: before.visibility,
+            },
+            after: { content: after.content, visibility: after.visibility },
+            textDecoration: getComputedStyle(li).textDecorationLine,
+          };
+        }),
         groups: [...editable.querySelectorAll('ul, ol')].map((list) => ({
           role: list.getAttribute('role'),
-          checkboxes: list.querySelectorAll(':scope > li[role="checkbox"]')
-            .length,
+          checkboxes: list.querySelectorAll(
+            ':scope > li[data-editor-checklist-item]'
+          ).length,
         })),
+        legacyRoleCheckboxes: editable.querySelectorAll('li[role="checkbox"]')
+          .length,
         layers: [
           ...scope.querySelectorAll('[data-editor-checklist-layer]'),
         ].map((layer) => ({
@@ -137,8 +145,11 @@ export function assertChecklistItem(item, visual, index, label) {
     )})`
   );
   assert(
-    item.role === 'checkbox' && item.tabIndex === '-1',
-    `${label}: Lexical list item keeps checkbox role`
+    item.role === 'checkbox' &&
+      item.itemRole === null &&
+      item.tabIndex === '-1' &&
+      item.itemTabIndex === '-1',
+    `${label}: list item exposes an inner checkbox and keeps its focus`
   );
   const isChecked = item.checked === 'true';
   assert(
@@ -174,9 +185,13 @@ export function assertVisualsAligned(state, label) {
   );
   assert(
     state.groups.some(
-      (group) => group.role === 'group' && group.checkboxes > 0
+      (group) => group.role === null && group.checkboxes > 0
     ),
-    `${label}: checklist remains an accessible group`
+    `${label}: checklist remains an accessible list`
+  );
+  assert(
+    state.legacyRoleCheckboxes === 0,
+    `${label}: no checkbox role on list items`
   );
 }
 
@@ -208,9 +223,13 @@ export function assertFallbackVisible(state, label) {
   );
   assert(
     state.groups.some(
-      (group) => group.role === 'group' && group.checkboxes > 0
+      (group) => group.role === null && group.checkboxes > 0
     ),
-    `${label}: fallback checklist remains an accessible group`
+    `${label}: fallback checklist remains an accessible list`
+  );
+  assert(
+    state.legacyRoleCheckboxes === 0,
+    `${label}: no checkbox role on fallback list items`
   );
 }
 

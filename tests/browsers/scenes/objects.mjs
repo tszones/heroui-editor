@@ -120,7 +120,9 @@ export const objects = {
         const gaps = await t.editor.evaluate(async (root) => {
           const layer = document.querySelector('[data-editor-checklist-layer]');
           const gap = () => {
-            const [item] = root.querySelectorAll('li[role="checkbox"]');
+            const [item] = root.querySelectorAll(
+              'li[data-editor-checklist-item]'
+            );
             return (
               layer.firstElementChild.getBoundingClientRect().top -
               item.getBoundingClientRect().top
@@ -146,7 +148,7 @@ export const objects = {
       title: '点方框打勾，点文字放光标',
       async run(t) {
         await t.open({ markdown: '- [ ] one\n- [ ] two' });
-        const box = t.page.getByRole('checkbox').first();
+        const box = t.page.locator('li[data-editor-checklist-item]').first();
         const place = await box.boundingBox();
         const x = place.x + Math.min(place.width / 2, 9);
         const y = place.y + Math.min(place.height / 2, 14);

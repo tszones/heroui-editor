@@ -22,7 +22,7 @@ async function openChecklistPage(context, baseUrl, options) {
   const editor = editorOf(page);
   await editor.waitFor();
   await page.waitForTimeout(250);
-  const items = editor.locator('li[role="checkbox"]');
+  const items = editor.locator('li[data-editor-checklist-item]');
   await items.first().scrollIntoViewIfNeeded();
   await page.waitForTimeout(150);
   return { page, editor, items, errors, ...options };
@@ -147,7 +147,7 @@ async function verifyReadonlyFlow(page, baseUrl) {
   await page.getByText('Read only', { exact: true }).first().click();
   await page.waitForTimeout(450);
   const playgroundRoot = page.locator('[data-lexical-editor]');
-  const item = playgroundRoot.locator('li[role="checkbox"]').first();
+  const item = playgroundRoot.locator('li[data-editor-checklist-item]').first();
   await item.scrollIntoViewIfNeeded();
   assert(
     (await page
@@ -166,7 +166,9 @@ async function verifyReadonlyFlow(page, baseUrl) {
   await page.mouse.click(box.x + 8, box.y + 12);
   await page.waitForTimeout(180);
   assert(
-    (await item.getAttribute('aria-checked')) === before,
+    (await item
+      .locator(':scope > [data-editor-listitem-checkbox]')
+      .getAttribute('aria-checked')) === before,
     'read-only click does not toggle'
   );
 }
@@ -208,7 +210,9 @@ export async function captureChecklistMatrix(browser, baseUrl, outputDir) {
         await applyStoredTheme(page, preset, mode);
         const editor = editorOf(page);
         await editor.waitFor();
-        const list = editor.locator('ul[role="group"]').first();
+        const list = editor
+          .locator('ul:has(> li[data-editor-checklist-item])')
+          .first();
         await list.scrollIntoViewIfNeeded();
         await page.waitForTimeout(220);
         await checkOverflow(page, `checklist ${preset} ${mode} ${size.name}`);

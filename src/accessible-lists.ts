@@ -16,32 +16,21 @@ export interface AccessibleRoot {
 }
 
 /**
- * Lexical gives check-list items `role="checkbox"` inside the native list
- * element. Assistive technology and axe treat that as a list with non-listitem
- * children. A `group` wrapper keeps the checkbox state and control semantics
- * without claiming the items are list entries.
+ * A checklist is an ordinary list whose items each hold a checkbox, so the
+ * list itself needs no special role. Older markup wrapped the list in a
+ * `group`; that role would now conflict with the list items, so it goes.
  */
 export function normalizeAccessibleDom(
   root: AccessibleRoot,
   tableLabel = root.getAttribute?.('data-table-label') || 'Table'
 ) {
   for (const list of Array.from(root.querySelectorAll('ul, ol'))) {
-    const hasCheckbox = list.querySelector(':scope > li[role="checkbox"]');
-    if (hasCheckbox) {
-      if (list.getAttribute('role') !== 'group')
-        list.setAttribute('role', 'group');
-    } else if (list.getAttribute('role') === 'group') {
+    if (
+      list.getAttribute('role') === 'group' &&
+      list.querySelector(':scope > li[data-editor-checklist-item]')
+    )
       list.removeAttribute('role');
-    }
   }
-  // Holds only a nested list, so inside a group it is no entry of its own.
-  const wrappers = '[role="group"] > li:not([role="checkbox"])';
-  for (const item of Array.from(root.querySelectorAll(wrappers)))
-    if (!item.hasAttribute('role')) item.setAttribute('role', 'none');
-  for (const item of Array.from(
-    root.querySelectorAll(':is(ul, ol):not([role="group"]) > li[role="none"]')
-  ))
-    item.removeAttribute('role');
   for (const wrapper of Array.from(root.querySelectorAll('div:has(> table)')))
     labelTable(wrapper, tableLabel);
 }

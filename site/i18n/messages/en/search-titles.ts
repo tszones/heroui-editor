@@ -231,7 +231,7 @@ export const searchTitles = {
     changelog: {
       title: 'Changelog: what is new in each version',
       description:
-        'New features, bug fixes and breaking changes in every version of heroui-editor on npm, from the first release to the current 0.12.0.',
+        'New features, bug fixes and breaking changes in every version of heroui-editor on npm, from the first release to the current 0.12.1.',
     },
   },
 };

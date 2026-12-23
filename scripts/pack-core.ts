@@ -30,6 +30,7 @@ const nonCoreDependencies = new Set([
   '@tszones/auth',
   'better-auth',
   'drizzle-orm',
+  'react-umami-analytics',
   'stripe',
 ]);
 

@@ -47,10 +47,14 @@ export function EquationView({
         size="sm"
         variant="ghost"
         className={`${style} h-auto min-w-0 whitespace-normal rounded-md font-normal text-inherit hover:bg-default focus-visible:outline-focus [font-size:inherit] [line-height:inherit]`}
-        aria-label={writing.equation + ': ' + equation.latex}
         onPress={() => setOpen(true)}
       >
-        <EquationPreview {...equation} />
+        <span aria-hidden="true">
+          <EquationPreview {...equation} />
+        </span>
+        <span className="sr-only">
+          {writing.equation + ': ' + equation.latex}
+        </span>
       </Button>
       {open ? (
         <EquationDialog

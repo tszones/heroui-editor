@@ -20,7 +20,7 @@ async function verifyBareComposition(browser, baseUrl) {
       baseUrl,
       'bare-composition'
     );
-    const items = editor.locator('li[role="checkbox"]');
+    const items = editor.locator('li[data-editor-checklist-item]');
     let state = await checklistState(page, editor);
     assertFallbackVisible(state, 'bare composition');
     assert(
@@ -65,7 +65,7 @@ async function verifyCustomComposition(browser, baseUrl) {
       baseUrl,
       'custom-composition'
     );
-    const items = editor.locator('li[role="checkbox"]');
+    const items = editor.locator('li[data-editor-checklist-item]');
     let state = await checklistState(page, editor);
     assertVisualsAligned(state, 'custom composition');
     assert(

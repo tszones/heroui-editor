@@ -514,5 +514,6 @@
   "On an iPhone the toolbar above the keyboard no longer slips under Safari's address bar when the keyboard pushes the page up a little. Undo, redo and the list buttons were covered.": "在 iPhone 上，键盘把页面往上顶一点时，键盘上面的工具栏不再滑到 Safari 的地址栏下面。撤销、重做和列表按钮原来会被盖住。",
   "Markdown and HTML with a link to `docs/setup.md` keep it. It became `https://docs/setup.md`, which leads nowhere.": "带 `docs/setup.md` 链接的 Markdown 和 HTML 保留原样。以前它会变成 `https://docs/setup.md`，点进去打不开。",
   "Markdown with a picture beside the file, `![](img/plan.png)`, shows a picture. It was text.": "Markdown 里和文件放在一起的图片 `![](img/plan.png)` 会显示成图片。以前只显示成文字。",
-  "Markdown from other tools: titles over a line of `===` or `---`, dividers such as `***`, tables without the outer bars or with rows that end early, a space before the language of a code block, and formulas with `$$` on lines of their own.": "其它工具导出的 Markdown：`===` 或 `---` 上面的标题、`***` 这样的分隔线、没写最外两竖或某行提前结束的表格、代码块语言前多一个空格，以及 `$$` 单独占行的公式。"
+  "Markdown from other tools: titles over a line of `===` or `---`, dividers such as `***`, tables without the outer bars or with rows that end early, a space before the language of a code block, and formulas with `$$` on lines of their own.": "其它工具导出的 Markdown：`===` 或 `---` 上面的标题、`***` 这样的分隔线、没写最外两竖或某行提前结束的表格、代码块语言前多一个空格，以及 `$$` 单独占行的公式。",
+  "The README on npm now states that the core is MIT-licensed and free, and that HeroUI Editor Pro is a separate, optional one-time page editor; it is not HeroUI Pro.": "npm 上的 README 现在写明：核心采用 MIT 许可、免费使用；HeroUI Editor Pro 是单独的可选一次性付款整页编辑器，不是 HeroUI Pro。"
 }

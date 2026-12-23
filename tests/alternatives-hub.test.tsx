@@ -58,6 +58,16 @@ test('every alternatives page and both compare pages link back to the hub', () =
   }
 });
 
+test('every alternatives comparison table names its first column', () => {
+  for (const locale of ['en', 'zh-CN'] as const) {
+    for (const slug of alternatives) {
+      const page = source(locale, slug);
+      expect(page).not.toMatch(/^\|\s*\|/m);
+      expect(page).toContain(locale === 'en' ? '| Feature |' : '| 功能 |');
+    }
+  }
+});
+
 test('the hub is in the catalog, static Markdown, llms.txt and sitemap', () => {
   expect(docCatalog.some(({ slug }) => slug === 'alternatives')).toBe(true);
   const origin = siteOrigin();

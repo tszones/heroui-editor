@@ -77,6 +77,6 @@ export const progressCheck: BlockStyleOf<'check'> = {
     </BlockStylePreview>
   ),
   className:
-    'my-4! first:mt-0! last:mb-0! rounded-xl border border-separator px-4 pt-2.5 pb-3 [&>[data-block-head]]:mb-2 [&>[data-block-head]]:flex [&>[data-block-head]]:items-center [&>[data-block-head]]:gap-3 [&[data-hide-done]_li[aria-checked=true]]:hidden',
+    'my-4! first:mt-0! last:mb-0! rounded-xl border border-separator px-4 pt-2.5 pb-3 [&>[data-block-head]]:mb-2 [&>[data-block-head]]:flex [&>[data-block-head]]:items-center [&>[data-block-head]]:gap-3 [&[data-hide-done]_li[data-editor-listitem-checked=true]]:hidden',
   Header,
 };
