@@ -60,6 +60,16 @@ export const searchTitles: typeof en = {
       description:
         '在 Astro 站点里接入 heroui-editor：React island 的 client:load 或 client:only、Tailwind v4 样式顺序、保存和导出。',
     },
+    'sveltekit-rich-text-editor': {
+      title: 'SvelteKit 接入富文本编辑器',
+      description:
+        '在 SvelteKit 里接入 heroui-editor：用 onMount 挂载 React 编辑器、加载 Tailwind v4 样式、保存 JSON 并导出 Markdown 和 HTML。',
+    },
+    'nuxt-rich-text-editor': {
+      title: 'Nuxt 接入 React 富文本编辑器',
+      description:
+        '在 Nuxt 里接入 heroui-editor：在 Vue 组件里挂载 React 编辑器、加载 Tailwind v4 样式、保存 JSON 并导出 Markdown 和 HTML。',
+    },
     'source-registry': {
       title: '把编辑器和工具栏源码复制到项目',
       description:

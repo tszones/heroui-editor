@@ -58,6 +58,16 @@ export const docMeta = {
     description:
       'Use HeroUI Editor in an Astro site: React islands with client:load or client:only, Tailwind CSS v4, saving JSON, Markdown and HTML export, and the head and styles fixes.',
   },
+  'sveltekit-rich-text-editor': {
+    title: 'SvelteKit rich text editor',
+    description:
+      'Use HeroUI Editor in a SvelteKit site: mount the React editor from onMount, load HeroUI and Tailwind CSS v4 styles in order, save JSON, export Markdown and HTML, and avoid SSR errors.',
+  },
+  'nuxt-rich-text-editor': {
+    title: 'Nuxt rich text editor',
+    description:
+      'Use HeroUI Editor in a Nuxt app: mount the React editor from a Vue component, load HeroUI and Tailwind CSS v4 styles in order, save JSON, export Markdown and HTML, and avoid SSR errors.',
+  },
   'source-registry': {
     title: 'Source registry',
     description:

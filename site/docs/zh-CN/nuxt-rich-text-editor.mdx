@@ -1,0 +1,254 @@
+`heroui-editor` 是面向 React 19、HeroUI v3 和 Tailwind CSS v4 的块编辑器。Nuxt 应用先在服务端渲染 Vue 组件，再在浏览器里水合，本身没有 React 渲染器。编辑器要在 Vue 组件的 `onMounted` 里用 React 的 `createRoot` 挂载：这样服务端不会加载 React，启动时 DOM 也已经存在。这个包的入口以 `'use client'` 开头是给 React Server Components 用的，Nuxt 会忽略这个指令，所以把 React 和编辑器放在 `onMounted` 里的动态 import 中。Nuxt 默认还会把 `.tsx` 文件编译成 Vue 的 JSX，下面的配置会为你的 React 组件把 TypeScript 和 Vite 指向 React 的 JSX 运行时。本页按[安装指南](/docs/installation)展开，只讲 Nuxt 相关的部分。事实核对日期：2026 年 12 月 23 日，对应 `heroui-editor` 0.12.0、Nuxt 4.7 和 Vite 8。核心包采用 MIT 许可、免费使用；可选的 Pro 版编辑器是单独的一次性购买（[定价](/pricing)）。
+
+## 安装 React、Tailwind CSS 和编辑器 \{#install}
+
+新建的 Nuxt 项目用 Vue，不带 React。用 `npx nuxi@latest init` 新建项目，或者打开现有项目，然后装上 React 19、Tailwind CSS v4 和编辑器相关的包。pnpm 11 及以后会跳过发布不到 24 小时的版本，所以 pnpm 的命令要写版本号：
+
+```bash
+bun add heroui-editor @heroui/react @heroui/styles react@19 react-dom@19 tailwindcss @tailwindcss/vite
+bun add -d @types/react@19 @types/react-dom@19
+pnpm add heroui-editor@0.12.1 @heroui/react @heroui/styles react@19 react-dom@19 tailwindcss @tailwindcss/vite
+pnpm add -D @types/react@19 @types/react-dom@19
+```
+
+Nuxt 4 把应用文件放在 `app/` 下；Nuxt 3 项目里同样的文件放在根目录。在 `nuxt.config.ts` 里加上 Tailwind 插件、样式表和 React 的 JSX 设置：
+
+```ts
+import tailwindcss from '@tailwindcss/vite';
+
+export default defineNuxtConfig({
+  compatibilityDate: '2025-07-15',
+  css: ['~/assets/css/main.css'],
+  app: {
+    head: {
+      htmlAttrs: { class: 'light', 'data-theme': 'light' },
+      bodyAttrs: { class: 'bg-background text-foreground' },
+    },
+  },
+  typescript: {
+    tsConfig: {
+      compilerOptions: { jsx: 'react-jsx', jsxImportSource: 'react' },
+    },
+  },
+  vite: {
+    plugins: [tailwindcss()],
+    vueJsx: { include: /\.vue\.[jt]sx$/ },
+  },
+});
+```
+
+Nuxt 默认把 `jsxImportSource` 设为 `vue`，并用 Vue 的 JSX 插件处理 `.tsx` 文件。上面的 `typescript.tsConfig` 和 `vite.vueJsx.include` 会把这件事改过来：`app/editor/NoteEditor.tsx` 这类 React `.tsx` 文件改用 React 的 JSX 运行时，只有 `.vue.tsx` 文件留给 Vue。如果应用里也写 Vue JSX 组件，把它们放在 `.vue.tsx` 文件里。`@tailwindcss/vite` 负责编译 Tailwind CSS v4 和编辑器样式；没有它编辑器就没有样式，Tailwind v3 项目会报 `Unknown at rule: @theme` 或 `ERESOLVE`。`nuxt.config.ts` 里其余的设置保留不动即可。
+
+## 按顺序加载样式 \{#styles}
+
+把 `app/assets/css/main.css`（Nuxt 3 里是 `assets/css/main.css`）换成下面三行导入，再在导入之后写自己的主题变量：
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+:root {
+  --accent: oklch(0.55 0.17 155);
+  --radius: 0.75rem;
+}
+```
+
+顺序不能换：先 Tailwind，再 HeroUI，最后是编辑器。如果使用 HeroUI Pro 主题或导出的设计系统，把它放在 `heroui-editor/styles.css` 之前（[主题](/docs/theming)）。HeroUI v3 不需要额外的 Provider 包裹编辑器，它直接读取这些 CSS 变量。`nuxt.config.ts` 里的 `htmlAttrs` 和 `bodyAttrs` 给 `<html>` 设置主题，并给 `<body>` 加上页面颜色，让编辑器画布和页面一致。深色模式用 `class="dark" data-theme="dark"`。装完后运行 `npx heroui-editor@latest doctor`，它会找出你自己写的、同样会改到编辑器的规则（[修复安装](/docs/installation#fix-setup)）。
+
+## 在 Vue 组件里挂载编辑器 \{#mount}
+
+在 `app/editor/NoteEditor.tsx` 里创建 React 组件：
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function NoteEditor() {
+  return <Editor aria-label="Note" className="h-96" />;
+}
+```
+
+Nuxt 没有 React 渲染器，`.tsx` 文件不是 Vue 组件，不能直接写进 Vue 模板，加不加 `.client` 后缀都一样。用一个 Vue 组件 `app/components/NoteEditor.vue` 把它包起来，在组件挂载后创建 React root：
+
+```vue
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue';
+
+const host = ref<HTMLDivElement | null>(null);
+let cancelled = false;
+let unmount: (() => void) | undefined;
+
+onMounted(async () => {
+  if (!host.value) return;
+  const [{ createElement }, { createRoot }, { default: NoteEditor }] =
+    await Promise.all([
+      import('react'),
+      import('react-dom/client'),
+      import('~/editor/NoteEditor.tsx'),
+    ]);
+  if (cancelled || !host.value) return;
+  const root = createRoot(host.value);
+  root.render(createElement(NoteEditor));
+  unmount = () => root.unmount();
+});
+
+onBeforeUnmount(() => {
+  cancelled = true;
+  unmount?.();
+});
+</script>
+
+<template>
+  <div ref="host" class="h-96"></div>
+</template>
+```
+
+在 `app/app.vue` 里把它放进 `<ClientOnly>`，并加一个保持编辑器高度的回退元素：
+
+```vue
+<template>
+  <main class="mx-auto w-full max-w-3xl p-6">
+    <ClientOnly>
+      <NoteEditor />
+      <template #fallback>
+        <div class="h-96" aria-hidden="true" />
+      </template>
+    </ClientOnly>
+  </main>
+</template>
+```
+
+Nuxt 会自动导入 `app/components/` 里的组件。`onMounted` 从不在服务端运行，所以 React 和编辑器只在浏览器里加载。`<ClientOnly>` 让这个包装组件不出现在服务端响应里，服务端和 hydration 之前渲染它的 `#fallback` 插槽。也可以把包装组件改名为 `NoteEditor.client.vue`，Nuxt 就只在客户端渲染它；这时组件在服务端完全没有 HTML，父容器要自己保留同样的高度。如果同一个页面会用同一个包装组件切换笔记，给组件加 `key`，让 React 重新挂载编辑器。
+
+## 读取和保存文档 \{#save}
+
+`onChange` 把文档作为普通 JSON 交给你，`exportMarkdown(editor)` 可以把同一份文档读成 Markdown。把 `app/editor/NoteEditor.tsx` 换成一个读取已保存笔记、把改动保存到你的接口并导出 Markdown 的组件：
+
+```tsx
+import { Button } from '@heroui/react';
+import { Editor, exportMarkdown } from 'heroui-editor';
+import type {
+  LexicalEditor,
+  SerializedEditorState,
+} from 'heroui-editor/runtime';
+import { useEffect, useState } from 'react';
+
+export default function NoteEditor() {
+  const [content, setContent] = useState<SerializedEditorState | null>();
+  const [draft, setDraft] = useState<SerializedEditorState>();
+  const [editor, setEditor] = useState<LexicalEditor | null>(null);
+  const [markdown, setMarkdown] = useState('');
+  const [status, setStatus] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch('/api/notes/1')
+      .then((response) => response.json())
+      .then((note: { content: SerializedEditorState | null }) => {
+        if (!cancelled) setContent(note.content);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function handleSave() {
+    if (!draft) return;
+    setStatus('Saving…');
+    const response = await fetch('/api/notes/1', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ content: draft }),
+    });
+    setStatus(response.ok ? 'Saved' : 'Save failed');
+  }
+
+  if (content === undefined) return <p>Loading…</p>;
+
+  return (
+    <main className="mx-auto w-full max-w-3xl p-6">
+      <Editor
+        aria-label="Note"
+        className="h-96"
+        defaultValue={content ?? undefined}
+        onChange={setDraft}
+        onEditorReady={setEditor}
+      />
+      <div className="mt-3 flex items-center gap-3">
+        <Button onPress={handleSave}>Save</Button>
+        <Button onPress={() => editor && setMarkdown(exportMarkdown(editor))}>
+          Export Markdown
+        </Button>
+        <output className="text-sm text-muted">{status}</output>
+      </div>
+      {markdown ? (
+        <pre className="mt-3 whitespace-pre-wrap">{markdown}</pre>
+      ) : null}
+    </main>
+  );
+}
+```
+
+`/api/notes/1` 是你自己的接口：`server/api/` 下的 Nitro 服务端路由、serverless 函数或你的后端都可以。编辑器本身不会发送任何请求。像上面那样等笔记加载完再挂载编辑器：`Editor` 只在挂载时读一次 `defaultValue`。每篇笔记用各自的 `key`。重试、版本和服务端写法见[内容和状态](/docs/content-state)、[常见 React 场景](/docs/react-patterns)、[自动保存](/docs/autosave)和[保存到数据库](/docs/save-to-a-database)。
+
+## 保存 Markdown 和 HTML \{#export}
+
+同一份文档也可以导出为 Markdown 或 HTML。`exportMarkdown` 和 `exportHtmlSource` 在浏览器里运行，编辑器实例也在那里：
+
+```tsx
+import { exportHtmlSource, exportMarkdown } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+
+export function exportNote(editor: LexicalEditor) {
+  return {
+    markdown: exportMarkdown(editor),
+    html: exportHtmlSource(editor),
+  };
+}
+```
+
+`exportHtmlSource` 写出的 HTML 可以用 `importHtml` 重新打开为同一份文档，适合存进数据库或发给 CMS。`exportHtml` 保留页面显示文档所需的 Tailwind 类名。要打开保存的 Markdown 或 HTML，在 `onEditorReady` 拿到的实例上调用 `importMarkdown(editor, markdown)` 或 `importHtml(editor, html)`。`importHtml` 用 `DOMParser` 解析，只能在浏览器里运行。需要编辑器重新打开文档时保留每个块，就存 Lexical JSON（[Markdown](/docs/markdown)、[内容和状态](/docs/content-state#import-and-export)）。如果应用存的是 Markdown 而不是 JSON，可以在 `Editor` 上展开 `markdownOnly`，让工具栏只保留 Markdown 能保存的内容。
+
+## 显示已保存文档 \{#reader}
+
+只读页面不需要编辑器。写一个用 `heroui-editor/reader` 里 `DocumentReader` 的 `.tsx` 组件：
+
+```tsx
+import { DocumentReader } from 'heroui-editor/reader';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+
+export default function Article({
+  content,
+}: {
+  content: SerializedEditorState;
+}) {
+  return <DocumentReader document={content} />;
+}
+```
+
+像上面一样在 Vue 包装组件里用 `createElement(Article, { content })` 挂载它；也可以在 Nitro 服务端路由里调用同一个包里的 `renderDocumentHtml(content)`，不经过 React 直接返回只读内容的 HTML 字符串（[显示保存的内容](/docs/reader)、[订阅源和邮件的 HTML](/docs/reader#html-for-feeds-and-email)）。已经加载 `heroui-editor/styles.css` 的页面不需要再加别的样式；完全不加载编辑器的站点可以改用 `heroui-editor/reader.css`。文档里有公式或图表时，把 `loadReaderFeatures(content)` 的结果传给 `DocumentReader`。
+
+## 常见问题 \{#mistakes}
+
+`heroui-editor` 0.12.0 声明的 peer 依赖是 `react` 和 `react-dom` ^19，同时还要求 HeroUI v3 和 Tailwind CSS v4。先装好 React 19 和对应的类型包：
+
+```bash
+bun add react@19 react-dom@19
+bun add -d @types/react@19 @types/react-dom@19
+```
+
+- **React `.tsx` 组件运行时报错，或打包结果导入了 `vue/jsx-runtime`。** Nuxt 默认把 `.tsx` 编译成 Vue JSX。按上面的写法在 `typescript.tsConfig` 里设置 `jsx: 'react-jsx'` 和 `jsxImportSource: 'react'`，并把 `vite.vueJsx.include` 限制在 `.vue.tsx` 文件上，React `.tsx` 文件才会用 React 的运行时。
+- **`window is not defined`，或服务端打包结果里出现了编辑器。** 把 React 和 `heroui-editor` 留在 `onMounted` 里的动态 import 中；不要在渲染时或 Nitro 服务端路由里导入它们，`importHtml` 也只能在浏览器里调用。
+- **服务端 HTML 里的编辑器区域是空的，或者页面跳动。** `<ClientOnly>` 在服务端只写出它的回退插槽。把回退元素保持为编辑器的高度（上面的 `h-96`），或者给 `.client.vue` 组件外面套一个同样高度的容器。
+- **没有样式，或深色页面出现浅色工具栏。** 按上面的顺序加载三行导入，在 `nuxt.config.ts` 里设置 `htmlAttrs` 和 `bodyAttrs`，并删掉自己 CSS 里的 `--background` 和 `--foreground`，让 HeroUI 保留它们。运行 `npx heroui-editor@latest doctor`，见[修复安装](/docs/installation#fix-setup)。
+- **Tailwind CSS v3。** 报 `Unknown at rule: @theme` 或 `ERESOLVE` 说明项目用的是 Tailwind v3，编辑器需要 v4。把 `@tailwindcss/vite` 加进 `nuxt.config.ts` 的 `vite.plugins`。
+- **切换文档后还是上一篇的内容。** `Editor` 只在挂载时读一次 `defaultValue`。每篇文档用各自的 `key`，并让草稿待在不会关闭的弹窗、标签页和页面之外（[常见 React 场景](/docs/react-patterns)、[内容和状态](/docs/content-state)）。
+- **装了两份 Lexical。** 用 npm、yarn 或 bun 时，重复的一份会提示 `This project uses another version of Lexical` 或 `Multiple extensions registered with name @lexical/…`。把 `lexical` 和 `@lexical/*` 升到 0.47 或更高，只有 `lexical` 时再装上 `@lexical/react`；pnpm 不会出现这个重复问题。
+- **编辑器跟着正文变长。** 不设高度时编辑器会一直变高、由整页滚动。给它 `className="h-96"`，或者放进一个可滚动的容器（[Editor](/docs/editor#page-scroll)）。
+
+## 下一步 \{#next-steps}
+
+- 其它框架：[Next.js 接入指南](/docs/nextjs-rich-text-editor)、[Vite 接入指南](/docs/vite-rich-text-editor)、[Remix 和 React Router 接入指南](/docs/remix-rich-text-editor)、[Astro 接入指南](/docs/astro-rich-text-editor)、[SvelteKit 接入指南](/docs/sveltekit-rich-text-editor)；完整配置表见[安装](/docs/installation)。
+- 第一次放编辑器、状态和保存：[快速开始](/docs/quick-start)、[常见 React 场景](/docs/react-patterns)、[保存到数据库](/docs/save-to-a-database)。
+- 只读和格式转换：[显示保存的内容](/docs/reader)、[Markdown](/docs/markdown)。
+- 其它部分：[编辑器对比](/docs/compare)、[替代方案汇总](/docs/alternatives)、[主题](/docs/theming)。

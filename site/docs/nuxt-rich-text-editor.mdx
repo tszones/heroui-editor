@@ -1,0 +1,341 @@
+`heroui-editor` is a block editor for React 19, HeroUI v3 and Tailwind CSS v4. A Nuxt app
+renders Vue components on the server and hydrates them in the browser; it has no React
+renderer. Mount the editor in a Vue component's `onMounted` hook with React's `createRoot`, so
+the server never loads React and the DOM exists when the editor starts. The package entry
+starts with `'use client'` for React Server Components; Nuxt ignores that directive, so keep
+React and the editor in a dynamic import inside `onMounted`. Nuxt also compiles `.tsx` files
+with Vue's JSX runtime by default, so the setup below points TypeScript and Vite at React's
+JSX runtime for your React component. This guide follows [installation](/docs/installation) and
+covers the Nuxt parts. Facts checked on December 23, 2026 for `heroui-editor` 0.12.0, Nuxt 4.7
+and Vite 8. The core package is free under the MIT license; the optional Pro editor is a
+separate one-time purchase ([pricing](/pricing)).
+
+## Install React, Tailwind CSS and the editor \{#install}
+
+A new Nuxt project uses Vue and does not include React. Start from `npx nuxi@latest init`, or
+open your project, and add React 19, Tailwind CSS v4 and the editor packages. pnpm 11 and later
+skip a version published in the last 24 hours, so name the version there:
+
+```bash
+bun add heroui-editor @heroui/react @heroui/styles react@19 react-dom@19 tailwindcss @tailwindcss/vite
+bun add -d @types/react@19 @types/react-dom@19
+pnpm add heroui-editor@0.12.1 @heroui/react @heroui/styles react@19 react-dom@19 tailwindcss @tailwindcss/vite
+pnpm add -D @types/react@19 @types/react-dom@19
+```
+
+Nuxt 4 keeps app files under `app/`; in a Nuxt 3 project the same files live at the root. Add
+the Tailwind plugin, the stylesheet and the React JSX settings to `nuxt.config.ts`:
+
+```ts
+import tailwindcss from '@tailwindcss/vite';
+
+export default defineNuxtConfig({
+  compatibilityDate: '2025-07-15',
+  css: ['~/assets/css/main.css'],
+  app: {
+    head: {
+      htmlAttrs: { class: 'light', 'data-theme': 'light' },
+      bodyAttrs: { class: 'bg-background text-foreground' },
+    },
+  },
+  typescript: {
+    tsConfig: {
+      compilerOptions: { jsx: 'react-jsx', jsxImportSource: 'react' },
+    },
+  },
+  vite: {
+    plugins: [tailwindcss()],
+    vueJsx: { include: /\.vue\.[jt]sx$/ },
+  },
+});
+```
+
+Nuxt sets `jsxImportSource` to `vue` and runs `.tsx` files through Vue's JSX plugin. The
+`typescript.tsConfig` option and `vite.vueJsx.include` above change that: React `.tsx` files
+such as `app/editor/NoteEditor.tsx` are compiled with React's JSX runtime, while only
+`.vue.tsx` files stay with Vue. If your app writes Vue JSX components, keep them in
+`.vue.tsx` files. `@tailwindcss/vite` compiles Tailwind CSS v4 and the editor stylesheet;
+without it the editor has no styles, and a Tailwind v3 project fails with
+`Unknown at rule: @theme` or `ERESOLVE`. Keep the rest of your `nuxt.config.ts` options.
+
+## Load the styles in order \{#styles}
+
+Replace `app/assets/css/main.css` (or `assets/css/main.css` in Nuxt 3) with the three imports
+in this order, then add any theme variables of your own:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+:root {
+  --accent: oklch(0.55 0.17 155);
+  --radius: 0.75rem;
+}
+```
+
+Keep the order: Tailwind first, HeroUI second, the editor last. If you use a HeroUI Pro theme
+or an exported Design System, import it before `heroui-editor/styles.css`
+([theming](/docs/theming)). HeroUI v3 needs no provider around the editor; it reads the HeroUI
+CSS variables directly. The `htmlAttrs` and `bodyAttrs` in `nuxt.config.ts` set the theme on
+`<html>` and give `<body>` the page colors so the editor canvas matches. Use
+`class="dark" data-theme="dark"` for dark mode. Run `npx heroui-editor@latest doctor` after
+setup. It finds rules of your own that also change the editor
+([Fix setup](/docs/installation#fix-setup)).
+
+## Mount the editor in a Vue component \{#mount}
+
+Create the React component in `app/editor/NoteEditor.tsx`:
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function NoteEditor() {
+  return <Editor aria-label="Note" className="h-96" />;
+}
+```
+
+Nuxt has no React renderer, so a `.tsx` file is not a Vue component and cannot go straight
+into a Vue template, with or without a `.client` suffix. Put it behind a Vue component,
+`app/components/NoteEditor.vue`, that creates a React root when the component mounts:
+
+```vue
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue';
+
+const host = ref<HTMLDivElement | null>(null);
+let cancelled = false;
+let unmount: (() => void) | undefined;
+
+onMounted(async () => {
+  if (!host.value) return;
+  const [{ createElement }, { createRoot }, { default: NoteEditor }] =
+    await Promise.all([
+      import('react'),
+      import('react-dom/client'),
+      import('~/editor/NoteEditor.tsx'),
+    ]);
+  if (cancelled || !host.value) return;
+  const root = createRoot(host.value);
+  root.render(createElement(NoteEditor));
+  unmount = () => root.unmount();
+});
+
+onBeforeUnmount(() => {
+  cancelled = true;
+  unmount?.();
+});
+</script>
+
+<template>
+  <div ref="host" class="h-96"></div>
+</template>
+```
+
+Render it inside `<ClientOnly>` in `app/app.vue`, with a fallback that keeps the editor's
+height during server rendering:
+
+```vue
+<template>
+  <main class="mx-auto w-full max-w-3xl p-6">
+    <ClientOnly>
+      <NoteEditor />
+      <template #fallback>
+        <div class="h-96" aria-hidden="true" />
+      </template>
+    </ClientOnly>
+  </main>
+</template>
+```
+
+Nuxt auto-imports components from `app/components/`. `onMounted` never runs on the server, so
+React and the editor are only loaded in the browser. `<ClientOnly>` keeps the wrapper out of
+the server response and renders its `#fallback` slot on the server and until hydration. You
+can also rename the wrapper to `NoteEditor.client.vue`; Nuxt then renders it on the client
+only, and the parent should keep the same height around it because there is no server HTML
+from the component at all. If a page reuses the wrapper for another note, give it a `key` so
+React mounts a fresh editor.
+
+## Save and load documents \{#save}
+
+`onChange` gives you the document as plain JSON, and `exportMarkdown(editor)` reads the same
+document as Markdown. Replace `app/editor/NoteEditor.tsx` with a component that loads a saved
+note, saves changes to your endpoint and exports Markdown:
+
+```tsx
+import { Button } from '@heroui/react';
+import { Editor, exportMarkdown } from 'heroui-editor';
+import type {
+  LexicalEditor,
+  SerializedEditorState,
+} from 'heroui-editor/runtime';
+import { useEffect, useState } from 'react';
+
+export default function NoteEditor() {
+  const [content, setContent] = useState<SerializedEditorState | null>();
+  const [draft, setDraft] = useState<SerializedEditorState>();
+  const [editor, setEditor] = useState<LexicalEditor | null>(null);
+  const [markdown, setMarkdown] = useState('');
+  const [status, setStatus] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch('/api/notes/1')
+      .then((response) => response.json())
+      .then((note: { content: SerializedEditorState | null }) => {
+        if (!cancelled) setContent(note.content);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function handleSave() {
+    if (!draft) return;
+    setStatus('Saving…');
+    const response = await fetch('/api/notes/1', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ content: draft }),
+    });
+    setStatus(response.ok ? 'Saved' : 'Save failed');
+  }
+
+  if (content === undefined) return <p>Loading…</p>;
+
+  return (
+    <main className="mx-auto w-full max-w-3xl p-6">
+      <Editor
+        aria-label="Note"
+        className="h-96"
+        defaultValue={content ?? undefined}
+        onChange={setDraft}
+        onEditorReady={setEditor}
+      />
+      <div className="mt-3 flex items-center gap-3">
+        <Button onPress={handleSave}>Save</Button>
+        <Button onPress={() => editor && setMarkdown(exportMarkdown(editor))}>
+          Export Markdown
+        </Button>
+        <output className="text-sm text-muted">{status}</output>
+      </div>
+      {markdown ? (
+        <pre className="mt-3 whitespace-pre-wrap">{markdown}</pre>
+      ) : null}
+    </main>
+  );
+}
+```
+
+`/api/notes/1` is your own endpoint: a Nitro server route under `server/api/`, a serverless
+function or your backend. The editor never sends anything by itself. Wait for the note before
+you mount the editor, as the code above does: `Editor` reads `defaultValue` once, when it
+mounts. Give each note its own `key`. See [Content and state](/docs/content-state),
+[Common React setups](/docs/react-patterns), [Autosave](/docs/autosave) and
+[Save to a database](/docs/save-to-a-database) for retries, versions and the server half.
+
+## Save Markdown and HTML \{#export}
+
+The same document can leave as Markdown or as HTML. `exportMarkdown` and `exportHtmlSource` run
+in the browser, where the editor instance is:
+
+```tsx
+import { exportHtmlSource, exportMarkdown } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+
+export function exportNote(editor: LexicalEditor) {
+  return {
+    markdown: exportMarkdown(editor),
+    html: exportHtmlSource(editor),
+  };
+}
+```
+
+`exportHtmlSource` writes HTML that `importHtml` opens again as the same document; store it in
+a database or send it to a CMS. `exportHtml` keeps the Tailwind classes a page needs to show
+the document. To open saved Markdown or HTML, call `importMarkdown(editor, markdown)` or
+`importHtml(editor, html)` on the instance from `onEditorReady`. `importHtml` parses with
+`DOMParser`, so it only runs in a browser. Store Lexical JSON when the editor has to reopen the
+document with every block intact ([Markdown](/docs/markdown),
+[Content and state](/docs/content-state#import-and-export)). If your app stores Markdown
+instead of JSON, spread `markdownOnly` on `Editor` so the toolbar only offers what Markdown
+keeps.
+
+## Show saved documents \{#reader}
+
+A page that only shows a saved note does not need the editor. Write a `.tsx` component with
+`DocumentReader` from `heroui-editor/reader`:
+
+```tsx
+import { DocumentReader } from 'heroui-editor/reader';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+
+export default function Article({
+  content,
+}: {
+  content: SerializedEditorState;
+}) {
+  return <DocumentReader document={content} />;
+}
+```
+
+Mount it the same way inside a Vue wrapper with `createElement(Article, { content })`, or call
+`renderDocumentHtml(content)` from the same package in a Nitro server route to return the
+reader markup as an HTML string without React ([Show saved documents](/docs/reader),
+[HTML for feeds and email](/docs/reader#html-for-feeds-and-email)). Pages that also load
+`heroui-editor/styles.css` need nothing else; a site that never loads the editor can import
+`heroui-editor/reader.css` instead. Pass the result of `loadReaderFeatures(content)` to
+`DocumentReader` when documents contain equations or diagrams.
+
+## Common mistakes \{#mistakes}
+
+`heroui-editor` 0.12.0 declares `react` and `react-dom` ^19 as peer dependencies, alongside
+HeroUI v3 and Tailwind CSS v4. Install React 19 and its type packages first:
+
+```bash
+bun add react@19 react-dom@19
+bun add -d @types/react@19 @types/react-dom@19
+```
+
+- **The React `.tsx` component fails at runtime, or the bundle imports `vue/jsx-runtime`.**
+  Nuxt compiles `.tsx` as Vue JSX by default. Set `jsx: 'react-jsx'` and
+  `jsxImportSource: 'react'` in `typescript.tsConfig`, and limit `vite.vueJsx.include` to
+  `.vue.tsx` files as shown above so React `.tsx` files use React's runtime.
+- **`window is not defined`, or the server bundle loads the editor.** Keep React and
+  `heroui-editor` in the dynamic import inside `onMounted`; do not import them while rendering
+  or from a Nitro server route, and call `importHtml` only in the browser.
+- **The editor area is empty in the server HTML, or the page jumps.** `<ClientOnly>` writes
+  only its fallback on the server. Keep the fallback at the editor's height (`h-96` above), or
+  wrap a `.client.vue` component with the same height.
+- **Missing styles, or a light toolbar on a dark page.** Load the three imports in the order
+  above, set `htmlAttrs` and `bodyAttrs` in `nuxt.config.ts`, and remove `--background` and
+  `--foreground` from your own CSS so HeroUI keeps them. Run
+  `npx heroui-editor@latest doctor` and see [Fix setup](/docs/installation#fix-setup).
+- **Tailwind CSS v3.** `Unknown at rule: @theme` or `ERESOLVE` means the project has Tailwind
+  v3; the editor needs v4. Add `@tailwindcss/vite` to `vite.plugins` in `nuxt.config.ts`.
+- **Another note opens with the old text.** `Editor` reads `defaultValue` once. Give each
+  document its own `key` and keep drafts outside dialogs, tabs and pages that close
+  ([Common React setups](/docs/react-patterns), [Content and state](/docs/content-state)).
+- **Two copies of Lexical.** With npm, yarn or bun, a second copy prints
+  `This project uses another version of Lexical` or
+  `Multiple extensions registered with name @lexical/…`. Update `lexical` and `@lexical/*` to
+  0.47 or newer, and install `@lexical/react` if you only have `lexical`; pnpm avoids the
+  duplicate.
+- **The editor grows with the text.** Without a height the editor expands and the page scrolls.
+  Give it `className="h-96"` or wrap it in a scrolling box
+  ([Editor](/docs/editor#page-scroll)).
+
+## Next steps \{#next-steps}
+
+- [Next.js rich text editor](/docs/nextjs-rich-text-editor),
+  [Vite rich text editor](/docs/vite-rich-text-editor),
+  [Remix and React Router rich text editor](/docs/remix-rich-text-editor),
+  [Astro rich text editor](/docs/astro-rich-text-editor) and
+  [SvelteKit rich text editor](/docs/sveltekit-rich-text-editor) for the other frameworks,
+  and [Installation](/docs/installation) for the full setup table.
+- [Quick start](/docs/quick-start), [Common React setups](/docs/react-patterns) and
+  [Save to a database](/docs/save-to-a-database) for state and storage.
+- [Show saved documents](/docs/reader) and [Markdown](/docs/markdown) for the read-only and
+  interchange sides.
+- [React rich text editors compared](/docs/compare),
+  [Editor alternatives](/docs/alternatives) and [Theming](/docs/theming) for the rest.

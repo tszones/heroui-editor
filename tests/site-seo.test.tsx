@@ -113,6 +113,8 @@ test('the framework integration guides keep search titles and descriptions in ra
     'vite-rich-text-editor',
     'remix-rich-text-editor',
     'astro-rich-text-editor',
+    'sveltekit-rich-text-editor',
+    'nuxt-rich-text-editor',
   ] as const) {
     const copy = searchTitles.docs[slug];
     expect(`${copy.title} | HeroUI`.length).toBeLessThanOrEqual(60);

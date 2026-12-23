@@ -58,6 +58,16 @@ export const searchTitles = {
       description:
         'Add HeroUI Editor to an Astro site: a React island with client:load or client:only, Tailwind CSS v4 styles, saving JSON and exporting Markdown and HTML.',
     },
+    'sveltekit-rich-text-editor': {
+      title: 'SvelteKit rich text editor: React island setup',
+      description:
+        'Add HeroUI Editor to a SvelteKit page: a React island in onMount, Tailwind CSS v4 styles, saving JSON, Markdown and HTML export, and SSR fixes.',
+    },
+    'nuxt-rich-text-editor': {
+      title: 'Nuxt rich text editor: React island setup',
+      description:
+        'Add HeroUI Editor to a Nuxt app: mount a React island in a Vue component, Tailwind CSS v4 styles, saving JSON, Markdown and HTML export, and SSR fixes.',
+    },
     'source-registry': {
       title: 'Copy the editor and toolbar source',
       description:

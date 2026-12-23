@@ -56,6 +56,16 @@ export const docMeta = {
     description:
       '在 Astro 站点里接入 heroui-editor：用 React island 的 client:load 或 client:only 渲染编辑器、Tailwind CSS v4 样式顺序、保存 JSON、导出 Markdown 和 HTML，以及常见修复。',
   },
+  'sveltekit-rich-text-editor': {
+    title: 'SvelteKit 接入指南',
+    description:
+      '在 SvelteKit 项目里接入 heroui-editor：在 onMount 里挂载 React 编辑器、按顺序加载 HeroUI 和 Tailwind CSS v4 样式、保存 JSON、导出 Markdown 和 HTML，并避开 SSR 报错。',
+  },
+  'nuxt-rich-text-editor': {
+    title: 'Nuxt 接入指南',
+    description:
+      '在 Nuxt 项目里接入 heroui-editor：在 Vue 组件里挂载 React 编辑器、按顺序加载 HeroUI 和 Tailwind CSS v4 样式、保存 JSON、导出 Markdown 和 HTML，并避开 SSR 报错。',
+  },
   'source-registry': {
     title: '组件源码',
     description:

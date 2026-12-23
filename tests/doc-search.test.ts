@@ -133,6 +133,21 @@ describe('documentation search', () => {
     ).toBe('/docs/astro-rich-text-editor#directives');
   });
 
+  test('finds the SvelteKit and Nuxt integration guides', () => {
+    expect(searchDocs(index, 'sveltekit rich text editor')[0]?.slug).toBe(
+      'sveltekit-rich-text-editor'
+    );
+    expect(searchDocs(index, 'nuxt rich text editor')[0]?.slug).toBe(
+      'nuxt-rich-text-editor'
+    );
+    expect(searchDocs(index, 'onMount')[0]?.href).toBe(
+      '/docs/sveltekit-rich-text-editor#mount'
+    );
+    expect(searchDocs(index, 'vue component')[0]?.href).toBe(
+      '/docs/nuxt-rich-text-editor#mount'
+    );
+  });
+
   test('normalizes case and whitespace, and preserves catalog order when cleared', () => {
     expect(searchDocs(index, '  FIND   AND\nreplace  ')).toEqual(
       searchDocs(index, 'Find and replace')

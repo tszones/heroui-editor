@@ -1,0 +1,368 @@
+`heroui-editor` is a block editor for React 19, HeroUI v3 and Tailwind CSS v4. SvelteKit
+renders a Svelte page on the server and hydrates it in the browser, and its components are not
+React components. Mount the editor from a Svelte component's `onMount`, where the DOM exists
+and the server never runs the code, and render the React tree with `createRoot`. The package
+entry starts with `'use client'` for React Server Components; SvelteKit ignores that directive,
+so keep React and the editor in a dynamic import inside `onMount` and out of the server
+bundle. This guide follows [installation](/docs/installation) and covers the SvelteKit parts.
+Facts checked on December 23, 2026 for `heroui-editor` 0.12.0, SvelteKit 3.2 and Vite 8. The
+core package is free under the MIT license; the optional Pro editor is a separate one-time
+purchase ([pricing](/pricing)).
+
+## Install React, Tailwind CSS and the editor \{#install}
+
+A new SvelteKit project does not include React. Start from `npx sv create`, or open your
+project, and add React 19, Tailwind CSS v4 and the editor packages. pnpm 11 and later skip a
+version published in the last 24 hours, so name the version there:
+
+```bash
+bun add heroui-editor @heroui/react @heroui/styles react@19 react-dom@19 tailwindcss @tailwindcss/vite
+bun add -d @types/react@19 @types/react-dom@19
+pnpm add heroui-editor@0.12.1 @heroui/react @heroui/styles react@19 react-dom@19 tailwindcss @tailwindcss/vite
+pnpm add -D @types/react@19 @types/react-dom@19
+```
+
+`npx sv add tailwindcss` does the Tailwind half for you. If you add it by hand, put
+`tailwindcss()` in `vite.config.ts` next to `sveltekit()`:
+
+```ts
+import tailwindcss from '@tailwindcss/vite';
+import adapter from '@sveltejs/adapter-auto';
+import { sveltekit } from '@sveltejs/kit/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [tailwindcss(), sveltekit({ adapter: adapter() })],
+});
+```
+
+`@tailwindcss/vite` compiles Tailwind CSS v4 and the editor stylesheet. Without it the editor
+has no styles, and a Tailwind v3 project fails with `Unknown at rule: @theme` or `ERESOLVE`.
+Keep your existing adapter and compiler options if your project already sets them.
+
+Add `"jsx": "react-jsx"` to `compilerOptions` in `tsconfig.json`. Vite reads that setting and
+compiles the React `.tsx` file with React's JSX runtime; no React Vite plugin is needed. In an
+older SvelteKit project, keep the existing `extends` value and add `jsx`:
+
+```json
+{
+  "extends": "$app/tsconfig",
+  "compilerOptions": {
+    "strict": true,
+    "jsx": "react-jsx"
+  },
+  "include": ["src", "vite.config.ts"]
+}
+```
+
+## Load the styles in order \{#styles}
+
+Replace `src/app.css` with the three imports in this order, then add any theme variables of
+your own:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+:root {
+  --accent: oklch(0.55 0.17 155);
+  --radius: 0.75rem;
+}
+```
+
+Keep the order: Tailwind first, HeroUI second, the editor last. If you use a HeroUI Pro theme
+or an exported Design System, import it before `heroui-editor/styles.css`
+([theming](/docs/theming)). Add `import '../app.css';` to the `<script>` in
+`src/routes/+layout.svelte`. A new SvelteKit 3 project has `let { children }: LayoutProps =
+$props();` and `{@render children()}` already:
+
+```svelte
+<script lang="ts">
+  import '../app.css';
+  import type { LayoutProps } from './$types';
+
+  let { children }: LayoutProps = $props();
+</script>
+
+{@render children()}
+```
+
+Set the theme in `src/app.html` on `<html>`, and give `<body>` the page colors so the editor
+canvas matches. Use `class="dark" data-theme="dark"` for dark mode:
+
+```html
+<!doctype html>
+<html lang="en" class="light" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    %sveltekit.head%
+  </head>
+  <body class="bg-background text-foreground" data-sveltekit-preload-data="hover">
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>
+```
+
+HeroUI v3 needs no provider around the editor; it reads the HeroUI CSS variables directly.
+Run `npx heroui-editor@latest doctor` after setup. It finds rules of your own that also change
+the editor ([Fix setup](/docs/installation#fix-setup)).
+
+## Mount the editor in onMount \{#mount}
+
+Create `src/lib/NoteEditor.tsx` with the editor:
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function NoteEditor() {
+  return <Editor aria-label="Note" className="h-96" />;
+}
+```
+
+Create `src/lib/Note.svelte`. `onMount` runs only in the browser, so the server never loads
+React or touches the DOM. The dynamic imports put React and the editor in a client chunk:
+
+```svelte
+<script lang="ts">
+  import { onDestroy, onMount } from 'svelte';
+
+  let host = $state<HTMLDivElement>();
+  let cancelled = false;
+  let unmount: (() => void) | undefined;
+
+  onMount(async () => {
+    if (!host) return;
+    const [{ createElement }, { createRoot }, { default: NoteEditor }] =
+      await Promise.all([
+        import('react'),
+        import('react-dom/client'),
+        import('./NoteEditor.tsx'),
+      ]);
+    if (cancelled || !host) return;
+    const root = createRoot(host);
+    root.render(createElement(NoteEditor));
+    unmount = () => root.unmount();
+  });
+
+  onDestroy(() => {
+    cancelled = true;
+    unmount?.();
+  });
+</script>
+
+<div bind:this={host} class="h-96"></div>
+```
+
+Create `src/routes/+page.svelte` and render the wrapper:
+
+```svelte
+<script lang="ts">
+  import Note from '#lib/Note.svelte';
+</script>
+
+<main class="mx-auto w-full max-w-3xl p-6">
+  <Note />
+</main>
+```
+
+A new SvelteKit 3 project maps `#lib` to `src/lib` in `package.json`; in an older project use
+`$lib/Note.svelte`. The first response has the empty `h-96` host element, so the page does not
+jump when the editor appears. If the rest of the page also needs browser-only globals, turn
+SSR off for that route in `src/routes/+page.ts` instead of moving browser code into the
+server:
+
+```ts
+export const ssr = false;
+```
+
+With `ssr = false`, SvelteKit sends the route as a client-rendered page; `onMount` still runs
+only in the browser either way. Do not import the editor in `+page.server.ts` or in a `load`
+function.
+
+## Save and load documents \{#save}
+
+`onChange` gives you the document as plain JSON, and `exportMarkdown(editor)` reads the same
+document as Markdown. Replace `src/lib/NoteEditor.tsx` with a component that loads a saved
+note, saves changes to your endpoint and exports Markdown:
+
+```tsx
+import { Button } from '@heroui/react';
+import { Editor, exportMarkdown } from 'heroui-editor';
+import type {
+  LexicalEditor,
+  SerializedEditorState,
+} from 'heroui-editor/runtime';
+import { useEffect, useState } from 'react';
+
+export default function NoteEditor() {
+  const [content, setContent] = useState<SerializedEditorState | null>();
+  const [draft, setDraft] = useState<SerializedEditorState>();
+  const [editor, setEditor] = useState<LexicalEditor | null>(null);
+  const [markdown, setMarkdown] = useState('');
+  const [status, setStatus] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch('/api/notes/1')
+      .then((response) => response.json())
+      .then((note: { content: SerializedEditorState | null }) => {
+        if (!cancelled) setContent(note.content);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function handleSave() {
+    if (!draft) return;
+    setStatus('Saving…');
+    const response = await fetch('/api/notes/1', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ content: draft }),
+    });
+    setStatus(response.ok ? 'Saved' : 'Save failed');
+  }
+
+  if (content === undefined) return <p>Loading…</p>;
+
+  return (
+    <main className="mx-auto w-full max-w-3xl p-6">
+      <Editor
+        aria-label="Note"
+        className="h-96"
+        defaultValue={content ?? undefined}
+        onChange={setDraft}
+        onEditorReady={setEditor}
+      />
+      <div className="mt-3 flex items-center gap-3">
+        <Button onPress={handleSave}>Save</Button>
+        <Button onPress={() => editor && setMarkdown(exportMarkdown(editor))}>
+          Export Markdown
+        </Button>
+        <output className="text-sm text-muted">{status}</output>
+      </div>
+      {markdown ? (
+        <pre className="mt-3 whitespace-pre-wrap">{markdown}</pre>
+      ) : null}
+    </main>
+  );
+}
+```
+
+`/api/notes/1` is your own endpoint: a SvelteKit API route such as
+`src/routes/api/notes/[id]/+server.ts`, a serverless function or your backend. The editor
+never sends anything by itself. Wait for the note before you mount the editor, as the code
+above does: `Editor` reads `defaultValue` once, when it mounts. Give each note its own `key`.
+See [Content and state](/docs/content-state), [Common React setups](/docs/react-patterns),
+[Autosave](/docs/autosave) and [Save to a database](/docs/save-to-a-database) for retries,
+versions and the server half.
+
+## Save Markdown and HTML \{#export}
+
+The same document can leave as Markdown or as HTML. `exportMarkdown` and `exportHtmlSource` run
+in the browser, where the editor instance is:
+
+```tsx
+import { exportHtmlSource, exportMarkdown } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+
+export function exportNote(editor: LexicalEditor) {
+  return {
+    markdown: exportMarkdown(editor),
+    html: exportHtmlSource(editor),
+  };
+}
+```
+
+`exportHtmlSource` writes HTML that `importHtml` opens again as the same document; store it in
+a database or send it to a CMS. `exportHtml` keeps the Tailwind classes a page needs to show
+the document. To open saved Markdown or HTML, call `importMarkdown(editor, markdown)` or
+`importHtml(editor, html)` on the instance from `onEditorReady`. `importHtml` parses with
+`DOMParser`, so it only runs in a browser. Store Lexical JSON when the editor has to reopen the
+document with every block intact ([Markdown](/docs/markdown),
+[Content and state](/docs/content-state#import-and-export)). If your app stores Markdown
+instead of JSON, spread `markdownOnly` on `Editor` so the toolbar only offers what Markdown
+keeps.
+
+## Show saved documents \{#reader}
+
+A page that only shows a saved note does not need the editor. Write a `.tsx` component with
+`DocumentReader` from `heroui-editor/reader`:
+
+```tsx
+import { DocumentReader } from 'heroui-editor/reader';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+
+export default function Article({
+  content,
+}: {
+  content: SerializedEditorState;
+}) {
+  return <DocumentReader document={content} />;
+}
+```
+
+Mount it the same way with `createElement(Article, { content })` inside `onMount`, passing the
+document from a SvelteKit `load` function as plain JSON. For a page that should send HTML
+without React, call `renderDocumentHtml(content)` from the same package in a server `load`
+function and render the string with `{@html html}`; it returns the reader markup as a string
+([Show saved documents](/docs/reader), [HTML for feeds and email](/docs/reader#html-for-feeds-and-email)).
+Pages that also load `heroui-editor/styles.css` need nothing else; a site that never loads the
+editor can import `heroui-editor/reader.css` instead. Pass the result of
+`loadReaderFeatures(content)` to `DocumentReader` when documents contain equations or
+diagrams.
+
+## Common mistakes \{#mistakes}
+
+`heroui-editor` 0.12.0 declares `react` and `react-dom` ^19 as peer dependencies, alongside
+HeroUI v3 and Tailwind CSS v4. Install React 19 and its type packages first:
+
+```bash
+bun add react@19 react-dom@19
+bun add -d @types/react@19 @types/react-dom@19
+```
+
+- **`window is not defined`, or the server bundle loads the editor.** Importing React or
+  `heroui-editor` at the top of a `.svelte` file puts them in the server build. Keep them in
+  the dynamic import inside `onMount` (or set `export const ssr = false` for the route), and
+  never import them from a `+page.server.ts` or a `load` function.
+- **`Cannot use JSX unless the '--jsx' flag is provided`.** TypeScript needs
+  `"jsx": "react-jsx"` in `tsconfig.json`. Vite reads the same setting, so the `.tsx` file
+  compiles without a React Vite plugin.
+- **Missing styles, or a light toolbar on a dark page.** Load the three imports in the order
+  above, set both `class` and `data-theme` on `<html>`, and add `bg-background
+  text-foreground` to `<body>`. Remove `--background` and `--foreground` from your own CSS so
+  HeroUI keeps them. Run `npx heroui-editor@latest doctor` and see
+  [Fix setup](/docs/installation#fix-setup).
+- **Tailwind CSS v3.** `Unknown at rule: @theme` or `ERESOLVE` means the project has Tailwind
+  v3; the editor needs v4. `npx sv add tailwindcss` adds `@tailwindcss/vite` to
+  `vite.config.ts`.
+- **Another note opens with the old text.** `Editor` reads `defaultValue` once. Give each
+  document its own `key` and keep drafts outside dialogs, tabs and pages that close
+  ([Common React setups](/docs/react-patterns), [Content and state](/docs/content-state)).
+- **Two copies of Lexical.** With npm, yarn or bun, a second copy prints
+  `This project uses another version of Lexical` or
+  `Multiple extensions registered with name @lexical/…`. Update `lexical` and `@lexical/*` to
+  0.47 or newer, and install `@lexical/react` if you only have `lexical`; pnpm avoids the
+  duplicate.
+- **The editor grows with the text.** Without a height the editor expands and the page scrolls.
+  Give it `className="h-96"` or wrap it in a scrolling box
+  ([Editor](/docs/editor#page-scroll)).
+
+## Next steps \{#next-steps}
+
+- [Next.js rich text editor](/docs/nextjs-rich-text-editor),
+  [Vite rich text editor](/docs/vite-rich-text-editor),
+  [Remix and React Router rich text editor](/docs/remix-rich-text-editor),
+  [Astro rich text editor](/docs/astro-rich-text-editor) and
+  [Nuxt rich text editor](/docs/nuxt-rich-text-editor) for the other frameworks, and
+  [Installation](/docs/installation) for the full setup table.
+- [Quick start](/docs/quick-start), [Common React setups](/docs/react-patterns) and
+  [Save to a database](/docs/save-to-a-database) for state and storage.
+- [Show saved documents](/docs/reader) and [Markdown](/docs/markdown) for the read-only and
+  interchange sides.
+- [React rich text editors compared](/docs/compare),
+  [Editor alternatives](/docs/alternatives) and [Theming](/docs/theming) for the rest.
