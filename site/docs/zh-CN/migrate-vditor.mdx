@@ -1,0 +1,151 @@
+Vditor 是 Markdown 编辑器：`getValue()` 返回 Markdown 源码，`setValue(markdown)` 载入内容，`getHTML()` 返回预览 HTML。heroui-editor 的 `heroui-editor/migrate` 里没有 Vditor 转换器；请用 `importMarkdown` 导入这份 Markdown（或者传给 `defaultValue`），再保存为 [Lexical JSON](/docs/content-state#save-json)。这一页说明导入调用、Vditor 的 Markdown 扩展会变成什么，以及导入前要清理什么。
+
+我是 heroui-editor 的作者。2026 年 12 月 24 日，我用 `vditor` 4.0.1 自带的 Lute 1.7.6 确认了 Vditor 为这些 Markdown 扩展写出的内容，再在 DOM 测试环境里用 heroui-editor 0.12.1 的 `importMarkdown` 导入同一份 Markdown。我没有启动 Vditor 界面；它的 API 名称来自 4.0.1 的类型声明和源码。
+
+## Vditor 保存的是什么 \{#what-vditor-saves}
+
+- `getValue()` 返回当前模式下的 Markdown：分屏预览读取文本框，所见即所得和即时渲染模式用 Lute 把 DOM 转回 Markdown。`getHTML()` 返回预览 HTML，`html2md(value)` 把 HTML 字符串转成 Markdown，`setValue(markdown)` 载入 Markdown（[Vditor 源码](https://github.com/Vanessa219/vditor/blob/master/src/index.ts)、[README](https://github.com/Vanessa219/vditor)）。
+- `exportJSON(value)` 返回 Lute 自己的 Markdown JSON 树，不是 `heroui-editor` 或 `fromTiptap` 用的编辑器状态；请保留 `getValue()` 得到的 Markdown。
+- `heroui-editor` 通过 `importMarkdown(editor, source, options)`、`<Editor>` 的 `defaultValue`、粘贴 Markdown，以及空文档面板里的文件选择（`.md`、`.markdown`、`.txt`）来读取 Markdown。`heroui-editor/migrate` 里没有 Vditor 转换器。
+
+## 取出 Markdown \{#get-the-markdown-out}
+
+在 Vditor 里保存 `getValue()` 的返回值。每篇文档存一个 `.md` 文件，源码更直观，也方便检查。
+
+```js
+// Vditor instance, in the browser.
+const markdown = vditor.getValue();
+```
+
+下面的对比通过之前，旧 Markdown 先留着。
+
+## 导入 Markdown \{#import-markdown}
+
+`importMarkdown(editor, source, options)` 在编辑器更新里转换并替换整份文档。它没有返回值，也没有 `notes` 清单，所以旧文档和新文档要自己用 `exportText`、`exportMarkdown` 或 `exportHtmlSource` 对比。
+
+```ts
+import { importMarkdown } from 'heroui-editor';
+
+importMarkdown(editor, markdown, { frontMatter: false });
+```
+
+默认情况下，文件顶部的 YAML front matter 会作为文字保留：探针里带 `---` 的样本变成了分隔线、一行包含键值的段落和另一条分隔线。传 `{ frontMatter: false }` 可以去掉它，上面的代码就是这样做的。也可以用 Markdown 字符串直接作为 `defaultValue` 开始一份文档；这条路径没有 `frontMatter` 选项，需要去掉 front matter 时请先自行清理。
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+// `markdown` without YAML front matter when the file has one.
+<Editor defaultValue={markdown} />;
+```
+
+拿到编辑器实例后（例如通过 `onEditorReady`）：
+
+```tsx
+import { Editor, importMarkdown } from 'heroui-editor';
+import { useState } from 'react';
+
+export function OpenVditorMarkdown({ markdown, save }) {
+  const [editor, setEditor] = useState(null);
+
+  function load() {
+    if (!editor) return;
+    importMarkdown(editor, markdown, { frontMatter: false });
+    save(editor.getEditorState().toJSON());
+  }
+
+  return (
+    <>
+      <button onClick={load}>Import Markdown</button>
+      <Editor onEditorReady={setEditor} onChange={save} />
+    </>
+  );
+}
+```
+
+往编辑器里粘贴 Markdown 时规则相同，见 [Markdown](/docs/markdown)。如果应用仍然以 Markdown 为准，可以用 `markdownOnly` 把编辑功能限制在 Markdown 能保存的范围内，但编辑器内部保存的仍是 [Lexical JSON](/docs/content-state#save-json)。
+
+## 在浏览器里批量转换 \{#batch-convert-saved-files}
+
+`importMarkdown` 需要编辑器实例，所以批量循环在浏览器标签页里跑。下面这个组件读取 `.md` 或 `.markdown` 文件，逐个导入，最后下载一个按文件名索引的 JSON 对象。
+
+```tsx
+import { Editor, importMarkdown } from 'heroui-editor';
+import { useState } from 'react';
+
+export function MigrateVditorFiles() {
+  const [editor, setEditor] = useState(null);
+  const [count, setCount] = useState(0);
+
+  async function convert(event) {
+    if (!editor) return;
+    const converted = {};
+    for (const file of event.target.files) {
+      importMarkdown(editor, await file.text(), { frontMatter: false });
+      const name = file.name.replace(/\.(md|markdown)$/i, '.json');
+      converted[name] = editor.getEditorState().toJSON();
+      setCount((value) => value + 1);
+    }
+    const blob = new Blob([JSON.stringify(converted, null, 2)], {
+      type: 'application/json',
+    });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'converted.json';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  return (
+    <>
+      <input type="file" accept=".md,.markdown" multiple onChange={convert} />
+      <Editor readOnly onEditorReady={setEditor} />
+      <p>{count} files converted</p>
+    </>
+  );
+}
+```
+
+## 哪些内容保留，哪些会变化 \{#what-carries-over}
+
+我用一份包含常见 Vditor 扩展的 Markdown 样本执行了 `importMarkdown`，然后看了保存的 JSON、`exportMarkdown` 和 `exportHtmlSource`。下面这些行记录的是这几次实测。
+
+| Vditor 的 Markdown | `importMarkdown` 之后 |
+| --- | --- |
+| 标题、段落、列表、引用、围栏代码、链接、图片 | 保留。 |
+| 自定义标题 ID：`# Title {#custom}` | 标题文字原样保留 `{#custom}`，ID 不会生效。不想让它显示出来，导入前先删掉 `{#...}`。 |
+| GFM 管道表格 | 保留；第一行变成表头。 |
+| 任务列表 `- [ ]` 和 `- [x]` | 保留为待办清单和勾选状态。 |
+| 脚注 `[^1]` 和 `[^1]: ...` | 保留为脚注引用和脚注；`exportMarkdown` 会把定义写在末尾。 |
+| 标注框 `> [!NOTE]`（Vditor 的 `callout` 选项默认开启） | 保留为标注框；探针里的 `[!NOTE]` 得到 `info` 色调。其他 GitHub 提示标签也使用同一种标注块。 |
+| 行内公式 `$x^2$`（Vditor 的 `inlineMath` 选项默认开启） | 原样保留为文字 `$x^2$`。`heroui-editor` 的 Markdown 用 `\(x^2\)` 表示行内公式，需要公式的话导入前先转换定界符。 |
+| 块级公式 `$$ ... $$` | 保留为块级公式，LaTeX 不变。 |
+| `==highlight==` | 保留为高亮，即使 Vditor 的 `mark` 选项默认关闭。 |
+| 语言为 `mermaid` 的 Mermaid 围栏 | 保留为语言是 `mermaid` 的代码块；编辑器会把 Mermaid 围栏渲染成图表（[Mermaid 图表](/docs/blocks#mermaid-diagrams)）。 |
+| 其他 Vditor 渲染围栏：`echarts`、`graphviz`、`plantuml`、`mindmap`、`markmap`、`abc`、`flowchart`、`wavedrom`、`smiles` | 保留为对应语言的代码块。探针里的 `echarts` 围栏仍然是代码块，不会渲染成图表；请自行转换或作为代码保留。 |
+| `[toc]` | Vditor 的 `toc` 选项默认关闭时，会原样保留为文字 `[toc]`。`heroui-editor` 没有目录块；删掉这个标记，或者在文档外显示目录（[DocumentReader](/docs/reader)）。 |
+| `---` 之间的 YAML front matter | 默认作为文字保留（`---` 变成分隔线，键值变成段落）；`{ frontMatter: false }` 会去掉它。 |
+| 带定义的引用链接 `[guide][doc]` | 变成普通链接。 |
+| 带标题的图片 `![Boats](/harbour.jpg "The old harbour")` | 保留图片，标题变成图片说明；Markdown 没有图片宽度和对齐。 |
+| `~sub~` 和 `^sup^`（Vditor 的 `sub`、`sup` 选项默认关闭） | 原样保留为文字；`heroui-editor` 的 Markdown 没有下标和上标写法。需要保留请用 JSON 或 HTML。 |
+| 原始 HTML，例如 `<kbd>` 或 `<video>` | 原样保留为文字，不会被解析成 HTML 或媒体。Vditor 的媒体链接（`.mp4`、`.mp3`、视频页面）保留为普通链接；可以用 `[Embed YouTube](https://www.youtube.com/watch?v=...)`，或者在导入后插入媒体。 |
+
+Vditor 的 README 把脚注、目录和自定义标题 ID 列为支持的 Markdown 扩展。用它自带的 Lute 1.7.6 实测时，`# Title {#custom}` 变成 `<h1 id="custom">`，`> [!NOTE]` 变成 `<div class="callout" data-subtype="NOTE">`，`$$ ... $$` 变成公式块，而默认 `toc: false` 时 `[toc]` 仍是段落。其余 Markdown 限制见 [Markdown](/docs/markdown#format-limits)：下划线、颜色、字体、合并单元格和分栏在 Markdown 里都没有对应写法。
+
+## 检查结果 \{#check-the-result}
+
+1. 检查 YAML front matter 已经去掉，标题里不再出现 `{#...}`。
+2. 删掉或替换 `[toc]`；需要导航的话，用 [DocumentReader](/docs/reader) 或自己的目录。
+3. 检查公式：行内 `$x^2$` 没有转换时会保留为文字，转成 `\(x^2\)` 后才会变成行内公式；块级 `$$ ... $$` 会变成公式节点。
+4. 检查图表：Mermaid 围栏会渲染；ECharts、Graphviz、PlantUML、思维导图、乐谱等其他 Vditor 围栏仍是普通代码块。
+5. 对照旧文档检查脚注、标注框、任务列表、表格和嵌套列表。
+6. 检查媒体：音视频链接和原始 HTML 仍是链接或文字，不是播放器。
+7. 用 `exportText`、`exportMarkdown` 和 `exportHtmlSource` 对比几份文件，用编辑器和 [DocumentReader](/docs/reader) 各打开一份，再把 Lexical JSON 存进新列；检查完成前旧 Markdown 先留着。
+
+## 相关指南 \{#related}
+
+- [Vditor 替代方案](/docs/vditor-alternatives)：Markdown 模式、MIT 许可、CDN 体积和 Markdown 处理。
+- [Markdown](/docs/markdown)：Markdown 能保留什么、导入导出调用、表格、公式和媒体。
+- [从 HTML 迁移](/docs/migrate-html)：只有 `getHTML()` 或需要 HTML 专属节点时使用。
+- [从 Tiptap 迁移](/docs/migrate-tiptap)：文档是 JSON 而不是 Markdown 时使用。
+- [保存和恢复](/docs/content-state#save-json)：保存这次导入得到的 Lexical JSON。
+- [所有编辑器替代方案](/docs/alternatives)：全部指南和对比总表。

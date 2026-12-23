@@ -179,6 +179,21 @@ export const docMeta = {
     description:
       '用 importHtml 把 TinyMCE、CKEditor 5、Froala 保存的 HTML 导入 heroui-editor，列出保留与丢失的内容、导入前清洗和多篇批量转换示例。',
   },
+  'migrate-wangeditor': {
+    title: '从 wangEditor 迁移',
+    description:
+      '用 importHtml 把 wangEditor 5 和 wangEditor-next 保存的 HTML 导入 heroui-editor，列出保留与丢失的内容、导入前清洗和批量转换示例。',
+  },
+  'migrate-umo': {
+    title: '从 Umo Editor 迁移',
+    description:
+      '用 fromTiptap 把 Umo Editor 的 getJSON() 文档转换成 heroui-editor 的 Lexical JSON，列出保留、丢弃的内容和 notes 清单。',
+  },
+  'migrate-vditor': {
+    title: '从 Vditor 迁移',
+    description:
+      '用 importMarkdown 把 Vditor 的 getValue() Markdown 导入 heroui-editor，说明保留、变化和需要提前清理的语法。',
+  },
   alternatives: {
     title: 'React 编辑器替代方案',
     description:

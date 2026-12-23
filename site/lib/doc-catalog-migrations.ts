@@ -65,6 +65,27 @@ export const migrationPages = [
       'Move saved TinyMCE, CKEditor 5 or Froala HTML into heroui-editor with importHtml: what is kept or dropped, cleanup, and a browser batch converter.',
   },
   {
+    slug: 'migrate-wangeditor',
+    group: 'Guides',
+    title: 'Migrating from wangEditor to HeroUI Editor',
+    description:
+      'Move saved wangEditor 5 or wangEditor-next HTML into heroui-editor with importHtml: what is kept or dropped, cleanup, and a browser batch converter.',
+  },
+  {
+    slug: 'migrate-umo',
+    group: 'Guides',
+    title: 'Migrating from Umo Editor to HeroUI Editor',
+    description:
+      'Convert Umo Editor Tiptap JSON from getJSON() with fromTiptap: what is kept, what becomes notes, and what to check after the import.',
+  },
+  {
+    slug: 'migrate-vditor',
+    group: 'Guides',
+    title: 'Migrating from Vditor to HeroUI Editor',
+    description:
+      'Move Vditor Markdown from getValue() into heroui-editor with importMarkdown: what is kept, what changes, and what to clean up first.',
+  },
+  {
     slug: 'alternatives',
     group: 'Guides',
     title: 'Editor alternatives for React',

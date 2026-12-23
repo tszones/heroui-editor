@@ -114,6 +114,18 @@ describe('documentation search', () => {
     expect(plate).toContain('plate-alternatives');
   });
 
+  test('keeps wangEditor, Umo Editor and Vditor migration pages alongside alternatives', () => {
+    const wangeditor = searchDocs(index, 'wangeditor').map(({ slug }) => slug);
+    expect(wangeditor[0]).toBe('migrate-wangeditor');
+    expect(wangeditor).toContain('wangeditor-alternatives');
+    const umo = searchDocs(index, 'umo editor').map(({ slug }) => slug);
+    expect(umo[0]).toBe('migrate-umo');
+    expect(umo).toContain('umo-editor-alternatives');
+    const vditor = searchDocs(index, 'vditor').map(({ slug }) => slug);
+    expect(vditor[0]).toBe('migrate-vditor');
+    expect(vditor).toContain('vditor-alternatives');
+  });
+
   test('finds the HTML migration guide for TinyMCE, CKEditor and Froala HTML', () => {
     for (const query of [
       'migrating from tinymce',

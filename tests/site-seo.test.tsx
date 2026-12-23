@@ -111,7 +111,13 @@ test('the alternatives pages keep search titles and descriptions in range', () =
 });
 
 test('the ProseMirror and Lexical migration guides keep search titles and descriptions in range', () => {
-  for (const slug of ['migrate-prosemirror', 'migrate-lexical'] as const) {
+  for (const slug of [
+    'migrate-prosemirror',
+    'migrate-lexical',
+    'migrate-wangeditor',
+    'migrate-umo',
+    'migrate-vditor',
+  ] as const) {
     const copy = searchTitles.docs[slug];
     expect(`${copy.title} | HeroUI Editor`.length).toBeLessThanOrEqual(60);
     expect(copy.description.length).toBeGreaterThanOrEqual(120);

@@ -1,0 +1,97 @@
+Umo Editor is a Vue 3 document editor built on Tiptap 3. Its `getJSON()` returns the Tiptap document JSON, so HeroUI Editor's `fromTiptap` converter in `heroui-editor/migrate` reads it directly. This guide shows what to export, what the converter keeps and lists in `notes`, and what to check.
+
+I'm the author of heroui-editor. On December 24, 2026 I read the published `@umoteam/editor` 11.1.1 package for Umo's methods and Tiptap node names, built a Tiptap JSON sample with those nodes, and ran it through `fromTiptap` in heroui-editor 0.12.1. I did not mount the Umo Editor Vue app: the conversion results below are measured, and the Umo method and node names come from package 11.1.1 and its [methods documentation](https://dev.umodoc.com/en/docs/editor/methods).
+
+## What Umo Editor saves \{#what-umo-editor-saves}
+
+- Umo Editor is built on Tiptap 3 (`@tiptap/core` 3.20.0 in `@umoteam/editor` 11.1.1) and Vue 3.
+- `getJSON()` returns the Tiptap document JSON (`{ "type": "doc", "content": [...] }`), `getHTML()` returns HTML, `getText()` returns text, and `setContent()` loads content ([methods](https://dev.umodoc.com/en/docs/editor/methods)). Umo's `onSave` callback also receives `{ html, json, text }`.
+- Umo registers its own Tiptap nodes on top of the standard extensions: `callout`, `details`, `detailsSummary`, `detailsContent`, `columnContainer`, `column`, `pageBreak`, `video`, `audio`, `file`, `toc`, `footnoteReference`, `inlineMath`, `blockMath`, `iframe`, `mention`, `textBox`, `optionBox`, `echarts`, `datetime`, `tag`, `bookmark` and search-and-replace helpers, among others. Headings, lists, task lists, tables, images, code blocks, links and quotes keep their usual Tiptap names.
+- `heroui-editor/migrate` has `fromTiptap`, not `fromUmo`. Tiptap JSON is what `fromTiptap` takes, and it returns `{ state, notes }`.
+
+## Get the JSON out \{#get-the-json-out}
+
+In Umo Editor, read the document with `getJSON()` and save one JSON file per document. Keep the old rows or files until the checks below pass.
+
+```js
+// Umo Editor instance, from the editor API or the onSave callback.
+const doc = umo.getJSON();
+```
+
+If all you have is HTML from `getHTML()`, use [`importHtml`](/docs/migrate-html), not `fromTiptap`.
+
+## Convert with fromTiptap \{#convert-with-fromtiptap}
+
+`fromTiptap` takes the object `getJSON()` returned, as an object or a JSON string. It needs no browser, no editor and no copy of Tiptap.
+
+```ts
+import { fromTiptap } from 'heroui-editor/migrate';
+
+const { state, notes } = fromTiptap(umoJson);
+```
+
+Pass `state` to the editor or save it; it is the same format as [Lexical JSON](/docs/content-state#save-json).
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor defaultValue={state} />;
+```
+
+`notes` has one entry for each kind of content that was removed or changed, with the original value and every path in the old document. This example is from the probe, for Umo's `toc` node:
+
+```json
+{
+  "feature": "embed",
+  "result": "removed",
+  "value": { "toc": {} },
+  "at": ["content[16]"],
+  "message": "The editor has no block for this embed."
+}
+```
+
+For a folder or a database column, use the same loop and report file shown in [Migrate from Tiptap](/docs/migrate-tiptap#convert-a-folder); write to a new column or folder and keep the old JSON until the checks pass.
+
+## What is kept and what is dropped \{#what-is-kept-and-what-is-dropped}
+
+I ran a Tiptap JSON sample with Umo's node names through `fromTiptap` and read the returned state and `notes`. These rows describe that run.
+
+| Umo / Tiptap node | Result after `fromTiptap` |
+| --- | --- |
+| `heading`, `paragraph`, `textAlign` | Kept; heading level and alignment stay. |
+| `bold`, `italic`, `underline`, `strike`, `code`, `subscript`, `superscript`, `highlight`, `textStyle` colors | Kept; colors and highlight become text style, marks become formatting. |
+| `bulletList`, `orderedList`, nested lists | Kept. |
+| `taskList` and `taskItem` with `checked` | Kept as a checklist with checked states. |
+| `blockquote`, `codeBlock` with `language`, `horizontalRule`, `hardBreak` | Kept. |
+| `inlineMath` and `blockMath` | Kept as inline and display equations with their LaTeX. |
+| `table` with header cells and `colspan`/`rowspan` | Header cells and merged cells kept; cell paragraphs stay inside cells. |
+| `image` | `src` and `alt` kept. Width and height are removed and reported as `media-layout`; an image `title` in the probe did not appear in the saved image or caption. |
+| `callout` | Kept as a callout. Umo's type and background (`primary`, `rgb(...)`) are reported as `frame changed`; the probe's `⭐️` became the `star` icon and the `info` tone. |
+| `details`, `detailsSummary`, `detailsContent` | Kept as a collapsible section with its title and body; `open: true` stays open. |
+| `columnContainer` and `column` with `colWidth` | Kept as a side-by-side split with equal columns. Different `colWidth` values are reported as `frame changed` and are not kept. |
+| `video` | A non-YouTube video URL became a link and its width and height were reported as `media-layout`. YouTube and X URLs become players as described in [Migrate from Tiptap](/docs/migrate-tiptap). |
+| `iframe` | Became a paragraph link to its `src`; its source was also reported as a `video` change and its size as `media-layout`. |
+| `mention` | Became plain text (`@Mina`) and is reported as an embed change. |
+| `audio`, `file`, `toc`, `footnoteReference`, `pageBreak` | Removed and listed in `notes` as an embed with no matching block. |
+| Umo nodes not in the sample, such as `textBox`, `optionBox`, `echarts`, `tag`, `datetime` and `bookmark` | If the converter has no matching block, they appear in `notes`; read `notes` for each document instead of assuming they were kept. |
+
+`fromTiptap` also follows the general Tiptap rules on [Migrate from Tiptap](/docs/migrate-tiptap), including images, custom nodes, callouts, columns and details. When in doubt, open the converted `state` in the editor and with [DocumentReader](/docs/reader) before deleting the old JSON.
+
+## Check the result \{#check-the-result}
+
+1. Read `notes` for each document before deleting the old JSON; it lists every node that was removed or changed.
+2. Compare the text of a few documents with `exportText(editor)` or `exportMarkdown(editor)`.
+3. Check media: image widths and heights, image titles, non-YouTube videos, audio, files and iframes. Re-insert what you need.
+4. Check Umo-only blocks: page breaks, the table of contents, footnotes, text boxes, option boxes, ECharts, bookmarks and tags. Rebuild or replace them.
+5. Check callout tone and icon, column widths (equal after conversion), details open state, and tables with merged cells.
+6. Check equations: inline and block math keep their LaTeX.
+7. Open a ready document in the editor and with [DocumentReader](/docs/reader), then store the Lexical JSON in a new column and keep the old JSON until the review is done.
+
+## Related guides \{#related}
+
+- [Umo Editor alternatives](/docs/umo-editor-alternatives): Vue 3 requirements, open source MIT, Umo Editor Next and JSON export.
+- [Migrate from Tiptap](/docs/migrate-tiptap): fromTiptap, notes, folder and database scripts, `resolveUrl` and `convertEmbed`.
+- [Migrate from ProseMirror](/docs/migrate-prosemirror): the node and mark table shared with Tiptap.
+- [Move from HTML](/docs/migrate-html): when only `getHTML()` was saved.
+- [Save and restore](/docs/content-state#save-json): store the Lexical JSON this converter returns.
+- [All editor alternatives](/docs/alternatives): every guide and the comparison table.

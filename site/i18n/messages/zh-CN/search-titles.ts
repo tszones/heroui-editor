@@ -160,6 +160,21 @@ export const searchTitles: typeof en = {
       description:
         '用 importHtml 把 TinyMCE、CKEditor 5、Froala 保存的 HTML 导入 heroui-editor，列出保留与丢失的内容、导入前清洗和多篇批量转换示例。',
     },
+    'migrate-wangeditor': {
+      title: '从 wangEditor 迁移到 Lexical',
+      description:
+        '把 wangEditor 5 和 wangEditor-next 保存的 HTML 用 importHtml 导入 heroui-editor，列出保留与丢失的内容、清洗步骤和浏览器批量转换示例。',
+    },
+    'migrate-umo': {
+      title: '从 Umo Editor 迁移到 Lexical',
+      description:
+        '把 Umo Editor 用 getJSON() 保存的 Tiptap 文档交给 fromTiptap 转换，列出保留与丢弃的节点、表格、公式和提示清单。',
+    },
+    'migrate-vditor': {
+      title: '从 Vditor 迁移到 Lexical',
+      description:
+        '把 Vditor 的 getValue() Markdown 用 importMarkdown 导入 heroui-editor，说明公式、脚注、图表、标题 ID、front matter 的处理。',
+    },
     alternatives: {
       title: 'React 富文本编辑器的开源替代方案',
       description:

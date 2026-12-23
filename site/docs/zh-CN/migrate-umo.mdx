@@ -1,0 +1,97 @@
+Umo Editor 是建立在 Tiptap 3 上的 Vue 3 文档编辑器，它的 `getJSON()` 返回的就是 Tiptap 文档 JSON。因此 heroui-editor 的 `heroui-editor/migrate` 里的 `fromTiptap` 转换器可以直接读取它。这一页说明要导出什么、转换器保留什么并记入 `notes` 什么，以及导入后要检查什么。
+
+我是 heroui-editor 的作者。2026 年 12 月 24 日，我阅读了已发布的 `@umoteam/editor` 11.1.1 包来确认 Umo 的方法和 Tiptap 节点名，用这些节点拼了一份 Tiptap JSON 样本，并用 heroui-editor 0.12.1 的 `fromTiptap` 运行。我没有启动 Umo Editor 的 Vue 应用：下面的转换结果是实测的，Umo 的方法和节点名来自 11.1.1 包和它的[方法文档](https://dev.umodoc.com/en/docs/editor/methods)。
+
+## Umo Editor 保存的是什么 \{#what-umo-editor-saves}
+
+- Umo Editor 使用 Vue 3 和 Tiptap 3（`@umoteam/editor` 11.1.1 依赖 `@tiptap/core` 3.20.0）。
+- `getJSON()` 返回 Tiptap 文档 JSON（`{ "type": "doc", "content": [...] }`），`getHTML()` 返回 HTML，`getText()` 返回文本，`setContent()` 载入内容（[方法列表](https://dev.umodoc.com/en/docs/editor/methods)）。Umo 的 `onSave` 回调也会收到 `{ html, json, text }`。
+- Umo 在标准扩展之外注册了自己的 Tiptap 节点：`callout`、`details`、`detailsSummary`、`detailsContent`、`columnContainer`、`column`、`pageBreak`、`video`、`audio`、`file`、`toc`、`footnoteReference`、`inlineMath`、`blockMath`、`iframe`、`mention`、`textBox`、`optionBox`、`echarts`、`datetime`、`tag`、`bookmark` 以及搜索替换辅助等。标题、列表、任务列表、表格、图片、代码块、链接和引用沿用常见的 Tiptap 节点名。
+- `heroui-editor/migrate` 里是 `fromTiptap`，没有 `fromUmo`。`fromTiptap` 接收的就是 Tiptap JSON，返回 `{ state, notes }`。
+
+## 取出 JSON \{#get-the-json-out}
+
+在 Umo Editor 里用 `getJSON()` 读出文档，每篇保存一个 JSON 文件。下面的检查通过之前，旧数据先留着。
+
+```js
+// Umo Editor instance, from the editor API or the onSave callback.
+const doc = umo.getJSON();
+```
+
+如果手里只有 `getHTML()` 得到的 HTML，请用 [`importHtml`](/docs/migrate-html)，而不是 `fromTiptap`。
+
+## 用 fromTiptap 转换 \{#convert-with-fromtiptap}
+
+`fromTiptap` 接收 `getJSON()` 返回的对象，也可以是 JSON 字符串。它不需要浏览器、编辑器或 Tiptap 副本。
+
+```ts
+import { fromTiptap } from 'heroui-editor/migrate';
+
+const { state, notes } = fromTiptap(umoJson);
+```
+
+把 `state` 交给编辑器或存下来；它和 [Lexical JSON](/docs/content-state#save-json) 是同一种格式。
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor defaultValue={state} />;
+```
+
+`notes` 会为每种被移除或改动的内容记一条，包含原始值和它在旧文档里的所有位置。下面是探针里 Umo `toc` 节点的一条记录：
+
+```json
+{
+  "feature": "embed",
+  "result": "removed",
+  "value": { "toc": {} },
+  "at": ["content[16]"],
+  "message": "The editor has no block for this embed."
+}
+```
+
+批量处理目录或数据库列时，沿用[从 Tiptap 迁移](/docs/migrate-tiptap#convert-a-folder)里的循环和报告文件；写到新目录或新列，检查通过之前保留旧 JSON。
+
+## 哪些内容保留，哪些会丢掉 \{#what-is-kept-and-what-is-dropped}
+
+我用一份带 Umo 节点名的 Tiptap JSON 样本运行了 `fromTiptap`，并读取返回的 state 和 `notes`。下面这些行描述的就是这次实测。
+
+| Umo / Tiptap 节点 | `fromTiptap` 之后 |
+| --- | --- |
+| `heading`、`paragraph`、`textAlign` | 保留；标题级别和对齐方式都在。 |
+| `bold`、`italic`、`underline`、`strike`、`code`、`subscript`、`superscript`、`highlight`、`textStyle` 颜色 | 保留；颜色和高亮变成文字样式，标记变成格式。 |
+| `bulletList`、`orderedList`、嵌套列表 | 保留。 |
+| 带 `checked` 的 `taskList` 和 `taskItem` | 保留为待办清单和勾选状态。 |
+| `blockquote`、带 `language` 的 `codeBlock`、`horizontalRule`、`hardBreak` | 保留。 |
+| `inlineMath` 和 `blockMath` | 保留为行内公式和块级公式，LaTeX 不变。 |
+| 带表头单元格和 `colspan`/`rowspan` 的 `table` | 保留表头单元格和合并单元格；单元格里的段落留在单元格内。 |
+| `image` | 保留 `src` 和 `alt`。宽高被移除并记为 `media-layout`；探针里的图片 `title` 没有出现在保存后的图片或说明里。 |
+| `callout` | 保留为标注框。Umo 的类型和背景（`primary`、`rgb(...)`）记为 `frame changed`；探针里的 `⭐️` 变成 `star` 图标和 `info` 色调。 |
+| `details`、`detailsSummary`、`detailsContent` | 保留为可折叠区域，标题和正文都在；`open: true` 保持展开。 |
+| 带 `colWidth` 的 `columnContainer` 和 `column` | 保留为并排分栏，各列等宽。不同的 `colWidth` 会记为 `frame changed`，不会保留。 |
+| `video` | 非 YouTube 视频地址变成链接，宽高记为 `media-layout`。YouTube 和 X 地址会变成播放器，见[从 Tiptap 迁移](/docs/migrate-tiptap)。 |
+| `iframe` | 变成指向 `src` 的段落链接；来源还会记成 `video` 改动，尺寸记成 `media-layout`。 |
+| `mention` | 变成纯文本（`@Mina`），并记为嵌入改动。 |
+| `audio`、`file`、`toc`、`footnoteReference`、`pageBreak` | 移除，并在 `notes` 里记为没有对应块的嵌入。 |
+| 样本之外的 Umo 节点，例如 `textBox`、`optionBox`、`echarts`、`tag`、`datetime`、`bookmark` | 转换器没有对应块时会出现在 `notes` 里；请逐篇读 `notes`，不要假设它们都被保留。 |
+
+`fromTiptap` 也遵循[从 Tiptap 迁移](/docs/migrate-tiptap)里的通用规则，包括图片、自定义节点、标注框、分栏和折叠区域。拿不准时，先用编辑器和 [DocumentReader](/docs/reader) 打开转换后的 `state`，再删除旧 JSON。
+
+## 检查结果 \{#check-the-result}
+
+1. 删除旧 JSON 之前先逐篇读 `notes`，它会列出每个被移除或改动的内容。
+2. 用 `exportText(editor)` 或 `exportMarkdown(editor)` 对比几份文档的文字。
+3. 检查媒体：图片宽高、图片标题、非 YouTube 视频、音频、文件和 iframe；需要的话重新插入。
+4. 检查 Umo 独有块：分页符、目录、脚注、文本框、选项框、ECharts、书签和标签；重建或替换它们。
+5. 检查标注框的色调和图标、列宽（转换后等宽）、折叠区域的展开状态，以及带合并单元格的表格。
+6. 检查公式：行内和块级公式的 LaTeX 都保留。
+7. 用编辑器和 [DocumentReader](/docs/reader) 各打开一份准备好的文档，再把 Lexical JSON 存进新列；检查完成前旧 JSON 先留着。
+
+## 相关指南 \{#related}
+
+- [Umo Editor 替代方案](/docs/umo-editor-alternatives)：Vue 3 要求、开源 MIT 许可、Umo Editor Next 和 JSON 导出。
+- [从 Tiptap 迁移](/docs/migrate-tiptap)：fromTiptap、notes、目录和数据库脚本、`resolveUrl` 与 `convertEmbed`。
+- [从 ProseMirror 迁移](/docs/migrate-prosemirror)：和 Tiptap 共用的节点与标记表。
+- [从 HTML 迁移](/docs/migrate-html)：只保存了 `getHTML()` 时使用。
+- [保存和恢复](/docs/content-state#save-json)：保存转换器返回的 Lexical JSON。
+- [所有编辑器替代方案](/docs/alternatives)：全部指南和对比总表。

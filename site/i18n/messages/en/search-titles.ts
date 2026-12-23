@@ -158,6 +158,21 @@ export const searchTitles = {
       description:
         'Move TinyMCE, CKEditor 5 or Froala HTML into heroui-editor with importHtml, with what is kept or dropped, cleanup steps and a browser batch script.',
     },
+    'migrate-wangeditor': {
+      title: 'Migrate wangEditor documents to Lexical',
+      description:
+        'Move saved wangEditor 5 and wangEditor-next HTML into heroui-editor with importHtml: what is kept and dropped, cleanup steps and a batch converter.',
+    },
+    'migrate-umo': {
+      title: 'Migrate Umo Editor to a Lexical editor',
+      description:
+        'Convert Umo Editor getJSON() documents with fromTiptap: see which Tiptap nodes, tables, math and frames are kept, and which are listed in notes.',
+    },
+    'migrate-vditor': {
+      title: 'Migrate Vditor Markdown to a Lexical editor',
+      description:
+        'Move Vditor Markdown from getValue() into heroui-editor with importMarkdown: what is kept, dropped or needs cleanup, plus front matter and math.',
+    },
     alternatives: {
       title: 'Open source editor alternatives for React',
       description:

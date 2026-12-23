@@ -1,0 +1,230 @@
+wangEditor 5 和 wangEditor-next 把文档保存为 Slate 节点数组，并用 `getHtml()` 写出 HTML。heroui-editor 的 `heroui-editor/migrate` 里没有 wangEditor 转换器，所以可行路径就是这份 HTML：用 `importHtml` 导入一次，再保存为 [Lexical JSON](/docs/content-state#save-json)。这一页说明怎么把 HTML 取出来、导入时保留和丢掉什么，以及怎么批量转换。
+
+我是 heroui-editor 的作者。2026 年 12 月 24 日，我在 jsdom 里运行了 `@wangeditor/editor` 5.1.23 和 `@wangeditor-next/editor` 6.7.4，把两个编辑器各自 `getHtml()` 的输出交给 heroui-editor 0.12.1 的 `importHtml`，再检查保存后的 JSON、`exportHtmlSource`、`exportMarkdown` 和 `exportText`。
+
+## wangEditor 保存的是什么 \{#what-wangeditor-stores}
+
+两个包都基于 Slate：`@wangeditor/editor` 5.1.23 依赖 Slate 0.72，`@wangeditor-next/editor` 6.7.4 依赖 Slate 0.126。编辑器实例把文档保存在 `editor.children` 的 Slate 节点数组里，`createEditor` 接受这个数组作为 `content`，或者接受 HTML 字符串作为 `html`（[wangEditor 5 API](https://www.wangeditor.com/v5/API.html)、[wangEditor-next 核心类型](https://github.com/wangeditor-next/wangEditor-next)）。两个包的类型声明里都没有 `getJSON()`：`getHtml()` 返回 HTML，`getText()` 返回纯文本，wangEditor-next 还提供 `setHtml()` 和 `getHtmlWithId()`。
+
+两个版本对同一批节点的 HTML 输出有几处不同。我的样本包含标题、带样式的行内文字、嵌套列表、有序列表、引用、代码块、链接、带 `data-href` 的图片、带合并单元格的表格、分隔线、待办和 iframe 视频：
+
+| 节点 | wangEditor 5.1.23 | wangEditor-next 6.7.4 |
+| --- | --- | --- |
+| 嵌套列表 | `<ul><li>Two</li><ul><li>Nested</li></ul></ul>` | `<ul><li>Two<ul><li>Nested</li></ul></li></ul>` |
+| 表格 | `<table style="width: auto;">`，单元格是 `<th>H1</th>` | `<table style="width: 180px;table-layout: fixed;height:auto"><colgroup>`，单元格是 `<th><p>H1</p></th>` |
+| 视频 | `<div data-w-e-type="video" ...><iframe ...></iframe></div>` | `<figure data-w-e-type="video" ...><iframe ...></iframe></figure>` |
+| 带链接的图片 | `<img src="..." data-href="...">` | `<a href="..."><img src="..."></a>` |
+| 字号 | 解析时丢掉了 `font-size: 20px` | 保留了 `font-size: 20px` |
+| 表格单元格 JSON | 直接放文本节点 | 每个 `table-cell` 里放一个 `paragraph` |
+
+两种节点数组都是 Slate JSON，不是 ProseMirror JSON。把它直接交给 `fromTiptap` 并不会转换成功：探针里它把 `header2`、`list-item`、`pre`、`divider`、`todo` 和 `video` 报成 `embed removed`，最后只留下段落、引用和表格。
+
+## 取出 HTML \{#get-the-html-out}
+
+在旧编辑器里打开一份已经保存的文档，把 HTML 取出来：
+
+```js
+// wangEditor 5 and wangEditor-next, in the browser
+const html = editor.getHtml();
+```
+
+如果你存的是 `editor.children` 而不是 HTML，先把数组放回 wangEditor，让它自己序列化。这样节点名、文字标记和表格单元格都和保存时的版本保持一致：
+
+```js
+// Load a saved editor.children array back into wangEditor, then read HTML.
+const restored = createEditor({
+  selector: '#editor',
+  mode: 'default',
+  content: savedChildren,
+});
+const html = restored.getHtml();
+```
+
+原来的文件或数据库列先留着：`importHtml` 不会写回旧数据，也不会返回改动清单。
+
+## 导入前清洗 HTML \{#clean-the-html-before-import}
+
+`importHtml` 会丢掉 `<iframe>`，也不认识 wangEditor 的待办标记。导入前处理两件事能覆盖大多数样本：
+
+- **视频。** wangEditor 把视频写成 `[data-w-e-type="video"]` 包裹层里的 `<iframe>`，`importHtml` 会把整个框架丢掉。把 YouTube 嵌入地址改成 `<figure data-media-embed="https://www.youtube.com/watch?v=...">`，`importHtml` 会读成播放器；其他视频改成链接，导入后再重新插入媒体。
+- **待办。** `<div data-w-e-type="todo"><input type="checkbox" disabled checked>Done</div>` 不会变成待办清单。把每一项包成 `<ul><li role="checkbox" aria-checked="true">Done</li></ul>`，`importHtml` 就会把这个列表变成待办清单。
+- **空格和脚本。** 想让文字重新自动换行，就把 `&nbsp;` 换回普通空格；顺便删掉 `script`、`style`、`noscript` 和 `template`，导入本身也会删脚本。
+
+下面的函数在浏览器里、`importHtml` 之前运行。要在服务器上做，可以用 `jsdom`、`linkedom` 或 `cheerio` 做同样的 DOM 处理，再把清洗后的 HTML 发给浏览器。浏览器版本不需要额外依赖。
+
+```js
+// Before importHtml, in the browser.
+function wangHtml(html) {
+  const dom = new DOMParser().parseFromString(html, 'text/html');
+  for (const frame of dom.querySelectorAll('[data-w-e-type="video"] iframe[src]')) {
+    const src = frame.getAttribute('src') ?? '';
+    const youtube = src.match(/youtube\.com\/embed\/([\w-]{11})/);
+    const target = youtube
+      ? 'https://www.youtube.com/watch?v=' + youtube[1]
+      : src;
+    const link = dom.createElement('a');
+    link.setAttribute('href', target);
+    link.textContent = target;
+    const block = youtube ? dom.createElement('figure') : dom.createElement('p');
+    if (youtube) block.setAttribute('data-media-embed', target);
+    block.append(link);
+    frame.closest('[data-w-e-type="video"]').replaceWith(block);
+  }
+  for (const todo of dom.querySelectorAll('div[data-w-e-type="todo"]')) {
+    const box = todo.querySelector('input[type="checkbox"]');
+    const item = dom.createElement('li');
+    item.setAttribute('role', 'checkbox');
+    item.setAttribute('aria-checked', String(box?.checked ?? false));
+    item.textContent = todo.textContent ?? '';
+    const list = dom.createElement('ul');
+    list.append(item);
+    todo.replaceWith(list);
+  }
+  return dom.body.innerHTML.replaceAll('&nbsp;', ' ').replaceAll('\u00a0', ' ');
+}
+```
+
+## 导入编辑器 \{#import-the-html}
+
+`importHtml(editor, html)` 在一次离散更新里替换整份文档。它不写入历史记录，所以撤销会把原来打开的内容找回来。用 `onEditorReady` 或 `useLexicalComposerContext` 拿到编辑器实例，导入一次，然后把 JSON 存下来。
+
+```tsx
+import { Editor, importHtml } from 'heroui-editor';
+import { useState } from 'react';
+
+export function OpenWangEditorHtml({ html, save }) {
+  const [editor, setEditor] = useState(null);
+
+  function load() {
+    if (!editor) return;
+    importHtml(editor, wangHtml(html));
+    save(editor.getEditorState().toJSON());
+  }
+
+  return (
+    <>
+      <button onClick={load}>Import wangEditor HTML</button>
+      <Editor onEditorReady={setEditor} onChange={save} />
+    </>
+  );
+}
+```
+
+存下来的 JSON 和 `defaultValue`、`onChange` 是同一种格式，重新载入见[保存和恢复](/docs/content-state#save-json)。`importHtml` 用 `DOMParser` 解析，只能在浏览器里运行：在服务器上解析、清洗 HTML，把 HTML 发给客户端，需要 SSR 时保存 Lexical JSON。自定义节点要自己实现 HTML 转换（见[自己的块](/docs/your-own-block)）。
+
+## 在浏览器里批量转换 \{#batch-convert-saved-files}
+
+`importHtml` 需要 DOM，所以批量转换在浏览器标签页里跑，而不是 Node 脚本。下面这个组件读取 `.html` 或 `.htm` 文件，逐个清洗、导入，最后下载一个按文件名索引的 JSON 对象。
+
+```tsx
+import { Editor, importHtml } from 'heroui-editor';
+import { useState } from 'react';
+
+export function MigrateWangEditorFiles() {
+  const [editor, setEditor] = useState(null);
+  const [count, setCount] = useState(0);
+
+  async function convert(event) {
+    if (!editor) return;
+    const converted = {};
+    for (const file of event.target.files) {
+      importHtml(editor, wangHtml(await file.text()));
+      const name = file.name.replace(/\.html?$/i, '.json');
+      converted[name] = editor.getEditorState().toJSON();
+      setCount((value) => value + 1);
+    }
+    const blob = new Blob([JSON.stringify(converted, null, 2)], {
+      type: 'application/json',
+    });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'converted.json';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  return (
+    <>
+      <input type="file" accept=".html,.htm" multiple onChange={convert} />
+      <Editor readOnly onEditorReady={setEditor} />
+      <p>{count} files converted</p>
+    </>
+  );
+}
+```
+
+数据库迁移也一样：在旧 HTML 列旁边加一个新列，在一个受保护的页面里按同样的循环逐行转换，再把 JSON 写回去。如果旧列里存的是 `editor.children` JSON，先在同一个页面里用 `createEditor({ content })` 把每一行转成 HTML，再交给 `wangHtml` 和 `importHtml`。下面的检查全部通过之前，旧列先留着。
+
+## 哪些内容保留，哪些会丢掉 \{#what-is-kept-and-what-is-dropped}
+
+我用上面那段样本执行了 `importHtml`，然后看了保存的 JSON、`exportHtmlSource`、`exportMarkdown` 和 `exportText`。下面这些行记录的是这几次实测和它们碰到的导入规则，不代表所有 wangEditor 插件。
+
+| wangEditor 的输出 | `importHtml` 之后 |
+| --- | --- |
+| `<h1>` 到 `<h5>` | 保留为同级的标题；`text-align` 保留为对齐方式。 |
+| 带 `text-align: center` 的 `<p>` | 段落保留，对齐方式保留。 |
+| `<strong>`、`<em>`、`<u>`、`<s>`、`<code>`、`<sub>`、`<sup>` | 粗体、斜体、下划线、删除线、行内代码、下标和上标。 |
+| 字面写法的 `color: rgb(...)`、`background-color: rgb(...)`、`font-family: Arial` 和 `font-size: 20px` | 丢掉样式，文字保留。只保留主题 CSS 变量和编辑器自己的 rem 字号。 |
+| 扁平的 `<ul>` 和 `<ol>` | 无序列表和有序列表。 |
+| 嵌套列表：5 是同级 `<ul>`，6 是嵌在 `<li>` 里 | 实测两种规范输出都会变成嵌套无序列表。手写在 `<li>` 里的嵌套 HTML 会被 wangEditor 5 在导出前拍平，所以请保存 `getHtml()` 自己写出的结果。 |
+| `<blockquote>` | 保留为引用。 |
+| `<pre><code class="language-js">` | 代码块，语言为 `javascript`；`language-js` 会被归一化。 |
+| `<a href="https://example.com" target="_blank">Link</a>` | 保留链接和 `target="_blank"`；`rel` 为空。 |
+| `<img src="..." alt="A" style="width: 320px;height: 180px;">` | 保留图片、替代文字，以及宽高同时存在时的像素尺寸。只写宽度时按 720 px 文字栏换算成百分比。 |
+| wangEditor-next 的带链接图片（`<a href="..."><img></a>`） | 保留图片和链接。wangEditor 5 把链接写在图片的 `data-href` 上；`importHtml` 会丢掉这个属性，需要链接的话请先在图片外补 `<a>`。 |
+| 带 `<th>`/`<td>`、`colSpan`/`rowSpan` 和单元格宽度的 `<table>`（5 是 `width="180"`，6 是 `<col width=90>`） | 保留表头单元格、合并单元格和列宽（实测 5 为 `[180, 180]`，6 为 `[90, 90]`）。单元格文字变成段落；表格边框和 `table-layout` 丢掉。 |
+| `<hr/>` | 保留为分隔线。 |
+| `<div data-w-e-type="todo"><input type="checkbox" disabled checked>Done</div>` | 变成文字为 `Done` 的段落，勾选状态丢掉。先用 `<ul><li role="checkbox" aria-checked="true">Done</li></ul>` 包起来才能保留待办清单。 |
+| `<div data-w-e-type="video" ...><iframe ...></iframe></div>` 和 next 的 `<figure data-w-e-type="video" ...>` | 整个丢掉，iframe 消失且不留下文字。用 `wangHtml` 转换，或者导入后重新插入媒体。 |
+| `class`、`id`、`data-*` 属性、`&nbsp;` | 丢掉或归一化，文字保留。 |
+
+`importHtml` 没有返回值，也不像 `fromTiptap` 那样有 `notes` 清单。旧文档和新文档要自己对比；`heroui-editor` 的 `exportText(editor)` 和 `exportMarkdown(editor)` 可以快速读出导入后的文字。
+
+## 检查结果 \{#check-the-result}
+
+1. 用 `exportText(editor)` 或 `exportMarkdown(editor)` 对比几份文档的文字。少了段落时，先找视频 iframe、待办包裹层或超过限制的表格。
+2. 检查表格：表头单元格、合并单元格、列宽、边框，以及你所用版本写出的表格说明。
+3. 检查图片：替代文字、像素尺寸、带链接的图片和相对地址，顺便在深色主题下看几张。
+4. 检查视频：iframe 已经被丢掉或被 `wangHtml` 转成链接；确认 YouTube 嵌入变成了播放器，其他媒体重新插入。见[媒体预览](/docs/blocks#media-previews)。
+5. 检查待办：没有清洗包裹的待办会变成普通段落，并丢掉勾选状态。
+6. 检查颜色、字体和字号：字面值已经丢掉，请在编辑器里或通过[主题](/docs/theming)重新设置品牌色和字号。
+7. 用编辑器和 [DocumentReader](/docs/reader) 各打开一份准备好的文档，再把 Lexical JSON 存进新列；检查完成前旧数据先留着。
+
+## 只保存了 Slate JSON 怎么办 \{#if-you-only-saved-json}
+
+`editor.children` 是 Slate JSON。`heroui-editor/migrate` 里没有能读取 wangEditor 节点名的 Slate 转换器，`fromTiptap` 要的是 ProseMirror JSON：把 `editor.children` 直接传进去（裸数组或放在 `{ type: 'doc', content }` 里），探针里标题、列表项、代码块、分隔线、待办和视频都会被报成已移除。可行的路径有两条：
+
+- **先经过 wangEditor 序列化。** 用 `createEditor({ selector, mode: 'default', content: saved })` 把数组载回去，调用 `getHtml()`，再按上面的办法执行 `importHtml`。这是最短的路径，也保留 wangEditor 自己的表格和标记输出。
+- **把节点映射成 ProseMirror JSON 后交给 `fromTiptap`。** 它会返回 `state` 和 `notes`，也不需要浏览器，但映射要自己写、自己测。
+
+| wangEditor 节点 | ProseMirror JSON |
+| --- | --- |
+| `header1` 到 `header5` | `heading`，`attrs.level` 为 1 到 5 |
+| `paragraph` | `paragraph` |
+| 文本上的 `bold`、`italic`、`underline`、`through`、`code`、`sub`、`sup` | 标记 `bold`、`italic`、`underline`、`strike`、`code`、`subscript`、`superscript` |
+| `link` 行内节点 | 带 `link` 标记和 `attrs.href` 的文本 |
+| 带 `ordered` 和 `level` 的 `list-item` | 嵌套的 `bulletList` 或 `orderedList`，里面是 `listItem` |
+| `pre` > `code` | 带 `attrs.language` 的 `codeBlock` |
+| `blockquote` | `blockquote` |
+| `table` > `table-row` > `table-cell`，含 `isHeader`、`colSpan`、`rowSpan` | `table`，里面是 `tableRow`、`tableHeader` 或 `tableCell`，以及 `colspan` / `rowspan` |
+| `divider` | `horizontalRule` |
+| 带 `checked` 的 `todo` | `taskList` > `taskItem`，带 `checked` |
+| 带 `src`、`alt`、`href`、`style` 的 `image` | 带 `src` 和 `alt` 的 `image`；图片外的链接不是 ProseMirror 图片属性 |
+| 带 `src` 的 `video` | 段落链接，或者把 YouTube 地址转成媒体嵌入标记 |
+
+```ts
+import { fromTiptap } from 'heroui-editor/migrate';
+
+// `mapped` is ProseMirror JSON built from editor.children.
+const { state, notes } = fromTiptap(mapped);
+```
+
+读一下返回的 `notes` 并检查结果。[从 Tiptap 迁移](/docs/migrate-tiptap)介绍了转换器、它的选项（`resolveUrl`、`convertEmbed`）和目录脚本。
+
+## 相关指南 \{#related}
+
+- [wangEditor 替代方案](/docs/wangeditor-alternatives)：许可、维护状态、wangEditor-next，以及旧 HTML 怎么处理。
+- [从 HTML 迁移](/docs/migrate-html)：HTML 编辑器的 importHtml 规则、清洗和批量转换。
+- [从 Tiptap 迁移](/docs/migrate-tiptap)：处理 ProseMirror 和 Tiptap JSON 的 fromTiptap，含 notes 和选项。
+- [保存和恢复](/docs/content-state#save-json)：保存这次导入得到的 Lexical JSON。
+- [所有编辑器替代方案](/docs/alternatives)：全部指南和对比总表。

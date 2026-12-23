@@ -1,0 +1,151 @@
+Vditor is a Markdown editor: `getValue()` returns the Markdown source, `setValue(markdown)` loads it and `getHTML()` returns preview HTML. HeroUI Editor has no Vditor converter in `heroui-editor/migrate`; import that Markdown with `importMarkdown` (or pass it to `defaultValue`) and save [Lexical JSON](/docs/content-state#save-json). This guide shows the import calls, what Vditor's Markdown extensions become, and what needs cleaning first.
+
+I'm the author of heroui-editor. On December 24, 2026 I ran the Lute 1.7.6 copy bundled in `vditor` 4.0.1 to confirm what Vditor writes for its Markdown extensions, then imported the same Markdown with `importMarkdown` in heroui-editor 0.12.1 in a DOM test harness. I did not mount the Vditor UI; its API names come from the 4.0.1 type declarations and source.
+
+## What Vditor saves \{#what-vditor-saves}
+
+- `getValue()` returns Markdown from whichever mode is active: split preview reads the text area, WYSIWYG and IR convert their DOM back with Lute. `getHTML()` returns preview HTML, `html2md(value)` converts an HTML string, and `setValue(markdown)` loads Markdown ([Vditor source](https://github.com/Vanessa219/vditor/blob/master/src/index.ts), [README](https://github.com/Vanessa219/vditor)).
+- `exportJSON(value)` returns Lute's own JSON tree for a Markdown string. It is not the editor state that `heroui-editor` or `fromTiptap` uses; keep the Markdown from `getValue()` instead.
+- `heroui-editor` reads Markdown through `importMarkdown(editor, source, options)`, `defaultValue` on `<Editor>`, Markdown paste, and the file picker on an empty document (`.md`, `.markdown`, `.txt`). `heroui-editor/migrate` has no Vditor converter.
+
+## Get the Markdown out \{#get-the-markdown-out}
+
+In Vditor, save the value of `getValue()`. One `.md` file per document keeps the source readable and easy to inspect.
+
+```js
+// Vditor instance, in the browser.
+const markdown = vditor.getValue();
+```
+
+Keep the old Markdown until the comparison below passes.
+
+## Import Markdown \{#import-markdown}
+
+`importMarkdown(editor, source, options)` converts inside an editor update and replaces the whole document. It returns nothing and has no `notes` list, so compare the old and new documents yourself with `exportText`, `exportMarkdown` or `exportHtmlSource`.
+
+```ts
+import { importMarkdown } from 'heroui-editor';
+
+importMarkdown(editor, markdown, { frontMatter: false });
+```
+
+By default, YAML front matter at the top of a file is kept as text: the probe with `---` produced a divider, a paragraph with the keys and another divider. Pass `{ frontMatter: false }` to drop it, as in the snippet. To start a document from Markdown, pass the string to `defaultValue`; that path has no `frontMatter` option, so strip the front matter first if you need to remove it.
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+// `markdown` without YAML front matter when the file has one.
+<Editor defaultValue={markdown} />;
+```
+
+With an editor instance, for example from `onEditorReady`:
+
+```tsx
+import { Editor, importMarkdown } from 'heroui-editor';
+import { useState } from 'react';
+
+export function OpenVditorMarkdown({ markdown, save }) {
+  const [editor, setEditor] = useState(null);
+
+  function load() {
+    if (!editor) return;
+    importMarkdown(editor, markdown, { frontMatter: false });
+    save(editor.getEditorState().toJSON());
+  }
+
+  return (
+    <>
+      <button onClick={load}>Import Markdown</button>
+      <Editor onEditorReady={setEditor} onChange={save} />
+    </>
+  );
+}
+```
+
+Pasting Markdown into an editor uses the same rules; see [Markdown](/docs/markdown). If your app keeps Markdown as the source of truth, `markdownOnly` limits editing to what Markdown can save, but the editor still stores [Lexical JSON](/docs/content-state#save-json).
+
+## Batch convert saved files \{#batch-convert-saved-files}
+
+`importMarkdown` needs an editor instance, so the batch loop runs in a browser tab. This component reads `.md` or `.markdown` files, imports each one, and downloads a JSON object keyed by file name.
+
+```tsx
+import { Editor, importMarkdown } from 'heroui-editor';
+import { useState } from 'react';
+
+export function MigrateVditorFiles() {
+  const [editor, setEditor] = useState(null);
+  const [count, setCount] = useState(0);
+
+  async function convert(event) {
+    if (!editor) return;
+    const converted = {};
+    for (const file of event.target.files) {
+      importMarkdown(editor, await file.text(), { frontMatter: false });
+      const name = file.name.replace(/\.(md|markdown)$/i, '.json');
+      converted[name] = editor.getEditorState().toJSON();
+      setCount((value) => value + 1);
+    }
+    const blob = new Blob([JSON.stringify(converted, null, 2)], {
+      type: 'application/json',
+    });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'converted.json';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  return (
+    <>
+      <input type="file" accept=".md,.markdown" multiple onChange={convert} />
+      <Editor readOnly onEditorReady={setEditor} />
+      <p>{count} files converted</p>
+    </>
+  );
+}
+```
+
+## What carries over \{#what-carries-over}
+
+I imported a Markdown sample with common Vditor extensions through `importMarkdown` and read the saved JSON, `exportMarkdown` and `exportHtmlSource`. These rows describe those runs.
+
+| Vditor Markdown | Result after `importMarkdown` |
+| --- | --- |
+| Headings, paragraphs, lists, quotes, fenced code, links, images | Kept. |
+| Custom heading ID, `# Title {#custom}` | The heading text keeps `{#custom}` literally; the ID is not applied. Remove `{#...}` before import if you do not want it visible. |
+| GFM pipe tables | Kept; the first row becomes the header row. |
+| Task lists `- [ ]` and `- [x]` | Kept as a checklist with checked states. |
+| Footnotes `[^1]` and `[^1]: ...` | Kept as footnote references and notes; `exportMarkdown` writes the definition at the end. |
+| Callouts `> [!NOTE]` (Vditor's `callout` option is on by default) | Kept as a callout; the probe's `[!NOTE]` got the info tone. GitHub alert labels use the same callout block. |
+| Inline math `$x^2$` (Vditor's `inlineMath` option is on by default) | Stays literal text `$x^2$`. `heroui-editor` Markdown uses `\(x^2\)` for inline math; convert the delimiters before importing. |
+| Display math `$$ ... $$` | Kept as a display equation with its LaTeX. |
+| `==highlight==` | Kept as a highlight, even though Vditor's `mark` option is off by default. |
+| Mermaid fence with language `mermaid` | Kept as a code block with language `mermaid`; the editor renders Mermaid fences as diagrams ([Mermaid diagrams](/docs/blocks#mermaid-diagrams)). |
+| Other Vditor renderer fences: `echarts`, `graphviz`, `plantuml`, `mindmap`, `markmap`, `abc`, `flowchart`, `wavedrom`, `smiles` | Kept as code blocks with those languages. The probe's `echarts` fence stayed a code block and is not rendered as a chart; convert it or keep it as code. |
+| `[toc]` | Stays literal text `[toc]` when Vditor's `toc` option is off (its default). `heroui-editor` has no table-of-contents block; remove the marker or show a table of contents outside the document ([DocumentReader](/docs/reader)). |
+| YAML front matter between `---` lines | Kept as text by default (`---` became dividers and the keys a paragraph); `{ frontMatter: false }` drops it. |
+| Reference links `[guide][doc]` with a definition | Become ordinary links. |
+| Image with a title `![Boats](/harbour.jpg "The old harbour")` | Image kept with the title as its caption; Markdown has no image width or alignment. |
+| `~sub~` and `^sup^` (Vditor's `sub` and `sup` options are off by default) | Stay literal text; `heroui-editor` Markdown has no subscript or superscript form. Use JSON or HTML to keep them. |
+| Raw HTML such as `<kbd>` or `<video>` | Stays literal text, not parsed as HTML or media. Vditor's media links (`.mp4`, `.mp3`, video pages) stay ordinary links; use `[Embed YouTube](https://www.youtube.com/watch?v=...)` or insert media after import. |
+
+Vditor's README lists footnotes, a table of contents and custom heading IDs as supported Markdown extensions. With its bundled Lute 1.7.6, `# Title {#custom}` became `<h1 id="custom">`, `> [!NOTE]` became `<div class="callout" data-subtype="NOTE">` and `$$ ... $$` became a math block, while `[toc]` stayed a paragraph under the default `toc: false`. The rest of the Markdown limits are on [Markdown](/docs/markdown#format-limits): underline, colors, fonts, merged cells and columns have no Markdown form.
+
+## Check the result \{#check-the-result}
+
+1. Check that YAML front matter is gone and that no heading still shows `{#...}`.
+2. Remove or replace `[toc]`; if you need navigation, use [DocumentReader](/docs/reader) or your own outline.
+3. Check math: inline `$x^2$` stayed literal unless you converted it to `\(x^2\)`; display `$$ ... $$` became an equation.
+4. Check diagrams: Mermaid fences render; ECharts, Graphviz, PlantUML, mind maps, music and other Vditor fences stayed plain code blocks.
+5. Check footnotes, callouts, task lists, tables and nested lists against the old document.
+6. Check media: video and audio links and raw HTML stayed links or text, not players.
+7. Compare `exportText`, `exportMarkdown` and `exportHtmlSource` for a few files, open one in the editor and [DocumentReader](/docs/reader), then store the Lexical JSON in a new column and keep the old Markdown until the review is done.
+
+## Related guides \{#related}
+
+- [Vditor alternatives](/docs/vditor-alternatives): Markdown modes, MIT license, CDN size and Markdown handling.
+- [Markdown](/docs/markdown): what Markdown keeps, import and export calls, tables, equations and media.
+- [Move from HTML](/docs/migrate-html): when you only have `getHTML()` or need HTML-specific nodes.
+- [Migrate from Tiptap](/docs/migrate-tiptap): when your documents are JSON rather than Markdown.
+- [Save and restore](/docs/content-state#save-json): store the Lexical JSON this import produces.
+- [All editor alternatives](/docs/alternatives): every guide and the comparison table.

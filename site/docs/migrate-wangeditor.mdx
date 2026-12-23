@@ -1,0 +1,230 @@
+wangEditor 5 and wangEditor-next store documents as Slate node arrays and write HTML with `getHtml()`. HeroUI Editor has no wangEditor converter in `heroui-editor/migrate`, so the path is that HTML: import it once with `importHtml` and save [Lexical JSON](/docs/content-state#save-json). This guide shows how to get the HTML out, what the import keeps and drops, and how to convert a collection.
+
+I'm the author of heroui-editor. On December 24, 2026 I ran `@wangeditor/editor` 5.1.23 and `@wangeditor-next/editor` 6.7.4 in jsdom, passed each editor's own `getHtml()` output to `importHtml` in heroui-editor 0.12.1, and checked the saved JSON, `exportHtmlSource`, `exportMarkdown` and `exportText`.
+
+## What wangEditor stores \{#what-wangeditor-stores}
+
+Both packages are based on Slate: `@wangeditor/editor` 5.1.23 depends on Slate 0.72 and `@wangeditor-next/editor` 6.7.4 depends on Slate 0.126. The editor instance keeps its document in `editor.children` as a Slate node array, and `createEditor` accepts that array as `content` or an HTML string as `html` ([wangEditor 5 API](https://www.wangeditor.com/v5/API.html), [wangEditor-next core types](https://github.com/wangeditor-next/wangEditor-next)). Neither package has a `getJSON()` method in its type declarations: `getHtml()` returns HTML and `getText()` plain text, and wangEditor-next adds `setHtml()` and `getHtmlWithId()`.
+
+The two versions write different HTML for the same nodes in several places. My sample had a heading, styled inline text, nested list, ordered list, quote, code block, link, image with `data-href`, table with a merged cell, divider, to-do and an iframe video:
+
+| Node | wangEditor 5.1.23 | wangEditor-next 6.7.4 |
+| --- | --- | --- |
+| Nested list | `<ul><li>Two</li><ul><li>Nested</li></ul></ul>` | `<ul><li>Two<ul><li>Nested</li></ul></li></ul>` |
+| Table | `<table style="width: auto;">` with `<th>H1</th>` | `<table style="width: 180px;table-layout: fixed;height:auto"><colgroup>` and `<th><p>H1</p></th>` |
+| Video | `<div data-w-e-type="video" ...><iframe ...></iframe></div>` | `<figure data-w-e-type="video" ...><iframe ...></iframe></figure>` |
+| Linked image | `<img src="..." data-href="...">` | `<a href="..."><img src="..."></a>` |
+| Font size | dropped `font-size: 20px` while parsing | kept `font-size: 20px` |
+| Table cell JSON | text nodes directly | a `paragraph` inside each `table-cell` |
+
+Both node arrays are Slate JSON, not ProseMirror JSON. Passing either form to `fromTiptap` is not a shortcut: in the probe it reported `header2`, `list-item`, `pre`, `divider`, `todo` and `video` as `embed removed` and kept only the paragraphs, quote and table.
+
+## Get the HTML out \{#get-the-html-out}
+
+In the old editor, read a saved document and copy its HTML:
+
+```js
+// wangEditor 5 and wangEditor-next, in the browser
+const html = editor.getHtml();
+```
+
+If you stored `editor.children` instead of HTML, put the array back into wangEditor first and let wangEditor serialize it. This keeps node names, marks and table cells in sync with the version that saved them:
+
+```js
+// Load a saved editor.children array back into wangEditor, then read HTML.
+const restored = createEditor({
+  selector: '#editor',
+  mode: 'default',
+  content: savedChildren,
+});
+const html = restored.getHtml();
+```
+
+Keep the old files or database column. `importHtml` does not write back and returns no list of changes.
+
+## Clean the HTML before import \{#clean-the-html-before-import}
+
+`importHtml` drops `<iframe>`, and wangEditor's to-do markup is not a checklist it recognizes. Two fixes before the import cover most samples:
+
+- **Videos.** wangEditor writes a video as an `<iframe>` inside a `[data-w-e-type="video"]` wrapper. `importHtml` drops the whole frame. Turn a YouTube embed address into `<figure data-media-embed="https://www.youtube.com/watch?v=...">`, which `importHtml` reads as a player, or turn other videos into a link and insert the media again after the import.
+- **To-dos.** `<div data-w-e-type="todo"><input type="checkbox" disabled checked>Done</div>` is not converted to a checklist. Wrap each one in `<ul><li role="checkbox" aria-checked="true">Done</li></ul>`; `importHtml` turns that list into a checklist.
+- **Spaces and scripts.** Replace `&nbsp;` with normal spaces if you want text to wrap again, and remove `script`, `style`, `noscript` and `template` elements; the import removes scripts anyway.
+
+This helper runs in the browser before `importHtml`. On a server, do the same DOM steps with `jsdom`, `linkedom` or `cheerio`, then send the cleaned HTML to the browser. No extra dependency is required for the browser version.
+
+```js
+// Before importHtml, in the browser.
+function wangHtml(html) {
+  const dom = new DOMParser().parseFromString(html, 'text/html');
+  for (const frame of dom.querySelectorAll('[data-w-e-type="video"] iframe[src]')) {
+    const src = frame.getAttribute('src') ?? '';
+    const youtube = src.match(/youtube\.com\/embed\/([\w-]{11})/);
+    const target = youtube
+      ? 'https://www.youtube.com/watch?v=' + youtube[1]
+      : src;
+    const link = dom.createElement('a');
+    link.setAttribute('href', target);
+    link.textContent = target;
+    const block = youtube ? dom.createElement('figure') : dom.createElement('p');
+    if (youtube) block.setAttribute('data-media-embed', target);
+    block.append(link);
+    frame.closest('[data-w-e-type="video"]').replaceWith(block);
+  }
+  for (const todo of dom.querySelectorAll('div[data-w-e-type="todo"]')) {
+    const box = todo.querySelector('input[type="checkbox"]');
+    const item = dom.createElement('li');
+    item.setAttribute('role', 'checkbox');
+    item.setAttribute('aria-checked', String(box?.checked ?? false));
+    item.textContent = todo.textContent ?? '';
+    const list = dom.createElement('ul');
+    list.append(item);
+    todo.replaceWith(list);
+  }
+  return dom.body.innerHTML.replaceAll('&nbsp;', ' ').replaceAll('\u00a0', ' ');
+}
+```
+
+## Import the HTML \{#import-the-html}
+
+`importHtml(editor, html)` replaces the whole document in one discrete update. It does not add to history, so undo brings back what was open. Get the editor instance from `onEditorReady` or `useLexicalComposerContext`, import once, then save the JSON.
+
+```tsx
+import { Editor, importHtml } from 'heroui-editor';
+import { useState } from 'react';
+
+export function OpenWangEditorHtml({ html, save }) {
+  const [editor, setEditor] = useState(null);
+
+  function load() {
+    if (!editor) return;
+    importHtml(editor, wangHtml(html));
+    save(editor.getEditorState().toJSON());
+  }
+
+  return (
+    <>
+      <button onClick={load}>Import wangEditor HTML</button>
+      <Editor onEditorReady={setEditor} onChange={save} />
+    </>
+  );
+}
+```
+
+The saved JSON is the same format as `defaultValue` and `onChange`; read [save and restore](/docs/content-state#save-json) for loading it again. `importHtml` parses with `DOMParser`, so it only runs in a browser: parse and clean on the server, send the HTML to the client, and keep Lexical JSON when you need SSR. Custom nodes need their own HTML conversion ([your own block](/docs/your-own-block)).
+
+## Batch convert saved files \{#batch-convert-saved-files}
+
+Because `importHtml` needs a DOM, batch conversion runs in a browser tab rather than a Node script. This component reads `.html` or `.htm` files, cleans each one, imports it and downloads one JSON object keyed by file name.
+
+```tsx
+import { Editor, importHtml } from 'heroui-editor';
+import { useState } from 'react';
+
+export function MigrateWangEditorFiles() {
+  const [editor, setEditor] = useState(null);
+  const [count, setCount] = useState(0);
+
+  async function convert(event) {
+    if (!editor) return;
+    const converted = {};
+    for (const file of event.target.files) {
+      importHtml(editor, wangHtml(await file.text()));
+      const name = file.name.replace(/\.html?$/i, '.json');
+      converted[name] = editor.getEditorState().toJSON();
+      setCount((value) => value + 1);
+    }
+    const blob = new Blob([JSON.stringify(converted, null, 2)], {
+      type: 'application/json',
+    });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'converted.json';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  return (
+    <>
+      <input type="file" accept=".html,.htm" multiple onChange={convert} />
+      <Editor readOnly onEditorReady={setEditor} />
+      <p>{count} files converted</p>
+    </>
+  );
+}
+```
+
+For a database, add a new column next to the old HTML, load each row in a protected page that runs the same loop, and write the JSON back. If the old column holds `editor.children` JSON instead, first turn each row into HTML with `createEditor({ content })` in the same page, then pass that HTML to `wangHtml` and `importHtml`. Keep the old column until the checks below pass.
+
+## What is kept and what is dropped \{#what-is-kept-and-what-is-dropped}
+
+I imported the sample described above with `importHtml` and read the saved JSON, `exportHtmlSource`, `exportMarkdown` and `exportText`. These rows describe those runs and the import rules they hit, not every wangEditor plugin.
+
+| wangEditor output | Result after `importHtml` |
+| --- | --- |
+| `<h1>` to `<h5>` | Heading with the same tag; `text-align` is kept as alignment. |
+| `<p>` with `text-align: center` | Paragraph with the alignment kept. |
+| `<strong>`, `<em>`, `<u>`, `<s>`, `<code>`, `<sub>`, `<sup>` | Bold, italic, underline, strike, inline code, subscript and superscript. |
+| Literal `color: rgb(...)`, `background-color: rgb(...)`, `font-family: Arial` and `font-size: 20px` | Styles dropped; the text stays. Only theme CSS variables and the editor's own rem sizes survive. |
+| Flat `<ul>` and `<ol>` | Bullet and numbered lists. |
+| Nested list: sibling `<ul>` in 5, nested inside `<li>` in 6 | Both canonical forms became a nested bullet list in the probe. Hand-written HTML nested inside `<li>` was flattened by wangEditor 5 before export, so save what `getHtml()` writes. |
+| `<blockquote>` | Quote kept. |
+| `<pre><code class="language-js">` | Code block with language `javascript`; `language-js` is normalized. |
+| `<a href="https://example.com" target="_blank">Link</a>` | Link kept with `target="_blank"`; `rel` is empty. |
+| `<img src="..." alt="A" style="width: 320px;height: 180px;">` | Image with alt text and pixel size when both width and height are present. A width alone becomes a share of a 720 px column. |
+| wangEditor-next linked image (`<a href="..."><img></a>`) | Image with its link kept. wangEditor 5 writes `data-href` on the image instead; `importHtml` drops that attribute, so add an `<a>` around the image before import if you need the link. |
+| `<table>` with `<th>`/`<td>`, `colSpan`/`rowSpan` and cell widths (`width="180"` in 5, `<col width=90>` in 6) | Table with header cells, merged cells and column widths (`[180, 180]` in 5, `[90, 90]` in 6 in the probe). Cell text becomes paragraphs; table borders and `table-layout` are dropped. |
+| `<hr/>` | Divider kept. |
+| `<div data-w-e-type="todo"><input type="checkbox" disabled checked>Done</div>` | Paragraph with the text `Done`; checked state is lost. Wrap it as `<ul><li role="checkbox" aria-checked="true">Done</li></ul>` first to keep a checklist. |
+| `<div data-w-e-type="video" ...><iframe ...></iframe></div>` and next `<figure data-w-e-type="video" ...>` | Dropped whole; the iframe disappears with no text. Convert it with `wangHtml` or re-insert the media after import. |
+| `class`, `id`, `data-*` attributes, `&nbsp;` | Dropped or normalized; text stays. |
+
+`importHtml` returns nothing and has no `notes` list like `fromTiptap`. Compare old and new documents yourself; `exportText(editor)` and `exportMarkdown(editor)` from `heroui-editor` are quick ways to read the imported text.
+
+## Check the result \{#check-the-result}
+
+1. Compare the text of a few documents with `exportText(editor)` or `exportMarkdown(editor)`. If a paragraph is missing, look for a video iframe, a to-do wrapper or an oversized table.
+2. Check tables: header cells, merged cells, column widths, borders and captions (if your version writes them).
+3. Check images: alt text, pixel sizes, linked images, and relative addresses. Open a few in the dark theme too.
+4. Check videos: iframes were dropped or turned into links by `wangHtml`; confirm YouTube embeds became players and re-insert other media. See [media previews](/docs/blocks#media-previews).
+5. Check to-dos: without the cleanup wrapper they became plain paragraphs and lost the checked state.
+6. Check colors, fonts and sizes: literal values were dropped; reapply brand colors and sizes in the editor or through [theming](/docs/theming).
+7. Open a ready document in the editor and with [DocumentReader](/docs/reader), then store the Lexical JSON in a new column and keep the old data until the review is done.
+
+## If you only saved the Slate JSON \{#if-you-only-saved-json}
+
+`editor.children` is Slate JSON. `heroui-editor/migrate` has no Slate-to-heroui converter that reads wangEditor node names, and `fromTiptap` expects ProseMirror JSON: given `editor.children` directly (as an array or inside `{ type: 'doc', content }`), it reported the heading, list items, code block, divider, to-do and video as removed. Two paths work:
+
+- **Serialize through wangEditor first.** Load the array with `createEditor({ selector, mode: 'default', content: saved })`, call `getHtml()`, then run `importHtml` as above. This is the shortest path and keeps wangEditor's own table and mark output.
+- **Map the nodes to ProseMirror JSON and call `fromTiptap`.** This returns `state` and `notes` and runs without a browser, but you write and test the mapping yourself.
+
+| wangEditor node | ProseMirror JSON |
+| --- | --- |
+| `header1` to `header5` | `heading` with `attrs.level` 1 to 5 |
+| `paragraph` | `paragraph` |
+| `bold`, `italic`, `underline`, `through`, `code`, `sub`, `sup` on text | marks `bold`, `italic`, `underline`, `strike`, `code`, `subscript`, `superscript` |
+| `link` inline node | text with the `link` mark and `attrs.href` |
+| `list-item` with `ordered` and `level` | nested `bulletList` or `orderedList` with `listItem` |
+| `pre` > `code` | `codeBlock` with `attrs.language` |
+| `blockquote` | `blockquote` |
+| `table` > `table-row` > `table-cell` with `isHeader`, `colSpan`, `rowSpan` | `table` with `tableRow`, `tableHeader` or `tableCell`, and `colspan` / `rowspan` |
+| `divider` | `horizontalRule` |
+| `todo` with `checked` | `taskList` > `taskItem` with `checked` |
+| `image` with `src`, `alt`, `href`, `style` | `image` with `src` and `alt`; a link around the image is not a ProseMirror image attribute |
+| `video` with `src` | a paragraph link, or convert a YouTube URL to a media embed marker |
+
+```ts
+import { fromTiptap } from 'heroui-editor/migrate';
+
+// `mapped` is ProseMirror JSON built from editor.children.
+const { state, notes } = fromTiptap(mapped);
+```
+
+Read the returned `notes` and check the result. [Migrate from Tiptap](/docs/migrate-tiptap) explains the converter, its options (`resolveUrl`, `convertEmbed`) and a folder script.
+
+## Related guides \{#related}
+
+- [wangEditor alternatives](/docs/wangeditor-alternatives): licensing, maintenance, wangEditor-next, and what to do with saved HTML.
+- [Move from HTML](/docs/migrate-html): importHtml rules, cleanup and batch conversion for HTML editors.
+- [Migrate from Tiptap](/docs/migrate-tiptap): fromTiptap for ProseMirror and Tiptap JSON, with notes and options.
+- [Save and restore](/docs/content-state#save-json): store the Lexical JSON this import produces.
+- [All editor alternatives](/docs/alternatives): every guide and the comparison table.
