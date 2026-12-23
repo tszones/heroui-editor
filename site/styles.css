@@ -3,7 +3,7 @@
  */
 @layer theme, base, components, utilities;
 
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "./defaults.css";
 /* HeroUI base layer, theme tokens, utilities and variants stay in the entry
  * stylesheet. Component stylesheets load with the modules that render them
@@ -14,7 +14,8 @@
 @import "@heroui/styles/utilities";
 @import "@heroui/styles/variants";
 @import "./fonts.css";
-@import "../src/styles.css";
+@import "../src/accent-text.css";
+@import "../src/editor-tokens.css";
 @import "./docs-theme.css";
 @import "./docs.css";
 @import "./docs-controls.css";
@@ -36,15 +37,34 @@
  * @layer components overrides win over the site's own component styles. */
 @import "./design-system.css";
 
-/* The recipe pages run these files. */
-@source "../examples/recipes";
-
-@source "./pages";
-@source "./components";
-@source "./docs";
-@source "./registry";
-/* The package source carries the editor theme classes; scan it too. */
-@source "../src";
+/* The entry stylesheet only carries the classes the site shell renders.
+ * Every route adds its own utilities with @source lists next to its page (see
+ * site/route-utilities/), so a page never downloads the classes of another. */
+@source "./app.tsx";
+@source "./index.html";
+@source "./components/site-header.tsx";
+@source "./components/site-footer.tsx";
+@source "./components/site-brand.tsx";
+@source "./components/subscribe-form.tsx";
+@source "./components/skip-link.tsx";
+@source "./components/loading-icon.tsx";
+@source "./components/account-avatar.tsx";
+@source "./components/account-menu.tsx";
+@source "./components/account-menu-signed-in.tsx";
+@source "./components/header-links.tsx";
+@source "./components/language-switcher.tsx";
+@source "./components/language-menu.tsx";
+@source "./components/theme-switcher.tsx";
+@source "./components/theme-menu.tsx";
+@source "./components/theme-options.tsx";
+@source "./components/theme-settings.tsx";
+@source "./components/theme-toggle.tsx";
+@source "./components/site-menu-drawer.tsx";
+@source "./components/toast-host.tsx";
+@source "./components/umami-analytics.tsx";
+@source "./components/docs/loading.tsx";
+@source "./components/docs/search.tsx";
+@source "./components/docs/search-modal.tsx";
 
 @utility font-heading {
   font-family: var(--font-heading, var(--font-sans));

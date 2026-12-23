@@ -16,6 +16,7 @@ import {
   retryAdminStats,
   subscribeAdminStats,
 } from '../lib/admin-stats-store.ts';
+import '../route-utilities/admin.css';
 
 function subscribeAdminSection(listener: () => void) {
   window.addEventListener('hashchange', listener);

@@ -17,6 +17,7 @@ import {
   linkSubscription,
   resetPassword,
 } from '../lib/account-link-store.ts';
+import '../route-utilities/reset-password.css';
 
 const wideLink = buttonVariants({ fullWidth: true, className: 'h-10' });
 

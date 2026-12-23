@@ -11,6 +11,7 @@ import { formatMessage, useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
 import { exampleCategories } from '../lib/example-entry.ts';
 import { NotFoundPage } from './not-found.tsx';
+import '../route-utilities/examples.css';
 
 /** Every example by title. A phone has no sidebar to find them in. */
 export function ExamplesPage() {

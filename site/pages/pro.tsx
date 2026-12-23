@@ -14,6 +14,7 @@ import './pro.css';
 import './pro-stage.css';
 import './pro-sections.css';
 import './pro-film.css';
+import '../route-utilities/pro.css';
 
 function Hero({ offer }: { offer: Offer }) {
   const { hero } = useProMessages();

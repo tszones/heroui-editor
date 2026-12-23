@@ -78,6 +78,59 @@ function heroUiComponentCssPlugin(): Plugin {
   };
 }
 
+/**
+ * The editor's own stylesheet (base rules and Tailwind classes) loads with the
+ * code that renders an editor. Modules that import `heroui-editor` at runtime
+ * get the stylesheet import; pages that never render an editor do not.
+ */
+const EDITOR_RUNTIME_ENTRIES = new Set([
+  'heroui-editor',
+  'heroui-editor/runtime',
+  'heroui-editor/table',
+  'heroui-editor/migrate',
+  'heroui-editor/docx',
+  'heroui-editor/word',
+  'heroui-editor/zip',
+  'heroui-editor/blocks',
+  'heroui-editor/extend',
+  'heroui-editor/reader',
+  'heroui-editor/reader/code',
+  'heroui-editor/reader/math',
+  'heroui-editor/reader/mermaid',
+  'heroui-editor/reader/lightbox',
+]);
+
+function editorCssPlugin(): Plugin {
+  const stylesheet = JSON.stringify(
+    join(packageRoot(), 'site/editor-styles.css')
+  );
+  return {
+    name: 'heroui-editor-css',
+    enforce: 'post',
+    transform(code, id) {
+      if (!/\.(?:[cm]?[jt]sx?)$/.test(id)) return null;
+      if (!inSiteSource(id)) return null;
+      if (!code.includes('heroui-editor')) return null;
+      const ast = this.parse(code);
+      let usesEditor = false;
+      for (const node of ast.body) {
+        if (
+          (node.type === 'ImportDeclaration' ||
+            node.type === 'ExportNamedDeclaration' ||
+            node.type === 'ExportAllDeclaration') &&
+          node.source &&
+          EDITOR_RUNTIME_ENTRIES.has(node.source.value as string)
+        ) {
+          usesEditor = true;
+          break;
+        }
+      }
+      if (!usesEditor) return null;
+      return { code: `import ${stylesheet};\n${code}`, map: null };
+    },
+  };
+}
+
 function inSiteSource(id: string): boolean {
   if (!/\.(?:[cm]?[jt]sx?|mdx)$/.test(id)) return false;
   const root = packageRoot();
@@ -150,6 +203,7 @@ export default defineConfig({
   define: { 'process.env.SITE_URL': JSON.stringify('https://example.com') },
   plugins: [
     heroUiComponentCssPlugin(),
+    editorCssPlugin(),
     i18nCheckPlugin(),
     agentAssets(),
     exampleSource(),

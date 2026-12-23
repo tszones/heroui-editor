@@ -14,6 +14,7 @@ import { LoadingButton } from '../components/loading-button.tsx';
 import { useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
 import { reloadOverview } from '../lib/account-overview-store.ts';
+import '../route-utilities/account.css';
 
 function Settings() {
   const { t } = useI18n();

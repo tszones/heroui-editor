@@ -9,6 +9,7 @@ import { useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
 import { loadPart } from '../lib/stale-build.ts';
 import { NotFoundPage } from './not-found.tsx';
+import '../route-utilities/blocks.css';
 
 const BlockStage = lazy(async () => ({
   default: (

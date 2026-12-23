@@ -4,6 +4,7 @@ import { legalMessages } from '../i18n/messages/legal.ts';
 import { formatMessage, useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
 import { type Offer, offer, offerOnSale } from '../lib/offer.ts';
+import '../route-utilities/legal.css';
 
 /** The name the terms use for the retired product. */
 const retired = offer.name.replace('HeroUI Editor ', '');

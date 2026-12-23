@@ -7,6 +7,7 @@ import { Seo } from '../i18n/seo.tsx';
 import { getDocPage } from '../lib/docs.ts';
 import { loadPart } from '../lib/stale-build.ts';
 import { NotFoundPage } from './not-found.tsx';
+import '../route-utilities/docs.css';
 
 const DocsContent = lazy(async () => ({
   default: (await loadPart(() => import('../components/docs/content.tsx')))

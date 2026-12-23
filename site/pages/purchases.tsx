@@ -21,6 +21,7 @@ import {
   retryPurchases,
   subscribePurchases,
 } from '../lib/purchases-store.ts';
+import '../route-utilities/purchases.css';
 
 export { OrderCard } from '../components/purchase-order-card.tsx';
 

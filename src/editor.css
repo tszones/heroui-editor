@@ -1,0 +1,17 @@
+/* The rules that belong to the editor itself: the frame, the content inside
+ * it, overlays, tables, footnotes and the code surfaces.
+ *
+ * The site loads this through `site/editor-styles.css`, which is injected into
+ * the modules that import the editor, so pages without an editor do not
+ * download it. `heroui-editor/styles.css` still imports it for consumers. */
+@import "./editor-overlays.css";
+@import "./editor-view.css";
+@import "./editor-variants.css";
+@import "./block-styles.css";
+@import "./table-styles.css";
+@import "./list-numbers.css";
+@import "./section-scroll.css";
+@import "./footnotes.css";
+@import "./code-styles.css";
+@import "./forced-colors.css";
+@import "./defined-blocks.css";

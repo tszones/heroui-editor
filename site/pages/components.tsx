@@ -21,6 +21,7 @@ import './components-panels.css';
 import './components-blocks.css';
 import './components-ready.css';
 import './components-strip.css';
+import '../route-utilities/components.css';
 
 const [toolbars] = styleGroups;
 

@@ -4,9 +4,11 @@
  *
  * `vite build` must have written `dist` with a manifest.
  */
+import { createHash } from 'node:crypto';
 import {
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -84,15 +86,29 @@ const docDemoComponents: Record<string, string> = {
   RegistryDemo: 'components/docs/registry-demo.tsx',
 };
 
-/** CSS chunks of the lazy demos a guide renders while it is written to HTML. */
+/** An example page renders the live example while it is written to HTML. */
+function exampleEntries(locale: Locale, path: string): string[] {
+  if (!/^\/examples\/[^/]+$/.test(path)) return [];
+  const language = locale === 'en' ? 'en' : 'zh-cn';
+  return [`components/docs/examples-${language}.ts`];
+}
+
+/**
+ * CSS chunks of the lazy demos a guide renders while it is written to HTML.
+ * A guide that shows a live example also renders the example modules' styles
+ * (shared editor rules and their Tailwind classes) on first paint.
+ */
 function docDemoEntries(locale: Locale, path: string): string[] {
   if (!path.startsWith('/docs/')) return [];
   const file = join(root, docFile(locale, path.slice('/docs/'.length)));
   if (!existsSync(file)) return [];
   const source = readFileSync(file, 'utf8');
-  return Object.entries(docDemoComponents)
+  const demos = Object.entries(docDemoComponents)
     .filter(([tag]) => new RegExp(`<${tag}\\b`).test(source))
     .map(([, key]) => key);
+  if (demos.length === 0) return [];
+  const language = locale === 'en' ? 'en' : 'zh-cn';
+  return [...demos, `components/docs/examples-${language}.ts`];
 }
 
 function stylesheets(
@@ -102,6 +118,7 @@ function stylesheets(
 ): string[] {
   const entries = [
     ...(sectionEntries[path.split('/')[1] ?? ''] ?? []),
+    ...exampleEntries(locale, path),
     ...docDemoEntries(locale, path),
   ];
   const css = new Set<string>();
@@ -120,6 +137,112 @@ function stylesheets(
   };
   for (const entry of entries) visit(entry);
   return [...css];
+}
+
+/**
+ * Route stylesheets are merged per page: the shared component sheets used to
+ * arrive as one `<link>` each (19 for /themes), and every extra file repeats
+ * the same layer declarations and loses compression across the file boundary.
+ * Pages that need the same ordered list share one merged file.
+ *
+ * The originals stay in `dist`: chunks loaded later ask for them by name, and
+ * the preload helper (patched below) skips a file whose merged sheet is already
+ * linked, so hydration does not fetch them a second time.
+ */
+const routeCssLists = new Map<string, string[]>();
+const mergedRouteCss = new Map<string, string>();
+const coveredBy = new Map<string, string[]>();
+
+function routeCssList(locale: Locale, path: string): string[] {
+  const key = `${locale}|${path}`;
+  const cached = routeCssLists.get(key);
+  if (cached) return cached;
+  const files = stylesheets(manifest, locale, path).filter(
+    (file) => !template.includes(file)
+  );
+  routeCssLists.set(key, files);
+  return files;
+}
+
+function mergeRouteStylesheets(): void {
+  const groups = new Map<string, { files: string[]; pages: string[][] }>();
+  for (const locale of locales) {
+    for (const path of htmlRoutes) {
+      const files = routeCssList(locale, path);
+      if (files.length < 2) continue;
+      const key = files.join('\n');
+      if (!groups.has(key)) groups.set(key, { files, pages: [] });
+      groups.get(key)!.pages.push([locale, path]);
+    }
+  }
+  for (const { files } of groups.values()) {
+    const content = files
+      .map((file) => readFileSync(join(dist, file), 'utf8'))
+      .join('\n');
+    const hash = createHash('sha256').update(content).digest('hex').slice(0, 10);
+    const merged = `assets/route-${hash}.css`;
+    writeFileSync(join(dist, merged), content);
+    mergedRouteCss.set(files.join('\n'), merged);
+    for (const file of files) {
+      const list = coveredBy.get(file) ?? [];
+      list.push(merged);
+      coveredBy.set(file, list);
+    }
+  }
+}
+
+function routeLinks(files: string[]): string[] {
+  const merged = mergedRouteCss.get(files.join('\n'));
+  return merged ? [merged] : files;
+}
+
+/** Tells the Vite preload helper which merged sheets already contain a file. */
+function coverScript(): string {
+  if (coveredBy.size === 0) return '';
+  const merged = [...new Set([...coveredBy.values()].flat())];
+  const cover = Object.fromEntries(
+    [...coveredBy].map(([file, list]) => [
+      file,
+      list.map((entry) => merged.indexOf(entry)),
+    ])
+  );
+  const map = JSON.stringify({ f: merged, c: cover });
+  return `<script>window.__cssCover=${map}</script>`;
+}
+
+/**
+ * The preload helper inserts a `<link>` for every CSS dependency a dynamic
+ * import names. Once a route sheet is merged those files are already on the
+ * page under the merged name, so the helper has to skip them instead of
+ * downloading and parsing the same rules twice.
+ */
+function patchPreloadHelper(): void {
+  if (coveredBy.size === 0) return;
+  const scripts = readdirSync(join(dist, 'assets')).filter((file) =>
+    file.endsWith('.js')
+  );
+  const pattern =
+    /const ([A-Za-z_$][\w$]*)=([A-Za-z_$][\w$]*)\.endsWith\("\.css"\),([A-Za-z_$][\w$]*)=\1\?'\[rel="stylesheet"\]':"";if\(document\.querySelector\(`link\[href="\$\{\2\}"\]\$\{\3\}`\)\)return;/;
+  let patched = 0;
+  for (const name of scripts) {
+    const file = join(dist, 'assets', name);
+    const code = readFileSync(file, 'utf8');
+    if (!pattern.test(code)) continue;
+    patched += 1;
+    const next = code.replace(pattern, (match, css, href) => {
+      return (
+        match +
+        `if(${css}&&window.__cssCover){const __cc=window.__cssCover,__ci=__cc.c[${href}.slice(1)];` +
+        'if(__ci&&__ci.some(__cu=>document.querySelector(\'link[href="/\'+__cc.f[__cu]+\'"]\')))return;}'
+      );
+    });
+    writeFileSync(file, next);
+  }
+  if (patched === 0) {
+    throw new Error(
+      'The preload helper was not found in the built chunks; merged route styles would be fetched twice.'
+    );
+  }
 }
 
 /** React writes hoisted tags first when the page has no `<head>` of its own. */
@@ -189,10 +312,10 @@ const lateScript = `<script>document.body.append(Object.assign(document.createEl
 async function writtenPage(locale: Locale, path: string): Promise<WrittenPage> {
   const url = localizePath(locale, path);
   const { head, body } = splitHead(await renderPage(url));
-  const links = stylesheets(manifest, locale, path)
-    .filter((file) => !template.includes(file))
+  const links = routeLinks(routeCssList(locale, path))
     .map((file) => `<link rel="stylesheet" crossorigin href="/${file}">`)
     .join('');
+  const cover = coverScript();
   const preloads = localePreloads(locale).join('');
   const data = dataScript(head, locale, path);
   // Last in the page: the Worker looks up the checkout switch when it gets here.
@@ -204,7 +327,7 @@ async function writtenPage(locale: Locale, path: string): Promise<WrittenPage> {
   let html = fill(template, '<html lang="en"', `<html lang="${locale}"`);
   html = fill(html, '<title>HeroUI Editor</title>', head + data);
   // After the site stylesheet, in the order the app itself would add them.
-  html = fill(html, '</head>', `${links}${preloads}</head>`);
+  html = fill(html, '</head>', `${links}${cover}${preloads}</head>`);
   html = fill(html, appScript, '');
   html = fill(
     html,
@@ -214,10 +337,11 @@ async function writtenPage(locale: Locale, path: string): Promise<WrittenPage> {
   return { locale, path, html };
 }
 
+mergeRouteStylesheets();
+patchPreloadHelper();
+
 const pages = await Promise.all(
-  locales.flatMap((locale) =>
-    htmlRoutes.map((path) => writtenPage(locale, path))
-  )
+  locales.flatMap((locale) => htmlRoutes.map((path) => writtenPage(locale, path)))
 );
 
 /** Guides and components promise assistants the same words as their `.md`. */
@@ -244,9 +368,13 @@ for (const { locale, path, html } of pages)
 write(
   appShellPath,
   fill(
-    template,
-    '<title>HeroUI Editor</title>',
-    '<title>HeroUI Editor</title><meta name="robots" content="noindex">'
+    fill(
+      template,
+      '<title>HeroUI Editor</title>',
+      '<title>HeroUI Editor</title><meta name="robots" content="noindex">'
+    ),
+    '</head>',
+    `${coverScript()}</head>`
   )
 );
 rmSync(dirname(manifestFile), { recursive: true });

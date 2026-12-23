@@ -23,6 +23,7 @@ import './themes-panel.css';
 import './themes-pieces.css';
 import './themes-ribbon.css';
 import './themes-scenes.css';
+import '../route-utilities/themes.css';
 
 const loadReview = () => import('../components/theme-stage/review-scene.tsx');
 const loadComponents = () =>

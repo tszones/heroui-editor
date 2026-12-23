@@ -34,10 +34,22 @@ describe('the package runs in a new app without extra setup', () => {
   test('styles.css carries every stylesheet of the package', () => {
     // reader.css is the entry for pages that never load the editor.
     const entries = ['styles.css', 'reader.css'];
-    const entry = readFileSync(join(src, 'styles.css'), 'utf8');
+    // The editor's own rules sit behind editor.css so the site can load them
+    // with the editor instead of in the entry stylesheet.
+    const reached = new Set(['styles.css']);
+    const pending = ['styles.css'];
+    while (pending.length > 0) {
+      const file = pending.pop()!;
+      const css = readFileSync(join(src, file), 'utf8');
+      for (const [, next] of css.matchAll(/@import "\.\/([^"]+)";/g)) {
+        if (reached.has(next)) continue;
+        reached.add(next);
+        pending.push(next);
+      }
+    }
     for (const file of readdirSync(src))
       if (file.endsWith('.css') && !entries.includes(file))
-        expect(entry).toContain(`@import "./${file}";`);
+        expect(reached).toContain(file);
   });
 
   test('modules imported only for their side effects survive tree shaking', () => {

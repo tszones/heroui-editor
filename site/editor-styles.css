@@ -1,0 +1,12 @@
+/* Everything a page needs to render the editor: the editor's own rules from
+ * the package and the Tailwind classes its modules use.
+ *
+ * The editor-css plugin (vite.config.ts) injects this import into the site
+ * modules that import `heroui-editor` at runtime, so it is emitted with the
+ * chunk that first renders an editor and never reaches pages without one. */
+@layer properties, theme, base, components, utilities;
+@reference "./styles.css";
+@import "../src/editor.css";
+@import "tailwindcss/utilities" layer(utilities) source(none);
+/* The package source carries the editor's classes (and its theme classes). */
+@source "../src";

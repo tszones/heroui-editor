@@ -13,6 +13,7 @@ import {
   getServerBuyState,
   subscribeBuy,
 } from '../lib/buy-now.ts';
+import '../route-utilities/buy.css';
 
 /** On the way to the payment page, so nobody has to press the button twice. */
 export function BuyPage() {

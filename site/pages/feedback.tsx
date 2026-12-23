@@ -5,6 +5,7 @@ import { useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
 import { feedbackImageUploader } from '../lib/feedback-image.ts';
 import { useFeedbackForm } from '../lib/use-feedback-form.ts';
+import '../route-utilities/feedback.css';
 
 export function FeedbackPage() {
   const { t, locale } = useI18n();

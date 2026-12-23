@@ -8,6 +8,7 @@ import { useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
 import './playground.css';
 import './playground-content.css';
+import '../route-utilities/playground.css';
 
 export function PlaygroundPage() {
   const { t } = useI18n();

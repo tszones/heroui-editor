@@ -5,6 +5,7 @@ import { WithoutScript } from '../components/without-script.tsx';
 import { useMessages } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
 import './markdown-tool.css';
+import '../route-utilities/word-to-markdown.css';
 
 export function WordToMarkdownPage() {
   const copy = useMessages().markdownTool;

@@ -25,6 +25,7 @@ import {
 } from '../lib/account-link-store.ts';
 import { rememberedNext, rememberNext } from '../lib/after-confirm.ts';
 import { safeNext } from '../lib/safe-next.ts';
+import '../route-utilities/confirm-email.css';
 
 function useNext() {
   return safeNext(new URLSearchParams(useSearch()).get('next'), '');

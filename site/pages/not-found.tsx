@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from 'wouter';
 import { useMessages } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
+import '../route-utilities/not-found.css';
 
 export function NotFoundPage() {
   const t = useMessages();

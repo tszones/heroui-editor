@@ -11,6 +11,7 @@ import {
   subscribeAuth,
 } from '../lib/auth-store.ts';
 import { approveCliDevice, type CliAuthError } from '../lib/pro-tokens-api.ts';
+import '../route-utilities/cli.css';
 
 export function CliCodeForm({
   email,

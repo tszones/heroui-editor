@@ -11,6 +11,7 @@ import './components-blocks.css';
 import './components-ready.css';
 import './components-strip.css';
 import './templates.css';
+import '../route-utilities/templates.css';
 
 export function TemplatesPage() {
   const { templateStyles: t } = useMessages();

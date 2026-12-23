@@ -116,6 +116,7 @@
     "preview": "vite preview --config vite.config.ts --port 5273 --strictPort",
     "api": "bun scripts/generate-api.ts",
     "pro-manual": "bun scripts/pro-manual.ts",
+    "route-utilities": "bun scripts/route-utilities.ts",
     "typecheck": "bun scripts/check-types.ts tsc --noEmit && tsc -p tsconfig.test.json && tsc -p scripts/tsconfig.core.json --noEmit",
     "pack:core": "bun scripts/pack-core.ts",
     "publish:core": "bun scripts/publish-core.ts",

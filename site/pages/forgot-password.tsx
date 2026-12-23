@@ -11,6 +11,7 @@ import { LoadingButton } from '../components/loading-button.tsx';
 import { formatMessage, useI18n } from '../i18n/provider.tsx';
 import { type AccessError, accountAccess } from '../lib/account-access-api.ts';
 import { endSendCooldown, startSendCooldown } from '../lib/send-cooldown.ts';
+import '../route-utilities/forgot-password.css';
 
 const linkClass =
   'text-sm font-medium text-foreground underline underline-offset-4';

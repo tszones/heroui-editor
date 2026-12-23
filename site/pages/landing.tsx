@@ -22,6 +22,7 @@ import './landing-scenes.css';
 import './landing-review.css';
 import './landing-source.css';
 import './landing-closing.css';
+import '../route-utilities/landing.css';
 
 function HeroSection() {
   const { hero } = useMessages();
