@@ -89,6 +89,19 @@ export const arPanels = {
   mentions: {
     label: 'إشارة',
   },
+  composer: {
+    send: 'إرسال',
+    stop: 'إيقاف',
+    attach: 'إرفاق ملفات',
+    attachments: 'الملفات المرفقة',
+    removeFile: 'إزالة {name}',
+    retryFile: 'إعادة تحميل {name}',
+    wrongType: 'نوع الملف غير متوافق',
+    tooLarge: 'الملف كبير جدًا',
+    uploadFailed: 'تعذّر التحميل',
+    sendFailed: 'تعذّر الإرسال. لا يزال النص هنا، أعد المحاولة.',
+    commands: 'الأوامر',
+  },
   emoji: {
     label: 'رموز تعبيرية',
     recent: 'المستخدَمة مؤخرًا',
@@ -125,6 +138,8 @@ export const arPanels = {
     redone: 'تمت الإعادة',
     nothingToUndo: 'لا يوجد ما يمكن التراجع عنه',
     nothingToRedo: 'لا يوجد ما يمكن إعادته',
+    opened: 'تم توسيع: {block}',
+    closed: 'تم طي: {block}',
     formatOn: '{format}: مفعَّل',
     formatOff: '{format}: غير مفعَّل',
     changed: 'تم التغيير إلى {block}',
@@ -133,6 +148,7 @@ export const arPanels = {
     blocksDeleted:
       '{count, plural, zero {لم تُحذف أي كتلة} one {تم حذف كتلة واحدة} two {تم حذف كتلتين} few {تم حذف # كتل} many {تم حذف # كتلة} other {تم حذف # كتلة}}',
     duplicated: 'تم التكرار',
+    done: '{action}: تم',
     level: 'المستوى {level}',
     replaced: 'عدد مرات الاستبدال: {count}',
     outside: 'أنت خارج النص. اضغط Enter للعودة أو Tab للمتابعة.',

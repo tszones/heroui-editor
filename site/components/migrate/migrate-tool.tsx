@@ -92,7 +92,7 @@ export function MigrateTool({ from }: { from: MigrationSource }) {
         <>
           <section aria-label={copy.result}>
             <div className="migrate-head">
-              <h3>{copy.result}</h3>
+              <h2>{copy.result}</h2>
               <CopyButton
                 label={copy.copyResult}
                 value={() => JSON.stringify(result.state)}
@@ -108,7 +108,7 @@ export function MigrateTool({ from }: { from: MigrationSource }) {
           </section>
           <section aria-label={copy.notes}>
             <div className="migrate-head">
-              <h3>{copy.notes}</h3>
+              <h2>{copy.notes}</h2>
               {result.notes.length ? (
                 <CopyButton
                   label={copy.copyNotes}

@@ -90,4 +90,17 @@ export const frWriting = {
     latex: 'LaTeX',
     latexPlaceholder: 'x^2 + y^2 = r^2',
   },
+  composer: {
+    send: 'Envoyer',
+    stop: 'Arrêter',
+    attach: 'Joindre des fichiers',
+    attachments: 'Fichiers joints',
+    removeFile: 'Supprimer {name}',
+    retryFile: 'Réessayer {name}',
+    wrongType: 'Type de fichier non pris en charge',
+    tooLarge: 'Le fichier est trop volumineux',
+    uploadFailed: 'Échec de l’importation',
+    sendFailed: 'Message non envoyé. Votre texte est toujours là, réessayez.',
+    commands: 'Commandes',
+  },
 } satisfies EditorMessagesOverride;

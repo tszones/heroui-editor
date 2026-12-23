@@ -2,28 +2,15 @@ import { file, image, video } from './media.ts';
 import { paragraph } from './nodes.ts';
 import { readSlateLine, slateText, slateUrl } from './slate-inline.ts';
 import {
-  isSlateNode,
-  isSlateText,
   type SlateElement,
-  type SlateNode,
   setting,
+  slateCaption,
   slateKind,
   slateSettings,
 } from './slate-nodes.ts';
 import { blockLook, type JsonNode, type MigrationContext } from './types.ts';
 
 const used = ['url', 'src', 'href', 'alt', 'caption', 'name', 'isUpload'];
-
-/** The caption of Plate is a list of nodes. Others keep words or children. */
-function captionOf(node: SlateElement): readonly SlateNode[] {
-  const { caption } = node;
-  if (Array.isArray(caption) && caption.every(isSlateNode))
-    return caption.flatMap((part) =>
-      isSlateText(part) ? [part] : part.children
-    );
-  if (typeof caption === 'string') return [{ text: caption }];
-  return node.children;
-}
 
 /** Null when the node is not an image, a player or a file. */
 export function readSlateMedia(
@@ -36,7 +23,7 @@ export function readSlateMedia(
   const address = slateUrl(node);
   // Without an address, a `file` is somebody's own container.
   if (!address && kind === 'file') return null;
-  const line = captionOf(node);
+  const line = slateCaption(node);
   const caption = line.map(slateText).join('');
   const name = setting(node, 'name', 'title');
   let found: JsonNode | null;

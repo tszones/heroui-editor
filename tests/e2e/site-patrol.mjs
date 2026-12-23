@@ -26,6 +26,7 @@ import {
   PATROL_SIZES,
 } from './site-patrol-pages.mjs';
 import { compareReports, printSummary } from './site-patrol-report.mjs';
+import { checkSteadyPage } from './site-patrol-steady.mjs';
 import { checkThemeReload, checkThemeSwitch } from './site-patrol-theme.mjs';
 
 const { values: options } = parseArgs({
@@ -74,6 +75,7 @@ function pageJob(entry, locale, size) {
       for (const href of hrefs) links.add(href);
       if (entry.headline) await checkHeadline(page, locale);
       else if (entry.editor) await checkEditing(page, locale);
+      else if (entry.suggestions) await checkSteadyPage(page);
     } finally {
       const file = name.replace(/[^\w-]+/g, '_') + '.png';
       await page.screenshot({ path: join(out, file) }).catch(() => {});

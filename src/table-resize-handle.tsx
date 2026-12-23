@@ -9,6 +9,12 @@ const REACH = { fine: 10, coarse: 44 };
 /** Px per arrow key, and with Shift. */
 const STEP = { normal: 8, fine: 1 };
 
+export interface ResizeKeys {
+  onStep: (delta: number) => void;
+  /** `isDone` when a key ended it, and not the focus that went elsewhere. */
+  onEnd: (keep: boolean, isDone: boolean) => void;
+}
+
 interface ResizeHandleProps {
   boxes: TableBoxes;
   column: number;
@@ -16,12 +22,29 @@ interface ResizeHandleProps {
   knob: boolean;
   isActive: boolean;
   /** Set while the arrow keys change the width. */
-  keys?: {
-    onStep: (delta: number) => void;
-    onEnd: (keep: boolean) => void;
-  };
+  keys?: ResizeKeys;
   onPointerDown: (press: PointerEvent) => void;
   onFit: () => void;
+}
+
+/** Takes the focus for the arrow keys, and ends once when it goes elsewhere. */
+function useKeyEnd(keys: ResizeKeys | undefined) {
+  const ended = useRef(false);
+  const end = (keep: boolean, isDone: boolean) => {
+    if (ended.current) return;
+    ended.current = true;
+    keys?.onEnd(keep, isDone);
+  };
+  // Again after every render: the menu that led here holds the focus at first.
+  const focus = (handle: HTMLElement | null) => {
+    if (!ended.current) handle?.focus({ preventScroll: true });
+    // React does not tell of a blur when the handle itself goes away.
+    return () =>
+      queueMicrotask(() => {
+        if (!handle?.isConnected) end(true, false);
+      });
+  };
+  return { end, focus };
 }
 
 /** The line at the end of a column that changes its width. */
@@ -35,17 +58,13 @@ export function TableResizeHandle({
   onFit,
 }: ResizeHandleProps) {
   const { table } = useEditorMessages();
-  const ended = useRef(false);
   const { rows, columns, clip, isRtl } = boxes;
   const edge = columns[column + 1];
-  if (edge < clip.start || edge > clip.end + 1) return null;
+  const { end, focus } = useKeyEnd(keys);
+  const isHidden = edge < clip.start || edge > clip.end + 1;
+  if (isHidden && !keys) return null;
   const width = Math.round(edge - columns[column]);
   const reach = knob ? REACH.coarse : REACH.fine;
-  const end = (keep: boolean) => {
-    if (ended.current) return;
-    ended.current = true;
-    keys?.onEnd(keep);
-  };
   const onKeyDown = (event: KeyboardEvent) => {
     if (!keys) return;
     const step = event.shiftKey ? STEP.fine : STEP.normal;
@@ -53,8 +72,8 @@ export function TableResizeHandle({
     const back = isRtl ? 'ArrowRight' : 'ArrowLeft';
     if (event.key === forward) keys.onStep(step);
     else if (event.key === back) keys.onStep(-step);
-    else if (event.key === 'Enter') end(true);
-    else if (event.key === 'Escape') end(false);
+    else if (event.key === 'Enter') end(true, true);
+    else if (event.key === 'Escape') end(false, true);
     else return;
     event.preventDefault();
     event.stopPropagation();
@@ -62,9 +81,7 @@ export function TableResizeHandle({
   return (
     // biome-ignore lint/a11y/useSemanticElements: A separator that moves is a control, and `<hr>` is not.
     <div
-      ref={
-        keys ? (element) => element?.focus({ preventScroll: true }) : undefined
-      }
+      ref={keys ? focus : undefined}
       role="separator"
       tabIndex={keys ? 0 : -1}
       aria-orientation="vertical"
@@ -86,7 +103,7 @@ export function TableResizeHandle({
       }}
       onDoubleClick={onFit}
       onKeyDown={onKeyDown}
-      onBlur={() => end(true)}
+      onBlur={() => end(true, false)}
     >
       <span
         aria-hidden

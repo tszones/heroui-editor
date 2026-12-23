@@ -69,6 +69,7 @@ export {
   setActiveComment,
 } from './comment-ui.ts';
 export * from './composition.ts';
+export { preloadEditor } from './demand-store.ts';
 export * from './deprecated.ts';
 export * from './deprecated-buttons.tsx';
 export * from './deprecated-menus.tsx';
@@ -205,7 +206,6 @@ export type {
 } from './suggestion-types.ts';
 export * from './table-api.ts';
 export type { TextStyleState } from './text-style.ts';
-export { editorTheme } from './theme.ts';
 export { EditorToolbar } from './toolbar.tsx';
 export type { EditorInstanceOptions } from './use-editor-instance.ts';
 export { useEditorSelector } from './use-editor-selector.ts';
@@ -216,6 +216,7 @@ export {
   type SelectionState,
   useSelectionState,
 } from './use-selection-state.ts';
+export { editorTheme } from './writer-theme.ts';
 export {
   EditorSelectionToolbar,
   EditorSlashMenu,

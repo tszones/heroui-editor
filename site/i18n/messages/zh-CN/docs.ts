@@ -77,6 +77,7 @@ export const docs = {
       examples: '示例',
       templates: '模板',
       layouts: '布局',
+      tools: '工具',
     },
   },
   examplesUi: {
@@ -114,6 +115,10 @@ export const docs = {
       slate: {
         label: 'Slate 或 Plate JSON',
         invalid: '这不是 Slate 或 Plate 文档。请粘贴 editor.children 的 JSON。',
+      },
+      draft: {
+        label: 'Draft.js JSON',
+        invalid: '这不是 Draft.js 文档。请粘贴 convertToRaw() 的结果。',
       },
     },
     openFile: '打开文件',
@@ -166,6 +171,11 @@ export const docs = {
   documentExample: {
     formatLabel: '文档输出格式',
     preparing: '正在生成文档输出…',
+    sample: {
+      before: '评论框、图片说明、随手记：都是',
+      bold: '同一个编辑器',
+      after: '，只是没有工具栏。',
+    },
   },
   frameworks: {
     label: '框架',

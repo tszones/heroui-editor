@@ -17,7 +17,7 @@ import {
   type RowSplit,
   splitPair,
 } from './image-row-resize.ts';
-import { pressGrip, useGripKeys } from './use-image-grip.ts';
+import { pressGrip, useGripDrag, useGripKeys } from './use-image-grip.ts';
 import type { ImageRow } from './use-image-row.ts';
 import { usePercent } from './use-percent.ts';
 
@@ -91,6 +91,7 @@ export interface RowHandleProps {
 export function RowHandle(props: RowHandleProps) {
   const { editor, nodeKey, figure, row, side, dragging } = props;
   const label = useRef<HTMLSpanElement>(null);
+  const drag = useGripDrag();
   const write = usePercent();
   const pair = pairAt(row, side, figure);
   const { both, least, most } = pairLimits(pair);
@@ -119,7 +120,7 @@ export function RowHandle(props: RowHandleProps) {
     const figures = rowFigures(editor, row);
     const forward = rtl ? -1 : 1;
     let split: RowSplit | undefined;
-    followPointer(handle, event.nativeEvent, {
+    drag.stop.current = followPointer(handle, event.nativeEvent, {
       onTravel: (pixels) => {
         if (!split && pixels === 0) return;
         const next = dragPair(pair, pixels * forward);
@@ -140,6 +141,7 @@ export function RowHandle(props: RowHandleProps) {
 
   return (
     <ImageGrip
+      ref={drag.ref}
       side={side}
       tabbable={props.tabbable}
       dragging={dragging}

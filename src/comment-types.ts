@@ -1,3 +1,5 @@
+import { createEntityId } from './entity-id.ts';
+
 export interface CommentEntry {
   id: string;
   author: string;
@@ -13,16 +15,6 @@ export interface CommentThread {
   createdAt: string;
   /** Set once somebody marked the thread as done. */
   resolved?: { author: string; timestamp: string };
-}
-
-let fallbackCounter = 0;
-
-export function createEntityId(prefix: string): string {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
-    return `${prefix}-${crypto.randomUUID()}`;
-  }
-  fallbackCounter += 1;
-  return `${prefix}-${Date.now()}-${fallbackCounter}`;
 }
 
 function readEntry(value: unknown): CommentEntry | null {

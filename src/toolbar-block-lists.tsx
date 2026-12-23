@@ -114,7 +114,7 @@ export function AlignmentList({
             <Icon className="size-4 text-muted" />
             <Label>{alignments[value]}</Label>
             {isActive ? (
-              <Check className="ms-auto size-3.5 text-(--accent-text)" />
+              <Check className="ms-auto size-3.5 text-accent-soft-foreground" />
             ) : null}
           </Dropdown.Item>
         );
@@ -128,7 +128,7 @@ export function AlignmentList({
         <RemoveFormatting className="size-4 text-muted" />
         <Label>{commands.defaultAlignment}</Label>
         {alignment === null ? (
-          <Check className="ms-auto size-3.5 text-(--accent-text)" />
+          <Check className="ms-auto size-3.5 text-accent-soft-foreground" />
         ) : null}
       </Dropdown.Item>
     </Dropdown.Menu>
@@ -166,7 +166,7 @@ export function CodeLanguageList({
           >
             <Label>{label}</Label>
             {isActive ? (
-              <Check className="ms-auto size-3.5 text-(--accent-text)" />
+              <Check className="ms-auto size-3.5 text-accent-soft-foreground" />
             ) : null}
           </Dropdown.Item>
         );

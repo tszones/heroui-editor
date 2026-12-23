@@ -1,0 +1,66 @@
+Draft.js 已经停了。它的[仓库](https://github.com/facebookarchive/draft-js)已归档，[最后一版](https://registry.npmjs.org/draft-js) 0.11.7 发布于 2020 年 8 月 17 日，README 里写着转向 Lexical。2026 年 12 月 15 日到 21 日这一周，npm 上仍有 [1,295,509 次下载](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/draft-js)。
+
+这一页比较四个编辑器，其中 heroui-editor 是我们做的。所有内容都在 2026 年 12 月 22 日核对过。
+
+## 现在就得换吗？ \{#do-you-have-to-move-now}
+
+不用赶在今天。我们在 React 19.3.1 上分别用 Draft.js 0.11.7 和 react-draft-wysiwyg 1.15.0 打开文档，都能打字。我们只试了这些。
+
+但还是该安排起来：
+
+- 浏览器有变化，或出现安全问题时，没有人再修 Draft.js。
+- react-draft-wysiwyg [最高只支持 React 18](https://registry.npmjs.org/react-draft-wysiwyg/latest)，在 React 19 项目里安装时 npm 会报冲突。它的最后一版发布于 2022 年 7 月 17 日。
+- [draft-js-plugins](https://github.com/draft-js-plugins/draft-js-plugins) 的插件也已归档。
+
+## 哪个适合你 \{#which-one-fits}
+
+| 你的项目 | 可以看 |
+| --- | --- |
+| 用 React 19、HeroUI 3 和 Tailwind CSS 4，想要现成的编辑器 | [heroui-editor](#heroui-editor) |
+| 想自己设计每个控件，或者希望加载的代码尽量少 | [Lexical](#lexical) |
+| 用 Vue 或其他框架，或者想要托管服务 | [Tiptap](#tiptap) |
+| 在 React 18 上，或者不用 HeroUI，想要现成的 Notion 式编辑器 | [BlockNote](#blocknote) |
+| 需要多人同时编辑一份文档 | [Tiptap](#tiptap)、[BlockNote](#blocknote)、[Lexical](#lexical) |
+| 用 shadcn/ui | [Plate](/docs/compare#plate) |
+
+## 放在一起看 \{#side-by-side}
+
+| | heroui-editor | Lexical | Tiptap | BlockNote |
+| --- | --- | --- | --- | --- |
+| 旧的 Draft.js 文档 | [可转换 JSON 和 HTML](/docs/migrate-draft) | 通过 [`@lexical/html`](https://lexical.dev/docs/packages/lexical-html) 导入 HTML。没查到官方的 Draft.js 迁移说明 | [官方指南](https://tiptap.dev/docs/guides/migrate-from-draftjs)和[转换工具](https://github.com/ueberdosis/draft-js-to-tiptap) | 导入 HTML，官方文档注明[会有损失](https://www.blocknotejs.org/docs/features/import/html) |
+| 适用环境 | [React 19、HeroUI 3、Tailwind CSS 4](/docs/installation) | [原生 JavaScript](https://lexical.dev/docs/intro)、[React 18 及以上](https://registry.npmjs.org/@lexical/react/latest) | [React、Vue、原生 JavaScript 等](https://tiptap.dev/docs/editor/getting-started/overview) | [React 18 或 19](https://registry.npmjs.org/@blocknote/react/latest) |
+| 工具栏和菜单 | [自带](/docs/toolbar) | [有示例代码可复制](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) | [工具栏免费](https://tiptap.dev/docs/ui-components/templates/simple-editor)，[斜杠菜单付费](https://tiptap.dev/docs/ui-components/components/slash-dropdown-menu) | [自带](https://www.blocknotejs.org/docs/react/components/formatting-toolbar) |
+| 多人实时协作 | [没有](/docs/roadmap) | [有](https://lexical.dev/docs/collaboration/react) | [有](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [有](https://www.blocknotejs.org/docs/features/collaboration) |
+| 许可证 | [MIT](https://github.com/tszones/heroui-editor) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE) | [MIT，付费功能另算](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md) | [MPL-2.0，XL 包为 GPL-3.0 或商业许可](https://www.blocknotejs.org/pricing) |
+| 2026 年 12 月 15 日到 21 日的下载量 | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [1,263,894](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@blocknote/core) |
+
+更多功能、价格和下载大小见 [React 富文本编辑器对比](/docs/compare)，一共十个编辑器。
+
+## heroui-editor
+
+- **适合**：应用已经在用 HeroUI 3，想直接有表格、图片、评论和 Markdown，不想自己做控件。旧的 Draft.js 文档可以[用脚本转换](/docs/migrate-draft)，每一处改动都会列出来。
+- **不适合**：还在用 React 18，不用 HeroUI 或 Tailwind CSS，或者需要多人实时协作。
+- **要知道的风险**：它在 2026 年 12 月 21 日才第一次发布到 npm，版本还没到 1.0。另外三个都已经用了好几年。
+
+## Lexical
+
+- **适合**：喜欢 Draft.js 把界面完全交给你的做法。两者都出自 Meta，Draft.js 的 README 也写明要转向 Lexical。
+- **不适合**：想要装上就能用的编辑器。工具栏和菜单要自己做，旧 JSON 的转换也要自己写。
+
+heroui-editor 建立在 Lexical 上，保存的也是同一种 JSON。在这里转换的文档，注册相同的节点后，也能在你自己的 Lexical 编辑器里打开。
+
+## Tiptap
+
+- **适合**：想要最多的扩展、使用 Vue，或者需要托管的协作服务和技术支持。它有自己的 Draft.js 迁移指南和转换工具。
+- **不适合**：斜杠菜单、评论或修订必须免费。这些是[付费功能](https://tiptap.dev/pricing)。转换工具处理标准的块，你自己的块要另外写对应关系。
+
+## BlockNote
+
+- **适合**：想要现成的块编辑器和多人实时协作，又不用 HeroUI。
+- **不适合**：Draft.js 文档里有自定义实体，因为只有能写成 HTML 的内容才能导入；或者不能接受 Word 导出和 AI 使用 GPL 或商业许可。
+
+## 下一步 \{#next-step}
+
+挑十份真实的文档，包括最早的和最长的，[在浏览器里转换](/docs/migrate-draft)。没带过来的内容会列成清单，不管最后选哪个编辑器，你都能看出搬家要花多少功夫。
+
+这里有内容过时了？请通过[反馈](/feedback)告诉我们。

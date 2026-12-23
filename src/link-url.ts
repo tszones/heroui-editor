@@ -13,6 +13,9 @@ import { normalizeUrl } from './url-policy.ts';
 
 export { isWebUrl, normalizeUrl } from './url-policy.ts';
 
+/** The address stays plain text, also where typing would make it a link. */
+export const LINK_REMOVED_TAG = 'heroui-editor:link-removed';
+
 /** True for a code block, without loading what draws one. */
 export const $isCodeBlock = (node: LexicalNode | null) =>
   node?.getType() === 'code';
@@ -63,7 +66,12 @@ export function setLink(
   }
   // A link holds words. Around whole selected blocks it would break the page.
   if (editor.read(() => $isNodeSelection($getSelection()))) return;
-  editor.dispatchCommand(TOGGLE_LINK_COMMAND, nextUrl);
+  if (nextUrl) editor.dispatchCommand(TOGGLE_LINK_COMMAND, nextUrl);
+  else
+    editor.update(
+      () => void editor.dispatchCommand(TOGGLE_LINK_COMMAND, null),
+      { tag: LINK_REMOVED_TAG }
+    );
 }
 
 export function captureSelection(editor: LexicalEditor): BaseSelection | null {

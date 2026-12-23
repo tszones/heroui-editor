@@ -115,7 +115,7 @@ setLink(editor, null); // remove the link
 control needs to restore a range before applying the command. Passing `null` removes the
 link; an empty or invalid URL leaves the document unchanged. `normalizeUrl` trims input,
 prefixes bare hosts with `https://`, and allows only `http`, `https`, `mailto`, `tel`,
-`sms`, site-relative paths starting with a single `/`, and `#` fragments. It returns an
+`sms`, relative paths starting with a single `/`, `./`, `../` or `?`, and `#` fragments. It returns an
 empty string for other schemes such as `javascript:`, `data:`, `vbscript:`, `file:`,
 `blob:` or `ftp:`, protocol-relative `//` URLs, and control-character obfuscation.
 Imported and exported links follow the same policy.

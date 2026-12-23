@@ -20,7 +20,7 @@ import { type ImageAlign, imageAligns } from './image-layout.ts';
 import { useImageToolbar } from './image-toolbar-context.ts';
 
 export const imageButtonClass =
-  'size-8 min-w-8 rounded-md pointer-coarse:size-11 pointer-coarse:min-w-11';
+  'size-8 min-w-8 rounded-md [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:size-11 [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:min-w-11';
 
 function ToolButton({ icon: Icon, className, ...props }: IconButtonProps) {
   return (

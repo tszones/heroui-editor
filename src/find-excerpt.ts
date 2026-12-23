@@ -17,6 +17,10 @@ export interface FindResult {
 const LEAD = 24;
 const TAIL = 80;
 
+/** Never between the two halves of an emoji. */
+const wholeAt = (text: string, index: number) =>
+  /[\uDC00-\uDFFF]/.test(text[index] ?? '') ? index - 1 : index;
+
 function $lineOf(node: LexicalNode): LexicalNode {
   let line = node;
   let parent = node.getParent();
@@ -43,11 +47,11 @@ function $excerpt(match: TextMatch) {
   const end =
     start + match.parts.reduce((size, { from, to }) => size + to - from, 0);
   const cut = start > LEAD ? text.lastIndexOf(' ', start - LEAD / 2) + 1 : 0;
-  const from = Math.max(cut, start - LEAD);
+  const from = wholeAt(text, Math.max(cut, start - LEAD));
   return {
     before: (from > 0 ? '…' : '') + text.slice(from, start),
     match: text.slice(start, end),
-    after: text.slice(end, end + TAIL),
+    after: text.slice(end, wholeAt(text, end + TAIL)),
   };
 }
 

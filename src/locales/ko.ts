@@ -113,6 +113,12 @@ export const ko: EditorMessagesOverride = {
     diagram: '다이어그램',
     diagramError: '다이어그램 오류',
     loadError: '문서를 열 수 없어 수정이 중지되었습니다.',
+    blockFailed: '이 블록을 표시하지 못했습니다.',
+    partLoading: '불러오는 중…',
+    partFailed:
+      '이 부분을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요. 그래도 열리지 않으면 내용을 저장한 뒤 페이지를 새로고침하세요.',
+    retry: '다시 시도',
+    dismiss: '닫기',
     scrollLeft: '도구 모음을 왼쪽으로 스크롤',
     scrollRight: '도구 모음을 오른쪽으로 스크롤',
     blockType: '블록 유형',
@@ -128,6 +134,20 @@ export const ko: EditorMessagesOverride = {
     recentBlocks: '최근 사용',
     fullscreen: '전체 화면',
     exitFullscreen: '전체 화면 종료',
+  },
+  composer: {
+    send: '보내기',
+    stop: '중지',
+    attach: '파일 첨부',
+    attachments: '첨부한 파일',
+    removeFile: '{name} 삭제',
+    retryFile: '{name} 다시 업로드',
+    wrongType: '지원되지 않는 파일 형식',
+    tooLarge: '파일이 너무 큼',
+    uploadFailed: '업로드 실패',
+    sendFailed:
+      '보내지 못했습니다. 입력한 내용은 그대로 있으니 다시 시도하세요.',
+    commands: '명령',
   },
   keys: { Ctrl: 'Ctrl', Shift: 'Shift', Alt: 'Alt', Del: 'Delete' },
 };

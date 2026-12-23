@@ -9,6 +9,8 @@ import type {
   SelectionToolbarPlacement,
 } from './selection-toolbar-geometry.ts';
 import {
+  isOutOfView,
+  isTooShort,
   readVisibleArea,
   readWindowArea,
   windowBottom,
@@ -129,4 +131,15 @@ export function readPlacementInput(
     gap: touch ? 28 : 8,
     rtl: getComputedStyle(root).direction === 'rtl',
   };
+}
+
+/** The text is scrolled away, or the space above a keyboard is too short. */
+export function hasNoRoom(
+  root: HTMLElement,
+  rect: Parameters<typeof isOutOfView>[1],
+  writing: boolean,
+  keepOpen: boolean
+): boolean {
+  if (isOutOfView(root, rect, keepOpen)) return true;
+  return writing && isTooShort(readWindowArea(root));
 }

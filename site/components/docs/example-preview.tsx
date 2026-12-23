@@ -11,7 +11,7 @@ import { useExampleReset } from '../../lib/example-storage.ts';
 import type { ExampleSource } from '../../lib/example-types.ts';
 import { DemoLanguage } from '../editor-language.tsx';
 import { ExampleActions, ExampleControls } from './example-controls.tsx';
-import { getExample, selectedSource } from './example-modules.ts';
+import { selectedSource, useExample } from './example-modules.ts';
 import { SourceButton } from './example-source.tsx';
 
 function scrollSourceIntoView(element: HTMLDivElement | null) {
@@ -90,7 +90,7 @@ export function ExamplePreview({
   onSourceOpenChange?: (open: boolean) => void;
 }) {
   const { locale, t } = useI18n();
-  const { Demo, source } = getExample(example);
+  const { Demo, source } = useExample(example);
   const [revision, reset] = useExampleReset(example);
   const [open, setOpen] = useState(false);
   const [codeOpen, setCodeOpen] = useState(false);

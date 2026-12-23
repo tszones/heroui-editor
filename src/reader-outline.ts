@@ -1,6 +1,10 @@
 import type { PendingExportMode } from './export-projection.ts';
 import { headingAnchors } from './heading-anchors.ts';
-import { type ReaderNode, readReaderDocument } from './reader-json.ts';
+import {
+  type ReaderNode,
+  readReaderDocument,
+  stringOf,
+} from './reader-json.ts';
 import { nodeText } from './reader-text-content.ts';
 
 export interface DocumentOutlineEntry {
@@ -13,7 +17,7 @@ export interface DocumentOutlineEntry {
 export function headingLevel(
   node: ReaderNode
 ): DocumentOutlineEntry['level'] | 0 {
-  const match = /^h([1-6])$/.exec(String(node.tag));
+  const match = /^h([1-6])$/.exec(stringOf(node.tag));
   return node.type === 'heading' && match
     ? (Number(match[1]) as DocumentOutlineEntry['level'])
     : 0;

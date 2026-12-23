@@ -59,6 +59,13 @@ function problemOf(options: BlockOptions<object>): string | null {
     !/^(text|blocks)$/.test(options.item?.content ?? '')
   )
     return '"item" is missing. With content: "items", pass what one item is, for example item: defineBlock({ type: "step", content: "blocks", … }).';
+  if (options.start && options.start.length === 0)
+    return '"start" is empty. Name at least one item or leave it out.';
+  if (
+    options.max !== undefined &&
+    !(options.max >= (options.start?.length ?? 1))
+  )
+    return '"max" is lower than the number of items the block starts with.';
   if (options.title && content !== 'blocks')
     return '"title" needs content: "blocks".';
   if ((content ?? 'none') === 'none' && typeof toText !== 'function')

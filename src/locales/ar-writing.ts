@@ -91,4 +91,17 @@ export const arWriting = {
     latex: 'LaTeX',
     latexPlaceholder: 'x^2 + y^2 = r^2',
   },
+  composer: {
+    send: 'إرسال',
+    stop: 'إيقاف',
+    attach: 'إرفاق ملفات',
+    attachments: 'الملفات المرفقة',
+    removeFile: 'إزالة {name}',
+    retryFile: 'إعادة محاولة {name}',
+    wrongType: 'نوع الملف غير مدعوم',
+    tooLarge: 'الملف كبير جدًا',
+    uploadFailed: 'تعذّر التحميل',
+    sendFailed: 'لم تُرسل الرسالة. النص ما زال هنا، حاول مرة أخرى.',
+    commands: 'الأوامر',
+  },
 } satisfies EditorMessagesOverride;

@@ -1,11 +1,12 @@
 import { type Piece, type Run, readRuns } from './inline.ts';
 import { customEmbed, image, type LinkTarget } from './media.ts';
-import { equation, type TextMark, text } from './nodes.ts';
+import { equation, paragraph, type TextMark, text } from './nodes.ts';
 import {
   isSlateText,
   type SlateElement,
   type SlateNode,
   type SlateText,
+  slateCaption,
   slateKind,
   slateSettings,
 } from './slate-nodes.ts';
@@ -104,6 +105,27 @@ function readableText(node: SlateElement) {
   return /mention/i.test(node.type ?? '') ? `@${found}` : String(found);
 }
 
+const pictureFields = ['url', 'src', 'href', 'alt', 'caption', 'isUpload'];
+
+/** A picture in a line, with its caption as a paragraph below it. */
+function readPicture(
+  node: SlateElement,
+  at: string,
+  context: MigrationContext,
+  read: (words: readonly SlateNode[]) => Piece[]
+): Piece[] {
+  const words = slateCaption(node);
+  const caption = words.map(slateText).join('');
+  const found = image(slateUrl(node), node.alt ?? caption, at, context);
+  const rest = slateSettings(node, pictureFields);
+  if (found && Object.keys(rest).length)
+    context.report.add('media-layout removed', rest, at);
+  // The words of a picture without its file are text like any other.
+  const under = caption.trim() ? read(words).flatMap(({ nodes }) => nodes) : [];
+  const pieces = found ? [{ nodes: [found], at }] : [];
+  return under.length ? [...pieces, { nodes: [paragraph(under)], at }] : pieces;
+}
+
 /** Text and inline nodes. A block between them ends the line. */
 export function readSlateLine(
   nodes: readonly SlateNode[],
@@ -133,10 +155,10 @@ export function readSlateLine(
           link: { url: slateUrl(node), title, target, rel },
         }));
       }
-      if (kind === 'image') {
-        const found = image(slateUrl(node), node.alt, place, context);
-        return found ? [{ nodes: [found], at: place }] : [];
-      }
+      if (kind === 'image')
+        return readPicture(node, place, context, (words) =>
+          read(words, place, isCode)
+        );
       if (kind === 'math') {
         const latex = String(
           node.texExpression ?? node.latex ?? slateText(node)

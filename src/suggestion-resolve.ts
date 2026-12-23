@@ -9,6 +9,7 @@ import {
   type LexicalEditor,
   type NodeKey,
 } from 'lexical';
+import { $removeEmptyList } from './block-lists.ts';
 import { $unwrapElement, $walkNodes } from './selection-text.ts';
 import { materializeBlockNode } from './suggestion-materialize.ts';
 import {
@@ -100,7 +101,7 @@ function cleanupEmptyBlocks(keys: Set<NodeKey>) {
     if (!parent) continue;
     if ($isListNode(parent)) {
       block.remove(true);
-      if (parent.getChildrenSize() === 0) parent.remove(true);
+      $removeEmptyList(parent);
     } else if ($isRootNode(parent)) {
       block.remove(true);
     }

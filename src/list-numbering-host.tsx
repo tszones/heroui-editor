@@ -1,10 +1,16 @@
 import { COMMAND_PRIORITY_EDITOR, type NodeKey } from 'lexical';
-import { lazy, Suspense, useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { demandPart } from './demand-part.tsx';
+import { demandStore } from './demand-store.ts';
 import { OPEN_LIST_NUMBERING_COMMAND } from './list-numbering.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
 
 // Downloaded when someone opens the settings of a list.
-const Panel = lazy(() => import('./list-numbering-panel.tsx'));
+const Panel = demandPart(
+  demandStore(() => import('./list-numbering-panel.tsx')),
+  (part) => part.default,
+  { name: ({ list }) => list.numbering, onClose: ({ onClose }) => onClose }
+);
 
 export function ListNumberingHost() {
   const editor = useEditorComposer();
@@ -27,14 +33,12 @@ export function ListNumberingHost() {
     <>
       <span ref={listen} hidden />
       {nodeKey ? (
-        <Suspense>
-          <Panel
-            key={nodeKey}
-            editor={editor}
-            nodeKey={nodeKey}
-            onClose={() => setNodeKey(null)}
-          />
-        </Suspense>
+        <Panel
+          key={nodeKey}
+          editor={editor}
+          nodeKey={nodeKey}
+          onClose={() => setNodeKey(null)}
+        />
       ) : null}
     </>
   );

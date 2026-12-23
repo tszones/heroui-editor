@@ -1,29 +1,13 @@
 import type { ReadyBlockId, ReadySamples } from '../../lib/ready-blocks.ts';
-
-type Json = { type: string; [key: string]: unknown };
-
-const text = (value: string): Json => ({
-  type: 'text',
-  version: 1,
-  text: value,
-});
-const paragraph = (value = ''): Json => ({
-  type: 'paragraph',
-  version: 1,
-  children: value ? [text(value)] : [],
-});
-const heading = (tag: string, value: string): Json => ({
-  type: 'heading',
-  version: 1,
-  tag,
-  children: [text(value)],
-});
-const titled = (type: string, [title, body]: readonly string[], data = {}) => ({
-  type,
-  version: 1,
-  ...data,
-  children: [heading('h3', title), paragraph(body)],
-});
+import {
+  chartOf,
+  heading,
+  type Json,
+  laterBlock,
+  paragraph,
+  text,
+  titled,
+} from './ready-sample-parts.ts';
 
 /** One block with its sample text, as the editor saves it. */
 function block(id: ReadyBlockId, look: string, copy: ReadySamples): Json {
@@ -64,6 +48,34 @@ function block(id: ReadyBlockId, look: string, copy: ReadySamples): Json {
         type: 'faq',
         children: copy.questions.map((entry) => titled('question', entry)),
       };
+    case 'block-gallery': {
+      const isPair = look === 'compare';
+      const files = isPair ? ['-winter', ''] : ['', '-autumn', '-night'];
+      const names = isPair ? copy.compared : copy.pictures;
+      return {
+        ...base,
+        type: 'gallery',
+        children: files.map((file, index) => ({
+          type: 'gallery-picture',
+          version: 1,
+          src: `/samples/hills${file}.webp`,
+          alt: names[index],
+          children: [text(names[index])],
+        })),
+      };
+    }
+    case 'block-chart':
+      return chartOf(look, copy);
+    case 'block-stats':
+      return {
+        ...base,
+        type: 'stats',
+        children: copy.numbers.map((entry, index) =>
+          titled('stat', entry, { trend: index === 0 ? 'up' : 'none' })
+        ),
+      };
+    default:
+      return laterBlock(id, base, copy);
   }
 }
 
@@ -80,12 +92,24 @@ export const readySample = (
 export const readyArticle = (copy: ReadySamples) =>
   state([
     heading('h1', copy.title),
+    block('block-people', 'byline', copy),
     paragraph(copy.intro),
     block('block-buttons', 'start', copy),
+    block('block-gallery', 'grid', copy),
     heading('h2', copy.stepsTitle),
     block('block-steps', 'line', copy),
     heading('h2', copy.datesTitle),
     block('block-timeline', 'across', copy),
+    heading('h2', copy.numbersTitle),
+    block('block-stats', 'row', copy),
+    block('block-chart', 'line', copy),
+    heading('h2', copy.sidesTitle),
+    block('block-pros-cons', 'cards', copy),
+    block('block-audio', 'line', copy),
+    heading('h2', copy.picturesTitle),
+    block('block-gallery', 'compare', copy),
+    heading('h2', copy.peopleTitle),
+    block('block-people', 'cards', copy),
     heading('h2', copy.questionsTitle),
     block('block-faq', 'columns', copy),
     paragraph(),

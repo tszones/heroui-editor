@@ -66,6 +66,22 @@ export const announcements = {
       },
     },
     {
+      id: 'cells',
+      title: '给选中的几个格子加粗，也说一句',
+      only,
+      async run(t) {
+        await t.open({ markdown: '| a | b |\n| - | - |\n| c | d |' });
+        await t.click('c', 1);
+        await listen(t);
+        await t.press('Shift+ArrowRight', 'Shift+ArrowRight');
+        // The count waits, so that dragging over cells says one size.
+        await t.page.waitForTimeout(400);
+        same(await said(t), ['Selected cells: 1 by 2'], 'the selection');
+        await expectSaid(t, [`${t.mod}+b`], ['Bold on']);
+        await expectSaid(t, [`${t.mod}+b`], ['Bold off']);
+      },
+    },
+    {
       id: 'empty-menu',
       title: '斜杠菜单没有匹配时说一次',
       only,

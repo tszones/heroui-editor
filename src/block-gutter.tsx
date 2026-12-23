@@ -14,6 +14,8 @@ interface BlockGutterProps {
   isOpen: boolean;
   onOpen: (press: { pointerType: string }) => void;
   onMove: (direction: MoveDirection) => void;
+  /** Escape goes back to the text. React Aria closes an open tooltip first. */
+  onLeave: () => void;
   isDragging: boolean;
   /** A press that opens the menu, or drags the block once it moves. */
   onPointerDown: (event: PointerEvent) => void;
@@ -26,6 +28,7 @@ export function BlockGutter({
   isOpen,
   onOpen,
   onMove,
+  onLeave,
   isDragging,
   onPointerDown,
 }: BlockGutterProps) {
@@ -35,7 +38,7 @@ export function BlockGutter({
   return (
     <div
       data-block-gutter
-      className={`absolute z-20 flex touch-none select-none justify-center [-webkit-touch-callout:none] ${hover.nested ? '' : 'w-8'} ${hover.onPicture ? 'rounded-md bg-overlay shadow-overlay' : ''} ${isDragging ? 'opacity-0' : ''}`}
+      className={`absolute z-20 flex touch-none select-none justify-center [-webkit-touch-callout:none] ${hover.onPicture ? 'rounded-md bg-overlay shadow-overlay' : ''} ${isDragging ? 'opacity-0' : ''}`}
       style={{ insetInlineStart: hover.start, top: hover.top }}
       onPointerDownCapture={(event) => onPointerDown(event.nativeEvent)}
     >
@@ -47,17 +50,22 @@ export function BlockGutter({
           aria-label={writing.blockActionsHint}
           aria-haspopup="menu"
           aria-expanded={isOpen}
-          className="min-w-0 rounded-md text-muted hover:bg-default hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus aria-expanded:bg-default motion-reduce:transition-none"
-          style={{ width: size, height: size }}
+          className={`min-w-0 rounded-md px-0 text-muted hover:bg-default hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus aria-expanded:bg-default motion-reduce:transition-none ${hover.isInside ? 'bg-overlay shadow-overlay' : ''}`}
+          style={{ width: hover.width, height: size }}
           ref={button}
           onPress={onOpen}
           onKeyDown={(event) => {
-            if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+            const { key } = event;
+            if (key !== 'Escape' && key !== 'ArrowUp' && key !== 'ArrowDown')
+              return;
             event.preventDefault();
-            onMove(event.key === 'ArrowUp' ? 'up' : 'down');
+            if (key === 'Escape') return onLeave();
+            onMove(key === 'ArrowUp' ? 'up' : 'down');
+            // The caret takes the focus along, and the next arrow would be its.
+            requestAnimationFrame(() => button.current?.focus());
           }}
         >
-          <GripVertical className="size-4" />
+          <GripVertical className="size-4 max-w-full" />
         </Button>
         <Tooltip.Content>
           {writing.blockActionsHint}

@@ -29,5 +29,8 @@ export function $renderTableCaption(
     caption.setAttribute('data-block-caption', '');
     setDOMUnmanaged(caption, { captureSelection: true });
   }
+  // A row added at the top lands before it. Lexical would count it as a row.
+  if (table.firstChild !== caption)
+    table.insertBefore(caption, table.firstChild);
   blockSlots(editor, 'caption').set(node.getKey(), caption);
 }

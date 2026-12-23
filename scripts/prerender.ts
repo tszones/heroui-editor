@@ -15,8 +15,10 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { type Locale, locales, localizePath } from '../site/i18n/config.ts';
+import { productPaths, productScript } from '../site/i18n/product-data.ts';
 import { structuredData } from '../site/i18n/structured-data.ts';
 import { appShellPath, htmlRoutes } from '../site/lib/markdown-routes.ts';
+import { offerOnSale } from '../site/lib/offer.ts';
 import {
   attribute,
   pageProblems,
@@ -45,6 +47,7 @@ const sectionEntries: Record<string, string[]> = {
   examples: ['pages/examples.tsx'],
   playground: ['pages/playground.tsx'],
   themes: ['pages/themes.tsx', 'components/theme-stage/document-scene.tsx'],
+  'word-to-markdown': ['pages/word-to-markdown.tsx'],
   pricing: ['pages/pricing.tsx'],
   pro: ['pages/pro.tsx'],
   feedback: ['pages/feedback.tsx'],
@@ -144,6 +147,11 @@ async function writtenPage(locale: Locale, path: string): Promise<WrittenPage> {
     .map((file) => `<link rel="stylesheet" crossorigin href="/${file}">`)
     .join('');
   const data = dataScript(head, locale, path);
+  // Last in the page: the Worker looks up the checkout switch when it gets here.
+  const product =
+    offerOnSale && productPaths.includes(path)
+      ? productScript(offerOnSale, locale)
+      : '';
   let html = fill(template, '<html lang="en"', `<html lang="${locale}"`);
   html = fill(html, '<title>HeroUI Editor</title>', head + data);
   // After the site stylesheet, in the order the app itself would add them.
@@ -152,7 +160,7 @@ async function writtenPage(locale: Locale, path: string): Promise<WrittenPage> {
   html = fill(
     html,
     '<div id="root"></div>',
-    `<div id="root" data-page="${url}">${body}</div>${lateScript}`
+    `<div id="root" data-page="${url}">${body}</div>${lateScript}${product}`
   );
   return { locale, path, html };
 }

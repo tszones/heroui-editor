@@ -8,7 +8,11 @@ import {
 } from 'react';
 import { cn } from './cn.ts';
 import { useEditorMessages } from './editor-messages.tsx';
-import * as portal from './floating-toolbar-portal.ts';
+import {
+  renderFloatingToolbarPortal,
+  useDockYielding,
+} from './floating-toolbar-portal.ts';
+import { useOverlayRoot } from './fullscreen.tsx';
 import {
   type ImageToolbarState,
   ImageToolbarStateContext,
@@ -103,13 +107,14 @@ export function ImageToolbar({
     container,
   });
   const { image } = useEditorMessages();
-  const documentRoot = portal.useFloatingToolbarPortalRoot();
+  const documentRoot = useOverlayRoot(editor);
   const state = useImageToolbarState(controller, snapshot);
   const { open, position, view } = snapshot;
   const field = view !== 'tools';
   const visible = open && position !== null;
+  useDockYielding(visible);
 
-  return portal.renderFloatingToolbarPortal(
+  return renderFloatingToolbarPortal(
     container ?? documentRoot,
     <ImageToolbarStateContext.Provider value={state}>
       <div

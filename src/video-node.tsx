@@ -6,8 +6,9 @@ import {
   type SerializedLexicalNode,
   type SerializedPartial,
 } from 'lexical';
-import { lazy, Suspense } from 'react';
 import { videoBox, videoClasses } from './block-classes.ts';
+import { demandPart } from './demand-part.tsx';
+import { demandStore } from './demand-store.ts';
 import {
   type EditorVideo,
   fileName,
@@ -23,7 +24,16 @@ export type SerializedVideoNode = SerializedLexicalNode &
 type VideoLayout = Pick<EditorVideo, 'width' | 'height' | 'displayWidth'>;
 
 // Documents without videos never download the player.
-const VideoView = lazy(() => import('./video-view.tsx'));
+const VideoView = demandPart(
+  demandStore(() => import('./video-view.tsx')),
+  (part) => part.default,
+  {
+    name: ({ slash }, { video }) => video.name || slash.video,
+    placeholder: ({ video }) => (
+      <div className={videoClasses.frame} style={videoBox(video)} />
+    ),
+  }
+);
 
 /** A video file with the browser's own controls. */
 export class VideoNode extends UploadedNode {
@@ -103,17 +113,7 @@ export class VideoNode extends UploadedNode {
   decorate() {
     const video = this.getVideo();
     return (
-      <Suspense
-        fallback={
-          <div className={videoClasses.frame} style={videoBox(video)} />
-        }
-      >
-        <VideoView
-          nodeKey={this.__key}
-          video={video}
-          upload={this.getUpload()}
-        />
-      </Suspense>
+      <VideoView nodeKey={this.__key} video={video} upload={this.getUpload()} />
     );
   }
 }

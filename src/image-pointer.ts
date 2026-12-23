@@ -1,6 +1,7 @@
 /**
  * Follows one pointer from press to release. Escape, a second gesture or a lost
  * pointer give up: `onEnd` then gets false. It is called once.
+ * Returns how to give up, for a handle that goes away meanwhile.
  */
 export function followPointer(
   handle: HTMLElement,
@@ -9,7 +10,7 @@ export function followPointer(
     onTravel,
     onEnd,
   }: { onTravel: (pixels: number) => void; onEnd: (kept: boolean) => void }
-): void {
+): () => void {
   const events = new AbortController();
   const options = { signal: events.signal };
   const end = (kept: boolean) => {
@@ -46,4 +47,5 @@ export function followPointer(
     },
     { ...options, capture: true }
   );
+  return cancel;
 }

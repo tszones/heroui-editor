@@ -7,17 +7,21 @@ import {
   type LexicalEditor,
 } from 'lexical';
 import { SHOW_LINK_FIELD_COMMAND } from './link-command.ts';
+import { followScroll } from './scroll-reach.ts';
+import type { SelectionToolbarFocus } from './selection-toolbar-focus.ts';
 
 interface Listeners {
   down: (event: PointerEvent) => void;
   up: (event: PointerEvent) => void;
   focus: () => void;
   view: () => void;
-  key: (event: KeyboardEvent) => void;
+  place: SelectionToolbarFocus;
 }
 
 /** Page events the toolbar reacts to. Returns the cleanup. */
-export function listen({ down, up, focus, view, key }: Listeners): () => void {
+export function listen(listeners: Listeners): () => void {
+  const { down, up, focus, view, place } = listeners;
+  const { root, isMovedBy, onKey } = place;
   const events = new AbortController();
   const options = { signal: events.signal, capture: true, passive: true };
   window.addEventListener('pointerdown', down, options);
@@ -25,9 +29,9 @@ export function listen({ down, up, focus, view, key }: Listeners): () => void {
   window.addEventListener('pointercancel', up, options);
   window.addEventListener('focusin', focus, options);
   window.addEventListener('focusout', focus, options);
-  window.addEventListener('scroll', view, options);
+  followScroll({ root, isMovedBy, follow: view, signal: events.signal });
   window.addEventListener('resize', view, options);
-  window.addEventListener('keydown', key, { ...options, passive: false });
+  window.addEventListener('keydown', onKey, { ...options, passive: false });
   document.addEventListener('selectionchange', focus, options);
   window.visualViewport?.addEventListener('resize', view, options);
   window.visualViewport?.addEventListener('scroll', view, options);

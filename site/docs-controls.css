@@ -3,6 +3,20 @@
  * Source, changes and license: ../THIRD_PARTY_NOTICES.md.
  */
 @layer components {
+  /* A switch that is off is 1.3:1 on a light page without its edge. */
+  [data-slot="switch-control"] {
+    border: 1px solid
+      color-mix(in oklab, var(--foreground) 60%, var(--background));
+  }
+  [data-selected="true"] > * > [data-slot="switch-control"] {
+    border-color: var(--accent-text);
+  }
+  /* A panel without a control in it is a Tab stop, and HeroUI hides the ring. */
+  [data-slot="tabs-panel"]:focus-visible {
+    border-radius: var(--radius);
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
   .docs-pill {
     display: inline-flex;
     flex-shrink: 0;

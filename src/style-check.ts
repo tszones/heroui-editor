@@ -19,7 +19,7 @@ export function reportBrokenDocument(error: unknown) {
     console.error(
       `[heroui-editor] \`defaultValue\` could not be loaded: ${reason} Pass what \`onChange\` gave you, or Markdown. A block of your own also needs its node in \`nodes\`. The editor stays read-only so that nothing is overwritten.`
     );
-  }
+  } else console.error('[heroui-editor] Document not opened:', error);
 }
 
 /** In development, name the missing setup step instead of showing a bare page. */

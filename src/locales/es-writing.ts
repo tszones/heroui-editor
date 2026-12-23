@@ -89,4 +89,17 @@ export const esWriting = {
     latex: 'LaTeX',
     latexPlaceholder: 'x^2 + y^2 = r^2',
   },
+  composer: {
+    send: 'Enviar',
+    stop: 'Detener',
+    attach: 'Adjuntar archivos',
+    attachments: 'Archivos adjuntos',
+    removeFile: 'Quitar {name}',
+    retryFile: 'Reintentar {name}',
+    wrongType: 'Tipo de archivo no compatible',
+    tooLarge: 'El archivo es demasiado grande',
+    uploadFailed: 'No se pudo subir',
+    sendFailed: 'No se envió. El texto sigue aquí, inténtalo de nuevo.',
+    commands: 'Comandos',
+  },
 } satisfies EditorMessagesOverride;

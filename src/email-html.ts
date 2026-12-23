@@ -6,6 +6,7 @@ import {
   readReaderDocument,
   stringOf,
 } from './reader-json.ts';
+import { nodeText } from './reader-text-content.ts';
 import { normalizeUrl } from './url-policy.ts';
 
 /**
@@ -59,6 +60,9 @@ function plainText(node: ReaderNode): string {
   if (node.type === 'tab') return '\t';
   return stringOf(node.text) + (node.children ?? []).map(plainText).join('');
 }
+
+const bareHtml = (node: ReaderNode) =>
+  escapeHtml(nodeText(node).trim()).replace(/\n/g, '<br>');
 
 const boxHtml = (style: string, html: string) =>
   `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 12px"><tr><td style="${style}">${html}</td></tr></table>`;
@@ -150,8 +154,17 @@ renderers.autolink = renderers.link;
 function nodeHtml(node: ReaderNode): string {
   const render = Object.hasOwn(renderers, node.type)
     ? renderers[node.type]
-    : inside;
+    : node.children
+      ? inside
+      : bareHtml;
   return render(node);
+}
+
+/** A block without a look of its own, such as a poll, arrives as its text. */
+function blockHtml(node: ReaderNode): string {
+  const html = nodeHtml(node);
+  const isBare = !node.children && !Object.hasOwn(renderers, node.type);
+  return html && isBare ? `<p style="${styles.p}">${html}</p>` : html;
 }
 
 /** The mail that gets answered. */
@@ -197,7 +210,7 @@ export function renderEmailHtml(
 ): string {
   const { nodes, direction } = readReaderDocument(document);
   const dir = direction ? ` dir="${direction}"` : '';
-  return `<div${dir} style="${font}">${nodes.map(nodeHtml).join('')}${
+  return `<div${dir} style="${font}">${nodes.map(blockHtml).join('')}${
     signature?.trim() ? signatureHtml(signature) : ''
   }${quote ? quoteHtml(quote) : ''}</div>`;
 }

@@ -94,7 +94,12 @@ export function registerTriggerMenuCommands(
     ),
     editor.registerCommand(
       KEY_ESCAPE_COMMAND,
-      handle(actions.close),
+      (event) => {
+        const isClosed = handle(actions.close)(event);
+        // A dialog around the editor closes with the next Escape.
+        if (isClosed) event.stopPropagation();
+        return isClosed;
+      },
       COMMAND_PRIORITY_CRITICAL
     ),
     editor.registerCommand(

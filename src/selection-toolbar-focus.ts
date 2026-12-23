@@ -1,5 +1,7 @@
 import type { LexicalEditor } from 'lexical';
+import { tabbableIn } from './focus-step.ts';
 import { returnToEditor } from './return-to-editor.ts';
+import { type Reach, watchReach } from './scroll-reach.ts';
 import { focusFirstControl } from './selection-toolbar-keyboard.ts';
 
 interface FocusState {
@@ -7,6 +9,20 @@ interface FocusState {
   /** `tools` shows buttons; any other view is a field that keeps focus. */
   view: string;
   keepOpen: boolean;
+  /** Element the toolbar is rendered in instead of the page. */
+  container: HTMLElement | null;
+}
+
+/**
+ * A field is the last thing on the page, though it belongs to the text. Tab
+ * would leave the page there, so it goes around. Escape leads out.
+ */
+function stayInside(panel: HTMLElement, event: KeyboardEvent) {
+  const stops = tabbableIn(panel);
+  if (event.shiftKey) stops.reverse();
+  if (document.activeElement !== stops.at(-1)) return;
+  event.preventDefault();
+  stops[0].focus();
 }
 
 /** Knows where focus is, and gives it back to the text when a control is done. */
@@ -22,15 +38,24 @@ export class SelectionToolbarFocus {
     private readonly state: () => FocusState
   ) {}
 
+  root = () => this.editor.getRootElement();
+
+  private readonly reaches = watchReach(() => this.state().container);
+
+  /** A closed toolbar without focus stays closed wherever the page goes. */
+  isMovedBy = (event: Event): Reach =>
+    (this.state().open || this.isInside()) && this.reaches(event);
+
   /** Runs before React Aria, whose open tooltip would swallow the Escape. */
   onKey = (event: KeyboardEvent) => {
     this.lastKey = event.key;
-    const leaves =
-      event.key === 'Escape' &&
-      this.state().view === 'tools' &&
-      !this.hasOpenMenu() &&
-      this.panel?.contains(document.activeElement);
-    if (!leaves) return;
+    const { panel } = this;
+    if (!panel?.contains(document.activeElement) || this.hasOpenMenu()) return;
+    if (this.state().view !== 'tools') {
+      if (event.key === 'Tab') stayInside(panel, event);
+      return;
+    }
+    if (event.key !== 'Escape') return;
     event.preventDefault();
     event.stopPropagation();
     returnToEditor(this.editor);
@@ -55,7 +80,7 @@ export class SelectionToolbarFocus {
     return Boolean(
       this.state().keepOpen ||
         this.settling ||
-        this.editor.getRootElement()?.contains(active) ||
+        this.root()?.contains(active) ||
         this.panel?.contains(active) ||
         this.hasOpenMenu()
     );

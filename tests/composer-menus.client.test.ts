@@ -70,3 +70,41 @@ test('a name written with an input method: one Enter for the word, one for the m
   ]);
   await context.close();
 }, 30_000);
+
+test('the / key of a Chinese input method opens the commands', async () => {
+  const { context, page, text, errors } = await open();
+  const client = await context.newCDPSession(page);
+  const menu = page.getByRole('option');
+  const compose = async (sign: string) => {
+    await client.send('Input.imeSetComposition', {
+      text: sign,
+      selectionStart: sign.length,
+      selectionEnd: sign.length,
+    });
+    await client.send('Input.insertText', { text: sign });
+  };
+  // Some input methods write the sign in a composition, others at once.
+  for (const type of [compose, (sign: string) => page.keyboard.type(sign)]) {
+    await type('、');
+    await menu.first().waitFor();
+    await page.keyboard.press('Enter');
+    await menu.first().waitFor({ state: 'detached' });
+    expect(await text.innerText()).toBe('Summarize this: ');
+    // In a sentence it is a comma for lists.
+    await type('苹果、');
+    await type('梨');
+    await page.waitForTimeout(150);
+    expect(await menu.count()).toBe(0);
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.press('Delete');
+    await type('、');
+    await menu.first().waitFor();
+    await page.keyboard.press('Escape');
+    await menu.first().waitFor({ state: 'detached' });
+    expect(await text.innerText()).toBe('、');
+    await page.keyboard.press('Backspace');
+  }
+  expect(await sent(page)).toEqual([]);
+  expect(errors).toEqual([]);
+  await context.close();
+}, 30_000);

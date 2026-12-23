@@ -1,11 +1,17 @@
 import { $insertGeneratedNodes } from '@lexical/clipboard';
 import { $isListItemNode, $isListNode } from '@lexical/list';
 import {
+  $isTableCellNode,
+  $isTableNode,
+  $isTableRowNode,
+} from '@lexical/table';
+import {
   $findMatchingParent,
   $isParagraphNode,
   $isRangeSelection,
   type BaseSelection,
   COMMAND_PRIORITY_EDITOR,
+  COMMAND_PRIORITY_LOW,
   type LexicalEditor,
   type LexicalNode,
   type RangeSelection,
@@ -54,6 +60,39 @@ export function registerBlockPaste(editor: LexicalEditor): () => void {
       return true;
     },
     COMMAND_PRIORITY_EDITOR
+  );
+}
+
+/** The table with its cells taken out, one below the other. */
+const $cellBlocks = (table: LexicalNode): LexicalNode[] =>
+  $isTableNode(table)
+    ? table
+        .getChildren()
+        .filter($isTableRowNode)
+        .flatMap((row) => row.getChildren().filter($isTableCellNode))
+        .flatMap((cell) => cell.getChildren())
+    : [table];
+
+/**
+ * A cell holds no table. Lexical then drops all of the content, so what the
+ * table says goes in as text. A table on its own fills the cells around.
+ */
+export function registerPasteInCell(editor: LexicalEditor): () => void {
+  return editor.registerCommand(
+    SELECTION_INSERT_CLIPBOARD_NODES_COMMAND,
+    ({ nodes, selection }) => {
+      if (
+        nodes.length < 2 ||
+        !nodes.some($isTableNode) ||
+        !$isRangeSelection(selection) ||
+        !$findMatchingParent(selection.anchor.getNode(), $isTableCellNode) ||
+        !$findMatchingParent(selection.focus.getNode(), $isTableCellNode)
+      )
+        return false;
+      $insertPastedNodes(editor, selection, nodes.flatMap($cellBlocks));
+      return true;
+    },
+    COMMAND_PRIORITY_LOW
   );
 }
 

@@ -2,6 +2,7 @@ import { $isListNode } from '@lexical/list';
 import { $isHeadingNode } from '@lexical/rich-text';
 import {
   $createParagraphNode,
+  $getEditor,
   $getSelection,
   $isElementNode,
   $isParagraphNode,
@@ -15,14 +16,10 @@ import {
   mergeRegister,
   type RangeSelection,
 } from 'lexical';
+import { $enterNewBlock } from './block-focus-new.ts';
 import { $isAtStart } from './block-frame-keys.ts';
-import {
-  $addItemAfter,
-  $isBlank,
-  $isItem,
-  $leaveItems,
-  $titleOf,
-} from './block-items.ts';
+import { $addItemAfter, $isFull, $isUnused } from './block-item-add.ts';
+import { $isBlank, $isItem, $leaveItems, $titleOf } from './block-items.ts';
 import { definitionOf } from './block-node.ts';
 import { $createDefinedBlock } from './block-node-class.tsx';
 
@@ -64,7 +61,12 @@ function $asParagraph(heading: ElementNode): ElementNode {
 function $leaveTitle({ selection, line, frame }: Caret): void {
   if (!selection.isCollapsed()) selection.removeText();
   if (!$isElementNode(line)) return;
-  if ($isItem(frame) && !line.isEmpty() && $isAtStart(selection, line)) {
+  if (
+    $isItem(frame) &&
+    !$isFull(frame) &&
+    !line.isEmpty() &&
+    $isAtStart(selection, line)
+  ) {
     const above = definitionOf(frame);
     if (above) frame.insertBefore($createDefinedBlock(above));
     return;
@@ -100,6 +102,10 @@ function $isAtEnd({ anchor }: RangeSelection, line: LexicalNode): boolean {
 /** Enter in an item with one line: what follows the caret is the next item. */
 function $splitTextItem({ selection, frame }: Caret): void {
   if (!selection.isCollapsed()) selection.removeText();
+  if ($isFull(frame)) {
+    $addItemAfter(frame);
+    return;
+  }
   selection.insertParagraph();
   const rest = frame.getNextSibling();
   const definition = definitionOf(frame);
@@ -108,7 +114,7 @@ function $splitTextItem({ selection, frame }: Caret): void {
   if (!$isElementNode(next)) return;
   next.append(...rest.getChildren());
   rest.replace(next);
-  next.selectStart();
+  $enterNewBlock($getEditor(), next);
 }
 
 /**
@@ -120,7 +126,7 @@ function $onEnter(): boolean {
   if (!caret) return false;
   const { selection, line, frame } = caret;
   const isItem = $isItem(frame);
-  if (isItem && $isBlank(frame)) {
+  if (isItem && $isUnused(frame)) {
     $leaveItems(frame);
     return true;
   }

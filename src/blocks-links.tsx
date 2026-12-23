@@ -4,7 +4,7 @@ import { Link2 } from 'lucide-react';
 import { useState } from 'react';
 import { registerAutoLink } from './auto-link.ts';
 import { BlockButton, type BlockKit } from './block-editor-parts.tsx';
-import { demandPart, heldRow } from './demand-part.tsx';
+import { demandPart, linkField } from './demand-part.tsx';
 import { demandStore } from './demand-store.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { registerLinkPaste } from './link-paste.ts';
@@ -18,7 +18,7 @@ const field = demandStore(() => import('./link-input.tsx'));
 const LinkInput: LinkField['LinkInput'] = demandPart(
   field,
   (all: LinkField) => all.LinkInput,
-  { onClose: ({ onCancel }) => onCancel, placeholder: heldRow }
+  linkField
 );
 
 function LinkTools() {

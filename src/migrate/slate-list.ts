@@ -133,13 +133,19 @@ export class SlateLists {
       const nested = isSlateText(child) ? 'line' : slateKind(child);
       if (nested === 'bullet' || nested === 'number' || nested === 'check')
         this.list(child as SlateElement, nested, level + 1, place);
-      else if (nested === 'line' || nested === 'paragraph' || nested === 'link')
+      else if (
+        nested === 'line' ||
+        nested === 'paragraph' ||
+        nested === 'link'
+      ) {
+        if (!entry.children.length)
+          entry.align ||= slateLook(child as SlateElement).align;
         this.addLine(
           entry,
           isInlineNode(child) ? nodes : (child as SlateElement).children,
           place
         );
-      else {
+      } else {
         this.context.report.add(
           'block-format changed',
           (child as SlateElement).type,
@@ -151,6 +157,8 @@ export class SlateLists {
   }
 
   private addLine(entry: ListEntry, nodes: readonly SlateNode[], at: string) {
+    if (this.out.lastItem !== entry)
+      this.context.report.add('block-format changed', 'paragraph', at);
     for (const run of this.line(nodes, at)) {
       if ('block' in run) this.out.add(run.block);
       else if (this.out.lastItem !== entry) this.out.add(paragraph(run.inline));

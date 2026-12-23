@@ -3,10 +3,12 @@ import {
   type DOMConversionMap,
   type DOMExportOutput,
   type EditorConfig,
+  type ElementFormatType,
   ElementNode,
   type LexicalNode,
   type NodeKey,
   type SerializedElementNode,
+  setNodeIndentFromDOM,
 } from 'lexical';
 
 /**
@@ -43,7 +45,13 @@ export class PullQuoteNode extends ElementNode {
       blockquote: (element: HTMLElement) =>
         element.hasAttribute('data-pull-quote')
           ? {
-              conversion: () => ({ node: $createPullQuoteNode() }),
+              conversion: () => {
+                const node = $createPullQuoteNode();
+                const { textAlign } = element.style;
+                if (textAlign) node.setFormat(textAlign as ElementFormatType);
+                setNodeIndentFromDOM(element, node);
+                return { node };
+              },
               priority: 1,
             }
           : null,
@@ -53,6 +61,13 @@ export class PullQuoteNode extends ElementNode {
   exportDOM(): DOMExportOutput {
     const element = document.createElement('blockquote');
     element.setAttribute('data-pull-quote', 'true');
+    element.style.textAlign = this.getFormatType();
+    const indent = this.getIndent();
+    if (indent) {
+      element.style.paddingInlineStart = `${indent * 40}px`;
+      element.setAttribute('data-lexical-indent', String(indent));
+    }
+    if (!element.getAttribute('style')) element.removeAttribute('style');
     return { element };
   }
 

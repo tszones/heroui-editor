@@ -8,9 +8,11 @@ import {
   HISTORY_MERGE_TAG,
   type LexicalEditor,
 } from 'lexical';
-import { $readCommentThreads } from './comment-commands.ts';
+import { BLOCKS_DELETED_TAG } from './block-edit-tags.ts';
+import { $commentMarks, $readCommentThreads } from './comment-commands.ts';
 import { CommentMarkNode } from './comment-node.tsx';
 import { type CommentThread, readCommentThread } from './comment-types.ts';
+import { CONTINUED_EDIT_TAG } from './editor-history.ts';
 
 /** Threads whose text was deleted. They are saved with the document. */
 const lostThreads = createState('herouiLostComments', {
@@ -47,6 +49,11 @@ function isOtherDocument(previous: EditorState, next: EditorState) {
     .some((key) => keys.has(key));
 }
 
+const importTags = [
+  'heroui-editor:import-html',
+  'heroui-editor:import-markdown',
+];
+
 const ownTags = [
   HISTORIC_TAG,
   'collaboration',
@@ -65,14 +72,33 @@ function update(editor: LexicalEditor, previous: EditorState) {
     ({ id }) => !attached.has(id) && !kept.some((thread) => thread.id === id)
   );
   if (removed.length === 0 && kept.length === lost.length) return;
-  // Undo of the deletion also takes this away again.
-  editor.update(() => void $writeLostThreads([...kept, ...removed]), {
-    tag: [
-      HISTORY_MERGE_TAG,
-      'heroui-editor:comment-lost',
-      'skip-dom-selection',
-    ],
+  write(editor, [...kept, ...removed], () => {
+    // Text that was pasted back has the thread as it was when it was cut.
+    for (const thread of lost)
+      for (const mark of $commentMarks(thread.id)) mark.setThread(thread);
   });
+}
+
+/** Undo of the deletion also takes this away again. */
+function write(
+  editor: LexicalEditor,
+  threads: readonly CommentThread[],
+  $also: () => void = () => {}
+) {
+  editor.update(
+    () => {
+      $writeLostThreads(threads);
+      $also();
+    },
+    {
+      tag: [
+        HISTORY_MERGE_TAG,
+        CONTINUED_EDIT_TAG,
+        'heroui-editor:comment-lost',
+        'skip-dom-selection',
+      ],
+    }
+  );
 }
 
 const tracked = new WeakMap<
@@ -93,8 +119,15 @@ export function trackLostComments(editor: LexicalEditor): () => void {
         if (dirtyElements.size === 0 || ownTags.some((tag) => tags.has(tag)))
           return;
         const before = threadsOf(prevEditorState).length;
-        if (!before && !editorState.read($readLostThreads).length) return;
-        if (!isOtherDocument(prevEditorState, editorState))
+        const lost = editorState.read($readLostThreads).length;
+        if (!before && !lost) return;
+        if (importTags.some((tag) => tags.has(tag))) {
+          // The threads belong to the document that was here before.
+          if (lost) write(editor, []);
+        } else if (
+          tags.has(BLOCKS_DELETED_TAG) ||
+          !isOtherDocument(prevEditorState, editorState)
+        )
           update(editor, prevEditorState);
       }
     ),

@@ -109,7 +109,10 @@ function CanvasRegion({
       )}
     >
       {props.loadError ? (
-        <p className="px-5 py-6 text-sm text-danger" role="alert">
+        <p
+          className="px-5 py-6 text-sm text-danger-soft-foreground"
+          role="alert"
+        >
           {props.loadError}
         </p>
       ) : (

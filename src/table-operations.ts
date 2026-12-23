@@ -6,7 +6,7 @@ import {
   type TableCellNode,
   type TableNode,
 } from '@lexical/table';
-import { $getSelection } from 'lexical';
+import { $createParagraphNode, $getSelection } from 'lexical';
 
 import { $selectSlot, type TableArea } from './table-area.ts';
 import { $clearCells, $isEmptyCell } from './table-cells.ts';
@@ -72,7 +72,13 @@ const linesOf = ({ area }: TableEdit, axis: Axis): LineRange =>
   axis === 0 ? area.rows : area.columns;
 
 function $removeTable({ table }: TableEdit) {
-  table.selectNext();
+  // An empty line takes the place of a table that was alone, in a column too.
+  if (table.getNextSibling() || table.getPreviousSibling()) table.selectNext();
+  else {
+    const line = $createParagraphNode();
+    table.insertAfter(line);
+    line.select();
+  }
   table.remove();
 }
 
@@ -163,7 +169,7 @@ const isMerged = ({ span }: { span: readonly number[] }) =>
   span[0] * span[1] > 1;
 
 const $nodesOf = ({ cells }: TableArea) =>
-  cells.map(({ node }) => node).filter($isTableCellNode);
+  cells.map(({ node }) => node?.getLatest()).filter($isTableCellNode);
 
 /** What each action does, and when it would change anything. */
 export const tableOperations: Record<
@@ -193,6 +199,8 @@ export const tableOperations: Record<
   merge: {
     can: ({ area }) => area.cells.length > 1,
     $run({ table, area }) {
+      // Lexical trusts the saved spans, also past the last row.
+      $repairTable(table);
       const cell = $mergeCells($nodesOf(area));
       $repairTable(table);
       cell?.selectEnd();
@@ -207,6 +215,7 @@ export const tableOperations: Record<
   split: {
     can: ({ area }) => area.cells.some(isMerged),
     $run({ table, area, cell }) {
+      $repairTable(table);
       for (const node of $nodesOf(area)) $unmergeCellNode(node);
       $repairTable(table);
       cell.selectStart();

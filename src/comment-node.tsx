@@ -18,6 +18,14 @@ export type SerializedCommentMarkNode = SerializedElementNode & {
 const markClass =
   'heroui-comment-mark cursor-pointer rounded-sm bg-warning/12 px-0.5 text-foreground decoration-warning/60 decoration-1 underline underline-offset-2 box-decoration-clone data-[active=true]:bg-accent/15 data-[active=true]:decoration-accent data-[resolved=true]:bg-transparent data-[resolved=true]:no-underline';
 
+/** A saved thread that cannot be read. Its words are text like any other. */
+const unreadable: CommentThread = {
+  id: '',
+  quote: '',
+  comments: [],
+  createdAt: '',
+};
+
 /** Inline anchor for a comment thread. Every marker stores its thread snapshot. */
 export class CommentMarkNode extends ElementNode {
   __thread: CommentThread;
@@ -32,15 +40,11 @@ export class CommentMarkNode extends ElementNode {
 
   constructor(thread: CommentThread, key?: NodeKey) {
     super(key);
-    const valid = readCommentThread(thread);
-    if (!valid) throw new TypeError('Invalid comment thread');
-    this.__thread = valid;
+    this.__thread = readCommentThread(thread) ?? unreadable;
   }
 
   static importJSON(serialized: SerializedCommentMarkNode): CommentMarkNode {
-    const valid = readCommentThread(serialized.thread);
-    if (!valid) throw new TypeError('Invalid comment thread');
-    return new CommentMarkNode(valid).updateFromJSON(
+    return new CommentMarkNode(serialized.thread).updateFromJSON(
       serialized
     ) as CommentMarkNode;
   }
@@ -85,6 +89,7 @@ export class CommentMarkNode extends ElementNode {
 
   createDOM(_config: EditorConfig): HTMLElement {
     const element = document.createElement('span');
+    if (this.__thread === unreadable) return element;
     element.className = markClass;
     element.dataset.herouiCommentId = this.__thread.id;
     if (this.__thread.resolved) element.dataset.resolved = 'true';
@@ -109,5 +114,6 @@ export function $isCommentMarkNode(node: unknown): node is CommentMarkNode {
 }
 
 export function $createCommentMarkNode(thread: CommentThread): CommentMarkNode {
+  if (!readCommentThread(thread)) throw new TypeError('Invalid comment thread');
   return $applyNodeReplacement(new CommentMarkNode(thread));
 }

@@ -33,6 +33,40 @@ export const drag = {
   alone: true,
   tests: [
     {
+      id: 'narrow-margin',
+      title: '贴着行首开始拖选，得到的是文字，不是手柄；边距很窄也一样',
+      only: mouse,
+      async run(t) {
+        for (const [margin, before] of [
+          [32, 2],
+          [16, 2],
+          [8, 0],
+        ]) {
+          await t.open(doc);
+          const content = `[contenteditable=true] { padding-inline-start: ${margin}px !important }`;
+          await t.page.addStyleTag({ content });
+          const start = await t.point('Beta');
+          const end = await t.point('Beta', 3);
+          // The pointer comes from the text, so the handle is there already.
+          await t.page.mouse.move(end.x, end.y);
+          const handle = t.page.getByRole('button', { name: /^Block actions/ });
+          await handle.waitFor();
+          // `start` is one pixel into the text.
+          await t.page.mouse.move(start.x - 1 - before, start.y, {
+            steps: 4,
+          });
+          await t.page.mouse.down();
+          await t.page.mouse.move(end.x, end.y, { steps: 6 });
+          await t.page.mouse.up();
+          same(await t.selectedText(), 'Bet', `selected at ${margin} px`);
+        }
+        const drop = await moveBlock(t, 'Alpha', 'Gamma', 'after');
+        await drop();
+        await t.settle();
+        same(await t.markdown(), 'Beta\n\nGamma\n\nAlpha', 'document');
+      },
+    },
+    {
       id: 'down',
       title: '用手柄把第一段拖到最后',
       only: mouse,

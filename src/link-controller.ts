@@ -16,6 +16,8 @@ import {
   type LinkSession,
 } from './link-session.ts';
 import { returnToEditor } from './return-to-editor.ts';
+import { consumeKey } from './selection-toolbar-keyboard.ts';
+import { isShortcut } from './shortcuts.tsx';
 
 const OPEN_DELAY = 250;
 const CLOSE_DELAY = 250;
@@ -191,16 +193,14 @@ export class LinkController {
   };
 
   private onKey = (event: KeyboardEvent) => {
-    const { key, ctrlKey, metaKey, altKey, shiftKey } = event;
-    if (key.toLowerCase() !== 'k' || !(ctrlKey || metaKey)) return false;
-    if (altKey || shiftKey || !openLink(this.editor)) return false;
+    if (!isShortcut('link', event) || !openLink(this.editor)) return false;
     event.preventDefault();
     return true;
   };
 
   private onEscape = (event: KeyboardEvent) => {
     if (!this.session) return false;
-    event.preventDefault();
+    consumeKey(event);
     this.close();
     return true;
   };

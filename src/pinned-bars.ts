@@ -8,10 +8,7 @@ const ownOverlays =
 const depths = [4, 28, 56];
 
 /** Host bars that stay at the top while the page scrolls. */
-export function findPinnedBars(
-  root: HTMLElement,
-  top = window.visualViewport?.offsetTop ?? 0
-): Element[] {
+function findPinnedBars(root: HTMLElement, top: number): Element[] {
   const box = root.getBoundingClientRect();
   const x = (Math.max(box.left, 0) + Math.min(box.right, innerWidth)) / 2;
   const bars = new Set<Element>();
@@ -29,8 +26,32 @@ export function findPinnedBars(
   return [...bars];
 }
 
-/** Bottom edge of these bars, as far as they still are at the top. */
-export function barsBottom(bars: Element[], top: number): number {
+const found = new WeakMap<HTMLElement, Element[]>();
+let isFollowing = false;
+
+/**
+ * Looking for bars makes the browser go through every block of the document,
+ * which takes several frames when it is long. What follows the page in each
+ * frame of a scroll measures the bars found before instead.
+ */
+export function withKnownBars<T>(measure: () => T): T {
+  isFollowing = true;
+  try {
+    return measure();
+  } finally {
+    isFollowing = false;
+  }
+}
+
+/** The next look at the bars is a new search: one may have come or gone. */
+export function forgetBars(root: HTMLElement | null) {
+  if (root) found.delete(root);
+}
+
+/** Bottom edge of the bars of the host, as far as they are at the top. */
+export function pinnedBottom(root: HTMLElement, top: number): number {
+  const bars = (isFollowing && found.get(root)) || findPinnedBars(root, top);
+  found.set(root, bars);
   let edge = top;
   for (const bar of bars) {
     const { top: start, bottom, height } = bar.getBoundingClientRect();
@@ -42,44 +63,12 @@ export function barsBottom(bars: Element[], top: number): number {
 }
 
 /** Where the table header that stays at the top ends, if there is one. */
-export const pinnedHeaderEnd = (root: HTMLElement): number =>
-  root
+export function pinnedHeaderEnd(root: HTMLElement): number {
+  // Asking for one that shows would go through the document to find none.
+  const header = root
     .closest('[data-editor-scroll]')
-    ?.querySelector('[data-table-pinned]:not([hidden])')
-    ?.getBoundingClientRect().bottom ?? Number.NEGATIVE_INFINITY;
-
-/** How long the bars are taken to be the same ones. */
-const rest = 150;
-
-/**
- * Finding the bars makes the browser look through everything on the page. While
- * the page scrolls they are measured on every frame, but only looked for now
- * and then, and once more when it has come to rest.
- */
-export class PinnedBars {
-  private bars: Element[] = [];
-  private until = 0;
-  private timer = 0;
-
-  constructor(private readonly onRest: () => void) {}
-
-  read(root: HTMLElement): Element[] {
-    if (performance.now() >= this.until) {
-      this.bars = findPinnedBars(root);
-      this.until = performance.now() + rest;
-    } else if (!this.timer) {
-      this.timer = window.setTimeout(() => {
-        this.timer = 0;
-        this.onRest();
-      }, rest);
-    }
-    return this.bars;
-  }
-
-  stop() {
-    window.clearTimeout(this.timer);
-    this.timer = 0;
-    this.until = 0;
-    this.bars = [];
-  }
+    ?.querySelector<HTMLElement>('[data-table-pinned]');
+  return header && !header.hidden
+    ? header.getBoundingClientRect().bottom
+    : Number.NEGATIVE_INFINITY;
 }

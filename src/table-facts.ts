@@ -6,6 +6,7 @@ import {
   type NodeKey,
 } from 'lexical';
 
+import type { TableLines } from './table-area.ts';
 import { $openEdit } from './table-edit.ts';
 import type { Axis } from './table-grid.ts';
 import { headerLines, type LineRange } from './table-lines.ts';
@@ -41,10 +42,11 @@ const shared = <Value>(values: Value[]): Value | null =>
 
 export function readTableFacts(
   editor: LexicalEditor,
-  cellKey: NodeKey
+  cellKey: NodeKey,
+  lines?: TableLines
 ): TableFacts | null {
   return editor.getEditorState().read(() => {
-    const edit = $openEdit(cellKey);
+    const edit = $openEdit(cellKey, { lines });
     if (!edit) return null;
     const { table, grid, area } = edit;
     const element = editor.getElementByKey(table.getKey());

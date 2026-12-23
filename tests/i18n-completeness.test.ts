@@ -3,6 +3,8 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { en } from '../site/i18n/messages/en/index.ts';
+import { zhCN } from '../site/i18n/messages/zh-CN/index.ts';
 import {
   checkEditorI18nCompleteness,
   compareLocaleValues,
@@ -14,6 +16,21 @@ const packageRoot = fileURLToPath(new URL('..', import.meta.url)).replace(
   /[/\\]+$/,
   ''
 );
+
+/** The text in backticks of every message, by its path. */
+function codeByPath(value: unknown, path = ''): Record<string, string> {
+  if (typeof value === 'string') {
+    const code = value.match(/`[^`]+`/g);
+    return code ? { [path]: code.sort().join(' ') } : {};
+  }
+  if (!value || typeof value !== 'object') return {};
+  return Object.assign(
+    {},
+    ...Object.entries(value).map(([key, item]) =>
+      codeByPath(item, `${path}.${key}`)
+    )
+  );
+}
 
 async function withTempPackage(
   prefix: string,
@@ -63,6 +80,10 @@ describe('editor i18n completeness', () => {
     expect(layout.displayPrefix).toBe('');
     expect(layout.packageRoot).toBe(packageRoot);
     expect(await checkEditorI18nCompleteness(packageRoot)).toEqual([]);
+  });
+
+  test('commands and names in backticks are the same in both languages', () => {
+    expect(codeByPath(zhCN)).toEqual(codeByPath(en));
   });
 
   test('a public export layout has no packages/heroui-editor prefix', () =>

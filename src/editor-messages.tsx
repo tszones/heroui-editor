@@ -95,8 +95,11 @@ export type EditorMessagesOverride = {
 
 /** A whole language. TypeScript reports every label that is missing. */
 export type EditorLanguage = { locale: string } & {
-  [Group in keyof Labels]: Record<keyof Labels[Group], string>;
-};
+  [Group in Exclude<keyof Labels, 'emojiNames'>]: Record<
+    keyof Labels[Group],
+    string
+  >;
+} & Pick<EditorMessagesOverride, 'emojiNames'>;
 
 export const defaultEditorMessages: CurrentMessages = english;
 

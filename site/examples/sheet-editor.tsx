@@ -114,7 +114,7 @@ export default function SheetEditor() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-medium">{actions.title}</h3>
+        <h2 className="font-medium">{actions.title}</h2>
         <BriefDrawer
           saved={saved}
           onSave={(state) => {

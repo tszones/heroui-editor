@@ -1,6 +1,6 @@
 import { $isTableSelection } from '@lexical/table';
 import { mergeRegister } from '@lexical/utils';
-import type { LexicalEditor } from 'lexical';
+import { $isNodeSelection, type LexicalEditor } from 'lexical';
 import { $isBlockSelection, clearBlockSelection } from './block-selection.ts';
 import { isTouchScreen } from './platform.ts';
 
@@ -11,13 +11,13 @@ const hasBlocks = (editor: LexicalEditor) =>
 export const hasCells = (editor: LexicalEditor) =>
   $isTableSelection(editor.getEditorState()._selection);
 
-/** Goes back to the document: to the caret, or to the selected blocks or cells. */
+/** Goes back to the document: to the caret, or to a selected image, block or cell. */
 export function focusDocument(editor: LexicalEditor): void {
   const root = editor.getRootElement();
   if (!root || !editor.isEditable()) return;
   const isCells = hasCells(editor);
   // Lexical moves the focus together with a caret, and these have none.
-  if (!isCells && !hasBlocks(editor)) {
+  if (!isCells && !$isNodeSelection(editor.getEditorState()._selection)) {
     editor.focus();
     return;
   }

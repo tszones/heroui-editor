@@ -213,7 +213,7 @@ describe('Chinese documentation', () => {
         .find((item) => item.page.slug === page.slug)
         ?.sections.slice(1) ?? []) {
         expect(section.title).toMatch(
-          /[\u4e00-\u9fff]|Markdown|Mermaid|API|UI|CSS|HTML|HeroUI|Lexical/
+          /[\u4e00-\u9fff]|Markdown|Mermaid|API|UI|CSS|HTML|heroui|Lexical|Tiptap|BlockNote/i
         );
       }
     }

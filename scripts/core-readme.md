@@ -208,7 +208,9 @@ const blockStyles = { table: [gridTable], code: [plainCode] };
 | `heroui-editor/table` | Table editing helpers |
 | `heroui-editor/blocks` | `BlockEditor`: a smaller editor with only the blocks you import |
 | `heroui-editor/locales/*` | The editor in another language, for `messages`: `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `de`, `pt-BR`, `ar` |
-| `heroui-editor/migrate` | Convert documents saved by Quill, Tiptap, ProseMirror, BlockNote, Editor.js, Slate or Plate, in a script or on a server |
+| `heroui-editor/migrate` | Convert documents saved by Quill, Tiptap, ProseMirror, BlockNote, Editor.js, Slate, Plate or Draft.js, in a script or on a server |
+| `heroui-editor/docx` | Turn a Word document (.docx) into an editable document, in the browser or on a server |
+| `heroui-editor/zip` | Read a .zip archive safely, in the browser or on a server |
 | `heroui-editor/reader` | `DocumentReader`: show saved documents without the editor, also in server components |
 | `heroui-editor/reader/math`, `/code`, `/mermaid` | Equations, code colors and diagrams for the reader |
 | `heroui-editor/reader.css` | Styles for pages that only show documents |

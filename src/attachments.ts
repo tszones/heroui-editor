@@ -34,6 +34,7 @@ function matches({ type, name }: File, accept: string): boolean {
   return accept.split(',').some((entry) => {
     const rule = entry.trim().toLowerCase();
     if (rule.startsWith('.')) return name.toLowerCase().endsWith(rule);
+    if (rule === '*/*' || rule === '*') return true;
     if (rule.endsWith('/*')) return type.startsWith(rule.slice(0, -1));
     return type === rule;
   });

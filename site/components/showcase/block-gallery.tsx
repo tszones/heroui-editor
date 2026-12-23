@@ -24,7 +24,7 @@ export function BlockGallery() {
                 <Editor
                   toolbar={false}
                   className="min-h-[130px]"
-                  seed={block.seed}
+                  seed={() => block.seed(t.blockDemoLabels.samples)}
                 />
               </EditorLabelProvider>
             </Preview>

@@ -25,6 +25,7 @@ import { mentionsBlock } from './defined-markdown.ts';
 import { externalClipboardData } from './link-paste.ts';
 import { inlineReferences } from './markdown-references.ts';
 import { $insertPastedNodes } from './paste-insert.ts';
+import { $cleanLinks } from './paste-nodes.ts';
 
 // Skip plain prose before parsing. The resulting nodes decide whether to take over.
 const MARKERS = /[*_`|#>]|\[|~~|==|\$\$|\\\(|^[ \t]*(?:---|[-+]\s|\d+\.\s)/m;
@@ -88,7 +89,7 @@ export function registerMarkdownPaste(
       const plain = data.getData('text/plain');
       const nodes = $parseFragment(markdown || plain, selection, rules);
       if (nodes.some(hasFormatting)) {
-        $insertPastedNodes(editor, selection, nodes);
+        $insertPastedNodes(editor, selection, $cleanLinks(nodes));
       } else {
         // Lexical has no fallback for a clipboard containing only text/markdown.
         if (!markdown || plain || data.types.includes('text/html'))

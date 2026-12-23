@@ -105,7 +105,7 @@ export function DictationFields({
           <TextArea rows={4} />
         </TextField>
         {state === 'failed' && (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="text-sm text-danger-soft-foreground">
             {writing.speechError}
           </p>
         )}

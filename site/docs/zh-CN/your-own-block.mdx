@@ -48,7 +48,7 @@ export const keyNumber = defineBlock({
 });
 ```
 
-交给编辑器。数组要写在组件外面，因为换一个新数组就会重建编辑器：
+交给编辑器。`defineBlock` 要写在组件外面，因为换一份新的定义就会重建编辑器，光标和撤销记录都会丢：
 
 ```tsx
 import { Editor } from 'heroui-editor';
@@ -108,7 +108,17 @@ import { DocumentReader } from 'heroui-editor/reader';
 
 保存的文档里，字段可能不是你的代码以为的样子。抛错的块只影响它自己，在服务器上渲染也一样：页面其余部分照样出来，坏的块显示一行「Key number could not be shown.」，后面是它的文字和写在里面的内容。保存的字段不会改动，原因在控制台里。
 
-这一行默认是英文。要换成中文，传入 `messages={{ blockStyles: { failed: '{block}无法显示。' } }}`。
+这一行跟随[编辑器的语言](/docs/editor#language)，`DocumentReader` 也收同样的 `messages`。
+
+字段要在 `View` 里检查，不要留给它用到的组件。这样的组件一出错，Next.js 就会停下整个静态页面：构建中断，或者页面返回 500。`View` 自己抛出的 `TypeError` 会在那之前接住：
+
+```tsx
+View: ({ data }) => {
+  if (data.options.some((option) => typeof option !== 'string'))
+    throw new TypeError('Every option has to be text.');
+  return <Options options={data.options} />;
+},
+```
 
 ### 文档是别人写的 \{#when-someone-else-wrote-the-document}
 
@@ -203,11 +213,27 @@ View: ({ parts, children }) =>
   ),
 ```
 
-条目知道自己是第几条（`index`）、一共几条（`count`），`parentData` 是外面那个块的字段。`contentClassName` 给装条目的元素加类名，比如排成网格。
+条目知道自己是第几条（`index`）、一共几条（`count`），`parentData` 是外面那个块的字段。外面的块从 `itemsData` 拿到每一条的字段，比如数一数完成了几条。`contentClassName` 给装条目的元素加类名，比如排成网格。
+
+新块里有一个空条目。`start` 可以换成别的几条，写上第一行的文字和字段。`max` 是最多几条，在最后一条里按回车就离开这个块：
+
+```tsx
+export const prosCons = defineBlock({
+  type: 'shop-pros-cons',
+  label: 'Pros and cons',
+  icon: Scale,
+  content: 'items',
+  item: side,
+  start: [{ text: 'Pros' }, { text: 'Cons', data: { tone: 'bad' } }],
+  max: 2,
+  data: {},
+  View: ({ children }) => <div>{children}</div>,
+});
+```
 
 ## 加选项 \{#add-options}
 
-写了 `Toolbar`，光标在块里时上方会出现一排按钮，条目的在下方。按 Alt + F10 过去，按 Esc 回来。`BlockChoice` 是一排图标，按下其中一个：
+写了 `Toolbar`，光标在块里时上方会出现一排按钮，条目的在下方。按 Alt + F10 过去，按 Esc 回来。`BlockChoice` 是一排图标，按下其中一个；`BlockTextButton` 是带文字的按钮：
 
 ```tsx
 Toolbar: ({ data, update, addItem }) => (
@@ -221,9 +247,7 @@ Toolbar: ({ data, update, addItem }) => (
       ]}
       onChange={(look) => update({ look })}
     />
-    <Button size="sm" variant="ghost" onPress={addItem}>
-      Add step
-    </Button>
+    <BlockTextButton label="Add step" icon={Plus} onPress={addItem} />
   </>
 ),
 ```
@@ -238,6 +262,43 @@ Settings({ data, update }) {
     </Button>
   );
 },
+```
+
+## 图片和数字 \{#pictures-and-numbers}
+
+`ImageField` 让人填图片地址。编辑器传了 [`uploadImage`](/docs/blocks#images) 时，也能选文件。每张图片给 `onDone` 一个地址：
+
+```tsx
+View: ({ data, update, addItems, isEditable, children }) => (
+  <figure>
+    {data.src ? <img src={data.src} alt={data.alt} /> : null}
+    {isEditable && !data.src ? (
+      <ImageField
+        onDone={([src, ...more]) => {
+          update({ src });
+          addItems(more.map((address) => ({ src: address })));
+        }}
+      />
+    ) : null}
+    <figcaption>{children}</figcaption>
+  </figure>
+),
+```
+
+在 `Toolbar` 里，`ImageAction` 用来添加图片，`ImageAltField` 用来写替代文字，`ImageSourceField` 用来换单独一张图，比如头像。`imageSource` 返回安全的地址，不安全时返回 `null`。
+
+别的文件用 `useFilePicker`。它用的是 [`uploadFile`](/docs/blocks#videos-and-files)，没传时返回 `undefined`：
+
+```tsx
+const files = useFilePicker('audio/*', (src) => update({ src }));
+
+return files ? <Button onPress={files.pick}>From device</Button> : null;
+```
+
+块要画数据时，用 `BlockGrid` 放一个小表格。第一行和第一列是名字。按回车加一行，也能粘贴从表格软件里复制的几行：
+
+```tsx
+<BlockGrid label="Data" cells={data.cells} onChange={(cells) => update({ cells })} />
 ```
 
 ## 把文字变成块 \{#turn-text-into-the-block}
@@ -306,14 +367,17 @@ bunx --bun shadcn@4.21.4 add https://heroui-editor.tszones.com/r/block-poll.json
 | `label` | `string` 或 `{ en: 'Poll', 'zh-CN': '投票' }` | 菜单里的名字 |
 | `icon` | 图标组件 | `lucide-react` 的任意图标 |
 | `data` | 对象 | 新块的字段 |
-| `View` | 组件 | `data`、`update`、`remove`、`isEditable`、`isSelected`、`children`、`parts`、`index`、`count`、`parentData`、`addItem` |
+| `View` | 组件 | `data`、`update`、`remove`、`isEditable`、`isSelected`、`children`、`parts`、`index`、`count`、`parentData`、`itemsData`、`addItem`、`addItems` |
 | `content` | `'text'`、`'blocks'` 或 `'items'` | 让人在块里写字 |
 | `title` | 文字 | 第一行是标题，空着时显示这句 |
 | `item` | 块 | `content: 'items'` 时，一条是什么 |
+| `start` | 列表 | 新块里的几条：第一行的文字 `text` 和字段 `data` |
+| `max` | 数字 | 最多能加到几条 |
+| `isBlank` | 函数 | 写在条目上：没有文字时，这些字段算不算什么都没有。没写字又算空的条目，读者看不到 |
 | `contentClassName` | 函数 | 文字外面那个元素的类名 |
 | `placeholder` | 文字 | 正文为空时显示 |
 | `Settings` | 组件 | `data`、`update` |
-| `Toolbar` | 组件 | `data`、`update`、`remove`、`addItem`、`count` |
+| `Toolbar` | 组件 | `data`、`update`、`remove`、`addItem`、`addItems`、`count` |
 | `keywords` | `string[]` | 菜单里还能用哪些词搜到 |
 | `hint` | `string` | 菜单行末尾的短说明 |
 | `group` | `'insert'`、`'text'` 或 `'layout'` | 放在斜杠菜单的哪一组 |
@@ -331,7 +395,7 @@ bunx --bun shadcn@4.21.4 add https://heroui-editor.tszones.com/r/block-poll.json
 
 | 看到的情况 | 怎么办 |
 | --- | --- |
-| 光标乱跳，或者重新渲染后不能撤销 | 把 `extensions` 数组移到组件外面 |
+| 光标乱跳，或者重新渲染后不能撤销 | 把 `defineBlock` 和 `defineCommand` 移到组件外面 |
 | 文档里出现「……无法显示」 | `View` 抛了错，控制台里有原因 |
 | 文档打不开 | 里面有一种块没放进 `extensions` |
 | 正文不见了 | 设了 `content`，但 `View` 没有渲染 `children` |

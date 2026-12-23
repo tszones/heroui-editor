@@ -53,6 +53,7 @@ function key<T extends KeyboardEvent | null>(
     () => {
       handled = editor.dispatchCommand(command, {
         preventDefault() {},
+        stopPropagation() {},
         ...extra,
       } as T);
     },

@@ -1,0 +1,178 @@
+@layer components {
+  .markdown-tool-page {
+    display: grid;
+    gap: calc(var(--spacing) * 8);
+    padding-block: calc(var(--spacing) * 10) calc(var(--spacing) * 18);
+  }
+
+  .markdown-tool-page h1 {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .markdown-tool-page header p {
+    max-width: 44rem;
+    margin-block-start: calc(var(--spacing) * 3);
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .markdown-tool {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 4) calc(var(--spacing) * 6);
+    align-items: start;
+  }
+
+  .markdown-tool-pane {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .markdown-tool-head {
+    display: flex;
+    min-height: calc(var(--spacing) * 10);
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .markdown-tool-head h2 {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .markdown-tool-actions {
+    display: flex;
+    margin-inline-start: auto;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+  }
+
+  .markdown-tool-editor,
+  .markdown-tool-output {
+    height: min(60dvh, 560px);
+    min-height: 340px;
+  }
+
+  .markdown-tool-output {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--separator);
+    border-radius: calc(var(--radius) * 2);
+    background: var(--surface);
+  }
+
+  .markdown-tool-output:focus-within:has(textarea:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  .markdown-tool-output textarea {
+    display: block;
+    width: 100%;
+    height: 100%;
+    resize: none;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    padding: calc(var(--spacing) * 4);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.8125rem;
+    line-height: 1.65;
+  }
+
+  .markdown-tool-output > button {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+  }
+
+  .markdown-tool-options {
+    display: flex;
+    flex-wrap: wrap;
+    margin-inline-start: calc(var(--spacing) * -2);
+  }
+
+  .markdown-tool-option {
+    gap: calc(var(--spacing) * 1.5);
+    padding-inline: calc(var(--spacing) * 2);
+  }
+
+  .markdown-tool-note {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .markdown-tool-message {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 3);
+    font-size: 0.875rem;
+  }
+
+  .markdown-tool-page section > h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .markdown-tool-page section > table {
+    width: 100%;
+    max-width: 52rem;
+    margin-block-start: calc(var(--spacing) * 3);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .markdown-tool-page section > table tr {
+    border-block-end: 1px solid var(--separator);
+  }
+
+  .markdown-tool-page section > table :is(th, td) {
+    padding-block: calc(var(--spacing) * 3);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .markdown-tool-page section > table th {
+    width: 45%;
+    padding-inline-end: calc(var(--spacing) * 6);
+    font-weight: 500;
+  }
+
+  .markdown-tool-page section > table td {
+    color: var(--muted);
+  }
+
+  .markdown-tool-made {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .markdown-tool-made a {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 899px) {
+    .markdown-tool {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: calc(var(--spacing) * 6);
+    }
+
+    .markdown-tool-editor,
+    .markdown-tool-output {
+      height: 44dvh;
+      min-height: 280px;
+    }
+  }
+}

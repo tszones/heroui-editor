@@ -41,7 +41,7 @@ function ChoiceSelect<T extends string>({
           fullWidth
           isDisabled={disabled}
           className="justify-between"
-          aria-label={label}
+          aria-label={`${label}: ${labels[value]}`}
         >
           <span>{labels[value]}</span>
           <ChevronDown aria-hidden="true" className="size-3.5" />

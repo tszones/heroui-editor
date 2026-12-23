@@ -123,7 +123,7 @@ export function importMarkdown(editor: LexicalEditor, source: string): void {
 }
 ```
 
-`Editor` 没有 `markdown` 属性。想一打开就显示 Markdown 内容，在 `onEditorReady` 里拿到编辑器，再调用 `importMarkdown`。
+想一打开就显示 Markdown 内容，直接传给 `Editor`：`defaultValue="# 会议记录"`，见[初始内容](/docs/content-state#restore-a-saved-document)。
 
 ## 编辑源代码 \{#edit-the-source}
 

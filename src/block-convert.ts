@@ -30,6 +30,7 @@ import {
   $createSplitBlockNode,
   $isSplitBlockNode,
   $splitLanes,
+  type SplitBlockNode,
 } from './split-block.ts';
 
 const listTypes: Record<string, ListType> = {
@@ -136,12 +137,19 @@ function $convertText(block: ElementNode, type: BlockType): BlockNode {
   return next;
 }
 
-/** Neighbouring code blocks from one conversion become one, line by line. */
-function $joinCode(blocks: BlockNode[]): BlockNode[] {
+/** Neighbouring blocks that became code are one block, line by line. */
+function $joinCode(blocks: BlockNode[], before: BlockNode[]): BlockNode[] {
   const joined: BlockNode[] = [];
   let last: CodeNode | null = null;
   for (const block of blocks) {
-    if (last && $isCodeNode(block) && last.is(block.getPreviousSibling())) {
+    // A block that was code already keeps its language and file name.
+    const isNew = !before.some((known) => known.is(block));
+    if (
+      last &&
+      isNew &&
+      $isCodeNode(block) &&
+      last.is(block.getPreviousSibling())
+    ) {
       last.append($createLineBreakNode(), ...block.getChildren());
       block.remove(true);
       continue;
@@ -150,6 +158,18 @@ function $joinCode(blocks: BlockNode[]): BlockNode[] {
     joined.push(block);
   }
   return joined;
+}
+
+/** A card with the look of a section. A section stays as it is. */
+function $toSection(block: SplitBlockNode): BlockNode {
+  if (block.getLayout() === 'collapsible') return block;
+  const section = $createSplitBlockNode('collapsible');
+  const lanes = $splitLanes(section);
+  for (const [index, lane] of $splitLanes(block).entries())
+    lanes[index]?.splice(0, lanes[index].getChildrenSize(), lane.getChildren());
+  block.insertBefore(section, false);
+  block.remove(true);
+  return section;
 }
 
 /** Turns every block that holds text into `type`. Others stay as they are. */
@@ -162,13 +182,16 @@ export function $convertBlocks(
     if ($isTextBlock(block)) {
       const next = $convertText(block, type);
       $tidyHolder(holder);
-      return [next];
+      // A quote with only one line of text is that line.
+      return [holder && !next.isAttached() ? holder : next];
     }
+    if (type === 'collapsible' && $isTitledBlock(block))
+      return [$toSection(block)];
     const parts = $blockTypeOf(block) === type ? null : $openUp(block);
     if (!parts) return [block];
     return parts.flatMap((part) => $convertPart(part, type));
   });
   return type === 'code' && blocks.length > 1
-    ? $joinCode(converted)
+    ? $joinCode(converted, blocks)
     : converted;
 }

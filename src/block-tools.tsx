@@ -146,6 +146,7 @@ function useBlockTools(
             onMove={(direction) =>
               moveBlocks(editor, keysOf(block.key), direction)
             }
+            onLeave={() => focusDocument(editor)}
             isDragging={drag.isDragging}
             onPointerDown={(event) => drag.press(event, block.key)}
           />

@@ -1,8 +1,8 @@
 'use client';
 
-import { Button } from '@heroui/react';
 import {
   BlockChoice,
+  BlockTextButton,
   type BlockToolbarProps,
   type BlockViewProps,
   defineBlock,
@@ -101,7 +101,7 @@ function MomentLayout({
   );
 }
 
-const dateClass = 'min-h-5 text-sm font-medium text-muted tabular-nums';
+const dateClass = 'min-h-6 text-sm font-medium text-muted tabular-nums';
 
 /** Any wording: `2026-03`, `Q3`, `Monday`. Enter goes on to the title. */
 function DateField({ data, update }: BlockViewProps<MomentData>) {
@@ -137,7 +137,6 @@ function MomentView(props: BlockViewProps<MomentData>) {
 }
 
 function TimelineToolbar(props: BlockToolbarProps<TimelineData>) {
-  const text = useLocalizedText();
   return (
     <>
       <BlockChoice
@@ -146,15 +145,7 @@ function TimelineToolbar(props: BlockToolbarProps<TimelineData>) {
         options={looks}
         onChange={(look) => props.update({ look })}
       />
-      <Button
-        size="sm"
-        variant="ghost"
-        onPress={props.addItem}
-        className="pointer-coarse:min-h-11"
-      >
-        <Plus aria-hidden="true" className="size-4" />
-        {text(words.add)}
-      </Button>
+      <BlockTextButton label={words.add} icon={Plus} onPress={props.addItem} />
     </>
   );
 }

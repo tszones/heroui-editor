@@ -10,7 +10,8 @@ import {
   type SerializedLexicalNode,
 } from 'lexical';
 import { $pieceOf } from './block-place.ts';
-import { $blocksByKey } from './block-tree.ts';
+import { $blocksByKey, $listBlocks } from './block-tree.ts';
+import { readDocumentParts } from './document-parts-store.ts';
 
 /** Clipboard formats by MIME type. */
 export type ClipboardFormats = Record<string, string>;
@@ -19,7 +20,7 @@ export type ClipboardFormats = Record<string, string>;
  * Tells whole blocks from selected text, which can hold the same paragraphs.
  * It is part of the HTML, because some clipboards drop custom formats.
  */
-const WHOLE_BLOCKS = '<!--heroui-editor-blocks-->';
+export const WHOLE_BLOCKS = '<!--heroui-editor-blocks-->';
 
 export const holdsWholeBlocks = (data: DataTransfer): boolean =>
   data.getData('text/html').includes(WHOLE_BLOCKS);
@@ -59,7 +60,8 @@ function $savedBlocks(
       list = { type: parent.getListType(), items: [] };
       const container = {
         ...$savedNode(state.root, parent),
-        start: 1,
+        // The numbers go on from where they were when the list is copied whole.
+        start: block.is($listBlocks(parent)[0]) ? parent.getStart() : 1,
         children: list.items,
       };
       saved.push(container);
@@ -85,6 +87,7 @@ export function readBlockClipboard(
   keys: Iterable<NodeKey>
 ): ClipboardFormats {
   const nodes = readBlocksJson(editor, keys);
+  const count = [...keys].length;
   const { root } = editor.getEditorState().toJSON();
   const fragment = editor.parseEditorState({
     root: { ...root, children: nodes },
@@ -93,13 +96,17 @@ export function readBlockClipboard(
     () => [$generateHtmlFromNodes(editor, null), $getRoot().getTextContent()],
     { editor }
   );
+  // On the way since somebody touched the editor. Until then, as Lexical does.
+  const parts = readDocumentParts();
   return {
     'application/x-lexical-editor': JSON.stringify({
       namespace: editor._config.namespace,
       nodes,
     }),
-    'text/html': WHOLE_BLOCKS + html,
-    'text/plain': text,
+    'text/html': WHOLE_BLOCKS + (parts?.portableHtml(editor, html) ?? html),
+    // One block is copied as it reads.
+    'text/plain':
+      (count > 1 ? parts?.nodesMarkdown(editor, nodes) : null) ?? text,
   };
 }
 

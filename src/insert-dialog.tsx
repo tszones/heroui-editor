@@ -14,7 +14,7 @@ import { useEditorMessages } from './editor-messages.tsx';
 import { parseEmbed } from './embed-url.ts';
 import { EquationFields } from './equation-editor.tsx';
 import type { InsertAction } from './insert-actions.ts';
-import { emojiList } from './suggestions.ts';
+import { findEmoji } from './suggestions.ts';
 import { Input } from './text-input.tsx';
 
 type Submit = (value: string, inline?: boolean) => void;
@@ -101,7 +101,7 @@ function EmbedFields({ insert }: { insert: Submit }) {
           <Input dir="ltr" inputMode="url" autoFocus />
         </TextField>
         {error && (
-          <p role="alert" className="mt-2 text-sm text-danger">
+          <p role="alert" className="mt-2 text-sm text-danger-soft-foreground">
             {writing.invalidEmbed}
           </p>
         )}
@@ -116,11 +116,9 @@ function EmbedFields({ insert }: { insert: Submit }) {
 }
 
 function EmojiPicker({ insert }: { insert: Submit }) {
-  const { writing } = useEditorMessages();
+  const { writing, emojiNames } = useEditorMessages();
   const [query, setQuery] = useState('');
-  const matches = emojiList.filter(([name]) =>
-    name.includes(query.trim().toLowerCase())
-  );
+  const matches = findEmoji(query.trim().toLowerCase(), emojiNames);
   return (
     <Modal.Body className="flex flex-col gap-3">
       <Input
@@ -132,16 +130,16 @@ function EmojiPicker({ insert }: { insert: Submit }) {
         onChange={(event) => setQuery(event.target.value)}
       />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(2.5rem,1fr))] gap-1">
-        {matches.map(([name, value]) => (
+        {matches.map(({ name, own, text }) => (
           <Button
             key={name}
             variant="ghost"
             className="w-full text-xl"
             isIconOnly
-            aria-label={name}
-            onPress={() => insert(value)}
+            aria-label={own ?? name}
+            onPress={() => insert(text)}
           >
-            {value}
+            {text}
           </Button>
         ))}
       </div>

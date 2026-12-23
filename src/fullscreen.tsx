@@ -1,14 +1,17 @@
+import type { LexicalEditor } from 'lexical';
 import {
   createContext,
-  lazy,
   type ReactNode,
   type RefObject,
-  Suspense,
+  useCallback,
   useContext,
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react';
+import { demandPart } from './demand-part.tsx';
+import { demandStore } from './demand-store.ts';
 
 export interface FullscreenState {
   isFullscreen: boolean;
@@ -25,13 +28,27 @@ interface FullscreenControl extends FullscreenState {
 export const FullscreenContext = createContext<FullscreenControl | null>(null);
 const OverlayRoot = createContext<HTMLElement | null>(null);
 
+const dialogs = 'dialog, [role="dialog"], [role="alertdialog"]';
+
 /**
- * Where the editor renders its own menus: the page, or the frame that covers
- * it. HeroUI overlays need no help, they open above the page by themselves.
+ * Where the editor renders its own menus: the page, the dialog around the
+ * editor, or the frame that covers the page. A modal dialog covers the rest of
+ * the page and turns it off. HeroUI overlays need no help, they open above all
+ * by themselves. On the server and while the page starts it is null.
  */
-export function useOverlayRoot(): HTMLElement | null {
+export function useOverlayRoot(editor: LexicalEditor): HTMLElement | null {
   const root = useContext(OverlayRoot);
-  return root ?? (typeof document === 'undefined' ? null : document.body);
+  const subscribe = useCallback(
+    (notify: () => void) => editor.registerRootListener(() => notify()),
+    [editor]
+  );
+  const around = useSyncExternalStore(
+    subscribe,
+    () =>
+      editor.getRootElement()?.closest<HTMLElement>(dialogs) ?? document.body,
+    () => null
+  );
+  return around && (root ?? around);
 }
 
 /**
@@ -43,8 +60,19 @@ export function useFullscreen(): FullscreenState | null {
 }
 
 // Editors without `fullscreen` never download these.
-const Layer = lazy(() => import('./fullscreen-layer.tsx'));
-const Button = lazy(() => import('./fullscreen-button.tsx'));
+const Layer = demandPart(
+  demandStore(() => import('./fullscreen-layer.tsx')),
+  (part) => part.default,
+  { quiet: true }
+);
+const Button = demandPart(
+  demandStore(() => import('./fullscreen-button.tsx')),
+  (part) => part.default,
+  {
+    name: ({ commands }) => commands.fullscreen,
+    placeholder: () => <span className="size-8" />,
+  }
+);
 
 export function FullscreenProvider({ children }: { children: ReactNode }) {
   const [root, setRoot] = useState<HTMLElement | null>(null);
@@ -67,18 +95,10 @@ export function FullscreenProvider({ children }: { children: ReactNode }) {
 
 /** Last inside the frame, so overlays paint above the document. */
 export function FullscreenLayer() {
-  return useContext(FullscreenContext) ? (
-    <Suspense>
-      <Layer />
-    </Suspense>
-  ) : null;
+  return useContext(FullscreenContext) ? <Layer /> : null;
 }
 
 /** Switches the editor between its place on the page and the whole window. */
 export function FullscreenButton() {
-  return useContext(FullscreenContext) ? (
-    <Suspense fallback={<span className="size-8" />}>
-      <Button />
-    </Suspense>
-  ) : null;
+  return useContext(FullscreenContext) ? <Button /> : null;
 }

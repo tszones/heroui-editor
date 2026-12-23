@@ -16,6 +16,10 @@
     letter-spacing: -0.06em;
     line-height: 1.1;
   }
+  /* One line, unless a reader spaces the letters out. */
+  .copy-command-large code {
+    white-space: normal;
+  }
   .copy-command-large .copy-command-peers {
     display: block;
     margin-top: 0.35em;

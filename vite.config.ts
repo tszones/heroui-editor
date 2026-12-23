@@ -14,7 +14,10 @@ import { defineConfig } from 'vite';
 import { agentAssets } from './site/lib/agent-assets.ts';
 import { apiPlugin } from './site/lib/api-plugin.ts';
 import { changelogPlugin } from './site/lib/changelog-page.ts';
-import { exampleSource } from './site/lib/example-source.ts';
+import {
+  exampleSource,
+  localizedExampleModules,
+} from './site/lib/example-source.ts';
 import { noTimeLimit } from './site/lib/highlight.ts';
 import { i18nCheckPlugin } from './site/lib/i18n-check.ts';
 import { landingCodePlugin } from './site/lib/landing-code-plugin.ts';
@@ -92,6 +95,7 @@ export default defineConfig({
     i18nCheckPlugin(),
     agentAssets(),
     exampleSource(),
+    localizedExampleModules(),
     landingCodePlugin(),
     searchPlugin(),
     themeHtmlPlugin(),
@@ -148,7 +152,7 @@ export default defineConfig({
         replacement: join(packageRoot(), 'src/index.ts'),
       },
       {
-        find: /^heroui-editor\/(runtime|table|migrate)$/,
+        find: /^heroui-editor\/(runtime|table|migrate|docx|zip)$/,
         replacement: join(packageRoot(), 'src/$1.ts'),
       },
       {

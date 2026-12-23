@@ -26,6 +26,7 @@ import { $insertDocumentBlock } from './insert-document-block.ts';
 export {
   $insertDocumentBlock,
   $restoreBlockSelection,
+  $savedText,
 } from './insert-document-block.ts';
 
 /** Creates an empty block of the requested type, ready to be inserted. */

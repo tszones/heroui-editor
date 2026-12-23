@@ -6,6 +6,7 @@ import {
   type NodeKey,
 } from 'lexical';
 
+import type { TableLines } from './table-area.ts';
 import { $alignCells } from './table-cells.ts';
 import { $openEdit } from './table-edit.ts';
 
@@ -21,12 +22,22 @@ export interface CellStyle {
 export function setCellStyle(
   editor: LexicalEditor,
   cellKey: NodeKey,
-  { align, verticalAlign, background }: CellStyle
+  options: CellStyle
+): void {
+  styleLines(editor, cellKey, options);
+}
+
+/** The same for the menu of a handle, which stands for whole lines. */
+export function styleLines(
+  editor: LexicalEditor,
+  cellKey: NodeKey,
+  { align, verticalAlign, background }: CellStyle,
+  lines?: TableLines
 ): void {
   if (!editor.isEditable()) return;
   editor.update(
     () => {
-      const cells = ($openEdit(cellKey)?.area.cells ?? [])
+      const cells = ($openEdit(cellKey, { lines })?.area.cells ?? [])
         .map(({ node }) => node)
         .filter($isTableCellNode);
       if (align !== undefined) $alignCells(cells, align);

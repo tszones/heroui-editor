@@ -10,6 +10,7 @@
 @import "./theme-palettes/discord.css";
 @import "./theme-palettes/rabbit.css";
 @import "./theme-palettes/pro-contrast.css";
+@import "./theme-palettes/vibrant.css";
 /* Eleven official palette choices; legacy selections remain in persisted state. */
 @layer components {
   .theme-preset-grid {
@@ -110,28 +111,5 @@
   .theme-mode-option:has(input:focus-visible) {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
-  }
-  /* This is the official Vibrant palette behavior: soft semantic text tracks its hue. */
-  html[data-vibrant-palette="true"] {
-    --accent-soft-foreground: color-mix(
-      in oklab,
-      var(--accent) 92%,
-      var(--foreground) 8%
-    );
-    --danger-soft-foreground: color-mix(
-      in oklab,
-      var(--danger) 92%,
-      var(--foreground) 8%
-    );
-    --warning-soft-foreground: color-mix(
-      in oklab,
-      var(--warning) 92%,
-      var(--foreground) 8%
-    );
-    --success-soft-foreground: color-mix(
-      in oklab,
-      var(--success) 92%,
-      var(--foreground) 8%
-    );
   }
 }

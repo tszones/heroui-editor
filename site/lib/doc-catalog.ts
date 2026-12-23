@@ -1,4 +1,5 @@
 import { apiReferencePages } from './doc-catalog-api.ts';
+import { migrationPages } from './doc-catalog-migrations.ts';
 import { proPages } from './doc-catalog-pro.ts';
 import { recipePages } from './doc-catalog-recipes.ts';
 import { offerOnSale } from './offer.ts';
@@ -82,40 +83,13 @@ export const docCatalog = [
       'Render saved documents without the editor, on a server or in the browser.',
   },
   {
-    slug: 'migrate-quill',
+    slug: 'open-word-files',
     group: 'Guides',
-    title: 'Migrate from Quill',
+    title: 'Open Word files',
     description:
-      'Convert saved Quill documents in a script or in the browser, with a list of what was not carried over.',
+      'Turn a .docx file into a document you can edit, in the browser or on a server, with a list of what was left out.',
   },
-  {
-    slug: 'migrate-tiptap',
-    group: 'Guides',
-    title: 'Migrate from Tiptap',
-    description:
-      'Convert saved Tiptap, ProseMirror and Novel documents in a script or in the browser, with a list of what was not carried over.',
-  },
-  {
-    slug: 'migrate-blocknote',
-    group: 'Guides',
-    title: 'Migrate from BlockNote',
-    description:
-      'Convert saved BlockNote documents in a script or in the browser, with a list of what was not carried over.',
-  },
-  {
-    slug: 'migrate-editorjs',
-    group: 'Guides',
-    title: 'Migrate from Editor.js',
-    description:
-      'Convert saved Editor.js documents in a script or in the browser, with a list of what was not carried over.',
-  },
-  {
-    slug: 'migrate-slate',
-    group: 'Guides',
-    title: 'Migrate from Slate and Plate',
-    description:
-      'Convert saved Slate and Plate documents in a script or in the browser, with a list of what was not carried over.',
-  },
+  ...migrationPages,
   {
     slug: 'uploads',
     group: 'Guides',

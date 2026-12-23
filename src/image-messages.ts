@@ -5,7 +5,6 @@ export const image = {
   urlPlaceholder: 'https://…',
   altLabel: 'Alt text',
   altPlaceholder: 'Describe the image',
-  change: 'Change',
   chooseFile: 'Or choose a file',
   uploadFailed: 'Upload failed',
   invalidUrl: 'Use an HTTP or HTTPS image URL or a path starting with /.',
@@ -43,6 +42,7 @@ export const image = {
   sizeOf: '{width}% of the text width',
   openImage: 'Open in a new tab',
   // Not shown any more. Kept so that existing translations still type-check.
+  change: 'Change',
   editTitle: 'Edit image',
   embedded: 'Embedded image',
   edit: 'Edit image',

@@ -4,6 +4,8 @@ import {
   $isTextNode,
   COMMAND_PRIORITY_LOW,
   DELETE_CHARACTER_COMMAND,
+  DELETE_LINE_COMMAND,
+  DELETE_WORD_COMMAND,
   KEY_BACKSPACE_COMMAND,
   KEY_TAB_COMMAND,
   type LexicalEditor,
@@ -12,6 +14,7 @@ import {
 
 import { laneIds } from './region-dom.ts';
 import { registerSectionCaret } from './section-caret.ts';
+import { registerSectionKeys } from './section-keys.ts';
 import {
   $createSplitLaneNode,
   $isSplitBlockNode,
@@ -106,6 +109,17 @@ function $atLaneEnd(lane: SplitLaneNode): boolean {
     : true;
 }
 
+/** Deleting at the edge of a lane moves the caret, and joins no lanes. */
+function $keepLanes(isBackward: boolean): boolean {
+  if (isBackward) return $escapeLaneStart();
+  const context = $laneContext();
+  if (!context || !$atLaneEnd(context.lane)) return false;
+  const lanes = $splitLanes(context.block);
+  const next = lanes[lanes.indexOf(context.lane) + 1];
+  if (next && context.block.isOpen()) $moveToLane(next, false);
+  return true;
+}
+
 /** Keeps lanes intact and routes Tab and Backspace through the helpers above. */
 export function registerSplitBlock(editor: LexicalEditor): () => void {
   const ensureLanes = editor.registerNodeTransform(SplitBlockNode, (block) => {
@@ -141,28 +155,25 @@ export function registerSplitBlock(editor: LexicalEditor): () => void {
   );
 
   // Forward delete at the lane end would merge the next lane into this one.
-  const deleteForward = editor.registerCommand(
+  // Whole words and lines do too, and phones send no key for Backspace.
+  const deletes = [
     DELETE_CHARACTER_COMMAND,
-    (isBackward) => {
-      if (isBackward) return false;
-      const context = $laneContext();
-      if (!context || !$atLaneEnd(context.lane)) return false;
-      const lanes = $splitLanes(context.block);
-      const next = lanes[lanes.indexOf(context.lane) + 1];
-      if (next && context.block.isOpen()) $moveToLane(next, false);
-      return true;
-    },
-    COMMAND_PRIORITY_LOW
+    DELETE_WORD_COMMAND,
+    DELETE_LINE_COMMAND,
+  ].map((command) =>
+    editor.registerCommand(command, $keepLanes, COMMAND_PRIORITY_LOW)
   );
 
   const sectionCaret = registerSectionCaret(editor);
+  const sectionKeys = registerSectionKeys(editor);
 
   return () => {
     sectionCaret();
+    sectionKeys();
     ensureLanes();
     lines();
     tab();
     backspace();
-    deleteForward();
+    for (const stop of deletes) stop();
   };
 }

@@ -19,6 +19,7 @@ import {
   type PointCaret,
   type RangeSelection,
 } from 'lexical';
+import { $insertInList } from './block-lists.ts';
 import { $isTitleLane } from './block-tree.ts';
 import {
   $createSplitLaneNode,
@@ -126,7 +127,9 @@ export function $insertBlocks(
     $insertBelowTitle(lane, nodes);
     return;
   }
-  $insertAfter($openPlace(selection), nodes);
+  $insertInList(line, nodes.at(-1), () =>
+    $insertAfter($openPlace(selection), nodes)
+  );
   if (!($isRootOrShadowRoot(line) || $isSplitLaneNode(line)))
     $removeEmptyLine(line);
   nodes.at(-1)?.selectEnd();
@@ -141,5 +144,9 @@ export function $insertBlock(node: LexicalNode): void {
     // There is always a line below to go on writing.
     if (!node.getNextSibling()) node.insertAfter($createParagraphNode());
     node.selectNext(0, 0);
-  } else $insertNodeToNearestRoot(node);
+  } else if ($isRangeSelection(selection))
+    $insertInList(selection.focus.getNode(), node, () =>
+      $insertNodeToNearestRoot(node)
+    );
+  else $insertNodeToNearestRoot(node);
 }

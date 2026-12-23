@@ -1,6 +1,6 @@
 import { useLexicalSubscription } from '@lexical/react/useLexicalSubscription';
 import { createContext, type ReactNode, useContext } from 'react';
-import { findSession } from './find-command.ts';
+import { closeFind, findSession } from './find-command.ts';
 import { FindBar } from './panels-on-demand.tsx';
 import { useEditorComposer } from './use-editor-instance.ts';
 
@@ -14,8 +14,8 @@ export function EditorFindPanel() {
 }
 
 function OpenFindBar() {
-  // Lexical's hook below would fail first, with a message of its own.
-  useEditorComposer();
+  // Before Lexical's hook, which would fail with a message of its own.
+  const editor = useEditorComposer();
   const session = useLexicalSubscription(findSession);
   return session ? (
     <FindBar
@@ -23,6 +23,7 @@ function OpenFindBar() {
       text={session.text}
       replace={session.replace}
       focus={session.focus}
+      close={() => closeFind(editor)}
     />
   ) : null;
 }

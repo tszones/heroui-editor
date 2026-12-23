@@ -44,7 +44,7 @@ export function DocumentExample({ format = 'json' }: { format?: Format }) {
       <div className="docs-example-stage">
         <div className="docs-example-demo">
           <Editor
-            seed={compactSeed}
+            seed={() => compactSeed(t.documentExample.sample)}
             className="h-[240px]"
             statusBar
             onChange={setState}

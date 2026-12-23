@@ -38,6 +38,7 @@ export const common = {
     playground: 'HeroUI Editor 的 Playground：文档旁边是每项功能的开关。',
     docs: 'HeroUI Editor 文档，带目录和可以直接编辑的示例。',
     examples: '正在运行的 HeroUI Editor 示例，旁边是示例列表。',
+    'word-to-markdown': '左边是带格式的文档，右边是同一份文档的 Markdown。',
   },
   docsLoading: {
     error: '页面加载失败。',
@@ -49,6 +50,7 @@ export const common = {
     editor: '编辑器',
   },
   header: {
+    skip: '跳到正文',
     mainNav: '主导航',
     siteNav: '站点',
     siteMenu: '站点菜单',

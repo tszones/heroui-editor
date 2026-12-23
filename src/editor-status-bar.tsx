@@ -16,7 +16,11 @@ export function EditorStatusBar({ maxLength }: { maxLength?: number } = {}) {
     <div className="flex shrink-0 items-center justify-end border-t border-separator bg-surface-secondary/30 px-4 py-1.5 font-mono text-xs text-muted sm:px-5">
       <span className="flex flex-wrap items-center justify-end gap-x-3">
         <span>{formatCount(words, writing.word, writing.words, locale)}</span>
-        <span className={over ? 'font-medium text-danger' : undefined}>
+        <span
+          className={
+            over ? 'font-medium text-danger-soft-foreground' : undefined
+          }
+        >
           {over && <output>{writing.overLimit} </output>}
           {limit === undefined ? (
             formatCount(

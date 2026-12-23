@@ -36,7 +36,7 @@ function Arrow({
       isIconOnly
       variant="ghost"
       aria-label={label}
-      className="size-9 min-w-9 rounded-full pointer-coarse:size-11 pointer-coarse:min-w-11"
+      className="size-9 min-w-9 rounded-full [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:size-11 [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:min-w-11"
       onPress={onPress}
     >
       <Icon aria-hidden="true" className="size-5" />
@@ -137,7 +137,7 @@ export function ImageLightbox(props: ImageLightboxProps) {
           </div>
           <Modal.CloseTrigger
             aria-label={labels.closeImage}
-            className="rounded-full pointer-coarse:size-11"
+            className="rounded-full [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:size-11"
           />
         </Modal.Dialog>
       </Modal.Container>

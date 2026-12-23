@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import type { ContentBlock, ItemsBlock, PlainBlock } from './block-content.ts';
 import { checkBlockOptions } from './block-definition-check.ts';
 import { rememberOwner } from './block-owner.ts';
 import type { LocalizedText } from './localized-text.ts';
@@ -19,6 +20,8 @@ interface BlockPlace {
   count: number;
   /** An item: the fields of the block around it. */
   parentData: Readonly<Record<string, unknown>>;
+  /** The block around items: the fields of each one, in order. */
+  itemsData: readonly Readonly<Record<string, unknown>>[];
 }
 
 export interface BlockViewProps<Data> extends BlockPlace {
@@ -40,6 +43,11 @@ export interface BlockViewProps<Data> extends BlockPlace {
   parts?: BlockParts;
   /** Adds an item after the one with the caret, or at the end. */
   addItem: () => void;
+  /**
+   * Adds several items with fields, for example one per chosen file. They take
+   * the place of the item with the caret when that is still empty.
+   */
+  addItems: (list: readonly object[]) => void;
 }
 
 export interface BlockSettingsProps<Data> {
@@ -49,7 +57,15 @@ export interface BlockSettingsProps<Data> {
 
 export type BlockToolbarProps<Data> = Pick<
   BlockViewProps<Data>,
-  'data' | 'update' | 'remove' | 'index' | 'count' | 'parentData' | 'addItem'
+  | 'data'
+  | 'update'
+  | 'remove'
+  | 'index'
+  | 'count'
+  | 'parentData'
+  | 'itemsData'
+  | 'addItem'
+  | 'addItems'
 >;
 
 /** Part of the slash menu a block is listed in. */
@@ -58,7 +74,13 @@ export type BlockGroup = 'text' | 'insert' | 'layout';
 export interface BlockHtmlProps<Data>
   extends Pick<
     BlockViewProps<Data>,
-    'data' | 'children' | 'parts' | 'index' | 'count' | 'parentData'
+    | 'data'
+    | 'children'
+    | 'parts'
+    | 'index'
+    | 'count'
+    | 'parentData'
+    | 'itemsData'
   > {}
 
 interface BlockBase<Data extends object> {
@@ -115,57 +137,14 @@ interface BlockBase<Data extends object> {
    * with `content` gets its text as Markdown and may return several lines.
    */
   toMarkdown?(data: Data, text: string): string;
+  /**
+   * For an item: true when these fields show nothing without text. Readers do
+   * not see an item that has no text and is blank, and `count` leaves it out.
+   * Defaults to: the fields are still those of a new item.
+   */
+  isBlank?(data: Data): boolean;
   /** Turns fields from an older version of the block into the current ones. */
   upgrade?(saved: Record<string, unknown>): Partial<Data>;
-}
-
-/** A block without text of its own. */
-interface PlainBlock<Data> {
-  content?: 'none';
-  placeholder?: never;
-  title?: never;
-  contentClassName?: never;
-  item?: never;
-  /** The block as text, for plain-text export, search and word counts. */
-  toText(data: Data): string;
-}
-
-/** A block with text in it. `View` shows that text where it puts `children`. */
-interface ContentBlock<Data> {
-  /** `text` holds one paragraph, `blocks` holds paragraphs, lists and more. */
-  content: 'text' | 'blocks';
-  /** Shown while the text is empty. */
-  placeholder?: LocalizedText;
-  /**
-   * For `blocks`: the first line is a heading, and this is shown while it is
-   * empty. Enter goes from there to the text below.
-   */
-  title?: LocalizedText;
-  /** Classes of the element around the text, for example a grid for items. */
-  contentClassName?(
-    props: Pick<BlockViewProps<Data>, 'data' | 'parentData'>
-  ): string | undefined;
-  item?: never;
-  /** Text next to what the writer typed, such as a title in `data`. */
-  toText?(data: Data): string;
-}
-
-/** A row of blocks of one kind, such as steps. Enter adds the next one. */
-interface ItemsBlock<Data> {
-  content: 'items';
-  /**
-   * What each item is: the result of `defineBlock` with a `content` of `text`
-   * or `blocks`. It comes along, so leave it out of `extensions`.
-   */
-  item: BlockDefinition;
-  /** Classes of the element around the text, for example a grid for items. */
-  contentClassName?(
-    props: Pick<BlockViewProps<Data>, 'data' | 'parentData'>
-  ): string | undefined;
-  placeholder?: never;
-  title?: never;
-  /** Text next to that of the items. */
-  toText?(data: Data): string;
 }
 
 export type BlockOptions<Data extends object> = BlockBase<Data> &

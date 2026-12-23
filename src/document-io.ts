@@ -5,13 +5,11 @@ import {
 } from '@lexical/markdown';
 import { $getRoot, type EditorState, type LexicalEditor } from 'lexical';
 
+import { generated } from './block-style-html.ts';
 import { markdownRules } from './defined-markdown.ts';
 import { projectExportJson } from './export-projection.ts';
-import {
-  type ExportOptions,
-  projectedInlineState,
-  projectedMarkdownState,
-} from './export-state.ts';
+import { type ExportOptions, projectedState } from './export-state.ts';
+import { $repairImport } from './html-repair.ts';
 import { $normalizeTables } from './html-tables.ts';
 import { figureTransformer } from './image-markdown-figure.ts';
 import { protectLiterals } from './markdown-literals.ts';
@@ -51,7 +49,7 @@ export function exportMarkdown(
 ): string {
   return stateMarkdown(
     editor,
-    projectedMarkdownState(editor, options) ?? editor.getEditorState(),
+    projectedState(editor, options) ?? editor.getEditorState(),
     options?.images === 'html'
       ? [figureTransformer, ...markdownRules(editor)]
       : undefined
@@ -73,7 +71,10 @@ export function $readMarkdown(editor: LexicalEditor, source: string): void {
   const rules = [figureTransformer, ...markdownRules(editor)].filter(
     (rule) => !('dependencies' in rule) || editor.hasNodes(rule.dependencies)
   );
-  $convertFromMarkdownString(inlineReferences(source), rules);
+  $convertFromMarkdownString(
+    inlineReferences(source.replace(/\r\n?/g, '\n')),
+    rules
+  );
   $sanitizeLinks();
 }
 
@@ -89,7 +90,7 @@ export function exportHtml(
   editor: LexicalEditor,
   options?: ExportOptions
 ): string {
-  const projected = projectedInlineState(editor, options);
+  const projected = projectedState(editor, options);
   if (projected)
     return projected.read(() => $generateHtmlFromNodes(editor), { editor });
   return editor.getEditorState().read(() => $generateHtmlFromNodes(editor));
@@ -100,7 +101,7 @@ export function exportText(
   editor: LexicalEditor,
   options?: ExportOptions
 ): string {
-  const projected = projectedInlineState(editor, options);
+  const projected = projectedState(editor, options);
   if (projected)
     return projected.read(() => $getRoot().getTextContent(), { editor });
   return editor.getEditorState().read(() => $getRoot().getTextContent());
@@ -113,6 +114,9 @@ export function exportText(
 export function importHtml(editor: LexicalEditor, source: string): void {
   const dom = new DOMParser().parseFromString(source, 'text/html');
   removeOversizedTables(dom);
+  // The styles write these again. Without them only white space would be left.
+  for (const element of dom.querySelectorAll(`[${generated}]`))
+    element.remove();
   labelCode(dom);
 
   editor.update(
@@ -122,6 +126,7 @@ export function importHtml(editor: LexicalEditor, source: string): void {
       const root = $getRoot();
       root.clear();
       root.append(...$wrapLooseText(nodes));
+      $repairImport();
       $sanitizeLinks();
     },
     { discrete: true, tag: 'heroui-editor:import-html' }

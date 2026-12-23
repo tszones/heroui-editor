@@ -31,7 +31,57 @@ export const readyBlocks = [
     description: 'Questions whose answers readers can open one by one.',
     looks: ['fold', 'columns', 'cards'],
   },
+  {
+    id: 'block-gallery',
+    name: 'gallery',
+    title: 'Pictures',
+    description: 'Pictures in a grid, one by one, or before and after.',
+    looks: ['grid', 'slide', 'compare'],
+  },
+  {
+    id: 'block-chart',
+    name: 'chart',
+    title: 'Chart',
+    description: 'Bars, lines or shares, with the numbers in a small table.',
+    looks: ['bar', 'line', 'pie'],
+  },
+  {
+    id: 'block-stats',
+    name: 'stats',
+    title: 'Numbers',
+    description: 'Large numbers, each with a line that says what it counts.',
+    looks: ['row', 'cards', 'list'],
+  },
+  {
+    id: 'block-pros-cons',
+    name: 'prosCons',
+    title: 'Pros and cons',
+    description: 'What speaks for something and against it, point by point.',
+    looks: ['columns', 'cards', 'rows'],
+  },
+  {
+    id: 'block-people',
+    name: 'people',
+    title: 'People',
+    description: 'Names with a picture and a few words: a team or authors.',
+    looks: ['cards', 'rows', 'byline'],
+  },
+  {
+    id: 'block-audio',
+    name: 'audio',
+    title: 'Audio',
+    description: 'Plays a file from an address, with speed and skipping.',
+    looks: ['line', 'card'],
+  },
 ] as const;
+
+/** Other files a block is made of. They are installed with it. */
+export const readyParts: {
+  readonly [id: string]: readonly ('audio-player' | 'chart-drawing')[];
+} = {
+  'block-audio': ['audio-player'],
+  'block-chart': ['chart-drawing'],
+};
 
 type ReadyBlock = (typeof readyBlocks)[number];
 export type ReadyBlockId = ReadyBlock['id'];
@@ -75,9 +125,27 @@ export type ReadySamples = {
   dates: Rows;
   /** Question and answer. */
   questions: Rows;
+  /** Captions of three pictures, then of the same place twice. */
+  pictures: string[];
+  compared: string[];
+  /** What the chart shows, and its names. */
+  chart: { title: string; series: string[]; points: string[] };
+  shares: { title: string; points: string[] };
+  /** Number and what it counts. */
+  numbers: Rows;
+  /** Heading of each side, then its points. */
+  sides: Rows;
+  /** Name and what they do. */
+  people: Rows;
+  /** Title of the recording. */
+  audio: string;
   title: string;
   intro: string;
   stepsTitle: string;
   datesTitle: string;
   questionsTitle: string;
+  numbersTitle: string;
+  picturesTitle: string;
+  sidesTitle: string;
+  peopleTitle: string;
 };

@@ -10,6 +10,7 @@ import type { SerializedEditorState } from 'lexical';
  */
 interface JsonNode {
   type?: string;
+  version?: number;
   text?: string;
   format?: unknown;
   children?: JsonNode[];
@@ -19,7 +20,7 @@ type StandIns = Map<string, string>;
 
 /** Text that would start another block if it stood at the start of a line. */
 const blockStart =
-  /^(\s*)(?:[-+](?=\s|$|-{2,}\s*$)|#(?=#{0,5}(?:\s|$))|[>|]|\d+[.)](?=\s|$)|\$(?=\$))/;
+  /^(\s*)(?:[-+](?=\s|$|-{2,}\s*$)|#(?=#{0,5}(?:\s|$))|[>|]|\d+[.)](?=\s|$)|\$(?=\$)|\[!(?=(?:note|tip|important|warning|caution)\]\s*$))/i;
 
 /** The start of a footnote, `[^1]:`. Escaped, its marks lose their note. */
 const footnoteStart = /^ {0,3}\[\^[^\s[\]]+\](?=:)/;
@@ -79,13 +80,20 @@ function createStandIns(json: string): StandIns {
 /** Replaces the last character of a block start such as `- ` or `1. `. */
 function protectLineStart(line: JsonNode[], standIns: StandIns): void {
   const text = line
-    .map((node) => (isPlainText(node) ? node.text : '\uFFFC'))
+    .map((node) => {
+      if (node.type === 'tab') return '\t';
+      return isPlainText(node) ? node.text : '\uFFFC';
+    })
     .join('');
   const note = footnoteStart.exec(text);
   const match = note ?? blockStart.exec(text);
   if (!match) return;
   let offset = match[0].length - 1;
   for (const node of line) {
+    if (node.type === 'tab') {
+      offset -= 1;
+      continue;
+    }
     if (!isPlainText(node)) return;
     const literal = node.text[offset];
     if (literal !== undefined) {
@@ -97,6 +105,22 @@ function protectLineStart(line: JsonNode[], standIns: StandIns): void {
     }
     offset -= node.text.length;
   }
+}
+
+/** A heading is one line in Markdown, and an empty line ends a list entry. */
+function joinLines(node: JsonNode): void {
+  const { children } = node;
+  if (!children) return;
+  const isBreak = (child?: JsonNode) => child?.type === 'linebreak';
+  if (node.type === 'heading')
+    node.children = children.map((child) =>
+      isBreak(child) ? { type: 'text', version: 1, text: ' ' } : child
+    );
+  else if (node.type === 'listitem')
+    node.children = children.filter(
+      (child, index) => !(isBreak(child) && isBreak(children[index + 1]))
+    );
+  node.children?.forEach(joinLines);
 }
 
 function protectChildren(children: JsonNode[], standIns: StandIns): void {
@@ -142,6 +166,7 @@ export function protectLiterals(state: SerializedEditorState): {
   const source = JSON.stringify(state);
   const standIns = createStandIns(source);
   const copy = JSON.parse(source) as { root: JsonNode };
+  joinLines(copy.root);
   protectChildren(copy.root.children ?? [], standIns);
   const json = JSON.stringify(copy);
   if (json === source) return null;

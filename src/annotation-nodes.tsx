@@ -11,6 +11,7 @@ import {
   feedbackText,
   type Ruby,
   readFeedback,
+  rubyLanguage,
 } from './annotations.ts';
 import { AnnotationView } from './document-parts-on-demand.tsx';
 
@@ -81,6 +82,8 @@ export class RubyNode extends DecoratorNode<JSX.Element> {
     rt.textContent = reading;
     element.textContent = text;
     element.appendChild(rt);
+    const language = rubyLanguage(reading);
+    if (language) element.lang = language;
     return { element };
   }
   decorate() {

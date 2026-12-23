@@ -10,6 +10,7 @@ import {
   mergeRegister,
   type NodeKey,
   RootNode,
+  SKIP_DOM_SELECTION_TAG,
   TextNode,
 } from 'lexical';
 import type { SplitBlockNode } from './split-block.ts';
@@ -121,7 +122,14 @@ export function registerTextDirection(
   const blocks = settled.flatMap(
     (type) => editor._nodes.get(type)?.klass ?? []
   );
-  editor.update($settle, { tag: HISTORY_MERGE_TAG });
+  // Lexical moves the focus together with the caret, away from a field in use.
+  const root = editor.getRootElement();
+  const isElsewhere = root && !root.contains(root.ownerDocument.activeElement);
+  editor.update($settle, {
+    tag: isElsewhere
+      ? [HISTORY_MERGE_TAG, SKIP_DOM_SELECTION_TAG]
+      : HISTORY_MERGE_TAG,
+  });
   return mergeRegister(
     editor.registerNodeTransform(TextNode, collect),
     ...blocks.map((klass) => editor.registerNodeTransform(klass, collect)),

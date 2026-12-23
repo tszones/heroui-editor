@@ -6,16 +6,14 @@ import {
   type LexicalEditor,
 } from 'lexical';
 import { $readSelectedBlocks } from './block-commands.ts';
-import { createEntityId } from './comment-types.ts';
+import { $isInCode } from './code-range.ts';
 import {
   type SelectionOptions,
   selectionFrom,
   warnOld,
 } from './deprecation.ts';
-import {
-  $restoreRangeSelection,
-  $selectedTextParts,
-} from './selection-text.ts';
+import { createEntityId } from './entity-id.ts';
+import { $restoreRangeSelection, $selectedParts } from './selection-text.ts';
 import {
   $proposeBlockDelete,
   $proposeBlockInsert,
@@ -130,7 +128,9 @@ export function proposeSelectionEdit(
       const oldText = range.getTextContent();
       if (oldText === text || !$readSelectedBlocks().single) return;
       if (range.getNodes().some($isInsideSuggestion)) return;
-      const parts = $selectedTextParts(range);
+      // The colors of code are written anew and would drop the marks.
+      if (range.getNodes().some($isInCode)) return;
+      const parts = $selectedParts(range);
       summary = $replaceTextParts(
         parts,
         createEntityId('suggestion'),

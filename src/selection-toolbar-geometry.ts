@@ -207,3 +207,11 @@ export function canHold(
     current.left + panel.width <= area.right - MARGIN
   );
 }
+
+/** Stays where it is while that still works, otherwise finds a new place. */
+export function holdOrPlace(
+  held: ToolbarPosition | null,
+  input: Parameters<typeof placeSelectionToolbar>[0]
+): ToolbarPosition {
+  return held && canHold(held, input) ? held : placeSelectionToolbar(input);
+}

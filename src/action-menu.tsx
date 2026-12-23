@@ -1,11 +1,16 @@
 import { Drawer, Dropdown, Menu, Popover, useLocale } from '@heroui/react';
 import type { RefObject } from 'react';
-
-import type { BlockActionMenu, BlockMenuEntry } from './block-menu-model.ts';
+import { announceAction } from './announce.ts';
+import {
+  type BlockActionMenu,
+  type BlockMenuEntry,
+  isActionMenu,
+} from './block-menu-model.ts';
 import { actionSections, entryGroups, MenuRow } from './block-menu-rows.tsx';
 import { listClassName, SearchableMenu } from './block-menu-search.tsx';
 import { SheetMenu } from './block-menu-sheet.tsx';
 import { usePhoneLayout } from './platform.ts';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 const panelClassName =
   'flex w-68 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-separator bg-overlay p-0 text-overlay-foreground shadow-overlay [backdrop-filter:blur(var(--glass-blur,0px))] motion-reduce:data-[entering=true]:animate-none motion-reduce:data-[exiting=true]:animate-none';
@@ -31,12 +36,22 @@ function Flyout({
           className={`${listClassName} max-h-110`}
           onAction={(key) => onAction(String(key))}
         >
-          {actionSections(entry.sections, entry.label)}
+          {actionSections(entry.sections)}
         </Menu>
       </Popover.Content>
     </Dropdown.SubmenuTrigger>
   );
 }
+
+const labelOf = (menu: BlockMenuEntry[][], id: string) =>
+  menu
+    .flat()
+    .flatMap((entry) =>
+      isActionMenu(entry)
+        ? entry.sections.flatMap(({ actions }) => actions)
+        : entry
+    )
+    .find((action) => action.id === id)?.label;
 
 /**
  * A menu can open right under a resting pointer. Only a move counts as
@@ -88,13 +103,15 @@ export function ActionMenu({
   onAction,
   onClose,
 }: ActionMenuProps) {
+  const editor = useEditorComposer();
   const phone = usePhoneLayout();
   const { direction } = useLocale();
   const onOpenChange = (open: boolean) => {
     if (!open) onClose();
   };
   const run = (id: string) => {
-    if (!id.startsWith('open:')) onAction(id);
+    if (id.startsWith('open:')) return;
+    announceAction(editor, labelOf(menu, id) ?? '', () => onAction(id));
   };
   if (phone)
     return (
@@ -132,7 +149,7 @@ export function ActionMenu({
         className="flex max-h-115 min-h-0 flex-1 flex-col p-0"
       >
         <SearchableMenu autoFocus menu={menu} label={label} onAction={run}>
-          {entryGroups(menu, label, (entry) => (
+          {entryGroups(menu, (entry) => (
             <Flyout entry={entry} onAction={run} />
           ))}
         </SearchableMenu>

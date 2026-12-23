@@ -195,6 +195,30 @@ const findStaysNear = {
   },
 };
 
+const findLeavesReader = {
+  id: 'find-reader',
+  title: '没点过正文就打开查找再关掉：留在原处，手机不弹键盘',
+  async run(t) {
+    await openTenthScreen(t, { layout: 'page' });
+    const { scroll } = await view(t);
+    const find = t.page.getByRole('button', { name: /^Find/ }).first();
+    // `click()` scrolls by itself before it presses a button that stays in place.
+    const { x, y } = await find.boundingBox();
+    if (t.touch) await find.tap();
+    else await t.page.mouse.click(x + 8, y + 8);
+    await t.page.getByRole('textbox', { name: 'Find' }).waitFor();
+    await t.settle();
+    await t.press('Escape');
+    await t.page.waitForTimeout(400);
+    const now = await view(t);
+    ok(Math.abs(now.scroll - scroll) < 60, `moved ${now.scroll - scroll}`);
+    const writes = await t.editor.evaluate((root) =>
+      root.contains(document.activeElement)
+    );
+    ok(writes !== t.touch, `the text ${writes ? 'has' : 'lost'} the focus`);
+  },
+};
+
 const outlineJumps = (layout) => ({
   id: `outline-${layout}`,
   title: `${layouts[layout]}：点目录，标题完整露出来`,
@@ -275,7 +299,9 @@ const floatsFit = (layout) => ({
     await writeHere(t);
     // A few words of one line, then an empty line below the paragraph.
     await t.editor.evaluate(selectWords);
-    await t.toolbar.waitFor();
+    // Before it opens it is there, too, but transparent and without a place.
+    const open = t.page.locator('[data-state="open"]');
+    await t.toolbar.and(open).waitFor();
     let now = await view(t);
     shown(await boxOf(t.toolbar), now.textTop, innerBottom, 'toolbar');
     await t.editor.evaluate(caretToEnd);
@@ -338,6 +364,39 @@ const objectsFit = (layout) => ({
   },
 });
 
+/** Two toolbars do not fit above the keyboard of a phone. */
+const dockYields = {
+  id: 'dock-yields',
+  title: '贴在键盘上的工具条给选字工具条让位，之后回来',
+  only: (browser) => browser.touch,
+  async run(t) {
+    await t.open({ sections: 40, layout: 'page' });
+    const select = (all) =>
+      t.editor.evaluate((root, whole) => {
+        const words = [...root.querySelectorAll('p')].find(
+          (line) => line.getBoundingClientRect().top > innerHeight / 3
+        );
+        root.focus({ preventScroll: true });
+        if (whole) getSelection().selectAllChildren(words);
+        else getSelection().collapse(words, 0);
+      }, all);
+    const docked = t.page.locator('[data-toolbar-bar][data-docked]');
+    const opacity = (value) =>
+      t.page.waitForFunction((wanted) => {
+        const bar = document.querySelector('[data-toolbar-bar][data-docked]');
+        return bar && getComputedStyle(bar).opacity === wanted;
+      }, value);
+    await select(false);
+    await t.page.evaluate(() => scrollBy(0, 300));
+    await docked.waitFor();
+    await opacity('1');
+    await select(true);
+    await opacity('0');
+    await select(false);
+    await opacity('1');
+  },
+};
+
 const each = (make, ...rest) =>
   Object.keys(layouts).map((layout) => make(layout, ...rest));
 
@@ -351,9 +410,11 @@ export const pageScroll = {
       findGoesOn('header', panel)
     ),
     findStaysNear,
+    findLeavesReader,
     ...each(outlineJumps),
     ...each(caretStaysClear),
     ...each(floatsFit),
     ...each(objectsFit),
+    dockYields,
   ],
 };

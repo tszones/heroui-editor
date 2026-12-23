@@ -47,6 +47,30 @@ export const registryMeta = {
     title: '常见问题',
     description: '一问一答，读者可以逐条打开。',
   },
+  'block-gallery': {
+    title: '图片组',
+    description: '排成网格、左右翻，或者前后对比。',
+  },
+  'block-chart': {
+    title: '图表',
+    description: '柱状、折线或占比，数字就在块里的小表格里改。',
+  },
+  'block-stats': {
+    title: '数字卡',
+    description: '大号数字，每个配一行说明。',
+  },
+  'block-pros-cons': {
+    title: '优缺点',
+    description: '一边写好处，一边写坏处，一行一条。',
+  },
+  'block-people': {
+    title: '人物卡',
+    description: '姓名、头像和几句介绍，用来写团队或作者。',
+  },
+  'block-audio': {
+    title: '音频',
+    description: '填一个地址就能播放，带倍速和快进。',
+  },
   'block-product': {
     title: '商品卡片',
     description: '搜索商店，把选中的商品留在文档里。',
@@ -80,7 +104,7 @@ export const registryMeta = {
 export const agentPromptsMeta = {
   setup: {
     title: '添加编辑器',
-    text: '先看 heroui-editor 技能或安装说明。检查项目是否已有 React 19、HeroUI v3、Tailwind v4 和 Lexical 0.54。heroui-editor 已发布到 npm；只有宿主 manifest 里还没有它时，才用宿主的包管理器安装，用 pnpm 时写明版本号。阅读安装和快速开始，用现有设计 token 加上可访问的编辑器，并验证键盘编辑和深色模式。',
+    text: '先看 heroui-editor 技能或安装说明。检查项目是否已有 React 19、HeroUI v3、Tailwind v4 和 Lexical 0.54。heroui-editor 已发布到 npm；只有宿主 manifest 里还没有它时，才用宿主的包管理器安装，用 pnpm 时写明版本号。阅读安装和快速开始，用现有设计 token 加上可访问的编辑器。运行 `npx heroui-editor@latest doctor --json`，解决它报告的问题。最后验证键盘编辑和深色模式。',
   },
   toolbar: {
     title: '自定义工具栏',
@@ -109,5 +133,14 @@ export const blockDemoLabels = {
     quote: '引用',
     divider: '分隔线',
     'code-block': '代码块',
+  },
+  samples: {
+    paragraph: '默认的块就是段落。按 Enter 再写一段。',
+    heading: '标题',
+    items: ['第一项', '第二项', '第三项'],
+    tasks: ['已经做完', '还没做', '再加一项'],
+    quote: '引用自己就是一个块，不只是换了样式的段落。',
+    above: '分隔线上面的内容。',
+    below: '分隔线下面的内容。',
   },
 };

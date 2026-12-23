@@ -14,11 +14,13 @@ const sources = readdirSync(src, { recursive: true, encoding: 'utf8' })
 
 // These run on the server or are plain text, so they must not become client code.
 const serverEntries = [
+  './docx',
   './extend',
   './migrate',
   './reader',
   './reader/code',
   './reader/math',
+  './zip',
 ];
 
 describe('the package runs in a new app without extra setup', () => {

@@ -131,6 +131,60 @@ We ran it on 76 Quill samples from public repositories, in Chinese, Polish, Port
 English. No text was lost, and every result opened in the editor. The largest one is 2.2 MB and
 took less than 0.1 seconds.
 
+## From react-quill
+
+react-quill saves HTML unless you ask it for a Delta. Version 2.0.0 does not start on React 19:
+it calls `findDOMNode`, which React 19 no longer has.
+
+For the document that is open, take the Delta from the last argument of `onChange`:
+
+```tsx
+<ReactQuill
+  value={html}
+  onChange={(html, change, source, editor) => save(editor.getContents())}
+/>
+```
+
+For the HTML you already saved, let Quill read it once in a script. Install `quill` 2 and `jsdom`
+next to `heroui-editor`.
+
+```js
+// quill-html.mjs
+import { fromQuill } from 'heroui-editor/migrate';
+import { JSDOM } from 'jsdom';
+
+const { window } = new JSDOM();
+globalThis.window = window;
+for (const name of [
+  'document',
+  'DOMParser',
+  'Element',
+  'MutationObserver',
+  'Node',
+  'Text',
+])
+  globalThis[name] = window[name];
+
+const { default: Quill } = await import('quill');
+const quill = new Quill(document.createElement('div'));
+
+export function fromQuillHtml(html, options) {
+  return fromQuill(quill.clipboard.convert({ html }), options);
+}
+```
+
+Use `fromQuillHtml` in place of `fromQuill` in the scripts above, and change `.json` to `.html` if
+your files are HTML. Lists, checklists, colors, code, formulas, alignment and videos come over as
+they do from a Delta.
+
+Then replace the component. `Editor` takes the saved document once, not on every render:
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor defaultValue={state} onChange={save} />;
+```
+
 ## If you saved HTML
 
 A Delta keeps more than HTML does. If HTML is all you have, import it once in the browser with

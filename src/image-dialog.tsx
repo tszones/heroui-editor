@@ -6,49 +6,22 @@ import { ImageUploadContext } from './image-upload-context.ts';
 import { Input } from './text-input.tsx';
 import { type ImageDialogProps, useImageSubmit } from './use-image-submit.ts';
 
-interface ImageSource {
-  src: string;
-  file?: File;
-}
-
 interface ImageFieldsProps {
-  source: ImageSource;
+  src: string;
   busy: boolean;
-  onChange: (source: ImageSource) => void;
+  onChange: (src: string) => void;
+  /** Puts the chosen file into the document at once. */
+  onFile: (file: File, form: HTMLFormElement | null) => void;
   error: string;
 }
 
-function ImageSourceField({
-  source: { file, src },
-  busy,
-  onChange,
-}: ImageFieldsProps) {
+function ImageSourceField({ src, busy, onChange, onFile }: ImageFieldsProps) {
   const upload = useContext(ImageUploadContext);
   const { image } = useEditorMessages();
   const fileInput = useRef<HTMLInputElement>(null);
-  if (file) {
-    return (
-      <div className="flex items-center justify-between gap-2 text-sm">
-        <span className="truncate">{file.name}</span>
-        <Button
-          size="sm"
-          variant="ghost"
-          isDisabled={busy}
-          onPress={() => onChange({ src: '' })}
-        >
-          {image.change}
-        </Button>
-      </div>
-    );
-  }
   return (
     <>
-      <TextField
-        name="source"
-        value={src}
-        onChange={(value) => onChange({ src: value })}
-        fullWidth
-      >
+      <TextField name="source" value={src} onChange={onChange} fullWidth>
         <Label>{image.urlLabel}</Label>
         <Input dir="ltr" placeholder={image.urlPlaceholder} autoFocus />
       </TextField>
@@ -72,9 +45,9 @@ function ImageSourceField({
             tabIndex={-1}
             className="sr-only"
             onChange={(event) => {
-              const next = event.target.files?.[0];
+              const file = event.target.files?.[0];
               event.target.value = '';
-              if (next) onChange({ src, file: next });
+              if (file) onFile(file, event.target.form);
             }}
           />
         </>
@@ -121,7 +94,7 @@ export function ImageFields(props: ImageFieldsProps) {
         <Input placeholder={image.altPlaceholder} />
       </TextField>
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-danger-soft-foreground">
           {error}
         </p>
       ) : null}
@@ -131,8 +104,8 @@ export function ImageFields(props: ImageFieldsProps) {
 
 export function ImageForm(props: ImageDialogProps) {
   const { image } = useEditorMessages();
-  const [source, setSource] = useState<ImageSource>({ src: '' });
-  const { busy, error, setError, formRef, cancel, submit } =
+  const [src, setSrc] = useState('');
+  const { busy, error, setError, formRef, cancel, submit, insert } =
     useImageSubmit(props);
   return (
     <form
@@ -141,28 +114,28 @@ export function ImageForm(props: ImageDialogProps) {
       onSubmit={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        const fields = new FormData(event.currentTarget);
-        void submit(source.src, String(fields.get('alt') ?? ''), source.file);
+        void submit(src, altText(event.currentTarget));
       }}
     >
       <ImageFields
-        source={source}
+        src={src}
         busy={busy}
         onChange={(next) => {
-          setSource(next);
+          setSrc(next);
           setError('');
         }}
+        onFile={(file, form) => insert(file, altText(form))}
         error={error}
       />
       <Modal.Footer>
         <Button variant="ghost" onPress={cancel}>
           {image.cancel}
         </Button>
-        <ImageSubmitButton
-          busy={busy}
-          disabled={!source.file && !source.src.trim()}
-        />
+        <ImageSubmitButton busy={busy} disabled={!src.trim()} />
       </Modal.Footer>
     </form>
   );
 }
+
+const altText = (form: HTMLFormElement | null) =>
+  form ? String(new FormData(form).get('alt') ?? '') : '';

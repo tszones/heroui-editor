@@ -1,11 +1,12 @@
 import { useLocale } from '@heroui/react';
 import { ContentEditable } from '@lexical/react/LexicalContentEditable';
 import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { imageBleed } from './block-classes.ts';
 import { createBlockExtension } from './block-editor-extension.ts';
 import type { BlockKit } from './block-editor-parts.tsx';
 import { BlockToolbar } from './block-editor-toolbar.tsx';
+import { withBlockFailures } from './block-failure.tsx';
 import { cn } from './cn.ts';
 import { currentProps, type OldEditorProps } from './deprecated-props.ts';
 import { useEditableAfterHydration } from './editable-after-hydration.ts';
@@ -16,6 +17,7 @@ import { useEditorLifecycle } from './editor-lifecycle.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { EditorPlaceholder } from './editor-placeholder.tsx';
 import { watchEditorView } from './editor-view.ts';
+import { nothingOpened } from './rebuilt-check.ts';
 import { TextDirection } from './text-direction-scope.tsx';
 
 /** The names of 0.8 that this editor also had. */
@@ -59,7 +61,7 @@ export function BlockEditor({ blocks, toolbar, ...rest }: BlockEditorProps) {
   // A new editor would drop the text, so an inline array must not count as one.
   const [setup] = useState(() => ({
     blocks,
-    extension: createBlockExtension(blocks),
+    extension: withBlockFailures(createBlockExtension(blocks)),
   }));
   const inner = (
     <LexicalExtensionComposer
@@ -143,6 +145,7 @@ function BlockEditorFrame({
   const label = useEditorLabelContext();
   const { locale, direction } = useLocale();
   const [loadError, setLoadError] = useState(false);
+  const opened = useRef(nothingOpened());
   // The prompt would show through a document that loads after the first paint.
   const [isLoaded, setLoaded] = useState(!defaultValue && !seed);
   useEditorLifecycle({
@@ -151,6 +154,7 @@ function BlockEditorFrame({
     loadError,
     onChange,
     onEditorReady,
+    opened,
     readOnly,
     seed,
     setLoaded,
@@ -175,7 +179,10 @@ function BlockEditorFrame({
         {readOnly || loadError ? null : tools}
       </div>
       {loadError ? (
-        <p className="px-5 py-6 text-sm text-danger" role="alert">
+        <p
+          className="px-5 py-6 text-sm text-danger-soft-foreground"
+          role="alert"
+        >
           {commands.loadError}
         </p>
       ) : (

@@ -29,12 +29,24 @@ export interface SaveState extends SaveSnapshot {
 
 const initial: SaveSnapshot = { status: 'saved' };
 
+/** A request that never ends does not hold up the next one for ever. */
+const PATIENCE = 10_000;
+
+async function settled(request: Promise<void>): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, PATIENCE);
+  });
+  await Promise.race([request, limit]);
+  clearTimeout(timer);
+}
+
 /** Saves after a pause in typing, one request at a time. */
 export class SaveStore {
   private snapshot = initial;
   private notify = () => {};
   private timer: ReturnType<typeof setTimeout> | undefined;
-  private running: AbortController | null = null;
+  private running: { stop: AbortController; done: Promise<void> } | null = null;
 
   options: { save?: SaveDocument; delay?: number } = {};
 
@@ -56,7 +68,8 @@ export class SaveStore {
       unregister();
       this.notify = () => {};
       // Leaving the page must not lose the last words.
-      if (this.snapshot.status === 'waiting') this.save();
+      const { status } = this.snapshot;
+      if (status === 'waiting' || status === 'failed') this.save();
     };
   };
 
@@ -67,25 +80,37 @@ export class SaveStore {
     this.publish({ ...this.snapshot, status: 'waiting' });
   };
 
-  save = async () => {
+  save = (): void => {
     const { save } = this.options;
     if (!save) return;
     clearTimeout(this.timer);
-    this.running?.abort();
-    const running = new AbortController();
-    this.running = running;
+    const before = this.running;
+    before?.stop.abort();
+    const stop = new AbortController();
     this.publish({ ...this.snapshot, status: 'saving' });
+    this.running = { stop, done: this.run(save, stop.signal, before?.done) };
+  };
+
+  private async run(
+    save: SaveDocument,
+    signal: AbortSignal,
+    before?: Promise<void>
+  ) {
+    // A request that goes on after `abort` would write older words over these.
+    if (before) await settled(before);
+    if (signal.aborted) return;
     let status: SaveStatus = 'saved';
     try {
-      await save(this.editor.getEditorState().toJSON(), running.signal);
+      await save(this.editor.getEditorState().toJSON(), signal);
     } catch {
       status = 'failed';
     }
+    if (this.running?.stop.signal === signal) this.running = null;
     // Newer words are already on their way.
-    if (running.signal.aborted || this.snapshot.status === 'waiting') return;
+    if (signal.aborted || this.snapshot.status === 'waiting') return;
     const savedAt = status === 'saved' ? Date.now() : this.snapshot.savedAt;
     this.publish({ status, savedAt });
-  };
+  }
 
   private publish(next: SaveSnapshot) {
     this.snapshot = next;

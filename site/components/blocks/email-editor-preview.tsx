@@ -15,6 +15,7 @@ import {
 } from './email-editor-panels.tsx';
 import './email-sheet.css';
 import './email-workbench.css';
+import { untilClosed } from '../../lib/lasting-toast.ts';
 
 async function writeClipboard(
   kind: EmailCopyKind,
@@ -25,7 +26,7 @@ async function writeClipboard(
     await navigator.clipboard.writeText(value);
     toast.success(kind === 'html' ? copy.copiedHtml : copy.copiedPlainText);
   } catch {
-    toast.danger(copy.copyFailed);
+    toast.danger(copy.copyFailed, untilClosed);
   }
 }
 
@@ -58,15 +59,15 @@ function useEmailExport(
       }
       if (outcome.kind === 'purchase_required') {
         setPurchaseRequired(true);
-        toast.warning(copy.purchaseRequired);
+        toast.warning(copy.purchaseRequired, untilClosed);
         return;
       }
       if (outcome.kind === 'invalid') {
-        toast.danger(copy.invalid);
+        toast.danger(copy.invalid, untilClosed);
         return;
       }
       if (outcome.kind !== 'ok') {
-        toast.danger(copy.exportFailed);
+        toast.danger(copy.exportFailed, untilClosed);
         return;
       }
       await writeClipboard(

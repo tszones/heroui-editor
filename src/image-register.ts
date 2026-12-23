@@ -3,6 +3,7 @@ import type { LexicalEditor } from 'lexical';
 import { watchBleed } from './image-bleed.ts';
 import { $adoptPlainCaption } from './image-caption.ts';
 import { registerEmptyCaptions } from './image-caption-close.ts';
+import { registerCaptionFocus } from './image-caption-focus.ts';
 import { registerCaptionPaste } from './image-caption-paste.ts';
 import { registerCaptionTyping } from './image-caption-typing.ts';
 import { registerImageFiles } from './image-files.ts';
@@ -26,9 +27,14 @@ export function registerImages(editor: LexicalEditor): () => void {
     registerImageKeys(editor),
     registerCaptionTyping(editor),
     registerCaptionPaste(editor),
+    registerCaptionFocus(editor),
     registerEmptyCaptions(editor),
     registerImageFiles(editor),
     imageUploads(editor).register(),
+    editor.registerMutationListener(ImageNode, (changes) => {
+      for (const [key, change] of changes)
+        if (change !== 'destroyed') imageUploads(editor).connect(key);
+    }),
     registerImageRows(editor),
     editor.registerRootListener((root) => (root ? watchBleed(root) : undefined))
   );

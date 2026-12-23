@@ -3,12 +3,13 @@ import { mergeRegister } from '@lexical/utils';
 import {
   $copyNode,
   $getSelection,
+  $hasUpdateTag,
   $isRangeSelection,
   type LexicalEditor,
   TextNode,
 } from 'lexical';
 
-import { $isCodeBlock, isWebUrl } from './link-url.ts';
+import { $isCodeBlock, isWebUrl, LINK_REMOVED_TAG } from './link-url.ts';
 
 /**
  * A web address the writer just closed with a space. Matching the space keeps
@@ -21,6 +22,7 @@ const CLOSED_URL = /(?:^|\s)(https?:\/\/[^\s<>"'`]+)\s$/;
  * handled separately so a pasted URL keeps its own behavior.
  */
 function $autoLinkTypedUrl(node: TextNode): void {
+  if ($hasUpdateTag(LINK_REMOVED_TAG)) return;
   if (!node.isSimpleText() || node.hasFormat('code')) return;
   if (node.getStyle() !== '') return;
 

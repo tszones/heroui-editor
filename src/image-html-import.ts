@@ -73,9 +73,15 @@ function alignOf(figure: Element | null, img: HTMLImageElement) {
 }
 
 /** Notion links every image to itself. That is not a link the writer made. */
-function linkOf(img: HTMLImageElement, src: string): string | undefined {
+function linkOf(
+  img: HTMLImageElement,
+  src: string,
+  figure: Element | null
+): string | undefined {
   const href = img.closest('a')?.getAttribute('href');
   if (!href) return undefined;
+  // Our own export only has links that somebody made.
+  if (figure?.hasAttribute('data-image-width')) return href;
   const file = (url: string) => url.trim().replace(/[?#].*$/, '');
   return file(href) === file(src) ? undefined : href;
 }
@@ -89,7 +95,7 @@ function readImage(
   const layout: ImageLayout = readImageLayout({
     displayWidth: widthOf(figure, img),
     align: alignOf(figure, img),
-    link: linkOf(img, src),
+    link: linkOf(img, src, figure),
     row: figure?.getAttribute('data-image-row') === 'next',
     rowShare: figure?.getAttribute('data-image-share'),
   });

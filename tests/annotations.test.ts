@@ -16,6 +16,7 @@ import {
   type Poll,
   parseOptions,
   readFeedback,
+  rubyLanguage,
   toggleVote,
   validOptions,
 } from '../src/annotations.ts';
@@ -112,4 +113,12 @@ test('ruby replaces only the selected text and keeps its reading in JSON', async
   await Promise.resolve();
   expect(editor.read(() => $getRoot().getTextContent())).toBe('See 京都 today');
   expect(JSON.stringify(editor.getEditorState())).toContain('きょうと');
+});
+
+test('a reading in kana or bopomofo says which language the word is in', () => {
+  expect(rubyLanguage('とうきょう')).toBe('ja');
+  expect(rubyLanguage('トウキョウ')).toBe('ja');
+  expect(rubyLanguage('ㄊㄞˊ')).toBe('zh-TW');
+  // Pinyin and other Latin readings do not tell.
+  expect(rubyLanguage('jīng')).toBeUndefined();
 });

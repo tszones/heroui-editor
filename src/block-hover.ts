@@ -7,7 +7,6 @@ import {
 import { type RefObject, useRef, useState } from 'react';
 import {
   type HandlePlace,
-  handleSize,
   isBesideBlock,
   placeHandle,
 } from './block-measure.ts';
@@ -29,9 +28,6 @@ export interface BlockHit {
 }
 
 export interface HoveredBlock extends BlockHit, HandlePlace {}
-
-/** Px that bring a nested handle from beside an image into its corner. */
-const ONTO_PICTURE = { top: 6, start: handleSize.nested + 10 };
 
 type Point = Pick<PointerEvent, 'clientX' | 'clientY'>;
 
@@ -120,9 +116,10 @@ const sameHover = (a: HoveredBlock | null, b: HoveredBlock) =>
   a?.key === b.key &&
   a.top === b.top &&
   a.start === b.start &&
+  a.width === b.width &&
+  a.isInside === b.isInside &&
   a.nested === b.nested;
 
-/** On a picture the handle sits in its corner instead of beside it. */
 function placeHover(
   editor: LexicalEditor,
   container: HTMLElement | null,
@@ -131,10 +128,7 @@ function placeHover(
   const root = editor.getRootElement();
   const element = editor.getElementByKey(hit.key);
   if (!root || !container || !element) return null;
-  const { top, start } = placeHandle(element, root, container, hit.nested);
-  if (!hit.onPicture) return { ...hit, top, start };
-  const onto = ONTO_PICTURE;
-  return { ...hit, top: top + onto.top, start: start + onto.start };
+  return { ...hit, ...placeHandle(element, root, container, hit) };
 }
 
 export function useBlockHover({

@@ -1,6 +1,7 @@
 import {
   $getSelection,
   $isRangeSelection,
+  $isRootNode,
   type LexicalEditor,
   type LexicalNode,
   type NodeKey,
@@ -82,6 +83,14 @@ export function $blockRuns(blocks: BlockNode[]): [BlockNode, BlockNode][] {
   return runs;
 }
 
+/** The block of a point, also of one between two blocks, as beside an image. */
+function $blockOf(point: PointType, back = 0) {
+  const node = point.getNode();
+  if (!$isRootNode(node)) return $blockAt(node);
+  const child = node.getChildAtIndex(Math.max(0, point.offset - back));
+  return $blockAt(child ?? node.getLastChild());
+}
+
 /** The blocks that the selection touches, in reading order. */
 export function $selectionBlocks(): BlockNode[] {
   const selection = $getSelection();
@@ -96,8 +105,8 @@ export function $selectionBlocks(): BlockNode[] {
   const [start, end] = selection.isBackward()
     ? [focus, anchor]
     : [anchor, focus];
-  const from = $blockAt(start.getNode());
-  const to = $blockAt(end.getNode());
+  const from = $blockOf(start);
+  const to = $blockOf(end, selection.isCollapsed() ? 0 : 1);
   if (!from || !to) return [];
   const range = $blockRange(from, to);
   const last = range[range.length - 1];

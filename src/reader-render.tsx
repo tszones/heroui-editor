@@ -1,7 +1,7 @@
 import { Fragment, type ReactElement, type ReactNode } from 'react';
 import { imageBleed } from './block-classes.ts';
 import { cn } from './cn.ts';
-import { resolveEditorVariants } from './editor-variant-model.ts';
+import { contentVariants } from './editor-variant-model.ts';
 import {
   renderHeading,
   renderLane,
@@ -155,7 +155,7 @@ export function renderReader(
     options.extensions
   );
   settleReaderDirection(nodes, options.dir ?? direction ?? 'ltr');
-  const variants = resolveEditorVariants(options.variants);
+  const variants = contentVariants(options.variants);
   const scope: ReaderScope = {
     options,
     messages: resolveReaderMessages(options.messages),

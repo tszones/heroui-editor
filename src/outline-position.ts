@@ -52,15 +52,24 @@ export function scrollToHeading(editor: LexicalEditor, key: string) {
   settle();
 }
 
-/** Heading of the text at the top of the screen. */
+/**
+ * Heading of the text at the top of the screen. The headings lie one below the
+ * other, so halving finds it without measuring all of them in every frame.
+ */
 export function readActiveHeading(editor: LexicalEditor): string | null {
   const root = editor.getRootElement();
-  if (!root) return null;
-  const headings = readOutline(editor).flatMap(({ key }) => {
-    const element = editor.getElementByKey(key);
-    return element ? [{ key, top: element.getBoundingClientRect().top }] : [];
-  });
-  if (headings.length === 0) return null;
+  const headings = readOutline(editor);
+  if (!root || headings.length === 0) return null;
   const line = readableTop(root, scrollerOf(root)) + GAP + REACH;
-  return (headings.findLast(({ top }) => top <= line) ?? headings[0]).key;
+  const topOf = (index: number) =>
+    editor.getElementByKey(headings[index].key)?.getBoundingClientRect().top ??
+    Number.POSITIVE_INFINITY;
+  let reached = 0;
+  let below = headings.length;
+  while (reached < below) {
+    const middle = Math.floor((reached + below) / 2);
+    if (topOf(middle) <= line) reached = middle + 1;
+    else below = middle;
+  }
+  return headings[Math.max(reached - 1, 0)].key;
 }

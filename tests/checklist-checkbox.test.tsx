@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { ChecklistCheckboxVisual } from '../src/checklist-checkbox-visual.tsx';
 import { exportMarkdown, importMarkdown } from '../src/document-io.ts';
 import { ChecklistCheckboxLayer } from '../src/index.ts';
-import { editorTheme } from '../src/theme.ts';
+import { editorTheme } from '../src/writer-theme.ts';
 
 interface CheckListJSON {
   type: 'list';

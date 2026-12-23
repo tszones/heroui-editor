@@ -61,30 +61,52 @@ const messages = {
 /** What happened, such as `color removed`. Every one has its own sentence. */
 export type MigrationReason = keyof typeof messages;
 
-export class MigrationReport {
-  private notes = new Map<string, MigrationNote>();
+type NoteOf<Feature extends string> = Omit<MigrationNote, 'feature'> & {
+  feature: Feature;
+};
 
-  add(reason: MigrationReason, value: unknown, at: string) {
-    const key = JSON.stringify([reason, value]);
+/** Collects notes. The same thing in another place is one note with two places. */
+export class Notes<Feature extends string> {
+  private notes = new Map<string, NoteOf<Feature>>();
+
+  add(
+    feature: Feature,
+    result: MigrationNote['result'],
+    message: string,
+    value: unknown,
+    at: string
+  ) {
+    const key = JSON.stringify([feature, result, message, value]);
     const note = this.notes.get(key);
-    if (note) {
-      if (note.at.at(-1) !== at) note.at.push(at);
+    if (!note) {
+      this.notes.set(key, { feature, result, value, at: [at], message });
       return;
     }
+    if (note.at.at(-1) !== at) note.at.push(at);
+  }
+
+  list(): NoteOf<Feature>[] {
+    return [...this.notes.values()];
+  }
+}
+
+export class MigrationReport {
+  constructor(
+    private readonly notes: Pick<
+      Notes<MigrationFeature>,
+      'add' | 'list'
+    > = new Notes<MigrationFeature>()
+  ) {}
+
+  add(reason: MigrationReason, value: unknown, at: string) {
     const [feature, result] = reason.split(' ') as [
       MigrationFeature,
       MigrationNote['result'],
     ];
-    this.notes.set(key, {
-      feature,
-      result,
-      value,
-      at: [at],
-      message: messages[reason],
-    });
+    this.notes.add(feature, result, messages[reason], value, at);
   }
 
   list(): MigrationNote[] {
-    return [...this.notes.values()];
+    return this.notes.list();
   }
 }

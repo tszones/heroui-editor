@@ -72,6 +72,38 @@ const scenarios = {
     assert(again.src === '/picture/640x360-stored.svg', 'redo keeps it stored');
   },
 
+  async 'a file chosen in the dialog goes straight into the document'(open) {
+    const { page, editor, picture } = await open(
+      upload(paragraph('Before'), paragraph(''))
+    );
+    await editor.locator('p').last().click();
+    await page.keyboard.type('/image');
+    await page.getByRole('option', { name: 'Image' }).first().waitFor();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Insert image' });
+    await dialog.getByLabel('Alt text').fill(' A hill ');
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      dialog.getByRole('button', { name: 'Or choose a file' }).click(),
+    ]);
+    await chooser.setFiles({
+      name: 'hill.svg',
+      mimeType: 'image/svg+xml',
+      buffer: Buffer.from(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="48"/>'
+      ),
+    });
+    await dialog.waitFor({ state: 'detached' });
+    await picture.waitFor();
+    assert((await picture.getAttribute('src')).startsWith('blob:'), 'preview');
+    await page.getByText('Uploading…').waitFor();
+    await finish(page, 0, '/picture/640x480-hill.svg');
+    await page.getByText('Uploading…').waitFor({ state: 'detached' });
+    const [node] = await images(page);
+    assert(node.src === '/picture/640x480-hill.svg', 'address saved');
+    assert(node.altText === 'A hill', `alt text: ${node.altText}`);
+  },
+
   async 'the picture never disappears when the stored one takes over'(open) {
     const { page, editor, picture } = await open(upload(paragraph('Before')));
     await caret(page, editor);

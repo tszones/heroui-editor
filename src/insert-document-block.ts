@@ -9,6 +9,7 @@ import {
   type BaseSelection,
   type LexicalNode,
   type PointType,
+  type RangeSelection,
 } from 'lexical';
 import { $insertBlock } from './block-split.ts';
 import { $selectedCaption } from './image-query.ts';
@@ -23,14 +24,19 @@ function $keepInText(point: PointType): void {
   if (point.offset > size) point.set(point.key, size, point.type);
 }
 
+/** The text it was in can be gone by the time a dialog has loaded. */
+const $isStillThere = (saved?: BaseSelection | null): saved is RangeSelection =>
+  $isRangeSelection(saved) &&
+  $getNodeByKey(saved.anchor.key)?.isAttached() === true &&
+  $getNodeByKey(saved.focus.key)?.isAttached() === true;
+
+export const $savedText = (saved: BaseSelection | null): string | undefined =>
+  $isStillThere(saved) ? saved.getTextContent() : undefined;
+
 /** Resolve the saved caret before testing which blocks can be inserted here. */
 export function $restoreBlockSelection(saved?: BaseSelection | null) {
   // A host can replace the document while a file is uploading.
-  if (
-    $isRangeSelection(saved) &&
-    $getNodeByKey(saved.anchor.key)?.isAttached() &&
-    $getNodeByKey(saved.focus.key)?.isAttached()
-  ) {
+  if ($isStillThere(saved)) {
     const selection = saved.clone();
     $keepInText(selection.anchor);
     $keepInText(selection.focus);

@@ -17,8 +17,10 @@ import {
   getCommentThreads,
   replyToComment,
 } from '../src/comment-commands.ts';
+import { trackLostComments } from '../src/comment-lost.ts';
 import { CommentMarkNode } from '../src/comment-node.tsx';
 import { exportMarkdown, exportText } from '../src/document-io.ts';
+import { registerDocumentChanges } from '../src/editor-changes.ts';
 import { projectExportJson } from '../src/export-projection.ts';
 
 const stamp = '2026-12-16T10:00:00.000Z';
@@ -207,4 +209,25 @@ describe('comment deletion boundaries', () => {
       })
     ).toBeNull();
   });
+});
+
+test('the host hears of a thread that is kept after its text was deleted', async () => {
+  const editor = setup();
+  createCommentThread(editor, {
+    id: 'kept',
+    content: 'Why quick?',
+    timestamp: stamp,
+    selection: select(editor, 4, 9),
+  });
+  const stop = trackLostComments(editor);
+  let told = '';
+  registerDocumentChanges(editor, () => (state) => {
+    told = JSON.stringify(state);
+  });
+  select(editor, 4, 9);
+  editor.update(() => $getSelection()?.insertText(''), { discrete: true });
+  await Bun.sleep(5);
+  expect(JSON.stringify(editor.getEditorState())).toContain('Why quick?');
+  expect(told).toContain('Why quick?');
+  stop();
 });

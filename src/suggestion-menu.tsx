@@ -16,10 +16,10 @@ export function SuggestionMenu({
   completions,
   excludedMenus,
 }: BuiltinSuggestionMenuProps) {
-  const { writing } = useEditorMessages();
+  const { writing, emojiNames } = useEditorMessages();
   const menus = useMemo(() => {
     const rule = suggestionMenuRule(
-      { emoji, mentions, completions },
+      { emoji, mentions, completions, emojiNames },
       writing.suggestions
     );
     const read = rule.$match;
@@ -32,6 +32,13 @@ export function SuggestionMenu({
             : (read?.(menu) ?? null),
       },
     ];
-  }, [emoji, mentions, completions, excludedMenus, writing.suggestions]);
+  }, [
+    emoji,
+    mentions,
+    completions,
+    excludedMenus,
+    writing.suggestions,
+    emojiNames,
+  ]);
   return <MenuSession menus={menus} />;
 }

@@ -75,6 +75,10 @@ export const CliPage = lazy(async () => ({
 export const AdminPage = lazy(async () => ({
   default: (await loadPart(() => import('./pages/admin.tsx'))).AdminPage,
 }));
+export const WordToMarkdownPage = lazy(async () => ({
+  default: (await loadPart(() => import('./pages/word-to-markdown.tsx')))
+    .WordToMarkdownPage,
+}));
 export const ThemesPage = lazy(async () => ({
   default: (await loadPart(() => import('./pages/themes.tsx'))).ThemesPage,
 }));

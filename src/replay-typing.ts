@@ -12,6 +12,7 @@ import {
   type PointType,
   SKIP_DOM_SELECTION_TAG,
 } from 'lexical';
+import { CONTINUED_EDIT_TAG } from './editor-history.ts';
 
 /** Text without any of these has no shortcut in it. */
 const marks = /[^\p{L}\p{N}\s.,!?，。！？、；：]|^\s*\p{N}+\.\s/u;
@@ -71,9 +72,11 @@ export function replayTyping(
   const step = (run: () => void) =>
     editor.update(run, {
       discrete: true,
-      tag: focused
-        ? HISTORY_MERGE_TAG
-        : [HISTORY_MERGE_TAG, SKIP_DOM_SELECTION_TAG],
+      tag: [
+        HISTORY_MERGE_TAG,
+        CONTINUED_EDIT_TAG,
+        ...(focused ? [] : [SKIP_DOM_SELECTION_TAG]),
+      ],
     });
   const readCaret = () => editor.read(() => $getSelection()?.clone() ?? null);
   let caret = readCaret();

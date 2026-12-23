@@ -12,6 +12,7 @@ import {
   type SerializedElementNode,
   setDOMUnmanaged,
 } from 'lexical';
+import { $wrapLooseText } from './root-blocks.ts';
 
 /**
  * Several code blocks shown as one, such as tabs or code with its result. Each
@@ -127,8 +128,11 @@ function $liftStrangers(group: CodeGroupNode): void {
     if ($isCodeNode(child)) seen = true;
     else (seen ? after : before).push(child);
   }
-  for (const node of before) group.insertBefore(node);
-  for (const node of after.reverse()) group.insertAfter(node);
+  for (const node of $wrapLooseText(before)) group.insertBefore(node);
+  for (const node of $wrapLooseText(after).reverse()) group.insertAfter(node);
+  // White space between the parts.
+  for (const child of group.getChildren())
+    if (!$isCodeNode(child)) child.remove();
   if (group.isEmpty()) group.remove();
 }
 

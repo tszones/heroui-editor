@@ -27,6 +27,19 @@ async function likePlain(t, press) {
   return plain;
 }
 
+const menuIs = (t, open) =>
+  t.phone.until(
+    (open) => Boolean(document.querySelector('[role="listbox"]')) === open,
+    open
+  );
+
+const options = (t) =>
+  t.page(() =>
+    [...document.querySelectorAll('[role="option"]')].map((option) =>
+      option.innerText.replace(/\s+/g, ' ')
+    )
+  );
+
 export const pinyin = {
   id: 'pinyin',
   title: '中文拼音键盘',
@@ -154,6 +167,70 @@ export const pinyin = {
         await t.keyboard.pinyin(['women']);
         await t.typed();
         same(await t.markdown(), '今天\n\n> 我们', 'document');
+      },
+    },
+    {
+      id: 'comma-key',
+      title: '「、」在行首打开菜单，用拼音找块，选了不留；句子里不弹',
+      async run(t) {
+        await t.open({ language: 'zh-CN', markdown: '今天' });
+        await t.tapText('今天', 2);
+        await t.key('enter');
+        await t.type('、');
+        await menuIs(t, true);
+        await t.keyboard.pinyin(['biaoti']);
+        await t.typed();
+        const found = await options(t);
+        ok(found[0]?.startsWith('标题 1'), `the menu offers ${found}`);
+        await t.tapElement('[role="option"]');
+        await menuIs(t, false);
+        await t.still();
+        await t.keyboard.pinyin(['pingguo']);
+        await t.type('、');
+        ok(!(await options(t)).length, 'a menu opened inside a sentence');
+        await t.keyboard.pinyin(['li']);
+        await t.typed();
+        ok(!(await options(t)).length, 'a menu opened inside a sentence');
+        const text = await t.markdown();
+        ok(/^今天\n\n# 苹果、\p{Script=Han}$/u.test(text), `document: ${text}`);
+      },
+    },
+    {
+      id: 'comma-stays',
+      title: '打「、」以后接着写字，「、」留在正文里',
+      async run(t) {
+        await t.open({ language: 'zh-CN' });
+        await t.tapStart();
+        await t.type('、');
+        await menuIs(t, true);
+        await t.keyboard.pinyin(['women']);
+        await t.typed();
+        ok(!(await options(t)).length, 'the menu is still open');
+        await agrees(t, ['、我们']);
+      },
+    },
+    {
+      id: 'colon-and-at',
+      title: '「：」用中文名找表情，「请@」不用空格就能找人',
+      async run(t) {
+        const mentions = [{ id: 'lin', name: '小林' }];
+        await t.open({ language: 'zh-CN', props: { mentions } });
+        await t.tapStart();
+        await t.type('：');
+        await menuIs(t, true);
+        await t.keyboard.pinyin(['kafei']);
+        await t.typed();
+        same(await options(t), ['☕ 咖啡'], 'the emoji menu');
+        await t.tapElement('[role="option"]');
+        await menuIs(t, false);
+        await t.keyboard.pinyin(['women']);
+        await t.type('@');
+        await menuIs(t, true);
+        same(await options(t), ['小林'], 'the people menu');
+        await t.tapElement('[role="option"]');
+        await menuIs(t, false);
+        await t.typed();
+        same((await t.screenText())[0].trim(), '☕我们@小林', 'on the screen');
       },
     },
   ],

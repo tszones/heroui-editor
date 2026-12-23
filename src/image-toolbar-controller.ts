@@ -18,8 +18,9 @@ import {
   sameImageToolbar,
 } from './image-toolbar-session.ts';
 import { isComposingKey } from './ime.ts';
+import { onNextFrame } from './scroll-reach.ts';
 import { SelectionToolbarFocus } from './selection-toolbar-focus.ts';
-import { focusFirstControl } from './selection-toolbar-keyboard.ts';
+import { consumeKey, focusFirstControl } from './selection-toolbar-keyboard.ts';
 import {
   listen,
   registerToolbarCommands,
@@ -38,7 +39,6 @@ export class ImageToolbarController {
   private waiting: ImageToolbarView | null = null;
   /** Image whose toolbar was closed with Escape. */
   private dismissed: NodeKey | null = null;
-  private frame = 0;
   private readonly size = new ResizeObserver(() => this.schedule());
   private watched: Element | null = null;
 
@@ -48,7 +48,7 @@ export class ImageToolbarController {
   ) {
     this.focus = new SelectionToolbarFocus(editor, () => ({
       ...this.snapshot,
-      keepOpen: this.options.keepOpen,
+      ...this.options,
     }));
   }
 
@@ -86,7 +86,7 @@ export class ImageToolbarController {
       up: this.onPointerUp,
       focus: this.schedule,
       view: this.schedule,
-      key: this.focus.onKey,
+      place: this.focus,
     });
     const unregister = registerToolbarCommands(editor, {
       update: this.schedule,
@@ -111,8 +111,7 @@ export class ImageToolbarController {
       stopFields();
       this.size.disconnect();
       this.watched = null;
-      cancelAnimationFrame(this.frame);
-      this.frame = 0;
+      this.frame.cancel();
       this.snapshot = closedImageToolbar;
       this.notify = () => {};
     };
@@ -166,19 +165,14 @@ export class ImageToolbarController {
 
   private onEscape = (event: KeyboardEvent) => {
     if (!this.snapshot.open || isComposingKey(event)) return false;
-    event.preventDefault();
+    consumeKey(event);
     this.dismissed = this.snapshot.key;
     this.close();
     return true;
   };
 
-  schedule = () => {
-    if (this.frame) return;
-    this.frame = requestAnimationFrame(() => {
-      this.frame = 0;
-      this.refresh();
-    });
-  };
+  private readonly frame = onNextFrame(() => this.refresh());
+  schedule = this.frame.schedule;
 
   private selected(): NodeKey | null {
     const { editor } = this;

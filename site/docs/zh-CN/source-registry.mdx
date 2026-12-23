@@ -302,7 +302,7 @@ export function Chat() {
 
 ## 现成的块 \{#complete-blocks}
 
-[按钮](/r/block-buttons.json)、[步骤](/r/block-steps.json)、[时间线](/r/block-timeline.json)和[常见问题](/r/block-faq.json)是写好的块，每种一个文件。所有款式都能在[组件页](/components#blocks)里试。需要 `heroui-editor` 0.8.0 或更新的版本。同一份交给编辑器和只读显示：
+[按钮](/r/block-buttons.json)、[步骤](/r/block-steps.json)、[时间线](/r/block-timeline.json)、[常见问题](/r/block-faq.json)、[图片组](/r/block-gallery.json)、[图表](/r/block-chart.json)、[数字卡](/r/block-stats.json)、[优缺点](/r/block-pros-cons.json)、[人物卡](/r/block-people.json)和[音频](/r/block-audio.json)是写好的块，每种一条命令。所有样式都能在[组件页](/components#blocks)里试。需要 `heroui-editor` 0.10.0 或更新的版本。同一份交给编辑器和只读显示：
 
 ```tsx
 import { Editor } from 'heroui-editor';
@@ -323,6 +323,10 @@ export function Guide({ content }: { content: string }) {
 ```
 
 输入 `/步骤`，写标题。按回车到下面写正文，在空行上再按回车就是下一步，在空的步骤里按回车就写完了。块上方的按钮可以换款式、加一条；不用鼠标时按 Alt + F10 过去，Esc 回来。
+
+图片组可以填图片地址；编辑器传了 [`uploadImage`](/docs/blocks#images) 时也能选文件。读者在图上左右拖，就能对比前后两张。图表画的是下面小表格里的数字，从表格软件里复制几行可以直接粘贴进去，导出 Markdown 时写成表格。
+
+优缺点分两栏，一行写一条。音频填 `https` 地址；编辑器传了 [`uploadFile`](/docs/blocks#videos-and-files) 时也能选文件。导出的 HTML 没有脚本，用浏览器自带的播放器播放。
 
 ## 自己的块 \{#blocks-of-your-own}
 

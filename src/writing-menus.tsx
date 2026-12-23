@@ -30,7 +30,7 @@ export function WritingMenus(props: WritingMenusProps) {
   const editor = useEditorComposer();
   const own = useTriggerMenus(editor);
   const { emoji } = useContext(InsertOptions);
-  const { writing } = useEditorMessages();
+  const { writing, emojiNames } = useEditorMessages();
   const { rule: slash, items, dialog } = useSlashMenuRule();
   const { mentions, completions, suggestionMenus, slashMenu } = props;
   const hasSlashMenu = slashMenu !== false;
@@ -39,7 +39,10 @@ export function WritingMenus(props: WritingMenusProps) {
       ...(suggestionMenus ?? []),
       ...own,
       ...(hasSlashMenu ? [slash] : []),
-      suggestionMenuRule({ emoji, mentions, completions }, writing.suggestions),
+      suggestionMenuRule(
+        { emoji, mentions, completions, emojiNames },
+        writing.suggestions
+      ),
     ],
     [
       suggestionMenus,
@@ -50,6 +53,7 @@ export function WritingMenus(props: WritingMenusProps) {
       mentions,
       completions,
       writing.suggestions,
+      emojiNames,
     ]
   );
   return (

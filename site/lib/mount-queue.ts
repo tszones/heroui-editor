@@ -14,18 +14,17 @@ const mounted = new Map<Element, Stage>();
 let scheduled = false;
 let scrollTop = 0;
 let scrolledAt = 0;
-let isFlinging = false;
+let speed = 0;
 
 const idle = (run: () => void) =>
   'requestIdleCallback' in window
     ? window.requestIdleCallback(run, { timeout: 400 })
     : globalThis.setTimeout(run, 60);
 
-/** Reading speed is fine. During a fling nobody could use what is mounted. */
+/** Pixels per millisecond. */
 function trackScroll() {
   const now = performance.now();
-  const speed = Math.abs(window.scrollY - scrollTop) / (now - scrolledAt || 1);
-  isFlinging = speed > 1.5;
+  speed = Math.abs(window.scrollY - scrollTop) / (now - scrolledAt || 1);
   scrollTop = window.scrollY;
   scrolledAt = now;
 }
@@ -52,25 +51,38 @@ function dropFarthest() {
   mounted.delete(farthest);
 }
 
+/**
+ * Starting an editor takes a phone several frames, so it waits until the page
+ * rests. Only a card someone slowly drags past is not left empty.
+ */
+function mustWait(element: Element): boolean {
+  if (performance.now() - scrolledAt > 150) return false;
+  return speed > 0.5 || distance(element) > 0;
+}
+
 function next() {
-  if (isFlinging && performance.now() - scrolledAt < 120) {
-    setTimeout(next, 60);
-    return;
-  }
   const [element] = nearest(waiting.keys());
   const stage = element && waiting.get(element);
   if (!stage) {
     scheduled = false;
     return;
   }
+  if (mustWait(element)) {
+    setTimeout(next, 60);
+    return;
+  }
   waiting.delete(element);
   mounted.set(element, stage);
-  startTransition(() => {
-    stage.setMounted(true);
-    dropFarthest();
-  });
+  startTransition(() => stage.setMounted(true));
   // The editor is attached on the next frames; then the following one starts.
-  requestAnimationFrame(() => requestAnimationFrame(() => idle(next)));
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() =>
+      idle(() => {
+        dropFarthest();
+        idle(next);
+      })
+    )
+  );
 }
 
 function wait(element: Element, stage: Stage) {

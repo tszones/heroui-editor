@@ -1,10 +1,11 @@
 import type { LexicalEditor, SerializedEditorState } from 'lexical';
-import { useContext, useEffect, useRef } from 'react';
+import { type RefObject, useContext, useEffect, useRef } from 'react';
 import { registerDocumentChanges } from './editor-changes.ts';
 import type { EditorProps } from './editor-config.ts';
 import { applySeed } from './editor-history.ts';
 import { InsertOptions } from './insert-options.ts';
 import { isMarkdown, openDocument } from './open-document.ts';
+import { checkRebuilt, type OpenedEditor } from './rebuilt-check.ts';
 import { checkStyles, reportBrokenDocument } from './style-check.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
 import { useLatest } from './use-latest.ts';
@@ -15,6 +16,8 @@ type EditorLifecycleOptions = {
   loadError: boolean;
   onChange?: EditorProps['onChange'];
   onEditorReady?: (editor: LexicalEditor) => void;
+  /** Kept outside the composer, which draws its children anew for a new editor. */
+  opened: RefObject<OpenedEditor>;
   readOnly: boolean;
   seed?: () => void;
   setLoaded: (loaded: boolean) => void;
@@ -33,6 +36,12 @@ function useEditorEditability(editor: LexicalEditor, editable: boolean) {
   }, [editor, editable, registerEmbeds]);
 }
 
+/** Lexical does not take a document without a single block. */
+function writtenIn(editor: LexicalEditor): SerializedEditorState | null {
+  const state = editor.getEditorState();
+  return state.isEmpty() ? null : state.toJSON();
+}
+
 /** Bridges the imperative Lexical editor to React props. */
 export function useEditorLifecycle({
   defaultValue,
@@ -40,6 +49,7 @@ export function useEditorLifecycle({
   loadError,
   onChange,
   onEditorReady,
+  opened,
   readOnly,
   seed,
   setLoaded,
@@ -61,20 +71,29 @@ export function useEditorLifecycle({
   useEffect(() => {
     if (hasDefault || !seed || seeded.current) return;
     seeded.current = true;
-    applySeed(editor, seed);
+    // A later editor gets the text of the one before it, below.
+    const { editor: before } = opened.current;
+    if (!before || before === editor) applySeed(editor, seed);
     setLoaded(true);
-  }, [editor, hasDefault, seed, setLoaded]);
+  }, [editor, hasDefault, opened, seed, setLoaded]);
 
   const defaultValueRef = useRef(defaultValue);
+  // Other nodes or blocks make a new editor. It goes on with what is written,
+  // not with what the document was at first.
   useEffect(() => {
-    const value = defaultValueRef.current;
-    if (value == null || value === '') return;
-    return openDocument(editor, value, (error) => {
-      if (error === undefined) return setLoaded(true);
-      setLoadError(true);
-      reportBrokenDocument(error);
-    });
-  }, [editor, setLoaded, setLoadError]);
+    const { editor: last, before } = opened.current;
+    if (last === editor) return;
+    const done = (error?: unknown) => {
+      setLoadError(error !== undefined);
+      if (error !== undefined) return reportBrokenDocument(error);
+      opened.current = { editor, before: last ? before + 1 : 0 };
+      checkRebuilt(opened.current);
+      setLoaded(true);
+    };
+    const value = last ? writtenIn(last) : defaultValueRef.current;
+    if (value) return openDocument(editor, value, done);
+    done();
+  }, [editor, opened, setLoaded, setLoadError]);
 
   const onChangeRef = useLatest(onChange);
   useEffect(

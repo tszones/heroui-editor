@@ -13,6 +13,7 @@ import {
   $createHeadingNode,
   $createQuoteNode,
   $isHeadingNode,
+  $isQuoteNode,
   HeadingNode,
   type HeadingTagType,
   QuoteNode,
@@ -33,6 +34,7 @@ import {
   Pilcrow,
   Quote,
 } from 'lucide-react';
+import { registerFrameBackspace } from '../block-frame-keys.ts';
 import { defineNodeBlock } from '../define-node-block.ts';
 import { listIcon, mirrored } from '../mirrored-icon.tsx';
 
@@ -114,4 +116,9 @@ export const quote = defineNodeBlock({
   nodes: [QuoteNode],
   create: () => $createQuoteNode(),
   convert: (selection) => $setBlocksType(selection, () => $createQuoteNode()),
+  register: (editor) =>
+    registerFrameBackspace(
+      editor,
+      (node): node is QuoteNode => $isQuoteNode(node) && node.isShadowRoot()
+    ),
 });

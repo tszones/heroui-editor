@@ -55,7 +55,7 @@ function CommentEntryRow({
             author: entry.author,
           })}
           onPress={onDelete}
-          className="h-auto min-w-0 w-fit rounded-md px-0 py-0 text-xs font-normal text-muted hover:bg-transparent hover:text-danger hover:underline hover:underline-offset-2 data-[hovered=true]:bg-transparent"
+          className="h-auto min-w-0 w-fit rounded-md px-0 py-0 text-xs font-normal text-muted hover:bg-transparent hover:text-danger-soft-foreground hover:underline hover:underline-offset-2 data-[hovered=true]:bg-transparent"
         >
           {labels.delete}
         </Button>
@@ -98,7 +98,7 @@ function DeleteConfirm({
             <Button variant="tertiary" onPress={onCancel}>
               {labels.cancel}
             </Button>
-            <Button variant="danger" onPress={onConfirm}>
+            <Button variant="danger-soft" onPress={onConfirm}>
               {labels.delete}
             </Button>
           </AlertDialog.Footer>
@@ -208,7 +208,7 @@ export function CommentThreadCard({
           variant="ghost"
           onPress={() => setConfirm({ kind: 'thread' })}
           aria-label={labels.deleteThread}
-          className="h-auto min-w-0 shrink-0 rounded-md px-0 py-0 text-xs font-normal text-muted hover:bg-transparent hover:text-danger hover:underline hover:underline-offset-2 data-[hovered=true]:bg-transparent"
+          className="h-auto min-w-0 shrink-0 rounded-md px-0 py-0 text-xs font-normal text-muted hover:bg-transparent hover:text-danger-soft-foreground hover:underline hover:underline-offset-2 data-[hovered=true]:bg-transparent"
         >
           {labels.deleteThread}
         </Button>

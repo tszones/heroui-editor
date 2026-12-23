@@ -48,6 +48,11 @@ export const docMeta = {
     description:
       'Render saved documents without the editor, on a server or in the browser.',
   },
+  'open-word-files': {
+    title: 'Open Word files',
+    description:
+      'Turn a .docx file into a document you can edit, in the browser or on a server, with a list of what was left out.',
+  },
   'migrate-quill': {
     title: 'Migrate from Quill',
     description:
@@ -72,6 +77,16 @@ export const docMeta = {
     title: 'Migrate from Slate and Plate',
     description:
       'Convert saved Slate and Plate documents in a script or in the browser, with a list of what was not carried over.',
+  },
+  'migrate-draft': {
+    title: 'Migrate from Draft.js',
+    description:
+      'Convert saved Draft.js and react-draft-wysiwyg documents in a script or in the browser, with a list of what was not carried over.',
+  },
+  'draft-js-alternatives': {
+    title: 'What to use after Draft.js',
+    description:
+      'What is left of Draft.js, and when to pick HeroUI Editor, Lexical, Tiptap or BlockNote after it.',
   },
   uploads: {
     title: 'Uploads',

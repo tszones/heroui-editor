@@ -103,7 +103,10 @@ export function UploadCard({
       <CircleAlert className="size-5 shrink-0 text-danger" />
       <div className="min-w-0 flex-1">
         <span className={fileClasses.name}>{name}</span>
-        <span role="alert" className="block text-xs text-danger wrap-anywhere">
+        <span
+          role="alert"
+          className="block text-xs text-danger-soft-foreground wrap-anywhere"
+        >
           {reason}
         </span>
       </div>

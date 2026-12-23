@@ -125,11 +125,19 @@ function registerFiles(
   takesImages: () => boolean
 ) {
   const accept = (files: File[]) => {
-    const forImages =
-      takesImages() && files.every((file) => file.type.startsWith('image/'));
-    if (!editor.isEditable() || forImages) return false;
-    if (!files.some((file) => takesFile(editor, file))) return false;
-    insert(files, $getSelection()?.clone() ?? null);
+    if (!editor.isEditable()) return false;
+    const images = takesImages()
+      ? files.filter((file) => file.type.startsWith('image/'))
+      : [];
+    if (images.length === files.length) return false;
+    // Pictures in a mixed drop become pictures, unless none are offered here.
+    const isSent =
+      images.length > 0 && editor.dispatchCommand(DRAG_DROP_PASTE, images);
+    const others = isSent
+      ? files.filter((file) => !images.includes(file))
+      : files;
+    if (!others.some((file) => takesFile(editor, file))) return isSent;
+    insert(others, $getSelection()?.clone() ?? null);
     return true;
   };
   return mergeRegister(

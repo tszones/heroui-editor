@@ -25,6 +25,7 @@ import {
   emptyTextStyle,
   type TextStyleState,
 } from './text-style.ts';
+import { undoStateOf } from './undo-state.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
 
 /**
@@ -133,8 +134,12 @@ export function useSelectionState() {
   const [selection, setSelection] = useState<SelectionState>(() =>
     editor.getEditorState().read(readSelectionState)
   );
-  const [canUndo, setCanUndo] = useState(false);
-  const [canRedo, setCanRedo] = useState(false);
+  const [canUndo, setCanUndo] = useState(
+    () => undoStateOf(editor)?.canUndo ?? false
+  );
+  const [canRedo, setCanRedo] = useState(
+    () => undoStateOf(editor)?.canRedo ?? false
+  );
 
   useEffect(
     () =>

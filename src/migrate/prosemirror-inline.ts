@@ -104,7 +104,11 @@ function readMarks(
       const known = ['href', 'title', 'target', 'rel', 'class'];
       reportAttributes(mark, known, 'text-format removed', at, context);
     } else if (name === 'textStyle' || name === 'textColor') {
-      look = { ...look, ...attrs, background: attrs.backgroundColor };
+      look = {
+        ...look,
+        ...attrs,
+        background: attrs.backgroundColor || look.background,
+      };
       const known = ['color', 'backgroundColor', 'fontFamily', 'fontSize'];
       reportAttributes(mark, known, 'text-format removed', at, context);
     } else if (name === 'highlight') {
@@ -142,7 +146,7 @@ function readableText(
   return undefined;
 }
 
-const plainText = (node: ProseMirrorNode): string =>
+export const plainText = (node: ProseMirrorNode): string =>
   (node.text ?? '') + (node.content ?? []).map(plainText).join('');
 
 export const latexOf = (node: ProseMirrorNode) =>
@@ -192,7 +196,7 @@ export function readInline(
     return { nodes: latex.trim() ? [equation(latex, true)] : [], link, at };
   }
   const media = readMedia(node, at, context);
-  if (media !== undefined) return { nodes: media ? [media] : [], at };
+  if (media !== undefined) return { nodes: media ? [media] : [], link, at };
   const found = customEmbed(
     node.type,
     node.content?.length ? { attrs, content: node.content } : attrs,

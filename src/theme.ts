@@ -17,6 +17,7 @@ declare module 'lexical' {
 /**
  * Editor content classes. Block chrome resolves to HeroUI tokens. The writing
  * canvas color comes from `Editor`'s `canvas` prop, not from these classes.
+ * Readers download this file. What only the editor draws is in `writer-theme.ts`.
  */
 export const editorTheme: EditorThemeClasses = {
   // Lexical places text classes inside mark, sub and sup. Neutralize the
@@ -56,9 +57,8 @@ export const editorTheme: EditorThemeClasses = {
       listitem: 'list-none ps-0! before:hidden! after:hidden!',
     },
     listitemChecked:
-      'relative list-none ps-7 text-muted line-through decoration-muted/80 before:absolute before:start-0 before:top-[5px] before:size-[18px] before:rounded-md before:border before:border-accent before:bg-accent before:shadow-field before:transition-[background-color,border-color,box-shadow] before:duration-150 before:content-[""] hover:before:brightness-105 after:absolute after:start-[6px] after:top-[6px] after:h-[8px] after:w-[4px] after:rotate-45 after:rounded-xs after:border-e-2 after:border-b-2 after:border-accent-foreground after:content-[""] focus-visible:outline-none focus-visible:before:outline-2 focus-visible:before:outline-offset-2 focus-visible:before:outline-focus data-[editor-checklist-overlay=true]:before:invisible data-[editor-checklist-overlay=true]:after:invisible',
-    listitemUnchecked:
-      'relative list-none ps-7 before:absolute before:start-0 before:top-[5px] before:size-[18px] before:rounded-md before:border before:border-[color-mix(in_oklab,var(--foreground)_60%,var(--background))] before:bg-field before:shadow-field before:transition-[background-color,border-color,box-shadow] before:duration-150 before:content-[""] hover:before:bg-surface focus-visible:outline-none focus-visible:before:outline-2 focus-visible:before:outline-offset-2 focus-visible:before:outline-focus data-[editor-checklist-overlay=true]:before:invisible',
+      'relative list-none ps-7 text-muted line-through decoration-muted/80',
+    listitemUnchecked: 'relative list-none ps-7',
   },
   text: {
     bold: 'font-semibold',
@@ -69,7 +69,8 @@ export const editorTheme: EditorThemeClasses = {
     code: 'rounded-md bg-default px-1.5 py-0.5 font-mono text-[0.85em] text-default-foreground',
     subscript: 'align-sub text-[0.8em]',
     superscript: 'align-super text-[0.8em]',
-    highlight: 'rounded-sm bg-warning/30 px-0.5',
+    highlight:
+      'rounded-sm bg-warning/30 px-0.5 forced-color-adjust-none forced-colors:bg-[Mark] forced-colors:text-[MarkText]',
   },
   code: 'heroui-code-block relative my-4 block overflow-x-auto rounded-lg border border-separator bg-surface-secondary px-4 py-3 font-mono text-sm leading-6 text-foreground whitespace-pre-wrap wrap-anywhere [scrollbar-width:thin] first:mt-0 last:mb-0',
   codeHighlight: {
@@ -95,17 +96,11 @@ export const editorTheme: EditorThemeClasses = {
     variable: 'text-(--accent-text)',
   },
   tableScrollableWrapper:
-    'heroui-editor-table scroll-shadow scroll-shadow--horizontal scroll-shadow--fade [--scroll-shadow-size:24px] my-4 min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-lg border border-separator bg-surface [--table-fill:var(--surface)] [scrollbar-width:thin] [&_tr:last-child_td]:border-b-0 [&_tr:last-child_th]:border-b-0 first:mt-0 last:mb-0 pointer-coarse:mt-6!',
+    'heroui-editor-table scroll-shadow scroll-shadow--horizontal scroll-shadow--fade [--scroll-shadow-size:24px] my-4 min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-lg border border-separator bg-surface [--table-fill:var(--surface)] [scrollbar-width:thin] [&_tr:last-child_td]:border-b-0 [&_tr:last-child_th]:border-b-0 first:mt-0 last:mb-0 [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:mt-6!',
   table: 'w-full border-separate border-spacing-0 text-sm leading-6',
   tableCell:
     'relative min-w-32 max-w-96 border-b border-e border-separator px-3 py-3 text-start align-top [overflow-wrap:anywhere] last:border-e-0',
   tableCellHeader: 'bg-surface-secondary/75 font-semibold text-foreground',
-  // The frame around them is drawn once, above the cells. This keeps their fill.
-  tableCellSelected:
-    'shadow-[inset_0_0_0_100vmax_color-mix(in_oklab,var(--accent)_14%,transparent)]',
-  tableSelection: 'selection:bg-transparent',
   link: 'cursor-pointer text-(--accent-text) underline underline-offset-2',
-  hashtag: 'text-(--accent-text)',
   hr: 'my-6 border-0 border-t border-separator',
-  hrSelected: 'outline outline-2 outline-offset-2 outline-focus',
 };

@@ -22,6 +22,7 @@ export async function loadReaderFeatures(
     else if (node.type === 'code' && node.language && !isHighlighted(node))
       highlight = true;
     node.children?.forEach(visit);
+    Object.values(node.$slots ?? {}).forEach(visit);
   };
   readReaderDocument(document).nodes.forEach(visit);
   const [mathModule, diagramModule, codeModule] = await Promise.all([

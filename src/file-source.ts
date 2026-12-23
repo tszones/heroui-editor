@@ -1,3 +1,5 @@
+import { numberOf } from './number-of.ts';
+
 /** No Lexical import: the reader uses this on servers. */
 export interface EditorFile {
   src: string;
@@ -78,7 +80,7 @@ export const videoWidths = [25, 50, 75, 100] as const;
 
 /** Percent of the column. Full width is the default and is not stored. */
 export function videoDisplayWidth(value: unknown): number | undefined {
-  const width = Math.round(Number(value));
+  const width = Math.round(numberOf(value));
   return width >= 10 && width < 100 ? width : undefined;
 }
 

@@ -251,6 +251,13 @@ A label with a number can have one form per plural category:
 `'{count, plural, one {# parola} other {# parole}}'`. In your own controls, fill labels with
 `useMessageFormat()`.
 
+Emoji have English names, and Chinese ones in the two Chinese files. For another language
+add `emojiNames`: the name of each character, then more words that find it.
+
+```ts
+const messages = { emojiNames: { '😊': 'sorriso felice', '🎉': 'festa auguri' } };
+```
+
 ### Writing direction
 
 Every paragraph, list, table and quote follows its own letters, whatever language the
@@ -400,8 +407,8 @@ const blocks = [headings, lists, links];
 
 | First download in a Vite app, gzip, without React | `Editor` | `BlockEditor` above |
 | --- | --- | --- |
-| Your app already uses HeroUI | 228 KB | 124 KB |
-| On its own | 309 KB | 163 KB |
+| Your app already uses HeroUI | 235 KB | 127 KB |
+| On its own | 316 KB | 165 KB |
 
 | Block | Adds |
 | --- | --- |
@@ -415,7 +422,7 @@ buttons follow the order of the array, which is read once, when the editor mount
 
 Both editors save the same JSON. A document with a block that is not in the list shows an
 error instead of losing that content, so keep `Editor` for documents that can hold
-anything. The slash menu, the floating toolbar, find and replace, and comments are part of
+anything. The slash menu, the selection toolbar, find and replace, and comments are part of
 `Editor` only.
 
 For a block of your own, pass an object with `name`, `nodes` and `Tools`; `BlockButton`
@@ -483,10 +490,35 @@ before it is needed:
 
 | What | When |
 | --- | --- |
-| Slash menu, floating toolbar, block and table controls, Markdown shortcuts, paste | After an editable page has drawn |
+| Slash menu, selection toolbar, block and table controls, Markdown shortcuts, paste | After an editable page has drawn |
 | Dialogs, toolbar menus, link fields, document search | Once somebody starts writing, or points at the toolbar |
 | Code headers, callout icons, equations, polls | When the document has one, or after an editable page has drawn |
 | Code colors and diagram previews | When the document has a code block |
+| Files, videos, image controls, full screen, uploads, section links | When the document or a prop uses them |
 
-There is nothing to set up. If a part cannot be loaded, a notice says so and offers to try
-again; writing goes on. In browser tests, wait for the menu or dialog before using it.
+There is nothing to set up. In browser tests, wait for the menu or dialog before using it.
+
+### On a slow or lost connection
+
+- What is typed before the find or link field has arrived goes into that field.
+- A part that cannot be loaded leaves the document alone. A notice names the part, and
+  writing and `onChange` go on.
+- While the browser is offline nothing is asked for. Parts load by themselves once the
+  connection is back.
+- A download that breaks off halfway, or a file that a new version of your site has
+  removed, stays failed until the page is reloaded: browsers remember it. The notice asks
+  people to save and reload.
+
+### Download everything ahead \{#preload}
+
+For an app that has to go on without a connection, ask for all parts once the page is
+there:
+
+```tsx
+import { preloadEditor } from "heroui-editor";
+
+requestIdleCallback(() => preloadEditor());
+```
+
+The promise resolves when every part has arrived or failed. Formulas and diagrams
+need KaTeX and Mermaid, which are large and still load with the first formula or diagram.

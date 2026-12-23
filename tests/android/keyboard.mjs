@@ -2,6 +2,8 @@ import { wait } from './phone.mjs';
 
 const letters = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 const symbols = ['1234567890', '@#$_&-+()/', '*"\':;!?'];
+/** The same keys while the keyboard writes Chinese. */
+const chineseSymbols = ['', '', '、“”：；！？'];
 /** Gboard in dp: suggestions above the keys, room for gestures below them. */
 const SUGGESTIONS = 47;
 const AROUND = 100;
@@ -70,7 +72,8 @@ export class Keyboard {
         if (upper !== shifted) points.push(this.special('shift'));
         points.push(this.find(char.toLowerCase(), letters));
       } else {
-        points.push(this.special('symbols'), 150, this.find(char, symbols), 60);
+        const key = this.find(char, symbols) ?? this.find(char, chineseSymbols);
+        points.push(this.special('symbols'), 150, key, 60);
         points.push(this.special('symbols'));
       }
       before += char;

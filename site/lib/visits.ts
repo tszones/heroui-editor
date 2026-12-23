@@ -7,6 +7,7 @@ export type VisitAction =
   | 'try-pro'
   | 'copy-install'
   | 'copy-code'
+  | 'use-tool'
   | 'open-checkout'
   | 'open-github'
   | 'open-npm'

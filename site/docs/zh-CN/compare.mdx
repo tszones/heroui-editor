@@ -10,7 +10,7 @@ heroui-editor 适合已经在用 HeroUI 3 和 Tailwind CSS 4 的 React 19 应用
 | 用 React 18 | [BlockNote](#blocknote)、[Tiptap](#tiptap)、[Plate](#plate) |
 | 用 shadcn/ui，不用 HeroUI | [Plate](#plate)、[Shadcn Editor](#shadcn-editor) |
 | 需要几个人同时编辑一份文档 | [BlockNote](#blocknote)、[Tiptap](#tiptap)、[Plate](#plate) |
-| 需要导出 Word | 免费选 [Plate](#plate)，付费选 [Tiptap](#tiptap) 或 [CKEditor 5](#ckeditor-5) |
+| 需要免费导出 Word | [Plate](#plate) |
 | 下载体积越小越好 | [Quill](#quill)、[Lexical](#lexical) |
 | 看重多年使用记录或支持合同 | [CKEditor 5](#ckeditor-5)、[Tiptap](#tiptap) |
 
@@ -20,7 +20,7 @@ heroui-editor 还很新：2026 年 12 月 21 日才首次发布到 npm，版本�
 
 | 编辑器 | 许可 | 价格 | 框架 | 版本 |
 | --- | --- | --- | --- | --- |
-| heroui-editor | [MIT](https://github.com/tszones/heroui-editor) | [免费](https://github.com/tszones/heroui-editor) | [React 19、HeroUI 3、Tailwind CSS 4](/docs/installation) | [0.x，2026 年 12 月](https://www.npmjs.com/package/heroui-editor) |
+| heroui-editor | [MIT](https://github.com/tszones/heroui-editor) | [免费](https://github.com/tszones/heroui-editor)；[Pro 整页一次付清](/pricing) | [React 19、HeroUI 3、Tailwind CSS 4](/docs/installation) | [0.x，2026 年 12 月](https://www.npmjs.com/package/heroui-editor) |
 | HeroUI Pro | [商业许可](https://heroui.pro/pricing) | [$299 起，一次性](https://heroui.pro/pricing) | [React、HeroUI 3](https://heroui.pro/docs/react/components/rich-text-editor) | [1.0.1](https://heroui.pro/docs/react/components/rich-text-editor) |
 | BlockNote | [MPL-2.0；XL 包为 GPL-3.0 或商业许可](https://www.blocknotejs.org/pricing) | [免费；XL 许可每月 $195，按年付](https://www.blocknotejs.org/pricing) | [React 18 或 19](https://github.com/TypeCellOS/BlockNote/blob/main/packages/react/package.json) | [0.58.0，2026 年 12 月](https://www.npmjs.com/package/@blocknote/core) |
 | Tiptap | [MIT；付费功能另算](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md) | [免费；套餐每月 $49 起](https://tiptap.dev/pricing) | [React、Vue、原生 JavaScript 等](https://tiptap.dev/docs/editor/getting-started/overview) | [3.35.3，2026 年 12 月](https://www.npmjs.com/package/@tiptap/core) |
@@ -47,11 +47,11 @@ heroui-editor 还很新：2026 年 12 月 21 日才首次发布到 npm，版本�
 | 图片改大小 | [免费](/docs/blocks#images) | [没查到](https://heroui.pro/docs/react/components/rich-text-editor) | [免费](https://www.blocknotejs.org/docs/features/blocks/embeds) | [免费](https://tiptap.dev/docs/editor/extensions/nodes/image) | [免费](https://platejs.org/docs/media) |
 | 评论 | [免费](/docs/comments) | [没查到](https://heroui.pro/docs/react/components/rich-text-editor) | [免费](https://www.blocknotejs.org/docs/features/collaboration/comments) | [付费](https://tiptap.dev/docs/comments/getting-started/overview) | [免费](https://platejs.org/docs/comment) |
 | 修改建议 | [免费](/docs/ai-diff) | [没查到](https://heroui.pro/docs/react/components/rich-text-editor) | [即将推出](https://www.blocknotejs.org/) | [付费](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | [免费](https://platejs.org/docs/suggestion) |
-| 版本对比 | [没有](/docs/roadmap) | [没查到](https://heroui.pro/docs/react/components/rich-text-editor) | [免费](https://github.com/TypeCellOS/BlockNote/releases/tag/v0.56.0) | [付费](https://tiptap.dev/docs/collaboration/documents/snapshot-compare) | [免费](https://platejs.org/docs/examples/version-history) |
+| 版本对比 | [付费](/pro) | [没查到](https://heroui.pro/docs/react/components/rich-text-editor) | [免费](https://github.com/TypeCellOS/BlockNote/releases/tag/v0.56.0) | [付费](https://tiptap.dev/docs/collaboration/documents/snapshot-compare) | [免费](https://platejs.org/docs/examples/version-history) |
 | 实时协作 | [没有](/docs/roadmap) | [没查到](https://heroui.pro/docs/react/components/rich-text-editor) | [免费](https://www.blocknotejs.org/docs/features/collaboration) | [免费](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [免费](https://platejs.org/docs/yjs) |
 | Markdown | [免费](/docs/markdown) | [没查到](https://heroui.pro/docs/react/components/rich-text-editor) | [免费](https://www.blocknotejs.org/docs/features/import/markdown) | [免费](https://tiptap.dev/docs/editor/markdown) | [免费](https://platejs.org/docs/markdown) |
 | 公式 | [免费](/docs/blocks#equations-and-readings) | [没查到](https://heroui.pro/docs/react/components/rich-text-editor) | [免费](https://github.com/TypeCellOS/BlockNote/blob/main/packages/math-block/package.json) | [免费](https://tiptap.dev/docs/editor/extensions/nodes/mathematics) | [免费](https://platejs.org/docs/equation) |
-| 导出 Word 或 PDF | [没有](/docs/roadmap) | [没查到](https://heroui.pro/docs/react/components/rich-text-editor) | [GPL 或付费](https://www.blocknotejs.org/docs/features/export/docx) | [付费](https://tiptap.dev/docs/conversion/getting-started/overview) | [免费](https://platejs.org/docs/docx-io) |
+| 导出 Word 或 PDF | [付费](/pro) | [没查到](https://heroui.pro/docs/react/components/rich-text-editor) | [GPL 或付费](https://www.blocknotejs.org/docs/features/export/docx) | [付费](https://tiptap.dev/docs/conversion/getting-started/overview) | [免费](https://platejs.org/docs/docx-io) |
 | 不加载编辑器显示内容 | [免费](/docs/reader) | [没查到](https://heroui.pro/docs/react/components/rich-text-editor) | [免费](https://www.blocknotejs.org/docs/features/server-processing) | [免费](https://tiptap.dev/docs/editor/api/utilities/static-renderer) | [免费](https://platejs.org/docs/static) |
 | AI 写作 | [自行接入](/docs/ai-diff) | [没查到](https://heroui.pro/docs/react/components/rich-text-editor) | [GPL 或付费](https://www.blocknotejs.org/docs/features/ai) | [付费](https://tiptap.dev/docs/content-ai/getting-started/overview) | [免费](https://platejs.org/docs/ai) |
 
@@ -64,11 +64,11 @@ heroui-editor 还很新：2026 年 12 月 21 日才首次发布到 npm，版本�
 | 图片改大小 | [免费](/docs/blocks#images) | [演示代码](https://github.com/meta/lexical/blob/main/packages/lexical-playground/src/ui/ImageResizer.tsx) | [免费](https://github.com/htmujahid/shadcn-editor/blob/main/src/components/editor/nodes/image-node.tsx) | [免费](https://github.com/steven-tey/novel/blob/main/packages/headless/src/extensions/image-resizer.tsx) | [付费](https://ckeditor.com/docs/ckeditor5/latest/features/images/images-resizing.html) | [没查到](https://quilljs.com/docs/formats) |
 | 评论 | [免费](/docs/comments) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/CommentPlugin) | [免费](https://github.com/htmujahid/shadcn-editor/tree/main/src/components/editor/extensions/comment.ts) | [没查到](https://github.com/steven-tey/novel#readme) | [付费](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/comments/comments.html) | [没查到](https://quilljs.com/docs/modules) |
 | 修改建议 | [免费](/docs/ai-diff) | [没查到](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) | [没查到](https://github.com/htmujahid/shadcn-editor/tree/main/src/components/editor) | [没查到](https://github.com/steven-tey/novel#readme) | [付费](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/track-changes/track-changes.html) | [没查到](https://quilljs.com/docs/modules) |
-| 版本对比 | [没有](/docs/roadmap) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/VersionsPlugin) | [没查到](https://github.com/htmujahid/shadcn-editor/tree/main/src/components/editor) | [没查到](https://github.com/steven-tey/novel#readme) | [付费](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/revision-history/revision-history.html) | [没查到](https://quilljs.com/docs/modules) |
+| 版本对比 | [付费](/pro) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/VersionsPlugin) | [没查到](https://github.com/htmujahid/shadcn-editor/tree/main/src/components/editor) | [没查到](https://github.com/steven-tey/novel#readme) | [付费](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/revision-history/revision-history.html) | [没查到](https://quilljs.com/docs/modules) |
 | 实时协作 | [没有](/docs/roadmap) | [免费](https://lexical.dev/docs/collaboration/react) | [免费](https://github.com/htmujahid/shadcn-editor/blob/main/src/components/collaboration/collab-editor.tsx) | [没查到](https://github.com/steven-tey/novel#readme) | [付费](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/real-time-collaboration/real-time-collaboration.html) | [没查到](https://quilljs.com/docs/modules) |
 | Markdown | [免费](/docs/markdown) | [免费](https://lexical.dev/docs/packages/lexical-markdown) | [免费](https://github.com/htmujahid/shadcn-editor/blob/main/src/components/examples/editor-markdown-example.tsx) | [免费](https://github.com/steven-tey/novel/blob/main/packages/headless/src/extensions/index.ts) | [免费](https://ckeditor.com/docs/ckeditor5/latest/features/markdown.html) | [没查到](https://quilljs.com/docs/modules) |
 | 公式 | [免费](/docs/blocks#equations-and-readings) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/EquationsExtension) | [免费](https://github.com/htmujahid/shadcn-editor/tree/main/src/components/editor/nodes/equation-node.tsx) | [免费](https://github.com/steven-tey/novel/blob/main/packages/headless/src/extensions/mathematics.ts) | [付费](https://ckeditor.com/docs/ckeditor5/latest/features/math-equations.html) | [免费](https://quilljs.com/docs/formats) |
-| 导出 Word 或 PDF | [没有](/docs/roadmap) | [没查到](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) | [没查到](https://github.com/htmujahid/shadcn-editor/tree/main/src/components/editor) | [没查到](https://github.com/steven-tey/novel#readme) | [付费](https://ckeditor.com/docs/ckeditor5/latest/features/converters/export-word.html) | [没查到](https://quilljs.com/docs/modules) |
+| 导出 Word 或 PDF | [付费](/pro) | [没查到](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) | [没查到](https://github.com/htmujahid/shadcn-editor/tree/main/src/components/editor) | [没查到](https://github.com/steven-tey/novel#readme) | [付费](https://ckeditor.com/docs/ckeditor5/latest/features/converters/export-word.html) | [没查到](https://quilljs.com/docs/modules) |
 | 不加载编辑器显示内容 | [免费](/docs/reader) | [免费](https://lexical.dev/docs/packages/lexical-headless) | [没查到](https://github.com/htmujahid/shadcn-editor/tree/main/src/components/editor) | [没查到](https://github.com/steven-tey/novel#readme) | [直接存 HTML](https://ckeditor.com/docs/ckeditor5/latest/getting-started/setup/getting-and-setting-data.html) | [直接存 HTML](https://quilljs.com/docs/api) |
 | AI 写作 | [自行接入](/docs/ai-diff) | [没查到](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) | [免费](https://github.com/htmujahid/shadcn-editor/tree/main/src/components/editor/extensions/ai.ts) | [免费](https://github.com/steven-tey/novel#readme) | [付费](https://ckeditor.com/docs/ckeditor5/latest/features/ai/ckeditor-ai-overview.html) | [没查到](https://quilljs.com/docs/modules) |
 
@@ -78,18 +78,18 @@ heroui-editor 还很新：2026 年 12 月 21 日才首次发布到 npm，版本�
 | --- | --- | --- | --- | --- |
 | Quill | 62&nbsp;KB | — | 是 | quill 2.0.3 |
 | Lexical | 91&nbsp;KB | — | 否 | lexical, @lexical/react 0.54.0 |
-| Tiptap | 130&nbsp;KB | — | 否 | @tiptap/react, starter-kit 3.35.3 |
-| Plate | 165&nbsp;KB | — | 否 | platejs 53.6.1, @platejs/basic-nodes |
-| CKEditor 5 | 232&nbsp;KB | — | 是 | ckeditor5 49.3.2 |
-| HeroUI Pro | 247&nbsp;KB | — | 是 | @heroui-pro/react 1.0.1, Tiptap 3.35.3 |
-| Novel | 256&nbsp;KB | — | 否 | novel 1.0.2 |
-| heroui-editor | 353&nbsp;KB | 1041&nbsp;KB | 是 | heroui-editor 0.1.1 |
-| BlockNote | 365&nbsp;KB | 1076&nbsp;KB | 是 | @blocknote/react, mantine 0.58.0 |
-| Shadcn Editor | 592&nbsp;KB | 1696&nbsp;KB | 是 | editor-x, lexical 0.50.0 |
+| Tiptap | 129&nbsp;KB | — | 否 | @tiptap/react, starter-kit 3.35.3 |
+| Plate | 163&nbsp;KB | — | 否 | platejs 53.6.1, @platejs/basic-nodes |
+| HeroUI Pro | 226&nbsp;KB | — | 是 | @heroui-pro/react 1.0.1, Tiptap 3.35.3 |
+| CKEditor 5 | 231&nbsp;KB | — | 是 | ckeditor5 49.3.2 |
+| Novel | 255&nbsp;KB | — | 否 | novel 1.0.2 |
+| heroui-editor | 313&nbsp;KB | 1236&nbsp;KB | 是 | heroui-editor 0.8.0 |
+| BlockNote | 353&nbsp;KB | 1011&nbsp;KB | 是 | @blocknote/react, mantine 0.58.0 |
+| Shadcn Editor | 572&nbsp;KB | 1683&nbsp;KB | 是 | editor-x, lexical 0.50.0 |
 
-「首次加载」是压缩并 gzip 后的 JavaScript 加 CSS，不含 React 本身。我们用 esbuild 0.28.2 打包了每个编辑器能运行的最小配置。不带控件的编辑器，加上工具栏和菜单后会变大。
+「首次加载」是压缩并 gzip 后的 JavaScript 加 CSS，不含 React 本身。我们在 2026 年 12 月 23 日用 Vite 7.3.6 打包了每个编辑器能运行的最小配置。不带控件的编辑器，加上工具栏和菜单后会变大。
 
-如果应用已经在用 HeroUI，heroui-editor 会增加 239 KB，HeroUI Pro 的编辑器会增加 156 KB。
+如果应用已经在用 HeroUI，heroui-editor 会增加 231 KB，HeroUI Pro 的编辑器会增加 156 KB。
 
 ## 逐个比较 \{#editor-by-editor}
 
@@ -140,7 +140,7 @@ heroui-editor 还很新：2026 年 12 月 21 日才首次发布到 npm，版本�
 
 ## 从其他编辑器迁移 \{#move-from-quill}
 
-`heroui-editor/migrate` 可以在脚本、服务器或浏览器里转换旧编辑器保存的文档。嵌套列表、待办清单、表格、颜色和图片都会保留，没带过来的内容会列成清单。从你现在用的编辑器开始：[Quill](/docs/migrate-quill)、[Tiptap 或 ProseMirror](/docs/migrate-tiptap)、[BlockNote](/docs/migrate-blocknote)、[Editor.js](/docs/migrate-editorjs)、[Slate 或 Plate](/docs/migrate-slate)。
+`heroui-editor/migrate` 可以在脚本、服务器或浏览器里转换旧编辑器保存的文档。嵌套列表、待办清单、表格、颜色和图片都会保留，没带过来的内容会列成清单。从你现在用的编辑器开始：[Quill](/docs/migrate-quill)、[Tiptap 或 ProseMirror](/docs/migrate-tiptap)、[BlockNote](/docs/migrate-blocknote)、[Editor.js](/docs/migrate-editorjs)、[Slate 或 Plate](/docs/migrate-slate)、[Draft.js](/docs/migrate-draft)。
 
 ## 指出错误 \{#report-a-mistake}
 

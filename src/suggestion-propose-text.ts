@@ -1,5 +1,5 @@
-import type { TextNode } from 'lexical';
-import { $textPartsInOffsets } from './selection-text.ts';
+import { $isTextNode, type LexicalNode } from 'lexical';
+import { $partsInOffsets } from './selection-text.ts';
 import {
   $insertAfterTextEnd,
   insertMark,
@@ -21,20 +21,20 @@ export function $proposeInlineReplace(
     return null;
   const oldText = target.block.getTextContent().slice(target.start, target.end);
   if (oldText === text) return null;
-  const parts = $textPartsInOffsets(target.block, target.start, target.end);
+  const parts = $partsInOffsets(target.block, target.start, target.end);
   return $replaceTextParts(parts, id, oldText, text);
 }
 
 /** Marks the parts as deleted and puts the new text right after them. */
 export function $replaceTextParts(
-  parts: TextNode[],
+  parts: LexicalNode[],
   id: string,
   oldText: string,
   text: string
 ): SuggestionSummary | null {
   if (parts.length === 0) return null;
   const inserts = text
-    ? insertMark(id, 'replace', 'text', text, parts[0])
+    ? insertMark(id, 'replace', 'text', text, parts.find($isTextNode))
     : null;
   const deletes = wrapDelete(parts, id, 'replace', 'text');
   if (inserts) deletes.at(-1)?.insertAfter(inserts);
@@ -55,7 +55,7 @@ export function $proposeInlineDelete(
   if ($textOverlapsSuggestion(target.block, target.start, target.end))
     return null;
   const oldText = target.block.getTextContent().slice(target.start, target.end);
-  const parts = $textPartsInOffsets(target.block, target.start, target.end);
+  const parts = $partsInOffsets(target.block, target.start, target.end);
   if (parts.length === 0) return null;
   wrapDelete(parts, id, 'delete', 'text');
   return {

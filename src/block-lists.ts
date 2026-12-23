@@ -50,6 +50,32 @@ export function $cutListAfter(item: ListItemNode): {
   }
 }
 
+/** `rest` was cut off `list`, and so were the lists nested where the cut is. */
+function $countOn(list: LexicalNode | null, rest: LexicalNode | null): void {
+  if (!$isListNode(list) || !$isListNode(rest)) return;
+  if (list.getListType() !== rest.getListType()) return;
+  const items = list.getChildren().filter((item) => !$isNestingItem(item));
+  rest.setStart(list.getStart() + items.length);
+  const [inner, after] = [list.getLastChild(), rest.getFirstChild()];
+  if ($isListItemNode(inner) && $isListItemNode(after))
+    $countOn(inner.getFirstChild(), after.getFirstChild());
+}
+
+/** Runs `insert` for `node`, which can cut the list around `place` in two. */
+export function $insertInList(
+  place: LexicalNode,
+  node: LexicalNode | undefined,
+  insert: () => void
+): void {
+  const list = place.getParents().findLast($isListNode);
+  const next = list?.getNextSibling();
+  insert();
+  const rest = node?.getNextSibling() ?? null;
+  // Nothing before the cut: the list itself follows and keeps its numbers.
+  if (!list?.isAttached() || rest?.is(next) || rest?.is(list)) return;
+  $countOn(list, rest);
+}
+
 /** Puts nodes after `node`, in order. */
 export function $insertAllAfter(node: LexicalNode, next: LexicalNode[]): void {
   let last = node;

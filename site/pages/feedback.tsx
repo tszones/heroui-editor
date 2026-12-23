@@ -72,7 +72,11 @@ export function FeedbackPage() {
           </Button>
           {state.received ? <output>{copy.received}</output> : null}
           {state.error ? (
-            <p id="feedback-error" role="alert" className="text-danger">
+            <p
+              id="feedback-error"
+              role="alert"
+              className="text-danger-soft-foreground"
+            >
               {copy.errors[state.error]}
             </p>
           ) : null}

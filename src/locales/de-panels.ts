@@ -91,6 +91,19 @@ export const dePanels = {
   mentions: {
     label: 'Erwähnung',
   },
+  composer: {
+    send: 'Senden',
+    stop: 'Stoppen',
+    attach: 'Dateien anhängen',
+    attachments: 'Angehängte Dateien',
+    removeFile: '{name} entfernen',
+    retryFile: '{name} erneut hochladen',
+    wrongType: 'Dateityp nicht unterstützt',
+    tooLarge: 'Datei ist zu groß',
+    uploadFailed: 'Hochladen fehlgeschlagen',
+    sendFailed: 'Nicht gesendet. Der Text ist noch da, bitte erneut versuchen.',
+    commands: 'Befehle',
+  },
   emoji: {
     label: 'Emoji',
     recent: 'Zuletzt verwendet',
@@ -127,6 +140,8 @@ export const dePanels = {
     redone: 'Wiederholt',
     nothingToUndo: 'Nichts rückgängig zu machen',
     nothingToRedo: 'Nichts zu wiederholen',
+    opened: 'Ausgeklappt: {block}',
+    closed: 'Eingeklappt: {block}',
     formatOn: '{format} ein',
     formatOff: '{format} aus',
     changed: 'Geändert in: {block}',
@@ -135,6 +150,7 @@ export const dePanels = {
     blocksDeleted:
       '{count, plural, one {# Block gelöscht} other {# Blöcke gelöscht}}',
     duplicated: 'Dupliziert',
+    done: '{action}: erledigt',
     level: 'Ebene {level}',
     replaced: 'Ersetzt: {count}',
     outside: 'Außerhalb des Textes. Eingabetaste: zurück, Tab: weiter.',

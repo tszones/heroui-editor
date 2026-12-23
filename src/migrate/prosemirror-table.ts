@@ -1,6 +1,7 @@
 import {
   attributesOf,
   type ProseMirrorNode,
+  plainText,
   reportAttributes,
   typeName,
 } from './prosemirror-inline.ts';
@@ -56,5 +57,6 @@ export function readTable(
       };
     });
   });
-  return table(rows, at, context);
+  const caption = node.content?.find(({ type }) => /caption$/i.test(type));
+  return table(rows, at, context, { caption: caption && plainText(caption) });
 }

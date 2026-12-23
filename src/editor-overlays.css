@@ -10,6 +10,23 @@
   --overlay-edge: color-mix(in oklab, var(--foreground) 20%, transparent);
   /* Highlighted rows and hairlines are drawn on that lighter fill. */
   --default: color-mix(in oklab, var(--overlay) 76%, var(--foreground));
+  /* Shortcuts, ticks and coloured words need 4.5:1 on a highlighted row too. */
+  --muted: color-mix(in oklab, var(--overlay) 24%, var(--foreground));
+  --danger-soft-foreground: color-mix(
+    in oklab,
+    var(--danger) 42%,
+    var(--foreground)
+  );
+  --success-soft-foreground: color-mix(
+    in oklab,
+    var(--success),
+    var(--foreground)
+  );
+  --warning-soft-foreground: color-mix(
+    in oklab,
+    var(--warning),
+    var(--foreground)
+  );
   --separator: color-mix(in oklab, var(--overlay) 78%, var(--foreground));
   --border: color-mix(in oklab, var(--overlay) 70%, var(--foreground));
   border-color: transparent;
@@ -50,8 +67,7 @@
   transition: opacity 120ms ease-out;
 }
 /* It makes way for the toolbar of the selected text, and while the view slides. */
-:root:has([data-editor-floating-toolbar][data-state="open"])
-  [data-toolbar-bar][data-docked],
+[data-toolbar-bar][data-yields],
 [data-toolbar-bar][data-docked="moving"] {
   pointer-events: none;
   opacity: 0;

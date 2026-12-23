@@ -2,16 +2,15 @@ import {
   $createNodeSelection,
   $getNearestNodeFromDOMNode,
   $getSelection,
-  $isParagraphNode,
   $isRangeSelection,
   $setSelection,
   CLICK_COMMAND,
   COMMAND_PRIORITY_HIGH,
   COMMAND_PRIORITY_LOW,
   defineExtension,
+  HISTORIC_TAG,
   KEY_DOWN_COMMAND,
   type LexicalEditor,
-  type LexicalNode,
   mergeRegister,
 } from 'lexical';
 import { registerEnterWatch } from './block-enter.ts';
@@ -22,12 +21,14 @@ import {
   $isDefinedContainer,
   definedBlocks,
   definitionOf,
+  endTyping,
 } from './block-node.ts';
 import { nodeClassOf } from './block-node-class.tsx';
 import { ownerOf, withItems } from './block-owner.ts';
 import { nodesOf, unique } from './built-in/index.ts';
 import type { BlockDefinition } from './define-block.ts';
 import type { NodeBlockDefinition } from './define-node-block.ts';
+import { $liftImage } from './image-lift.ts';
 import { nodeBlocks, setNodeBlocks } from './node-blocks.ts';
 
 const controls =
@@ -66,14 +67,6 @@ function $enterToolbar(editor: LexicalEditor, event: KeyboardEvent): boolean {
   return true;
 }
 
-/** Lexical's HTML import puts a block without text into a paragraph. */
-function $liftOut(node: LexicalNode): void {
-  const parent = node.getParent();
-  if (!$isParagraphNode(parent)) return;
-  if (parent.getChildrenSize() === 1) parent.replace(node);
-  else parent.insertAfter(node);
-}
-
 function register(editor: LexicalEditor): () => void {
   const classes = (kind: BlockDefinition['content'] | 'item') =>
     definedBlocks(editor)
@@ -99,8 +92,13 @@ function register(editor: LexicalEditor): () => void {
     ),
     registerItems(editor),
     ...classes('none').map((klass) =>
-      editor.registerNodeTransform(klass, $liftOut)
+      // Lexical's HTML import puts a block without text into a paragraph.
+      editor.registerNodeTransform(klass, $liftImage)
     ),
+    // What comes after an undo is a step of its own.
+    editor.registerUpdateListener(({ tags }) => {
+      if (tags.has(HISTORIC_TAG)) endTyping();
+    }),
     ...unique(
       nodeBlocks(editor).flatMap(({ register: keys }) => keys ?? [])
     ).map((keys) => keys(editor))

@@ -1,10 +1,12 @@
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { useLexicalNodeSelection } from '@lexical/react/useLexicalNodeSelection';
 import type { LexicalEditor, NodeKey } from 'lexical';
-import { lazy, type PointerEvent, Suspense, useState } from 'react';
+import { type PointerEvent, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { imageClasses } from './block-classes.ts';
-import { useEditorMessages } from './editor-messages.tsx';
+import { demandPart } from './demand-part.tsx';
+import { demandStore } from './demand-store.ts';
+import { type EditorMessages, useEditorMessages } from './editor-messages.tsx';
 import { type EditorImage, pendingImageSource } from './image-source.ts';
 import { ImageUnavailable } from './image-unavailable.tsx';
 import { ImageZoom } from './image-zoom.tsx';
@@ -12,7 +14,12 @@ import { useEditorComposer } from './use-editor-instance.ts';
 import { type ImageUpload, useImageUpload } from './use-image-upload.ts';
 
 /** Resizing and upload controls: only a document with an image loads them. */
-const ImageEditing = lazy(() => import('./image-editing.tsx'));
+const ImageEditing = demandPart(
+  demandStore(() => import('./image-editing.tsx')),
+  (part) => part.default,
+  // A pointer passing by has asked for nothing yet.
+  { name: ({ writing }) => writing.image, quiet: ({ selected }) => !selected }
+);
 
 /** The local file while it uploads, then the stored address. */
 function shownImage(
@@ -78,6 +85,26 @@ export function ImagePicture({
   );
 }
 
+/** The caption is a text field of its own inside the document. */
+function labelCaption(
+  figure: HTMLElement,
+  editable: boolean,
+  { caption, captionPlaceholder }: EditorMessages['image']
+) {
+  const line = figure.querySelector(':scope > figcaption');
+  const field = line?.querySelector(':scope > [data-lexical-slot]');
+  if (editable) {
+    line?.setAttribute('data-placeholder', captionPlaceholder);
+    field?.setAttribute('role', 'textbox');
+    field?.setAttribute('aria-multiline', 'true');
+    field?.setAttribute('aria-label', caption);
+    return;
+  }
+  line?.removeAttribute('data-placeholder');
+  for (const name of ['role', 'aria-multiline', 'aria-label'])
+    field?.removeAttribute(name);
+}
+
 const byMouse = (event: PointerEvent) => event.pointerType !== 'touch';
 
 export function ImageView({
@@ -96,10 +123,7 @@ export function ImageView({
   const [broken, setBroken] = useState<string | null>(null);
   const { figure, frame } = imageElements(editor, nodeKey);
   if (!figure || !frame) return null;
-  const caption = figure.querySelector(':scope > figcaption');
-  if (editable)
-    caption?.setAttribute('data-placeholder', messages.captionPlaceholder);
-  else caption?.removeAttribute('data-placeholder');
+  labelCaption(figure, editable, messages);
   const shown = shownImage(image, upload);
   const { src } = shown;
   const failed = src === null || (src !== undefined && broken === src);
@@ -139,18 +163,16 @@ export function ImageView({
         />
       ) : null}
       {active ? (
-        <Suspense fallback={null}>
-          <ImageEditing
-            editor={editor}
-            nodeKey={nodeKey}
-            image={image}
-            figure={figure}
-            frame={frame}
-            selected={selected}
-            failed={failed}
-            upload={upload}
-          />
-        </Suspense>
+        <ImageEditing
+          editor={editor}
+          nodeKey={nodeKey}
+          image={image}
+          figure={figure}
+          frame={frame}
+          selected={selected}
+          failed={failed}
+          upload={upload}
+        />
       ) : null}
     </div>,
     frame

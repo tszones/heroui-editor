@@ -1,12 +1,22 @@
+import { CLEAR, startMargin } from './text-start.ts';
+
 /** Where the handle of a block goes, inside the scroll container. */
 export interface HandlePlace {
   top: number;
   start: number;
+  /** Px. Narrower between two items of a row. */
+  width: number;
+  /** On the block itself, because there is no room beside it. */
+  isInside?: boolean;
 }
 
 /** Side of the handle button, in px. Blocks inside others get a smaller one. */
 export const handleSize = { document: 28, nested: 22 };
 const GAP = 2;
+/** Px in which the dots of the handle still fit. */
+const NARROWEST = 12;
+/** The same in a narrow margin of the page, where it can stick out a little. */
+const NARROW_MARGIN = 8;
 /** A code block keeps its handle beside the header, not beside the code. */
 const TALLEST_PADDING = 14;
 
@@ -35,6 +45,15 @@ function startEdge(element: HTMLElement, rtl: boolean): number {
   return rtl ? box.right : box.left;
 }
 
+/** Px to the item before this one in a row, or null when there is none. */
+function roomBeside(element: HTMLElement, rtl: boolean): number | null {
+  const before = element.previousElementSibling?.getBoundingClientRect();
+  if (!before || element.tagName === 'LI') return null;
+  const own = element.getBoundingClientRect();
+  if (before.top >= own.bottom || before.bottom <= own.top) return null;
+  return Math.max(0, rtl ? before.left - own.right : own.left - before.right);
+}
+
 /**
  * Handles of the document line up in its margin. The handle of a block inside
  * a column, a quote or another item sits right beside that block.
@@ -43,7 +62,7 @@ export function placeHandle(
   element: HTMLElement,
   root: HTMLElement,
   container: HTMLElement,
-  nested: boolean
+  { nested, onPicture }: { nested: boolean; onPicture?: boolean }
 ): HandlePlace {
   const frame = container.getBoundingClientRect();
   const rtl = getComputedStyle(root).direction === 'rtl';
@@ -53,7 +72,20 @@ export function placeHandle(
     ? startEdge(element, rtl)
     : root.getBoundingClientRect()[rtl ? 'right' : 'left'];
   const start = rtl ? frame.right - edge : edge - frame.left;
-  return { top, start: nested ? start - size - GAP : start };
+  if (!nested) {
+    const margin = startMargin(root) - CLEAR;
+    const width = Math.min(size, Math.max(NARROW_MARGIN, margin));
+    const inMargin = Math.max(0, start + Math.min(0, margin - width));
+    return { top, start: inMargin, width };
+  }
+  // The handle of a picture beside another sits in its corner.
+  if (onPicture) return { top: top + 6, start: start + 8, width: size };
+  const room = roomBeside(element, rtl);
+  if (room === null || room >= size + GAP)
+    return { top, start: start - size - GAP, width: size };
+  // The handle must not cover the item before.
+  if (room >= NARROWEST) return { top, start: start - room, width: room };
+  return { top, start: start + 2 * GAP, width: size, isInside: true };
 }
 
 /** True between a block and its handle, where another block may lie beneath. */

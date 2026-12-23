@@ -180,3 +180,24 @@ test('the plain version writes every kind of block', () => {
     the shop (https://example.com/?a=1&b=2)a trap"
   `);
 });
+
+test('a reading and a poll arrive as text, not as a gap', () => {
+  const mail = document(
+    node('paragraph', [{ type: 'ruby', text: '漢字', reading: 'かんじ' }]),
+    {
+      type: 'feedback',
+      feedback: {
+        kind: 'poll',
+        text: 'Lunch <today>?',
+        options: ['Pizza', 'Soup'],
+        selected: ['Soup'],
+        multiple: false,
+      },
+    }
+  );
+  const html = renderEmailHtml(mail);
+  expect(html).toContain('>漢字</p>');
+  expect(html).toMatch(
+    /<p [^>]*>Lunch &lt;today&gt;\?<br>- \[ \] Pizza<br>- \[x\] Soup<\/p>/
+  );
+});

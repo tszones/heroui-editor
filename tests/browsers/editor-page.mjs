@@ -1,3 +1,7 @@
+/** The files the editor asks for after its first paint, built or not. */
+const laterParts =
+  /\/(writing|document-parts|panels|link-input|code-part|code-layer|file-view|video-view|file-uploads|fullscreen-layer|fullscreen-button|heading-link-layer|image-toolbar-default|image-editing|image-writing|list-numbering-panel)(-[\w-]{8})?\.(js|tsx?)(\?|$)/;
+
 /** What a scene can do with the page: real keys, a real pointer, and reading. */
 export class EditorPage {
   /** @param {{ page: import('playwright').Page, browser: object, base: string }} options */
@@ -29,14 +33,20 @@ export class EditorPage {
   /** `source` is HTML beside the editor to copy from, like another web page. */
   async open({ source, ...scene } = {}) {
     const query = new URLSearchParams({ scene: JSON.stringify(scene) });
-    await this.page.goto(`${this.base}/?${query}`);
+    // A page counts as loaded once nothing it asked for is missing.
+    const waitUntil = scene.early ? 'commit' : 'load';
+    await this.page.goto(`${this.base}/?${query}`, { waitUntil });
     await this.editor.waitFor();
-    await this.page.evaluate(() => document.fonts.ready);
+    // Safari only has its fonts once the page counts as loaded.
+    if (!scene.early) await this.page.evaluate(() => document.fonts.ready);
     if (source)
       await this.page.locator('#source').evaluate((box, html) => {
         box.append(document.createRange().createContextualFragment(html));
       }, source);
   }
+
+  /** What a recording calls the next part. Nothing happens in a test. */
+  async note() {}
 
   /** Open an empty document as on a slow connection. Returns what ends the wait. */
   async openEarly(scene) {
@@ -53,6 +63,30 @@ export class EditorPage {
     return arrive;
   }
 
+  /**
+   * Opens the editor while the network keeps back every part that is downloaded
+   * later. `arrive` lets them through, `cut` breaks the connection off, and
+   * `gone` answers like a site that has just put a new version up.
+   */
+  async openOnSlowNetwork(scene) {
+    let end;
+    const ended = new Promise((done) => {
+      end = done;
+    });
+    await this.page.route(laterParts, async (route) => {
+      const how = await ended;
+      if (how === 'arrive') await route.continue();
+      else if (how === 'gone') await route.fulfill({ status: 404, body: '' });
+      else await route.abort('internetdisconnected');
+    });
+    await this.open({ ...scene, early: true });
+    return {
+      arrive: () => end('arrive'),
+      cut: () => end('cut'),
+      gone: () => end('gone'),
+    };
+  }
+
   /** Click the empty document. */
   async clickStart() {
     if (this.touch) await this.editor.tap({ position: { x: 40, y: 24 } });
@@ -62,8 +96,10 @@ export class EditorPage {
 
   async press(...keys) {
     const press = this.input?.press ?? ((key) => this.page.keyboard.press(key));
-    for (const key of keys) await press(key);
-    await this.settle();
+    for (const key of keys) {
+      await press(key);
+      await this.settle();
+    }
   }
 
   async type(text) {

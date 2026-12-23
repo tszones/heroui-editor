@@ -10,7 +10,12 @@ import type { DocSearchEntry } from './doc-search.ts';
 import { readyCards } from './ready-blocks.ts';
 import { templateGroups } from './template-groups.ts';
 
-export type SearchKind = 'docs' | 'examples' | 'templates' | 'layouts';
+export type SearchKind =
+  | 'docs'
+  | 'examples'
+  | 'templates'
+  | 'layouts'
+  | 'tools';
 
 export type SiteSearchPage = {
   slug: string;
@@ -61,6 +66,25 @@ function componentEntries(locale: Locale): DocSearchEntry<SiteSearchPage>[] {
     })
   );
   return [blocks, ...styled];
+}
+
+/** Pages that do one job, for people who may not need an editor. */
+function toolEntries(locale: Locale): DocSearchEntry<SiteSearchPage>[] {
+  const { title, metaDescription } = messages[locale].markdownTool;
+  return [
+    {
+      page: {
+        slug: 'word-to-markdown',
+        title,
+        description: metaDescription,
+        kind: 'tools',
+        path: '/word-to-markdown',
+        keywords: 'docx google docs to markdown html converter paste',
+        titleWeight: 8,
+      },
+      sections: [],
+    },
+  ];
 }
 
 /** One entry per group on the templates page. */
@@ -132,6 +156,7 @@ export function buildSiteSearchIndex(
     ...docEntries,
     ...exampleEntries,
     ...componentEntries(locale),
+    ...toolEntries(locale),
     ...freeTemplateEntries(locale),
     ...templateEntries,
   ];

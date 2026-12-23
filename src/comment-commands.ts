@@ -6,13 +6,14 @@ import {
   type BaseSelection,
   type LexicalEditor,
 } from 'lexical';
+import { $isInCode } from './code-range.ts';
 import { $createCommentMarkNode, $isCommentMarkNode } from './comment-node.tsx';
 import {
   type CommentThread,
-  createEntityId,
   makeCommentThread,
   readCommentThread,
 } from './comment-types.ts';
+import { createEntityId } from './entity-id.ts';
 import {
   $restoreRangeSelection,
   $selectedTextParts,
@@ -32,7 +33,7 @@ export interface CreateCommentInput extends CommentInput {
   selection?: BaseSelection | null;
 }
 
-function $commentMarks(threadId: string) {
+export function $commentMarks(threadId: string) {
   const marks: Array<import('./comment-node.tsx').CommentMarkNode> = [];
   $walkNodes($getRoot(), (node) => {
     if ($isCommentMarkNode(node) && node.getThread().id === threadId)
@@ -41,18 +42,25 @@ function $commentMarks(threadId: string) {
   return marks;
 }
 
+/** Entries are never removed, so of two copies the longer one is the newer. */
+const isNewer = (thread: CommentThread, than: CommentThread) => {
+  const size = ({ comments }: CommentThread) =>
+    comments.length + comments.filter(({ deleted }) => deleted).length;
+  return size(thread) > size(than);
+};
+
 /** Threads in document order, one per thread id. Must run inside a read. */
 export function $readCommentThreads(): CommentThread[] {
-  const seen = new Set<string>();
-  const threads: CommentThread[] = [];
+  const threads = new Map<string, CommentThread>();
   $walkNodes($getRoot(), (node) => {
     if (!$isCommentMarkNode(node)) return;
     const thread = readCommentThread(node.getThread());
-    if (!thread || seen.has(thread.id)) return;
-    seen.add(thread.id);
-    threads.push(thread);
+    if (!thread) return;
+    // A pasted copy still has the thread as it was when it was copied.
+    const known = threads.get(thread.id);
+    if (!known || isNewer(thread, known)) threads.set(thread.id, thread);
   });
-  return threads;
+  return [...threads.values()];
 }
 
 export function getCommentThreads(editor: LexicalEditor): CommentThread[] {
@@ -81,7 +89,10 @@ export function createCommentThread(
       if (!$isRangeSelection(selection) || selection.isCollapsed()) return;
       const quote = selection.getTextContent().trim();
       if (!quote) return;
-      const parts = $selectedTextParts(selection);
+      // The colors of code are written anew and would drop the marks.
+      const parts = $selectedTextParts(selection).filter(
+        (part) => !$isInCode(part)
+      );
       if (parts.length === 0) return;
       const thread = makeCommentThread({
         id: input.id,
@@ -116,7 +127,9 @@ export function updateCommentThread(
       const marks = $commentMarks(threadId);
       if (marks.length === 0) return;
       found = true;
-      const thread = marks[0].getThread();
+      const thread = marks
+        .map((mark) => mark.getThread())
+        .reduce((latest, copy) => (isNewer(copy, latest) ? copy : latest));
       const next = change(thread);
       for (const mark of marks) {
         if (!next) $unwrapElement(mark);

@@ -93,6 +93,8 @@ function shows({ frame, layer }: Options, selector: string) {
   return [...document.querySelectorAll(selector)].some(
     (element) =>
       (layer.contains(element) || !frame.contains(element)) &&
+      // The dialog that the editor is in.
+      !element.contains(frame) &&
       !element.closest('[inert]') &&
       getComputedStyle(element).visibility !== 'hidden'
   );
@@ -149,6 +151,8 @@ function watchLeaving(options: Options) {
     (event) => {
       if (busy || isComposingKey(event)) return false;
       event.preventDefault();
+      // A dialog around the editor closes with the next Escape.
+      event.stopPropagation();
       leave();
       return true;
     },

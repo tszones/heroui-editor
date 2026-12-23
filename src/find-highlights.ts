@@ -5,6 +5,7 @@ import { $matchText, type TextMatch } from './find-text.ts';
 import { styleHighlights } from './highlight-styles.ts';
 import { scrollerOf } from './outline-position.ts';
 import { pinnedHeaderEnd } from './pinned-bars.ts';
+import { openSectionsAround } from './section-open.ts';
 import { readSelectionRect } from './selection-toolbar-measure.ts';
 import { frozenCell, isFrozenCell } from './table-frozen.ts';
 import { readTextArea } from './text-area.ts';
@@ -167,11 +168,14 @@ export function showMatches(
 ) {
   const root = editor.getRootElement();
   if (!root || !matches.length) return;
+  const focused = root.ownerDocument.activeElement;
+  const current = matches[index];
+  if (current && panel.contains(focused))
+    openSectionsAround(editor, current.parts[0].key);
   const ranges = editor
     .getEditorState()
     .read(() => matches.map((match) => $matchRange(editor, match)));
   const active = ranges[index];
-  const focused = root.ownerDocument.activeElement;
   if (active && panel.contains(focused)) revealMatch(active, root, panel);
   // Somebody writing in the text decides what is on the screen.
   if (active && !root.contains(focused)) uncover(active, root, panel);

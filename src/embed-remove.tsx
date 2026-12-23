@@ -32,7 +32,10 @@ export function EmbedRemoveButton({
           tag: HISTORY_PUSH_TAG,
         })
       }
-      className={cn('pointer-coarse:size-11', className)}
+      className={cn(
+        '[@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:size-11',
+        className
+      )}
     >
       <Trash2 aria-hidden="true" className="size-4" />
     </Button>

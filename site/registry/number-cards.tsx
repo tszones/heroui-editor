@@ -19,6 +19,6 @@ export const cardsNumber: BlockStyleOf<'number'> = {
   className: [
     'my-4! first:mt-0! last:mb-0! grid list-none snap-x snap-mandatory auto-cols-[minmax(13rem,1fr)] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:thin]',
     '[&>li:not([role],.list-none)]:row-start-1 [&>.list-none]:row-start-2 [&>.list-none]:px-4 [&>li:not([role],.list-none)]:snap-start [&>li:not([role],.list-none)]:rounded-xl [&>li:not([role],.list-none)]:border [&>li:not([role],.list-none)]:border-separator [&>li:not([role],.list-none)]:bg-surface [&>li:not([role],.list-none)]:p-4 [&>li:not([role],.list-none)]:text-surface-foreground [&>li:not([role],.list-none)]:wrap-anywhere',
-    '[&>li:not([role],.list-none)]:before:mb-1.5 [&>li:not([role],.list-none)]:before:block [&>li:not([role],.list-none)]:before:text-2xl [&>li:not([role],.list-none)]:before:font-semibold [&>li:not([role],.list-none)]:before:text-accent [&>li:not([role],.list-none)]:before:tabular-nums [&>li:not([role],.list-none)]:before:content-[counter(list-item,var(--list-numbering,decimal))]',
+    '[&>li:not([role],.list-none)]:before:mb-1.5 [&>li:not([role],.list-none)]:before:block [&>li:not([role],.list-none)]:before:text-2xl [&>li:not([role],.list-none)]:before:font-semibold [&>li:not([role],.list-none)]:before:text-(--accent-text) [&>li:not([role],.list-none)]:before:tabular-nums [&>li:not([role],.list-none)]:before:content-[counter(list-item,var(--list-numbering,decimal))]',
   ].join(' '),
 };

@@ -1,10 +1,10 @@
 import { $getSelection, $isRangeSelection } from 'lexical';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import {
   type EmojiGroupId,
   type EmojiItem,
-  emojiItems,
+  emojiIn,
   searchEmoji,
 } from './emoji-data.ts';
 import {
@@ -75,7 +75,7 @@ const nameOf = ({ name }: EmojiItem) => name;
 
 /** Opens while somebody types `:` and a name. Place it inside `Editor`. */
 export function EmojiMenu({
-  items = emojiItems,
+  items: own,
   children,
 }: {
   /**
@@ -85,7 +85,8 @@ export function EmojiMenu({
   items?: readonly EmojiItem[];
   children: (menu: EmojiMenuState) => ReactNode;
 }) {
-  const { emoji } = useEditorMessages();
+  const { emoji, emojiNames } = useEditorMessages();
+  const items = useMemo(() => own ?? emojiIn(emojiNames), [own, emojiNames]);
   return (
     <SuggestionSession
       trigger=":"

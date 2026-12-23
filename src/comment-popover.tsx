@@ -42,8 +42,8 @@ export function CommentPopover({ children, ...props }: CommentPopoverProps) {
   const listen = useCallback(
     (element: HTMLElement | null) => {
       if (!element) return;
+      const reopen = () => setDismissed(null);
       const click = editor.registerRootListener((root, previous) => {
-        const reopen = () => setDismissed(null);
         previous?.removeEventListener('click', reopen);
         root?.addEventListener('click', reopen);
       });

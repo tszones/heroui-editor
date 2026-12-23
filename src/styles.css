@@ -5,6 +5,7 @@
 @import "./block-styles.css";
 @import "./table-styles.css";
 @import "./code-styles.css";
+@import "./forced-colors.css";
 @import "./defined-blocks.css";
 
 /* Tailwind v4 turns this into a variable on :root. The development check in

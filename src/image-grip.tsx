@@ -1,9 +1,10 @@
-import type { KeyboardEvent, PointerEvent, RefObject } from 'react';
+import type { KeyboardEvent, PointerEvent, Ref, RefObject } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import type { ResizeSide } from './image-resize-math.ts';
 import { usePercent } from './use-percent.ts';
 
 export interface ImageGripProps {
+  ref: Ref<HTMLDivElement>;
   side: ResizeSide;
   /** Reached with Tab. One control per image is enough. */
   tabbable: boolean;
@@ -19,6 +20,7 @@ export interface ImageGripProps {
 
 /** The bar at the edge of an image, and the percent while it is dragged. */
 export function ImageGrip({
+  ref,
   side,
   tabbable,
   dragging,
@@ -33,6 +35,7 @@ export function ImageGrip({
   const write = usePercent();
   return (
     <div
+      ref={ref}
       role="slider"
       tabIndex={tabbable ? 0 : -1}
       aria-label={labels.resize}
@@ -42,7 +45,7 @@ export function ImageGrip({
       aria-valuetext={write(percent)}
       data-image-handle={side}
       data-dragging={dragging || undefined}
-      className={`group/handle absolute inset-y-0 z-10 flex w-4 cursor-ew-resize touch-none justify-center outline-none select-none in-data-block-dragging:invisible max-w-1/2 pointer-coarse:w-11 ${side === 'start' ? 'start-0' : 'end-0'}`}
+      className={`group/handle absolute inset-y-0 z-10 flex w-6 cursor-ew-resize touch-none justify-center outline-none select-none in-data-block-dragging:invisible max-w-1/2 [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:w-11 ${side === 'start' ? 'start-0' : 'end-0'}`}
       onPointerDown={onPointerDown}
       onKeyDown={onKeyDown}
     >

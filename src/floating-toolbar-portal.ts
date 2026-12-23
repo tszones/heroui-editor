@@ -1,18 +1,6 @@
-import { type ReactNode, useSyncExternalStore } from 'react';
+import { type ReactNode, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { useOverlayRoot } from './fullscreen.tsx';
-
-/** Stable client-only DOM root; server and hydration snapshots keep SSR markup intact. */
-const subscribeToPortalRoot = () => () => {};
-
-export function useFloatingToolbarPortalRoot(): HTMLElement | null {
-  const overlayRoot = useOverlayRoot();
-  return useSyncExternalStore(
-    subscribeToPortalRoot,
-    () => overlayRoot,
-    () => null
-  );
-}
+import { coverDockedBars } from './docked-bars.ts';
 
 /**
  * Render at the document root so host transforms, filters, or backdrop
@@ -23,4 +11,9 @@ export function renderFloatingToolbarPortal(
   panel: ReactNode
 ): ReactNode {
   return root ? createPortal(panel, root) : panel;
+}
+
+/** A toolbar resting on the keyboard is out of the way while this one is open. */
+export function useDockYielding(isOpen: boolean) {
+  useLayoutEffect(() => (isOpen ? coverDockedBars() : undefined), [isOpen]);
 }

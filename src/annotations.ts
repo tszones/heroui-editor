@@ -9,6 +9,15 @@ export type Review = { kind: 'review'; text: string; rating: number };
 export type Feedback = Poll | Review;
 export type Entry = Ruby | Feedback;
 
+/**
+ * The language a reading gives away. A screen reader then pronounces the word,
+ * and the browser picks that language's shape of the characters.
+ */
+export function rubyLanguage(reading: string): 'ja' | 'zh-TW' | undefined {
+  const [first] = reading.match(/[\u3041-\u312f]/) ?? [];
+  if (first) return first < '\u3100' ? 'ja' : 'zh-TW';
+}
+
 /** One choice per line. A renamed choice must never inherit another choice's vote. */
 export function parseOptions(value: string): string[] {
   return value

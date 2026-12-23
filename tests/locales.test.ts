@@ -9,6 +9,7 @@ import {
   formatLocaleReport,
   shippedLocales,
 } from '../scripts/locale-check.ts';
+import type { EditorMessagesOverride } from '../src/editor-messages.tsx';
 import { formatCount, formatMessage } from '../src/message-format.ts';
 
 describe('languages the package ships', () => {
@@ -34,12 +35,31 @@ describe('languages the package ships', () => {
       }
   });
 
-  test('counts of the status styles need no plural', async () => {
-    // Projects have copies of these styles that only replace `{count}`, so a
-    // plural template would be on screen as it is written.
-    for (const { tag, messages } of await shippedLocales())
-      for (const [key, text] of Object.entries(messages.status ?? {}))
-        expect(`${tag} ${key} ${text}`).not.toContain(', plural,');
+  test('a label has the placeholders of English, each as often', () => {
+    const wrong = (messages: EditorMessagesOverride) =>
+      checkLocale('de', { locale: 'de', ...messages }).problems;
+    expect(wrong({ find: { matchCount: '{count} / {index}' } })).toEqual([]);
+    expect(wrong({ find: { matchCount: '{index} {index}' } })).toEqual([
+      'find.matchCount needs {count, index}, has {index, index}',
+    ]);
+    expect(wrong({ find: { matchCount: '{index} {count} {count}' } })).toEqual([
+      'find.matchCount needs {count, index}, has {count, count, index}',
+    ]);
+    expect(wrong({ find: { matchCount: '{index} {count' } })).toEqual([
+      'find.matchCount needs {count, index}, has {index}',
+      'find.matchCount has a brace that nothing fills',
+    ]);
+  });
+
+  test('a plural is only in a label whose code fills it', () => {
+    // 0.7.0 showed "{count, plural, one {# Wort} ..." in the status styles.
+    const words = '{count, plural, one {# Wort} other {# Wörter}}';
+    const problems = (messages: EditorMessagesOverride) =>
+      checkLocale('de', { locale: 'de', ...messages }).problems;
+    expect(problems({ writing: { words } })).toEqual([]);
+    expect(problems({ status: { words } })).toEqual([
+      'status.words is filled without plurals, write it without one',
+    ]);
   });
 
   test('a label without a translation is listed, not an error', () => {

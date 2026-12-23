@@ -5,7 +5,8 @@ import type { ImageToolbarView } from './image-options.ts';
 import { useImageToolbar } from './image-toolbar-context.ts';
 import { isComposingKey } from './ime.ts';
 
-const button = 'h-8 shrink-0 rounded-md pointer-coarse:h-11';
+const button =
+  'h-8 shrink-0 rounded-md [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:h-11';
 
 interface FieldProps {
   label: string;
@@ -58,7 +59,7 @@ function InlineField(props: FieldProps) {
             dir={props.type === 'url' && value ? 'ltr' : props.dir}
             aria-label={props.label}
             placeholder={props.placeholder}
-            className="w-full pointer-coarse:h-11"
+            className="w-full [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:h-11"
             onKeyDown={(event) => {
               if (isComposingKey(event)) return;
               if (event.key === 'Enter') submit();
@@ -83,7 +84,7 @@ function InlineField(props: FieldProps) {
         </Button>
       </div>
       {error ? (
-        <p role="alert" className="px-1 text-danger text-xs">
+        <p role="alert" className="px-1 text-danger-soft-foreground text-xs">
           {error}
         </p>
       ) : null}

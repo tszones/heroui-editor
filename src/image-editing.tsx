@@ -53,7 +53,7 @@ function UploadStatus({ editor, nodeKey, upload }: ImageEditingProps) {
       <Button
         size="sm"
         variant="ghost"
-        className="h-7 rounded-md px-2 pointer-coarse:h-11"
+        className="h-7 rounded-md px-2 [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:h-11"
         onPress={() => uploads.retry(nodeKey)}
       >
         {labels.retry}
@@ -61,7 +61,7 @@ function UploadStatus({ editor, nodeKey, upload }: ImageEditingProps) {
       <Button
         size="sm"
         variant="ghost"
-        className="h-7 rounded-md px-2 pointer-coarse:h-11"
+        className="h-7 rounded-md px-2 [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:h-11"
         onPress={() => uploads.dismiss(nodeKey)}
       >
         {upload.replaces ? labels.keepCurrent : labels.remove}
@@ -79,7 +79,7 @@ function MissingAlt({ editor, nodeKey }: ImageEditingProps) {
       variant="ghost"
       aria-label={labels.addAlt}
       excludeFromTabOrder
-      className={`${chip} h-6 min-w-0 px-1.5 font-medium pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5`}
+      className={`${chip} h-6 min-w-0 px-1.5 font-medium [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:after:absolute [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:after:-inset-2.5`}
       onPress={() => {
         selectImage(editor, nodeKey);
         openImageField(editor, { key: nodeKey, view: 'alt' });

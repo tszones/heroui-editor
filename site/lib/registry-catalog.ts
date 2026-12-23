@@ -2,7 +2,7 @@ import { componentStyles } from '../i18n/messages/en/components.ts';
 import { templateStyles } from '../i18n/messages/en/templates.ts';
 import { freeBlocks } from './block-catalog.ts';
 import { styleIds } from './component-styles.ts';
-import { readyBlocks } from './ready-blocks.ts';
+import { readyBlocks, readyParts } from './ready-blocks.ts';
 import {
   type TemplateId,
   templateIds,
@@ -49,6 +49,8 @@ export const editorFiles = [
   'basic-editor',
   'format-toolbar',
   ...ownExtensions.map(({ id }) => id),
+  'audio-player',
+  'chart-drawing',
   ...styleIds,
   'composer-controls',
   'composer-menus',
@@ -136,7 +138,7 @@ export const registryItems = [
     title,
     description,
     type: 'registry:block',
-    files: [id],
+    files: [id, ...(readyParts[id] ?? [])],
   })),
   ...freeBlocks.map(({ id, title, description }) => ({
     name: id,

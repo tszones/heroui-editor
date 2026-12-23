@@ -8,6 +8,7 @@ import {
 } from '../site/lib/registry-catalog.ts';
 import { runBun } from './run-bun.ts';
 
+const words = (text: string) => [{ type: 'text', version: 1, text }];
 const titled = (type: string, title: string, text: string) => ({
   type,
   version: 1,
@@ -16,14 +17,20 @@ const titled = (type: string, title: string, text: string) => ({
       type: 'heading',
       tag: 'h3',
       version: 1,
-      children: [{ type: 'text', version: 1, text: title }],
+      children: words(title),
     },
     {
       type: 'paragraph',
       version: 1,
-      children: [{ type: 'text', version: 1, text }],
+      children: words(text),
     },
   ],
+});
+
+const holding = (type: string, ...children: object[]) => ({
+  type,
+  version: 1,
+  children,
 });
 
 const names = ownExtensions.map(({ name }) => name).join(', ');
@@ -52,7 +59,7 @@ const saved = {
           {
             type: 'paragraph',
             version: 1,
-            children: [{ type: 'text', version: 1, text: 'Coming?' }],
+            children: words('Coming?'),
           },
         ],
       },
@@ -64,7 +71,7 @@ const saved = {
             type: 'link-button',
             version: 1,
             href: '/start',
-            children: [{ type: 'text', version: 1, text: 'Begin' }],
+            children: words('Begin'),
           },
           {
             type: 'link-button',
@@ -81,16 +88,42 @@ const saved = {
         version: 1,
         children: [{ ...titled('moment', 'Open', 'Doors'), date: 'March' }],
       },
+      holding('faq', titled('question', 'Why?', 'Because')),
       {
-        type: 'faq',
+        type: 'gallery',
         version: 1,
-        children: [titled('question', 'Why?', 'Because')],
+        children: [
+          {
+            type: 'gallery-picture',
+            version: 1,
+            src: 'https://example.com/garden.webp',
+            children: words('The garden'),
+          },
+        ],
+      },
+      {
+        type: 'chart',
+        version: 1,
+        cells: [
+          ['', 'Visitors'],
+          ['May', '120'],
+        ],
+        children: words('Each month'),
+      },
+      holding('stats', titled('stat', '1,284', 'People')),
+      holding('pros-cons', titled('pros-cons-side', 'Pros', 'Cheap')),
+      holding('people', titled('person', 'Ida', 'Greenhouse')),
+      {
+        type: 'audio',
+        version: 1,
+        src: 'https://example.com/talk.mp3',
+        children: words('A talk'),
       },
     ],
   },
 };
 
-/** Installs every block, one file each, and registers them once. */
+/** Installs every block and registers them once. */
 export async function addBlocks(host: string, origin: string) {
   const urls = ownExtensions.map(({ id }) => origin + registryPath(id));
   await runBun(host, 'x', '--bun', registryCli, 'add', ...urls, '--yes');
@@ -105,6 +138,8 @@ export async function addBlocks(host: string, origin: string) {
       'heroui-editor/extend',
       'lucide-react',
       'react',
+      './audio-player',
+      './chart-drawing',
     ];
     for (const source of sources) assert.ok(allowed.includes(source), source);
   }
@@ -133,7 +168,7 @@ export function OwnBlocks() {
     `import { renderDocumentHtml } from 'heroui-editor/reader';
 import { extensions, saved } from './own-blocks';
 const html = renderDocumentHtml(JSON.stringify(saved), { extensions });
-for (const text of ['TICKET-101', 'Desk lamp', 'Coming?', '<li>No</li>', 'href="/start"', 'Read on</div><svg', 'Dig', 'March', '<details'])
+for (const text of ['TICKET-101', 'Desk lamp', 'Coming?', '<li>No</li>', 'href="/start"', 'Read on</div><svg', 'Dig', 'March', '<details', 'garden.webp', '<rect', '1,284', 'Cheap', 'Greenhouse', 'talk.mp3'])
   if (!html.includes(text)) throw new Error('Missing ' + text + ' in ' + html);
 `
   );

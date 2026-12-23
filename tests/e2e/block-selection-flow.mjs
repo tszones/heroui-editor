@@ -115,7 +115,7 @@ await check('copy, cut and paste', { doc }, async ({ page, content }) => {
   await press(page, 'Escape', 'Shift+ArrowDown', `${mod}+c`);
   if (isChromium) {
     const copied = await page.evaluate(() => navigator.clipboard.readText());
-    assert(/One\s+Deep\s+Two/.test(copied), `plain text: ${copied}`);
+    assert(/- One\s+- Deep\s+- Two/.test(copied), `plain text: ${copied}`);
   }
   await content.getByText('End').click();
   await press(page, 'Escape', `${mod}+v`);

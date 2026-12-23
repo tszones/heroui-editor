@@ -8,6 +8,8 @@ export const en: Record<string, string> = {
   'EditorMessages.mentions': 'The mention menu.',
   'EditorMessages.composer': 'Sending, files and what can go wrong.',
   'EditorMessages.emoji': 'The emoji picker.',
+  'EditorMessages.emojiNames':
+    'Names of the emoji: for each character its name, then more words that find it, separated by spaces. Empty in English.',
   'EditorMessages.status': 'Word count, goals and saving.',
   'EditorMessages.announcements':
     'What screen readers say after a change, such as undo or a new block type.',
@@ -63,6 +65,8 @@ export const zh: Record<string, string> = {
   'EditorMessages.mentions': '提及菜单。',
   'EditorMessages.composer': '发送、附件和出错时的文字。',
   'EditorMessages.emoji': '表情菜单。',
+  'EditorMessages.emojiNames':
+    '表情的名字：每个字符对应名字和更多搜索词，用空格隔开。英文是空的，用自带的名字。',
   'EditorMessages.status': '字数、目标和保存状态。',
   'EditorMessages.announcements':
     '改动以后读屏软件念的话，比如撤销、换了段落类型。',

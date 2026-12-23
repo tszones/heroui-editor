@@ -36,7 +36,7 @@ export const searchTitles = {
     blocks: {
       title: 'Editor blocks: headings, tables, code, images',
       description:
-        'Every block and text format in HeroUI Editor, each in a live document: headings, lists, quotes, code, tables, images and links.',
+        'Every block and text format in HeroUI Editor, live on the page: headings, lists, quotes, code, tables, images and links.',
     },
     'content-state': {
       title: 'Save and restore editor content as JSON',
@@ -52,6 +52,16 @@ export const searchTitles = {
       title: 'Migrate from Quill to a Lexical editor',
       description:
         'Convert saved Quill documents in a script or in the browser, and get a list of what did not carry over.',
+    },
+    'migrate-draft': {
+      title: 'Migrate from Draft.js to a Lexical editor',
+      description:
+        'Convert saved Draft.js and react-draft-wysiwyg documents in a script or in the browser, and get a list of what did not carry over.',
+    },
+    'draft-js-alternatives': {
+      title: 'Draft.js alternatives for React',
+      description:
+        'Draft.js is archived. When to pick HeroUI Editor, Lexical, Tiptap or BlockNote, and what each does with your old documents.',
     },
     uploads: {
       title: 'Image uploads in a React editor',

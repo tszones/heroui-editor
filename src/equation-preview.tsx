@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useState } from 'react';
 import { equationClasses } from './block-classes.ts';
+import { onceOnline } from './online.ts';
 
 export interface Equation {
   latex: string;
@@ -16,9 +17,10 @@ export function EquationPreview({ latex, inline }: Equation) {
       const show = (formula: ReactNode) => {
         if (active) setDrawn({ latex, inline, formula });
       };
-      void import('./reader-math.ts').then(
+      void onceOnline(() => import('./reader-math.ts')).then(
         ({ renderMath }) => show(renderMath(latex, inline)),
-        () => show(null)
+        // The formula is not wrong. Its source stays, which can be read.
+        () => {}
       );
       return () => {
         active = false;

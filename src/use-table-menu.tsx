@@ -5,6 +5,7 @@ import { type RefObject, useMemo, useRef, useState } from 'react';
 import { ActionMenu } from './action-menu.tsx';
 import { focusDocument } from './block-focus.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import type { TableLines } from './table-area.ts';
 import { readTableFacts } from './table-facts.ts';
 import { type TableMenuKind, tableMenuEntries } from './table-menu-model.ts';
 import { runTableAction } from './table-run.ts';
@@ -12,6 +13,8 @@ import { runTableAction } from './table-run.ts';
 export interface TableMenuSession {
   kind: TableMenuKind;
   cell: NodeKey;
+  /** What a handle stands for. Otherwise the selected cells count. */
+  lines?: TableLines;
   /** Opens at a point on the screen instead of at the anchor. */
   point?: { left: number; top: number };
 }
@@ -34,7 +37,7 @@ function TableMenu({
   const messages = useEditorMessages();
   // The menu keeps its rows while it closes, though the table has changed.
   const menu = useMemo(() => {
-    const facts = readTableFacts(editor, session.cell);
+    const facts = readTableFacts(editor, session.cell, session.lines);
     return facts ? tableMenuEntries(session.kind, { messages, facts }) : [];
   }, [editor, messages, session]);
   return (
@@ -50,16 +53,7 @@ function TableMenu({
 }
 
 /** Opens a table menu, and returns to the cells once something was done. */
-export function useTableMenu(
-  editor: LexicalEditor,
-  {
-    resizeWithKeys = () => {},
-    onClosed = () => {},
-  }: {
-    resizeWithKeys?: (table: NodeKey, column: number) => void;
-    onClosed?: () => void;
-  } = {}
-) {
+export function useTableMenu(editor: LexicalEditor, onClosed = () => {}) {
   const [session, setSession] = useState<TableMenuSession | null>(null);
   const [isOpen, setOpen] = useState(false);
   const { locale } = useLocale();
@@ -90,7 +84,8 @@ export function useTableMenu(
         isOpen={isOpen}
         onAction={(id) => {
           close(id);
-          runTableAction(editor, session.cell, id, { locale, resizeWithKeys });
+          const { lines } = session;
+          runTableAction(editor, session.cell, id, { lines, locale });
         }}
         onClose={close}
       />

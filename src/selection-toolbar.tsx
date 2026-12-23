@@ -2,6 +2,7 @@ import { useLocale } from '@heroui/react';
 import {
   type ComponentPropsWithoutRef,
   type CSSProperties,
+  type KeyboardEvent,
   type ReactNode,
   useContext,
   useMemo,
@@ -10,7 +11,11 @@ import {
 } from 'react';
 import { cn } from './cn.ts';
 import { useEditorMessages } from './editor-messages.tsx';
-import * as portal from './floating-toolbar-portal.ts';
+import {
+  renderFloatingToolbarPortal,
+  useDockYielding,
+} from './floating-toolbar-portal.ts';
+import { useOverlayRoot } from './fullscreen.tsx';
 import { openLink } from './link-command.ts';
 import { OverlayContext } from './overlay-scope.tsx';
 import { ToolbarField } from './panels-on-demand.tsx';
@@ -49,7 +54,7 @@ function useController(options: SelectionToolbarOptions) {
     controller.getServerSnapshot
   );
   controller.configure(options);
-  return { controller, editor, snapshot };
+  return { controller, snapshot };
 }
 
 function useToolbarState(
@@ -122,6 +127,25 @@ export interface SelectionToolbarProps
 const motionClassName =
   'duration-150 ease-out motion-reduce:transition-none data-[state=closed]:scale-95 data-[state=closed]:opacity-0 data-[side=above]:origin-bottom data-[side=below]:origin-top';
 
+/** Escape and Tab go back to the text, arrow keys move between the buttons. */
+function onPanelKey(
+  event: KeyboardEvent<HTMLElement>,
+  controller: SelectionToolbarController,
+  field: boolean
+) {
+  if (event.defaultPrevented) return;
+  const isEscape = event.key === 'Escape';
+  // A field has its own keys, and only its buttons leave Escape to this.
+  if (field && !isEscape) return;
+  if (field) controller.show('tools');
+  const leaves = isEscape || event.key === 'Tab';
+  if (leaves) returnToEditor(controller.editor);
+  if (leaves || moveFocus(event.currentTarget, event.nativeEvent)) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}
+
 /**
  * The selection toolbar without a look: it opens for selected text, picks a
  * side, follows the page, handles the keyboard, and swaps in the link and
@@ -137,7 +161,7 @@ export function SelectionToolbar({
   ...props
 }: SelectionToolbarProps) {
   const { keepOpen, container } = useContext(OverlayContext);
-  const { controller, editor, snapshot } = useController({
+  const { controller, snapshot } = useController({
     placement,
     align,
     keepOpen,
@@ -145,15 +169,16 @@ export function SelectionToolbar({
   });
   const { selectionToolbar } = useEditorMessages();
   const { direction } = useLocale();
-  const documentRoot = portal.useFloatingToolbarPortalRoot();
+  const documentRoot = useOverlayRoot(controller.editor);
   const { open, position, view } = snapshot;
   const field = view !== 'tools';
   const state = useToolbarState(controller, snapshot);
   const [mounted, setMounted] = useState(open);
   if (open && !mounted) setMounted(true);
   const visible = open && position !== null;
+  useDockYielding(visible);
 
-  return portal.renderFloatingToolbarPortal(
+  return renderFloatingToolbarPortal(
     container ?? documentRoot,
     <StateContext.Provider value={state}>
       <div
@@ -163,6 +188,7 @@ export function SelectionToolbar({
         ref={controller.attach}
         role="toolbar"
         tabIndex={-1}
+        inert={field && !open}
         data-editor-floating-toolbar=""
         data-state={visible ? 'open' : 'closed'}
         data-side={state.side}
@@ -186,13 +212,7 @@ export function SelectionToolbar({
         }}
         onKeyDown={(event) => {
           onKeyDown?.(event);
-          if (event.defaultPrevented || field) return;
-          const leaves = event.key === 'Escape' || event.key === 'Tab';
-          if (leaves) returnToEditor(editor);
-          if (leaves || moveFocus(event.currentTarget, event.nativeEvent)) {
-            event.preventDefault();
-            event.stopPropagation();
-          }
+          onPanelKey(event, controller, field);
         }}
       >
         {field ? (

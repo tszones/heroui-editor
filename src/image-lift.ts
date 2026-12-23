@@ -7,12 +7,12 @@ import {
   $isRootOrShadowRoot,
   $setSelection,
   type ElementNode,
+  type LexicalNode,
 } from 'lexical';
 import { $holdsText, $splitBlock } from './block-separate.ts';
-import type { ImageNode } from './image-node.tsx';
 
 /** The outermost list, quote, heading or paragraph around an image. */
-function $textAround(image: ImageNode): ElementNode | null {
+function $textAround(image: LexicalNode): ElementNode | null {
   let text: ElementNode | null = null;
   let parent = image.getParent();
   // A mark of a comment or a suggestion goes with what it marks.
@@ -26,11 +26,12 @@ function $textAround(image: ImageNode): ElementNode | null {
 }
 
 /**
- * An image is a block, but HTML allows it inside text, and Lexical wraps every
- * one in a table cell from the web in a paragraph. There it could not be
- * selected, and Markdown would lose it, so the text is split around it.
+ * An image, video, file or block without text is a block, but HTML allows it
+ * inside text, and Lexical wraps every one in a table cell from the web in a
+ * paragraph. There it could not be selected, and Markdown would lose it, so
+ * the text is split around it.
  */
-export function $liftImage(image: ImageNode): void {
+export function $liftImage(image: LexicalNode): void {
   const text = $textAround(image);
   if (!text) return;
   // The image ends the line itself, so breaks next to it would add empty ones.

@@ -22,6 +22,27 @@ export interface TableArea {
   cells: PlacedCell[];
 }
 
+/** The rows or columns a handle stands for. */
+export interface TableLines {
+  axis: 0 | 1;
+  range: LineRange;
+}
+
+/** Only those lines of an area, which merged cells can make larger. */
+export function onlyLines(
+  area: TableArea,
+  { axis, range }: TableLines
+): TableArea {
+  const cells = area.cells.filter(
+    ({ start }) => start[axis] >= range.first && start[axis] <= range.last
+  );
+  return {
+    ...area,
+    [axis === 0 ? 'rows' : 'columns']: range,
+    cells: cells.length > 0 ? cells : area.cells,
+  };
+}
+
 /** The smallest rectangle around cells that cuts no merged cell. */
 export function areaAround(
   grid: TableGrid,

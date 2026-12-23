@@ -90,6 +90,19 @@ export const esPanels = {
   mentions: {
     label: 'Mención',
   },
+  composer: {
+    send: 'Enviar',
+    stop: 'Detener',
+    attach: 'Adjuntar archivos',
+    attachments: 'Archivos adjuntos',
+    removeFile: 'Quitar {name}',
+    retryFile: 'Volver a subir {name}',
+    wrongType: 'Tipo de archivo no compatible',
+    tooLarge: 'El archivo es demasiado grande',
+    uploadFailed: 'No se pudo subir',
+    sendFailed: 'No se pudo enviar. Tu texto sigue aquí, inténtalo de nuevo.',
+    commands: 'Comandos',
+  },
   emoji: {
     label: 'Emoji',
     recent: 'Recientes',
@@ -126,6 +139,8 @@ export const esPanels = {
     redone: 'Rehecho',
     nothingToUndo: 'Nada que deshacer',
     nothingToRedo: 'Nada que rehacer',
+    opened: 'Desplegado: {block}',
+    closed: 'Contraído: {block}',
     formatOn: '{format}: activado',
     formatOff: '{format}: desactivado',
     changed: 'Cambiado a {block}',
@@ -134,6 +149,7 @@ export const esPanels = {
     blocksDeleted:
       '{count, plural, one {# bloque eliminado} other {# bloques eliminados}}',
     duplicated: 'Duplicado',
+    done: '{action}: hecho',
     level: 'Nivel {level}',
     replaced: 'Reemplazos: {count}',
     outside: 'Fuera del texto. Pulsa Intro para volver o Tab para continuar.',

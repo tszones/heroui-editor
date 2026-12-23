@@ -8,8 +8,11 @@ import {
 } from 'react';
 import { cn } from './cn.ts';
 import { registerPanel } from './editor-panel-focus.ts';
-import * as portal from './floating-toolbar-portal.ts';
+import { renderFloatingToolbarPortal } from './floating-toolbar-portal.ts';
+import { useOverlayRoot } from './fullscreen.tsx';
 import { OverlayContext } from './overlay-scope.tsx';
+import { withKnownBars } from './pinned-bars.ts';
+import { followScroll, watchReach } from './scroll-reach.ts';
 import {
   placeSelectionToolbar,
   type SelectionToolbarAlign,
@@ -88,11 +91,16 @@ function follow(
     else onPlace(readPlace(root, panel, rect, options.current));
   };
   const schedule = () => {
-    frame ||= requestAnimationFrame(place);
+    frame ||= requestAnimationFrame(() => withKnownBars(place));
   };
   const events = new AbortController();
   const listener = { signal: events.signal, capture: true, passive: true };
-  window.addEventListener('scroll', schedule, listener);
+  followScroll({
+    root: () => editor.getRootElement(),
+    isMovedBy: watchReach(() => options.current.container),
+    follow: schedule,
+    signal: events.signal,
+  });
   window.addEventListener('resize', schedule, listener);
   window.visualViewport?.addEventListener('resize', schedule, listener);
   const resize = new ResizeObserver(schedule);
@@ -126,7 +134,7 @@ export function AnchoredPanel({
   ...props
 }: AnchoredPanelProps) {
   const { container } = useContext(OverlayContext);
-  const documentRoot = portal.useFloatingToolbarPortalRoot();
+  const documentRoot = useOverlayRoot(editor);
   const [place, setPlace] = useState<Place | null>(null);
   const options = useLatest({
     getRect,
@@ -158,7 +166,7 @@ export function AnchoredPanel({
     maxWidth: place?.maxWidth,
     visibility: place ? undefined : 'hidden',
   };
-  return portal.renderFloatingToolbarPortal(
+  return renderFloatingToolbarPortal(
     container ?? documentRoot,
     <section
       {...props}

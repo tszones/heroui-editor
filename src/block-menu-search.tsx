@@ -1,9 +1,11 @@
 import { Autocomplete, Menu, SearchField } from '@heroui/react';
 import { type ReactNode, useState } from 'react';
+import { announce } from './announce.ts';
 import { searchBlockMenu } from './block-menu-filter.ts';
 import type { BlockMenuEntry } from './block-menu-model.ts';
 import { actionSections } from './block-menu-rows.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
+import { useEditorComposer } from './use-editor-instance.ts';
 
 export const listClassName =
   'min-h-0 flex-1 gap-0 overflow-x-hidden overflow-y-auto overscroll-contain p-1 [scrollbar-width:thin]';
@@ -24,11 +26,19 @@ export function SearchableMenu({
   children: ReactNode;
 }) {
   const { menu, label, onAction } = props;
+  const editor = useEditorComposer();
   const { writing } = useEditorMessages();
   const [query, setQuery] = useState('');
-  const results = query.trim() ? searchBlockMenu(menu, query) : null;
+  const find = (words: string) =>
+    words.trim() ? searchBlockMenu(menu, words) : null;
+  const results = find(query);
+  const onSearch = (words: string) => {
+    setQuery(words);
+    if (find(words)?.length === 0 && results?.length !== 0)
+      announce(editor, writing.noResults);
+  };
   return (
-    <Autocomplete.Filter inputValue={query} onInputChange={setQuery}>
+    <Autocomplete.Filter inputValue={query} onInputChange={onSearch}>
       <SearchField
         aria-label={writing.searchActions}
         autoFocus={props.autoFocus}
@@ -48,7 +58,7 @@ export function SearchableMenu({
           <p className="px-2 py-3 text-sm text-muted">{writing.noResults}</p>
         )}
       >
-        {results ? actionSections(results, label) : children}
+        {results ? actionSections(results) : children}
       </Menu>
     </Autocomplete.Filter>
   );

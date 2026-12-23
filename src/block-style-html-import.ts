@@ -2,7 +2,11 @@ import { CodeNode } from '@lexical/code';
 import { ListNode } from '@lexical/list';
 import { HorizontalRuleNode } from '@lexical/react/LexicalHorizontalRuleNode';
 import { QuoteNode } from '@lexical/rich-text';
-import { TableCellNode, TableNode } from '@lexical/table';
+import {
+  TableCellHeaderStates,
+  TableCellNode,
+  TableNode,
+} from '@lexical/table';
 import {
   $getEditor,
   type DOMConversionMap,
@@ -86,17 +90,23 @@ function lookConversions(): DOMConversionMap {
   );
 }
 
-/** A column the writer singled out is kept on its top cell. */
-const focusCell = (element: HTMLElement) => {
-  if (!element.hasAttribute('data-focus-column')) return null;
+/** A column the writer singled out, and a cell that heads its row and column. */
+const markedCell = (element: HTMLElement) => {
+  const isFocus = element.hasAttribute('data-focus-column');
+  const header = Object.values(TableCellHeaderStates).find(
+    (state) => String(state) === element.dataset.cellHeader
+  );
+  if (!isFocus && !header) return null;
   const base = TableCellNode.importDOM?.()?.[element.localName]?.(element);
   if (!base) return null;
   return {
     priority: 4 as const,
     conversion: (target: HTMLElement) => {
       const output = base.conversion(target);
-      if (output?.node instanceof TableCellNode)
-        $setFocusCell(output.node, true);
+      if (output?.node instanceof TableCellNode) {
+        if (isFocus) $setFocusCell(output.node, true);
+        if (header) output.node.setHeaderStyles(header);
+      }
       return output;
     },
   };
@@ -138,6 +148,6 @@ export const blockLookConversions: DOMConversionMap = {
   figcaption: skipGenerated,
   caption: skipGenerated,
   tfoot: skipGenerated,
-  td: focusCell,
-  th: focusCell,
+  td: markedCell,
+  th: markedCell,
 };

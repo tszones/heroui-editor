@@ -1,5 +1,5 @@
 import { $isHeadingNode } from '@lexical/rich-text';
-import { $getRoot, type LexicalEditor } from 'lexical';
+import { $getRoot, type EditorState, type LexicalEditor } from 'lexical';
 
 export interface OutlineEntry {
   key: string;
@@ -22,8 +22,17 @@ export function $readOutline(): OutlineEntry[] {
   return entries;
 }
 
+const outlines = new WeakMap<EditorState, OutlineEntry[]>();
+
+/** A state never changes, so its headings are collected only once. */
 export function readOutline(editor: LexicalEditor): OutlineEntry[] {
-  return editor.getEditorState().read($readOutline);
+  const state = editor.getEditorState();
+  let entries = outlines.get(state);
+  if (!entries) {
+    entries = state.read($readOutline);
+    outlines.set(state, entries);
+  }
+  return entries;
 }
 
 /** Moves the caret to a heading and brings it into view. */

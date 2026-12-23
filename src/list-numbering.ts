@@ -4,6 +4,7 @@ import {
   type ListItemNode,
   ListNode,
 } from '@lexical/list';
+import { TableCellNode } from '@lexical/table';
 import { mergeRegister } from '@lexical/utils';
 import {
   $getNodeByKey,
@@ -20,6 +21,7 @@ import {
   type NodeKey,
   RootNode,
 } from 'lexical';
+import { CalloutNode } from './callout-node.ts';
 import {
   isListNumbering,
   type ListNumbering,
@@ -152,9 +154,9 @@ export function registerListNumbering(editor: LexicalEditor): () => void {
     }),
     // A list that is removed or moved only marks its old parent.
     editor.registerNodeTransform(RootNode, $followNumbers),
-    editor.hasNodes([SplitLaneNode])
-      ? editor.registerNodeTransform(SplitLaneNode, $followNumbers)
-      : () => undefined,
+    ...[SplitLaneNode, CalloutNode, TableCellNode]
+      .filter((klass) => editor.hasNodes([klass]))
+      .map((klass) => editor.registerNodeTransform(klass, $followNumbers)),
     editor.registerMutationListener(ListNode, (changes) => {
       editor.getEditorState().read(() => {
         for (const [key, change] of changes) {

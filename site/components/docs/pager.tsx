@@ -31,8 +31,9 @@ function pagerAriaLabel(
   compact: boolean,
   examples: boolean
 ) {
-  if (examples) return t.pager.examplesLabel;
-  return compact ? t.pager.compactLabel : t.pager.label;
+  // The two pagers of a page need different names.
+  if (!compact) return t.pager.label;
+  return examples ? t.pager.examplesLabel : t.pager.compactLabel;
 }
 
 function pagerEntries(

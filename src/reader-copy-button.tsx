@@ -4,6 +4,14 @@ import { Check, Copy, CopyX } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { codeClasses } from './block-classes.ts';
 
+/** The page writes line breaks as `<br>`, which `textContent` leaves out. */
+function codeText(block: Element | null) {
+  const code = block?.querySelector('pre code')?.cloneNode(true) as Element;
+  for (const line of code.querySelectorAll('br')) line.replaceWith('\n');
+  // The last one only gives an empty last line its height.
+  return code.textContent.replace(/\n$/, '');
+}
+
 /** HeroUI's button classes on a native button; hidden when scripts are off. */
 export function CopyCodeButton({
   copy,
@@ -19,9 +27,10 @@ export function CopyCodeButton({
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   const reset = useRef<ReturnType<typeof setTimeout>>(undefined);
   const onClick = async (button: HTMLButtonElement) => {
-    const code = button.closest('[data-reader-code]')?.querySelector('pre');
     try {
-      await navigator.clipboard.writeText(code?.textContent ?? '');
+      await navigator.clipboard.writeText(
+        codeText(button.closest('[data-reader-code]'))
+      );
       setStatus('copied');
     } catch {
       setStatus('failed');

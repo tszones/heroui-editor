@@ -60,6 +60,7 @@ export type DocSlug = (typeof docCatalog)[number]['slug'];
 export const docIcons: Record<DocSlug, LucideIcon> = {
   introduction: BookOpen,
   compare: Scale,
+  'draft-js-alternatives': Scale,
   installation: Terminal,
   'quick-start': Rocket,
   'source-registry': FileCode,
@@ -75,8 +76,10 @@ export const docIcons: Record<DocSlug, LucideIcon> = {
   blocks: BlocksIcon,
   'content-state': FileJson,
   reader: BookOpenText,
+  'open-word-files': FileInput,
   'migrate-quill': FileInput,
   'migrate-tiptap': FileInput,
+  'migrate-draft': FileInput,
   'migrate-slate': FileInput,
   'migrate-editorjs': FileInput,
   'migrate-blocknote': FileInput,

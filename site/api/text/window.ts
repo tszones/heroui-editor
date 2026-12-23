@@ -7,6 +7,8 @@ export const en: Record<string, string> = {
 };
 
 export const zh: Record<string, string> = {
+  preloadEditor:
+    '提前下载编辑器里原本用到时才下载的部分，给断网也要能用的应用。每一部分都到了或失败了才完成。公式和图表仍在第一次用到时下载。',
   useFullscreen:
     '编辑器是不是铺满了窗口，以及切换的函数。`Editor` 没写 `fullscreen` 时是 `null`。',
   FullscreenState: '编辑器是不是铺满了窗口。',

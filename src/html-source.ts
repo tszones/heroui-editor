@@ -49,12 +49,38 @@ function dropDefaults(
   element.parentElement?.removeAttribute('__lexicallisttype');
 }
 
+/** The character next to an element in the same block, or nothing. */
+function besideIt(element: Element, side: 'previousSibling' | 'nextSibling') {
+  let node: Element | null = element;
+  while (node && !blocks.has(node.tagName)) {
+    for (let next = node[side]; next; next = next[side]) {
+      if (next.nodeName === 'BR') return '';
+      const text = next.textContent ?? '';
+      if (text) return side === 'nextSibling' ? text[0] : (text.at(-1) ?? '');
+    }
+    node = node.parentElement;
+  }
+  return '';
+}
+
+/**
+ * HTML joins repeated spaces and drops those at the edge of a line, so text
+ * that has them keeps its style.
+ */
+function needsSpaces(element: Element): boolean {
+  const text = element.textContent ?? '';
+  if (/[\t\n]| {2}/.test(text)) return true;
+  const isEdge = (beside: string) => beside === '' || beside === ' ';
+  return (
+    (text.startsWith(' ') && isEdge(besideIt(element, 'previousSibling'))) ||
+    (text.endsWith(' ') && isEdge(besideIt(element, 'nextSibling')))
+  );
+}
+
 function tidy(element: HTMLElement, cell: ReturnType<typeof cellDefaults>) {
   element.removeAttribute('class');
   dropDefaults(element, cell);
-  // HTML joins repeated spaces, so text that has them keeps this style.
-  if (!/[\t\n]| {2}/.test(element.textContent ?? ''))
-    element.style.removeProperty('white-space');
+  if (!needsSpaces(element)) element.style.removeProperty('white-space');
   if (!element.getAttribute('style')) element.removeAttribute('style');
   const child = element.firstElementChild;
   const wrapsOne = element.childNodes.length === 1 && child;

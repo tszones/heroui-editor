@@ -16,6 +16,10 @@
       [data-style="steps-check"],
       [data-style="timeline-across"],
       [data-style="faq-cards"],
+      [data-style="gallery-compare"],
+      [data-style="chart-pie"],
+      [data-style="stats-list"],
+      [data-style="people-cards"],
       [data-style="ready-article"]
     ) {
     grid-column: 1 / -1;
@@ -29,8 +33,44 @@
   .style-card[data-style="ready-article"] .style-stage {
     height: 46rem;
   }
+  .style-card[data-style="gallery-compare"] .style-stage {
+    height: 48rem;
+  }
+  .style-card:is([data-style="chart-bar"], [data-style="chart-line"])
+    .style-stage {
+    height: 28rem;
+  }
+  .style-card[data-style="stats-row"] .style-stage,
+  .style-card[data-style="stats-cards"] .style-stage {
+    height: 21rem;
+  }
+  .style-card:is([data-style="stats-list"], [data-style="gallery-grid"])
+    .style-stage {
+    height: 19rem;
+  }
+  .style-card:is(
+      [data-style="pros-cons-columns"],
+      [data-style="pros-cons-cards"],
+      [data-style="pros-cons-rows"],
+      [data-style="people-cards"]
+    )
+    .style-stage {
+    height: 19rem;
+  }
+  .style-card:is([data-style="audio-line"], [data-style="audio-card"])
+    .style-stage {
+    height: 16rem;
+  }
 
   @media (max-width: 767px) {
+    .style-card[data-style="pros-cons-columns"] .style-stage,
+    .style-card[data-style="pros-cons-cards"] .style-stage,
+    .style-card[data-style="pros-cons-rows"] .style-stage {
+      height: 24rem;
+    }
+    .style-card[data-style="people-cards"] .style-stage {
+      height: 32rem;
+    }
     .style-card:is([data-style="buttons-start"], [data-style="buttons-fill"])
       .style-stage,
     .style-card[data-style="buttons-center"] .style-stage {
@@ -38,6 +78,19 @@
     }
     .style-card[data-style="faq-cards"] .style-stage {
       height: 30rem;
+    }
+    .style-card[data-style="gallery-compare"] .style-stage {
+      height: 20rem;
+    }
+    .style-card[data-style="gallery-grid"] .style-stage {
+      height: 22rem;
+    }
+    .style-card[data-style="chart-pie"] .style-stage {
+      height: 32rem;
+    }
+    .style-card[data-style="stats-cards"] .style-stage,
+    .style-card[data-style="stats-list"] .style-stage {
+      height: 27rem;
     }
   }
 }

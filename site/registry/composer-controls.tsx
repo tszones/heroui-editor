@@ -165,7 +165,7 @@ function AttachedFile({
         <span className="min-w-0 flex-1 text-sm leading-5">
           <span className="block truncate font-medium">{name}</span>
           <span
-            className={`block truncate text-xs ${problem ? 'text-danger' : 'text-muted'}`}
+            className={`block truncate text-xs ${problem ? 'text-danger-soft-foreground' : 'text-muted'}`}
           >
             {problem ? labels[problems[problem]] : formatSize(size, locale)}
           </span>
@@ -226,7 +226,7 @@ export function SendError({ composer }: { composer: ComposerState }) {
   const { composer: labels } = useEditorMessages();
   if (composer.error === null) return null;
   return (
-    <p role="alert" className="px-4 pt-2 text-sm text-danger">
+    <p role="alert" className="px-4 pt-2 text-sm text-danger-soft-foreground">
       {labels.sendFailed}
     </p>
   );

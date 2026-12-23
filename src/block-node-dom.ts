@@ -4,7 +4,7 @@ import {
   type LexicalNode,
   setDOMUnmanaged,
 } from 'lexical';
-import { parseBlockData } from './block-data.ts';
+import { parseBlockData, safely } from './block-data.ts';
 import { blockMarkup } from './block-html.tsx';
 import type { ItemPlace } from './block-owner.ts';
 import type { BlockDefinition } from './define-block.ts';
@@ -46,14 +46,19 @@ export function exportBlock(
   place?: ItemPlace
 ): DOMExportOutput {
   const holdsText = (definition.content ?? 'none') !== 'none';
-  const html = elementsToHtml(
-    blockMarkup(definition, data, holdsText ? [] : null, place)
-  );
+  const write = (from: BlockDefinition) =>
+    elementsToHtml(blockMarkup(from, data, holdsText ? [] : null, place));
+  // Components in `toHtml` only run here.
+  const own = safely(definition, () => write(definition), null);
+  const html = own ?? write({ ...definition, toHtml: undefined });
   const parsed = new DOMParser().parseFromString(html, 'text/html');
   const [element] = parsed.body.querySelectorAll<HTMLElement>('[data-block]');
   document.adoptNode(element);
   // `toHtml` may leave its children out. The text must not get lost with them.
-  const body = element.querySelector('[data-block-content]') ?? element;
+  const body =
+    element.querySelector('[data-block-content]') ??
+    element.appendChild(document.createElement('div'));
+  if (holdsText) body.setAttribute('data-block-content', '');
   const title = element.querySelector('[data-block-title]');
   return {
     element,
@@ -99,7 +104,8 @@ export function importBlock(
     };
   };
   const foreign = (element: HTMLElement) => {
-    const data = fromHtml?.read(element);
+    const data =
+      fromHtml && safely(definition, () => fromHtml.read(element), null);
     if (!data) return null;
     return {
       priority: 3 as const,

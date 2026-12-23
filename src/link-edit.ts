@@ -10,19 +10,24 @@ import {
   type NodeKey,
 } from 'lexical';
 import type { LinkSession } from './link-session.ts';
-import { normalizeUrl, setLink } from './link-url.ts';
+import { LINK_REMOVED_TAG, normalizeUrl, setLink } from './link-url.ts';
 import { $unwrapElement } from './selection-text.ts';
 
 function $editLink(key: NodeKey, url: string, text: string) {
   const link = $getNodeByKey(key);
   if (!$isLinkNode(link)) return;
   link.setURL(url);
-  if (text && text !== link.getTextContent()) {
+  const before = link.getTextContent();
+  if (text && text !== before.trim()) {
     const first = link.getFirstDescendant();
-    const words = $createTextNode(text);
+    // The panel shows the words without the spaces around them.
+    const [start] = /^\s*/.exec(before) ?? [''];
+    const [end] = /\s*$/.exec(before) ?? [''];
+    const words = $createTextNode(start + text + end);
     if ($isTextNode(first))
       words.setFormat(first.getFormat()).setStyle(first.getStyle());
-    link.clear().append(words);
+    // A link that is empty for a moment leaves the document.
+    link.splice(0, link.getChildrenSize(), [words]);
   }
   link.selectEnd();
 }
@@ -66,6 +71,6 @@ export function removeLink(editor: LexicalEditor, key: NodeKey) {
       const link = $getNodeByKey(key);
       if ($isLinkNode(link)) $unwrapElement(link);
     },
-    { discrete: true, tag: HISTORY_PUSH_TAG }
+    { discrete: true, tag: [HISTORY_PUSH_TAG, LINK_REMOVED_TAG] }
   );
 }

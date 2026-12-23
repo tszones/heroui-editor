@@ -8,7 +8,7 @@ import {
   type TableGrid,
 } from './table-grid.ts';
 import type { LineRange } from './table-lines.ts';
-import { editorTheme } from './theme.ts';
+import { editorTheme } from './writer-theme.ts';
 
 const selected = String(editorTheme.tableCellSelected).split(' ');
 

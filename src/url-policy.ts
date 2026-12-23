@@ -22,7 +22,8 @@ export function isWebUrl(text: string): boolean {
 
 /**
  * Resolves user-typed link input to an allowed destination. Relative paths
- * (single leading slash or hash) and http(s), mailto, tel and sms are allowed;
+ * (starting with `/`, `./`, `../`, `?` or `#`) and http(s), mailto, tel and sms
+ * are allowed;
  * empty, control-obfuscated or other schemes return an empty string.
  */
 export function normalizeUrl(value: string): string {
@@ -34,6 +35,6 @@ export function normalizeUrl(value: string): string {
     return trimmed.slice(scheme[0].length).length > 0 ? trimmed : '';
   }
   if (trimmed.startsWith('//') || trimmed.startsWith('/\\')) return '';
-  if (trimmed.startsWith('/') || trimmed.startsWith('#')) return trimmed;
+  if (/^(?:[/#?]|\.{1,2}\/)/.test(trimmed)) return trimmed;
   return `https://${trimmed}`;
 }

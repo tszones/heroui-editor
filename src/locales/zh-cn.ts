@@ -1,5 +1,4 @@
 import type { EditorLanguage } from '../editor-messages.tsx';
-
 import { zhBlockStyleMessages, zhLayoutNames } from './zh-cn-blocks.ts';
 import { zhComposerMessages } from './zh-cn-composer.ts';
 import { zhImageMessages } from './zh-cn-image.ts';
@@ -214,6 +213,7 @@ export const zhCN: EditorLanguage = {
     diagram: '图表',
     diagramError: '图表错误',
     loadError: '无法打开此文档，编辑已禁用。',
+    blockFailed: '这个块显示不出来。',
     partLoading: '正在加载…',
     partFailed:
       '这一部分没能加载，请检查网络后重试。如果还是打不开，请先保存内容，再刷新页面。',

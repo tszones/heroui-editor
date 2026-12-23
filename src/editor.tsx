@@ -1,5 +1,5 @@
 import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer';
-import { useMemo, useState } from 'react';
+import { type RefObject, useMemo, useRef, useState } from 'react';
 import { BlockStylesContext, noStyles } from './block-style-context.tsx';
 import type { EditorExtension } from './define-command.ts';
 import { DefinedLabels } from './defined-labels.tsx';
@@ -21,9 +21,14 @@ import { FileUploadProvider } from './file-upload-provider.tsx';
 import { useHostExtension } from './host-extension.ts';
 import { BuiltInImageContext } from './image-insert.tsx';
 import { ImageToolbarContext } from './image-options.ts';
-import { ImageUploadContext } from './image-upload-context.ts';
+import {
+  FileUploadContext,
+  ImageUploadContext,
+} from './image-upload-context.ts';
 import { InsertOptions } from './insert-options.ts';
 import { checkProps } from './prop-check.ts';
+import { nothingOpened, type OpenedEditor } from './rebuilt-check.ts';
+import { useSameList } from './same-list.ts';
 
 export type { EditorProps } from './editor-config.ts';
 export {
@@ -60,8 +65,10 @@ export function Editor(allProps: EditorProps) {
     }),
     [extendedNodes, embeds, emoji, equations, dictation]
   );
-  const own = useMemo(() => sortExtensions(extensions), [extensions]);
+  const entries = useSameList(extensions);
+  const own = useMemo(() => sortExtensions(entries), [entries]);
   const base = extendedNodes ? herouiEditorExtension : baseEditorExtension;
+  const opened = useRef(nothingOpened());
   const extension = useHostExtension(base, nodes, blocks, own);
   const builtInImage =
     !hostSuppliesNode(nodes, 'image') && (blocks?.includes('image') ?? true);
@@ -71,21 +78,25 @@ export function Editor(allProps: EditorProps) {
       <BlockStylesContext value={props.blockStyles ?? noStyles}>
         <BuiltInImageContext.Provider value={builtInImage}>
           <ImageUploadContext.Provider value={uploadImage}>
-            <ImageToolbarContext.Provider value={props.imageToolbar !== false}>
-              <InsertOptions.Provider value={insertOptions}>
-                <LexicalExtensionComposer
-                  extension={extension}
-                  contentEditable={null}
-                >
-                  <FileUploadProvider
-                    uploader={uploadFile}
-                    images={!!uploadImage}
+            <FileUploadContext value={uploadFile}>
+              <ImageToolbarContext.Provider
+                value={props.imageToolbar !== false}
+              >
+                <InsertOptions.Provider value={insertOptions}>
+                  <LexicalExtensionComposer
+                    extension={extension}
+                    contentEditable={null}
                   >
-                    <EditorShell {...props} />
-                  </FileUploadProvider>
-                </LexicalExtensionComposer>
-              </InsertOptions.Provider>
-            </ImageToolbarContext.Provider>
+                    <FileUploadProvider
+                      uploader={uploadFile}
+                      images={!!uploadImage}
+                    >
+                      <EditorShell {...props} opened={opened} />
+                    </FileUploadProvider>
+                  </LexicalExtensionComposer>
+                </InsertOptions.Provider>
+              </ImageToolbarContext.Provider>
+            </FileUploadContext>
           </ImageUploadContext.Provider>
         </BuiltInImageContext.Provider>
       </BlockStylesContext>
@@ -113,9 +124,10 @@ function EditorShell({
   defaultValue,
   onChange,
   onEditorReady,
+  opened,
   children,
   ...frame
-}: EditorProps) {
+}: EditorProps & { opened: RefObject<OpenedEditor> }) {
   const messages = useEditorMessages();
   const [loadError, setLoadError] = useState(false);
   const contextLabel = useEditorLabelContext();
@@ -128,6 +140,7 @@ function EditorShell({
     loadError,
     onChange,
     onEditorReady,
+    opened,
     readOnly,
     seed,
     setLoaded,

@@ -68,7 +68,7 @@ export function CodeBlock({
         ref={ref}
         // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to focus this scroll region to reach long lines.
         tabIndex={0}
-        role="region"
+        role="group"
         aria-label={file ?? t.actions.codeExample}
         className={cn('max-h-[600px] overflow-auto', className)}
         {...props}

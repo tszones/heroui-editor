@@ -52,7 +52,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
                 className="header-language-check size-3.5"
                 style={{ visibility: item === locale ? 'visible' : 'hidden' }}
               />
-              <Label>{localeNames[item]}</Label>
+              <Label lang={item}>{localeNames[item]}</Label>
             </Dropdown.Item>
           ))}
         </Dropdown.Menu>

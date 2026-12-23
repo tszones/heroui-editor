@@ -75,12 +75,13 @@ export interface ImageDrag extends ResizeTarget {
 /**
  * Follows one pointer from press to release. Every move writes the exact
  * width that a release would save, so letting go changes nothing on screen.
+ * Returns how to give up, for a handle that goes away meanwhile.
  */
 export function startImageDrag(
   handle: HTMLElement,
   event: Pick<PointerEvent, 'pointerId' | 'clientX'>,
   drag: ImageDrag
-): void {
+): () => void {
   const { figure, side, centered } = drag;
   const bounds = readBounds(drag);
   const from = shownWidth(drag);
@@ -88,7 +89,7 @@ export function startImageDrag(
   const outward = (side === 'end') === rtl ? -1 : 1;
   let percent: number | undefined;
 
-  followPointer(handle, event, {
+  return followPointer(handle, event, {
     onTravel: (pixels) => {
       if (percent === undefined && pixels === 0) return;
       const travel = pixels * outward * (centered ? 2 : 1);

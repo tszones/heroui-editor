@@ -12,6 +12,7 @@ import { TableResizeHandle } from './table-resize-handle.tsx';
 import type { TableSpot } from './table-spot.ts';
 import { TableDragLayer, TableSelectionFrame } from './table-tools-layer.tsx';
 import type { TableTracker } from './table-tracker.ts';
+import type { useKeyResize } from './use-key-resize.ts';
 import {
   hasWholeLines,
   isLineSelected,
@@ -27,6 +28,8 @@ export interface TableToolsProps {
   editor: LexicalEditor;
   tracker: TableTracker;
   containerRef: RefObject<HTMLElement | null>;
+  /** Set while the arrow keys change the width of a column. */
+  resize: ReturnType<typeof useKeyResize>['keys'];
 }
 
 function Inserts({
@@ -101,18 +104,19 @@ function resizable(spot: TableSpot, keyed: number | undefined) {
 
 /** What is drawn over the table in use. */
 export function TableToolsView(props: TableToolsProps) {
-  const { editor, tracker, controls } = props;
+  const { editor, tracker, controls, resize } = props;
   const spot = useSyncExternalStore(
     tracker.subscribe,
     tracker.read,
     () => null
   );
   const grips = useTableGrips(props);
-  const { drag, resize, menu } = grips;
+  const { drag, menu } = grips;
   if (!spot) return menu.element;
   const { table, boxes, dragging } = spot;
-  const isIdle = controls && spot.isInUse && dragging === null && !resize.keys;
-  const edge = drag || !controls ? null : resizable(spot, resize.keys?.column);
+  const isIdle = controls && spot.isInUse && dragging === null && !resize;
+  const edge =
+    drag || !(controls || resize) ? null : resizable(spot, resize?.column);
   return (
     <div
       ref={tracker.layer}
@@ -124,12 +128,12 @@ export function TableToolsView(props: TableToolsProps) {
       {drag ? <TableDragLayer boxes={boxes} drag={drag} /> : null}
       {edge === null ? null : (
         <TableResizeHandle
-          key={resize.keys ? 'keys' : 'pointer'}
+          key={resize ? 'keys' : 'pointer'}
           boxes={boxes}
           column={edge}
           knob={isTouchScreen()}
           isActive={!isIdle}
-          keys={resize.keys ?? undefined}
+          keys={resize ?? undefined}
           onPointerDown={(event) =>
             dragColumnEdge(editor, tracker, spot, edge, event)
           }

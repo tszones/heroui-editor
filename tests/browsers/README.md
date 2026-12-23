@@ -1,6 +1,6 @@
 # 真实浏览器测试
 
-用真实的按键、鼠标、触摸和输入法组字，在每个浏览器里走一遍编辑器的各组场景，最后得到一张「浏览器 × 场景」的表。它比单元测试慢得多，所以是单独一条命令，不在每次提交时跑。只有打字、组字、选区、撤销和手机键盘这几组会在 CI 里用 Chrome 跑一遍（[browsers-smoke.test.ts](../browsers-smoke.test.ts)）。
+用真实的按键、鼠标、触摸和输入法组字，在每个浏览器里走一遍编辑器的各组场景，最后得到一张「浏览器 × 场景」的表。它比单元测试慢得多，所以是单独一条命令，不在每次提交时跑。打字、组字、选区、撤销、手机键盘，以及键盘操作、播报、高对比度和快捷键这几组会在 CI 里用 Chrome 跑一遍（清单在 [browsers-smoke.test.ts](../browsers-smoke.test.ts)）。
 
 ```bash
 bun run test:browsers                          # 这台电脑上能跑的浏览器全跑
@@ -15,6 +15,22 @@ bun run test:browsers --repeat 2               # 每个用例跑两遍，找不�
 ## 在 GitHub 上跑
 
 推到公开仓库的 `check/<名字>` 分支，[checks.yml](../../.github/workflows/checks.yml) 就会在 GitHub 的机器上把 Linux、Windows、macOS 和 iPhone 模拟器各跑一遍，再测九个框架和空项目安装。每个浏览器的表在那次运行的附件里。分支名里写 `-only-safari-ios` 就只跑这两项。公开仓库用标准机器不收费。
+
+## 只用键盘和读屏软件
+
+- `write-document`：一篇文档从标题写到导出，中间全部用键盘。
+- `keyboard`：Tab、Escape、工具栏、弹层关掉后焦点回到哪里。
+- `announcements`：读屏软件会听到的话，读的是页面里真实的播报区。
+- `shortcuts`：把文档「快捷键」页每一行真的按一遍。页面多写或少写一行都会失败。
+- `high-contrast`：Windows 高对比度下，焦点、选中项和当前匹配看得见。
+
+录一段给人看，画面下方有按下的键和读屏播报：
+
+```bash
+node tests/browsers/record.mjs --test write-document/whole
+```
+
+结果是 `browser-report/` 里的 `.webm`，旁边的 `recording.json` 写着用了几次鼠标，应该是 0。
 
 ## 改了编辑器以后
 

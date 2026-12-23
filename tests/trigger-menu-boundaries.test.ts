@@ -86,6 +86,7 @@ test('Enter in an empty or pending menu falls through without trapping newlines'
   let prevented = false;
   expect(
     editor.dispatchCommand(KEY_ENTER_COMMAND, {
+      stopPropagation() {},
       preventDefault() {
         prevented = true;
       },

@@ -5,7 +5,7 @@ import {
   $getSelection,
   $isRangeSelection,
 } from 'lexical';
-import { demandStore } from '../src/demand-store.ts';
+import { demandStore, preloadEditor } from '../src/demand-store.ts';
 import {
   loadWriting,
   registerWritingOnDemand,
@@ -39,6 +39,45 @@ describe('a part that loads on demand', () => {
     expect(store.read()).toEqual({ status: 'failed' });
     await store.start();
     expect(store.read()).toEqual({ module: 'part' });
+  });
+
+  test('is not asked for while offline, so it can still come later', async () => {
+    let downloads = 0;
+    const store = demandStore(async () => ++downloads);
+    const known = Object.getOwnPropertyDescriptor(navigator, 'onLine');
+    const setOnline = (value: boolean) =>
+      Object.defineProperty(navigator, 'onLine', { value, configurable: true });
+    try {
+      setOnline(false);
+      await store.start();
+      expect(store.read()).toEqual({ status: 'failed' });
+      expect(downloads).toBe(0);
+      setOnline(true);
+      await store.start();
+      expect(store.read()).toEqual({ module: 1 });
+    } finally {
+      if (known) Object.defineProperty(navigator, 'onLine', known);
+      else Reflect.deleteProperty(navigator, 'onLine');
+    }
+  });
+
+  test('can be asked for ahead of time, all at once', async () => {
+    const early = demandStore(async () => 'early');
+    const broken = demandStore(async () => {
+      throw new Error('gone');
+    });
+    await preloadEditor();
+    expect(early.read()).toEqual({ module: 'early' });
+    expect(broken.read()).toEqual({ status: 'failed' });
+  });
+
+  test('never goes through React.lazy, which takes the editor down', async () => {
+    const src = `${import.meta.dir}/../src`;
+    const found: string[] = [];
+    for await (const file of new Bun.Glob('**/*.tsx').scan(src))
+      if (/\blazy\(/.test(await Bun.file(`${src}/${file}`).text()))
+        found.push(file);
+    expect(found).toEqual([]);
   });
 
   test('never starts while a page renders on the server', () => {

@@ -1,4 +1,5 @@
 import type { ImageLayout } from './image-layout.ts';
+import { numberOf } from './number-of.ts';
 
 export interface EditorImage extends ImageLayout {
   src: string;
@@ -25,8 +26,8 @@ export function imageSize(
   width: unknown,
   height: unknown
 ): { width: number; height: number } | undefined {
-  const w = Math.round(Number(width));
-  const h = Math.round(Number(height));
+  const w = Math.round(numberOf(width));
+  const h = Math.round(numberOf(height));
   return w > 0 && h > 0 && w <= 32767 && h <= 32767
     ? { width: w, height: h }
     : undefined;
@@ -42,6 +43,9 @@ export type ImageUploader = (
   signal: AbortSignal,
   onProgress?: (fraction: number) => void
 ) => Promise<string>;
+
+/** Shown in an empty field for an address. The same in every language. */
+export const addressStart = 'https://';
 
 /** Apply the same policy to dialog input, uploads, HTML, Markdown and JSON. */
 export function imageSource(value: string): string | null {

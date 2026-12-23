@@ -5,17 +5,25 @@ import {
   type LexicalNode,
   TextNode,
 } from 'lexical';
+import { fontSizes } from './text-style.ts';
+
+const isOwnSize = (value: string) => fontSizes.some(({ id }) => id === value);
 
 const properties = ['color', 'background-color', 'font-family', 'font-size'];
 
 /**
  * Colors and fonts chosen in this editor are theme variables. Literal values
- * come from other pages and would not follow the theme.
+ * come from other pages and would not follow the theme. The sizes of the menu
+ * are the exception: they are `rem` values.
  */
 export function readThemeStyle(style: CSSStyleDeclaration): string {
   return properties
     .map((name) => [name, style.getPropertyValue(name)])
-    .filter(([, value]) => value.includes('var(--'))
+    .filter(
+      ([name, value]) =>
+        value.includes('var(--') ||
+        (name === 'font-size' && value !== '' && isOwnSize(value))
+    )
     .map(([name, value]) => `${name}: ${value};`)
     .join(' ');
 }

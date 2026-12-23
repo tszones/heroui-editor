@@ -1,8 +1,10 @@
-import { $insertList, type ListType } from '@lexical/list';
+import { $insertList, $isListItemNode, type ListType } from '@lexical/list';
+import { $isTableSelection } from '@lexical/table';
 import {
   $getSelection,
   $isRangeSelection,
   $isTextNode,
+  type BaseSelection,
   FORMAT_TEXT_COMMAND,
   HISTORY_PUSH_TAG,
   type LexicalEditor,
@@ -22,12 +24,13 @@ import { $endsBefore, $selectionBlocks } from './block-range.ts';
 import { blockSpec, blockSpecs } from './block-registry.ts';
 import { $isBlockSelection, $selectedBlocks } from './block-selection.ts';
 import { supportsBlock } from './block-support.ts';
-import { $standingBlock } from './block-tree.ts';
+import { $standingBlock, type BlockNode } from './block-tree.ts';
 import type { BlockType, InlineFormat } from './blocks.ts';
 import { $isCodeGroupNode } from './code-group-node.ts';
 import { definedSpec } from './defined-specs.ts';
 import { ensureSelection } from './ensure-selection.ts';
 import { $selectedCaption } from './image-query.ts';
+import { $isSplitBlockNode } from './split-block.ts';
 import { $insideSplitLane } from './split-block-keys.ts';
 
 export function toggleInlineFormat(
@@ -45,6 +48,11 @@ export function clearInlineFormatting(editor: LexicalEditor): void {
   editor.update(
     () => {
       const selection = $getSelection();
+      if ($isTableSelection(selection)) {
+        for (const node of selection.getNodes())
+          if ($isTextNode(node)) node.setFormat(0).setStyle('');
+        return;
+      }
       if (!$isRangeSelection(selection)) return;
       if (!selection.isCollapsed()) {
         for (const node of selection.extract()) {
@@ -135,6 +143,25 @@ const listTypes: Record<string, ListType> = {
 };
 
 /**
+ * What Lexical would take apart: it dissolves columns and sections to make a
+ * list, and starts to count again below an item that leaves its list.
+ */
+function $blocksToConvert(
+  selection: BaseSelection,
+  type: BlockType
+): BlockNode[] | null {
+  if (!$isRangeSelection(selection)) return null;
+  const blocks = $selectionBlocks();
+  if (type in listTypes)
+    return blocks.some($isSplitBlockNode)
+      ? blocks.filter((block) => !$isSplitBlockNode(block))
+      : null;
+  const isPlain = type === 'paragraph' || /^h\d$/.test(type);
+  if (!blocks.length || !blocks.every($isListItemNode)) return null;
+  return isPlain || blocks.length === 1 ? blocks : null;
+}
+
+/**
  * Applies a block type to every block in the selection. The selected text,
  * its inline formatting and the scroll position stay as they were, and one
  * undo brings the previous blocks back.
@@ -163,7 +190,9 @@ export function setBlockType(editor: LexicalEditor, type: BlockType): void {
         return;
       }
       if (!selection) return;
-      if (type in listTypes) $insertList(listTypes[type]);
+      const own = $blocksToConvert(selection, type);
+      if (own) $keepSelection(() => $convertBlocks(own, type));
+      else if (type in listTypes) $insertList(listTypes[type]);
       else if (spec.transform) spec.transform(selection);
       else if (spec.command) editor.dispatchCommand(spec.command, undefined);
     },

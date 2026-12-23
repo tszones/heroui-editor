@@ -20,6 +20,7 @@ import {
 } from 'lexical';
 import { $isBlock } from './is-block.ts';
 import { $setListNumbering } from './list-numbering.ts';
+import { $wrapLooseText } from './root-blocks.ts';
 
 const visibleText = /[^\s\u00a0\u200b\ufeff]/;
 
@@ -152,6 +153,8 @@ export function $splitBlock(node: LexicalNode): LexicalNode[] {
 export function $tidyBlocks(nodes: LexicalNode[]): LexicalNode[] {
   const pieces = nodes.flatMap($splitBlock);
   if (!pieces.some($isBlock)) return pieces;
-  const filled = pieces.filter((piece) => !$isBlank(piece));
-  return filled.length > 0 ? filled : pieces.slice(0, 1);
+  // Text beside them gets a paragraph, before its spaces are taken for blanks.
+  const blocks = $wrapLooseText(pieces);
+  const filled = blocks.filter((block) => !$isBlank(block));
+  return filled.length > 0 ? filled : blocks.slice(0, 1);
 }

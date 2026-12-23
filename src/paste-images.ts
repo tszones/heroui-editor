@@ -27,9 +27,9 @@ function findSource(image: HTMLImageElement): string | null {
 }
 
 function readSize(image: HTMLImageElement, side: 'width' | 'height'): number {
-  return Number.parseFloat(
-    image.style[side] || image.getAttribute(side) || 'NaN'
-  );
+  const size = image.style[side] || image.getAttribute(side) || '';
+  // `2in` is a picture, `2px` is not.
+  return /^[\d.\s]+(?:px)?$/.test(size) ? Number.parseFloat(size) : Number.NaN;
 }
 
 /** One-pixel and hidden images report that someone read the page. */

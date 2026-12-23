@@ -91,6 +91,20 @@ export const jaPanels = {
   mentions: {
     label: 'メンション',
   },
+  composer: {
+    send: '送信',
+    stop: '停止',
+    attach: 'ファイルを添付',
+    attachments: '添付ファイル',
+    removeFile: '{name} を削除',
+    retryFile: '{name} を再アップロード',
+    wrongType: '対応していないファイル形式です',
+    tooLarge: 'ファイルが大きすぎます',
+    uploadFailed: 'アップロード失敗',
+    sendFailed:
+      '送信できませんでした。入力した内容は残っています。もう一度お試しください。',
+    commands: 'コマンド',
+  },
   emoji: {
     label: '絵文字',
     recent: '最近使用した絵文字',
@@ -128,6 +142,8 @@ export const jaPanels = {
     redone: 'やり直しました',
     nothingToUndo: '元に戻す操作はありません',
     nothingToRedo: 'やり直す操作はありません',
+    opened: '{block}を展開しました',
+    closed: '{block}を折りたたみました',
     formatOn: '{format}オン',
     formatOff: '{format}オフ',
     changed: '{block}に変更しました',
@@ -135,6 +151,7 @@ export const jaPanels = {
     deleted: '{block}を削除しました',
     blocksDeleted: '{count} 個のブロックを削除しました',
     duplicated: '複製しました',
+    done: '{action}：完了',
     level: 'レベル {level}',
     replaced: '{count} 件を置換しました',
     outside: '本文の外です。Enter で戻り、Tab で次へ進みます。',

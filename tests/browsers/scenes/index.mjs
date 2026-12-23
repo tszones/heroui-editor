@@ -4,6 +4,7 @@ import { comments } from './comments.mjs';
 import { composition } from './composition.mjs';
 import { drag } from './drag.mjs';
 import { finger } from './finger.mjs';
+import { highContrast } from './high-contrast.mjs';
 import { history } from './history.mjs';
 import { keyboard } from './keyboard.mjs';
 import { links } from './links.mjs';
@@ -13,14 +14,17 @@ import { paste } from './paste.mjs';
 import { phoneKeyboard } from './phone-keyboard.mjs';
 import { rightToLeft } from './right-to-left.mjs';
 import { screenKeyboard } from './screen-keyboard.mjs';
+import { scrollSpeed } from './scroll-speed.mjs';
 import { selection } from './selection.mjs';
 import { shortcuts } from './shortcuts.mjs';
 import { slash } from './slash.mjs';
+import { slowNet } from './slow-net.mjs';
 import { suggestions } from './suggestions.mjs';
 import { table } from './table.mjs';
 import { toolbar } from './toolbar.mjs';
 import { touch } from './touch.mjs';
 import { typing } from './typing.mjs';
+import { writeDocument } from './write-document.mjs';
 import { zoom } from './zoom.mjs';
 
 export const scenes = [
@@ -29,6 +33,7 @@ export const scenes = [
   selection,
   toolbar,
   slash,
+  highContrast,
   history,
   paste,
   drag,
@@ -41,11 +46,14 @@ export const scenes = [
   rightToLeft,
   zoom,
   pageScroll,
+  scrollSpeed,
   touch,
   phoneKeyboard,
   keyboard,
+  writeDocument,
   announcements,
   shortcuts,
   screenKeyboard,
   finger,
+  slowNet,
 ];

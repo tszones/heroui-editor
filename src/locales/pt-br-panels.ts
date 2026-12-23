@@ -89,6 +89,20 @@ export const ptBRPanels = {
   mentions: {
     label: 'Menção',
   },
+  composer: {
+    send: 'Enviar',
+    stop: 'Parar',
+    attach: 'Anexar arquivos',
+    attachments: 'Arquivos anexados',
+    removeFile: 'Remover {name}',
+    retryFile: 'Tentar enviar {name} de novo',
+    wrongType: 'Tipo de arquivo não compatível',
+    tooLarge: 'O arquivo é grande demais',
+    uploadFailed: 'Falha no envio',
+    sendFailed:
+      'Não foi possível enviar. Seu texto continua aqui, tente de novo.',
+    commands: 'Comandos',
+  },
   emoji: {
     label: 'Emoji',
     recent: 'Recentes',
@@ -125,6 +139,8 @@ export const ptBRPanels = {
     redone: 'Refeito',
     nothingToUndo: 'Nada para desfazer',
     nothingToRedo: 'Nada para refazer',
+    opened: 'Expandido: {block}',
+    closed: 'Recolhido: {block}',
     formatOn: '{format}: ativado',
     formatOff: '{format}: desativado',
     changed: 'Alterado para {block}',
@@ -133,6 +149,7 @@ export const ptBRPanels = {
     blocksDeleted:
       '{count, plural, one {# bloco excluído} other {# blocos excluídos}}',
     duplicated: 'Duplicado',
+    done: '{action}: concluído',
     level: 'Nível {level}',
     replaced: 'Substituições: {count}',
     outside: 'Fora do texto. Enter volta ao texto, Tab segue adiante.',

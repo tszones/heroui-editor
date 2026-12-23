@@ -45,7 +45,7 @@ export function TriggerMenuPopover({
 }: TriggerMenuPopoverProps) {
   const { controller, activeOption } = useMenuSurface('TriggerMenuPopover');
   const { container } = useContext(OverlayContext);
-  const overlayRoot = useOverlayRoot();
+  const overlayRoot = useOverlayRoot(controller.editor);
   const options = useRef({ placement, container, onStep });
   options.current = { placement, container, onStep };
   const [attach] = useState(() => (element: HTMLDivElement | null) => {

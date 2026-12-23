@@ -1,15 +1,8 @@
 import { ok, same } from '../editor-page.mjs';
-import { focused, hasRing, walk } from '../screen-reader.mjs';
-
-const text = 'textbox Document';
-const plain = 'textarea Plain text';
-const only = (browser) => !browser.touch;
-// Safari leaves buttons out of the Tab order unless its owner turns that on.
-const skip = (browser) =>
-  browser.apple ? 'WebKit 默认不让 Tab 停在按钮上' : undefined;
-
-const start = (t, markdown, props) =>
-  t.open({ markdown, props: { blockHandle: false, ...props } });
+import { focused, hasRing, listen, said, walk } from '../screen-reader.mjs';
+import { entries } from './keyboard-entry.mjs';
+import { panelChecks } from './keyboard-panels.mjs';
+import { only, plain, skip, start, text } from './keyboard-start.mjs';
 
 export const keyboard = {
   id: 'keyboard',
@@ -74,6 +67,30 @@ export const keyboard = {
       },
     },
     {
+      id: 'late-colors',
+      title: '代码着色下载完时，焦点留在刚才去的地方',
+      only,
+      async run(t) {
+        let arrive;
+        const arrival = new Promise((done) => {
+          arrive = done;
+        });
+        await t.page.route(/\/code-part[-.][^/]*$/, (route) =>
+          arrival.then(() => route.continue())
+        );
+        await start(t, 'Alpha\n\n```js\nconst a = 1;\n```\n\nOmega');
+        await t.caretAtEnd();
+        same(await walk(t, 'Tab'), [plain], 'after Tab');
+        arrive();
+        await t.page
+          .locator('code [data-lexical-text][class*="text-"]')
+          .first()
+          .waitFor();
+        await t.settle();
+        same(await focused(t), plain, 'once the colors are there');
+      },
+    },
+    {
       id: 'escape',
       title: '按两次 Escape 离开正文，回车回来，焦点不丢',
       only,
@@ -126,6 +143,35 @@ export const keyboard = {
       },
     },
     {
+      id: 'image',
+      title:
+        '方向键走到图片上会读出来，Tab 改宽度，Alt+F10 到图片工具条，Esc 都回正文',
+      only,
+      skip,
+      async run(t) {
+        await start(t, 'Alpha\n\n![Hills](/photo.png)\n\nOmega', {
+          blockSelection: true,
+        });
+        await t.caretAtEnd();
+        await listen(t);
+        await t.press('ArrowUp');
+        same(await said(t), ['Image selected: Hills'], 'said');
+        // The controls load with the first image that is selected.
+        await t.page
+          .locator('[data-editor-image-toolbar][data-state=open]')
+          .waitFor();
+        await t.page.locator('[data-image-handle]').first().waitFor();
+        const [width, back] = await walk(t, 'Tab', 'Escape');
+        ok(width.startsWith('slider'), `Tab went to ${width}`);
+        same(back, text, 'back from the width');
+        const [tool, again] = await walk(t, 'Alt+F10', 'Escape');
+        ok(tool.startsWith('button'), `Alt+F10 went to ${tool}`);
+        same(again, text, 'back from the image toolbar');
+        await t.press('Home', 'Escape');
+        same(await focused(t), text, 'after Home and Escape');
+      },
+    },
+    {
       id: 'link',
       title: 'Ctrl+K 加链接，没有选字也可以',
       only,
@@ -143,10 +189,12 @@ export const keyboard = {
           'document'
         );
         await t.press('Home', `${t.mod}+k`);
+        await t.page.getByRole('textbox', { name: 'Link URL' }).waitFor();
         same(await focused(t), 'textbox Link URL', 'without a selection');
         same(await walk(t, 'Escape'), [text], 'after Escape');
       },
     },
+    ...panelChecks,
     {
       id: 'link-slow-computer',
       title: '电脑慢时选字马上按 Ctrl+K，打的字也进链接框',
@@ -186,5 +234,6 @@ export const keyboard = {
         same(await t.markdown(), 'one apple\n\ntwo pear', 'document');
       },
     },
+    ...entries,
   ],
 };

@@ -80,6 +80,20 @@ const pages = {
         })
         .click(),
   },
+  'word-to-markdown': {
+    path: '/word-to-markdown',
+    title: {
+      en: 'Paste from Word, copy Markdown',
+      'zh-CN': '粘贴 Word，拿走 Markdown',
+    },
+    crop: '.markdown-tool',
+    prepare: async (page) => {
+      await page.addStyleTag({
+        content: '.markdown-tool { padding: 12px 20px }',
+      });
+      await page.locator('.markdown-tool-output button').first().click();
+    },
+  },
 };
 
 const inter = readFileSync(

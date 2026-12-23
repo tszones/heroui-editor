@@ -9,9 +9,9 @@ export type EmojiGroupId =
 export interface EmojiItem {
   /** The character itself. */
   id: string;
-  /** Short name, as typed after the colon. */
+  /** Short name in the language of the editor, as typed after the colon. */
   name: string;
-  /** More words that find it, also in Chinese. */
+  /** More words that find it, also in English and Chinese. */
   keywords: string;
   group: EmojiGroupId;
 }
@@ -145,6 +145,20 @@ export const emojiItems: readonly EmojiItem[] = (
   Object.keys(sets) as EmojiGroupId[]
 ).flatMap(parse);
 
+/** The same emoji with the names of a language. The English ones find them too. */
+export function emojiIn(names: Record<string, string>): readonly EmojiItem[] {
+  return emojiItems.map((item) => {
+    const [name, ...words] = names[item.id]?.split(' ') ?? [];
+    if (!name) return item;
+    const keywords = [...words, item.name, item.keywords].join(' ');
+    return { ...item, name, keywords };
+  });
+}
+
+/** Chinese has no spaces, so what somebody types may stand inside a word. */
+const finds = (word: string, text: string) =>
+  /\p{Script=Han}/u.test(text) ? word.includes(text) : word.startsWith(text);
+
 /** Matches at the start of the name first, then anywhere. */
 export function searchEmoji(
   items: readonly EmojiItem[],
@@ -158,7 +172,7 @@ export function searchEmoji(
       !starts.includes(item) &&
       `${item.name} ${item.keywords}`
         .split(' ')
-        .some((word) => word.startsWith(text))
+        .some((word) => finds(word, text))
   );
   return [...starts, ...others];
 }

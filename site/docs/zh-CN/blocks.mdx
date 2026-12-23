@@ -147,7 +147,7 @@ Markdown 没有分栏语法，导出时两栏的内容会一前一后写出来�
 
 ## 卡片、分栏与折叠区 \{#cards-columns-and-collapsible-sections}
 
-这些布局的按键和双栏一样。用 `$splitLanes(block)` 取出所有栏。卡片有标题和正文，都能编辑。折叠区点箭头收起；光标在标题里时按 Tab 会重新展开。JSON 和 HTML 会保留布局和展开状态，Markdown 只把里面的内容依次写出来。
+这些布局的按键和双栏一样。用 `$splitLanes(block)` 取出所有栏。卡片有标题和正文，都能编辑。折叠区点箭头，或按 Command Enter（Windows 和 Linux 用 Control Enter）展开或收起；光标在标题里时按 Tab 会重新展开。JSON 和 HTML 会保留布局和展开状态，Markdown 只把里面的内容依次写出来。
 
 把一个块拖到另一个旁边，会生成没有边框的 `sideBySide` 分栏。它和 `columns` 都可以有二到五栏，用 `getLaneCount()` 读取栏数。
 

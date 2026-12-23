@@ -1,12 +1,20 @@
 import { findCaret, scrollToCaret } from './caret-in-view.ts';
+import { addDockedBar, removeDockedBar } from './docked-bars.ts';
 import { isSticky } from './editor-view.ts';
+import { withKnownBars } from './pinned-bars.ts';
 import { isTouchScreen } from './platform.ts';
+import { followScroll } from './scroll-reach.ts';
 import { isTooShort, readWindowArea } from './window-area.ts';
 
 const SPACE = 8;
 /** The browser scrolls for a while after the keyboard moved in. */
 const SETTLED = 160;
 const CONTROL = 'button, input, select, textarea, a[href]';
+
+/** The bars on the keyboard. For a moment two editors can have one each. */
+const docks = new Set<object>();
+/** Room the page kept under the caret before a bar needed some. */
+let pagePadding = '';
 
 /** Where the slot would be if its strip did not stick to the screen. */
 function restingPlace(slot: HTMLElement) {
@@ -30,8 +38,6 @@ class KeyboardDock {
   private frame = 0;
   private docked = false;
   private padded: HTMLElement | null = null;
-  /** Room the page kept under the caret before the bar needed some. */
-  private pagePadding = '';
   /** The keyboard moved in or the text grew: the caret may be under the bar. */
   private reveal = false;
   /** What the last look found hidden, to notice that scrolling is no help. */
@@ -52,8 +58,15 @@ class KeyboardDock {
       capture: true,
       passive: true,
     };
-    for (const name of ['focusin', 'focusout', 'scroll', 'resize'])
+    for (const name of ['focusin', 'focusout', 'resize'])
       window.addEventListener(name, this.schedule, options);
+    // Of all the editors on a page only the one in use has to follow.
+    followScroll({
+      root,
+      isMovedBy: () => this.docked || this.inUse(root()),
+      follow: this.schedule,
+      signal: options.signal,
+    });
     window.visualViewport?.addEventListener('resize', this.schedule, options);
     window.visualViewport?.addEventListener('scroll', this.pan, options);
     window.visualViewport?.addEventListener('resize', this.look, options);
@@ -128,10 +141,10 @@ class KeyboardDock {
   };
 
   /** Writing, or using the toolbar or one of its menus. */
-  private inUse(root: HTMLElement): boolean {
+  private inUse(root: HTMLElement | null): boolean {
     const active = document.activeElement;
     return (
-      active === root ||
+      (root !== null && active === root) ||
       this.bar.contains(active) ||
       Boolean(this.bar.querySelector('[aria-expanded="true"]'))
     );
@@ -140,7 +153,7 @@ class KeyboardDock {
   private refresh() {
     const root = this.root();
     if (!root || !isTouchScreen() || !this.inUse(root)) return this.release();
-    const area = readWindowArea(root);
+    const area = withKnownBars(() => readWindowArea(root));
     if (isTooShort(area)) return this.release();
     const place = restingPlace(this.slot);
     if (place.top >= area.top - 1 && place.bottom <= area.bottom + 1)
@@ -194,6 +207,7 @@ class KeyboardDock {
 
   private dock(height: number, root: HTMLElement) {
     this.docked = true;
+    addDockedBar(this.bar);
     this.growth.observe(root);
     this.slot.style.height = `${height}px`;
     this.bar.dataset.docked = '';
@@ -201,7 +215,9 @@ class KeyboardDock {
     this.bar.style.bottom = '0px';
     // The bar now covers what was free a moment ago.
     this.hidden = Number.POSITIVE_INFINITY;
-    this.pagePadding = document.documentElement.style.scrollPaddingBottom;
+    if (docks.size === 0)
+      pagePadding = document.documentElement.style.scrollPaddingBottom;
+    docks.add(this);
   }
 
   private release() {
@@ -209,12 +225,15 @@ class KeyboardDock {
     this.docked = false;
     this.growth.disconnect();
     this.slot.style.height = '';
+    removeDockedBar(this.bar);
     delete this.bar.dataset.docked;
     if (this.padded) this.padded.style.paddingBottom = '';
     this.padded = null;
     for (const side of ['left', 'bottom', 'width'] as const)
       this.bar.style[side] = '';
-    document.documentElement.style.scrollPaddingBottom = this.pagePadding;
+    docks.delete(this);
+    if (docks.size === 0)
+      document.documentElement.style.scrollPaddingBottom = pagePadding;
   }
 }
 

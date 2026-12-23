@@ -69,3 +69,11 @@ export function moveFocus(
   next.focus({ preventScroll: true });
   return true;
 }
+
+/** For Escape: a dialog around the editor closes with the next one. */
+export function consumeKey(
+  event: Pick<KeyboardEvent, 'preventDefault' | 'stopPropagation'>
+): void {
+  event.preventDefault();
+  event.stopPropagation();
+}

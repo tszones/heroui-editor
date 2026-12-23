@@ -20,6 +20,7 @@ import {
   type MeasuredBlock,
 } from './block-snapshot.ts';
 import { $blockAt, $blocksByKey, $heldBlocks } from './block-tree.ts';
+import { isAtTextStart } from './text-start.ts';
 
 /** Movement that turns a click into a drag, in px. */
 const THRESHOLD = 4;
@@ -55,6 +56,7 @@ function isMargin(
   const { target } = event;
   if (target !== container && target !== root && target !== root.parentElement)
     return false;
+  if (isAtTextStart(root, event.clientX)) return false;
   // The scrollbar belongs to the container too.
   const { left, top } = container.getBoundingClientRect();
   return (

@@ -1,9 +1,11 @@
 import * as blockEditor from '../api/text/block-editor.ts';
 import * as blockItems from '../api/text/block-items.ts';
 import * as blockStyles from '../api/text/block-styles.ts';
+import * as blockTools from '../api/text/block-tools.ts';
 import * as blocks from '../api/text/blocks.ts';
 import * as composer from '../api/text/composer.ts';
 import * as content from '../api/text/content.ts';
+import * as docx from '../api/text/docx.ts';
 import * as editor from '../api/text/editor.ts';
 import * as editorWords from '../api/text/editor-words.ts';
 import * as extend from '../api/text/extend.ts';
@@ -39,9 +41,11 @@ const wordFiles: Record<string, WordFile> = {
   blockEditor,
   blockItems,
   blockStyles,
+  blockTools,
   blocks,
   composer,
   content,
+  docx,
   editorWords,
   editor,
   lexical,

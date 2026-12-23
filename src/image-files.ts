@@ -13,10 +13,12 @@ import {
   $insertDocumentBlock,
   $restoreBlockSelection,
 } from './block-insert.ts';
+import { createEntityId } from './entity-id.ts';
 import { $createImageNode, type ImageNode } from './image-node.tsx';
 import { $arrangeInserted } from './image-row.ts';
 import { pendingImageSource } from './image-source.ts';
 import { imageUploads } from './image-upload.ts';
+import { $setUploadId } from './image-upload-id.ts';
 
 /** Shows the files at once and uploads them behind the pictures. */
 function $insertFiles(
@@ -30,12 +32,14 @@ function $insertFiles(
   $addUpdateTag(HISTORY_PUSH_TAG);
   const images: ImageNode[] = [];
   for (const file of files) {
+    const id = createEntityId('image');
     const image = $createImageNode({ src: pendingImageSource, altText });
+    $setUploadId(image, id);
     const last = images.at(-1);
     if (last) last.insertAfter(image);
     else $insertDocumentBlock(image);
     images.push(image);
-    uploads.start(image.getKey(), file, uploader, false);
+    uploads.start(image.getKey(), file, uploader, false, id);
   }
   $arrangeInserted(images);
   return true;

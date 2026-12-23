@@ -120,6 +120,12 @@ export const fr: EditorMessagesOverride = {
     diagramError: 'Erreur dans le diagramme',
     loadError:
       'Impossible d’ouvrir ce document. La modification est désactivée.',
+    blockFailed: 'Impossible d’afficher ce bloc.',
+    partLoading: 'Chargement…',
+    partFailed:
+      'Impossible de charger cette partie. Vérifiez votre connexion, puis réessayez. Si elle ne s’ouvre toujours pas, enregistrez votre travail et rechargez la page.',
+    retry: 'Réessayer',
+    dismiss: 'Fermer',
     scrollLeft: 'Faire défiler la barre vers la gauche',
     scrollRight: 'Faire défiler la barre vers la droite',
     blockType: 'Type de bloc',
@@ -135,6 +141,19 @@ export const fr: EditorMessagesOverride = {
     recentBlocks: 'Récents',
     fullscreen: 'Plein écran',
     exitFullscreen: 'Quitter le plein écran',
+  },
+  composer: {
+    send: 'Envoyer',
+    stop: 'Arrêter',
+    attach: 'Joindre des fichiers',
+    attachments: 'Fichiers joints',
+    removeFile: 'Supprimer {name}',
+    retryFile: 'Réessayer d’importer {name}',
+    wrongType: 'Type de fichier non pris en charge',
+    tooLarge: 'Fichier trop volumineux',
+    uploadFailed: 'Échec de l’importation',
+    sendFailed: 'Message non envoyé. Votre texte est toujours là, réessayez.',
+    commands: 'Commandes',
   },
   keys: { Ctrl: 'Ctrl', Shift: 'Maj', Alt: 'Alt', Del: 'Suppr' },
 };

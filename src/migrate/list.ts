@@ -1,3 +1,4 @@
+import type { ListNumbering } from '../list-number-style.ts';
 import { element } from './nodes.ts';
 import type { BlockLook, JsonNode } from './types.ts';
 
@@ -8,6 +9,8 @@ export interface ListEntry extends BlockLook {
   checked?: boolean;
   /** First number, when the old list says so. */
   start?: number;
+  /** How a numbered list counts, when not 1, 2, 3. */
+  numbering?: ListNumbering;
   children: JsonNode[];
 }
 
@@ -27,6 +30,9 @@ export function lists(entries: ListEntry[], counters: number[] = []) {
         listType: entry.kind,
         start,
         tag: entry.kind === 'number' ? 'ol' : 'ul',
+        ...(entry.numbering && entry.numbering !== '1'
+          ? { $: { numbering: entry.numbering } }
+          : {}),
       });
     };
     const append = (children: JsonNode[], entry: BlockLook) => {

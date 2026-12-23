@@ -69,7 +69,7 @@ export function useBlockSelectionLayer(
         key={key}
         aria-hidden
         data-block-selected
-        className="pointer-events-none absolute z-10 rounded-md bg-accent/20 in-data-block-dragging:invisible"
+        className="pointer-events-none absolute z-10 rounded-md bg-accent/20 forced-colors:border-2 forced-colors:border-[Highlight] in-data-block-dragging:invisible"
         style={{
           top: top - 2,
           left: left - 4,

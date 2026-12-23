@@ -1,6 +1,5 @@
 import type { SerializedEditorState } from 'lexical';
 import { type JsonNode, mapSlots, someNode } from './export-json.ts';
-import { coalesceListChildren } from './list-coalesce.ts';
 import { normalizeUrl } from './url-policy.ts';
 
 export type PendingExportMode = 'final' | 'baseline';
@@ -9,145 +8,146 @@ interface JsonRoot {
   root: JsonNode;
 }
 
-const projectedTypes = new Set([
-  'heroui-comment-mark',
-  'heroui-suggestion-mark',
-  'heroui-suggestion-block',
-]);
-
-const isUnsafeLink = (node: JsonNode) =>
-  node.type === 'link' &&
-  typeof node.url === 'string' &&
-  normalizeUrl(node.url) !== node.url;
-
-function sanitizeLinkNode(node: JsonNode): JsonNode | JsonNode[] {
-  if (node.type === 'link' && typeof node.url === 'string') {
-    const url = normalizeUrl(node.url);
-    if (!url) return sanitizeLinkChildren(node.children);
-    return {
-      ...node,
-      url,
-      children: sanitizeLinkChildren(node.children),
-    };
-  }
-  const safe = mapSlots(node, sanitizeLinkChildren);
-  if (!Array.isArray(node.children)) return safe;
-  return { ...safe, children: sanitizeLinkChildren(node.children) };
-}
+/** A comment, a suggestion or a link that a reader must not follow. */
+const mustChange = ({ type, url }: JsonNode) =>
+  type?.startsWith('heroui-') ||
+  (type === 'link' && typeof url === 'string' && normalizeUrl(url) !== url);
 
 function sanitizeLinkChildren(children: JsonNode[] | undefined): JsonNode[] {
-  const out: JsonNode[] = [];
-  for (const child of children ?? []) {
-    const next = sanitizeLinkNode(child);
-    if (Array.isArray(next)) out.push(...next);
-    else out.push(next);
-  }
-  return out;
+  return (children ?? []).flatMap((node) => {
+    const inside = sanitizeLinkChildren(node.children);
+    if (node.type === 'link' && typeof node.url === 'string') {
+      const url = normalizeUrl(node.url);
+      return url ? { ...node, url, children: inside } : inside;
+    }
+    const safe = mapSlots(node, sanitizeLinkChildren);
+    return node.children ? { ...safe, children: inside } : safe;
+  });
 }
 
-const isProjected = (node: JsonNode) =>
-  node.type !== undefined && projectedTypes.has(node.type);
+/** An entry that only holds a nested list. It has no number of its own. */
+const isHolder = (item: JsonNode) => item.children?.[0]?.type === 'list';
 
-function blockTypeOf(value: unknown) {
-  switch (value) {
-    case 'h1':
-    case 'h2':
-    case 'h3':
-    case 'h4':
-    case 'quote':
-    case 'bullet':
-    case 'number':
-    case 'check':
-      return value;
-  }
-  return 'paragraph';
+/** What every block saves beside its own fields. */
+const plain = { direction: null, format: '', indent: 0, version: 1 };
+
+function listBlock(
+  listType: string,
+  children: JsonNode[],
+  checked: boolean
+): JsonNode {
+  const item = { ...plain, type: 'listitem', value: 1, checked, children };
+  const tag = listType === 'number' ? 'ol' : 'ul';
+  return { ...plain, type: 'list', listType, start: 1, tag, children: [item] };
 }
 
-function paragraphNode(children: JsonNode[]): JsonNode {
-  return {
-    children,
-    direction: null,
-    format: '',
-    indent: 0,
+function materializeBlock(
+  node: JsonNode,
+  children: JsonNode[],
+  before?: JsonNode
+): JsonNode {
+  const type = typeof node.blockType === 'string' ? node.blockType : '';
+  const paragraph: JsonNode = {
+    ...plain,
+    type: 'paragraph',
     textFormat: 0,
     textStyle: '',
-    type: 'paragraph',
-    version: 1,
+    children,
   };
-}
-
-function listBlock(type: string, children: JsonNode[]): JsonNode {
-  return {
-    children: [
-      {
-        checked: false,
-        children,
-        direction: null,
-        format: '',
-        indent: 0,
-        type: 'listitem',
-        value: 1,
-        version: 1,
-      },
-    ],
-    direction: null,
-    format: '',
-    indent: 0,
-    listType: type,
-    start: 1,
-    tag: type === 'number' ? 'ol' : 'ul',
-    type: 'list',
-    version: 1,
-  };
-}
-
-function materializeBlock(node: JsonNode, children: JsonNode[]): JsonNode {
-  const type = blockTypeOf(node.blockType);
-  const paragraph = paragraphNode(children);
-  if (type === 'paragraph') return paragraph;
-  if (type[0] === 'h') return { ...paragraph, type: 'heading', tag: type };
+  if (/^h[1-4]$/.test(type))
+    return { ...paragraph, type: 'heading', tag: type };
   if (type === 'quote') return { ...paragraph, type };
-  return listBlock(type, children);
+  if (!/^(bullet|number|check)$/.test(type)) return paragraph;
+  // New words for an entry that is done do not undo it.
+  const old = before?.children?.findLast((item) => !isHolder(item));
+  const isDone = node.change === 'replace' && old?.checked === true;
+  return listBlock(type, children, isDone);
 }
 
 function projectChildren(
   children: JsonNode[] | undefined,
   mode: PendingExportMode
 ): JsonNode[] {
-  return (children ?? []).flatMap((child) => projectNode(child, mode));
-}
-
-function hasBlockDelete(children: JsonNode[] | undefined): boolean {
-  return (children ?? []).some((child) => {
-    if (
-      child.type === 'heroui-suggestion-mark' &&
-      child.scope === 'block' &&
-      child.role === 'delete'
+  return join(
+    (children ?? []).flatMap((child, index, all) =>
+      projectNode(child, mode, all[index - 1])
     )
-      return true;
-    return hasBlockDelete(child.children);
-  });
+  );
 }
 
-function projectNode(node: JsonNode, mode: PendingExportMode): JsonNode[] {
-  if (node.type === 'heroui-comment-mark')
-    return projectChildren(node.children, mode);
-  if (node.type === 'heroui-suggestion-mark') {
-    const keep =
-      mode === 'final' ? node.role === 'insert' : node.role === 'delete';
-    return keep ? projectChildren(node.children, mode) : [];
+/** The same for neighbors that can be one text or one list. */
+function kindOf(node?: JsonNode) {
+  if (node?.type === 'list') return node.listType;
+  return (
+    node?.type === 'text' &&
+    node.mode === 'normal' &&
+    !node.$ &&
+    typeof node.text === 'string' &&
+    // Stored fields can be anything, also what cannot be made into a string.
+    JSON.stringify([node.format, node.style, node.detail])
+  );
+}
+
+function merge(first: JsonNode, second: JsonNode): JsonNode {
+  if (first.type === 'text')
+    return { ...first, text: `${first.text}${second.text}` };
+  let value = typeof first.start === 'number' ? first.start : 1;
+  const items = [first, second].flatMap(({ children }) => children ?? []);
+  return {
+    ...first,
+    children: items.map((item) => ({
+      ...item,
+      value: isHolder(item) ? value : value++,
+    })),
+  };
+}
+
+/**
+ * What a mark had cut in pieces is one text or one list again, as in the
+ * editor. Lists in pieces would each start their own numbers.
+ */
+function join(nodes: JsonNode[]): JsonNode[] {
+  const joined: JsonNode[] = [];
+  for (const node of nodes) {
+    const last = joined.at(-1);
+    const kind = kindOf(node);
+    if (last && kind && kind === kindOf(last))
+      joined.splice(-1, 1, merge(last, node));
+    else joined.push(node);
   }
-  if (node.type === 'heroui-suggestion-block') {
+  return joined;
+}
+
+const isBlockDelete = (node: JsonNode) =>
+  node.type === 'heroui-suggestion-mark' &&
+  node.scope === 'block' &&
+  node.role === 'delete';
+
+function projectNode(
+  node: JsonNode,
+  mode: PendingExportMode,
+  before?: JsonNode
+): JsonNode[] {
+  const { type, role } = node;
+  const isSuggestion = type === 'heroui-suggestion-mark';
+  if (isSuggestion && role !== (mode === 'final' ? 'insert' : 'delete'))
+    return [];
+  if (isSuggestion || type === 'heroui-comment-mark')
+    return projectChildren(node.children, mode);
+  if (type === 'heroui-suggestion-block') {
     if (mode !== 'final') return [];
-    return [materializeBlock(node, projectChildren(node.children, mode))];
+    const words = projectChildren(node.children, mode);
+    return [materializeBlock(node, words, before)];
   }
   const resolved = mapSlots(node, (inside) => projectChildren(inside, mode));
-  if (!Array.isArray(node.children)) return [resolved];
+  if (!node.children) return [resolved];
   const children = projectChildren(node.children, mode);
+  const isEmptied = node.children.length > 0 && children.length === 0;
   if (
-    mode === 'final' &&
-    children.length === 0 &&
-    hasBlockDelete(node.children)
+    isEmptied &&
+    (type === 'link' ||
+      type === 'autolink' ||
+      (mode === 'final' && someNode(node, isBlockDelete)))
   )
     return [];
   return [{ ...resolved, children }];
@@ -161,22 +161,18 @@ export function projectRootChildren(
   root: JsonNode,
   mode: PendingExportMode
 ): JsonNode[] | null {
-  const unsafeLinks = someNode(root, isUnsafeLink);
-  if (!someNode(root, isProjected) && !unsafeLinks) return null;
-  const copy: JsonNode = JSON.parse(JSON.stringify(root));
-  const children = projectChildren(copy.children, mode);
-  return unsafeLinks ? sanitizeLinkChildren(children) : children;
+  if (!someNode(root, mustChange)) return null;
+  return sanitizeLinkChildren(projectChildren(root.children, mode));
 }
 
-export function projectJson(
+/** Builds a serialized state with pending markers projected for export. */
+export function projectExportJson(
   state: SerializedEditorState,
-  mode: PendingExportMode,
-  coalesceLists: boolean
+  mode: PendingExportMode
 ): { json: SerializedEditorState; changed: boolean } {
   const value: JsonRoot = state;
-  const resolved = projectRootChildren(value.root, mode);
-  if (!resolved) return { json: state, changed: false };
-  const children = coalesceLists ? coalesceListChildren(resolved) : resolved;
+  const children = projectRootChildren(value.root, mode);
+  if (!children) return { json: state, changed: false };
   const projected = JSON.stringify({
     ...value,
     root: {
@@ -188,12 +184,4 @@ export function projectJson(
     json: JSON.parse(projected) as SerializedEditorState,
     changed: true,
   };
-}
-
-/** Builds a serialized state with pending markers projected for export. */
-export function projectExportJson(
-  state: SerializedEditorState,
-  mode: PendingExportMode
-): { json: SerializedEditorState; changed: boolean } {
-  return projectJson(state, mode, false);
 }

@@ -22,7 +22,8 @@ import { useImageToolbar } from './image-toolbar-context.ts';
 import { alignIcons, imageButtonClass } from './image-toolbar-controls.tsx';
 import { usePercent } from './use-percent.ts';
 
-const itemClass = 'rounded-md pointer-coarse:min-h-11!';
+const itemClass =
+  'rounded-md [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:min-h-11!';
 
 /** The same choice in one button, for a narrow toolbar. */
 export function ImageAlignMenu({ className }: { className?: string }) {
@@ -62,7 +63,7 @@ export function ImageAlignMenu({ className }: { className?: string }) {
 }
 
 const CheckMark = () => (
-  <Check className="ms-auto size-3.5 text-(--accent-text)" />
+  <Check className="ms-auto size-3.5 text-accent-soft-foreground" />
 );
 
 function ChoiceItem({
@@ -121,7 +122,7 @@ export function ImageWidthMenu({ className }: { className?: string }) {
         variant="ghost"
         aria-label={`${labels.resize}: ${current}`}
         className={cn(
-          'h-8 min-w-0 gap-1 rounded-md px-2 pointer-coarse:h-11',
+          'h-8 min-w-0 gap-1 rounded-md px-2 [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:h-11',
           className
         )}
       >

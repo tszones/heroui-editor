@@ -74,6 +74,14 @@ export function $selectionText(
   const end = $blockOf(selection.focus.getNode());
   if (start && end?.is(start) && start.getParent()) return null;
   const { nodes } = $generateJSONFromSelectedNodes<JsonNode>(editor, selection);
+  return nodesMarkdown(editor, nodes);
+}
+
+/** Null for text that reads best as it is. */
+export function nodesMarkdown(
+  editor: LexicalEditor,
+  nodes: JsonNode[]
+): string | null {
   if (nodes.every(isPlain)) return null;
   const root = {
     type: 'root',

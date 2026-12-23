@@ -28,7 +28,14 @@ function ExportBlock({
         <h3>{label}</h3>
         <CopyButton value={value} label={copyLabel} action="copy-code" />
       </div>
-      <pre className="playground-code">
+      {/* biome-ignore lint/a11y/useSemanticElements: A fieldset cannot hold preformatted code. */}
+      <pre
+        className="playground-code"
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: The keyboard has to reach long lines.
+        tabIndex={0}
+        role="group"
+        aria-label={label}
+      >
         <code>{value.trimEnd()}</code>
       </pre>
     </div>

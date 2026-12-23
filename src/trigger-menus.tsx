@@ -43,7 +43,7 @@ export function MenuSession({
   children,
 }: MenuSessionProps) {
   const { controller, editor, id, state } = useMenuController(menus);
-  const overlayRoot = useOverlayRoot();
+  const overlayRoot = useOverlayRoot(editor);
   const { writing } = useEditorMessages();
   if (!state) return null;
   const { menu, query } = state.match;

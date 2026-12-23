@@ -77,6 +77,7 @@ export const docs = {
       examples: 'Example',
       templates: 'Template',
       layouts: 'Layout',
+      tools: 'Tool',
     },
   },
   examplesUi: {
@@ -119,6 +120,11 @@ export const docs = {
         label: 'Slate or Plate JSON',
         invalid:
           'This is not a Slate or Plate document. Paste editor.children as JSON.',
+      },
+      draft: {
+        label: 'Draft.js JSON',
+        invalid:
+          'This is not a Draft.js document. Paste the result of convertToRaw().',
       },
     },
     openFile: 'Open file',
@@ -178,6 +184,11 @@ export const docs = {
     },
   },
   documentExample: {
+    sample: {
+      before: 'A comment box, a caption field, a quick note: ',
+      bold: 'the same editor',
+      after: ' without the toolbar chrome.',
+    },
     formatLabel: 'Document output format',
     preparing: 'Preparing document output…',
   },

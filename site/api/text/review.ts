@@ -148,7 +148,8 @@ export const zh: Record<string, string> = {
     '一处修改。`insert`、`delete`、`replace` 改一个块里的文字，另外三种改整个块。',
   SuggestedBlockType: '建议里可以新增的块。',
   getPendingSuggestions: '还没处理的建议，按文档顺序。',
-  $getPendingSuggestions: '同上，但要在 `editor.read` 里调用。',
+  $getPendingSuggestions:
+    '还没处理的建议，按文档顺序。要在 `editor.read` 里调用。',
   SuggestionSummary: '一条还没处理的建议。',
   'SuggestionSummary.id': '交给 `acceptSuggestion`。',
   'SuggestionSummary.change': '是新增、删除还是替换。',

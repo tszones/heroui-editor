@@ -9,6 +9,7 @@ import {
   $createParagraphNode,
   $isElementNode,
   $isParagraphNode,
+  $isTextNode,
   type ElementNode,
   type LexicalEditor,
 } from 'lexical';
@@ -50,8 +51,16 @@ function lineRule(definition: BlockDefinition): ElementTransformer | null {
         return false;
       const match: RegExpMatchArray | null = found[0].trimEnd().match(pattern);
       const hasMore = rest.some((node) => node.getTextContent().trim() !== '');
-      const data = hasMore || !match ? null : fromText.read(match);
-      if (!data) return false;
+      const data =
+        hasMore || !match
+          ? null
+          : safely(definition, () => fromText.read(match), null);
+      if (!data) {
+        // Lexical took the text out before it asked, and leaves it out.
+        const [text] = rest;
+        if (isImport && $isTextNode(text)) text.setTextContent(found[0]);
+        return false;
+      }
       const block = $createDefinedBlock(definition, data);
       line.replace(block);
       if (isImport) return;
@@ -79,8 +88,11 @@ function $fillText(node: ElementNode, source: string): void {
 
 /** Colons around a block with text: one more than any block inside it uses. */
 function fenceOf(content: string): string {
-  const inner = content.match(/^:{3,}/gm) ?? [];
-  return ':'.repeat(Math.max(3, ...inner.map(({ length }) => length + 1)));
+  const inner = Array.from(
+    content.matchAll(/^\s*(:{3,})/gm),
+    ([, { length }]) => length + 1
+  );
+  return ':'.repeat(Math.max(3, ...inner));
 }
 
 /**
@@ -96,7 +108,7 @@ function directiveRule(
   return {
     type: 'multiline-element',
     dependencies: [klass],
-    regExpStart: new RegExp(`^${colons}${definition.type}(\\{.*\\})\\s*$`),
+    regExpStart: new RegExp(`^${colons}${definition.type}(\\{.*\\})\\s*$`, 's'),
     replace: () => false,
     handleImportAfterStartMatch({
       lines,

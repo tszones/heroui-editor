@@ -117,6 +117,9 @@ function VoteOptions({ data }: BlockViewProps<PollData>) {
 }
 
 function PollView(props: BlockViewProps<PollData>): ReactNode {
+  // Someone else may have written the document. This shows one line instead.
+  if (props.data.options.some((option) => typeof option !== 'string'))
+    throw new TypeError('Every option has to be text.');
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-separator bg-surface p-4 text-surface-foreground">
       <div className="font-medium">{props.children}</div>

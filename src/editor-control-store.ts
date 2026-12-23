@@ -5,6 +5,7 @@ import {
   COMMAND_PRIORITY_LOW,
   type LexicalEditor,
 } from 'lexical';
+import { undoStateOf } from './undo-state.ts';
 import {
   readSelectionState,
   type SelectionState,
@@ -50,6 +51,12 @@ function createSnapshot(
   };
 }
 
+const sameState = (left: EditorControlState, right: EditorControlState) =>
+  left.selection === right.selection &&
+  left.canUndo === right.canUndo &&
+  left.canRedo === right.canRedo &&
+  left.editable === right.editable;
+
 function publish(editor: LexicalEditor, store: ControlStore) {
   const next = createSnapshot(
     editor,
@@ -58,23 +65,31 @@ function publish(editor: LexicalEditor, store: ControlStore) {
     store.snapshot.selection
   );
   const current = store.snapshot;
-  if (
-    current.selection === next.selection &&
-    current.canUndo === next.canUndo &&
-    current.canRedo === next.canRedo &&
-    current.editable === next.editable
-  ) {
-    return;
-  }
+  if (sameState(current, next)) return;
   store.snapshot = next;
   for (const listener of [...store.listeners]) listener();
+}
+
+/** What changed while nobody listened counts too. */
+function currentSnapshot(
+  editor: LexicalEditor,
+  before?: EditorControlState
+): EditorControlState {
+  const undo = undoStateOf(editor);
+  const next = createSnapshot(
+    editor,
+    undo?.canUndo ?? before?.canUndo ?? false,
+    undo?.canRedo ?? before?.canRedo ?? false,
+    before?.selection
+  );
+  return before && sameState(before, next) ? before : next;
 }
 
 function ensureStore(editor: LexicalEditor): ControlStore {
   const existing = stores.get(editor);
   if (existing) return existing;
 
-  const snapshot = detached.get(editor) ?? createSnapshot(editor, false, false);
+  const snapshot = currentSnapshot(editor, detached.get(editor));
   detached.delete(editor);
   const store: ControlStore = {
     canUndo: snapshot.canUndo,
@@ -117,7 +132,7 @@ export function getEditorControlSnapshot(
   if (store) return store.snapshot;
   let snapshot = detached.get(editor);
   if (!snapshot) {
-    snapshot = createSnapshot(editor, false, false);
+    snapshot = currentSnapshot(editor);
     detached.set(editor, snapshot);
   }
   return snapshot;

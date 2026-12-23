@@ -35,8 +35,8 @@ import type { ReaderNode } from '../src/reader-json.ts';
 import { renderMath } from '../src/reader-math.ts';
 import { readerMessageDefaults } from '../src/reader-messages.ts';
 import { renderReader } from '../src/reader-render.tsx';
-import { kebab, textStyle } from '../src/reader-style.ts';
-import { textStyleProperties } from '../src/text-style-policy.ts';
+import { textStyle } from '../src/reader-style.ts';
+import { kebab, textStyleNames } from '../src/text-style-policy.ts';
 import { fullEditor } from './reader-editor.ts';
 
 const source = join(import.meta.dir, '../src');
@@ -141,7 +141,7 @@ describe('what a document cannot do', () => {
   });
 
   test('inline styles follow the policy of the editor surface', () => {
-    for (const name of textStyleProperties) {
+    for (const name of textStyleNames.keys()) {
       const value = name === 'line-height' ? '24px' : 'inherit';
       const css = name === 'white-space' ? 'pre-wrap' : value;
       expect(kebab(Object.keys(textStyle(`${name}: ${css}`) ?? {})[0])).toBe(

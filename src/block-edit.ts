@@ -139,7 +139,11 @@ function $neighborOf(
 ): { block: BlockNode; end: 'start' | 'end' } | null {
   const visible = $allBlocks(true);
   const first = visible.findIndex((block) => block.is(blocks[0]));
-  if (first === -1) return null;
+  if (first === -1) {
+    // In a closed section: its title.
+    const shown = visible.findLast((block) => $isWithinBlock(blocks[0], block));
+    return shown ? { block: shown, end: 'end' } : null;
+  }
   const previous = visible[first - 1];
   // A set of columns has no text of its own to go back to.
   if (previous && (!$isSplitBlockNode(previous) || $isTitledBlock(previous)))
@@ -164,8 +168,9 @@ export function deleteBlocks(
     const places = neighbor
       ? [neighbor.block, ...neighbor.block.getParents()]
       : [];
+    // Without its nested items first, Lexical would give them to the item above.
     for (const { node, nested } of pieces)
-      for (const gone of [node, ...nested]) gone.remove(true);
+      for (const gone of [...nested, node]) gone.remove(true);
     const line = holders.map($tidyHolder).find(Boolean);
     const place = line ?? places.find((block) => block.isAttached());
     if (place) $caretIn(place, line ? 'start' : (neighbor?.end ?? 'end'));

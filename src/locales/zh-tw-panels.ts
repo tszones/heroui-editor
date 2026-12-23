@@ -1,4 +1,5 @@
 import type { EditorMessagesOverride } from '../editor-messages.tsx';
+import { zhTWEmojiNames } from './zh-tw-emoji.ts';
 
 /** Images, files, the panels a project adds itself and what screen readers hear. */
 export const zhTWPanels = {
@@ -87,6 +88,19 @@ export const zhTWPanels = {
   mentions: {
     label: '提及',
   },
+  composer: {
+    send: '傳送',
+    stop: '停止',
+    attach: '加入附件',
+    attachments: '已加入的附件',
+    removeFile: '移除 {name}',
+    retryFile: '重新上傳 {name}',
+    wrongType: '不支援這種檔案',
+    tooLarge: '檔案太大',
+    uploadFailed: '上傳失敗',
+    sendFailed: '沒有送出，內容還在，請再試一次。',
+    commands: '指令',
+  },
   emoji: {
     label: '表情符號',
     recent: '最近使用',
@@ -98,6 +112,7 @@ export const zhTWPanels = {
     objects: '物品',
     symbols: '符號',
   },
+  emojiNames: zhTWEmojiNames,
   status: {
     label: '文件狀態',
     saved: '已儲存',
@@ -123,6 +138,8 @@ export const zhTWPanels = {
     redone: '已重做',
     nothingToUndo: '沒有可復原的動作',
     nothingToRedo: '沒有可重做的動作',
+    opened: '已展開{block}',
+    closed: '已收合{block}',
     formatOn: '已開啟{format}',
     formatOff: '已關閉{format}',
     changed: '已改為{block}',
@@ -130,6 +147,7 @@ export const zhTWPanels = {
     deleted: '已刪除{block}',
     blocksDeleted: '已刪除 {count} 個區塊',
     duplicated: '已建立副本',
+    done: '{action}：已完成',
     level: '第 {level} 層',
     replaced: '已取代 {count} 處',
     outside: '已離開內文。按 Enter 返回，按 Tab 繼續。',

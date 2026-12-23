@@ -78,7 +78,7 @@ export const imageBleed =
 export const embedClasses = {
   box: 'my-3 overflow-hidden rounded-lg border border-separator bg-surface-secondary',
   row: 'flex flex-col gap-2 p-2 sm:flex-row sm:items-center',
-  link: 'flex min-w-0 flex-1 items-center gap-2 px-1 text-sm text-(--accent-text) hover:underline',
+  link: 'flex min-w-0 flex-1 min-h-6 items-center gap-2 px-1 text-sm text-(--accent-text) hover:underline',
   url: 'min-w-0 break-all sm:truncate',
   actions: 'flex shrink-0 items-center justify-end gap-2',
 };
@@ -106,7 +106,7 @@ export const feedbackClasses = {
 export const equationClasses = {
   inline: 'inline-block align-middle px-1',
   block: 'my-2 block w-full overflow-x-auto px-0 py-2 text-center',
-  source: 'wrap-anywhere data-[invalid]:text-danger',
+  source: 'wrap-anywhere data-[invalid]:text-danger-soft-foreground',
 };
 
 export const codeClasses = {
@@ -123,3 +123,7 @@ export const codeClasses = {
  */
 export const emptyCheckboxBorder =
   'border-[color-mix(in_oklab,var(--foreground)_60%,var(--background))] [border-width:max(1px,var(--border-width-field,1px))]';
+
+/** A switch that is off is as pale as an empty box, and so is a pale accent. */
+export const switchBorder =
+  'border border-[color-mix(in_oklab,var(--foreground)_60%,var(--background))] in-data-[selected=true]:border-(--accent-text)';

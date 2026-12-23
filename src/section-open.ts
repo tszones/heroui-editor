@@ -3,6 +3,7 @@ import {
   $getNodeByKey,
   $getSelection,
   $isRangeSelection,
+  HISTORY_MERGE_TAG,
   HISTORY_PUSH_TAG,
   type LexicalEditor,
   type NodeKey,
@@ -11,12 +12,50 @@ import {
 } from 'lexical';
 import { useCallback, useSyncExternalStore } from 'react';
 import { $readBlockLook } from './block-style-state.ts';
+import { $closedAround } from './section-caret.ts';
 import { $isSplitBlockNode, type SplitBlockNode } from './split-block.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
 
 function sectionElement(editor: LexicalEditor, key: NodeKey) {
   const element = editor.getElementByKey(key);
   return element instanceof HTMLDetailsElement ? element : null;
+}
+
+/** Shows text in closed sections on the page and returns their keys. */
+export function showSectionsAround(editor: LexicalEditor, key: NodeKey) {
+  const closed = editor.getEditorState().read(() => {
+    const node = $getNodeByKey(key);
+    return node ? $closedAround(node).map((section) => section.getKey()) : [];
+  });
+  for (const section of closed) {
+    const element = sectionElement(editor, section);
+    if (element) element.open = true;
+  }
+  return closed;
+}
+
+/**
+ * Opens closed sections and leaves the focus where it is, for a search field.
+ * The section's own event would move it into the text.
+ */
+export function openSectionsAround(editor: LexicalEditor, key: NodeKey): void {
+  const closed = showSectionsAround(editor, key);
+  if (!closed.length || !editor.isEditable()) return;
+  editor.update(
+    () => {
+      for (const section of closed) {
+        const block = $getNodeByKey(section);
+        if ($isSplitBlockNode(block)) block.setOpen(true);
+      }
+    },
+    {
+      tag: [
+        HISTORY_MERGE_TAG,
+        SKIP_DOM_SELECTION_TAG,
+        SKIP_SCROLL_INTO_VIEW_TAG,
+      ],
+    }
+  );
 }
 
 /** True while a collapsible section is open, also in a read-only document. */
@@ -54,10 +93,10 @@ function $neighbours(section: SplitBlockNode): SplitBlockNode[] {
   return found;
 }
 
-function $setOpen(section: SplitBlockNode, open: boolean) {
+/** A caret in text that closes moves to the title. */
+export function $setSectionOpen(section: SplitBlockNode, open: boolean) {
   if (section.isOpen() === open) return;
   const selection = $getSelection();
-  // A caret in text that closes moves to the title.
   if (
     !open &&
     $isRangeSelection(selection) &&
@@ -95,7 +134,7 @@ export function setSectionOpen(
   editor.update(
     () => {
       for (const section of $sections())
-        $setOpen(section, section.getKey() === key && open);
+        $setSectionOpen(section, section.getKey() === key && open);
     },
     {
       tag: [

@@ -7,6 +7,7 @@ export interface TableCell {
   rowSpan?: unknown;
   header?: 'row' | 'column' | 'both' | null;
   background?: unknown;
+  verticalAlign?: 'middle' | 'bottom';
   /** Width of every column the cell covers. */
   widths?: readonly unknown[];
   blocks: JsonNode[];
@@ -18,6 +19,8 @@ export interface TableLook {
   headerColumns?: number;
   /** Width of every column, in px. Unset ones are null, 0 or missing. */
   widths?: readonly unknown[];
+  /** Shown above the table. */
+  caption?: string;
 }
 
 const headerStates = { row: 1, column: 2, both: 3 } as const;
@@ -57,7 +60,7 @@ export function table(
   rows: TableCell[][],
   at: string,
   context: MigrationContext,
-  { columns = 0, headerColumns = 0, widths = [] }: TableLook = {}
+  { columns = 0, headerColumns = 0, widths = [], caption }: TableLook = {}
 ): JsonNode {
   const { report } = context;
   const sizes = [...widths];
@@ -107,6 +110,7 @@ export function table(
   return {
     ...element('table', body),
     ...columnWidths(sizes, width, at, context),
+    ...(caption?.trim() && { $: { caption: caption.trim() } }),
   };
 }
 
@@ -130,5 +134,6 @@ function cellNode(cell: TableCell, colSpan: number, rowSpan: number): JsonNode {
     colSpan,
     headerState: cell.header ? headerStates[cell.header] : 0,
     rowSpan,
+    ...(cell.verticalAlign ? { verticalAlign: cell.verticalAlign } : {}),
   };
 }

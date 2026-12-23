@@ -81,6 +81,15 @@ test('search keeps documentation results and adds examples and layouts', () => {
   ).toBe(true);
 });
 
+test('search leads to the Markdown converter', () => {
+  const first = (index: typeof en, query: string) =>
+    searchDocs(index, query)[0]?.href;
+  for (const query of ['word to markdown', 'google docs to markdown', 'docx'])
+    expect(first(en, query), query).toBe('/word-to-markdown');
+  for (const query of ['word 转 markdown', 'google 文档'])
+    expect(first(zh, query), query).toBe('/word-to-markdown');
+});
+
 test('fixed queries rank focused pages and exclude incidental body matches', () => {
   expect(searchDocs(zh, '侧边面板').map(({ href }) => href)).toEqual([
     '/blocks/sheet-editor',

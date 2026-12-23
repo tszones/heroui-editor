@@ -1,12 +1,16 @@
 import { $isListItemNode, $isListNode } from '@lexical/list';
 import {
   $createParagraphNode,
+  $createTextNode,
   $getSelection,
   $isDecoratorNode,
   $isElementNode,
   $isParagraphNode,
   $isRangeSelection,
   COMMAND_PRIORITY_LOW,
+  DELETE_CHARACTER_COMMAND,
+  DELETE_LINE_COMMAND,
+  DELETE_WORD_COMMAND,
   type ElementNode,
   INSERT_PARAGRAPH_COMMAND,
   KEY_BACKSPACE_COMMAND,
@@ -16,25 +20,35 @@ import {
   mergeRegister,
   type RangeSelection,
 } from 'lexical';
+import { $readBlockLook } from './block-style-state.ts';
+import { $isSplitLaneNode } from './split-block.ts';
 
 type Is = (node: LexicalNode | null | undefined) => node is ElementNode;
+
+/** A frame, a cell or a column between them has keys of its own. */
+const isBorder = (node: LexicalNode) =>
+  ($isElementNode(node) && node.isShadowRoot()) || $isSplitLaneNode(node);
 
 /** The caret with the block and the frame it is in. */
 function $caretBlock(selection: RangeSelection, $is: Is) {
   let block: LexicalNode = selection.anchor.getNode();
-  while (block.getParent() && !$is(block.getParent())) {
+  for (;;) {
     const parent: LexicalNode | null = block.getParent();
-    // A table cell or a block with text in between has the caret, not this one.
-    if (!parent || ($isElementNode(parent) && parent.isShadowRoot()))
-      return null;
+    if ($is(parent)) return { block, frame: parent };
+    if (!parent || isBorder(parent)) return null;
     block = parent;
   }
-  const frame = block.getParent();
-  return $is(frame) ? { block, frame } : null;
 }
 
-/** Replaces a frame with the blocks inside it. */
+/** Replaces a frame with its title and the blocks inside it. */
 function $unwrap(frame: ElementNode) {
+  const { caption } = $readBlockLook(frame);
+  if (caption)
+    frame.insertBefore(
+      $createParagraphNode().append(
+        $createTextNode(caption).toggleFormat('bold')
+      )
+    );
   for (const child of frame.getChildren()) frame.insertBefore(child);
   frame.remove();
 }
@@ -104,6 +118,33 @@ export function $normalizeFrame(frame: ElementNode) {
   }
 }
 
+/** Backspace at the start of a frame. */
+export function registerFrameBackspace(
+  editor: LexicalEditor,
+  $is: Is
+): () => void {
+  return mergeRegister(
+    editor.registerCommand(
+      KEY_BACKSPACE_COMMAND,
+      (event) => {
+        if (!$onBackspace($is)) return false;
+        event.preventDefault();
+        return true;
+      },
+      COMMAND_PRIORITY_LOW
+    ),
+    // Phones send no key, and a shortcut deletes a whole word or line.
+    ...[DELETE_CHARACTER_COMMAND, DELETE_WORD_COMMAND, DELETE_LINE_COMMAND].map(
+      (command) =>
+        editor.registerCommand(
+          command,
+          (isBackward) => isBackward && $onBackspace($is),
+          COMMAND_PRIORITY_LOW
+        )
+    )
+  );
+}
+
 /**
  * Keys of a block that frames other blocks, such as a callout. The caret stays
  * inside, and the same keys as in a list lead out of it.
@@ -118,15 +159,7 @@ export function registerFrameKeys(
     editor.registerNodeTransform(klass, (node) => {
       if ($is(node)) $normalizeFrame(node);
     }),
-    editor.registerCommand(
-      KEY_BACKSPACE_COMMAND,
-      (event) => {
-        if (!$onBackspace($is)) return false;
-        event.preventDefault();
-        return true;
-      },
-      COMMAND_PRIORITY_LOW
-    ),
+    registerFrameBackspace(editor, $is),
     editor.registerCommand(
       INSERT_PARAGRAPH_COMMAND,
       () => $onEnter($is),

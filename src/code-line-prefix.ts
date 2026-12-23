@@ -5,6 +5,7 @@ import {
   $getSelection,
   $isLineBreakNode,
   $isRangeSelection,
+  $isTabNode,
   $isTextNode,
   HISTORY_PUSH_TAG,
   type LexicalEditor,
@@ -35,7 +36,7 @@ function $setPrefix(
   prefix: string,
   others: readonly string[]
 ) {
-  if (!$isTextNode(head)) {
+  if (!$isTextNode(head) || $isTabNode(head)) {
     if (!prefix) return;
     const text = $createTextNode(prefix);
     if (head) head.insertBefore(text);

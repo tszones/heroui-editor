@@ -62,7 +62,11 @@ function Head({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex min-h-6 items-center justify-between gap-4 text-sm">
-        <output className={status === 'failed' ? 'text-danger' : 'text-muted'}>
+        <output
+          className={
+            status === 'failed' ? 'text-danger-soft-foreground' : 'text-muted'
+          }
+        >
           {status === 'saved' && !savedAt ? null : words[status]}
         </output>
         <IssueProgress label={labels.progress} />

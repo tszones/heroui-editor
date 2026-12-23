@@ -6,7 +6,11 @@ function setStyles({ style }: HTMLElement, values: Values): () => void {
     const before = style.getPropertyValue(name);
     const priority = style.getPropertyPriority(name);
     style.setProperty(name, value, 'important');
-    return () => style.setProperty(name, before, priority);
+    return () => {
+      // A dialog that closed meanwhile has already unlocked the page.
+      if (style.getPropertyPriority(name) === 'important')
+        style.setProperty(name, before, priority);
+    };
   });
   return () => {
     for (const restore of undo) restore();

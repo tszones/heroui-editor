@@ -53,6 +53,11 @@ Clicking a result also inserts it. Typing `/` in the middle of an existing parag
 does not open the menu. Slash matches only a root paragraph of at most 24 characters
 with the caret at its end. Tab closes the menu and keeps normal focus/indentation.
 
+With a Chinese input method on, the `/` key writes `、`. At the start of a paragraph or
+after a space, `、` and the wide `／` open the menu too, and choosing an item removes them.
+In a sentence such as `苹果、梨` nothing opens. In the same way `：` finds emoji and `＠`
+finds people. This also holds for menus of your own with the triggers `/`, `:` and `@`.
+
 Slash, built-in suggestions and custom triggers share one active menu session.
 Composition start, blur, outside clicks and outside scrolling close it; scrolling
 inside the list keeps it open. Escape leaves the text intact and the same match

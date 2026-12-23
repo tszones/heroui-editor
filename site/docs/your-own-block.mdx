@@ -49,8 +49,8 @@ export const keyNumber = defineBlock({
 });
 ```
 
-Pass it to the editor. Keep the array outside the component, because a new array makes a
-new editor:
+Pass it to the editor. Call `defineBlock` outside the component, because a new definition makes
+a new editor, without the caret and undo:
 
 ```tsx
 import { Editor } from 'heroui-editor';
@@ -118,8 +118,20 @@ affects only itself, also when a server renders the page: the rest of the page i
 the block shows one line, “Key number could not be shown.”, then its text and what was typed
 inside. The saved fields stay as they are, and the console has the error.
 
-The line is in English. For another language, pass
-`messages={{ blockStyles: { failed: '{block}无法显示。' } }}`.
+The line follows the [language of the editor](/docs/editor#language). `DocumentReader` takes the
+same `messages`.
+
+Check the fields in `View` itself, not in a component it uses. Next.js ends a static page at the
+first error in such a component: the build stops, or the page answers with status 500. A
+`TypeError` from `View` is caught before that:
+
+```tsx
+View: ({ data }) => {
+  if (data.options.some((option) => typeof option !== 'string'))
+    throw new TypeError('Every option has to be text.');
+  return <Options options={data.options} />;
+},
+```
 
 ### When someone else wrote the document
 
@@ -225,12 +237,31 @@ View: ({ parts, children }) =>
 ```
 
 An item knows its `index`, the `count` and, in `parentData`, the fields of the block around it.
+That block gets the fields of all its items in `itemsData`, for example to count what is done.
 `contentClassName` puts classes on the element that holds the items, such as a grid.
+
+A new block has one empty item. `start` names others, with the text of their first line and
+their fields. `max` is how many there can be; Enter in the last one then leaves the block:
+
+```tsx
+export const prosCons = defineBlock({
+  type: 'shop-pros-cons',
+  label: 'Pros and cons',
+  icon: Scale,
+  content: 'items',
+  item: side,
+  start: [{ text: 'Pros' }, { text: 'Cons', data: { tone: 'bad' } }],
+  max: 2,
+  data: {},
+  View: ({ children }) => <div>{children}</div>,
+});
+```
 
 ## Add options
 
 `Toolbar` puts buttons above the block while the writer is in it, and below an item. Alt + F10
-goes there and Escape goes back. `BlockChoice` is a row of icons with one pressed:
+goes there and Escape goes back. `BlockChoice` is a row of icons with one pressed, and
+`BlockTextButton` is a button with a word:
 
 ```tsx
 Toolbar: ({ data, update, addItem }) => (
@@ -244,9 +275,7 @@ Toolbar: ({ data, update, addItem }) => (
       ]}
       onChange={(look) => update({ look })}
     />
-    <Button size="sm" variant="ghost" onPress={addItem}>
-      Add step
-    </Button>
+    <BlockTextButton label="Add step" icon={Plus} onPress={addItem} />
   </>
 ),
 ```
@@ -261,6 +290,48 @@ Settings({ data, update }) {
     </Button>
   );
 },
+```
+
+## Pictures and numbers
+
+`ImageField` asks for the address of a picture. When the editor has
+[`uploadImage`](/docs/blocks#images), it also takes files. `onDone` gets one address for each:
+
+```tsx
+View: ({ data, update, addItems, isEditable, children }) => (
+  <figure>
+    {data.src ? <img src={data.src} alt={data.alt} /> : null}
+    {isEditable && !data.src ? (
+      <ImageField
+        onDone={([src, ...more]) => {
+          update({ src });
+          addItems(more.map((address) => ({ src: address })));
+        }}
+      />
+    ) : null}
+    <figcaption>{children}</figcaption>
+  </figure>
+),
+```
+
+In a `Toolbar`, `ImageAction` adds pictures and `ImageAltField` holds the alt text.
+`ImageSourceField` changes a single picture, such as a portrait.
+`imageSource` returns a safe address or `null`.
+
+`useFilePicker` is for other files. It uses [`uploadFile`](/docs/blocks#videos-and-files) and is
+`undefined` without it:
+
+```tsx
+const files = useFilePicker('audio/*', (src) => update({ src }));
+
+return files ? <Button onPress={files.pick}>From device</Button> : null;
+```
+
+`BlockGrid` is a small table of fields for data that your block draws. The first row and the
+first column hold names. Enter adds a row, and rows from a spreadsheet can be pasted:
+
+```tsx
+<BlockGrid label="Data" cells={data.cells} onChange={(cells) => update({ cells })} />
 ```
 
 ## Turn text into the block
@@ -340,14 +411,17 @@ bunx --bun shadcn@4.21.4 add https://heroui-editor.tszones.com/r/block-poll.json
 | `label` | `string` or `{ en: 'Poll', 'zh-CN': '投票' }` | Name in menus |
 | `icon` | Icon component | Any icon from `lucide-react` |
 | `data` | object | Fields of a new block |
-| `View` | component | `data`, `update`, `remove`, `isEditable`, `isSelected`, `children`, `parts`, `index`, `count`, `parentData`, `addItem` |
+| `View` | component | `data`, `update`, `remove`, `isEditable`, `isSelected`, `children`, `parts`, `index`, `count`, `parentData`, `itemsData`, `addItem`, `addItems` |
 | `content` | `'text'`, `'blocks'` or `'items'` | Lets people write in the block |
 | `title` | text | Makes the first line a heading. Shown while it is empty |
 | `item` | block | What one item is, with `content: 'items'` |
+| `start` | list | The items of a new block: `text` of the first line and `data` |
+| `max` | number | How many items writers can add up to |
+| `isBlank` | function | For an item: true when its fields show nothing without text. Readers do not see an item without text that is blank |
 | `contentClassName` | function | Classes of the element around the text |
 | `placeholder` | text | Shown while the text is empty |
 | `Settings` | component | `data`, `update` |
-| `Toolbar` | component | `data`, `update`, `remove`, `addItem`, `count` |
+| `Toolbar` | component | `data`, `update`, `remove`, `addItem`, `addItems`, `count` |
 | `keywords` | `string[]` | More words that find it in menus |
 | `hint` | `string` | Short note at the end of the menu row |
 | `group` | `'insert'`, `'text'` or `'layout'` | Section of the slash menu |
@@ -366,7 +440,7 @@ languages.
 
 | You see | Do this |
 | --- | --- |
-| The caret jumps, or undo is empty after a render | Move the `extensions` array out of the component |
+| The caret jumps, or undo is empty after a render | Call `defineBlock` and `defineCommand` outside the component |
 | “… could not be shown” in the document | `View` threw an error. The console has it |
 | The document does not open | It holds a block that is not in `extensions` |
 | The text disappears | `content` is set, but `View` does not render `children` |

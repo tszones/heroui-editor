@@ -1,14 +1,28 @@
+import { isOffline } from './online.ts';
+
 /** `slow` follows `loading` once a person would wonder whether it worked. */
 export type DemandStatus = 'loading' | 'slow' | 'failed';
 export type DemandState<T> = { module: T } | { status: DemandStatus };
 
 const noticeDelay = 400;
 
+const stores = new Set<() => Promise<void>>();
+
+/**
+ * Downloads every part of the editor that otherwise arrives when it is needed,
+ * for an app that has to work without a connection later. Resolves when all have
+ * arrived or failed. Formulas and diagrams keep loading with the first one.
+ */
+export async function preloadEditor(): Promise<void> {
+  await Promise.all([...stores].map((start) => start()));
+}
+
 /**
  * One module that is downloaded once somebody asks, as an external store React
- * can read during render. After a failure the next request tries again. Webpack
- * then downloads it again; a native `import()` stays failed until the page
- * reloads, in every browser, so the notice names that way out too.
+ * can read during render. After a failure the next request tries again, and so
+ * does the connection coming back. Webpack then downloads it again; a native
+ * `import()` that broke off stays failed until the page reloads, in every
+ * browser, so the notice names that way out too.
  */
 export function demandStore<T>(load: () => Promise<T>) {
   const listeners = new Set<() => void>();
@@ -20,22 +34,35 @@ export function demandStore<T>(load: () => Promise<T>) {
     state = next;
     for (const listener of listeners) listener();
   };
+  const online = () => void start();
+  const fail = () => {
+    if (typeof window !== 'undefined')
+      window.addEventListener('online', online, { once: true });
+    set({ status: 'failed' });
+  };
   const start = (): Promise<void> => {
     if (pending) return pending;
     if ('module' in state) return Promise.resolve();
+    if (isOffline()) {
+      // Told afterwards: React may be reading the state right now.
+      pending = Promise.resolve()
+        .then(fail)
+        .finally(() => {
+          pending = null;
+        });
+      return pending;
+    }
     if (state !== waiting) set(waiting);
     const timer = setTimeout(() => set({ status: 'slow' }), noticeDelay);
     pending = load()
-      .then(
-        (module) => set({ module }),
-        () => set({ status: 'failed' })
-      )
+      .then((module) => set({ module }), fail)
       .finally(() => {
         pending = null;
         clearTimeout(timer);
       });
     return pending;
   };
+  stores.add(start);
   const listen = (listener: () => void) => {
     listeners.add(listener);
     return () => {

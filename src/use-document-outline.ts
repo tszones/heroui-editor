@@ -2,8 +2,10 @@ import { $getNodeByKey, $isElementNode, type LexicalEditor } from 'lexical';
 import { useState, useSyncExternalStore } from 'react';
 import type { OutlineEntry } from './outline.ts';
 import { readActiveHeading, scrollToHeading } from './outline-position.ts';
+import { withKnownBars } from './pinned-bars.ts';
 import { isTouchScreen } from './platform.ts';
 import { returnToEditor } from './return-to-editor.ts';
+import { followScroll, isOnScreen } from './scroll-reach.ts';
 import {
   type EditorInstanceOptions,
   useEditorInstance,
@@ -27,7 +29,13 @@ class ActiveHeading {
     this.notify = notify;
     const events = new AbortController();
     const options = { signal: events.signal, capture: true, passive: true };
-    window.addEventListener('scroll', this.schedule, options);
+    const root = () => this.editor.getRootElement();
+    followScroll({
+      root,
+      isMovedBy: () => isOnScreen(root()),
+      follow: this.schedule,
+      signal: events.signal,
+    });
     window.addEventListener('resize', this.schedule, options);
     for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown'])
       window.addEventListener(type, this.release, options);
@@ -54,7 +62,9 @@ class ActiveHeading {
   private schedule = () => {
     this.frame ||= requestAnimationFrame(() => {
       this.frame = 0;
-      this.publish(this.chosen ?? readActiveHeading(this.editor));
+      this.publish(
+        this.chosen ?? withKnownBars(() => readActiveHeading(this.editor))
+      );
     });
   };
 

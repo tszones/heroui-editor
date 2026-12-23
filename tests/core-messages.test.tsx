@@ -78,7 +78,8 @@ const thread = {
 };
 
 test('Chinese overrides cover every default key and add no unknown keys', () => {
-  const override = editorMessagesFor('zh-CN');
+  // English has its emoji names in the emoji: see emoji-names.test.ts.
+  const { emojiNames: _names, ...override } = editorMessagesFor('zh-CN') ?? {};
   const defaults = leafKeys(defaultEditorMessages).sort();
   expect(leafKeys(override).sort()).toEqual([...defaults, 'locale'].sort());
   for (const key of defaults) {
@@ -136,7 +137,7 @@ test('editor SSR renders custom core labels and aria names', () => {
       }}
     >
       <EditorSelectionToolbar comments />
-      <FindBar text="needle" replace focus={0} />
+      <FindBar text="needle" replace focus={0} close={() => {}} />
     </Editor>
   );
   for (const text of [
@@ -164,9 +165,10 @@ test('editor SSR renders custom core labels and aria names', () => {
 test('image fields follow default and custom messages', () => {
   const fields = renderToStaticMarkup(
     <ImageFields
-      source={{ src: '' }}
+      src=""
       busy={false}
       onChange={() => {}}
+      onFile={() => {}}
       error=""
     />
   );
@@ -181,9 +183,10 @@ test('image fields follow default and custom messages', () => {
   const translated = renderToStaticMarkup(
     <EditorMessagesProvider messages={custom}>
       <ImageFields
-        source={{ src: '' }}
+        src=""
         busy={false}
         onChange={() => {}}
+        onFile={() => {}}
         error=""
       />
       <ImageForm onApply={() => {}} onFile={() => {}} onClose={() => {}} />
@@ -249,11 +252,12 @@ test('block gutter trigger and tooltip follow the custom hint', () => {
       messages={{ writing: { blockActionsHint: '块操作提示' } }}
     >
       <BlockGutter
-        hover={{ key: 'k', top: 0, start: 0, nested: false }}
+        hover={{ key: 'k', top: 0, start: 0, width: 28, nested: false }}
         button={{ current: null }}
         isOpen={false}
         onOpen={() => {}}
         onMove={() => {}}
+        onLeave={() => {}}
         isDragging={false}
         onPointerDown={() => {}}
       />

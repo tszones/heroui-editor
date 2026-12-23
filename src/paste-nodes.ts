@@ -31,11 +31,20 @@ function $unwrapSingleCell(node: LexicalNode): LexicalNode[] {
 export function $cleanPastedNodes(nodes: LexicalNode[]): LexicalNode[] {
   const result = $tidyBlocks(nodes.flatMap($unwrapSingleCell));
   $cleanFormats(result);
+  return $cleanLinks(result);
+}
+
+/** Removes links that may not be stored. Their words stay. */
+export function $cleanLinks(nodes: LexicalNode[]): LexicalNode[] {
   const links: LinkNode[] = [];
-  for (const node of result)
+  for (const node of nodes)
     $walkNodes(node, (child) => {
       if ($isLinkNode(child)) links.push(child);
     });
   for (const link of links) if (link.getParent()) $cleanLink(link);
-  return result;
+  return nodes.flatMap((node) => {
+    if (!$isLinkNode(node)) return [node];
+    const url = normalizeUrl(node.getURL());
+    return url ? [node.setURL(url)] : node.getChildren();
+  });
 }

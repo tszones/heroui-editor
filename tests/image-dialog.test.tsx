@@ -7,9 +7,10 @@ test('image file picker uses a HeroUI button triggering a hidden native input', 
   const html = renderToStaticMarkup(
     <ImageUploadContext.Provider value={async () => '/uploaded.png'}>
       <ImageFields
-        source={{ src: '' }}
+        src=""
         busy={false}
         onChange={() => {}}
+        onFile={() => {}}
         error=""
       />
     </ImageUploadContext.Provider>

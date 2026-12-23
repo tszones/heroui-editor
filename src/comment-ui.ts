@@ -8,6 +8,8 @@ import {
   type LexicalNode,
 } from 'lexical';
 import { $isCommentMarkNode, type CommentMarkNode } from './comment-node.tsx';
+import { $closedAround } from './section-caret.ts';
+import { showSectionsAround } from './section-open.ts';
 import { $walkNodes } from './selection-text.ts';
 
 interface ActiveCommentState {
@@ -77,7 +79,7 @@ export function $activeCommentId(): string | null {
   for (const point of [selection.anchor, selection.focus]) {
     let node: LexicalNode | null = point.getNode();
     while (node && !$isRootNode(node)) {
-      if ($isCommentMarkNode(node)) return node.getThread().id;
+      if ($isCommentMarkNode(node)) return node.getThread().id || null;
       node = node.getParent();
     }
   }
@@ -102,10 +104,14 @@ export function focusCommentThread(
     .getEditorState()
     .read(() => $findCommentMark(threadId)?.getKey() ?? null);
   if (!key) return false;
+  showSectionsAround(editor, key);
   editor.update(
     () => {
       const node = $getNodeByKey(key);
-      if ($isCommentMarkNode(node)) node.selectStart();
+      if (!$isCommentMarkNode(node)) return;
+      if (editor.isEditable())
+        for (const section of $closedAround(node)) section.setOpen(true);
+      node.selectStart();
     },
     { tag: 'heroui-editor:comment-focus' }
   );

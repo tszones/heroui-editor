@@ -55,6 +55,16 @@ export const searchTitles: typeof en = {
       description:
         '用脚本或在浏览器里转换 Quill 保存的文档，并得到一份没带过来的内容清单。',
     },
+    'migrate-draft': {
+      title: '从 Draft.js 迁移到 Lexical 编辑器',
+      description:
+        '用脚本或在浏览器里转换 Draft.js 和 react-draft-wysiwyg 保存的文档，并得到一份没带过来的内容清单。',
+    },
+    'draft-js-alternatives': {
+      title: 'Draft.js 替代方案：React 编辑器怎么选',
+      description:
+        'Draft.js 已归档。什么时候选 HeroUI Editor、Lexical、Tiptap 或 BlockNote，以及它们各自怎么处理旧文档。',
+    },
     uploads: {
       title: 'React 编辑器图片上传',
       description:

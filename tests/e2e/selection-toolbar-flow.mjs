@@ -167,6 +167,46 @@ async function composing({ page, editor, toolbar }) {
   assert(text.trim() === '你好', `composed text: ${text}`);
 }
 
+/** Sending a field closes the toolbar; the buttons must not show on the way. */
+async function sentField({ page, editor, toolbar }) {
+  const panel = page.locator('[data-editor-floating-toolbar]');
+  for (const [index, name] of [/suggest/i, /comment/i].entries()) {
+    await selectLine(page, editor, index);
+    await toolbar.getByRole('button', { name }).click();
+    await toolbar.locator('input').waitFor();
+    await page.keyboard.type('Other words');
+    const views = panel.evaluate(async (element) => {
+      const seen = new Set();
+      const end = performance.now() + 500;
+      while (performance.now() < end) {
+        if (getComputedStyle(element).visibility === 'visible')
+          seen.add(element.dataset.view);
+        await new Promise(requestAnimationFrame);
+      }
+      return [...seen];
+    });
+    await page.keyboard.press('Enter');
+    const shown = await views;
+    assert(!shown.includes('tools'), `${name} shows ${shown}`);
+    assert((await toolbar.count()) === 0, 'the toolbar closes');
+  }
+  await selectLine(page, editor, 2);
+  await toolbar.getByRole('button', { name: /comment/i }).click();
+  await toolbar.locator('input').waitFor();
+  await page.keyboard.press('Escape');
+  await toolbar.getByRole('button', { name: /comment/i }).waitFor();
+  // The last word alone: its text is split while the field is still fading.
+  await page.keyboard.press('End');
+  await page.keyboard.press('Control+Shift+ArrowLeft');
+  await toolbar.getByRole('button', { name: /suggest/i }).click();
+  await toolbar.locator('input').waitFor();
+  await page.keyboard.type('now');
+  await page.keyboard.press('Enter');
+  await editor.getByText('now', { exact: true }).waitFor();
+  await page.waitForTimeout(300);
+  assert((await editor.innerText()).includes('First'), 'the page is still up');
+}
+
 async function rightToLeft({ page, editor, toolbar }) {
   await selectLine(page, editor);
   await toolbar.waitFor();
@@ -199,6 +239,7 @@ const cases = [
   [edges, 'long&pad=0'],
   [zoomed, '', { viewport: { width: 500, height: 350 }, deviceScaleFactor: 2 }],
   [composing],
+  [sentField, 'review'],
   [rightToLeft, 'dir=rtl'],
   [readOnly, 'readonly'],
 ];

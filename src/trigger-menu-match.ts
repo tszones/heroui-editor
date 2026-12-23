@@ -11,6 +11,7 @@ import {
 } from 'lexical';
 import type { MenuSessionRule } from './menu-session-rules.ts';
 import type { SuggestionMenuDefinition } from './trigger-menu-types.ts';
+import { isSentenceSign, signsOf } from './trigger-signs.ts';
 
 export interface TriggerMenuMatch {
   menu: MenuSessionRule;
@@ -22,6 +23,25 @@ export interface TriggerMenuMatch {
   endOffset: number;
 }
 
+/** Where `sign` starts a menu in the text before the caret. */
+function matchSign(text: string, sign: string, menu: SuggestionMenuDefinition) {
+  const start = text.lastIndexOf(sign);
+  if (start < 0) return null;
+  const query = text.slice(start + sign.length);
+  if (/\r|\n/u.test(query) || (!menu.allowSpaces && /\s/u.test(query)))
+    return null;
+  const before = text.slice(0, start);
+  if (menu.startOfLine && before && !before.endsWith('\n')) return null;
+  const prefix = Array.from(before).at(-1) ?? '';
+  if (!prefix) return { query, start };
+  if (isSentenceSign(sign)) return /\s/u.test(prefix) ? { query, start } : null;
+  const allowed = menu.allowedPrefixes;
+  return allowed === null ||
+    (allowed ? allowed.includes(prefix) : /[\s(]/u.test(prefix))
+    ? { query, start }
+    : null;
+}
+
 /** Literal matching, nearest trigger first, then longest trigger, then declaration order. */
 export function matchTriggerText(
   text: string,
@@ -29,28 +49,18 @@ export function matchTriggerText(
 ) {
   const candidates = menus.flatMap((menu, order) => {
     if (menu.disabled || !menu.trigger || /\s/u.test(menu.trigger)) return [];
-    const start = text.lastIndexOf(menu.trigger);
-    if (start < 0) return [];
-    const query = text.slice(start + menu.trigger.length);
-    if (/\r|\n/u.test(query) || (!menu.allowSpaces && /\s/u.test(query)))
-      return [];
-    const before = text.slice(0, start);
-    if (menu.startOfLine && before && !before.endsWith('\n')) return [];
-    const prefix = Array.from(before).at(-1) ?? '';
-    const allowed = menu.allowedPrefixes;
-    if (
-      prefix &&
-      allowed !== null &&
-      !(allowed ? allowed.includes(prefix) : /[\s(]/u.test(prefix))
-    )
-      return [];
-    return [{ menu, query, start, order }];
+    return signsOf(menu.trigger).flatMap((sign, variant) => {
+      const match = matchSign(text, sign, menu);
+      return match ? [{ menu, ...match, order, variant }] : [];
+    });
   });
   return (
     candidates.sort(
       (a, b) =>
         b.start + b.menu.trigger.length - (a.start + a.menu.trigger.length) ||
         b.menu.trigger.length - a.menu.trigger.length ||
+        // A menu for `、` itself comes before one that takes it for `/`.
+        Math.min(a.variant, 1) - Math.min(b.variant, 1) ||
         a.order - b.order
     )[0] ?? null
   );

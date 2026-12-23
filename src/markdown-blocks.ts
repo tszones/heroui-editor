@@ -14,13 +14,14 @@ import {
   TableNode,
   TableRowNode,
 } from '@lexical/table';
-import { $getEditor } from 'lexical';
+import { $getEditor, $isElementNode } from 'lexical';
 import { embedTransformer } from './embed.ts';
 import { horizontalRuleTransformer } from './horizontal-rule.ts';
 import { imageTransformer } from './image-markdown.ts';
 import { figureTransformer } from './image-markdown-figure.ts';
 import { codeTransformer } from './markdown-code.ts';
 import { displayMath, inlineMath } from './markdown-equation.ts';
+import { fileTransformer } from './markdown-files.ts';
 import { $readGrid, slotsOf } from './table-grid.ts';
 import { maxColumns, maxRows } from './table-insert.ts';
 
@@ -38,6 +39,7 @@ const $cellTransformers = (divided: boolean): Transformer[] => {
       figureTransformer,
       embedTransformer,
       imageTransformer,
+      fileTransformer,
       displayMath,
       inlineMath,
     ].filter((rule) => editor.hasNodes(rule.dependencies)),
@@ -67,6 +69,41 @@ function cells(line: string) {
     }
   }
   return value ? [] : values;
+}
+
+/** A code block in a cell opens a line of it. Anything else is inline code. */
+function cellLines(value: string): string[] {
+  const code = /(?<!`|(?<!\\)\\(?:\\\\)*)(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)|<br>/g;
+  return value
+    .replace(code, (match, ticks: string | undefined, at: number) => {
+      if (!ticks) return '\n';
+      const isFence =
+        ticks.length > 2 && /(?:^|<br>)$/.test(value.slice(0, at));
+      return isFence ? match.replaceAll('<br>', '\n') : match;
+    })
+    .split('\n');
+}
+
+/** `:--` and the like are saved as the alignment of the text in each cell. */
+function $align(cell: TableCellNode, divider: string) {
+  const left = divider.startsWith(':');
+  const format = divider.endsWith(':') ? (left ? 'center' : 'right') : 'left';
+  if (!left && format === 'left') return;
+  for (const block of cell.getChildren())
+    if ($isElementNode(block) && !block.isInline()) block.setFormat(format);
+}
+
+/** Markdown aligns whole columns, so cells that differ leave it out. */
+function dividerOf(column: readonly TableCellNode[]) {
+  const formats = column.map((cell) => {
+    const block = cell.getFirstChild();
+    return $isElementNode(block) ? block.getFormatType() : '';
+  });
+  const [format] = formats;
+  if (formats.some((other) => other !== format)) return '---';
+  if (format === 'center') return ':-:';
+  if (format === 'right') return '--:';
+  return format === 'left' ? ':--' : '---';
 }
 
 export const tableTransformer: MultilineElementTransformer = {
@@ -109,9 +146,12 @@ export const tableTransformer: MultilineElementTransformer = {
           .filter($isTableCellNode)
           .forEach((cell, j) => {
             const value = rows[i][j];
-            if (!value) return;
+            if (!value) {
+              $align(cell, divider[j]);
+              return;
+            }
             // Other Markdown puts a lone `---` in a cell that has no value.
-            const lines = value.split('<br>');
+            const lines = cellLines(value);
             const divided = lines.length > 1;
             if (divided && !lines[0]) lines.shift();
             $convertFromMarkdownString(
@@ -119,6 +159,7 @@ export const tableTransformer: MultilineElementTransformer = {
               $cellTransformers(divided),
               cell
             );
+            $align(cell, divider[j]);
           });
       });
     return [true, end];
@@ -134,7 +175,8 @@ export const tableTransformer: MultilineElementTransformer = {
         .replace(/\n+/g, '<br>')
         .replace(/^---$/, '<br>---');
     // Markdown has no merged cells. The text goes first, and the rest is empty.
-    const rows = slotsOf($readGrid(node)).map((line, y) =>
+    const grid = slotsOf($readGrid(node));
+    const rows = grid.map((line, y) =>
       line.map((cell, x) =>
         cell?.node && cell.start[0] === y && cell.start[1] === x
           ? read(cell.node)
@@ -145,7 +187,9 @@ export const tableTransformer: MultilineElementTransformer = {
     rows.splice(
       1,
       0,
-      rows[0].map(() => '---')
+      rows[0].map((_, x) =>
+        dividerOf(grid.flatMap((line) => line[x]?.node ?? []))
+      )
     );
     return rows.map((row) => '| ' + row.join(' | ') + ' |').join('\n');
   },

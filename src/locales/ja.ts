@@ -113,6 +113,12 @@ export const ja: EditorMessagesOverride = {
     diagram: '図',
     diagramError: '図のエラー',
     loadError: 'このドキュメントを開けなかったため、編集できません。',
+    blockFailed: 'このブロックを表示できませんでした。',
+    partLoading: '読み込み中…',
+    partFailed:
+      'この部分を読み込めませんでした。接続を確認して、もう一度お試しください。それでも開かない場合は、内容を保存してからページを再読み込みしてください。',
+    retry: '再試行',
+    dismiss: '閉じる',
     scrollLeft: 'ツールバーを左へスクロール',
     scrollRight: 'ツールバーを右へスクロール',
     blockType: 'ブロックタイプ',
@@ -128,6 +134,20 @@ export const ja: EditorMessagesOverride = {
     recentBlocks: '最近使用した項目',
     fullscreen: '全画面表示',
     exitFullscreen: '全画面表示を終了',
+  },
+  composer: {
+    send: '送信',
+    stop: '停止',
+    attach: 'ファイルを添付',
+    attachments: '添付ファイル',
+    removeFile: '{name} を削除',
+    retryFile: '{name} を再アップロード',
+    wrongType: '対応していないファイル形式です',
+    tooLarge: 'ファイルが大きすぎます',
+    uploadFailed: 'アップロード失敗',
+    sendFailed:
+      '送信できませんでした。入力した内容は残っています。もう一度お試しください。',
+    commands: 'コマンド',
   },
   keys: { Ctrl: 'Ctrl', Shift: 'Shift', Alt: 'Alt', Del: 'Delete' },
 };

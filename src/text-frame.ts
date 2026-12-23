@@ -71,6 +71,9 @@ export function registerTextFrame(
         frame.removeAttribute('aria-label');
       }
     };
+    // Only a browser knows by itself that text to write in is a stop.
+    if (editor.isEditable()) root.tabIndex = 0;
+    else root.removeAttribute('tabindex');
     const sizes = new ResizeObserver(name);
     sizes.observe(frame);
     sizes.observe(root);

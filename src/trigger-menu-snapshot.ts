@@ -24,6 +24,7 @@ export function highlightedItem(snapshot: TriggerMenuSnapshot | null) {
 
 /** Whether the words moved since the menu was placed next to them. */
 export function menuMoved(snapshot: TriggerMenuSnapshot | null) {
-  const { position, match } = snapshot ?? {};
-  return !sameMenuPosition(position, readMenuPosition(match?.menu.maxHeight));
+  if (!snapshot) return false;
+  const { position, match } = snapshot;
+  return !sameMenuPosition(position, readMenuPosition(match.menu.maxHeight));
 }

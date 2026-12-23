@@ -1,9 +1,15 @@
 import {
   type BlockNoteBlock,
   type BlockNoteInline,
+  type DraftBlock,
+  type DraftDocument,
+  type DraftEntity,
+  type DraftOptions,
+  type DraftStyle,
   type EditorJsBlock,
   type EditorJsDocument,
   fromBlockNote,
+  fromDraft,
   fromEditorJs,
   fromSlate,
   fromTiptap,
@@ -33,6 +39,22 @@ export function migrations() {
   const hi: BlockNoteInline = { type: 'text', text: 'Hi', styles: {} };
   const blocks: BlockNoteBlock[] = [{ type: 'paragraph', content: [hi] }];
   save(fromBlockNote(blocks).state);
+  // #endregion
+  // #region fromDraft DraftDocument DraftBlock DraftEntity DraftOptions DraftStyle
+  const link: DraftEntity = {
+    type: 'LINK',
+    data: { url: 'https://example.com' },
+  };
+  const block: DraftBlock = {
+    type: 'header-two',
+    text: 'Hi there',
+    inlineStyleRanges: [{ offset: 0, length: 2, style: 'BRAND' }],
+    entityRanges: [{ offset: 3, length: 5, key: 0 }],
+  };
+  const draft: DraftDocument = { blocks: [block], entityMap: { 0: link } };
+  const brand: DraftStyle = { color: 'var(--accent)' };
+  const options: DraftOptions = { customStyleMap: { BRAND: brand } };
+  save(fromDraft(draft, options).state);
   // #endregion
   // #region fromEditorJs EditorJsDocument EditorJsBlock
   const title: EditorJsBlock = {

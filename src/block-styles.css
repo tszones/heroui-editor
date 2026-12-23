@@ -131,7 +131,7 @@ li:not([role="checkbox"]):has(> ul)::before {
 }
 
 /* A finger gets 44 px around the box, up to the first letter. */
-@media (pointer: coarse) {
+@media (pointer: coarse), (pointer: fine) and (hover: none) {
   [data-lexical-editor] li[role="checkbox"] {
     padding-block: 0.5rem;
   }

@@ -88,6 +88,20 @@ export const koPanels = {
   mentions: {
     label: '멘션',
   },
+  composer: {
+    send: '보내기',
+    stop: '중지',
+    attach: '파일 첨부',
+    attachments: '첨부한 파일',
+    removeFile: '{name} 삭제',
+    retryFile: '{name} 다시 업로드',
+    wrongType: '지원하지 않는 파일 형식',
+    tooLarge: '파일이 너무 큼',
+    uploadFailed: '업로드 실패',
+    sendFailed:
+      '보내지 못했습니다. 입력한 내용은 그대로 있으니 다시 시도하세요.',
+    commands: '명령',
+  },
   emoji: {
     label: '이모지',
     recent: '최근 사용',
@@ -124,6 +138,8 @@ export const koPanels = {
     redone: '다시 실행됨',
     nothingToUndo: '실행취소할 작업 없음',
     nothingToRedo: '다시 실행할 작업 없음',
+    opened: '{block} 펼쳐짐',
+    closed: '{block} 접힘',
     formatOn: '{format} 켜짐',
     formatOff: '{format} 꺼짐',
     changed: '변경됨: {block}',
@@ -131,6 +147,7 @@ export const koPanels = {
     deleted: '{block} 삭제됨',
     blocksDeleted: '블록 {count}개 삭제됨',
     duplicated: '복제됨',
+    done: '{action}: 완료',
     level: '수준 {level}',
     replaced: '{count}개 바뀜',
     outside: '본문 밖입니다. Enter 키로 돌아가고 Tab 키로 계속 이동합니다.',

@@ -1,6 +1,10 @@
 import './prism-global.ts';
 import { CodePrismExtension, PrismTokenizer } from '@lexical/code-prism';
-import type { LexicalEditor } from 'lexical';
+import {
+  HISTORY_MERGE_TAG,
+  type LexicalEditor,
+  SKIP_DOM_SELECTION_TAG,
+} from 'lexical';
 import { keepCodeSelection } from './code-caret.ts';
 // Prism's JSX and TSX grammars build on the JavaScript and TypeScript
 // grammars loaded by @lexical/code-prism. Keep that import first.
@@ -28,10 +32,23 @@ export function registerCodeColors(editor: LexicalEditor): () => void {
   if (!build || !register) return () => {};
   const output = build(editor, config, {} as Parameters<typeof build>[2]);
   let stop = () => {};
-  keepCodeSelection(editor, () => {
+  const start = () => {
     stop = register(editor, config, {
       getOutput: () => output,
     } as Parameters<typeof register>[2]);
+  };
+  keepCodeSelection(editor, () => {
+    if (hasFocus(editor)) start();
+    else
+      editor.update(start, {
+        tag: [HISTORY_MERGE_TAG, SKIP_DOM_SELECTION_TAG],
+      });
   });
   return stop;
+}
+
+/** Lexical would take the focus back from somebody who has left the text. */
+function hasFocus(editor: LexicalEditor) {
+  const root = editor.getRootElement();
+  return root?.contains(root.ownerDocument.activeElement) ?? false;
 }

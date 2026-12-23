@@ -23,6 +23,10 @@ const cases = [
 const [part, parts] = (process.env.PART ?? '1/1').split('/').map(Number);
 const chosen = cases.filter((_, index) => index % parts === part - 1);
 
+/** GROUP=blocks looks at one group of the page only. */
+const group = process.env.GROUP;
+const wanted = group ? 1 : 129;
+
 const overflow = (page) =>
   page.evaluate(() => {
     const { clientWidth, scrollWidth } = document.documentElement;
@@ -36,10 +40,17 @@ async function audit(page) {
     const { violations } = await window.axe.run(document, {
       resultTypes: ['violations'],
     });
-    // Inside the text the caret scrolls a region, so it needs no focus itself.
-    const reached = (id, target) =>
-      id === 'scrollable-region-focusable' &&
-      document.querySelector(target)?.parentElement.isContentEditable;
+    // The caret scrolls the text, but axe does not count it as focusable. A card
+    // out of sight may have left the page while axe was busy.
+    const reached = (id, target) => {
+      if (id !== 'scrollable-region-focusable') return false;
+      const region = document.querySelector(target);
+      return (
+        !region ||
+        region.isContentEditable ||
+        region.querySelector('[contenteditable="true"]')
+      );
+    };
     return violations
       .filter(({ impact }) => impact === 'serious' || impact === 'critical')
       .map(({ id, nodes }) => [
@@ -54,7 +65,9 @@ async function audit(page) {
 /** Mounted styles leave again, so each part is audited while it is there. */
 async function walk(page) {
   const problems = [];
-  const cards = page.locator('.style-card');
+  const cards = page.locator(
+    group ? `[data-group="${group}"] .style-card` : '.style-card'
+  );
   const count = await cards.count();
   let checked = 0;
   for (let index = 0; index < count; index += 1) {
@@ -88,7 +101,7 @@ async function run(browser, { width, locale, mode, preset }) {
   await page.close();
   const found = [...new Set([...problems, ...errors])];
   if (extra > 0) found.push(`overflow ${extra}`);
-  if (checked < 112) found.push(`only ${checked} editors`);
+  if (checked < wanted) found.push(`only ${checked} editors`);
   console.log(found.length ? 'FAIL' : 'PASS', name, found.join(' ; '));
   return found.length;
 }

@@ -1,5 +1,10 @@
 import type { LexicalEditor, NodeKey } from 'lexical';
-import { type KeyboardEvent, type PointerEvent, useRef } from 'react';
+import {
+  type KeyboardEvent,
+  type PointerEvent,
+  useCallback,
+  useRef,
+} from 'react';
 import { removeImage, selectImage } from './image-commands.ts';
 
 /** Arrow keys pressed within this time are one undo step. */
@@ -36,6 +41,16 @@ export function useGripKeys(
     event.preventDefault();
     last.current = now;
   };
+}
+
+/** Gives a drag up when the grip goes: the page can become read-only meanwhile. */
+export function useGripDrag() {
+  const stop = useRef(() => {});
+  const ref = useCallback(
+    (_grip: HTMLElement | null) => () => stop.current(),
+    []
+  );
+  return { ref, stop };
 }
 
 /** True when a press starts a drag. The image is selected by then. */

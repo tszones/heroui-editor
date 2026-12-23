@@ -1,5 +1,233 @@
 # Changelog
 
+## 0.10.0
+
+- Your text stays when the app changes its language, renders with new arrays or loses
+  the connection, and when a block of your own fails.
+- Word documents open in the editor: `fromDocx` from `heroui-editor/docx` reads .docx
+  files from Word, WPS, Google Docs and LibreOffice.
+- Six more blocks to copy: pictures, charts, large numbers, pros and cons, people and
+  audio.
+- The menus open while a Chinese input method is on, without switching to English for
+  `/` or `@`.
+- Draft.js content converts with `fromDraft` from `heroui-editor/migrate`.
+
+### Added
+
+- `heroui-editor/migrate`: `fromDraft` converts Draft.js content and the HTML
+  that react-draft-wysiwyg saves with `draftjs-to-html`. Pass your
+  `customStyleMap` to keep the styles of your own.
+- Six more blocks to copy, each in three looks that writers switch in the text:
+  pictures (a grid, one by one, before and after), charts (bars, lines, shares),
+  large numbers, pros and cons, people and audio.
+- `start` of `defineBlock` names the items of a new block and `max` limits how
+  many there are, for example two sides. `BlockTextButton` is a button with a word
+  for the toolbar of a block.
+- `ImageField`, `ImageAction` and `ImageAltField` give your own block pictures,
+  uploaded with `uploadImage`. `addItems` adds one item for each file.
+  `ImageSourceField` changes one picture in a toolbar, and `useFilePicker` takes
+  other files with `uploadFile`.
+- `BlockGrid` is a small table for the numbers a block draws. Rows from a
+  spreadsheet can be pasted into it.
+- Command Enter or Control Enter opens and closes a collapsible section. Until now only a
+  click did.
+- Arrow keys on the block handle move the block again and again, and Escape goes back to
+  the text.
+- A screen reader hears that an action of the block or table menu is done.
+- Windows high contrast mode: focus, chosen buttons, the current search match, selected
+  blocks and cells, and menus stay visible. Put `data-forced-colors` on an element to give
+  everything in it the same rules.
+- `heroui-editor/docx`: `fromDocx(file)` turns a Word document (.docx) into a
+  document you can edit. It reads files from Word, WPS, Google Docs and
+  LibreOffice, in the browser or on a server, and keeps headings, lists with
+  their numbers, tables with merged cells, pictures with captions, links,
+  footnotes, formulas and comments. Tracked changes are accepted or become
+  suggestions. `notes` lists everything that was left out or changed.
+- `heroui-editor/zip`: `openZip(file)` lists what is in an archive and unpacks
+  one file at a time, so an archive of several hundred MB does not have to fit in
+  memory.
+- `preloadEditor` downloads all parts of the editor ahead of time, for apps that
+  go on without a connection.
+- The menus open while a Chinese input method is on. Its `/` key writes `、`, and
+  `、`, `／`, `：` and `＠` now do what `/`, `:` and `@` do: in the editor, in
+  `CommandMenu`, `EmojiMenu` and `MentionMenu`, and for your own triggers. Between
+  the words of a sentence `、` and `：` stay punctuation, and Escape leaves them in
+  the text.
+- The built-in `mentions` menu also opens when `@` follows a Chinese or Japanese
+  character, as in `请@小林`.
+- In Chinese the emoji have Chinese names, in the `:` menu, in the emoji picker
+  and in `EmojiMenu`. The English names still find them. Another language can
+  bring its own with `messages.emojiNames`.
+- The labels of chat and comment boxes (`messages.composer`) come in all ten
+  languages.
+
+### Changed
+
+- The first download is 7 KB larger than in 0.9.0: 316 KB in a Vite app, gzip without
+  React, and 235 KB when the app already uses HeroUI.
+- A file chosen in the image dialog goes into the text at once, without a click
+  on **Insert**. Alt text written before is kept; it can also be added on the
+  image.
+
+### Fixed
+
+- In Next.js, text that was already saved no longer disappears when somebody leaves the
+  page and comes back by a link.
+- A block of your own that throws while it is drawn no longer takes the whole page down.
+  “This block could not be shown.” stands in its place, and the text around it can still
+  be edited and saved.
+- A document that starts with steps, buttons or another block with its own controls takes the
+  caret and typing when you reach it with Tab, and scrolls into view.
+- In dark menus the shortcut, the tick, red words and the focus ring stay readable on the
+  highlighted row in every theme.
+- A screen reader hears that selected table cells became bold or lost a format.
+- A checklist in `EditorReader` no longer carries the classes of a second, hidden checkbox.
+- Words with a reading in kana or bopomofo are marked as Japanese or Chinese, so a screen
+  reader pronounces them and the browser picks the right shape of the characters.
+- Readers no longer see an item of a block that nobody wrote, such as a picture
+  without an address, and it does not count. `isBlank` decides which fields
+  matter.
+- Items beside each other can be dragged left and right, with an upright line,
+  and their handle no longer covers the item before.
+- Typing in a field of a block keeps the caret of the document, so Escape goes
+  back to it.
+- Control A in a field of a block selects what is in the field, not the document.
+- Sending a suggestion or a comment from the selection toolbar fades the field
+  out. Its buttons no longer appear for a moment on the way.
+- Arrow keys on an image, a divider or another block without text say its name, Tab goes to
+  its buttons, and Home followed by Escape no longer loses the focus.
+- In the link and comment fields Tab goes around instead of leaving the page, and Escape
+  works on their buttons too.
+- **Resize with arrow keys** works from every table menu. It did nothing unless the menu was
+  opened with the mouse on a column handle.
+- Undo that takes away an image caption no longer loses the focus, and the caption is a text
+  field with a name for screen readers.
+- On a slow connection the focus no longer jumps back into the text when the colors of a code
+  block arrive after you have left.
+- Every way to add a link says that it was added.
+- Equations, embeds, videos, files, polls and reviews are announced by name instead of as
+  “Block”, and their dialogs start in the first field.
+- The text of a card or a collapsible section is no longer called “Second lane”.
+- With a pale accent the focus ring, the current menu item, chosen buttons and text in the
+  color Accent are dark enough to see. Accents that already were look the same. Error
+  messages use the readable red of the theme.
+- A computer without a mouse no longer counts as a touch screen. Escape left the focus on a
+  button in the text, and buttons were 44 px high.
+- Checkboxes in `EditorReader` have the text of their item as a name.
+- The button that deletes a comment has readable words in every theme, and the switch in the
+  numbering panel has an edge you can see when it is off.
+- Labels in Mermaid diagrams are no longer cut off when a reader sets wider letter spacing.
+- The alignment of table columns survives a Markdown round trip.
+- The poll to copy checks its options, so a document with wrong ones no longer ends a
+  static page of Next.js. Copy it again to get this.
+- On a phone, long documents and pages with many editors scroll as smoothly as
+  plain text. While the caret, a selection or the outline was in a long
+  document, every frame searched the page for a header, and closed menus and
+  editors off the screen measured along.
+- Opening a document no longer saves it. A save sends one request at a time, so
+  an older version cannot land on top of a newer one, and a failed save is tried
+  again when the editor closes.
+- The address of a finished upload, comments on deleted text and every step of
+  resizing an image with the arrow keys reach `onChange`.
+- Changing the interface language keeps what was written since the editor
+  opened, and leaves the focus where it was.
+- Documents open when they hold an image address that cannot be used, a comment
+  that cannot be read, or loose text in a code group.
+- The undo button is right after switching to read-only and back.
+- Copied code keeps its line breaks in `DocumentReader`, and equations in
+  captions are drawn.
+- Pasting from web pages no longer doubles or drops text beside blocks, tables
+  inside a cell, images in monospaced paragraphs, images sized in inches, or
+  table captions. Links that run scripts are not stored.
+- HTML keeps font sizes, meaningful spaces, the alignment of pull quotes, header
+  rows, table captions, quotes with several blocks and dividers in callouts.
+  Copied lists keep their ticks and their first number.
+- Markdown with Windows line endings imports correctly. Text that looks like
+  Markdown, line breaks in headings and equations, `<br>` in inline code, images
+  in list items, and videos and files in cells or paragraphs survive an export
+  and import.
+- `heroui-editor/migrate` keeps highlights, table and image captions, list
+  styles and alignment, and reports the links and paragraphs it has to change.
+- Relative links stay relative. A diagram cannot load files from other sites
+  through its font settings.
+- Copying, cutting, replacing or undoing while an image uploads gives the right
+  image and size. Images dropped together with files stay images.
+- Pasting several lines into a caption no longer breaks the image, and the
+  resize handle lets go when the editor becomes read-only.
+- Backspace at the start of a quote removes the quote and keeps its text.
+  Removing a callout keeps its title.
+- Deleting, moving, indenting and converting list items keeps their order,
+  ticks, nesting and numbers. The list buttons leave columns and sections in
+  place.
+- Deleting a word or a line at the edge of a column or quote no longer merges it
+  with the one beside it.
+- Find and comments open a collapsed section when they lead to text inside it.
+- The arrow keys also resize the last column of a wide table. Resizing no longer
+  fails when somebody else removes the column.
+- Deleting a row beside a merged cell removes only that row. Merged cells that
+  reach past the table can be split and merged again.
+- The header column switch changes the first column only, and clear formatting
+  works on selected cells.
+- A suggestion lands where it was made and leaves code blocks alone. Accepting a
+  deletion leaves no empty item behind.
+- Pasting an older copy of commented text no longer replaces newer replies.
+  Comments on deleted text do not move into the next document.
+- Editing the text of a link keeps the text and its spaces. A link removed from
+  a typed address does not come back.
+- Dragging from the first pixel of a line selects text instead of moving the
+  block.
+- The toolbar, the slash menu and the link field work in an editor inside a
+  dialog. Escape closes the menu, the toolbar or full screen before the dialog.
+- On a Mac, Control+E, Control+B and Control+F move the caret as in other apps.
+- `defineBlock`: an error in the code of one block no longer stops a document
+  from opening or exporting. Lines that `fromText` declines, text that `toHtml`
+  leaves out, and allowed images inside a block that is not allowed stay in the
+  document.
+- In a field of a block of yours, Select all, Bold and the other shortcuts act
+  on the field, and typing after an undo is a step of its own.
+- Closing find in a page nobody has clicked in leaves the reader in place. It
+  used to jump to the end, and on a phone the keyboard opened.
+- Chat and comment inputs, parts that load later and collapsible sections speak all nine
+  languages next to English. Eight of them still showed these texts in English.
+- Losing the connection no longer takes the editor off the page. Clicking an
+  image, or opening a document with a file or a video, while a part of the editor
+  could not be downloaded removed everything, text included. Now the text stays
+  and can be written and saved, a notice says what did not open, and the part
+  opens by itself once the connection is back.
+- What is typed right after Ctrl+F or Ctrl+K on a slow connection goes into the
+  find or link field. Before, a search landed in the document and an address was
+  lost. Enter counts too, and the caret stays put for whoever went on writing.
+- A dialog that takes long to download no longer opens over somebody who went on
+  writing.
+- Without a connection a formula is no longer marked as wrong and a diagram no
+  longer shows the address of a file. Both are drawn once the connection is
+  back. Pictures open large again too.
+- The keyboard of a phone no longer starts a line of code with a capital letter.
+- Buttons in the image toolbar, block settings and tables are 44 px high for a
+  pen or finger in older versions of Chrome too.
+- In a page that reads from right to left, items of a block, their toolbars and
+  their empty lines start at the right.
+- Text typed before the editor has loaded reaches `onChange` and autosave right away,
+  not only after the next key.
+- A comment that stays after its text is deleted is saved right away.
+- `renderEmailHtml` writes ruby text, polls and blocks without a look of their own as
+  text instead of leaving them out.
+- `accept: '*/*'` in `useAttachments` takes every file.
+- The progress of the "Steps" block counts steps that were saved as done. The view
+  of a block with items now gets their fields in `itemsData`.
+- On a phone, the toolbar of an item stays on the screen when the item moves, for
+  example when buttons are centered.
+- What was written no longer goes back to the document as it was opened when your app
+  switches the language, or renders with a new `nodes` or `extensions` array. An array with
+  the same entries keeps the editor, with its caret and undo. Other nodes, blocks or
+  extensions make a new editor, which now goes on with the text as it is.
+- In development the console says so when definitions made inside a component start the
+  editor again on every render.
+- Shift+Arrow Down in a table with a title works again after a row was added at
+  the top.
+- The pinyin dialog opens when the selected text was deleted meanwhile, instead
+  of breaking the page.
+
 ## 0.9.0
 
 This release gives every part of the API one name and one way to call it. Your code

@@ -153,14 +153,14 @@ export function DocsShell({
         exampleSlug={currentExample}
       />
 
-      <aside className="docs-sidebar">
+      <div className="docs-sidebar">
         <DocsSidebar
           currentSlug={template || examples ? undefined : page.slug}
           currentTemplate={currentTemplate}
           examples={examples}
           exampleSlug={currentExample}
         />
-      </aside>
+      </div>
 
       <DocsControls />
       {examples ? null : (
@@ -190,9 +190,9 @@ export function DocsShell({
       </article>
 
       {examples ? null : (
-        <aside className="docs-toc">
+        <div className="docs-toc">
           <DocsToc headings={headings} activeId={activeId} />
-        </aside>
+        </div>
       )}
     </div>
   );

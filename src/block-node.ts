@@ -65,7 +65,12 @@ export function definedBlocks(
 
 /** Typing in a field of the block is one undo step until the writer pauses. */
 const pause = 800;
-let last = { key: '', fields: '', at: 0 };
+const nothing = { key: '', fields: '', at: 0 };
+let last = nothing;
+
+export function endTyping(): void {
+  last = nothing;
+}
 
 export function updateBlockData(
   editor: LexicalEditor,

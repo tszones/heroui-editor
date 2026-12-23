@@ -21,6 +21,18 @@ export const code = {
       },
     },
     {
+      id: 'phone-capitals',
+      title: '光标在代码里时，手机键盘不自动大写；离开后恢复',
+      async run(t) {
+        await t.open({ markdown: 'Text\n\n```js\nconst a = 1;\n```' });
+        const capitals = () => t.editor.getAttribute('autocapitalize');
+        await t.click('const', 5);
+        same(await capitals(), 'none', 'in code');
+        await t.click('Text', 4);
+        same(await capitals(), null, 'in text');
+      },
+    },
+    {
       id: 'edit-middle',
       title: '在高亮过的代码中间改字，光标不跳',
       async run(t) {

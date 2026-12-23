@@ -23,8 +23,9 @@ export function withLineEnd(node: ReaderNode, children: ReactNode): ReactNode {
 }
 
 /** `<p>` and headings cannot hold blocks; a damaged document may still ask. */
-const holdsBlocks = (node: ReaderNode) =>
-  node.children?.some(isBlockNode) === true;
+const holdsBlocks = (node: ReaderNode): boolean =>
+  node.children?.some((child) => isBlockNode(child) || holdsBlocks(child)) ===
+  true;
 
 const textBlock =
   (tag: 'p' | 'blockquote', className: string | undefined): Render =>
@@ -129,12 +130,17 @@ export const renderListItem: Render = ({ node, parent, index, children }) => {
       dir={directionOf(node)}
       data-editor-checklist-overlay={task === undefined ? undefined : 'true'}
     >
-      {task === undefined ? null : (
-        <span className="absolute start-px top-1.5 block size-4">
-          <StaticCheckbox checked={task} />
-        </span>
+      {task === undefined ? (
+        withLineEnd(node, children)
+      ) : (
+        // biome-ignore lint/a11y/noLabelWithoutControl: The checkbox inside gets its name from the words.
+        <label className="contents">
+          <span className="absolute start-px top-1.5 block size-4">
+            <StaticCheckbox checked={task} />
+          </span>
+          {withLineEnd(node, children)}
+        </label>
       )}
-      {withLineEnd(node, children)}
     </li>
   );
 };

@@ -215,6 +215,12 @@ describe('Markdown quotes that hold blocks', () => {
     expect(convert.markdown(source)).toContain('x<br>---<br>y');
   });
 
+  test('tables keep the alignment of their columns', () => {
+    const source =
+      '| a | b | c | d |\n| :-- | --: | :-: | --- |\n| 1 | **2** |  | 4<br>5 |';
+    expect(convert.markdown(source)).toBe(source);
+  });
+
   test('leaves quoted lines of text as they were', () => {
     expect(convert.read('> a\n> b')).toBe('quote: a⏎b');
     expect(convert.read('> \\- a')).toBe('quote: - a');

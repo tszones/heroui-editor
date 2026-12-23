@@ -18,7 +18,7 @@ export function TableCellMenu({
   asked: number;
   onClosed: () => void;
 }) {
-  const menu = useTableMenu(editor, { onClosed });
+  const menu = useTableMenu(editor, onClosed);
   const open = useLatest(() =>
     menu.open({ kind: 'cells', cell }, anchor.current)
   );

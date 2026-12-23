@@ -1,7 +1,8 @@
+import { nearestThemeColor, type ThemeColorName } from './nearest-color.ts';
 import { moveChildren } from './paste-dom.ts';
 import { highlightColors, textColors } from './text-style.ts';
 
-type ColorName = 'warning' | 'success' | 'accent' | 'danger';
+type ColorName = ThemeColorName;
 
 /** Word writes its highlighter pens by name. */
 const named: Record<string, [number, number, number]> = {
@@ -35,19 +36,7 @@ function readColor(value: string): [number, number, number] | null {
 /** The theme color closest to a literal one, or null for black, gray and white. */
 export function nearestColor(value: string): ColorName | null {
   const color = readColor(value);
-  if (!color) return null;
-  const [red, green, blue] = color;
-  const high = Math.max(...color);
-  const range = high - Math.min(...color);
-  if (range < 24 || range / high < 0.12) return null;
-  let hue = 0;
-  if (high === red) hue = ((green - blue) / range + 6) % 6;
-  else if (high === green) hue = (blue - red) / range + 2;
-  else hue = (red - green) / range + 4;
-  hue *= 60;
-  if (hue < 20 || hue >= 330) return 'danger';
-  if (hue < 70) return 'warning';
-  return hue < 170 ? 'success' : 'accent';
+  return color && nearestThemeColor(color);
 }
 
 const inlineTags =

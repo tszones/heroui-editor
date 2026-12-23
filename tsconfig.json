@@ -76,6 +76,12 @@
       ],
       "heroui-editor/migrate": [
         "./src/migrate.ts"
+      ],
+      "heroui-editor/docx": [
+        "./src/docx.ts"
+      ],
+      "heroui-editor/zip": [
+        "./src/zip.ts"
       ]
     }
   },

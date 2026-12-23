@@ -116,6 +116,12 @@ export const es: EditorMessagesOverride = {
     diagramError: 'Error en el diagrama',
     loadError:
       'No se pudo abrir este documento, por lo que no se puede editar.',
+    blockFailed: 'No se pudo mostrar este bloque.',
+    partLoading: 'Cargando…',
+    partFailed:
+      'No se pudo cargar esta parte. Comprueba la conexión y vuelve a intentarlo. Si sigue sin abrirse, guarda tu trabajo y recarga la página.',
+    retry: 'Reintentar',
+    dismiss: 'Cerrar',
     scrollLeft: 'Desplazar la barra a la izquierda',
     scrollRight: 'Desplazar la barra a la derecha',
     blockType: 'Tipo de bloque',
@@ -131,6 +137,19 @@ export const es: EditorMessagesOverride = {
     recentBlocks: 'Recientes',
     fullscreen: 'Pantalla completa',
     exitFullscreen: 'Salir de pantalla completa',
+  },
+  composer: {
+    send: 'Enviar',
+    stop: 'Detener',
+    attach: 'Adjuntar archivos',
+    attachments: 'Archivos adjuntos',
+    removeFile: 'Quitar {name}',
+    retryFile: 'Volver a subir {name}',
+    wrongType: 'Tipo de archivo no compatible',
+    tooLarge: 'El archivo es demasiado grande',
+    uploadFailed: 'No se pudo subir',
+    sendFailed: 'No se ha enviado. Tu texto sigue aquí; vuelve a intentarlo.',
+    commands: 'Comandos',
   },
   keys: { Ctrl: 'Ctrl', Shift: 'Mayús', Alt: 'Alt', Del: 'Supr' },
 };

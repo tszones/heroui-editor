@@ -26,6 +26,10 @@ The architecture keeps additional locales additive.
   `EditorMessages` labels. `EditorMessagesProvider` from `heroui-editor`
   wraps the site, so demo controls pick up the active locale without changing
   the package defaults.
+- `example-text.zh-cn.ts`: what the examples in `site/examples` say on Chinese
+  pages. The build puts these strings into the source, so an example exists once
+  and a page shows the code it runs. A changed English string fails the build
+  until its entry here follows. `tests/example-text.test.ts` finds new ones.
 - `localized-catalog.ts`: joins the canonical catalog IDs with localized
   titles, descriptions, categories and agent prompts.
 - `site/docs/*.mdx` (English) and `site/docs/zh-CN/*.mdx` (Chinese): rendered

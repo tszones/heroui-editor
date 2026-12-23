@@ -41,6 +41,7 @@ export const browserRoutes = [
 // product page joins them once its product is on sale.
 export const plainRoutes = [
   '/themes',
+  '/word-to-markdown',
   '/feedback',
   '/terms',
   '/privacy',

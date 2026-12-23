@@ -15,6 +15,7 @@ import {
   paintBlocks,
 } from './block-edit.ts';
 import { insertBlockAfter, readSelectionBelow } from './block-insert.ts';
+import { LINK_REMOVED_TAG } from './link-url.ts';
 import { openListNumbering } from './list-numbering.ts';
 import { insertTable } from './table-insert.ts';
 import { highlightColors, textColors } from './text-style.ts';
@@ -36,7 +37,7 @@ function removeLink(editor: LexicalEditor, key: NodeKey): void {
       for (const child of link.getChildren()) link.insertBefore(child);
       link.remove();
     },
-    { tag: HISTORY_PUSH_TAG }
+    { tag: [HISTORY_PUSH_TAG, LINK_REMOVED_TAG] }
   );
 }
 

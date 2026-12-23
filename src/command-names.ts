@@ -19,6 +19,7 @@ export const commands = {
   diagram: 'Diagram',
   diagramError: 'Diagram error',
   loadError: 'This document could not be opened, so editing is disabled.',
+  blockFailed: 'This block could not be shown.',
   partLoading: 'Loading…',
   partFailed:
     'This part could not be loaded. Check your connection and try again. If it still does not open, save your work and reload the page.',

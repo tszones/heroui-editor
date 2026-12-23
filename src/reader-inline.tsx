@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { rubyLanguage } from './annotations.ts';
 import { cn } from './cn.ts';
 import { stringOf } from './reader-json.ts';
 import type { Render, RenderInput } from './reader-scope.ts';
@@ -100,7 +101,7 @@ export const renderRuby: Render = ({ node }) => {
   const reading = stringOf(node.reading);
   if (!text || !reading) return text;
   return (
-    <ruby>
+    <ruby lang={rubyLanguage(reading)}>
       {text}
       <rt>{reading}</rt>
     </ruby>

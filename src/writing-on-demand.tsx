@@ -101,6 +101,9 @@ export function WritingMenus(props: ComponentProps<Writing['WritingMenus']>) {
   return (
     <DemandNotice
       status={state.status === 'failed' && !closed ? 'failed' : 'loading'}
+      name={({ commands, writing: texts }) =>
+        `${texts.insert} · ${commands.formatting}`
+      }
       onRetry={() => void writing.start()}
       onClose={() => setClosed(true)}
     />

@@ -20,6 +20,15 @@
   --block-hint: var(--block-title);
 }
 
+/*
+ * `dir="auto"` finds no letters in an empty line, nor in an item whose lines have
+ * a direction of their own. Both follow the page then, and not left to right.
+ */
+[data-block][dir="auto"]:has([data-block-content] > :is([dir], br:only-child)),
+[data-block-content] > [dir="auto"]:has(> br:only-child) {
+  direction: inherit;
+}
+
 /* In a grid, every view is as tall as its row. */
 [data-block-frame],
 [data-block-frame] > * {

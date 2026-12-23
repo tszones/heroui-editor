@@ -1,0 +1,81 @@
+/*
+ * Windows high contrast removes shadows and replaces every fill. HeroUI draws
+ * focus, chosen controls and floating surfaces with those, so they get lines
+ * and system colours here. `data-forced-colors` on an outer element turns the
+ * same rules on for everything in it.
+ */
+@media (forced-colors: active) {
+  :is(
+      [data-forced-colors],
+      [data-editor-frame],
+      [data-editor-toolbar],
+      [data-editor-panel],
+      [data-editor-overlay],
+      [data-editor-floating-toolbar],
+      [data-editor-slash-popover],
+      [data-editor-slash-menu],
+      [data-editor-suggestion-menu],
+      [data-comment-rail]
+    ) {
+    /* Inside the edge, where a scrolling row cannot cut it off. */
+    &
+      :is(:focus-visible, [data-focus-visible="true"]):not(
+        [contenteditable="true"]
+      ) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    &
+      :is(
+        [aria-pressed="true"],
+        [role="tab"][aria-selected="true"],
+        [role="option"][aria-selected="true"],
+        button[role="radio"][aria-checked="true"]
+      ),
+    & [data-slot="switch-control"]:is([data-selected="true"] *),
+    & [data-slot="checkbox-control"]:is([data-selected="true"] *),
+    & [data-slot="radio-control"]:is([data-selected="true"] *) {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+
+      & * {
+        color: inherit;
+      }
+      /* The ring would have the colour of the fill. */
+      &:is(:focus-visible, [data-focus-visible="true"]) {
+        outline-color: HighlightText;
+        outline-offset: -4px;
+      }
+    }
+
+    &
+      :is(
+        [data-slot="switch-control"],
+        [data-slot="checkbox-control"],
+        [data-slot="radio-control"]
+      ) {
+      border: 1px solid ButtonText;
+
+      &::before {
+        display: none;
+      }
+    }
+    & [data-slot="switch-thumb"] {
+      forced-color-adjust: none;
+      background: ButtonText;
+
+      &:is([data-selected="true"] *) {
+        background: HighlightText;
+      }
+    }
+  }
+
+  /* A surface that only a shadow sets apart from the page. */
+  [data-editor-overlay],
+  [data-editor-floating-toolbar] {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}

@@ -1,13 +1,8 @@
+import { dockedTop } from './docked-bars.ts';
 import { scrollBoxOf, stickyBottom } from './editor-view.ts';
-import { barsBottom, findPinnedBars } from './pinned-bars.ts';
+import { pinnedBottom } from './pinned-bars.ts';
 import { isTouchScreen } from './platform.ts';
 import type { Area } from './selection-toolbar-geometry.ts';
-
-/** Top of a toolbar resting on the on-screen keyboard, if there is one. */
-export const dockedTop = () =>
-  document
-    .querySelector('[data-toolbar-bar][data-docked]')
-    ?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY;
 
 /** Lower edge of the window, above the on-screen keyboard. */
 export function windowBottom(): number {
@@ -16,15 +11,12 @@ export function windowBottom(): number {
 }
 
 /** The window without the host's fixed bar and the on-screen keyboard. */
-export function readWindowArea(
-  root: HTMLElement,
-  bars = findPinnedBars(root)
-): Area {
+export function readWindowArea(root: HTMLElement): Area {
   const viewport = window.visualViewport;
   const top = viewport?.offsetTop ?? 0;
   const left = viewport?.offsetLeft ?? 0;
   return {
-    top: barsBottom(bars, top),
+    top: pinnedBottom(root, top),
     left,
     right: left + (viewport?.width ?? window.innerWidth),
     bottom: windowBottom(),
@@ -40,9 +32,19 @@ export function isTooShort({ top, bottom }: Area): boolean {
 }
 
 /** The same without the editor's toolbar while that rests on the keyboard. */
-export function readScreenArea(root: HTMLElement, bars?: Element[]): Area {
-  const area = readWindowArea(root, bars);
+export function readScreenArea(root: HTMLElement): Area {
+  const area = readWindowArea(root);
   return { ...area, bottom: Math.min(area.bottom, dockedTop()) };
+}
+
+/** Looks past the document itself, which can be very long. */
+function toolbarsBeside(root: HTMLElement, frame: Element | null): Element[] {
+  return [...(frame?.children ?? [])]
+    .filter((part) => !part.contains(root))
+    .flatMap((part) => [
+      ...(part.matches('[role="toolbar"]') ? [part] : []),
+      ...part.querySelectorAll('[role="toolbar"]'),
+    ]);
 }
 
 /** Visible part of the document: its scroller, minus the editor's own toolbar. */
@@ -50,13 +52,9 @@ export function readVisibleArea(
   root: HTMLElement,
   panel: HTMLElement | null,
   /** The panel takes the place of a toolbar resting on the keyboard. */
-  overDock = false,
-  /** Bars at the top of the window, when they are known already. */
-  bars?: Element[]
+  overDock = false
 ): Area {
-  const area = overDock
-    ? readWindowArea(root, bars)
-    : readScreenArea(root, bars);
+  const area = overDock ? readWindowArea(root) : readScreenArea(root);
   const scroller = root.closest<HTMLElement>('[data-editor-scroll]');
   // Without a scroll of its own the document is part of the page, and so is the
   // space above it.
@@ -64,8 +62,8 @@ export function readVisibleArea(
     area.top = Math.max(area.top, scroller.getBoundingClientRect().top);
   const frame = scroller?.parentElement ?? root.parentElement;
   const rootTop = (scroller ?? root).getBoundingClientRect().top;
-  for (const bar of frame?.querySelectorAll('[role="toolbar"]') ?? []) {
-    if (bar === panel || bar.contains(root)) continue;
+  for (const bar of toolbarsBeside(root, frame)) {
+    if (bar === panel) continue;
     const { bottom } = bar.getBoundingClientRect();
     if (bottom <= rootTop + 1) area.top = Math.max(area.top, bottom);
   }
@@ -88,7 +86,7 @@ export function isOutOfView(
     return box ? rect.bottom <= box.top || rect.top >= box.bottom : false;
   const host = scrollBoxOf(scroller ?? root)?.getBoundingClientRect();
   const top = Math.max(
-    barsBottom(findPinnedBars(root, 0), 0),
+    pinnedBottom(root, 0),
     box?.top ?? 0,
     host?.top ?? 0,
     stickyBottom(root)

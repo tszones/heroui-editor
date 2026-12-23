@@ -68,7 +68,10 @@ export function VideoContent({
       <div className={fileClasses.box}>
         <div className="min-w-0 flex-1">
           <FileLink file={video} />
-          <span role="alert" className="block ps-8 text-xs text-danger">
+          <span
+            role="alert"
+            className="block ps-8 text-xs text-danger-soft-foreground"
+          >
             {files.cannotPlay}
           </span>
         </div>

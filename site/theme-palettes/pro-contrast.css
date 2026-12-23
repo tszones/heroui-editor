@@ -17,3 +17,21 @@
   --field-placeholder: var(--muted);
   --accent-hover: color-mix(in oklab, var(--accent) 90%, oklch(0 0 0));
 }
+/* What HeroUI mixes for text from these yellows and greens stays too pale. */
+:where(
+    html[data-theme="discord-light"],
+    html[data-theme="uber-light"],
+    html[data-theme="glass-light"],
+    html[data-theme="mouve-light"]
+  ) {
+  --warning-soft-foreground: color-mix(
+    in oklab,
+    var(--warning) 42%,
+    var(--foreground)
+  );
+  --success-soft-foreground: color-mix(
+    in oklab,
+    var(--success) 50%,
+    var(--foreground)
+  );
+}

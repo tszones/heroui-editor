@@ -54,6 +54,30 @@ export const registryMeta = {
     title: 'Questions and answers',
     description: 'Questions whose answers readers can open one by one.',
   },
+  'block-gallery': {
+    title: 'Pictures',
+    description: 'Pictures in a grid, one by one, or before and after.',
+  },
+  'block-chart': {
+    title: 'Chart',
+    description: 'Bars, lines or shares, with the numbers in a small table.',
+  },
+  'block-stats': {
+    title: 'Numbers',
+    description: 'Large numbers, each with a line that says what it counts.',
+  },
+  'block-pros-cons': {
+    title: 'Pros and cons',
+    description: 'What speaks for something and against it, point by point.',
+  },
+  'block-people': {
+    title: 'People',
+    description: 'Names with a picture and a few words: a team or authors.',
+  },
+  'block-audio': {
+    title: 'Audio',
+    description: 'Plays a file from an address, with speed and skipping.',
+  },
   'block-product': {
     title: 'Product card',
     description: 'Search a shop and keep the product in the document.',
@@ -111,5 +135,14 @@ export const blockDemoLabels = {
     quote: 'Quote',
     divider: 'Divider',
     'code-block': 'Code block',
+  },
+  samples: {
+    paragraph: 'A paragraph is the default block. Press Enter for another one.',
+    heading: 'Heading',
+    items: ['First item', 'Second item', 'Third item'],
+    tasks: ['Done and checked', 'Still open', 'Add your own item'],
+    quote: 'A quote is a block, not a styled paragraph.',
+    above: 'Content above the rule.',
+    below: 'Content below the rule.',
   },
 };

@@ -9,13 +9,17 @@ import {
 } from 'lexical';
 import type { EditorProps } from './editor-config.ts';
 import { $markMention } from './mention.ts';
+import { keyOf } from './trigger-signs.ts';
 
 export { $getMentionId } from './mention.ts';
 
 export type SuggestionSources = Pick<
   EditorProps,
   'emoji' | 'mentions' | 'completions'
->;
+> & {
+  /** Names in the language of the editor. */
+  emojiNames?: Record<string, string>;
+};
 
 // A small offline vocabulary. The inserted value is ordinary Unicode text.
 export const emojiList = [
@@ -56,8 +60,16 @@ export const emojiList = [
   ['cake', '🎂'],
 ] as const;
 
+/** Finds emoji by the names of the language and by the English ones. */
+export function findEmoji(search: string, names: Record<string, string> = {}) {
+  return emojiList
+    .filter(([name, text]) => `${name} ${names[text] ?? ''}`.includes(search))
+    .map(([name, text]) => ({ text, name, own: names[text]?.split(' ')[0] }));
+}
+
 export interface Suggestion {
   label: string;
+  icon?: string;
   text: string;
   mentionId?: string;
 }
@@ -66,13 +78,16 @@ export function suggest(
   query: string,
   sources: SuggestionSources
 ): Suggestion[] {
-  const prefix = query.toLowerCase();
+  const [sign = ''] = query;
+  const prefix = (keyOf(sign) + query.slice(sign.length)).toLowerCase();
   const search = prefix.slice(1);
   if (prefix.startsWith(':')) {
     if (!sources.emoji) return [];
-    return emojiList
-      .filter(([name]) => name.includes(search))
-      .map(([name, text]) => ({ label: ':' + name + ':', text }));
+    return findEmoji(search, sources.emojiNames).map(({ text, name, own }) => ({
+      label: own ?? `:${name}:`,
+      icon: text,
+      text,
+    }));
   }
   if (prefix.startsWith('@')) {
     return (sources.mentions ?? [])
@@ -95,6 +110,13 @@ export function suggest(
     .map((term) => ({ label: term, text: term }));
 }
 
+/**
+ * What was typed after the start of a line, a space or `(`. Chinese and Japanese
+ * have no spaces, so there `@` may also follow a character or a comma.
+ */
+const typed =
+  /(?:^|[\s(]|[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}，。、；：！？（）」』](?=[@＠]))([@＠:：][\p{L}\p{M}\p{N}_-]{0,48}|[\p{L}\p{M}]{2,48})$/u;
+
 export function $suggestionMatch(text: string, sources: SuggestionSources) {
   const selection = $getSelection();
   if (
@@ -108,10 +130,7 @@ export function $suggestionMatch(text: string, sources: SuggestionSources) {
     anchor.getParents().some((node) => $isCodeNode(node) || $isLinkNode(node))
   )
     return null;
-  const query =
-    /(?:^|[\s(])([@:][\p{L}\p{M}\p{N}_-]{0,48}|[\p{L}\p{M}]{2,48})$/u.exec(
-      text
-    )?.[1];
+  const query = typed.exec(text)?.[1];
   if (!query || !suggest(query, sources).length) return null;
   return {
     leadOffset: text.length - query.length,

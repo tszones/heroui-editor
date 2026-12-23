@@ -31,7 +31,7 @@ export function BlockSettings({
           size="sm"
           variant="ghost"
           aria-label={label}
-          className="size-7 min-w-7 rounded-md border border-separator bg-overlay text-muted shadow-surface hover:text-foreground pointer-coarse:size-11"
+          className="size-7 min-w-7 rounded-md border border-separator bg-overlay text-muted shadow-surface hover:text-foreground [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:size-11"
         >
           <SlidersHorizontal aria-hidden="true" className="size-3.5" />
         </Button>

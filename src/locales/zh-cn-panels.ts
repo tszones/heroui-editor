@@ -1,4 +1,5 @@
 import type { EditorLanguage } from '../editor-messages.tsx';
+import { zhEmojiNames } from './zh-cn-emoji.ts';
 
 /** The menus and panels a project adds itself. */
 export const zhPanelMessages = {
@@ -19,6 +20,7 @@ export const zhPanelMessages = {
     objects: '物品',
     symbols: '符号',
   },
+  emojiNames: zhEmojiNames,
   status: {
     label: '文档状态',
     saved: '已保存',

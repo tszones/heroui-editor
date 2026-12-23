@@ -1,10 +1,11 @@
+import { $isLinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link';
 import { mergeRegister } from '@lexical/utils';
 import {
   $getSelection,
   $isRangeSelection,
   $isTextNode,
   COLLABORATION_TAG,
-  COMMAND_PRIORITY_CRITICAL,
+  COMMAND_PRIORITY_BEFORE_CRITICAL,
   type EditorState,
   FORMAT_TEXT_COMMAND,
   HISTORIC_TAG,
@@ -18,7 +19,7 @@ import {
   UNDO_COMMAND,
   type UpdateListenerPayload,
 } from 'lexical';
-import { announce, type Voice } from './announce.ts';
+import { announce, type Voice, voiceOf } from './announce.ts';
 import { blockNames, placeOf } from './announce-blocks.ts';
 import { movedMessage, selectionMessage } from './block-announce.ts';
 import {
@@ -36,6 +37,8 @@ interface Pending {
   history?: 'undo' | 'redo';
   format?: InlineFormat;
   level?: boolean;
+  /** False takes the link away. */
+  link?: boolean;
 }
 
 function blockChange(
@@ -116,11 +119,21 @@ function levelChange(
   );
 }
 
+function linkChange(
+  { dirtyElements, editorState, prevEditorState }: UpdateListenerPayload,
+  isAdded: boolean,
+  { announcements: labels, commands }: EditorMessages
+): string {
+  const { _nodeMap: nodes } = isAdded ? editorState : prevEditorState;
+  if (![...dirtyElements.keys()].some((key) => $isLinkNode(nodes.get(key))))
+    return '';
+  return formatMessage(isAdded ? labels.inserted : labels.deleted, {
+    block: commands.link,
+  });
+}
+
 /** Says what a command did, for people who cannot see it happen. */
-export function registerChangeAnnouncer(
-  editor: LexicalEditor,
-  readVoice: () => Voice
-): () => void {
+export function registerChangeAnnouncer(editor: LexicalEditor): () => void {
   let pending: Pending = {};
   let selected = '';
   /** Only listens. The command goes on to whoever handles it. */
@@ -131,19 +144,23 @@ export function registerChangeAnnouncer(
         note(payload);
         return false;
       },
-      COMMAND_PRIORITY_CRITICAL
+      COMMAND_PRIORITY_BEFORE_CRITICAL
     );
   const step = (history: 'undo' | 'redo') => () => {
     pending = { history };
     setTimeout(() => {
       if (pending.history !== history) return;
       pending = {};
-      const { nothingToUndo, nothingToRedo } = readVoice()[0].announcements;
-      announce(editor, history === 'undo' ? nothingToUndo : nothingToRedo);
+      announce(editor, ({ announcements: { nothingToUndo, nothingToRedo } }) =>
+        history === 'undo' ? nothingToUndo : nothingToRedo
+      );
     });
   };
-  const messageFor = (update: UpdateListenerPayload, asked: Pending) => {
-    const voice = readVoice();
+  const messageFor = (
+    update: UpdateListenerPayload,
+    asked: Pending,
+    voice: Voice
+  ) => {
     const { undone, redone } = voice[0].announcements;
     const { tags } = update;
     const next = selectionMessage(editor, ...voice);
@@ -160,6 +177,7 @@ export function registerChangeAnnouncer(
       blockChange(update, voice, editor) ||
       (asked.format && formatChange(editor, asked.format, voice[0])) ||
       (asked.level && levelChange(update, voice, editor)) ||
+      (asked.link !== undefined && linkChange(update, asked.link, voice[0])) ||
       (isNewSelection && next)
     );
   };
@@ -168,6 +186,9 @@ export function registerChangeAnnouncer(
     on(REDO_COMMAND, step('redo')),
     on(FORMAT_TEXT_COMMAND, (format) => {
       pending = { format: format as InlineFormat };
+    }),
+    on(TOGGLE_LINK_COMMAND, (link) => {
+      pending = { link: link !== null };
     }),
     on(INDENT_CONTENT_COMMAND, () => {
       pending = { level: true };
@@ -178,8 +199,9 @@ export function registerChangeAnnouncer(
     editor.registerUpdateListener((update) => {
       const asked = pending;
       pending = {};
-      if (isInitializationUpdate(update.tags)) return;
-      const message = messageFor(update, asked);
+      const voice = voiceOf(editor);
+      if (!voice || isInitializationUpdate(update.tags)) return;
+      const message = messageFor(update, asked, voice);
       if (message) announce(editor, message);
     })
   );

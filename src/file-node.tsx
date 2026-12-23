@@ -6,8 +6,9 @@ import {
   type SerializedLexicalNode,
   type SerializedPartial,
 } from 'lexical';
-import { lazy, Suspense } from 'react';
 import { fileClasses } from './block-classes.ts';
+import { demandPart } from './demand-part.tsx';
+import { demandStore } from './demand-store.ts';
 import {
   type EditorFile,
   fileBytes,
@@ -21,7 +22,18 @@ export type SerializedFileNode = SerializedLexicalNode &
   EditorFile & { upload?: string };
 
 // Documents without files never download the card.
-const FileView = lazy(() => import('./file-view.tsx'));
+const FileView = demandPart(
+  demandStore(() => import('./file-view.tsx')),
+  (part) => part.default,
+  {
+    name: (_, { file }) => file.name,
+    placeholder: ({ file }) => (
+      <div className={fileClasses.box}>
+        <span className={fileClasses.name}>{file.name}</span>
+      </div>
+    ),
+  }
+);
 
 /** A downloadable file: name, size and a link. */
 export class FileNode extends UploadedNode {
@@ -111,13 +123,11 @@ export class FileNode extends UploadedNode {
   }
   decorate() {
     return (
-      <Suspense fallback={<div className={fileClasses.box} />}>
-        <FileView
-          nodeKey={this.__key}
-          file={this.getFile()}
-          upload={this.getUpload()}
-        />
-      </Suspense>
+      <FileView
+        nodeKey={this.__key}
+        file={this.getFile()}
+        upload={this.getUpload()}
+      />
     );
   }
 }

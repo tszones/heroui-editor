@@ -3,24 +3,45 @@ import { useMessages } from '../../i18n/provider.tsx';
 import { readyCards, readyUsage } from '../../lib/ready-blocks.ts';
 import { installCommand } from '../../lib/registry-catalog.ts';
 import { PUBLIC_SITE_ORIGIN } from '../../lib/site-origin.ts';
+import { audio } from '../../registry/block-audio.tsx';
 import { buttons } from '../../registry/block-buttons.tsx';
+import { chart } from '../../registry/block-chart.tsx';
 import { faq } from '../../registry/block-faq.tsx';
+import { gallery } from '../../registry/block-gallery.tsx';
+import { people } from '../../registry/block-people.tsx';
+import { prosCons } from '../../registry/block-pros-cons.tsx';
+import { stats } from '../../registry/block-stats.tsx';
 import { steps } from '../../registry/block-steps.tsx';
 import { timeline } from '../../registry/block-timeline.tsx';
 import { WithoutScript } from '../without-script.tsx';
+import { demoUpload } from './demo-upload.ts';
 import { readyArticle, readySample } from './ready-samples.ts';
 import { StyleActions } from './style-actions.tsx';
 import { StageFrame } from './style-stage.tsx';
 import { useNearScreen } from './use-near-screen.ts';
 
-const extensions = [buttons, steps, timeline, faq];
+const extensions = [
+  buttons,
+  steps,
+  timeline,
+  faq,
+  gallery,
+  chart,
+  stats,
+  prosCons,
+  people,
+  audio,
+];
 
 function ReadyStage({
   content,
   isArticle = false,
+  isRead = false,
 }: {
   content: string;
   isArticle?: boolean;
+  /** As readers see it, for a look that writers see differently. */
+  isRead?: boolean;
 }) {
   const { componentStyles: t } = useMessages();
   return (
@@ -34,7 +55,9 @@ function ReadyStage({
           contentClassName="style-document"
           extensions={extensions}
           defaultValue={content}
+          readOnly={isRead}
           toolbar={isArticle ? undefined : false}
+          uploadImage={demoUpload}
         />
       )}
     </StageFrame>
@@ -53,7 +76,10 @@ function ReadyCard({ id, block, look }: (typeof readyCards)[number]) {
       onPointerDownCapture={keep}
     >
       {isMounted ? (
-        <ReadyStage content={readySample(block, look, ready.samples)} />
+        <ReadyStage
+          isRead={look === 'compare'}
+          content={readySample(block, look, ready.samples)}
+        />
       ) : (
         <StageFrame />
       )}

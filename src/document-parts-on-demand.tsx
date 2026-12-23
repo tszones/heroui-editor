@@ -2,7 +2,7 @@ import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { TableNode } from '@lexical/table';
 import { $getNodeByKey, type LexicalEditor } from 'lexical';
 import { type ComponentType, useCallback, useSyncExternalStore } from 'react';
-import type { Entry } from './annotations.ts';
+import { type Entry, rubyLanguage } from './annotations.ts';
 import { BlockCaption } from './block-caption.tsx';
 import { equationClasses, feedbackClasses } from './block-classes.ts';
 import type { BlockStylePartProps } from './block-style-model.ts';
@@ -12,6 +12,7 @@ import { demandPart } from './demand-part.tsx';
 import { documentParts } from './document-parts-store.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import type { Equation } from './equation-preview.tsx';
+import { isOffline } from './online.ts';
 import { PollOptionSpace } from './reader-checkbox.tsx';
 import { useBlockLook } from './use-block-look.ts';
 
@@ -55,7 +56,7 @@ function CalloutSpace({ editor, blockKey }: BlockStylePartProps) {
 
 /** KaTeX arrives together with the view that draws with it, not after it. */
 const warmMath = () => {
-  import('./reader-math.ts').catch(() => {});
+  if (!isOffline()) import('./reader-math.ts').catch(() => {});
 };
 
 function EquationSource({ latex, inline }: Equation) {
@@ -75,7 +76,7 @@ function AnnotationSpace({ item }: { item: Entry }) {
   if (item.kind === 'ruby')
     return (
       <span className={editable ? 'inline-block' : undefined}>
-        <ruby>
+        <ruby lang={rubyLanguage(item.reading)}>
           {item.text}
           <rt>{item.reading}</rt>
         </ruby>

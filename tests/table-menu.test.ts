@@ -40,7 +40,7 @@ function open(
 const ids = (menu: ReturnType<typeof open>['menu']) =>
   menu.map((group) => group.map(({ id }) => id));
 
-const options = { locale: 'en', resizeWithKeys: () => {} };
+const options = { locale: 'en' };
 
 test('the menu of a row and of a column', () => {
   expect(ids(open('row', 4).menu)).toEqual([

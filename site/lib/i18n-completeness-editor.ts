@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { blockSpecs } from '../../src/block-registry.ts';
 import { defaultEditorMessages } from '../../src/editor-messages.tsx';
+import { emojiItems } from '../../src/emoji-data.ts';
 import { slashItems } from '../../src/slash-menu-items.ts';
 import { defaultLocale, type Locale, locales } from '../i18n/config.ts';
 import {
@@ -21,6 +22,12 @@ import {
 const EDITOR_DEFAULTS = 'src/editor-message-defaults.ts';
 const EDITOR_INSERT = 'src/editor-message-insert.ts';
 const EDITOR_INDEX = 'site/i18n/editor-messages.ts';
+
+/** The English emoji names are in the emoji themselves. */
+const english = {
+  ...defaultEditorMessages,
+  emojiNames: Object.fromEntries(emojiItems.map(({ id, name }) => [id, name])),
+};
 
 export async function checkEditorMessageCompleteness(
   layout: EditorPackageLayout
@@ -50,7 +57,7 @@ function checkEditorCoverage(layout: EditorPackageLayout): I18nIssue[] {
     issues.push(
       ...compareLocaleValues({
         file,
-        expected: defaultEditorMessages,
+        expected: english,
         actual: labels,
       })
     );

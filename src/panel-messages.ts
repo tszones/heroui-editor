@@ -13,6 +13,11 @@ export const panelMessages = {
     objects: 'Objects',
     symbols: 'Symbols',
   },
+  /**
+   * For each character its name, then more words that find it: `'😀': 'happy
+   * smile'`. English has the names built in.
+   */
+  emojiNames: {} as Record<string, string>,
   status: {
     label: 'Document status',
     saved: 'Saved',

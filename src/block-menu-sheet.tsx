@@ -23,7 +23,7 @@ export function SheetMenu({ menu, label, onAction }: MenuViewProps) {
   if (!page)
     return (
       <SearchableMenu menu={menu} label={label} onAction={choose}>
-        {entryGroups(menu, label, (entry) => (
+        {entryGroups(menu, (entry) => (
           <MenuRow entry={entry} />
         ))}
       </SearchableMenu>
@@ -49,7 +49,7 @@ export function SheetMenu({ menu, label, onAction }: MenuViewProps) {
         className={listClassName}
         onAction={(key) => onAction(String(key))}
       >
-        {actionSections(page.sections, page.label)}
+        {actionSections(page.sections)}
       </Menu>
     </>
   );

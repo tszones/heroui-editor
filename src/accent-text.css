@@ -10,6 +10,7 @@
  *
  * The first mix carries two colours in one: the accent in x, y and z, and the
  * luminance of the page in alpha. Set `--accent-text` on `:root` to override.
+ * `--focus-seen` does the same with the colour of the focus ring.
  * An area with its own `--background` or `--accent` asks for its own value with
  * a `data-accent-text` attribute.
  */
@@ -24,7 +25,7 @@
   --accent-text-light: clamp(0, (var(--accent-text-page) - 0.18) * 1000, 1);
   --accent-text-scale: min(
     1,
-    max(0, (var(--accent-text-page) * 0.86 + 0.05) / 4.6 - 0.05) /
+    max(0, (var(--accent-text-page) * 0.84 + 0.05) / 4.6 - 0.05) /
     max(var(--accent-text-y), 0.0001)
   );
   --accent-text-lift: clamp(
@@ -43,25 +44,79 @@
     (1 - var(--accent-text-light)) *
     var(--accent-text-lift)
   );
+  --accent-text-channels:
+    calc(
+      2 *
+      alpha *
+      x *
+      var(--accent-text-by) +
+      0.9505 *
+      var(--accent-text-white)
+    )
+    calc(2 * alpha * y * var(--accent-text-by) + var(--accent-text-white))
+    calc(
+      2 *
+      alpha *
+      z *
+      var(--accent-text-by) +
+      1.0891 *
+      var(--accent-text-white)
+    )
+    / 1;
   --accent-text: color(
-    from var(--accent-text-pair) xyz-d65
-      calc(
-        2 *
-        alpha *
-        x *
-        var(--accent-text-by) +
-        0.9505 *
-        var(--accent-text-white)
-      )
-      calc(2 * alpha * y * var(--accent-text-by) + var(--accent-text-white))
-      calc(
-        2 *
-        alpha *
-        z *
-        var(--accent-text-by) +
-        1.0891 *
-        var(--accent-text-white)
-      ) /
-    1
+    from var(--accent-text-pair) xyz-d65 var(--accent-text-channels)
   );
+  --focus-seen: color(
+    from
+      color-mix(
+        in xyz-d65,
+        var(--focus, var(--accent)),
+        color(from var(--background) xyz-d65 0 0 0 / y)
+      )
+      xyz-d65 var(--accent-text-channels)
+  );
+}
+
+/*
+ * A pale accent is as hard to see in a focus ring or a chosen button. The
+ * controls of the editor use the readable colours, the rest of the page keeps
+ * its own. An element that sets a theme would refer to itself here.
+ */
+@supports (color: color(from red xyz-d65 x y z)) {
+  :where(
+      [data-editor-frame],
+      [data-editor-toolbar],
+      [data-editor-panel],
+      [data-editor-overlay],
+      [data-editor-floating-toolbar],
+      [data-editor-slash-popover],
+      [data-editor-slash-menu],
+      [data-editor-suggestion-menu],
+      [data-comment-rail]
+    ):where(:not(.light, .dark, [data-theme], [data-accent-text])) {
+    --focus: var(--focus-seen);
+    --accent-soft-foreground: var(--accent-text);
+  }
+  /* The highlighted row of a dark menu is lighter than the page. */
+  :is(.dark, [data-theme="dark"])
+    [data-editor-overlay]:where(:not([data-view="tools"], [data-accent-text])) {
+    --focus: color-mix(in oklab, var(--focus-seen) 60%, var(--foreground));
+    --accent-soft-foreground: color-mix(
+      in oklab,
+      var(--accent-text) 60%,
+      var(--foreground)
+    );
+  }
+}
+
+/* Documents save the text colour "Accent" as `var(--accent)`. The start of the
+ * property counts: `border-color` of a block of your own is another matter. */
+:is([data-lexical-editor], [data-editor-reader])
+  :is(
+    [style^="color: var(--accent)"],
+    [style*="; color: var(--accent)"],
+    [style^="color:var(--accent)"],
+    [style*=";color:var(--accent)"]
+  ) {
+  color: var(--accent-text) !important;
 }

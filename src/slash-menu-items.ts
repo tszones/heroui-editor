@@ -1,10 +1,7 @@
 import {
-  $createRangeSelection,
   $getSelection,
   $isRangeSelection,
-  $isTextNode,
   $onUpdate,
-  $setSelection,
   type BaseSelection,
   type LexicalEditor,
 } from 'lexical';
@@ -107,10 +104,6 @@ export function filterSlashItems(
 /**
  * An item that opens a dialog waits with `$onUpdate`. The update below puts the
  * caret into the text, and would take it back from the first field.
- *
- * Clears the `/query` text, puts a fresh element selection on the block, and
- * runs the item. The old caret offset points into a removed text node, so it
- * must be replaced before `$setBlocksType` reads it.
  */
 export function runSlashItem(
   editor: LexicalEditor,
@@ -122,16 +115,7 @@ export function runSlashItem(
       const selection = $getSelection();
       if (!$isRangeSelection(selection)) return;
 
-      const node = selection.anchor.getNode();
-      if (!$isTextNode(node)) return;
-
-      const block = node.getParentOrThrow();
-      block.clear();
-      const next = $createRangeSelection();
-      next.anchor.set(block.getKey(), 0, 'element');
-      next.focus.set(block.getKey(), 0, 'element');
-      $setSelection(next);
-      item.run(editor, openImage, next.clone());
+      item.run(editor, openImage, selection.clone());
     },
     { tag: 'heroui-editor:slash-menu' }
   );

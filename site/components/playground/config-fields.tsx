@@ -81,7 +81,7 @@ export function LocaleSelect({
           variant="secondary"
           fullWidth
           className="justify-between"
-          aria-label={t.playground.editorLocale}
+          aria-label={`${t.playground.editorLocale}: ${options[value]}`}
         >
           <span>{options[value]}</span>
           <ChevronDown aria-hidden="true" className="size-3.5" />
@@ -204,7 +204,7 @@ export function ImageUploadTargetSelect({
           variant="secondary"
           fullWidth
           className="justify-between"
-          aria-label={t.playground.imageUploadTarget}
+          aria-label={`${t.playground.imageUploadTarget}: ${options[value]}`}
         >
           <span>{options[value]}</span>
           <ChevronDown aria-hidden="true" className="size-3.5" />

@@ -1,6 +1,6 @@
 {
   "name": "heroui-editor",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -72,6 +72,14 @@
     "./migrate": {
       "types": "./src/migrate.ts",
       "import": "./src/migrate.ts"
+    },
+    "./zip": {
+      "types": "./src/zip.ts",
+      "import": "./src/zip.ts"
+    },
+    "./docx": {
+      "types": "./src/docx.ts",
+      "import": "./src/docx.ts"
     },
     "./reader": {
       "types": "./src/reader.tsx",

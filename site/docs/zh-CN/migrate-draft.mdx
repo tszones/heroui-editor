@@ -1,0 +1,190 @@
+在下面粘贴一份文档，或打开一个 `.json` 文件。转换在当前浏览器标签页里完成，不会上传任何内容。
+
+<MigrateTool from="draft" />
+
+还没决定换成哪个编辑器，可以先看 [Draft.js 停了以后用什么](/docs/draft-js-alternatives)。
+
+## 转换一份文档 \{#convert-a-document}
+
+`heroui-editor/migrate` 接收 `convertToRaw()` 的结果，对象或 JSON 字符串都可以。它不需要浏览器、编辑器，也不需要安装 Draft.js。
+
+```ts
+import { fromDraft } from 'heroui-editor/migrate';
+
+const { state, notes } = fromDraft(raw);
+```
+
+它也接收 `draftjs-to-html` 和 `draft-js-export-html` 导出的 HTML。两种都有时请用 JSON，因为导出工具不认识的实体不会写进 HTML。
+
+```ts
+const { state, notes } = fromDraft('<h2>Launch notes</h2><p>Hello</p>');
+```
+
+把 `state` 传给编辑器，或者直接保存。它和 [Lexical JSON](/docs/content-state#save-json) 是同一种格式。
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor defaultValue={state} />;
+```
+
+## 转换一个文件夹 \{#convert-a-folder}
+
+每个 `.json` 或 `.html` 文件放一份文档。脚本不会改动旧文件，并把需要检查的内容写进 `migration-report.json`。
+
+```js
+// migrate-draft.mjs
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fromDraft } from 'heroui-editor/migrate';
+
+const [from = 'draft', to = 'converted'] = process.argv.slice(2);
+if (resolve(from) === resolve(to)) throw new Error('Use two folders');
+await mkdir(to, { recursive: true });
+
+const report = {};
+let done = 0;
+for (const name of await readdir(from)) {
+  if (!/\.(json|html)$/.test(name)) continue;
+  try {
+    const { state, notes } = fromDraft(await readFile(join(from, name), 'utf8'));
+    const saved = name.endsWith('.json') ? name : name + '.json';
+    await writeFile(join(to, saved), JSON.stringify(state));
+    if (notes.length) report[name] = notes;
+    done += 1;
+  } catch (error) {
+    report[name] = { error: String(error) };
+  }
+}
+
+await writeFile('migration-report.json', JSON.stringify(report, null, 2));
+console.log(`${done} converted, ${Object.keys(report).length} to check`);
+```
+
+```bash
+node migrate-draft.mjs ./draft ./converted
+```
+
+用这个脚本转换 1,000 份真实文档，处理器用时约 1 秒（Node.js 24，Ryzen 9 7945HX）。当时这台机器还在忙别的，每次实际等了 3 到 19 秒。
+
+## 替换线上的编辑器 \{#change-over-a-live-site}
+
+确认结果之前两种格式都留着，这样随时可以退回去。
+
+1. 在旧的一列旁边加两个空列：`doc` 存新文档，`doc_notes` 存改动清单。
+2. 每次有人保存时，由服务器同时写入两种格式。这时页面上还是旧编辑器。
+
+```ts
+import { fromDraft } from 'heroui-editor/migrate';
+
+export async function savePost(id, raw) {
+  const { state, notes } = fromDraft(raw);
+  await db.query(
+    'update posts set raw = $1, doc = $2, doc_notes = $3 where id = $4',
+    [JSON.stringify(raw), JSON.stringify(state), JSON.stringify(notes), id]
+  );
+}
+```
+
+3. 转换以前的数据。期间有人保存过的行不会被覆盖。
+
+```ts
+const rows = await db.query('select id, raw from posts where doc is null');
+
+for (const { id, raw } of rows) {
+  const { state, notes } = fromDraft(raw);
+  await db.query(
+    'update posts set doc = $1, doc_notes = $2 where id = $3 and doc is null',
+    [JSON.stringify(state), JSON.stringify(notes), id]
+  );
+}
+```
+
+4. 看一遍 `doc_notes`，然后[替换组件](#replace-the-component)，以后只保存 `doc`。不再需要旧的一列时再删掉它。
+
+请把 `db.query` 换成你自己的数据库客户端。转换不加载 React，所以网站还在用 React 18 时，服务器就可以先跑起来。编辑器本身需要 [React 19](/docs/installation)，所以升级之前请用 `npm install --legacy-peer-deps heroui-editor` 安装。
+
+## 替换组件 \{#replace-the-component}
+
+`Editor` 自带工具栏、快捷键和菜单，围着 Draft.js 写的代码大多可以删掉。它自己管理状态：打开时传入保存过的文档，之后保存 `onChange` 返回的内容。
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export function PostEditor({ post, save }) {
+  return (
+    <Editor
+      key={post.id}
+      aria-label="Post"
+      defaultValue={post.doc}
+      onChange={(state) => save(post.id, state)}
+    />
+  );
+}
+```
+
+| Draft.js 或 react-draft-wysiwyg | heroui-editor |
+| --- | --- |
+| `editorState`、`defaultEditorState`、`convertFromRaw` | [`defaultValue`](/docs/content-state) |
+| `onChange`、`onEditorStateChange`、`convertToRaw` | [`onChange`](/docs/editor#change-and-ready-callbacks)，直接返回 JSON |
+| `handleKeyCommand`、`keyBindingFn`、`RichUtils` | 已内置。自己的按钮用[命令](/docs/commands) |
+| `toolbar`、`toolbarHidden`、`toolbarCustomButtons` | [`toolbar`](/docs/toolbar) |
+| `uploadCallback`、`handlePastedFiles`、`handleDroppedFiles` | [`uploadImage`](/docs/uploads)，返回图片地址 |
+| `mention={{ suggestions }}` | [`mentions`](/docs/editor#writing-tools)，一组 `{ id, name }` |
+| `blockRendererFn`、`decorators` | [自己的节点](/docs/extensions) |
+| `placeholder`、`readOnly` | 名字相同 |
+| `localization` | [`messages`](/docs/editor#language) 和 `locale` |
+| `draftjs-to-html`、`stateToHTML` | [`renderDocumentHtml`](/docs/reader#html-for-feeds-and-email)，或者不加载编辑器直接[显示文档](/docs/reader) |
+
+## 自己的样式、块和实体 \{#your-own-styles-blocks-and-entities}
+
+Draft.js 只保存行内样式的名字。传入旧编辑器的 `customStyleMap`，就能保留里面的颜色、字体和字号。react-draft-wysiwyg 用的名字，比如 `color-red` 和 `fontsize-24`，不用另外说明。
+
+遇到不认识的实体或块类型时，`convertEmbed` 会收到它的名字和数据。返回一段文字，或返回[已注册节点](/docs/extensions)的保存 JSON。`resolveUrl` 为相对地址的图片给出完整地址，没有它，这些图片会被去掉并列进清单。
+
+```ts
+const { state, notes } = fromDraft(raw, {
+  customStyleMap: { WARNING: { color: '#b91c1c', fontWeight: 'bold' } },
+  convertEmbed(name, value) {
+    if (name === 'POLL') return value.question;
+  },
+  resolveUrl(url, kind) {
+    if (kind === 'image' && url.startsWith('uploads/'))
+      return 'https://cdn.example.com/' + url;
+  },
+});
+```
+
+## 哪些内容会带过来 \{#what-is-carried-over}
+
+| Draft.js | 结果 |
+| --- | --- |
+| 段落、标题、对齐、从右到左的文字 | 保留 |
+| 粗体、斜体、下划线、删除线、行内代码、上标、下标 | 保留 |
+| react-draft-wysiwyg 的文字颜色、高亮、字体、字号 | 保留。黑色文字和白色背景改为跟随主题 |
+| 无序和有序列表，按 `depth` 嵌套 | 保留 |
+| 待办清单（`checkable-list-item` 或 `todo`） | 保留，包括勾选状态 |
+| 引用和代码 | 保留，相邻的几行合成一块 |
+| 链接 | 保留 |
+| 图片 | 保留，说明文字放到下面一行，不带大小和位置 |
+| YouTube 视频、X 上的帖子 | 保留为播放器，其他视频变成链接 |
+| 公式、分隔线 | 保留 |
+| 提及 | 变成文字 |
+| 话题标签、表情 | 保留为文字 |
+| 自己的块类型 | 保留文字，类型列在 `notes` 里 |
+| 自己的实体 | 列在 `notes` 里 |
+| 没有传 `customStyleMap` 的行内样式 | 保留文字，名字列在 `notes` 里 |
+
+`notes` 为每一种被去掉或改变的内容列一条。`value` 是完整的原始值，`at` 列出它在旧文档里的每个位置。
+
+```json
+{
+  "feature": "media-layout",
+  "result": "removed",
+  "value": { "width": "320px" },
+  "at": ["blocks[8]"],
+  "message": "The image or video was kept. Its size, position or link was not."
+}
+```
+
+我们用 136 个公开仓库里的 3,013 份文档试过。没有丢失文字，每份结果都能在编辑器里打开，其中 2,081 份没有任何需要检查的内容。

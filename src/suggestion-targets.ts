@@ -8,6 +8,7 @@ import {
   type ElementNode,
   type LexicalNode,
 } from 'lexical';
+import { $leavesOf } from './selection-text.ts';
 import {
   $isSuggestionBlockNode,
   $isSuggestionMarkNode,
@@ -95,16 +96,10 @@ export function $textOverlapsSuggestion(
   start: number,
   end: number
 ): boolean {
-  let offset = 0;
-  for (const node of block.getAllTextNodes()) {
-    const size = node.getTextContentSize();
-    const nodeStart = offset;
-    const nodeEnd = offset + size;
-    offset = nodeEnd;
-    if (nodeEnd <= start || nodeStart >= end) continue;
-    if ($isInsideSuggestion(node)) return true;
-  }
-  return false;
+  return $leavesOf(block).some(
+    (leaf) =>
+      leaf.end > start && leaf.start < end && $isInsideSuggestion(leaf.node)
+  );
 }
 
 export function $nodeHasSuggestion(node: LexicalNode): boolean {

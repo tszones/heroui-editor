@@ -1,7 +1,9 @@
 import { ArrowRight } from 'lucide-react';
+import { Suspense } from 'react';
 import { Link } from 'wouter';
-import { exampleCode } from '../components/docs/example-modules.ts';
+import { useExampleCode } from '../components/docs/example-modules.ts';
 import { ExamplePreview } from '../components/docs/example-preview.tsx';
+import { DocsBodyBoundary, DocsLoading } from '../components/docs/loading.tsx';
 import { DocsShell } from '../components/docs-shell.tsx';
 import { WithoutScript } from '../components/without-script.tsx';
 import { localizedExamples } from '../i18n/localized-catalog.ts';
@@ -51,6 +53,15 @@ export function ExamplesPage() {
   );
 }
 
+function ExampleBody({ id, text }: { id: string; text: string }) {
+  return (
+    <>
+      <WithoutScript text={text} code={useExampleCode(id)} />
+      <ExamplePreview example={id} />
+    </>
+  );
+}
+
 export function ExamplePage({ slug }: { slug?: string }) {
   const { locale, t } = useI18n();
   const entry = localizedExamples(locale).find((item) => item.id === slug);
@@ -72,8 +83,11 @@ export function ExamplePage({ slug }: { slug?: string }) {
         })}
         type="article"
       />
-      <WithoutScript text={description} code={exampleCode(entry.id)} />
-      <ExamplePreview key={entry.id} example={entry.id} />
+      <DocsBodyBoundary copy={t.docsLoading}>
+        <Suspense fallback={<DocsLoading />}>
+          <ExampleBody id={entry.id} text={description} />
+        </Suspense>
+      </DocsBodyBoundary>
     </DocsShell>
   );
 }

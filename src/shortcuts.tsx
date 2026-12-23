@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
-import { useApplePlatform } from './platform.ts';
+import { hasCommandKey, useApplePlatform } from './platform.ts';
 import { type KeyNames, shortcutText } from './shortcut-text.ts';
 
 interface Shortcut {
@@ -38,7 +38,7 @@ export function isShortcut(
   >
 ): boolean {
   const { key, shift = false }: Shortcut = shortcuts[id];
-  if (event.altKey || !(event.ctrlKey || event.metaKey)) return false;
+  if (event.altKey || !hasCommandKey(event)) return false;
   const isKey = event.key.toLowerCase() === key.toLowerCase();
   return isKey && event.shiftKey === shift;
 }

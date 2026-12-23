@@ -9,7 +9,7 @@ import {
   type NodeKey,
 } from 'lexical';
 
-import { $areaOf } from './table-area.ts';
+import { $areaOf, onlyLines, type TableLines } from './table-area.ts';
 import { $readGrid } from './table-grid.ts';
 import { $selectedCell } from './table-insert.ts';
 import {
@@ -18,13 +18,30 @@ import {
   tableOperations,
 } from './table-operations.ts';
 
+export interface EditOptions {
+  /** Decides how a sort orders words and reads dates such as 3/4/2026. */
+  locale?: string;
+  /** What the menu of a handle stands for. */
+  lines?: TableLines;
+}
+
 /** The cells an action works on: the selected ones, or the cell alone. */
-export function $openEdit(cellKey: NodeKey, locale?: string): TableEdit | null {
+export function $openEdit(
+  cellKey: NodeKey,
+  { locale, lines }: EditOptions = {}
+): TableEdit | null {
   const cell = $getNodeByKey(cellKey);
   if (!$isTableCellNode(cell) || !cell.isAttached()) return null;
   const table = $getTableNodeFromLexicalNodeOrThrow(cell);
   const grid = $readGrid(table);
-  return { table, grid, cell, area: $areaOf(grid, cell), locale };
+  const area = $areaOf(grid, cell);
+  return {
+    table,
+    grid,
+    cell,
+    area: lines ? onlyLines(area, lines) : area,
+    locale,
+  };
 }
 
 /** The cell of the caret, or the first of the selected cells. */
@@ -51,10 +68,20 @@ export function editTable(
   action: TableAction,
   { locale }: { locale?: string } = {}
 ): void {
+  editLines(editor, cellKey, action, { locale });
+}
+
+/** The same, also for the menu of a handle, which stands for whole lines. */
+export function editLines(
+  editor: LexicalEditor,
+  cellKey: NodeKey,
+  action: TableAction,
+  options: EditOptions
+): void {
   if (!editor.isEditable()) return;
   editor.update(
     () => {
-      const edit = $openEdit(cellKey, locale);
+      const edit = $openEdit(cellKey, options);
       if (edit && tableOperations[action].can(edit))
         tableOperations[action].$run(edit);
     },

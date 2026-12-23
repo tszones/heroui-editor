@@ -72,6 +72,6 @@ const threads = getCommentThreads(editor);
 
 想把评论存进自己的数据库，照着[保存评论](/docs/store-comments)做。
 
-讨论存在 Lexical JSON 的 `heroui-comment-mark` 节点里。存下 `onChange` 返回的 JSON，下次传给 `defaultValue`，讨论就都回来了。几段评论的文字可以互相重叠。改动高亮里的文字，讨论仍跟着剩下的文字；高亮全部去掉后，讨论也从文档里消失。
+讨论存在 Lexical JSON 的 `heroui-comment-mark` 节点里。存下 `onChange` 返回的 JSON，下次传给 `defaultValue`，讨论就都回来了。几段评论的文字可以互相重叠。改动高亮里的文字，讨论仍跟着剩下的文字。这些文字全部删掉后，只要页面上有 `CommentsPanel` 或用了 `useComments` 的组件，讨论仍留在文档里。
 
 导出成 Markdown、HTML 或纯文本时只留正文，评论的 ID、作者和回复都不会混进去。`exportMarkdown` 和 `exportText` 不用多传选项。

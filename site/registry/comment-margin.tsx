@@ -33,10 +33,12 @@ function Card({
       <button
         type="button"
         aria-current={isActive ? 'true' : undefined}
-        aria-label={format(labels.goToComment, { quote: thread.quote })}
         className="block w-full cursor-pointer rounded-lg text-start outline-none focus-visible:ring-2 focus-visible:ring-focus"
         onClick={() => comments.select(thread.id)}
       >
+        <span className="sr-only">
+          {format(labels.goToComment, { quote: thread.quote })}
+        </span>
         {visible.map(({ id, author, content, timestamp }) => (
           <span key={id} className="mb-2.5 flex gap-2 last:mb-0">
             <Avatar size="sm" className="size-6 shrink-0 text-[0.625rem]">

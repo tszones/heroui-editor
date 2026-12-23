@@ -88,4 +88,18 @@ export const koWriting = {
     latex: 'LaTeX',
     latexPlaceholder: 'x^2 + y^2 = r^2',
   },
+  composer: {
+    send: '보내기',
+    stop: '중지',
+    attach: '파일 첨부',
+    attachments: '첨부한 파일',
+    removeFile: '{name} 삭제',
+    retryFile: '{name} 다시 시도',
+    wrongType: '지원하지 않는 파일 형식입니다',
+    tooLarge: '파일이 너무 큽니다',
+    uploadFailed: '업로드 실패',
+    sendFailed:
+      '보내지 못했습니다. 입력한 내용은 그대로 있으니 다시 시도하세요.',
+    commands: '명령',
+  },
 } satisfies EditorMessagesOverride;

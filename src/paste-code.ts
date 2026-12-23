@@ -157,6 +157,8 @@ export function importMonospace(document: Document): void {
     if (block.tagName !== 'P' || block.closest('li, td, th')) {
       if (matches.length === texts.length) continue;
     } else if (matches.length === texts.length) {
+      // Code holds no pictures.
+      if (block.querySelector('img')) continue;
       const code = readDocumentCode(block);
       if (previous && nextSiblingElement(previous) === block) {
         previous.textContent = `${previous.textContent}\n${code}`;

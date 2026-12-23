@@ -97,7 +97,7 @@ setLink(editor, null); // remove the link
 
 `setLink(editor, url, selection?)` 的第三个参数是之前记下的选区，加链接前会先恢复它。传 `null` 去掉链接；地址为空或不合法时，文档不变。
 
-`normalizeUrl` 会去掉首尾空格，给没写协议的域名补上 `https://`。能用的有 `http`、`https`、`mailto`、`tel`、`sms`、以单个 `/` 开头的站内地址和 `#` 锚点。其他一律返回空字符串，例如 `javascript:`、`data:`、`file:`、以 `//` 开头的地址，还有混入控制字符的地址。导入和导出的链接也按这套规则检查。
+`normalizeUrl` 会去掉首尾空格，给没写协议的域名补上 `https://`。能用的有 `http`、`https`、`mailto`、`tel`、`sms`、以单个 `/`、`./`、`../` 或 `?` 开头的站内地址和 `#` 锚点。其他一律返回空字符串，例如 `javascript:`、`data:`、`file:`、以 `//` 开头的地址，还有混入控制字符的地址。导入和导出的链接也按这套规则检查。
 
 ## 历史 \{#history}
 

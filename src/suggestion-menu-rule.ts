@@ -14,6 +14,7 @@ import {
 } from './suggestions.ts';
 import { isTriggerClaimed } from './trigger-claims.ts';
 import type { TriggerMenuMatch } from './trigger-menu-match.ts';
+import { keyOf } from './trigger-signs.ts';
 
 /** Preserve typeahead's node-local matching and text-entity boundary. */
 function $readSuggestionMatch(
@@ -30,7 +31,7 @@ function $readSuggestionMatch(
   const match = $suggestionMatch(text, sources);
   if (!match) return null;
   // A menu of the host answers this character instead.
-  if (isTriggerClaimed($getEditor(), match.matchingString[0] ?? ''))
+  if (isTriggerClaimed($getEditor(), keyOf(match.matchingString[0] ?? '')))
     return null;
   const previous = node.getPreviousSibling();
   if (
@@ -78,7 +79,7 @@ export function suggestionMenuRule(
         .slice(0, 8)
         .map((item) => ({
           title: item.label,
-          icon: item.label.startsWith(':') ? item.text : undefined,
+          icon: item.icon,
           command: () => {
             const selection = $getSelection();
             if (!$isRangeSelection(selection)) return;

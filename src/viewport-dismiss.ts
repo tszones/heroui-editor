@@ -28,7 +28,7 @@ export function registerViewportDismiss(
     // A focused URL input can scroll horizontally to reveal its caret.
     if (event.target instanceof Node && panel?.current?.contains(event.target))
       return;
-    if (hasMoved()) dismiss();
+    if (!isHeld() && hasMoved()) dismiss();
   };
   const pointerDown = (event: PointerEvent) => {
     const current = panel?.current;

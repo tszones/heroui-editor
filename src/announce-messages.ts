@@ -11,6 +11,10 @@ export const announcements = {
   deleted: '{block} deleted',
   blocksDeleted: '{count} blocks deleted',
   duplicated: 'Duplicated',
+  done: '{action}: done',
+  /** A collapsible section. */
+  opened: '{block} opened',
+  closed: '{block} closed',
   level: 'Level {level}',
   replaced: 'Replaced: {count}',
   outside: 'Outside the text. Enter goes back, Tab goes on.',

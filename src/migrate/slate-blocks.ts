@@ -109,7 +109,8 @@ export class SlateReader {
 
   private block(node: SlateElement, at: string, before?: SlateNode) {
     const kind = slateKind(node);
-    if (node.listStyleType && node.type) {
+    const isList = /^(?:bullet|number|check)$/.test(kind);
+    if (node.listStyleType && node.type && !isList) {
       this.lists.indented(node, at, before);
       return;
     }

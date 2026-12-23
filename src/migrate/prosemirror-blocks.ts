@@ -165,11 +165,11 @@ export class ProseMirrorReader {
         return;
       }
       if (name !== 'paragraph' || this.out.lastItem !== entry) {
-        if (name !== 'paragraph')
-          this.context.report.add('block-format changed', child.type, place);
+        this.context.report.add('block-format changed', child.type, place);
         this.block(child, place);
         return;
       }
+      if (!filled) entry.align = this.look(child).align;
       for (const run of this.line(child, place)) {
         if ('block' in run) this.out.add(run.block);
         else if (this.out.lastItem !== entry)

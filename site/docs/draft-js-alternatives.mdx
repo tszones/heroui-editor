@@ -1,0 +1,88 @@
+Draft.js is finished. Its [repository](https://github.com/facebookarchive/draft-js) is archived,
+the [last release](https://registry.npmjs.org/draft-js), 0.11.7, is from August 17, 2020, and its
+README points to Lexical. npm still counted
+[1,295,509 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/draft-js) in the
+week of December 15 to 21, 2026.
+
+We make heroui-editor, one of the four editors on this page. We checked every fact here on
+December 22, 2026.
+
+## Do you have to move now?
+
+Not today. We opened a document in Draft.js 0.11.7 and in react-draft-wysiwyg 1.15.0 on React
+19.3.1 and could type in both. That is all we tested.
+
+Plan the move anyway:
+
+- Nobody fixes Draft.js when a browser changes or a security problem turns up.
+- react-draft-wysiwyg [allows React up to 18](https://registry.npmjs.org/react-draft-wysiwyg/latest),
+  so npm reports a conflict on React 19. Its last release is from July 17, 2022.
+- The plugins at [draft-js-plugins](https://github.com/draft-js-plugins/draft-js-plugins) are
+  archived too.
+
+## Which one fits
+
+| Your project | Look at |
+| --- | --- |
+| Uses React 19, HeroUI 3 and Tailwind CSS 4, and needs a finished editor | [heroui-editor](#heroui-editor) |
+| Wants to design every control, or load as little code as possible | [Lexical](#lexical) |
+| Uses Vue or another framework, or wants a hosted service | [Tiptap](#tiptap) |
+| Wants a finished Notion-style editor on React 18, or without HeroUI | [BlockNote](#blocknote) |
+| Needs several people typing in one document | [Tiptap](#tiptap), [BlockNote](#blocknote), [Lexical](#lexical) |
+| Uses shadcn/ui | [Plate](/docs/compare#plate) |
+
+## Side by side
+
+| | heroui-editor | Lexical | Tiptap | BlockNote |
+| --- | --- | --- | --- | --- |
+| Your Draft.js documents | [Converter for JSON and HTML](/docs/migrate-draft) | HTML, through [`@lexical/html`](https://lexical.dev/docs/packages/lexical-html). We found no official Draft.js guide | [Official guide](https://tiptap.dev/docs/guides/migrate-from-draftjs) and [converter](https://github.com/ueberdosis/draft-js-to-tiptap) | HTML, through an import its docs call [lossy](https://www.blocknotejs.org/docs/features/import/html) |
+| Works with | [React 19, HeroUI 3, Tailwind CSS 4](/docs/installation) | [Plain JavaScript](https://lexical.dev/docs/intro), [React 18 or later](https://registry.npmjs.org/@lexical/react/latest) | [React, Vue, plain JavaScript and more](https://tiptap.dev/docs/editor/getting-started/overview) | [React 18 or 19](https://registry.npmjs.org/@blocknote/react/latest) |
+| Toolbar and menus | [Included](/docs/toolbar) | [Demo code to copy](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) | [Toolbar free](https://tiptap.dev/docs/ui-components/templates/simple-editor), [slash menu paid](https://tiptap.dev/docs/ui-components/components/slash-dropdown-menu) | [Included](https://www.blocknotejs.org/docs/react/components/formatting-toolbar) |
+| Live collaboration | [No](/docs/roadmap) | [Yes](https://lexical.dev/docs/collaboration/react) | [Yes](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [Yes](https://www.blocknotejs.org/docs/features/collaboration) |
+| License | [MIT](https://github.com/tszones/heroui-editor) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE) | [MIT; paid features are separate](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md) | [MPL-2.0; XL packages GPL-3.0 or commercial](https://www.blocknotejs.org/pricing) |
+| Downloads, December 15 to 21, 2026 | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [1,263,894](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@blocknote/core) |
+
+[React rich text editors compared](/docs/compare) has more features, prices and download sizes,
+for ten editors.
+
+## heroui-editor
+
+- **Choose it** if your app already uses HeroUI 3 and you want tables, images, comments and
+  Markdown without building the controls. Your Draft.js documents
+  [convert in a script](/docs/migrate-draft), with a list of everything that changed.
+- **Look elsewhere** if you are on React 18, do not use HeroUI or Tailwind CSS, or need live
+  collaboration.
+- **Know the risk.** Its first npm release was on December 21, 2026, and the version is below 1.0.
+  The other three have years of use behind them.
+
+## Lexical
+
+- **Choose it** if you liked that Draft.js left the design to you. Meta built both, and the
+  Draft.js README names Lexical as the framework it was moving to.
+- **Look elsewhere** if you want an editor that is ready to use. You build the toolbar and the
+  menus, and you write the conversion of your old JSON.
+
+heroui-editor is built on Lexical and saves the same JSON format, so a document you convert here
+also opens in your own Lexical editor once you register the same nodes.
+
+## Tiptap
+
+- **Choose it** for the widest choice of extensions, for Vue, or for hosted collaboration and
+  support. It has its own Draft.js guide and converter.
+- **Look elsewhere** if a slash menu, comments or tracked changes must be free. They are
+  [paid features](https://tiptap.dev/pricing). The converter covers the standard blocks, and you
+  add the mapping for your own ones.
+
+## BlockNote
+
+- **Choose it** for a finished block editor with live collaboration that does not need HeroUI.
+- **Look elsewhere** if your Draft.js documents hold custom entities, since only what survives as
+  HTML can be imported, or if a GPL or commercial license for Word export and AI is a problem.
+
+## Next step
+
+Take ten real documents, including your oldest and your longest, and
+[convert them in the browser](/docs/migrate-draft). The list of what was not carried over tells you
+how much work the move is, whichever editor you choose.
+
+Did something here change? Tell us through [feedback](/feedback).

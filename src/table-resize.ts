@@ -1,6 +1,7 @@
 import { $isTableNode } from '@lexical/table';
 import { $getNodeByKey, type LexicalEditor, type NodeKey } from 'lexical';
 import { tableElements } from './table-elements.ts';
+import { $readGrid } from './table-grid.ts';
 import type { LineRange } from './table-lines.ts';
 import { trackPress } from './table-press.ts';
 import type { TableSpot } from './table-spot.ts';
@@ -84,18 +85,37 @@ export function dragColumnEdge(
     },
     onEnd(done, pointer) {
       preview?.restore();
-      if (done) saveWidths(editor, table, next);
       tracker.setDragging(null);
       release?.(pointer ?? undefined);
+      if (done) saveWidths(editor, table, next);
     },
   });
 }
 
-const saveWidths = (editor: LexicalEditor, key: NodeKey, next: TableWidths) =>
-  setTableWidths(editor, key, {
-    widths: next.widths && wholeWidths(next.widths),
-    fit: next.fit,
+function saveWidths(editor: LexicalEditor, key: NodeKey, next: TableWidths) {
+  const widths = next.widths && wholeWidths(next.widths);
+  const columns = editor.getEditorState().read(() => {
+    const table = $getNodeByKey(key);
+    return $isTableNode(table) ? $readGrid(table).size[1] : 0;
   });
+  // Somebody else added or removed a column meanwhile.
+  if (widths && widths.length !== columns) return;
+  setTableWidths(editor, key, { widths, fit: next.fit });
+}
+
+/** Scrolls a wide table to the column whose end moves. */
+function revealEdge(
+  wrapper: HTMLElement,
+  widths: readonly number[],
+  column: number,
+  direction: number
+) {
+  const end = total(widths.slice(0, column + 1));
+  const start = Math.abs(wrapper.scrollLeft);
+  const { clientWidth } = wrapper;
+  if (end > start + clientWidth || end < start)
+    wrapper.scrollLeft = direction * Math.max(0, end - clientWidth);
+}
 
 /** Moves the end of a column with keys. All steps together are one undo step. */
 export function stepColumnEdge(
@@ -115,19 +135,25 @@ export function stepColumnEdge(
     column,
     edge: column,
   });
+  // Lexical answers new elements by placing the caret, which takes the focus.
+  // So they come before the handle has it.
+  preview.show(widths, size.fit);
   let next: TableWidths = { widths, fit: size.fit };
   let moved = 0;
+  const direction =
+    getComputedStyle(elements.wrapper).direction === 'rtl' ? -1 : 1;
   return {
     onStep(delta: number) {
       moved = Math.max(moved + delta, minColumnWidth - widths[column]);
       next = moveEdge(widths, column, moved, size);
       preview.show(next.widths ?? widths, next.fit);
+      revealEdge(elements.wrapper, next.widths ?? widths, column, direction);
       tracker.refresh();
     },
     onEnd(keep: boolean) {
       preview.restore();
-      if (keep && moved !== 0) saveWidths(editor, table, next);
       release();
+      if (keep && moved !== 0) saveWidths(editor, table, next);
     },
   };
 }

@@ -41,6 +41,8 @@ export const common = {
       'The HeroUI Editor playground: a document beside the switches for each feature.',
     docs: 'The HeroUI Editor documentation with its page list and a live editor.',
     examples: 'A HeroUI Editor example running beside the list of examples.',
+    'word-to-markdown':
+      'A formatted document on the left and the same document as Markdown on the right.',
   },
   docsLoading: {
     error: 'This page could not be loaded.',
@@ -52,6 +54,7 @@ export const common = {
     editor: 'Editor',
   },
   header: {
+    skip: 'Skip to content',
     mainNav: 'Main',
     siteNav: 'Site',
     siteMenu: 'Site menu',

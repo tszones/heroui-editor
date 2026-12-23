@@ -45,7 +45,7 @@ export function BlockChoice<Value extends string>({
           isIconOnly
           variant="ghost"
           aria-label={text(name)}
-          className="pointer-coarse:size-11"
+          className="[@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:size-11"
         >
           <Icon aria-hidden="true" className="size-4" />
         </ToggleButton>

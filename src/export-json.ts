@@ -19,12 +19,19 @@ export interface JsonNode {
   role?: string;
   blockType?: string;
   url?: string;
+  change?: string;
+  text?: string;
+  mode?: unknown;
+  detail?: unknown;
+  style?: unknown;
+  /** Fields that extensions keep on a node. */
+  $?: unknown;
 }
 
 /** True when `test` holds for the node or for anything inside it. */
 export function someNode(
   node: JsonNode,
-  test: (node: JsonNode) => boolean
+  test: (node: JsonNode) => boolean | undefined
 ): boolean {
   if (test(node)) return true;
   const inside = (child: JsonNode) => someNode(child, test);

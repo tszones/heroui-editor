@@ -1,6 +1,7 @@
 import type { NodeKey } from 'lexical';
 import { around, type Box, middle } from './block-boxes.ts';
 import type { MeasuredBlock } from './block-snapshot.ts';
+import { gridGap, isGrid } from './block-spot-grid.ts';
 import { type BlockRow, blockRows, listPlace } from './block-spot-list.ts';
 import { imageSpot, joinImages } from './block-spot-row.ts';
 
@@ -195,6 +196,11 @@ function spotIn(
 ): DropSpot | null {
   const blocks = joinImages(level.blocks, dragged.keys);
   const rows = blockRows(blocks, dragged.keys);
+  if (level.holder && isGrid(blocks)) {
+    const { index, line } = gridGap(blocks, point, EDGE);
+    const spot = listPlace(rows, index, point.edge, dragged);
+    return spot && { place: spot.place, line };
+  }
   const found = rows.findIndex(({ block }) => point.y < block.box.bottom);
   const index = found === -1 ? rows.length : found;
   const row = rows[index];

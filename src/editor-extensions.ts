@@ -6,7 +6,13 @@ import { registerAccessibleLists } from './accessible-lists.ts';
 import { registerAutoLink } from './auto-link.ts';
 import { blockLimitsExtension } from './block-limits.ts';
 import { blockStyleExtension } from './block-style-extension.ts';
-import { divider, extendedBlocks, nodesOf, unique } from './built-in/index.ts';
+import {
+  divider,
+  extendedBlocks,
+  nodesOf,
+  quote,
+  unique,
+} from './built-in/index.ts';
 import { registerCheckListShortcut } from './check-list-shortcut.ts';
 import { clipboardExtension } from './clipboard.ts';
 import { codeGroupExtension } from './code-group-node.ts';
@@ -25,7 +31,8 @@ import {
 } from './suggestion-nodes.tsx';
 import { registerTabIndentation } from './tab-indentation.ts';
 import { registerTableArrows } from './table-arrows.ts';
-import { editorTheme } from './theme.ts';
+import { registerUndoState } from './undo-state.ts';
+import { editorTheme } from './writer-theme.ts';
 import { registerWritingOnDemand } from './writing-on-demand.tsx';
 
 /**
@@ -66,8 +73,10 @@ export const baseEditorExtension = defineExtension({
       registerTabIndentation(editor),
       registerTableArrows(editor),
       divider.register(editor),
+      quote.register(editor),
       registerImages(editor),
-      registerAccessibleLists(editor)
+      registerAccessibleLists(editor),
+      registerUndoState(editor)
     );
   },
 });

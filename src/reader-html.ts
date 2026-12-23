@@ -1,5 +1,5 @@
 import { isValidElement, type ReactNode } from 'react';
-import { kebab } from './reader-style.ts';
+import { kebab } from './text-style-policy.ts';
 
 const voidTags = new Set(['br', 'hr', 'img', 'input', 'col']);
 

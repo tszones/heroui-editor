@@ -8,6 +8,7 @@ import {
   type NodeKey,
 } from 'lexical';
 import type { FocusEvent, KeyboardEvent } from 'react';
+import { focusIfNew } from './block-focus-new.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
 
 /** From a field of a block back to the document. */
@@ -16,12 +17,17 @@ function leaveField(
   key: NodeKey,
   side: 'start' | 'end' | 'text' | 'back'
 ): void {
+  // Read first: with the focus, the browser moves the caret to the start.
+  const before =
+    side === 'back' && editor.getEditorState().read($getSelection)?.clone();
   editor.getRootElement()?.focus({ preventScroll: true });
+  // What the field changed, also on blur, is saved first. That update leaves the
+  // caret of the page alone, and together with it this one would as well.
+  editor.read(() => {});
   editor.update(() => {
     const node = $getNodeByKey(key);
-    const before = side === 'back' && $getSelection();
     if (before) {
-      $setSelection(before.clone());
+      $setSelection(before);
       return;
     }
     if ($isElementNode(node)) {
@@ -51,6 +57,32 @@ function leadsToText(block: Element, field: EventTarget): boolean {
   );
 }
 
+/**
+ * Lexical reads its selection from the page before text goes in, and in a field
+ * it finds none. Without this, typing there loses the caret of the document.
+ */
+function keepCaret(block: HTMLElement): void {
+  block.addEventListener('beforeinput', (event) => {
+    const { target } = event;
+    if (
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement
+    )
+      event.stopPropagation();
+  });
+}
+
+/** For a block that was just drawn. */
+export function enterFields(
+  editor: LexicalEditor,
+  key: NodeKey,
+  block: HTMLElement | null
+): void {
+  if (!block) return;
+  keepCaret(block);
+  focusIfNew(editor, key, block);
+}
+
 /** Escape and Enter leave a field, and Tab finds the text while a field has the focus. */
 export function fieldEvents(editor: LexicalEditor, key: NodeKey) {
   return {
@@ -66,8 +98,9 @@ export function fieldEvents(editor: LexicalEditor, key: NodeKey) {
       event.stopPropagation();
       const isTool =
         target instanceof Element && target.closest('[data-block-toolbar]');
-      const side = isTool ? 'back' : 'start';
-      leaveField(editor, key, isNext ? 'text' : side);
+      // From the toolbar the caret goes back to where it was.
+      const side = isNext ? 'text' : 'start';
+      leaveField(editor, key, isTool ? 'back' : side);
     },
     onFocus: ({ currentTarget }: FocusEvent<HTMLElement>) => {
       const stop = stopOf(currentTarget);

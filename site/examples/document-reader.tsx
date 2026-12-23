@@ -46,7 +46,10 @@ export default function DocumentReaderExample() {
               .filter(({ level }) => level === 2)
               .map(({ id, text }) => (
                 <li key={id}>
-                  <a href={`#${id}`} className="text-accent hover:underline">
+                  <a
+                    href={`#${id}`}
+                    className="text-(--accent-text) hover:underline"
+                  >
                     {text}
                   </a>
                 </li>

@@ -12,6 +12,7 @@ import { DocsBodyBoundary } from './components/docs/loading.tsx';
 import { LoadingIcon } from './components/loading-icon.tsx';
 import { SiteFooter } from './components/site-footer.tsx';
 import { SiteHeader } from './components/site-header.tsx';
+import { SkipLink } from './components/skip-link.tsx';
 import { UmamiAnalytics } from './components/umami-analytics.tsx';
 import {
   defaultLocale,
@@ -46,6 +47,7 @@ import {
   TemplatesPage,
   TermsPage,
   ThemesPage,
+  WordToMarkdownPage,
 } from './lazy-pages.ts';
 import { isAccountPath } from './lib/account-routes.ts';
 import { pageMarkdown } from './lib/markdown-routes.ts';
@@ -90,6 +92,15 @@ function ThemesRoute() {
   );
 }
 
+/**
+ * Docs pages own the whole viewport: sidebar, article, and table of contents
+ * are the chrome, the same way the HeroUI documentation site is built.
+ */
+const ownsViewport = (location: string) =>
+  ['/docs', '/blocks', '/examples'].some(
+    (segment) => location === segment || location.startsWith(segment + '/')
+  );
+
 function AppShell() {
   const [location] = useLocation();
   const markdown = pageMarkdown(location);
@@ -100,19 +111,17 @@ function AppShell() {
   const isAccount = isAccountPath(location);
   // Custom themes stop at account pages and come back after them.
   useLayoutEffect(() => applyCustomTheme(), [isAccount]);
-  // Docs pages own the whole viewport: sidebar, article, and table of contents
-  // are the chrome, the same way the HeroUI documentation site is built.
-  const isDocs = ['/docs', '/blocks', '/examples'].some(
-    (segment) => location === segment || location.startsWith(segment + '/')
-  );
+  const isDocs = ownsViewport(location);
 
   return (
     <div className="flex min-h-svh flex-col">
       {markdown && (
         <link rel="alternate" type="text/markdown" href={markdown} />
       )}
+      <SkipLink />
       {isDocs ? null : <SiteHeader />}
       <main
+        id="content"
         key={location.split('/')[1]}
         ref={isDocs ? undefined : startPage}
         className="flex-1"
@@ -159,6 +168,7 @@ function AppShell() {
             <Route path="/components" component={ComponentsPage} />
             <Route path="/templates" component={TemplatesPage} />
             <Route path="/playground" component={PlaygroundPage} />
+            <Route path="/word-to-markdown" component={WordToMarkdownPage} />
             <Route path="/themes">
               <ThemesRoute />
             </Route>

@@ -32,10 +32,12 @@ export interface ItemPlace {
   index: number;
   count: number;
   parentData: Readonly<Record<string, unknown>>;
+  itemsData: readonly Readonly<Record<string, unknown>>[];
 }
 
 export const noPlace: ItemPlace = {
   index: 0,
   count: 0,
   parentData: {},
+  itemsData: [],
 };

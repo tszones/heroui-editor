@@ -1,0 +1,16 @@
+/* The Vibrant palette: soft text keeps the full colour of its hue. Only the
+ * lightness is held, so the words still reach 4.5:1 on their own fill. */
+@supports (color: oklch(from red l c h)) {
+  @layer components {
+    html[data-vibrant-palette="true"] {
+      --danger-soft-foreground: oklch(from var(--danger) min(l, 0.47) c h);
+      --warning-soft-foreground: oklch(from var(--warning) min(l, 0.47) c h);
+      --success-soft-foreground: oklch(from var(--success) min(l, 0.47) c h);
+    }
+    html[data-vibrant-palette="true"].dark {
+      --danger-soft-foreground: oklch(from var(--danger) max(l, 0.76) c h);
+      --warning-soft-foreground: oklch(from var(--warning) max(l, 0.76) c h);
+      --success-soft-foreground: oklch(from var(--success) max(l, 0.76) c h);
+    }
+  }
+}

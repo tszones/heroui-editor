@@ -78,7 +78,7 @@ function enter(
  * A browser writes `&nbsp;` for a space at the end of a word that is being
  * typed. Only the ones that keep a number or a mark together stay.
  */
-const spaces = (value: string) =>
+export const spaces = (value: string) =>
   value.replace(/(?<![\d«])\u00a0(?![:;!?%»])/g, ' ');
 
 /** Text with inline HTML, as Editor.js and Slate exports save it. */

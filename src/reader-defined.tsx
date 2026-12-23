@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
+import { showsFields } from './block-blank.ts';
 import { BlockBoundary } from './block-boundary.tsx';
 import { blockText, contentClass, readBlockData } from './block-data.ts';
 import { blockMarkup, FailedBlock, partsOf } from './block-html.tsx';
-import { type ItemPlace, noPlace } from './block-owner.ts';
+import { type ItemPlace, noPlace, ownerOf } from './block-owner.ts';
 import { GuardedView } from './block-view.tsx';
 import type { BlockDefinition } from './define-block.ts';
 import { localizedText } from './localized-text.ts';
@@ -13,16 +14,35 @@ import type { Render } from './reader-scope.ts';
 const definitionKey = Symbol('definition');
 type Marked = ReaderNode & { [definitionKey]?: BlockDefinition };
 
+/** The same as `$isBlankItem`, for a saved document. */
+function hasContent(node: ReaderNode): boolean {
+  const { type, text, children } = node;
+  if (children) {
+    if (children.some(hasContent)) return true;
+    const definition = definitionIn(node);
+    return (
+      !!definition && showsFields(definition, readBlockData(definition, node))
+    );
+  }
+  if (type === 'linebreak' || type === 'tab') return false;
+  return typeof text !== 'string' || text.trim() !== '';
+}
+
 export function markDefined(
   nodes: ReaderNode[],
   definitions: readonly BlockDefinition[]
 ): void {
   const byType = new Map(definitions.map((item) => [item.type, item]));
+  const isWritten = (node: ReaderNode) =>
+    !ownerOf(definitionIn(node)) || hasContent(node);
   const visit = (list: ReaderNode[]) => {
     for (const node of list) {
       const definition = byType.get(node.type);
       if (definition) (node as Marked)[definitionKey] = definition;
-      if (node.children) visit(node.children);
+      if (!node.children) continue;
+      visit(node.children);
+      // Items nobody wrote are for writers.
+      if (definition?.item) node.children = node.children.filter(isWritten);
     }
   };
   visit(nodes);
@@ -39,6 +59,9 @@ export const definedText = (
 
 const ignore = () => {};
 
+const fieldsOf = (definition: BlockDefinition, node: ReaderNode) =>
+  readBlockData(definition, node) as Record<string, unknown>;
+
 /** What `index` and `count` of a view are. */
 function placeIn(
   definition: BlockDefinition,
@@ -46,14 +69,15 @@ function placeIn(
   parent: ReaderNode,
   index: number
 ): ItemPlace {
-  if (definition.item) return { ...noPlace, count: node.children?.length ?? 0 };
+  const { item } = definition;
+  const count = (item ? node : parent).children?.length ?? 0;
+  if (item) {
+    const itemsData = (node.children ?? []).map((own) => fieldsOf(item, own));
+    return { ...noPlace, count, itemsData };
+  }
   const around = definitionIn(parent);
   if (around?.item !== definition) return noPlace;
-  return {
-    index,
-    count: parent.children?.length ?? 0,
-    parentData: { ...readBlockData(around, parent) },
-  };
+  return { ...noPlace, index, count, parentData: fieldsOf(around, parent) };
 }
 
 /** The same view as in the editor, or `toHtml` where nothing can be pressed. */
@@ -127,6 +151,7 @@ export const renderDefined: Render = ({
           isSelected={false}
           parts={partsOf(definition, children)}
           addItem={ignore}
+          addItems={ignore}
           {...place}
         >
           {inner}

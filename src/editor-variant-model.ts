@@ -66,6 +66,17 @@ function pickVariant<T extends string>(
     : fallback;
 }
 
+/** The groups a reader has. It does not download the names of the others. */
+export function contentVariants(
+  value: unknown
+): Pick<ResolvedVariants, 'table' | 'heading'> {
+  const { table, heading } = Object(value) as EditorVariants;
+  return {
+    table: pickVariant(table, tableEditorVariants, 'default'),
+    heading: pickVariant(heading, headingEditorVariants, 'default'),
+  };
+}
+
 /** Unknown or non-object input falls back per group so a bad host stays usable. */
 export function resolveEditorVariants(value: unknown): ResolvedVariants {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
@@ -73,13 +84,12 @@ export function resolveEditorVariants(value: unknown): ResolvedVariants {
   }
   const record = value as EditorVariants;
   return {
-    table: pickVariant(record.table, tableEditorVariants, 'default'),
+    ...contentVariants(record),
     selectionToolbar: pickVariant(
       selectionToolbarVariant(record),
       selectionToolbarEditorVariants,
       'default'
     ),
-    heading: pickVariant(record.heading, headingEditorVariants, 'default'),
     slashMenu: pickVariant(
       record.slashMenu,
       slashMenuEditorVariants,

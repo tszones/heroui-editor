@@ -28,6 +28,7 @@ export function footerModel(t: Messages): {
           item('/examples', t.footer.examples, 'route'),
           item('/playground', t.footer.playground, 'route'),
           item('/themes', t.themes.nav, 'route'),
+          item('/word-to-markdown', t.markdownTool.title, 'route'),
           item('/pricing', t.header.nav.pricing, 'route'),
         ],
       },

@@ -10,9 +10,9 @@ import {
 import { type KeyboardEvent, type RefObject, useRef, useState } from 'react';
 import { hasAnnouncer } from './announce.ts';
 import { useEditorMessages } from './editor-messages.tsx';
-import { closeFind } from './find-command.ts';
 import { FindField } from './find-field.tsx';
 import { isComposingKey } from './ime.ts';
+import { hasCommandKey } from './platform.ts';
 import { Input } from './text-input.tsx';
 import { useEditorComposer } from './use-editor-instance.ts';
 import { type FindMatches, useFindMatches } from './use-find-matches.ts';
@@ -152,10 +152,7 @@ function onPanelKeyDown(
     event.preventDefault();
     event.stopPropagation();
     close();
-  } else if (
-    (event.ctrlKey || event.metaKey) &&
-    event.key.toLowerCase() === 'f'
-  ) {
+  } else if (hasCommandKey(event) && event.key.toLowerCase() === 'f') {
     event.preventDefault();
     input.current?.select();
   }
@@ -166,10 +163,12 @@ export function FindBar({
   text,
   replace,
   focus,
+  close,
 }: {
   text: string;
   replace: boolean;
   focus: number;
+  close: () => void;
 }) {
   const editor = useEditorComposer();
   const { find: labels } = useEditorMessages();
@@ -177,7 +176,6 @@ export function FindBar({
   const find = useFindMatches(editor, text, focus);
   const [expanded, setExpanded] = useState(replace);
   const input = useRef<HTMLInputElement>(null);
-  const close = () => closeFind(editor);
   return (
     <search
       ref={find.mark}

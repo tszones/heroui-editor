@@ -1,5 +1,6 @@
 import { Toolbar } from '@heroui/react';
-import type { ReactNode } from 'react';
+import type { LexicalEditor } from 'lexical';
+import { type ReactNode, useCallback } from 'react';
 import { cn } from './cn.ts';
 import { returnToEditor } from './return-to-editor.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
@@ -23,12 +24,24 @@ function keepInside(toolbar: HTMLElement): void {
   if (right || left) toolbar.style.translate = `${left - right}px`;
 }
 
-/** Runs each time the toolbar appears, because it has no size before that. */
-function watch(toolbar: HTMLElement | null) {
-  if (!toolbar) return;
+/**
+ * Runs each time the toolbar appears, because it has no size before that, and
+ * when the text changes: a centered button moves while its toolbar keeps its size.
+ */
+function watch(toolbar: HTMLElement, editor: LexicalEditor) {
+  let frame = 0;
   const observer = new ResizeObserver(() => keepInside(toolbar));
   observer.observe(toolbar);
-  return () => observer.disconnect();
+  const stop = editor.registerUpdateListener(() => {
+    if (toolbar.dataset.shown === undefined) return;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => keepInside(toolbar));
+  });
+  return () => {
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+    stop();
+  };
 }
 
 /**
@@ -48,9 +61,14 @@ export function BlockToolbar({
   children: ReactNode;
 }) {
   const editor = useEditorComposer();
+  const ref = useCallback(
+    (toolbar: HTMLElement | null) =>
+      toolbar ? watch(toolbar, editor) : undefined,
+    [editor]
+  );
   return (
     <div
-      ref={watch}
+      ref={ref}
       contentEditable={false}
       // After a press with the mouse or a finger, the writer goes on typing.
       onClickCapture={({ currentTarget, detail }) => {
@@ -61,13 +79,13 @@ export function BlockToolbar({
           currentTarget.querySelector('[aria-expanded="true"]');
         if (!stays && currentTarget.contains(focused)) returnToEditor(editor);
       }}
-      data-block-toolbar=""
+      data-block-toolbar={isItem ? 'item' : ''}
       data-shown={isShown || undefined}
       className={cn(
-        'absolute z-20',
+        'absolute z-20 has-[[role=toolbar]:empty]:hidden!',
         isItem
           ? 'start-0 top-full w-max pt-1'
-          : 'end-0 bottom-full max-w-full pb-1 data-flipped:top-full data-flipped:bottom-auto data-flipped:pt-1 data-flipped:pb-0'
+          : 'end-0 bottom-full max-w-full pb-1 data-flipped:top-full data-flipped:bottom-auto data-flipped:pt-1 data-flipped:pb-0 data-flipped:group-has-[[data-block-toolbar=item][data-shown]]/block:pt-14'
       )}
     >
       <Toolbar

@@ -13,7 +13,12 @@ import {
   FeedbackNode,
   RubyNode,
 } from './annotation-nodes.tsx';
-import { type Entry, type Feedback, toggleVote } from './annotations.ts';
+import {
+  type Entry,
+  type Feedback,
+  rubyLanguage,
+  toggleVote,
+} from './annotations.ts';
 import { feedbackClasses } from './block-classes.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { AnnotationDialog, PollOption } from './panels-on-demand.tsx';
@@ -40,6 +45,7 @@ function FeedbackView({
             isIconOnly
             variant="ghost"
             aria-label={writing.edit + ' ' + writing[item.kind]}
+            className="shrink-0"
             onPress={edit}
           >
             <Pencil className="size-4" />
@@ -117,7 +123,7 @@ export function AnnotationView({
     );
   };
   const ruby = item.kind === 'ruby' && (
-    <ruby>
+    <ruby lang={rubyLanguage(item.reading)}>
       {item.text}
       <rt>{item.reading}</rt>
     </ruby>

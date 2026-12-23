@@ -67,45 +67,46 @@ export default function SourceViewExample() {
   };
 
   return (
-    <div className="flex w-full flex-col gap-3">
-      <Tabs
-        selectedKey={view}
-        onSelectionChange={(key) => show(key as View)}
-        className="w-fit"
-      >
-        <Tabs.ListContainer>
-          <Tabs.List aria-label={isChinese ? '视图' : 'View'}>
-            <Tabs.Tab id="write">
-              {isChinese ? '写作' : 'Write'}
+    <Tabs
+      selectedKey={view}
+      onSelectionChange={(key) => show(key as View)}
+      className="w-full gap-3"
+    >
+      <Tabs.ListContainer className="w-fit">
+        <Tabs.List aria-label={isChinese ? '视图' : 'View'}>
+          <Tabs.Tab id="write">
+            {isChinese ? '写作' : 'Write'}
+            <Tabs.Indicator />
+          </Tabs.Tab>
+          {Object.entries(formats).map(([id, { label }]) => (
+            <Tabs.Tab key={id} id={id}>
+              {label}
               <Tabs.Indicator />
             </Tabs.Tab>
-            {Object.entries(formats).map(([id, { label }]) => (
-              <Tabs.Tab key={id} id={id}>
-                {label}
-                <Tabs.Indicator />
-              </Tabs.Tab>
-            ))}
-          </Tabs.List>
-        </Tabs.ListContainer>
-      </Tabs>
+          ))}
+        </Tabs.List>
+      </Tabs.ListContainer>
       {/* The editor stays mounted, so undo still works after a visit. */}
-      <div hidden={view !== 'write'}>
+      <Tabs.Panel id="write" shouldForceMount className="p-0 inert:hidden">
         <Editor
           seed={() => $seed(isChinese ? chinese : english)}
           onEditorReady={setEditor}
           className="h-96"
         />
-      </div>
-      {view === 'write' ? null : (
-        <TextArea
-          aria-label={formats[view].label}
-          value={source}
-          spellCheck={false}
-          onChange={(event) => setSource(event.target.value)}
-          onBlur={apply}
-          className="h-96 resize-none font-mono text-sm leading-6"
-        />
-      )}
-    </div>
+      </Tabs.Panel>
+      {Object.entries(formats).map(([id, { label }]) => (
+        <Tabs.Panel key={id} id={id} className="p-0">
+          <TextArea
+            fullWidth
+            aria-label={label}
+            value={source}
+            spellCheck={false}
+            onChange={(event) => setSource(event.target.value)}
+            onBlur={apply}
+            className="h-96 resize-none font-mono text-sm leading-6"
+          />
+        </Tabs.Panel>
+      ))}
+    </Tabs>
   );
 }

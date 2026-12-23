@@ -3,7 +3,8 @@ import { mergeRegister } from '@lexical/utils';
 import type { LexicalEditor, NodeKey } from 'lexical';
 
 import { scrollerOf } from './outline-position.ts';
-import { PinnedBars } from './pinned-bars.ts';
+import { withKnownBars } from './pinned-bars.ts';
+import { followScroll, isOnScreen, onNextFrame } from './scroll-reach.ts';
 import { $selectionMoved, revealCaret } from './table-caret.ts';
 import { type TableElements, tableElements } from './table-elements.ts';
 import {
@@ -34,9 +35,9 @@ export class PinnedTableHeader {
   private container: HTMLElement | null = null;
   private host: HTMLElement | null = null;
   private copy: HeaderCopy | null = null;
-  private frame = 0;
   private hasMoved = false;
-  private readonly bars = new PinnedBars(() => this.refresh());
+  private readonly frame = onNextFrame(() => this.draw());
+  readonly refresh = this.frame.schedule;
   /** Exists once there is a page, because the class is made on servers too. */
   private sizes: ResizeObserver | null = null;
 
@@ -50,8 +51,15 @@ export class PinnedTableHeader {
     const { signal } = events;
     // The page, the document or a table may be what scrolls. The toolbar takes
     // its place in the frame after this event, and finds the header there.
-    window.addEventListener('scroll', this.onScroll, { capture: true, signal });
-    window.visualViewport?.addEventListener('scroll', this.onScroll, {
+    followScroll({
+      root: () => editor.getRootElement(),
+      isMovedBy: () =>
+        this.copy !== null ||
+        (this.tables.size > 0 && isOnScreen(editor.getRootElement())),
+      follow: this.drawNow,
+      signal,
+    });
+    window.visualViewport?.addEventListener('scroll', this.drawNow, {
       signal,
     });
     window.addEventListener('resize', refresh, { signal });
@@ -77,10 +85,8 @@ export class PinnedTableHeader {
     );
     return () => {
       stop();
-      cancelAnimationFrame(this.frame);
-      this.frame = 0;
+      this.frame.cancel();
       this.clear();
-      this.bars.stop();
       this.sizes?.disconnect();
       this.sizes = null;
       this.tables.clear();
@@ -96,18 +102,9 @@ export class PinnedTableHeader {
     return (cell && copy?.keys.get(cell)) ?? null;
   }
 
-  readonly refresh = () => {
-    if (this.frame) return;
-    this.frame = requestAnimationFrame(() => {
-      this.frame = 0;
-      this.draw();
-    });
-  };
-
-  private readonly onScroll = () => {
-    cancelAnimationFrame(this.frame);
-    this.frame = 0;
-    this.draw();
+  private readonly drawNow = () => {
+    this.frame.cancel();
+    withKnownBars(() => this.draw());
   };
 
   private draw() {
@@ -129,7 +126,7 @@ export class PinnedTableHeader {
       if (!elements) continue;
       const box = elements.table.getBoundingClientRect();
       if (box.top > window.innerHeight || box.bottom < 0) continue;
-      area ??= readVisibleArea(root, null, false, this.bars.read(root));
+      area ??= readVisibleArea(root, null);
       const start = Math.max(
         area.top,
         // Some styles give a long table a height, and scroll inside it.

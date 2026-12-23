@@ -3,6 +3,7 @@ import {
   FullscreenButton,
   type HeadingLevel,
   type HeadingLinkOptions,
+  preloadEditor,
   useFullscreen,
 } from 'heroui-editor';
 
@@ -34,4 +35,11 @@ export const articleEditor = <Editor headingLevels={levels} />;
 // #region HeadingLinkOptions
 const links: HeadingLinkOptions = { idPrefix: 'chapter-1-' };
 export const linkedEditor = <Editor headingLinks={links} />;
+// #endregion
+
+// #region preloadEditor
+/** Call it once the page is there, so that it delays nothing. */
+export function keepWorkingOffline() {
+  requestIdleCallback(() => preloadEditor());
+}
 // #endregion

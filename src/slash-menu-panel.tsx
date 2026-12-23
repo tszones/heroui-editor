@@ -94,7 +94,7 @@ function selectedItem<T extends { id: string }>(
 function optionClassName(active: boolean): string {
   return `min-h-0 w-full shrink-0 gap-2.5 rounded-md px-2 py-1.5 text-sm ${
     active
-      ? 'bg-default text-default-foreground ring-1 ring-inset ring-accent/25'
+      ? 'bg-default text-default-foreground ring-1 ring-inset ring-focus'
       : 'text-overlay-foreground hover:bg-default/70'
   }`;
 }

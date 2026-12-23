@@ -56,7 +56,7 @@ export function FlashcardPreview() {
         })}
       </div>
       {missingSide ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-danger-soft-foreground">
           {missingSide === 'Front' ? copy.missingFront : copy.missingBack}
         </p>
       ) : null}

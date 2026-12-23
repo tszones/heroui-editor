@@ -18,6 +18,17 @@ export const isSlateNode = (node: unknown): node is SlateNode =>
   (typeof node.text === 'string' ||
     (Array.isArray(node.children) && node.children.every(isSlateNode)));
 
+/** The caption of Plate is a list of nodes. Others keep words or children. */
+export function slateCaption(node: SlateElement): readonly SlateNode[] {
+  const { caption } = node;
+  if (Array.isArray(caption) && caption.every(isSlateNode))
+    return caption.flatMap((part) =>
+      isSlateText(part) ? [part] : part.children
+    );
+  if (typeof caption === 'string') return [{ text: caption }];
+  return node.children;
+}
+
 export type SlateKind =
   | 'bullet'
   | 'check'

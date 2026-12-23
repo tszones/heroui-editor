@@ -94,7 +94,9 @@ export function createLaneDOM(
     keepFocusInEditor(element);
   }
   element.setAttribute('data-split-lane', lane);
-  if (element.tagName !== 'SUMMARY') {
+  // What follows a title needs no name: it is the content.
+  const isContent = !title && (layout === 'card' || layout === 'collapsible');
+  if (element.tagName !== 'SUMMARY' && !isContent) {
     element.setAttribute('role', 'group');
     element.dataset.laneName = title ? 'title' : lane;
     labelLane(element, labelsOf.get(editor));

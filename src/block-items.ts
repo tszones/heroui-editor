@@ -6,28 +6,22 @@ import {
 import {
   $createParagraphNode,
   $getEditor,
-  $getNodeByKey,
-  $getSelection,
   $isElementNode,
   $isParagraphNode,
-  $isRangeSelection,
   $isRootNode,
   type ElementNode,
-  HISTORY_PUSH_TAG,
   type LexicalEditor,
   type LexicalNode,
   mergeRegister,
-  type NodeKey,
 } from 'lexical';
 import { isBlockAllowed } from './block-access.ts';
-import { $enterNewBlock } from './block-focus-new.ts';
 import {
   $dataOf,
   $isDefinedNode,
   definedBlocks,
   definitionOf,
 } from './block-node.ts';
-import { $createDefinedBlock, nodeClassOf } from './block-node-class.tsx';
+import { nodeClassOf } from './block-node-class.tsx';
 import { ownerOf } from './block-owner.ts';
 import type { BlockDefinition } from './define-block.ts';
 
@@ -59,38 +53,6 @@ export const $isItem = (
   node: LexicalNode | null | undefined
 ): node is ElementNode =>
   $isElementNode(node) && ownerOf(definitionOf(node)) !== undefined;
-
-/** Puts a new item next to one and the caret in it. */
-export function $addItemAfter(item: ElementNode): void {
-  const definition = definitionOf(item);
-  if (!definition) return;
-  const next = $createDefinedBlock(definition);
-  item.insertAfter(next);
-  $enterNewBlock($getEditor(), next);
-}
-
-/** Adds an item after the one with the caret, or at the end of the block. */
-export function addItem(editor: LexicalEditor, key: NodeKey): void {
-  if (!editor.isEditable()) return;
-  editor.getRootElement()?.focus({ preventScroll: true });
-  editor.update(
-    () => {
-      const node = $getNodeByKey(key);
-      if ($isItem(node)) return $addItemAfter(node);
-      if (!$isElementNode(node)) return;
-      const selection = $getSelection();
-      const caret = $isRangeSelection(selection)
-        ? selection.focus.getNode()
-        : null;
-      const current = node
-        .getChildren()
-        .find((item) => caret && (item.is(caret) || item.isParentOf(caret)));
-      const last = current ?? node.getLastChild();
-      if ($isItem(last)) $addItemAfter(last);
-    },
-    { tag: HISTORY_PUSH_TAG }
-  );
-}
 
 /** What a block brings along when it turns into an item. */
 function $contentFor(item: BlockDefinition, from: LexicalNode): LexicalNode[] {

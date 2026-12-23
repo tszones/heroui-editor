@@ -92,16 +92,23 @@ export class BlockStyleTracker {
   private refresh = () => {
     const { open } = this.state;
     const editable = this.editor.isEditable();
-    this.editor.read(() => {
-      const nodes = this.editor.getEditorState()._nodeMap;
-      const find = (key: NodeKey | null | undefined) =>
-        this.$target((key && nodes.get(key)) || null);
-      const opened = editable ? find(open?.key) : null;
-      const active = editable
-        ? (opened ?? find(this.hovered) ?? this.$target($selectedStyledBlock()))
-        : null;
-      this.set({ active, open: opened });
-    });
+    // Also runs as a listener, where another update may be waiting. It brings its own.
+    const state = this.editor.getEditorState();
+    state.read(
+      () => {
+        const nodes = state._nodeMap;
+        const find = (key: NodeKey | null | undefined) =>
+          this.$target((key && nodes.get(key)) || null);
+        const opened = editable ? find(open?.key) : null;
+        const active = editable
+          ? (opened ??
+            find(this.hovered) ??
+            this.$target($selectedStyledBlock()))
+          : null;
+        this.set({ active, open: opened });
+      },
+      { editor: this.editor }
+    );
     this.place();
   };
 

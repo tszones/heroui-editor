@@ -9,6 +9,7 @@ import {
   refreshCheckoutStatus,
   subscribeCheckoutStatus,
 } from '../lib/checkout-status.ts';
+import { untilClosed } from '../lib/lasting-toast.ts';
 import { LoadingButton } from './loading-button.tsx';
 
 export function PurchaseButton({
@@ -46,12 +47,12 @@ export function PurchaseButton({
     });
     if (outcome.kind === 'disabled') {
       setPending(false);
-      toast.warning(t.checkout.notReady);
+      toast.warning(t.checkout.notReady, untilClosed);
       return;
     }
     if (outcome.kind === 'error') {
       setPending(false);
-      toast.danger(t.checkout.failed);
+      toast.danger(t.checkout.failed, untilClosed);
       return;
     }
     window.location.assign(outcome.url);

@@ -1,6 +1,8 @@
 import { $createHeadingNode } from '@lexical/rich-text';
 import {
   $createParagraphNode,
+  $createTextNode,
+  $getEditor,
   $isElementNode,
   DecoratorNode,
   ElementNode,
@@ -13,6 +15,8 @@ import {
   type SerializedLexicalNode,
 } from 'lexical';
 import type { JSX } from 'react';
+import { localeOf } from './announce.ts';
+import { $isBlankItem } from './block-blank.ts';
 import { blockText, readBlockData } from './block-data.ts';
 import { type DefinedNode, rememberDefinition } from './block-node.ts';
 import {
@@ -26,6 +30,7 @@ import { holdsBlocks } from './block-owner.ts';
 import { $placeOf } from './block-place-of.ts';
 import type { BlockDefinition } from './define-block.ts';
 import { DefinedBlock } from './defined-block.tsx';
+import { localizedText } from './localized-text.ts';
 
 type Saved = Record<string, unknown>;
 type NodeClass = Klass<LexicalNode> & { create(saved: Saved): DefinedNode };
@@ -117,7 +122,9 @@ function contentClass(definition: BlockDefinition): NodeClass {
       return importBlock(definition, DefinedContentNode.create);
     }
     exportDOM() {
-      return exportBlock(definition, this.getLatest().__data, $placeOf(this));
+      const place = $placeOf(this, true);
+      if (place.count > 0 && $isBlankItem(this)) return { element: null };
+      return exportBlock(definition, this.getLatest().__data, place);
     }
     createDOM(): HTMLElement {
       return createContentHost(definition);
@@ -173,6 +180,21 @@ export function nodeClassOf(definition: BlockDefinition): NodeClass {
   return klass;
 }
 
+function $startItems({ item, start = [{}] }: BlockDefinition): LexicalNode[] {
+  if (!item) return [];
+  const locale = localeOf($getEditor());
+  return start.map(({ text, data }) => {
+    const node = $createDefinedBlock(item, data);
+    if (!text || !$isElementNode(node)) return node;
+    const words = $createTextNode(localizedText(text, locale));
+    const first = node.getFirstChild();
+    ($isElementNode(first) ? first : node).append(words);
+    // The writer goes on below a title that is already there.
+    if (item.title) node.append($createParagraphNode());
+    return node;
+  });
+}
+
 /** A new block with the fields it starts with, unless `data` names others. */
 export function $createDefinedBlock(
   definition: BlockDefinition,
@@ -180,7 +202,7 @@ export function $createDefinedBlock(
 ): DefinedNode {
   const node = nodeClassOf(definition).create({ ...definition.data, ...data });
   if (!$isElementNode(node)) return node;
-  if (definition.item) node.append($createDefinedBlock(definition.item));
+  if (definition.item) node.append(...$startItems(definition));
   else if (definition.title) node.append($createHeadingNode('h3'));
   else if (definition.content === 'blocks') node.append($createParagraphNode());
   return node;

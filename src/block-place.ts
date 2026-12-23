@@ -16,6 +16,7 @@ import {
 } from 'lexical';
 import { $isColumns, $removeColumn } from './block-columns.ts';
 import {
+  $changeItemType,
   $cutListAfter,
   $emptyListLike,
   $insertAllAfter,
@@ -26,6 +27,7 @@ import { definitionOf } from './block-node.ts';
 import { $openQuote, $settleQuote } from './block-quote.ts';
 import {
   $isBlockContainer,
+  $listBlocks,
   $nestingItems,
   type BlockNode,
 } from './block-tree.ts';
@@ -126,12 +128,23 @@ export function $placePieces(
 ): BlockNode[] {
   let gap = $openGap(place);
   let run: ListNode | null = null;
+  const moved = new Set(pieces.map(({ node }) => node.getKey()));
+  const whole = new Set(
+    pieces.flatMap(({ list }) =>
+      list && $listBlocks(list).every((item) => moved.has(item.getKey()))
+        ? [list.getKey()]
+        : []
+    )
+  );
   const placed = pieces.map((piece): BlockNode => {
     const { node, nested, list } = piece;
     if ($isListItemNode(gap)) {
       const item = $asItem(piece, Boolean(place.join));
       if (item) {
+        const isDone = list?.getListType() === 'check' && item.getChecked();
         for (const entry of [item, ...nested]) gap.insertBefore(entry, false);
+        // Only a checklist can show that it is done.
+        if (isDone) $changeItemType(item, 'check');
         if (!item.is(node)) node.remove(true);
         return item;
       }
@@ -142,6 +155,7 @@ export function $placePieces(
       const last = gap.getPreviousSibling();
       if (!run?.is(last) || run.getListType() !== list.getListType()) {
         run = $emptyListLike(list);
+        if (whole.has(list.getKey())) run.setStart(list.getStart());
         gap.insertBefore(run, false);
       }
       run.append(node, ...nested);

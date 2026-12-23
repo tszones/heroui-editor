@@ -64,11 +64,14 @@ function Thread({ thread, comments }: ThreadProps) {
       <button
         type="button"
         aria-current={isActive ? 'true' : undefined}
-        aria-label={format(labels.goToComment, { quote: thread.quote })}
         className="block w-full cursor-pointer rounded-md text-start text-sm outline-none focus-visible:ring-2 focus-visible:ring-focus"
         onClick={() => select(thread.id)}
       >
+        <span className="sr-only">
+          {format(labels.goToComment, { quote: thread.quote })}
+        </span>
         <span
+          aria-hidden="true"
           className={`line-clamp-1 border-s-2 ps-2 ${isActive ? 'border-foreground' : 'border-separator'} ${thread.isLost ? 'text-muted line-through' : 'text-muted'}`}
         >
           {thread.quote}

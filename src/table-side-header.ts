@@ -1,18 +1,18 @@
 import {
   $isTableCellNode,
   $isTableNode,
-  $isTableRowNode,
   TableCellHeaderStates,
   type TableCellNode,
 } from '@lexical/table';
 import type { LexicalNode } from 'lexical';
 
+import { $readGrid } from './table-grid.ts';
+
 function $firstColumn(table: LexicalNode): TableCellNode[] {
   if (!$isTableNode(table)) return [];
-  return table
-    .getChildren()
-    .filter($isTableRowNode)
-    .map((row) => row.getFirstChild())
+  return $readGrid(table)
+    .cells.filter(({ start }) => start[1] === 0)
+    .map(({ node }) => node)
     .filter($isTableCellNode);
 }
 

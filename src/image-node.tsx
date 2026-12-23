@@ -27,7 +27,9 @@ import {
   imageSize,
   imageSource,
   type NewImage,
+  pendingImageSource,
 } from './image-source.ts';
+import { $setUploadId } from './image-upload-id.ts';
 import { ImageView } from './image-view.tsx';
 
 export type SerializedImageNode = SerializedLexicalNode & EditorImage;
@@ -70,7 +72,8 @@ export class ImageNode extends DecoratorNode<JSX.Element> {
   }
   static importJSON(data: SerializedPartial<SerializedImageNode>) {
     return $createImageNode({
-      src: data.src ?? '',
+      // One address that may not be shown must not close the whole document.
+      src: imageSource(data.src ?? '') ?? pendingImageSource,
       altText: typeof data.altText === 'string' ? data.altText : '',
       width: data.width,
       height: data.height,
@@ -108,7 +111,7 @@ export class ImageNode extends DecoratorNode<JSX.Element> {
     node.__altText = next.altText;
     node.__size = imageSize(next.width, next.height);
     node.__layout = readImageLayout(next);
-    return node;
+    return src === pendingImageSource ? node : $setUploadId(node, '');
   }
   /** Asks to stand beside the image before it. */
   isBeside(): boolean {

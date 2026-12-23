@@ -154,7 +154,7 @@ function DropLine({ line: { top, bottom, left, right } }: { line: Box }) {
       key={isUpright ? 'upright' : 'flat'}
       aria-hidden
       data-block-drop-line
-      className={`pointer-events-none absolute z-50 rounded-full bg-accent transition-[top,left,width,height] duration-75 ease-out motion-reduce:transition-none ${isUpright ? 'w-[3px] -translate-x-1/2' : 'h-[3px] -translate-y-1/2'}`}
+      className={`pointer-events-none absolute z-50 rounded-full bg-accent forced-color-adjust-none forced-colors:bg-[Highlight] transition-[top,left,width,height] duration-75 ease-out motion-reduce:transition-none ${isUpright ? 'w-[3px] -translate-x-1/2' : 'h-[3px] -translate-y-1/2'}`}
       style={
         isUpright
           ? { top, left, height: bottom - top }

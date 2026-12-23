@@ -1,7 +1,9 @@
 import type { ComponentType } from 'react';
-import { demandPart, heldRow, type Waiting } from './demand-part.tsx';
+import type { PartName } from './demand-failure.tsx';
+import { demandPart, linkField, type Waiting } from './demand-part.tsx';
 import { demandStore } from './demand-store.ts';
 import { PollOptionSpace } from './reader-checkbox.tsx';
+import { returnToEditor } from './return-to-editor.ts';
 
 type Panels = typeof import('./panels.tsx');
 
@@ -24,42 +26,46 @@ const panel = <Props extends object>(
 export const AnnotationDialog: Panels['AnnotationDialog'] = panel(
   (all) => all.AnnotationDialog,
   {
+    name: ({ writing }, { kind }) => writing[kind],
     onClose: ({ close }) => close,
   }
 );
 export const BlockStylePanel: Panels['BlockStylePanel'] = panel(
   (all) => all.BlockStylePanel,
-  {
-    onClose: ({ close }) => close,
-  }
+  { onClose: ({ close }) => close }
 );
 /** Tone and icon choices, for the icon's menu and the style panel. */
 export const CalloutChoices: Panels['CalloutChoices'] = panel(
   (all) => all.CalloutChoices,
   {
+    name: ({ callout }) => callout.title,
     placeholder: () => <div className="h-39.5 w-59" />,
   }
 );
 export const EquationDialog: Panels['EquationDialog'] = panel(
   (all) => all.EquationDialog,
-  {
-    onClose: ({ close }) => close,
-  }
+  { name: ({ writing }) => writing.equation, onClose: ({ close }) => close }
 );
-export const FindBar: Panels['FindBar'] = panel((all) => all.FindBar);
+export const FindBar: Panels['FindBar'] = panel((all) => all.FindBar, {
+  field: { className: 'shrink-0 border-b border-separator px-2 py-1.5' },
+  name: ({ find }) => find.findLabel,
+  onClose: ({ close }) => close,
+});
 export const ImageDialog: Panels['ImageDialog'] = panel(
   (all) => all.ImageDialog,
   {
+    name: ({ commands }) => commands.insertImage,
     onClose: ({ onClose }) => onClose,
   }
 );
 export const InsertForm: Panels['InsertForm'] = panel((all) => all.InsertForm, {
+  name: ({ writing }) => writing.insert,
   onClose: ({ close }) => close,
 });
-export const LinkInput: Panels['LinkInput'] = panel((all) => all.LinkInput, {
-  onClose: ({ onCancel }) => onCancel,
-  placeholder: heldRow,
-});
+export const LinkInput: Panels['LinkInput'] = panel(
+  (all) => all.LinkInput,
+  linkField
+);
 export const PollOption: Panels['PollOption'] = panel((all) => all.PollOption, {
   placeholder: ({ label, selected }) => (
     <PollOptionSpace label={label} selected={selected} />
@@ -67,47 +73,61 @@ export const PollOption: Panels['PollOption'] = panel((all) => all.PollOption, {
   quiet: true,
 });
 export const TableSize: Panels['TableSize'] = panel((all) => all.TableSize, {
+  name: ({ writing }) => writing.table,
   placeholder: () => <div className="h-26 w-63" />,
 });
 export const ToolbarField: Panels['ToolbarField'] = panel(
   (all) => all.ToolbarField,
   {
-    placeholder: heldRow,
+    field: { className: 'w-full' },
+    name: ({ comments, diff, link }, { snapshot }) => {
+      if (snapshot.view === 'comment') return comments.placeholder;
+      return snapshot.view === 'suggest' ? diff.suggestLabel : link.label;
+    },
+    onClose:
+      ({ controller }) =>
+      () => {
+        controller.show('tools');
+        returnToEditor(controller.editor);
+      },
   }
 );
 
 /** Room for a menu whose rows are on the way. */
-const menu = { placeholder: () => <div className="h-40 w-48" /> };
+const menu = (name: PartName) => ({
+  name,
+  placeholder: () => <div className="h-40 w-48" />,
+});
 
 export const AlignmentList: Panels['AlignmentList'] = panel(
   (all) => all.AlignmentList,
-  menu
+  menu(({ commands }) => commands.alignment)
 );
 export const BlockTypeList: ComponentType = panel(
   (all) => all.BlockTypeList,
-  menu
+  menu(({ commands }) => commands.blockType)
 );
 export const CodeLanguageList: Panels['CodeLanguageList'] = panel(
   (all) => all.CodeLanguageList,
-  menu
+  menu(({ commands }) => commands.codeLanguage)
 );
 export const ColorSwatches: ComponentType = panel(
   (all) => all.ColorSwatches,
-  menu
+  menu(({ commands }) => commands.color)
 );
 export const InsertList: Panels['InsertList'] = panel(
   (all) => all.InsertList,
-  menu
+  menu(({ writing }) => writing.insert)
 );
 export const MoreFormatList: Panels['MoreFormatList'] = panel(
   (all) => all.MoreFormatList,
-  menu
+  menu(({ commands }) => commands.formatting)
 );
 export const OutlineList: Panels['OutlineList'] = panel(
   (all) => all.OutlineList,
-  menu
+  menu(({ outline }) => outline.label)
 );
 export const TextStyleList: Panels['TextStyleList'] = panel(
   (all) => all.TextStyleList,
-  menu
+  menu(({ commands }) => commands.formatting)
 );

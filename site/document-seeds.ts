@@ -51,12 +51,16 @@ export function inlineFormatsSeed() {
   );
 }
 
-export function compactSeed() {
+export function compactSeed(text: {
+  before: string;
+  bold: string;
+  after: string;
+}) {
   $getRoot().append(
     $createParagraphNode().append(
-      $createTextNode('A comment box, a caption field, a quick note: '),
-      $createTextNode('the same editor').toggleFormat('bold'),
-      $createTextNode(' without the toolbar chrome.')
+      $createTextNode(text.before),
+      $createTextNode(text.bold).toggleFormat('bold'),
+      $createTextNode(text.after)
     )
   );
 }

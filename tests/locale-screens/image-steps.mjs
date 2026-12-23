@@ -62,10 +62,6 @@ export const imageSteps = {
           t.page.getByRole('dialog').getByText(t.l.image.chooseFile).click(),
         file('a.png', 'image/png', t.picture)
       );
-      await t.page
-        .getByRole('dialog')
-        .getByRole('button', { name: t.l.image.insert, exact: true })
-        .click();
     },
   },
   'file-failed': {

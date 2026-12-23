@@ -50,7 +50,7 @@ export const zh: Record<string, string> = {
   'QuillOp.insert': '文字，或者图片这类嵌入内容。',
   'QuillOp.attributes': '这段文字的格式。',
   MigrationResult: '转换好的文档，以及过程中变了什么。',
-  'MigrationResult.state': '交给 `initialState`，或者存起来。',
+  'MigrationResult.state': '交给 `defaultValue`，或者存起来。',
   'MigrationResult.notes': '去掉或改变的内容。都没变就是空的。',
   MigrationNote: '一处没法原样保留的内容。',
   'MigrationNote.feature': '和什么有关。',

@@ -2,6 +2,9 @@ import { $createTableCellNode, TableCellHeaderStates } from '@lexical/table';
 import { $getEditor, isHTMLElement } from 'lexical';
 
 import { normalizeWidths } from './html-table-widths.ts';
+import { headerStates } from './table-html.ts';
+
+const { BOTH, COLUMN } = TableCellHeaderStates;
 
 const defaults = ['width', 'text-align', 'background-color'];
 
@@ -22,29 +25,27 @@ function removeDefaults(
       style.removeProperty(name);
 }
 
-/**
- * Lexical reads `scope="row"` as part of a header row and `scope="col"` as part
- * of a header column, and takes the first header cell for both.
- */
+/** Lexical reads `scope="row"` as part of a header row, and "col" of a column. */
 function writeHeaderScope(table: HTMLTableElement): void {
-  const rows = Array.from(table.rows);
-  const hasHeaderColumn = rows
-    .slice(1)
-    .some((row) => row.cells[0]?.tagName === 'TH');
-  for (const [index, row] of rows.entries())
-    for (const [column, cell] of Array.from(row.cells).entries()) {
-      if (cell.tagName !== 'TH') continue;
-      const inRow = index === 0;
-      const inColumn = column === 0 && hasHeaderColumn;
-      if (inRow && inColumn) cell.removeAttribute('scope');
-      else cell.setAttribute('scope', inColumn ? 'col' : 'row');
-    }
+  for (const [cell, inferred] of headerStates(table)) {
+    const state = Number(cell.dataset.cellHeader) || inferred;
+    if (state === BOTH) cell.dataset.cellHeader = String(state);
+    cell.setAttribute('scope', state === COLUMN ? 'col' : 'row');
+  }
+}
+
+/** Keeps the words of a caption the way the export of this editor does. */
+function readCaption(table: HTMLTableElement): void {
+  const text = table.caption?.textContent?.replace(/\s+/g, ' ').trim();
+  if (text) table.dataset.blockCaption ??= text;
+  table.caption?.remove();
 }
 
 export function $normalizeTables(document: Document): void {
   const tables = document.querySelectorAll('table');
   const written = tables.length > 0 ? $defaultStyle() : null;
   for (const table of tables) {
+    readCaption(table);
     writeHeaderScope(table);
     for (const row of table.rows)
       for (const cell of row.cells) if (written) removeDefaults(cell, written);

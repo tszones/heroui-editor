@@ -1,12 +1,11 @@
 'use client';
 
-import { Button } from '@heroui/react';
 import {
   BlockChoice,
   type BlockHtmlProps,
+  BlockTextButton,
   type BlockToolbarProps,
   defineBlock,
-  useLocalizedText,
 } from 'heroui-editor/extend';
 import {
   CircleQuestionMark,
@@ -106,7 +105,6 @@ function Question({
 }
 
 function FaqToolbar({ data, update, addItem }: BlockToolbarProps<FaqData>) {
-  const text = useLocalizedText();
   return (
     <>
       <BlockChoice
@@ -115,15 +113,7 @@ function FaqToolbar({ data, update, addItem }: BlockToolbarProps<FaqData>) {
         options={looks}
         onChange={(look) => update({ look })}
       />
-      <Button
-        size="sm"
-        variant="ghost"
-        onPress={addItem}
-        className="pointer-coarse:min-h-11"
-      >
-        <Plus aria-hidden="true" className="size-4" />
-        {text(words.add)}
-      </Button>
+      <BlockTextButton label={words.add} icon={Plus} onPress={addItem} />
     </>
   );
 }

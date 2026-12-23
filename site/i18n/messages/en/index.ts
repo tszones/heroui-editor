@@ -14,6 +14,7 @@ import { componentStyles } from './components.ts';
 import { docGroups, docs } from './docs.ts';
 import { exampleActions } from './example-actions.ts';
 import { home } from './home.ts';
+import { markdownTool } from './markdown-tool.ts';
 import { pages } from './pages.ts';
 import { playgroundDocument } from './playground-document.ts';
 import { recipeDemo } from './recipe-demos.ts';
@@ -27,6 +28,7 @@ export const en = {
   ...docs,
   ...home,
   ...pages,
+  markdownTool,
   playgroundDocument,
   ...themes,
   componentStyles,

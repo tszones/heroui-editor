@@ -3,9 +3,11 @@
 import { type ComponentType, type ReactNode, useState } from 'react';
 import { imageClasses } from './block-classes.ts';
 import type { ImageLightboxProps, LightboxPicture } from './image-lightbox.tsx';
+import { isOffline } from './online.ts';
 
 /** The viewer is only downloaded when a picture is about to be enlarged. */
-const load = () => import('./image-lightbox.tsx').catch(() => null);
+const load = async () =>
+  isOffline() ? null : import('./image-lightbox.tsx').catch(() => null);
 
 export interface LightboxLabels {
   enlarge: string;

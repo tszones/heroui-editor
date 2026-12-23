@@ -4,48 +4,62 @@
  * page puts it, how far it reaches past its line, or what the page downloads.
  */
 
+export const kebab = (name: string) =>
+  name.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase());
+
+/** Every property a saved text style may set: its CSS name and React's. */
+export const textStyleNames = new Map<string, string>();
+function cssName(name: string) {
+  textStyleNames.set(kebab(name), name);
+  return kebab(name);
+}
+
 /** Paints the text or the box right behind it, so any size is harmless. */
-const paintProperties = new Set([
-  'color',
-  'background',
-  'background-clip',
-  'background-color',
-  'background-image',
-  'background-origin',
-  'background-position',
-  'background-repeat',
-  'background-size',
-  'border-radius',
-  'caret-color',
-  'text-decoration-color',
-  'text-emphasis-color',
-  '-webkit-background-clip',
-  '-webkit-text-fill-color',
-]);
+const paintProperties = new Set(
+  [
+    'color',
+    'background',
+    'backgroundClip',
+    'backgroundColor',
+    'backgroundImage',
+    'backgroundOrigin',
+    'backgroundPosition',
+    'backgroundRepeat',
+    'backgroundSize',
+    'borderRadius',
+    'caretColor',
+    'textDecorationColor',
+    'textEmphasisColor',
+    'WebkitBackgroundClip',
+    'WebkitTextFillColor',
+  ].map(cssName)
+);
 
 const paintFunction =
   /^(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark|var|calc|(repeating-)?(linear|radial|conic)-gradient)$/;
 
 /** Picks a face or a line style. None of these take a length. */
-const typeProperties = new Set([
-  'font-family',
-  'font-feature-settings',
-  'font-kerning',
-  'font-optical-sizing',
-  'font-stretch',
-  'font-style',
-  'font-synthesis',
-  'font-variant',
-  'font-variant-caps',
-  'font-variant-ligatures',
-  'font-variant-numeric',
-  'font-variation-settings',
-  'font-weight',
-  'opacity',
-  'text-decoration-line',
-  'text-decoration-style',
-  'text-transform',
-]);
+const typeProperties = new Set(
+  [
+    'fontFamily',
+    'fontFeatureSettings',
+    'fontKerning',
+    'fontOpticalSizing',
+    'fontStretch',
+    'fontStyle',
+    'fontSynthesis',
+    'fontVariant',
+    'fontVariantCaps',
+    'fontVariantLigatures',
+    'fontVariantNumeric',
+    'fontVariationSettings',
+    'fontWeight',
+    'opacity',
+    'textDecorationLine',
+    'textDecorationStyle',
+    'textTransform',
+  ].map(cssName)
+);
 
 type SizeRule = { functions?: RegExp; max: number; min: number };
 
@@ -56,23 +70,25 @@ const responsiveSize = /^(clamp|max|min|var)$/;
  * Lengths a line of text can hold, in pixels at the default 16px font size.
  * Past these limits text starts to cover what is around the editor.
  */
-const sizeRules = new Map<string, SizeRule>([
-  ['font-size', { functions: responsiveSize, max: 128, min: 0 }],
-  ['letter-spacing', { max: 32, min: -2 }],
-  ['line-height', { max: 96, min: 12 }],
-  ['padding', padding],
-  ['padding-block', padding],
-  ['padding-bottom', padding],
-  ['padding-inline', padding],
-  ['padding-left', padding],
-  ['padding-right', padding],
-  ['padding-top', padding],
-  ['text-decoration', { max: 16, min: 0 }],
-  ['text-decoration-thickness', { max: 16, min: 0 }],
-  ['text-underline-offset', { max: 16, min: -16 }],
-  ['vertical-align', { max: 16, min: -16 }],
-  ['word-spacing', { max: 64, min: -2 }],
-]);
+const sizeRules = new Map(
+  Object.entries<SizeRule>({
+    fontSize: { functions: responsiveSize, max: 128, min: 0 },
+    letterSpacing: { max: 32, min: -2 },
+    lineHeight: { max: 96, min: 12 },
+    padding,
+    paddingBlock: padding,
+    paddingBottom: padding,
+    paddingInline: padding,
+    paddingLeft: padding,
+    paddingRight: padding,
+    paddingTop: padding,
+    textDecoration: { max: 16, min: 0 },
+    textDecorationThickness: { max: 16, min: 0 },
+    textUnderlineOffset: { max: 16, min: -16 },
+    verticalAlign: { max: 16, min: -16 },
+    wordSpacing: { max: 64, min: -2 },
+  }).map(([name, rule]) => [cssName(name), rule])
+);
 
 const unitPixels = new Map([
   ['%', 0.16],
@@ -85,6 +101,7 @@ const unitPixels = new Map([
 ]);
 
 /** `nowrap` and `pre` would let one long line run out of the editor. */
+const whiteSpace = cssName('whiteSpace');
 const wrappingWhiteSpace = new Set([
   'break-spaces',
   'normal',
@@ -129,15 +146,7 @@ export function isSafeDeclaration(name: string, rawValue: string): boolean {
   if (value.includes('\\')) return false;
   if (paintProperties.has(property)) return usesOnly(value, paintFunction);
   if (typeProperties.has(property)) return usesOnly(value, /^var$/);
-  if (property === 'white-space') return wrappingWhiteSpace.has(value.trim());
+  if (property === whiteSpace) return wrappingWhiteSpace.has(value.trim());
   const rule = sizeRules.get(property);
   return rule !== undefined && isSizeWithin(property, value, rule);
 }
-
-/** Every property a saved text style may set. */
-export const textStyleProperties: readonly string[] = [
-  ...paintProperties,
-  ...typeProperties,
-  ...sizeRules.keys(),
-  'white-space',
-];

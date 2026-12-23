@@ -10,7 +10,11 @@ import {
 } from './block-menu-model.ts';
 
 const rowClassName =
-  'min-h-8 gap-2.5 rounded-lg px-2 py-1 text-sm data-[focused=true]:bg-default data-[focus-visible=true]:ring-1 data-[focus-visible=true]:ring-accent/25 data-[focus-visible=true]:ring-inset data-[focus-visible=true]:ring-offset-0 max-sm:min-h-11! max-sm:[&_[data-slot=label]]:text-base';
+  'min-h-8 gap-2.5 rounded-lg px-2 py-1 text-sm data-[focus-visible=true]:ring-1 data-[focus-visible=true]:ring-focus data-[focus-visible=true]:ring-inset data-[focus-visible=true]:ring-offset-0 max-sm:min-h-11! max-sm:[&_[data-slot=label]]:text-base';
+
+const pointedClassName = 'data-[focused=true]:bg-default';
+/** Red letters are hard to read on any fill, so the fill is red instead. */
+const dangerClassName = 'data-[focused=true]:bg-danger-soft';
 
 function ActionIcon({ action }: { action: BlockAction }) {
   const Icon = action.icon;
@@ -47,12 +51,16 @@ function ActionRow({ action }: { action: BlockAction }) {
       textValue={action.name ?? action.label}
       aria-label={action.name ?? action.label}
       variant={action.isDanger ? 'danger' : 'default'}
-      className={rowClassName}
+      className={`${rowClassName} ${action.isDanger ? dangerClassName : pointedClassName}`}
     >
       <ActionIcon action={action} />
-      <Label className="flex-1">{action.label}</Label>
+      <Label
+        className={`flex-1 ${action.isDanger ? 'text-danger-soft-foreground in-data-[focused=true]:text-foreground' : ''}`}
+      >
+        {action.label}
+      </Label>
       {action.isActive ? (
-        <Check className="size-4 shrink-0 text-accent" />
+        <Check className="size-4 shrink-0 text-accent-soft-foreground" />
       ) : action.shortcut ? (
         <Description className="shrink-0 text-xs text-muted max-sm:hidden">
           <kbd dir="ltr" className="font-sans">
@@ -65,7 +73,7 @@ function ActionRow({ action }: { action: BlockAction }) {
 }
 
 /** Sections of rows. A row that is on is announced as the chosen one. */
-export function actionSections(sections: BlockActionSection[], label: string) {
+export function actionSections(sections: BlockActionSection[]) {
   return sections.map(({ label: heading, actions, isToggles }, index) => {
     const active = actions.filter(({ isActive }) => isActive);
     const single = actions.some(({ isActive }) => isActive !== undefined);
@@ -73,7 +81,6 @@ export function actionSections(sections: BlockActionSection[], label: string) {
       <Fragment key={actions[0]?.id}>
         {index > 0 ? <Separator className="my-1" /> : null}
         <Menu.Section
-          aria-label={heading ? undefined : label}
           selectionMode={isToggles ? 'multiple' : single ? 'single' : 'none'}
           selectedKeys={active.map(({ id }) => id)}
         >
@@ -97,7 +104,7 @@ export function MenuRow({ entry }: { entry: BlockActionMenu }) {
     <Menu.Item
       id={`open:${entry.id}`}
       textValue={entry.label}
-      className={rowClassName}
+      className={`${rowClassName} ${pointedClassName}`}
     >
       <Icon className="size-4 shrink-0 text-muted" />
       <Label className="flex-1">{entry.label}</Label>
@@ -121,13 +128,12 @@ function togglesOf(entries: BlockMenuEntry[]) {
 /** The first level of the menu. `openRow` shows a row that has more actions. */
 export function entryGroups(
   menu: BlockMenuEntry[][],
-  label: string,
   openRow: (entry: BlockActionMenu) => ReactNode
 ): ReactNode {
   return menu.map((entries, index) => (
     <Fragment key={entries[0].id}>
       {index > 0 ? <Separator className="my-1" /> : null}
-      <Menu.Section aria-label={label} {...togglesOf(entries)}>
+      <Menu.Section {...togglesOf(entries)}>
         {entries.map((entry) =>
           isActionMenu(entry) ? (
             <Fragment key={entry.id}>{openRow(entry)}</Fragment>

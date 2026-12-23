@@ -63,7 +63,7 @@ function setup(menus = [definition()]) {
 function key<T extends KeyboardEvent | null>(
   editor: LexicalEditor,
   command: LexicalCommand<T>,
-  event = { preventDefault() {} }
+  event = { preventDefault() {}, stopPropagation() {} }
 ) {
   let handled = false;
   editor.update(
@@ -211,6 +211,7 @@ test('keyboard highlight, Escape suppression, Tab and IME do not steal focus', (
   expect(controller.getSnapshot()?.activeIndex).toBe(0);
   expect(
     key(editor, KEY_ENTER_COMMAND, {
+      stopPropagation() {},
       preventDefault() {},
       isComposing: true,
     } as KeyboardEvent)
@@ -218,6 +219,7 @@ test('keyboard highlight, Escape suppression, Tab and IME do not steal focus', (
   expect(text(editor)).toBe('#');
   expect(
     key(editor, KEY_ENTER_COMMAND, {
+      stopPropagation() {},
       preventDefault() {},
       keyCode: 229,
     } as KeyboardEvent)
@@ -230,6 +232,7 @@ test('keyboard highlight, Escape suppression, Tab and IME do not steal focus', (
   let prevented = false;
   expect(
     key(editor, KEY_TAB_COMMAND, {
+      stopPropagation() {},
       preventDefault() {
         prevented = true;
       },

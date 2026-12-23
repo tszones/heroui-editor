@@ -15,7 +15,7 @@ import {
 import { $isSplitBlockNode, type SplitBlockNode } from './split-block.ts';
 
 /** Closed sections whose hidden text holds this node, innermost first. */
-function $closedAround(node: LexicalNode): SplitBlockNode[] {
+export function $closedAround(node: LexicalNode): SplitBlockNode[] {
   const closed: SplitBlockNode[] = [];
   let child = node;
   for (const parent of node.getParents()) {

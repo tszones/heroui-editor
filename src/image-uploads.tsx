@@ -1,5 +1,6 @@
 import { $getNodeByKey, type LexicalEditor, PASTE_TAG } from 'lexical';
 import { useCallback, useContext } from 'react';
+import { CONTINUED_EDIT_TAG } from './editor-history.ts';
 import { useBuiltInImage } from './image-insert.tsx';
 import { ImageNode } from './image-node.tsx';
 import {
@@ -52,7 +53,7 @@ export function registerPastedImageUploads(
           node.setImage({ src: url });
       },
       // Undo removes the paste, not the upload.
-      { tag: 'history-merge' }
+      { tag: ['history-merge', CONTINUED_EDIT_TAG] }
     );
   }
 

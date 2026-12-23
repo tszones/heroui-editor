@@ -85,8 +85,9 @@ To keep the comments in your own database, follow [Store comments](/docs/store-c
 
 Lexical JSON keeps `heroui-comment-mark` nodes with their thread data, so save the JSON from
 `onChange` and restore it through `defaultValue`. Overlapping selections nest or split markers
-safely. Editing text inside a marker keeps the thread anchored to the remaining text; removing
-all markers removes the thread from the document.
+safely. Editing text inside a marker keeps the thread anchored to the remaining text. When all of
+that text is deleted, the document keeps the thread as long as `CommentsPanel` or a component with
+`useComments` is on the page.
 
 Markdown, HTML and plain-text exports project markers away and keep only the document text — no
 comment ids, authors or replies are mixed into the content. `exportMarkdown` and `exportText`

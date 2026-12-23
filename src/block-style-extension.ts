@@ -38,7 +38,7 @@ import { $renderTableCaption } from './table-caption.ts';
 import { $renderTableFigures, totalsOf } from './table-figures.ts';
 import { $isFocusCell } from './table-focus.ts';
 import { $renderFrozenColumn } from './table-frozen.ts';
-import { withCellWidths } from './table-html.ts';
+import { finishCells } from './table-html.ts';
 import { $renderTableWidths } from './table-widths-render.ts';
 
 const lines = new WeakMap<LexicalEditor, CodeLines>();
@@ -128,7 +128,7 @@ export const blockStyleExtension = defineExtension({
             $exportBlockLook(
               editor,
               node,
-              $isTableNode(node) ? () => withCellWidths($next()) : $next,
+              $isTableNode(node) ? () => finishCells($next()) : $next,
               totalLabels.get(editor) ?? 'Total'
             ),
         }),
@@ -138,8 +138,13 @@ export const blockStyleExtension = defineExtension({
         domOverride([TableCellNode], {
           $exportDOM(node, $next) {
             const output = $next();
-            if ($isFocusCell(node) && output.element instanceof HTMLElement)
+            if (!(output.element instanceof HTMLElement)) return output;
+            if ($isFocusCell(node))
               output.element.setAttribute('data-focus-column', '');
+            if (node.hasHeader())
+              output.element.dataset.cellHeader = String(
+                node.getHeaderStyles()
+              );
             return output;
           },
         }),

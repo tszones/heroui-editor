@@ -1,3 +1,4 @@
+import { slateText } from './slate-inline.ts';
 import {
   isHeaderCell,
   isRow,
@@ -66,7 +67,11 @@ export function readSlateTable(
       };
     });
   });
+  const title = node.children.find(
+    (child) => !isSlateText(child) && /caption$/i.test(child.type ?? '')
+  );
+  const caption = title && slateText(title);
   const sizes = setting(node, 'colSizes');
   const widths = Array.isArray(sizes) ? sizes : [];
-  return rows.length ? [table(rows, at, context, { widths })] : [];
+  return rows.length ? [table(rows, at, context, { widths, caption })] : [];
 }

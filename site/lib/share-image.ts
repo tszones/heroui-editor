@@ -9,6 +9,7 @@ export const shareImageKinds = [
   'playground',
   'docs',
   'examples',
+  'word-to-markdown',
 ] as const;
 export type ShareImageKind = (typeof shareImageKinds)[number];
 
@@ -19,6 +20,7 @@ const kindBySection: Record<string, ShareImageKind> = {
   playground: 'playground',
   docs: 'docs',
   examples: 'examples',
+  'word-to-markdown': 'word-to-markdown',
 };
 
 /** `path` has no locale prefix. */

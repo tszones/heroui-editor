@@ -121,6 +121,56 @@ const { state, notes } = fromQuill(delta, {
 
 我们用公开仓库里的 76 份 Quill 样本试过，包括中文、波兰语、葡萄牙语和英语。没有丢失文字，每份结果都能在编辑器里打开。最大的一份有 2.2 MB，用时不到 0.1 秒。
 
+## 从 react-quill 迁移 \{#from-react-quill}
+
+react-quill 默认保存 HTML，要主动取才有 Delta。2.0.0 版在 React 19 上打不开：它调用的 `findDOMNode` 已经被 React 19 去掉了。
+
+正在编辑的文档，从 `onChange` 的最后一个参数取 Delta：
+
+```tsx
+<ReactQuill
+  value={html}
+  onChange={(html, change, source, editor) => save(editor.getContents())}
+/>
+```
+
+已经存下来的 HTML，在脚本里让 Quill 读一遍。先在 `heroui-editor` 旁边装上 `quill` 2 和 `jsdom`。
+
+```js
+// quill-html.mjs
+import { fromQuill } from 'heroui-editor/migrate';
+import { JSDOM } from 'jsdom';
+
+const { window } = new JSDOM();
+globalThis.window = window;
+for (const name of [
+  'document',
+  'DOMParser',
+  'Element',
+  'MutationObserver',
+  'Node',
+  'Text',
+])
+  globalThis[name] = window[name];
+
+const { default: Quill } = await import('quill');
+const quill = new Quill(document.createElement('div'));
+
+export function fromQuillHtml(html, options) {
+  return fromQuill(quill.clipboard.convert({ html }), options);
+}
+```
+
+在上面的脚本里用 `fromQuillHtml` 代替 `fromQuill`，文件是 HTML 时把 `.json` 改成 `.html`。列表、待办清单、颜色、代码、公式、对齐和视频的结果与 Delta 一样。
+
+最后替换组件。`Editor` 只在打开时读一次保存过的文档，不需要每次渲染都传：
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor defaultValue={state} onChange={save} />;
+```
+
 ## 如果保存的是 HTML \{#if-you-saved-html}
 
 Delta 比 HTML 保留得更多。如果只有 HTML，可以在浏览器里用 [`importHtml`](/docs/content-state#import-and-export) 导入一次，再把文档保存为 Lexical JSON。待办清单会变成无序列表，居中的文字会回到行首，视频会变成链接。

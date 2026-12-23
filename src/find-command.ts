@@ -7,6 +7,7 @@ import {
 } from 'lexical';
 import { warnOld } from './deprecation.ts';
 import { isEditingArea } from './editing-area.ts';
+import { hasCommandKey, isApplePlatform, isTouchScreen } from './platform.ts';
 
 /** Selects the match a panel stopped at, once somebody searched or moved. */
 const found = new WeakMap<LexicalEditor, () => void>();
@@ -39,14 +40,20 @@ export function openFind(
   return editor.dispatchCommand(FIND_COMMAND, action);
 }
 
-/** Closes the panel. Writing goes on at the match it stopped at. */
+/** Closes the panel. Writing goes on at the match it stopped at, or at the caret. */
 export function closeFind(editor: LexicalEditor) {
   const $select = found.get(editor);
   editor.dispatchCommand(FIND_COMMAND, 'close');
-  if (editor.isEditable()) {
+  const hasCaret = editor.getEditorState().read(() => $getSelection() !== null);
+  if (editor.isEditable() && ($select || hasCaret)) {
     if ($select) editor.update($select);
     editor.focus();
-  } else editor.getRootElement()?.focus({ preventScroll: true });
+    return;
+  }
+  // Without a caret, Lexical would put one at the end and scroll there. The
+  // reader stays in place, and on a phone the keyboard stays closed.
+  if (!editor.isEditable() || !isTouchScreen())
+    editor.getRootElement()?.focus({ preventScroll: true });
 }
 
 // A root listener also receives shortcuts while the document is read-only.
@@ -58,11 +65,11 @@ export function registerFindShortcut(editor: LexicalEditor) {
       if (!isEditingArea(root, event.target)) return;
       if (event.isComposing || event.shiftKey) return;
       const key = event.key.toLowerCase();
-      const replace =
-        (event.ctrlKey && !event.altKey && key === 'h') ||
-        (event.metaKey && event.altKey && key === 'f');
-      const find =
-        (event.ctrlKey || event.metaKey) && !event.altKey && key === 'f';
+      if (!hasCommandKey(event)) return;
+      const replace = isApplePlatform()
+        ? event.altKey && key === 'f'
+        : !event.altKey && key === 'h';
+      const find = !event.altKey && key === 'f';
       if ((find || replace) && openFind(editor, { replace }))
         event.preventDefault();
     };

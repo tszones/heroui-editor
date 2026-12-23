@@ -16,7 +16,7 @@ import {
   stepWidth,
 } from './image-resize-math.ts';
 import type { EditorImage } from './image-source.ts';
-import { pressGrip, useGripKeys } from './use-image-grip.ts';
+import { pressGrip, useGripDrag, useGripKeys } from './use-image-grip.ts';
 import { usePercent } from './use-percent.ts';
 
 export interface ImageHandleProps extends ResizeTarget {
@@ -49,6 +49,7 @@ function shownPercent(image: EditorImage, target: ResizeTarget): number {
 export function ImageHandle(props: ImageHandleProps) {
   const { editor, nodeKey, image, figure, frame, side, centered } = props;
   const label = useRef<HTMLSpanElement>(null);
+  const drag = useGripDrag();
   const write = usePercent();
   const percent = shownPercent(image, props);
   const smallest = smallestPercent(readBounds(props));
@@ -65,7 +66,7 @@ export function ImageHandle(props: ImageHandleProps) {
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
     if (!pressGrip(props, event)) return;
     props.onDragging(side);
-    startImageDrag(event.currentTarget, event.nativeEvent, {
+    drag.stop.current = startImageDrag(event.currentTarget, event.nativeEvent, {
       figure,
       frame,
       side,
@@ -87,6 +88,7 @@ export function ImageHandle(props: ImageHandleProps) {
 
   return (
     <ImageGrip
+      ref={drag.ref}
       side={side}
       tabbable={props.tabbable}
       dragging={props.dragging}

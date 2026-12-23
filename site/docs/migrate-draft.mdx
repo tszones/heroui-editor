@@ -1,0 +1,207 @@
+Paste a document below, or open a `.json` file. The conversion runs in this browser tab and
+nothing is uploaded.
+
+<MigrateTool from="draft" />
+
+Still choosing an editor? See [what to use after Draft.js](/docs/draft-js-alternatives).
+
+## Convert a document
+
+`heroui-editor/migrate` takes what `convertToRaw()` returned, as an object or a JSON string. It
+needs no browser, no editor and no copy of Draft.js.
+
+```ts
+import { fromDraft } from 'heroui-editor/migrate';
+
+const { state, notes } = fromDraft(raw);
+```
+
+It also takes the HTML that `draftjs-to-html` or `draft-js-export-html` made. Use the JSON when
+you have both, because the HTML leaves out entities the exporter does not know.
+
+```ts
+const { state, notes } = fromDraft('<h2>Launch notes</h2><p>Hello</p>');
+```
+
+Pass `state` to the editor, or save it. It is the same format as
+[Lexical JSON](/docs/content-state#save-json).
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+<Editor defaultValue={state} />;
+```
+
+## Convert a folder
+
+Put one document in each `.json` or `.html` file. The script leaves the old files as they are and
+writes `migration-report.json` with everything you should check.
+
+```js
+// migrate-draft.mjs
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fromDraft } from 'heroui-editor/migrate';
+
+const [from = 'draft', to = 'converted'] = process.argv.slice(2);
+if (resolve(from) === resolve(to)) throw new Error('Use two folders');
+await mkdir(to, { recursive: true });
+
+const report = {};
+let done = 0;
+for (const name of await readdir(from)) {
+  if (!/\.(json|html)$/.test(name)) continue;
+  try {
+    const { state, notes } = fromDraft(await readFile(join(from, name), 'utf8'));
+    const saved = name.endsWith('.json') ? name : name + '.json';
+    await writeFile(join(to, saved), JSON.stringify(state));
+    if (notes.length) report[name] = notes;
+    done += 1;
+  } catch (error) {
+    report[name] = { error: String(error) };
+  }
+}
+
+await writeFile('migration-report.json', JSON.stringify(report, null, 2));
+console.log(`${done} converted, ${Object.keys(report).length} to check`);
+```
+
+```bash
+node migrate-draft.mjs ./draft ./converted
+```
+
+1,000 real documents need about 1 second of processor time with this script, on Node.js 24 and a
+Ryzen 9 7945HX. On that machine, busy with other work, the runs took 3 to 19 seconds.
+
+## Change over a live site
+
+Keep both formats until you have checked the result, so you can go back at any time.
+
+1. Add two empty columns next to the old one: `doc` for the new document and `doc_notes` for the
+   list of changes.
+2. Save both formats on your server each time someone saves. The old editor stays in place.
+
+```ts
+import { fromDraft } from 'heroui-editor/migrate';
+
+export async function savePost(id, raw) {
+  const { state, notes } = fromDraft(raw);
+  await db.query(
+    'update posts set raw = $1, doc = $2, doc_notes = $3 where id = $4',
+    [JSON.stringify(raw), JSON.stringify(state), JSON.stringify(notes), id]
+  );
+}
+```
+
+3. Convert the older rows. A row that was saved in the meantime is left alone.
+
+```ts
+const rows = await db.query('select id, raw from posts where doc is null');
+
+for (const { id, raw } of rows) {
+  const { state, notes } = fromDraft(raw);
+  await db.query(
+    'update posts set doc = $1, doc_notes = $2 where id = $3 and doc is null',
+    [JSON.stringify(state), JSON.stringify(notes), id]
+  );
+}
+```
+
+4. Read `doc_notes`, then [replace the component](#replace-the-component) and save only `doc`.
+   Drop the old column when you no longer need it.
+
+Replace `db.query` with your own database client. The conversion does not load React, so a server
+can run it while the site is still on React 18. The editor itself needs [React 19](/docs/installation), so
+until you upgrade, install with `npm install --legacy-peer-deps heroui-editor`.
+
+## Replace the component
+
+`Editor` has a toolbar, shortcuts and menus of its own, so most of the code around Draft.js goes
+away. It keeps its own state: give it the saved document once, and save what `onChange` returns.
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export function PostEditor({ post, save }) {
+  return (
+    <Editor
+      key={post.id}
+      aria-label="Post"
+      defaultValue={post.doc}
+      onChange={(state) => save(post.id, state)}
+    />
+  );
+}
+```
+
+| Draft.js or react-draft-wysiwyg | heroui-editor |
+| --- | --- |
+| `editorState`, `defaultEditorState`, `convertFromRaw` | [`defaultValue`](/docs/content-state) |
+| `onChange`, `onEditorStateChange`, `convertToRaw` | [`onChange`](/docs/editor#change-and-ready-callbacks), which returns JSON |
+| `handleKeyCommand`, `keyBindingFn`, `RichUtils` | Built in. Use [commands](/docs/commands) for your own buttons |
+| `toolbar`, `toolbarHidden`, `toolbarCustomButtons` | [`toolbar`](/docs/toolbar) |
+| `uploadCallback`, `handlePastedFiles`, `handleDroppedFiles` | [`uploadImage`](/docs/uploads), which returns the address |
+| `mention={{ suggestions }}` | [`mentions`](/docs/editor#writing-tools), a list of `{ id, name }` |
+| `blockRendererFn`, `decorators` | [Your own nodes](/docs/extensions) |
+| `placeholder`, `readOnly` | The same names |
+| `localization` | [`messages`](/docs/editor#language) and `locale` |
+| `draftjs-to-html`, `stateToHTML` | [`renderDocumentHtml`](/docs/reader#html-for-feeds-and-email), or [show the document](/docs/reader) without the editor |
+
+## Your own styles, blocks and entities
+
+Draft.js saves only the name of an inline style. Pass the `customStyleMap` of your old editor to
+keep its colors, fonts and sizes. The names react-draft-wysiwyg uses, such as `color-red` and
+`fontsize-24`, are already known.
+
+`convertEmbed` gets the name and data of an entity or a block type the converter does not know.
+Return its text, or the saved JSON of a [node you register](/docs/extensions). `resolveUrl` gives
+relative image addresses their full address. Without it those images are removed and listed.
+
+```ts
+const { state, notes } = fromDraft(raw, {
+  customStyleMap: { WARNING: { color: '#b91c1c', fontWeight: 'bold' } },
+  convertEmbed(name, value) {
+    if (name === 'POLL') return value.question;
+  },
+  resolveUrl(url, kind) {
+    if (kind === 'image' && url.startsWith('uploads/'))
+      return 'https://cdn.example.com/' + url;
+  },
+});
+```
+
+## What is carried over
+
+| Draft.js | Result |
+| --- | --- |
+| Paragraphs, headings, alignment, right-to-left text | Kept |
+| Bold, italic, underline, strike, inline code, superscript, subscript | Kept |
+| Colors, highlights, fonts and sizes of react-draft-wysiwyg | Kept. Black text and white backgrounds follow the theme |
+| Bulleted and numbered lists, nested by `depth` | Kept |
+| Checklists, as `checkable-list-item` or `todo` | Kept with their checkmarks |
+| Quotes and code | Kept. Neighboring lines become one block |
+| Links | Kept |
+| Images | Kept with the caption as a line below, without their size or position |
+| YouTube videos, posts from X | Kept as a player. Other videos become links |
+| Equations, dividers | Kept |
+| Mentions | Become text |
+| Hashtags, emoji | Kept as text |
+| Your own block types | The text is kept, the type is listed in `notes` |
+| Your own entities | Listed in `notes` |
+| Inline styles without a `customStyleMap` | The text is kept, the name is listed in `notes` |
+
+`notes` has one entry for each kind of content that was removed or changed. `value` is the
+complete original, and `at` lists every place it was in the old document.
+
+```json
+{
+  "feature": "media-layout",
+  "result": "removed",
+  "value": { "width": "320px" },
+  "at": ["blocks[8]"],
+  "message": "The image or video was kept. Its size, position or link was not."
+}
+```
+
+We ran it on 3,013 documents from 136 public repositories. No text was lost, and every result
+opened in the editor. 2,081 of them had nothing to list.

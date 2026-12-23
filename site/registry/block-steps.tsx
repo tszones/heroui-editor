@@ -1,8 +1,9 @@
 'use client';
 
-import { Button, Checkbox, ProgressBar } from '@heroui/react';
+import { Checkbox, ProgressBar } from '@heroui/react';
 import {
   BlockChoice,
+  BlockTextButton,
   type BlockToolbarProps,
   type BlockViewProps,
   defineBlock,
@@ -147,7 +148,11 @@ function StepView(props: BlockViewProps<StepData>) {
   );
 }
 
-function TickedSteps({ count, children }: BlockViewProps<StepsData>) {
+function TickedSteps({
+  count,
+  itemsData,
+  children,
+}: BlockViewProps<StepsData>) {
   const text = useLocalizedText();
   const [ticked, setTicked] = useState<Record<number, boolean>>({});
   const value = useMemo(
@@ -158,7 +163,9 @@ function TickedSteps({ count, children }: BlockViewProps<StepsData>) {
     }),
     [ticked]
   );
-  const done = Object.values(ticked).filter(Boolean).length;
+  const done = itemsData.filter(
+    ({ isDone }, index) => ticked[index] ?? isDone === true
+  ).length;
   return (
     <Ticks value={value}>
       <ProgressBar
@@ -185,7 +192,6 @@ function StepsView(props: BlockViewProps<StepsData>) {
 }
 
 function StepsToolbar({ data, update, addItem }: BlockToolbarProps<StepsData>) {
-  const text = useLocalizedText();
   return (
     <>
       <BlockChoice
@@ -194,15 +200,7 @@ function StepsToolbar({ data, update, addItem }: BlockToolbarProps<StepsData>) {
         options={looks}
         onChange={(look) => update({ look })}
       />
-      <Button
-        size="sm"
-        variant="ghost"
-        onPress={addItem}
-        className="pointer-coarse:min-h-11"
-      >
-        <Plus aria-hidden="true" className="size-4" />
-        {text(words.add)}
-      </Button>
+      <BlockTextButton label={words.add} icon={Plus} onPress={addItem} />
     </>
   );
 }

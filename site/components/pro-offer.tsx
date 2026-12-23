@@ -69,7 +69,7 @@ export function ProOffer({ offer }: { offer: Offer }) {
           <li key={item} className="flex gap-3 leading-7">
             <Check
               aria-hidden="true"
-              className="mt-1.5 size-4 shrink-0 text-accent"
+              className="mt-1.5 size-4 shrink-0 text-(--accent-text)"
             />
             {item}
           </li>

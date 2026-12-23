@@ -68,7 +68,7 @@ test('the keyboard scroll region preserves copy text and MDX attributes', () => 
   const [, attributes, content] =
     html.match(/<pre\b([^>]*)>([\s\S]*?)<\/pre>/) ?? [];
   expect(attributes).toContain('tabindex="0"');
-  expect(attributes).toContain('role="region"');
+  expect(attributes).toContain('role="group"');
   expect(attributes).toContain('aria-label="Code example"');
   expect(attributes).toContain('shiki');
   expect(attributes).toContain('data-language="tsx"');

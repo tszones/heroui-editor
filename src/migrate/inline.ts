@@ -36,6 +36,12 @@ export function readRuns(pieces: Piece[], context: MigrationContext): Run[] {
   for (const piece of pieces) {
     const block = piece.nodes.find((node) => !isInline(node));
     const target = block ? undefined : piece.link;
+    if (block && piece.link)
+      context.report.add(
+        'media-layout removed',
+        { link: piece.link.url },
+        piece.at
+      );
     if (open && target && open.link?.url === target.url) {
       open.nodes.push(...piece.nodes);
       continue;

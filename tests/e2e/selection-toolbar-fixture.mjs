@@ -3,6 +3,7 @@ import { Editor } from 'heroui-editor';
 import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+import { ReviewSelectionToolbar } from '../../site/registry/selection-toolbar-review.tsx';
 import '/styles.css';
 
 const query = new URLSearchParams(location.search);
@@ -37,6 +38,9 @@ createRoot(document.getElementById('fixture')).render(
       locale: rtl ? 'ar' : 'en',
       readOnly: query.has('readonly'),
       toolbar: false,
+      ...(query.has('review') && {
+        selectionToolbar: React.createElement(ReviewSelectionToolbar),
+      }),
       seed,
     })
   )

@@ -1,3 +1,4 @@
+import { Button } from '@heroui/react';
 import { $convertFromMarkdownString } from '@lexical/markdown';
 import {
   CommentsPanel,
@@ -11,18 +12,15 @@ import {
   type SuggestedEdit,
   SuggestionsPanel,
 } from 'heroui-editor';
+import type { BlockDefinition } from 'heroui-editor/extend';
 import type { LexicalEditor, SerializedEditorState } from 'lexical';
-import {
-  type ComponentType,
-  type ReactElement,
-  type ReactNode,
-  useState,
-} from 'react';
+import { type ReactElement, type ReactNode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { EmojiList } from '../../../site/registry/emoji-list.tsx';
 import { loadDocumentParts } from '../../../src/document-parts-store.ts';
 import { loadPanels } from '../../../src/panels-on-demand.tsx';
 import { loadWriting } from '../../../src/writing-on-demand.tsx';
+import { loadBlock, loadPanel } from './registry-parts.tsx';
 import '../../../site/styles.css';
 
 /** What a scene asks for, passed in the query string. */
@@ -38,12 +36,18 @@ interface Scene {
   theme?: 'dark';
   panel?: 'comments' | 'suggestions' | 'notes' | 'emoji';
   edits?: SuggestedEdit[];
+  /** The host takes files and pictures. */
+  uploads?: boolean;
+  /** A button that writes the Markdown to the plain text field. */
+  exports?: boolean;
   /** Show the editor before the parts it loads on demand are there. */
   early?: boolean;
   /** Who scrolls: the editor, the page, or a box around the editor. */
   layout?: 'fixed' | 'page' | 'box' | 'header';
   /** Panels from `site/registry`, by file name. */
   panels?: string[];
+  /** Blocks from `site/registry`: `steps` is in `block-steps.tsx`. */
+  blocks?: string[];
 }
 
 declare global {
@@ -94,29 +98,6 @@ function guide(sections: number): string {
   }).join('\n\n');
 }
 
-const files = import.meta.glob<Record<string, ComponentType>>(
-  '../../../site/registry/*.tsx'
-);
-
-/** The component a panel file is named after: `find-bar` has `FindBar`. */
-async function loadPanel(id: string): Promise<ReactElement> {
-  const file = await files[`../../../site/registry/${id}.tsx`]();
-  const name = id.replaceAll('-', '');
-  const Panel = Object.entries(file).find(
-    ([key]) => key.toLowerCase() === name
-  )?.[1];
-  if (!Panel) throw new Error(`No component in ${id}.tsx`);
-  return <Panel key={id} />;
-}
-
-const panels = await Promise.all(
-  (scene.panels ?? []).map(async (id) => ({ id, panel: await loadPanel(id) }))
-);
-const findPanel = panels.find(({ id }) => id.startsWith('find-'))?.panel;
-const otherPanels = panels
-  .filter(({ id }) => !id.startsWith('find-'))
-  .map(({ panel }) => panel);
-
 /** The ways a host places an editor. */
 function Layout({ children }: { children: ReactNode }) {
   const { layout } = scene;
@@ -155,9 +136,18 @@ document.documentElement.style.setProperty(
 );
 
 function Panels({ editor }: { editor: LexicalEditor }) {
-  const { edits, panel } = scene;
+  const { edits, exports, panel } = scene;
+  const writeMarkdown = () => {
+    const field = document.querySelector<HTMLTextAreaElement>('#plain');
+    if (field) field.value = exportMarkdown(editor);
+  };
   return (
     <>
+      {exports && (
+        <Button variant="secondary" onPress={writeMarkdown}>
+          Export as Markdown
+        </Button>
+      )}
       {edits && (
         <button
           type="button"
@@ -172,7 +162,24 @@ function Panels({ editor }: { editor: LexicalEditor }) {
   );
 }
 
-function App({ messages }: { messages?: EditorMessagesOverride }) {
+const uploads: Pick<EditorProps, 'uploadFile' | 'uploadImage'> = {
+  uploadFile: async (file) => `/files/${file.name}`,
+  uploadImage: async () => '/photo.png',
+};
+
+function App({
+  messages,
+  panels,
+  extensions,
+}: {
+  messages?: EditorMessagesOverride;
+  panels: { id: string; panel: ReactElement }[];
+  extensions: BlockDefinition[];
+}) {
+  const findPanel = panels.find(({ id }) => id.startsWith('find-'))?.panel;
+  const otherPanels = panels
+    .filter(({ id }) => !id.startsWith('find-'))
+    .map(({ panel }) => panel);
   const [editor, setEditor] = useState<LexicalEditor | null>(null);
   const markdown = scene.sections ? guide(scene.sections) : scene.markdown;
   return (
@@ -188,6 +195,8 @@ function App({ messages }: { messages?: EditorMessagesOverride }) {
             : () => $convertFromMarkdownString(markdown, markdownTransformers)
         }
         messages={messages}
+        extensions={extensions}
+        {...(scene.uploads ? uploads : {})}
         {...scene.props}
         onChange={(state) => {
           window.scene.state = state;
@@ -222,11 +231,23 @@ function App({ messages }: { messages?: EditorMessagesOverride }) {
 async function start() {
   const root = document.getElementById('app');
   if (scene.theme === 'dark') document.documentElement.classList.add('dark');
-  const messages = await labels();
+  const [messages, panels, extensions] = await Promise.all([
+    labels(),
+    Promise.all(
+      (scene.panels ?? []).map(async (id) => ({
+        id,
+        panel: await loadPanel(id),
+      }))
+    ),
+    Promise.all((scene.blocks ?? []).map(loadBlock)),
+  ]);
   // The scenes start typing at once; a person would be a second behind.
   if (!scene.early)
     await Promise.all([loadWriting(), loadPanels(), loadDocumentParts()]);
-  if (root) createRoot(root).render(<App messages={messages} />);
+  if (root)
+    createRoot(root).render(
+      <App messages={messages} panels={panels} extensions={extensions} />
+    );
 }
 
 // Not awaited here: the parts import this file and would wait for it in turn.

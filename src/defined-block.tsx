@@ -1,11 +1,10 @@
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
-import type { NodeKey } from 'lexical';
-import { type ReactNode, useCallback } from 'react';
+import type { LexicalEditor, NodeKey } from 'lexical';
+import { type ReactNode, useCallback, useMemo } from 'react';
 import { BlockBoundary } from './block-boundary.tsx';
-import { fieldEvents } from './block-fields.tsx';
-import { focusIfNew } from './block-focus-new.ts';
+import { enterFields, fieldEvents } from './block-fields.tsx';
 import { FailedBlock } from './block-html.tsx';
-import { addItem } from './block-items.ts';
+import { addItem, addItems } from './block-item-add.ts';
 import { removeBlock } from './block-node.ts';
 import { ownerOf } from './block-owner.ts';
 import { BlockSettings } from './block-settings.tsx';
@@ -16,6 +15,22 @@ import { useBlockData } from './use-block-data.ts';
 import { useBlockPlace } from './use-block-place.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
 import { useLocalizedText } from './use-localized-text.ts';
+
+function useBlockActions(editor: LexicalEditor, key: NodeKey) {
+  return useMemo(
+    () => ({
+      remove: () => removeBlock(editor, key),
+      addItem: () => addItem(editor, key),
+      addItems: (list: readonly object[]) => addItems(editor, key, list),
+    }),
+    [editor, key]
+  );
+}
+
+function setHidden(element: HTMLElement | null, isHidden: boolean): void {
+  const host = element?.closest<HTMLElement>('[data-block]');
+  if (host) host.hidden = isHidden;
+}
 
 /** Draws one block from `extensions` inside the editor. */
 export function DefinedBlock({
@@ -33,19 +48,19 @@ export function DefinedBlock({
   const isEditable = useLexicalEditable();
   const name = useLocalizedText()(definition.label);
   const { blockStyles } = useEditorMessages();
-  const { focus, hasToolbar, ...place } = useBlockPlace(editor, blockKey);
+  const { focus, hasToolbar, isHidden, ...place } = useBlockPlace(
+    editor,
+    blockKey
+  );
   const { View, Settings, Toolbar } = definition;
   const [data, update] = useBlockData(editor, blockKey, saved);
-  const remove = useCallback(
-    () => removeBlock(editor, blockKey),
-    [editor, blockKey]
-  );
-  const add = useCallback(() => addItem(editor, blockKey), [editor, blockKey]);
+  const actions = useBlockActions(editor, blockKey);
   const attach = useCallback(
     (element: HTMLDivElement | null) => {
-      if (element) focusIfNew(editor, blockKey, element);
+      setHidden(element, isHidden);
+      return enterFields(editor, blockKey, element);
     },
-    [editor, blockKey]
+    [editor, blockKey, isHidden]
   );
   return (
     <div
@@ -65,22 +80,15 @@ export function DefinedBlock({
             isShown={hasToolbar}
             isItem={ownerOf(definition) !== undefined}
           >
-            <Toolbar
-              data={data}
-              update={update}
-              remove={remove}
-              addItem={add}
-              {...place}
-            />
+            <Toolbar data={data} update={update} {...actions} {...place} />
           </BlockToolbar>
         ) : null}
         <View
           data={data}
           update={update}
-          remove={remove}
           isEditable={isEditable}
           isSelected={focus === 'block'}
-          addItem={add}
+          {...actions}
           {...place}
         >
           {children}

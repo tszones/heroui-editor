@@ -122,7 +122,7 @@ async function verifyImagePicker(browser, baseUrl) {
   const page = await context.newPage();
   await page.goto(`${baseUrl}/docs/blocks`, { waitUntil: 'domcontentloaded' });
   const root = page.locator('[data-example="images"]');
-  await root.locator('[contenteditable="true"]').waitFor();
+  await root.locator('[contenteditable="true"]').first().waitFor();
 
   let dialog = await openImageDialog(page, root);
   await assertHiddenFileInput(dialog);
@@ -132,8 +132,6 @@ async function verifyImagePicker(browser, baseUrl) {
     mimeType: 'image/png',
     buffer: Buffer.alloc(2 * 1024 * 1024 + 1),
   });
-  await dialog.getByText('too-big.png').waitFor();
-  await dialog.getByRole('button', { name: 'Insert', exact: true }).click();
   await dialog.waitFor({ state: 'detached' });
   const uploadError = root.locator('figure').getByRole('alert');
   await uploadError.waitFor();
@@ -151,8 +149,6 @@ async function verifyImagePicker(browser, baseUrl) {
     mimeType: 'image/png',
     buffer: pixelPng,
   });
-  await dialog.getByText('pixel.png').waitFor();
-  await dialog.getByRole('button', { name: 'Insert', exact: true }).click();
   await dialog.waitFor({ state: 'detached' });
   const inserted = root
     .locator('[contenteditable="true"] figure img[src^="data:image/"]')

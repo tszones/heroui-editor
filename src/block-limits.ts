@@ -114,6 +114,13 @@ function $asParagraphs(editor: LexicalEditor, node: LexicalNode) {
     const text = node.getTextContent().trim();
     return text ? [$paragraph(text)] : [];
   }
+  // Rows and cells are none: what they hold is looked at one by one.
+  const isBlock = (child: LexicalNode) =>
+    child.getType() in idsByType ||
+    child instanceof FeedbackNode ||
+    [...blockSpecs, ...definedSpecs(editor)].some((spec) =>
+      spec.matches(child)
+    );
   const result: LexicalNode[] = [];
   let line: ParagraphNode | null = null;
   for (const child of node.getChildren()) {
@@ -127,11 +134,7 @@ function $asParagraphs(editor: LexicalEditor, node: LexicalNode) {
     }
     line = null;
     if ($isTableRowNode(child)) result.push(...$rowAsParagraph(editor, child));
-    else if (
-      [...blockSpecs, ...definedSpecs(editor)].some((spec) =>
-        spec.matches(child)
-      )
-    )
+    else if (isBlock(child))
       result.push(
         ...(isBlockAllowed(editor, $blockId(child))
           ? [child]

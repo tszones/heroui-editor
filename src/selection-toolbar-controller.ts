@@ -3,18 +3,18 @@ import { isEditingArea } from './editing-area.ts';
 import { isComposingKey } from './ime.ts';
 import { captureSelection } from './link-url.ts';
 import { isTouchScreen } from './platform.ts';
+import { onNextFrame } from './scroll-reach.ts';
 import { paintSelection } from './selection-paint.ts';
 import { SelectionToolbarFocus } from './selection-toolbar-focus.ts';
-import {
-  canHold,
-  placeSelectionToolbar,
-} from './selection-toolbar-geometry.ts';
+import { holdOrPlace } from './selection-toolbar-geometry.ts';
+import { consumeKey } from './selection-toolbar-keyboard.ts';
 import {
   listen,
   registerToolbarCommands,
   watchPanel,
 } from './selection-toolbar-listeners.ts';
 import {
+  hasNoRoom,
   readPlacementInput,
   readSelectionRect,
 } from './selection-toolbar-measure.ts';
@@ -29,7 +29,6 @@ import {
   sameSnapshot,
   selectionSignature,
 } from './selection-toolbar-session.ts';
-import { isOutOfView, isTooShort, readWindowArea } from './window-area.ts';
 
 /**
  * Decides when the selection toolbar is open and where it sits. One instance
@@ -41,11 +40,12 @@ export class SelectionToolbarController {
   private readonly room: HandleRoom;
   private notify = () => {};
   private dragging = false;
+  /** The field is finished; the buttons return only if the toolbar stays. */
+  private leaving = false;
   /** Selection the toolbar was last placed for. */
   private placedFor = '';
   /** Dismissed with Escape, or left behind by a paste. */
   private readonly dismissed = new DismissedSelection();
-  private frame = 0;
   private settle = 0;
 
   constructor(
@@ -54,7 +54,7 @@ export class SelectionToolbarController {
   ) {
     this.focus = new SelectionToolbarFocus(editor, () => ({
       ...this.snapshot,
-      keepOpen: this.options.keepOpen,
+      ...this.options,
     }));
     this.room = new HandleRoom(editor, this.focus, () => ({
       ...this.options,
@@ -96,7 +96,7 @@ export class SelectionToolbarController {
       up: this.onPointerUp,
       focus: this.schedule,
       view: this.onViewport,
-      key: this.focus.onKey,
+      place: this.focus,
     });
     const unregister = registerToolbarCommands(this.editor, {
       update: this.onUpdate,
@@ -109,10 +109,9 @@ export class SelectionToolbarController {
     return () => {
       stopListening();
       unregister();
-      cancelAnimationFrame(this.frame);
+      this.frame.cancel();
       window.clearTimeout(this.settle);
       this.room.stop();
-      this.frame = 0;
       paintSelection(this.editor, false);
       this.snapshot = closed;
       this.notify = () => {};
@@ -121,8 +120,9 @@ export class SelectionToolbarController {
 
   /** Swaps the buttons for a field, keeping the selection it applies to. */
   show = (view: SelectionToolbarView) => {
-    const draft = view === 'tools' ? null : captureSelection(this.editor);
-    this.publish({ ...this.snapshot, view, draft });
+    this.leaving = view === 'tools';
+    const draft = captureSelection(this.editor);
+    if (!this.leaving) this.publish({ ...this.snapshot, view, draft });
     this.schedule();
   };
 
@@ -162,16 +162,19 @@ export class SelectionToolbarController {
   };
 
   private onLink = () => {
-    // The keys can come before the toolbar has its place.
-    if (!this.snapshot.position) this.refresh();
+    // The keys can come before the toolbar is there. Where a field was closed,
+    // the first look only brings back the buttons.
+    for (let i = 0; i < 2 && !this.isPlaced(); i++) this.refresh();
     if (!this.snapshot.open) return false;
     this.show('link');
     return true;
   };
 
+  private isPlaced = () => this.snapshot.open && !!this.snapshot.position;
+
   private onEscape = (event: KeyboardEvent) => {
     if (!this.snapshot.open || isComposingKey(event)) return false;
-    event.preventDefault();
+    consumeKey(event);
     this.dismissed.keep(this.editor);
     this.close();
     return true;
@@ -183,13 +186,8 @@ export class SelectionToolbarController {
     return !this.dismissed.isCurrent(this.editor);
   }
 
-  schedule = () => {
-    if (this.frame) return;
-    this.frame = requestAnimationFrame(() => {
-      this.frame = 0;
-      this.refresh();
-    });
-  };
+  private readonly frame = onNextFrame(() => this.refresh());
+  schedule = this.frame.schedule;
 
   private refresh() {
     const root = this.editor.getRootElement();
@@ -197,22 +195,25 @@ export class SelectionToolbarController {
     if (!root || !panel || !this.wantsOpen()) return this.close();
     const rect = readSelectionRect(this.editor);
     if (!rect) return this.close();
-    if (isOutOfView(root, rect, this.options.keepOpen)) return this.close();
     const writing = isEditingArea(root, document.activeElement);
-    if (writing && isTooShort(readWindowArea(root))) return this.close();
+    if (hasNoRoom(root, rect, writing, this.options.keepOpen))
+      return this.close();
     paintSelection(this.editor, !writing);
     // Menus are anchored to the toolbar, so it stays put while one is open.
     if (this.snapshot.open && this.focus.hasOpenMenu()) return;
+    if (
+      this.snapshot.view !== 'tools' &&
+      (this.leaving || !this.snapshot.open)
+    ) {
+      // Buttons first, so the next frame measures them and not the field.
+      this.publish({ ...this.snapshot, view: 'tools', draft: null });
+      return this.schedule();
+    }
     const input = readPlacementInput(this.options, root, panel, rect);
     const signature = selectionSignature(this.editor);
     const current = this.snapshot.position;
-    const position =
-      this.snapshot.open &&
-      current &&
-      signature === this.placedFor &&
-      canHold(current, input)
-        ? current
-        : placeSelectionToolbar(input);
+    const holds = this.snapshot.open && signature === this.placedFor;
+    const position = holdOrPlace(holds ? current : null, input);
     this.placedFor = signature;
     if (!this.snapshot.open) this.room.wait();
     this.publish({
@@ -225,10 +226,8 @@ export class SelectionToolbarController {
 
   private close() {
     paintSelection(this.editor, false);
-    if (!this.snapshot.open) return;
-    // Keep the last position, so the exit fades where the toolbar was.
-    const { position, availableWidth } = this.snapshot;
-    this.publish({ ...closed, position, availableWidth });
+    // Only `open` changes: the exit fades what was there, where it was.
+    this.publish({ ...this.snapshot, open: false });
   }
 
   private publish(next: SelectionToolbarSnapshot) {

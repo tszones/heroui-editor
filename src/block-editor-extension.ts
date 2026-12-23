@@ -8,8 +8,8 @@ import { holdPaste } from './held-paste.ts';
 import { setMarkdownAccess } from './markdown-registry.ts';
 import { safeRenderingExtension } from './safe-rendering.ts';
 import { registerTextShortcuts } from './text-shortcuts.ts';
-import { editorTheme } from './theme.ts';
 import { whenIdle } from './when-idle.ts';
+import { editorTheme } from './writer-theme.ts';
 
 /**
  * Markdown arrives after the first paint. What was typed before it takes effect

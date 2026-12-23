@@ -26,14 +26,15 @@ export function useImageSubmit({ onApply, onFile, onClose }: ImageDialogProps) {
     onClose();
   };
 
-  async function submit(src: string, altText: string, file?: File) {
+  /** The picture shows at once, and its upload can be followed there. */
+  const insert = (file: File, altText: string) => {
+    onFile(file, altText.trim());
+    onClose();
+  };
+
+  async function submit(src: string, altText: string) {
     if (request.current) return;
     setError('');
-    if (file) {
-      onFile(file, altText.trim());
-      onClose();
-      return;
-    }
     const url = imageSource(src);
     if (!url) {
       setError(image.invalidUrl);
@@ -49,5 +50,5 @@ export function useImageSubmit({ onApply, onFile, onClose }: ImageDialogProps) {
     onClose();
   }
 
-  return { busy, error, setError, formRef, cancel, submit };
+  return { busy, error, setError, formRef, cancel, submit, insert };
 }

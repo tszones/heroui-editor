@@ -91,6 +91,19 @@ export const frPanels = {
   mentions: {
     label: 'Mention',
   },
+  composer: {
+    send: 'Envoyer',
+    stop: 'Arrêter',
+    attach: 'Joindre des fichiers',
+    attachments: 'Fichiers joints',
+    removeFile: 'Supprimer {name}',
+    retryFile: 'Réessayer d’importer {name}',
+    wrongType: 'Type de fichier non pris en charge',
+    tooLarge: 'Fichier trop volumineux',
+    uploadFailed: 'Échec de l’importation',
+    sendFailed: 'L’envoi a échoué. Votre texte est toujours là, réessayez.',
+    commands: 'Commandes',
+  },
   emoji: {
     label: 'Émoji',
     recent: 'Récents',
@@ -127,6 +140,8 @@ export const frPanels = {
     redone: 'Action rétablie',
     nothingToUndo: 'Rien à annuler',
     nothingToRedo: 'Rien à rétablir',
+    opened: 'Développé\u00a0: {block}',
+    closed: 'Réduit\u00a0: {block}',
     formatOn: '{format}\u00a0: activé',
     formatOff: '{format}\u00a0: désactivé',
     changed: 'Transformé en {block}',
@@ -135,6 +150,7 @@ export const frPanels = {
     blocksDeleted:
       '{count, plural, one {# bloc supprimé} other {# blocs supprimés}}',
     duplicated: 'Dupliqué',
+    done: '{action}\u00a0: terminé',
     level: 'Niveau {level}',
     replaced: 'Remplacements\u00a0: {count}',
     outside: 'Hors du texte. Entrée pour y revenir, Tab pour continuer.',

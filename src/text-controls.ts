@@ -22,6 +22,21 @@ export function controlOf(
   return target.isContentEditable ? null : target;
 }
 
+/**
+ * True inside a part of a block that has the attribute of an editor. It moves
+ * the focus and handles keys itself.
+ */
+export function hasOwnKeys(
+  root: HTMLElement | null,
+  target: EventTarget | null
+): boolean {
+  if (!root || !(target instanceof HTMLElement) || target === root)
+    return false;
+  return (
+    root.contains(target) && target.closest('[data-lexical-editor]') !== root
+  );
+}
+
 /** Firefox never moves the focus to a link inside editable content. */
 const takesFocus = (item: HTMLElement) =>
   !(item.isContentEditable || (IS_FIREFOX && item.matches('a')));

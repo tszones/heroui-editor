@@ -1,5 +1,6 @@
 import { ok, same } from '../editor-page.mjs';
 import { focused } from '../screen-reader.mjs';
+import { handleChecks } from './shortcuts-handle.mjs';
 
 const three = 'one\n\ntwo\n\nthree';
 
@@ -25,6 +26,7 @@ const select = (rest) => async (t, keys) => {
 /** Shortcuts for whole blocks, from the text and with blocks selected. */
 export const blockChecks = {
   blocks: {
+    ...handleChecks,
     async 'Move up or down'(t, [up, down]) {
       await open(t);
       await t.press(up);

@@ -6,6 +6,7 @@ import {
   defaultEditorMessages,
   type EditorMessagesOverride,
 } from '../src/editor-messages.tsx';
+import { emojiItems } from '../src/emoji-data.ts';
 
 const root = join(import.meta.dirname, '..');
 
@@ -58,8 +59,32 @@ const counted = new Set([
   'suggestions.pending',
 ]);
 
+/**
+ * Labels the editor fills with `formatMessage`. Any other label may be in a
+ * copied component that only swaps `{count}`, and a plural would be on screen
+ * as it is written. Add a label here when its code can fill a plural.
+ */
+const takesPlural = new Set([
+  ...counted,
+  'writing.blocksSelected',
+  'announcements.blocksDeleted',
+  'find.moreMatches',
+  'comments.moreReplies',
+]);
+
+const plural = /\{(\w+), plural,(?:\s*(?:=\d+|\w+) \{[^{}]*\})+\s*\}/g;
+
+/** What is left once a label has a number: `{count} lines`. */
+const withoutPlural = (text: string) =>
+  text.replace(plural, (whole, name: string) => {
+    const other = /other \{([^{}]*)\}/.exec(whole)?.[1] ?? '';
+    return other.replaceAll('#', `{${name}}`);
+  });
+
+/** Every placeholder, as often as it is there. */
 const placeholders = (text: string) =>
-  [...new Set([...text.matchAll(/\{(\w+)[},]/g)].map(([, name]) => name))]
+  [...withoutPlural(text).matchAll(/\{(\w+)\}/g)]
+    .map(([, name]) => name)
     .sort()
     .join(', ');
 
@@ -87,6 +112,10 @@ function checkLabel(
   const used = placeholders(text);
   if (used !== needed && !(counted.has(key) && used === 'count'))
     problems.push(`${key} needs {${needed}}, has {${used}}`);
+  if (/[{}]/.test(withoutPlural(text).replace(/\{\w+\}/g, '')))
+    problems.push(`${key} has a brace that nothing fills`);
+  if (text.includes(', plural,') && !takesPlural.has(key))
+    problems.push(`${key} is filled without plurals, write it without one`);
   const forms = missingForms(text, locale);
   if (forms.length)
     problems.push(`${key} has no plural form for ${forms.join(', ')}`);
@@ -100,11 +129,24 @@ function checkTag(tag: string, locale: string | undefined): string[] {
     : [`"${tag}" is not a canonical language tag`];
 }
 
+/** The English names are part of the emoji, not labels. */
+function checkEmoji(names: EditorMessagesOverride['emojiNames'] = {}) {
+  const known = emojiItems.map(({ id }) => id);
+  return {
+    untranslated: known.every((id) => !names[id])
+      ? ['emojiNames']
+      : known.filter((id) => !names[id]).map((id) => `emojiNames.${id}`),
+    problems: Object.keys(names)
+      .filter((id) => !known.includes(id))
+      .map((id) => `emojiNames.${id} is not in the emoji menu`),
+  };
+}
+
 export function checkLocale(
   tag: string,
   messages: EditorMessagesOverride
 ): LocaleReport {
-  const { locale, ...groups } = messages;
+  const { locale, emojiNames, ...groups } = messages;
   const english: Groups = Object.fromEntries(
     Object.entries(defaultEditorMessages).map(([group, labels]) => [
       group,
@@ -112,8 +154,8 @@ export function checkLocale(
     ])
   );
   const translated = groups as Groups;
-  const problems = checkTag(tag, locale);
-  const untranslated: string[] = [];
+  const { problems, untranslated } = checkEmoji(emojiNames);
+  problems.unshift(...checkTag(tag, locale));
   for (const [group, labels] of Object.entries(english)) {
     for (const [key, label] of Object.entries(labels)) {
       const text = translated[group]?.[key];

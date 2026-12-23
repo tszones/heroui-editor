@@ -1,4 +1,5 @@
 import type { LexicalEditor } from 'lexical';
+import { hasDockedBar } from './docked-bars.ts';
 import { isTouchScreen } from './platform.ts';
 import { readWindowArea } from './window-area.ts';
 
@@ -53,8 +54,7 @@ export function registerCaretInView(editor: LexicalEditor): () => void {
     const { ownerDocument: page } = root;
     let timer = 0;
     const show = () => {
-      if (page.activeElement !== root || page.querySelector('[data-docked]'))
-        return;
+      if (page.activeElement !== root || hasDockedBar()) return;
       const caret = findCaret(root);
       if (caret && caret.bottom > readWindowArea(root).bottom)
         scrollToCaret(caret, SPACE);

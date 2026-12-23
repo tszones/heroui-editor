@@ -12,16 +12,18 @@ import { messages } from '../i18n/messages/index.ts';
 import { componentsMarkdown, templatesMarkdown } from './agent-components.ts';
 import { formatAgent, guide, installCommands } from './agent-markdown.ts';
 import { playgroundMarkdown } from './agent-playground.ts';
+import { localizedExample } from './example-text.ts';
 import { publicExampleIds, publicExamplePath } from './public-examples.ts';
 import { registryPath } from './registry-catalog.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
-function sourceFor(id: string) {
-  return readFileSync(
+function sourceFor(id: string, locale: Locale) {
+  const source = readFileSync(
     publicExamplePath(join(root, 'site/examples', id + '.tsx')),
     'utf8'
   );
+  return localizedExample(id, source, locale);
 }
 
 function addGuides(files: Map<string, string>, origin: string, locale: Locale) {
@@ -78,7 +80,7 @@ function addExamples(
     lines.push(`- [${title}](${origin}${path})`);
     files.set(
       path,
-      `# ${title}\n\n${entry?.description ?? ''}\n\n\`\`\`tsx\n${sourceFor(id).trimEnd()}\n\`\`\`\n`
+      `# ${title}\n\n${entry?.description ?? ''}\n\n\`\`\`tsx\n${sourceFor(id, locale).trimEnd()}\n\`\`\`\n`
     );
   }
   files.set(localizePath(locale, '/examples.md'), lines.join('\n') + '\n');

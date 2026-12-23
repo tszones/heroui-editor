@@ -60,7 +60,7 @@ function requirement(id: string) {
   if (isTemplateId(id))
     return 'In a new app, keep only the imports in your stylesheet: its starter colors would replace those of HeroUI. Every template: ';
   if (readyBlocks.some((block) => block.id === id))
-    return 'Requires heroui-editor 0.8.0 or later. See ';
+    return 'Requires heroui-editor 0.10.0 or later. See ';
   if (ownExtensions.some((block) => block.id === id))
     return 'Requires heroui-editor 0.7.0 or later. See ';
   return id === 'basic-editor' || styleIds.some((style) => style === id)

@@ -3,6 +3,7 @@ import { defineNodeBlock } from '../define-node-block.ts';
 import { EmbedNode } from '../embed-node.tsx';
 import { EquationNode } from '../equation-node.tsx';
 import { FileNode } from '../file-node.tsx';
+import { $liftImage } from '../image-lift.ts';
 import { VideoNode } from '../video-node.tsx';
 
 /** Both ask for an address or a formula first, in a dialog. */
@@ -20,12 +21,14 @@ export const files = [
     label: 'Video',
     icon: Film,
     nodes: [VideoNode],
+    register: (editor) => editor.registerNodeTransform(VideoNode, $liftImage),
   }),
   defineNodeBlock({
     type: 'file',
     label: 'File',
     icon: FileUp,
     nodes: [FileNode],
+    register: (editor) => editor.registerNodeTransform(FileNode, $liftImage),
   }),
 ];
 

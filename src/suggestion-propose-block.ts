@@ -1,13 +1,12 @@
 import { $createTextNode, $getRoot } from 'lexical';
 import { $createSuggestionBlockNode } from './suggestion-nodes.tsx';
 import {
-  insertBlockAfter,
+  $insertPending,
   wrapBlockDelete,
 } from './suggestion-propose-common.ts';
 import {
   $findBlockTarget,
   $nodeHasSuggestion,
-  $topLevelAncestor,
   type BlockTarget,
 } from './suggestion-targets.ts';
 import type { SuggestedEdit, SuggestionSummary } from './suggestion-types.ts';
@@ -43,7 +42,7 @@ export function $proposeBlockInsert(
     blockType: edit.blockType,
   });
   node.append($createTextNode(edit.text));
-  if (target) insertBlockAfter($topLevelAncestor(target.block), node);
+  if (target) $insertPending(target.block, node);
   else $getRoot().append(node);
   return {
     id,
@@ -72,7 +71,7 @@ export function $proposeBlockReplace(
     blockType,
   });
   node.append($createTextNode(edit.text));
-  insertBlockAfter($topLevelAncestor(target.block), node);
+  $insertPending(target.block, node);
   return {
     id,
     change: 'replace',

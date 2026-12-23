@@ -20,6 +20,12 @@ interface Props {
   remove?: () => void;
 }
 
+const textLabels = {
+  poll: 'question',
+  ruby: 'baseText',
+  review: 'reviewText',
+} as const;
+
 function EntryForm({ initial, kind, save, remove, selectedText }: Props) {
   const { writing, link } = useEditorMessages();
   const [text, setText] = useState(initial?.text ?? selectedText ?? '');
@@ -30,6 +36,8 @@ function EntryForm({ initial, kind, save, remove, selectedText }: Props) {
         ? initial.reading
         : ''
   );
+  // Selected text already has its base, so only the reading is missing.
+  const toReading = kind === 'ruby' && Boolean(selectedText);
   const options = parseOptions(extra);
   const invalid = kind === 'poll' && !validOptions(options);
   const disabled =
@@ -60,19 +68,21 @@ function EntryForm({ initial, kind, save, remove, selectedText }: Props) {
     >
       <Modal.Body className="flex flex-col gap-3">
         <TextField value={text} onChange={setText} fullWidth isRequired>
-          <Label>
-            {kind === 'poll'
-              ? writing.question
-              : kind === 'ruby'
-                ? writing.baseText
-                : writing.reviewText}
-          </Label>
-          {kind === 'review' ? <TextArea rows={3} /> : <Input />}
+          <Label>{writing[textLabels[kind]]}</Label>
+          {kind === 'review' ? (
+            <TextArea autoFocus rows={3} />
+          ) : (
+            <Input autoFocus={!toReading} />
+          )}
         </TextField>
         {kind !== 'review' && (
           <TextField value={extra} onChange={setExtra} fullWidth isRequired>
             <Label>{kind === 'poll' ? writing.choices : writing.reading}</Label>
-            {kind === 'poll' ? <TextArea rows={4} /> : <Input />}
+            {kind === 'poll' ? (
+              <TextArea rows={4} />
+            ) : (
+              <Input autoFocus={toReading} />
+            )}
           </TextField>
         )}
         {invalid && extra && (

@@ -1,8 +1,9 @@
 'use client';
 
-import { Button, Input } from '@heroui/react';
+import { Input } from '@heroui/react';
 import {
   BlockChoice,
+  BlockTextButton,
   type BlockToolbarProps,
   type BlockViewProps,
   defineBlock,
@@ -93,6 +94,9 @@ const shapes: Record<Look, string> = {
     'rounded-full border border-border px-5 text-foreground hover:bg-default',
   text: 'px-1 text-accent-soft-foreground underline-offset-4 hover:underline',
 };
+/** What to type is written on the accent color here, where gray cannot be read. */
+const hint =
+  '[--muted:color-mix(in_oklab,var(--accent-foreground)_80%,transparent)]';
 const shapeOf = (look: Look) =>
   `inline-flex min-h-10 min-w-16 items-center justify-center gap-1.5 text-center text-sm font-medium transition-colors pointer-coarse:min-h-11 ${shapes[look] ?? shapes.main}`;
 
@@ -134,7 +138,9 @@ function ButtonLink({
 function ButtonView(props: BlockViewProps<ButtonData>) {
   if (!props.isEditable) return <ButtonLink {...props} />;
   return (
-    <div className={`${shapeOf(props.data.look)} h-full w-full cursor-text`}>
+    <div
+      className={`${shapeOf(props.data.look)} h-full w-full cursor-text ${props.data.look === 'main' ? hint : ''}`}
+    >
       {props.children}
       <Arrow look={props.data.look} />
     </div>
@@ -152,6 +158,7 @@ function ButtonToolbar({ data, update }: BlockToolbarProps<ButtonData>) {
           aria-label={text(words.link)}
           aria-invalid={isWrong || undefined}
           placeholder="https://"
+          dir="ltr"
           inputMode="url"
           value={data.href}
           onChange={({ target }) => update({ href: target.value })}
@@ -165,7 +172,10 @@ function ButtonToolbar({ data, update }: BlockToolbarProps<ButtonData>) {
         />
       </div>
       {isWrong ? (
-        <p role="alert" className="max-w-72 px-2 py-1 text-xs text-danger">
+        <p
+          role="alert"
+          className="max-w-72 px-2 py-1 text-xs text-danger-soft-foreground"
+        >
           {text(words.wrong)}
         </p>
       ) : null}
@@ -178,7 +188,6 @@ function RowToolbar({
   update,
   addItem,
 }: BlockToolbarProps<{ place: Place }>) {
-  const text = useLocalizedText();
   return (
     <>
       <BlockChoice
@@ -187,15 +196,7 @@ function RowToolbar({
         options={places}
         onChange={(place) => update({ place })}
       />
-      <Button
-        size="sm"
-        variant="ghost"
-        onPress={addItem}
-        className="pointer-coarse:min-h-11"
-      >
-        <Plus aria-hidden="true" className="size-4" />
-        {text(words.add)}
-      </Button>
+      <BlockTextButton label={words.add} icon={Plus} onPress={addItem} />
     </>
   );
 }
@@ -207,6 +208,7 @@ const button = defineBlock<ButtonData>({
   content: 'text',
   placeholder: { en: 'Label', 'zh-CN': '按钮文字' },
   data: { href: '', look: 'main' },
+  isBlank: () => true,
   className: 'relative',
   View: ButtonView,
   Toolbar: ButtonToolbar,

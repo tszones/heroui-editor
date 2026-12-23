@@ -105,6 +105,9 @@
     text-overflow: ellipsis;
     white-space: pre;
   }
+  .source-static {
+    white-space: pre-wrap;
+  }
   .source-line {
     position: relative;
     display: flex;

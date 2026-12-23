@@ -11,6 +11,7 @@ import {
   diagramColors,
   diagramTokens,
 } from './mermaid-color.ts';
+import { onceOnline } from './online.ts';
 
 type MermaidApi = typeof import('mermaid')['default'];
 
@@ -24,7 +25,7 @@ export type DiagramRender =
 let mermaidLoader: Promise<MermaidApi> | null = null;
 
 function loadMermaid(): Promise<MermaidApi> {
-  mermaidLoader ??= import('mermaid')
+  mermaidLoader ??= onceOnline(() => import('mermaid'))
     .then((module) => module.default)
     // A failed download must not become a permanent failure for the document.
     .catch((error: unknown) => {
@@ -74,7 +75,7 @@ export function diagramConfig(
     // Diagram source comes from the document, so labels are sandboxed.
     securityLevel: 'strict',
     // Settings a diagram may not change for itself: Mermaid's own list, plus
-    // free-form CSS, which could load files from other sites.
+    // free-form CSS and the fonts written into it, which could load files from other sites.
     secure: [
       'secure',
       'securityLevel',
@@ -83,6 +84,8 @@ export function diagramConfig(
       'suppressErrorRendering',
       'maxEdges',
       'themeCSS',
+      'fontFamily',
+      'altFontFamily',
     ],
     // Mermaid would otherwise draw its own error graphic into the page.
     suppressErrorRendering: true,
@@ -167,7 +170,8 @@ const messageLimit = 160;
  */
 export function diagramErrorMessage(error: unknown): string {
   const raw = (error instanceof Error ? error.message : String(error)).trim();
-  if (!raw) return 'The diagram could not be rendered.';
+  if (!raw || missingFile.test(raw))
+    return 'The diagram could not be rendered.';
   const head =
     raw.split('\n')[0]?.trim() || 'The diagram could not be rendered.';
   const message = parseError.test(head) ? head.replace(/\s*:$/, '') : head;
@@ -175,6 +179,9 @@ export function diagramErrorMessage(error: unknown): string {
     ? `${message.slice(0, messageLimit - 1)}…`
     : message;
 }
+
+/** What browsers say about a file that did not arrive. It names an address. */
+const missingFile = /dynamically imported module|importing a module script/i;
 
 const parseError = /^Parse error on line \d+/;
 

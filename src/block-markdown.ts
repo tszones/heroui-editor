@@ -69,7 +69,10 @@ export function $readMarkdown(
   markdown: string,
   rules: readonly Transformer[]
 ): void {
-  $convertFromMarkdownString(markdown, markdownRules(rules));
+  $convertFromMarkdownString(
+    markdown.replace(/\r\n?/g, '\n'),
+    markdownRules(rules)
+  );
 }
 
 export function registerMarkdown(

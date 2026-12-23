@@ -42,6 +42,11 @@ export const docMeta = {
     title: '显示保存的内容',
     description: '不加载编辑器，直接在服务器或浏览器里显示保存的文档。',
   },
+  'open-word-files': {
+    title: '打开 Word 文件',
+    description:
+      '把 .docx 文件变成可以编辑的文档，在浏览器或服务器上都能用，并列出没带过来的内容。',
+  },
   'migrate-quill': {
     title: '从 Quill 迁移',
     description:
@@ -66,6 +71,16 @@ export const docMeta = {
     title: '从 Slate 和 Plate 迁移',
     description:
       '用脚本或在浏览器里转换 Slate 和 Plate 保存的文档，并列出没带过来的内容。',
+  },
+  'migrate-draft': {
+    title: '从 Draft.js 迁移',
+    description:
+      '用脚本或在浏览器里转换 Draft.js 和 react-draft-wysiwyg 保存的文档，并列出没带过来的内容。',
+  },
+  'draft-js-alternatives': {
+    title: 'Draft.js 停了以后用什么',
+    description:
+      'Draft.js 现在的状况，以及什么时候该换成 HeroUI Editor、Lexical、Tiptap 或 BlockNote。',
   },
   uploads: {
     title: '上传',

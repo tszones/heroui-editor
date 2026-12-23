@@ -5,6 +5,13 @@
 export { fromBlockNote } from './migrate/blocknote.ts';
 export type { BlockNoteInline } from './migrate/blocknote-inline.ts';
 export type { BlockNoteBlock } from './migrate/blocknote-props.ts';
+export { type DraftOptions, fromDraft } from './migrate/draft.ts';
+export type {
+  DraftBlock,
+  DraftDocument,
+  DraftEntity,
+} from './migrate/draft-source.ts';
+export type { DraftStyle } from './migrate/draft-styles.ts';
 export { fromEditorJs } from './migrate/editorjs.ts';
 export type {
   EditorJsBlock,

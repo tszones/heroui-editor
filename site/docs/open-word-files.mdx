@@ -1,0 +1,121 @@
+`heroui-editor/docx` reads a Word document and returns a document for the editor. It works with
+files from Word, WPS, Google Docs and LibreOffice. It is a separate import, so your page does not
+get larger until you use it.
+
+## Open a file
+
+```tsx
+import { useState } from 'react';
+import { Editor } from 'heroui-editor';
+
+export function OpenWord() {
+  const [state, setState] = useState();
+
+  async function open(file) {
+    const { fromDocx } = await import('heroui-editor/docx');
+    setState((await fromDocx(file)).state);
+  }
+
+  return state ? (
+    <Editor defaultValue={state} />
+  ) : (
+    <input
+      accept=".docx"
+      aria-label="Word document"
+      onChange={(event) => open(event.target.files[0])}
+      type="file"
+    />
+  );
+}
+```
+
+The file is read in the browser and is not uploaded. Long documents are read in short steps, so
+the page keeps responding.
+
+## Store the pictures
+
+Without a function of your own, pictures are saved inside the document. Pass the same
+`uploadImage` that your editor uses to store them and keep only their address.
+
+```ts
+const { state, notes } = await fromDocx(file, { uploadImage });
+```
+
+## Keep tracked changes
+
+By default, the document is read as if every change was accepted. With `changes: 'suggest'`, each
+one becomes a suggestion that a reader can accept or reject. See
+[AI diff suggestions](/docs/ai-diff).
+
+```ts
+const { state } = await fromDocx(file, { changes: 'suggest' });
+```
+
+## On a server
+
+`fromDocx` takes a `Blob`, an `ArrayBuffer` or a `Uint8Array` and needs no browser. Set a limit for
+files you did not make yourself, and stop reading after a while.
+
+```ts
+import { readFile } from 'node:fs/promises';
+import { fromDocx } from 'heroui-editor/docx';
+
+const { state } = await fromDocx(await readFile('report.docx'), {
+  maxSize: 50 * 1024 * 1024,
+  signal: AbortSignal.timeout(20_000),
+});
+```
+
+`maxSize` counts the bytes after unpacking. Linked pictures are never loaded and macros never run.
+
+## When a file cannot be read
+
+`fromDocx` throws a `DocxError`. Its `message` is an English sentence for the reader. Use `code` to
+show your own.
+
+| `code` | What happened |
+| --- | --- |
+| `not-docx` | Another kind of file |
+| `old-word` | A `.doc` file from Word 97 to 2003. Save it as `.docx` first |
+| `encrypted` | The file has a password |
+| `damaged` | The file is incomplete or broken |
+| `too-large` | It is larger than `maxSize`, or has more text than any real document |
+
+## What is carried over
+
+| In Word | Result |
+| --- | --- |
+| Headings, title, quotes, alignment, right-to-left text | Kept, also with styles of your own that build on them |
+| Bold, italic, underline, strike, superscript, subscript | Kept |
+| Colors and highlights | The closest color of your theme. Black text and gray fills follow the page |
+| Text size | Kept when it is clearly larger or smaller than the rest |
+| Fonts | Left out. Text in a font for code becomes inline code or a code block |
+| Lists, with levels, start numbers and check boxes | Kept. Numbers such as 1.1 become the closest the editor has |
+| Numbers of headings, such as 1.2 | Become part of the text |
+| Tables | Kept with merged cells, header, shading and column widths |
+| A box drawn as a table with one cell | A callout, a quote or a code block |
+| Pictures and captions | Kept with their size, on a line of their own |
+| Links | Kept |
+| Footnotes and endnotes | A number in the text and a list at the end |
+| Formulas | Kept, as LaTeX |
+| Comments | Kept with replies. Closed ones stay closed |
+| Page breaks | A dividing line |
+| Text boxes | Their text follows the paragraph they belong to |
+
+These are left out and listed in `notes`: headers and footers, the contents list, charts,
+SmartArt, drawn shapes, embedded files, hidden text, and space between lines and paragraphs.
+
+## Check what was left out
+
+`notes` has one entry for each kind of content that was removed or changed. `value` is what was in
+the file, and `at` lists every place it was.
+
+```json
+{
+  "feature": "header-footer",
+  "result": "removed",
+  "value": "Confidential",
+  "at": ["header"],
+  "message": "A page on the web has no header or footer. This was in it."
+}
+```

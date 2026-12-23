@@ -8,39 +8,21 @@
 import assert from 'node:assert/strict';
 import { grab, over } from './block-drag-support.mjs';
 import {
+  expectShape,
+  open,
+  press,
+  reader,
+  shape,
+  undoTo,
+} from './block-items-support.mjs';
+import {
   editor,
   insert,
-  open as openPage,
   page,
   read,
   run,
   until,
 } from './defined-block-support.mjs';
-
-const open = (query = '') => openPage(query, 'block-items');
-const press = async (...keys) => {
-  for (const key of keys) await page.keyboard.press(key);
-};
-const reader = page.getByRole('region', { name: 'Reader' });
-
-/** `steps[step[# One | text]]`: short enough to compare. */
-const outline = (nodes) =>
-  nodes
-    .map(({ type, text, children = [] }) => {
-      if (type === 'text') return text;
-      if (type === 'paragraph') return outline(children) || '-';
-      if (type === 'heading') return `# ${outline(children)}`.trim();
-      return `${type}[${outline(children)}]`;
-    })
-    .join(' | ');
-const shape = async () => outline(await read());
-const expectShape = async (wanted) => {
-  try {
-    await until(async () => (await shape()) === wanted, 'shape');
-  } catch {
-    assert.equal(await shape(), wanted);
-  }
-};
 
 async function checkSteps() {
   await open();
@@ -55,8 +37,7 @@ async function checkSteps() {
   await page.keyboard.type('After');
   await expectShape('steps[step[# One | Text] | step[# Two]] | After | -');
   // Each step back is something the writer did.
-  await press('Control+z');
-  await expectShape('steps[step[# One | Text] | step[# Two]] | - | -');
+  await undoTo('steps[step[# One | Text] | step[# Two]] | - | -', 4);
   for (let tries = 0; tries < 12; tries++) await press('Control+z');
   assert.ok(!(await shape()).includes('steps'), await shape());
   for (let tries = 0; tries < 14; tries++) await press('Control+Shift+z');
@@ -244,6 +225,18 @@ async function checkRange() {
   await expectShape(`${all} | -`);
 }
 
+async function expectInside(name) {
+  const sticksOut = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth > innerWidth ||
+      [...document.querySelectorAll('[data-block-toolbar]')].some((el) => {
+        const { left, right } = el.getBoundingClientRect();
+        return left < 0 || right > innerWidth;
+      })
+  );
+  assert.equal(sticksOut, false, `${name} sticks out`);
+}
+
 async function checkPhone() {
   await page.setViewportSize({ width: 390, height: 800 });
   for (const [name, type] of [
@@ -259,15 +252,12 @@ async function checkPhone() {
       () => editor.locator('[data-block-toolbar]:visible').count(),
       'no toolbar'
     );
-    const sticksOut = await page.evaluate(
-      () =>
-        document.documentElement.scrollWidth > innerWidth ||
-        [...document.querySelectorAll('[data-block-toolbar]')].some((el) => {
-          const { left, right } = el.getBoundingClientRect();
-          return left < 0 || right > innerWidth;
-        })
-    );
-    assert.equal(sticksOut, false, `${type} sticks out`);
+    await expectInside(type);
+    if (type !== 'link-buttons') continue;
+    // The button moves, and its toolbar with it.
+    await editor.getByRole('radio', { name: '居中' }).click();
+    await page.waitForTimeout(150);
+    await expectInside('a centered button');
   }
   await page.setViewportSize({ width: 1000, height: 1100 });
 }

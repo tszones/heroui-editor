@@ -10,7 +10,7 @@ export { CalloutHead } from './callout-controls.tsx';
 export { CodeFoldBar, CodeHeader } from './code-header.tsx';
 export { CodeLanguageMenu } from './code-language-menu.tsx';
 export { portableHtml } from './copy-html.ts';
-export { $selectionText } from './copy-text.ts';
+export { $selectionText, nodesMarkdown } from './copy-text.ts';
 export { $copyWholeBlock } from './copy-whole.ts';
 export { $readMarkdown, stateMarkdown } from './document-io.ts';
 export { EquationView } from './equation-view.tsx';

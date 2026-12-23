@@ -116,6 +116,12 @@ export const ptBR: EditorMessagesOverride = {
     diagramError: 'Erro no diagrama',
     loadError:
       'Não foi possível abrir este documento, por isso a edição está desativada.',
+    blockFailed: 'Não foi possível mostrar este bloco.',
+    partLoading: 'Carregando…',
+    partFailed:
+      'Não foi possível carregar esta parte. Verifique a conexão e tente de novo. Se ainda assim ela não abrir, salve seu trabalho e recarregue a página.',
+    retry: 'Tentar de novo',
+    dismiss: 'Fechar',
     scrollLeft: 'Rolar a barra para a esquerda',
     scrollRight: 'Rolar a barra para a direita',
     blockType: 'Tipo de bloco',
@@ -131,6 +137,19 @@ export const ptBR: EditorMessagesOverride = {
     recentBlocks: 'Recentes',
     fullscreen: 'Tela cheia',
     exitFullscreen: 'Sair da tela cheia',
+  },
+  composer: {
+    send: 'Enviar',
+    stop: 'Parar',
+    attach: 'Anexar arquivos',
+    attachments: 'Arquivos anexados',
+    removeFile: 'Remover {name}',
+    retryFile: 'Tentar enviar {name} de novo',
+    wrongType: 'Tipo de arquivo não aceito',
+    tooLarge: 'O arquivo é grande demais',
+    uploadFailed: 'Falha no envio',
+    sendFailed: 'Não foi enviado. Seu texto continua aqui; tente de novo.',
+    commands: 'Comandos',
   },
   keys: { Ctrl: 'Ctrl', Shift: 'Shift', Alt: 'Alt', Del: 'Del' },
 };

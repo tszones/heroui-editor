@@ -1,5 +1,6 @@
 import { GetClipboardDataExtension } from '@lexical/clipboard';
 import { $getEditor, type BaseSelection, configExtension } from 'lexical';
+import { WHOLE_BLOCKS } from './block-clipboard.ts';
 import { readDocumentParts } from './document-parts-store.ts';
 
 /** Copying is never lost to a conversion: the default format takes over. */
@@ -31,7 +32,10 @@ export const copyExtension = configExtension(GetClipboardDataExtension, {
     ],
     'text/html': [
       (selection, next) => {
-        const html = $wholeBlockAs('text/html', selection) ?? next();
+        const block = $wholeBlockAs('text/html', selection);
+        // Ready for other programs already, and pasted where the caret is.
+        if (block) return block.replace(WHOLE_BLOCKS, '');
+        const html = next();
         if (!html) return html;
         const portable = () =>
           readDocumentParts()?.portableHtml($getEditor(), html);

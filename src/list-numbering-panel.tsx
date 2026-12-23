@@ -8,6 +8,7 @@ import {
 } from '@heroui/react';
 import { $getNodeByKey, type LexicalEditor, type NodeKey } from 'lexical';
 import { useCallback, useRef, useSyncExternalStore } from 'react';
+import { switchBorder } from './block-classes.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import {
   $getListNumbering,
@@ -117,7 +118,7 @@ export default function ListNumberingPanel({
           >
             <Switch.Content>
               <span>{copy.continue}</span>
-              <Switch.Control>
+              <Switch.Control className={switchBorder}>
                 <Switch.Thumb />
               </Switch.Control>
             </Switch.Content>

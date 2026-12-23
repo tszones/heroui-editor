@@ -1,6 +1,6 @@
 /** A piece of inline HTML: words, or a tag with its attributes. */
 export type HtmlToken =
-  | { kind: 'text'; text: string }
+  | { kind: 'text'; text: string; raw: string }
   | { kind: 'open'; tag: string; attrs: Record<string, string>; raw: string }
   | { kind: 'close'; tag: string };
 
@@ -58,10 +58,10 @@ export function readTokens(html: string): HtmlToken[] {
     /<!--[\s\S]*?-->|<(\/?)([a-z][\w-]*)((?:\s+(?:"[^"]*"|'[^']*'|[^"'>])*)?\/?)>/gi;
   let end = 0;
   const words = (to: number) => {
-    const text = decodeEntities(
-      html.slice(end, to).replace(/[\t\n\r ]+/g, ' ')
-    );
-    if (text) tokens.push({ kind: 'text', text });
+    const source = html.slice(end, to);
+    if (!source) return;
+    const text = decodeEntities(source.replace(/[\t\n\r ]+/g, ' '));
+    tokens.push({ kind: 'text', text, raw: decodeEntities(source) });
   };
   for (const match of html.matchAll(tag)) {
     words(match.index);

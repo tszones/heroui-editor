@@ -34,6 +34,14 @@ export function normalizeAccessibleDom(
       list.removeAttribute('role');
     }
   }
+  // Holds only a nested list, so inside a group it is no entry of its own.
+  const wrappers = '[role="group"] > li:not([role="checkbox"])';
+  for (const item of Array.from(root.querySelectorAll(wrappers)))
+    if (!item.hasAttribute('role')) item.setAttribute('role', 'none');
+  for (const item of Array.from(
+    root.querySelectorAll(':is(ul, ol):not([role="group"]) > li[role="none"]')
+  ))
+    item.removeAttribute('role');
   for (const wrapper of Array.from(root.querySelectorAll('div:has(> table)')))
     labelTable(wrapper, tableLabel);
 }

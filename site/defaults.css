@@ -33,3 +33,17 @@
   descent-override: 22.52%;
   line-gap-override: 0%;
 }
+
+/* The whole site uses the readable accent that the editor uses for itself. A
+ * previewed theme gets its own, one level below the element that sets it. */
+@supports (color: color(from red xyz-d65 x y z)) {
+  :is(body, [data-theme] > *, [data-accent-text] > *):not(
+      .light,
+      .dark,
+      [data-theme],
+      [data-accent-text]
+    ) {
+    --focus: var(--focus-seen);
+    --accent-soft-foreground: var(--accent-text);
+  }
+}

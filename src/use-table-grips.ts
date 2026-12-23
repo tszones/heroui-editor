@@ -1,4 +1,4 @@
-import type { LexicalEditor, NodeKey } from 'lexical';
+import type { LexicalEditor } from 'lexical';
 import { type RefObject, useRef, useState } from 'react';
 
 import { focusDocument } from './block-focus.ts';
@@ -6,7 +6,6 @@ import type { Axis } from './table-grid.ts';
 import { dragLines, type LineDrag } from './table-line-drag.ts';
 import { moveLines, selectLines } from './table-line-edit.ts';
 import type { LineRange } from './table-lines.ts';
-import { stepColumnEdge } from './table-resize.ts';
 import type { TableSpot } from './table-spot.ts';
 import type { TableTracker } from './table-tracker.ts';
 import { useTableMenu } from './use-table-menu.tsx';
@@ -56,46 +55,20 @@ interface GripOptions {
   containerRef: RefObject<HTMLElement | null>;
 }
 
-/** Changes the width of one column with the arrow keys. */
-function useKeyResize(editor: LexicalEditor, tracker: TableTracker) {
-  const [keys, setKeys] = useState<{
-    column: number;
-    onStep: (delta: number) => void;
-    onEnd: (keep: boolean) => void;
-  } | null>(null);
-  const start = (table: NodeKey, column: number) => {
-    const steps = stepColumnEdge(editor, tracker, table, column);
-    if (!steps) return;
-    setKeys({
-      column,
-      onStep: steps.onStep,
-      onEnd: (keep) => {
-        steps.onEnd(keep);
-        setKeys(null);
-        editor.focus();
-      },
-    });
-  };
-  return { keys, start };
-}
-
 /** The menu, the drag and the selection behind the two handles. */
 export function useTableGrips({ editor, tracker, containerRef }: GripOptions) {
   const [drag, setDrag] = useState<LineDrag | null>(null);
   const endedAt = useRef(Number.NEGATIVE_INFINITY);
   const release = useRef(() => {});
-  const resize = useKeyResize(editor, tracker);
-  const menu = useTableMenu(editor, {
-    resizeWithKeys: resize.start,
-    onClosed: () => release.current(),
-  });
+  const menu = useTableMenu(editor, () => release.current());
   const open = (spot: TableSpot, axis: Axis, button: HTMLElement | null) => {
     if (performance.now() - endedAt.current < RELEASE) return;
     const { table, row, column } = spot;
-    const cell = selectLines(editor, table, axis, linesAt(spot, axis));
+    const lines = { axis, range: linesAt(spot, axis) };
+    const cell = selectLines(editor, table, axis, lines.range);
     if (!cell) return;
     release.current = tracker.hold({ table, row, column, edge: null });
-    menu.open({ kind: axis === 0 ? 'row' : 'column', cell }, button);
+    menu.open({ kind: axis === 0 ? 'row' : 'column', cell, lines }, button);
   };
   const press = (spot: TableSpot, axis: Axis, event: PointerEvent) => {
     const container = containerRef.current;
@@ -113,5 +86,5 @@ export function useTableGrips({ editor, tracker, containerRef }: GripOptions) {
       onDrop: (...drop) => moveLines(editor, spot.table, ...drop),
     });
   };
-  return { drag, resize, menu, open, press };
+  return { drag, menu, open, press };
 }

@@ -2,6 +2,7 @@ import { documented } from '../documented-keys.mjs';
 import { ok, same } from '../editor-page.mjs';
 import { focused, listen, said, walk } from '../screen-reader.mjs';
 import { blockChecks } from './shortcuts-blocks.mjs';
+import { fillWindow, toggleSection } from './shortcuts-handle.mjs';
 import { imageChecks } from './shortcuts-images.mjs';
 
 const text = 'textbox Document';
@@ -9,6 +10,9 @@ const after = 'textarea Plain text';
 
 const heading56 =
   'Heading 5 and 6, when [`headingLevels`](/docs/blocks#heading-levels) has them';
+
+const wholeWindow =
+  'Fill the window, with [`fullscreen`](/docs/editor#full-screen)';
 
 const open = async (t, markdown, props) => {
   await t.open({ markdown, props });
@@ -61,6 +65,7 @@ export const checks = {
       await t.press(`${t.mod}+f`, key);
       same(await focused(t), text, 'after find');
     },
+    [wholeWindow]: fillWindow,
   },
   'inline-formatting': {
     Bold: onWord('one **two**'),
@@ -155,6 +160,7 @@ export const checks = {
     },
   },
   'tables-columns-and-code': {
+    'Open or close the collapsible section': toggleSection,
     async 'Next / previous cell'(t, [next, back]) {
       await open(t, table);
       await t.click('c', 1);

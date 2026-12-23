@@ -1,15 +1,15 @@
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
+import { demandPart } from './demand-part.tsx';
+import { demandStore } from './demand-store.ts';
 import type { EditorProps } from './editor-config.ts';
 import { $selectedImage } from './image-query.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
 
-const DefaultImageToolbar = lazy(() => import('./image-toolbar-default.tsx'));
+const DefaultImageToolbar = demandPart(
+  demandStore(() => import('./image-toolbar-default.tsx')),
+  (part) => part.default,
+  { name: ({ writing }) => writing.image }
+);
 
 /** Loads the built-in toolbar when an image is selected for the first time. */
 export function ImageTools({
@@ -30,9 +30,5 @@ export function ImageTools({
   const [loaded, setLoaded] = useState(selected);
   if (selected && !loaded) setLoaded(true);
   if (toolbar !== true) return toolbar || null;
-  return loaded ? (
-    <Suspense fallback={null}>
-      <DefaultImageToolbar />
-    </Suspense>
-  ) : null;
+  return loaded ? <DefaultImageToolbar /> : null;
 }

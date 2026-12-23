@@ -1,6 +1,5 @@
 import {
   $getSelection,
-  $isRangeSelection,
   $onUpdate,
   type BaseSelection,
   HISTORY_PUSH_TAG,
@@ -12,11 +11,13 @@ import type { Entry } from './annotations.ts';
 import {
   $insertDocumentBlock,
   $restoreBlockSelection,
+  $savedText,
 } from './block-insert.ts';
 import { useCommandItems } from './defined-menu-items.ts';
 import { definedSpecs } from './defined-specs.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { $createEmbedNode } from './embed-node.tsx';
+import { $ensureCaret } from './ensure-selection.ts';
 import { $createEquationNode } from './equation-node.tsx';
 import {
   acceptsFiles,
@@ -44,8 +45,7 @@ export function insertValue(
   editor.update(
     () => {
       $restoreBlockSelection(session.selection);
-      const selection = $getSelection();
-      if (!$isRangeSelection(selection)) return;
+      const selection = $ensureCaret();
       if (typeof value !== 'string') {
         if (value.kind === 'ruby')
           selection.insertNodes([$createRubyNode(value.text, value.reading)]);
@@ -56,7 +56,7 @@ export function insertValue(
         const equation = $createEquationNode(value, inline);
         if (inline) selection.insertNodes([equation]);
         else $insertDocumentBlock(equation);
-      } else selection.insertText(value);
+      } else selection.insertRawText(value);
     },
     { tag: HISTORY_PUSH_TAG }
   );
@@ -148,7 +148,7 @@ export function InsertForm({
   const selectedText = useMemo(
     () =>
       session.action === 'ruby'
-        ? editor.read(() => session.selection?.getTextContent())
+        ? editor.read(() => $savedText(session.selection))
         : undefined,
     [editor, session]
   );

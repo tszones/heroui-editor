@@ -1,21 +1,27 @@
+import { $isListItemNode } from '@lexical/list';
 import {
   $createTextNode,
   $isRootNode,
+  $isTextNode,
   type ElementNode,
   type LexicalNode,
   type TextNode,
 } from 'lexical';
-import { $wrapTextParts } from './selection-text.ts';
+import { $cutListAfter, $insertAllAfter } from './block-lists.ts';
+import { $nestingItems } from './block-tree.ts';
+import { $leavesOf, $wrapTextParts } from './selection-text.ts';
 import {
   $createSuggestionMarkNode,
   $isSuggestionBlockNode,
   $isSuggestionMarkNode,
+  type SuggestionBlockNode,
   type SuggestionMarkNode,
 } from './suggestion-nodes.tsx';
+import { $topLevelAncestor } from './suggestion-targets.ts';
 import type { SuggestionChange, SuggestionScope } from './suggestion-types.ts';
 
 export function wrapDelete(
-  parts: TextNode[],
+  parts: LexicalNode[],
   id: string,
   change: SuggestionChange,
   scope: SuggestionScope
@@ -52,7 +58,7 @@ function ancestorSuggestionMark(node: LexicalNode): SuggestionMarkNode | null {
 }
 
 function insertBoundary(
-  node: TextNode,
+  node: LexicalNode,
   after: boolean,
   mark: SuggestionMarkNode
 ) {
@@ -66,23 +72,14 @@ export function $insertAfterTextEnd(
   end: number,
   mark: SuggestionMarkNode
 ) {
-  let offset = 0;
-  const nodes = block.getAllTextNodes();
-  for (const node of nodes) {
-    const size = node.getTextContentSize();
-    const nodeEnd = offset + size;
-    if (end > nodeEnd) {
-      offset = nodeEnd;
-      continue;
-    }
-    if (end === offset) return insertBoundary(node, false, mark);
-    if (end === nodeEnd) return insertBoundary(node, true, mark);
-    const [before] = node.splitText(end - offset);
-    insertBoundary(before, true, mark);
-    return;
-  }
-  const last = nodes.at(-1);
-  if (last) insertBoundary(last, true, mark);
+  const leaves = $leavesOf(block);
+  const leaf = leaves.find((entry) => end <= entry.end) ?? leaves.at(-1);
+  if (!leaf) return;
+  const { node, start } = leaf;
+  if (end <= start) return insertBoundary(node, false, mark);
+  const isInside = $isTextNode(node) && end < leaf.end;
+  const before = isInside ? node.splitText(end - start)[0] : node;
+  insertBoundary(before, true, mark);
 }
 
 export function wrapBlockDelete(
@@ -103,7 +100,26 @@ export function wrapBlockDelete(
   return mark;
 }
 
-export function insertBlockAfter(anchor: LexicalNode, node: LexicalNode) {
+/** Puts a pending block below `target`, also in the middle of its list. */
+export function $insertPending(
+  target: ElementNode,
+  node: SuggestionBlockNode
+): void {
+  let anchor = $topLevelAncestor(target);
+  if ($isListItemNode(target)) {
+    const { head, tails } = $cutListAfter(
+      $nestingItems(target).at(-1) ?? target
+    );
+    // The editor joins the parts again once the suggestion is decided on.
+    $insertAllAfter(head, tails);
+    anchor = head;
+  }
+  // New words come right after the old ones, before other new blocks.
+  if (node.getChange() === 'replace') anchor.insertAfter(node);
+  else insertBlockAfter(anchor, node);
+}
+
+function insertBlockAfter(anchor: LexicalNode, node: LexicalNode) {
   let cursor = anchor;
   while (
     cursor.getNextSibling() &&

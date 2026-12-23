@@ -1,5 +1,6 @@
 import {
   fromBlockNote,
+  fromDraft,
   fromEditorJs,
   fromQuill,
   fromSlate,
@@ -8,6 +9,7 @@ import {
 } from 'heroui-editor/migrate';
 import type { Locale } from '../../i18n/config.ts';
 import { blocknoteSample } from './blocknote-sample.ts';
+import { draftSample } from './draft-sample.ts';
 import { editorjsSample } from './editorjs-sample.ts';
 import { quillSample, sampleText } from './samples.ts';
 import { slateSample } from './slate-sample.ts';
@@ -39,6 +41,10 @@ export const migrationSources = {
   slate: {
     convert: (json) => fromSlate(json),
     sample: (locale) => slateSample(sampleText[locale]),
+  },
+  draft: {
+    convert: (json) => fromDraft(json),
+    sample: (locale) => draftSample(sampleText[locale]),
   },
 } satisfies Record<string, Source>;
 

@@ -40,8 +40,9 @@ export function setFocusColumn(
       const table = $getNodeByKey(tableKey);
       if (!$isTableNode(table)) return;
       const [[top = []]] = $computeTableMapSkipCellCheck(table, null, null);
-      for (const [x, { cell }] of top.entries())
-        $setFocusCell(cell, x === column);
+      // A merged cell covers several columns.
+      const chosen = top[column]?.cell;
+      for (const { cell } of top) $setFocusCell(cell, cell.is(chosen));
     },
     {
       tag: [

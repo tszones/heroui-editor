@@ -33,6 +33,8 @@ export function CopyButton({
   label,
   ariaLabel,
   isIconOnly = false,
+  isPrimary = false,
+  isDisabled,
   action,
 }: {
   value: string | (() => string | Promise<string>);
@@ -40,6 +42,8 @@ export function CopyButton({
   label?: string;
   ariaLabel?: string;
   isIconOnly?: boolean;
+  isPrimary?: boolean;
+  isDisabled?: boolean;
   action?: VisitAction;
 }) {
   const t = useMessages();
@@ -61,10 +65,11 @@ export function CopyButton({
   return (
     <Button
       size="sm"
-      variant="ghost"
+      variant={isPrimary ? 'primary' : 'ghost'}
       isIconOnly={isIconOnly}
+      isDisabled={isDisabled}
       aria-label={copied ? t.actions.copiedClipboard : accessibleName}
-      className={cn('shrink-0 text-muted', className)}
+      className={cn('shrink-0', !isPrimary && 'text-muted', className)}
       onPress={copy}
     >
       {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}

@@ -17,7 +17,8 @@ import {
 import { selectsBlocks } from './block-escape.ts';
 import { stepPast } from './focus-step.ts';
 import { isComposingKey } from './ime.ts';
-import { controlOf, controlsOf } from './text-controls.ts';
+import { isShortcut } from './shortcuts.tsx';
+import { controlOf, controlsOf, hasOwnKeys } from './text-controls.ts';
 
 /** Lists, tables and code use Tab for themselves. */
 function $usesTab(): boolean {
@@ -31,9 +32,25 @@ function $usesTab(): boolean {
   return user !== null;
 }
 
-/** Shortcuts still work on a control. Every other key is for the control. */
-const isForControl = ({ ctrlKey, metaKey, key }: KeyboardEvent) =>
-  !(ctrlKey || metaKey) || key.length > 1;
+/**
+ * Shortcuts still work on a control. Every other key is for the control, and in
+ * a field "select all" means its text, not the document.
+ */
+const isForControl = ({ ctrlKey, metaKey, key, target }: KeyboardEvent) =>
+  !(ctrlKey || metaKey) ||
+  key.length > 1 ||
+  (key.toLowerCase() === 'a' &&
+    (target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement));
+
+const isForHistory = (event: KeyboardEvent) =>
+  isShortcut('undo', event) ||
+  isShortcut('redo', event) ||
+  event.key.toLowerCase() === 'y';
+
+/** A field has its own Select all, Bold and the like. Undo is for both. */
+const isForField = (control: HTMLElement, event: KeyboardEvent) =>
+  control.matches('input, textarea, select') && !isForHistory(event);
 
 /**
  * Tab leaves the text and passes the buttons inside it. After Escape it goes
@@ -59,8 +76,11 @@ export function registerTextExit(
     editor.registerCommand(
       KEY_DOWN_COMMAND,
       (event) => {
-        if (controlOf(editor.getRootElement(), event.target))
-          return isForControl(event);
+        const root = editor.getRootElement();
+        if (hasOwnKeys(root, event.target))
+          return isForControl(event) || !isForHistory(event);
+        const control = controlOf(root, event.target);
+        if (control) return isForControl(event) || isForField(control, event);
         if (event.key === 'Shift') return false;
         const isLeaving = isReleased && event.key === 'Tab';
         isReleased = false;
@@ -72,7 +92,7 @@ export function registerTextExit(
       KEY_TAB_COMMAND,
       (event) => {
         if (!editor.isEditable()) return false;
-        // A clicked file or picture, or whole blocks chosen with Escape.
+        // A file or picture, clicked or reached with an arrow key, or whole blocks.
         const isBlock = $isNodeSelection($getSelection());
         return leave(event, isBlock ? controlsOf(editor) : []);
       },

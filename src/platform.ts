@@ -11,6 +11,17 @@ export function isApplePlatform(): boolean {
 }
 
 /**
+ * Command on Apple devices, where Control moves the caret, and Control
+ * everywhere else.
+ */
+export function hasCommandKey({
+  ctrlKey,
+  metaKey,
+}: Pick<KeyboardEvent, 'ctrlKey' | 'metaKey'>): boolean {
+  return isApplePlatform() ? metaKey && !ctrlKey : ctrlKey && !metaKey;
+}
+
+/**
  * The main pointer is a finger. Older Chrome calls a screen that also takes a
  * pen `pointer: fine`, but still knows that nothing can hover. A computer
  * without a mouse cannot hover either, and has no pointer at all.

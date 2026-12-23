@@ -23,8 +23,13 @@ function bindFocusEvents(
     setTimeout(() => {
       if (!signal.aborted) events.current.hover.onFocus();
     }, 0);
-  // Somebody may be writing already when the block controls arrive.
-  if (element.contains(element.ownerDocument.activeElement)) followCaret();
+  // Somebody may be writing already when the block controls arrive. A block
+  // under the pointer keeps the handle.
+  if (element.contains(element.ownerDocument.activeElement))
+    setTimeout(() => {
+      const { hover } = events.current;
+      if (!signal.aborted && !hover.hover) hover.onFocus();
+    }, 0);
   element.addEventListener(
     'focusin',
     (event) => {

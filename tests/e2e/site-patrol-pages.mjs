@@ -9,6 +9,7 @@ export const PAGES = [
   { path: '/docs/introduction', editor: true },
   { path: '/docs/installation' },
   { path: '/examples/basic-editor', editor: true },
+  { path: '/docs/connect-your-ai', suggestions: true },
   { path: '/blocks' },
   { path: '/pricing' },
   { path: '/login', field: 'input[type="email"]' },

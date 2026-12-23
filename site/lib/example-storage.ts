@@ -4,6 +4,7 @@ import { useState } from 'react';
 function clearExampleStorage(example: string) {
   try {
     localStorage.removeItem(`heroui-editor-${example}-example`);
+    localStorage.removeItem(`heroui-editor-${example}-example-zh-CN`);
   } catch {
     // Storage can be blocked; then nothing was kept.
   }

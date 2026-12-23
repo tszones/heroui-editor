@@ -45,6 +45,17 @@ describe('documentation search', () => {
     expect(tables.length).toBe(new Set(tables.map((page) => page.slug)).size);
   });
 
+  test.each([
+    'draft.js',
+    'Draft.js',
+    'react-draft-wysiwyg',
+  ])('%s finds the guide for its documents and the page on what comes next', (query) => {
+    const found = searchDocs(index, query).map(({ slug }) => slug);
+    expect(found[0]).toBe('migrate-draft');
+    if (/draft\.js/i.test(query))
+      expect(found).toContain('draft-js-alternatives');
+  });
+
   test('normalizes case and whitespace, and preserves catalog order when cleared', () => {
     expect(searchDocs(index, '  FIND   AND\nreplace  ')).toEqual(
       searchDocs(index, 'Find and replace')

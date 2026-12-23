@@ -13,6 +13,11 @@ export const en: Record<string, string> = {
   BlockChoiceOption: 'One button of a `BlockChoice`.',
   'BlockChoiceOption.value': 'What `onChange` gets.',
   'BlockChoiceOption.label': 'The name of the button, for screen readers.',
+  'BlockTextButton.label': 'The word on the button.',
+  'BlockTextButton.onPress': 'Runs when somebody presses it.',
+  'ContentBlock.start':
+    'For `items`: what a new block starts with, one entry for each item. Without it there is one empty item.',
+  'ContentBlock.max': 'For `items`: the most items a block can have.',
 };
 
 export const zh: Record<string, string> = {
@@ -45,6 +50,13 @@ export const zh: Record<string, string> = {
   BlockChoiceOption: '`BlockChoice` 里的一个按钮。',
   'BlockChoiceOption.value': '交给 `onChange` 的值。',
   'BlockChoiceOption.label': '按钮的名字，读屏软件会念。',
+  'BlockTextButton.label': '按钮上的字。',
+  'BlockTextButton.onPress': '点了以后运行。',
+  'BlockTextButton.isPending': '显示还在进行，这时点了没反应。',
+  'BlockTextButton.isDanger': '按钮上的字在说出了什么错时用。',
+  'ContentBlock.start':
+    '`content` 是 `items` 时用：新块一开始有哪些条目，一条写一项。不写就是一条空的。',
+  'ContentBlock.max': '`content` 是 `items` 时用：最多几条。',
 };
 
 export const defaults: Record<string, string> = {};

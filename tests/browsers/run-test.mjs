@@ -4,6 +4,9 @@ import { CannotTest, EditorPage } from './editor-page.mjs';
 const LIMIT = 40_000;
 /** Noise from the browser itself, not from the page. */
 const ignored = [/ResizeObserver loop/];
+/** What a browser logs for a file that a scene keeps from it on purpose. */
+const missingFile =
+  /Failed to load resource|ERR_INTERNET_DISCONNECTED|access control checks|Loading (module|failed)|Button failed to load|downloadable font: download failed/i;
 
 async function openPage(instance, browser, test) {
   const context = await instance.newContext({
@@ -23,20 +26,22 @@ async function openPage(instance, browser, test) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error)));
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
+    if (message.type() !== 'error') return;
+    if (test.losesFiles && missingFile.test(message.text())) return;
+    errors.push(message.text());
   });
   return { page, errors, close: () => context.close() };
 }
 
-function withinLimit(work) {
+function withinLimit(work, limit = LIMIT) {
   let timer;
-  const limit = new Promise((_, reject) => {
+  const over = new Promise((_, reject) => {
     timer = setTimeout(
-      () => reject(new Error(`took longer than ${LIMIT / 1000} seconds`)),
-      LIMIT
+      () => reject(new Error(`took longer than ${limit / 1000} seconds`)),
+      limit
     );
   });
-  return Promise.race([work, limit]).finally(() => clearTimeout(timer));
+  return Promise.race([work, over]).finally(() => clearTimeout(timer));
 }
 
 const noClipboard = (browser) =>
@@ -46,7 +51,7 @@ async function attempt(t, test, errors) {
   const reason =
     test.skip?.(t.browser) || (t.usesClipboard && noClipboard(t.browser));
   if (reason) throw new CannotTest(reason);
-  await withinLimit(test.run(t));
+  await withinLimit(test.run(t), test.limit);
   await t.page.collectErrors?.();
   const real = errors.find((text) => !ignored.some((rule) => rule.test(text)));
   if (real) throw new Error(`page error: ${real}`);

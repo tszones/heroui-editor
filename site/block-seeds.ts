@@ -3,6 +3,7 @@ import { $createListItemNode, $createListNode } from '@lexical/list';
 import { $createHorizontalRuleNode } from '@lexical/react/LexicalHorizontalRuleNode';
 import { $createHeadingNode, $createQuoteNode } from '@lexical/rich-text';
 import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
+import type { Messages } from './i18n/messages/index.ts';
 
 export interface BlockDemo {
   id: string;
@@ -11,55 +12,51 @@ export interface BlockDemo {
   shortcut: string | null;
   /** The `$`-prefixed call that produces the block programmatically. */
   api: string;
-  seed: () => void;
+  seed: (text: BlockSamples) => void;
 }
 
-function paragraphSeed() {
+type BlockSamples = Messages['blockDemoLabels']['samples'];
+
+function paragraphSeed(text: BlockSamples) {
   $getRoot().append(
-    $createParagraphNode().append(
-      $createTextNode(
-        'A paragraph is the default block. Press Enter for another one.'
-      )
-    )
+    $createParagraphNode().append($createTextNode(text.paragraph))
   );
 }
 
 function headingSeed(tag: 'h1' | 'h2' | 'h3') {
-  return () => {
+  return (text: BlockSamples) => {
     $getRoot().append(
-      $createHeadingNode(tag).append($createTextNode(`Heading ${tag.slice(1)}`))
+      $createHeadingNode(tag).append(
+        $createTextNode(`${text.heading} ${tag.slice(1)}`)
+      )
     );
   };
 }
 
 function listSeed(kind: 'bullet' | 'number') {
-  return () => {
+  return (text: BlockSamples) => {
     $getRoot().append(
       $createListNode(kind).append(
-        $createListItemNode().append($createTextNode('First item')),
-        $createListItemNode().append($createTextNode('Second item')),
-        $createListItemNode().append($createTextNode('Third item'))
+        ...text.items.map((item) =>
+          $createListItemNode().append($createTextNode(item))
+        )
       )
     );
   };
 }
 
-function checkSeed() {
+function checkSeed(text: BlockSamples) {
   $getRoot().append(
     $createListNode('check').append(
-      $createListItemNode(true).append($createTextNode('Done and checked')),
-      $createListItemNode(false).append($createTextNode('Still open')),
-      $createListItemNode(false).append($createTextNode('Add your own item'))
+      ...text.tasks.map((task, index) =>
+        $createListItemNode(index === 0).append($createTextNode(task))
+      )
     )
   );
 }
 
-function quoteSeed() {
-  $getRoot().append(
-    $createQuoteNode().append(
-      $createTextNode('A quote is a block, not a styled paragraph.')
-    )
-  );
+function quoteSeed(text: BlockSamples) {
+  $getRoot().append($createQuoteNode().append($createTextNode(text.quote)));
 }
 
 function codeSeed() {
@@ -70,11 +67,11 @@ function codeSeed() {
   );
 }
 
-function dividerSeed() {
+function dividerSeed(text: BlockSamples) {
   $getRoot().append(
-    $createParagraphNode().append($createTextNode('Content above the rule.')),
+    $createParagraphNode().append($createTextNode(text.above)),
     $createHorizontalRuleNode(),
-    $createParagraphNode().append($createTextNode('Content below the rule.'))
+    $createParagraphNode().append($createTextNode(text.below))
   );
 }
 

@@ -5,6 +5,15 @@ import type {
 import { $getEditor } from 'lexical';
 import { $createEquationNode, EquationNode } from './equation-node.tsx';
 
+/** Markdown reads one line. A comment would swallow the lines that join it. */
+function oneLine(source: string): string {
+  if (!source.includes('\n')) return source;
+  return source
+    .replace(/((?:^|[^\\])(?:\\\\)*)%.*$/gm, '$1')
+    .replace(/\s*\n\s*/g, ' ')
+    .trim();
+}
+
 /** A standalone display equation on a single source line. */
 export const displayMath: MultilineElementTransformer = {
   type: 'multiline-element',
@@ -19,7 +28,7 @@ export const displayMath: MultilineElementTransformer = {
   },
   export(node) {
     return node instanceof EquationNode && !node.isInline()
-      ? '$$' + node.getTextContent() + '$$'
+      ? '$$' + oneLine(node.getTextContent()) + '$$'
       : null;
   },
 };
@@ -48,7 +57,7 @@ export const inlineMath: TextMatchTransformer = {
   },
   export(node) {
     if (!(node instanceof EquationNode && node.isInline())) return null;
-    const source = node.getTextContent();
+    const source = oneLine(node.getTextContent());
     // A backslash at the end would escape the closing delimiter.
     const open = /(?:^|[^\\])(?:\\\\)*\\$/.test(source);
     return `\\(${source}${open ? ' ' : ''}\\)`;
