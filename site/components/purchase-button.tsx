@@ -1,4 +1,4 @@
-import { toast } from '@heroui/react';
+import { toast } from '../lib/toast.ts';
 import { useState, useSyncExternalStore } from 'react';
 import { useI18n } from '../i18n/provider.tsx';
 import { hasCode } from '../lib/buy-path.ts';

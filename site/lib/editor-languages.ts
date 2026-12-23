@@ -1,35 +1,41 @@
 import type { EditorMessagesOverride } from 'heroui-editor';
 import { use } from 'react';
-import { editorMessagesFor } from '../i18n/editor-messages.ts';
+import {
+  loadEditorMessages,
+  registeredLocale,
+} from '../i18n/locale-data.ts';
 import type { EditorLanguageId } from './editor-language-names.ts';
 
 const sources: Record<
-  Exclude<EditorLanguageId, 'en' | 'zh-CN'>,
-  () => Promise<EditorMessagesOverride>
+  Exclude<EditorLanguageId, 'en'>,
+  () => Promise<EditorMessagesOverride | undefined>
 > = {
-  'zh-TW': () => import('heroui-editor/locales/zh-TW').then((m) => m.zhTW),
+  'zh-CN': () => loadEditorMessages('zh-CN'),
+  'zh-TW': () =>
+    import('heroui-editor/locales/zh-TW').then((m) => m.zhTW),
   ja: () => import('heroui-editor/locales/ja').then((m) => m.ja),
   ko: () => import('heroui-editor/locales/ko').then((m) => m.ko),
   es: () => import('heroui-editor/locales/es').then((m) => m.es),
   fr: () => import('heroui-editor/locales/fr').then((m) => m.fr),
   de: () => import('heroui-editor/locales/de').then((m) => m.de),
-  'pt-BR': () => import('heroui-editor/locales/pt-BR').then((m) => m.ptBR),
+  'pt-BR': () =>
+    import('heroui-editor/locales/pt-BR').then((m) => m.ptBR),
   ar: () => import('heroui-editor/locales/ar').then((m) => m.ar),
 };
 
 type Labels = EditorMessagesOverride | undefined;
 
-const loaded = new Map<EditorLanguageId, Labels>([
-  ['en', undefined],
-  ['zh-CN', editorMessagesFor('zh-CN')],
-]);
+const initial = new Map<EditorLanguageId, Labels>([['en', undefined]]);
+const siteEditor = registeredLocale('zh-CN')?.editorMessages;
+if (siteEditor) initial.set('zh-CN', siteEditor);
+const loaded = initial;
 const loading = new Map<EditorLanguageId, Promise<Labels>>();
 
 /** Loads the labels once. A failed download can be tried again. */
 export function loadEditorLanguage(id: EditorLanguageId): Promise<Labels> {
   const known = loading.get(id);
   if (known) return known;
-  const source = id === 'en' || id === 'zh-CN' ? null : sources[id];
+  const source = id === 'en' ? null : sources[id];
   const labels = source
     ? source().then((messages) => {
         loaded.set(id, messages);

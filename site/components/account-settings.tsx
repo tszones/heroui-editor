@@ -1,4 +1,4 @@
-import { AlertDialog, Button, Chip, toast } from '@heroui/react';
+import { AlertDialog, Button, Chip } from '@heroui/react';
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { localizePath } from '../i18n/config.ts';
 import { formatMessage, useI18n } from '../i18n/provider.tsx';
@@ -9,6 +9,7 @@ import {
 } from '../lib/account-access-api.ts';
 import { reloadOverview } from '../lib/account-overview-store.ts';
 import { signOut } from '../lib/auth-store.ts';
+import { toast } from '../lib/toast.ts';
 import {
   AccessErrorMessage,
   EmailField,

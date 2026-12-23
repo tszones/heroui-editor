@@ -6,7 +6,9 @@ import {
 } from 'react';
 
 import { type Locale, localeHtmlLang } from './config.ts';
-import { type Messages, messages } from './messages/index.ts';
+import { siteMessages } from './locale-data.ts';
+import { en } from './messages/en/index.ts';
+import type { Messages } from './messages/index.ts';
 
 export type I18nContextValue = {
   locale: Locale;
@@ -17,7 +19,7 @@ export type I18nContextValue = {
 
 const defaultValue: I18nContextValue = {
   locale: 'en',
-  t: messages.en,
+  t: en,
   path: '/',
 };
 
@@ -26,8 +28,13 @@ const SiteI18nContext = createContext<I18nContextValue>(defaultValue);
 export function SiteI18nProvider({
   locale,
   path,
+  messages,
   children,
-}: Omit<I18nContextValue, 't'> & { children: ReactNode }) {
+}: Omit<I18nContextValue, 't'> & {
+  /** The loaded catalog for `locale`; defaults to the locale registry. */
+  messages?: Messages;
+  children: ReactNode;
+}) {
   useLayoutEffect(() => {
     if (typeof document === 'undefined') return;
     const lang = localeHtmlLang[locale];
@@ -37,7 +44,9 @@ export function SiteI18nProvider({
       document.documentElement.dir = 'ltr';
   }, [locale]);
   return (
-    <SiteI18nContext.Provider value={{ locale, t: messages[locale], path }}>
+    <SiteI18nContext.Provider
+      value={{ locale, t: messages ?? siteMessages(locale), path }}
+    >
       {children}
     </SiteI18nContext.Provider>
   );

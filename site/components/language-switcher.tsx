@@ -1,62 +1,51 @@
-import { Button, Dropdown, Label } from '@heroui/react';
-import { Check, Globe } from 'lucide-react';
-import { useLocation } from 'wouter';
+import { Button } from '@heroui/react';
+import { Globe } from 'lucide-react';
+import { lazy, Suspense, useState } from 'react';
 
-import {
-  type Locale,
-  localeNames,
-  localeSwitchUrl,
-  locales,
-  storeLocale,
-} from '../i18n/config.ts';
 import { useI18n } from '../i18n/provider.tsx';
 import { cn } from '../lib/cn.ts';
+import { loadPart } from '../lib/stale-build.ts';
+
+const LanguageMenu = lazy(async () => ({
+  default: (await loadPart(() => import('./language-menu.tsx'))).LanguageMenu,
+}));
+
+function prefetchMenu() {
+  void import('./language-menu.tsx');
+}
 
 export function LanguageSwitcher({ className }: { className?: string }) {
-  const { locale, t } = useI18n();
-  const [, navigate] = useLocation();
-
-  function choose(next: Locale) {
-    if (next === locale) return;
-    storeLocale(next);
-    navigate('~' + localeSwitchUrl(next), { replace: true });
-  }
-
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [activated, setActivated] = useState(false);
+  const trigger = (
+    <Button
+      isIconOnly
+      size="sm"
+      variant="ghost"
+      aria-label={t.language.menuLabel}
+      aria-haspopup="true"
+      aria-expanded={open}
+      className={cn('header-language-trigger', className)}
+      onPress={() => {
+        setActivated(true);
+        setOpen(true);
+      }}
+      onPointerEnter={prefetchMenu}
+      onPointerDown={prefetchMenu}
+      onFocus={prefetchMenu}
+    >
+      <Globe aria-hidden="true" className="size-4" />
+    </Button>
+  );
+  if (!activated) return trigger;
   return (
-    <Dropdown>
-      <Button
-        isIconOnly
-        size="sm"
-        variant="ghost"
-        aria-label={t.language.menuLabel}
-        className={cn('header-language-trigger', className)}
-      >
-        <Globe aria-hidden="true" className="size-4" />
-      </Button>
-      <Dropdown.Popover
-        placement="bottom start"
-        containerPadding={16}
-        className="header-language-popover"
-      >
-        <Dropdown.Menu
-          selectionMode="single"
-          selectedKeys={[locale]}
-          disallowEmptySelection
-          aria-label={t.language.menuLabel}
-          onAction={(key) => choose(String(key) as Locale)}
-        >
-          {locales.map((item) => (
-            <Dropdown.Item key={item} id={item} textValue={localeNames[item]}>
-              <Check
-                aria-hidden="true"
-                className="header-language-check size-3.5"
-                style={{ visibility: item === locale ? 'visible' : 'hidden' }}
-              />
-              <Label lang={item}>{localeNames[item]}</Label>
-            </Dropdown.Item>
-          ))}
-        </Dropdown.Menu>
-      </Dropdown.Popover>
-    </Dropdown>
+    <Suspense fallback={trigger}>
+      <LanguageMenu
+        className={className}
+        isOpen={open}
+        onOpenChange={setOpen}
+      />
+    </Suspense>
   );
 }

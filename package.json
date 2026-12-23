@@ -119,7 +119,7 @@
     "typecheck": "bun scripts/check-types.ts tsc --noEmit && tsc -p tsconfig.test.json && tsc -p scripts/tsconfig.core.json --noEmit",
     "pack:core": "bun scripts/pack-core.ts",
     "publish:core": "bun scripts/publish-core.ts",
-    "test": "bun test --parallel=6 --timeout 60000 ./tests ./site",
+    "test": "bun test --preload ./tests/preload-locale.ts --parallel=6 --timeout 60000 ./tests ./site",
     "size": "NODE_ENV=production bun scripts/measure-size.ts",
     "test:e2e": "node tests/e2e/verify-comments-diff.mjs",
     "test:frameworks": "bun scripts/check-frameworks.ts",

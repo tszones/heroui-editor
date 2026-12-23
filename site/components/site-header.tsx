@@ -1,22 +1,29 @@
-import { Button, Drawer } from '@heroui/react';
+import { Button } from '@heroui/react';
 import { Menu } from 'lucide-react';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useMessages } from '../i18n/provider.tsx';
 import { offerOnSale } from '../lib/offer.ts';
+import { loadPart } from '../lib/stale-build.ts';
 import { useScrolled } from '../lib/use-scrolled.ts';
 import { AccountMenu } from './account-menu.tsx';
 import { DocsSearch } from './docs/search.tsx';
 import { HeaderLinks } from './header-links.tsx';
 import { LanguageSwitcher } from './language-switcher.tsx';
+import { isCurrentNav, type SiteNavItem } from './site-nav.ts';
 import { SiteBrand } from './site-brand.tsx';
 import { ThemeSwitcher } from './theme-toggle.tsx';
 
-function isCurrent(location: string, href: string) {
-  return location === href || location.startsWith(href + '/');
+const SiteMenuDrawer = lazy(async () => ({
+  default: (await loadPart(() => import('./site-menu-drawer.tsx')))
+    .SiteMenuDrawer,
+}));
+
+function prefetchMenu() {
+  void import('./site-menu-drawer.tsx');
 }
 
-function useNavigation() {
+function useNavigation(): SiteNavItem[] {
   const t = useMessages();
   return [
     { href: '/docs/introduction', label: t.header.nav.docs },
@@ -30,57 +37,42 @@ function useNavigation() {
 
 function SiteMenu() {
   const [isOpen, setOpen] = useState(false);
+  const [activated, setActivated] = useState(false);
   const [location] = useLocation();
   const t = useMessages();
   const navigation = useNavigation();
+  const changeOpen = (open: boolean) => {
+    setOpen(open);
+    if (open) setActivated(true);
+  };
   return (
-    <Drawer isOpen={isOpen} onOpenChange={setOpen}>
+    <>
       <Button
         isIconOnly
         size="sm"
         variant="ghost"
         aria-label={t.header.openMenu}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
         className="site-header-icon-button site-menu-trigger"
+        onPress={() => changeOpen(true)}
+        onPointerEnter={prefetchMenu}
+        onPointerDown={prefetchMenu}
+        onFocus={prefetchMenu}
       >
         <Menu aria-hidden="true" className="size-4" />
       </Button>
-      <Drawer.Backdrop className="docs-drawer-backdrop">
-        <Drawer.Content placement="right">
-          <Drawer.Dialog aria-label={t.header.siteMenu} className="docs-drawer">
-            <Drawer.CloseTrigger
-              aria-label={t.header.closeMenu}
-              className="docs-pill docs-icon-button docs-drawer-close"
-            />
-            <div className="docs-sidebar-header">
-              <div className="docs-sidebar-brand">
-                <SiteBrand />
-              </div>
-            </div>
-            <nav
-              aria-label={t.header.siteNav}
-              className="flex flex-col gap-1 p-1 text-sm"
-            >
-              {navigation.map(({ href, label }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={isCurrent(location, href) ? 'page' : undefined}
-                  onClick={() => setOpen(false)}
-                  className="docs-nav-row"
-                >
-                  {label}
-                </Link>
-              ))}
-            </nav>
-            <div className="site-drawer-tools flex flex-wrap items-center gap-2 p-2">
-              <LanguageSwitcher />
-              <ThemeSwitcher className="site-drawer-theme-trigger" />
-              <HeaderLinks />
-            </div>
-          </Drawer.Dialog>
-        </Drawer.Content>
-      </Drawer.Backdrop>
-    </Drawer>
+      {activated ? (
+        <Suspense fallback={null}>
+          <SiteMenuDrawer
+            isOpen={isOpen}
+            onOpenChange={changeOpen}
+            current={location}
+            navigation={navigation}
+          />
+        </Suspense>
+      ) : null}
+    </>
   );
 }
 
@@ -101,7 +93,7 @@ export function SiteHeader() {
             <Link
               key={href}
               href={href}
-              aria-current={isCurrent(location, href) ? 'page' : undefined}
+              aria-current={isCurrentNav(location, href) ? 'page' : undefined}
               className="site-nav-link"
             >
               {label}

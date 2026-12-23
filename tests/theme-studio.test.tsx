@@ -18,6 +18,10 @@ const { themeCss, themeLink } = await import(
 const { familyName, nearestRadius } = await import(
   '../site/components/theme-stage/shape-controls.tsx'
 );
+const { releaseNotes } = await import(
+  '../site/components/theme-stage/release-notes.ts'
+);
+const { messages } = await import('../site/i18n/messages/index.ts');
 
 const presets = Object.keys(catalog.values);
 const empty = { light: {}, dark: {}, customCss: '' };
@@ -84,6 +88,14 @@ test('a shared link carries the preset, the mode and the edits', () => {
   expect(link.searchParams.get('design-system')).toBe('mint');
   expect(link.searchParams.get('scheme')).toBe('dark');
   expect(link.searchParams.get('custom')).toBeTruthy();
+});
+
+test('the stage document starts at h2 so the page keeps the only h1', () => {
+  for (const locale of ['en', 'zh-CN'] as const) {
+    const lines = releaseNotes(messages[locale].poster).split('\n');
+    expect(lines[0]).toBe(`## ${messages[locale].poster.title}`);
+    expect(lines.filter((line) => /^#(?!#)/.test(line))).toHaveLength(0);
+  }
 });
 
 test('controls read as names', () => {

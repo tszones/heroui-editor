@@ -30,7 +30,7 @@ html[data-theme-resolved="light"] .studio {
   outline: 2px solid var(--focus);
   outline-offset: -2px;
 }
-.sheet h1 {
+.sheet h2 {
   margin-bottom: 0.4em;
   font-size: 3rem;
   letter-spacing: -0.045em;
@@ -38,7 +38,7 @@ html[data-theme-resolved="light"] .studio {
   text-wrap: balance;
 }
 /* Balancing would cut a Chinese word in half; this size fits the line. */
-.sheet h1:lang(zh) {
+.sheet h2:lang(zh) {
   font-size: 2.5rem;
   text-wrap: wrap;
 }
@@ -131,10 +131,10 @@ html[data-theme-resolved="light"] .studio {
     padding: 1.25rem 1.5rem 2rem 2rem;
     font-size: 1rem;
   }
-  .sheet h1 {
+  .sheet h2 {
     font-size: 2rem;
   }
-  .sheet h1:lang(zh) {
+  .sheet h2:lang(zh) {
     font-size: 1.8125rem;
   }
   .scene-review {

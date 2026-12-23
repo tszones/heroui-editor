@@ -31,6 +31,7 @@ import { missingContent } from '../site/lib/page-content-check.ts';
 type Chunk = {
   file: string;
   name?: string;
+  src?: string;
   css?: string[];
   imports?: string[];
 };
@@ -57,6 +58,21 @@ const sectionEntries: Record<string, string[]> = {
   terms: ['pages/legal.tsx'],
   privacy: ['pages/legal.tsx'],
 };
+
+/** Locale copy and editor labels load as chunks before the app hydrates. */
+function localePreloads(locale: Locale): string[] {
+  if (locale === 'en') return [];
+  const files = Object.values(manifest)
+    .filter(
+      (chunk) =>
+        chunk.src === `i18n/messages/${locale}/index.ts` ||
+        chunk.src?.endsWith(`/src/locales/${locale.toLowerCase()}.ts`)
+    )
+    .map((chunk) => chunk.file);
+  return [...new Set(files)].map(
+    (file) => `<link rel="modulepreload" crossorigin href="/${file}">`
+  );
+}
 
 /** Guides that show a live demo first load its component with a lazy chunk. */
 const docDemoComponents: Record<string, string> = {
@@ -177,6 +193,7 @@ async function writtenPage(locale: Locale, path: string): Promise<WrittenPage> {
     .filter((file) => !template.includes(file))
     .map((file) => `<link rel="stylesheet" crossorigin href="/${file}">`)
     .join('');
+  const preloads = localePreloads(locale).join('');
   const data = dataScript(head, locale, path);
   // Last in the page: the Worker looks up the checkout switch when it gets here.
   const productPath = productPaths.find((candidate) => candidate === path);
@@ -187,7 +204,7 @@ async function writtenPage(locale: Locale, path: string): Promise<WrittenPage> {
   let html = fill(template, '<html lang="en"', `<html lang="${locale}"`);
   html = fill(html, '<title>HeroUI Editor</title>', head + data);
   // After the site stylesheet, in the order the app itself would add them.
-  html = fill(html, '</head>', `${links}</head>`);
+  html = fill(html, '</head>', `${links}${preloads}</head>`);
   html = fill(html, appScript, '');
   html = fill(
     html,

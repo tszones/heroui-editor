@@ -9,7 +9,7 @@ import {
 } from '../site/components/auth-page.tsx';
 import { DocumentExampleLoading } from '../site/components/docs/document-example.tsx';
 import { DocsLoading } from '../site/components/docs/loading.tsx';
-import { DocsSearchFallback } from '../site/components/docs/search.tsx';
+import { DocsSearchFallback } from '../site/components/docs/search-modal.tsx';
 import {
   LoadingIcon,
   LoadingStatus,

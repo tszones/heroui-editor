@@ -1,17 +1,25 @@
+import './shell-component-styles.ts';
 import bodyFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
-import { Toast } from '@heroui/react';
-import { type ReactNode, Suspense, useLayoutEffect } from 'react';
+import {
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useReducer,
+} from 'react';
 import { I18nProvider } from 'react-aria-components';
 import { preload } from 'react-dom';
 import { Redirect, Route, Router, Switch, useLocation } from 'wouter';
-// The site's locale context must not evaluate the editor barrel before a demo
-// or document needs it. The provider itself only depends on React.
-import { EditorMessagesProvider } from '../src/editor-messages.tsx';
+// The site's locale context must not evaluate the editor barrel or its English
+// labels before a demo or document needs them. The provider only uses React
+// and the first-download texts.
+import { EditorMessagesProvider } from '../src/first-messages.tsx';
 
 import { DocsBodyBoundary } from './components/docs/loading.tsx';
 import { LoadingIcon } from './components/loading-icon.tsx';
 import { SiteFooter } from './components/site-footer.tsx';
 import { SiteHeader } from './components/site-header.tsx';
+import { SiteToastHost } from './components/site-toast.tsx';
 import { SkipLink } from './components/skip-link.tsx';
 import { UmamiAnalytics } from './components/umami-analytics.tsx';
 import {
@@ -21,7 +29,7 @@ import {
   readStoredLocale,
   stripLocale,
 } from './i18n/config.ts';
-import { editorMessagesFor } from './i18n/editor-messages.ts';
+import { loadLocale, registeredLocale } from './i18n/locale-data.ts';
 import { SiteI18nProvider, useI18n } from './i18n/provider.tsx';
 import {
   AccountPage,
@@ -184,6 +192,21 @@ function AppShell() {
 export function App() {
   const [rawLocation] = useLocation();
   const { locale, path } = stripLocale(rawLocation);
+  const data = registeredLocale(locale);
+  const [, refresh] = useReducer((count: number) => count + 1, 0);
+  useEffect(() => {
+    if (data) return;
+    let live = true;
+    void loadLocale(locale).then(
+      () => {
+        if (live) refresh();
+      },
+      () => {}
+    );
+    return () => {
+      live = false;
+    };
+  }, [data, locale]);
   const stored = typeof window === 'undefined' ? null : readStoredLocale();
   if (locale === defaultLocale && stored && stored !== defaultLocale) {
     const suffix =
@@ -192,13 +215,15 @@ export function App() {
         : window.location.search + window.location.hash;
     return <Redirect to={localizePath(stored, path) + suffix} replace />;
   }
+  // The entry awaits the catalog before hydrating or navigating to a locale.
+  if (!data) return null;
   return (
     <>
       <UmamiAnalytics />
       <I18nProvider locale={locale}>
-        <SiteI18nProvider locale={locale} path={path}>
-          <EditorMessagesProvider messages={editorMessagesFor(locale)}>
-            <Toast.Provider placement="bottom" />
+        <SiteI18nProvider locale={locale} path={path} messages={data.messages}>
+          <EditorMessagesProvider messages={data.editorMessages}>
+            <SiteToastHost />
             <Router base={localeBase(locale)}>
               <AppShell />
             </Router>

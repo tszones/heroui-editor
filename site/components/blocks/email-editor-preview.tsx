@@ -1,4 +1,4 @@
-import { toast } from '@heroui/react';
+import { toast } from '../../lib/toast.ts';
 import { useState } from 'react';
 import type { Locale } from '../../i18n/config.ts';
 import { useI18n } from '../../i18n/provider.tsx';

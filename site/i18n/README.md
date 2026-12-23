@@ -12,10 +12,19 @@ The architecture keeps additional locales additive.
   (`common`, `docs`, `home`, `pages`, `catalog-*`, `blockPreviews`, `agent`).
   `messages/{en,zh-CN}/index.ts` assembles the catalog; `en` defines the
   `Messages` type and `zh-CN` is checked against it at compile time.
+- `locale-data.ts`: the browser locale registry. English copy is part of the
+  entry bundle; `loadLocale()` fetches the Chinese copy and the editor's Chinese
+  labels as separate chunks on `/zh-CN`. `main.tsx` waits for that catalog before
+  hydrating a Chinese page, the pre-rendered HTML carries the same words, and
+  `scripts/prerender.ts` adds `modulepreload` links for the chunks. The language
+  switcher also loads the next catalog before navigating.
 - `provider.tsx`: `SiteI18nProvider`, `useI18n`, `formatMessage`, and `<html
-  lang>` updates. The active locale also drives a nested wouter `<Router
+  lang>` updates. The provider reads the active catalog from the passed data or
+  the locale registry. The active locale also drives a nested wouter `<Router
   base="/zh-CN">`, so existing `<Link href="/docs/...">` and MDX internal links
-  localize automatically without rewriting each component.
+  localize automatically without rewriting each component. `messages/index.ts`
+  still assembles both catalogs for build scripts and tests; `tests/preload-locale.ts`
+  registers the Chinese catalog for synchronous unit renders.
 - `seo.tsx`: `title`, description, Open Graph/Twitter tags, canonical and
   `hreflang` alternates (including `x-default`). React moves the tags into
   `<head>`. `structured-data.ts` builds the JSON-LD.
@@ -23,9 +32,10 @@ The architecture keeps additional locales additive.
   link previews of guides and examples. The headings on the pages stay short.
   A guide without an entry uses its own catalog title and description.
 - `editor-messages.ts`: Chinese overrides for the editor package's visible
-  `EditorMessages` labels. `EditorMessagesProvider` from `heroui-editor`
-  wraps the site, so demo controls pick up the active locale without changing
-  the package defaults.
+  `EditorMessages` labels, kept for build scripts and tests. The browser reads
+  them from `locale-data.ts` (loaded on demand) and passes them to the
+  lightweight `EditorMessagesProvider` from `src/first-messages.tsx`, so the
+  English editor labels and the Chinese override stay out of the entry bundle.
 - `example-text.zh-cn.ts`: what the examples in `site/examples` say on Chinese
   pages. The build puts these strings into the source, so an example exists once
   and a page shows the code it runs. A changed English string fails the build
@@ -43,8 +53,9 @@ The architecture keeps additional locales additive.
    The URL prefix is derived automatically; English stays unprefixed.
 2. Copy `messages/en/` to `messages/<locale>/` and translate every value.
    Keep parameter placeholders such as `{title}` and `{query}` unchanged.
-   Import and assemble the new catalog in `messages/index.ts`; typechecking
-   fails on missing or extra keys.
+   Import and assemble the new catalog in `messages/index.ts` and add its
+   dynamic `import()` branch in `locale-data.ts`; typechecking fails on missing
+   or extra keys. Register it in `tests/preload-locale.ts` too.
 3. Copy `site/docs/` to `site/docs/<locale>/` and translate the prose and
    headings. Keep code fences, commands, API identifiers and component tags
    unchanged. Every translated `##`/`###` heading must keep the English anchor

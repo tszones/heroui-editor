@@ -163,7 +163,7 @@ test('index.html and 404.html theme bootstrap derive from theme-presets.ts', () 
 
 test('theme menu Edit theme links to the in-site Design System editor', () => {
   const source = readFileSync(
-    new URL('../site/components/theme-switcher.tsx', import.meta.url),
+    new URL('../site/components/theme-settings.tsx', import.meta.url),
     'utf8'
   );
   expect(source).toContain("import { Link } from 'wouter';");
