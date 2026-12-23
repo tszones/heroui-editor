@@ -70,6 +70,9 @@ describe('documentation search', () => {
     ['tiptap alternatives', 'tiptap-alternatives'],
     ['blocknote alternatives', 'blocknote-alternatives'],
     ['quill alternatives', 'quill-alternatives'],
+    ['tinymce alternatives', 'tinymce-alternatives'],
+    ['ckeditor alternatives', 'ckeditor-alternatives'],
+    ['froala alternatives', 'froala-alternatives'],
   ] as const)('%s finds the alternatives guide first', (query, slug) => {
     expect(searchDocs(index, query)[0].slug).toBe(slug);
   });

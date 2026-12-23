@@ -70,4 +70,25 @@ export const migrationPages = [
     description:
       'When to pick another React editor instead of Quill, with licenses, prices, download sizes and what each does with your Quill documents.',
   },
+  {
+    slug: 'tinymce-alternatives',
+    group: 'Guides',
+    title: 'TinyMCE alternatives for React',
+    description:
+      'When to pick another React editor instead of TinyMCE, with GPL and commercial licensing, editor loads, prices and what to do with saved HTML.',
+  },
+  {
+    slug: 'ckeditor-alternatives',
+    group: 'Guides',
+    title: 'CKEditor alternatives for React',
+    description:
+      'When to pick another React editor instead of CKEditor 5, with GPL and commercial licensing, the free plan watermark, prices and what to do with saved HTML.',
+  },
+  {
+    slug: 'froala-alternatives',
+    group: 'Guides',
+    title: 'Froala alternatives for React',
+    description:
+      'When to pick another React editor instead of Froala, with its commercial license terms, prices, domain limits and what to do with saved HTML.',
+  },
 ] as const;

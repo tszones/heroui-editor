@@ -93,6 +93,21 @@ export const searchTitles = {
       description:
         'Compare Quill and react-quill with heroui-editor, Tiptap, Plate and Lexical: maintenance, React 19 support, licenses, prices and migration.',
     },
+    'tinymce-alternatives': {
+      title: 'Open source TinyMCE alternatives for React',
+      description:
+        'Compare TinyMCE with heroui-editor, Tiptap, CKEditor 5 and Lexical: GPL and commercial licensing, editor loads, prices and HTML import.',
+    },
+    'ckeditor-alternatives': {
+      title: 'Open source CKEditor alternatives for React',
+      description:
+        'Compare CKEditor 5 with heroui-editor, Tiptap, TinyMCE and Plate: GPL and commercial licensing, the free plan watermark, prices and HTML import.',
+    },
+    'froala-alternatives': {
+      title: 'Open source Froala alternatives for React',
+      description:
+        'Compare Froala with heroui-editor, Tiptap, TinyMCE and CKEditor 5: commercial licenses, prices, domain limits, included features and HTML import.',
+    },
     uploads: {
       title: 'Image uploads in a React editor',
       description:

@@ -1,0 +1,294 @@
+TinyMCE is a rich text editor from Tiny Technologies. Its source is licensed under
+[GPL 2 or later](https://github.com/tinymce/tinymce/blob/main/LICENSE.md), and Tiny also sells
+it under commercial plans. Its [latest npm release 8.12.0](https://www.npmjs.com/package/tinymce)
+is from December 2026, and npm counted
+[1,626,406 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/tinymce) of
+`tinymce` in the week of December 15 to 21, 2026. The React wrapper
+[@tinymce/tinymce-react](https://www.npmjs.com/package/@tinymce/tinymce-react) 6.3.1 is MIT,
+accepts React 16.7 through 19 and TinyMCE 5.5.1 through 8 in its
+[package metadata](https://registry.npmjs.org/@tinymce/tinymce-react/latest), and npm counted
+[895,019 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tinymce/tinymce-react)
+of it that week. Since TinyMCE 8, a self-hosted editor starts only with a valid `license_key`:
+`'gpl'` for GPL use, or a `T8LK:` commercial key plus the `licensekeymanager` plugin
+([docs](https://www.tiny.cloud/docs/tinymce/latest/license-key/)).
+
+I'm the author of heroui-editor, one of the editors on this page. I checked every fact and
+price here on December 23, 2026.
+
+## Do you have to move away from TinyMCE? \{#do-you-have-to-move}
+
+No. TinyMCE 8.12.0 shipped in December 2026, the
+[tinymce/tinymce repository](https://github.com/tinymce/tinymce) is not archived, and its
+classic iframe editor still fits CMS pages and forms that want HTML in and HTML out. Stay on
+TinyMCE if your project can ship under GPL 2 or later, or if you already pay for a plan that
+covers your use.
+
+Look at another editor if:
+
+- You self-host TinyMCE 8 in a closed-source product without a commercial plan. Without a valid
+  `license_key` the editor is disabled, and a commercial key also needs the
+  `licensekeymanager` plugin; the free self-hosted path is GPL 2 or later, which puts GPL
+  obligations on the application that embeds it
+  ([docs](https://www.tiny.cloud/docs/tinymce/latest/license-key/)).
+- Your pages mount several editors. Tiny Cloud counts every editor instance that finishes
+  initializing as one editor load, so ten editors on a page are ten loads per refresh
+  ([docs](https://www.tiny.cloud/docs/tinymce/latest/understanding-editor-loads/)). The free
+  cloud plan includes 1,000 loads a month, then charges $40 per 1,000
+  ([pricing](https://www.tiny.cloud/pricing/)).
+- Comments or suggested edits have to be free. The
+  [pricing table](https://www.tiny.cloud/pricing/) lists comments from the Professional plan
+  up, and sells suggested edits and revision history as add-ons at $79 a month or $787 a year
+  on Professional; Enterprise includes them. [heroui-editor](/docs/comments) and
+  [Plate](https://platejs.org/docs/suggestion) include comments and suggested changes for
+  free.
+- Word or PDF conversion has to be free or flat-priced. TinyMCE bills Import from Word,
+  Export to Word and Export to PDF by usage, for example 200 imports a month for $39
+  ([pricing](https://www.tiny.cloud/pricing/)). [Plate](https://platejs.org/docs/docx-io)
+  exports Word for free, and [heroui-editor](/docs/open-word-files) opens Word files for free.
+- Your app uses React 19, HeroUI 3 and Tailwind CSS 4, and you want controls that follow the
+  HeroUI theme with no license key or load counter.
+  [heroui-editor](/docs/installation) is MIT and includes the toolbar, slash menu, tables,
+  images, comments and suggested changes.
+- You want a smaller base and will wire the toolbar yourself.
+  [Lexical](/docs/compare#lexical) loads 91 KB and [Tiptap](/docs/compare#tiptap) 129 KB
+  without controls.
+
+## When not to choose heroui-editor \{#when-not-to-choose-heroui-editor}
+
+heroui-editor is a React 19 editor for HeroUI 3 and Tailwind CSS 4, and it is much newer than
+TinyMCE. Stay on TinyMCE or pick another editor if:
+
+- Your app is not React 19 with HeroUI 3 and Tailwind CSS 4. TinyMCE's README lists React, Vue
+  and Angular components and more than 29 integrations
+  ([README](https://github.com/tinymce/tinymce#readme)); heroui-editor only targets
+  [React 19, HeroUI 3 and Tailwind CSS 4](/docs/installation).
+- You need a vendor contract, purchase orders or response times, or compliance features such
+  as an accessibility checker, spell checking and advanced typography. TinyMCE sells those in
+  its paid plans with professional support and Enterprise quotes
+  ([pricing](https://www.tiny.cloud/pricing/)).
+- Word import and export are central to the workflow. TinyMCE offers Import from Word, Export
+  to Word and Export to PDF, billed by usage. heroui-editor opens `.docx` files for free
+  ([Open Word files](/docs/open-word-files)), but its Word and PDF export is
+  [part of Pro](/pro), not the free package.
+- Several people edit one document at the same time. TinyMCE's Comments, Suggested Edits,
+  Revision History and Collaboration plugins are part of its paid workflow and collaboration
+  features ([features](https://www.tiny.cloud/tinymce/features/)); heroui-editor has
+  [no real-time collaboration](/docs/roadmap).
+- You are on React 18. heroui-editor requires React 19; [Tiptap](/docs/compare#tiptap),
+  [Plate](/docs/compare#plate) and [BlockNote](/docs/compare#blocknote) accept React 18.
+- You want to own the interface code, for example on shadcn/ui. [Plate](/docs/compare#plate)
+  covers more features for free and ships as source you keep.
+
+## Which one fits \{#which-one-fits}
+
+| Your project | Look at |
+| --- | --- |
+| Ships under GPL 2 or later and wants a classic HTML editor with an iframe | Stay on [TinyMCE](https://www.tiny.cloud/docs/tinymce/latest/basic-setup/) |
+| Uses React 19, HeroUI 3 and Tailwind CSS 4, and wants MIT with free comments and suggested changes | [heroui-editor](#heroui-editor) |
+| Uses Vue, or wants the widest extension set, a hosted service or a support contract | [Tiptap](#tiptap) |
+| Needs Word-like document editing, an enterprise vendor and a long track record | [CKEditor 5](#ckeditor-5) |
+| Wants to build every control or start from the smallest base | [Lexical](#lexical) |
+| Uses shadcn/ui, and wants free Word export and real-time collaboration | [Plate](/docs/compare#plate) |
+
+## Side by side \{#side-by-side}
+
+| | TinyMCE | heroui-editor | Tiptap | CKEditor 5 | Lexical |
+| --- | --- | --- | --- | --- | --- |
+| License and price | [GPL 2+ or commercial](https://github.com/tinymce/tinymce/blob/main/LICENSE.md); [free cloud to 1,000 editor loads a month, then $40 per 1,000, paid plans from $79 a month billed yearly](https://www.tiny.cloud/pricing/) | [MIT](https://github.com/tszones/heroui-editor); [free](/pricing), optional [Pro page paid once](/pricing) | [MIT core; paid features separate](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md); [free, plans from $49 a month](https://tiptap.dev/pricing) | [GPL 2+ or commercial](https://github.com/ckeditor/ckeditor5/blob/master/packages/ckeditor5/LICENSE.md); [free to 1,000 editor loads a month, plans from $160 a month](https://ckeditor.com/pricing/) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE), [free](https://github.com/meta/lexical/blob/main/LICENSE) |
+| Works with | [React, Angular, Vue, Blazor, Svelte and plain JavaScript](https://github.com/tinymce/tinymce#readme) | [React 19, HeroUI 3, Tailwind CSS 4](/docs/installation) | [React, Vue, plain JavaScript and more](https://tiptap.dev/docs/editor/getting-started/overview) | [React, Vue, Angular, Svelte, plain JavaScript](https://ckeditor.com/docs/ckeditor5/latest/getting-started/index.html) | [Plain JavaScript](https://lexical.dev/docs/intro), [React 18 or later](https://registry.npmjs.org/@lexical/react/latest) |
+| Saves | [HTML](https://www.tiny.cloud/docs/tinymce/latest/basic-setup/) | [Lexical JSON](/docs/content-state#save-json) | [ProseMirror JSON](/docs/migrate-tiptap) | [HTML](https://ckeditor.com/docs/ckeditor5/latest/getting-started/setup/getting-and-setting-data.html) | [JSON](https://lexical.dev/docs/intro) |
+| Ready-made toolbar | [Free](https://www.tiny.cloud/docs/tinymce/latest/basic-setup/) | [Free](/docs/toolbar) | [Free template](https://tiptap.dev/docs/ui-components/templates/simple-editor) | [Free](https://ckeditor.com/docs/ckeditor5/latest/features/toolbar/toolbar.html) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) |
+| Comments | [Paid](https://www.tiny.cloud/pricing/) | [Free](/docs/comments) | [Paid](https://tiptap.dev/docs/comments/getting-started/overview) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/comments/comments.html) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/CommentPlugin) |
+| Suggested changes | [Paid, $79 a month add-on on Professional](https://www.tiny.cloud/pricing/) | [Free](/docs/ai-diff) | [Paid, tracked changes](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/track-changes/track-changes.html) | [Not found](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) |
+| Real-time collaboration | [Paid](https://www.tiny.cloud/tinymce/features/) | [No](/docs/roadmap) | [Free](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/real-time-collaboration/real-time-collaboration.html) | [Free](https://lexical.dev/docs/collaboration/react) |
+| Word or PDF export | [Priced by usage](https://www.tiny.cloud/pricing/) | [Paid](/pro) | [Paid](https://tiptap.dev/docs/conversion/getting-started/overview) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/converters/export-word.html) | [Not found](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) |
+| First load | Not in our size table | [313&nbsp;KB](/docs/compare#download-size) first load, [1236&nbsp;KB](/docs/compare#download-size) loaded when needed, includes controls | [129&nbsp;KB](/docs/compare#download-size), no controls | [231&nbsp;KB](/docs/compare#download-size), includes controls | [91&nbsp;KB](/docs/compare#download-size), no controls |
+| Downloads, December 15 to 21, 2026 | [1,626,406](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/tinymce) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [1,222,535](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/ckeditor5) | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) |
+
+First-load figures are minified JavaScript plus CSS after gzip, without React itself,
+measured with Vite 7.3.6 on December 23, 2026. TinyMCE is not in that table because we have not
+measured it the same way. More features, prices and sizes for ten editors are on
+[React rich text editors compared](/docs/compare).
+
+## TinyMCE and @tinymce/tinymce-react \{#tinymce-and-react}
+
+- **How it edits.** TinyMCE replaces a selected element, usually a `textarea`, with an iframe
+  and its own toolbar, menu bar and status bar; plugins and toolbar buttons come from the
+  `plugins` and `toolbar` options in `tinymce.init`
+  ([basic setup](https://www.tiny.cloud/docs/tinymce/latest/basic-setup/)). Content goes in and
+  out as HTML.
+- **The license key in version 8.** A self-hosted editor needs `license_key` set to `'gpl'` or
+  to a commercial `T8LK:` key, and a commercial key also needs the `licensekeymanager` plugin;
+  without a valid key the editor is disabled
+  ([docs](https://www.tiny.cloud/docs/tinymce/latest/license-key/)). The Tiny Cloud CDN build
+  loads with a Tiny Cloud API key instead, and shows a domain registration notice until a
+  valid key is in place ([quick start](https://www.tiny.cloud/docs/tinymce/latest/cloud-quick-start/)).
+- **Price.** Tiny Cloud's free plan is $0 with 1,000 editor loads a month, then $40 per 1,000;
+  Essential is $79 a month billed annually with 5,000 loads and a commercial license;
+  Professional is $145 a month billed annually with 20,000 loads; Enterprise is a quote, and
+  self-hosting the open source build under GPL 2 or later is free with manual updates
+  ([pricing](https://www.tiny.cloud/pricing/)).
+- **What costs extra.** The [pricing table](https://www.tiny.cloud/pricing/) puts comments in
+  Professional and Enterprise, prices suggested edits and revision history at $79 a month or
+  $787 a year as add-ons, and bills Word import and Word or PDF export by usage, for example
+  200 imports a month for $39.
+- **The React wrapper.** `@tinymce/tinymce-react` 6.3.1 is MIT, was published in October 2026
+  ([npm](https://www.npmjs.com/package/@tinymce/tinymce-react)), and its
+  [peer dependencies](https://registry.npmjs.org/@tinymce/tinymce-react/latest) accept React
+  16.7 through 19 and `tinymce` 5.5.1 through 8. It is a thin wrapper: the editor itself still
+  follows the TinyMCE license and still needs the right key.
+
+## heroui-editor \{#heroui-editor}
+
+- **Choose it** if your app already uses React 19, HeroUI 3 and Tailwind CSS 4. It includes the
+  toolbar, slash menu, tables, images, comments, suggested changes and Markdown under MIT,
+  with no license key, no editor load count and no subscription.
+  [Install it](/docs/installation).
+- **Look elsewhere** if you are not on React 19 and HeroUI, if you need a vendor support
+  contract, if you need real-time collaboration, which is [not built in](/docs/roadmap), or if
+  Word or PDF export has to be in the free package, which it is not: export is
+  [part of Pro](/pro).
+- **Know the risk.** Its first npm release was on December 21, 2026, and the version is still
+  below 1.0. Pin it and read the [changelog](/docs/changelog) before you update.
+- **Coming from TinyMCE?** TinyMCE stores HTML. There is no `fromTinyMCE` converter in
+  `heroui-editor/migrate`; read saved HTML with [`importHtml`](/docs/content-state#import-and-export)
+  once in the browser and save Lexical JSON. Check tables, images and anything your TinyMCE
+  plugins produced after the import.
+
+## Tiptap \{#tiptap}
+
+- **Choose it** for the widest extension set, Vue, or a hosted service and support. The core
+  is MIT, and the toolbar template, drag handles, tables, images, Markdown, equations,
+  real-time collaboration and static renderer are free. Release 3.35.3 came out in December
+  2026 ([npm](https://www.npmjs.com/package/@tiptap/core)).
+- **Look elsewhere** if the slash menu, comments, tracked changes or Word export must be free,
+  or if [paid features](https://tiptap.dev/pricing) and plans from $49 a month do not fit. Its
+  first load is 129 KB without controls, so you wire the toolbar and menus yourself.
+- **Moving off TinyMCE:** Tiptap stores ProseMirror JSON. Your TinyMCE HTML can be loaded
+  through Tiptap's free HTML input first; then the document is ProseMirror JSON, which is what
+  Tiptap saves.
+
+## CKEditor 5 \{#ckeditor-5}
+
+- **Choose it** if you want the closest enterprise alternative to TinyMCE: a long track
+  record, Word-like documents, React, Vue, Angular, Svelte and plain JavaScript, and a vendor
+  that sells support and self-hosted terms
+  ([getting started](https://ckeditor.com/docs/ckeditor5/latest/getting-started/index.html)).
+  It is GPL 2 or later or commercial, version 49.3.2 shipped in December 2026, and its first
+  load is 231 KB with controls in our [size table](/docs/compare#download-size).
+- **Look elsewhere** if comments, track changes, revision history, the slash menu, image
+  resizing, math or Word and PDF export must be free. CKEditor sells those as paid features and
+  add-ons: the [Collaboration add-on](https://ckeditor.com/pricing/) starts at $299 a month
+  ($249 billed annually), and the free cloud plan includes 1,000 editor loads a month with a
+  "Powered by CKEditor" watermark, then $60 per 1,000.
+- **Moving from TinyMCE:** both editors store HTML, so saved content can be parsed by the
+  other editor more or less directly. If you move to heroui-editor instead, use
+  [`importHtml`](/docs/content-state#import-and-export).
+
+## Lexical \{#lexical}
+
+- **Choose it** if you want to design every control yourself or start from a smaller base. It
+  is MIT, works with plain JavaScript and React bindings, loads 91 KB first without controls,
+  and includes Markdown and real-time collaboration for free.
+- **Look elsewhere** if you want an editor that is ready to use. The toolbar, slash menu,
+  tables, image resizing, comments, version history and equations are
+  [demo code in the playground](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins)
+  to copy, not packaged controls.
+
+heroui-editor is built on Lexical and saves the same JSON format. You can still add your own
+[Lexical extensions](/docs/extensions).
+
+## Other alternatives \{#other-alternatives}
+
+If none of the four fit, the [full comparison](/docs/compare) covers these as well:
+
+- [Plate](/docs/compare#plate): MIT and built for shadcn/ui on React 18 or later. It covers
+  more features for free than any other editor here, including comments, suggested changes,
+  real-time collaboration and Word export; Plate Plus is
+  [closed to new buyers](https://pro.platejs.org/pricing).
+- [BlockNote](/docs/compare#blocknote): a finished Notion-style block editor for React 18 or
+  19, with free real-time collaboration and comments; its core is MPL-2.0 and its XL packages
+  are GPL-3.0 or commercial, [XL $195 a month billed yearly](https://www.blocknotejs.org/pricing).
+- [Quill](/docs/compare#quill): 62 KB with controls, BSD-3-Clause, plain JavaScript only; its
+  module docs list no tables, comments or Markdown.
+- [HeroUI Pro](/docs/compare#heroui-pro): 226 KB with controls, paid once
+  [from $299](https://heroui.pro/pricing), and stores Tiptap JSON.
+
+If your app is not on React at all, staying on TinyMCE is reasonable; Tiptap and CKEditor 5
+also cover other frameworks.
+
+## Move from TinyMCE or start fresh \{#move-or-start}
+
+Starting a new editor with heroui-editor:
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+Then load the stylesheet and render `Editor`, as in the
+[installation guide](/docs/installation).
+
+If you already have TinyMCE documents, TinyMCE stored HTML. `heroui-editor/migrate` has
+converters for Quill, Tiptap and ProseMirror, BlockNote, Editor.js, Slate and Plate, and
+Draft.js, but no `fromTinyMCE`. Call `importHtml(editor, html)` once in the browser to open
+the saved HTML, then save the document as Lexical JSON, as described in
+[Import and export](/docs/content-state#import-and-export). `importHtml` parses with
+`DOMParser`, so it only runs in the browser: parse on the client and store Lexical JSON when
+you need SSR. Custom nodes must implement their own HTML conversion, so check the import
+result for content your TinyMCE plugins created.
+
+## Frequently asked questions \{#faq}
+
+### Is TinyMCE free? \{#is-tinymce-free}
+
+The source is [GPL 2 or later](https://github.com/tinymce/tinymce/blob/main/LICENSE.md), so
+self-hosting under GPL is free when your project complies with that license. Paid plans start
+at [$79 a month billed annually](https://www.tiny.cloud/pricing/), and the Tiny Cloud free
+plan is $0 with 1,000 editor loads a month, then $40 per 1,000. Since TinyMCE 8, a self-hosted
+editor also needs a `license_key` set to `'gpl'` or to a commercial key
+([docs](https://www.tiny.cloud/docs/tinymce/latest/license-key/)).
+
+### Does TinyMCE work with React 19? \{#does-tinymce-work-with-react-19}
+
+Yes. `@tinymce/tinymce-react` 6.3.1 is MIT, and its
+[peer dependencies](https://registry.npmjs.org/@tinymce/tinymce-react/latest) accept React 16.7
+through 19 and `tinymce` 5.5.1 through 8. The wrapper's license does not change the editor's:
+you still need a GPL-compliant setup or a commercial TinyMCE key.
+
+### Why is a self-hosted TinyMCE 8 editor disabled? \{#why-is-self-hosted-tinymce-disabled}
+
+TinyMCE 8 requires a valid `license_key` for self-hosted installs. Set it to `'gpl'` if you
+self-host under the GPL 2 or later license, or pass your `T8LK:` commercial key together with
+the `licensekeymanager` plugin. Without it the editor is disabled. Copies loaded from Tiny
+Cloud use a Tiny Cloud API key and are covered by a commercial license
+([docs](https://www.tiny.cloud/docs/tinymce/latest/license-key/)).
+
+### Can I move TinyMCE content to heroui-editor? \{#can-i-move-tinymce-content}
+
+Yes, through HTML. TinyMCE returns HTML; run `importHtml` once in the browser and save the
+result as Lexical JSON. There is no dedicated `fromTinyMCE` converter, so check tables, images
+and custom plugin output after the import.
+
+### Which alternative has free comments and suggested changes? \{#free-comments-and-suggested-changes}
+
+heroui-editor and Plate include both in their free packages. TinyMCE lists comments from the
+Professional plan up and sells suggested edits and revision history as add-ons at $79 a month
+or $787 a year on Professional; Enterprise includes them. Tiptap sells comments and tracked
+changes as paid features, and CKEditor 5 sells them in its Collaboration add-on.
+
+### Which alternatives support real-time collaboration? \{#real-time-collaboration}
+
+Tiptap, Plate and Lexical link to free collaboration setups in their docs, and BlockNote
+includes real-time collaboration for free. TinyMCE and CKEditor 5 sell collaboration in their
+paid plans. heroui-editor does not support it yet, and the
+[roadmap](/docs/roadmap) lists what is missing.
+
+### How do TinyMCE editor loads work? \{#how-do-editor-loads-work}
+
+One editor load is counted each time a TinyMCE instance finishes initializing, so a page with
+ten editors counts ten loads per refresh
+([docs](https://www.tiny.cloud/docs/tinymce/latest/understanding-editor-loads/)). Tiny Cloud's
+free plan includes 1,000 loads a month. Self-hosted open source TinyMCE is not subject to
+editor load limits, but it must comply with the open source license.
+
+Did something here change? Tell us through [feedback](/feedback).

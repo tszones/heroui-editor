@@ -114,6 +114,21 @@ export const docMeta = {
     description:
       '什么时候该换掉 Quill，以及各替代编辑器的许可、价格、下载体积，还有怎么处理旧的 Quill 文档。',
   },
+  'tinymce-alternatives': {
+    title: 'TinyMCE 替代方案',
+    description:
+      '什么时候该换掉 TinyMCE，以及它的 GPL 与商业许可、编辑器加载次数、价格，还有旧 HTML 文档怎么处理。',
+  },
+  'ckeditor-alternatives': {
+    title: 'CKEditor 替代方案',
+    description:
+      '什么时候该换掉 CKEditor 5，以及它的 GPL 与商业许可、免费计划的品牌水印、价格，还有旧 HTML 文档怎么处理。',
+  },
+  'froala-alternatives': {
+    title: 'Froala 替代方案',
+    description:
+      '什么时候该换掉 Froala，以及它的商业许可条款、价格、域名限制、包含的功能，还有旧 HTML 文档怎么处理。',
+  },
   uploads: {
     title: '上传',
     description: '把图片传到自己的服务器、S3 兼容存储或第三方服务。',

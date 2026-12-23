@@ -1,0 +1,295 @@
+Froala Editor is a rich text editor from Froala Labs. It is not open source: its
+[License.txt](https://github.com/froala/wysiwyg-editor/blob/master/License.txt) says you have
+to purchase a license before using the editor, and the npm `license` field points at the
+[pricing page](https://www.froala.com/wysiwyg-editor/pricing). That page lists a 30-day free
+trial with a "Powered by Froala" watermark, Professional at $899 a year or $2,699 perpetual,
+and Enterprise at $1,999 a year or $5,999 perpetual. The
+[latest npm release 5.6.1](https://www.npmjs.com/package/froala-editor) is from December 2026,
+and npm counted
+[502,159 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/froala-editor)
+of `froala-editor` in the week of December 15 to 21, 2026. The MIT wrapper
+[react-froala-wysiwyg](https://www.npmjs.com/package/react-froala-wysiwyg) 5.6.1 accepts
+React 0.14 and 15 through 19 in its
+[peer dependencies](https://registry.npmjs.org/react-froala-wysiwyg/latest) and had
+[258,062 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/react-froala-wysiwyg)
+that week.
+
+I'm the author of heroui-editor, one of the editors on this page. I checked every fact and
+price here on December 23, 2026.
+
+## Do you have to move away from Froala? \{#do-you-have-to-move}
+
+No. Froala 5.6.1 shipped on December 8, 2026, the
+[froala/wysiwyg-editor repository](https://github.com/froala/wysiwyg-editor) is not archived,
+and its commercial license is flat: the [pricing FAQ](https://www.froala.com/wysiwyg-editor/pricing)
+says there are no editor-load counts, no per-seat fees and no AI credits. Stay on Froala if
+you want a self-hosted editor with vendor support and your product fits one of its plans.
+
+Look at another editor if:
+
+- You need an open source license, or cannot buy a license key before you ship. Every
+  production use of Froala needs a purchased license
+  ([License.txt](https://github.com/froala/wysiwyg-editor/blob/master/License.txt)); the free
+  trial runs 30 days and shows a "Powered by Froala" watermark
+  ([pricing](https://www.froala.com/wysiwyg-editor/pricing)).
+- You run a SaaS, subscription or OEM product on the Professional plan. Professional covers
+  internal and mobile apps only: one product, up to three domains, no redistribution. SaaS and
+  OEM use require Enterprise at $1,999 a year or $5,999 perpetual, or a Custom quote
+  ([pricing FAQ](https://www.froala.com/wysiwyg-editor/pricing)).
+- You ship several products or more than three domains. That also needs Enterprise or Custom.
+- You need the unminified source code. Only the Custom plan includes it.
+- Your app uses React 19, HeroUI 3 and Tailwind CSS 4, and you want an MIT editor with no
+  license key, no domain lock and no trial timer. [heroui-editor](/docs/installation) includes
+  the toolbar, slash menu, tables, images, comments and suggested changes.
+- You want a free package with many features. [Plate](/docs/compare#plate) is MIT and covers
+  comments, suggested changes, real-time collaboration and Word export for free.
+  [Tiptap](/docs/compare#tiptap) has an MIT core, and
+  [Lexical](/docs/compare#lexical) loads 91 KB without controls.
+
+## When not to choose heroui-editor \{#when-not-to-choose-heroui-editor}
+
+heroui-editor is a React 19 editor for HeroUI 3 and Tailwind CSS 4. It is newer and narrower
+than Froala. Stay on Froala or pick another editor if:
+
+- Your app is not React 19 with HeroUI 3 and Tailwind CSS 4. Froala's docs list React, Angular,
+  Vue, Svelte and plain JavaScript integrations
+  ([framework plugins](https://www.froala.com/wysiwyg-editor/docs/framework-plugins/));
+  heroui-editor only targets [React 19, HeroUI 3 and Tailwind CSS 4](/docs/installation).
+- You need a vendor contract, purchase orders, a reseller or named support tiers. Froala sells
+  Standard, Prioritized and Platinum support, custom billing terms and volume discounts on its
+  [pricing page](https://www.froala.com/wysiwyg-editor/pricing); heroui-editor is a single MIT
+  package with a [roadmap](/docs/roadmap) and no support contract.
+- Several people need to edit one document at once with tracked changes. Froala includes its
+  Collaborative Editing plugin, with real-time editing, inline comments, suggested edits with
+  tracked changes and version history, in every license; the backend ships in the included Node
+  SDK and stores data in SQLite
+  ([pricing FAQ](https://www.froala.com/wysiwyg-editor/pricing)). heroui-editor has comments
+  and suggested changes, but [no real-time collaboration](/docs/roadmap).
+- You want AI assistance, an accessibility checker, version history and a PDF or Word
+  conversion included in the license. Froala says every plan includes all plugins, AI Assist
+  works with a provider you configure, and PDF and Word conversion run in the browser
+  ([pricing FAQ](https://www.froala.com/wysiwyg-editor/pricing)). In heroui-editor, AI is
+  [something you connect yourself](/docs/ai-diff), version history is [part of Pro](/pro), and
+  `.docx` opening is free ([Open Word files](/docs/open-word-files)) while export is paid.
+- You are on React 18. heroui-editor requires React 19; [Tiptap](/docs/compare#tiptap),
+  [Plate](/docs/compare#plate) and [BlockNote](/docs/compare#blocknote) accept React 18.
+- You want to own the interface code, for example on shadcn/ui.
+  [Plate](/docs/compare#plate) ships as source you keep.
+
+## Which one fits \{#which-one-fits}
+
+| Your project | Look at |
+| --- | --- |
+| Wants a flat-priced commercial editor with collaboration, AI Assist and support included | Stay on [Froala](https://www.froala.com/wysiwyg-editor/docs/framework-plugins/) |
+| Ships a SaaS or OEM product and needs redistribution rights | [Froala Enterprise](https://www.froala.com/wysiwyg-editor/pricing) or a Custom quote |
+| Uses React 19, HeroUI 3 and Tailwind CSS 4, and wants MIT with free comments and suggested changes | [heroui-editor](#heroui-editor) |
+| Wants an open source editor with the widest extension set, or uses Vue | [Tiptap](#tiptap) |
+| Needs a GPL-or-commercial editor with an iframe and enterprise support | [TinyMCE](#tinymce) or [CKEditor 5](#ckeditor-5) |
+| Uses shadcn/ui, and wants free Word export and real-time collaboration | [Plate](/docs/compare#plate) |
+
+## Side by side \{#side-by-side}
+
+| | Froala | heroui-editor | Tiptap | TinyMCE | CKEditor 5 |
+| --- | --- | --- | --- | --- | --- |
+| License and price | [Commercial only](https://github.com/froala/wysiwyg-editor/blob/master/License.txt); [30-day free trial with a watermark, Professional $899 a year or $2,699 perpetual, Enterprise $1,999 a year or $5,999 perpetual](https://www.froala.com/wysiwyg-editor/pricing) | [MIT](https://github.com/tszones/heroui-editor); [free](/pricing), optional [Pro page paid once](/pricing) | [MIT core; paid features separate](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md); [free, plans from $49 a month](https://tiptap.dev/pricing) | [GPL 2+ or commercial](https://github.com/tinymce/tinymce/blob/main/LICENSE.md); [free cloud to 1,000 editor loads a month, then $40 per 1,000, paid plans from $79 a month billed yearly](https://www.tiny.cloud/pricing/) | [GPL 2+ or commercial](https://github.com/ckeditor/ckeditor5/blob/master/packages/ckeditor5/LICENSE.md); [free to 1,000 editor loads a month, plans from $160 a month](https://ckeditor.com/pricing/) |
+| Works with | [React, Angular, Vue, Svelte and plain JavaScript](https://www.froala.com/wysiwyg-editor/docs/framework-plugins/) | [React 19, HeroUI 3, Tailwind CSS 4](/docs/installation) | [React, Vue, plain JavaScript and more](https://tiptap.dev/docs/editor/getting-started/overview) | [React, Angular, Vue, Blazor, Svelte and plain JavaScript](https://github.com/tinymce/tinymce#readme) | [React, Vue, Angular, Svelte, plain JavaScript](https://ckeditor.com/docs/ckeditor5/latest/getting-started/index.html) |
+| Saves | [HTML](https://www.froala.com/wysiwyg-editor/docs/methods/#html-get) | [Lexical JSON](/docs/content-state#save-json) | [ProseMirror JSON](/docs/migrate-tiptap) | [HTML](https://www.tiny.cloud/docs/tinymce/latest/basic-setup/) | [HTML](https://ckeditor.com/docs/ckeditor5/latest/getting-started/setup/getting-and-setting-data.html) |
+| Comments | [Included](https://www.froala.com/wysiwyg-editor/pricing) | [Free](/docs/comments) | [Paid](https://tiptap.dev/docs/comments/getting-started/overview) | [Paid](https://www.tiny.cloud/pricing/) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/comments/comments.html) |
+| Suggested changes | [Included](https://www.froala.com/wysiwyg-editor/pricing) | [Free](/docs/ai-diff) | [Paid, tracked changes](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | [Paid, $79 a month add-on on Professional](https://www.tiny.cloud/pricing/) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/track-changes/track-changes.html) |
+| Real-time collaboration | [Included, self-hosted backend](https://www.froala.com/wysiwyg-editor/pricing) | [No](/docs/roadmap) | [Free](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [Paid](https://www.tiny.cloud/tinymce/features/) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/real-time-collaboration/real-time-collaboration.html) |
+| AI writing | [Included, bring your own provider](https://www.froala.com/wysiwyg-editor/pricing) | [Connect your own](/docs/ai-diff) | [Paid](https://tiptap.dev/docs/content-ai/getting-started/overview) | [Paid](https://www.tiny.cloud/pricing/) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/ai/ckeditor-ai-overview.html) |
+| Word or PDF export | [Included, runs in the browser](https://www.froala.com/wysiwyg-editor/pricing) | [Paid](/pro) | [Paid](https://tiptap.dev/docs/conversion/getting-started/overview) | [Priced by usage](https://www.tiny.cloud/pricing/) | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/converters/export-word.html) |
+| First load | Not in our size table | [313&nbsp;KB](/docs/compare#download-size) first load, [1236&nbsp;KB](/docs/compare#download-size) loaded when needed, includes controls | [129&nbsp;KB](/docs/compare#download-size), no controls | Not in our size table | [231&nbsp;KB](/docs/compare#download-size), includes controls |
+| Downloads, December 15 to 21, 2026 | [502,159](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/froala-editor) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [1,626,406](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/tinymce) | [1,222,535](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/ckeditor5) |
+
+First-load figures are minified JavaScript plus CSS after gzip, without React itself,
+measured with Vite 7.3.6 on December 23, 2026. Froala and TinyMCE are not in that table because
+we have not measured them the same way. More features, prices and sizes for ten editors are on
+[React rich text editors compared](/docs/compare).
+
+## Froala and react-froala-wysiwyg \{#froala-and-react}
+
+- **License and key.** The repository's
+  [License.txt](https://github.com/froala/wysiwyg-editor/blob/master/License.txt) says you have
+  to purchase a license from Froala to use the editor, and the trial key shows a "Powered by
+  Froala" watermark until it is replaced by a purchased key
+  ([pricing FAQ](https://www.froala.com/wysiwyg-editor/pricing)). Self-hosting is included in
+  every plan; running it in production without a license is not.
+- **Professional.** $899 a year or $2,699 perpetual. One product on up to three domains,
+  unlimited users and editor loads, a commercial license, self-hosted, Standard support and 12
+  months of updates. It is for internal and mobile apps and does not include the unminified
+  source code, SaaS or OEM distribution ([pricing](https://www.froala.com/wysiwyg-editor/pricing)).
+- **Enterprise.** $1,999 a year or $5,999 perpetual. Unlimited products and domains under a
+  wildcard license key, SaaS and OEM use, redistribution and Prioritized support. Custom is a
+  quote that adds the unminified source code, Platinum support, volume discounts and custom
+  billing terms.
+- **What every license includes.** The
+  [pricing FAQ](https://www.froala.com/wysiwyg-editor/pricing) lists the Collaborative Editing
+  plugin (real-time editing, inline comments, suggested edits with tracked changes and version
+  history; the backend ships in the included Node SDK and stores data in SQLite), AI Assist
+  (it sends prompts to a provider you configure, with no per-request charges from Froala), an
+  accessibility checker and Markdown support. Platinum support can be added for $499 a year.
+- **The repository.** [froala/wysiwyg-editor](https://github.com/froala/wysiwyg-editor) is not
+  archived, and the 5.6.1 release was pushed on December 8, 2026
+  ([release](https://github.com/froala/wysiwyg-editor/releases/tag/v5.6.1)).
+- **The React wrapper.** `react-froala-wysiwyg` 5.6.1 is MIT and was published in December
+  2026 ([npm](https://www.npmjs.com/package/react-froala-wysiwyg)). Its
+  [peer dependencies](https://registry.npmjs.org/react-froala-wysiwyg/latest) accept React 0.14
+  and 15 through 19, and it depends on `froala-editor` 5.6.1. The wrapper is MIT; the editor
+  is not, so you still need a Froala license key.
+
+## heroui-editor \{#heroui-editor}
+
+- **Choose it** if your app already uses React 19, HeroUI 3 and Tailwind CSS 4. It includes the
+  toolbar, slash menu, tables, images, comments, suggested changes and Markdown under MIT,
+  with no license key, domain lock or trial period. [Install it](/docs/installation).
+- **Look elsewhere** if you are not on React 19 and HeroUI, if you need real-time collaboration
+  ([not built in](/docs/roadmap)), if you need a vendor support contract, or if you want AI
+  Assist and an accessibility checker included in the license.
+- **Know the risk.** Its first npm release was on December 21, 2026, and the version is still
+  below 1.0. Pin it and read the [changelog](/docs/changelog) before you update.
+- **Coming from Froala?** Froala stores HTML. There is no `fromFroala` converter in
+  `heroui-editor/migrate`; read saved HTML with
+  [`importHtml`](/docs/content-state#import-and-export) once in the browser and save Lexical
+  JSON. Check tables, images and anything custom plugins produced after the import.
+
+## Tiptap \{#tiptap}
+
+- **Choose it** for the widest extension set, Vue, or a hosted service and support. The core
+  is MIT, and the toolbar template, drag handles, tables, images, Markdown, equations,
+  real-time collaboration and static renderer are free. Release 3.35.3 came out in December
+  2026 ([npm](https://www.npmjs.com/package/@tiptap/core)).
+- **Look elsewhere** if the slash menu, comments, tracked changes or Word export must be free,
+  or if [paid features](https://tiptap.dev/pricing) and plans from $49 a month do not fit. Its
+  first load is 129 KB without controls, so you wire the toolbar and menus yourself.
+- **Compared with Froala:** the MIT core covers more free features, while Froala includes
+  collaboration, AI Assist, comments and a support contract in one license. Moving from Froala
+  HTML, Tiptap's HTML input is free and saves ProseMirror JSON.
+
+## TinyMCE \{#tinymce}
+
+- **Choose it** if you want a GPL-or-commercial editor with a classic iframe, an HTML in and
+  HTML out workflow, React, Angular, Vue, Blazor, Svelte and plain JavaScript integrations, and
+  a free cloud tier. Its [pricing page](https://www.tiny.cloud/pricing/) lists a free cloud
+  plan at $0 with 1,000 editor loads a month, then $40 per 1,000, and paid plans from $79 a
+  month billed annually. Release 8.12.0 shipped in December 2026
+  ([npm](https://www.npmjs.com/package/tinymce)).
+- **Look elsewhere** if comments, suggested edits or revision history have to be free: TinyMCE
+  sells comments from Professional up and suggested edits and revision history as add-ons at
+  $79 a month or $787 a year. Since version 8, self-hosted installs also need a valid
+  `license_key` ([docs](https://www.tiny.cloud/docs/tinymce/latest/license-key/)).
+
+## CKEditor 5 \{#ckeditor-5}
+
+- **Choose it** if you need a GPL-or-commercial editor with a long track record, Word-like
+  documents, React, Vue, Angular, Svelte and plain JavaScript support, and an enterprise
+  vendor. Its [pricing](https://ckeditor.com/pricing/) lists a free cloud plan at $0 with
+  1,000 editor loads a month and a "Powered by CKEditor" watermark, then $60 per 1,000, and
+  paid plans from $160 a month. Release 49.3.2 shipped in December 2026
+  ([npm](https://www.npmjs.com/package/ckeditor5)), and its first load is 231 KB with controls
+  in our [size table](/docs/compare#download-size).
+- **Look elsewhere** if comments, track changes, the slash menu, image resizing or Word export
+  must be free: CKEditor 5 sells those as paid features and a Collaboration add-on from $299 a
+  month. Compared with Froala, CKEditor 5 starts free under GPL and has a cheaper trial path,
+  while Froala's Professional and Enterprise licenses include collaboration and AI Assist at a
+  flat price.
+
+## Other alternatives \{#other-alternatives}
+
+If none of the four fit, the [full comparison](/docs/compare) covers these as well:
+
+- [Plate](/docs/compare#plate): MIT and built for shadcn/ui on React 18 or later. It covers
+  comments, suggested changes, version history, real-time collaboration, Word export and AI
+  for free; Plate Plus is [closed to new buyers](https://pro.platejs.org/pricing).
+- [Lexical](/docs/compare#lexical): MIT, plain JavaScript and React bindings, 91 KB first load
+  without controls, with free Markdown and real-time collaboration setups. The toolbar, slash
+  menu, tables and comments are demo code in the playground to copy.
+- [BlockNote](/docs/compare#blocknote): a finished Notion-style block editor for React 18 or
+  19 with free real-time collaboration and comments; its core is MPL-2.0 and its XL packages
+  are GPL-3.0 or commercial, [XL $195 a month billed yearly](https://www.blocknotejs.org/pricing).
+- [Quill](/docs/compare#quill): 62 KB with controls, BSD-3-Clause, plain JavaScript only; its
+  module docs list no tables, comments or Markdown.
+
+If your app is not on React at all, staying on Froala or moving to Tiptap, TinyMCE or CKEditor
+5 is reasonable; all four cover other frameworks.
+
+## Move from Froala or start fresh \{#move-or-start}
+
+Starting a new editor with heroui-editor:
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+Then load the stylesheet and render `Editor`, as in the
+[installation guide](/docs/installation).
+
+If you already have Froala documents, Froala stored HTML. `heroui-editor/migrate` has
+converters for Quill, Tiptap and ProseMirror, BlockNote, Editor.js, Slate and Plate, and
+Draft.js, but no `fromFroala`. Call `importHtml(editor, html)` once in the browser to open the
+saved HTML, then save the document as Lexical JSON, as described in
+[Import and export](/docs/content-state#import-and-export). `importHtml` parses with
+`DOMParser`, so it only runs in the browser: parse on the client and store Lexical JSON when
+you need SSR. Custom nodes must implement their own HTML conversion, so check the import
+result for content your Froala plugins created.
+
+## Frequently asked questions \{#faq}
+
+### Is Froala free? \{#is-froala-free}
+
+No. Froala is commercial software. Its
+[License.txt](https://github.com/froala/wysiwyg-editor/blob/master/License.txt) says you have
+to purchase a license, and its [pricing page](https://www.froala.com/wysiwyg-editor/pricing)
+lists a 30-day free trial with a "Powered by Froala" watermark. Production use needs a paid
+license.
+
+### How much does Froala cost? \{#how-much-does-froala-cost}
+
+On December 23, 2026 the [pricing page](https://www.froala.com/wysiwyg-editor/pricing) listed
+Professional at $899 a year or $2,699 perpetual, Enterprise at $1,999 a year or $5,999
+perpetual, and Custom on request. Platinum support can be added for $499 a year. Each license
+includes 12 months of updates and support.
+
+### Can I use the Professional license in a SaaS product? \{#can-i-use-professional-in-saas}
+
+No. The [pricing FAQ](https://www.froala.com/wysiwyg-editor/pricing) says Professional covers
+internal and mobile apps: one product on up to three domains, with no SaaS, OEM or on-premise
+distribution. Those uses need Enterprise or a Custom quote.
+
+### Does Froala include collaboration and AI? \{#does-froala-include-collaboration-and-ai}
+
+Yes. The [pricing FAQ](https://www.froala.com/wysiwyg-editor/pricing) says the Collaborative
+Editing plugin, with real-time editing, inline comments, suggested edits with tracked changes
+and version history, is included in every license, and that its backend ships in the included
+Node SDK and stores data in SQLite. AI Assist is also included, sends prompts to a provider you
+configure, and has no per-request charges from Froala.
+
+### Does react-froala-wysiwyg work with React 19? \{#does-react-froala-wysiwyg-work-with-react-19}
+
+Yes. Version 5.6.1 lists React 0.14 and 15 through 19 as accepted peer dependencies and depends
+on `froala-editor` 5.6.1
+([package metadata](https://registry.npmjs.org/react-froala-wysiwyg/latest)). The wrapper is
+MIT, but the editor still needs a Froala license key in production.
+
+### Can I move Froala content to heroui-editor? \{#can-i-move-froala-content}
+
+Yes, through HTML. Froala returns HTML; run `importHtml` once in the browser and save the
+result as Lexical JSON. There is no dedicated `fromFroala` converter, so check tables, images
+and custom plugin output after the import.
+
+### Which alternative has free comments and suggested changes? \{#free-comments-and-suggested-changes}
+
+heroui-editor and Plate include both in their free packages. Froala includes comments and
+suggested edits with tracked changes in every commercial license. TinyMCE lists comments from
+the Professional plan up, CKEditor 5 sells them in its Collaboration add-on, and Tiptap sells
+comments and tracked changes as paid features.
+
+### Which alternatives support real-time collaboration? \{#real-time-collaboration}
+
+Froala includes real-time collaborative editing in every license, with a self-hosted backend
+in its Node SDK. BlockNote includes real-time collaboration for free, and Tiptap, Plate and
+Lexical link to free collaboration setups in their docs. TinyMCE and CKEditor 5 sell
+collaboration in their paid plans. heroui-editor does not support it yet, and the
+[roadmap](/docs/roadmap) lists what is missing.
+
+Did something here change? Tell us through [feedback](/feedback).

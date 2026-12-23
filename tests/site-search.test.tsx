@@ -108,6 +108,9 @@ test('fixed queries rank focused pages and exclude incidental body matches', () 
       '/docs/tiptap-alternatives#free-comments-and-suggested-changes',
       '/docs/blocknote-alternatives#does-blocknote-have-comments',
       '/docs/quill-alternatives#free-comments-and-suggested-changes',
+      '/docs/tinymce-alternatives#free-comments-and-suggested-changes',
+      '/docs/ckeditor-alternatives#free-comments-and-suggested-changes',
+      '/docs/froala-alternatives#free-comments-and-suggested-changes',
       '/templates#comments',
       '/docs/heroui-editor-vs-heroui-lexical-editor',
       '/docs/api-review',
@@ -120,6 +123,7 @@ test('fixed queries rank focused pages and exclude incidental body matches', () 
     '/docs/ai-tools',
     '/docs/connect-your-ai',
     '/docs/ai-diff',
+    '/docs/froala-alternatives#does-froala-include-collaboration-and-ai',
     '/examples/ai-diff',
   ]);
 });

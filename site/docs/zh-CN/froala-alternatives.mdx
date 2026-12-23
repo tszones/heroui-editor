@@ -1,0 +1,146 @@
+Froala Editor 是 Froala Labs 出品的富文本编辑器，不是开源软件：仓库里的 [License.txt](https://github.com/froala/wysiwyg-editor/blob/master/License.txt) 写明使用编辑器必须先从[价格页](https://www.froala.com/wysiwyg-editor/pricing)购买许可，npm 的 `license` 字段也指向那一页。价格页列出 30 天免费试用（带“Powered by Froala”水印）、Professional 每年 899 美元或买断 2,699 美元、Enterprise 每年 1,999 美元或买断 5,999 美元。[最新 npm 版本 5.6.1](https://www.npmjs.com/package/froala-editor) 发布于 2026 年 12 月，2026 年 12 月 15 日到 21 日这一周，npm 上 `froala-editor` 有 [502,159 次下载](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/froala-editor)。MIT 许可的 React 封装 [react-froala-wysiwyg](https://www.npmjs.com/package/react-froala-wysiwyg) 5.6.1 在 [peer 依赖](https://registry.npmjs.org/react-froala-wysiwyg/latest)里接受 React 0.14 和 15 到 19，这一周有 [258,062 次下载](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/react-froala-wysiwyg)。
+
+我是 heroui-editor 的作者，它是这一页上的编辑器之一。本页所有事实和价格都在 2026 年 12 月 23 日核对过。
+
+## 需要换掉 Froala 吗？ \{#do-you-have-to-move}
+
+不用。Froala 5.6.1 于 2026 年 12 月 8 日发布，[froala/wysiwyg-editor 仓库](https://github.com/froala/wysiwyg-editor)没有归档，商业许可是一口价：[价格页 FAQ](https://www.froala.com/wysiwyg-editor/pricing)说没有编辑器加载次数、按席位收费和 AI 额度。想要带厂商支持的自托管编辑器，而且产品符合它的某档套餐，继续用 Froala 就好。
+
+遇到下面这些情况，再看别的编辑器：
+
+- 需要开源许可，或者上线前没法先买许可密钥。Froala 的任何生产使用都要购买许可（[License.txt](https://github.com/froala/wysiwyg-editor/blob/master/License.txt)）；免费试用只有 30 天，还带“Powered by Froala”水印（[价格](https://www.froala.com/wysiwyg-editor/pricing)）。
+- 用 Professional 套餐做 SaaS、订阅产品或者 OEM。Professional 只覆盖内部应用和移动应用：一个产品、最多三个域名、不能再分发。SaaS 和 OEM 需要 Enterprise（每年 1,999 美元或买断 5,999 美元）或者 Custom 报价（[价格页 FAQ](https://www.froala.com/wysiwyg-editor/pricing)）。
+- 产品不止一个，或者域名超过三个。这也需要 Enterprise 或 Custom。
+- 需要未压缩的源码。只有 Custom 套餐包含。
+- 应用使用 React 19、HeroUI 3 和 Tailwind CSS 4，想要没有许可密钥、域名锁定和试用倒计时的 MIT 编辑器。[heroui-editor](/docs/installation) 自带工具栏、斜杠菜单、表格、图片、评论和修改建议。
+- 想要功能多的免费包。[Plate](/docs/compare#plate) 是 MIT，免费提供评论、修改建议、实时协作和 Word 导出；[Tiptap](/docs/compare#tiptap) 核心是 MIT；[Lexical](/docs/compare#lexical) 不带控件首次加载 91 KB。
+
+## 什么情况下别选 heroui-editor \{#when-not-to-choose-heroui-editor}
+
+heroui-editor 是面向 React 19、HeroUI 3 和 Tailwind CSS 4 的编辑器，比 Froala 新、范围也窄。遇到下面这些情况，继续用 Froala 或选别的编辑器：
+
+- 应用不是 React 19 + HeroUI 3 + Tailwind CSS 4。Froala 的文档列出 React、Angular、Vue、Svelte 和原生 JavaScript 集成（[框架插件](https://www.froala.com/wysiwyg-editor/docs/framework-plugins/)）；heroui-editor 只面向 [React 19、HeroUI 3 和 Tailwind CSS 4](/docs/installation)。
+- 需要厂商合同、采购订单、经销商或分级技术支持。Froala 在[价格页](https://www.froala.com/wysiwyg-editor/pricing)出售 Standard、Prioritized 和 Platinum 支持，也有定制结算条款和批量折扣；heroui-editor 只是一个 MIT 包，只有[路线图](/docs/roadmap)，没有技术支持合同。
+- 需要多人同时编辑同一份文档并保留修订。Froala 的每个许可都包含协作编辑插件：实时编辑、行内评论、带修订记录的修改建议和版本历史，后端随许可附带的 Node SDK 交付，数据存在 SQLite 里（[价格页 FAQ](https://www.froala.com/wysiwyg-editor/pricing)）。heroui-editor 有评论和修改建议，但[没有实时协作](/docs/roadmap)。
+- 想要许可里自带 AI 助手、无障碍检查器、版本历史和 PDF 或 Word 转换。Froala 说每个套餐都包含全部插件，AI Assist 接你自己配置的服务商，PDF 和 Word 转换在浏览器里运行（[价格页 FAQ](https://www.froala.com/wysiwyg-editor/pricing)）。heroui-editor 的 AI 要[自己接入](/docs/ai-diff)，版本历史属于 [Pro](/pro)，免费支持打开 `.docx`（[打开 Word 文件](/docs/open-word-files)），导出要付费。
+- 应用还在 React 18。heroui-editor 要求 React 19；[Tiptap](/docs/compare#tiptap)、[Plate](/docs/compare#plate) 和 [BlockNote](/docs/compare#blocknote) 支持 React 18。
+- 想自己拥有界面代码，比如用 shadcn/ui。[Plate](/docs/compare#plate) 交付的就是你保留的源码。
+
+## 哪个适合你 \{#which-one-fits}
+
+| 你的项目 | 可以看 |
+| --- | --- |
+| 想要一口价商业编辑器，许可里包含协作、AI Assist 和技术支持 | 继续用 [Froala](https://www.froala.com/wysiwyg-editor/docs/framework-plugins/) |
+| 做 SaaS 或 OEM 产品，需要再分发权利 | [Froala Enterprise](https://www.froala.com/wysiwyg-editor/pricing) 或 Custom 报价 |
+| 用 React 19、HeroUI 3 和 Tailwind CSS 4，想要 MIT 许可下免费的评论和修改建议 | [heroui-editor](#heroui-editor) |
+| 想要扩展最丰富的开源编辑器，或者用 Vue | [Tiptap](#tiptap) |
+| 需要 GPL 或商业双许可的 iframe 编辑器和企业支持 | [TinyMCE](#tinymce) 或 [CKEditor 5](#ckeditor-5) |
+| 用 shadcn/ui，想要免费的 Word 导出和实时协作 | [Plate](/docs/compare#plate) |
+
+## 放在一起看 \{#side-by-side}
+
+| | Froala | heroui-editor | Tiptap | TinyMCE | CKEditor 5 |
+| --- | --- | --- | --- | --- | --- |
+| 许可和价格 | [仅商业许可](https://github.com/froala/wysiwyg-editor/blob/master/License.txt)；[30 天免费试用带水印，Professional 每年 899 美元或买断 2,699 美元，Enterprise 每年 1,999 美元或买断 5,999 美元](https://www.froala.com/wysiwyg-editor/pricing) | [MIT](https://github.com/tszones/heroui-editor)；[免费](/pricing)，可选 [Pro 整页一次付清](/pricing) | [MIT 核心；付费功能另算](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md)；[免费，套餐每月 49 美元起](https://tiptap.dev/pricing) | [GPL 2+ 或商业许可](https://github.com/tinymce/tinymce/blob/main/LICENSE.md)；[免费云计划每月 1,000 次编辑器加载，超出每 1,000 次 40 美元，付费套餐按年付费每月 79 美元起](https://www.tiny.cloud/pricing/) | [GPL 2+ 或商业许可](https://github.com/ckeditor/ckeditor5/blob/master/packages/ckeditor5/LICENSE.md)；[每月 1,000 次编辑器加载内免费，套餐每月 160 美元起](https://ckeditor.com/pricing/) |
+| 适用环境 | [React、Angular、Vue、Svelte 和原生 JavaScript](https://www.froala.com/wysiwyg-editor/docs/framework-plugins/) | [React 19、HeroUI 3、Tailwind CSS 4](/docs/installation) | [React、Vue、原生 JavaScript 等](https://tiptap.dev/docs/editor/getting-started/overview) | [React、Angular、Vue、Blazor、Svelte 和原生 JavaScript](https://github.com/tinymce/tinymce#readme) | [React、Vue、Angular、Svelte、原生 JavaScript](https://ckeditor.com/docs/ckeditor5/latest/getting-started/index.html) |
+| 保存格式 | [HTML](https://www.froala.com/wysiwyg-editor/docs/methods/#html-get) | [Lexical JSON](/docs/content-state#save-json) | [ProseMirror JSON](/docs/migrate-tiptap) | [HTML](https://www.tiny.cloud/docs/tinymce/latest/basic-setup/) | [HTML](https://ckeditor.com/docs/ckeditor5/latest/getting-started/setup/getting-and-setting-data.html) |
+| 评论 | [已包含](https://www.froala.com/wysiwyg-editor/pricing) | [免费](/docs/comments) | [付费](https://tiptap.dev/docs/comments/getting-started/overview) | [付费](https://www.tiny.cloud/pricing/) | [付费](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/comments/comments.html) |
+| 修改建议 | [已包含](https://www.froala.com/wysiwyg-editor/pricing) | [免费](/docs/ai-diff) | [付费，修订功能](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | [付费，Professional 每月 79 美元附加功能](https://www.tiny.cloud/pricing/) | [付费](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/track-changes/track-changes.html) |
+| 实时协作 | [已包含，后端自托管](https://www.froala.com/wysiwyg-editor/pricing) | [没有](/docs/roadmap) | [免费](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [付费](https://www.tiny.cloud/tinymce/features/) | [付费](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/real-time-collaboration/real-time-collaboration.html) |
+| AI 写作 | [已包含，自备服务商](https://www.froala.com/wysiwyg-editor/pricing) | [自行接入](/docs/ai-diff) | [付费](https://tiptap.dev/docs/content-ai/getting-started/overview) | [付费](https://www.tiny.cloud/pricing/) | [付费](https://ckeditor.com/docs/ckeditor5/latest/features/ai/ckeditor-ai-overview.html) |
+| 导出 Word 或 PDF | [已包含，在浏览器里运行](https://www.froala.com/wysiwyg-editor/pricing) | [付费](/pro) | [付费](https://tiptap.dev/docs/conversion/getting-started/overview) | [按用量计费](https://www.tiny.cloud/pricing/) | [付费](https://ckeditor.com/docs/ckeditor5/latest/features/converters/export-word.html) |
+| 首次加载 | 我们的体积表里没有测量 | [313&nbsp;KB](/docs/compare#download-size) 首次加载，[1236&nbsp;KB](/docs/compare#download-size) 用到时加载，带控件 | [129&nbsp;KB](/docs/compare#download-size)，不带控件 | 我们的体积表里没有测量 | [231&nbsp;KB](/docs/compare#download-size)，带控件 |
+| 2026 年 12 月 15 日到 21 日的下载量 | [502,159](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/froala-editor) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [1,626,406](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/tinymce) | [1,222,535](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/ckeditor5) |
+
+“首次加载”是压缩并 gzip 后的 JavaScript 加 CSS，不含 React 本身，2026 年 12 月 23 日用 Vite 7.3.6 测量。Froala 和 TinyMCE 不在表里，我们没有用同样的方法量过。更多功能、价格和体积见 [React 富文本编辑器对比](/docs/compare)，一共十个编辑器。
+
+## Froala 和 react-froala-wysiwyg \{#froala-and-react}
+
+- **许可和密钥。** 仓库的 [License.txt](https://github.com/froala/wysiwyg-editor/blob/master/License.txt) 写明使用编辑器必须向 Froala 购买许可；试用密钥会显示“Powered by Froala”水印，换成购买的密钥后消失（[价格页 FAQ](https://www.froala.com/wysiwyg-editor/pricing)）。每个套餐都包含自托管，但没有许可就在生产环境运行不行。
+- **Professional。** 每年 899 美元或买断 2,699 美元。一个产品、最多三个域名，不限用户和编辑器加载次数，商业许可，自托管，Standard 支持和 12 个月更新。面向内部应用和移动应用，不含未压缩源码，不能做 SaaS 或 OEM 分发（[价格](https://www.froala.com/wysiwyg-editor/pricing)）。
+- **Enterprise。** 每年 1,999 美元或买断 5,999 美元。一个通配密钥，不限产品和域名，允许 SaaS、OEM 使用和再分发，含 Prioritized 支持。Custom 需要询价，增加未压缩源码、Platinum 支持、批量折扣和定制结算条款。
+- **每个许可都包含什么。** [价格页 FAQ](https://www.froala.com/wysiwyg-editor/pricing)列出协作编辑插件（实时编辑、行内评论、带修订记录的修改建议和版本历史；后端随许可附带的 Node SDK 交付，数据存 SQLite）、AI Assist（把请求发给你配置的服务商，Froala 不按请求收费）、无障碍检查器和 Markdown 支持。Platinum 支持可以每年 499 美元加购。
+- **仓库。** [froala/wysiwyg-editor](https://github.com/froala/wysiwyg-editor)没有归档，5.6.1 版本于 2026 年 12 月 8 日推送（[发布页](https://github.com/froala/wysiwyg-editor/releases/tag/v5.6.1)）。
+- **React 封装。** `react-froala-wysiwyg` 5.6.1 是 MIT 许可，2026 年 12 月发布（[npm](https://www.npmjs.com/package/react-froala-wysiwyg)），[peer 依赖](https://registry.npmjs.org/react-froala-wysiwyg/latest)接受 React 0.14 和 15 到 19，依赖 `froala-editor` 5.6.1。封装是 MIT，编辑器不是，所以仍然需要 Froala 的许可密钥。
+
+## heroui-editor \{#heroui-editor}
+
+- **适合**：应用已经在用 React 19、HeroUI 3 和 Tailwind CSS 4。它用 MIT 许可提供工具栏、斜杠菜单、表格、图片、评论、修改建议和 Markdown，没有许可密钥、域名锁定和试用期。[安装方法](/docs/installation)。
+- **不适合**：应用不在 React 19 和 HeroUI 上，需要实时协作（[没有内置](/docs/roadmap)），需要厂商技术支持合同，或者想要许可里自带 AI Assist 和无障碍检查器。
+- **风险提示**：它第一个 npm 版本发布于 2026 年 12 月 21 日，版本号仍小于 1.0。锁定版本，并在更新前看[更新日志](/docs/changelog)。
+- **从 Froala 搬过来？** Froala 保存的是 HTML，`heroui-editor/migrate` 里没有 `fromFroala` 转换器；用 [`importHtml`](/docs/content-state#import-and-export) 在浏览器里读一次保存的 HTML，再存成 Lexical JSON。导入后检查表格、图片和自定义插件的内容。
+
+## Tiptap \{#tiptap}
+
+- **适合**：需要最丰富的扩展、使用 Vue，或者要托管服务和技术支持。核心是 MIT，工具栏模板、拖块、表格、图片、Markdown、公式、实时协作和静态渲染免费。当前版本 3.35.3 发布于 2026 年 12 月（[npm](https://www.npmjs.com/package/@tiptap/core)）。
+- **不适合**：斜杠菜单、评论、修订或 Word 导出必须免费，或者不能接受[付费功能](https://tiptap.dev/pricing)和每月 49 美元起的套餐。它的首次加载是 129 KB，但不带控件，工具栏和菜单要自己接。
+- **和 Froala 比：** MIT 核心免费覆盖的功能更多，而 Froala 在一个许可里包含协作、AI Assist、评论和技术支持。从 Froala 的 HTML 搬过去，Tiptap 的 HTML 输入免费，保存为 ProseMirror JSON。
+
+## TinyMCE 编辑器 \{#tinymce}
+
+- **适合**：想要 GPL 或商业双许可的经典 iframe 编辑器，HTML 进、HTML 出，支持 React、Angular、Vue、Blazor、Svelte 和原生 JavaScript 集成，还有免费云档位。[价格页](https://www.tiny.cloud/pricing/)列出免费云计划 0 美元、每月 1,000 次编辑器加载（超出每 1,000 次 40 美元），付费套餐按年付费每月 79 美元起。8.12.0 版发布于 2026 年 12 月（[npm](https://www.npmjs.com/package/tinymce)）。
+- **不适合**：评论、修改建议或版本历史必须免费。TinyMCE 的评论从 Professional 起，修改建议和版本历史是每月 79 美元或每年 787 美元的附加功能。从 8 版开始，自托管还需要有效的 `license_key`（[文档](https://www.tiny.cloud/docs/tinymce/latest/license-key/)）。
+
+## CKEditor 5 编辑器 \{#ckeditor-5}
+
+- **适合**：需要 GPL 或商业双许可、有多年使用记录、Word 式文档、支持 React、Vue、Angular、Svelte 和原生 JavaScript，并且有企业厂商。[价格页](https://ckeditor.com/pricing/)列出免费云计划 0 美元、每月 1,000 次编辑器加载和“Powered by CKEditor”水印（超出每 1,000 次 60 美元），付费套餐每月 160 美元起。49.3.2 版发布于 2026 年 12 月（[npm](https://www.npmjs.com/package/ckeditor5)），在我们的[体积表](/docs/compare#download-size)里带控件首次加载 231 KB。
+- **不适合**：评论、修订、斜杠菜单、图片缩放或 Word 导出必须免费。CKEditor 5 把这些作为付费功能和每月 299 美元起的 Collaboration 附加项出售。和 Froala 比，CKEditor 5 在 GPL 下可以免费起步，试用路径更便宜；Froala 的 Professional 和 Enterprise 许可则是一口价包含协作和 AI Assist。
+
+## 其他替代品 \{#other-alternatives}
+
+如果这四个都不合适，[完整对比](/docs/compare)里还有：
+
+- [Plate](/docs/compare#plate)：MIT，面向 React 18 及以上和 shadcn/ui，免费提供评论、修改建议、版本历史、实时协作、Word 导出和 AI；Plate Plus 已[暂停新购](https://pro.platejs.org/pricing)。
+- [Lexical](/docs/compare#lexical)：MIT，支持原生 JavaScript 和 React 绑定，不带控件首次加载 91 KB，Markdown 和实时协作方案免费。工具栏、斜杠菜单、表格和评论是演示站里的示例代码，可以复制。
+- [BlockNote](/docs/compare#blocknote)：面向 React 18 或 19 的现成 Notion 式块编辑器，免费带实时协作和评论；核心是 MPL-2.0，XL 包为 GPL-3.0 或商业许可，[XL 许可每月 195 美元、按年付费](https://www.blocknotejs.org/pricing)。
+- [Quill](/docs/compare#quill)：带控件 62 KB，BSD-3-Clause，只支持原生 JavaScript；模块文档里没有表格、评论或 Markdown。
+
+如果你的应用根本不用 React，继续用 Froala，或者换到 Tiptap、TinyMCE、CKEditor 5 都合理；它们都覆盖其他框架。
+
+## 从 Froala 迁移，或者从头开始 \{#move-or-start}
+
+新项目直接用 heroui-editor：
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+然后引入样式表并渲染 `Editor`，步骤见[安装指南](/docs/installation)。
+
+如果已经有 Froala 文档：Froala 存的是 HTML。`heroui-editor/migrate` 提供 Quill、Tiptap 和 ProseMirror、BlockNote、Editor.js、Slate 和 Plate、Draft.js 的转换器，但没有 `fromFroala`。在浏览器里调用一次 `importHtml(editor, html)` 打开保存的 HTML，再存成 Lexical JSON，做法见[导入和导出](/docs/content-state#import-and-export)。`importHtml` 用 `DOMParser` 解析，只能在浏览器里运行：要做服务端渲染，就在客户端解析并保存 Lexical JSON。自定义节点要自己实现 HTML 转换，所以导入后要检查 Froala 插件生成的内容。
+
+## 常见问题 \{#faq}
+
+### Froala 免费吗？ \{#is-froala-free}
+
+不免费。Froala 是商业软件，[License.txt](https://github.com/froala/wysiwyg-editor/blob/master/License.txt) 写明必须购买许可；[价格页](https://www.froala.com/wysiwyg-editor/pricing)列出 30 天免费试用，带“Powered by Froala”水印。生产环境需要付费许可。
+
+### Froala 多少钱？ \{#how-much-does-froala-cost}
+
+2026 年 12 月 23 日的[价格页](https://www.froala.com/wysiwyg-editor/pricing)列出：Professional 每年 899 美元或买断 2,699 美元，Enterprise 每年 1,999 美元或买断 5,999 美元，Custom 需要询价。Platinum 支持可以每年 499 美元加购。每个许可都包含 12 个月更新和支持。
+
+### Professional 套餐能用在 SaaS 产品里吗？ \{#can-i-use-professional-in-saas}
+
+不能。[价格页 FAQ](https://www.froala.com/wysiwyg-editor/pricing)说 Professional 只覆盖内部应用和移动应用：一个产品、最多三个域名，不能做 SaaS、OEM 或本地部署分发。这些用法需要 Enterprise 或 Custom 报价。
+
+### Froala 包含协作和 AI 吗？ \{#does-froala-include-collaboration-and-ai}
+
+包含。[价格页 FAQ](https://www.froala.com/wysiwyg-editor/pricing)说协作编辑插件（实时编辑、行内评论、带修订记录的修改建议和版本历史）包含在每个许可里，后端随附带的 Node SDK 交付，数据存 SQLite。AI Assist 也包含，把请求发给你配置的服务商，Froala 不按请求收费。
+
+### react-froala-wysiwyg 支持 React 19 吗？ \{#does-react-froala-wysiwyg-work-with-react-19}
+
+支持。5.6.1 版的 peer 依赖接受 React 0.14 和 15 到 19，并依赖 `froala-editor` 5.6.1（[包元数据](https://registry.npmjs.org/react-froala-wysiwyg/latest)）。封装是 MIT 许可，但编辑器在生产环境仍然需要 Froala 的许可密钥。
+
+### 能把 Froala 内容搬到 heroui-editor 吗？ \{#can-i-move-froala-content}
+
+可以，走 HTML。Froala 返回 HTML，在浏览器里运行一次 `importHtml`，再存成 Lexical JSON。没有专门的 `fromFroala` 转换器，导入后要检查表格、图片和自定义插件的内容。
+
+### 哪个替代品免费带评论和修改建议？ \{#free-comments-and-suggested-changes}
+
+heroui-editor 和 Plate 的免费包里都有。Froala 的每个商业许可都包含评论和带修订记录的修改建议。TinyMCE 的评论从 Professional 套餐起，CKEditor 5 把它们放在 Collaboration 附加项里，Tiptap 的评论和修订是付费功能。
+
+### 哪些替代品支持实时协作？ \{#real-time-collaboration}
+
+Froala 的每个许可都包含实时协作编辑，后端随 Node SDK 自托管。BlockNote 免费带实时协作，Tiptap、Plate 和 Lexical 的文档里都有免费的协作方案链接。TinyMCE 和 CKEditor 5 把协作放在付费套餐里。heroui-editor 目前不支持，[路线图](/docs/roadmap)里列了还缺什么。
+
+这里有内容过时了？请通过[反馈](/feedback)告诉我们。

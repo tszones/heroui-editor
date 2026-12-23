@@ -95,6 +95,21 @@ export const searchTitles: typeof en = {
       description:
         '对比 Quill、react-quill 与 heroui-editor、Tiptap、Plate、Lexical 的维护状态、React 19 兼容、许可、价格、体积和迁移办法。',
     },
+    'tinymce-alternatives': {
+      title: 'TinyMCE 开源替代方案：React 编辑器怎么选',
+      description:
+        '对比 TinyMCE 与 heroui-editor、Tiptap、CKEditor 5、Lexical 的 GPL 与商业许可、编辑器加载次数、价格、体积和 HTML 迁移。',
+    },
+    'ckeditor-alternatives': {
+      title: 'CKEditor 开源替代方案：React 编辑器怎么选',
+      description:
+        '对比 CKEditor 5 与 heroui-editor、Tiptap、TinyMCE、Plate 的 GPL 与商业许可、免费计划水印、价格、体积和 HTML 迁移。',
+    },
+    'froala-alternatives': {
+      title: 'Froala 开源替代方案：React 编辑器怎么选',
+      description:
+        '对比 Froala 与 heroui-editor、Tiptap、TinyMCE、CKEditor 5 的商业许可、价格、域名限制、包含功能和 HTML 迁移。',
+    },
     uploads: {
       title: 'React 编辑器图片上传',
       description:

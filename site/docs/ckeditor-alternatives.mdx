@@ -1,0 +1,296 @@
+CKEditor 5 is a rich text editor from CKSource. It is licensed under
+[GPL 2 or later or a commercial license](https://github.com/ckeditor/ckeditor5/blob/master/packages/ckeditor5/LICENSE.md),
+its [latest npm release 49.3.2](https://www.npmjs.com/package/ckeditor5) is from December 2026,
+and npm counted
+[1,222,535 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/ckeditor5) of
+`ckeditor5` in the week of December 15 to 21, 2026. The React wrapper
+[@ckeditor/ckeditor5-react](https://www.npmjs.com/package/@ckeditor/ckeditor5-react) 12.0.0
+accepts React 16.13.1 through 19 and `ckeditor5` 49 or later in its
+[peer dependencies](https://registry.npmjs.org/@ckeditor/ckeditor5-react/latest), and npm
+counted
+[432,310 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@ckeditor/ckeditor5-react)
+of it that week. The [pricing page](https://ckeditor.com/pricing/) lists a free cloud plan
+with 1,000 editor loads a month and a "Powered by CKEditor" watermark, then $60 per 1,000
+loads, and paid plans from $160 a month.
+
+I'm the author of heroui-editor, one of the editors on this page. I checked every fact and
+price here on December 23, 2026.
+
+## Do you have to move away from CKEditor 5? \{#do-you-have-to-move}
+
+No. CKEditor 5 shipped 49.3.2 on December 21, 2026, the
+[ckeditor/ckeditor5 repository](https://github.com/ckeditor/ckeditor5) is not archived, and
+its Word-like document editing, long track record and vendor support are still what make it a
+common choice for large products. Stay on CKEditor 5 if your project is GPL-compatible, or if
+you have a commercial plan that fits your budget.
+
+Look at another editor if:
+
+- Your product is closed source and you would rather not take on GPL 2 or later obligations or
+  a commercial contract. CKEditor 5 is GPL 2 or later or commercial
+  ([license](https://github.com/ckeditor/ckeditor5/blob/master/packages/ckeditor5/LICENSE.md)).
+  The free cloud plan is capped at 1,000 editor loads a month, then $60 per 1,000, and adds a
+  "Powered by CKEditor" watermark; the first paid plan, Essential, is
+  [$160 a month, or $144 a month billed annually](https://ckeditor.com/pricing/), with 5,000
+  editor loads.
+- Comments, track changes or revision history have to be free. CKEditor 5 sells them as paid
+  features, and its [Collaboration add-on](https://ckeditor.com/pricing/) starts at $299 a
+  month ($249 billed annually). [heroui-editor](/docs/comments) and
+  [Plate](https://platejs.org/docs/suggestion) include comments and suggested changes for
+  free.
+- The slash menu, image resizing, dragging table column widths, math or Word and PDF export
+  must be free. The [comparison table](/docs/compare) lists each of those as paid in CKEditor 5.
+  [Plate](https://platejs.org/docs/docx-io) exports Word for free, and
+  [heroui-editor](/docs/blocks#images) includes image resizing, table column resizing,
+  slash menu and equations under MIT.
+- Your app uses React 19, HeroUI 3 and Tailwind CSS 4, and you want a finished MIT editor with
+  no load counter, no watermark and no add-on list. [heroui-editor](/docs/installation)
+  includes the toolbar, slash menu, tables, images, comments, suggested changes and Markdown.
+- You want real-time collaboration without a paid add-on.
+  [BlockNote](/docs/compare#blocknote) includes it for free, and
+  [Tiptap](https://tiptap.dev/docs/editor/extensions/functionality/collaboration),
+  [Plate](https://platejs.org/docs/yjs) and
+  [Lexical](https://lexical.dev/docs/collaboration/react) link free setups.
+- You want a smaller base and will build the controls yourself.
+  [Lexical](/docs/compare#lexical) is 91 KB and [Tiptap](/docs/compare#tiptap) is 129 KB
+  without controls, against 231 KB with controls for CKEditor 5 in our
+  [size table](/docs/compare#download-size).
+
+## When not to choose heroui-editor \{#when-not-to-choose-heroui-editor}
+
+heroui-editor is a React 19 editor for HeroUI 3 and Tailwind CSS 4. It is newer, smaller in
+scope and sold by one maintainer rather than a company. Stay on CKEditor 5 or pick another
+editor if:
+
+- Your app is not React 19 with HeroUI 3 and Tailwind CSS 4. CKEditor 5 supports React, Vue,
+  Angular, Svelte and plain JavaScript
+  ([getting started](https://ckeditor.com/docs/ckeditor5/latest/getting-started/index.html)).
+- Procurement needs a vendor with enterprise support, a long-term support edition, multiple
+  cloud regions, purchase orders or reseller transactions. CKEditor's Custom plan lists those,
+  including the LTS Edition and a dedicated Slack channel
+  ([pricing](https://ckeditor.com/pricing/)); heroui-editor is a single MIT package with a
+  [roadmap](/docs/roadmap) and no support contract.
+- Word-like document conversion is a core part of the product. CKEditor 5 sells Import from
+  Word, Export to Word and Export to PDF. heroui-editor opens `.docx` files free
+  ([Open Word files](/docs/open-word-files)), but its Word and PDF export is
+  [part of Pro](/pro), not the free package.
+- Reviewers need real-time collaboration with comments and track changes from the vendor.
+  CKEditor 5 sells that as its Collaboration add-on; heroui-editor has comments and suggested
+  changes, but [no real-time collaboration](/docs/roadmap).
+- You are on React 18. heroui-editor requires React 19; [Tiptap](/docs/compare#tiptap),
+  [Plate](/docs/compare#plate) and [BlockNote](/docs/compare#blocknote) accept React 18.
+- You want to own the interface source, for instance on shadcn/ui.
+  [Plate](/docs/compare#plate) covers more features for free and ships as code you keep.
+
+## Which one fits \{#which-one-fits}
+
+| Your project | Look at |
+| --- | --- |
+| Is GPL-compatible or an enterprise buyer needing Word-like documents, LTS and vendor support | Stay on [CKEditor 5](https://ckeditor.com/docs/ckeditor5/latest/getting-started/index.html) |
+| Uses React 19, HeroUI 3 and Tailwind CSS 4, and wants MIT with free comments and suggested changes | [heroui-editor](#heroui-editor) |
+| Uses Vue or Angular, or wants the widest extension set and a hosted service | [Tiptap](#tiptap) |
+| Wants a classic iframe HTML editor with GPL or commercial licensing and lower paid tiers | [TinyMCE](#tinymce) |
+| Uses shadcn/ui, and wants free Word export, real-time collaboration and version history | [Plate](#plate) |
+| Wants to design every control or start from the smallest base | [Lexical](/docs/compare#lexical) |
+
+## Side by side \{#side-by-side}
+
+| | CKEditor 5 | heroui-editor | Tiptap | TinyMCE | Plate |
+| --- | --- | --- | --- | --- | --- |
+| License and price | [GPL 2+ or commercial](https://github.com/ckeditor/ckeditor5/blob/master/packages/ckeditor5/LICENSE.md); [free to 1,000 editor loads a month, plans from $160 a month](https://ckeditor.com/pricing/) | [MIT](https://github.com/tszones/heroui-editor); [free](/pricing), optional [Pro page paid once](/pricing) | [MIT core; paid features separate](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md); [free, plans from $49 a month](https://tiptap.dev/pricing) | [GPL 2+ or commercial](https://github.com/tinymce/tinymce/blob/main/LICENSE.md); [free cloud to 1,000 editor loads a month, then $40 per 1,000, paid plans from $79 a month billed yearly](https://www.tiny.cloud/pricing/) | [MIT](https://github.com/udecode/plate/blob/main/LICENSE); [free, Plate Plus closed to new buyers](https://pro.platejs.org/pricing) |
+| Works with | [React, Vue, Angular, Svelte, plain JavaScript](https://ckeditor.com/docs/ckeditor5/latest/getting-started/index.html) | [React 19, HeroUI 3, Tailwind CSS 4](/docs/installation) | [React, Vue, plain JavaScript and more](https://tiptap.dev/docs/editor/getting-started/overview) | [React, Angular, Vue, Blazor, Svelte and plain JavaScript](https://github.com/tinymce/tinymce#readme) | [React 18 or later, shadcn/ui](https://platejs.org/docs/installation) |
+| Saves | [HTML](https://ckeditor.com/docs/ckeditor5/latest/getting-started/setup/getting-and-setting-data.html) | [Lexical JSON](/docs/content-state#save-json) | [ProseMirror JSON](/docs/migrate-tiptap) | [HTML](https://www.tiny.cloud/docs/tinymce/latest/basic-setup/) | [Slate JSON](/docs/migrate-slate) |
+| Ready-made toolbar | [Free](https://ckeditor.com/docs/ckeditor5/latest/features/toolbar/toolbar.html) | [Free](/docs/toolbar) | [Free template](https://tiptap.dev/docs/ui-components/templates/simple-editor) | [Free](https://www.tiny.cloud/docs/tinymce/latest/basic-setup/) | [Free](https://platejs.org/docs/toolbar) |
+| Slash menu | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/slash-commands.html) | [Free](/docs/slash-menu) | [Paid](https://tiptap.dev/docs/ui-components/components/slash-dropdown-menu) | [Not found](https://www.tiny.cloud/tinymce/features/) | [Free](https://platejs.org/docs/slash-command) |
+| Comments | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/comments/comments.html) | [Free](/docs/comments) | [Paid](https://tiptap.dev/docs/comments/getting-started/overview) | [Paid](https://www.tiny.cloud/pricing/) | [Free](https://platejs.org/docs/comment) |
+| Suggested changes | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/track-changes/track-changes.html) | [Free](/docs/ai-diff) | [Paid, tracked changes](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | [Paid, $79 a month add-on on Professional](https://www.tiny.cloud/pricing/) | [Free](https://platejs.org/docs/suggestion) |
+| Real-time collaboration | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/collaboration/real-time-collaboration/real-time-collaboration.html) | [No](/docs/roadmap) | [Free](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [Paid](https://www.tiny.cloud/tinymce/features/) | [Free](https://platejs.org/docs/yjs) |
+| Word or PDF export | [Paid](https://ckeditor.com/docs/ckeditor5/latest/features/converters/export-word.html) | [Paid](/pro) | [Paid](https://tiptap.dev/docs/conversion/getting-started/overview) | [Priced by usage](https://www.tiny.cloud/pricing/) | [Free](https://platejs.org/docs/docx-io) |
+| First load | [231&nbsp;KB](/docs/compare#download-size), includes controls | [313&nbsp;KB](/docs/compare#download-size) first load, [1236&nbsp;KB](/docs/compare#download-size) loaded when needed, includes controls | [129&nbsp;KB](/docs/compare#download-size), no controls | Not in our size table | [163&nbsp;KB](/docs/compare#download-size), no controls |
+| Downloads, December 15 to 21, 2026 | [1,222,535](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/ckeditor5) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [1,626,406](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/tinymce) | [781,000](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/platejs) |
+
+First-load figures are minified JavaScript plus CSS after gzip, without React itself,
+measured with Vite 7.3.6 on December 23, 2026. TinyMCE is not in that table because we have not
+measured it the same way. More features, prices and sizes for ten editors are on
+[React rich text editors compared](/docs/compare).
+
+## CKEditor 5 and @ckeditor/ckeditor5-react \{#ckeditor-and-react}
+
+- **License: GPL or commercial.** CKEditor 5 is dual licensed under GPL 2 or later and a
+  commercial license
+  ([license](https://github.com/ckeditor/ckeditor5/blob/master/packages/ckeditor5/LICENSE.md)).
+  Self-hosting is free when your project complies with GPL 2 or later; closed-source products
+  need the commercial license.
+- **The free cloud plan has a watermark.** The
+  [pricing page](https://ckeditor.com/pricing/) lists Free at $0 a month: cloud-hosted, 1,000
+  editor loads a month, then $60 per 1,000, a commercial license for one application with
+  unlimited domains, community support and a "Powered by CKEditor" watermark.
+- **Paid plans.** Essential is $160 a month, or $144 a month billed annually, with 5,000 loads
+  a month (then $45 per 1,000) and two support requests. Professional is $319 a month, or $289
+  billed annually, with 20,000 loads (then $30 per 1,000) and Import from Word; collaboration
+  is the separate add-on above.
+  Custom is a quote that adds self-hosting, multiple cloud regions, the LTS Edition, enterprise
+  support, reseller transactions and billing by purchase order
+  ([pricing](https://ckeditor.com/pricing/)).
+- **Add-ons.** The Collaboration add-on starts at $299 a month ($249 billed annually),
+  CKEditor AI at $160 a month ($133 billed annually), CKBox at $99 a month and Image Optimizer
+  at $89 a month ([pricing](https://ckeditor.com/pricing/)).
+- **What is paid.** In our [comparison table](/docs/compare#ckeditor-5), the slash menu,
+  image resizing, dragging table column widths, comments, track changes, revision history,
+  real-time collaboration, math equations, Word and PDF export and AI are paid; the toolbar,
+  drag and drop, merging table cells and Markdown are free.
+- **How it saves content.** CKEditor 5 stores HTML
+  ([docs](https://ckeditor.com/docs/ckeditor5/latest/getting-started/setup/getting-and-setting-data.html)).
+- **The React wrapper.** `@ckeditor/ckeditor5-react` 12.0.0 accepts React 16.13.1 through 19
+  and `ckeditor5` 49 or later
+  ([package metadata](https://registry.npmjs.org/@ckeditor/ckeditor5-react/latest)). It carries
+  the same GPL 2 or later or commercial license as the editor.
+
+## heroui-editor \{#heroui-editor}
+
+- **Choose it** if your app already uses React 19, HeroUI 3 and Tailwind CSS 4. It includes the
+  toolbar, slash menu, tables, images, comments, suggested changes and Markdown under MIT,
+  with no load counter, watermark or add-on list. [Install it](/docs/installation).
+- **Look elsewhere** if you are not on React 19 and HeroUI, if you need real-time
+  collaboration ([not built in](/docs/roadmap)), if you need a vendor support contract, or if
+  Word export has to be free, which it is not: export is [part of Pro](/pro).
+- **Know the risk.** Its first npm release was on December 21, 2026, and the version is still
+  below 1.0. Pin it and read the [changelog](/docs/changelog) before you update.
+- **Coming from CKEditor 5?** CKEditor 5 stores HTML. There is no `fromCKEditor` converter in
+  `heroui-editor/migrate`; read saved HTML with
+  [`importHtml`](/docs/content-state#import-and-export) once in the browser and save Lexical
+  JSON. Comments, track changes and revision history from CKEditor 5 plugins do not become
+  editor state, so review the result after the import.
+
+## Tiptap \{#tiptap}
+
+- **Choose it** for the widest extension set, Vue, or a hosted service and support. The core
+  is MIT, and the toolbar template, drag handles, tables, images, Markdown, equations,
+  real-time collaboration and static renderer are free. Release 3.35.3 came out in December
+  2026 ([npm](https://www.npmjs.com/package/@tiptap/core)).
+- **Look elsewhere** if the slash menu, comments, tracked changes or Word export must be free,
+  or if [paid features](https://tiptap.dev/pricing) and plans from $49 a month do not fit. Its
+  first load is 129 KB without controls, so you wire the toolbar and menus yourself.
+- **Moving from CKEditor 5:** CKEditor 5's HTML can be loaded through Tiptap's free HTML
+  input, after which Tiptap saves ProseMirror JSON. Track changes and comments stay in the
+  paid add-ons on both editors.
+
+## TinyMCE \{#tinymce}
+
+- **Choose it** for the closest GPL-or-commercial alternative with an iframe editor: HTML in
+  and HTML out, React, Angular, Vue, Blazor, Svelte and plain JavaScript integrations, and
+  lower paid tiers. Tiny Cloud's free plan is $0 with 1,000 editor loads a month, then $40 per
+  1,000; Essential is [$79 a month billed annually](https://www.tiny.cloud/pricing/) with
+  5,000 loads. Release 8.12.0 shipped in December 2026
+  ([npm](https://www.npmjs.com/package/tinymce)).
+- **Look elsewhere** if you self-host TinyMCE 8 in a closed-source product without buying a
+  plan: version 8 requires a valid `license_key` and a commercial key also needs the
+  `licensekeymanager` plugin
+  ([docs](https://www.tiny.cloud/docs/tinymce/latest/license-key/)). Comments, suggested edits
+  and revision history are also paid features.
+- **Moving from CKEditor 5:** both editors store HTML, so saved content moves between them
+  more or less directly. To heroui-editor, use
+  [`importHtml`](/docs/content-state#import-and-export).
+
+## Plate \{#plate}
+
+- **Choose it** if you use shadcn/ui and React 18 or later. It covers more features for free
+  than any other editor here: toolbar, slash menu, drag handles, tables, image resizing,
+  comments, suggested changes, version history, real-time collaboration, Markdown, equations,
+  Word and PDF export, static rendering and AI. Its license is MIT, and Plate Plus is
+  [closed to new buyers](https://pro.platejs.org/pricing).
+- **Look elsewhere** if you use HeroUI and want one styled component you can render straight
+  away, or if you prefer not to own the interface code that ships with shadcn/ui.
+- **Plate is built on Slate.** [migrate-slate](/docs/migrate-slate) converts both Slate and
+  Plate documents; we ran it on 189 documents from the official examples and 29 other public
+  repositories, in Chinese, German, Norwegian and English; no text was lost and every result
+  opened in the editor.
+
+## Other alternatives \{#other-alternatives}
+
+If none of the four fit, the [full comparison](/docs/compare) covers these as well:
+
+- [Lexical](/docs/compare#lexical): MIT, plain JavaScript and React bindings, 91 KB first load
+  without controls, with free Markdown and real-time collaboration setups. The toolbar, slash
+  menu, tables and comments are demo code in the playground to copy.
+- [BlockNote](/docs/compare#blocknote): a finished Notion-style block editor for React 18 or
+  19 with free real-time collaboration and comments; its core is MPL-2.0 and its XL packages
+  are GPL-3.0 or commercial, [XL $195 a month billed yearly](https://www.blocknotejs.org/pricing).
+- [Quill](/docs/compare#quill): 62 KB with controls, BSD-3-Clause, plain JavaScript only; its
+  module docs list no tables, comments or Markdown.
+- [HeroUI Pro](/docs/compare#heroui-pro): 226 KB with controls, paid once
+  [from $299](https://heroui.pro/pricing), and stores Tiptap JSON.
+
+If your app is not on React at all, staying on CKEditor 5 is reasonable; Tiptap and TinyMCE
+also cover other frameworks.
+
+## Move from CKEditor 5 or start fresh \{#move-or-start}
+
+Starting a new editor with heroui-editor:
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+Then load the stylesheet and render `Editor`, as in the
+[installation guide](/docs/installation).
+
+If you already have CKEditor 5 documents, CKEditor 5 stored HTML. `heroui-editor/migrate` has
+converters for Quill, Tiptap and ProseMirror, BlockNote, Editor.js, Slate and Plate, and
+Draft.js, but no `fromCKEditor`. Call `importHtml(editor, html)` once in the browser to open
+the saved HTML, then save the document as Lexical JSON, as described in
+[Import and export](/docs/content-state#import-and-export). `importHtml` parses with
+`DOMParser`, so it only runs in the browser: parse on the client and store Lexical JSON when
+you need SSR. Custom nodes must implement their own HTML conversion, so check the import
+result for content your CKEditor 5 plugins created.
+
+## Frequently asked questions \{#faq}
+
+### Is CKEditor 5 free? \{#is-ckeditor-5-free}
+
+CKEditor 5 is [GPL 2 or later or commercial](https://github.com/ckeditor/ckeditor5/blob/master/packages/ckeditor5/LICENSE.md).
+Self-hosting under GPL is free when your project complies with GPL 2 or later; closed-source
+products need a commercial license. The free cloud plan is $0 with 1,000 editor loads a month,
+then $60 per 1,000, and adds a "Powered by CKEditor" watermark
+([pricing](https://ckeditor.com/pricing/)).
+
+### Does CKEditor 5 work with React 19? \{#does-ckeditor-5-work-with-react-19}
+
+Yes. `@ckeditor/ckeditor5-react` 12.0.0 lists React 16.13.1 through 19 as accepted peer
+dependencies, together with `ckeditor5` 49 or later
+([package metadata](https://registry.npmjs.org/@ckeditor/ckeditor5-react/latest)).
+
+### How much does CKEditor 5 cost? \{#how-much-does-ckeditor-5-cost}
+
+On December 23, 2026 the [pricing page](https://ckeditor.com/pricing/) listed Free at $0 with
+1,000 editor loads a month and $60 per 1,000 after that, Essential at $160 a month ($144 a
+month billed annually), Professional at $319 a month ($289 billed annually), and Custom on
+request. The Collaboration add-on starts at $299 a month ($249 billed annually) and CKEditor
+AI at $160 a month ($133 billed annually).
+
+### What is the "Powered by CKEditor" watermark? \{#what-is-the-powered-by-ckeditor-watermark}
+
+It is listed on the Free cloud plan in CKEditor's
+[pricing table](https://ckeditor.com/pricing/). The paid cloud plans and the self-hosted GPL
+or commercial paths do not list it.
+
+### Can I move CKEditor 5 content to heroui-editor? \{#can-i-move-ckeditor-5-content}
+
+Yes, through HTML. CKEditor 5 returns HTML; run `importHtml` once in the browser and save the
+result as Lexical JSON. There is no dedicated `fromCKEditor` converter, so check tables,
+images and custom plugin output after the import.
+
+### Which alternative has free comments and suggested changes? \{#free-comments-and-suggested-changes}
+
+heroui-editor and Plate include both in their free packages. CKEditor 5 sells comments and
+track changes in its Collaboration add-on, Tiptap sells comments and tracked changes as paid
+features, and TinyMCE lists comments from the Professional plan up.
+
+### Which alternatives support real-time collaboration? \{#real-time-collaboration}
+
+Tiptap, Plate and Lexical link to free collaboration setups in their docs, and BlockNote
+includes real-time collaboration for free. CKEditor 5 sells it in the Collaboration add-on,
+and TinyMCE sells it in its paid plans. heroui-editor does not support it yet, and the
+[roadmap](/docs/roadmap) lists what is missing.
+
+Did something here change? Tell us through [feedback](/feedback).
