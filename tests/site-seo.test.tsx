@@ -82,6 +82,7 @@ test('the disambiguation page names both editors in its search title', () => {
 
 test('the alternatives pages keep search titles and descriptions in range', () => {
   for (const slug of [
+    'alternatives',
     'tiptap-alternatives',
     'blocknote-alternatives',
     'quill-alternatives',

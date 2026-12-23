@@ -100,6 +100,11 @@ export const docMeta = {
     description:
       'Convert saved Draft.js and react-draft-wysiwyg documents in a script or in the browser, with a list of what was not carried over.',
   },
+  alternatives: {
+    title: 'Editor alternatives for React',
+    description:
+      'One page for each React editor we cover, with what it is, when to move away and what happens to saved documents.',
+  },
   'draft-js-alternatives': {
     title: 'What to use after Draft.js',
     description:

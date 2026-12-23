@@ -74,6 +74,7 @@ export const docIcons: Record<DocSlug, LucideIcon> = {
   introduction: BookOpen,
   compare: Scale,
   'heroui-editor-vs-heroui-lexical-editor': Scale,
+  alternatives: Scale,
   'draft-js-alternatives': Scale,
   'tiptap-alternatives': Scale,
   'blocknote-alternatives': Scale,

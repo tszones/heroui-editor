@@ -73,6 +73,11 @@ export const searchTitles = {
       description:
         'Convert saved Draft.js and react-draft-wysiwyg documents in a script or in the browser, and get a list of what did not carry over.',
     },
+    alternatives: {
+      title: 'Open source editor alternatives for React',
+      description:
+        'React editor alternatives compared: Lexical, Tiptap, BlockNote, ProseMirror, Plate, Slate, Draft.js, TinyMCE, CKEditor 5, Froala, Quill, Editor.js.',
+    },
     'draft-js-alternatives': {
       title: 'Draft.js alternatives for React',
       description:

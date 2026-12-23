@@ -648,7 +648,10 @@ headers. One `/*` rule sets the security headers for every static asset: `nosnif
 Referrer-Policy, HSTS and a Content-Security-Policy that limits framing, `base`, plugins and
 the destinations of forms: the site's own origin and the newsletter form on
 `lists.tszones.com`. Markdown, text, JSON and XML assets share one extension-wide rule per type
-(`/*.md`, `/*.txt`, `/*.json`, `/*.xml`) for `Content-Type`. Two matching rules that set the
+(`/*.md`, `/*.txt`, `/*.json`, `/*.xml`) for `Content-Type`. `/r/*` also sends
+`Access-Control-Allow-Origin: *` so browser tools can read the source registry; `/r/*` is in
+`run_worker_first` too, where the Worker answers `OPTIONS` with 204 and
+`Access-Control-Allow-Methods: GET, HEAD, OPTIONS`. Two matching rules that set the
 same header are joined with a comma, so set each header in one rule only. Cloudflare Workers
 Static Assets allows at most 100 top-level `_headers` rules, and the generator fails the build
 above that ceiling. All guides of a language share one `/docs/:page` rule, so a new guide adds none. Keep [the static routes](site/lib/markdown-routes.ts) in sync with [the router](site/app.tsx)

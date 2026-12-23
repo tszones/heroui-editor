@@ -94,6 +94,11 @@ export const docMeta = {
     description:
       '用脚本或在浏览器里转换 Draft.js 和 react-draft-wysiwyg 保存的文档，并列出没带过来的内容。',
   },
+  alternatives: {
+    title: 'React 编辑器替代方案',
+    description:
+      '逐个介绍 React 编辑器是什么、什么时候该换掉，以及已经保存的文档怎么处理。',
+  },
   'draft-js-alternatives': {
     title: 'Draft.js 停了以后用什么',
     description:

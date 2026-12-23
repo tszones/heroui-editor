@@ -160,6 +160,9 @@ const siteHeaders = [
 const hashedFiles =
   '/assets/*\n  Cache-Control: public, max-age=31536000, immutable';
 
+/** Tools in browsers read the source registry from other origins too. */
+const registryHeaders = '/r/*\n  Access-Control-Allow-Origin: *';
+
 /** Cloudflare Workers Static Assets allows at most 100 top-level rules. */
 export const maxHeaderRules = 100;
 
@@ -210,6 +213,7 @@ export function staticHeaders(paths: Iterable<string>) {
   const rules = [
     '/*\n  ' + siteHeaders.join('\n  '),
     hashedFiles,
+    registryHeaders,
     ...links,
     ...content,
   ];

@@ -1,6 +1,10 @@
 import { readFileSync, realpathSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  dependencies as packageDependencies,
+  name as packageName,
+} from '../../package.json';
 import { freeBlocks } from './block-catalog.ts';
 import { styleIds } from './component-styles.ts';
 import { inlineChips } from './inline-chips.ts';
@@ -29,21 +33,74 @@ export function registrySourcePath(file: string) {
   return path;
 }
 
-/** Copied controls bring their own icons; the basic editor only needs its toolbar. */
-const packages = ['lucide-react', '@internationalized/date'];
+const importPatterns = [
+  /(?:^|\n)[ \t]*import[ \t]+(?:type[ \t]+)?[\w$\s{},*]+?[ \t]+from[ \t]*['"]([^'"]+)['"]/g,
+  /(?:^|\n)[ \t]*import[ \t]*['"]([^'"]+)['"]/g,
+  /(?:^|\n)[ \t]*export[ \t]+(?:type[ \t]+)?(?:\*(?:[ \t]+as[ \t]+[\w$]+)?|\{[^}]*\})[ \t]+from[ \t]*['"]([^'"]+)['"]/g,
+  /\bimport[ \t]*\([ \t]*['"]([^'"]+)['"]/g,
+  /\brequire[ \t]*\([ \t]*['"]([^'"]+)['"]/g,
+];
+const reactPeers = new Set(['react', 'react-dom']);
+/** Packages the copied files may ask for, in a stable order with core packages first. */
+const dependencyOrder = [
+  packageName,
+  '@heroui/react',
+  '@heroui/styles',
+  'react-aria-components',
+  'lucide-react',
+  '@internationalized/date',
+];
+const importablePackages = new Set([
+  packageName,
+  ...Object.keys(packageDependencies),
+]);
 
+function registrySourceFile(id: string) {
+  const filename = id + '.tsx';
+  return freeBlocks.some((block) => block.id === id)
+    ? publicExamplePath(join(site, 'examples', filename))
+    : registrySourcePath(join(site, 'registry', filename));
+}
+
+function packageFromSpecifier(specifier: string) {
+  if (/^(?:\.|\/|#|node:|https?:)/.test(specifier)) return;
+  const parts = specifier.split('/');
+  return specifier.startsWith('@')
+    ? parts.slice(0, 2).join('/')
+    : parts[0];
+}
+
+function dependencyName(specifier: string) {
+  const at = specifier.indexOf('@', 1);
+  return at === -1 ? specifier : specifier.slice(0, at);
+}
+
+/** Every package the files import directly, without React itself or a version. */
 function packagesOf(ids: readonly string[]): string[] {
-  const sources = ids
-    .filter((id) => editorFiles.some((file) => file === id))
-    .map((id) =>
-      readFileSync(
-        registrySourcePath(join(site, 'registry', id + '.tsx')),
-        'utf8'
-      )
-    );
-  return packages.filter((name) =>
-    sources.some((source) => source.includes(`from '${name}'`))
-  );
+  const found = new Set<string>();
+  for (const id of ids) {
+    const source = readFileSync(registrySourceFile(id), 'utf8');
+    for (const pattern of importPatterns)
+      for (const [, specifier] of source.matchAll(pattern)) {
+        const name = packageFromSpecifier(specifier);
+        if (
+          name &&
+          importablePackages.has(name) &&
+          !reactPeers.has(name)
+        )
+          found.add(name);
+      }
+  }
+  return [...found].sort((left, right) => {
+    const leftRank = dependencyOrder.indexOf(left);
+    const rightRank = dependencyOrder.indexOf(right);
+    if (leftRank !== -1 || rightRank !== -1)
+      return (
+        (leftRank === -1 ? dependencyOrder.length : leftRank) -
+        (rightRank === -1 ? dependencyOrder.length : rightRank)
+      );
+    return left.localeCompare(right);
+  });
 }
 
 /**
@@ -94,14 +151,11 @@ export function licensedSource(code: string) {
 
 function registryFile(id: string) {
   const filename = id + '.tsx';
-  const file = freeBlocks.some((block) => block.id === id)
-    ? publicExamplePath(join(site, 'examples', filename))
-    : registrySourcePath(join(site, 'registry', filename));
   return {
     path: 'editor/' + filename,
     type: 'registry:component',
     target: '@components/editor/' + filename,
-    content: licensedSource(readFileSync(file, 'utf8')),
+    content: licensedSource(readFileSync(registrySourceFile(id), 'utf8')),
   };
 }
 
@@ -114,17 +168,22 @@ export function registryFiles(origin: string) {
   const items = registryItems.map(({ files, ...entry }) => {
     // Next to an editor, the host has chosen the versions of HeroUI and
     // heroui-editor. Only a template names them.
+    const isTemplate = isTemplateId(entry.name);
+    const imports = packagesOf(files);
+    const declared = new Set(
+      (isTemplate ? templatePackages : []).map(dependencyName)
+    );
     const item = {
       ...entry,
-      ...(isTemplateId(entry.name) ? templateHost : {}),
+      ...(isTemplate ? templateHost : {}),
       dependencies: [
-        ...(isTemplateId(entry.name) ? templatePackages : []),
-        ...packagesOf(files),
+        ...(isTemplate ? templatePackages : []),
+        ...imports.filter((name) => !declared.has(name)),
       ],
       docs:
         requirement(entry.name) +
         origin +
-        (isTemplateId(entry.name) ? '/templates' : '/docs/installation'),
+        (isTemplate ? '/templates' : '/docs/installation'),
       files: files.map(registryFile),
     };
     resources.set(

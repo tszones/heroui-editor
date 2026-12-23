@@ -1,6 +1,18 @@
 import { expect, test } from 'bun:test';
 import { headerRules, headersFor } from './support/static-headers.ts';
 
+test('/r/* responses allow cross-origin reads without weakening other routes', () => {
+  for (const path of ['/r/registry.json', '/r/basic-editor.json']) {
+    const headers = headersFor(path);
+    expect(headers.get('Access-Control-Allow-Origin')).toBe('*');
+    expect(headers.get('Content-Security-Policy')).toContain(
+      "frame-ancestors 'self'"
+    );
+  }
+  for (const path of ['/', '/docs/introduction', '/examples/basic-editor'])
+    expect(headersFor(path).has('Access-Control-Allow-Origin')).toBe(false);
+});
+
 test('_headers stays below the Cloudflare 100-rule limit', () => {
   const rules = headerRules();
   // Leave headroom below Cloudflare Workers Static Assets' 100-rule ceiling.

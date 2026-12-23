@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import manifest from '../package.json';
 import { agentCommand } from '../scripts/agent.ts';
 import { agentFiles, siteOrigin } from '../site/lib/agent-content.ts';
 import { freeBlocks, retiredBlocks } from '../site/lib/block-catalog.ts';
@@ -21,6 +22,33 @@ import { isTemplateId, templateIds } from '../site/lib/template-groups.ts';
 const root = join(import.meta.dir, '..');
 const origin = siteOrigin();
 const files = agentFiles(origin);
+const transpiler = new Bun.Transpiler({ loader: 'tsx' });
+const declaredPackages = new Set([
+  manifest.name,
+  ...Object.keys(manifest.dependencies),
+]);
+const reactPeers = new Set(['react', 'react-dom']);
+
+function packagesImportedBy(item: {
+  files: { content: string }[];
+}): Set<string> {
+  const found = new Set<string>();
+  for (const { content } of item.files)
+    for (const { path } of transpiler.scanImports(content)) {
+      if (/^(?:\.|\/|#|node:|https?:)/.test(path)) continue;
+      const name = path.startsWith('@')
+        ? path.split('/').slice(0, 2).join('/')
+        : path.split('/')[0];
+      if (declaredPackages.has(name) && !reactPeers.has(name)) found.add(name);
+    }
+  return found;
+}
+
+function packageNameOf(dependency: string) {
+  const at = dependency.indexOf('@', 1);
+  return at === -1 ? dependency : dependency.slice(0, at);
+}
+
 const names = [
   'basic-editor',
   'format-toolbar',
@@ -86,17 +114,26 @@ describe('Registry files', () => {
           /from ['"](?:lexical|@lexical\/|\.\.\/)|FlashcardPreview|WorkspacePreview/
         );
       }
-      const packages = ['lucide-react', '@internationalized/date'].filter(
-        (name) =>
-          item.files.some(({ content }: { content: string }) =>
-            content.includes(`from '${name}'`)
-          )
-      );
+      const imported = packagesImportedBy(item);
       const isTemplate = isTemplateId(entry.name);
-      expect(item.dependencies).toEqual([
-        ...(isTemplate ? templatePackages : []),
-        ...packages,
-      ]);
+      const dependencyNames = item.dependencies.map(packageNameOf);
+      expect(new Set(dependencyNames).size).toBe(item.dependencies.length);
+      for (const name of imported) expect(dependencyNames).toContain(name);
+      if (isTemplate) {
+        expect(item.dependencies.slice(0, templatePackages.length)).toEqual(
+          templatePackages
+        );
+        for (const dependency of item.dependencies.slice(
+          templatePackages.length
+        ))
+          expect(imported.has(dependency)).toBe(true);
+      } else {
+        expect(new Set(item.dependencies)).toEqual(imported);
+      }
+      expect(item.dependencies).not.toContain('react');
+      expect(item.dependencies).not.toContain('react-dom');
+      for (const name of dependencyNames)
+        expect(declaredPackages.has(name)).toBe(true);
       // Only a template may be the first thing in a project.
       expect(item.extends).toBe(isTemplate ? 'none' : undefined);
       expect(Object.keys(item.css ?? {})).toEqual(
@@ -106,6 +143,52 @@ describe('Registry files', () => {
       );
     }
   });
+});
+
+test('every item names the packages its files import, with core packages first', () => {
+  const item = (name: string) =>
+    JSON.parse(files.get('/r/' + name + '.json') ?? '');
+  expect(item('basic-editor').dependencies).toEqual([
+    'heroui-editor',
+    '@heroui/react',
+    'lucide-react',
+  ]);
+  expect(item('inline-date').dependencies).toEqual([
+    'heroui-editor',
+    '@heroui/react',
+    'lucide-react',
+    '@internationalized/date',
+  ]);
+  expect(item('slash-menu-list').dependencies).toEqual(['heroui-editor']);
+  expect(item('click-to-edit').dependencies).toEqual([
+    'heroui-editor',
+    '@heroui/react',
+  ]);
+  expect(item('chat-input').dependencies).toEqual([
+    ...templatePackages,
+    'lucide-react',
+  ]);
+  let importedCore = 0;
+  let importedReact = 0;
+  for (const { name } of registryItems) {
+    const entry = item(name);
+    const imported = packagesImportedBy(entry);
+    expect(entry.dependencies.length).toBeGreaterThan(0);
+    if (imported.has('heroui-editor')) {
+      importedCore++;
+      expect(entry.dependencies).toContain('heroui-editor');
+    }
+    if (imported.has('@heroui/react')) {
+      importedReact++;
+      expect(
+        entry.dependencies.some((dependency: string) =>
+          dependency.startsWith('@heroui/react')
+        )
+      ).toBe(true);
+    }
+  }
+  expect(importedCore).toBe(registryItems.length);
+  expect(importedReact).toBeGreaterThan(0);
 });
 
 test('a template asks for the HeroUI version the editor is built with', () => {

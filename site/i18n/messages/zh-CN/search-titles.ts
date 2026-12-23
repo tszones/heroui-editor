@@ -75,6 +75,11 @@ export const searchTitles: typeof en = {
       description:
         '用脚本或在浏览器里转换 Draft.js 和 react-draft-wysiwyg 保存的文档，并得到一份没带过来的内容清单。',
     },
+    alternatives: {
+      title: 'React 富文本编辑器的开源替代方案',
+      description:
+        '汇总 React 富文本编辑器的替代方案页：Lexical、Tiptap、BlockNote、TinyMCE、CKEditor 5 等，含何时该换和迁移。',
+    },
     'draft-js-alternatives': {
       title: 'Draft.js 替代方案怎么选',
       description:
