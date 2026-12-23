@@ -1,9 +1,9 @@
 export const themes = {
   themes: {
     nav: '主题',
-    metaTitle: 'HeroUI 主题生成器：颜色、圆角、字体 | HeroUI Editor',
+    metaTitle: '主题生成器：颜色、圆角、字体 | HeroUI',
     metaDescription:
-      '选一套 HeroUI 主题，在真实页面上调整浅色和深色的颜色、圆角与字体，然后复制 CSS 变量。',
+      '选一套 HeroUI 主题，在文档、改稿和组件场景里实时调整浅色与深色的颜色、圆角、字体和间距，满意后复制 CSS 变量或导入主题配置。',
     randomize: '随机',
     settings: '主题设置',
     closeSettings: '关闭主题设置',

@@ -11,7 +11,7 @@ import { componentPanels } from './component-panels.ts';
 import { componentReady } from './component-ready.ts';
 
 export const componentStyles: (typeof en)['componentStyles'] = {
-  metaTitle: 'React 编辑器工具栏和斜杠菜单组件 | HeroUI Editor',
+  metaTitle: 'React 编辑器工具栏和组件 | HeroUI',
   metaDescription:
     'HeroUI Editor 的工具栏、菜单、面板、表格、代码块、提示块等款式。每个款式都能在真实编辑器里试用，再把源码复制到你的项目。',
   title: '组件，',

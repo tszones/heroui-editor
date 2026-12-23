@@ -62,7 +62,7 @@ export const docMeta = {
   'open-word-files': {
     title: '打开 Word 文件',
     description:
-      '把 .docx 文件变成可以编辑的文档，在浏览器或服务器上都能用，并列出没带过来的内容。',
+      '打开 Word、WPS、Google Docs 和 LibreOffice 保存的 .docx 文件，把它转换成可编辑文档，并列出哪些内容没带过来，浏览器和服务器都能用。',
   },
   'migrate-quill': {
     title: '从 Quill 迁移',
@@ -72,22 +72,22 @@ export const docMeta = {
   'migrate-tiptap': {
     title: '从 Tiptap 迁移',
     description:
-      '用脚本或在浏览器里转换 Tiptap、ProseMirror 和 Novel 保存的文档，并列出没带过来的内容。',
+      '把 Tiptap、ProseMirror 和 Novel 保存的文档转换成 heroui-editor 使用的 Lexical JSON，可在浏览器或脚本里处理并列出未转换内容。',
   },
   'migrate-blocknote': {
     title: '从 BlockNote 迁移',
     description:
-      '用脚本或在浏览器里转换 BlockNote 保存的文档，并列出没带过来的内容。',
+      '把 BlockNote 保存的文档数组转换成 heroui-editor 使用的 Lexical JSON，支持在浏览器、脚本或数据库迁移中批量转换，并列出丢失内容。',
   },
   'migrate-editorjs': {
     title: '从 Editor.js 迁移',
     description:
-      '用脚本或在浏览器里转换 Editor.js 保存的文档，并列出没带过来的内容。',
+      '把 Editor.js 的 blocks 数据转换成 heroui-editor 使用的 Lexical JSON，可在浏览器、脚本或数据库里处理，并得到一份没带过来的内容清单。',
   },
   'migrate-slate': {
     title: '从 Slate 和 Plate 迁移',
     description:
-      '用脚本或在浏览器里转换 Slate 和 Plate 保存的文档，并列出没带过来的内容。',
+      '把 Slate 和 Plate 保存的文档转换成 heroui-editor 使用的 Lexical JSON，支持浏览器、脚本和数据库迁移，并给出没带过来的内容清单。',
   },
   'migrate-draft': {
     title: '从 Draft.js 迁移',
@@ -113,19 +113,19 @@ export const docMeta = {
   },
   'your-own-block': {
     title: '自己的块',
-    description: '用一个文件加一种块，菜单、编辑、导出和只读显示都有。',
+    description: '用单个文件定义自己的块：登记一次后，斜杠菜单、工具栏、块把手、复制粘贴、HTML、Markdown 和只读显示里都会出现它，还能保存自定义字段。',
   },
   'your-own-commands': {
     title: '自己的命令',
-    description: '加菜单项、工具栏按钮、快捷键和触发字符。',
+    description: '不改编辑器源码，就能添加菜单项、工具栏按钮、快捷键和输入触发字符，把自定义命令和块放进同一个 extensions 数组里，并控制出现位置。',
   },
   'status-and-dates': {
     title: '状态、日期和评分',
-    description: '在句子里放状态、日期、进度和评分，名字和颜色都能换成自己的。',
+    description: '在句子、列表和表格里插入状态、日期、进度和评分，支持多种样式，名字和颜色都能换成自己的，写作者和只读页面看到的样式保持一致。',
   },
   'long-articles': {
     title: '长文章',
-    description: '自己更新的目录，和指到本文某一节的链接。',
+    description: '为长文章提供自动更新的目录和指向某一节的链接：标题新增、改名、移动或删除时目录跟着变化，支持三种样式，只读页面也能使用。',
   },
   extensions: {
     title: '扩展',
@@ -169,7 +169,7 @@ export const docMeta = {
   },
   'upgrade-0-9': {
     title: '升级到 0.9',
-    description: '从 0.8 到 0.9 改了哪些名字。旧名字在 1.0 之前都能用。',
+    description: '从 0.8 升级到 0.9 的改名对照：Editor 属性、variants、messages 和导入路径换成新名字，旧名字在 1.0 之前都能用。',
   },
   ...apiMeta,
   ...proMeta,

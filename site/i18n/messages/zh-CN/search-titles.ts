@@ -2,28 +2,28 @@ import type { searchTitles as en } from '../en/search-titles.ts';
 
 /** 搜索结果和分享卡片里显示的标题与描述。 */
 export const searchTitles: typeof en = {
-  exampleTitle: '{title}：React 编辑器示例 | HeroUI Editor',
-  exampleDescription: '{description}可以在浏览器里直接运行，并复制代码。',
+  exampleTitle: '{title}：React 编辑器示例 | HeroUI',
+  exampleDescription: '{description}',
   docs: {
     introduction: {
-      title: 'HeroUI Editor 是什么：React 块编辑器',
+      title: 'HeroUI Editor：React 块编辑器',
       description:
         '开源的 React 块编辑器，用 Lexical 编辑，用 HeroUI v3 做界面。这一页介绍它包含什么、各部分怎么配合。',
     },
     compare: {
-      title: 'React 富文本编辑器对比：体积、价格、功能',
+      title: 'React 富文本编辑器对比：体积、价格',
       description:
-        '把 Tiptap、BlockNote、Plate、Lexical、Quill、CKEditor 等九个编辑器和 heroui-editor 放在一起比：实测下载体积、价格、功能，以及什么时候该选别家。',
+        '对比 Tiptap、BlockNote、Plate、Lexical、Quill、CKEditor 等九个编辑器与 heroui-editor 的体积、价格和功能，说明何时选别家。',
     },
     'heroui-editor-vs-heroui-lexical-editor': {
-      title: 'heroui-editor 和 heroui-lexical-editor 的区别',
+      title: 'heroui-editor 和 heroui-lexical-editor 区别',
       description:
         'heroui-editor 与 dan6erbond/heroui-lexical-editor 不是同一个项目：对比引擎、安装方式、许可、表格、评论和 Word 粘贴。',
     },
     'heroui-rich-text-editor': {
       title: 'HeroUI 富文本编辑器：四种办法',
       description:
-        'HeroUI 的免费组件里没有富文本编辑器。对比 heroui-editor、tiptop-editor、HeroUI Pro，以及用 Tiptap 配 HeroUI 工具栏，附可以直接复制的代码。',
+        'HeroUI 组件里没有富文本编辑器。对比 heroui-editor、tiptop-editor、HeroUI Pro 和 Tiptap 配 HeroUI 工具栏，附可复制代码。',
     },
     'how-we-test': {
       title: '编辑器怎么测的，哪些还没测',
@@ -33,17 +33,17 @@ export const searchTitles: typeof en = {
     installation: {
       title: '在 React 项目中安装富文本编辑器',
       description:
-        '在使用 HeroUI v3 和 Tailwind CSS v4 的 React 19 项目里安装编辑器，并引入样式。',
+        '在 React 19、HeroUI v3 和 Tailwind CSS v4 项目里安装 heroui-editor：引入样式，配置框架入口，并运行 doctor 检查样式冲突。',
     },
     'quick-start': {
       title: '快速开始：给 React 应用加一个编辑器',
       description:
-        '渲染编辑器、放入初始文档、监听内容变化，代码可以直接粘贴到你的项目里。',
+        '把 heroui-editor 放进 React 应用：渲染编辑器、设置高度、传入初始文档并用 onChange 接收 JSON 内容，示例代码可以直接粘贴到你的项目里运行。',
     },
     'source-registry': {
       title: '把编辑器和工具栏源码复制到项目',
       description:
-        '把能直接运行的编辑器和工具栏复制到项目里随意修改，升级核心包时保留你的改动。',
+        '用 shadcn CLI 或手动复制，把可运行的编辑器组件和格式工具栏源码放进项目，按需要修改按钮和样式，升级 heroui-editor 核心包时保留你的改动。',
     },
     'ai-tools': {
       title: 'AI 工具',
@@ -53,105 +53,105 @@ export const searchTitles: typeof en = {
     blocks: {
       title: '编辑器支持的块：标题、表格、代码、图片',
       description:
-        'HeroUI Editor 的每一种块和文字格式都有可以直接编辑的示例：标题、列表、引用、代码、表格、图片和链接。',
+        '介绍 HeroUI Editor 支持的每一种块和文字格式：标题、列表、引用、代码块、表格、图片、分隔线和链接，每种都有可以直接在编辑器里操作的示例。',
     },
     'content-state': {
       title: '保存和恢复编辑器内容（JSON）',
       description:
-        '从已有文档开始编辑，边写边保存 Lexical JSON，之后再把它载入编辑器。',
+        '了解如何给 heroui-editor 设置初始文档、把内容保存为 Lexical JSON 并重新载入，以及查看同一份文档的 JSON、Markdown 和 HTML 输出。',
     },
     reader: {
       title: '不加载编辑器，直接显示保存的内容',
       description:
-        '在 React 服务端组件或浏览器里显示保存的文档，不用加载编辑器。',
+        '用 DocumentReader 在 React 服务端组件或浏览器里直接显示保存的文档，不用加载编辑器，还能取出标题、摘要和阅读时间等信息，页面更轻更快。',
     },
     'migrate-quill': {
-      title: '从 Quill 迁移到 Lexical 编辑器',
+      title: '从 Quill 迁移到 Lexical',
       description:
-        '用脚本或在浏览器里转换 Quill 保存的文档，并得到一份没带过来的内容清单。',
+        '把 Quill 保存的 Delta 文档转换成 heroui-editor 可用的 Lexical JSON，可在浏览器或脚本里批量处理，并得到一份没有带过来的内容清单。',
     },
     'migrate-draft': {
-      title: '从 Draft.js 迁移到 Lexical 编辑器',
+      title: 'Draft.js 迁移到 Lexical',
       description:
         '用脚本或在浏览器里转换 Draft.js 和 react-draft-wysiwyg 保存的文档，并得到一份没带过来的内容清单。',
     },
     'draft-js-alternatives': {
-      title: 'Draft.js 替代方案：React 编辑器怎么选',
+      title: 'Draft.js 替代方案怎么选',
       description:
         'Draft.js 已归档。什么时候选 HeroUI Editor、Lexical、Tiptap 或 BlockNote，以及它们各自怎么处理旧文档。',
     },
     uploads: {
       title: 'React 编辑器图片上传',
       description:
-        '用 uploadImage 把图片传到自己的服务器、R2 或 S3，文件不符合要求时给出清楚的提示。',
+        '通过 uploadImage 回调把图片上传到自己的服务器、S3 兼容存储、R2 或第三方服务，支持选择、拖入和粘贴图片，显示上传进度并给出失败原因。',
     },
     markdown: {
       title: 'Markdown 导入、导出和快捷输入',
       description:
-        '输入 Markdown 立即变成对应格式，也可以把整篇文档与 Markdown 文本互相转换。',
+        '在 heroui-editor 里输入 Markdown 快捷写法，或用 markdownOnly 模式导入和导出整篇文档，保留标题、列表、表格和代码块等常用格式。',
     },
     theming: {
       title: '用 HeroUI 变量定制编辑器主题',
       description:
-        '编辑器跟随你的 HeroUI 颜色、圆角和字体，支持浅色与深色。这一页列出它读取哪些变量、怎么修改。',
+        '让编辑器跟随应用的 HeroUI 主题变量，调整颜色、圆角、字体、间距和深色模式；这一页列出它读取哪些变量，以及怎样粘贴或生成自己的主题。',
     },
     extensions: {
       title: '组合自己的 Lexical 编辑器',
-      description: '根扩展提供了什么，以及怎样用同样的部件搭一个自己的编辑器。',
+      description: '介绍 Lexical 扩展的基本结构：根扩展提供了哪些节点和行为，以及怎样用同样的部件注册自己的块、命令和菜单，搭一个属于自己的编辑器。',
     },
     editor: {
       title: 'Editor 组件：属性和回调',
       description:
-        'Editor 组件的全部属性和回调，以及什么时候应该自己组合各个部件。',
+        'Editor 组件的全部属性和回调：高度、初始内容、工具栏、语言、评论和上传等设置，以及什么时候应该自己组合各个部件来搭建界面，附完整示例。',
     },
     toolbar: {
       title: 'Lexical 工具栏 React 组件',
       description:
-        '现成的工具栏：块类型、表格、图片、行内格式、撤销重做和链接。可以整个使用，也可以只取需要的几组。',
+        '现成的工具栏包含块类型、表格、图片、行内格式、对齐、撤销重做和链接等按钮，可以整个使用，也可以只取需要的几组，还能调整分组和顺序。',
     },
     'slash-menu': {
       title: 'React 编辑器斜杠菜单',
       description:
-        '输入 / 插入标题、列表、表格等内容，继续输入可以筛选，用键盘就能选中。',
+        '在空行或空格后输入 / 打开斜杠菜单，插入标题、列表、表格、代码块等内容，继续输入即可筛选，并用键盘选中；这一页列出可用块和外观选项。',
     },
     'floating-toolbar': {
       title: '选中文字时出现的选区工具栏',
       description:
-        '选中文字就地设置格式或添加链接。这一页说明怎样开启它、怎样自己组合。',
+        '选中文字时在选区旁显示浮动工具栏，可就地设置格式、颜色、对齐和链接，也能开启评论；这一页说明怎样使用默认工具栏或自己组合工具栏。',
     },
     'status-bar': {
       title: '编辑器字数和字符统计',
       description:
-        '在默认编辑器下方或你自己组合的编辑器里显示实时字数和字符数。',
+        '在默认编辑器下方或自己组合的编辑器里显示实时字数和字符数，设置字符上限后标出超出部分，并能通过 hook 读取文档的统计信息。',
     },
     'ai-diff': {
-      title: '在 React 编辑器里接受或拒绝 AI 修改',
+      title: '在 React 编辑器里审阅 AI 修改',
       description:
-        '在文档里标出 AI 建议的插入、删除和替换，由读者逐条接受、拒绝或撤销。',
+        '把 AI 或模型提出的修改显示为可审阅建议，在文档里逐条接受、拒绝或撤销插入、删除和替换，处理完再导出干净的 Markdown、HTML 或纯文本。',
     },
     comments: {
       title: 'React 编辑器评论功能',
       description:
-        '给选中的文字添加评论，在侧边面板里回复，评论随文档一起保存。',
+        '给选中的文字添加评论，在侧边面板里查看、回复或删除讨论，评论和高亮一起保存在 Lexical JSON 里，可以随文档保存、恢复并同步到自己的数据库。',
     },
     commands: {
       title: '编辑器命令和辅助函数',
       description:
-        '用你自己的按钮设置块类型和文字格式，插入表格、图片和分隔线，管理链接。',
+        '通过代码命令和辅助函数控制编辑器：设置块类型和行内格式，插入表格、图片和分隔线，管理链接和选区，也能拿到编辑器实例来扩展自己的按钮。',
     },
     'keyboard-shortcuts': {
       title: '编辑器键盘快捷键',
       description:
-        'HeroUI Editor 的全部格式快捷键、插入菜单按键和 Markdown 快捷输入。',
+        'HeroUI Editor 的完整键盘快捷键：格式化文字、打开插入菜单、在工具栏和正文间移动焦点，以及 Markdown 快捷输入和全屏写作等操作。',
     },
     roadmap: {
       title: '路线图：已有能力和后续计划',
       description:
-        'HeroUI Editor 现在能做什么、计划增加哪些块、哪些不在范围内。',
+        '说明 HeroUI Editor 现在已经能做什么、计划增加哪些块和功能、哪些不在范围内，以及图片上传、AI 修改建议等需要应用自己接入的部分。',
     },
     changelog: {
       title: '更新日志：每个版本有什么变化',
-      description: 'heroui-editor 在 npm 上每个版本的新功能、改动和修复。',
+      description: 'heroui-editor 在 npm 上每个版本的更新日志，按版本列出新增功能、行为改动、修复内容和升级注意事项，方便锁定版本后再安排升级。',
     },
   },
 };

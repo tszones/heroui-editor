@@ -2,11 +2,11 @@ import { playgroundMatrix } from './playground-matrix.ts';
 
 export const playground = {
   title: 'Playground',
-  metaTitle: 'Playground：在线试用编辑器的每个选项 | HeroUI Editor',
+  metaTitle: 'Playground：在线试用编辑器 | HeroUI',
   description:
     '在实时文档里开关真实的 Editor 属性，再复制对应的配置 JSON 或最小 JSX/TSX。未实现与仅源码级定制的能力会明确列出。',
   metaDescription:
-    '在一篇真实文档里开关编辑器功能，然后把对应的 TSX 或 JSON 复制到你的 React 项目。',
+    '在真实文档里开关编辑器功能，试试工具栏、评论、斜杠菜单和只读等选项，再把对应的 TSX 或 JSON 配置复制到你的 React 项目。',
   loading: '正在加载 Playground…',
   settings: '编辑器设置',
   editorLabel: 'Playground 文档',

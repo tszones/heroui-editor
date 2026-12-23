@@ -2,7 +2,7 @@ import { faq } from './pro-faq.ts';
 
 /** 付费整页编辑器的产品页，只随该页面加载。 */
 export const pro = {
-  pageTitle: 'HeroUI Editor Pro：Notion 式 React 整页编辑器',
+  pageTitle: 'HeroUI Editor Pro：Notion 式编辑器',
   metaDescription:
     '把完整的 Notion 式文档页放进你的 HeroUI 应用：数据库、评论、历史版本、Word 和 PDF 导出。{price} 一次付清，附全部 React 源码。',
   hero: {

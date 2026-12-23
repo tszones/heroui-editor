@@ -1,11 +1,13 @@
 export const blockMeta = {
   'click-to-edit': {
     title: '点击即编辑',
-    description: '就地编辑一条笔记。保存修改，或取消并恢复原文。',
+    description:
+      '点击即编辑：在文章里点开一条笔记就地修改，保存后更新原文，或取消并恢复原内容；一个可直接复制的 React 布局模板，基于 heroui-editor 块编辑器。',
   },
   'sheet-editor': {
     title: '侧边面板编辑器',
-    description: '不用离开页面，在侧边面板中编辑项目简报。',
+    description:
+      '侧边面板编辑器：不离开当前页面，在右侧面板里打开并编辑项目简报，保存后内容回到正文；一个可直接复制的 React 布局模板，使用 heroui-editor 构建。',
   },
   flashcards: {
     title: '闪卡编辑器',

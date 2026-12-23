@@ -1,6 +1,6 @@
 export const markdownTool = {
   title: 'Word 转 Markdown',
-  pageTitle: 'Word 转 Markdown：粘贴 Word、Google 文档、飞书内容',
+  pageTitle: 'Word 转 Markdown：粘贴转换 | HeroUI',
   metaDescription:
     '从 Word、Google 文档、飞书、Notion 或网页复制，粘贴后拿走干净的 Markdown 或 HTML。嵌套列表、表格和代码都保留。免费，不上传。',
   lead: '从 Word、Google 文档、飞书、Notion 或网页复制，粘贴到这里，拿走干净的 Markdown。文字只留在这个浏览器里。',

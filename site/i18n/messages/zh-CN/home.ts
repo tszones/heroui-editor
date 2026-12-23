@@ -1,6 +1,6 @@
 export const home = {
   seo: {
-    title: 'heroui-editor：适配 HeroUI v3 的 React 富文本编辑器',
+    title: 'heroui-editor：React 富文本编辑器',
     description:
       'heroui-editor 是免费、MIT 许可的 React 富文本编辑器，适配 HeroUI v3。HeroUI Editor Pro 是一次性 $29 的可选付费整页编辑器。',
   },

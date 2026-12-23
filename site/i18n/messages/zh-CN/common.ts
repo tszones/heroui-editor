@@ -19,7 +19,7 @@ export const common = {
     },
     pageTitle: '反馈 | HeroUI Editor',
     metaDescription:
-      '反馈 HeroUI Editor 的问题或功能建议。直接用编辑器书写，可以附上截图。',
+      '给 HeroUI Editor 提交问题报告或功能建议：直接用内置编辑器书写内容，可附上截图和邮箱，帮助我们复现问题并持续改进编辑器。',
     title: '反馈',
     message: '内容',
     submit: '发送',

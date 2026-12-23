@@ -5,7 +5,8 @@ export const legal = {
   terms: {
     title: '服务条款',
     pageTitle: '服务条款 | HeroUI Editor',
-    description: '{product} 的购买、开发者席位、交付、更新与退款条款。',
+    description:
+      '{product} 的购买、开发者席位、交付、更新与退款条款；免费 heroui-editor 核心仍采用 MIT 许可。',
     sections: [
       {
         id: 'scope',
@@ -83,7 +84,7 @@ export const legal = {
     title: '隐私政策',
     pageTitle: '隐私政策 | HeroUI Editor',
     description:
-      'HeroUI Editor 如何处理账号、购买、访问令牌、反馈和站点统计数据。',
+      '了解 HeroUI Editor 如何处理账号数据、购买与访问令牌、反馈内容、上传图片和站点统计信息，以及你在中国和 GDPR 下可以行使的权利。',
     sections: [
       {
         id: 'account-data',
