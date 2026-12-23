@@ -11,7 +11,7 @@ import { ImageLightbox } from 'heroui-editor/reader/lightbox';
 import type { SerializedEditorState } from 'heroui-editor/runtime';
 import { Suspense, use, useMemo } from 'react';
 
-import { useReaderArticle } from './use-reader-article.ts';
+import { embedArticle, useReaderArticle } from './use-reader-article.ts';
 
 function FullReader({
   features,
@@ -26,11 +26,12 @@ function FullReader({
 export default function DocumentReaderExample() {
   const { article, contents, statsLabel } = useReaderArticle();
   const messages = useEditorMessages();
+  const embedded = useMemo(() => embedArticle(article), [article]);
   // KaTeX and Mermaid load only because this article uses them.
-  const features = useMemo(() => loadReaderFeatures(article), [article]);
+  const features = useMemo(() => loadReaderFeatures(embedded), [embedded]);
   const { words, minutes } = documentStats(article);
   const options = {
-    document: article,
+    document: embedded,
     messages,
     idPrefix: 'article-',
     lightbox: ImageLightbox,

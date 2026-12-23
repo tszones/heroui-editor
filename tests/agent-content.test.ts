@@ -108,6 +108,15 @@ describe('Static documentation', () => {
   });
 });
 
+test('the llms index names the current release and its new features', () => {
+  const llms = files.get('/llms.txt') ?? '';
+  expect(llms).toContain('Current version: ' + version);
+  expect(llms).toContain('keywords');
+  expect(llms).toContain('footnotes');
+  expect(full).toContain('keywords');
+  expect(full).toContain('## 0.12.0');
+});
+
 test('localized account routes start from the app shell without Markdown resources', () => {
   expect(appOnlyRoutes).toEqual([
     '/login',

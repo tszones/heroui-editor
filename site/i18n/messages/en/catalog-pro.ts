@@ -8,7 +8,7 @@ export const proMeta = {
   'pro-install': {
     title: 'Install HeroUI Editor Pro',
     description:
-      'Add the page to a Next.js or Vite app with two commands, or by hand.',
+      'Add HeroUI Editor Pro to a Next.js or Vite app with two install commands, or copy the files by hand and connect your storage.',
   },
   'pro-app': {
     title: 'The whole app',

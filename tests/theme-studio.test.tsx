@@ -36,6 +36,7 @@ function renderThemes(locale: 'en' | 'zh-CN' = 'en') {
 test('the stage names the page, every theme and three scenes', () => {
   const html = renderThemes();
   expect(html).toMatch(/<h1[^>]*>Themes<\/h1>/);
+  expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
   expect(html.match(/data-preset=/g)).toHaveLength(presets.length);
   expect(html.match(/role="tab"/g)).toHaveLength(3);
   expect(html).toContain('Copy CSS');
@@ -50,6 +51,7 @@ test('there is one appearance switch with two buttons', () => {
 test('chinese stage is translated', () => {
   const html = renderThemes('zh-CN');
   expect(html).toMatch(/<h1[^>]*>主题<\/h1>/);
+  expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
   expect(html).toContain('复制 CSS');
   expect(html).not.toContain('>Components<');
 });

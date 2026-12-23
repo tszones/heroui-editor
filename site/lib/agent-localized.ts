@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { version } from '../../package.json';
 import type { Locale } from '../i18n/config.ts';
 import { localizePath } from '../i18n/config.ts';
 import {
@@ -116,6 +117,13 @@ function addIndex(files: Map<string, string>, origin: string, locale: Locale) {
     `## ${copy.installHeading}`,
     '',
     installCommands('heroui-editor @heroui/react @heroui/styles', copy),
+    '',
+    `## ${copy.releaseHeading}`,
+    '',
+    formatAgent(copy.releaseBody, {
+      version,
+      changelog: link('/docs/changelog.md'),
+    }),
     '',
     `## ${copy.resourcesHeading}`,
     '',

@@ -60,6 +60,7 @@ export function ThemesPage() {
     <>
       <Seo title={t.themes.metaTitle} description={t.themes.metaDescription} />
       <WithoutScript text={t.themes.metaDescription} />
+      <h1 className="sr-only">{t.themes.nav}</h1>
       <Tabs
         className="studio"
         selectedKey={scene}

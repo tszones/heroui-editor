@@ -113,7 +113,7 @@ export function StageBar({
   const copied = feedback === 'copied';
   return (
     <div className="stage-bar">
-      <h1 className="sr-only">{t.themes.nav}</h1>
+      <h2 className="sr-only">{t.themes.nav}</h2>
       <p className="stage-name">
         {t.theme.presets[preset as keyof typeof t.theme.presets] ??
           presetLabel(preset)}

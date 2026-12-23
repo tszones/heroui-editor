@@ -2,7 +2,10 @@ import { loadReaderFeatures, type ReaderFeatures } from 'heroui-editor/reader';
 import { Suspense, use, useMemo } from 'react';
 import { Article } from '../../examples/recipes/components/article.tsx';
 import { describeDocument } from '../../examples/recipes/lib/describe-document.ts';
-import { useReaderArticle } from '../examples/use-reader-article.ts';
+import {
+  embedArticle,
+  useReaderArticle,
+} from '../examples/use-reader-article.ts';
 import { useMessages } from '../i18n/provider.tsx';
 
 type ArticleProps = Parameters<typeof Article>[0];
@@ -17,9 +20,14 @@ function FullArticle({
 export default function PublishDemo() {
   const { publish } = useMessages().recipeDemo;
   const { article } = useReaderArticle();
-  const loading = useMemo(() => loadReaderFeatures(article), [article]);
+  const embedded = useMemo(() => embedArticle(article), [article]);
+  const loading = useMemo(() => loadReaderFeatures(embedded), [embedded]);
   const { title, description } = describeDocument(article);
-  const props = { content: article, labels: publish.article };
+  const props = {
+    content: embedded,
+    outline: article,
+    labels: publish.article,
+  };
   return (
     <div className="flex flex-col gap-5">
       <div className="h-[32rem] overflow-y-auto overscroll-contain rounded-xl border border-border bg-background p-5">

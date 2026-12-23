@@ -4,12 +4,12 @@ export const blockMeta = {
   'click-to-edit': {
     title: 'Click to edit',
     description:
-      'Edit a note in place. Save your changes or cancel to restore the original.',
+      'Edit a note in place without opening a form: save your changes or cancel to restore the original, and Escape returns focus to the trigger.',
   },
   'sheet-editor': {
     title: 'Sheet editor',
     description:
-      'Edit a project brief in a side panel without leaving the page.',
+      'Edit a project brief in a slide-over side panel without leaving the page: save it in one call, or press Escape to discard the draft.',
   },
   flashcards: {
     title: 'Flashcard editor',
@@ -122,12 +122,12 @@ export const registryMeta = {
   'click-to-edit': {
     title: 'Click to edit',
     description:
-      'Edit a note in place. Save your changes or cancel to restore the original.',
+      'Edit a note in place without opening a form: save your changes or cancel to restore the original, and Escape returns focus to the trigger.',
   },
   'sheet-editor': {
     title: 'Sheet editor',
     description:
-      'Edit a project brief in a side panel without leaving the page.',
+      'Edit a project brief in a slide-over side panel without leaving the page: save it in one call, or press Escape to discard the draft.',
   },
 };
 

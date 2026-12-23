@@ -15,6 +15,9 @@ export const agentContent = {
     'HeroUI Editor and its [editable toolbar]({origin}{guidePath}) are free under the MIT license, including for commercial apps.',
   indexTitle: 'HeroUI Editor',
   installHeading: 'Install',
+  releaseHeading: 'Current release',
+  releaseBody:
+    'Current version: {version}. It includes Markdown edits that keep unchanged lines, numbered list styles, footnotes, `/` menus after a space, and `keywords` to find custom blocks, commands and inline items in menus. See [Changelog]({changelog}).',
   installPnpm:
     'With pnpm 11 or later, name the version. Without it, pnpm skips versions published in the last 24 hours and can install 0.0.0-stage, an empty placeholder.',
   indexIntro:

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { version } from '../../package.json';
 import { localizePath } from '../i18n/config.ts';
 import {
   localizedDocCatalog,
@@ -115,6 +116,13 @@ function addIndex(files: Map<string, string>, origin: string) {
     `## ${copy.installHeading}`,
     '',
     installCommands('heroui-editor @heroui/react @heroui/styles', copy),
+    '',
+    `## ${copy.releaseHeading}`,
+    '',
+    formatAgent(copy.releaseBody, {
+      version,
+      changelog: `${origin}/docs/changelog.md`,
+    }),
     '',
     `## ${copy.resourcesHeading}`,
     '',

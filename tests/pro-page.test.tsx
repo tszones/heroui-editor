@@ -77,8 +77,10 @@ test('the page can be found exactly while its product is on sale', () => {
       onSale
     );
   const map = sitemap('https://example.com');
-  for (const path of ['/pro', '/zh-CN/pro', '/try', '/zh-CN/try'])
+  for (const path of ['/pro', '/zh-CN/pro'])
     expect(map.includes(`<loc>https://example.com${path}</loc>`)).toBe(onSale);
+  for (const path of ['/try', '/zh-CN/try'])
+    expect(map.includes(`<loc>https://example.com${path}</loc>`)).toBe(false);
   if (onSale) return;
   for (const [path, content] of agentFiles('https://example.com'))
     expect(`${path} ${content}`).not.toMatch(/(?<!\/)\/pro(?![\w./-])/);

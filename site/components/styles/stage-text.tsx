@@ -16,7 +16,7 @@ export function StageText({
     <div className="style-editor overflow-hidden whitespace-pre-wrap">
       <div className="style-document">
         {heading ? (
-          <h1 className={editorTheme.heading?.h1}>{plain(heading)}</h1>
+          <h2 className={editorTheme.heading?.h2}>{plain(heading)}</h2>
         ) : null}
         {body.map((paragraph) => (
           <p key={paragraph} className={editorTheme.paragraph}>

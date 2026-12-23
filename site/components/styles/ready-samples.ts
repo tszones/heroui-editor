@@ -114,7 +114,7 @@ export const readySample = (
 /** One text that needs all of the blocks. */
 export const readyArticle = (copy: ReadySamples) =>
   state([
-    heading('h1', copy.title),
+    heading('h2', copy.title),
     block('block-people', 'byline', copy),
     paragraph(copy.intro),
     block('block-buttons', 'start', copy),

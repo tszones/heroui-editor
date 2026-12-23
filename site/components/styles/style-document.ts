@@ -31,7 +31,7 @@ function $blockFor(line: string): ElementNode {
 export function $seedStage(document: StageDocument, open?: string) {
   const { heading, body, checks } = document;
   const blocks: ElementNode[] = [];
-  if (heading) blocks.push($createHeadingNode('h1').append(text(heading)));
+  if (heading) blocks.push($createHeadingNode('h2').append(text(heading)));
   for (const line of body) blocks.push($blockFor(line));
   if (checks)
     blocks.push(

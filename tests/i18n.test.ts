@@ -230,13 +230,23 @@ describe('bilingual static resources', () => {
     expect(sitemap).toContain(`<loc>${origin}/zh-CN</loc>`);
     expect(sitemap).toContain(`<loc>${origin}/docs/blocks</loc>`);
     expect(sitemap).toContain(`<loc>${origin}/zh-CN/docs/blocks</loc>`);
-    expect(sitemap).toContain(
-      `<loc>${origin}/zh-CN/docs/blocks</loc><xhtml:link rel="alternate" hreflang="en" href="${origin}/docs/blocks"/>`
+    expect(sitemap).toMatch(
+      new RegExp(
+        `<loc>${origin}/zh-CN/docs/blocks<\\/loc><lastmod>\\d{4}-\\d{2}-\\d{2}<\\/lastmod><xhtml:link rel="alternate" hreflang="en" href="${origin}/docs/blocks"/>`
+      )
     );
-    expect(sitemap).toContain(
-      `<loc>${origin}/docs/blocks</loc><xhtml:link rel="alternate" hreflang="en" href="${origin}/docs/blocks"/><xhtml:link rel="alternate" hreflang="zh-CN" href="${origin}/zh-CN/docs/blocks"/>`
+    expect(sitemap).toMatch(
+      new RegExp(
+        `<loc>${origin}/docs/blocks<\\/loc><lastmod>\\d{4}-\\d{2}-\\d{2}<\\/lastmod><xhtml:link rel="alternate" hreflang="en" href="${origin}/docs/blocks"/><xhtml:link rel="alternate" hreflang="zh-CN" href="${origin}/zh-CN/docs/blocks"/>`
+      )
     );
     expect(sitemap).toContain('hreflang="x-default"');
+    const urls = [...sitemap.matchAll(/<url>[\s\S]*?<\/url>/g)].map(
+      ([url]) => url
+    );
+    expect(urls.length).toBeGreaterThan(200);
+    for (const url of urls)
+      expect(url).toMatch(/<lastmod>[0-9]{4}-[0-9]{2}-[0-9]{2}<\/lastmod>/);
   });
 
   test('localized Markdown, redirects and headers exist for Chinese routes', () => {

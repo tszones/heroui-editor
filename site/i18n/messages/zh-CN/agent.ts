@@ -15,6 +15,9 @@ export const agentContent = {
     'HeroUI Editor 和它的[可编辑工具栏]({origin}{guidePath})采用 MIT 许可，免费使用，也可用于商业应用。',
   indexTitle: 'HeroUI Editor',
   installHeading: '安装',
+  releaseHeading: '当前版本',
+  releaseBody:
+    '当前版本：{version}。包含保留未改动行的 Markdown 编辑、编号列表样式、脚注、空格后输入 `/` 打开的菜单，以及用 `keywords` 在菜单里搜到自定义块、命令和行内项。详见[更新日志]({changelog})。',
   installPnpm:
     '用 pnpm 11 以上时写明版本号。不写的话，pnpm 会跳过发布不满 24 小时的版本，可能装到空的占位包 0.0.0-stage。',
   indexIntro:

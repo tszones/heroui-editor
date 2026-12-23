@@ -117,12 +117,12 @@ export const docMeta = {
   'your-own-block': {
     title: 'Your own block',
     description:
-      'Add a block in one file: menus, editing, export and the read-only view.',
+      'Add a block of your own in one file, with menus, editing, keyboard behavior, HTML and Markdown export, and the read-only view.',
   },
   'your-own-commands': {
     title: 'Your own commands',
     description:
-      'Add menu items, toolbar buttons, shortcuts and trigger characters.',
+      'Add your own menu items, toolbar buttons, keyboard shortcuts and trigger characters to the editor, each in one file of code.',
   },
   'status-and-dates': {
     title: 'Status, dates and ratings',

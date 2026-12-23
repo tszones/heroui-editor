@@ -9,7 +9,7 @@ export const searchTitles = {
         'An open source block editor for React, built on Lexical and styled by HeroUI v3. See what it includes and how its parts fit together.',
     },
     compare: {
-      title: 'React rich text editors compared: size, price, features',
+      title: 'React rich text editors compared: size, price',
       description:
         'Tiptap, BlockNote, Plate, Lexical, Quill, CKEditor and others next to heroui-editor: measured download size, price, features, and when to pick another one.',
     },
@@ -19,7 +19,7 @@ export const searchTitles = {
         'HeroUI has no free rich text editor. Compare heroui-editor, tiptop-editor, HeroUI Pro and Tiptap with a HeroUI toolbar, with code to copy.',
     },
     'how-we-test': {
-      title: 'How we test the editor, and what we have not tested',
+      title: 'How we test the editor, what we have not tested',
       description:
         'Results from Chrome, Edge, Firefox and WebKit, nine frameworks, random edits, typing speed and security, with public runs and commands to repeat them.',
     },

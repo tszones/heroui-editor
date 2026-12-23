@@ -1,14 +1,13 @@
 import { locales, localizePath } from '../i18n/config.ts';
 import { htmlRoutes } from './markdown-routes.ts';
-import { offerOnSale } from './offer.ts';
 
-/** Served by the Worker, so the build writes no page for it. */
-const trialRoutes = offerOnSale ? ['/try'] : [];
-
-export function sitemap(origin: string) {
+export function sitemap(
+  origin: string,
+  lastmod = new Date().toISOString().slice(0, 10)
+) {
   const urls = locales
     .flatMap((locale) =>
-      [...htmlRoutes, ...trialRoutes].map((route) => {
+      htmlRoutes.map((route) => {
         const alternates = [
           ...locales.map(
             (target) =>
@@ -16,7 +15,7 @@ export function sitemap(origin: string) {
           ),
           `<xhtml:link rel="alternate" hreflang="x-default" href="${origin}${localizePath('en', route)}"/>`,
         ].join('');
-        return `<url><loc>${origin}${localizePath(locale, route)}</loc>${alternates}</url>`;
+        return `<url><loc>${origin}${localizePath(locale, route)}</loc><lastmod>${lastmod}</lastmod>${alternates}</url>`;
       })
     )
     .join('\n');

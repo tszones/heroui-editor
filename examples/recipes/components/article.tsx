@@ -9,14 +9,17 @@ const english = { contents: 'On this page' };
 
 export function Article({
   content,
+  outline = content,
   features,
   labels = english,
 }: {
   content: SerializedEditorState;
+  /** Where the table of contents comes from when the page shifts headings. */
+  outline?: SerializedEditorState;
   features?: ReaderFeatures;
   labels?: typeof english;
 }) {
-  const sections = documentOutline(content).filter(
+  const sections = documentOutline(outline).filter(
     ({ level }) => level === 2 || level === 3
   );
   return (
