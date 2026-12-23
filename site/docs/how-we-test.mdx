@@ -2,6 +2,8 @@ heroui-editor is new, and we have no customer stories to show you. This page lis
 tested, what came out, and how to run the same tests yourself. The results are from
 December 23, 2026, and each section names the version. The [roadmap](/docs/roadmap) lists what the editor cannot do.
 
+**Scope:** the editor tests on this page were last fully run on 0.9.0; versions 0.10 to 0.12 have not been re-run for this page.
+
 ## What we tested
 
 - **Browsers:** Chrome and Firefox on Windows and Linux, Edge on Windows, WebKit on Linux. Nothing
@@ -14,7 +16,8 @@ December 23, 2026, and each section names the version. The [roadmap](/docs/roadm
   four of six browsers.
 - **Keyboard:** a whole document, written without a mouse.
 - **Security:** unsafe links in saved documents, HTML and Markdown.
-- **Pro:** the package a customer downloads, in Chromium. 1.0.2 still has nine problems.
+- **Pro:** the package a customer downloads, in Chromium. The last full run used 1.0.2
+  and found nine problems; 1.2.0 has not been run through the full suite again.
   [What you may run into](#the-paid-version).
 
 ## What we have not tested
@@ -183,10 +186,12 @@ The reviewers found no way to run a script from a document.
 
 ## The paid version
 
-[HeroUI Editor Pro](/pro) has its own tests. They install the file a customer downloads, version
-1.0.2, and use the page in Chromium.
+[HeroUI Editor Pro](/pro) has its own tests. The last complete run installed the file a customer
+downloaded at the time, version 1.0.2, and used the page in Chromium. Version 1.2.0 is what
+customers download now. The fixes made in 1.1 and 1.2 are listed in the changelog inside the
+download; 1.2.0 has not been through the full test run again.
 
-**No problems found:**
+**No problems found in 1.0.2:**
 
 - Writing while the app around the editor refreshes.
 - Changing the language halfway through a document.
@@ -209,8 +214,12 @@ The reviewers found no way to run a script from a document.
   menu do not respond to the mouse.
 - **Your own blocks:** if a block you wrote throws an error, the whole page goes blank.
 
-We plan to fix all of these in 1.1.
+Two of these are recorded as fixed in the 1.1.0 changelog: after a pasted picture uploads, the
+saved page keeps its new address; and a block you wrote that throws an error stays in its place
+instead of blanking the page. The rest were found in 1.0.2 and have not been checked again on
+1.2.0.
 
-In Firefox and WebKit we tried only the situations that 1.0.2 repairs, and found no problems. We
-have not run these tests in Safari, on macOS or Windows, or on a phone. The source of Pro is not
-public, so you cannot run them, but you can [try the page](/pro) before you buy.
+In the same 1.0.2 run, in Firefox and WebKit we tried only the situations that 1.0.2 repairs, and
+found no problems. We have not run these tests in Safari, on macOS or Windows, or on a phone. The
+source of Pro is not public, so you cannot run them, but you can [try the page](/pro) before you
+buy.
