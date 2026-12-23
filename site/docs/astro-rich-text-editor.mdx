@@ -1,0 +1,299 @@
+`heroui-editor` is a block editor for React 19, HeroUI v3 and Tailwind CSS v4. An Astro page
+is HTML; interactive React components are islands that Astro hydrates with a `client:`
+directive. Add the React integration and Tailwind CSS v4, put the editor in a `.tsx` component
+and load it with `client:load` or `client:only`. This guide follows
+[installation](/docs/installation) and covers the Astro parts. Facts checked on December 23,
+2026 for `heroui-editor` 0.12.0. The core package is free under the MIT license; the optional
+Pro editor is a separate one-time purchase ([pricing](/pricing)).
+
+## Install the React integration and packages \{#install}
+
+Start from an Astro project and add React and Tailwind CSS with the command from the
+[installation guide](/docs/installation), then install the editor packages. pnpm 11 and later
+skip a version published in the last 24 hours, so name the version there:
+
+```bash
+npx astro add react tailwind
+bun add heroui-editor @heroui/react @heroui/styles
+pnpm add heroui-editor@0.12.0 @heroui/react @heroui/styles
+```
+
+`astro add` writes two entries into `astro.config.mjs`. If you set the project up by hand, the
+file looks like this:
+
+```js
+import react from '@astrojs/react';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+  integrations: [react()],
+  vite: { plugins: [tailwindcss()] },
+});
+```
+
+`@astrojs/react` renders `.tsx` components. `@tailwindcss/vite` compiles Tailwind CSS v4 and the
+editor stylesheet. Without the Tailwind plugin the editor has no styles, and a Tailwind v3
+project fails with `Unknown at rule: @theme` or `ERESOLVE`.
+
+Replace `src/styles/global.css` with the three imports in this order, then add any theme
+variables of your own:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+:root {
+  --accent: oklch(0.55 0.17 155);
+  --radius: 0.75rem;
+}
+```
+
+Keep the order: Tailwind first, HeroUI second, the editor last. If you use a HeroUI Pro theme or
+an exported Design System, import it before `heroui-editor/styles.css`
+([theming](/docs/theming)). Run `npx heroui-editor@latest doctor` after setup. It finds rules of
+your own that also change the editor ([Fix setup](/docs/installation#fix-setup)).
+
+## Render the editor as a React island \{#island}
+
+Create `src/components/note.tsx` with:
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function Note() {
+  return <Editor aria-label="Note" className="h-96" />;
+}
+```
+
+Replace `src/pages/index.astro` with:
+
+```astro
+---
+import '../styles/global.css';
+import Note from '../components/note.tsx';
+---
+
+<html lang="en" class="light" data-theme="light">
+  <head>
+    <title>Editor</title>
+  </head>
+  <body class="bg-background text-foreground">
+    <Note client:load />
+  </body>
+</html>
+```
+
+Set the theme on `<html>` with `class="light" data-theme="light"` or
+`class="dark" data-theme="dark"`, and give `<body>` the page colors with
+`bg-background text-foreground` so the editor canvas matches. HeroUI v3 needs no provider around
+the editor; it reads the HeroUI CSS variables directly. Keep the `<head>` element: the
+[installation guide](/docs/installation#fix-setup) notes that an Astro page without one misses
+the stylesheet links.
+
+## Choose `client:load` or `client:only` \{#directives}
+
+Astro writes `.astro` pages to HTML. A React component in an `.astro` page becomes interactive
+only when it has a `client:` directive; without one it is rendered to HTML and never hydrates.
+
+- `client:load` renders the component to HTML on the server and hydrates it in the browser as
+  soon as its script is ready. That is the example above, and the Astro check in
+  [how we test](/docs/how-we-test#frameworks) runs it. The first response already has the
+  editor frame, and typing works once the script has loaded.
+- `client:only="react"` skips the server render and draws the island in the browser only. It
+  has to name the renderer, because Astro cannot tell the framework from a server render. Use
+  it when you do not want the editor HTML on the server or when your component cannot render
+  there; until the script runs, the page has an empty place where the editor will be.
+
+```astro
+<Note client:only="react" />
+```
+
+With `client:only`, give the wrapper the editor's height, such as
+`<div class="h-96"><Note client:only="react" /></div>`, so the page does not jump when the
+editor appears.
+
+## Read and save documents \{#save}
+
+`onChange` gives you the document as plain JSON, and `exportMarkdown(editor)` reads the same
+document as Markdown. Replace `src/components/note.tsx` with an island that loads a saved note,
+saves changes to your endpoint and exports Markdown:
+
+```tsx
+import { Button } from '@heroui/react';
+import { Editor, exportMarkdown } from 'heroui-editor';
+import type {
+  LexicalEditor,
+  SerializedEditorState,
+} from 'heroui-editor/runtime';
+import { useEffect, useState } from 'react';
+
+export default function Note() {
+  const [content, setContent] = useState<SerializedEditorState | null>();
+  const [draft, setDraft] = useState<SerializedEditorState>();
+  const [editor, setEditor] = useState<LexicalEditor | null>(null);
+  const [markdown, setMarkdown] = useState('');
+  const [status, setStatus] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch('/api/notes/1')
+      .then((response) => response.json())
+      .then((note: { content: SerializedEditorState | null }) => {
+        if (!cancelled) setContent(note.content);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function handleSave() {
+    if (!draft) return;
+    setStatus('Saving…');
+    const response = await fetch('/api/notes/1', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ content: draft }),
+    });
+    setStatus(response.ok ? 'Saved' : 'Save failed');
+  }
+
+  if (content === undefined) return <p>Loading…</p>;
+
+  return (
+    <main className="mx-auto w-full max-w-3xl p-6">
+      <Editor
+        aria-label="Note"
+        className="h-96"
+        defaultValue={content ?? undefined}
+        onChange={setDraft}
+        onEditorReady={setEditor}
+      />
+      <div className="mt-3 flex items-center gap-3">
+        <Button onPress={handleSave}>Save</Button>
+        <Button onPress={() => editor && setMarkdown(exportMarkdown(editor))}>
+          Export Markdown
+        </Button>
+        <output className="text-sm text-muted">{status}</output>
+      </div>
+      {markdown ? (
+        <pre className="mt-3 whitespace-pre-wrap">{markdown}</pre>
+      ) : null}
+    </main>
+  );
+}
+```
+
+`/api/notes/1` is your own endpoint: an Astro API route in a server build, a serverless
+function or your backend. The editor never sends anything by itself. Wait for the note before
+you mount the editor, as the code above does: `Editor` reads `defaultValue` once, when it
+mounts. Give each note its own `key`. See [Content and state](/docs/content-state),
+[Common React setups](/docs/react-patterns), [Autosave](/docs/autosave) and
+[Save to a database](/docs/save-to-a-database) for retries, versions and the server half.
+
+## Save Markdown and HTML \{#export}
+
+The same document can leave as Markdown or as HTML. `exportMarkdown` and `exportHtmlSource` run
+in the browser, where the editor instance is:
+
+```tsx
+import { exportHtmlSource, exportMarkdown } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+
+export function exportNote(editor: LexicalEditor) {
+  return {
+    markdown: exportMarkdown(editor),
+    html: exportHtmlSource(editor),
+  };
+}
+```
+
+`exportHtmlSource` writes HTML that `importHtml` opens again as the same document; store it in a
+database or send it to a CMS. `exportHtml` keeps the Tailwind classes a page needs to show the
+document. To open saved Markdown or HTML, call `importMarkdown(editor, markdown)` or
+`importHtml(editor, html)` on the instance from `onEditorReady`. `importHtml` parses with
+`DOMParser`, so it only runs in a browser. Store Lexical JSON when the editor has to reopen the
+document with every block intact ([Markdown](/docs/markdown),
+[Content and state](/docs/content-state#import-and-export)). If your app stores Markdown
+instead of JSON, spread `markdownOnly` on `Editor` so the toolbar only offers what Markdown
+keeps. To turn saved JSON into an HTML string on the server, use `renderDocumentHtml` from
+`heroui-editor/reader`.
+
+## Show saved documents \{#reader}
+
+A page that only shows a saved note does not need the editor. Write a `.tsx` component with
+`DocumentReader` from `heroui-editor/reader`:
+
+```tsx
+import { DocumentReader } from 'heroui-editor/reader';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+
+export default function Article({
+  content,
+}: {
+  content: SerializedEditorState;
+}) {
+  return <DocumentReader document={content} />;
+}
+```
+
+Import it into an `.astro` page without a `client:` directive, the way you import any server
+rendered component, so Astro writes its HTML at build or request time and sends no React to the
+browser ([Show saved documents](/docs/reader)). Pages that also load `heroui-editor/styles.css`
+need nothing else; a site that never loads the editor can import `heroui-editor/reader.css`
+instead. `renderDocumentHtml(content)` from the same package returns the markup as a string for
+a feed or an email ([HTML for feeds and email](/docs/reader#html-for-feeds-and-email)), and
+`loadReaderFeatures(content)` adds equations or diagrams.
+
+## Common mistakes \{#mistakes}
+
+`heroui-editor` 0.12.0 declares `react` and `react-dom` ^19 as peer dependencies, alongside
+HeroUI v3 and Tailwind CSS v4. An older project needs React 19 and its type packages:
+
+```bash
+bun add react@19 react-dom@19
+bun add -d @types/react@19 @types/react-dom@19
+```
+
+- **Importing the editor straight from an `.astro` page.** The editor shows but takes no typing,
+  and the console says `does not provide an export named 'useSyncExternalStore'`. The Astro dev
+  server cannot load the package from an `.astro` page; import it in a `.tsx` component, as
+  above.
+- **An island without a `client:` directive.** The component is written to HTML once and never
+  hydrates, so the editor is visible and accepts no input. Use `client:load` or
+  `client:only="react"`.
+- **Missing styles, or a light toolbar on a dark page.** Load the three imports in the order
+  above, set both `class` and `data-theme` on `<html>`, and add `bg-background text-foreground`
+  to `<body>`. Remove `--background` and `--foreground` from your own CSS so HeroUI keeps them.
+  Run `npx heroui-editor@latest doctor` and see
+  [Fix setup](/docs/installation#fix-setup).
+- **Tailwind CSS v3.** `Unknown at rule: @theme` or `ERESOLVE` means the project has Tailwind
+  v3; the editor needs v4. `npx astro add tailwind` adds `@tailwindcss/vite` to
+  `astro.config.mjs`.
+- **`window is not defined` during the server render.** A `client:load` island is rendered on
+  the server too. Read `window`, `document` or `localStorage` inside `useEffect`, not while
+  rendering, and call `importHtml` in the browser.
+- **Another note opens with the old text.** `Editor` reads `defaultValue` once. Give each
+  document its own `key` and keep drafts outside dialogs, tabs and pages that close.
+- **Two copies of Lexical.** With npm, yarn or bun, a second copy prints
+  `This project uses another version of Lexical` or
+  `Multiple extensions registered with name @lexical/…`. Update `lexical` and `@lexical/*` to
+  0.47 or newer, and install `@lexical/react` if you only have `lexical`; pnpm avoids the
+  duplicate.
+- **The editor grows with the text.** Without a height the editor expands and the page scrolls.
+  Give it `className="h-96"` or wrap it in a scrolling box
+  ([Editor](/docs/editor#page-scroll)).
+
+## Next steps \{#next-steps}
+
+- [Next.js rich text editor](/docs/nextjs-rich-text-editor),
+  [Vite rich text editor](/docs/vite-rich-text-editor) and
+  [Remix and React Router rich text editor](/docs/remix-rich-text-editor) for the other
+  frameworks, and [Installation](/docs/installation) for the full setup table.
+- [Quick start](/docs/quick-start), [Common React setups](/docs/react-patterns) and
+  [Save to a database](/docs/save-to-a-database) for state and storage.
+- [Show saved documents](/docs/reader) and [Markdown](/docs/markdown) for the read-only and
+  interchange sides.
+- [React rich text editors compared](/docs/compare),
+  [Editor alternatives](/docs/alternatives) and [Theming](/docs/theming) for the rest.

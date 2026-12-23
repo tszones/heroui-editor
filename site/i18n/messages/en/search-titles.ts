@@ -48,6 +48,16 @@ export const searchTitles = {
       description:
         'Add HeroUI Editor to a Vite + React app: Tailwind CSS v4 plugin, CSS import order, onChange JSON, Markdown export, theme and common fixes.',
     },
+    'remix-rich-text-editor': {
+      title: 'Remix and React Router rich text editor',
+      description:
+        'Add HeroUI Editor to a Remix or React Router route: styles, a loader and action that save JSON, Markdown and HTML export, and the SSR fixes.',
+    },
+    'astro-rich-text-editor': {
+      title: 'Astro rich text editor: React islands',
+      description:
+        'Add HeroUI Editor to an Astro site: a React island with client:load or client:only, Tailwind CSS v4 styles, saving JSON and exporting Markdown and HTML.',
+    },
     'source-registry': {
       title: 'Copy the editor and toolbar source',
       description:

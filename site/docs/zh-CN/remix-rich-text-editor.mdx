@@ -1,0 +1,235 @@
+`heroui-editor` 是面向 React 19、HeroUI v3 和 Tailwind CSS v4 的块编辑器。Remix 2 以及 React Router 7 及后续版本先在服务端渲染路由模块，再在浏览器里水合。这个包的入口以 `'use client'` 开头，渲染期间不读取 `window` 或 `document`，所以路由模块可以直接渲染 `<Editor />`；[我们怎么测试](/docs/how-we-test#frameworks)里的框架检查覆盖了 React Router 7 和当前版本。本页按[安装指南](/docs/installation)的步骤展开，只讲 Remix 和 React Router 相关的部分。事实核对日期：2026 年 12 月 23 日，对应 `heroui-editor` 0.12.0。核心包采用 MIT 许可、免费使用；可选的 Pro 版编辑器是单独的一次性购买（[定价](/pricing)）。
+
+## 安装并引入样式 \{#install}
+
+按[安装指南](/docs/installation)的命令装好依赖。pnpm 11 及以后会跳过发布不到 24 小时的版本，所以 pnpm 的命令要写版本号：
+
+```bash
+bun add heroui-editor @heroui/react @heroui/styles
+pnpm add heroui-editor@0.12.0 @heroui/react @heroui/styles
+```
+
+把 `app/app.css` 换成下面三行导入，再在导入之后写自己的主题变量：
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+:root {
+  --accent: oklch(0.55 0.17 155);
+  --radius: 0.75rem;
+}
+```
+
+顺序不能换：先 Tailwind，再 HeroUI，最后是编辑器样式。如果使用 HeroUI Pro 主题或导出的设计系统，把它放在 `heroui-editor/styles.css` 之前（[主题](/docs/theming)）。
+
+React Router 模板在 `app/root.tsx` 里导入 `app/app.css`。设置 `<html>` 的主题，并给 `<body>` 加上页面颜色，让编辑器画布和页面一致：
+
+```tsx
+import { Links, Meta, Scripts, ScrollRestoration } from 'react-router';
+import './app.css';
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className="light" data-theme="light">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <Meta />
+        <Links />
+      </head>
+      <body className="bg-background text-foreground">
+        {children}
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+```
+
+模板自带的 `app/root.tsx` 已经是这个结构，补上两个 `className` 和 `data-theme` 即可。Remix 2 项目改为在 `links` 导出里导入 `app/app.css`。深色模式用 `className="dark" data-theme="dark"`。HeroUI v3 不需要额外的 Provider 包裹编辑器，它直接读取这些 CSS 变量。装完后运行 `npx heroui-editor@latest doctor`，它会找出你自己写的、同样会改到编辑器的规则（[修复安装](/docs/installation#fix-setup)）。
+
+## 在路由里渲染编辑器 \{#route}
+
+[安装指南](/docs/installation)里的 `app/routes/home.tsx` 就是一个完整的路由：
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function Home() {
+  return <Editor aria-label="Note" className="h-96" />;
+}
+```
+
+React Router 会在服务端渲染这个组件，再在浏览器里水合。`onChange`、`useState` 和 `useEffect` 都在浏览器里运行，所以状态和回调放在同一个路由模块里就好。数据库操作留在路由的 `loader` 里，只把普通数据传下来。渲染时不要读取 `window`、`document` 或 `localStorage`，把这些读取放进 `useEffect`。
+
+## 挂载后再渲染编辑器 \{#browser-only}
+
+编辑器在服务端这一轮会画出外框，水合之后才允许输入。如果你不希望它出现在服务端 HTML 里，可以用 `useEffect` 等挂载后再渲染，并先用同样高度的占位元素：
+
+```tsx
+import { useEffect, useState } from 'react';
+import { Editor } from 'heroui-editor';
+
+export function ClientEditor() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return <div className="h-96" aria-hidden="true" />;
+  return <Editor aria-label="Note" className="h-96" />;
+}
+```
+
+`useEffect` 不会在服务端运行，所以首屏响应里只有占位元素。当页面渲染时要读取只能在浏览器里拿到的值，或者不想让编辑器出现在服务端响应里时，再用这种写法。占位元素的高度和编辑器一致，编辑器出现时页面不会跳动。这个包不需要单独的 client-only 包装组件：`<Editor />` 本身就能在服务端渲染。
+
+## 保存文档 \{#save}
+
+`onChange` 把文档作为普通 JSON 交给你。下面的路由在 `loader` 里读取已保存的笔记，并用 `fetch` 把改动保存到资源路由。把 `app/routes/home.tsx` 换成：
+
+```tsx
+import { Button } from '@heroui/react';
+import { Editor } from 'heroui-editor';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { useState } from 'react';
+import { useLoaderData } from 'react-router';
+import { getNote } from '~/lib/notes';
+
+export async function loader() {
+  return { note: await getNote('home') };
+}
+
+export default function Home() {
+  const { note } = useLoaderData<typeof loader>();
+  const [draft, setDraft] = useState<SerializedEditorState>();
+  const [status, setStatus] = useState('');
+
+  async function handleSave() {
+    if (!draft) return;
+    setStatus('Saving…');
+    const response = await fetch('/api/notes/home', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ content: draft, version: note?.version ?? 0 }),
+    });
+    setStatus(response.ok ? 'Saved' : 'Somebody else saved this note first.');
+  }
+
+  return (
+    <main className="mx-auto w-full max-w-2xl p-6">
+      <Editor
+        aria-label="Note"
+        className="h-96"
+        defaultValue={note?.content}
+        onChange={setDraft}
+      />
+      <div className="mt-3 flex items-center gap-3">
+        <Button onPress={handleSave}>Save</Button>
+        <output className="text-sm text-muted">{status}</output>
+      </div>
+    </main>
+  );
+}
+```
+
+`app/routes/api.notes.ts` 里的资源路由负责读取和写入这篇笔记：
+
+```ts
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { getNote, saveNote } from '~/lib/notes';
+
+export async function loader() {
+  return Response.json((await getNote('home')) ?? { content: null, version: 0 });
+}
+
+export async function action({ request }: { request: Request }) {
+  if (request.method !== 'PUT') {
+    return new Response('Method not allowed', { status: 405 });
+  }
+  const { content, version } = (await request.json()) as {
+    content: SerializedEditorState;
+    version: number;
+  };
+  // Check here that the signed-in user may edit this note.
+  const next = await saveNote('home', content, version);
+  if (!next) return Response.json({ error: 'conflict' }, { status: 409 });
+  return Response.json({ version: next });
+}
+```
+
+React Router 模板在 `app/routes.ts` 里列出路由，把资源路由加在那里：
+
+```ts
+import { type RouteConfig, index, route } from '@react-router/dev/routes';
+
+export default [
+  index('routes/home.tsx'),
+  route('api/notes/home', 'routes/api.notes.ts'),
+] satisfies RouteConfig;
+```
+
+Remix 2 项目靠文件名得到同一个地址：`app/routes/api.notes.home.ts`。`getNote` 和 `saveNote` 来自[保存到数据库](/docs/save-to-a-database)；在 React Router 项目里它们放在 `app/lib/notes.ts`，用 `~/lib/notes` 导入。`PUT` 请求会进入路由的 `action`。如果这期间别人先保存了，`saveNote` 返回 `undefined`，路由回 `409`，不会覆盖较新的笔记。写入前先确认登录用户有权编辑这篇笔记。编辑器本身不发网络请求，所以任何能收发 JSON 的接口都可以。
+
+## 保存 Markdown 和 HTML \{#export}
+
+同一份文档也可以导出为 Markdown 或 HTML。`exportMarkdown` 和 `exportHtmlSource` 在浏览器里运行，编辑器实例也在那里：
+
+```tsx
+import { exportHtmlSource, exportMarkdown } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+
+export function exportNote(editor: LexicalEditor) {
+  return {
+    markdown: exportMarkdown(editor),
+    html: exportHtmlSource(editor),
+  };
+}
+```
+
+`exportHtmlSource` 写出的 HTML 可以用 `importHtml` 重新打开为同一份文档，适合存进数据库或发给 CMS。`exportHtml` 保留页面显示文档所需的 Tailwind 类名。要打开保存的 Markdown 或 HTML，在 `onEditorReady` 拿到的实例上调用 `importMarkdown(editor, markdown)` 或 `importHtml(editor, html)`。`importHtml` 用 `DOMParser` 解析，只能在浏览器里运行。需要编辑器重新打开文档时保留每个块，就存 Lexical JSON（[Markdown](/docs/markdown)、[内容和状态](/docs/content-state#import-and-export)）。要在服务端把保存的 JSON 变成 HTML 字符串，用 `heroui-editor/reader` 里的 `renderDocumentHtml`。
+
+## 显示已保存文档 \{#reader}
+
+只读页面不需要编辑器。在带 `loader` 的路由里渲染 `heroui-editor/reader` 的 `DocumentReader`：正文直接出现在服务端响应里，也不会加载 Lexical 代码（[显示保存的内容](/docs/reader)）：
+
+```tsx
+import { DocumentReader } from 'heroui-editor/reader';
+import { useLoaderData } from 'react-router';
+import { getNote } from '~/lib/notes';
+
+export async function loader() {
+  return { note: await getNote('home') };
+}
+
+export default function Article() {
+  const { note } = useLoaderData<typeof loader>();
+  if (!note) return <p>Not found</p>;
+  return <DocumentReader document={note.content} />;
+}
+```
+
+文档里有公式或图表时，把 `loadReaderFeatures(note.content)` 的结果传给 `DocumentReader`。完全不加载编辑器的页面可以改用 `heroui-editor/reader.css` 代替 `heroui-editor/styles.css`；如果 `app/app.css` 里已经有编辑器样式，就什么都不用加。在资源路由里，`renderDocumentHtml(note.content)` 会把同样的内容返回成字符串（[订阅源和邮件的 HTML](/docs/reader#html-for-feeds-and-email)）。
+
+## 常见问题 \{#mistakes}
+
+`heroui-editor` 0.12.0 声明的 peer 依赖是 `react` 和 `react-dom` ^19，同时还要求 HeroUI v3 和 Tailwind CSS v4。旧的 Remix 2 项目需要先升级 React 和类型包：
+
+```bash
+bun add react@19 react-dom@19
+bun add -d @types/react@19 @types/react-dom@19
+```
+
+- **水合不匹配或 `window is not defined`。** 都来自渲染时读取 `window`、`document`、`localStorage` 或 `Math.random()`。把这些读取放进 `useEffect`，或者按上面的写法等挂载后再渲染编辑器。编辑器本身可以在服务端渲染，水合之后才允许输入。
+- **保存的正文不在首屏响应里。** 通过 `defaultValue` 传入的文档要在第一次绘制之后才加载，这样服务端 HTML 和浏览器第一次渲染保持一致。正文必须出现在首屏响应里时，改用 `DocumentReader` 显示。
+- **没有样式，或深色页面出现浅色工具栏。** 按上面的顺序加载三行导入，在 `<html>` 上同时写 `className` 和 `data-theme`，并给 `<body>` 加上 `bg-background text-foreground`。删掉自己 CSS 里的 `--background` 和 `--foreground`，让 HeroUI 保留它们。运行 `npx heroui-editor@latest doctor`，见[修复安装](/docs/installation#fix-setup)。
+- **Tailwind CSS v3。** 报 `Unknown at rule: @theme` 或 `ERESOLVE` 说明项目用的是 Tailwind v3，编辑器需要 v4。React Router 模板已经通过 `@tailwindcss/vite` 配好了 Tailwind v4。
+- **切换文档后还是上一篇的内容。** `Editor` 只在挂载时读一次 `defaultValue`。每篇文档用各自的 `key`，并让草稿待在不会关闭的弹窗、标签页和页面之外（[常见 React 场景](/docs/react-patterns)、[内容和状态](/docs/content-state)）。
+- **装了两份 Lexical。** 用 npm、yarn 或 bun 时，重复的一份会提示 `This project uses another version of Lexical` 或 `Multiple extensions registered with name @lexical/…`。把 `lexical` 和 `@lexical/*` 升到 0.47 或更高，只有 `lexical` 时再装上 `@lexical/react`；pnpm 不会出现这个重复问题。
+- **编辑器跟着正文变长。** 不设高度时编辑器会一直变高、由整页滚动。给它 `className="h-96"`，或者放进一个可滚动的容器（[Editor](/docs/editor#page-scroll)）。
+
+## 下一步 \{#next-steps}
+
+- 其它框架：[Next.js 接入指南](/docs/nextjs-rich-text-editor)、[Vite 接入指南](/docs/vite-rich-text-editor)；完整配置表见[安装](/docs/installation)。
+- 第一次放编辑器、状态和保存：[快速开始](/docs/quick-start)、[常见 React 场景](/docs/react-patterns)、[保存到数据库](/docs/save-to-a-database)。
+- 只读和格式转换：[显示保存的内容](/docs/reader)、[Markdown](/docs/markdown)。
+- 其它部分：[编辑器对比](/docs/compare)、[替代方案汇总](/docs/alternatives)、[主题](/docs/theming)。

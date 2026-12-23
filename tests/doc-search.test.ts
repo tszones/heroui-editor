@@ -118,6 +118,21 @@ describe('documentation search', () => {
     ).toBe('vite-rich-text-editor');
   });
 
+  test('finds the Remix, React Router and Astro integration guides', () => {
+    expect(searchDocs(index, 'remix rich text editor')[0]?.slug).toBe(
+      'remix-rich-text-editor'
+    );
+    expect(searchDocs(index, 'react router rich text editor')[0]?.slug).toBe(
+      'remix-rich-text-editor'
+    );
+    expect(searchDocs(index, 'astro rich text editor')[0]?.slug).toBe(
+      'astro-rich-text-editor'
+    );
+    expect(
+      searchDocs(index, 'client:only')[0]?.href
+    ).toBe('/docs/astro-rich-text-editor#directives');
+  });
+
   test('normalizes case and whitespace, and preserves catalog order when cleared', () => {
     expect(searchDocs(index, '  FIND   AND\nreplace  ')).toEqual(
       searchDocs(index, 'Find and replace')

@@ -1,0 +1,311 @@
+`heroui-editor` is a block editor for React 19, HeroUI v3 and Tailwind CSS v4. Remix 2 and
+React Router (7 and later) render a route module on the server and hydrate it in the browser.
+The package entry starts with `'use client'` and the editor does not read `window` or `document`
+while it renders, so a route module can render `<Editor />` directly; the framework check in
+[how we test](/docs/how-we-test#frameworks) runs React Router 7 and the current release. This
+guide follows [installation](/docs/installation) and covers the Remix and React Router parts.
+Facts checked on December 23, 2026 for `heroui-editor` 0.12.0. The core package is free under
+the MIT license; the optional Pro editor is a separate one-time purchase
+([pricing](/pricing)).
+
+## Install and load the styles \{#install}
+
+Install the packages with the command from the [installation guide](/docs/installation). pnpm 11
+and later skip a version published in the last 24 hours, so name the version there:
+
+```bash
+bun add heroui-editor @heroui/react @heroui/styles
+pnpm add heroui-editor@0.12.0 @heroui/react @heroui/styles
+```
+
+Replace `app/app.css` with the three imports in this order, then add any theme variables of
+your own:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+:root {
+  --accent: oklch(0.55 0.17 155);
+  --radius: 0.75rem;
+}
+```
+
+Keep the order: Tailwind first, HeroUI second, the editor last. If you use a HeroUI Pro theme or
+an exported Design System, import it before `heroui-editor/styles.css`
+([theming](/docs/theming)).
+
+The React Router starter imports `app/app.css` in `app/root.tsx`. Set the theme on `<html>` and
+give the body the page colors so the editor canvas matches:
+
+```tsx
+import { Links, Meta, Scripts, ScrollRestoration } from 'react-router';
+import './app.css';
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className="light" data-theme="light">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <Meta />
+        <Links />
+      </head>
+      <body className="bg-background text-foreground">
+        {children}
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+```
+
+The starter's `app/root.tsx` already has this shape; add the two `className` values and
+`data-theme`. In a Remix 2 project, import `app/app.css` from the `links` export instead. Use
+`className="dark" data-theme="dark"` for dark mode. HeroUI v3 needs no provider around the
+editor; it reads the HeroUI CSS variables directly. Run `npx heroui-editor@latest doctor` after
+setup. It finds rules of your own that also change the editor
+([Fix setup](/docs/installation#fix-setup)).
+
+## Render the editor in a route \{#route}
+
+The `app/routes/home.tsx` from the [installation guide](/docs/installation) is a complete route:
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function Home() {
+  return <Editor aria-label="Note" className="h-96" />;
+}
+```
+
+React Router renders this component on the server and hydrates it in the browser. `onChange`,
+`useState` and `useEffect` run in the browser, so state and callbacks belong in the same route
+module. Keep database work in the route's `loader` and pass plain data down. Do not read
+`window`, `document` or `localStorage` while rendering; read them inside `useEffect`.
+
+## Render the editor after mount \{#browser-only}
+
+The editor draws its frame during the server pass and lets people type once it hydrates. If you
+would rather keep it out of the server HTML, render it after mount with `useEffect` and show a
+placeholder of the same height meanwhile:
+
+```tsx
+import { useEffect, useState } from 'react';
+import { Editor } from 'heroui-editor';
+
+export function ClientEditor() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return <div className="h-96" aria-hidden="true" />;
+  return <Editor aria-label="Note" className="h-96" />;
+}
+```
+
+`useEffect` does not run on the server, so the first response has only the placeholder. Use this
+when the surrounding page reads a browser-only value while rendering, or when the editor should
+stay out of the server response. The height on the placeholder keeps the page from jumping when
+the editor appears. The package needs no client-only wrapper of its own: `<Editor />` already
+renders on the server.
+
+## Save the document \{#save}
+
+`onChange` gives you the document as plain JSON. The route below loads a saved note in its
+`loader` and saves changes with `fetch` to a resource route. Replace `app/routes/home.tsx`
+with:
+
+```tsx
+import { Button } from '@heroui/react';
+import { Editor } from 'heroui-editor';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { useState } from 'react';
+import { useLoaderData } from 'react-router';
+import { getNote } from '~/lib/notes';
+
+export async function loader() {
+  return { note: await getNote('home') };
+}
+
+export default function Home() {
+  const { note } = useLoaderData<typeof loader>();
+  const [draft, setDraft] = useState<SerializedEditorState>();
+  const [status, setStatus] = useState('');
+
+  async function handleSave() {
+    if (!draft) return;
+    setStatus('Saving…');
+    const response = await fetch('/api/notes/home', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ content: draft, version: note?.version ?? 0 }),
+    });
+    setStatus(response.ok ? 'Saved' : 'Somebody else saved this note first.');
+  }
+
+  return (
+    <main className="mx-auto w-full max-w-2xl p-6">
+      <Editor
+        aria-label="Note"
+        className="h-96"
+        defaultValue={note?.content}
+        onChange={setDraft}
+      />
+      <div className="mt-3 flex items-center gap-3">
+        <Button onPress={handleSave}>Save</Button>
+        <output className="text-sm text-muted">{status}</output>
+      </div>
+    </main>
+  );
+}
+```
+
+The resource route in `app/routes/api.notes.ts` reads and writes the note:
+
+```ts
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { getNote, saveNote } from '~/lib/notes';
+
+export async function loader() {
+  return Response.json((await getNote('home')) ?? { content: null, version: 0 });
+}
+
+export async function action({ request }: { request: Request }) {
+  if (request.method !== 'PUT') {
+    return new Response('Method not allowed', { status: 405 });
+  }
+  const { content, version } = (await request.json()) as {
+    content: SerializedEditorState;
+    version: number;
+  };
+  // Check here that the signed-in user may edit this note.
+  const next = await saveNote('home', content, version);
+  if (!next) return Response.json({ error: 'conflict' }, { status: 409 });
+  return Response.json({ version: next });
+}
+```
+
+The React Router starter lists its routes in `app/routes.ts`, so add the resource route there:
+
+```ts
+import { type RouteConfig, index, route } from '@react-router/dev/routes';
+
+export default [
+  index('routes/home.tsx'),
+  route('api/notes/home', 'routes/api.notes.ts'),
+] satisfies RouteConfig;
+```
+
+A Remix 2 project gets the same address from the file name `app/routes/api.notes.home.ts`.
+`getNote` and `saveNote` are the helpers from [Save to a database](/docs/save-to-a-database); in
+a React Router app they live in `app/lib/notes.ts` and are imported as `~/lib/notes`. A `PUT`
+reaches the route's `action`. `saveNote` returns `undefined` when somebody else saved first,
+and the route answers `409` without overwriting the newer note. Check that the signed-in user
+may edit the note before you write. The editor never makes network requests itself, so any
+endpoint that speaks JSON works as well.
+
+## Save Markdown and HTML \{#export}
+
+The same document can leave as Markdown or as HTML. `exportMarkdown` and `exportHtmlSource` run
+in the browser, where the editor instance is:
+
+```tsx
+import { exportHtmlSource, exportMarkdown } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+
+export function exportNote(editor: LexicalEditor) {
+  return {
+    markdown: exportMarkdown(editor),
+    html: exportHtmlSource(editor),
+  };
+}
+```
+
+`exportHtmlSource` writes HTML that `importHtml` opens again as the same document; store it in a
+database or send it to a CMS. `exportHtml` keeps the Tailwind classes a page needs to show the
+document. To open saved Markdown or HTML, call `importMarkdown(editor, markdown)` or
+`importHtml(editor, html)` on the instance from `onEditorReady`. `importHtml` parses with
+`DOMParser`, so it only runs in a browser. Store Lexical JSON when the editor has to reopen the
+document with every block intact ([Markdown](/docs/markdown),
+[Content and state](/docs/content-state#import-and-export)). To turn saved JSON into an HTML
+string on the server, use `renderDocumentHtml` from `heroui-editor/reader`.
+
+## Show saved documents \{#reader}
+
+A page that only shows a saved note does not need the editor. Render `DocumentReader` from
+`heroui-editor/reader` in a route with a `loader`: the text is in the server response and no
+Lexical code is sent ([Show saved documents](/docs/reader)):
+
+```tsx
+import { DocumentReader } from 'heroui-editor/reader';
+import { useLoaderData } from 'react-router';
+import { getNote } from '~/lib/notes';
+
+export async function loader() {
+  return { note: await getNote('home') };
+}
+
+export default function Article() {
+  const { note } = useLoaderData<typeof loader>();
+  if (!note) return <p>Not found</p>;
+  return <DocumentReader document={note.content} />;
+}
+```
+
+Pass the result of `loadReaderFeatures(note.content)` when documents contain equations or
+diagrams. A page that never loads the editor can import `heroui-editor/reader.css` instead of
+`heroui-editor/styles.css`; an app whose `app/app.css` already includes the editor styles needs
+nothing else. In a resource route, `renderDocumentHtml(note.content)` returns the same markup as
+a string ([HTML for feeds and email](/docs/reader#html-for-feeds-and-email)).
+
+## Common mistakes \{#mistakes}
+
+`heroui-editor` 0.12.0 declares `react` and `react-dom` ^19 as peer dependencies, alongside
+HeroUI v3 and Tailwind CSS v4. For an older Remix 2 project, upgrade React and its type packages
+first:
+
+```bash
+bun add react@19 react-dom@19
+bun add -d @types/react@19 @types/react-dom@19
+```
+
+- **A hydration mismatch or `window is not defined`.** Both come from reading `window`,
+  `document`, `localStorage` or `Math.random()` while rendering. Read them inside `useEffect`,
+  or render the editor after mount as shown above. The editor itself renders on the server and
+  only enables typing after hydration.
+- **The saved text is missing from the first response.** A document passed as `defaultValue`
+  loads after the first paint, which keeps the server HTML and the first browser render the
+  same. If the text has to be in the first response, show it with `DocumentReader` instead of
+  the editor.
+- **Missing styles, or a light toolbar on a dark page.** Load the three imports in the order
+  above, set both `className` and `data-theme` on `<html>`, and add `bg-background
+  text-foreground` to `<body>`. Remove `--background` and `--foreground` from your own CSS so
+  HeroUI keeps them. Run `npx heroui-editor@latest doctor` and see
+  [Fix setup](/docs/installation#fix-setup).
+- **Tailwind CSS v3.** `Unknown at rule: @theme` or `ERESOLVE` means the project has Tailwind
+  v3; the editor needs v4. The React Router starter already sets Tailwind v4 up with
+  `@tailwindcss/vite`.
+- **Another note opens with the old text.** `Editor` reads `defaultValue` once. Give each
+  document its own `key` and keep drafts outside dialogs, tabs and pages that close
+  ([Common React setups](/docs/react-patterns), [Content and state](/docs/content-state)).
+- **Two copies of Lexical.** With npm, yarn or bun, a second copy prints
+  `This project uses another version of Lexical` or
+  `Multiple extensions registered with name @lexical/…`. Update `lexical` and `@lexical/*` to
+  0.47 or newer, and install `@lexical/react` if you only have `lexical`; pnpm avoids the
+  duplicate.
+- **The editor grows with the text.** Without a height the editor expands and the page scrolls.
+  Give it `className="h-96"` or wrap it in a scrolling box
+  ([Editor](/docs/editor#page-scroll)).
+
+## Next steps \{#next-steps}
+
+- [Next.js rich text editor](/docs/nextjs-rich-text-editor) and
+  [Vite rich text editor](/docs/vite-rich-text-editor) for the other frameworks, and
+  [Installation](/docs/installation) for the full setup table.
+- [Quick start](/docs/quick-start), [Common React setups](/docs/react-patterns) and
+  [Save to a database](/docs/save-to-a-database) for state and storage.
+- [Show saved documents](/docs/reader) and [Markdown](/docs/markdown) for the read-only and
+  interchange sides.
+- [React rich text editors compared](/docs/compare),
+  [Editor alternatives](/docs/alternatives) and [Theming](/docs/theming) for the rest.

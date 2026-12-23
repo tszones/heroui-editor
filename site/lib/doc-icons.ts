@@ -38,6 +38,7 @@ import {
   MessageSquareDiff,
   MessagesSquare,
   Newspaper,
+  Orbit,
   PackageOpen,
   PackagePlus,
   Paintbrush,
@@ -64,6 +65,7 @@ import {
   TextSelect,
   Type,
   UsersRound,
+  Waypoints,
   Workflow,
 } from 'lucide-react';
 import type { docCatalog } from './doc-catalog.ts';
@@ -93,6 +95,8 @@ export const docIcons: Record<DocSlug, LucideIcon> = {
   'quick-start': Rocket,
   'nextjs-rich-text-editor': Route,
   'vite-rich-text-editor': Container,
+  'remix-rich-text-editor': Waypoints,
+  'astro-rich-text-editor': Orbit,
   'source-registry': FileCode,
   'ai-tools': Terminal,
   'build-a-blog': Newspaper,

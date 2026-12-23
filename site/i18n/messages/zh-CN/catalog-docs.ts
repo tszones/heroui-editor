@@ -46,6 +46,16 @@ export const docMeta = {
     description:
       '在 Vite + React 项目里接入 heroui-editor：Tailwind CSS v4 插件、样式导入顺序、onChange 拿 JSON、导出 Markdown 和主题设置。',
   },
+  'remix-rich-text-editor': {
+    title: 'Remix / React Router 接入指南',
+    description:
+      '在 Remix 或 React Router 项目里接入 heroui-editor：样式顺序、在路由里渲染编辑器、用 action 保存、导出 Markdown 和 HTML，以及 SSR 注意点。',
+  },
+  'astro-rich-text-editor': {
+    title: 'Astro 接入指南',
+    description:
+      '在 Astro 站点里接入 heroui-editor：用 React island 的 client:load 或 client:only 渲染编辑器、Tailwind CSS v4 样式顺序、保存 JSON、导出 Markdown 和 HTML，以及常见修复。',
+  },
   'source-registry': {
     title: '组件源码',
     description:

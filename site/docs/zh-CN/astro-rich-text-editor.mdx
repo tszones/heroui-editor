@@ -1,0 +1,219 @@
+`heroui-editor` 是面向 React 19、HeroUI v3 和 Tailwind CSS v4 的块编辑器。Astro 页面本身是 HTML，可交互的 React 组件是 island，由 Astro 根据 `client:` 指令在浏览器里水合。先加上 React 集成和 Tailwind CSS v4，把编辑器放进 `.tsx` 组件，再用 `client:load` 或 `client:only` 加载。本页按[安装指南](/docs/installation)展开，只讲 Astro 相关的部分。事实核对日期：2026 年 12 月 23 日，对应 `heroui-editor` 0.12.0。核心包采用 MIT 许可、免费使用；可选的 Pro 版编辑器是单独的一次性购买（[定价](/pricing)）。
+
+## 安装 React 集成和依赖 \{#install}
+
+从 Astro 项目开始，先用[安装指南](/docs/installation)里的命令加上 React 和 Tailwind CSS，再装编辑器相关的包。pnpm 11 及以后会跳过发布不到 24 小时的版本，所以 pnpm 的命令要写版本号：
+
+```bash
+npx astro add react tailwind
+bun add heroui-editor @heroui/react @heroui/styles
+pnpm add heroui-editor@0.12.0 @heroui/react @heroui/styles
+```
+
+`astro add` 会往 `astro.config.mjs` 里写两项配置。如果手动配置，文件长这样：
+
+```js
+import react from '@astrojs/react';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+  integrations: [react()],
+  vite: { plugins: [tailwindcss()] },
+});
+```
+
+`@astrojs/react` 负责渲染 `.tsx` 组件，`@tailwindcss/vite` 负责编译 Tailwind CSS v4 和编辑器样式。没有 Tailwind 插件时编辑器没有样式；Tailwind v3 项目会报 `Unknown at rule: @theme` 或 `ERESOLVE`。
+
+把 `src/styles/global.css` 换成下面三行导入，再在导入之后写自己的主题变量：
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+:root {
+  --accent: oklch(0.55 0.17 155);
+  --radius: 0.75rem;
+}
+```
+
+顺序不能换：先 Tailwind，再 HeroUI，最后是编辑器。如果使用 HeroUI Pro 主题或导出的设计系统，把它放在 `heroui-editor/styles.css` 之前（[主题](/docs/theming)）。装完后运行 `npx heroui-editor@latest doctor`，它会找出你自己写的、同样会改到编辑器的规则（[修复安装](/docs/installation#fix-setup)）。
+
+## 把编辑器渲染成 React island \{#island}
+
+创建 `src/components/note.tsx`：
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function Note() {
+  return <Editor aria-label="Note" className="h-96" />;
+}
+```
+
+把 `src/pages/index.astro` 换成：
+
+```astro
+---
+import '../styles/global.css';
+import Note from '../components/note.tsx';
+---
+
+<html lang="en" class="light" data-theme="light">
+  <head>
+    <title>Editor</title>
+  </head>
+  <body class="bg-background text-foreground">
+    <Note client:load />
+  </body>
+</html>
+```
+
+在 `<html>` 上设置主题：浅色写 `class="light" data-theme="light"`，深色写 `class="dark" data-theme="dark"`；再给 `<body>` 加上 `bg-background text-foreground`，让页面颜色和编辑器画布一致。HeroUI v3 不需要额外的 Provider 包裹编辑器，它直接读取这些 CSS 变量。保留 `<head>` 元素：[安装指南](/docs/installation#fix-setup)提到，没有 `<head>` 的 Astro 页面会缺少样式表链接。
+
+## 选 `client:load` 还是 `client:only` \{#directives}
+
+Astro 把 `.astro` 页面写成 HTML。页面里的 React 组件只有带 `client:` 指令才会变成可交互的 island；不带指令时只会渲染成 HTML，永远不水合。
+
+- `client:load` 会在服务端把组件渲染成 HTML，并在脚本就绪后立刻在浏览器里水合。上面示例用的就是它，[我们怎么测试](/docs/how-we-test#frameworks)里的 Astro 检查也这样运行。首屏响应里已经有编辑器外框，脚本加载后即可输入。
+- `client:only="react"` 跳过服务端渲染，只在浏览器里绘制 island。它必须写明渲染器，因为 Astro 无法从服务端渲染判断该用哪个框架。不想把编辑器 HTML 放进服务端响应，或者组件在服务端无法渲染时用它；脚本运行之前，页面上编辑器所在的位置是空的。
+
+```astro
+<Note client:only="react" />
+```
+
+用 `client:only` 时，给外层容器加上和编辑器一样的高度，例如 `<div class="h-96"><Note client:only="react" /></div>`，编辑器出现时页面就不会跳动。
+
+## 读取和保存文档 \{#save}
+
+`onChange` 把文档作为普通 JSON 交给你，`exportMarkdown(editor)` 可以把同一份文档读成 Markdown。把 `src/components/note.tsx` 换成一个读取已保存笔记、把改动保存到你的接口并导出 Markdown 的 island：
+
+```tsx
+import { Button } from '@heroui/react';
+import { Editor, exportMarkdown } from 'heroui-editor';
+import type {
+  LexicalEditor,
+  SerializedEditorState,
+} from 'heroui-editor/runtime';
+import { useEffect, useState } from 'react';
+
+export default function Note() {
+  const [content, setContent] = useState<SerializedEditorState | null>();
+  const [draft, setDraft] = useState<SerializedEditorState>();
+  const [editor, setEditor] = useState<LexicalEditor | null>(null);
+  const [markdown, setMarkdown] = useState('');
+  const [status, setStatus] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch('/api/notes/1')
+      .then((response) => response.json())
+      .then((note: { content: SerializedEditorState | null }) => {
+        if (!cancelled) setContent(note.content);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function handleSave() {
+    if (!draft) return;
+    setStatus('Saving…');
+    const response = await fetch('/api/notes/1', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ content: draft }),
+    });
+    setStatus(response.ok ? 'Saved' : 'Save failed');
+  }
+
+  if (content === undefined) return <p>Loading…</p>;
+
+  return (
+    <main className="mx-auto w-full max-w-3xl p-6">
+      <Editor
+        aria-label="Note"
+        className="h-96"
+        defaultValue={content ?? undefined}
+        onChange={setDraft}
+        onEditorReady={setEditor}
+      />
+      <div className="mt-3 flex items-center gap-3">
+        <Button onPress={handleSave}>Save</Button>
+        <Button onPress={() => editor && setMarkdown(exportMarkdown(editor))}>
+          Export Markdown
+        </Button>
+        <output className="text-sm text-muted">{status}</output>
+      </div>
+      {markdown ? (
+        <pre className="mt-3 whitespace-pre-wrap">{markdown}</pre>
+      ) : null}
+    </main>
+  );
+}
+```
+
+`/api/notes/1` 是你自己的接口：服务端构建时的 Astro API 路由、serverless 函数或你的后端都可以。编辑器本身不会发送任何请求。像上面那样等笔记加载完再挂载编辑器：`Editor` 只在挂载时读一次 `defaultValue`。每篇笔记用各自的 `key`。重试、版本和服务端写法见[内容和状态](/docs/content-state)、[常见 React 场景](/docs/react-patterns)、[自动保存](/docs/autosave)和[保存到数据库](/docs/save-to-a-database)。
+
+## 保存 Markdown 和 HTML \{#export}
+
+同一份文档也可以导出为 Markdown 或 HTML。`exportMarkdown` 和 `exportHtmlSource` 在浏览器里运行，编辑器实例也在那里：
+
+```tsx
+import { exportHtmlSource, exportMarkdown } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+
+export function exportNote(editor: LexicalEditor) {
+  return {
+    markdown: exportMarkdown(editor),
+    html: exportHtmlSource(editor),
+  };
+}
+```
+
+`exportHtmlSource` 写出的 HTML 可以用 `importHtml` 重新打开为同一份文档，适合存进数据库或发给 CMS。`exportHtml` 保留页面显示文档所需的 Tailwind 类名。要打开保存的 Markdown 或 HTML，在 `onEditorReady` 拿到的实例上调用 `importMarkdown(editor, markdown)` 或 `importHtml(editor, html)`。`importHtml` 用 `DOMParser` 解析，只能在浏览器里运行。需要编辑器重新打开文档时保留每个块，就存 Lexical JSON（[Markdown](/docs/markdown)、[内容和状态](/docs/content-state#import-and-export)）。如果应用存的是 Markdown 而不是 JSON，可以在 `Editor` 上展开 `markdownOnly`，让工具栏只保留 Markdown 能保存的内容。要在服务端把保存的 JSON 变成 HTML 字符串，用 `heroui-editor/reader` 里的 `renderDocumentHtml`。
+
+## 显示已保存文档 \{#reader}
+
+只读页面不需要编辑器。写一个用 `heroui-editor/reader` 里 `DocumentReader` 的 `.tsx` 组件：
+
+```tsx
+import { DocumentReader } from 'heroui-editor/reader';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+
+export default function Article({
+  content,
+}: {
+  content: SerializedEditorState;
+}) {
+  return <DocumentReader document={content} />;
+}
+```
+
+把它引入 `.astro` 页面时不要加 `client:` 指令，和引入其它服务端渲染的组件一样，这样 Astro 会在构建或请求时写出 HTML，不会把 React 发到浏览器（[显示保存的内容](/docs/reader)）。已经加载 `heroui-editor/styles.css` 的页面不需要再加别的样式；完全不加载编辑器的站点可以改用 `heroui-editor/reader.css`。同一个包里的 `renderDocumentHtml(content)` 把内容返回成 HTML 字符串，用于订阅源或邮件（[订阅源和邮件的 HTML](/docs/reader#html-for-feeds-and-email)）；`loadReaderFeatures(content)` 用来加上公式或图表。
+
+## 常见问题 \{#mistakes}
+
+`heroui-editor` 0.12.0 声明的 peer 依赖是 `react` 和 `react-dom` ^19，同时还要求 HeroUI v3 和 Tailwind CSS v4。旧项目需要升级到 React 19 和对应的类型包：
+
+```bash
+bun add react@19 react-dom@19
+bun add -d @types/react@19 @types/react-dom@19
+```
+
+- **直接从 `.astro` 页面导入编辑器。** 编辑器能显示但无法输入，控制台提示 `does not provide an export named 'useSyncExternalStore'`。Astro 开发服务器无法从 `.astro` 页面加载这个包，按上面的写法放进 `.tsx` 组件里导入。
+- **island 没写 `client:` 指令。** 组件只会渲染成 HTML 一次，永远不水合，所以编辑器看得见却不能输入。用 `client:load` 或 `client:only="react"`。
+- **没有样式，或深色页面出现浅色工具栏。** 按上面的顺序加载三行导入，在 `<html>` 上同时写 `class` 和 `data-theme`，并给 `<body>` 加上 `bg-background text-foreground`。删掉自己 CSS 里的 `--background` 和 `--foreground`，让 HeroUI 保留它们。运行 `npx heroui-editor@latest doctor`，见[修复安装](/docs/installation#fix-setup)。
+- **Tailwind CSS v3。** 报 `Unknown at rule: @theme` 或 `ERESOLVE` 说明项目用的是 Tailwind v3，编辑器需要 v4。`npx astro add tailwind` 会把 `@tailwindcss/vite` 加进 `astro.config.mjs`。
+- **服务端渲染时报 `window is not defined`。** `client:load` 的 island 也会在服务端渲染。把 `window`、`document`、`localStorage` 的读取放进 `useEffect`，不要在渲染时读；`importHtml` 也要在浏览器里调用。
+- **切换文档后还是上一篇的内容。** `Editor` 只在挂载时读一次 `defaultValue`。每篇文档用各自的 `key`，并让草稿待在不会关闭的弹窗、标签页和页面之外。
+- **装了两份 Lexical。** 用 npm、yarn 或 bun 时，重复的一份会提示 `This project uses another version of Lexical` 或 `Multiple extensions registered with name @lexical/…`。把 `lexical` 和 `@lexical/*` 升到 0.47 或更高，只有 `lexical` 时再装上 `@lexical/react`；pnpm 不会出现这个重复问题。
+- **编辑器跟着正文变长。** 不设高度时编辑器会一直变高、由整页滚动。给它 `className="h-96"`，或者放进一个可滚动的容器（[Editor](/docs/editor#page-scroll)）。
+
+## 下一步 \{#next-steps}
+
+- 其它框架：[Next.js 接入指南](/docs/nextjs-rich-text-editor)、[Vite 接入指南](/docs/vite-rich-text-editor)、[Remix 和 React Router 接入指南](/docs/remix-rich-text-editor)；完整配置表见[安装](/docs/installation)。
+- 第一次放编辑器、状态和保存：[快速开始](/docs/quick-start)、[常见 React 场景](/docs/react-patterns)、[保存到数据库](/docs/save-to-a-database)。
+- 只读和格式转换：[显示保存的内容](/docs/reader)、[Markdown](/docs/markdown)。
+- 其它部分：[编辑器对比](/docs/compare)、[替代方案汇总](/docs/alternatives)、[主题](/docs/theming)。

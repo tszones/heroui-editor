@@ -48,6 +48,16 @@ export const docMeta = {
     description:
       'Use HeroUI Editor in a Vite + React app: Tailwind CSS v4 plugin, CSS import order, onChange JSON, Markdown export and theme setup.',
   },
+  'remix-rich-text-editor': {
+    title: 'Remix and React Router rich text editor',
+    description:
+      'Add a Remix rich text editor, or put the same editor in a React Router route: styles, saving through an action, Markdown and HTML export, and SSR fixes.',
+  },
+  'astro-rich-text-editor': {
+    title: 'Astro rich text editor',
+    description:
+      'Use HeroUI Editor in an Astro site: React islands with client:load or client:only, Tailwind CSS v4, saving JSON, Markdown and HTML export, and the head and styles fixes.',
+  },
   'source-registry': {
     title: 'Source registry',
     description:

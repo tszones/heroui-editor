@@ -111,6 +111,8 @@ test('the framework integration guides keep search titles and descriptions in ra
   for (const slug of [
     'nextjs-rich-text-editor',
     'vite-rich-text-editor',
+    'remix-rich-text-editor',
+    'astro-rich-text-editor',
   ] as const) {
     const copy = searchTitles.docs[slug];
     expect(`${copy.title} | HeroUI`.length).toBeLessThanOrEqual(60);
