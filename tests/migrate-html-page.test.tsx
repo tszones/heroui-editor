@@ -82,7 +82,11 @@ test('the HTML migration guide keeps title, canonical, hreflang and JSON-LD in r
       path: '/docs/migrate-html',
       type: 'article',
     });
-    expect(data['@type']).toBe('TechArticle');
+    const graph = data['@graph'] as Record<string, unknown>[];
+    expect(graph.find((node) => node['@type'] === 'TechArticle')).toBeDefined();
+    expect(
+      graph.find((node) => node['@type'] === 'BreadcrumbList')
+    ).toBeDefined();
     const tags = renderToStaticMarkup(
       <SiteI18nProvider locale={locale} path="/docs/migrate-html">
         <Seo title={title} description={copy.description} type="article" />

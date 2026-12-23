@@ -55,16 +55,37 @@ function linkProblems(head: string, { locale, path }: WrittenPage): string[] {
 }
 
 function dataProblems(html: string): string[] {
-  const source = html.match(
-    /<script type="application\/ld\+json">([\s\S]*?)<\/script>/
-  )?.[1];
-  if (!source) return ['no structured data'];
-  try {
-    JSON.parse(source);
-    return [];
-  } catch {
-    return ['structured data is not valid JSON'];
-  }
+  const scripts = [
+    ...html.matchAll(
+      /<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g
+    ),
+  ];
+  if (scripts.length === 0) return ['no structured data'];
+  const seen = new Set<string>();
+  return scripts.flatMap(([, source = '']) => {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(source);
+    } catch {
+      return ['structured data is not valid JSON'];
+    }
+    const nodes = Array.isArray(parsed)
+      ? parsed
+      : ((parsed as Record<string, unknown> | null)?.['@graph'] ?? [parsed]);
+    if (!Array.isArray(nodes)) return ['structured data has no nodes'];
+    const types = nodes
+      .map((node) =>
+        node && typeof node === 'object'
+          ? (node as Record<string, unknown>)['@type']
+          : undefined
+      )
+      .filter((type): type is string => typeof type === 'string');
+    return types.flatMap((type) => {
+      if (seen.has(type)) return [`duplicate ${type} structured data`];
+      seen.add(type);
+      return [];
+    });
+  });
 }
 
 /**

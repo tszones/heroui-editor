@@ -1,7 +1,11 @@
 import { version } from '../../package.json';
+import { docCatalog } from '../lib/doc-catalog.ts';
+import { faqEntries } from '../lib/faq-data.ts';
 import { offerOnSale } from '../lib/offer.ts';
 import { PUBLIC_SITE_ORIGIN } from '../lib/site-origin.ts';
 import { type Locale, localizePath } from './config.ts';
+import { docMeta as enDocMeta } from './messages/en/catalog-docs.ts';
+import { docMeta as zhDocMeta } from './messages/zh-CN/catalog-docs.ts';
 
 export type PageDescription = {
   title: string;
@@ -13,6 +17,11 @@ export type PageDescription = {
 };
 
 const context = 'https://schema.org';
+
+const breadcrumbLabels: Record<Locale, { home: string; docs: string }> = {
+  en: { home: 'Home', docs: 'Docs' },
+  'zh-CN': { home: '首页', docs: '文档' },
+};
 
 function site(locale: Locale) {
   return {
@@ -86,23 +95,90 @@ function home({ description, locale }: PageDescription) {
   };
 }
 
-/** Structured data for one page: what it is and which site it belongs to. */
+/** The guide's visible title in one language, without its search-result suffix. */
+function docTitle(locale: Locale, slug: string): string | undefined {
+  const meta = locale === 'en' ? enDocMeta : zhDocMeta;
+  return meta[slug as keyof typeof meta]?.title;
+}
+
+/** Home → Docs → the guide, using the same labels and URLs as the site navigation. */
+function breadcrumbList(page: PageDescription, url: string) {
+  if (!page.path.startsWith('/docs/')) return undefined;
+  const slug = page.path.slice('/docs/'.length);
+  if (slug.includes('/') || !docCatalog.some((entry) => entry.slug === slug))
+    return undefined;
+  const labels = breadcrumbLabels[page.locale];
+  const title = docTitle(page.locale, slug) ?? page.title;
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: labels.home,
+        item: PUBLIC_SITE_ORIGIN + localizePath(page.locale, '/'),
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: labels.docs,
+        item:
+          PUBLIC_SITE_ORIGIN +
+          localizePath(page.locale, '/docs/introduction'),
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: title,
+        item: url,
+      },
+    ],
+  };
+}
+
+/**
+ * The FAQ page's questions and answers, taken from the same MDX source that
+ * renders the visible copy, so search results and the page cannot drift apart.
+ */
+function faqPage(page: PageDescription, url: string) {
+  if (page.path !== '/docs/faq') return undefined;
+  return {
+    '@type': 'FAQPage',
+    description: page.description,
+    inLanguage: page.locale,
+    url,
+    isPartOf: site(page.locale),
+    mainEntity: faqEntries(page.locale).map(({ question, answer }) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+  };
+}
+
+/** Structured data for one page: what it is, where it sits and which site it belongs to. */
 export function structuredData(page: PageDescription): Record<string, unknown> {
   if (page.path === '/') return home(page);
   const url = PUBLIC_SITE_ORIGIN + localizePath(page.locale, page.path);
   const shared = {
-    '@context': context,
     description: page.description,
     inLanguage: page.locale,
     url,
     isPartOf: site(page.locale),
   };
-  return page.type === 'article'
-    ? {
-        ...shared,
-        '@type': 'TechArticle',
-        headline: page.title,
-        mainEntityOfPage: url,
-      }
-    : { ...shared, '@type': 'WebPage', name: page.title };
+  const primary =
+    page.type === 'article'
+      ? {
+          '@type': 'TechArticle',
+          ...shared,
+          headline: page.title,
+          mainEntityOfPage: url,
+        }
+      : { '@type': 'WebPage', ...shared, name: page.title };
+  const graph: Record<string, unknown>[] = [primary];
+  const breadcrumb = breadcrumbList(page, url);
+  if (breadcrumb) graph.push(breadcrumb);
+  const faq = faqPage(page, url);
+  if (faq) graph.push(faq);
+  return { '@context': context, '@graph': graph };
 }

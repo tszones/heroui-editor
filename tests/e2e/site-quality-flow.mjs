@@ -33,10 +33,15 @@ async function readHead(page) {
       ogTitle: meta('meta[property="og:title"]'),
       ogUrl: meta('meta[property="og:url"]'),
       ogDescription: meta('meta[property="og:description"]'),
-      jsonLd: JSON.parse(
-        document.querySelector('script[type="application/ld+json"]')
-          ?.textContent ?? '{}'
-      ),
+      jsonLd: (() => {
+        const data = JSON.parse(
+          document.querySelector('script[type="application/ld+json"]')
+            ?.textContent ?? '{}'
+        );
+        return Array.isArray(data['@graph'])
+          ? (data['@graph'][0] ?? data)
+          : data;
+      })(),
     };
   });
 }
