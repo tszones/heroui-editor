@@ -6,6 +6,10 @@ A rich text editor made of HeroUI components, so it already looks like the rest 
 
 <img src="https://github.com/tszones/heroui-editor/releases/download/showcase/theme.webp" alt="Switching themes: the toolbar, checklist and table of the editor change color with the page" width="100%">
 
+`heroui-editor` is MIT-licensed and free on npm. HeroUI Editor Pro is a separate,
+optional one-time $29 per developer page editor; it is not HeroUI Pro, and the editor
+API and default install do not require it.
+
 ## Install
 
 ```bash
@@ -610,8 +614,9 @@ both editable files. The registry accepts explicit paths and appends the MIT not
 Use [the block catalog](site/lib/block-catalog.ts) for templates. Entries with `access: 'free'` appear in
 the documentation sidebar, search, sitemap and agent files. Entries with `access: 'retired'` and the
 `/blocks` index stay reachable at their old URLs with a notice that Blocks Pro is no longer sold, are
-`noindex`, and appear nowhere else. `/pricing` lists what the free editor includes. Template bodies and demos
-load in a deferred `block-stage` chunk so the shell and title stay stable.
+`noindex`, and appear nowhere else. `/pricing` lists what the free MIT core includes and the
+optional one-time $29 Pro page. Template bodies and demos load in a deferred `block-stage` chunk
+so the shell and title stay stable.
 
 [`/pro`](site/pages/pro.tsx) is the product page of the paid page editor. It exists only while
 [`offerOnSale`](site/lib/offer.ts) names a product: without a sale the address shows the 404 page, and the
@@ -736,6 +741,7 @@ The built site includes these notices, the MIT/Apache license texts, the Inter a
 Geist Mono font licenses, and Vite’s generated `dependencies.md` under `/licenses/`,
 linked from the landing-page and documentation footers. Build minification retains copyright and modification comments in JS/CSS.
 
-`heroui-editor` is published on npm under the MIT license. The source and issues live at
-[tszones/heroui-editor](https://github.com/tszones/heroui-editor). The project is not affiliated with or
-endorsed by HeroUI Inc.
+`heroui-editor` is published on npm under the MIT license and is free to use, with or without buying
+anything. The optional HeroUI Editor Pro page editor is a separate one-time $29 purchase and is not
+HeroUI Pro. The source and issues live at [tszones/heroui-editor](https://github.com/tszones/heroui-editor).
+The project is not affiliated with or endorsed by HeroUI Inc.

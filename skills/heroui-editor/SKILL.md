@@ -6,6 +6,8 @@ license: MIT
 
 # HeroUI Editor
 
+The `heroui-editor` core package is MIT-licensed and free on npm. HeroUI Editor Pro is a separate, optional one-time page editor; it is not HeroUI Pro, and the editor API and default install do not require it.
+
 ## Locate the source
 
 Check the project manifest and existing imports for `heroui-editor`. The package is published on npm as `heroui-editor`. Install it with the host package manager only when the manifest does not already include it, for example `bun add heroui-editor @heroui/react @heroui/styles`. With pnpm 11 or later, always name the version: `pnpm add "heroui-editor@$(npm view heroui-editor version)" @heroui/react @heroui/styles`. Without it, pnpm skips versions published in the last 24 hours and can install `0.0.0-stage`, an empty placeholder without any code. The installation guide lists the files to change for Next.js, Vite, React Router, TanStack Start and Astro. Use the live Playground, source registry and documentation to inspect the public API. Check React 19, HeroUI v3, Tailwind CSS v4 and compatible Lexical 0.54 packages.

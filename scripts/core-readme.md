@@ -234,3 +234,6 @@ Questions and bugs: [GitHub issues](https://github.com/tszones/heroui-editor/iss
 ## License
 
 MIT
+
+The `heroui-editor` core is MIT-licensed and free on npm. HeroUI Editor Pro is a separate, optional
+one-time $29 page editor; it is not HeroUI Pro, and the editor API and default install do not require it.

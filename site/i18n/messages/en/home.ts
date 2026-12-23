@@ -2,7 +2,7 @@ export const home = {
   seo: {
     title: 'heroui-editor: HeroUI v3 rich text editor for React',
     description:
-      'heroui-editor is a free, MIT-licensed rich text editor for React and HeroUI v3. HeroUI Editor Pro is a one-time $29 option.',
+      'heroui-editor is a free, MIT-licensed rich text editor for React and HeroUI v3. HeroUI Editor Pro is an optional one-time $29 page editor.',
   },
   hero: {
     titleLine1: 'Rich text.',

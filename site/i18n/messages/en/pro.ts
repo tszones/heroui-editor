@@ -4,11 +4,11 @@ import { faq } from './pro-faq.ts';
 export const pro = {
   pageTitle: 'HeroUI Editor Pro: a Notion-style page editor for React',
   metaDescription:
-    'Put a complete Notion-style document page in your HeroUI app: databases, comments, version history, Word and PDF export. {price} once, with full React source.',
+    'Optional Pro page on the free MIT heroui-editor core: databases, comments, version history, Word and PDF export. {price} once, full React source.',
   hero: {
     title: 'A Notion-style editor,',
     titleEnd: 'inside your own app',
-    body: 'A ready-made document page for your React app, with databases, comments, version history, and Word and PDF export. You get the source. It is not part of HeroUI Pro.',
+    body: 'A ready-made document page for your React app, with databases, comments, version history, and Word and PDF export. You get the source. It is not part of HeroUI Pro; the core heroui-editor package stays MIT-licensed and free.',
     buy: 'Buy for {price}',
     trial: 'Try it full screen',
     frame:

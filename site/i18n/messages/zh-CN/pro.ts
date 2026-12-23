@@ -4,11 +4,11 @@ import { faq } from './pro-faq.ts';
 export const pro = {
   pageTitle: 'HeroUI Editor Pro：Notion 式编辑器',
   metaDescription:
-    '把完整的 Notion 式文档页放进你的 HeroUI 应用：数据库、评论、历史版本、Word 和 PDF 导出。{price} 一次付清，附全部 React 源码。',
+    '核心 heroui-editor 免费、MIT 许可；可选 Pro 整页版一次性 {price}：带数据库、评论、历史版本、Word/PDF 导出和全部 React 源码。',
   hero: {
     title: 'Notion 式编辑器，',
     titleEnd: '直接放进你的应用',
-    body: '一个现成的 React 文档页，带数据库、评论、历史版本、Word 和 PDF 导出，附全部源码。它不是 HeroUI Pro 的一部分。',
+    body: '一个现成的 React 文档页，带数据库、评论、历史版本、Word 和 PDF 导出，附全部源码。它不是 HeroUI Pro 的一部分；核心 heroui-editor 包仍采用 MIT 许可，免费使用。',
     buy: '{price} 购买',
     trial: '全屏试用',
     frame: 'HeroUI Editor Pro，里面是一份发布计划和它的任务看板，都可以改',
