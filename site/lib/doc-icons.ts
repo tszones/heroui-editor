@@ -75,6 +75,8 @@ export const docIcons: Record<DocSlug, LucideIcon> = {
   compare: Scale,
   'heroui-editor-vs-heroui-lexical-editor': Scale,
   'draft-js-alternatives': Scale,
+  'tiptap-alternatives': Scale,
+  'blocknote-alternatives': Scale,
   'heroui-rich-text-editor': SquarePen,
   'how-we-test': FlaskConical,
   installation: Terminal,

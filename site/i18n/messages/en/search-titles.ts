@@ -78,6 +78,16 @@ export const searchTitles = {
       description:
         'Draft.js is archived. When to pick HeroUI Editor, Lexical, Tiptap or BlockNote, and what each does with your old documents.',
     },
+    'tiptap-alternatives': {
+      title: 'Open source Tiptap alternatives for React',
+      description:
+        'Compare open source Tiptap alternatives for React: heroui-editor, BlockNote, Plate and Lexical, with licenses, prices, sizes and migration.',
+    },
+    'blocknote-alternatives': {
+      title: 'Open source BlockNote alternatives for React',
+      description:
+        'Compare open source BlockNote alternatives for React: heroui-editor, Tiptap, Plate and Lexical, with licenses, prices, download sizes and migration.',
+    },
     uploads: {
       title: 'Image uploads in a React editor',
       description:

@@ -1,0 +1,182 @@
+Tiptap is an open source editor framework. Its core package is
+[MIT](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md), its
+[latest release 3.35.3](https://www.npmjs.com/package/@tiptap/core) is from December 2026, and
+npm counted [43,381,325 downloads](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core)
+of `@tiptap/core` in the week of December 15 to 21, 2026. The editor is free; the
+[slash menu](https://tiptap.dev/docs/ui-components/components/slash-dropdown-menu),
+[comments](https://tiptap.dev/docs/comments/getting-started/overview),
+[tracked changes](https://tiptap.dev/docs/tracked-changes/getting-started/overview) and
+[AI writing](https://tiptap.dev/docs/content-ai/getting-started/overview) are
+[paid features](https://tiptap.dev/pricing), and plans start at
+[$49 a month](https://tiptap.dev/pricing).
+
+We make heroui-editor, one of the editors on this page. We checked every fact and price here
+on December 23, 2026.
+
+## Do you have to move away from Tiptap? \{#do-you-have-to-move}
+
+No. Tiptap is still released: 3.35.3 came out in December 2026, and its free core covers a
+ready toolbar template, tables, images, drag handles, Markdown, equations, real-time
+collaboration and a static renderer. Stay with Tiptap if that fits and you do not need the
+paid features.
+
+Look at another editor if:
+
+- You want a slash menu, comments or tracked changes without a paid plan.
+  [heroui-editor](/docs/comments) and [Plate](https://platejs.org/docs/suggestion) include
+  them for free.
+- Your app uses React 19, HeroUI 3 and Tailwind CSS 4, and you want controls that match your
+  HeroUI theme without building them. [heroui-editor](/docs/installation) is MIT and includes
+  the toolbar, slash menu, comments and suggested changes.
+- You use shadcn/ui and want the most features under a free MIT license.
+  [Plate](/docs/compare#plate) covers more features for free than any other editor here.
+- You need free Word or PDF export. [Plate](https://platejs.org/docs/docx-io) has it; Tiptap's
+  [conversion](https://tiptap.dev/docs/conversion/getting-started/overview) is paid.
+- You want a ready Notion-style block editor with live collaboration on React 18 or 19, without
+  HeroUI. [BlockNote](/docs/compare#blocknote) is that editor.
+
+## Which one fits \{#which-one-fits}
+
+| Your project | Look at |
+| --- | --- |
+| Uses React 19, HeroUI 3 and Tailwind CSS 4, and wants a finished MIT editor | [heroui-editor](#heroui-editor) |
+| Uses shadcn/ui, and wants free comments, suggested changes and Word export | [Plate](#plate) |
+| Wants a finished Notion-style block editor with live collaboration on React 18 or 19 | [BlockNote](#blocknote) |
+| Wants to design every control, or to build on the Lexical JSON heroui-editor uses | [Lexical](#lexical) |
+| Uses Vue, needs the widest extension set, a hosted service or a support contract | Stay on [Tiptap](https://tiptap.dev/pricing) |
+| Uses another framework, or wants a support contract | [CKEditor 5](/docs/compare#ckeditor-5), [Tiptap](https://tiptap.dev/pricing) |
+| Needs the smallest download | [Quill](/docs/compare#quill), [Lexical](/docs/compare#lexical) |
+
+## Side by side \{#side-by-side}
+
+| | Tiptap | heroui-editor | BlockNote | Plate | Lexical |
+| --- | --- | --- | --- | --- | --- |
+| License and price | [MIT core; paid features separate](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md); [free, plans from $49 a month](https://tiptap.dev/pricing) | [MIT](https://github.com/tszones/heroui-editor); [free](/pricing), optional [Pro page paid once](/pricing) | [MPL-2.0; XL packages GPL-3.0 or commercial](https://www.blocknotejs.org/pricing); [free, XL $195 a month billed yearly](https://www.blocknotejs.org/pricing) | [MIT](https://github.com/udecode/plate/blob/main/LICENSE); [free, Plate Plus closed to new buyers](https://pro.platejs.org/pricing) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE), [free](https://github.com/meta/lexical/blob/main/LICENSE) |
+| Works with | [React, Vue, plain JavaScript and more](https://tiptap.dev/docs/editor/getting-started/overview) | [React 19, HeroUI 3, Tailwind CSS 4](/docs/installation) | [React 18 or 19](https://github.com/TypeCellOS/BlockNote/blob/main/packages/react/package.json) | [React 18 or later, shadcn/ui](https://platejs.org/docs/installation) | [Plain JavaScript](https://lexical.dev/docs/intro), [React 18 or later](https://registry.npmjs.org/@lexical/react/latest) |
+| Ready-made toolbar | [Free template](https://tiptap.dev/docs/ui-components/templates/simple-editor) | [Free](/docs/toolbar) | [Free](https://www.blocknotejs.org/docs/react/components/formatting-toolbar) | [Free](https://platejs.org/docs/toolbar) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) |
+| Slash menu | [Paid](https://tiptap.dev/docs/ui-components/components/slash-dropdown-menu) | [Free](/docs/slash-menu) | [Free](https://www.blocknotejs.org/docs/react/components/suggestion-menus) | [Free](https://platejs.org/docs/slash-command) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ComponentPickerPlugin) |
+| Comments | [Paid](https://tiptap.dev/docs/comments/getting-started/overview) | [Free](/docs/comments) | [Free](https://www.blocknotejs.org/docs/features/collaboration/comments) | [Free](https://platejs.org/docs/comment) | [Demo code](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/CommentPlugin) |
+| Suggested changes | [Paid, tracked changes](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | [Free](/docs/ai-diff) | [Coming soon](https://www.blocknotejs.org/) | [Free](https://platejs.org/docs/suggestion) | [Not found](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) |
+| Real-time collaboration | [Free](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [No](/docs/roadmap) | [Free](https://www.blocknotejs.org/docs/features/collaboration) | [Free](https://platejs.org/docs/yjs) | [Free](https://lexical.dev/docs/collaboration/react) |
+| Word or PDF export | [Paid](https://tiptap.dev/docs/conversion/getting-started/overview) | [Paid](/pro) | [GPL or paid](https://www.blocknotejs.org/docs/features/export/docx) | [Free](https://platejs.org/docs/docx-io) | [Not found](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) |
+| First load | [129&nbsp;KB](/docs/compare#download-size), no controls | [313&nbsp;KB](/docs/compare#download-size) first load, [1236&nbsp;KB](/docs/compare#download-size) loaded when needed, includes controls | [353&nbsp;KB](/docs/compare#download-size), [1011&nbsp;KB](/docs/compare#download-size) when needed, includes controls | [163&nbsp;KB](/docs/compare#download-size), no controls | [91&nbsp;KB](/docs/compare#download-size), no controls |
+| Downloads, December 15 to 21, 2026 | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [1,263,894](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@blocknote/core) | [781,000](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/platejs) | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) |
+
+First-load figures are minified JavaScript plus CSS after gzip, without React itself,
+measured with Vite 7.3.6 on December 23, 2026. More features, prices and sizes for ten editors
+are on [React rich text editors compared](/docs/compare).
+
+## heroui-editor \{#heroui-editor}
+
+- **Choose it** if your app already uses React 19, HeroUI 3 and Tailwind CSS 4. It includes the
+  toolbar, slash menu, tables, images, comments, suggested changes and Markdown under MIT,
+  without a subscription. [Install it](/docs/installation).
+- **Look elsewhere** if you are on React 18, do not use HeroUI or Tailwind CSS, or need
+  real-time collaboration, which is [not built in](/docs/roadmap).
+- **Know the risk.** Its first npm release was on December 21, 2026, and the version is still
+  below 1.0. Pin it and read the [changelog](/docs/changelog) before you update.
+- **Coming from Tiptap?** [You can convert your saved documents](/docs/migrate-tiptap) in a
+  script or in the browser. The converter lists everything it changed or left out.
+
+## BlockNote \{#blocknote}
+
+- **Choose it** for a finished Notion-style block editor with free real-time collaboration,
+  comments, version comparison and Markdown, on React 18 or 19. It does not need HeroUI.
+- **Look elsewhere** if reviewers need suggested changes today, since BlockNote lists them as
+  [coming soon](https://www.blocknotejs.org/), or if the MPL-2.0 core and
+  [XL packages under GPL-3.0 or a commercial license](https://www.blocknotejs.org/pricing) do
+  not fit. Its first load is 353 KB with controls, against 313 KB for heroui-editor with
+  controls and 163 KB for Plate without them ([how we measured](/docs/compare#download-size)).
+
+## Plate \{#plate}
+
+- **Choose it** if you use shadcn/ui and React 18 or later. It covers more features for free
+  than any other editor here: toolbar, slash menu, drag handles, tables, image resizing,
+  comments, suggested changes, version history, real-time collaboration, Markdown, equations,
+  Word and PDF export, static rendering and AI. Its license is MIT, and Plate Plus is
+  [closed to new buyers](https://pro.platejs.org/pricing).
+- **Look elsewhere** if you use HeroUI and want one styled component you can render straight
+  away, or if you prefer not to own the interface code that ships with shadcn/ui.
+- **Coming from Slate or Plate?** [migrate-slate](/docs/migrate-slate) converts both. We ran it
+  on 189 documents from the official examples and 29 other public repositories, in Chinese,
+  German, Norwegian and English; no text was lost and every result opened in the editor.
+
+## Lexical \{#lexical}
+
+- **Choose it** if you want to design every control yourself or start from a smaller base. It
+  is MIT, works in plain JavaScript with React bindings, loads 91 KB first without controls,
+  and includes Markdown and real-time collaboration for free.
+- **Look elsewhere** if you want an editor that is ready to use. The toolbar, slash menu,
+  tables, image resizing, comments, version history and equations are
+  [demo code in the playground](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins)
+  to copy, not packaged controls.
+
+heroui-editor is built on Lexical and saves the same JSON format. You can still add your own
+[Lexical extensions](/docs/extensions).
+
+## Other alternatives
+
+If none of the four fit, the [full comparison](/docs/compare) covers these as well:
+
+- [Quill](/docs/compare#quill): 62 KB first load, BSD-3-Clause, plain JavaScript only; the
+  docs do not mention tables, comments or Markdown.
+- [CKEditor 5](/docs/compare#ckeditor-5): Word-like documents, React, Vue, Angular, Svelte and
+  plain JavaScript; GPL 2+ or commercial, free to 1,000 editor loads a month and plans from
+  [$160 a month](https://ckeditor.com/pricing/).
+- [HeroUI Pro](/docs/compare#heroui-pro): 226 KB with controls, paid once
+  [from $299](https://heroui.pro/pricing), and stores Tiptap JSON.
+
+## Move from Tiptap or start fresh \{#move-or-start}
+
+Starting a new editor with heroui-editor:
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+Then load the stylesheet and render `Editor`, as in the
+[installation guide](/docs/installation).
+
+If you already have Tiptap documents, [migrate-tiptap](/docs/migrate-tiptap) shows
+`fromTiptap(json)`. It takes what `editor.getJSON()` returned, as an object or a JSON string;
+documents from ProseMirror, Remirror and Novel have the same shape. It keeps headings, lists,
+task lists, tables with merged cells, colors, code blocks and images, and `notes` lists what
+changed or was removed. We ran it on 149 Tiptap and ProseMirror documents from public
+repositories, in Chinese, Korean and English. No text was lost, and every result opened in the
+editor. If HTML is all you saved, import it once with `importHtml` and save Lexical JSON, as
+described in the same guide.
+
+## Frequently asked questions \{#faq}
+
+### Is Tiptap free? \{#is-tiptap-free}
+
+The core is MIT and free. Paid features are separate, with
+[plans from $49 a month](https://tiptap.dev/pricing). The slash menu, comments, tracked
+changes, Word or PDF conversion and AI writing are paid features; the links in the table above
+lead to each one.
+
+### Does Tiptap work with React 19? \{#does-tiptap-work-with-react-19}
+
+Yes. `@tiptap/react` 3.35.3 lists React 17, 18 and 19 as accepted peer dependencies in the
+[package metadata](https://registry.npmjs.org/@tiptap/react/latest).
+
+### Can I move Tiptap documents to heroui-editor? \{#can-i-move-tiptap-documents}
+
+Yes. `fromTiptap` takes the output of `editor.getJSON()` in a script, on a server or in the
+browser, and [the migration guide](/docs/migrate-tiptap) lists what is kept. We tested it on
+149 Tiptap and ProseMirror documents from public repositories; no text was lost and every
+result opened in the editor.
+
+### Which alternative has free comments and suggested changes? \{#free-comments-and-suggested-changes}
+
+heroui-editor and Plate include both in their free packages. BlockNote includes comments for
+free and lists suggested changes as coming soon. Tiptap sells comments and tracked changes as
+paid features.
+
+### Which alternatives support real-time collaboration? \{#real-time-collaboration}
+
+Tiptap, BlockNote, Plate and Lexical all link to a free collaboration setup in their docs.
+heroui-editor does not include real-time collaboration yet; the [roadmap](/docs/roadmap) lists
+what is missing.
+
+Did something here change? Tell us through [feedback](/feedback).

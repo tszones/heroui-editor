@@ -1,0 +1,115 @@
+BlockNote 是面向 React 18 和 19 的开源块编辑器，默认是 Notion 那种块状写作方式。核心包采用 [MPL-2.0](https://www.blocknotejs.org/pricing)，XL 系列包采用 GPL-3.0 或商业许可，[XL 许可每月 195 美元，按年付费](https://www.blocknotejs.org/pricing)。2026 年 12 月 15 日到 21 日这一周，npm 上 `@blocknote/core` 有 [1,263,894 次下载](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@blocknote/core)。
+
+这一页比较五个编辑器，其中 heroui-editor 是我们做的。本页所有事实和价格都在 2026 年 12 月 23 日核对过。
+
+## 需要换掉 BlockNote 吗？ \{#do-you-have-to-move}
+
+不用。BlockNote 仍在更新，2026 年 12 月还发过版（[npm 上的 `@blocknote/core`](https://www.npmjs.com/package/@blocknote/core)），免费功能已经包括工具栏、斜杠菜单、块拖动、表格、图片缩放、评论、版本对比、Markdown、公式和实时协作。想要 React 18 或 19 上的 Notion 式块编辑器，又不用 HeroUI，继续用 BlockNote 就好。
+
+遇到下面这些情况，再看别的编辑器：
+
+- 应用使用 React 19、HeroUI 3 和 Tailwind CSS 4，想要跟着 HeroUI 主题走、不用自己搭的控件。[heroui-editor](/docs/installation) 是 MIT 许可，自带工具栏、斜杠菜单、评论和修改建议。
+- 现在就需要修改建议。BlockNote 把它列为[即将推出](https://www.blocknotejs.org/)；[heroui-editor](/docs/ai-diff) 和 [Plate](https://platejs.org/docs/suggestion) 已经免费提供。
+- 需要宽松的 MIT 许可，或者要免费导出 Word。BlockNote 的核心是 MPL-2.0，XL 包是 GPL-3.0 或商业许可，[导出 Word 属于 GPL 或付费功能](https://www.blocknotejs.org/docs/features/export/docx)；[Plate](https://platejs.org/docs/docx-io) 用 MIT 且免费提供 Word 导出。
+- 想要更小的首次加载体积，而且愿意自己搭控件：[Lexical](/docs/compare#lexical) 是 91 KB，[Tiptap](/docs/compare#tiptap) 是 129 KB，都不带现成控件；BlockNote 带控件是 353 KB。
+
+## 哪个适合你 \{#which-one-fits}
+
+| 你的项目 | 可以看 |
+| --- | --- |
+| 用 React 19、HeroUI 3 和 Tailwind CSS 4，想要 MIT 许可下现成的评论和修改建议 | [heroui-editor](#heroui-editor) |
+| 用 shadcn/ui，想要免费的修改建议和 Word 导出 | [Plate](#plate) |
+| 用 Vue，或者需要最丰富的扩展、托管服务和技术支持 | [Tiptap](#tiptap) |
+| 想自己设计每个控件，或者想要最小的首次加载体积 | [Lexical](#lexical) |
+| 用 React 18 或 19，想要 Notion 式块编辑器、免费实时协作和评论 | 继续用 [BlockNote](https://www.blocknotejs.org/) |
+
+## 放在一起看 \{#side-by-side}
+
+| | BlockNote | heroui-editor | Tiptap | Plate | Lexical |
+| --- | --- | --- | --- | --- | --- |
+| 许可和价格 | [MPL-2.0；XL 包为 GPL-3.0 或商业许可](https://www.blocknotejs.org/pricing)；[免费，XL 许可每月 195 美元、按年付费](https://www.blocknotejs.org/pricing) | [MIT](https://github.com/tszones/heroui-editor)；[免费](/pricing)，可选 [Pro 整页一次付清](/pricing) | [MIT 核心；付费功能另算](https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md)；[免费，套餐每月 49 美元起](https://tiptap.dev/pricing) | [MIT](https://github.com/udecode/plate/blob/main/LICENSE)；[免费，Plate Plus 暂停新购](https://pro.platejs.org/pricing) | [MIT](https://github.com/meta/lexical/blob/main/LICENSE)，[免费](https://github.com/meta/lexical/blob/main/LICENSE) |
+| 适用环境 | [React 18 或 19](https://github.com/TypeCellOS/BlockNote/blob/main/packages/react/package.json) | [React 19、HeroUI 3、Tailwind CSS 4](/docs/installation) | [React、Vue、原生 JavaScript 等](https://tiptap.dev/docs/editor/getting-started/overview) | [React 18 及以上、shadcn/ui](https://platejs.org/docs/installation) | [原生 JavaScript](https://lexical.dev/docs/intro)、[React 18 及以上](https://registry.npmjs.org/@lexical/react/latest) |
+| 现成工具栏 | [免费](https://www.blocknotejs.org/docs/react/components/formatting-toolbar) | [免费](/docs/toolbar) | [免费模板](https://tiptap.dev/docs/ui-components/templates/simple-editor) | [免费](https://platejs.org/docs/toolbar) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ToolbarPlugin) |
+| 斜杠菜单 | [免费](https://www.blocknotejs.org/docs/react/components/suggestion-menus) | [免费](/docs/slash-menu) | [付费](https://tiptap.dev/docs/ui-components/components/slash-dropdown-menu) | [免费](https://platejs.org/docs/slash-command) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/ComponentPickerPlugin) |
+| 评论 | [免费](https://www.blocknotejs.org/docs/features/collaboration/comments) | [免费](/docs/comments) | [付费](https://tiptap.dev/docs/comments/getting-started/overview) | [免费](https://platejs.org/docs/comment) | [演示代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins/CommentPlugin) |
+| 修改建议 | [即将推出](https://www.blocknotejs.org/) | [免费](/docs/ai-diff) | [付费，修订功能](https://tiptap.dev/docs/tracked-changes/getting-started/overview) | [免费](https://platejs.org/docs/suggestion) | [没查到](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) |
+| 实时协作 | [免费](https://www.blocknotejs.org/docs/features/collaboration) | [没有](/docs/roadmap) | [免费](https://tiptap.dev/docs/editor/extensions/functionality/collaboration) | [免费](https://platejs.org/docs/yjs) | [免费](https://lexical.dev/docs/collaboration/react) |
+| 导出 Word 或 PDF | [GPL 或付费](https://www.blocknotejs.org/docs/features/export/docx) | [付费](/pro) | [付费](https://tiptap.dev/docs/conversion/getting-started/overview) | [免费](https://platejs.org/docs/docx-io) | [没查到](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins) |
+| 首次加载 | [353&nbsp;KB](/docs/compare#download-size)，[1011&nbsp;KB](/docs/compare#download-size) 用到时加载，带控件 | [313&nbsp;KB](/docs/compare#download-size) 首次加载，[1236&nbsp;KB](/docs/compare#download-size) 用到时加载，带控件 | [129&nbsp;KB](/docs/compare#download-size)，不带控件 | [163&nbsp;KB](/docs/compare#download-size)，不带控件 | [91&nbsp;KB](/docs/compare#download-size)，不带控件 |
+| 2026 年 12 月 15 日到 21 日的下载量 | [1,263,894](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@blocknote/core) | [476](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/heroui-editor) | [43,381,325](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/@tiptap/core) | [781,000](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/platejs) | [9,986,733](https://api.npmjs.org/downloads/point/2026-12-15:2026-12-21/lexical) |
+
+“首次加载”是压缩并 gzip 后的 JavaScript 加 CSS，不含 React 本身，2026 年 12 月 23 日用 Vite 7.3.6 测量。更多功能、价格和体积见 [React 富文本编辑器对比](/docs/compare)，一共十个编辑器。
+
+## heroui-editor \{#heroui-editor}
+
+- **适合**：应用已经在用 React 19、HeroUI 3 和 Tailwind CSS 4。它用 MIT 许可提供工具栏、斜杠菜单、表格、图片、评论、修改建议和 Markdown，不用订阅。[安装方法](/docs/installation)。
+- **不适合**：还在用 React 18，不用 HeroUI 或 Tailwind CSS，或者需要实时协作——目前[没有内置](/docs/roadmap)。
+- **要知道的风险**：它在 2026 年 12 月 21 日才第一次发布到 npm，版本还没到 1.0。建议锁定版本，升级前先看[更新日志](/docs/changelog)。
+- **从 BlockNote 搬过来？** 旧的 BlockNote 文档可以[用脚本或在浏览器里转换](/docs/migrate-blocknote)，每一处改动和没带过来的内容都会列出来。
+
+## Tiptap \{#tiptap}
+
+- **适合**：需要最丰富的扩展、使用 Vue，或者要托管服务和技术支持。核心是 MIT，工具栏模板、拖块、表格、图片、Markdown、公式、实时协作和静态渲染免费。当前版本 3.35.3 发布于 2026 年 12 月（[npm](https://www.npmjs.com/package/@tiptap/core)）。
+- **不适合**：斜杠菜单、评论、修订或 Word 导出必须免费，或者不能接受[付费功能](https://tiptap.dev/pricing)和每月 49 美元起的套餐。它的首次加载是 129 KB，但不带控件，工具栏和菜单要自己接。
+- **导出注意**：BlockNote 自带的 HTML 和 Markdown 转换函数名字里就写着 `Lossy`（有损失），`editor.document` 保留得更多；我们的 [BlockNote 迁移指南](/docs/migrate-blocknote) 说明了这一点。
+
+## Plate 编辑器 \{#plate}
+
+- **适合**：使用 shadcn/ui 和 React 18 及以上。它免费覆盖的功能比这一页其他编辑器都多：工具栏、斜杠菜单、拖块、表格、图片缩放、评论、修改建议、版本历史、实时协作、Markdown、公式、Word 与 PDF 导出、静态渲染和 AI。许可为 MIT，Plate Plus 已[暂停新购](https://pro.platejs.org/pricing)。
+- **不适合**：你在用 HeroUI，想要一个渲染出来就带样式、能直接用的组件；或者不想自己维护随 shadcn/ui 一起交付的界面代码。
+- **从 Slate 或 Plate 搬过来？** [migrate-slate](/docs/migrate-slate) 两个都能转。我们用 Slate 和 Plate 的官方示例以及另外 29 个公开仓库里的 189 份文档试过，包括中文、德语、挪威语和英语；没有丢失文字，每份结果都能在编辑器里打开。
+
+## Lexical 编辑器 \{#lexical}
+
+- **适合**：想自己设计每个控件，或者想从更小的基础开始。它是 MIT，支持原生 JavaScript 和 React 绑定，不带控件时首次加载 91 KB，Markdown 和实时协作免费。
+- **不适合**：想要装上就能用的编辑器。工具栏、斜杠菜单、表格、图片缩放、评论、版本历史和公式都是演示站里的[示例代码](https://github.com/meta/lexical/tree/main/packages/lexical-playground/src/plugins)，可以复制，不是现成的包。
+
+heroui-editor 建立在 Lexical 上，保存的也是同一种 JSON。你也可以继续加自己的 [Lexical 扩展](/docs/extensions)。
+
+## 其他替代品 \{#other-alternatives}
+
+如果这四个都不合适，[完整对比](/docs/compare)里还有：
+
+- [Quill](/docs/compare#quill)：首次加载 62 KB，BSD-3-Clause 许可，只支持原生 JavaScript；官方文档里没提到表格、评论或 Markdown。
+- [CKEditor 5](/docs/compare#ckeditor-5)：适合 Word 式文档，支持 React、Vue、Angular、Svelte 和原生 JavaScript；GPL 2+ 或商业许可，每月 1,000 次编辑器加载内免费，套餐 [每月 160 美元起](https://ckeditor.com/pricing/)。
+- [HeroUI Pro](/docs/compare#heroui-pro)：带控件 226 KB，[299 美元起](https://heroui.pro/pricing)一次性付费，保存的是 Tiptap JSON。
+
+## 从 BlockNote 迁移，或者从头开始 \{#move-or-start}
+
+新项目直接用 heroui-editor：
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+然后引入样式表并渲染 `Editor`，步骤见[安装指南](/docs/installation)。
+
+如果已经有 BlockNote 文档，[migrate-blocknote](/docs/migrate-blocknote) 里介绍了 `fromBlockNote(blocks)`。它接收 `editor.document`，也就是块数组或同内容的 JSON 字符串；不需要浏览器、编辑器或 BlockNote 本身。标题、列表、待办、表格（含合并单元格）、颜色、图片、Mermaid 图和提示块都会保留，`notes` 会列出被去掉或改变的内容。我们用公开仓库里的 82 份 BlockNote 文档试过，包括中文、韩语、德语和英语。没有丢失文字，每份结果都能在编辑器里打开。如果只有 HTML 或 Markdown，可以在浏览器里用 `importHtml` 或 `importMarkdown` 导入一次，再保存为 Lexical JSON，同一篇指南里有说明。
+
+## 常见问题 \{#faq}
+
+### BlockNote 免费吗？ \{#is-blocknote-free}
+
+核心包采用 MPL-2.0，免费使用。XL 系列包采用 GPL-3.0 或商业许可，[XL 许可每月 195 美元，按年付费](https://www.blocknotejs.org/pricing)。修改建议列为即将推出；导出 Word 和 AI 写作属于 GPL 或付费功能。
+
+### BlockNote 支持 React 19 吗？ \{#does-blocknote-work-with-react-19}
+
+支持。`@blocknote/react` 的[包元数据](https://registry.npmjs.org/@blocknote/react/latest)接受 React 18、React 19 以及 React 19 的候选版作为对等依赖。
+
+### BlockNote 有评论吗？ \{#does-blocknote-have-comments}
+
+有，评论是[免费功能](https://www.blocknotejs.org/docs/features/collaboration/comments)。修改建议目前列为即将推出。
+
+### 能把 BlockNote 文档搬到 heroui-editor 吗？ \{#can-i-move-blocknote-documents}
+
+可以。`fromBlockNote` 接收 `editor.document`，在脚本、服务器或浏览器里都能运行，[迁移指南](/docs/migrate-blocknote)列出了保留的内容。我们用公开仓库里的 82 份 BlockNote 文档试过；没有丢失文字，每份结果都能在编辑器里打开。
+
+### 哪个替代品免费带评论和修改建议？ \{#free-comments-and-suggested-changes}
+
+heroui-editor 和 Plate 的免费包里都有这两项。BlockNote 免费带评论，修改建议列为即将推出；Tiptap 的评论和修订都属于付费功能。
+
+### 哪些替代品支持实时协作？ \{#real-time-collaboration}
+
+Tiptap、Plate 和 Lexical 的文档里都有免费的协作方案链接。BlockNote 本身免费支持实时协作；heroui-editor 目前没有实时协作，[路线图](/docs/roadmap)里列了还缺什么。
+
+这里有内容过时了？请通过[反馈](/feedback)告诉我们。

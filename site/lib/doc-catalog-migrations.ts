@@ -49,4 +49,18 @@ export const migrationPages = [
     description:
       'What is left of Draft.js, and when to pick HeroUI Editor, Lexical, Tiptap or BlockNote after it.',
   },
+  {
+    slug: 'tiptap-alternatives',
+    group: 'Guides',
+    title: 'Tiptap alternatives for React',
+    description:
+      'When to pick another React editor instead of Tiptap, with licenses, prices, download sizes and what each does with your Tiptap documents.',
+  },
+  {
+    slug: 'blocknote-alternatives',
+    group: 'Guides',
+    title: 'BlockNote alternatives for React',
+    description:
+      'When to pick another React editor instead of BlockNote, with licenses, prices, download sizes and what each does with your BlockNote documents.',
+  },
 ] as const;

@@ -80,6 +80,16 @@ export const searchTitles: typeof en = {
       description:
         'Draft.js 已归档。什么时候选 HeroUI Editor、Lexical、Tiptap 或 BlockNote，以及它们各自怎么处理旧文档。',
     },
+    'tiptap-alternatives': {
+      title: 'Tiptap 开源替代方案：React 编辑器怎么选',
+      description:
+        '对比 Tiptap 与 heroui-editor、BlockNote、Plate、Lexical 的开源许可、价格、下载体积和迁移办法，说明什么时候该换掉 Tiptap。',
+    },
+    'blocknote-alternatives': {
+      title: 'BlockNote 开源替代方案：React 编辑器怎么选',
+      description:
+        '对比 BlockNote 与 heroui-editor、Tiptap、Plate、Lexical 的开源许可、价格、下载体积和迁移办法，说明什么时候该换掉 BlockNote。',
+    },
     uploads: {
       title: 'React 编辑器图片上传',
       description:

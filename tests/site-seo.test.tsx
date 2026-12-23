@@ -4,6 +4,7 @@ import { version } from '../package.json';
 import { StageText } from '../site/components/styles/stage-text.tsx';
 import { embedArticle } from '../site/examples/use-reader-article.ts';
 import { searchTitles } from '../site/i18n/messages/en/search-titles.ts';
+import { searchTitles as zhSearchTitles } from '../site/i18n/messages/zh-CN/search-titles.ts';
 import { templateStyles } from '../site/i18n/messages/en/templates.ts';
 import { structuredData } from '../site/i18n/structured-data.ts';
 import { readerArticleEn } from '../site/reader/article.en.ts';
@@ -65,6 +66,22 @@ test('the disambiguation page names both editors in its search title', () => {
   expect(title).toContain('heroui-editor');
   expect(title).toContain('heroui-lexical-editor');
   expect(title.length).toBeLessThanOrEqual(60);
+});
+
+test('the alternatives pages keep search titles and descriptions in range', () => {
+  for (const slug of [
+    'tiptap-alternatives',
+    'blocknote-alternatives',
+  ] as const) {
+    const copy = searchTitles.docs[slug];
+    expect(`${copy.title} | HeroUI`.length).toBeLessThanOrEqual(60);
+    expect(copy.description.length).toBeGreaterThanOrEqual(120);
+    expect(copy.description.length).toBeLessThanOrEqual(155);
+    const zh = zhSearchTitles.docs[slug];
+    expect(zh.title.length).toBeLessThanOrEqual(30);
+    expect(zh.description.length).toBeGreaterThanOrEqual(60);
+    expect(zh.description.length).toBeLessThanOrEqual(100);
+  }
 });
 
 test('the three core pages keep search titles within 60 characters', () => {

@@ -66,6 +66,22 @@ describe('documentation search', () => {
     );
   });
 
+  test.each([
+    ['tiptap alternatives', 'tiptap-alternatives'],
+    ['blocknote alternatives', 'blocknote-alternatives'],
+  ] as const)('%s finds the alternatives guide first', (query, slug) => {
+    expect(searchDocs(index, query)[0].slug).toBe(slug);
+  });
+
+  test('keeps the Tiptap and BlockNote migration guides first while finding the alternatives pages', () => {
+    const tiptap = searchDocs(index, 'tiptap').map(({ slug }) => slug);
+    expect(tiptap[0]).toBe('migrate-tiptap');
+    expect(tiptap).toContain('tiptap-alternatives');
+    const blocknote = searchDocs(index, 'blocknote').map(({ slug }) => slug);
+    expect(blocknote[0]).toBe('migrate-blocknote');
+    expect(blocknote).toContain('blocknote-alternatives');
+  });
+
   test('normalizes case and whitespace, and preserves catalog order when cleared', () => {
     expect(searchDocs(index, '  FIND   AND\nreplace  ')).toEqual(
       searchDocs(index, 'Find and replace')

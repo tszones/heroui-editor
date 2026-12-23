@@ -99,6 +99,16 @@ export const docMeta = {
     description:
       'Draft.js 现在的状况，以及什么时候该换成 HeroUI Editor、Lexical、Tiptap 或 BlockNote。',
   },
+  'tiptap-alternatives': {
+    title: 'Tiptap 替代方案',
+    description:
+      '什么时候该换掉 Tiptap，以及各替代编辑器的许可、价格、下载体积，还有怎么处理旧的 Tiptap 文档。',
+  },
+  'blocknote-alternatives': {
+    title: 'BlockNote 替代方案',
+    description:
+      '什么时候该换掉 BlockNote，以及各替代编辑器的许可、价格、下载体积，还有怎么处理旧的 BlockNote 文档。',
+  },
   uploads: {
     title: '上传',
     description: '把图片传到自己的服务器、S3 兼容存储或第三方服务。',

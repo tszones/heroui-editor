@@ -119,6 +119,8 @@ describe('production documentation search', () => {
       '/examples/comments',
       '/components#commentPanels',
       '/docs/source-registry#link-find-outline-and-comment-panels',
+      '/docs/tiptap-alternatives#free-comments-and-suggested-changes',
+      '/docs/blocknote-alternatives#does-blocknote-have-comments',
       '/templates#comments',
       '/docs/heroui-editor-vs-heroui-lexical-editor',
       '/docs/api-review',
