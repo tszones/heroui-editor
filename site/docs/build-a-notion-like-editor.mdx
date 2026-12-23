@@ -1,0 +1,351 @@
+A Notion-style editor is a block document with menus for inserting and moving blocks,
+plus storage that opens it again. `heroui-editor` 0.12.1 provides the editing surface,
+slash menu, block handle, selection toolbar, tables, images, Markdown and JSON
+conversion, and a read-only renderer. This guide connects those pieces into a small
+working editor and lists what a full Notion clone still needs. Facts checked on
+December 23, 2026 for `heroui-editor` 0.12.1.
+
+## Install and load the styles \{#install}
+
+The package needs React 19, HeroUI v3 and Tailwind CSS v4. Install it in your app:
+
+```bash
+bun add heroui-editor@0.12.1 @heroui/react @heroui/styles
+pnpm add heroui-editor@0.12.1 @heroui/react @heroui/styles
+```
+
+Add three imports to the stylesheet Tailwind processes, in this order:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+Keep Tailwind first, HeroUI second and the editor last. The
+[installation guide](/docs/installation) has complete files for Next.js, Vite, React
+Router, TanStack Start and Astro; [Theming](/docs/theming) explains how the colors reach
+the editor. Run `npx heroui-editor@latest doctor` if the styles look wrong.
+
+## Render the editor \{#render}
+
+A minimal editor is one client component. Mount it on a page and give it a height:
+
+```tsx
+'use client';
+
+import { Editor } from 'heroui-editor';
+
+export function NoteEditor() {
+  return (
+    <Editor
+      aria-label="Note"
+      placeholder="Write something, or type / for blocks"
+      className="h-[32rem]"
+    />
+  );
+}
+```
+
+`Editor` is uncontrolled and reads `defaultValue` once. The toolbar, slash menu and
+selection toolbar are on by default. In Next.js, a Server Component can render
+`<Editor />` directly because the package entry starts with `'use client'`; callbacks
+such as `onChange` belong in your own client component
+([Next.js setup](/docs/nextjs-rich-text-editor#client-boundary)).
+
+<Preview example="basic-editor" />
+
+## Turn on Notion-style controls \{#notion-controls}
+
+Four parts make writing feel like Notion. Most are already on:
+
+- **Block types.** Headings, lists, checklists, quotes, callouts, code, tables, images,
+  dividers, columns and collapsible sections are built in. Type Markdown such as `# `,
+  `- `, `[] ` or a triple backtick, or pick a block from the slash menu. Pass `blocks`
+  to restrict what people can create.
+- **Slash menu.** On by default. Type `/` on an empty line or after a space and choose
+  an item. `variants={{ slashMenu: 'compact' }}` tightens the list, and
+  `slashMenu={false}` turns it off ([Slash menu](/docs/slash-menu)).
+- **Block handle.** Off by default. Pass `blockHandle` for a gutter beside every block
+  with turn-into, duplicate, move, delete and drag. `blockSelection` follows
+  `blockHandle`, so Escape or a drag from the margin selects whole blocks
+  ([Inserting and reordering blocks](/docs/blocks#inserting-and-reordering-blocks)).
+- **Selection toolbar.** On by default. Select words for formats, links and colors.
+  `variants={{ selectionToolbar: 'pill' }}` changes its shape, and
+  `selectionToolbar={false}` hides it ([Selection toolbar](/docs/floating-toolbar)).
+
+```tsx
+'use client';
+
+import { Editor } from 'heroui-editor';
+
+const notionBlocks = [
+  'paragraph',
+  'h1',
+  'h2',
+  'h3',
+  'bullet',
+  'number',
+  'check',
+  'quote',
+  'callout',
+  'code',
+  'table',
+  'image',
+  'divider',
+] as const;
+
+export function NotionEditor() {
+  return (
+    <Editor
+      aria-label="Document"
+      className="h-[36rem]"
+      blocks={notionBlocks}
+      blockHandle
+      headingLevels={[1, 2, 3]}
+      variants={{ slashMenu: 'compact', selectionToolbar: 'pill' }}
+    />
+  );
+}
+```
+
+<Preview example="block-gutter" />
+
+`blocks` limits menus, shortcuts, paste and drop in the browser; check the document
+again on your server before saving it ([Allowed blocks](/docs/editor#allowed-blocks)).
+For a smaller editor with only the blocks you import, `BlockEditor` from
+`heroui-editor/blocks` combines kits such as `headings`, `lists`, `links` and `tables`;
+it does not include the slash menu or block handle
+([Block editor example](/examples/block-editor)).
+
+## Save and reopen a document \{#save-and-reopen}
+
+`onChange` gives you the document as `SerializedEditorState` (Lexical JSON) after every
+content change. Pass the saved value back to `defaultValue`; it accepts the object, its
+JSON string or Markdown. Give the editor a new `key` to switch documents:
+
+```tsx
+'use client';
+
+import { Button } from '@heroui/react';
+import { Editor } from 'heroui-editor';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { useRef, useState } from 'react';
+
+export function SavedNote({
+  initialDocument,
+}: {
+  initialDocument?: SerializedEditorState;
+}) {
+  const latest = useRef<SerializedEditorState | undefined>(initialDocument);
+  const [status, setStatus] = useState('');
+
+  async function save() {
+    if (!latest.current) return;
+    setStatus('Saving…');
+    const response = await fetch('/api/documents/note', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ content: latest.current }),
+    });
+    setStatus(response.ok ? 'Saved' : 'Could not save');
+  }
+
+  return (
+    <>
+      <Editor
+        aria-label="Note"
+        className="h-[32rem]"
+        defaultValue={initialDocument ?? null}
+        onChange={(state) => {
+          latest.current = state;
+          setStatus('');
+        }}
+      />
+      <div className="mt-3 flex items-center gap-3">
+        <Button onPress={save}>Save</Button>
+        <output className="text-sm text-muted">{status}</output>
+      </div>
+    </>
+  );
+}
+```
+
+For database storage, version checks and a Next.js server action, follow
+[Save to a database](/docs/save-to-a-database). The package also exports `useSaveState`,
+which saves one second after the last keystroke; [Autosave](/docs/autosave) covers
+retries, offline typing and two tabs editing the same note.
+
+## Show a saved document without the editor \{#read-only}
+
+Readers do not need the editing bundle. `DocumentReader` from `heroui-editor/reader`
+renders the same JSON on a server or in the browser and keeps the text in the first
+response ([Show saved documents](/docs/reader)):
+
+```tsx
+import { DocumentReader } from 'heroui-editor/reader';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+
+export function Article({ content }: { content: SerializedEditorState }) {
+  return <DocumentReader document={content} />;
+}
+```
+
+Pages that never load the editor can import `heroui-editor/reader.css` instead of the
+full editor stylesheet. For a page with a table of contents, call
+`documentOutline(content)` and link the headings; the
+[reader guide](/docs/reader#table-of-contents) has the complete example.
+
+## Export and import Markdown \{#markdown}
+
+If your app stores Markdown, use `exportMarkdown` and `importMarkdown`, or start the
+editor with `defaultValue` as a Markdown string. For documents that must round-trip
+through Markdown, spread `markdownOnly` onto the editor; it removes blocks and formats
+Markdown cannot save, so colors, alignment and columns are lost
+([Markdown](/docs/markdown)):
+
+```tsx
+'use client';
+
+import { Button } from '@heroui/react';
+import { Editor, exportMarkdown, importMarkdown } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+import { useRef, useState } from 'react';
+
+export function MarkdownNote({ markdown }: { markdown: string }) {
+  const editorRef = useRef<LexicalEditor | null>(null);
+  const [source, setSource] = useState(markdown);
+
+  return (
+    <>
+      <Editor
+        aria-label="Note"
+        className="h-96"
+        defaultValue={markdown}
+        onEditorReady={(editor) => {
+          editorRef.current = editor;
+        }}
+      />
+      <textarea
+        aria-label="Markdown source"
+        className="mt-3 w-full rounded-lg border border-separator bg-surface p-3 font-mono text-sm"
+        value={source}
+        onChange={(event) => setSource(event.target.value)}
+      />
+      <div className="mt-3 flex gap-3">
+        <Button
+          onPress={() => {
+            if (editorRef.current) importMarkdown(editorRef.current, source);
+          }}
+        >
+          Import Markdown
+        </Button>
+        <Button
+          variant="secondary"
+          onPress={() => {
+            if (editorRef.current)
+              setSource(exportMarkdown(editorRef.current));
+          }}
+        >
+          Export Markdown
+        </Button>
+      </div>
+    </>
+  );
+}
+```
+
+Keep JSON as the source of truth if you need underline, text colors, fonts, merged
+table cells or columns; [Markdown](/docs/markdown#what-markdown-keeps) lists what
+survives. For HTML, use `exportHtmlSource` and `importHtml`, or `renderDocumentHtml`
+for feeds and email ([HTML for feeds and email](/docs/reader#html-for-feeds-and-email)).
+
+## Add comments, uploads and custom blocks \{#extensions}
+
+The core editor covers the document. Three optional features connect it to your
+product:
+
+- **Comments and suggested edits.** Pass `comments` and `commentAuthor` to `Editor` to
+  offer **Comment** in the selection toolbar; pair it with `CommentsPanel` to show
+  threads. [Comments](/docs/comments) explains replies and resolution,
+  [Store comments](/docs/store-comments) keeps threads in your database, and
+  [Review a document](/docs/review-a-document) builds a complete comment and
+  suggestion workflow.
+- **Image and file uploads.** Pass `uploadImage(file, signal)` to return a URL for
+  pasted, dropped or chosen pictures, and `uploadFile(file, signal, onProgress)` to add
+  video and file blocks. [Uploads](/docs/uploads) has server validation and storage
+  options, including [S3 or R2](/docs/store-images).
+- **Custom blocks.** Define a block with `defineBlock` from `heroui-editor/extend`, keep
+  the array stable, and pass it as `extensions` to both `Editor` and `DocumentReader`.
+  [Your own block](/docs/your-own-block) builds one in a single file, including
+  Markdown and HTML output.
+
+```tsx
+'use client';
+
+import { Editor, type ImageUploader } from 'heroui-editor';
+
+const uploadImage: ImageUploader = async (file, signal) => {
+  const body = new FormData();
+  body.append('file', file);
+  const response = await fetch('/api/uploads', {
+    method: 'POST',
+    body,
+    signal,
+  });
+  if (!response.ok) throw new Error(`Upload failed (${response.status})`);
+  const { url } = (await response.json()) as { url: string };
+  return url;
+};
+
+export function EditorWithUploads() {
+  return (
+    <Editor
+      aria-label="Note"
+      className="h-96"
+      comments
+      commentAuthor="Mina"
+      uploadImage={uploadImage}
+      blockHandle
+    />
+  );
+}
+```
+
+## What you still supply \{#what-you-still-supply}
+
+`heroui-editor` is the editing surface, not a whole workspace. A Notion-like product
+still needs:
+
+- **Real-time collaboration.** Several people typing in one document at once is not
+  built in; see the [roadmap](/docs/roadmap) for what is missing, and
+  [Compare editors](/docs/compare) if live collaboration decides your choice.
+- **A workspace and pages.** Page trees, databases, board and calendar views,
+  permissions, search across pages and sharing links are application features, not
+  editor props.
+- **Persistence and auth.** The editor makes no network requests. Store documents,
+  check who may edit them, enforce size and type limits on uploads and decide when a
+  version is published ([Save to a database](/docs/save-to-a-database),
+  [Autosave](/docs/autosave)).
+- **Server-side validation.** `blocks`, `formats` and toolbar settings are browser-side
+  limits; validate saved JSON again before writing it
+  ([Allowed blocks](/docs/editor#allowed-blocks)).
+- **History and review.** Undo is local; version history, comparing versions and Word
+  or PDF export are not in the free editor. [HeroUI Editor Pro](/pro) adds a complete
+  document page with version comparison and exports
+  ([what is included](/docs/pro-overview)).
+
+For a complete app built from an empty folder, see
+[Build a blog](/docs/build-a-blog); it adds Next.js pages, Postgres, image storage and
+an RSS feed around the same editor.
+
+## Related \{#related}
+
+- [Build a blog with Next.js and Postgres](/docs/build-a-blog)
+- [Block editor example](/examples/block-editor) and
+  [Slash menu example](/examples/slash-menu)
+- [Blocks and formatting](/docs/blocks) and [Slash menu](/docs/slash-menu)
+- [Your own block](/docs/your-own-block) and [Comments](/docs/comments)
+- [Editor alternatives for React](/docs/alternatives) and
+  [Compare editors](/docs/compare)
+- [Save to a database](/docs/save-to-a-database) and [Autosave](/docs/autosave)

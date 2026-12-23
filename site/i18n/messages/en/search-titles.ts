@@ -93,6 +93,11 @@ export const searchTitles = {
       description:
         'Every block and text format in HeroUI Editor, live on the page: headings, lists, quotes, code, tables, images and links.',
     },
+    'build-a-notion-like-editor': {
+      title: 'Build a Notion-like block editor in React',
+      description:
+        'Build a Notion-like block editor with heroui-editor: slash menu, drag handles, tables, JSON and Markdown saving, comments, custom blocks, and its limits.',
+    },
     'content-state': {
       title: 'Save and restore editor content as JSON',
       description:

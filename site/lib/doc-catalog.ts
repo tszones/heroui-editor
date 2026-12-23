@@ -146,6 +146,13 @@ export const docCatalog = [
       'Headings, lists, quotes, code, tables, images, dividers, links and inline formats.',
   },
   {
+    slug: 'build-a-notion-like-editor',
+    group: 'Guides',
+    title: 'Build a Notion-like block editor',
+    description:
+      'Build a Notion-like block editor with heroui-editor: slash menu, drag handles, tables, JSON and Markdown saving, comments, custom blocks, and its limits.',
+  },
+  {
     slug: 'content-state',
     group: 'Guides',
     title: 'Content and state',

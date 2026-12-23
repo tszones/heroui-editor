@@ -91,6 +91,11 @@ export const docMeta = {
     title: '块与格式',
     description: '标题、列表、引用、代码、表格、图片、分隔线、链接和行内格式。',
   },
+  'build-a-notion-like-editor': {
+    title: '做一个 Notion 式块编辑器',
+    description:
+      '用 heroui-editor 搭一个 Notion 式块编辑器：斜杠菜单、块拖拽手柄、表格图片、JSON 和 Markdown 存取、评论和自定义块，以及还缺什么。',
+  },
   'content-state': {
     title: '内容与状态',
     description: '给编辑器放初始内容，把文档存成 JSON，下次再打开。',

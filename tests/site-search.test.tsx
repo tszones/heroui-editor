@@ -106,6 +106,7 @@ test('fixed queries rank focused pages and exclude incidental body matches', () 
       '/components#commentPanels',
       '/docs/react-rich-text-editor#scenarios',
       '/docs/source-registry#link-find-outline-and-comment-panels',
+      '/docs/build-a-notion-like-editor#extensions',
       '/docs/draft-js-alternatives#free-comments-and-suggested-changes',
       '/docs/tiptap-alternatives#free-comments-and-suggested-changes',
       '/docs/blocknote-alternatives#does-blocknote-have-comments',
@@ -187,6 +188,7 @@ test('search dialog labels results and uses the locale route', async () => {
     '/zh-CN/templates#comments',
     '/zh-CN/docs/react-rich-text-editor',
     '/zh-CN/docs/heroui-editor-vs-heroui-lexical-editor',
+    '/zh-CN/docs/build-a-notion-like-editor',
     '/zh-CN/docs/api-review',
   ]);
 

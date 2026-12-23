@@ -163,6 +163,15 @@ describe('documentation search', () => {
     );
   });
 
+  test('finds the Notion-like block editor guide', () => {
+    expect(searchDocs(index, 'notion-like block editor')[0]?.slug).toBe(
+      'build-a-notion-like-editor'
+    );
+    expect(searchDocs(index, 'custom blocks')[0]?.href).toBe(
+      '/docs/build-a-notion-like-editor#extensions'
+    );
+  });
+
   test('normalizes case and whitespace, and preserves catalog order when cleared', () => {
     expect(searchDocs(index, '  FIND   AND\nreplace  ')).toEqual(
       searchDocs(index, 'Find and replace')

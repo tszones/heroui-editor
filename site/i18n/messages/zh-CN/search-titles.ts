@@ -95,6 +95,11 @@ export const searchTitles: typeof en = {
       description:
         '介绍 HeroUI Editor 支持的每一种块和文字格式：标题、列表、引用、代码块、表格、图片、分隔线和链接，每种都有可以直接在编辑器里操作的示例。',
     },
+    'build-a-notion-like-editor': {
+      title: '做一个 Notion 式块编辑器',
+      description:
+        '用 heroui-editor 搭一个 Notion 式块编辑器：斜杠菜单、块拖拽手柄、表格图片、JSON 和 Markdown 存取、评论和自定义块，以及还缺什么。',
+    },
     'content-state': {
       title: '保存和恢复编辑器内容（JSON）',
       description:

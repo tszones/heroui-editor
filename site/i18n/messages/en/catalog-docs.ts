@@ -95,6 +95,11 @@ export const docMeta = {
     description:
       'Headings, lists, quotes, code, tables, images, dividers, links and inline formats.',
   },
+  'build-a-notion-like-editor': {
+    title: 'Build a Notion-like block editor',
+    description:
+      'Build a Notion-like block editor with heroui-editor: slash menu, drag handles, tables, JSON and Markdown saving, comments, custom blocks, and its limits.',
+  },
   'content-state': {
     title: 'Content and state',
     description:
