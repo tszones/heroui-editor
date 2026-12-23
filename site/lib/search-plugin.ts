@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { type Locale, locales } from '../i18n/config.ts';
+import { loadLocale } from '../i18n/locale-data.ts';
 import { localizedDocCatalog } from '../i18n/localized-catalog.ts';
 import { apiHeadings, apiPageIn } from './api-reference.ts';
 import { docCatalog } from './doc-catalog.ts';
@@ -51,6 +52,7 @@ export function searchPlugin(): Plugin {
         Record<string, import('./doc-search.ts').Section[]>
       > = {};
       for (const locale of locales) {
+        await loadLocale(locale);
         const localeFiles = files.filter((file) => file.locale === locale);
         const sources = Object.fromEntries(
           await Promise.all(

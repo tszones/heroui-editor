@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url';
 import mdx from '@mdx-js/rollup';
 import { build, normalizePath, type Plugin } from 'vite';
 import { locales } from '../site/i18n/config.ts';
+import type { LocaleData } from '../site/i18n/locale-data.ts';
+import type { Messages } from '../site/i18n/messages/index.ts';
 import { docCatalog } from '../site/lib/doc-catalog.ts';
 import { docFile } from '../site/lib/doc-file.ts';
 import type { DocPage } from '../site/lib/doc-pages.ts';
@@ -16,10 +18,28 @@ const entry = normalizePath(
 const virtualId = 'virtual:editor-doc-search';
 const resolvedId = '\0' + virtualId;
 
+const localeData = normalizePath(
+  fileURLToPath(new URL('../site/i18n/locale-data.ts', import.meta.url))
+);
+const zhMessages = normalizePath(
+  fileURLToPath(
+    new URL('../site/i18n/messages/zh-CN/index.ts', import.meta.url)
+  )
+);
+
 // Keep the real client index entry; isolate only the unrelated page presentation.
 const pagePresentation: Plugin = {
   name: 'test-doc-page-presentation',
   enforce: 'pre',
+  transform(code, id) {
+    if (normalizePath(id) !== entry) return;
+    // The browser entry loads Chinese before rendering. The isolated bundle
+    // has no entry loader, so expose the registry to fill it the same way.
+    return `${code}
+export { registerLocale } from ${JSON.stringify(localeData)};
+export { zhCN } from ${JSON.stringify(zhMessages)};
+`;
+  },
   resolveId(source, importer) {
     if (source === './doc-pages.ts' && importer === entry)
       return '\0test-doc-pages';
@@ -58,10 +78,17 @@ async function builtSearchIndex() {
   const module = await import(
     `data:text/javascript;base64,${Buffer.from(chunk.code).toString('base64')}`
   );
-  return module as {
+  const built = module as unknown as {
     docSearchIndex: DocSearchEntry<DocPage>[];
     siteSearchIndexFor: (locale: 'en' | 'zh-CN') => DocSearchEntry<DocPage>[];
+    registerLocale: (locale: 'zh-CN', data: LocaleData) => void;
+    zhCN: Messages;
   };
+  built.registerLocale('zh-CN', {
+    messages: built.zhCN,
+    editorMessages: undefined,
+  });
+  return built;
 }
 
 describe('production documentation search', () => {

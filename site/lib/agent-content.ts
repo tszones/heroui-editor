@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { version } from '../../package.json';
 import { localizePath } from '../i18n/config.ts';
+import { registerLocale, registeredLocale } from '../i18n/locale-data.ts';
 import {
   localizedDocCatalog,
   localizedExamples,
@@ -33,6 +34,14 @@ import {
 import { PUBLIC_SITE_ORIGIN } from './site-origin.ts';
 import { sitemap } from './site-sitemap.ts';
 import { skillInstaller } from './skill-installer.ts';
+
+// Build scripts ask for both catalogs synchronously; the browser entry loads
+// Chinese with its own chunk. Tests pre-register the full locale first.
+if (!registeredLocale('zh-CN'))
+  registerLocale('zh-CN', {
+    messages: messages['zh-CN'],
+    editorMessages: undefined,
+  });
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const skillPath = '/skills/heroui-editor/SKILL.md';

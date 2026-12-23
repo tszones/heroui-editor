@@ -7,10 +7,10 @@ import { exampleCategories } from '../lib/example-entry.ts';
 import { registryItems } from '../lib/registry-catalog.ts';
 import { isTemplateId, templateTitle } from '../lib/template-groups.ts';
 import type { Locale } from './config.ts';
-import { messages } from './messages/index.ts';
+import { siteMessages } from './locale-data.ts';
 
 export function localizedDocCatalog(locale: Locale) {
-  const meta = messages[locale].docMeta;
+  const meta = siteMessages(locale).docMeta;
   return docCatalog.map((page) => ({
     ...page,
     title: meta[page.slug].title,
@@ -19,11 +19,11 @@ export function localizedDocCatalog(locale: Locale) {
 }
 
 export function localizedDocGroup(locale: Locale, group: DocGroup): string {
-  return messages[locale].docGroups[group];
+  return siteMessages(locale).docGroups[group];
 }
 
 export function localizedExamples(locale: Locale) {
-  const meta = messages[locale].exampleMeta;
+  const meta = siteMessages(locale).exampleMeta;
   return exampleCatalog.map((entry) => ({
     ...entry,
     title: meta[entry.id as keyof typeof meta].title,
@@ -46,7 +46,7 @@ export type LocalizedBlockEntry = {
 };
 
 export function localizedBlocks(locale: Locale): LocalizedBlockEntry[] {
-  const meta = messages[locale].blockMeta;
+  const meta = siteMessages(locale).blockMeta;
   return blockCatalog.map((entry) => {
     const copy = meta[entry.id];
     return {
@@ -64,12 +64,12 @@ export function localizedTemplates(locale: Locale): LocalizedBlockEntry[] {
 }
 
 export function localizedRegistryMeta(locale: Locale, name: string) {
-  const meta = messages[locale].registryMeta;
+  const meta = siteMessages(locale).registryMeta;
   return meta[name as keyof typeof meta];
 }
 
 export function localizedAgentPrompts(locale: Locale) {
-  const meta = messages[locale].agentPromptsMeta;
+  const meta = siteMessages(locale).agentPromptsMeta;
   return agentPrompts.map((prompt) => ({
     ...prompt,
     title: meta[prompt.id].title,
@@ -78,7 +78,8 @@ export function localizedAgentPrompts(locale: Locale) {
 }
 
 export function localizedRegistryItems(locale: Locale) {
-  const { componentStyles, registryMeta, templateStyles } = messages[locale];
+  const { componentStyles, registryMeta, templateStyles } =
+    siteMessages(locale);
   return registryItems.map((item) => {
     if (isStyleId(item.name))
       return {

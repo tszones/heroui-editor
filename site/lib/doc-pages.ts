@@ -13,23 +13,22 @@ export type DocPage = {
   icon: (typeof docIcons)[DocSlug];
 };
 
-const pagesByLocale: Record<Locale, DocPage[]> = {
-  en: [],
-  'zh-CN': [],
-};
+const pagesByLocale = new Map<Locale, DocPage[]>();
 
-function buildPages(locale: Locale): DocPage[] {
-  return localizedDocCatalog(locale).map((page) => ({
+function pagesFor(locale: Locale): DocPage[] {
+  const ready = pagesByLocale.get(locale);
+  if (ready) return ready;
+  const pages = localizedDocCatalog(locale).map((page) => ({
     ...page,
     icon: docIcons[page.slug],
   }));
+  pagesByLocale.set(locale, pages);
+  return pages;
 }
 
-pagesByLocale.en = buildPages('en');
-pagesByLocale['zh-CN'] = buildPages('zh-CN');
+export const docPages: DocPage[] = pagesFor('en');
 
-export const docPages: DocPage[] = pagesByLocale.en;
-
+/** Builds a locale's page list when that locale's copy has been loaded. */
 export function docPagesForLocale(locale: Locale): DocPage[] {
-  return pagesByLocale[locale];
+  return locale === 'en' ? docPages : pagesFor(locale);
 }

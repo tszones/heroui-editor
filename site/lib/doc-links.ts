@@ -1,6 +1,6 @@
 import type { Locale } from '../i18n/config.ts';
 import { localizePath } from '../i18n/config.ts';
-import { messages } from '../i18n/messages/index.ts';
+import { siteMessages } from '../i18n/locale-data.ts';
 import { formatMessage } from '../i18n/provider.tsx';
 
 const DOCS_ORIGIN = 'https://heroui-editor.tszones.com';
@@ -39,7 +39,7 @@ export const docAssistantPrompt = (
   templateIndex = false,
   examples = false
 ) =>
-  formatMessage(messages[locale].pageHeader.assistantPrompt, {
+  formatMessage(siteMessages(locale).pageHeader.assistantPrompt, {
     title,
     url: docPublicUrl(slug, locale, template, templateIndex, examples),
   });

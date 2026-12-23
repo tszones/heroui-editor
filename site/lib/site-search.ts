@@ -3,7 +3,7 @@ import {
   localizedExamples,
   localizedTemplates,
 } from '../i18n/localized-catalog.ts';
-import { messages } from '../i18n/messages/index.ts';
+import { siteMessages } from '../i18n/locale-data.ts';
 import { styleGroups } from './component-styles.ts';
 import type { DocPage } from './doc-pages.ts';
 import type { DocSearchEntry } from './doc-search.ts';
@@ -39,7 +39,7 @@ type IndexedDoc = {
 
 /** One entry per group on the components page. */
 function componentEntries(locale: Locale): DocSearchEntry<SiteSearchPage>[] {
-  const { groups, names, ready, inline } = messages[locale].componentStyles;
+  const { groups, names, ready, inline } = siteMessages(locale).componentStyles;
   const blocks: DocSearchEntry<SiteSearchPage> = {
     page: {
       slug: 'blocks',
@@ -83,7 +83,7 @@ function componentEntries(locale: Locale): DocSearchEntry<SiteSearchPage>[] {
 
 /** Pages that do one job, for people who may not need an editor. */
 function toolEntries(locale: Locale): DocSearchEntry<SiteSearchPage>[] {
-  const { title, metaDescription } = messages[locale].markdownTool;
+  const { title, metaDescription } = siteMessages(locale).markdownTool;
   return [
     {
       page: {
@@ -102,7 +102,7 @@ function toolEntries(locale: Locale): DocSearchEntry<SiteSearchPage>[] {
 
 /** One entry per group on the templates page. */
 function freeTemplateEntries(locale: Locale): DocSearchEntry<SiteSearchPage>[] {
-  const { groups, names } = messages[locale].templateStyles;
+  const { groups, names } = siteMessages(locale).templateStyles;
   return templateGroups.map(({ id, looks }) => ({
     page: {
       slug: id,
@@ -122,7 +122,7 @@ export function buildSiteSearchIndex(
   locale: Locale,
   docs: readonly DocSearchEntry<IndexedDoc>[]
 ): DocSearchEntry<SiteSearchPage>[] {
-  const categories = messages[locale].exampleCategories;
+  const categories = siteMessages(locale).exampleCategories;
   const docEntries: DocSearchEntry<SiteSearchPage>[] = docs.map(
     ({ page, sections }) => ({
       page: {
