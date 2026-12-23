@@ -15,6 +15,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import { useMessages } from '../../i18n/provider.tsx';
+import '../../pages/landing-poster-document.css';
 
 const tools = [
   [Pilcrow, Plus],

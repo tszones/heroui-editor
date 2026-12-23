@@ -14,6 +14,14 @@ import { ThemePoster } from '../components/landing/theme-poster.tsx';
 import { FaqSection } from '../components/landing-faq.tsx';
 import { useMessages } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
+import './landing.css';
+import './landing-hero.css';
+import './landing-poster.css';
+import './landing-poster-document.css';
+import './landing-scenes.css';
+import './landing-review.css';
+import './landing-source.css';
+import './landing-closing.css';
 
 function HeroSection() {
   const { hero } = useMessages();

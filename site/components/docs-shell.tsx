@@ -15,6 +15,10 @@ import { TEMPLATE_INDEX } from './docs/template-nav.tsx';
 import { DocsToc, type Heading } from './docs/toc.tsx';
 import { DocsTocBar } from './docs/toc-bar.tsx';
 import { useDocHash } from './docs/use-doc-hash.ts';
+import '../docs-prose.css';
+import '../docs-examples.css';
+import '../docs-demo-controls.css';
+import '../docs/blocks-tables.css';
 
 function useArticleHeadings(slug: string) {
   const articleRef = useRef<HTMLDivElement>(null);

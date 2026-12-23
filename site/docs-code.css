@@ -64,7 +64,7 @@
     overflow-wrap: anywhere;
   }
 
-  .docs-code-tabs {
+  .tabs.docs-code-tabs {
     gap: 0;
     overflow: hidden;
     border-radius: var(--docs-panel-radius);
@@ -73,21 +73,21 @@
   .docs-code-tabs .tabs__list-container {
     padding: calc(var(--spacing) * 2) calc(var(--spacing) * 1.5) 0;
   }
-  :where(.docs-code-tabs) .tabs__list {
+  .docs-code-tabs .tabs__list {
     gap: calc(var(--spacing) * 0.5);
     background: transparent;
     padding: 0;
   }
-  :where(.docs-code-tabs) .tabs__tab {
+  .docs-code-tabs .tabs__tab {
     height: calc(var(--spacing) * 7);
     padding-inline: calc(var(--spacing) * 2.5);
     font-size: var(--text-sm, 0.875rem);
     color: var(--muted);
   }
-  :where(.docs-code-tabs) .tabs__tab[data-selected="true"] {
+  .docs-code-tabs .tabs__tab[data-selected="true"] {
     color: var(--foreground);
   }
-  :where(.docs-code-tabs) .tabs__indicator {
+  .docs-code-tabs .tabs__indicator {
     border-radius: calc(var(--radius) * 4);
     background: var(--segment);
     box-shadow: none;

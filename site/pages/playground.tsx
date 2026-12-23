@@ -6,6 +6,8 @@ import { usePlaygroundState } from '../components/playground/use-playground-stat
 import { WithoutScript } from '../components/without-script.tsx';
 import { useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
+import './playground.css';
+import './playground-content.css';
 
 export function PlaygroundPage() {
   const { t } = useI18n();

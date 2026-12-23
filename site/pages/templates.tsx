@@ -2,6 +2,15 @@ import { TemplateSection } from '../components/templates/template-section.tsx';
 import { useMessages } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
 import { templateGroups } from '../lib/template-groups.ts';
+import './landing.css';
+import './landing-hero.css';
+import './components.css';
+import './components-grid.css';
+import './components-panels.css';
+import './components-blocks.css';
+import './components-ready.css';
+import './components-strip.css';
+import './templates.css';
 
 export function TemplatesPage() {
   const { templateStyles: t } = useMessages();

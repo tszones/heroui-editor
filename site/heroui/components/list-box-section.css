@@ -1,0 +1,5 @@
+/* list-box-section component styles for modules that render the HeroUI list-box-section component.
+ * Loaded on demand through the site build, outside the entry stylesheet. */
+@layer properties, theme, base, components, utilities;
+@reference "../../styles.css";
+@import "@heroui/styles/components/list-box-section.css" layer(components);

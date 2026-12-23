@@ -9,6 +9,7 @@ import { PosterDocument } from './poster-document.tsx';
 import { type Script, useStage } from './stage.ts';
 import { StageToggle } from './stage-toggle.tsx';
 import { stripBounds } from './strip-bounds.ts';
+import '../../pages/landing-poster.css';
 
 function posterScript(setActive: (index: number | null) => void): Script {
   return async ({ wait }) => {

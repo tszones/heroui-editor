@@ -1,0 +1,5 @@
+/* date-input-group component styles for modules that render the HeroUI date-input-group component.
+ * Loaded on demand through the site build, outside the entry stylesheet. */
+@layer properties, theme, base, components, utilities;
+@reference "../../styles.css";
+@import "@heroui/styles/components/date-input-group.css" layer(components);

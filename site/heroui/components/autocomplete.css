@@ -1,0 +1,5 @@
+/* autocomplete component styles for modules that render the HeroUI autocomplete component.
+ * Loaded on demand through the site build, outside the entry stylesheet. */
+@layer properties, theme, base, components, utilities;
+@reference "../../styles.css";
+@import "@heroui/styles/components/autocomplete.css" layer(components);

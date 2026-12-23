@@ -1,0 +1,5 @@
+/* toggle-button-group component styles for modules that render the HeroUI toggle-button-group component.
+ * Loaded on demand through the site build, outside the entry stylesheet. */
+@layer properties, theme, base, components, utilities;
+@reference "../../styles.css";
+@import "@heroui/styles/components/toggle-button-group.css" layer(components);

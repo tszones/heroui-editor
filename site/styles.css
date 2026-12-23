@@ -5,31 +5,21 @@
 
 @import "tailwindcss";
 @import "./defaults.css";
-@import "@heroui/styles";
-/* Default Inter import is the wght axis, normal only. Italic is a separate
- * variable face (weights 100–900); without it, font-style:italic cannot slant.
- * Geist Mono ships static faces, so code comments need the 400/500 italic
- * files that match the normal weights already loaded. */
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/inter/wght-italic.css";
-@import "@fontsource/geist-mono/400.css";
-@import "@fontsource/geist-mono/400-italic.css";
-@import "@fontsource/geist-mono/500.css";
-@import "@fontsource/geist-mono/500-italic.css";
-/* Brutalism names these two families; without the files it fell back to system
- * fonts. Browsers only download them while a rendered element uses them. */
-@import "@fontsource/anton/latin-400.css";
-@import "@fontsource/share-tech-mono/latin-400.css";
+/* HeroUI base layer, theme tokens, utilities and variants stay in the entry
+ * stylesheet. Component stylesheets load with the modules that render them
+ * (see the heroui-component-css plugin in vite.config.ts). */
+@import "@heroui/styles/base/base.css" layer(base);
+@import "@heroui/styles/base/scrollbar.css" layer(base);
+@import "@heroui/styles/themes/default/index.css" layer(theme);
+@import "@heroui/styles/utilities";
+@import "@heroui/styles/variants";
+@import "./fonts.css";
 @import "../src/styles.css";
 @import "./docs-theme.css";
 @import "./docs.css";
 @import "./docs-controls.css";
 @import "./docs-overlays.css";
 @import "./docs-code.css";
-@import "./docs-prose.css";
-@import "./docs-examples.css";
-@import "./migrate-tool.css";
-@import "./docs-demo-controls.css";
 @import "./theme-switcher.css";
 @import "./theme-switcher-swatches.css";
 @import "./theme-options.css";
@@ -40,24 +30,6 @@
 @import "./theme-trigger-header.css";
 @import "./header-menus.css";
 @import "./components/docs/loading.css";
-@import "./docs/blocks-tables.css";
-@import "./pages/landing.css";
-@import "./pages/landing-hero.css";
-@import "./pages/landing-poster.css";
-@import "./pages/landing-poster-document.css";
-@import "./pages/landing-scenes.css";
-@import "./pages/landing-review.css";
-@import "./pages/landing-source.css";
-@import "./pages/landing-closing.css";
-@import "./pages/components.css";
-@import "./pages/components-grid.css";
-@import "./pages/templates.css";
-@import "./pages/components-panels.css";
-@import "./pages/components-blocks.css";
-@import "./pages/components-ready.css";
-@import "./pages/components-strip.css";
-@import "./pages/playground.css";
-@import "./pages/playground-content.css";
 /* Pill scrollbars only use theme variables, so they do not follow the slot. */
 @import "./scrollbar.css";
 /* Official Design System export slot: imported last so its variables and

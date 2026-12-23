@@ -2,6 +2,9 @@ import { lazy } from 'react';
 import { loadPart } from './lib/stale-build.ts';
 
 /** Pages that load when somebody opens them. */
+export const LandingPage = lazy(async () => ({
+  default: (await loadPart(() => import('./pages/landing.tsx'))).LandingPage,
+}));
 export const TermsPage = lazy(async () => ({
   default: (await loadPart(() => import('./pages/legal.tsx'))).TermsPage,
 }));
@@ -10,6 +13,9 @@ export const PrivacyPage = lazy(async () => ({
 }));
 export const FeedbackPage = lazy(async () => ({
   default: (await loadPart(() => import('./pages/feedback.tsx'))).FeedbackPage,
+}));
+export const DocsPage = lazy(async () => ({
+  default: (await loadPart(() => import('./pages/docs.tsx'))).DocsPage,
 }));
 export const BlocksPage = lazy(async () => ({
   default: (await loadPart(() => import('./pages/blocks.tsx'))).BlocksPage,

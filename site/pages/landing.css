@@ -1,19 +1,5 @@
 /* Landing page frame and type. Colors only come from theme tokens. */
-@font-face {
-  font-family: "Inter Display Variable";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  src: url("@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2")
-    format("woff2-variations");
-}
-
 :root {
-  --site-muted: color-mix(in oklab, var(--muted) 86%, var(--foreground));
-  /* Inter with its optical size axis: large text gets the Display drawing. */
-  --landing-display:
-    "Inter Display Variable", "Inter Variable", ui-sans-serif, system-ui,
-    sans-serif;
   --glide: cubic-bezier(0.22, 1, 0.36, 1);
   --spring: linear(
     0,

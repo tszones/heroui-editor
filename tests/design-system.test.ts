@@ -18,13 +18,23 @@ test('stylesheets follow the official HeroUI import order and keep an export slo
   );
   const order = imports.map((entry) => entry.spec);
   const tailwind = order.indexOf('tailwindcss');
-  const heroui = order.indexOf('@heroui/styles');
-  const slot = order.indexOf('./design-system.css');
   expect(tailwind).toBeGreaterThanOrEqual(0);
-  expect(heroui).toBeGreaterThan(tailwind);
+  // The base layer, theme tokens, utilities and variants stay in the entry.
+  for (const spec of [
+    '@heroui/styles/base/base.css',
+    '@heroui/styles/base/scrollbar.css',
+    '@heroui/styles/themes/default/index.css',
+    '@heroui/styles/utilities',
+    '@heroui/styles/variants',
+  ]) {
+    expect(order.indexOf(spec)).toBeGreaterThan(tailwind);
+  }
+  // Component stylesheets load with the chunks that render the component.
+  expect(order).not.toContain('@heroui/styles');
+  expect(order).not.toContain('@heroui/styles/components/index.css');
   // No Pro component is on the site, so its styles would only slow pages down.
   expect(order).not.toContain('@heroui-pro/react/css');
-  expect(slot).toBe(order.length - 1);
+  expect(order.at(-1)).toBe('./design-system.css');
 });
 
 test('site loads official Pro themes on demand and keeps the Pro package dev-only', () => {

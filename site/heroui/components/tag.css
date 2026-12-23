@@ -1,0 +1,5 @@
+/* tag component styles for modules that render the HeroUI tag component.
+ * Loaded on demand through the site build, outside the entry stylesheet. */
+@layer properties, theme, base, components, utilities;
+@reference "../../styles.css";
+@import "@heroui/styles/components/tag.css" layer(components);

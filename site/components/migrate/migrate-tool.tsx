@@ -7,6 +7,7 @@ import { useI18n } from '../../i18n/provider.tsx';
 import { CopyButton } from '../copy-button.tsx';
 import { MigrationNotes } from './migration-notes.tsx';
 import { type MigrationSource, migrationSources } from './sources.ts';
+import '../../migrate-tool.css';
 
 type Outcome = MigrationResult | { error: 'json' | 'format' };
 

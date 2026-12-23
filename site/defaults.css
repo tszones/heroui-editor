@@ -11,6 +11,13 @@
     "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     monospace;
   --font-heading: var(--font-sans);
+  /* The site header and footer read the muted text a little stronger than the
+   * raw theme token, and every page shares the landing display face. */
+  --site-muted: color-mix(in oklab, var(--muted) 86%, var(--foreground));
+  /* Inter with its optical size axis: large text gets the Display drawing. */
+  --landing-display:
+    "Inter Display Variable", "Inter Variable", ui-sans-serif, system-ui,
+    sans-serif;
 }
 
 /* Shown until Inter arrives. Same letter widths and line height, so text does

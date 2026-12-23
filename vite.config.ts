@@ -1,6 +1,6 @@
 import { existsSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, sep } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import mdx from '@mdx-js/rollup';
@@ -9,7 +9,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
-import { defineConfig } from 'vite';
+import { type Plugin, defineConfig } from 'vite';
 
 import { agentAssets } from './site/lib/agent-assets.ts';
 import { apiPlugin } from './site/lib/api-plugin.ts';
@@ -28,6 +28,63 @@ import { rehypeExplicitHeadingIds } from './site/lib/rehype-heading-ids.ts';
 import { searchPlugin } from './site/lib/search-plugin.ts';
 import { themeHtmlPlugin } from './site/lib/theme-html-plugin.ts';
 import { themeStripsPlugin } from './site/lib/theme-strips.ts';
+import { HEROUI_CSS_BY_COMPONENT } from './site/lib/heroui-css-map.ts';
+
+/**
+ * HeroUI component styles beyond the site shell load with the module that uses
+ * them. Each component stylesheet gets its own small CSS entry so Rollup can
+ * place it in the route or lazy chunk that renders the component.
+ */
+function heroUiComponentCssPlugin(): Plugin {
+  return {
+    name: 'heroui-component-css',
+    enforce: 'post',
+    transform(code, id) {
+      if (!code.includes('@heroui/react')) return null;
+      if (!inSiteSource(id)) return null;
+      const names = new Set<string>();
+      const pattern =
+        /(?:import|export)\s+(?:type\s+)?\{([^}]+)\}\s*from\s*['"]@heroui\/react['"]/g;
+      let match = pattern.exec(code);
+      while (match) {
+        for (const raw of match[1].split(',')) {
+          const name = raw
+            .trim()
+            .replace(/^type\s+/, '')
+            .split(/\s+as\s+/)[0]
+            ?.trim();
+          if (name) names.add(name);
+        }
+        match = pattern.exec(code);
+      }
+      const css = new Set<string>();
+      for (const name of names) {
+        for (const file of HEROUI_CSS_BY_COMPONENT[name] ?? []) css.add(file);
+      }
+      if (css.size === 0) return null;
+      const from = dirname(id);
+      const imports = [...css]
+        .sort()
+        .map((file) => {
+          const path = relative(
+            from,
+            join(packageRoot(), 'site/heroui/components', `${file}.css`)
+          ).replaceAll('\\', '/');
+          return `import ${JSON.stringify(path.startsWith('.') ? path : `./${path}`)};`;
+        })
+        .join('\n');
+      return { code: `${imports}\n${code}`, map: null };
+    },
+  };
+}
+
+function inSiteSource(id: string): boolean {
+  if (!/\.(?:[cm]?[jt]sx?|mdx)$/.test(id)) return false;
+  const root = packageRoot();
+  return ['site', 'src', 'examples'].some((dir) =>
+    id.startsWith(join(root, dir) + sep)
+  );
+}
 
 function packageRoot(): string {
   return fileURLToPath(new URL('.', import.meta.url));
@@ -92,6 +149,7 @@ export default defineConfig({
   // The recipe demos run server files in the browser.
   define: { 'process.env.SITE_URL': JSON.stringify('https://example.com') },
   plugins: [
+    heroUiComponentCssPlugin(),
     i18nCheckPlugin(),
     agentAssets(),
     exampleSource(),

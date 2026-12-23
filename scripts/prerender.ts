@@ -18,6 +18,7 @@ import { type Locale, locales, localizePath } from '../site/i18n/config.ts';
 import { productPaths, productScript } from '../site/i18n/product-data.ts';
 import { structuredData } from '../site/i18n/structured-data.ts';
 import { appShellPath, htmlRoutes } from '../site/lib/markdown-routes.ts';
+import { docFile } from '../site/lib/doc-file.ts';
 import { offerOnSale } from '../site/lib/offer.ts';
 import {
   attribute,
@@ -41,9 +42,11 @@ const serverBuild = join(root, 'dist-ssr');
 
 /** The lazy part of the app that each section shows first. */
 const sectionEntries: Record<string, string[]> = {
-  docs: ['components/docs/content.tsx'],
+  '': ['pages/landing.tsx'],
+  docs: ['pages/docs.tsx', 'components/docs/content.tsx'],
   blocks: ['pages/blocks.tsx', 'components/blocks/block-stage.tsx'],
   components: ['pages/components.tsx'],
+  templates: ['pages/templates.tsx'],
   examples: ['pages/examples.tsx'],
   playground: ['pages/playground.tsx'],
   themes: ['pages/themes.tsx', 'components/theme-stage/document-scene.tsx'],
@@ -55,8 +58,36 @@ const sectionEntries: Record<string, string[]> = {
   privacy: ['pages/legal.tsx'],
 };
 
-function stylesheets(manifest: Manifest, path: string): string[] {
-  const entries = sectionEntries[path.split('/')[1] ?? ''] ?? [];
+/** Guides that show a live demo first load its component with a lazy chunk. */
+const docDemoComponents: Record<string, string> = {
+  BlockGallery: 'components/showcase/block-gallery.tsx',
+  DocumentExample: 'components/docs/document-example.tsx',
+  MigrateTool: 'components/migrate/migrate-tool.tsx',
+  Preview: 'components/docs/preview.tsx',
+  RecipeDemo: 'components/docs/recipe-demo.tsx',
+  RegistryDemo: 'components/docs/registry-demo.tsx',
+};
+
+/** CSS chunks of the lazy demos a guide renders while it is written to HTML. */
+function docDemoEntries(locale: Locale, path: string): string[] {
+  if (!path.startsWith('/docs/')) return [];
+  const file = join(root, docFile(locale, path.slice('/docs/'.length)));
+  if (!existsSync(file)) return [];
+  const source = readFileSync(file, 'utf8');
+  return Object.entries(docDemoComponents)
+    .filter(([tag]) => new RegExp(`<${tag}\\b`).test(source))
+    .map(([, key]) => key);
+}
+
+function stylesheets(
+  manifest: Manifest,
+  locale: Locale,
+  path: string
+): string[] {
+  const entries = [
+    ...(sectionEntries[path.split('/')[1] ?? ''] ?? []),
+    ...docDemoEntries(locale, path),
+  ];
   const css = new Set<string>();
   const visited = new Set<string>();
   const visit = (key: string) => {
@@ -142,7 +173,7 @@ const lateScript = `<script>document.body.append(Object.assign(document.createEl
 async function writtenPage(locale: Locale, path: string): Promise<WrittenPage> {
   const url = localizePath(locale, path);
   const { head, body } = splitHead(await renderPage(url));
-  const links = stylesheets(manifest, path)
+  const links = stylesheets(manifest, locale, path)
     .filter((file) => !template.includes(file))
     .map((file) => `<link rel="stylesheet" crossorigin href="/${file}">`)
     .join('');

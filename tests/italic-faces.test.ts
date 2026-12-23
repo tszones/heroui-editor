@@ -9,6 +9,7 @@ import { exportMarkdown, importMarkdown } from '../src/document-io.ts';
 const root = join(import.meta.dir, '..');
 const require = createRequire(join(root, 'package.json'));
 const styles = readFileSync(join(root, 'site/styles.css'), 'utf8');
+const fonts = readFileSync(join(root, 'site/fonts.css'), 'utf8');
 
 function fontFaces(css: string) {
   return [...css.matchAll(/@font-face\s*\{([^}]+)\}/g)].map((match) => {
@@ -25,18 +26,37 @@ function fontFaces(css: string) {
 }
 
 test('site loads real italic faces and only synthesizes missing styles', () => {
-  expect(styles).toContain('@import "@fontsource-variable/inter";');
-  expect(styles).toContain(
-    '@import "@fontsource-variable/inter/wght-italic.css";'
-  );
-  expect(styles).toContain('@import "@fontsource/geist-mono/400.css";');
-  expect(styles).toContain('@import "@fontsource/geist-mono/400-italic.css";');
-  expect(styles).toContain('@import "@fontsource/geist-mono/500.css";');
-  expect(styles).toContain('@import "@fontsource/geist-mono/500-italic.css";');
-  expect(styles).not.toContain('opsz-italic');
-  expect(styles).not.toContain('standard-italic');
+  // The entry points at the local face sheet, which only declares the Latin
+  // files the site renders instead of every @fontsource subset.
+  expect(styles).toContain('@import "./fonts.css";');
+  expect(fonts).not.toContain('@import "@fontsource');
+  expect(fonts).not.toContain('opsz-italic');
+  expect(fonts).not.toContain('standard-italic');
   expect(styles).not.toMatch(/font-synthesis:\s*none/);
   expect(styles).toMatch(/font-synthesis:\s*style/);
+
+  const faces = fontFaces(fonts);
+  const interFaces = faces.filter((face) => face.family === 'Inter Variable');
+  expect(interFaces.map((face) => face.style).sort()).toEqual([
+    'italic',
+    'normal',
+  ]);
+  expect(interFaces.every((face) => face.weight === '100 900')).toBe(true);
+  expect(interFaces.every((face) => face.range.includes('U+0000-00FF'))).toBe(
+    true
+  );
+  for (const weight of ['400', '500']) {
+    const mono = faces.filter(
+      (face) => face.family === 'Geist Mono' && face.weight === weight
+    );
+    expect(mono.map((face) => face.style).sort()).toEqual(['italic', 'normal']);
+    expect(mono.every((face) => face.range.includes('U+0000-00FF'))).toBe(true);
+  }
+  expect(
+    faces.some((face) => face.family === 'Inter Display Variable')
+  ).toBe(true);
+  expect(faces.some((face) => face.family === 'Anton')).toBe(true);
+  expect(faces.some((face) => face.family === 'Share Tech Mono')).toBe(true);
 
   const inter = fontFaces(
     readFileSync(
