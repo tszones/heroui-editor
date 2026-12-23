@@ -68,6 +68,16 @@ export const searchTitles = {
       description:
         'Add HeroUI Editor to a Nuxt app: mount a React island in a Vue component, Tailwind CSS v4 styles, saving JSON, Markdown and HTML export, and SSR fixes.',
     },
+    'react-rich-text-editor': {
+      title: 'React rich text editor: plain React setup',
+      description:
+        'Add HeroUI Editor to a plain React app: install it, render the smallest component, and handle blog, comment and admin form drafts with JSON or Markdown.',
+    },
+    'tailwind-rich-text-editor': {
+      title: 'Tailwind CSS v4 rich text editor setup',
+      description:
+        'Use HeroUI Editor with Tailwind CSS v4: install, import order, @source content scanning, HeroUI and Pro themes, dark mode, style overrides and fixes.',
+    },
     'source-registry': {
       title: 'Copy the editor and toolbar source',
       description:

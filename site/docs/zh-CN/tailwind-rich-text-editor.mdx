@@ -1,0 +1,143 @@
+`heroui-editor` 是为 Tailwind CSS v4 构建的。它的组件使用 Tailwind 工具类和 HeroUI 的 token，默认主题映射是一组普通的 Tailwind 类名，发布的样式表本身也是 Tailwind CSS v4 样式表。应用需要先有 Tailwind CSS v4、HeroUI v3 和 `@heroui/styles`，编辑器才会显示正常。本页只讲 Tailwind 这一侧：导入顺序、`@source`、主题切换和样式覆盖。第一次放编辑器看[安装指南](/docs/installation)或 [React 接入指南](/docs/react-rich-text-editor)；完整变量表见[主题](/docs/theming)。事实核对日期：2026 年 12 月 23 日，对应 `heroui-editor` 0.12.1、Tailwind CSS v4 和 HeroUI v3。核心包采用 MIT 许可、免费使用；可选的 Pro 版编辑器是单独的一次性购买（[定价](/pricing)）。
+
+## 编辑器与 Tailwind CSS v4 的关系 \{#relationship}
+
+编辑器不自带配色，实际由三部分配合：
+
+- HeroUI 的样式表定义主题变量，并把它们映射进 Tailwind 的主题，因此 `bg-background`、`text-foreground`、`border-separator` 这类工具类指向的是这些变量；组件样式也放在 HeroUI 的层级里。
+- Tailwind CSS v4 负责编译这些工具类、HeroUI 样式和编辑器样式表。
+- `heroui-editor` 提供编辑器样式，以及标题、引用、代码块等节点使用的类名映射（[编辑器主题映射](/docs/theming#the-editor-has-no-palette)）。
+
+发布的 `heroui-editor/styles.css` 本身就是一个 Tailwind v4 入口：它导入编辑器各部分样式，声明运行时检查会读取的 `@theme static` 标记，并以一行 `@source` 结尾，让 Tailwind 找到安装包里的类名。如果 Tailwind CSS v4 不处理这个文件，它里面的任何东西都不会生效；没有 Tailwind 的项目会看到一列没有样式的图标。
+
+## 安装 Tailwind CSS v4 和插件 \{#install}
+
+按项目使用的打包器安装编辑器包、Tailwind CSS v4 和对应插件。pnpm 11 及以后会跳过发布不到 24 小时的版本，所以 pnpm 的命令要写版本号：
+
+```bash
+bun add heroui-editor @heroui/react @heroui/styles tailwindcss @tailwindcss/vite
+pnpm add heroui-editor@0.12.1 @heroui/react @heroui/styles tailwindcss @tailwindcss/vite
+```
+
+已经配置好 Tailwind CSS v4 的应用可以跳过 `tailwindcss` 和插件。`@tailwindcss/vite` 用于 Vite；PostCSS 项目用 `@tailwindcss/postcss`，webpack 项目用 `@tailwindcss/webpack`。新建的 Next.js 16 项目只为 Turbopack 配置了 Tailwind，所以用 `next build --webpack` 构建时还需要在 `postcss.config.mjs` 里加上 `@tailwindcss/postcss`（[修复安装](/docs/installation#fix-setup)）。编辑器的 peer 依赖是 `tailwindcss >=4.0.0`；Tailwind v3 会报 `Unknown at rule: @theme` 或 `ERESOLVE`。装完后运行 `npx heroui-editor@latest doctor`：Tailwind 缺失、版本太旧或构建里没有插件时，它会分别报告 `tailwind-missing`、`tailwind-version` 和 `tailwind-not-running`。
+
+## 导入顺序 \{#order}
+
+按下面的顺序导入 Tailwind、HeroUI 和编辑器，再在导入之后写自己的主题变量：
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+:root {
+  --accent: oklch(0.55 0.17 155);
+  --radius: 0.75rem;
+}
+```
+
+顺序不能换：先 Tailwind，再 HeroUI，最后是编辑器。HeroUI 和编辑器共用 Tailwind 的层级，同一层级里后导入的生效，所以主题包要放在编辑器之前。把 Tailwind 或 HeroUI 移到别的导入后面时，doctor 会报告 `styles-order`。
+
+如果使用 HeroUI Pro 主题，把 Pro 的样式和主题放进 `@heroui/styles` 与 `heroui-editor/styles.css` 之间的位置：
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "@heroui-pro/react/css";
+@import "@heroui-pro/react/themes/glass";
+@import "heroui-editor/styles.css";
+```
+
+不用 HeroUI Pro 时省略两行 `@heroui-pro/react`。如果贴的是 HeroUI 设计系统导出的 CSS，按[主题](/docs/theming#integrate-an-official-design-system-export)的说明放在导入之后；命名主题还需要把名字写到 `<html>` 上。不要在组件文件里导入 `heroui-editor/styles.css`，doctor 会把这种情况叫做 `styles-in-script`，因为在部分配置下 Tailwind 看不到那里导入的规则。主样式表只在入口文件导入一次。
+
+## 内容扫描与 @source \{#source}
+
+Tailwind CSS v4 通过扫描项目找出要生成的类名，会跳过 `.gitignore` 里的文件和 `node_modules`。编辑器包自己的类名由它自己负责：从 npm 安装下来的 `heroui-editor/styles.css` 内容是：
+
+```css
+@import "./dist/styles.css";
+@source "./dist";
+```
+
+`@source` 相对于这个包的样式表解析，因此 Tailwind 会扫描 `node_modules/heroui-editor/dist`，编译后的组件和默认主题映射里的类名都在那里。你不需要再往自己的 `@source` 里加 `heroui-editor`。阅读视图的样式表 `heroui-editor/reader.css` 也用同样的方式声明了阅读器用到的模块。
+
+只有当 Tailwind 自动扫描看不到你自己的内容时，才需要补 `@source`：列在 `.gitignore` 里的目录、项目根目录之外的包，或者从 CMS 返回、带有类名的 HTML。路径相对于当前样式表：
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+@source "../packages/editor";
+@source "../content";
+```
+
+如果用[组件源码](/docs/source-registry)把编辑器源码复制进项目，这些文件就是普通项目文件，会和其他代码一起被扫描；只有它们所在的目录不在 Tailwind 扫描范围内时，才需要把目录加进 `@source`。不补 `@source` 时，那个目录里你自己的类名会缺失，而编辑器的类名仍然正常，因为包自己声明了 `dist` 目录。
+
+## 主题、深色模式和 Tailwind utilities \{#theme}
+
+HeroUI 用 `@theme inline` 声明自己的变量，例如 `--color-background: var(--background)`。所以 `bg-background` 这样的 Tailwind 工具类编译出来是 `background-color: var(--background)`，而不是固定颜色。切换主题变量时，你自己的工具类和编辑器会一起跟着变。在 `<html>` 上同时设置类名和属性：
+
+```html
+<html lang="en" class="light" data-theme="light">
+  <body class="bg-background text-foreground"></body>
+</html>
+```
+
+深色模式写 `class="dark" data-theme="dark"`。两者都要写：菜单和对话框会挂到 `<body>` 末尾，放在页面更下面的类名影响不到它们。命名 HeroUI 主题时，`data-theme` 写主题自己的名字，例如 `class="light" data-theme="citrus-light"` 和 `class="dark" data-theme="citrus-dark"`，它的变量写在导入之后（[命名自己的主题](/docs/theming#defining-your-own-preset)）。HeroUI 设计系统导出或 Pro 主题定义的也是同一组变量，由于 `@theme inline` 的映射，你自己代码里的 Tailwind 工具类也会自动用上它们。
+
+使用 Tailwind 自带功能时有两点要注意：
+
+- **`dark:` 默认不跟随 HeroUI。** Tailwind 内置的 `dark` 变体默认使用 `prefers-color-scheme`，除非你另外配置；HeroUI 则是靠 `class` 和 `data-theme` 切换。需要跟着 HeroUI 主题切换的地方，改用 `bg-background`、`text-foreground` 这类 HeroUI token，或者针对自己的 `[data-theme=dark]` 选择器写规则。
+- **不要保留设置 HeroUI 颜色的 `prefers-color-scheme` 块。** 模板自带的块重新定义了 `--background` 和 `--foreground` 时，页面只有一部分会变深色，其余部分还在等 `class="dark"`。删掉这些声明，或者把自己的变量放进 `@layer base`；否则 doctor 会报告 `colors-overridden`。
+
+## 用属性、变量和层级覆盖样式 \{#overrides}
+
+先用手上已有的属性。`className` 作用于外框，`contentClassName` 作用于编辑区域；`canvas` 选 `background`、`surface` 或 `transparent`；`variants` 改表格、选区工具栏、标题和斜杠菜单的外观：
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export function CardEditor() {
+  return (
+    <Editor
+      aria-label="Post"
+      className="h-96"
+      contentClassName="px-4"
+      canvas="surface"
+      variants={{ table: 'striped', heading: 'editorial' }}
+    />
+  );
+}
+```
+
+要改颜色和形状，调整编辑器读取的 HeroUI 变量，而不是覆盖它编译出来的类名。把变量写在导入之后：
+
+```css
+:root {
+  --accent: oklch(0.55 0.17 155);
+  --radius: 0.75rem;
+}
+```
+
+`--accent` 决定链接、选区和选中控件的颜色；`--background` 和 `--foreground` 画画布；`--radius` 和 `--spacing` 决定外框和控件的大小与圆角。[变量表](/docs/theming#tokens-the-editor-uses)列出了每个变量的用途和出现位置。
+
+写自己的规则时，优先把 Tailwind 工具类加在外层容器或 `className`、`contentClassName` 上。字体、链接颜色这类全页基础规则放进 `@layer base { … }`：不在层级里的规则会压过 Tailwind 和 HeroUI 的所有层级，所以 `button { padding: 0 }` 或 `* { padding: 0 }` 会把工具栏弄坏，doctor 会把这类规则报成 `page-rules`。从 shadcn/ui 过来的项目还要检查变量名：HeroUI 的 `--accent` 是主色，`--muted` 是灰色文字，不是浅色背景那一对。把自己的 token 改名，不要改 HeroUI 的（`colors-shared-names`）。现成的 `Editor` 不接受 theme 或 extension 属性；要自定义主题映射，就定义一个依赖 `herouiEditorExtension` 的扩展，传入修改过的 `editorTheme`（[自己搭编辑器](/docs/extensions#compose-your-own-editor)）。
+
+## 常见问题 \{#mistakes}
+
+- **只看到一列普通图标，或控制台出现 `[heroui-editor] The editor styles are not loaded`。** 三行导入缺失或顺序不对、样式表没经过 Tailwind 处理，或者没有运行 Tailwind 插件。按顺序导入，并在构建里启用 `@tailwindcss/vite`、`@tailwindcss/postcss` 或 `@tailwindcss/webpack`，然后运行 `npx heroui-editor@latest doctor`。
+- **Tailwind CSS v3。** 报 `Unknown at rule: @theme` 或 `ERESOLVE` 说明项目用的是 Tailwind v3，编辑器需要 v4。
+- **Tailwind 加了前缀。** `@import "tailwindcss" prefix(foo);` 会给所有工具类改名，HeroUI 和编辑器的类名就对不上了。去掉前缀；doctor 会报告 `styles-prefix`。
+- **顺序不对，或主题放在编辑器后面。** 保留 `@heroui/styles` 和 Pro 主题的导入在 `heroui-editor/styles.css` 之前；doctor 会报告 `styles-order`。
+- **自己的颜色或模板样式压过了 HeroUI。** 设置 `--background`、`--foreground` 的 `prefers-color-scheme` 块，shadcn 风格的 `--accent`、`--muted`，或者模板自带、会让文字居中并修改标题样式的演示样式，都会把编辑器弄乱。删掉它们，把自己的基础规则放进 `@layer base`；doctor 会指出问题和文件。
+- **被忽略目录或另一个包里自己的类名缺失。** Tailwind 的自动扫描会跳过 `.gitignore` 和 `node_modules`，用 `@source` 把那个目录加进来。
+- **`dark:` 工具类和 HeroUI 主题不一致。** Tailwind 的 `dark` 变体跟随操作系统；需要跟着 `data-theme` 切换的地方，用 HeroUI token 或自己的 `[data-theme=dark]` 选择器。
+- **`next build --webpack` 之后样式全没了。** 新建的 Next.js 16 项目只为 Turbopack 配置了 Tailwind；在 `postcss.config.mjs` 里加上 `@tailwindcss/postcss`（[安装指南](/docs/installation#fix-setup)）。
+
+## 相关页面 \{#related}
+
+- 各框架接入指南：[React 接入富文本编辑器](/docs/react-rich-text-editor)、[Next.js 接入富文本编辑器](/docs/nextjs-rich-text-editor)、[Vite 接入富文本编辑器](/docs/vite-rich-text-editor)、[Remix 和 React Router 接入富文本编辑器](/docs/remix-rich-text-editor)、[Astro 接入富文本编辑器](/docs/astro-rich-text-editor)、[SvelteKit 接入富文本编辑器](/docs/sveltekit-rich-text-editor)、[Nuxt 接入富文本编辑器](/docs/nuxt-rich-text-editor)。
+- 安装与主题：[安装](/docs/installation)、[主题](/docs/theming)、[Editor](/docs/editor)。
+- 源码与块：[组件源码](/docs/source-registry)、[块与格式](/docs/blocks)、[扩展](/docs/extensions)。
+- 对比：[编辑器对比](/docs/compare)、[替代方案汇总](/docs/alternatives)、[我们怎么测的](/docs/how-we-test)。

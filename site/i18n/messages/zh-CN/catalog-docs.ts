@@ -66,6 +66,16 @@ export const docMeta = {
     description:
       '在 Nuxt 项目里接入 heroui-editor：在 Vue 组件里挂载 React 编辑器、按顺序加载 HeroUI 和 Tailwind CSS v4 样式、保存 JSON、导出 Markdown 和 HTML，并避开 SSR 报错。',
   },
+  'react-rich-text-editor': {
+    title: 'React 接入指南',
+    description:
+      '在通用 React 项目里接入 heroui-editor：安装依赖和样式、渲染最小可运行组件、在博客、评论和后台表单里保存草稿，以及 JSON、Markdown 和 HTML 取值和 SSR 注意点。',
+  },
+  'tailwind-rich-text-editor': {
+    title: 'Tailwind CSS 接入指南',
+    description:
+      '在 Tailwind CSS v4 项目里接入 heroui-editor：安装依赖、导入顺序、@source 内容扫描、HeroUI 主题和深色模式、样式覆盖和常见问题。',
+  },
   'source-registry': {
     title: '组件源码',
     description:

@@ -118,6 +118,7 @@ describe('production documentation search', () => {
       '/docs/store-comments',
       '/examples/comments',
       '/components#commentPanels',
+      '/docs/react-rich-text-editor#scenarios',
       '/docs/source-registry#link-find-outline-and-comment-panels',
       '/docs/draft-js-alternatives#free-comments-and-suggested-changes',
       '/docs/tiptap-alternatives#free-comments-and-suggested-changes',

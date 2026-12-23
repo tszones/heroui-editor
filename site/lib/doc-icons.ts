@@ -1,6 +1,7 @@
 import {
   AppWindow,
   ArrowLeftRight,
+  Atom,
   Blocks as BlocksIcon,
   BookOpen,
   BookOpenText,
@@ -68,6 +69,7 @@ import {
   Type,
   UsersRound,
   Waypoints,
+  Wind,
   Workflow,
 } from 'lucide-react';
 import type { docCatalog } from './doc-catalog.ts';
@@ -101,6 +103,8 @@ export const docIcons: Record<DocSlug, LucideIcon> = {
   'astro-rich-text-editor': Orbit,
   'sveltekit-rich-text-editor': Flame,
   'nuxt-rich-text-editor': Mountain,
+  'react-rich-text-editor': Atom,
+  'tailwind-rich-text-editor': Wind,
   'source-registry': FileCode,
   'ai-tools': Terminal,
   'build-a-blog': Newspaper,

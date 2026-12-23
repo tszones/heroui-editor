@@ -1,0 +1,242 @@
+`heroui-editor` is made for Tailwind CSS v4. Its components use Tailwind utilities and HeroUI
+tokens, its default theme map is a plain object of Tailwind class names, and the stylesheet it
+publishes is a Tailwind CSS v4 stylesheet. Your app already needs Tailwind CSS v4, HeroUI v3
+and `@heroui/styles` for the editor to look right. This guide covers the Tailwind side:
+import order, `@source`, theme switching and overrides. For the first editor use
+[installation](/docs/installation) or the [React guide](/docs/react-rich-text-editor); for
+every token see [Theming](/docs/theming). Facts checked on December 23, 2026 for
+`heroui-editor` 0.12.1, Tailwind CSS v4 and HeroUI v3. The core package is free under the MIT
+license; the optional Pro editor is a separate one-time purchase ([pricing](/pricing)).
+
+## How the editor uses Tailwind CSS v4 \{#relationship}
+
+The editor ships no palette of its own. Three pieces meet:
+
+- HeroUI's stylesheet defines the theme variables and maps them into Tailwind's theme, so
+  utilities such as `bg-background`, `text-foreground` and `border-separator` point at those
+  variables. Its layers also hold the component styles.
+- Tailwind CSS v4 compiles those utilities, the HeroUI styles and the editor stylesheet.
+- `heroui-editor` adds the editor styles and the class map it uses for headings, quotes, code
+  blocks and the rest ([the editor theme map](/docs/theming#the-editor-has-no-palette)).
+
+The published `heroui-editor/styles.css` is itself a Tailwind v4 entry: it imports the editor
+CSS parts, declares a `@theme static` marker that the runtime check reads, and ends with an
+`@source` line so Tailwind finds the classes inside the installed package. Nothing in that
+file works without Tailwind CSS v4 processing it; a project without Tailwind shows a column
+of plain icons.
+
+## Install Tailwind CSS v4 and a plugin \{#install}
+
+Install the editor packages and Tailwind CSS v4 with the plugin your bundler uses. pnpm 11
+and later skip a version published in the last 24 hours, so name the version there:
+
+```bash
+bun add heroui-editor @heroui/react @heroui/styles tailwindcss @tailwindcss/vite
+pnpm add heroui-editor@0.12.1 @heroui/react @heroui/styles tailwindcss @tailwindcss/vite
+```
+
+Skip `tailwindcss` and the plugin in an app that already has Tailwind CSS v4 configured.
+`@tailwindcss/vite` is for Vite; use `@tailwindcss/postcss` in a PostCSS setup, or
+`@tailwindcss/webpack` for webpack. A new Next.js 16 project configures Tailwind for Turbopack
+only, so `next build --webpack` also needs `@tailwindcss/postcss` in `postcss.config.mjs`
+([Fix setup](/docs/installation#fix-setup)). The editor's peer dependency is
+`tailwindcss >=4.0.0`; Tailwind v3 fails with `Unknown at rule: @theme` or `ERESOLVE`. Run
+`npx heroui-editor@latest doctor` after setup. It reports `tailwind-missing`,
+`tailwind-version` and `tailwind-not-running` when Tailwind is absent, too old or not loaded
+by the build.
+
+## Import order \{#order}
+
+Import Tailwind, HeroUI and the editor in this order, then add your own theme variables:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+:root {
+  --accent: oklch(0.55 0.17 155);
+  --radius: 0.75rem;
+}
+```
+
+Keep the order: Tailwind first, HeroUI second, the editor last. HeroUI and the editor share
+Tailwind's layers, and inside the same layer the later import wins, which is why a theme
+package must come before the editor. The doctor reports `styles-order` when Tailwind or
+HeroUI is moved below another import.
+
+If you use a HeroUI Pro theme, the Pro stylesheet and theme go in the slot between
+`@heroui/styles` and `heroui-editor/styles.css`:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "@heroui-pro/react/css";
+@import "@heroui-pro/react/themes/glass";
+@import "heroui-editor/styles.css";
+```
+
+Omit the two `@heroui-pro/react` lines when you do not use HeroUI Pro. A pasted HeroUI Design
+System CSS export goes after the imports instead, as described in
+[Theming](/docs/theming#integrate-an-official-design-system-export); a named theme also needs
+its name on `<html>`. Do not import `heroui-editor/styles.css` from a component file: the
+doctor calls that `styles-in-script` because Tailwind does not see rules imported there in
+every setup. Import one main stylesheet from your entry file.
+
+## Content scanning and @source \{#source}
+
+Tailwind CSS v4 finds the class names it should generate by scanning your project, skipping
+files in `.gitignore` and `node_modules`. The editor package takes care of its own classes:
+the `heroui-editor/styles.css` file installed from npm is:
+
+```css
+@import "./dist/styles.css";
+@source "./dist";
+```
+
+`@source` is resolved relative to that package stylesheet, so Tailwind scans
+`node_modules/heroui-editor/dist`, where the compiled components and the default theme map
+hold their class names. You do not add `heroui-editor` to your own `@source` list. The reader
+stylesheet `heroui-editor/reader.css` does the same for the modules the reader uses.
+
+Add `@source` for your own content when Tailwind's automatic detection cannot see it: a
+directory listed in `.gitignore`, a package outside the project root, or HTML that arrives
+from a CMS and contains class names. Paths are relative to the stylesheet:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+@source "../packages/editor";
+@source "../content";
+```
+
+If you copy the editor source into your app with the [source registry](/docs/source-registry),
+those files are ordinary project files and are scanned like the rest of your code. Add their
+folder to `@source` only when it sits outside the folder Tailwind scans. Without `@source`,
+your own classes in that folder are missing while the editor's classes still work, because the
+package tracks its own `dist` folder.
+
+## Themes, dark mode and Tailwind utilities \{#theme}
+
+HeroUI declares its variables in `@theme inline`, for example
+`--color-background: var(--background)`. A Tailwind utility such as `bg-background` therefore
+compiles to `background-color: var(--background)`, not to a fixed color. Switch the theme
+variables and both your utilities and the editor follow. Set the class and the attribute
+together on `<html>`:
+
+```html
+<html lang="en" class="light" data-theme="light">
+  <body class="bg-background text-foreground"></body>
+</html>
+```
+
+Use `class="dark" data-theme="dark"` for dark mode. Set both: menus and dialogs open at the
+end of `<body>`, so a class further down the page does not reach them. A named HeroUI theme
+uses its own name in `data-theme`, for example `class="light" data-theme="citrus-light"` and
+`class="dark" data-theme="citrus-dark"`, with its variables defined after the imports
+([Name your own theme](/docs/theming#defining-your-own-preset)). A HeroUI Design System export
+or Pro theme defines the same variables, and Tailwind utilities in your own markup pick them
+up because of the `@theme inline` mapping.
+
+Two cautions about Tailwind's own features:
+
+- **`dark:` does not follow HeroUI by default.** Tailwind's built-in `dark` variant uses
+  `prefers-color-scheme` unless you configure it, while HeroUI switches with `class` and
+  `data-theme`. For parts that must switch with your HeroUI theme, use the HeroUI tokens such
+  as `bg-background` and `text-foreground`, or target your own `[data-theme=dark]` selector.
+- **Do not keep a `prefers-color-scheme` block that sets HeroUI's colors.** A starter's block
+  that redefines `--background` and `--foreground` turns only some of the page dark while the
+  rest waits for `class="dark"`. Remove those declarations, or put your own variables inside
+  `@layer base`; the doctor reports `colors-overridden` otherwise.
+
+## Override styles with props, variables and layers \{#overrides}
+
+Use the existing props first. `className` applies to the outer frame and `contentClassName`
+to the editable surface; `canvas` picks `background`, `surface` or `transparent`; `variants`
+changes the look of tables, the selection toolbar, headings and the slash menu:
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export function CardEditor() {
+  return (
+    <Editor
+      aria-label="Post"
+      className="h-96"
+      contentClassName="px-4"
+      canvas="surface"
+      variants={{ table: 'striped', heading: 'editorial' }}
+    />
+  );
+}
+```
+
+For color and shape, change the HeroUI variables the editor reads instead of overriding its
+compiled classes. Put them after the imports:
+
+```css
+:root {
+  --accent: oklch(0.55 0.17 155);
+  --radius: 0.75rem;
+}
+```
+
+`--accent` colors links, selections and active controls; `--background` and `--foreground`
+paint the canvas; `--radius` and `--spacing` shape the frame and controls. The
+[token table](/docs/theming#tokens-the-editor-uses) lists every variable and where it appears.
+
+For your own rules, use Tailwind utilities on a wrapper or on `className` and
+`contentClassName`. Keep page-wide base rules, such as a font or a link color, inside
+`@layer base { … }`: an unlayered rule beats every Tailwind and HeroUI layer, so
+`button { padding: 0 }` or `* { padding: 0 }` breaks the toolbar. The doctor reports such
+rules as `page-rules`. If you come from shadcn/ui, check your variable names too: HeroUI's
+`--accent` is the main color and `--muted` is gray text, not a pale background pair. Rename
+your own tokens instead of redefining HeroUI's (`colors-shared-names`). The ready-made
+`Editor` does not accept a theme or extension prop; for a custom theme map, define an
+extension that depends on `herouiEditorExtension` and pass a modified `editorTheme`
+([Compose your own editor](/docs/extensions#compose-your-own-editor)).
+
+## Common mistakes \{#mistakes}
+
+- **A column of plain icons, or `[heroui-editor] The editor styles are not loaded` in the
+  console.** The three imports are missing or out of order, the stylesheet does not go
+  through Tailwind, or no Tailwind plugin runs. Load them in order and add
+  `@tailwindcss/vite`, `@tailwindcss/postcss` or `@tailwindcss/webpack` to the build, then run
+  `npx heroui-editor@latest doctor`.
+- **Tailwind CSS v3.** `Unknown at rule: @theme` or `ERESOLVE` means the project has Tailwind
+  v3; the editor needs v4.
+- **A Tailwind prefix.** `@import "tailwindcss" prefix(foo);` shifts every utility name, so
+  HeroUI's and the editor's class names no longer match. Remove the prefix; the doctor reports
+  `styles-prefix`.
+- **Wrong order, or a theme after the editor.** Keep `@heroui/styles` and any Pro theme
+  imports before `heroui-editor/styles.css`; the doctor reports `styles-order`.
+- **Your own colors or starter styles win over HeroUI.** A `prefers-color-scheme` block that
+  sets `--background` or `--foreground`, shadcn-style `--accent` and `--muted`, or the demo
+  styles of a starter that center text and resize headings break the editor. Remove them and
+  put your own base rules in `@layer base`; the doctor names the problem and the file.
+- **Your own classes in an ignored folder or another package are missing.** Tailwind's
+  automatic scan skips `.gitignore` and node_modules; add that folder with `@source`.
+- **`dark:` utilities disagree with the HeroUI theme.** Tailwind's `dark` variant follows the
+  operating system; use HeroUI tokens or your own `[data-theme=dark]` selector for parts that
+  switch with `data-theme`.
+- **`next build --webpack` loses all styles.** A new Next.js 16 project configures Tailwind
+  for Turbopack only; add `@tailwindcss/postcss` to `postcss.config.mjs`
+  ([Installation](/docs/installation#fix-setup)).
+
+## Related \{#related}
+
+- Integration guides: [React rich text editor](/docs/react-rich-text-editor),
+  [Next.js rich text editor](/docs/nextjs-rich-text-editor),
+  [Vite rich text editor](/docs/vite-rich-text-editor),
+  [Remix and React Router rich text editor](/docs/remix-rich-text-editor),
+  [Astro rich text editor](/docs/astro-rich-text-editor),
+  [SvelteKit rich text editor](/docs/sveltekit-rich-text-editor) and
+  [Nuxt rich text editor](/docs/nuxt-rich-text-editor).
+- Setup and theming: [Installation](/docs/installation), [Theming](/docs/theming) and
+  [Editor](/docs/editor).
+- Source and blocks: [Source registry](/docs/source-registry),
+  [Blocks and formatting](/docs/blocks) and [Extensions](/docs/extensions).
+- Comparison: [React rich text editors compared](/docs/compare),
+  [Editor alternatives](/docs/alternatives) and [How we test](/docs/how-we-test).

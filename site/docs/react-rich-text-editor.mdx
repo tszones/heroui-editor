@@ -1,0 +1,375 @@
+`heroui-editor` is a block editor for React 19, HeroUI v3 and Tailwind CSS v4. This guide is
+the shortest path for a React app that is not built on a meta-framework: a Vite single-page
+app, a small admin tool, or a widget inside a larger site. It follows
+[installation](/docs/installation) and covers only what a plain React project adds. For the
+first editor see [quick start](/docs/quick-start), for every prop the
+[Editor reference](/docs/editor), and for state libraries and forms
+[Common React setups](/docs/react-patterns). Facts checked on December 23, 2026 for
+`heroui-editor` 0.12.1. The core package is free under the MIT license; the optional Pro
+editor is a separate one-time purchase ([pricing](/pricing)).
+
+## Install and load the styles \{#install}
+
+An app that already has React 19, HeroUI v3 and Tailwind CSS v4 adds the editor package and
+loads its stylesheet. A new project also needs React 19 and a bundler plugin for Tailwind
+CSS v4. pnpm 11 and later skip a version published in the last 24 hours, so name the version
+there:
+
+```bash
+bun add heroui-editor @heroui/react @heroui/styles
+bun add tailwindcss @tailwindcss/vite
+bun add -d @types/react@19 @types/react-dom@19
+pnpm add heroui-editor@0.12.1 @heroui/react @heroui/styles
+pnpm add tailwindcss @tailwindcss/vite
+pnpm add -D @types/react@19 @types/react-dom@19
+```
+
+`@tailwindcss/vite` is the plugin for Vite. A PostCSS or webpack setup uses
+`@tailwindcss/postcss` or `@tailwindcss/webpack` instead; [installation](/docs/installation)
+has the framework files. Without a plugin that runs Tailwind CSS v4, the editor is a column
+of plain icons.
+
+Put the three imports in the stylesheet your bundler processes, in this order:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+Tailwind comes first, HeroUI second and the editor last. If you use a HeroUI Pro theme or a
+Design System export, place it before `heroui-editor/styles.css`
+([Theming](/docs/theming)); [Tailwind CSS v4 setup](/docs/tailwind-rich-text-editor) covers
+the order, `@source` and overrides in detail. Import that stylesheet once from your entry
+file, for example `import './index.css';` in `src/main.tsx`. Run
+`npx heroui-editor@latest doctor` afterward: it finds missing imports, wrong order and your
+own rules that also change the editor ([Fix setup](/docs/installation#fix-setup)).
+
+## Render the smallest editor \{#component}
+
+Create `src/App.tsx`:
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function App() {
+  return (
+    <main className="mx-auto w-full max-w-3xl p-6">
+      <Editor aria-label="Post" className="h-96" />
+    </main>
+  );
+}
+```
+
+Render it from your existing entry file, or replace `src/main.tsx` with:
+
+```tsx
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import './index.css';
+import App from './App.tsx';
+
+const root = document.getElementById('root');
+if (root)
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>
+  );
+```
+
+Set the theme on `<html>` as `class="light" data-theme="light"` or
+`class="dark" data-theme="dark"`, and give `<body>` the page colors with
+`class="bg-background text-foreground"`, so the editor canvas matches the page. HeroUI v3
+needs no provider around the editor. `Editor` builds its toolbar, slash menu and selection
+toolbar from HeroUI variables; `aria-label` names the editable surface and `className="h-96"`
+gives the frame a height. Without a height the editor grows with the text and the page
+scrolls ([Editor height and scrolling](/docs/editor#page-scroll)).
+
+## Controlled and uncontrolled drafts \{#state}
+
+`Editor` behaves like an uncontrolled `<textarea>`: it has no `value` prop and keeps the text
+while it is mounted. `defaultValue` is read once, when it opens, and accepts a saved Lexical
+document, its JSON as a string, or Markdown. `onChange` receives every content change as
+plain JSON, with a second object holding `text`, `isEmpty`, `words` and `characters`
+([change callbacks](/docs/editor#change-and-ready-callbacks)).
+
+To treat the editor as a controlled field, keep a draft in React state. Pass the draft to
+your save request and remount the editor when the document changes:
+
+```tsx
+import { Editor } from 'heroui-editor';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { useState } from 'react';
+
+export function PostField({
+  postId,
+  initial,
+}: {
+  postId: string;
+  initial: SerializedEditorState | null;
+}) {
+  const [draft, setDraft] = useState(initial);
+
+  return (
+    <>
+      <Editor
+        key={postId}
+        aria-label="Post"
+        className="h-96"
+        defaultValue={initial}
+        onChange={setDraft}
+      />
+      <output>{draft ? 'Ready to save' : 'Start writing'}</output>
+    </>
+  );
+}
+```
+
+Two rules keep the text safe in any React setup. Give another document another `key` (the id,
+never the save time), and do not put a server response back into `defaultValue` while somebody
+may still be typing. `onChange` fires on every edit, so debounce network writes in your own
+code. [Common React setups](/docs/react-patterns) covers request races, TanStack Query, Redux
+and React Hook Form; [Content and state](/docs/content-state) covers the save and restore
+loop.
+
+## Blog post, comment and admin form \{#scenarios}
+
+The same component covers a writing surface, a short reply box and an internal form; only the
+props differ.
+
+A **blog post** saves the draft on a button and shows the result. Mount the editor with the
+post from your data layer; wait for the fetch before mounting so `defaultValue` is present on
+the first render:
+
+```tsx
+import { Button } from '@heroui/react';
+import { Editor } from 'heroui-editor';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { useState } from 'react';
+
+type Post = { id: string; body: SerializedEditorState | null };
+
+export function BlogPostEditor({ post }: { post: Post }) {
+  const [draft, setDraft] = useState(post.body);
+  const [status, setStatus] = useState('');
+
+  async function save() {
+    const body = draft ?? post.body;
+    if (!body) return;
+    setStatus('Saving…');
+    const response = await fetch(`/api/posts/${post.id}`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ body }),
+    });
+    setStatus(response.ok ? 'Saved' : 'Save failed');
+  }
+
+  return (
+    <>
+      <Editor
+        key={post.id}
+        aria-label="Post"
+        className="h-96"
+        defaultValue={post.body}
+        onChange={setDraft}
+      />
+      <div className="mt-3 flex items-center gap-3">
+        <Button onPress={save}>Save</Button>
+        <output className="text-sm text-muted">{status}</output>
+      </div>
+    </>
+  );
+}
+```
+
+A **comment box** asks for a small toolbar, a few blocks and a fixed height. `toolbar`,
+`blocks` and `formats` are read once at mount, and the server should check the saved document
+again:
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export function CommentBox() {
+  return (
+    <Editor
+      aria-label="Comment"
+      toolbar="compact"
+      blocks={['bullet', 'number', 'quote', 'code']}
+      formats={['bold', 'italic', 'link', 'code']}
+      placeholder="Add a comment…"
+      className="h-40"
+    />
+  );
+}
+```
+
+An **admin form** posts the draft with the rest of its fields. Put the serialized document in
+a hidden input before the form submits:
+
+```tsx
+import { Button } from '@heroui/react';
+import { Editor } from 'heroui-editor';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { useState } from 'react';
+
+export function PostForm({
+  post,
+}: {
+  post: { id: string; body: SerializedEditorState | null };
+}) {
+  const [draft, setDraft] = useState(post.body);
+
+  return (
+    <form action={`/admin/posts/${post.id}`} method="post">
+      <Editor
+        key={post.id}
+        aria-label="Body"
+        className="h-96"
+        defaultValue={post.body}
+        onChange={setDraft}
+      />
+      <input
+        type="hidden"
+        name="body"
+        value={draft ? JSON.stringify(draft) : ''}
+      />
+      <Button type="submit">Publish</Button>
+    </form>
+  );
+}
+```
+
+For validation next to each field, `startTransition` or `useActionState`, use the recipes in
+[Common React setups](/docs/react-patterns#react-hook-form) and
+[Submit with a form](/docs/submit-with-a-form). Keep the draft outside dialogs and tabs that
+close, and remember that `Editor` renders no form control of its own.
+
+## JSON, Markdown and HTML values \{#values}
+
+JSON is the native format: `onChange` hands you a `SerializedEditorState` that can go into a
+JSON column or `JSON.stringify`. Markdown and HTML are conversions of the same document and
+need the editor instance from `onEditorReady`:
+
+```tsx
+import { exportHtmlSource, exportMarkdown } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+
+export function exportPost(editor: LexicalEditor) {
+  return {
+    markdown: exportMarkdown(editor),
+    html: exportHtmlSource(editor),
+  };
+}
+```
+
+`exportHtmlSource` writes HTML that `importHtml` opens as the same document; `exportHtml`
+keeps the Tailwind classes a page needs to show it. To open saved Markdown or HTML in an
+existing editor, call `importMarkdown(editor, markdown)` or `importHtml(editor, html)` on the
+instance. `importHtml` parses with `DOMParser`, so it only runs in a browser. If your app
+stores Markdown, pass the string as `defaultValue` and spread `markdownOnly` on `Editor`, so
+the toolbar only offers what Markdown keeps ([Markdown](/docs/markdown),
+[Content and state](/docs/content-state#import-and-export)).
+
+Pages that only display saved posts do not need the editor. `DocumentReader` renders a saved
+document from `heroui-editor/reader`:
+
+```tsx
+import { DocumentReader } from 'heroui-editor/reader';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+
+export function PostBody({ document }: { document: SerializedEditorState }) {
+  return <DocumentReader document={document} />;
+}
+```
+
+On a server, `renderDocumentHtml(document)` from the same package returns the reader as an
+HTML string. Pass the result of `loadReaderFeatures(document)` to `DocumentReader` when
+documents contain equations or diagrams, and import `heroui-editor/reader.css` in a page that
+never loads the editor ([Show saved documents](/docs/reader),
+[HTML for feeds and email](/docs/reader#html-for-feeds-and-email)).
+
+## Server rendering and hydration \{#ssr}
+
+A plain React app usually runs in the browser, where the DOM is already there. The editor is
+still safe to render on a server: the package entry starts with `'use client'` (for React
+Server Components; a client-only bundler ignores the directive) and it does not read `window`
+or `document` while rendering. Server rendering outputs the editor frame and toolbar with the
+editable surface marked `contentEditable="false"`; the first client render turns it editable,
+so typing before the scripts load cannot break hydration.
+
+If you prefer the editor to show up only after hydration, gate it with `useEffect` and keep a
+placeholder of the same height:
+
+```tsx
+import { useEffect, useState } from 'react';
+import { Editor } from 'heroui-editor';
+
+export function LateEditor() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return <div className="h-96" aria-hidden="true" />;
+  return <Editor aria-label="Post" className="h-96" />;
+}
+```
+
+Do not read `window`, `document`, `localStorage` or `Math.random()` during render; do it in
+`useEffect`. Load a saved document before the editor mounts, as the blog post example does,
+instead of replacing the text while somebody is typing. A hydration mismatch that is not
+about a `react-aria` id usually comes from one of those browser reads.
+
+## React 19, HeroUI v3 and Tailwind CSS v4 \{#versions}
+
+`heroui-editor` 0.12.1 declares `react` and `react-dom` `^19.0.0` and `tailwindcss`
+`>=4.0.0` as peer dependencies, and it uses `@heroui/react` and `@heroui/styles` 3.x for its
+controls and tokens. In practice a project needs React 19 with matching type packages, HeroUI
+v3 and Tailwind CSS v4. React 18 or HeroUI v2 fails at install or at runtime; upgrade those
+first. `npx heroui-editor@latest doctor` checks the four packages, spots two copies of React
+or Lexical, and names the command that fixes each problem
+([Fix setup](/docs/installation#fix-setup)).
+
+## Common mistakes \{#mistakes}
+
+- **No styles, or a column of plain icons.** The three CSS imports are missing, out of order
+  or not processed by Tailwind CSS v4. Load them in order, add `@tailwindcss/vite`,
+  `@tailwindcss/postcss` or `@tailwindcss/webpack` to your build, and run
+  `npx heroui-editor@latest doctor` ([Fix setup](/docs/installation#fix-setup)).
+- **Styles are imported in a component.** `import 'heroui-editor/styles.css'` inside a
+  `.tsx` file does not pass through Tailwind in every setup; keep the imports in your main
+  stylesheet and import that sheet once.
+- **Tailwind CSS v3.** `Unknown at rule: @theme` or `ERESOLVE` means the project has Tailwind
+  v3; the editor needs v4. Follow Tailwind's upgrade guide or upgrade before adding the
+  editor.
+- **A second document opens with the first one's text.** `Editor` reads `defaultValue` once.
+  Pass `key={post.id}` and keep drafts outside dialogs, tabs and pages that close
+  ([Common React setups](/docs/react-patterns#lost-words)).
+- **`value` does nothing.** There is no controlled `value` prop. Use `defaultValue`,
+  `onChange` and a `key` when the document changes ([Content and state](/docs/content-state)).
+- **The editor grows with the text.** Without a height the editor expands and the page
+  scrolls. Give it `className="h-96"` or wrap it in a scrolling box
+  ([Editor](/docs/editor#page-scroll)).
+- **`window is not defined` or a hydration mismatch.** Reading `window`, `document`,
+  `localStorage` or `Math.random()` during render causes both; move those reads into
+  `useEffect`.
+- **Two copies of React or Lexical.** `Invalid hook call` or
+  `Multiple extensions registered with name @lexical/…` means a duplicate copy. Keep one
+  React 19 version, update `lexical` and `@lexical/*` to 0.47 or newer, and install
+  `@lexical/react` if you only have `lexical`; pnpm avoids the duplicate.
+
+## Related \{#related}
+
+- Framework guides: [Next.js rich text editor](/docs/nextjs-rich-text-editor),
+  [Vite rich text editor](/docs/vite-rich-text-editor),
+  [Remix and React Router rich text editor](/docs/remix-rich-text-editor),
+  [Astro rich text editor](/docs/astro-rich-text-editor),
+  [SvelteKit rich text editor](/docs/sveltekit-rich-text-editor),
+  [Nuxt rich text editor](/docs/nuxt-rich-text-editor) and
+  [Tailwind CSS v4 setup](/docs/tailwind-rich-text-editor).
+- Setup and state: [Installation](/docs/installation), [Quick start](/docs/quick-start),
+  [Common React setups](/docs/react-patterns), [Content and state](/docs/content-state) and
+  [Save to a database](/docs/save-to-a-database).
+- Values and display: [Show saved documents](/docs/reader) and [Markdown](/docs/markdown).
+- Reference and comparison: [Editor](/docs/editor), [Theming](/docs/theming),
+  [React rich text editors compared](/docs/compare),
+  [Editor alternatives](/docs/alternatives) and [How we test](/docs/how-we-test).

@@ -1,0 +1,275 @@
+`heroui-editor` 是面向 React 19、HeroUI v3 和 Tailwind CSS v4 的块编辑器。本页是没有使用元框架的 React 项目最短的接入路径：Vite 单页应用、小型后台工具，或者嵌在较大站点里的编辑组件都可以照着做。本页按[安装指南](/docs/installation)展开，只讲普通 React 项目需要补的部分。第一次放编辑器看[快速开始](/docs/quick-start)，查属性看 [Editor 参考](/docs/editor)，状态库和表单看[常见 React 场景](/docs/react-patterns)。事实核对日期：2026 年 12 月 23 日，对应 `heroui-editor` 0.12.1。核心包采用 MIT 许可、免费使用；可选的 Pro 版编辑器是单独的一次性购买（[定价](/pricing)）。
+
+## 安装并引入样式 \{#install}
+
+已经有 React 19、HeroUI v3 和 Tailwind CSS v4 的项目只需要装上编辑器包并引入样式表。新项目还要补上 React 19 和 Tailwind CSS v4 的打包插件。pnpm 11 及以后会跳过发布不到 24 小时的版本，所以 pnpm 的命令要写版本号：
+
+```bash
+bun add heroui-editor @heroui/react @heroui/styles
+bun add tailwindcss @tailwindcss/vite
+bun add -d @types/react@19 @types/react-dom@19
+pnpm add heroui-editor@0.12.1 @heroui/react @heroui/styles
+pnpm add tailwindcss @tailwindcss/vite
+pnpm add -D @types/react@19 @types/react-dom@19
+```
+
+`@tailwindcss/vite` 是 Vite 用的插件；PostCSS 或 webpack 项目分别换成 `@tailwindcss/postcss`、`@tailwindcss/webpack`。[安装指南](/docs/installation)里有各个框架的完整文件。没有插件真正运行 Tailwind CSS v4 时，编辑器只会显示一列没有样式的图标。
+
+把下面三行导入放进打包器会处理的样式表，顺序不能换：
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+先 Tailwind，再 HeroUI，最后是编辑器。如果使用 HeroUI Pro 主题或导出的设计系统，把它放在 `heroui-editor/styles.css` 之前（[主题](/docs/theming)）；导入顺序、`@source` 和样式覆盖的细节见 [Tailwind CSS v4 接入](/docs/tailwind-rich-text-editor)。在入口文件里导入一次这个样式表，例如 `src/main.tsx` 里的 `import './index.css';`。装完后运行 `npx heroui-editor@latest doctor`：它会找出漏掉的导入、错误的顺序，以及你自己写的、同样会改到编辑器的规则（[修复安装](/docs/installation#fix-setup)）。
+
+## 渲染最小可运行的编辑器 \{#component}
+
+新建 `src/App.tsx`：
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export default function App() {
+  return (
+    <main className="mx-auto w-full max-w-3xl p-6">
+      <Editor aria-label="Post" className="h-96" />
+    </main>
+  );
+}
+```
+
+在现有入口文件里渲染它，或者把 `src/main.tsx` 换成：
+
+```tsx
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import './index.css';
+import App from './App.tsx';
+
+const root = document.getElementById('root');
+if (root)
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>
+  );
+```
+
+在 `<html>` 上设置主题：浅色写 `class="light" data-theme="light"`，深色写 `class="dark" data-theme="dark"`；再给 `<body>` 加上 `class="bg-background text-foreground"`，让编辑器画布和页面颜色一致。HeroUI v3 不需要额外的 Provider 包裹编辑器。`Editor` 会用 HeroUI 的变量画出工具栏、斜杠菜单和选区工具栏；`aria-label` 是编辑区域的无障碍名称，`className="h-96"` 给外框一个高度。不设高度时编辑器会跟着正文一直变高，由整页滚动（[编辑器的高度与滚动](/docs/editor#page-scroll)）。
+
+## 受控与非受控草稿 \{#state}
+
+`Editor` 的行为像非受控的 `<textarea>`：它没有 `value` 属性，文字保存在编辑器自己那里。`defaultValue` 只在打开时读一次，可以传保存下来的 Lexical 文档、它的 JSON 字符串，或者 Markdown。`onChange` 会把每次内容改动以普通 JSON 交给你，第二个参数里还有 `text`、`isEmpty`、`words` 和 `characters`（[内容变化与就绪回调](/docs/editor#change-and-ready-callbacks)）。
+
+要把编辑器当成受控字段用，就把草稿放进 React state，保存时提交草稿，切换文档时重新挂载编辑器：
+
+```tsx
+import { Editor } from 'heroui-editor';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { useState } from 'react';
+
+export function PostField({
+  postId,
+  initial,
+}: {
+  postId: string;
+  initial: SerializedEditorState | null;
+}) {
+  const [draft, setDraft] = useState(initial);
+
+  return (
+    <>
+      <Editor
+        key={postId}
+        aria-label="Post"
+        className="h-96"
+        defaultValue={initial}
+        onChange={setDraft}
+      />
+      <output>{draft ? 'Ready to save' : 'Start writing'}</output>
+    </>
+  );
+}
+```
+
+不论用哪种 React 写法，两条规则都能保住正文：另一篇文档必须换一个 `key`（用文档 id，不要用保存时间）；别人可能还在输入时，不要把服务器返回的内容写回 `defaultValue`。`onChange` 每次编辑都会触发，请求的防抖放在你自己的代码里做。[常见 React 场景](/docs/react-patterns)讲请求竞态、TanStack Query、Redux 和 React Hook Form；[内容和状态](/docs/content-state)讲保存和恢复的完整流程。
+
+## 博客、评论和后台表单 \{#scenarios}
+
+同一个组件可以写博客、发短评论，也可以放进内部表单，区别只在传给它的属性。
+
+**写博客**时，草稿在点按钮时保存，并把结果显示出来。用数据层拿到的文章挂载编辑器；先等数据加载完再挂载，确保第一次渲染时 `defaultValue` 已经存在：
+
+```tsx
+import { Button } from '@heroui/react';
+import { Editor } from 'heroui-editor';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { useState } from 'react';
+
+type Post = { id: string; body: SerializedEditorState | null };
+
+export function BlogPostEditor({ post }: { post: Post }) {
+  const [draft, setDraft] = useState(post.body);
+  const [status, setStatus] = useState('');
+
+  async function save() {
+    const body = draft ?? post.body;
+    if (!body) return;
+    setStatus('Saving…');
+    const response = await fetch(`/api/posts/${post.id}`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ body }),
+    });
+    setStatus(response.ok ? 'Saved' : 'Save failed');
+  }
+
+  return (
+    <>
+      <Editor
+        key={post.id}
+        aria-label="Post"
+        className="h-96"
+        defaultValue={post.body}
+        onChange={setDraft}
+      />
+      <div className="mt-3 flex items-center gap-3">
+        <Button onPress={save}>Save</Button>
+        <output className="text-sm text-muted">{status}</output>
+      </div>
+    </>
+  );
+}
+```
+
+**评论框**需要短工具栏、少量块和固定高度。`toolbar`、`blocks` 和 `formats` 在挂载时读一次，保存到服务端后还应该在服务端再检查一遍文档：
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export function CommentBox() {
+  return (
+    <Editor
+      aria-label="Comment"
+      toolbar="compact"
+      blocks={['bullet', 'number', 'quote', 'code']}
+      formats={['bold', 'italic', 'link', 'code']}
+      placeholder="Add a comment…"
+      className="h-40"
+    />
+  );
+}
+```
+
+**后台表单**会和其他字段一起提交草稿。提交前把序列化后的文档放进一个隐藏字段：
+
+```tsx
+import { Button } from '@heroui/react';
+import { Editor } from 'heroui-editor';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { useState } from 'react';
+
+export function PostForm({
+  post,
+}: {
+  post: { id: string; body: SerializedEditorState | null };
+}) {
+  const [draft, setDraft] = useState(post.body);
+
+  return (
+    <form action={`/admin/posts/${post.id}`} method="post">
+      <Editor
+        key={post.id}
+        aria-label="Body"
+        className="h-96"
+        defaultValue={post.body}
+        onChange={setDraft}
+      />
+      <input
+        type="hidden"
+        name="body"
+        value={draft ? JSON.stringify(draft) : ''}
+      />
+      <Button type="submit">Publish</Button>
+    </form>
+  );
+}
+```
+
+需要在每个字段旁边显示校验错误，或者用 `startTransition`、`useActionState` 时，照[常见 React 场景](/docs/react-patterns#react-hook-form)和[用表单提交](/docs/submit-with-a-form)里的写法做。草稿要放在不会关闭的弹窗和标签页之外，也别忘了 `Editor` 自己不会渲染表单控件。
+
+## JSON、Markdown 和 HTML 取值 \{#values}
+
+JSON 是原生格式：`onChange` 给出的 `SerializedEditorState` 可以直接存进 JSON 字段，或者用 `JSON.stringify` 转成字符串。Markdown 和 HTML 是同一份文档的转换结果，需要用到 `onEditorReady` 拿到的编辑器实例：
+
+```tsx
+import { exportHtmlSource, exportMarkdown } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+
+export function exportPost(editor: LexicalEditor) {
+  return {
+    markdown: exportMarkdown(editor),
+    html: exportHtmlSource(editor),
+  };
+}
+```
+
+`exportHtmlSource` 写出的 HTML 可以用 `importHtml` 重新打开为同一份文档；`exportHtml` 保留页面展示所需的 Tailwind 类名。要在已打开的编辑器里载入保存的 Markdown 或 HTML，对实例调用 `importMarkdown(editor, markdown)` 或 `importHtml(editor, html)`。`importHtml` 用 `DOMParser` 解析，所以只能在浏览器里运行。如果应用存的是 Markdown，把字符串直接传给 `defaultValue`，并在 `Editor` 上展开 `markdownOnly`，工具栏就只提供 Markdown 能保留的内容（[Markdown](/docs/markdown)、[内容和状态](/docs/content-state#import-and-export)）。
+
+只负责展示已保存文章的页面不需要编辑器。用 `heroui-editor/reader` 里的 `DocumentReader` 渲染保存下来的文档：
+
+```tsx
+import { DocumentReader } from 'heroui-editor/reader';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+
+export function PostBody({ document }: { document: SerializedEditorState }) {
+  return <DocumentReader document={document} />;
+}
+```
+
+在服务端可以用同一个包里的 `renderDocumentHtml(document)` 直接拿到阅读视图的 HTML 字符串。文档里有公式或图表时，把 `loadReaderFeatures(document)` 的结果传给 `DocumentReader`；从不加载编辑器的页面改引 `heroui-editor/reader.css`（[显示保存的内容](/docs/reader)、[给订阅源和邮件的 HTML](/docs/reader#html-for-feeds-and-email)）。
+
+## 服务端渲染与水合 \{#ssr}
+
+普通 React 应用通常只在浏览器里运行，DOM 早就存在。编辑器仍然可以安全地做服务端渲染：包的入口以 `'use client'` 开头（这是给 React Server Components 用的，纯客户端打包器会忽略这个指令），渲染期间也不读取 `window` 或 `document`。服务端渲染会输出编辑器的外框和工具栏，编辑区域的 `contentEditable` 是 `"false"`；浏览器第一次渲染时才把它变成可输入，所以脚本加载前用户打字也不会破坏水合。
+
+如果你希望编辑器等水合完成后再出现，可以用 `useEffect` 控制它，并用同样高度的占位元素：
+
+```tsx
+import { useEffect, useState } from 'react';
+import { Editor } from 'heroui-editor';
+
+export function LateEditor() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return <div className="h-96" aria-hidden="true" />;
+  return <Editor aria-label="Post" className="h-96" />;
+}
+```
+
+渲染时不要读取 `window`、`document`、`localStorage` 或 `Math.random()`，把这些读取放进 `useEffect`。保存的文档要在编辑器挂载前加载好，像上面的博客示例那样，不要等有人正在输入时再替换正文。如果不是 `react-aria` id 导致的水合不匹配，通常就是这些浏览器读取造成的。
+
+## React 19、HeroUI v3 和 Tailwind CSS v4 \{#versions}
+
+`heroui-editor` 0.12.1 声明的 peer 依赖是 `react`、`react-dom` `^19.0.0` 和 `tailwindcss` `>=4.0.0`，控件和主题变量则使用 `@heroui/react` 与 `@heroui/styles` 3.x。实际项目里需要 React 19 和版本匹配的类型包、HeroUI v3 以及 Tailwind CSS v4。React 18 或 HeroUI v2 会在安装或运行时失败，要先升级。[`npx heroui-editor@latest doctor`](/docs/installation#fix-setup) 会检查这四个包，找出重复的 React 或 Lexical，并给出每项修复命令。
+
+## 常见问题 \{#mistakes}
+
+- **没有样式，或只看到一列普通图标。** 三行 CSS 导入缺失、顺序不对，或者没有经过 Tailwind CSS v4 处理。按上面的顺序导入，在构建里启用 `@tailwindcss/vite`、`@tailwindcss/postcss` 或 `@tailwindcss/webpack`，再运行 `npx heroui-editor@latest doctor`（[修复安装](/docs/installation#fix-setup)）。
+- **样式在组件文件里导入。** 在 `.tsx` 里写 `import 'heroui-editor/styles.css'`，并不是所有配置都会让它经过 Tailwind；把导入留在主样式表里，并在入口导入一次这个样式表。
+- **Tailwind CSS v3。** 报 `Unknown at rule: @theme` 或 `ERESOLVE` 说明项目用的是 Tailwind v3，编辑器需要 v4。按 Tailwind 的升级指南升级后再接入。
+- **切换文档后还是第一篇的内容。** `Editor` 只在挂载时读一次 `defaultValue`。用 `key={post.id}` 重新挂载，并让草稿待在不会关闭的弹窗、标签页和页面之外（[常见 React 场景](/docs/react-patterns#lost-words)）。
+- **`value` 不起作用。** 没有受控的 `value` 属性。用 `defaultValue`、`onChange`，并在切换文档时换 `key`（[内容和状态](/docs/content-state)）。
+- **编辑器跟着正文变长。** 不设高度时编辑器会一直变高、由整页滚动。给它 `className="h-96"`，或者放进一个可滚动的容器（[Editor](/docs/editor#page-scroll)）。
+- **`window is not defined` 或水合不匹配。** 渲染时读取 `window`、`document`、`localStorage` 或 `Math.random()` 都会造成这两种问题，把这些读取放进 `useEffect`。
+- **装了两份 React 或 Lexical。** 出现 `Invalid hook call` 或 `Multiple extensions registered with name @lexical/…` 说明有重复副本。只留一个 React 19 版本，把 `lexical` 和 `@lexical/*` 升到 0.47 或更高，只有 `lexical` 时再装上 `@lexical/react`；pnpm 不会出现这个重复问题。
+
+## 相关页面 \{#related}
+
+- 各框架接入指南：[Next.js 接入富文本编辑器](/docs/nextjs-rich-text-editor)、[Vite 接入富文本编辑器](/docs/vite-rich-text-editor)、[Remix 和 React Router 接入富文本编辑器](/docs/remix-rich-text-editor)、[Astro 接入富文本编辑器](/docs/astro-rich-text-editor)、[SvelteKit 接入富文本编辑器](/docs/sveltekit-rich-text-editor)、[Nuxt 接入富文本编辑器](/docs/nuxt-rich-text-editor)，以及 [Tailwind CSS v4 接入](/docs/tailwind-rich-text-editor)。
+- 安装与状态：[安装](/docs/installation)、[快速开始](/docs/quick-start)、[常见 React 场景](/docs/react-patterns)、[内容和状态](/docs/content-state)、[保存到数据库](/docs/save-to-a-database)。
+- 取值与展示：[显示保存的内容](/docs/reader)、[Markdown](/docs/markdown)。
+- 参考与对比：[Editor](/docs/editor)、[主题](/docs/theming)、[编辑器对比](/docs/compare)、[替代方案汇总](/docs/alternatives)、[我们怎么测的](/docs/how-we-test)。

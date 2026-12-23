@@ -148,6 +148,21 @@ describe('documentation search', () => {
     );
   });
 
+  test('finds the React and Tailwind CSS integration guides', () => {
+    expect(searchDocs(index, 'react rich text editor')[0]?.slug).toBe(
+      'react-rich-text-editor'
+    );
+    expect(searchDocs(index, 'tailwind css rich text editor')[0]?.slug).toBe(
+      'tailwind-rich-text-editor'
+    );
+    expect(searchDocs(index, 'admin form')[0]?.href).toBe(
+      '/docs/react-rich-text-editor#scenarios'
+    );
+    expect(searchDocs(index, 'content scanning')[0]?.href).toBe(
+      '/docs/tailwind-rich-text-editor#source'
+    );
+  });
+
   test('normalizes case and whitespace, and preserves catalog order when cleared', () => {
     expect(searchDocs(index, '  FIND   AND\nreplace  ')).toEqual(
       searchDocs(index, 'Find and replace')
