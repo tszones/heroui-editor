@@ -3,6 +3,9 @@ export const playgroundDocument = {
   heading: 'Spring release notes',
   intro:
     'Edit anything here, or type `/` on an empty line. `@Mi`, `:wave` and `rel` bring up suggestions.',
+  start: 'The notes go out on Friday. Mina has the final copy.',
+  link: 'The list of changes is in the [changelog](https://heroui-editor.tszones.com/changelog).',
+  picture: 'Green hills in the morning',
   checks: ['Check the shortcuts', 'Record the demo', 'Add a screenshot'],
   quote: 'Ship the small thing, then write down what changed.',
   table: [

@@ -15,7 +15,7 @@ export function MdxLink({
   const isInternal =
     href.startsWith('/') &&
     !href.startsWith('//') &&
-    !/\.(md|txt|json)(?:[?#]|$)/.test(href);
+    !/\.(md|txt|json|docx)(?:[?#]|$)/.test(href);
 
   if (isInternal) {
     return (
@@ -37,8 +37,23 @@ export function MdxLink({
   );
 }
 
+/** Pictures of running projects. They all have the same shape. */
+function MdxImage({ alt, ...props }: ComponentPropsWithoutRef<'img'>) {
+  return (
+    <img
+      alt={alt}
+      width={960}
+      height={600}
+      decoding="async"
+      className="my-6 h-auto w-full rounded-2xl border border-separator"
+      {...props}
+    />
+  );
+}
+
 export const mdxComponents = {
   a: MdxLink,
+  img: MdxImage,
   CodeTokens,
   Callout,
 };

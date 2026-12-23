@@ -33,12 +33,15 @@ export function registerEmptyCaptions(editor: LexicalEditor): () => void {
   const stopPointer = editor.registerRootListener((root) => {
     const view = root?.ownerDocument.defaultView;
     if (!view) return;
-    const events = new AbortController();
-    const options = { capture: true, signal: events.signal };
+    const options = { capture: true };
     view.addEventListener('pointerdown', press, options);
     view.addEventListener('pointerup', release, options);
     view.addEventListener('pointercancel', release, options);
-    return () => events.abort();
+    return () => {
+      view.removeEventListener('pointerdown', press, options);
+      view.removeEventListener('pointerup', release, options);
+      view.removeEventListener('pointercancel', release, options);
+    };
   });
   const stop = editor.registerUpdateListener(({ editorState }) => {
     const key = editorState.read(

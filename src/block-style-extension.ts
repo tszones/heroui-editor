@@ -29,7 +29,7 @@ import {
   codeFrameExtension,
   codeHighlightExtension,
 } from './code-highlight.ts';
-import { $renderCodeLayers, CodeLines } from './code-lines.ts';
+import { codeLinesFor, renderCodeLayers } from './code-on-demand.ts';
 import { $renderCodeTabs, registerCodeTabs } from './code-tabs.ts';
 import { readWithRules } from './html-readers.ts';
 import { htmlWriters } from './html-writers.ts';
@@ -40,7 +40,6 @@ import { $isFocusCell } from './table-focus.ts';
 import { $renderFrozenColumn } from './table-frozen.ts';
 import { $renderTableWidths } from './table-widths-render.ts';
 
-const lines = new WeakMap<LexicalEditor, CodeLines>();
 const totalLabels = new WeakMap<LexicalEditor, string>();
 
 function $renderTable(
@@ -67,7 +66,7 @@ function $render(
   $renderBlockLook(editor, node, element);
   if ($isCodeNode(node)) {
     $renderCodeFold(editor, node.getKey(), element);
-    $renderCodeLayers(editor, node.getKey(), element);
+    renderCodeLayers(editor, node.getKey(), element);
   }
   if ($isTableNode(node)) $renderTable(editor, node, element);
   else $renderBlockParts(editor, node, element);
@@ -87,19 +86,19 @@ function $render(
 }
 
 function registerBlockStyles(editor: LexicalEditor): () => void {
-  const codeLines = new CodeLines(editor);
-  lines.set(editor, codeLines);
+  const codeLines = () => codeLinesFor(editor);
   return mergeRegister(
-    codeLines.register(),
     registerCodeTabs(editor),
     ...dropSlots(editor),
     editor.hasNodes([CodeGroupNode])
-      ? editor.registerMutationListener(CodeGroupNode, codeLines.drawAll)
+      ? editor.registerMutationListener(CodeGroupNode, () =>
+          codeLines()?.drawAll()
+        )
       : () => {},
     editor.registerRootListener((root) => {
       if (!root) return;
       return unfoldOnScroll(root, (code) => {
-        const key = codeLines.keyOf(code);
+        const key = codeLines()?.keyOf(code);
         if (key) toggleCodeFold(editor, key, true);
       });
     })
@@ -176,5 +175,5 @@ export function setOfferedStyles(
   totalLabel: string
 ): void {
   totalLabels.set(editor, totalLabel);
-  offerBlockStyles(editor, styles, lines.get(editor)?.drawAll);
+  offerBlockStyles(editor, styles, () => codeLinesFor(editor)?.drawAll());
 }

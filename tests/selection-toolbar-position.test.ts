@@ -98,7 +98,9 @@ test('a toolbar inside a container never searches the page for a header', () => 
     window: {
       innerWidth: 390,
       innerHeight: 800,
-      visualViewport: { offsetTop: 0, offsetLeft: 0, width: 390, height: 500 },
+      scrollX: 0,
+      scrollY: 0,
+      visualViewport: { pageTop: 0, pageLeft: 0, width: 390, height: 500 },
       matchMedia: () => ({ matches: true }),
     },
     innerWidth: 390,

@@ -36,9 +36,11 @@ And a page with the open comments of every note:
 
 <RecipeFile path="app/comments/page.tsx" />
 
-Every page that waits for the database needs something to show until the answer is there. One file does it for all of them. Without it, `next build` stops in a new Next.js project and says `encountered uncached or runtime data`:
+Both pages wait for the database, so put this file next to each of them. It is what people see until the answer is there. Without it, `next build` stops in a new Next.js project and says `encountered uncached or runtime data`:
 
-<RecipeFile path="app/loading.tsx" />
+<RecipeFile path="app/reviews/[id]/loading.tsx" />
+
+<RecipeFile path="app/comments/loading.tsx" />
 
 ## Try it
 

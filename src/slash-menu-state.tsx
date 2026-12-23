@@ -76,7 +76,7 @@ export function SlashMenuProvider({
     recent: recentIds.flatMap((id) => byId(id) ?? []),
     active: byId(option?.itemId) ?? items[0],
     select: (id) => controller.select(found.find((item) => item.id === id)),
-    close: controller.close,
+    close: () => controller.close(true),
   };
   return (
     <SlashMenuContext.Provider value={state}>

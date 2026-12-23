@@ -65,3 +65,20 @@ export function uploadHelpers(config: PlaygroundConfig): string[] {
     ...(config.uploadFile ? fileHelper : []),
   ];
 }
+
+/** The people and phrases the copied code suggests. */
+export function valueDeclarations(props: string[]): string[] {
+  const lines: string[] = [];
+  if (props.includes('mentions={people}')) {
+    lines.push(
+      'const people = [',
+      "  { id: 'design', name: 'Mina' },",
+      "  { id: 'engineering', name: 'Leo' },",
+      '];'
+    );
+  }
+  if (props.includes('completions={phrases}')) {
+    lines.push("const phrases = ['release notes', 'release checklist'];");
+  }
+  return lines.length > 0 ? ['', ...lines] : [];
+}

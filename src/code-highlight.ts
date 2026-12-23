@@ -32,9 +32,14 @@ function registerColorsOnDemand(editor: LexicalEditor): () => void {
   const attach = () => {
     const state = codePart.read();
     if (wanted && 'module' in state)
-      stopColors ??= betweenWords(editor, () =>
-        state.module.registerCodeColors(editor)
-      );
+      stopColors ??= betweenWords(editor, () => {
+        const stopColors = state.module.registerCodeColors(editor);
+        const stopLines = state.module.registerCodeLines(editor);
+        return () => {
+          stopColors();
+          stopLines();
+        };
+      });
   };
   const stopListening = codePart.listen(attach);
   const stopWatching = editor.registerMutationListener(

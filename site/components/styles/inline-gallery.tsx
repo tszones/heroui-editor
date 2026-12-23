@@ -82,6 +82,7 @@ export function InlineGallery() {
                 file={chip}
                 name={inline.names[id]}
                 usage={inlineUsage(chip)}
+                look={look}
               />
             </div>
             <WithoutScript

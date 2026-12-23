@@ -31,6 +31,7 @@ import {
   $nestingItems,
   type BlockNode,
 } from './block-tree.ts';
+import { $isCalloutNode } from './callout-node.ts';
 import { $isSplitBlockNode, $isSplitLaneNode } from './split-block.ts';
 
 /** A block on its way to another place, with what comes along. */
@@ -166,6 +167,17 @@ export function $placePieces(
   gap.remove(true);
   if ($isListNode(holder)) $removeEmptyList(holder);
   return placed;
+}
+
+/** After a move: a callout without its last block goes away as well. */
+export function $tidyLeft(holder: ElementNode | null): void {
+  if (!$isCalloutNode(holder) || !holder.isAttached() || !holder.isEmpty()) {
+    $tidyHolder(holder);
+    return;
+  }
+  const outer = holder.getParent();
+  holder.remove(true);
+  $tidyLeft(outer);
 }
 
 /**

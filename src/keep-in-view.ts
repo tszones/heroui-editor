@@ -1,5 +1,6 @@
 import type { LexicalEditor } from 'lexical';
 import { isTouchScreen } from './platform.ts';
+import { readVisibleWindow } from './visible-window.ts';
 
 const SPACE = 8;
 /** The browser slides the page for a while after the keyboard moved in. */
@@ -76,7 +77,7 @@ function followKeyboard(editor: LexicalEditor, viewport: VisualViewport) {
     if (!isOpen() || !frame?.contains(document.activeElement)) return drop();
     // Too tall to fit: the browser keeps the line with the caret in sight.
     if (frame.offsetHeight + SPACE > viewport.height) return drop();
-    const shown = viewport.offsetTop + viewport.height;
+    const shown = readVisibleWindow().bottom;
     const below = (edge: number) => {
       const { bottom } = frame.getBoundingClientRect();
       const lift = Number.parseFloat(frame.style.translate.split(' ')[1]) || 0;

@@ -262,6 +262,38 @@ export const slowNet = {
       },
     },
     {
+      id: 'files',
+      title:
+        '接收文件的部分还没到就拖进、贴进图片和附件：一个不少，位置对，光标不动',
+      async run(t) {
+        const network = await t.openOnSlowNetwork({
+          markdown: 'Alpha\n\nBeta\n\nGamma',
+          uploads: true,
+        });
+        await t.giveFiles('drop', ['plan.pdf', 'a.png'], 'Alpha');
+        await t.click('Beta', 4);
+        await t.giveFiles('paste', ['b.pdf']);
+        await t.click('Gamma', 5);
+        await t.type(' goes');
+        // Longer than a paste of text waits.
+        await t.page.waitForTimeout(2300);
+        network.arrive();
+        await t.page.getByText('b.pdf').waitFor();
+        await t.page.getByText('plan.pdf').waitFor();
+        await t.type(' on');
+        await t.page.waitForTimeout(500);
+        const order = (await t.markdown())
+          .split('\n\n')
+          .map((block) => /plan\.pdf|b\.pdf|!\[/.exec(block)?.[0] ?? block);
+        same(
+          order.join(' '),
+          'Alpha ![ plan.pdf Beta b.pdf Gamma goes on',
+          'blocks'
+        );
+        same((await t.blocks()).length, 6, 'blocks with empty lines');
+      },
+    },
+    {
       id: 'tab-in-list',
       title: '快捷键还没到就在列表里按 Tab：马上缩进，后面打的字不丢',
       losesFiles: true,

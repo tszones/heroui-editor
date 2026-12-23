@@ -98,7 +98,7 @@ function Pending({
   onReset: () => void;
 }) {
   const { writing } = useMessages();
-  const { diff } = useEditorMessages();
+  const { suggestions } = useEditorMessages();
   const open = parseSuggestions(writing.edits.lines)
     .flat()
     .filter((part) => 'change' in part)
@@ -115,18 +115,18 @@ function Pending({
             size="sm"
             variant="secondary"
             data-pressed-demo={pressed === change || undefined}
-            aria-label={`${diff.accept}: ${from.trim()}`}
+            aria-label={`${suggestions.accept}: ${from.trim()}`}
             onPress={() => onDecide(change, 'accept')}
           >
-            {diff.accept}
+            {suggestions.accept}
           </Button>
           <Button
             size="sm"
             variant="ghost"
-            aria-label={`${diff.reject}: ${from.trim()}`}
+            aria-label={`${suggestions.reject}: ${from.trim()}`}
             onPress={() => onDecide(change, 'reject')}
           >
-            {diff.reject}
+            {suggestions.reject}
           </Button>
         </div>
       ))}

@@ -12,6 +12,7 @@ import {
   $isParagraphNode,
   $isRangeSelection,
   $isRootOrShadowRoot,
+  $isTextNode,
   $isTextPointCaret,
   $splitAtPointCaretNext,
   type ElementNode,
@@ -20,6 +21,7 @@ import {
   type RangeSelection,
 } from 'lexical';
 import { $insertInList } from './block-lists.ts';
+import { $isDefinedNode } from './block-node.ts';
 import { $isTitleLane } from './block-tree.ts';
 import { $countOn, $countOnAfter } from './list-continue.ts';
 import {
@@ -40,7 +42,8 @@ const $isListPart = (node: LexicalNode | null) =>
  */
 function $removeEmptyLine(line: LexicalNode): void {
   let node: LexicalNode | null = line;
-  while ($isElementNode(node) && node.isEmpty()) {
+  // A chart without a title is not an empty line.
+  while ($isElementNode(node) && node.isEmpty() && !$isDefinedNode(node)) {
     const parent: LexicalNode | null = node.getParent();
     node.remove(true);
     node = $isListPart(parent) ? parent : null;
@@ -148,8 +151,22 @@ export function $insertAboveEmptyLine(node: LexicalNode): boolean {
   return true;
 }
 
+/** At the start of a line a block goes above it. Lexical leaves a gap there. */
+function $insertAboveLine(node: LexicalNode): boolean {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection) || !selection.isCollapsed()) return false;
+  const text = selection.anchor.getNode();
+  const line = text.getParent();
+  if (selection.anchor.offset > 0 || !$isTextNode(text)) return false;
+  if (!($isParagraphNode(line) || $isHeadingNode(line))) return false;
+  if (!line.getFirstChild()?.is(text) || $laneOf(line)) return false;
+  line.insertBefore(node);
+  return true;
+}
+
 /** Puts one new block at the selection. */
 export function $insertBlock(node: LexicalNode): void {
+  if ($insertAboveLine(node)) return;
   const selection = $getSelection();
   if ($isRangeSelection(selection) && $laneOf(selection.focus.getNode())) {
     if (!selection.isCollapsed()) selection.removeText();

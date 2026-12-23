@@ -28,7 +28,7 @@ export const agentContent = {
   resourcePlayground: 'Playground',
   resourceThemes: 'HeroUI theme generator',
   playgroundUsage:
-    'Open /playground (or /zh-CN/playground). Deep links accept ?preset=writing|full|minimal|comments|readonly|compact|toolbar-top|toolbar-bottom, ?enable=comma-separated capability keys, and ?config=<base64url JSON>. The page generates the same config JSON and minimal TSX snippet it displays.',
+    'Open /playground (or /zh-CN/playground). Deep links accept ?preset=document|chat (BlockEditor with chosen blocks), ?preset=writing|full|minimal|comments|readonly|compact|toolbar-top|toolbar-bottom, ?enable=comma-separated capability keys, and ?config=<base64url JSON>. The page generates a TSX file to paste, install commands for copied styles, the size it adds, and the config JSON.',
   guidesHeading: 'Guides',
   resourcesHeading: 'Resources',
   zhHeading: '中文文档',

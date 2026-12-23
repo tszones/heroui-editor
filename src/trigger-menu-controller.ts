@@ -7,11 +7,11 @@ import {
   HISTORY_PUSH_TAG,
   type LexicalEditor,
 } from 'lexical';
-import { composesEveryWord } from './ime-words.ts';
 import { readMenuPosition } from './menu-position.ts';
 import {
   $readMenuSessionMatch,
   $selectMenuSessionItem,
+  canFollow,
   loadItems,
   type MenuSessionRule,
   readOpenMatch,
@@ -35,6 +35,7 @@ import {
   type TriggerMenuSnapshot,
 } from './trigger-menu-snapshot.ts';
 import type { SuggestionMenuItem } from './trigger-menu-types.ts';
+import { ClosedMenu, isFirstSession, isTyping } from './trigger-menu-typing.ts';
 
 /** A composer-local subscription to Lexical, DOM selection and asynchronous item sources. */
 export class TriggerMenuController {
@@ -44,7 +45,7 @@ export class TriggerMenuController {
   /** Stay open without focus and while the page scrolls. */
   keepOpen = false;
   private snapshot: TriggerMenuSnapshot | null = null;
-  private dismissed: TriggerMenuMatch | null = null;
+  private readonly closed = new ClosedMenu();
   private request: AbortController | null = null;
   private notify = () => {};
   private subscribed = false;
@@ -62,8 +63,10 @@ export class TriggerMenuController {
     this.notify = notify;
     this.subscribed = true;
     const unregister = mergeRegister(
-      this.editor.registerUpdateListener(this.refresh),
-      this.editor.registerEditableListener(this.refresh),
+      this.editor.registerUpdateListener((update) => {
+        this.refresh(isTyping(update));
+      }),
+      this.editor.registerEditableListener(() => this.refresh()),
       registerMenuRoot(this.editor, this.leave, this.panel, this.id, (root) =>
         this.syncAria(root)
       ),
@@ -73,7 +76,7 @@ export class TriggerMenuController {
         move: this.move,
         moveSideways: (side) => this.surface?.move(side) ?? false,
         select: () => this.select(),
-        close: this.close,
+        close: () => this.close(true),
         selectOnTab: () => Boolean(this.snapshot?.match.menu.selectOnTab),
         allowShiftEnter: () => this.snapshot?.match.menu.kind !== 'suggestion',
       }),
@@ -84,12 +87,12 @@ export class TriggerMenuController {
         () => this.keepOpen
       )
     );
-    this.refresh();
+    this.refresh(isFirstSession(this.editor));
     return () => {
       this.subscribed = false;
       unregister();
       // Letting go of the root closed the menu; nobody dismissed it.
-      this.dismissed = null;
+      this.closed.forget();
       this.request?.abort();
       this.request = null;
       this.publish(null);
@@ -113,32 +116,29 @@ export class TriggerMenuController {
     setMenuAria(root, this.id, active);
   }
 
-  close = () => {
-    if (this.snapshot) this.dismissed = this.snapshot.match;
+  close = (withKey = false) => {
+    if (this.snapshot) this.closed.close(this.snapshot.match, withKey);
     this.request?.abort();
     this.request = null;
     if (this.snapshot) this.publish(null);
   };
 
   /** Focus or the page moved away. */
-  private leave = () => {
-    if (!this.keepOpen) this.close();
-  };
+  private leave = () => void (this.keepOpen || this.close());
 
-  refresh = () => {
-    const editor = this.editor;
-    const match = readOpenMatch(editor, this.menus);
+  refresh = (isTyped = true) => {
+    const match = readOpenMatch(this.editor, this.menus);
     if (!match) {
       this.close();
-      this.dismissed = null;
+      this.closed.forget();
       return;
     }
+    const open = this.snapshot?.match ?? null;
     if (
-      sameTriggerMatch(match, this.dismissed) ||
-      sameTriggerMatch(match, this.snapshot?.match ?? null)
+      sameTriggerMatch(match, open) ||
+      this.closed.staysClosed(match, isTyped || open !== null)
     )
       return;
-    this.dismissed = null;
     this.load(match);
   };
 
@@ -222,7 +222,7 @@ export class TriggerMenuController {
       !expected ||
       !this.snapshot?.items.includes(item) ||
       !this.editor.isEditable() ||
-      (this.editor.isComposing() && !composesEveryWord())
+      !canFollow(this.editor, expected)
     )
       return;
     this.close();

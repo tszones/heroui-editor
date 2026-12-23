@@ -1,60 +1,82 @@
 {
-  "version": "1.0.2",
-  "archive": "5dab59d04ab784ad3c8c34266e85bac2fd8bc21ac97b41db2da6946f5787bd8e",
+  "version": "1.2.0",
+  "archive": "105d48d55d11fa1183e42db996ca0ab65697af326b253ea622707588a12a2210",
   "texts": {
-    "README.md": "e81184d97311f893ce57839243e5e9aa2c747028cd5b485b821b7ae43dafd08b",
-    "README.zh-CN.md": "2e5b605e019facbd0299c0f41439044c2b124a71e1755f3db8116e8e66de0ef9",
-    "COMPATIBILITY.md": "ff11c7d7a50a6bf89a4747afffb343d4363c9e8006bb9dc157d168a49d84d1ba",
-    "COMPATIBILITY.zh-CN.md": "d6f3b8bf22abea890b1ddbbafb451107ae4e8f763a12447c34b9d394e0c76d2e"
+    "README.md": "535840ff1f61bf6b676265dffaedcc8b2802526dfc9dfd8541b21667d4e8e9ec",
+    "README.zh-CN.md": "fd922e752991368fe6a5c7be698481db7ad29a5f8558f78f38b08d67523262e4",
+    "COMPATIBILITY.md": "006e45662048085dfdd27060f344bbb5d8d503432768a7fed5e43877deac4ed3",
+    "COMPATIBILITY.zh-CN.md": "e7978e7742fe8a641b67d68d015f61609bd3006a12470ac8ce9489e05081e3cb",
+    "APP.md": "b30f86294ffc7229fcf53d6e1b302667cf72c58844a450d77c3d79806c26d296",
+    "APP.zh-CN.md": "3d8322f7450d36a7d503daa133297cbca64598a678025913d9b8d1dc70f68f52"
   },
   "code": {
     "src": {
-      "files": 3,
-      "lines": 422
+      "files": 5,
+      "lines": 969
+    },
+    "src/database": {
+      "files": 42,
+      "lines": 8535
     },
     "src/export": {
-      "files": 37,
-      "lines": 8132
+      "files": 39,
+      "lines": 8297
     },
     "src/page": {
-      "files": 45,
-      "lines": 4433
+      "files": 49,
+      "lines": 4963
+    },
+    "src/i18n": {
+      "files": 16,
+      "lines": 4089
+    },
+    "src/workspace": {
+      "files": 30,
+      "lines": 3974
+    },
+    "src/blocks": {
+      "files": 28,
+      "lines": 3760
+    },
+    "src/templates": {
+      "files": 33,
+      "lines": 2599
+    },
+    "src/import": {
+      "files": 12,
+      "lines": 1955
     },
     "src/storage": {
-      "files": 6,
-      "lines": 1177
+      "files": 8,
+      "lines": 1377
     },
     "src/history": {
-      "files": 10,
-      "lines": 1144
+      "files": 11,
+      "lines": 1253
     },
     "src/review": {
       "files": 5,
-      "lines": 683
-    },
-    "src/i18n": {
-      "files": 4,
-      "lines": 550
-    },
-    "src/document": {
-      "files": 6,
-      "lines": 404
+      "lines": 666
     },
     "src/share": {
-      "files": 3,
-      "lines": 302
+      "files": 5,
+      "lines": 595
+    },
+    "src/document": {
+      "files": 8,
+      "lines": 492
     },
     "src/library": {
-      "files": 1,
-      "lines": 197
+      "files": 2,
+      "lines": 354
     },
     "demo": {
-      "files": 22,
-      "lines": 1603
+      "files": 29,
+      "lines": 2252
     },
     "tests": {
-      "files": 49,
-      "lines": 5297
+      "files": 92,
+      "lines": 13412
     }
   }
 }

@@ -5,6 +5,7 @@ import { Compare, Install, Questions } from '../components/pro/details.tsx';
 import { Files } from '../components/pro/files.tsx';
 import { useProMessages } from '../components/pro/messages.ts';
 import { Tour } from '../components/pro/tour.tsx';
+import { Transfer } from '../components/pro/transfer.tsx';
 import { TrialFrame } from '../components/pro/trial-frame.tsx';
 import { formatMessage, useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
@@ -12,6 +13,7 @@ import type { Offer } from '../lib/offer.ts';
 import './pro.css';
 import './pro-stage.css';
 import './pro-sections.css';
+import './pro-film.css';
 
 function Hero({ offer }: { offer: Offer }) {
   const { hero } = useProMessages();
@@ -82,6 +84,7 @@ export function ProPage({ offer }: { offer: Offer }) {
       <Hero offer={offer} />
       <Tour />
       <Files />
+      <Transfer />
       <Compare />
       <Install offer={offer} />
       <Price offer={offer} />

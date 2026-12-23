@@ -3,6 +3,7 @@ import { $getState, $setState } from 'lexical';
 import {
   $isNumbered,
   $listBefore,
+  $setStyle,
   continuedState,
   numberingState,
 } from './list-numbering.ts';
@@ -13,7 +14,7 @@ export function $setListNumbering(
   { style, start, continued }: ListNumberingChange
 ): void {
   if (!$isNumbered(list)) return;
-  if (style) $setState(list, numberingState, style);
+  if (style) $setStyle(list, style);
   if (start !== undefined) {
     $setState(list, continuedState, false);
     list.setStart(Math.max(0, Math.trunc(start)));

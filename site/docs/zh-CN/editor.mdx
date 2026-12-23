@@ -240,7 +240,7 @@ export const it: EditorLanguage = {
 
 带数字的文字可以按单复数各写一种：`'{count, plural, one {# parola} other {# parole}}'`。在自己写的控件里，用 `useMessageFormat()` 填入数字。
 
-表情自带英文名，简体和繁体中文的文件里有中文名。别的语言用 `emojiNames` 加：每个字符对应名字，后面跟更多搜索词。
+编辑器的十种语言里，表情都有自己的名字，第一次打开表情菜单时才下载；英文名在哪种语言里都搜得到。别的语言，或者想换名字，用 `emojiNames` 加：每个字符对应名字，后面跟更多搜索词。
 
 ```ts
 const messages = { emojiNames: { '😊': 'sorriso felice', '🎉': 'festa auguri' } };

@@ -8,7 +8,9 @@ import {
 import { continuedState, numberingState } from './list-numbering.ts';
 
 function numberingFromCss(value = ''): ListNumbering | undefined {
-  const name = value.replace('latin', 'alpha');
+  const name = value
+    .replace('latin', 'alpha')
+    .replace(/^(?:simp|trad)-chinese-informal$/, 'cjk-ideographic');
   return Object.keys(listNumberings)
     .filter(isListNumbering)
     .find((style) => listNumberings[style] === name);
@@ -20,6 +22,7 @@ function numberingOf(element: HTMLElement): ListNumbering | undefined {
   const item = element.querySelector<HTMLElement>(':scope > li');
   if (isListNumbering(type)) return type;
   return (
+    numberingFromCss(element.dataset.numbering) ??
     numberingFromCss(element.style.listStyleType) ??
     numberingFromCss(item?.style.listStyleType)
   );

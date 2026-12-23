@@ -7,6 +7,14 @@ import {
   type EditorMessagesOverride,
 } from '../src/editor-messages.tsx';
 import { emojiItems } from '../src/emoji-data.ts';
+import type { EmojiNames } from '../src/emoji-names.ts';
+import { emojiNames as ar } from '../src/locales/ar-emoji.ts';
+import { emojiNames as de } from '../src/locales/de-emoji.ts';
+import { emojiNames as es } from '../src/locales/es-emoji.ts';
+import { emojiNames as fr } from '../src/locales/fr-emoji.ts';
+import { emojiNames as ja } from '../src/locales/ja-emoji.ts';
+import { emojiNames as ko } from '../src/locales/ko-emoji.ts';
+import { emojiNames as pt } from '../src/locales/pt-br-emoji.ts';
 
 const root = join(import.meta.dirname, '..');
 
@@ -129,6 +137,18 @@ function checkTag(tag: string, locale: string | undefined): string[] {
     : [`"${tag}" is not a canonical language tag`];
 }
 
+/** Names that are downloaded later are not in the language file itself. */
+const later: Record<string, EmojiNames> = {
+  ar,
+  de,
+  es,
+  fr,
+  ja,
+  ko,
+  'pt-BR': pt,
+};
+const namesOf = (tag: string): EmojiNames | undefined => later[tag];
+
 /** The English names are part of the emoji, not labels. */
 function checkEmoji(names: EditorMessagesOverride['emojiNames'] = {}) {
   const known = emojiItems.map(({ id }) => id);
@@ -146,7 +166,7 @@ export function checkLocale(
   tag: string,
   messages: EditorMessagesOverride
 ): LocaleReport {
-  const { locale, emojiNames, ...groups } = messages;
+  const { locale, emojiNames = namesOf(tag), ...groups } = messages;
   const english: Groups = Object.fromEntries(
     Object.entries(defaultEditorMessages).map(([group, labels]) => [
       group,

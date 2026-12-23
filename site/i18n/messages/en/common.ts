@@ -41,6 +41,12 @@ export const common = {
       'The HeroUI Editor playground: a document beside the switches for each feature.',
     docs: 'The HeroUI Editor documentation with its page list and a live editor.',
     examples: 'A HeroUI Editor example running beside the list of examples.',
+    'build-a-blog':
+      'The page to write a blog post on: a title, a toolbar, text and a picture, with a Publish button.',
+    'review-a-document':
+      'A document with two suggested changes and a comment listed beside it.',
+    'edit-a-word-file':
+      'A Word document with a list and a table, open in an editor in the browser.',
     'word-to-markdown':
       'A formatted document on the left and the same document as Markdown on the right.',
   },
@@ -147,6 +153,13 @@ export const common = {
     copySectionLink: 'Copy section link',
     codeExample: 'Code example',
     wrapCode: 'Wrap long lines',
+  },
+  project: {
+    open: 'Open in StackBlitz',
+    download: 'Download project',
+    failed: 'Try again',
+    readme:
+      '# My editor\n\nNeeds Node.js 22.12 or newer.\n\n```bash\nnpm install\nnpm run dev\n```\n',
   },
   notFound: {
     title: 'Page not found — HeroUI Editor',

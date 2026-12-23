@@ -1,9 +1,9 @@
 {
   "editor": {
-    "total": 279.2,
+    "total": 280,
     "packages": {
       "react-aria": 87.1,
-      "heroui-editor": 65.3,
+      "heroui-editor": 66.1,
       "lexical": 35.5,
       "tailwind-variants": 16.6,
       "react-aria-components": 13,
@@ -34,9 +34,9 @@
     }
   },
   "editor in a HeroUI app": {
-    "total": 198.7,
+    "total": 199.7,
     "packages": {
-      "heroui-editor": 92.1,
+      "heroui-editor": 93.2,
       "lexical": 50.1,
       "@lexical/table": 15.8,
       "@lexical/list": 6.5,
@@ -58,11 +58,11 @@
     }
   },
   "headings, lists and links": {
-    "total": 160.6,
+    "total": 161.1,
     "packages": {
       "lexical": 42.4,
       "react-aria": 39.7,
-      "heroui-editor": 21.1,
+      "heroui-editor": 21.6,
       "tailwind-variants": 20.1,
       "react-aria-components": 4.7,
       "@lexical/list": 4.7,
@@ -87,10 +87,10 @@
     }
   },
   "headings, lists and links in a HeroUI app": {
-    "total": 122.1,
+    "total": 122.7,
     "packages": {
       "lexical": 57.8,
-      "heroui-editor": 28.8,
+      "heroui-editor": 29.5,
       "@lexical/list": 6.4,
       "@lexical/rich-text": 5.7,
       "@lexical/extension": 4.2,
@@ -109,18 +109,18 @@
     }
   },
   "reader": {
-    "total": 20,
+    "total": 20.7,
     "packages": {
-      "heroui-editor": 17.2,
+      "heroui-editor": 17.8,
       "lucide-react": 2.9
     }
   },
   "chat-input": {
-    "total": 191.4,
+    "total": 192.4,
     "packages": {
       "react-aria": 50.3,
       "lexical": 40.6,
-      "heroui-editor": 36.6,
+      "heroui-editor": 37.5,
       "tailwind-variants": 19.1,
       "react-aria-components": 5.7,
       "@heroui/react": 5.2,
@@ -147,11 +147,11 @@
     }
   },
   "chat-input-line": {
-    "total": 168.6,
+    "total": 169.3,
     "packages": {
       "react-aria": 49.4,
       "lexical": 39.8,
-      "heroui-editor": 25,
+      "heroui-editor": 25.6,
       "tailwind-variants": 18.8,
       "react-aria-components": 5.6,
       "@heroui/react": 5.1,
@@ -176,15 +176,15 @@
     }
   },
   "chat-input-channel": {
-    "total": 196.8,
+    "total": 198.7,
     "packages": {
-      "react-aria": 50.5,
-      "lexical": 40.8,
-      "heroui-editor": 39.1,
-      "tailwind-variants": 19.2,
+      "react-aria": 50.7,
+      "lexical": 40.9,
+      "heroui-editor": 40.7,
+      "tailwind-variants": 19.3,
       "@heroui/react": 6.9,
       "react-aria-components": 5.8,
-      "@lexical/list": 4.5,
+      "@lexical/list": 4.6,
       "@lexical/rich-text": 4,
       "@lexical/code-core": 3.5,
       "@lexical/extension": 3,
@@ -207,15 +207,15 @@
     }
   },
   "comment-box": {
-    "total": 196.7,
+    "total": 198.7,
     "packages": {
-      "react-aria": 50.5,
-      "lexical": 40.8,
-      "heroui-editor": 39.2,
-      "tailwind-variants": 19.2,
+      "react-aria": 50.7,
+      "lexical": 40.9,
+      "heroui-editor": 40.8,
+      "tailwind-variants": 19.3,
       "@heroui/react": 6.9,
       "react-aria-components": 5.8,
-      "@lexical/list": 4.5,
+      "@lexical/list": 4.6,
       "@lexical/rich-text": 4,
       "@lexical/code-core": 3.5,
       "@lexical/extension": 3,
@@ -225,8 +225,8 @@
       "lucide-react": 2.1,
       "@lexical/clipboard": 1.8,
       "@lexical/react": 1.5,
+      "@internationalized/number": 1.1,
       "@lexical/selection": 1.1,
-      "@internationalized/number": 1,
       "@preact/signals-core": 1,
       "@lexical/history": 1,
       "@heroui/styles": 0.9,
@@ -238,10 +238,10 @@
     }
   },
   "comment-thread": {
-    "total": 201.6,
+    "total": 202.9,
     "packages": {
       "react-aria": 50.1,
-      "heroui-editor": 43.4,
+      "heroui-editor": 44.8,
       "lexical": 40.5,
       "tailwind-variants": 19.1,
       "@heroui/react": 6.8,
@@ -269,11 +269,11 @@
     }
   },
   "comment-plain": {
-    "total": 190.9,
+    "total": 192.1,
     "packages": {
       "react-aria": 50.3,
       "lexical": 40.5,
-      "heroui-editor": 39.2,
+      "heroui-editor": 40.5,
       "tailwind-variants": 19.1,
       "react-aria-components": 5.7,
       "@lexical/list": 4.5,
@@ -299,14 +299,14 @@
     }
   },
   "issue-page": {
-    "total": 200.4,
+    "total": 201,
     "packages": {
-      "react-aria": 57.5,
+      "react-aria": 57.4,
       "lexical": 38.9,
-      "heroui-editor": 34.9,
+      "heroui-editor": 35.5,
       "tailwind-variants": 18.3,
       "react-aria-components": 8.7,
-      "@heroui/react": 5.4,
+      "@heroui/react": 5.3,
       "@lexical/list": 5.1,
       "react-stately": 4.5,
       "@lexical/rich-text": 3.8,
@@ -331,11 +331,11 @@
     }
   },
   "issue-form": {
-    "total": 202.8,
+    "total": 203.5,
     "packages": {
       "react-aria": 57.2,
-      "lexical": 38.8,
-      "heroui-editor": 37,
+      "lexical": 38.7,
+      "heroui-editor": 37.7,
       "tailwind-variants": 18.2,
       "react-aria-components": 8.7,
       "@heroui/react": 6.1,
@@ -363,11 +363,11 @@
     }
   },
   "issue-quick": {
-    "total": 188.7,
+    "total": 189.4,
     "packages": {
       "react-aria": 57,
-      "lexical": 38.5,
-      "heroui-editor": 28.4,
+      "lexical": 38.6,
+      "heroui-editor": 29,
       "tailwind-variants": 18.2,
       "react-aria-components": 8.6,
       "@heroui/react": 5.3,
@@ -394,25 +394,25 @@
     }
   },
   "changelog-timeline": {
-    "total": 20.5,
+    "total": 21.2,
     "packages": {
-      "heroui-editor": 17.6,
+      "heroui-editor": 18.3,
       "lucide-react": 2.9
     }
   },
   "changelog-versions": {
-    "total": 20.5,
+    "total": 21.2,
     "packages": {
-      "heroui-editor": 17.6,
+      "heroui-editor": 18.3,
       "lucide-react": 2.9
     }
   },
   "changelog-list": {
-    "total": 51.7,
+    "total": 52.3,
     "packages": {
       "react-aria": 18.5,
-      "tailwind-variants": 14.3,
-      "heroui-editor": 12.7,
+      "tailwind-variants": 14.4,
+      "heroui-editor": 13.2,
       "react-aria-components": 2.5,
       "lucide-react": 2.1,
       "@heroui/react": 1.1,
@@ -422,11 +422,11 @@
     }
   },
   "changelog-editor": {
-    "total": 197.8,
+    "total": 198.6,
     "packages": {
       "react-aria": 57.3,
       "lexical": 38.8,
-      "heroui-editor": 33.9,
+      "heroui-editor": 34.6,
       "tailwind-variants": 18.3,
       "react-aria-components": 8.7,
       "@heroui/react": 5.3,
@@ -454,11 +454,11 @@
     }
   },
   "email-reply": {
-    "total": 186.5,
+    "total": 187.1,
     "packages": {
       "react-aria": 50.9,
       "lexical": 40.1,
-      "heroui-editor": 32.8,
+      "heroui-editor": 33.4,
       "tailwind-variants": 18.9,
       "react-aria-components": 7,
       "@heroui/react": 6.7,
@@ -484,11 +484,11 @@
     }
   },
   "email-letter": {
-    "total": 194.1,
+    "total": 195,
     "packages": {
       "react-aria": 57.4,
-      "lexical": 38.1,
-      "heroui-editor": 31.4,
+      "lexical": 38.2,
+      "heroui-editor": 32,
       "tailwind-variants": 18,
       "react-aria-components": 9.8,
       "@heroui/react": 7.4,
@@ -515,12 +515,12 @@
     }
   },
   "email-split": {
-    "total": 184,
+    "total": 184.7,
     "packages": {
-      "react-aria": 50.3,
+      "react-aria": 50.4,
       "lexical": 40.6,
-      "heroui-editor": 32.8,
-      "tailwind-variants": 19.1,
+      "heroui-editor": 33.5,
+      "tailwind-variants": 19.2,
       "react-aria-components": 5.7,
       "@heroui/react": 5.2,
       "@lexical/list": 4.5,

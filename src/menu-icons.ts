@@ -13,6 +13,7 @@ import {
   Sigma,
   Smile,
   Star,
+  Superscript,
 } from 'lucide-react';
 
 /** Icons of blocks that only menus show. See `late-icon.tsx`. */
@@ -31,4 +32,5 @@ export const menuIcons = {
   Sigma,
   Smile,
   Star,
+  Superscript,
 };

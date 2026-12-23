@@ -1,4 +1,5 @@
 import { expect, mock, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Router } from 'wouter';
 import { SiteHeader } from '../site/components/site-header.tsx';
@@ -37,10 +38,37 @@ for (const locale of ['en', 'zh-CN'] as const) {
     expect(html).toContain(`href="${locale === 'en' ? '' : '/zh-CN'}/try"`);
     for (const { title } of text.tour.steps) expect(html).toContain(title);
     for (const { question } of text.faq.items) expect(html).toContain(question);
+    for (const { items } of [text.transfer.comes, text.transfer.stays])
+      for (const item of items) expect(html).toContain(item);
     for (const { name } of text.compare.rows) expect(html).toContain(name);
     expect(html).not.toMatch(/\{price\}|\{page\}|Blocks Pro/);
   });
 }
+
+for (const locale of ['en', 'zh-CN'] as const) {
+  test(`${locale}: the film shows its picture first and waits for somebody to reach it`, () => {
+    const html = render(locale, <ProPage offer={pageOffer} />);
+    const { transfer } = proMessages[locale];
+    expect(html).toMatch(/<video[^>]*src="\/pro\/film\/film\.mp4"/);
+    expect(html).toMatch(/<video[^>]*poster="\/pro\/film\/poster\.webp"/);
+    expect(html).toContain(`aria-label="${transfer.film}"`);
+    expect(html).toMatch(/<video[^>]*preload="none"/);
+    expect(html).toMatch(/<video[^>]*muted=""/);
+    expect(html).toMatch(/<video[^>]*playsinline=""/i);
+    expect(html).not.toMatch(/<video[^>]*autoplay/);
+  });
+}
+
+test('the film of the product page and its poster are under 600 KB', () => {
+  const film = readFileSync(
+    new URL('../site/public/pro/film/film.mp4', import.meta.url)
+  );
+  const poster = readFileSync(
+    new URL('../site/public/pro/film/poster.webp', import.meta.url)
+  );
+  expect(film.length).toBeLessThanOrEqual(600_000);
+  expect(poster.length).toBeLessThanOrEqual(100_000);
+});
 
 test('the page can be found exactly while its product is on sale', () => {
   const onSale = offerOnSale !== null;

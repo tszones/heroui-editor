@@ -7,7 +7,9 @@ import { createServer } from 'node:http';
  * server puts in front of every page it passes on.
  */
 
-const LIMIT = 30_000;
+const LIMIT = 60_000;
+/** The first page also waits for the browser to start for the first time. */
+const FIRST = 240_000;
 
 /** Runs in the page, so it uses nothing from this file. */
 async function listen() {
@@ -48,11 +50,11 @@ async function bodyOf(request) {
 }
 
 /** Resolves once `start` calls what it is given, or fails after a while. */
-function within(what, start) {
+function within(what, start, limit = LIMIT) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(
-      () => reject(new Error(`Timeout ${LIMIT}ms: ${what}`)),
-      LIMIT
+      () => reject(new Error(`Timeout ${limit}ms: ${what}`)),
+      limit
     );
     const done = (value) => {
       clearTimeout(timer);
@@ -124,7 +126,11 @@ class Line {
   async pass(request, response) {
     const answer = await fetch(new URL(request.url, this.source));
     const type = answer.headers.get('content-type') ?? '';
-    response.writeHead(answer.status, { 'content-type': type });
+    response.writeHead(answer.status, {
+      'content-type': type,
+      // A scene can hold a file back, so none may come from memory.
+      'cache-control': 'no-store',
+    });
     if (type.startsWith('text/html'))
       response.end((await answer.text()).replace('<head>', `<head>${script}`));
     else response.end(Buffer.from(await answer.arrayBuffer()));
@@ -151,13 +157,26 @@ export default ${work};`
     if (url) this.source = url;
     const place = url ? new URL(url) : { pathname: '/line/empty', search: '' };
     const target = `${this.base}${place.pathname}${place.search}`;
-    await within(`opening ${target}`, (done) => {
+    const visit = (done) => {
       this.arrived = done;
-      if (!this.page) return this.visit(target);
+      return this.visit(target);
+    };
+    const follow = (done) => {
+      this.arrived = done;
       return this.evaluate((next) => {
         setTimeout(() => location.assign(next));
       }, target);
-    });
+    };
+    const what = `opening ${target}`;
+    if (
+      this.page &&
+      (await within(what, follow).catch(() => 'lost')) !== 'lost'
+    )
+      return;
+    // The first page, or the one before does not answer any more.
+    this.page = null;
+    this.steps = [];
+    await within(what, visit, FIRST);
   }
 
   close() {

@@ -5,7 +5,8 @@
  *   node scripts/capture-share-images.mjs http://localhost:5273 [docs-zh-CN …]
  *
  * Each image is a headline above a real screenshot, so rerun it after a visible
- * redesign of one of these pages.
+ * redesign of one of these pages. Tutorials show the picture of their page, which
+ * `check-tutorials.ts --pictures` takes, and need no running site.
  */
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -80,6 +81,24 @@ const pages = {
         })
         .click(),
   },
+  'build-a-blog': {
+    title: {
+      en: 'Build a blog with Next.js',
+      'zh-CN': '用 Next.js 搭一个博客',
+    },
+  },
+  'review-a-document': {
+    title: {
+      en: 'Comments and suggestions',
+      'zh-CN': '给文档加评论和修改建议',
+    },
+  },
+  'edit-a-word-file': {
+    title: {
+      en: 'Edit Word files in the browser',
+      'zh-CN': '在浏览器里改 Word 文件',
+    },
+  },
   'word-to-markdown': {
     path: '/word-to-markdown',
     title: {
@@ -102,7 +121,7 @@ const inter = readFileSync(
   )
 ).toString('base64');
 
-const frame = (title, image) => `<!doctype html>
+const frame = (title, image, type = 'png') => `<!doctype html>
 <style>
   @font-face { font-family: Inter; font-weight: 100 900;
     src: url(data:font/woff2;base64,${inter}); }
@@ -114,7 +133,7 @@ const frame = (title, image) => `<!doctype html>
   img { display: block; width: 1072px; margin: 0 auto; border-radius: 20px 20px 0 0;
     box-shadow: 0 0 0 1px #0000001a; }
 </style>
-<h1>${title}</h1><img src="data:image/png;base64,${image}">`;
+<h1>${title}</h1><img src="data:image/${type};base64,${image}">`;
 
 const browser = await chromium.launch(
   process.env.CHROME ? { executablePath: process.env.CHROME } : {}
@@ -124,14 +143,30 @@ mkdirSync(out, { recursive: true });
 const headlineHeight = 144;
 const pictureWidth = 1072;
 
+async function saveFramed(page, kind, locale, image, type) {
+  await page.setViewportSize({ width: 1200, height: 630 });
+  await page.setContent(frame(pages[kind].title[locale], image, type));
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({
+    path: join(out, `${kind}-${locale}.png`),
+    scale: 'css',
+  });
+  await page.close();
+}
+
 async function capture(kind, locale) {
-  const { path, title, crop, prepare } = pages[kind];
+  const { path, crop, prepare } = pages[kind];
   const page = await browser.newPage({
     viewport: { width: 1240, height: 1400 },
     deviceScaleFactor: 2,
     colorScheme: 'light',
     reducedMotion: 'reduce',
   });
+  if (!path) {
+    const picture = join(out, `../tutorials/${kind}-${locale}.webp`);
+    const image = readFileSync(picture, 'base64');
+    return saveFramed(page, kind, locale, image, 'webp');
+  }
   const prefix = locale === 'en' ? '' : `/${locale}`;
   await page.goto(base + (path === '/' ? prefix || '/' : prefix + path));
   await page.waitForTimeout(2500);
@@ -153,14 +188,7 @@ async function capture(kind, locale) {
       height: ((630 - headlineHeight) * width) / pictureWidth,
     },
   });
-  await page.setViewportSize({ width: 1200, height: 630 });
-  await page.setContent(frame(title[locale], shot.toString('base64')));
-  await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({
-    path: join(out, `${kind}-${locale}.png`),
-    scale: 'css',
-  });
-  await page.close();
+  await saveFramed(page, kind, locale, shot.toString('base64'));
 }
 
 const only = process.argv.slice(3);

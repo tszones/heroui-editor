@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
+import { useEmojiNames } from './emoji-names.ts';
 import { suggestionMenuRule } from './suggestion-menu-rule.ts';
 import type { SuggestionSources } from './suggestions.ts';
 import { $readTriggerMenuMatch } from './trigger-menu-match.ts';
@@ -16,10 +17,17 @@ export function SuggestionMenu({
   completions,
   excludedMenus,
 }: BuiltinSuggestionMenuProps) {
-  const { writing, emojiNames } = useEditorMessages();
+  const { writing } = useEditorMessages();
+  const { names, ask } = useEmojiNames();
   const menus = useMemo(() => {
     const rule = suggestionMenuRule(
-      { emoji, mentions, completions, emojiNames },
+      {
+        emoji,
+        mentions,
+        completions,
+        emojiNames: names,
+        askEmojiNames: ask,
+      },
       writing.suggestions
     );
     const read = rule.$match;
@@ -38,7 +46,8 @@ export function SuggestionMenu({
     completions,
     excludedMenus,
     writing.suggestions,
-    emojiNames,
+    names,
+    ask,
   ]);
   return <MenuSession menus={menus} />;
 }

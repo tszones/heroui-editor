@@ -43,7 +43,7 @@ function Markers() {
 
 function ReviewActions({ isNarrow }: { isNarrow: boolean }) {
   const { can, openComment, openSuggestion } = useSelectionToolbar();
-  const { comments, diff } = useEditorMessages();
+  const { comments, suggestions } = useEditorMessages();
   return (
     <>
       {can.comment ? (
@@ -61,12 +61,12 @@ function ReviewActions({ isNarrow }: { isNarrow: boolean }) {
           size="sm"
           variant="ghost"
           isIconOnly={isNarrow}
-          aria-label={diff.suggest}
+          aria-label={suggestions.suggest}
           className={`h-8 gap-1.5 rounded-full ${isNarrow ? '' : 'px-3'}`}
           onPress={openSuggestion}
         >
           <PencilLine aria-hidden="true" />
-          {isNarrow ? null : diff.suggest}
+          {isNarrow ? null : suggestions.suggest}
         </Button>
       ) : null}
     </>

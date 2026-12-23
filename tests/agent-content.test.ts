@@ -82,12 +82,19 @@ describe('Static documentation', () => {
         )
       )
     );
+    const publicFiles = readdirSync(
+      new URL('../site/public/tutorials', import.meta.url)
+    );
     for (const source of files.values()) {
       for (const [, url] of source.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)) {
         const { origin: host, pathname } = new URL(url);
-        if (host === origin && pathname !== '/mcp' && !files.has(pathname)) {
-          expect(pages).toContain(pathname);
-        }
+        if (host !== origin || pathname === '/mcp' || files.has(pathname))
+          continue;
+        // `tutorial-downloads.test.ts` looks for the Word files.
+        if (pathname.endsWith('.docx')) continue;
+        if (pathname.startsWith('/tutorials/'))
+          expect(publicFiles).toContain(pathname.slice('/tutorials/'.length));
+        else expect(pages).toContain(pathname);
       }
     }
     for (const item of blockCatalog)
@@ -187,7 +194,7 @@ describe('Source boundaries', () => {
       expect(() => publicSource(id)).toThrow();
     }
     expect(full).not.toMatch(
-      /FlashcardPreview|WorkspacePreview|\.zip\b|file:\/\/|\/home\//
+      /FlashcardPreview|WorkspacePreview|[\w-]\.zip\b|file:\/\/|\/home\//
     );
     expect(full).not.toMatch(/private preview|preview archive/i);
     expect(full).not.toContain('authorized checkout');

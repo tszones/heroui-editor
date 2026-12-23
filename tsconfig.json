@@ -93,6 +93,9 @@
     "src",
     "site",
     "examples/recipes",
+    "examples/tutorials/blog",
+    "examples/tutorials/review",
+    "examples/tutorials/word",
     "scripts",
     "vite.config.ts"
   ],

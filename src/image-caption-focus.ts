@@ -12,16 +12,12 @@ export function registerCaptionFocus(editor: LexicalEditor): () => void {
   return mergeRegister(
     editor.registerRootListener((root) => {
       if (!root) return;
-      const events = new AbortController();
-      root.addEventListener(
-        'focusin',
-        ({ target }) => {
-          const isCaption = target !== root && isEditingArea(root, target);
-          field = isCaption && target instanceof Element ? target : null;
-        },
-        { signal: events.signal }
-      );
-      return () => events.abort();
+      const onFocus = ({ target }: Event) => {
+        const isCaption = target !== root && isEditingArea(root, target);
+        field = isCaption && target instanceof Element ? target : null;
+      };
+      root.addEventListener('focusin', onFocus);
+      return () => root.removeEventListener('focusin', onFocus);
     }),
     editor.registerUpdateListener(() => {
       if (!field || field.isConnected) return;

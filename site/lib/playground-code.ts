@@ -1,9 +1,45 @@
+import { isBlockStyleId, styledBlock } from './block-style-groups.ts';
+import {
+  type BuilderTexts,
+  blockEditorCode,
+  languageExport,
+  sampleImport,
+  sampleProp,
+} from './builder-code.ts';
+import { chosenStyle, shownStyles } from './builder-styles.ts';
+import type { StyleId } from './component-styles.ts';
 import {
   effectiveConfig,
+  exportedConfig,
   headingLevelList,
   type PlaygroundConfig,
 } from './playground-config.ts';
-import { uploadHelpers } from './playground-upload-code.ts';
+import { uploadHelpers, valueDeclarations } from './playground-upload-code.ts';
+import { editorProps } from './style-usage.ts';
+
+/** What the file of a style exports. */
+export type StyleNames = Partial<Record<StyleId, string>>;
+
+function styleProps(config: PlaygroundConfig, names: StyleNames): string[] {
+  const styles = shownStyles(config);
+  return [
+    ...styles.flatMap((id) =>
+      isBlockStyleId(id)
+        ? []
+        : (editorProps(id, names[id] ?? '')?.split(/\n\s*/) ?? [])
+    ),
+    ...(styles.some(isBlockStyleId) ? ['blockStyles={blockStyles}'] : []),
+  ];
+}
+
+function blockStylesLines(config: PlaygroundConfig, names: StyleNames) {
+  const entries = shownStyles(config)
+    .filter(isBlockStyleId)
+    .map((id) => `  ${styledBlock(id)}: [${names[id]}],`);
+  return entries.length > 0
+    ? ['', 'const blockStyles = {', ...entries, '};']
+    : [];
+}
 
 function truthyProp(value: boolean, name: string): string | null {
   return value ? name : null;
@@ -15,6 +51,7 @@ function falseProp(value: boolean, name: string): string | null {
 
 function toolbarProp(config: PlaygroundConfig): string | null {
   if (!config.toolbar) return 'toolbar={false}';
+  if (chosenStyle(config.styles, 'toolbars')) return null;
   if (config.toolbarVariant === 'compact') return 'toolbar="compact"';
   return null;
 }
@@ -33,14 +70,17 @@ function variantsProp(config: PlaygroundConfig): string | null {
   return `variants={{ ${body} }}`;
 }
 
-function editorProps(config: PlaygroundConfig): string[] {
+function propLines(config: PlaygroundConfig, styleNames: StyleNames): string[] {
   const language = languageExport(config);
   const lines = [
-    'aria-label="Playground document"',
+    'aria-label="Document"',
     'className="h-96"',
     toolbarProp(config),
     variantsProp(config),
-    config.toolbar && config.toolbarPosition === 'bottom'
+    ...styleProps(config, styleNames),
+    config.toolbar &&
+    config.toolbarPosition === 'bottom' &&
+    !chosenStyle(config.styles, 'toolbars')
       ? 'toolbarPosition="bottom"'
       : null,
     config.headingLevels === '1-4'
@@ -81,33 +121,15 @@ function editorProps(config: PlaygroundConfig): string[] {
   return lines.filter((line): line is string => line !== null);
 }
 
-/** `ptBR` for `pt-BR`. The package speaks English by itself. */
-function languageExport({ locale }: PlaygroundConfig): string | null {
-  if (locale === 'inherit' || locale === 'en') return null;
-  return locale.replace('-', '');
-}
-
 function hasPanels(config: PlaygroundConfig): boolean {
   return Boolean(config.comments || config.suggestionsPanel);
 }
 
-function valueDeclarations(props: string[]): string[] {
-  const lines: string[] = [];
-  if (props.includes('mentions={people}')) {
-    lines.push(
-      'const people = [',
-      "  { id: 'design', name: 'Mina' },",
-      "  { id: 'engineering', name: 'Leo' },",
-      '];'
-    );
-  }
-  if (props.includes('completions={phrases}')) {
-    lines.push("const phrases = ['release notes', 'release checklist'];");
-  }
-  return lines.length > 0 ? ['', ...lines] : [];
-}
-
-function importLines(config: PlaygroundConfig, props: string[]): string[] {
+function importLines(
+  config: PlaygroundConfig,
+  props: string[],
+  styleNames: StyleNames
+): string[] {
   const names = ['Editor'];
   if (config.comments) names.push('CommentsPanel');
   if (config.suggestionsPanel) names.push('SuggestionsPanel');
@@ -128,7 +150,13 @@ function importLines(config: PlaygroundConfig, props: string[]): string[] {
     lines.push("import type { LexicalEditor } from 'heroui-editor/runtime';");
     lines.push("import { useState } from 'react';");
   }
+  for (const id of shownStyles(config))
+    lines.push(
+      `import { ${styleNames[id]} } from '@/components/editor/${id}';`
+    );
+  if (props.includes(sampleProp)) lines.push(sampleImport);
   lines.push(...valueDeclarations(props));
+  lines.push(...blockStylesLines(config, styleNames));
   return lines;
 }
 
@@ -145,19 +173,19 @@ function panelLines(config: PlaygroundConfig): string[] {
 
 function editorElement(config: PlaygroundConfig, props: string[]): string[] {
   const withPanels = hasPanels(config);
-  const indent = withPanels ? '        ' : '      ';
+  const indent = withPanels ? '      ' : '    ';
   const allProps = withPanels ? [...props, 'onEditorReady={setEditor}'] : props;
   return [
-    '      <Editor',
-    ...allProps.map((prop) => indent + prop),
-    '      />',
+    `${indent}<Editor`,
+    ...allProps.map((prop) => `${indent}  ${prop}`),
+    `${indent}/>`,
   ];
 }
 
 function componentLines(config: PlaygroundConfig, props: string[]): string[] {
   if (!hasPanels(config)) {
     return [
-      'export function PlaygroundEditor() {',
+      'export default function MyEditor() {',
       '  return (',
       ...editorElement(config, props),
       '  );',
@@ -172,7 +200,7 @@ function componentLines(config: PlaygroundConfig, props: string[]): string[] {
     '    </div>',
   ];
   return [
-    'export function PlaygroundEditor() {',
+    'export default function MyEditor() {',
     '  const [editor, setEditor] = useState<LexicalEditor | null>(null);',
     '',
     '  return (',
@@ -188,12 +216,21 @@ function componentLines(config: PlaygroundConfig, props: string[]): string[] {
   ];
 }
 
-/** Minimal consumer snippet using only the public editor API and real props. */
-export function generatePlaygroundCode(input: PlaygroundConfig): string {
+/** A whole file to paste: only public API, and only what is not the default. */
+export function generatePlaygroundCode(
+  input: PlaygroundConfig,
+  texts?: BuilderTexts,
+  styleNames: StyleNames = {},
+  hasSample = false
+): string {
+  if (input.kind !== 'full') return blockEditorCode(input, texts, hasSample);
   const config = effectiveConfig(input);
-  const props = editorProps(config);
+  const props = propLines(config, styleNames);
+  if (hasSample) props.push(sampleProp);
   const lines = [
-    ...importLines(config, props),
+    "'use client';",
+    '',
+    ...importLines(config, props, styleNames),
     ...uploadHelpers(config),
     '',
     ...componentLines(config, props),
@@ -202,5 +239,5 @@ export function generatePlaygroundCode(input: PlaygroundConfig): string {
 }
 
 export function generatePlaygroundJson(input: PlaygroundConfig): string {
-  return JSON.stringify(effectiveConfig(input), null, 2) + '\n';
+  return JSON.stringify(exportedConfig(input), null, 2) + '\n';
 }

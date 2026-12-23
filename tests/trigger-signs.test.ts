@@ -13,11 +13,18 @@ import {
   type LexicalEditor,
 } from 'lexical';
 import { Heading1 } from 'lucide-react';
+import { spellHangul } from '../src/hangul.ts';
+import { canFollow } from '../src/menu-session-rules.ts';
+import { filterSlashItems } from '../src/slash-menu-items.ts';
 import { slashMenuRule } from '../src/slash-menu-rule.ts';
 import { suggestionMenuRule } from '../src/suggestion-menu-rule.ts';
+import { suggest } from '../src/suggestions.ts';
 import { claimTrigger } from '../src/trigger-claims.ts';
 import { TriggerMenuController } from '../src/trigger-menu-controller.ts';
-import { matchTriggerText } from '../src/trigger-menu-match.ts';
+import {
+  matchTriggerText,
+  type TriggerMenuMatch,
+} from '../src/trigger-menu-match.ts';
 import type { SuggestionMenuDefinition } from '../src/trigger-menu-types.ts';
 
 let dispose = () => {};
@@ -128,8 +135,8 @@ describe('signs that are only punctuation', () => {
     }
     write(editor, '粗体', '、');
     expect(controller.getSnapshot()).toBeNull();
-    // `/` still opens at the start of a line and nowhere else.
-    write(editor, 'one /');
+    // `/` needs a space in front of it as well.
+    write(editor, 'one/');
     expect(controller.getSnapshot()).toBeNull();
   });
 
@@ -195,5 +202,75 @@ describe('the other menus', () => {
     expect(
       matchTriggerText('a 、b', [{ ...menu('/'), startOfLine: true }])
     ).toBeNull();
+  });
+});
+
+describe('other languages', () => {
+  const opens = async (...texts: string[]) => {
+    const { editor, controller } = setup();
+    write(editor, ...texts);
+    await Promise.resolve();
+    const items = controller.getSnapshot()?.items.map(({ title }) => title);
+    dispose();
+    return items;
+  };
+
+  test('Japanese: ； opens the slash menu, ・ is for lists, @ follows ー', async () => {
+    expect(await opens('；')).toEqual(['标题', '列表']);
+    expect(await opens('・')).toBeUndefined();
+    expect(await opens('メンバー＠')).toHaveLength(1);
+    expect(await opens('メンバー@小')).toHaveLength(1);
+  });
+
+  test('French: a colon after its space waits for a letter', async () => {
+    expect(await opens('Voici la liste :')).toBeUndefined();
+    expect(await opens('Voici la liste\u00a0:')).toBeUndefined();
+    expect(await opens('Bravo :wave')).toHaveLength(1);
+    expect((await opens(':'))?.length).toBeGreaterThan(5);
+  });
+
+  test('Spanish: people after ¿ and ¡', async () => {
+    expect(await opens('¿@小')).toHaveLength(1);
+    expect(await opens('correo@小')).toBeUndefined();
+  });
+});
+
+describe('Korean', () => {
+  test('is found by what the keyboard shows on the way to a word', () => {
+    const items = ['제목', '표', '번호 목록'].map((label) => ({
+      id: label,
+      label,
+      hint: '',
+      icon: Heading1,
+      run: () => {},
+    }));
+    const found = (query: string) =>
+      filterSlashItems(query, items).map(({ label }) => label);
+    for (const typed of ['ㅈ', '제', '젬', '제모', '제목'])
+      expect(found(typed)).toContain('제목');
+    expect(found('ㅍ')).toEqual(['표']);
+    expect(found('목로')).toEqual(['번호 목록']);
+    expect(found('제밥')).toEqual([]);
+    const people = [{ id: '1', name: '김민수' }];
+    expect(suggest('@기', { mentions: people })).toHaveLength(1);
+    expect(suggest('@김밍', { mentions: people })).toHaveLength(0);
+  });
+
+  test('double vowels and final pairs are the keys they are typed with', () => {
+    expect(spellHangul('값')).toBe('ㄱㅏㅂㅅ');
+    expect(spellHangul('과')).toBe('ㄱㅗㅏ');
+    expect(spellHangul('ㅘㅄ')).toBe('ㅗㅏㅂㅅ');
+    expect(spellHangul('Tee 표')).toBe('Tee ㅍㅛ');
+  });
+
+  test('a menu follows the syllable that is still open, not pinyin', () => {
+    const { editor, controller } = setup();
+    write(editor, '/标题');
+    expect(controller.getSnapshot()).not.toBeNull();
+    editor._compositionKey = 'x';
+    const match = { text: '/제' } as TriggerMenuMatch;
+    expect(canFollow(editor, match)).toBe(true);
+    expect(canFollow(editor, { ...match, text: '/biao' })).toBe(false);
+    expect(canFollow(editor, { ...match, text: '/みだし' })).toBe(false);
   });
 });

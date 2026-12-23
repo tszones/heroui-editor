@@ -38,7 +38,7 @@ function $clearSelected(selection: TableSelection): boolean {
   return true;
 }
 
-/** A letter, or the first key of an input method. */
+/** A letter, or the first key of an accent or an input method. */
 const isTyping = ({
   key,
   ctrlKey,
@@ -48,9 +48,10 @@ const isTyping = ({
 }: KeyboardEvent) =>
   !ctrlKey &&
   !metaKey &&
-  !altKey &&
+  // Option types signs on a Mac, such as @ on a German keyboard.
+  (!altKey || isApplePlatform()) &&
   !isComposing &&
-  (key.length === 1 || key === 'Process' || key === 'Unidentified');
+  (key.length === 1 || ['Dead', 'Process', 'Unidentified'].includes(key));
 
 /** Typing over selected cells replaces the first one, as in a spreadsheet. */
 function $writeInFirst(selection: TableSelection): void {

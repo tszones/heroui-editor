@@ -44,9 +44,20 @@ function startEdge(element: HTMLElement, rtl: boolean): number {
   return rtl ? box.right : box.left;
 }
 
+/** The icon of a callout, for the line right beside it. */
+function iconBeside(element: HTMLElement): Element | null {
+  const body = element.parentElement;
+  return !element.previousElementSibling &&
+    body?.hasAttribute('data-callout-body')
+    ? (body.previousElementSibling?.querySelector('svg') ?? null)
+    : null;
+}
+
 /** Px to the item before this one in a row, or null when there is none. */
 function roomBeside(element: HTMLElement, rtl: boolean): number | null {
-  const before = element.previousElementSibling?.getBoundingClientRect();
+  const before = (
+    element.previousElementSibling ?? iconBeside(element)
+  )?.getBoundingClientRect();
   if (!before || element.tagName === 'LI') return null;
   const own = element.getBoundingClientRect();
   if (before.top >= own.bottom || before.bottom <= own.top) return null;

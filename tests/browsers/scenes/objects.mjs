@@ -235,7 +235,11 @@ export const objects = {
       id: 'collapsible-closed-end',
       title: '文末是收起的折叠块，跳到文末打字看得见',
       async run(t) {
-        for (const key of ['Control+End', 'PageDown']) {
+        // On an iPhone PageDown scrolls and leaves the caret where it is.
+        const keys = t.browser.screenKeyboard
+          ? ['Control+End']
+          : ['Control+End', 'PageDown'];
+        for (const key of keys) {
           await t.open({ document: closedSection() });
           await t.click('above', 5);
           await t.press(key);

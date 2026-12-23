@@ -1,3 +1,5 @@
+import { searchText } from './search-text.ts';
+
 export type EmojiGroupId =
   | 'people'
   | 'nature'
@@ -155,23 +157,26 @@ export function emojiIn(names: Record<string, string>): readonly EmojiItem[] {
   });
 }
 
-/** Chinese has no spaces, so what somebody types may stand inside a word. */
+const unspaced =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+
+/** Chinese and Japanese have no spaces, so what somebody types may stand inside a word. */
 const finds = (word: string, text: string) =>
-  /\p{Script=Han}/u.test(text) ? word.includes(text) : word.startsWith(text);
+  unspaced.test(text) ? word.includes(text) : word.startsWith(text);
 
 /** Matches at the start of the name first, then anywhere. */
 export function searchEmoji(
   items: readonly EmojiItem[],
   query: string
 ): readonly EmojiItem[] {
-  const text = query.trim().toLowerCase();
+  const text = searchText(query.trim());
   if (!text) return items;
-  const starts = items.filter(({ name }) => name.startsWith(text));
+  const starts = items.filter(({ name }) => searchText(name).startsWith(text));
   const others = items.filter(
     (item) =>
       !starts.includes(item) &&
-      `${item.name} ${item.keywords}`
-        .split(' ')
+      searchText(`${item.name} ${item.keywords}`)
+        .split(/\s/)
         .some((word) => finds(word, text))
   );
   return [...starts, ...others];

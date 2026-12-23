@@ -5,7 +5,7 @@
  *   bun run pro-manual heroui-editor-pro-1.0.0.zip
  *   bun run pro-manual heroui-editor-pro-1.0.0.zip --check   changes nothing
  *
- * Only the README, the tested versions and the size of each folder are kept.
+ * Only the two READMEs, the tested versions and the size of each folder are kept.
  * The paid source never enters this repository.
  */
 import { execFile } from 'node:child_process';
@@ -23,7 +23,11 @@ import { extname, join, resolve } from 'node:path';
 import { parseArgs, promisify } from 'node:util';
 import { locales } from '../site/i18n/config.ts';
 import type { ManualRelease } from '../site/lib/pro-files.ts';
-import { manualFile, manualFolder } from '../site/lib/pro-manual.ts';
+import {
+  type ManualText,
+  manualFile,
+  manualFolder,
+} from '../site/lib/pro-manual.ts';
 
 const sha256 = (data: string | Uint8Array) =>
   createHash('sha256').update(data).digest('hex');
@@ -65,12 +69,19 @@ async function readArchive(path: string): Promise<Map<string, string>> {
       readFileSync(join(archive, 'package.json'), 'utf8')
     );
     const files = new Map<string, string>();
-    for (const text of ['README', 'COMPATIBILITY'] as const)
+    const places: Record<ManualText, string> = {
+      README: archive,
+      COMPATIBILITY: archive,
+      // The app that `create` makes has a README of its own.
+      APP: join(archive, 'starter'),
+    };
+    for (const [text, place] of Object.entries(places))
       for (const locale of locales) {
-        const file = manualFile(text, locale);
-        // Before 1.1 the archive has the tested versions in English only.
-        const from = existsSync(join(archive, file)) ? archive : manualFolder;
-        files.set(file, readFileSync(join(from, file), 'utf8'));
+        const name = text === 'APP' ? 'README' : (text as ManualText);
+        files.set(
+          manualFile(text as ManualText, locale),
+          readFileSync(join(place, manualFile(name, locale)), 'utf8')
+        );
       }
     const release: ManualRelease = {
       version,

@@ -1,9 +1,6 @@
 import { same } from '../editor-page.mjs';
 
-/**
- * Lexical starts another undo step after a 300 ms pause, and a busy machine
- * pauses while typing, so the two words may take more than one step.
- */
+/** Two seconds without a key start another step, and a busy machine can wait that long. */
 async function until(t, expected, label, step) {
   for (let i = 0; i < 5 && (await t.markdown()) !== expected; i += 1) {
     await step();
@@ -64,6 +61,53 @@ export const history = {
           'One **two** three\n\n- item',
           'after redoing everything'
         );
+      },
+    },
+    {
+      id: 'sentences',
+      title: '连着打两句，一次退一句，换行单独一步',
+      async run(t) {
+        await t.open();
+        await t.clickStart();
+        await t.type('We met at noon and had lunch. Then we went home');
+        await t.press('Enter');
+        await t.type('Next');
+        const steps = [];
+        for (let i = 0; i < 12 && (await t.markdown()); i += 1) {
+          await t.press(`${t.mod}+z`);
+          steps.push(await t.markdown());
+        }
+        same(
+          steps,
+          [
+            'We met at noon and had lunch. Then we went home\n',
+            'We met at noon and had lunch. Then we went home',
+            'We met at noon and had lunch. ',
+            '',
+          ],
+          'one step after another'
+        );
+        for (let i = 0; i < steps.length; i += 1)
+          await t.press(`${t.mod}+Shift+z`);
+        same(
+          await t.markdown(),
+          'We met at noon and had lunch. Then we went home\n\nNext',
+          'after redoing everything'
+        );
+      },
+    },
+    {
+      id: 'typo',
+      title: '打错退格再接着打，还是同一步',
+      async run(t) {
+        await t.open({ markdown: 'Start' });
+        await t.caretAtEnd();
+        await t.type(' with a wrnog');
+        await t.press('Backspace', 'Backspace', 'Backspace', 'Backspace');
+        await t.type('rong word');
+        same(await t.markdown(), 'Start with a wrong word', 'document');
+        await t.press(`${t.mod}+z`);
+        same(await t.markdown(), 'Start', 'after one undo');
       },
     },
     {

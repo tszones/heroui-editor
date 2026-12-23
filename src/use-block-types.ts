@@ -1,3 +1,4 @@
+import { useLocale } from '@heroui/react';
 import type { LucideIcon } from 'lucide-react';
 import { useContext, useMemo } from 'react';
 import { blockSpec, blockSpecs, textBlockSpecs } from './block-registry.ts';
@@ -60,6 +61,7 @@ const groups: Record<string, BlockTypeGroup> = {
 export function useBlockTypes(include?: readonly BlockType[]): BlockTypes {
   const editor = useEditorComposer();
   const { blocks, commands, keys } = useFirstMessages();
+  const { locale } = useLocale();
   const levels = useContext(HeadingLevels);
   const apple = useApplePlatform();
   const block = useEditorSelector((state) => state.selection.block);
@@ -74,7 +76,7 @@ export function useBlockTypes(include?: readonly BlockType[]): BlockTypes {
       name: spec.label,
       hint: spec.hint,
       icon: spec.icon,
-      shortcut: blockShortcutLabel(spec.id, apple, keys),
+      shortcut: blockShortcutLabel(spec.id, apple, keys, locale),
       group: groups[spec.id] ?? 'text',
       isActive: !isMixed && spec.id === block,
     });
@@ -105,6 +107,7 @@ export function useBlockTypes(include?: readonly BlockType[]): BlockTypes {
     isMixed,
     keys,
     levels,
+    locale,
     locked,
   ]);
 }

@@ -1,6 +1,16 @@
-import type { PlaygroundConfig } from './playground-types.ts';
+import type { BuilderBlockId } from './builder-blocks.ts';
+import type { EditorKind, PlaygroundConfig } from './playground-types.ts';
+
+/** What each kind starts with. */
+export const startBlocks = {
+  document: ['headings', 'lists', 'links'],
+  chat: ['lists', 'links', 'quotes', 'codeBlocks'],
+} as const satisfies Partial<Record<EditorKind, readonly BuilderBlockId[]>>;
 
 export const writingConfig: PlaygroundConfig = {
+  kind: 'full',
+  blocks: startBlocks.document,
+  styles: [],
   toolbar: true,
   toolbarVariant: 'full',
   toolbarPosition: 'top',
@@ -127,8 +137,32 @@ export type PlaygroundPreset = (typeof playgroundPresets)[number];
 
 export const defaultPlaygroundConfig = writingConfig;
 
+/** Another kind keeps the chosen blocks, unless nobody has chosen any yet. */
+export function withKind(
+  config: PlaygroundConfig,
+  kind: EditorKind
+): PlaygroundConfig {
+  const isUntouched = Object.values(startBlocks).some(
+    (start) => start.join() === config.blocks.join()
+  );
+  return {
+    ...config,
+    kind,
+    blocks: isUntouched && kind !== 'full' ? startBlocks[kind] : config.blocks,
+    toolbar: kind !== 'chat',
+  };
+}
+
+/** Links such as `?preset=chat`; the page offers these two as kinds. */
+const kindPresets = (['document', 'chat'] as const).map((id) => ({
+  id,
+  config: withKind(writingConfig, id),
+}));
+
 export function findPreset(
   id: string | null | undefined
-): PlaygroundPreset | undefined {
-  return playgroundPresets.find((preset) => preset.id === id);
+): { id: string; config: PlaygroundConfig } | undefined {
+  return [...playgroundPresets, ...kindPresets].find(
+    (preset) => preset.id === id
+  );
 }

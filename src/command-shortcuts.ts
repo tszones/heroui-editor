@@ -5,6 +5,7 @@ import {
 } from 'lexical';
 import { parseShortcut, type Shortcut } from './command-check.ts';
 import type { CommandDefinition } from './define-command.ts';
+import { letterOf } from './key-letter.ts';
 import { isApplePlatform } from './platform.ts';
 import { whileWriting } from './writing-on-demand.tsx';
 
@@ -46,10 +47,12 @@ export function matchesShortcut(
     return false;
   // AltGr reports Control and Alt too, and types characters such as # or @.
   if (event.getModifierState?.('AltGraph')) return false;
-  if (event.key.toLowerCase() === (key === 'space' ? ' ' : key)) return true;
+  if (letterOf(event) === (key === 'space' ? ' ' : key)) return true;
+  // A letter in another place is another shortcut, as on French keyboards.
+  if (/^[a-z\d]$/i.test(event.key)) return false;
+  if (event.code === `Digit${key}`) return true;
   // Option and Shift change the character, so read the key itself as well.
-  if (!alt && !shift) return false;
-  return [`key${key}`, `digit${key}`].includes(event.code.toLowerCase());
+  return (alt || shift) && event.code.toLowerCase() === `key${key}`;
 }
 
 /** Runs before the editor's own keys, which `defineCommand` keeps apart. */

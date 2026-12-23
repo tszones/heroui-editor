@@ -4,19 +4,25 @@ import { faq } from './pro-faq.ts';
 export const pro = {
   pageTitle: 'HeroUI Editor Pro：Notion 式 React 整页编辑器',
   metaDescription:
-    '把完整的 Notion 式文档页放进你的 HeroUI 应用：评论、历史版本、Word 和 PDF 导出。{price} 一次付清，附全部 React 源码。',
+    '把完整的 Notion 式文档页放进你的 HeroUI 应用：数据库、评论、历史版本、Word 和 PDF 导出。{price} 一次付清，附全部 React 源码。',
   hero: {
     title: 'Notion 式编辑器，',
     titleEnd: '直接放进你的应用',
-    body: '一个现成的 React 文档页，带封面、评论、历史版本、Word 和 PDF 导出，附全部源码。它不是 HeroUI Pro 的一部分。',
+    body: '一个现成的 React 文档页，带数据库、评论、历史版本、Word 和 PDF 导出，附全部源码。它不是 HeroUI Pro 的一部分。',
     buy: '{price} 购买',
     trial: '全屏试用',
-    frame: 'HeroUI Editor Pro，里面是一份可以修改的发布计划',
+    frame: 'HeroUI Editor Pro，里面是一份发布计划和它的任务看板，都可以改',
   },
   tour: {
     label: '这个页面能做什么',
     frame: 'HeroUI Editor Pro 正在演示各项功能',
     steps: [
+      {
+        id: 'database',
+        name: '数据库',
+        title: '同一份数据，看板、表格、日历随时切换',
+        body: '拖动一张卡片，这一行在三种视图里一起变。点开任意一行，侧边就是它自己的页面。',
+      },
       {
         id: 'comments',
         name: '评论',
@@ -28,12 +34,6 @@ export const pro = {
         name: '历史',
         title: '看清改了什么，再决定退回',
         body: '增删的字词直接标在正文里。起了名字的版本一直保留，恢复旧版本时，换下来的内容也会留着。',
-      },
-      {
-        id: 'columns',
-        name: '分栏',
-        title: '拖到旁边就成分栏',
-        body: '把一个块拖到另一个块旁边，两块就并排成栏，最多五栏。空出来的一栏会自动消失。',
       },
       {
         id: 'theme',
@@ -57,6 +57,28 @@ export const pro = {
     openWord: '下载这份 Word',
     word: 'Word',
     picture: '导出的 {format} 文件，第 {page} 页',
+  },
+  transfer: {
+    title: '从 Notion 搬过来',
+    body: '在 Notion 里导出，选 HTML（包含子页面），或者 Markdown 和 CSV，再把 .zip 交给页面菜单。文件在浏览器里解压，不会发给我们。搬完有一份清单，写明哪些没能搬过来。',
+    manual: '导入的具体做法',
+    film: '1.1.0 短片：Notion 导出的压缩包变成能改的页面，一张表换成看板和日历，再换成日文界面',
+    comes: {
+      title: '能搬过来',
+      items: [
+        '页面和它们的顺序，连同图标和封面',
+        '数据库和每一行，以及行里面的页面',
+        '图片、附件，以及页面之间的链接',
+      ],
+    },
+    stays: {
+      title: '搬不过来',
+      items: [
+        '评论、权限和自动化，Notion 导出的文件里没有',
+        '关联和公式，只留下格子里显示的文字',
+        '超过 4 MB 的附件，除非接上你自己的文件存储',
+      ],
+    },
   },
   install: {
     title: '付款以后',
@@ -106,6 +128,12 @@ export const pro = {
         free: true,
         paid: true,
       },
+      {
+        id: 'database',
+        name: '数据库：看板、表格和日历',
+        free: false,
+        paid: true,
+      },
       { id: 'theme', name: '跟随你的 HeroUI 主题', free: true, paid: true },
       {
         id: 'comments',
@@ -139,8 +167,15 @@ export const pro = {
         free: 'Markdown 和 HTML',
         paid: 'Word、PDF 和 Markdown',
       },
+      {
+        id: 'transfer',
+        name: '导入 Notion 的整个导出包',
+        free: false,
+        paid: true,
+      },
+      { id: 'tree', name: '页面里再放页面', free: false, paid: true },
+      { id: 'search', name: '跨页面搜索', free: false, paid: false },
       { id: 'together', name: '多人实时协作', free: false, paid: false },
-      { id: 'wiki', name: '页面树和跨页面搜索', free: false, paid: false },
       { id: 'license', name: '许可', free: 'MIT', paid: '商业许可，附源码' },
     ],
   },

@@ -25,6 +25,9 @@ const styles = [
   { id: 'A', sample: 'A B C', name: 'upperLetters' },
   { id: 'i', sample: 'i ii iii', name: 'lowerRoman' },
   { id: 'I', sample: 'I II III', name: 'upperRoman' },
+  { id: '(1)', sample: '（1）', name: 'parentheses' },
+  { id: '一', sample: '一、', name: 'chinese' },
+  { id: 'levels', sample: '1 a i', name: 'levels' },
 ] as const satisfies { id: ListNumbering; sample: string; name: string }[];
 
 type OpenList = ListNumberingInfo & { key: NodeKey };
@@ -125,7 +128,7 @@ export default function ListNumberingPanel({
           </Switch>
         ) : null}
         <NumberField
-          minValue={list.style === '1' ? 0 : 1}
+          minValue={/^[ai]$/i.test(list.style) ? 1 : 0}
           value={list.start}
           isDisabled={list.canContinue && list.continued}
           onChange={(start) => {

@@ -5,7 +5,7 @@ export const playgroundMatrix = [
     capability: '基础块',
     status: 'always',
     detail:
-      '标题、段落、列表、清单、引用、分隔线、链接、行内格式、表格、Prism 代码块、Mermaid 图表与图片 URL 块。没有 Editor 属性可以关闭它们。',
+      '标题、段落、列表、清单、引用、分隔线、链接、行内格式、表格、Prism 代码块、Mermaid 图表与图片 URL 块。没有 Editor 属性可以关闭它们；选「文档」或「聊天输入框」，就用 BlockEditor 只带要用的块。',
   },
   {
     key: 'code',

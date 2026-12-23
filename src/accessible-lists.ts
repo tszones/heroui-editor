@@ -70,7 +70,6 @@ function labelTable(wrapper: AccessibleElement, label: string) {
  * by themselves. The Tab key still reaches the box.
  */
 function keepFocus(root: HTMLElement): () => void {
-  const events = new AbortController();
   const onPress = () =>
     setTimeout(() => {
       const { activeElement } = root.ownerDocument;
@@ -79,8 +78,8 @@ function keepFocus(root: HTMLElement): () => void {
       if (activeElement.matches('div:has(> table)'))
         root.focus({ preventScroll: true });
     });
-  root.addEventListener('mousedown', onPress, { signal: events.signal });
-  return () => events.abort();
+  root.addEventListener('mousedown', onPress);
+  return () => root.removeEventListener('mousedown', onPress);
 }
 
 export function registerAccessibleLists(editor: LexicalEditor): () => void {

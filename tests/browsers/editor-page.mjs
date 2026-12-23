@@ -316,6 +316,50 @@ export class EditorPage {
     await this.page.waitForTimeout(60);
   }
 
+  /** Drops files at the end of a paragraph, or pastes them at the caret. */
+  giveFiles(how, names, paragraph) {
+    return this.editor.evaluate(
+      (root, [how, names, paragraph]) => {
+        const data = new DataTransfer();
+        const dot =
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+        const picture = Uint8Array.from(atob(dot), (c) => c.charCodeAt(0));
+        for (const name of names)
+          data.items.add(
+            name.endsWith('.png')
+              ? new File([picture], name, { type: 'image/png' })
+              : new File(['x'], name, { type: 'application/pdf' })
+          );
+        if (how === 'paste') {
+          const paste = new ClipboardEvent('paste', {
+            bubbles: true,
+            cancelable: true,
+          });
+          Object.defineProperty(paste, 'clipboardData', { value: data });
+          root.dispatchEvent(paste);
+          return;
+        }
+        const target = [...root.querySelectorAll('p')].find((p) =>
+          p.textContent.includes(paragraph)
+        );
+        const line = document.createRange();
+        line.selectNodeContents(target);
+        const { right, top, height } = line.getBoundingClientRect();
+        for (const type of ['dragenter', 'dragover', 'drop'])
+          target.dispatchEvent(
+            new DragEvent(type, {
+              bubbles: true,
+              cancelable: true,
+              dataTransfer: data,
+              clientX: right - 1,
+              clientY: top + height / 2,
+            })
+          );
+      },
+      [how, names, paragraph]
+    );
+  }
+
   /** Bold text from another page. Firefox drops data given at the start. */
   pasteBold(text) {
     return this.page.evaluate((text) => {

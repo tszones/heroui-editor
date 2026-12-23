@@ -1,4 +1,5 @@
 import type { ListNumbering } from '../list-number-style.ts';
+import { pick } from './xml.ts';
 
 const romans: [number, string][] = [
   [1000, 'M'],
@@ -80,10 +81,23 @@ export function formatNumber(format: string, value: number): string {
 }
 
 /** The formats a list can number itself with. */
-export const listFormats: Record<string, ListNumbering | undefined> = {
+const listFormats: Record<string, ListNumbering | undefined> = {
   decimal: '1',
   lowerLetter: 'a',
   upperLetter: 'A',
   lowerRoman: 'i',
   upperRoman: 'I',
+  chineseCounting: '一',
+  chineseCountingThousand: '一',
+  japaneseCounting: '一',
+  taiwaneseCountingThousand: '一',
 };
+
+/** `(1)` and `（1）`, as Word writes what is around the number. */
+export const listStyle = (
+  format: string,
+  label: string
+): ListNumbering | undefined =>
+  format === 'decimal' && /^[(（]\d+[)）]$/.test(label.trim())
+    ? '(1)'
+    : pick(listFormats, format);

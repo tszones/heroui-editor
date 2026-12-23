@@ -22,6 +22,11 @@ export const readerMessageDefaults = {
     nextImage: 'Next image',
     closeImage: 'Close',
   },
+  footnote: {
+    notes: 'Footnotes',
+    back: 'Back to footnote {number}',
+    ref: 'Footnote {number}',
+  },
 };
 
 export type ResolvedReaderMessages = typeof readerMessageDefaults;
@@ -37,5 +42,6 @@ export function resolveReaderMessages(
     table: { ...base.table, ...messages.table },
     blockStyles: { ...base.blockStyles, ...messages.blockStyles },
     image: { ...base.image, ...messages.image },
+    footnote: { ...base.footnote, ...messages.footnote },
   };
 }

@@ -3,24 +3,15 @@ import { scrollBoxOf, stickyBottom } from './editor-view.ts';
 import { pinnedBottom } from './pinned-bars.ts';
 import { isTouchScreen } from './platform.ts';
 import type { Area } from './selection-toolbar-geometry.ts';
+import { readVisibleWindow } from './visible-window.ts';
 
 /** Lower edge of the window, above the on-screen keyboard. */
-export function windowBottom(): number {
-  const viewport = window.visualViewport;
-  return (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight);
-}
+export const windowBottom = (): number => readVisibleWindow().bottom;
 
 /** The window without the host's fixed bar and the on-screen keyboard. */
 export function readWindowArea(root: HTMLElement): Area {
-  const viewport = window.visualViewport;
-  const top = viewport?.offsetTop ?? 0;
-  const left = viewport?.offsetLeft ?? 0;
-  return {
-    top: pinnedBottom(root, top),
-    left,
-    right: left + (viewport?.width ?? window.innerWidth),
-    bottom: windowBottom(),
-  };
+  const area = readVisibleWindow();
+  return { ...area, top: pinnedBottom(root, area.top) };
 }
 
 /**

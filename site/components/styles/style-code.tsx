@@ -15,6 +15,10 @@ import { CodeBlock } from '../code-block.tsx';
 import { CommandLine } from '../command-line.tsx';
 import { ExampleCode } from '../docs/example-code.tsx';
 import { InlineText } from '../inline-text.tsx';
+import {
+  type LoadProject,
+  ProjectButton,
+} from '../project/project-buttons.tsx';
 import type { StyleFile } from './style-actions.tsx';
 
 const sources = import.meta.glob<ExampleSource>('../../registry/*.tsx', {
@@ -39,15 +43,23 @@ function SourceSteps({
   files,
   usage,
   setup,
+  project,
 }: {
   id: RegistryName;
   files: readonly SourceFile[];
   usage?: string;
   setup: string;
+  project?: LoadProject;
 }) {
   const { componentStyles: t } = useMessages();
   return (
     <>
+      {project ? (
+        <div className="flex flex-wrap gap-1 pb-4">
+          <ProjectButton action="open" load={project} />
+          <ProjectButton action="download" load={project} />
+        </div>
+      ) : null}
       <Step title={t.install}>
         <CommandLine command={installCommand(id, window.location.origin)} />
         <p className="docs-code-note">
@@ -79,6 +91,7 @@ export function SourceButton({
   files: names,
   usage,
   setup,
+  project,
 }: {
   id: RegistryName;
   name: string;
@@ -87,6 +100,8 @@ export function SourceButton({
   usage: (source: string) => string | undefined;
   /** What a new project needs before the command. */
   setup: string;
+  /** A project with this source in use. */
+  project?: LoadProject;
 }) {
   const { componentStyles: t } = useMessages();
   const [isOpen, setOpen] = useState(false);
@@ -131,6 +146,7 @@ export function SourceButton({
                   files={files}
                   usage={usage(files[0].source.code)}
                   setup={setup}
+                  project={project}
                 />
               ) : null}
             </Modal.Body>
@@ -142,7 +158,7 @@ export function SourceButton({
 }
 
 /** Shows what a style consists of before anything is copied. */
-export function StyleCodeButton({ file, name, usage }: StyleFile) {
+export function StyleCodeButton({ file, name, usage, look = '' }: StyleFile) {
   const { setup } = useMessages().componentStyles;
   return (
     <SourceButton
@@ -153,6 +169,10 @@ export function StyleCodeButton({ file, name, usage }: StyleFile) {
         usage ?? (isStyleId(file) ? styleUsage(file, source) : undefined)
       }
       setup={setup}
+      project={async (page) => {
+        const { styleProject } = await import('../project/style-project.ts');
+        return styleProject(file, look, page);
+      }}
     />
   );
 }

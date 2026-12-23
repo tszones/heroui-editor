@@ -9,8 +9,9 @@ const lines = (count) =>
 const look = (t) =>
   t.editor.evaluate((root) => {
     const view = window.visualViewport;
-    const top = Math.round(view.offsetTop);
-    const bottom = Math.round(view.offsetTop + view.height);
+    const start = view.pageTop - window.scrollY;
+    const top = Math.round(start);
+    const bottom = Math.round(start + view.height);
     const selection = getSelection();
     const range = selection.rangeCount && selection.getRangeAt(0).cloneRange();
     if (!range) return { top, bottom };
@@ -113,6 +114,24 @@ export const screenKeyboard = {
         await bar.getByRole('button', { name: 'Bold' }).first().tap();
         await t.type('b');
         ok((await t.markdown()).includes('Line 13**b**'), await t.markdown());
+        same((await look(t)).keyboard, keyboard, 'keyboard height');
+      },
+    },
+    {
+      id: 'toolbar-short-page',
+      title: '短文档被键盘顶上去一点，工具栏中间的按钮不被地址栏盖住',
+      only,
+      async run(t) {
+        await t.open({ markdown: 'Read this page now' });
+        await t.tap('Read this page now', 18);
+        await keyboardUp(t);
+        await t.type(' or later');
+        same(await t.markdown(), 'Read this page now or later', 'typed');
+        const { keyboard } = await look(t);
+        // The browser's own bar lies over the middle, so a tap would open that.
+        await t.mainToolbarButton('Undo').tap();
+        await t.settle();
+        same(await t.markdown(), 'Read this page now', 'after Undo');
         same((await look(t)).keyboard, keyboard, 'keyboard height');
       },
     },

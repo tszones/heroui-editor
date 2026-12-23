@@ -214,5 +214,30 @@ export const composition = {
         same(await t.markdown(), '原文', 'document');
       },
     },
+    {
+      id: 'undo-sentences',
+      title: '连着组字写两句，一次退一句，不是一个词一退',
+      async run(t) {
+        await t.open();
+        await t.clickStart();
+        const ime = await t.ime();
+        const sentence = [
+          ['jintian', '今天'],
+          ['xiawu', '下午'],
+          ['kaihui', '开会'],
+        ];
+        for (const [pinyin, word] of sentence) await write(ime, pinyin, word);
+        await write(ime, '。', '。');
+        for (const [pinyin, word] of sentence) await write(ime, pinyin, word);
+        await t.settle();
+        same(await t.markdown(), '今天下午开会。今天下午开会', 'document');
+        await t.press(`${t.mod}+z`);
+        same(await t.markdown(), '今天下午开会。', 'after one undo');
+        await t.press(`${t.mod}+z`);
+        same(await t.markdown(), '', 'after two');
+        await t.press(`${t.mod}+Shift+z`, `${t.mod}+Shift+z`);
+        same(await t.markdown(), '今天下午开会。今天下午开会', 'after redo');
+      },
+    },
   ],
 };

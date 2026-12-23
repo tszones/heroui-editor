@@ -1,7 +1,10 @@
 import { apiPageNames, apiPages } from './api-pages.ts';
-import { recipePages, recipesFolder } from './recipe-files.ts';
+import { recipePages, recipesFolder, tutorialsFolder } from './recipe-files.ts';
 
 const recipeError = new RegExp(`^${recipesFolder}/(.+)\\(\\d+,\\d+\\): error `);
+const tutorialError = new RegExp(
+  `^${tutorialsFolder}/(\\w+)/(.+)\\(\\d+,\\d+\\): error `
+);
 const apiError = /^site\/api\/examples\/(.+)\.tsx?\(\d+,\d+\): error /;
 
 function apiPagesOf(example: string | undefined): string[] {
@@ -16,8 +19,9 @@ export function namePagesInErrors(output: string): string {
   return output
     .split('\n')
     .flatMap((line) => {
+      const [, project, file] = line.match(tutorialError) ?? [];
       const shownOn =
-        recipes.get(line.match(recipeError)?.[1] ?? '') ??
+        recipes.get(line.match(recipeError)?.[1] ?? `${project}:${file}`) ??
         apiPagesOf(line.match(apiError)?.[1]);
       return shownOn.length > 0
         ? [line, `  Shown on ${shownOn.join(', ')}`]

@@ -27,6 +27,10 @@ export const en: Record<string, string> = {
   'EditorMessages.outline': 'The list of headings.',
   'EditorMessages.code': 'The copy button on code blocks.',
   'EditorMessages.colors': 'Names of the colors.',
+  'EditorMessages.footnote':
+    'Footnotes: the mark in the text and the notes at the end or beside it.',
+  'EditorMessages.locale':
+    'Language of the texts, such as `zh-CN`. Dates and numbers follow it.',
   'EditorMessages.selectionToolbar': 'Name of the selection toolbar.',
   'EditorMessages.comments': 'Comments.',
   'EditorMessages.blocks': 'Names of the block types.',
@@ -83,6 +87,9 @@ export const zh: Record<string, string> = {
   'EditorMessages.outline': '标题列表。',
   'EditorMessages.code': '代码块的复制按钮。',
   'EditorMessages.colors': '颜色的名字。',
+  'EditorMessages.footnote': '脚注：正文里的标记，以及文末或旁边的注释。',
+  'EditorMessages.locale':
+    '界面文字的语言代码，比如 `zh-CN`。数字和日期也按它显示。',
   'EditorMessages.selectionToolbar': '选区工具栏的名字。',
   'EditorMessages.comments': '评论。',
   'EditorMessages.blocks': '各种块的名字。',

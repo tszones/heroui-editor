@@ -1,6 +1,7 @@
 import { apiMeta } from './catalog-api.ts';
 import { proMeta } from './catalog-pro.ts';
 import { recipeMeta } from './catalog-recipes.ts';
+import { tutorialMeta } from './catalog-tutorials.ts';
 
 export const docMeta = {
   introduction: {
@@ -39,6 +40,7 @@ export const docMeta = {
     title: 'AI 工具',
     description: '把编辑器文档、技能和可运行示例交给你的编码助手。',
   },
+  ...tutorialMeta,
   ...recipeMeta,
   blocks: {
     title: '块与格式',
@@ -134,7 +136,7 @@ export const docMeta = {
   },
   'slash-menu': {
     title: '斜杠菜单',
-    description: '在段落开头输入 / 插入块。',
+    description: '在空行或空格后面输入 / 插入块。',
   },
   'floating-toolbar': {
     title: '选区工具栏',

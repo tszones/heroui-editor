@@ -23,6 +23,9 @@ export const list = {
   upperLetters: 'Uppercase letters',
   lowerRoman: 'Lowercase Roman numerals',
   upperRoman: 'Uppercase Roman numerals',
+  parentheses: 'Numbers in parentheses',
+  chinese: 'Chinese numerals',
+  levels: 'A different style per level',
 };
 
 export const slash = {

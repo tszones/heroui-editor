@@ -36,6 +36,7 @@ import {
 } from './block-walk.ts';
 import { $caretIn } from './caret-in.ts';
 import { isComposingKey } from './ime.ts';
+import { letterOf } from './key-letter.ts';
 import { leaveText } from './leave-text.ts';
 import { $isBlockSelection, $selectedBlocks } from './selected-blocks.ts';
 
@@ -75,7 +76,7 @@ function $onBlockKey(editor: LexicalEditor, event: KeyboardEvent): boolean {
   const step = readStep(editor, event);
   if (step) $goTo(editor, step, shiftKey);
   else if (event.metaKey || event.ctrlKey) {
-    if (key.toLowerCase() !== 'a') return false;
+    if (letterOf(event) !== 'a') return false;
     $selectAllBlocks();
   } else if (key === 'Enter') {
     const last = blocks.at(-1);

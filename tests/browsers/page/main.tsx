@@ -72,7 +72,7 @@ const scene: Scene = JSON.parse(
 
 const languages = import.meta.glob<Record<string, EditorMessagesOverride>>([
   '../../../src/locales/*.ts',
-  '!**/*-{blocks,panels,table,writing}.ts',
+  '!**/*-{blocks,emoji,panels,table,writing}.ts',
 ]);
 
 async function labels() {

@@ -80,7 +80,11 @@ export type CurrentMessages = Omit<Labels, keyof OpenGroups> & OpenGroups;
  * a host app can replace any group without forking the controls. Newer groups
  * also cover automatically inserted aria labels and dialog errors.
  */
-export type EditorMessages = CurrentMessages & OldMessages;
+export type EditorMessages = CurrentMessages &
+  OldMessages & {
+    /** The language of the texts. Not set for the English ones. */
+    locale?: string;
+  };
 
 export type EditorMessagesOverride = {
   [Group in keyof CurrentMessages]?: Partial<CurrentMessages[Group]>;
@@ -110,7 +114,10 @@ export const readEditorMessages = messagesFrom(
 
 export const resolveEditorMessages = (
   override?: EditorMessagesOverride
-): EditorMessages => readEditorMessages({ override });
+): EditorMessages => {
+  const messages = readEditorMessages({ override });
+  return override?.locale ? { ...messages, locale: override.locale } : messages;
+};
 
 export { EditorMessagesProvider } from './first-messages.tsx';
 

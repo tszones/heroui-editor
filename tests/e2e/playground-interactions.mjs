@@ -97,7 +97,7 @@ async function verifyUndoAndKeyboard(page) {
 }
 
 async function verifyCopiesAndShare(page, context) {
-  const configBlock = page.locator('.playground-export-block').first();
+  const configBlock = page.locator('.playground-export-block').last();
   await configBlock.getByRole('button', { name: 'Copy JSON' }).click();
   await page.waitForTimeout(120);
   const clipboardConfig = JSON.parse(
@@ -108,7 +108,7 @@ async function verifyCopiesAndShare(page, context) {
     (await configBlock.locator('button').innerText()).includes('Copied'),
     'Copy JSON feedback'
   );
-  const codeBlock = page.locator('.playground-export-block').last();
+  const codeBlock = page.locator('.playground-export-block').first();
   await codeBlock.getByRole('button', { name: 'Copy code' }).click();
   await page.waitForTimeout(120);
   const code = await page.evaluate(() => navigator.clipboard.readText());
@@ -204,6 +204,65 @@ async function verifyPresets(page) {
   );
 }
 
+async function verifyBuilder(page) {
+  const editor = page.locator('.playground-main [role="textbox"]').first();
+  const code = page.locator('.playground-code').first();
+  await editor.getByText('Edit anything here').click();
+  await page.keyboard.press('Home');
+  await page.keyboard.type('KEEP');
+  // Only the keyboard from here on.
+  const press = async (role, name) => {
+    const control = page.getByRole(role, { name, exact: true }).first();
+    await control.focus();
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(250);
+    assert(
+      await control.evaluate((node) => node === document.activeElement),
+      `${name} keeps the keyboard`
+    );
+    assert((await editor.innerText()).includes('KEEP'), `${name} keeps text`);
+  };
+  await press('radio', 'Document');
+  await press('button', 'Tables');
+  assert(
+    (await code.innerText()).includes('[headings, lists, links, tables]'),
+    'the code lists the chosen blocks'
+  );
+  await editor.focus();
+  await page.keyboard.type('+');
+  assert((await editor.innerText()).includes('KEEP+'), 'the caret stays');
+  await press('radio', 'Chat');
+  assert((await code.innerText()).includes('useComposer'), 'chat code');
+  await press('radio', 'All features');
+}
+
+/** Keeps the form here instead of sending it to StackBlitz. */
+async function verifyProject(page) {
+  await page.evaluate(() => {
+    HTMLFormElement.prototype.submit = function () {
+      window.sentProject = [this.action, ...new FormData(this).entries()];
+    };
+  });
+  const box = page.locator('.playground-main [role="textbox"]').first();
+  assert((await box.innerText()).includes('KEEP'), 'something was typed');
+  const [tab] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.getByRole('button', { name: 'Open in StackBlitz' }).last().click(),
+  ]);
+  const sent = await page.waitForFunction(() => window.sentProject);
+  const [address, ...fields] = await sent.jsonValue();
+  assert(address.startsWith('https://stackblitz.com/run'), address);
+  const project = JSON.stringify(fields);
+  assert(project.includes('project[files][src/app.tsx]'), 'sends the code');
+  assert(!project.includes('KEEP'), 'sends nothing that was typed');
+  await tab.close();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download project' }).click(),
+  ]);
+  assert(download.suggestedFilename() === 'my-editor.zip', 'saves a .zip');
+}
+
 export async function verifyEditorAndSettings(browser, report) {
   const context = await browser.newContext({
     viewport: { width: 1296, height: 900 },
@@ -219,6 +278,8 @@ export async function verifyEditorAndSettings(browser, report) {
   await verifyUndoAndKeyboard(page);
   await verifyCopiesAndShare(page, context);
   await verifyPresets(page);
+  await verifyBuilder(page);
+  await verifyProject(page);
   await assertNoOverflow(page, 'desktop interactions');
   assert(
     errors.length === 0,

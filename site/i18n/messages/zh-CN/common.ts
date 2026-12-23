@@ -38,6 +38,11 @@ export const common = {
     playground: 'HeroUI Editor 的 Playground：文档旁边是每项功能的开关。',
     docs: 'HeroUI Editor 文档，带目录和可以直接编辑的示例。',
     examples: '正在运行的 HeroUI Editor 示例，旁边是示例列表。',
+    'build-a-blog':
+      '写博客文章的页面：标题、工具栏、正文和一张图片，右上角是发布按钮。',
+    'review-a-document': '一份文档，旁边列着两条修改建议和一条评论。',
+    'edit-a-word-file':
+      '一个带列表和表格的 Word 文档，在浏览器的编辑器里打开。',
     'word-to-markdown': '左边是带格式的文档，右边是同一份文档的 Markdown。',
   },
   docsLoading: {
@@ -142,6 +147,13 @@ export const common = {
     copySectionLink: '复制小节链接',
     codeExample: '代码示例',
     wrapCode: '长行自动换行',
+  },
+  project: {
+    open: '在 StackBlitz 打开',
+    download: '下载项目',
+    failed: '没成功，再试一次',
+    readme:
+      '# 我的编辑器\n\n需要 Node.js 22.12 或更新的版本。\n\n```bash\nnpm install\nnpm run dev\n```\n',
   },
   notFound: {
     title: '页面未找到 — HeroUI Editor',

@@ -127,9 +127,11 @@ describe('callouts', () => {
     drop(callout, ['B'], 'Note', { y: 0.8 }, 'A\n<callout>\n  Note\n  B');
   });
 
-  test('and out again, which leaves an empty line', () => {
-    drop(callout, ['Note'], 'B', { y: 0.8 }, 'A\n<callout>\n  _\nB\nNote');
-    drop(callout, ['Note'], 'A', { y: 0.2 }, 'Note\nA\n<callout>\n  _\nB');
+  test('and out again, and the last one takes the callout along', () => {
+    drop(callout, ['Note'], 'B', { y: 0.8 }, 'A\nB\nNote');
+    drop(callout, ['Note'], 'A', { y: 0.2 }, 'Note\nA\nB');
+    const two = '<callout>\n  Note\n  More\nB';
+    drop(two, ['Note'], 'B', { y: 0.8 }, '<callout>\n  More\nB\nNote');
   });
 
   test('a whole one moves with its text', () => {

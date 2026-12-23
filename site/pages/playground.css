@@ -131,23 +131,57 @@
     padding-inline-end: 0;
   }
 
-  .playground-group + .playground-group {
+  .playground-panel-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 2);
+  }
+
+  /* The close button of the drawer sits in the corner next to the title. */
+  .playground-drawer .playground-panel-title {
+    flex-direction: column;
+    align-items: flex-start;
+
+    button {
+      margin-inline-start: calc(var(--spacing) * -1.5);
+    }
+  }
+
+  .playground-group {
     border-top: 1px solid var(--separator);
-    padding-top: 1rem;
   }
 
   .playground-group-title {
-    margin: 0 0 0.65rem;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+  }
+
+  .playground-size {
+    margin: 0;
     color: var(--muted);
     font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .playground-size strong {
+    color: var(--foreground);
+    font-size: 0.875rem;
     font-weight: 600;
-    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
   }
 
   .playground-group-body {
     display: flex;
     flex-direction: column;
     gap: 0.8rem;
+    padding-bottom: 1rem;
   }
 
   .playground-setting-hint,

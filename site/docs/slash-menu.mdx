@@ -1,6 +1,8 @@
 ## Open the menu
 
-Try `/heading` or `/list` to filter the available blocks.
+Type `/` on an empty line, or after a space anywhere in the text: in the middle of a
+sentence, in a list, a heading, a quote, a collapsible section or a table cell. Then go on
+with a name, such as `/heading` or `/list`.
 
 The menu is enabled by default in `Editor` and is omitted in read-only mode.
 `variants.slashMenu` can be `compact` or `spacious`. `default` keeps this menu.
@@ -37,8 +39,20 @@ Dropping a block beside another makes columns with the ID `sideBySide`.
 To offer fewer blocks, pass their IDs to [`blocks`](/docs/editor#allowed-blocks).
 
 Choosing an item removes the `/query` text. Filtering matches the name, hint or ID. For instance, type `/date`, `/columns` or `/ruby`.
-Start a new paragraph outside a table to use `/table` or `/image`. See the
-[blocks guide](/docs/blocks#tables) for row, column and image controls.
+See the [blocks guide](/docs/blocks#tables) for row, column and image controls.
+
+## Where the block goes
+
+| Caret | Result |
+| --- | --- |
+| On an empty line | The line becomes the block |
+| At the start of a line with text | Text blocks, such as a heading or a list, take the line. A table or an image goes above it |
+| Behind some text | The sentence stays whole, and the block goes on a new line below it |
+| In a list | A list item becomes another entry. Other blocks go between the two entries |
+| In the title of a section | The block goes into the section |
+
+Emoji, dates, ruby annotations and other small things go to the caret. A table cell does not
+offer tables, columns, cards, sections and callouts, because it cannot hold them.
 
 ## Keyboard interaction
 
@@ -49,19 +63,22 @@ Start a new paragraph outside a table to use `/table` or `/image`. See the
 | Enter | Insert the highlighted result |
 | Escape | Dismiss the menu |
 
-Clicking a result also inserts it. Typing `/` in the middle of an existing paragraph
-does not open the menu. Slash matches only a root paragraph of at most 24 characters
-with the caret at its end. Tab closes the menu and keeps normal focus/indentation.
+Clicking a result also inserts it. A slash without a space in front is part of the text, so
+`and/or`, `12/24/2026` and `https://example.com/table` open nothing, and neither does a slash
+in code or in a link. The menu looks at up to 24 characters. Tab closes the menu and keeps
+normal focus and indentation.
 
-With a Chinese input method on, the `/` key writes `、`. At the start of a paragraph or
+With a Chinese input method on, the `/` key writes `、`. At the start of a line or
 after a space, `、` and the wide `／` open the menu too, and choosing an item removes them.
 In a sentence such as `苹果、梨` nothing opens. In the same way `：` finds emoji and `＠`
 finds people. This also holds for menus of your own with the triggers `/`, `:` and `@`.
+A Japanese input method writes `・` for the `/` key, which stays a dot for lists: use `；` or
+`／` there. While Korean is typed the list follows every letter, before the syllable is done.
 
 Slash, built-in suggestions and custom triggers share one active menu session.
-Composition start, blur, outside clicks and outside scrolling close it; scrolling
-inside the list keeps it open. Escape leaves the text intact and the same match
-stays dismissed until the query or caret changes. During IME composition, menu
+Composition start (except in Korean), blur, outside clicks and outside scrolling close it; scrolling
+inside the list keeps it open. Escape leaves the text intact, the same match stays dismissed until
+the query or caret changes, and the menu stays closed while you finish that word. During IME composition, menu
 shortcuts do not consume keys. Built-in mentions, emoji and word completions keep
 wrapping arrow navigation and Tab acceptance; Shift+Enter inserts a line break.
 

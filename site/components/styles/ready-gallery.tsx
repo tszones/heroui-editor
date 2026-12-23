@@ -91,6 +91,7 @@ function ReadyCard({ id, block, look }: (typeof readyCards)[number]) {
           file={block}
           name={ready.names[id]}
           usage={readyUsage(block)}
+          look={look}
         />
       </div>
       <WithoutScript

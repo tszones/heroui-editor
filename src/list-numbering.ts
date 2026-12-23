@@ -9,6 +9,7 @@ import { mergeRegister } from '@lexical/utils';
 import {
   $getNodeByKey,
   $getState,
+  $setState,
   createState,
   type DOMExportOutputMap,
   type ElementNode,
@@ -55,6 +56,33 @@ export function $numberAfter(
 ): { list: ListNode; number: number } | null {
   const before = $listBefore(list);
   return before && { list: before, number: $nextNumber(before) };
+}
+
+/** Every list around this one, and itself, from the inside out. */
+const $listsAround = (list: ListNode): ListNode[] =>
+  [list, ...list.getParents()].filter($isListNode);
+
+/** The list that gives each of its levels another number, this one included. */
+export const $leveledList = (list: ListNode): ListNode | undefined =>
+  $listsAround(list).find(
+    (around) => $getState(around, numberingState) === 'levels'
+  );
+
+export function $setStyle(list: ListNode, style: ListNumbering): void {
+  const leveled = $leveledList(list);
+  if (leveled) $setState(leveled, numberingState, '1');
+  if (style !== 'levels') {
+    $setState(list, numberingState, style);
+    return;
+  }
+  const outer = $listsAround(list).filter($isNumbered).at(-1) ?? list;
+  const $clear = (node: LexicalNode) => {
+    if ($isNumbered(node)) $setState(node, numberingState, '1');
+    if ($isListNode(node) || $isListItemNode(node))
+      node.getChildren().forEach($clear);
+  };
+  $clear(outer);
+  $setState(outer, numberingState, style);
 }
 
 /** Keeps every continued list next to the one it follows. */

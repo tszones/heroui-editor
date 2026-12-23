@@ -1,6 +1,7 @@
 import { useCallback, useContext } from 'react';
 import { FullscreenContext } from './fullscreen.tsx';
 import { fillWindow } from './fullscreen-window.ts';
+import { isAltShift } from './key-letter.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
 
 /** Runs the switch and holds the overlays of an editor that fills the window. */
@@ -25,9 +26,7 @@ export default function FullscreenLayer() {
         setRoot(layer);
       };
       const onKeyDown = (event: KeyboardEvent) => {
-        // Option changes `key` on macOS, so read the physical key.
-        const pressed = event.altKey && event.shiftKey && event.code === 'KeyF';
-        if (!pressed || event.ctrlKey || event.metaKey) return;
+        if (!isAltShift(event, 'f')) return;
         event.preventDefault();
         toggle();
       };

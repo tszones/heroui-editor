@@ -9,6 +9,9 @@ export const shareImageKinds = [
   'playground',
   'docs',
   'examples',
+  'build-a-blog',
+  'review-a-document',
+  'edit-a-word-file',
   'word-to-markdown',
 ] as const;
 export type ShareImageKind = (typeof shareImageKinds)[number];
@@ -25,7 +28,12 @@ const kindBySection: Record<string, ShareImageKind> = {
 
 /** `path` has no locale prefix. */
 export function shareImageKind(path: string): ShareImageKind {
-  return kindBySection[path.split('/')[1] ?? ''] ?? 'home';
+  // Tutorials are passed around on their own, so each has its own picture.
+  return (
+    shareImageKinds.find((kind) => path === `/docs/${kind}`) ??
+    kindBySection[path.split('/')[1] ?? ''] ??
+    'home'
+  );
 }
 
 export function shareImagePath(kind: ShareImageKind, locale: Locale): string {

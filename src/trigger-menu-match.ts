@@ -21,6 +21,8 @@ export interface TriggerMenuMatch {
   startOffset: number;
   endKey: NodeKey;
   endOffset: number;
+  /** The line has other text too, so only typing opens the menu. */
+  isInText?: boolean;
 }
 
 /** Where `sign` starts a menu in the text before the caret. */

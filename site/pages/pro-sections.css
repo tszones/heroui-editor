@@ -68,7 +68,15 @@
   .pro-steps > li {
     row-gap: 1.25rem;
   }
-  .pro-steps h3 {
+  .pro-transfer {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 2.5rem;
+  }
+  .pro-transfer h3 {
+    margin-bottom: 1.25rem;
+  }
+  :is(.pro-steps, .pro-transfer) h3 {
     font-size: 1.25rem;
     font-weight: 600;
     line-height: 1.4;
@@ -190,6 +198,9 @@
     }
     .pro-archive > div {
       grid-template-columns: 17rem 1fr;
+    }
+    .pro-transfer {
+      grid-template-columns: 1fr 1fr;
     }
   }
   @media (min-width: 1024px) {

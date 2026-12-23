@@ -9,6 +9,8 @@ export interface ReaderScope {
   /** The blocks of the document. */
   nodes: ReaderNode[];
   ids: Map<ReaderNode, string>;
+  /** The number each footnote reference shows, from 1. */
+  footnoteNumbers: Map<ReaderNode, number>;
   /** False for an HTML string, where nothing would react to a press. */
   interactive: boolean;
 }

@@ -9,6 +9,7 @@ import {
 } from '@lexical/markdown';
 import { calloutTransformer } from './callout-markdown.ts';
 import { embedTransformer } from './embed.ts';
+import { footnoteTransformer } from './footnote-markdown.ts';
 import { headingTransformer } from './heading-markdown.ts';
 import { horizontalRuleTransformer } from './horizontal-rule-markdown.ts';
 import { imageTransformer } from './image-markdown.ts';
@@ -44,6 +45,7 @@ export const markdownTransformers: Transformer[] = [
   fileTransformer,
   displayMath,
   inlineMath,
+  footnoteTransformer,
   splitTransformer,
   codeGroupTransformer,
   ...TEXT_FORMAT_TRANSFORMERS,

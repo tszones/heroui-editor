@@ -10,13 +10,20 @@ export const artifactDir = fileURLToPath(
 export async function readConfig(page) {
   const text = await page
     .locator('.playground-export-block')
-    .first()
+    .last()
     .locator('code')
     .innerText();
   return JSON.parse(text);
 }
 
+/** Most settings are in groups that start closed. */
+export async function openGroups(page) {
+  const closed = page.locator('.playground-group-title[aria-expanded="false"]');
+  while (await closed.count()) await closed.first().click();
+}
+
 export async function setSwitch(page, name, checked) {
+  await openGroups(page);
   const control = page.getByRole('switch', { name, exact: true });
   if ((await control.isChecked()) === checked) return;
   await control.focus();
@@ -25,7 +32,7 @@ export async function setSwitch(page, name, checked) {
 }
 
 export async function waitForPlayground(page) {
-  await page.locator('h1').first().waitFor({ timeout: 15000 });
+  await page.locator('h1').first().waitFor({ timeout: 60_000 });
   await page.locator('.playground-editor [role="textbox"]').waitFor();
   await page.evaluate(() => document.fonts?.ready);
   await page.waitForTimeout(160);

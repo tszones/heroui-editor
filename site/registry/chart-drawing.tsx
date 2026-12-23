@@ -18,9 +18,20 @@ const tones = [
 ];
 const toneOf = (index: number) => tones[index % tones.length];
 
-function readNumber(cell = ''): number | null {
-  const value = Number(cell.replace(/[,，\s%]/g, ''));
-  return cell.trim() && Number.isFinite(value) ? value : null;
+/** `1,5` and `1.234,5` have a comma before the decimals. `1,234` alone has not. */
+const decimalComma = /(^|\D)0,\d|\.\d{3},\d|,(\d{1,2}|\d{4,})(?![\d,])/;
+
+/** A number as people write it, with its currency or percent sign. */
+function readNumber(cell: string, isComma: boolean): number | null {
+  const text = cell
+    .replace(/[\s'’%\p{Sc}]/gu, '')
+    .replace(/^−/, '-')
+    .replace(/，/g, ',');
+  const plain = isComma
+    ? text.replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')
+    : text.replace(/,/g, '');
+  const value = Number(plain);
+  return plain && Number.isFinite(value) ? value : null;
 }
 const show = (value: number) =>
   value.toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -37,10 +48,13 @@ export function cellsOf({ cells }: Pick<ChartData, 'cells'>): string[][] {
 
 function read(data: ChartData) {
   const [names = [], ...rows] = cellsOf(data);
+  const isComma = rows.some((row) =>
+    row.slice(1).some((cell) => decimalComma.test(cell))
+  );
   const points = rows
     .map(([label = '', ...values]) => ({
       label,
-      values: values.map(readNumber),
+      values: values.map((cell) => readNumber(cell, isComma)),
     }))
     .filter(({ label, values }) => label || values.some((v) => v !== null));
   return { series: names.slice(1), points };

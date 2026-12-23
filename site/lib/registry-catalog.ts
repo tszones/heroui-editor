@@ -161,6 +161,10 @@ export function registryPath(name: RegistryName) {
   return '/r/' + name + '.json';
 }
 
-export function installCommand(name: RegistryName, origin: string) {
-  return 'bunx --bun ' + registryCli + ' add ' + origin + registryPath(name);
+export function installCommand(
+  names: RegistryName | readonly RegistryName[],
+  origin: string
+) {
+  const urls = [names].flat().map((name) => origin + registryPath(name));
+  return `bunx --bun ${registryCli} add ${urls.join(' ')}`;
 }

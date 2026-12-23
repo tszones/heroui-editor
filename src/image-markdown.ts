@@ -4,6 +4,7 @@ import { $ensureCaption, $filledCaption } from './image-caption.ts';
 import { ImageNode } from './image-node.tsx';
 import { $isImageNode } from './image-query.ts';
 import { imageSource } from './image-source.ts';
+import { pathInFile } from './sanitize-links.ts';
 import { normalizeUrl } from './url-policy.ts';
 
 /** Markdown reads matched parentheses as part of an address. */
@@ -39,9 +40,9 @@ export const imageTransformer: MultilineElementTransformer = {
   replace: () => false,
   handleImportAfterStartMatch({ rootNode, startMatch, startLineIndex }) {
     const [, bracket, altText, source, double, single, target] = startMatch;
-    const src = imageSource(source);
+    const src = imageSource(pathInFile(source));
     if (!src || Boolean(bracket) !== Boolean(target)) return null;
-    const link = target && normalizeUrl(target);
+    const link = target && normalizeUrl(pathInFile(target));
     // Use the registered image class, including a host's replacement.
     const image = $parseSerializedNode({
       type: ImageNode.getType(),

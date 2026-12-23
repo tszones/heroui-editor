@@ -131,9 +131,9 @@ describe('Playground configuration', () => {
 
   test('JSON export matches the effective config and code avoids fake installs', () => {
     const config = fixtureConfig();
-    expect(JSON.parse(generatePlaygroundJson(config))).toEqual(
-      effectiveConfig(config)
-    );
+    const { kind, blocks, ...settings } = effectiveConfig(config);
+    expect([kind, blocks.length]).toEqual(['full', 3]);
+    expect(JSON.parse(generatePlaygroundJson(config))).toEqual(settings);
     const code = generatePlaygroundCode(config);
     expect(code).toContain('heroui-editor');
     expect(code).not.toMatch(/(?:bun|npm|pnpm|yarn) (?:add|install)/);

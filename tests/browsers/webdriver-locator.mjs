@@ -34,6 +34,12 @@ export class Locator {
   or(other) {
     return this.step({ or: other.steps });
   }
+  and(other) {
+    return this.step({ and: other.steps });
+  }
+  nth(at) {
+    return this.step({ at });
+  }
   first() {
     return this.step({ at: 0 });
   }
@@ -66,9 +72,7 @@ export class Locator {
   }
 
   waitFor({ state = 'visible', timeout } = {}) {
-    return this.wait(state === 'visible' ? 'visible' : 'hidden', null, {
-      timeout,
-    });
+    return this.wait(state, null, { timeout });
   }
   isVisible() {
     return this.ask('visible');
@@ -95,6 +99,10 @@ export class Locator {
   focus() {
     return this.read('focus');
   }
+  async press(key) {
+    await this.focus();
+    await this.page.keyboard.press(key);
+  }
   fill(value) {
     return this.read('fill', value);
   }
@@ -113,6 +121,9 @@ export class Locator {
   }
   async click({ position, ...options } = {}) {
     await this.page.mouse.click(...(await this.target(position)), options);
+  }
+  async hover({ position } = {}) {
+    await this.page.mouse.move(...(await this.target(position)));
   }
   async tap({ position } = {}) {
     await this.page.touchscreen.tap(...(await this.target(position)));

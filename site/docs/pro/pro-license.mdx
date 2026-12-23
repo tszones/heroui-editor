@@ -4,25 +4,19 @@ You pay once and get the source. This page says how to work with that source, ho
 
 <FromArchive part="change-the-source" />
 
-## Updates
+<FromArchive part="updates" />
 
-Run this in your app, or in the folder that `install` made:
+After an update in your app, commit `vendor/`.
 
-```sh
-npx heroui-editor-pro@latest update
-```
-
-With pnpm, keep the version number. Without it pnpm can take an old version:
-
-```sh
-pnpm dlx heroui-editor-pro@{proCliVersion} update
-```
-
-It says what is new and what it is going to change, and asks before it writes. In your app, commit `vendor/` afterwards.
+Pages saved with an older version open as they are. The other way round, a page with a [database or a ready-made block](/docs/pro-databases) in it needs 1.1.0 or newer. An older version says that it cannot open such a page and leaves it unchanged, so update every app that opens your pages before somebody adds one.
 
 The purchase includes every version released within 12 months. Versions you received keep working after that, and nothing renews by itself.
 
-If you changed the source, run `update` in the folder that `install` made. It merges the new version with your changes. Where both changed the same lines, both stay in the file, and it names each place. In the same folder, `diff` instead of `update` lists the files you changed. `undo` takes the last update back.
+## Upgrading from 1.1.0 to 1.2.0
+
+Run `update` as above. The new version adds the folders `src/workspace` and `src/templates`, the `Workspace` component and `PublishedPage` of `heroui-editor-page/reader`, and `saveDocuments()`. A document saved with 1.1.0 opens as it is; there is nothing to convert.
+
+If you store pages with `sqlWorkspace`, it creates `pages`, `page_texts` (and `page_words` with SQLite) and `page_templates` next to `documents` and `document_versions` on its next start. Apps made with `create` have the templates and the sidebar from the start; in an existing app the sidebar is `Workspace` and the templates are the `templates` option of `DocumentPage`.
 
 ## License
 

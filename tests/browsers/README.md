@@ -14,7 +14,7 @@ bun run test:browsers --repeat 2               # 每个用例跑两遍，找不�
 
 ## 在 GitHub 上跑
 
-推到公开仓库的 `check/<名字>` 分支，[checks.yml](../../.github/workflows/checks.yml) 就会在 GitHub 的机器上把 Linux、Windows、macOS 和 iPhone 模拟器各跑一遍，再测九个框架和空项目安装。每个浏览器的表在那次运行的附件里。分支名里写 `-only-safari-ios` 就只跑这两项。公开仓库用标准机器不收费。
+推到公开仓库的 `check/<名字>` 分支，[checks.yml](../../.github/workflows/checks.yml) 就会在 GitHub 的机器上把 Linux、Windows、macOS 和 iPhone 模拟器各跑一遍，再测九个框架和空项目安装。每个浏览器的表在那次运行的附件里。分支名里写 `-only-safari-ios` 就只跑这两项。iPhone 那项分三台机器跑，每台大约二十五分钟。公开仓库用标准机器不收费。
 
 ## 只用键盘和读屏软件
 
@@ -52,5 +52,5 @@ node tests/browsers/record.mjs --test write-document/whole
 - **WebKit**：Playwright 的 WebKit 和 Safari 用同一个内核，剪贴板、字体和输入法不同，也没有组字接口。它通过不代表 Safari 一定没问题。
 - **Firefox**：Playwright 自带的版本，不是系统里装的那个。
 - **Android 和 iPhone 尺寸**：手机尺寸加触摸事件，不是真手机，没有屏幕键盘。
-- **真 Safari**：Playwright 接不上，用系统自带的 `safaridriver`。`webdriver*.mjs` 把场景用到的那部分 Playwright 接口接到它上面。没有组字接口，所以中文组字测不了。快捷键按 Mac 的习惯换：Control 换成 Command，Home 换成 Command+←。
-- **iPhone 模拟器**：苹果的 iOS 系统和里面的 Safari，会弹出屏幕键盘。`axe` 在模拟器屏幕上真的点和按键（`simulator*.mjs`），页面自己向测试程序要下一步要做的事、把结果送回来（`page-line.mjs`）。不用 Safari 自带的驱动：它点一下弹不出键盘，按键也变不成字。按键算外接键盘，不是一个个点屏幕键盘，所以自动更正和联想测不到。轻点时光标落在词的边上，要放到词中间得拖动光标；测试里用设置选区代替这一步。
+- **真 Safari**：Playwright 接不上，用系统自带的 `safaridriver`。`webdriver*.mjs` 把场景用到的那部分 Playwright 接口接到它上面。没有组字接口，所以中文组字测不了。快捷键按 Mac 的习惯换：Control 换成 Command，Home 在文字里换成 Command+←。按着 Shift 或 Option 再按方向键、F10 这类键时，驱动给的键名是错的，这些键改用系统按键（`osascript`）发，自己的 Mac 上第一次会问要不要允许。
+- **iPhone 和 iPad 模拟器**：苹果的 iOS 系统和里面的 Safari，会弹出屏幕键盘。`axe` 在模拟器屏幕上真的点和按键（`simulator*.mjs`），页面自己向测试程序要下一步要做的事、把结果送回来（`page-line.mjs`）。不用 Safari 自带的驱动：它点一下弹不出键盘，按键也变不成字。按键算外接键盘，不是一个个点屏幕键盘，所以自动更正和联想测不到。轻点时光标落在词的边上，要放到词中间得拖动光标；测试里用设置选区代替这一步。

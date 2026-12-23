@@ -1,0 +1,84 @@
+Jonas reads what Maya wrote. He asks a question next to one sentence and suggests different wording for another. Maya opens the document afterwards and accepts or rejects each suggestion with a click. In about fifteen minutes you have both sides of that running on your computer, in two browser tabs.
+
+![Maya's page: two suggested changes and a comment beside the text](/tutorials/review-a-document-en.webp)
+
+You need Node.js 22 or newer. There is no database to set up: the document is a file in your project.
+
+## 1. Start the project
+
+```bash
+npx create-next-app@latest review --ts --tailwind --app --no-src-dir --yes
+cd review
+```
+
+Add the editor and HeroUI:
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+Replace these two files. They load the styles and set the width of the page:
+
+<RecipeFile path="review:app/globals.css" />
+
+<RecipeFile path="review:app/layout.tsx" />
+
+## 2. Two people and one document
+
+Maya writes, Jonas reviews. For now the URL decides who you are, `/?as=maya` or `/?as=jonas`, and the page has a link to each.
+
+<RecipeFile path="review:lib/people.ts" />
+
+The document is a JSON file with a version number. Comments and suggestions are stored inside the document, next to the words they are about, so there is nothing else to save:
+
+<RecipeFile path="review:lib/document.ts" />
+
+If both have the page open and both press **Save**, whoever saves second sees a message instead of overwriting the first person's changes. Their own text stays on the page until they reload, so they can copy it first.
+
+<RecipeFile path="review:app/actions.ts" />
+
+## 3. The reviewer
+
+Jonas doesn't need a whole toolbar. When he selects some words, two buttons appear: **Comment** and **Suggest**.
+
+<RecipeFile path="review:components/review-toolbar.tsx" />
+
+## 4. The writer
+
+Maya has the normal toolbar. Beside the text, `SuggestionsPanel` lists the suggested changes and `CommentsPanel` lists the questions. Both people use the same component:
+
+<RecipeFile path="review:components/review-editor.tsx" />
+
+<RecipeFile path="review:app/page.tsx" />
+
+## 5. Try it
+
+```bash
+npm run dev
+```
+
+**As Jonas.** Open `http://localhost:3000/?as=jonas`.
+
+1. Select `at nine` and press **Suggest**. The box opens with the old words selected, so just type `at ten` and press Enter. The old words are crossed out and the new ones appear next to them.
+2. Do the same with `a cookie` and `two cookies`.
+3. Select `Please tell your friends`, press **Comment**, ask `Shall we add the address?` and press Enter.
+4. Press **Save**.
+
+**As Maya.** Open `http://localhost:3000/?as=maya` in a second tab.
+
+1. The panel beside the text shows two suggestions. In a narrow window it is below the text. Press **Accept** on the first and **Reject** on the second. The document now says `at ten` and still `a cookie`.
+2. Write an answer under the question and press **Reply**.
+3. Press **Save**.
+
+Open Jonas's tab again and reload. He sees your answer, and the suggestions are gone.
+
+The file behind all this is `data/document.json`. Delete it to start over.
+
+## Before real people use it
+
+- **Know who is asking.** An address like `?as=maya` is fine for a trial and nothing more. Take the person from your login, in `app/page.tsx` and in `app/actions.ts`. The name in a comment is only text inside the document, so the server has to check who saves.
+- **Reviewers can still type.** Showing Jonas only two buttons doesn't stop him from changing the text. If he may only comment, compare the text on the server before you save it.
+- **Use a database.** Many hosts don't keep files that your app writes. [Save to a database](/docs/save-to-a-database) has the same version check with Postgres.
+- **No live collaboration.** Two people don't see each other typing. It is on the [roadmap](/docs/roadmap).
+
+[Comments](/docs/comments) shows other layouts, such as threads in the margin that can be marked as resolved. [AI suggestions](/docs/ai-diff) uses the same panel for changes a model suggests. The finished project is [on GitHub](https://github.com/tszones/heroui-editor/tree/main/examples/tutorials/review).

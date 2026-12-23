@@ -59,6 +59,9 @@ function byRole(roots, { role, name, exact }) {
     complementary: 'aside',
     region: 'section[aria-label],section[aria-labelledby]',
     search: 'search',
+    navigation: 'nav',
+    heading: 'h1,h2,h3,h4,h5,h6',
+    link: 'a[href]',
   };
   const css = `[role=${role}],:is(${native[role] ?? 'none'}):not([role])`;
   return within(roots, css).filter(
@@ -86,6 +89,10 @@ function find(steps, start) {
     if (step.text) return byText(found, step);
     if (step.has)
       return found.filter((element) => find(step.has, [element]).length > 0);
+    if (step.and) {
+      const others = find(step.and, start);
+      return found.filter((element) => others.includes(element));
+    }
     if (step.or) return found.concat(find(step.or, start));
     const element = found.at(step.at);
     return element ? [element] : [];
@@ -129,6 +136,7 @@ function perform(steps, action, value) {
   const [element] = found;
   const actions = {
     attached: () => Boolean(element),
+    detached: () => !element,
     count: () => found.length,
     visible: () => found.some(isSeen),
     hidden: () => !found.some(isSeen),

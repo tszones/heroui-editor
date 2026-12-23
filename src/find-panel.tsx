@@ -22,6 +22,7 @@ import {
 } from './find-command.ts';
 import { $findResults, type FindResult } from './find-excerpt.ts';
 import { isComposingKey } from './ime.ts';
+import { letterOf } from './key-letter.ts';
 import { OverlayContext } from './overlay-scope.tsx';
 import { hasCommandKey } from './platform.ts';
 import { EditorPanel } from './side-panel.tsx';
@@ -173,7 +174,7 @@ function OpenFindPanel({
   );
   const selectQuery = (event: KeyboardEvent<HTMLElement>) => {
     if (isComposingKey(event) || !hasCommandKey(event)) return;
-    if (event.altKey || event.key.toLowerCase() !== 'f') return;
+    if (event.altKey || letterOf(event) !== 'f') return;
     event.preventDefault();
     const field = event.currentTarget.querySelector('input');
     field?.focus();

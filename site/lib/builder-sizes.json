@@ -1,0 +1,987 @@
+{
+  "blocks": {
+    "base": 111.59,
+    "measured": [
+      "chat",
+      "checkLists",
+      "codeBlocks",
+      "dividers",
+      "headings",
+      "images",
+      "links",
+      "lists",
+      "quotes",
+      "tables"
+    ],
+    "parts": [
+      {
+        "kilobytes": 1.82,
+        "for": [
+          "headings",
+          "lists",
+          "checkLists",
+          "quotes",
+          "codeBlocks",
+          "tables",
+          "images",
+          "dividers",
+          "chat"
+        ]
+      },
+      {
+        "kilobytes": 5.77,
+        "for": [
+          "headings",
+          "lists",
+          "checkLists",
+          "quotes",
+          "codeBlocks",
+          "tables",
+          "images",
+          "dividers"
+        ]
+      },
+      {
+        "kilobytes": 0.31,
+        "for": ["headings", "tables"]
+      },
+      {
+        "kilobytes": 0.37,
+        "for": ["headings", "lists", "quotes", "tables"]
+      },
+      {
+        "kilobytes": 0.11,
+        "for": ["headings", "lists", "checkLists", "quotes", "codeBlocks"]
+      },
+      {
+        "kilobytes": 0.4,
+        "for": ["headings", "lists", "quotes"]
+      },
+      {
+        "kilobytes": 0.17,
+        "for": ["lists", "checkLists"]
+      },
+      {
+        "kilobytes": 0.12,
+        "for": ["lists"]
+      },
+      {
+        "kilobytes": 0.75,
+        "for": [
+          "checkLists",
+          "codeBlocks",
+          "tables",
+          "images",
+          "dividers",
+          "chat"
+        ]
+      },
+      {
+        "kilobytes": 0.54,
+        "for": ["checkLists", "tables", "images"]
+      },
+      {
+        "kilobytes": 0.11,
+        "for": ["checkLists", "tables"]
+      },
+      {
+        "kilobytes": 2.82,
+        "for": ["checkLists"]
+      },
+      {
+        "kilobytes": 0.25,
+        "for": ["links", "images"]
+      },
+      {
+        "kilobytes": 1.09,
+        "for": ["links"]
+      },
+      {
+        "kilobytes": 1.77,
+        "for": ["links", "codeBlocks", "tables", "images"]
+      },
+      {
+        "kilobytes": 0.05,
+        "for": ["links", "codeBlocks", "tables", "images", "chat"]
+      },
+      {
+        "kilobytes": 0.21,
+        "for": ["links", "tables", "images"]
+      },
+      {
+        "kilobytes": 0.11,
+        "for": ["codeBlocks", "tables", "images", "chat"]
+      },
+      {
+        "kilobytes": 2.07,
+        "for": ["codeBlocks"]
+      },
+      {
+        "kilobytes": 4.43,
+        "for": ["codeBlocks", "tables"]
+      },
+      {
+        "kilobytes": 4.53,
+        "for": ["tables", "dividers"]
+      },
+      {
+        "kilobytes": 0.56,
+        "for": ["tables", "images", "dividers"]
+      },
+      {
+        "kilobytes": 2.9,
+        "for": ["tables", "images"]
+      },
+      {
+        "kilobytes": 64.8,
+        "for": ["tables"]
+      },
+      {
+        "kilobytes": 0.07,
+        "for": ["tables", "chat"]
+      },
+      {
+        "kilobytes": 5.75,
+        "for": ["images"]
+      },
+      {
+        "kilobytes": 0.34,
+        "for": ["images", "dividers"]
+      },
+      {
+        "kilobytes": 0.15,
+        "for": ["dividers"]
+      },
+      {
+        "kilobytes": 3.17,
+        "for": ["chat"]
+      }
+    ]
+  },
+  "full": {
+    "base": 199.74,
+    "measured": [
+      "callout-aside",
+      "callout-banner",
+      "callout-label",
+      "callout-soft",
+      "callout-titled",
+      "check-board",
+      "check-plain",
+      "check-progress",
+      "code-bare",
+      "code-diff",
+      "code-filename",
+      "code-plain",
+      "code-result",
+      "code-tabs",
+      "code-terminal",
+      "collapsible-box",
+      "collapsible-preview",
+      "collapsible-question",
+      "comments",
+      "divider-line",
+      "divider-page",
+      "divider-title",
+      "embed-button",
+      "embed-card",
+      "embed-row",
+      "image-figure",
+      "image-plain",
+      "image-side",
+      "number-cards",
+      "number-plain",
+      "number-steps",
+      "quote-card",
+      "quote-center",
+      "quote-line",
+      "selection-toolbar-bottom-bar",
+      "selection-toolbar-icon-menus",
+      "selection-toolbar-inverse",
+      "selection-toolbar-minimal",
+      "selection-toolbar-review",
+      "selection-toolbar-side-rail",
+      "selection-toolbar-standard",
+      "selection-toolbar-two-row",
+      "slash-menu-categories",
+      "slash-menu-grid",
+      "slash-menu-grouped",
+      "slash-menu-list",
+      "slash-menu-palette",
+      "slash-menu-preview",
+      "suggestionsPanel",
+      "table-card-rows",
+      "table-card-wall",
+      "table-focus",
+      "table-grid",
+      "table-lines",
+      "table-three-line",
+      "table-zebra",
+      "toolbar-compact",
+      "toolbar-document",
+      "toolbar-full",
+      "toolbar-island",
+      "toolbar-labeled",
+      "toolbar-swipe"
+    ],
+    "parts": [
+      {
+        "kilobytes": 0.05,
+        "for": [
+          "comments",
+          "callout-aside",
+          "callout-label",
+          "callout-soft",
+          "callout-titled",
+          "code-bare",
+          "code-diff",
+          "code-filename",
+          "code-plain",
+          "code-result",
+          "code-tabs",
+          "code-terminal",
+          "quote-card",
+          "quote-center",
+          "selection-toolbar-bottom-bar",
+          "selection-toolbar-icon-menus",
+          "selection-toolbar-minimal",
+          "selection-toolbar-review",
+          "selection-toolbar-side-rail",
+          "selection-toolbar-two-row",
+          "slash-menu-grouped",
+          "slash-menu-palette",
+          "toolbar-compact",
+          "toolbar-document",
+          "toolbar-full",
+          "toolbar-island",
+          "toolbar-labeled",
+          "toolbar-swipe"
+        ]
+      },
+      {
+        "kilobytes": 2.32,
+        "for": [
+          "comments",
+          "suggestionsPanel",
+          "callout-aside",
+          "callout-label",
+          "callout-soft",
+          "callout-titled",
+          "code-bare",
+          "code-diff",
+          "code-filename",
+          "code-plain",
+          "code-result",
+          "code-tabs",
+          "code-terminal",
+          "image-figure",
+          "quote-card",
+          "quote-center",
+          "selection-toolbar-bottom-bar",
+          "selection-toolbar-icon-menus",
+          "selection-toolbar-inverse",
+          "selection-toolbar-minimal",
+          "selection-toolbar-review",
+          "selection-toolbar-side-rail",
+          "selection-toolbar-standard",
+          "selection-toolbar-two-row",
+          "slash-menu-categories",
+          "slash-menu-grid",
+          "slash-menu-grouped",
+          "slash-menu-list",
+          "slash-menu-palette",
+          "slash-menu-preview",
+          "toolbar-compact",
+          "toolbar-document",
+          "toolbar-full",
+          "toolbar-island",
+          "toolbar-labeled",
+          "toolbar-swipe"
+        ]
+      },
+      {
+        "kilobytes": 3.05,
+        "for": ["comments"]
+      },
+      {
+        "kilobytes": 0.37,
+        "for": [
+          "comments",
+          "suggestionsPanel",
+          "selection-toolbar-bottom-bar",
+          "selection-toolbar-icon-menus",
+          "selection-toolbar-inverse",
+          "selection-toolbar-minimal",
+          "selection-toolbar-review",
+          "selection-toolbar-side-rail",
+          "selection-toolbar-standard",
+          "selection-toolbar-two-row",
+          "slash-menu-categories",
+          "slash-menu-grid",
+          "slash-menu-grouped",
+          "slash-menu-list",
+          "slash-menu-palette",
+          "slash-menu-preview"
+        ]
+      },
+      {
+        "kilobytes": 0.71,
+        "for": [
+          "comments",
+          "collapsible-preview",
+          "collapsible-question",
+          "selection-toolbar-bottom-bar",
+          "selection-toolbar-icon-menus",
+          "selection-toolbar-inverse",
+          "selection-toolbar-minimal",
+          "selection-toolbar-review",
+          "selection-toolbar-side-rail",
+          "selection-toolbar-standard",
+          "selection-toolbar-two-row",
+          "slash-menu-categories",
+          "slash-menu-grid",
+          "slash-menu-grouped",
+          "slash-menu-list",
+          "slash-menu-palette",
+          "slash-menu-preview",
+          "toolbar-compact",
+          "toolbar-document",
+          "toolbar-full",
+          "toolbar-island",
+          "toolbar-labeled",
+          "toolbar-swipe"
+        ]
+      },
+      {
+        "kilobytes": 0.5,
+        "for": [
+          "suggestionsPanel",
+          "selection-toolbar-bottom-bar",
+          "selection-toolbar-icon-menus",
+          "selection-toolbar-inverse",
+          "selection-toolbar-minimal",
+          "selection-toolbar-review",
+          "selection-toolbar-side-rail",
+          "selection-toolbar-standard",
+          "selection-toolbar-two-row",
+          "toolbar-compact",
+          "toolbar-document",
+          "toolbar-full",
+          "toolbar-island",
+          "toolbar-labeled",
+          "toolbar-swipe"
+        ]
+      },
+      {
+        "kilobytes": 1.88,
+        "for": ["suggestionsPanel"]
+      },
+      {
+        "kilobytes": 0.22,
+        "for": ["callout-aside"]
+      },
+      {
+        "kilobytes": 0.05,
+        "for": [
+          "callout-aside",
+          "callout-banner",
+          "callout-label",
+          "callout-soft",
+          "callout-titled",
+          "check-board",
+          "check-plain",
+          "check-progress",
+          "code-bare",
+          "code-diff",
+          "code-filename",
+          "code-plain",
+          "code-result",
+          "code-tabs",
+          "code-terminal",
+          "collapsible-box",
+          "collapsible-preview",
+          "collapsible-question",
+          "divider-line",
+          "divider-page",
+          "divider-title",
+          "embed-button",
+          "embed-card",
+          "embed-row",
+          "image-figure",
+          "image-plain",
+          "image-side",
+          "number-cards",
+          "number-plain",
+          "number-steps",
+          "quote-card",
+          "quote-center",
+          "quote-line",
+          "table-card-rows",
+          "table-card-wall",
+          "table-focus",
+          "table-grid",
+          "table-lines",
+          "table-three-line",
+          "table-zebra"
+        ]
+      },
+      {
+        "kilobytes": 4.4,
+        "for": [
+          "callout-aside",
+          "callout-label",
+          "callout-soft",
+          "callout-titled",
+          "code-bare",
+          "code-diff",
+          "code-filename",
+          "code-plain",
+          "code-result",
+          "code-tabs",
+          "code-terminal",
+          "quote-card",
+          "quote-center",
+          "selection-toolbar-bottom-bar",
+          "selection-toolbar-icon-menus",
+          "selection-toolbar-minimal",
+          "selection-toolbar-review",
+          "selection-toolbar-side-rail",
+          "selection-toolbar-two-row",
+          "slash-menu-grouped",
+          "slash-menu-palette",
+          "toolbar-compact",
+          "toolbar-document",
+          "toolbar-full",
+          "toolbar-island",
+          "toolbar-labeled",
+          "toolbar-swipe"
+        ]
+      },
+      {
+        "kilobytes": 0.09,
+        "for": [
+          "callout-aside",
+          "callout-label",
+          "callout-soft",
+          "callout-titled",
+          "check-board",
+          "check-progress",
+          "code-bare",
+          "code-diff",
+          "code-filename",
+          "code-plain",
+          "code-result",
+          "code-tabs",
+          "code-terminal",
+          "divider-page",
+          "divider-title",
+          "embed-button",
+          "embed-row",
+          "image-figure",
+          "image-side",
+          "number-steps",
+          "quote-card",
+          "quote-center",
+          "selection-toolbar-bottom-bar",
+          "selection-toolbar-icon-menus",
+          "selection-toolbar-inverse",
+          "selection-toolbar-minimal",
+          "selection-toolbar-review",
+          "selection-toolbar-side-rail",
+          "selection-toolbar-standard",
+          "selection-toolbar-two-row",
+          "slash-menu-categories",
+          "slash-menu-grid",
+          "slash-menu-grouped",
+          "slash-menu-list",
+          "slash-menu-palette",
+          "slash-menu-preview",
+          "toolbar-compact",
+          "toolbar-document",
+          "toolbar-full",
+          "toolbar-island",
+          "toolbar-labeled",
+          "toolbar-swipe"
+        ]
+      },
+      {
+        "kilobytes": 0.05,
+        "for": [
+          "callout-aside",
+          "callout-label",
+          "callout-soft",
+          "callout-titled",
+          "code-bare",
+          "code-diff",
+          "code-filename",
+          "code-plain",
+          "code-result",
+          "code-tabs",
+          "code-terminal",
+          "embed-row",
+          "quote-card",
+          "quote-center",
+          "selection-toolbar-bottom-bar",
+          "selection-toolbar-icon-menus",
+          "selection-toolbar-inverse",
+          "selection-toolbar-minimal",
+          "selection-toolbar-review",
+          "selection-toolbar-side-rail",
+          "selection-toolbar-standard",
+          "selection-toolbar-two-row",
+          "slash-menu-categories",
+          "slash-menu-grid",
+          "slash-menu-grouped",
+          "slash-menu-list",
+          "slash-menu-palette",
+          "slash-menu-preview",
+          "toolbar-compact",
+          "toolbar-document",
+          "toolbar-full",
+          "toolbar-island",
+          "toolbar-labeled",
+          "toolbar-swipe"
+        ]
+      },
+      {
+        "kilobytes": 0.07,
+        "for": [
+          "callout-aside",
+          "callout-label",
+          "callout-soft",
+          "callout-titled",
+          "code-bare",
+          "code-diff",
+          "code-filename",
+          "code-plain",
+          "code-result",
+          "code-tabs",
+          "code-terminal",
+          "embed-row",
+          "quote-card",
+          "quote-center",
+          "selection-toolbar-bottom-bar",
+          "selection-toolbar-icon-menus",
+          "selection-toolbar-minimal",
+          "selection-toolbar-review",
+          "selection-toolbar-side-rail",
+          "selection-toolbar-two-row",
+          "slash-menu-grouped",
+          "slash-menu-palette",
+          "toolbar-compact",
+          "toolbar-document",
+          "toolbar-full",
+          "toolbar-island",
+          "toolbar-labeled",
+          "toolbar-swipe"
+        ]
+      },
+      {
+        "kilobytes": 0.26,
+        "for": ["callout-banner"]
+      },
+      {
+        "kilobytes": 0.27,
+        "for": ["callout-label"]
+      },
+      {
+        "kilobytes": 0.22,
+        "for": ["callout-soft"]
+      },
+      {
+        "kilobytes": 0.43,
+        "for": ["callout-titled"]
+      },
+      {
+        "kilobytes": 0.3,
+        "for": ["check-board"]
+      },
+      {
+        "kilobytes": 0.19,
+        "for": [
+          "check-board",
+          "check-progress",
+          "image-figure",
+          "number-steps",
+          "quote-card"
+        ]
+      },
+      {
+        "kilobytes": 0.09,
+        "for": ["check-plain"]
+      },
+      {
+        "kilobytes": 0.61,
+        "for": ["check-progress"]
+      },
+      {
+        "kilobytes": 0.2,
+        "for": ["code-bare"]
+      },
+      {
+        "kilobytes": 0.83,
+        "for": ["code-diff"]
+      },
+      {
+        "kilobytes": 0.16,
+        "for": ["code-diff", "code-filename", "code-result"]
+      },
+      {
+        "kilobytes": 0.61,
+        "for": ["code-filename"]
+      },
+      {
+        "kilobytes": 0.18,
+        "for": ["code-plain"]
+      },
+      {
+        "kilobytes": 0.48,
+        "for": ["code-result"]
+      },
+      {
+        "kilobytes": 1.11,
+        "for": ["code-tabs"]
+      },
+      {
+        "kilobytes": 0.33,
+        "for": ["code-terminal"]
+      },
+      {
+        "kilobytes": 0.07,
+        "for": ["collapsible-box"]
+      },
+      {
+        "kilobytes": 0.26,
+        "for": ["collapsible-preview"]
+      },
+      {
+        "kilobytes": 0.3,
+        "for": ["collapsible-question"]
+      },
+      {
+        "kilobytes": 0.05,
+        "for": ["divider-line"]
+      },
+      {
+        "kilobytes": 0.15,
+        "for": ["divider-page"]
+      },
+      {
+        "kilobytes": 0.15,
+        "for": ["divider-title"]
+      },
+      {
+        "kilobytes": 0.35,
+        "for": ["embed-button"]
+      },
+      {
+        "kilobytes": 0.06,
+        "for": ["embed-button", "embed-row"]
+      },
+      {
+        "kilobytes": 0.07,
+        "for": ["embed-card"]
+      },
+      {
+        "kilobytes": 0.45,
+        "for": ["embed-row"]
+      },
+      {
+        "kilobytes": 0.4,
+        "for": ["image-figure"]
+      },
+      {
+        "kilobytes": 0.07,
+        "for": ["image-plain"]
+      },
+      {
+        "kilobytes": 0.16,
+        "for": ["image-side"]
+      },
+      {
+        "kilobytes": 0.27,
+        "for": ["number-cards"]
+      },
+      {
+        "kilobytes": 0.07,
+        "for": ["number-plain"]
+      },
+      {
+        "kilobytes": 0.86,
+        "for": ["number-steps"]
+      },
+      {
+        "kilobytes": 0.38,
+        "for": ["quote-card"]
+      },
+      {
+        "kilobytes": 0.14,
+        "for": ["quote-center"]
+      },
+      {
+        "kilobytes": 0.05,
+        "for": ["quote-line"]
+      },
+      {
+        "kilobytes": 0.53,
+        "for": ["selection-toolbar-bottom-bar"]
+      },
+      {
+        "kilobytes": 11.38,
+        "for": [
+          "selection-toolbar-bottom-bar",
+          "selection-toolbar-icon-menus",
+          "selection-toolbar-inverse",
+          "selection-toolbar-minimal",
+          "selection-toolbar-review",
+          "selection-toolbar-side-rail",
+          "selection-toolbar-standard",
+          "selection-toolbar-two-row",
+          "slash-menu-categories",
+          "slash-menu-grid",
+          "slash-menu-grouped",
+          "slash-menu-list",
+          "slash-menu-palette",
+          "slash-menu-preview"
+        ]
+      },
+      {
+        "kilobytes": 0.37,
+        "for": [
+          "selection-toolbar-bottom-bar",
+          "selection-toolbar-icon-menus",
+          "selection-toolbar-inverse",
+          "selection-toolbar-minimal",
+          "selection-toolbar-review",
+          "selection-toolbar-side-rail",
+          "selection-toolbar-standard",
+          "selection-toolbar-two-row",
+          "slash-menu-categories",
+          "slash-menu-grid",
+          "slash-menu-grouped",
+          "slash-menu-list",
+          "slash-menu-palette",
+          "slash-menu-preview",
+          "toolbar-compact",
+          "toolbar-document",
+          "toolbar-full",
+          "toolbar-island",
+          "toolbar-labeled",
+          "toolbar-swipe"
+        ]
+      },
+      {
+        "kilobytes": 6.53,
+        "for": [
+          "selection-toolbar-bottom-bar",
+          "selection-toolbar-icon-menus",
+          "selection-toolbar-inverse",
+          "selection-toolbar-minimal",
+          "selection-toolbar-review",
+          "selection-toolbar-side-rail",
+          "selection-toolbar-standard",
+          "selection-toolbar-two-row",
+          "toolbar-compact",
+          "toolbar-document",
+          "toolbar-full",
+          "toolbar-island",
+          "toolbar-labeled",
+          "toolbar-swipe"
+        ]
+      },
+      {
+        "kilobytes": 0.26,
+        "for": [
+          "selection-toolbar-bottom-bar",
+          "selection-toolbar-icon-menus",
+          "selection-toolbar-review",
+          "selection-toolbar-side-rail",
+          "selection-toolbar-standard",
+          "selection-toolbar-two-row",
+          "toolbar-document",
+          "toolbar-full",
+          "toolbar-island"
+        ]
+      },
+      {
+        "kilobytes": 0.9,
+        "for": ["selection-toolbar-icon-menus"]
+      },
+      {
+        "kilobytes": 0.25,
+        "for": [
+          "selection-toolbar-icon-menus",
+          "selection-toolbar-standard",
+          "toolbar-document",
+          "toolbar-full",
+          "toolbar-island"
+        ]
+      },
+      {
+        "kilobytes": 0.35,
+        "for": ["selection-toolbar-inverse"]
+      },
+      {
+        "kilobytes": 0.31,
+        "for": ["selection-toolbar-minimal"]
+      },
+      {
+        "kilobytes": 0.09,
+        "for": ["selection-toolbar-minimal", "selection-toolbar-review"]
+      },
+      {
+        "kilobytes": 0.57,
+        "for": ["selection-toolbar-review"]
+      },
+      {
+        "kilobytes": 0.68,
+        "for": ["selection-toolbar-side-rail"]
+      },
+      {
+        "kilobytes": 0.29,
+        "for": ["selection-toolbar-standard"]
+      },
+      {
+        "kilobytes": 0.46,
+        "for": ["selection-toolbar-two-row"]
+      },
+      {
+        "kilobytes": 0.34,
+        "for": ["slash-menu-categories"]
+      },
+      {
+        "kilobytes": 0.16,
+        "for": ["slash-menu-grid"]
+      },
+      {
+        "kilobytes": 0.39,
+        "for": ["slash-menu-grouped"]
+      },
+      {
+        "kilobytes": 0.17,
+        "for": ["slash-menu-list"]
+      },
+      {
+        "kilobytes": 0.35,
+        "for": ["slash-menu-palette"]
+      },
+      {
+        "kilobytes": 0.6,
+        "for": ["slash-menu-preview"]
+      },
+      {
+        "kilobytes": 0.52,
+        "for": ["table-card-rows"]
+      },
+      {
+        "kilobytes": 0.48,
+        "for": ["table-card-wall"]
+      },
+      {
+        "kilobytes": 0.66,
+        "for": ["table-focus"]
+      },
+      {
+        "kilobytes": 0.11,
+        "for": ["table-grid"]
+      },
+      {
+        "kilobytes": 0.13,
+        "for": ["table-lines"]
+      },
+      {
+        "kilobytes": 0.19,
+        "for": ["table-three-line"]
+      },
+      {
+        "kilobytes": 0.19,
+        "for": ["table-zebra"]
+      },
+      {
+        "kilobytes": 0.47,
+        "for": ["toolbar-compact"]
+      },
+      {
+        "kilobytes": 1.21,
+        "for": [
+          "toolbar-compact",
+          "toolbar-document",
+          "toolbar-full",
+          "toolbar-island",
+          "toolbar-labeled",
+          "toolbar-swipe"
+        ]
+      },
+      {
+        "kilobytes": 0.75,
+        "for": ["toolbar-document"]
+      },
+      {
+        "kilobytes": 0.15,
+        "for": ["toolbar-document", "toolbar-full"]
+      },
+      {
+        "kilobytes": 0.52,
+        "for": ["toolbar-full"]
+      },
+      {
+        "kilobytes": 0.6,
+        "for": ["toolbar-island"]
+      },
+      {
+        "kilobytes": 0.55,
+        "for": ["toolbar-labeled"]
+      },
+      {
+        "kilobytes": 0.32,
+        "for": ["toolbar-labeled", "toolbar-swipe"]
+      },
+      {
+        "kilobytes": 0.63,
+        "for": ["toolbar-swipe"]
+      }
+    ]
+  },
+  "languages": {
+    "base": 0,
+    "measured": ["ar", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-CN", "zh-TW"],
+    "parts": [
+      {
+        "kilobytes": 6.54,
+        "for": ["ar"]
+      },
+      {
+        "kilobytes": 5.8,
+        "for": ["de"]
+      },
+      {
+        "kilobytes": 5.78,
+        "for": ["es"]
+      },
+      {
+        "kilobytes": 5.89,
+        "for": ["fr"]
+      },
+      {
+        "kilobytes": 6.25,
+        "for": ["ja"]
+      },
+      {
+        "kilobytes": 6.02,
+        "for": ["ko"]
+      },
+      {
+        "kilobytes": 5.79,
+        "for": ["pt-BR"]
+      },
+      {
+        "kilobytes": 7.66,
+        "for": ["zh-CN"]
+      },
+      {
+        "kilobytes": 7.72,
+        "for": ["zh-TW"]
+      }
+    ]
+  }
+}

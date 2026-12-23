@@ -14,17 +14,29 @@ function oneLine(source: string): string {
     .trim();
 }
 
-/** A standalone display equation on a single source line. */
+/** A standalone display equation, also with `$$` on lines of their own. */
 export const displayMath: MultilineElementTransformer = {
   type: 'multiline-element',
   dependencies: [],
-  regExpStart: /^\$\$(.+)\$\$\s*$/,
+  regExpStart: /^\$\$(.*)$/,
   replace: () => false,
-  handleImportAfterStartMatch({ rootNode, startMatch, startLineIndex }) {
-    if (!$getEditor().hasNodes([EquationNode]) || !startMatch[1].trim())
-      return null;
-    rootNode.append($createEquationNode(startMatch[1].trim()));
-    return [true, startLineIndex];
+  handleImportAfterStartMatch({ lines, rootNode, startMatch, startLineIndex }) {
+    if (!$getEditor().hasNodes([EquationNode])) return null;
+    const source = [startMatch[1]];
+    let end = startLineIndex;
+    // An empty line ends a formula that nobody closed.
+    while (!/\$\$\s*$/.test(source.at(-1) ?? '')) {
+      const line = lines[++end];
+      if (!line?.trim()) return null;
+      source.push(line);
+    }
+    const formula = source
+      .join('\n')
+      .replace(/\$\$\s*$/, '')
+      .trim();
+    if (!formula) return null;
+    rootNode.append($createEquationNode(formula));
+    return [true, end];
   },
   export(node) {
     return node instanceof EquationNode && !node.isInline()

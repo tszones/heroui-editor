@@ -16,6 +16,7 @@ import {
 } from '@lexical/table';
 import { $getEditor, $isElementNode } from 'lexical';
 import { embedTransformer } from './embed.ts';
+import { footnoteTransformer } from './footnote-markdown.ts';
 import { horizontalRuleTransformer } from './horizontal-rule-markdown.ts';
 import { imageTransformer } from './image-markdown.ts';
 import { figureTransformer } from './image-markdown-figure.ts';
@@ -43,6 +44,7 @@ const $cellTransformers = (divided: boolean): Transformer[] => {
       fileTransformer,
       displayMath,
       inlineMath,
+      footnoteTransformer,
     ].filter((rule) => editor.hasNodes(rule.dependencies)),
     // Things in a sentence from `extensions`, which a cell holds as well.
     ...nodeBlocks(editor)
@@ -57,8 +59,11 @@ const fence = /^(`{3,})[^\n]*\n[\s\S]*?\n\1$/gm;
 
 /** Parse a pipe-delimited line without splitting escaped pipes inside cells. */
 function cells(line: string) {
-  const trimmed = line.trim();
-  if (!trimmed.startsWith('|') || !trimmed.endsWith('|')) return [];
+  let trimmed = line.trim();
+  if (!/(?<!\\)\|/.test(trimmed)) return [];
+  // Many files leave out the first and the last bar.
+  if (!trimmed.startsWith('|')) trimmed = `|${trimmed}`;
+  if (!/(?<!\\)\|$/.test(trimmed)) trimmed += '|';
   const values: string[] = [];
   let value = '';
   for (let i = 1; i < trimmed.length; i++) {
@@ -131,7 +136,9 @@ export const tableTransformer: MultilineElementTransformer = {
     let oversized = false;
     while (end + 1 < lines.length) {
       const row = cells(lines[end + 1]);
-      if (row.length !== headings.length) break;
+      if (!row.length || row.length > headings.length) break;
+      // A row may end early.
+      while (row.length < headings.length) row.push('');
       rows.push(row);
       end++;
       if (rows.length > maxRows) oversized = true;

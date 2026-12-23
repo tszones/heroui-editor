@@ -3,6 +3,18 @@ import { zhTWEmojiNames } from './zh-tw-emoji.ts';
 
 /** Images, files, the panels a project adds itself and what screen readers hear. */
 export const zhTWPanels = {
+  footnote: {
+    label: '腳註',
+    text: '腳註內容',
+    notes: '腳註',
+    look: '腳註排法',
+    end: '文末一列',
+    side: '放在旁邊',
+    empty: '填寫腳註內容',
+    back: '回到腳註 {number}',
+    ref: '腳註 {number}',
+    remove: '刪除腳註',
+  },
   toolbar: {
     more: '更多工具',
   },
@@ -84,6 +96,9 @@ export const zhTWPanels = {
     upperLetters: '大寫字母',
     lowerRoman: '小寫羅馬數字',
     upperRoman: '大寫羅馬數字',
+    parentheses: '帶括號的數字',
+    chinese: '中文數字',
+    levels: '每層換一種',
   },
   mentions: {
     label: '提及',

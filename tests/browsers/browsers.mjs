@@ -100,8 +100,15 @@ export const browsers = {
     // A tap puts the caret at the edge of a word, like on every iPhone.
     tapsWords: true,
     screenKeyboard: true,
+    // The simulator is slow on GitHub's Intel Macs.
+    limit: 180_000,
     context: {},
     touch: true,
+  },
+  get ipad() {
+    // Only when asked for: one simulator runs at a time.
+    const title = 'Safari on an iPad (simulator)';
+    return { ...this.ios, title, platforms: [] };
   },
   android: {
     title: 'Chrome, phone size and touch',

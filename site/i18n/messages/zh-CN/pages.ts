@@ -39,7 +39,7 @@ export const pages = {
   pricing: {
     pro: {
       metaDescription:
-        'HeroUI Editor Pro 是 Notion 式的 React 文档页，带评论、历史版本、Word 和 PDF 导出。付一次钱，拿到全部源码。',
+        'HeroUI Editor Pro 是 Notion 式的 React 文档页，带数据库、评论、历史版本、Word 和 PDF 导出。付一次钱，拿到全部源码。',
       body: 'Notion 式的整页文档编辑器，交付 React 源码，直接用在你的 HeroUI 应用里。',
       once: '每位开发者，一次付清',
       buy: '购买',
@@ -48,10 +48,11 @@ export const pages = {
       freeTitle: '核心编辑器免费，开源',
       included: [
         '封面、图标、标题和目录',
+        '数据库：看板、表格和日历',
         '评论和修改建议',
         '自动保存、断网草稿和历史版本',
-        '导出 Word、PDF 和 Markdown',
-        '手机、深色模式、中文和英文',
+        '导出 Word、PDF 和 Markdown，导入 Notion',
+        '手机、深色模式和十种语言',
         'React 源码，12 个月更新',
         '14 天内全额退款',
       ],

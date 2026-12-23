@@ -5,6 +5,7 @@ import { isBlockAllowed } from './block-access.ts';
 import { hasCommands } from './defined-commands.tsx';
 import { definedSpecs } from './defined-specs.ts';
 import { acceptsFiles, FilePickerContext, fileItems } from './file-commands.ts';
+import { FootnoteNode } from './footnote-node.tsx';
 import { type InsertAction, insertActions } from './insert-actions.ts';
 import { InsertOptions } from './insert-options.ts';
 
@@ -15,6 +16,7 @@ export function useInsertActions(editor: LexicalEditor) {
     const feedback = editor.hasNode(FeedbackNode);
     const offered: Record<InsertAction, boolean> = {
       date: true,
+      footnote: editor.hasNode(FootnoteNode),
       emoji,
       equation: equations,
       embed: embeds,

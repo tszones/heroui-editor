@@ -2,6 +2,18 @@ import { first } from './first-texts.ts';
 
 /** Copy of the menus and panels that a project adds itself. */
 export const panelMessages = {
+  footnote: {
+    label: 'Footnote',
+    text: 'Footnote text',
+    notes: 'Footnotes',
+    look: 'Footnote layout',
+    end: 'At the end',
+    side: 'Beside the text',
+    empty: 'Add note text',
+    back: 'Back to footnote {number}',
+    ref: 'Footnote {number}',
+    remove: 'Remove footnote',
+  },
   toolbar: first.toolbar,
   mentions: { label: 'Mention' },
   emoji: {

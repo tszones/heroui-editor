@@ -100,6 +100,7 @@ test('fixed queries rank focused pages and exclude incidental body matches', () 
   expect(withoutManual(searchDocs(zh, '评论').map(({ href }) => href))).toEqual(
     [
       '/docs/comments',
+      '/docs/review-a-document',
       '/docs/store-comments',
       '/examples/comments',
       '/components#commentPanels',
@@ -164,6 +165,7 @@ test('search dialog labels results and uses the locale route', async () => {
     )
   ).toEqual([
     '/zh-CN/docs/comments',
+    '/zh-CN/docs/review-a-document',
     '/zh-CN/docs/store-comments',
     '/zh-CN/examples/comments',
     '/zh-CN/components#commentPanels',

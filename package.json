@@ -1,6 +1,6 @@
 {
   "name": "heroui-editor",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -129,6 +129,7 @@
     "check:changelog": "bun scripts/check-changelog.ts",
     "test:install": "bun scripts/check-install.ts",
     "test:recipes": "bun scripts/check-recipes.ts",
+    "test:tutorials": "bun scripts/check-tutorials.ts",
     "verify:design-system": "bun scripts/verify-design-system.ts",
     "verify:themes": "bun scripts/verify-themes-editor.ts"
   },

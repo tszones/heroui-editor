@@ -11,19 +11,3 @@
 多久存一个版本，见[什么时候保存](/docs/pro-server#what-is-saved-and-when)。
 
 <FromArchive part="share-a-page-with-readers" />
-
-## 链接的几点说明 \{#more-about-links}
-
-- `shareLink` 是 `DocumentPage` 的选项，写在 `storageKey` 旁边。链接里的编号（例子里是 `winter-menu`）就是 `shared` 里写的那个。
-- 要分享很多页面，就把编号存进数据库，不写在 `shared` 里。每个编号都用一长串随机字符，别人猜不到。删掉编号，链接就失效。
-- 编号不在里面时，读者看到“找不到页面”。这时 Next.js 返回的状态码是 200，同时告诉搜索引擎不要收录。
-- 给读者的页面加一个标题，显示在浏览器标签上。这段写在 `type Address` 后面；页面没有标题时显示 `Shared page`，换成你自己的话：
-
-```tsx
-// app/read/[id]/page.tsx, after `type Address`
-export async function generateMetadata({ params }: Address) {
-  const key = shared.get((await params).id);
-  const page = key ? await loadForReaders(store, key) : null;
-  return { title: page?.title || 'Shared page' };
-}
-```

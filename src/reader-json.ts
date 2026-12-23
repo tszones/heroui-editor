@@ -20,6 +20,8 @@ export interface ReaderNode {
 export interface ReaderDocument {
   /** Set when the document stores a direction on its root. */
   direction?: 'ltr' | 'rtl';
+  /** Settings saved under `$` on the root node. */
+  settings?: Record<string, unknown>;
   nodes: ReaderNode[];
 }
 
@@ -102,12 +104,14 @@ export function readReaderDocument(
   if (!isRecord(root) || !Array.isArray(root.children)) return { nodes: [] };
   const children = readNodes(root.children, 0);
   const { direction } = root;
+  const settings = isRecord(root.$) ? root.$ : undefined;
   const nodes = project({ type: 'root', children }, pending);
   if (extensions.length) markDefined(nodes, blocksIn(extensions));
   return {
     nodes,
     direction:
       direction === 'ltr' || direction === 'rtl' ? direction : undefined,
+    ...(settings ? { settings } : {}),
   };
 }
 

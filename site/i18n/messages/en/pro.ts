@@ -4,19 +4,26 @@ import { faq } from './pro-faq.ts';
 export const pro = {
   pageTitle: 'HeroUI Editor Pro: a Notion-style page editor for React',
   metaDescription:
-    'Put a complete Notion-style document page in your HeroUI app: comments, version history, Word and PDF export. {price} once, with full React source.',
+    'Put a complete Notion-style document page in your HeroUI app: databases, comments, version history, Word and PDF export. {price} once, with full React source.',
   hero: {
     title: 'A Notion-style editor,',
     titleEnd: 'inside your own app',
-    body: 'A ready-made document page for your React app, with cover, comments, version history, and Word and PDF export. You get the source. It is not part of HeroUI Pro.',
+    body: 'A ready-made document page for your React app, with databases, comments, version history, and Word and PDF export. You get the source. It is not part of HeroUI Pro.',
     buy: 'Buy for {price}',
     trial: 'Try it full screen',
-    frame: 'HeroUI Editor Pro with a launch plan you can edit',
+    frame:
+      'HeroUI Editor Pro with a launch plan and its task board, both yours to edit',
   },
   tour: {
     label: 'What the page does',
     frame: 'HeroUI Editor Pro playing its features',
     steps: [
+      {
+        id: 'database',
+        name: 'Databases',
+        title: 'One list as a board, a table or a calendar',
+        body: 'Drag a card and the row changes in every view. Each row opens at the side, with a page of its own.',
+      },
       {
         id: 'comments',
         name: 'Comments',
@@ -28,12 +35,6 @@ export const pro = {
         name: 'History',
         title: 'See what changed, then go back',
         body: 'Added and removed words are marked in the page. A version you name stays, and a restore keeps the text it replaced.',
-      },
-      {
-        id: 'columns',
-        name: 'Columns',
-        title: 'Drag a block beside another',
-        body: 'They become columns, up to five side by side. A column you empty goes away by itself.',
       },
       {
         id: 'theme',
@@ -57,6 +58,28 @@ export const pro = {
     openWord: 'Download the Word file',
     word: 'Word',
     picture: 'Page {page} of the exported {format} file',
+  },
+  transfer: {
+    title: 'Bring your pages from Notion',
+    body: 'Export them from Notion as HTML with subpages, or as Markdown and CSV, and give the .zip to the page menu. It is unpacked in the browser and not sent to us. A list then names what could not be brought over.',
+    manual: 'How the import works',
+    film: 'The 1.1.0 film: a Notion export becomes editable pages, one table turns into a board, a calendar and a Japanese interface',
+    comes: {
+      title: 'Comes over',
+      items: [
+        'Pages in their order, with icons and covers',
+        'Databases with their rows, and the page inside each row',
+        'Images, attachments and the links between pages',
+      ],
+    },
+    stays: {
+      title: 'Stays behind',
+      items: [
+        'Comments, permissions and automations. Notion leaves them out of the file',
+        'Relations and formulas. The text they showed stays in the cell',
+        'Attachments over 4 MB, unless you connect your own file storage',
+      ],
+    },
   },
   install: {
     title: 'After you pay',
@@ -107,6 +130,12 @@ export const pro = {
         paid: true,
       },
       {
+        id: 'database',
+        name: 'Databases as a board, table or calendar',
+        free: false,
+        paid: true,
+      },
+      {
         id: 'theme',
         name: 'Follows your HeroUI theme',
         free: true,
@@ -154,13 +183,20 @@ export const pro = {
         free: 'Markdown and HTML',
         paid: 'Word, PDF and Markdown',
       },
-      { id: 'together', name: 'Live collaboration', free: false, paid: false },
       {
-        id: 'wiki',
-        name: 'Page tree and search across pages',
+        id: 'transfer',
+        name: 'Import of a whole Notion export',
+        free: false,
+        paid: true,
+      },
+      { id: 'tree', name: 'Pages inside pages', free: false, paid: true },
+      {
+        id: 'search',
+        name: 'Search across pages',
         free: false,
         paid: false,
       },
+      { id: 'together', name: 'Live collaboration', free: false, paid: false },
       {
         id: 'license',
         name: 'License',

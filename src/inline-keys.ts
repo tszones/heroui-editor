@@ -19,6 +19,7 @@ import { isComposingKey } from './ime.ts';
 import { $isInlineNode, type InlineNode, inlineOf } from './inline-node.tsx';
 import { inlineSession } from './inline-session.ts';
 import { inlineName } from './inline-text.ts';
+import { isApplePlatform } from './platform.ts';
 
 function $selected(): InlineNode | null {
   const selection = $getSelection();
@@ -56,14 +57,17 @@ function $onKey(editor: LexicalEditor, event: KeyboardEvent): boolean {
   if (!node) return false;
   const isMoving = event.key === 'Home' || event.key === 'End';
   if (isMoving) node.selectNext(0, 0);
-  if (event.ctrlKey || event.metaKey || event.altKey) return false;
+  if (event.ctrlKey || event.metaKey) return false;
+  if (event.altKey && !isApplePlatform()) return false;
   if (event.key === 'Enter' && !isComposingKey(event)) {
     event.preventDefault();
     const { Panel } = inlineOf(node) ?? {};
     if (Panel) inlineSession(editor).set({ open: node.getKey() });
     return true;
   }
-  if (event.key.length === 1 || isComposingKey(event)) node.selectNext(0, 0);
+  const isAccent = event.key === 'Dead';
+  if (event.key.length === 1 || isAccent || isComposingKey(event))
+    node.selectNext(0, 0);
   return false;
 }
 

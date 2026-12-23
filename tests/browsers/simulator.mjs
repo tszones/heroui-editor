@@ -4,6 +4,7 @@ import { createInterface } from 'node:readline';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { DrivenPage } from './driven-page.mjs';
+import { CannotTest } from './editor-page.mjs';
 import { openLine } from './page-line.mjs';
 import { Finger, PhoneKeyboard } from './simulator-input.mjs';
 
@@ -48,22 +49,54 @@ function openAxe(udid) {
   axe.on('exit', gone);
   const answer = () =>
     new Promise((resolve, reject) => waiting.push({ resolve, reject }));
+  const ask = async (command) => {
+    const answered = answer();
+    axe.stdin.write(`${command}\n`);
+    return answered;
+  };
   return {
     ready: answer(),
     async send(command) {
-      const answered = answer();
-      axe.stdin.write(`${command}\n`);
-      const { didError, error, data } = await answered;
-      if (didError) throw new Error(`${command}: ${error.message}`);
-      return data?.result;
+      let { didError, error, data } = await ask(command);
+      // It refuses touches for a while after another axe let go of the phone.
+      for (let left = 10; left && error?.code === REFUSED; left -= 1) {
+        await sleep(1_000);
+        ({ didError, error, data } = await ask(command));
+      }
+      if (!didError) return data?.result;
+      if (/no key for the character/.test(error.message))
+        throw new CannotTest('美式键盘上没有这个字，模拟器打不出来');
+      const failure = new Error(`${command}: ${error.code} ${error.message}`);
+      // The tool failed, not the page.
+      failure.again = error.code === 'inputFailed';
+      throw failure;
     },
     close: () => axe.stdin.end(),
   };
 }
 
+/** What axe says when nothing it was asked to do has happened. */
+const REFUSED = 'rejectedBeforeInput';
+
+/** A slow Mac calls the phone started a while before it opens pages. */
+async function openUrl(udid, url) {
+  for (let left = 5; ; left -= 1) {
+    try {
+      return await simctl('openurl', udid, url);
+    } catch (error) {
+      if (!left) throw error;
+      await sleep(10_000);
+    }
+  }
+}
+
 /** Safari greets a new phone with tips. Closes the one that is open. */
 async function closeTip(axe) {
-  const seen = JSON.stringify(await axe.send('describe-ui --minimal-keys'));
+  // It cannot read the screen while one app gives way to another.
+  const screen = await axe
+    .send('describe-ui --minimal-keys')
+    .catch((error) => error.message);
+  const seen = JSON.stringify(screen);
   const label = ['Close', 'Continue', 'Not Now', 'Done', 'OK'].find((name) =>
     seen.includes(`"${name}"`)
   );
@@ -95,10 +128,11 @@ async function findOrigin(line, axe) {
 
 /** Turns a place in the page into one on the screen. */
 const placer = (line, origin) => async (x, y) => {
-  // With the keyboard open Safari shows a part of the page.
+  // Its `offsetTop` is no help: with the keyboard open Safari counts from the
+  // top of what one sees and still reports how far it pushed the page up.
   const moved = await line.evaluate(() => {
-    const { offsetLeft, offsetTop } = window.visualViewport;
-    return [offsetLeft, offsetTop];
+    const { pageLeft, pageTop } = window.visualViewport;
+    return [pageLeft - window.scrollX, pageTop - window.scrollY];
   });
   return [x, y].map((place, axis) =>
     Math.max(0, place - moved[axis] + origin[axis]).toFixed(1)
@@ -112,6 +146,9 @@ class PhonePage extends DrivenPage {
   }
   goto(url) {
     return this.session.open(url);
+  }
+  setViewportSize() {
+    throw new CannotTest('模拟器的屏幕不能换大小');
   }
   async screenshot({ path }) {
     await simctl('io', this.udid, 'screenshot', path);
@@ -129,6 +166,7 @@ async function bootedPhone() {
 
 /** Stands in for Playwright's browser types. */
 export const phone = {
+  name: () => 'safari',
   async launch() {
     const { udid, name, system } = await bootedPhone();
     for (const [domain, key, value] of PREFERENCES)
@@ -138,7 +176,7 @@ export const phone = {
       );
     const axe = openAxe(udid);
     await axe.ready;
-    const line = await openLine((url) => simctl('openurl', udid, url));
+    const line = await openLine((url) => openUrl(udid, url));
     await line.open();
     const origin = await findOrigin(line, axe);
     const toScreen = placer(line, origin);
@@ -154,7 +192,7 @@ export const phone = {
           async newPage() {
             const page = new PhonePage(line, {
               udid,
-              keyboard: new PhoneKeyboard(axe.send),
+              keyboard: new PhoneKeyboard(axe.send, line),
               mouse: new Finger(axe.send, toScreen),
             });
             await page.measure();

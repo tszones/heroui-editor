@@ -102,24 +102,20 @@ export const checks = {
     },
   },
   'block-type': {
-    async Text(t, [key]) {
-      await open(t, '# one');
-      await t.press(key);
-      same(await t.markdown(), 'one', key);
+    async Text(t, keys) {
+      for (const key of keys) {
+        await open(t, '# one');
+        await t.press(key);
+        same(await t.markdown(), 'one', key);
+      }
     },
     async 'Heading 1 to 4'(t, keys) {
       await open(t, 'one');
-      for (const [index, key] of keys.entries()) {
-        await t.press(key);
-        same(await t.markdown(), `${'#'.repeat(index + 1)} one`, key);
-      }
+      await pressLevels(t, keys);
     },
     async [heading56](t, keys) {
       await open(t, 'one', { headingLevels: [5, 6] });
-      for (const [index, key] of keys.entries()) {
-        await t.press(key);
-        same(await t.markdown(), `${'#'.repeat(index + 5)} one`, key);
-      }
+      await pressLevels(t, keys);
     },
   },
   ...blockChecks,
@@ -366,6 +362,14 @@ export const checks = {
     },
   },
 };
+
+/** The key says which level it sets. */
+async function pressLevels(t, keys) {
+  for (const key of keys) {
+    await t.press(key);
+    same(await t.markdown(), `${'#'.repeat(Number(key.at(-1)))} one`, key);
+  }
+}
 
 const idOf = (action) => action.toLowerCase().replace(/[^a-z\d]+/g, '-');
 

@@ -1,3 +1,7 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { delivered } from './key-count.mjs';
+
 /** Keys and pointer of a WebDriver session, called like Playwright's. */
 
 /** WebDriver's names for keys that are not a letter. */
@@ -19,13 +23,45 @@ const KEYS = {
   ArrowRight: '\uE014',
   ArrowDown: '\uE015',
   Delete: '\uE017',
+  F6: '\uE036',
   F10: '\uE03A',
   Meta: '\uE03D',
 };
-/** The same step with the keys a Mac has for it. */
+/** The numbers macOS has for the keys `safaridriver` garbles. */
+const CODES = {
+  F6: 97,
+  F10: 109,
+  Home: 115,
+  PageUp: 116,
+  End: 119,
+  PageDown: 121,
+  ArrowLeft: 123,
+  ArrowRight: 124,
+  ArrowDown: 125,
+  ArrowUp: 126,
+};
+const HELD = {
+  Shift: 'shift down',
+  Alt: 'option down',
+  Control: 'control down',
+  Meta: 'command down',
+};
+
+/** Presses a key of the Mac itself, which the window in front gets. */
+function pressReal(key, held) {
+  const using = held.map((name) => HELD[name]).join(', ');
+  return promisify(execFile)('osascript', [
+    ...['-e', 'tell application "Safari" to activate'],
+    '-e',
+    `tell application "System Events" to key code ${CODES[key]} using {${using}}`,
+  ]);
+}
+
+/** The same step in a text with the keys a Mac has for it. */
 const MAC = {
   'Control+Home': 'Meta+ArrowUp',
   'Control+End': 'Meta+ArrowDown',
+  'Control+ArrowLeft': 'Alt+ArrowLeft',
   // Without Option the page scrolls and the caret stays.
   PageDown: 'Alt+PageDown',
   PageUp: 'Alt+PageUp',
@@ -33,12 +69,24 @@ const MAC = {
   End: 'Meta+ArrowRight',
 };
 
+/** On a slider or a selected block Home is Home, and Meta+ArrowLeft goes back a page. */
+function isWriting() {
+  const { activeElement: field } = document;
+  return (
+    (field.isContentEditable || field.matches('input, textarea')) &&
+    !document.querySelector('[data-block-selected]')
+  );
+}
+
 /** "Control+Shift+End" as the keys to hold and the key to press on a Mac. */
-export function macKeys(shortcut) {
+export async function macKeys(shortcut, page) {
   const parts = shortcut.split('+');
   const shift = parts.includes('Shift');
   const plain = parts.filter((part) => part !== 'Shift').join('+');
-  const keys = (MAC[plain] ?? plain.replace('Control+', 'Meta+')).split('+');
+  const same = MAC[plain] && (await page.evaluate(isWriting));
+  const keys = (same ? MAC[plain] : plain.replace('Control+', 'Meta+')).split(
+    '+'
+  );
   return shift ? ['Shift', ...keys] : keys;
 }
 
@@ -46,9 +94,12 @@ export class Mouse {
   constructor(session) {
     this.session = session;
     this.at = [0, 0];
+    this.waiting = [];
   }
 
-  perform(actions) {
+  perform(steps) {
+    const actions = [...this.waiting, ...steps];
+    this.waiting = [];
     return this.session.send('POST', '/actions', {
       actions: [
         {
@@ -75,8 +126,9 @@ export class Mouse {
     });
     return this.perform(moves);
   }
+  /** Goes with the next step: between two calls a handle loses the pointer. */
   down() {
-    return this.perform([{ type: 'pointerDown', button: 0 }]);
+    this.waiting.push({ type: 'pointerDown', button: 0 });
   }
   up() {
     return this.perform([{ type: 'pointerUp', button: 0 }]);
@@ -136,8 +188,14 @@ export class Keyboard {
   up(name) {
     return this.perform([{ type: 'keyUp', value: KEYS[name] ?? name }]);
   }
-  press(shortcut) {
-    const keys = macKeys(shortcut).map((name) => KEYS[name] ?? name);
+  async press(shortcut) {
+    const names = await macKeys(shortcut, this.session);
+    const held = names.slice(0, -1);
+    const key = names.at(-1);
+    // With Shift or another key held, the driver gives these a wrong name.
+    if (held.length && CODES[key])
+      return delivered(this.session, 1, () => pressReal(key, held));
+    const keys = names.map((name) => KEYS[name] ?? name);
     return this.perform([
       ...keys.map((value) => ({ type: 'keyDown', value })),
       ...keys.toReversed().map((value) => ({ type: 'keyUp', value })),

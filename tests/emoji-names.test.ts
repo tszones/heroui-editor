@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { checkLocale } from '../scripts/locale-check.ts';
 import { emojiIn, emojiItems, searchEmoji } from '../src/emoji-data.ts';
+import { emojiNames as ar } from '../src/locales/ar-emoji.ts';
+import { emojiNames as de } from '../src/locales/de-emoji.ts';
+import { emojiNames as es } from '../src/locales/es-emoji.ts';
+import { emojiNames as fr } from '../src/locales/fr-emoji.ts';
+import { emojiNames as ja } from '../src/locales/ja-emoji.ts';
+import { emojiNames as ko } from '../src/locales/ko-emoji.ts';
+import { emojiNames as pt } from '../src/locales/pt-br-emoji.ts';
 import { zhCN } from '../src/locales/zh-cn.ts';
 import { zhTW } from '../src/locales/zh-tw.ts';
 import { emojiList, suggest } from '../src/suggestions.ts';
@@ -58,7 +65,56 @@ test('a language file is told about names that no menu shows', () => {
   expect(report.problems).toEqual(['emojiNames.🦖 is not in the emoji menu']);
   expect(report.untranslated).toContain('emojiNames.😀');
   expect(report.untranslated).not.toContain('emojiNames.😊');
-  expect(checkLocale('de', { locale: 'de' }).untranslated).toContain(
+  expect(checkLocale('de', { locale: 'de' }).untranslated).not.toContain(
     'emojiNames'
   );
+  expect(checkLocale('it', { locale: 'it' }).untranslated).toContain(
+    'emojiNames'
+  );
+});
+
+describe('the names from Unicode', () => {
+  const official = { ar, de, es, fr, ja, ko, pt };
+  const typed = [
+    ['de', 'freu', '😂'],
+    ['de', 'HERZ', '❤️'],
+    ['fr', 'fusee', '🚀'],
+    ['fr', 'cœur', '❤️'],
+    ['es', 'corazon', '❤️'],
+    ['pt', 'coracao', '❤️'],
+    ['pt', 'coração', '❤️'],
+    ['ja', 'ロケット', '🚀'],
+    ['ja', '笑', '😂'],
+    ['ko', '로켓', '🚀'],
+    // Without the sign above the first letter, as most people write it.
+    ['ar', 'احمر', '❤️'],
+  ] as const;
+
+  test.each(
+    Object.entries(official)
+  )('%s names each emoji once', (_, names) => {
+    expect(Object.keys(names)).toEqual(emojiItems.map(({ id }) => id));
+    const own = emojiIn(names).map(({ name }) => name);
+    expect(new Set(own).size).toBe(own.length);
+    expect(own.filter((name) => !name || name.includes(' '))).toEqual([]);
+  });
+
+  test.each(typed)('%s: %s finds %s', (language, query, id) => {
+    const names = official[language];
+    const ids = searchEmoji(emojiIn(names), query).map((item) => item.id);
+    expect(ids).toContain(id);
+    const menu = suggest(`:${query}`, { emoji: true, emojiNames: names });
+    expect(menu.map(({ text }) => text)).toContain(id);
+  });
+
+  test('a menu asks for them, a mention does not', () => {
+    let asked = 0;
+    const askEmojiNames = () => {
+      asked += 1;
+    };
+    suggest('@fe', { emoji: true, mentions: [], askEmojiNames });
+    expect(asked).toBe(0);
+    suggest(':fe', { emoji: true, askEmojiNames });
+    expect(asked).toBe(1);
+  });
 });

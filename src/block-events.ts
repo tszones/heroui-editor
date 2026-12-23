@@ -3,6 +3,7 @@ import { type RefObject, useCallback } from 'react';
 import type { useBlockHover } from './block-hover.ts';
 import { registerBlockKeys } from './block-keys.ts';
 import { readPicture } from './image-picture.ts';
+import { isAltShift } from './key-letter.ts';
 import { useLatest } from './use-latest.ts';
 
 type HoverEvents = ReturnType<typeof useBlockHover>;
@@ -53,7 +54,7 @@ function bindFocusEvents(
   element.addEventListener(
     'keydown',
     (event) => {
-      if (event.altKey && event.shiftKey && event.code === 'KeyB') {
+      if (isAltShift(event, 'b')) {
         event.preventDefault();
         element
           .querySelector<HTMLButtonElement>('[data-block-gutter] button')

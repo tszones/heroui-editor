@@ -56,7 +56,7 @@ export function imageSource(value: string): string | null {
   )
     return src;
   if (/[\\\r\n\t]/.test(src)) return null;
-  if (/^\/(?!\/)/.test(src)) return src;
+  if (/^(?:\/(?!\/)|\.{1,2}\/)/.test(src)) return src;
   if (!/^https?:\/\//i.test(src)) return null;
   try {
     const url = new URL(src);

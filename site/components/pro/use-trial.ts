@@ -37,7 +37,7 @@ export function useStage(kind: TrialKind) {
           if (!entry?.isIntersecting) return;
           observer.disconnect();
           stopWaiting = whenIdle(() => {
-            const query = new URLSearchParams({ embed: kind, page: 'launch' });
+            const query = new URLSearchParams({ embed: kind, page: 'plan' });
             query.set('theme', 'default');
             setSource(`${localizePath(locale, '/try')}?${query}`);
           });

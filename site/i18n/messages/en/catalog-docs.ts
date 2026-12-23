@@ -1,6 +1,7 @@
 import { apiMeta } from './catalog-api.ts';
 import { proMeta } from './catalog-pro.ts';
 import { recipeMeta } from './catalog-recipes.ts';
+import { tutorialMeta } from './catalog-tutorials.ts';
 
 export const docMeta = {
   introduction: {
@@ -42,6 +43,7 @@ export const docMeta = {
     description:
       'Give your coding assistant the editor documentation, a skill and working examples.',
   },
+  ...tutorialMeta,
   ...recipeMeta,
   blocks: {
     title: 'Blocks and formatting',
@@ -147,7 +149,8 @@ export const docMeta = {
   },
   'slash-menu': {
     title: 'Slash menu',
-    description: 'Insert a block by typing / at the start of a paragraph.',
+    description:
+      'Insert a block by typing / on an empty line or after a space.',
   },
   'floating-toolbar': {
     title: 'Selection toolbar',

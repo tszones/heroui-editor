@@ -3,12 +3,13 @@ import { CommandNoticeBar } from './command-notice-bar.tsx';
 import { useInlineSuggestions, useTriggerMenus } from './defined-menu-items.ts';
 import type { EditorProps } from './editor-config.ts';
 import { useEditorMessages } from './editor-messages.tsx';
+import { useEmojiNames } from './emoji-names.ts';
 import { EditorSelectionToolbar } from './floating-toolbar.tsx';
 import { ImageTools } from './image-tools.tsx';
 import { InsertOptions } from './insert-options.ts';
 import { ListNumberingHost } from './list-numbering-host.tsx';
 import { EditorOverlayScope } from './overlay-scope.tsx';
-import { useSlashMenuRules } from './slash-menu.tsx';
+import { useSlashMenuRule } from './slash-menu.tsx';
 import { suggestionMenuRule } from './suggestion-menu-rule.ts';
 import { MenuSession } from './trigger-menus.tsx';
 import { useEditorComposer } from './use-editor-instance.ts';
@@ -31,8 +32,9 @@ export function WritingMenus(props: WritingMenusProps) {
   const editor = useEditorComposer();
   const own = useTriggerMenus(editor);
   const { emoji } = useContext(InsertOptions);
-  const { writing, emojiNames } = useEditorMessages();
-  const { rules: slash, items, dialog } = useSlashMenuRules();
+  const { writing } = useEditorMessages();
+  const { names, ask } = useEmojiNames();
+  const { rule: slash, items, dialog } = useSlashMenuRule();
   const { mentions, completions, suggestionMenus, slashMenu } = props;
   const more = useInlineSuggestions(editor);
   const hasSlashMenu = slashMenu !== false;
@@ -40,9 +42,16 @@ export function WritingMenus(props: WritingMenusProps) {
     () => [
       ...(suggestionMenus ?? []),
       ...own,
-      ...(hasSlashMenu ? slash : []),
+      ...(hasSlashMenu ? [slash] : []),
       suggestionMenuRule(
-        { emoji, mentions, completions, emojiNames, more },
+        {
+          emoji,
+          mentions,
+          completions,
+          emojiNames: names,
+          askEmojiNames: ask,
+          more,
+        },
         writing.suggestions
       ),
     ],
@@ -55,7 +64,8 @@ export function WritingMenus(props: WritingMenusProps) {
       mentions,
       completions,
       writing.suggestions,
-      emojiNames,
+      names,
+      ask,
       more,
     ]
   );

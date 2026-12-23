@@ -4,25 +4,19 @@
 
 <FromArchive part="change-the-source" />
 
-## 更新 \{#updates}
+<FromArchive part="updates" />
 
-在你的应用里，或者在 `install` 建的文件夹里，运行：
+在应用里更新完，记得提交 `vendor/`。
 
-```sh
-npx heroui-editor-pro@latest update
-```
-
-用 pnpm 时写明版本号，不写可能会装旧版本：
-
-```sh
-pnpm dlx heroui-editor-pro@{proCliVersion} update
-```
-
-它先说有什么新内容、会改哪些地方，问过你才动手。在应用里更新完，记得提交 `vendor/`。
+旧版本存下来的页面，更新后照常打开。反过来，放了[数据库或现成的块](/docs/pro-databases)的页面，需要 1.1.0 或更新的版本：旧版本会说打不开这一页，也不会改动它。所以在有人用上它们之前，先把所有会打开这些页面的应用都更新好。
 
 购买后 12 个月内发布的版本都包含在内。过了这段时间，已经拿到的版本照样能用，也不会自动续费。
 
-改过源码的话，在 `install` 建的文件夹里运行 `update`，它会把新版本和你的改动合在一起。两边改了同一行时，两种写法都留在文件里，并告诉你是哪几处。在同一个文件夹里，把 `update` 换成 `diff`，列出你改过的文件；换成 `undo`，撤回上一次更新。
+## 从 1.1.0 升到 1.2.0 \{#upgrading-from-110-to-120}
+
+照上面的方法运行 `update`。新版本多了 `src/workspace` 和 `src/templates` 两个文件夹、`heroui-editor-page` 的 `Workspace` 组件、`heroui-editor-page/reader` 的 `PublishedPage`，以及 `saveDocuments()`。1.1.0 存下来的文档照原样打开，不用转换。
+
+用 `sqlWorkspace` 存页面时，下次启动会在原有的 `documents` 和 `document_versions` 旁边建出 `pages`、`page_texts`（SQLite 还有 `page_words`）和 `page_templates` 表。用 `create` 生成的应用一开始就有模板和侧栏；已有的应用里，侧栏是 `Workspace`，模板是 `DocumentPage` 的 `templates` 选项。
 
 ## 许可 \{#license}
 

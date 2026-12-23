@@ -147,6 +147,11 @@ function contentClass(definition: BlockDefinition): NodeClass {
     canBeEmpty(): boolean {
       return !isContainer;
     }
+    // Pasted text goes into it. Lexical would put the text in its place, and
+    // the data of the block would go with it.
+    canMergeWhenEmpty(): boolean {
+      return !isContainer;
+    }
     canIndent(): false {
       return false;
     }

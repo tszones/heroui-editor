@@ -34,7 +34,8 @@ export const touch = {
       only,
       async run(t) {
         await t.open({ markdown: 'Tap here to edit' });
-        await t.tap('here', 4);
+        // An iPhone goes to the nearer end of the word one taps.
+        await t.tap('here', t.browser.screenKeyboard ? 3 : 4);
         await t.type(' now');
         same(await t.markdown(), 'Tap here now to edit', 'document');
       },
@@ -161,6 +162,32 @@ export const touch = {
         await t.page.getByRole('menuitem', { name: 'Move down' }).tap();
         await t.settle();
         same(await t.markdown(), 'Beta\n\nAlpha', 'document');
+      },
+    },
+    {
+      id: 'handle-reach',
+      title: '块手柄看着小，手指点偏一点也点得到，又不挡住文字',
+      only,
+      async run(t) {
+        await t.open({
+          markdown: 'Alpha\n\nBeta\n\nGamma',
+          props: { blockHandle: true },
+        });
+        await t.tap('Beta', 2);
+        const handle = t.page.getByRole('button', { name: /^Block actions/ });
+        const { x, y, width, height } = await handle.boundingBox();
+        const near = { x: x + 4, y: y - 6 };
+        await t.page.touchscreen.tap(near.x, near.y);
+        await t.page.getByRole('menuitem', { name: 'Move down' }).tap();
+        await t.settle();
+        same(await t.markdown(), 'Alpha\n\nGamma\n\nBeta', 'document');
+        const text = await t.point('Beta', 0);
+        const hit = await t.page.evaluate(
+          ([x, y]) =>
+            Boolean(document.elementFromPoint(x, y)?.closest('button')),
+          [text.x + 1, text.y]
+        );
+        ok(!hit, `the handle (${width} x ${height}) covers the first letter`);
       },
     },
     {

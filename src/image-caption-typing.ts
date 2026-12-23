@@ -17,6 +17,9 @@ import { $selectedImage } from './image-selected.ts';
 import { isComposingKey } from './ime.ts';
 import { isApplePlatform } from './platform.ts';
 
+/** An accent waits for the letter after it, and goes where the caret is then. */
+const isAccent = ({ key }: KeyboardEvent): boolean => key === 'Dead';
+
 const typesText = (event: KeyboardEvent): boolean =>
   event.key.length === 1 &&
   !event.metaKey &&
@@ -29,7 +32,7 @@ const typesText = (event: KeyboardEvent): boolean =>
  * Firefox and Safari drop the first one when the caret has only just moved.
  */
 function $startCaption(editor: LexicalEditor, event: KeyboardEvent): boolean {
-  const composing = isComposingKey(event);
+  const composing = isComposingKey(event) || isAccent(event);
   if (!composing && !typesText(event)) return false;
   const image = $selectedImage();
   if (!image) return false;

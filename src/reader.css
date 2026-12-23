@@ -7,6 +7,9 @@
 @import "./block-styles.css";
 @import "./forced-colors.css";
 @import "./table-styles.css";
+@import "./list-numbers.css";
 @import "./section-scroll.css";
+@import "./footnotes.css";
 @source "./reader*.{js,ts,tsx}";
+@source "./footnote*.{js,ts,tsx}";
 @source "./{theme,block-classes,diagram-preview,diagram-svg,image-zoom,image-lightbox}.{js,ts,tsx}";

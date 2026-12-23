@@ -110,11 +110,12 @@ export function $follow(place: LetterPlace, before: EditorState): void {
   let start = 0;
   while (start < now.length && old[start] === now[start]) start += 1;
   if (start >= place.offset) return;
-  const next = line.getNextSibling();
-  const rest = $isElementNode(next) ? lettersOf($leaves(next)) : '';
-  if (rest && old === now + rest) {
-    // Enter was pressed before it.
-    place.line = line.getNextSibling()?.getKey() ?? place.line;
+  let next = line.getNextSibling();
+  while (next && !$isElementNode(next)) next = next.getNextSibling();
+  const rest = next ? lettersOf($leaves(next)) : '';
+  if (next && rest && old === now + rest) {
+    // Enter was pressed before it, or a picture went in there.
+    place.line = next.getKey();
     place.text = rest;
     place.offset -= now.length;
     return;

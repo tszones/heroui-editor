@@ -8,6 +8,7 @@ import {
 import { duplicateBlocks, moveBlocks } from './block-edit.ts';
 import { revealSelected } from './block-focus.ts';
 import { $selectionBlocks } from './block-runs.ts';
+import { letterOf } from './key-letter.ts';
 import { isApplePlatform } from './platform.ts';
 import { type KeyNames, shortcutText } from './shortcut-text.ts';
 
@@ -15,13 +16,6 @@ import { type KeyNames, shortcutText } from './shortcut-text.ts';
 type WritingShortcut = 'duplicate' | 'moveUp' | 'moveDown' | 'menu';
 /** The others need selected blocks. In the text they mean something else. */
 export type BlockShortcut = WritingShortcut | 'copy' | 'delete';
-
-const combos: Record<WritingShortcut, { code: string[]; shift: boolean }> = {
-  duplicate: { code: ['KeyD'], shift: false },
-  moveUp: { code: ['ArrowUp'], shift: true },
-  moveDown: { code: ['ArrowDown'], shift: true },
-  menu: { code: ['Slash', 'NumpadDivide'], shift: false },
-};
 
 const labels: Record<BlockShortcut, [apple: string, other: string]> = {
   duplicate: ['⌘D', 'Ctrl+D'],
@@ -38,20 +32,22 @@ export const blockShortcutText = (
   keys: KeyNames
 ) => shortcutText(labels[id][apple ? 0 : 1], keys);
 
+/**
+ * Spanish and German keyboards have `/` above the 7, so Shift may be held. The
+ * key in its place types `-` there, and Control with it makes the page smaller.
+ */
+const isSlash = ({ key, code, shiftKey }: KeyboardEvent) =>
+  key === '/' || (code === 'Slash' && !shiftKey && !/^[\x20-\x7e]$/.test(key));
+
 function shortcutFor(event: KeyboardEvent): WritingShortcut | undefined {
   const modifier = isApplePlatform()
     ? event.metaKey && !event.ctrlKey
     : event.ctrlKey && !event.metaKey;
   if (!modifier || event.altKey) return undefined;
-  return (Object.keys(combos) as WritingShortcut[]).find((id) => {
-    const { code, shift } = combos[id];
-    // The letter follows the keyboard layout, the arrows have no letter.
-    const pressed =
-      code.includes(event.code) ||
-      (id === 'duplicate' && event.key.toLowerCase() === 'd') ||
-      (id === 'menu' && event.key === '/');
-    return pressed && shift === event.shiftKey;
-  });
+  if (isSlash(event)) return 'menu';
+  if (!event.shiftKey) return letterOf(event) === 'd' ? 'duplicate' : undefined;
+  if (event.code === 'ArrowUp') return 'moveUp';
+  return event.code === 'ArrowDown' ? 'moveDown' : undefined;
 }
 
 /** Whether a key opens the menu of what the caret is in. */

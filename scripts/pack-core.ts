@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import manifest from '../package.json';
+import { notices, writeCoreTexts } from './core-texts.ts';
 import { nameExports } from './named-exports.ts';
 import { ownCodeDependencies, ownCodePackages } from './own-code-packages.ts';
 import { runBun } from './run-bun.ts';
@@ -127,7 +128,7 @@ export function coreManifest(
       './package.json': './package.json',
     },
     bin: { [name]: './' + command },
-    files: ['dist', 'src', 'bin', 'styles.css', 'CHANGELOG.md'],
+    files: ['dist', 'src', 'bin', 'styles.css', 'CHANGELOG.md', notices],
     ...(release ? { publishConfig: { access: 'public' } } : {}),
     dependencies: ownCodeDependencies(dependencies),
     peerDependencies,
@@ -195,7 +196,7 @@ export async function stageCore(options: { publicRelease?: boolean } = {}) {
     );
     copyFileSync(join(root, 'LICENSE'), join(dir, 'LICENSE'));
     copyFileSync(join(root, 'CHANGELOG.md'), join(dir, 'CHANGELOG.md'));
-    writeFileSync(join(dir, 'README.md'), coreReadme());
+    writeCoreTexts(dir);
     cpSync(join(root, 'src'), join(dir, 'src'), { recursive: true });
     return {
       dir,
@@ -205,12 +206,6 @@ export async function stageCore(options: { publicRelease?: boolean } = {}) {
     rmSync(dir, { recursive: true, force: true });
     throw error;
   }
-}
-
-/** The page on npm. pnpm needs the version, see tests/pnpm-commands.test.ts. */
-export function coreReadme() {
-  const text = readFileSync(join(root, 'scripts/core-readme.md'), 'utf8');
-  return text.replaceAll('{version}', manifest.version);
 }
 
 export async function packCore(

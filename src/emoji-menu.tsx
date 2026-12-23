@@ -7,6 +7,7 @@ import {
   emojiIn,
   searchEmoji,
 } from './emoji-data.ts';
+import { useEmojiNames } from './emoji-names.ts';
 import {
   SuggestionSession,
   type TriggerMenuState,
@@ -85,12 +86,16 @@ export function EmojiMenu({
   items?: readonly EmojiItem[];
   children: (menu: EmojiMenuState) => ReactNode;
 }) {
-  const { emoji, emojiNames } = useEditorMessages();
-  const items = useMemo(() => own ?? emojiIn(emojiNames), [own, emojiNames]);
+  const { emoji } = useEditorMessages();
+  const { names, ask } = useEmojiNames();
+  const items = useMemo(() => own ?? emojiIn(names), [own, names]);
   return (
     <SuggestionSession
       trigger=":"
-      search={(query) => searchEmoji(items, query)}
+      search={(query) => {
+        if (!own) ask();
+        return searchEmoji(items, query);
+      }}
       titleOf={nameOf}
       $insert={$insertEmoji}
       ariaLabel={emoji.label}

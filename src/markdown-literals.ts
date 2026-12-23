@@ -20,7 +20,7 @@ type StandIns = Map<string, string>;
 
 /** Text that would start another block if it stood at the start of a line. */
 const blockStart =
-  /^(\s*)(?:[-+](?=\s|$|-{2,}\s*$)|#(?=#{0,5}(?:\s|$))|[>|]|\d+[.)](?=\s|$)|\$(?=\$)|\[!(?=(?:note|tip|important|warning|caution)\]\s*$))/i;
+  /^(\s*)(?:[-+](?=\s|$|-{2,}\s*$)|[-:](?=[-:\s]*\|[-:|\s]*$)|#(?=#{0,5}(?:\s|$))|[>|]|\d+[.)](?=\s|$)|\$(?=\$)|\[!(?=(?:note|tip|important|warning|caution)\]\s*$))/i;
 
 /** The start of a footnote, `[^1]:`. Escaped, its marks lose their note. */
 const footnoteStart = /^ {0,3}\[\^[^\s[\]]+\](?=:)/;

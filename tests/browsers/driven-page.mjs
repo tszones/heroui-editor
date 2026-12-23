@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
+import { deliverAll, deliverLate } from './page-server.mjs';
 import { Locator } from './webdriver-locator.mjs';
 
 const TIMEOUT = 10_000;
@@ -16,6 +17,13 @@ export class DrivenPage {
     this.mouse = mouse;
     this.touchscreen = { tap: (x, y) => mouse.click(x, y) };
     this.root = new Locator(this, []);
+    // A failed scene may still hold some back.
+    deliverAll();
+  }
+
+  /** The scenes only ever hold a file back and let it go on. */
+  route(pattern, handle) {
+    deliverLate(pattern, () => new Promise((go) => handle({ continue: go })));
   }
 
   locator(css) {

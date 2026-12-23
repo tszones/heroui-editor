@@ -2,9 +2,9 @@ import { useI18n } from '../../i18n/provider.tsx';
 
 export type StillName =
   | 'hero'
+  | 'database'
   | 'comments'
   | 'versions'
-  | 'columns'
   | 'theme'
   | 'phone';
 

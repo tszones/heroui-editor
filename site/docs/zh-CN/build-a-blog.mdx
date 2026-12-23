@@ -1,0 +1,131 @@
+花二十分钟左右，搭一个自己的博客：在有密码的后台里写草稿，截图直接粘贴进去，写好了点**发布**，读者就能在网站上看到，也能用 RSS 阅读器订阅。从空文件夹开始，每个文件都完整放在下面，照着复制就能跑起来，跑起来以后再慢慢改。
+
+![写文章的页面：标题、工具栏、几行字和一张图片](/tutorials/build-a-blog-zh-CN.webp)
+
+需要 Node.js 22 或更新的版本。试用时的数据库也从 npm 来，不用另外装别的。
+
+## 1. 建项目 \{#1-start-the-project}
+
+```bash
+npx create-next-app@latest blog --ts --tailwind --app --no-src-dir --yes
+cd blog
+```
+
+装上编辑器、HeroUI 和连接 Postgres 的包：
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles postgres
+```
+
+替换这两个文件。第一个加载样式，第二个是每个页面外面那层框架：
+
+<RecipeFile path="blog:app/globals.css" />
+
+<RecipeFile path="blog:app/layout.tsx" />
+
+## 2. 给文章准备存放的地方 \{#2-give-posts-a-place-to-live}
+
+在同一个文件夹里再开一个终端，运行下面这条，让它一直开着。这是一个在自己电脑上用的小 Postgres，数据存在项目旁边的 `blog-database` 文件夹里：
+
+```bash
+npx @electric-sql/pglite-socket --db=../blog-database --port=5432 -m 20
+```
+
+看到 `listening` 就是好了。已经有 Postgres 的话，不管是 Docker 里的，还是 Neon、Supabase 上的，直接用那个。
+
+回到第一个终端，在 `package.json` 旁边新建 `.env.local`。第一行是数据库的地址，第二行换成你自己的密码，第三行是博客的地址；Next.js 要是换了端口，这里也跟着改：
+
+```bash
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres
+ADMIN_PASSWORD=choose-your-own
+SITE_URL=http://localhost:3000
+```
+
+用这个脚本建两张表，一张放文章，一张放图片：
+
+<RecipeFile path="blog:scripts/create-tables.mjs" />
+
+```bash
+node --env-file=.env.local scripts/create-tables.mjs
+```
+
+看到 `The tables are ready.` 就是建好了。
+
+每篇文章存两份：`draft` 是你正在写的，`published` 是读者看到的，点“发布”就是把前一份复制到后一份。所以草稿可以边写边自动保存，写了一半的句子也不会跑到网站上去。
+
+<RecipeFile path="blog:lib/db.ts" />
+
+<RecipeFile path="blog:lib/posts.ts" />
+
+## 3. 给后台上锁 \{#3-put-a-lock-on-the-door}
+
+写文章的页面都放在 `/admin` 下面。打开时浏览器会自己弹出输入密码的小窗口，不用另外做登录页：
+
+<RecipeFile path="blog:lib/admin.ts" />
+
+<RecipeFile path="blog:proxy.ts" />
+
+## 4. 写文章 \{#4-write}
+
+先写按钮按下去以后服务器做什么。`proxy.ts` 只管住了页面，而 server action 从别的地址也能调用，所以每个 action 里都再查一次密码：
+
+<RecipeFile path="blog:app/admin/actions.ts" />
+
+文章列表：
+
+<RecipeFile path="blog:app/admin/page.tsx" />
+
+图片存进第二张表，每张有自己的地址，这样要配的东西最少。等图片攒到几百张，再[搬到对象存储](/docs/store-images)也不迟。
+
+<RecipeFile path="blog:app/admin/images/route.ts" />
+
+<RecipeFile path="blog:app/images/[id]/route.ts" />
+
+<RecipeFile path="blog:lib/upload-image.ts" />
+
+最后是写作的页面。停下来一秒，`useSaveState` 就把草稿存好，并告诉你存到哪一步了：
+
+<RecipeFile path="blog:components/post-editor.tsx" />
+
+<RecipeFile path="blog:app/admin/[id]/page.tsx" />
+
+可以试了：
+
+```bash
+npm run dev
+```
+
+打开 `http://localhost:3000/admin`。用户名空着或随便填，只看密码。点 **New post**，写个标题，再写几行字。输入 `/` 可以插入标题、列表和表格，截图直接粘贴。看到 **Saved** 以后刷新页面，内容都还在。
+
+这时 **Publish** 已经能点了，只是还没有给读者看的页面。
+
+## 5. 给读者看 \{#5-show-it-to-readers}
+
+首页列出发布过的文章，新的在前：
+
+<RecipeFile path="blog:app/page.tsx" />
+
+文章页。`DocumentReader` 在服务器上就把正文画好，读者不用下载编辑器：
+
+<RecipeFile path="blog:app/posts/[address]/page.tsx" />
+
+回到刚才那篇文章点 **Publish**，再打开 `http://localhost:3000`。然后回后台改一句话，等它显示 **Saved**：读者看到的还是原来的文字，点了 **Publish changes** 才会变。
+
+## 6. 加上 RSS \{#6-add-a-feed}
+
+<RecipeFile path="blog:app/rss.xml/route.ts" />
+
+打开 `http://localhost:3000/rss.xml` 看看。读者把你的网站地址贴进阅读器就能订阅，因为 `app/layout.tsx` 里写了 RSS 的位置，阅读器自己会找到。
+
+## 放到网上 \{#put-it-online}
+
+能跑 Next.js 的地方都行。数据库要换成正式的 Postgres，比如 Neon 或 Supabase 的免费版。把 `.env.local` 里的三行填到托管平台上，换成正式数据库的地址、网站的地址和一个长一点的密码；再用同一个 `DATABASE_URL` 跑一次 `scripts/create-tables.mjs`。一定要用 HTTPS，因为每次访问 `/admin`，浏览器都会带上密码。
+
+## 改成你自己的 \{#make-it-yours}
+
+- **名字和文字。** `Field Notes` 写在 `app/layout.tsx`、`app/page.tsx`、`app/rss.xml/route.ts` 和 `proxy.ts` 里。写中文的话，把 layout 里的 `lang="en"` 改成 `lang="zh-CN"`，按钮上的英文也直接换成中文。编辑器自己的菜单要换成中文，看[界面语言](/docs/editor#language)。
+- **样子。** 颜色、圆角和字体都来自 HeroUI 主题。在[主题页](/themes)配一套，贴进 `app/globals.css`。
+- **多个作者。** 把 `isAdmin` 换成你自己的登录。如果两个人会打开同一篇草稿，照[存进数据库](/docs/save-to-a-database)加一个版本号，免得互相覆盖。
+- **长文章。** [发布成网页](/docs/publish-a-page)里有目录的写法。
+
+完整的项目在 [GitHub](https://github.com/tszones/heroui-editor/tree/main/examples/tutorials/blog) 上。

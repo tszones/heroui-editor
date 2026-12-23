@@ -5,6 +5,7 @@ import { lateIcon } from './late-icon.tsx';
 /** Menu items that open a dialog before anything is inserted. */
 export const insertActions = [
   { id: 'date', icon: lateIcon('CalendarClock') },
+  { id: 'footnote', icon: lateIcon('Superscript'), isInline: true },
   { id: 'emoji', icon: lateIcon('Smile') },
   { id: 'equation', icon: equation.icon },
   { id: 'embed', icon: embed.icon },
@@ -15,3 +16,8 @@ export const insertActions = [
 ] as const;
 
 export type InsertAction = (typeof insertActions)[number]['id'];
+
+const blockActions = new Set<InsertAction>(['embed', 'poll', 'review']);
+
+/** The others go into the sentence. An equation can do both. */
+export const isBlockAction = (id: InsertAction) => blockActions.has(id);

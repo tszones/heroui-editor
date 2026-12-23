@@ -1,5 +1,8 @@
 import { CODE, type MultilineElementTransformer } from '@lexical/markdown';
 
+const regExpStart = /^([ \t]*`{3,})(?=[^`]*(?:`{3,})?$)([\w-]+)?[ \t]?/;
+const spacedFence = /^([ \t]*`{3,})[ \t]+([\w-][^`]*)$/;
+
 /**
  * Code blocks, except where a line only starts with inline code. In
  * ``` a `` b ``` more text ``` the backticks are not a fence, because nothing
@@ -8,5 +11,16 @@ import { CODE, type MultilineElementTransformer } from '@lexical/markdown';
  */
 export const codeTransformer: MultilineElementTransformer = {
   ...CODE,
-  regExpStart: /^([ \t]*`{3,})(?=[^`]*(?:`{3,})?$)([\w-]+)?[ \t]?/,
+  regExpStart,
+  handleImportAfterStartMatch(found) {
+    const { lines, startLineIndex } = found;
+    const [, fence, info] = spacedFence.exec(lines[startLineIndex]) ?? [];
+    const read = CODE.handleImportAfterStartMatch;
+    if (!info) return read?.(found);
+    // ``` yaml, with a space, names the language as well.
+    const closed = [...lines];
+    closed[startLineIndex] = fence + info;
+    const startMatch = regExpStart.exec(closed[startLineIndex]);
+    return read?.(startMatch ? { ...found, lines: closed, startMatch } : found);
+  },
 };

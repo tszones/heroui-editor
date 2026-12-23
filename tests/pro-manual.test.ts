@@ -13,12 +13,14 @@ import { redirectRules } from '../site/lib/markdown-routes.ts';
 import { offerOnSale, pageOffer } from '../site/lib/offer.ts';
 import { proCliVersion } from '../site/lib/pro-cli.ts';
 import {
+  guideTexts,
   type ManualText,
   manualFile,
   manualFolder,
   manualParts,
   manualPartsOn,
   manualRelease,
+  withCliVersion,
   withManualText,
 } from '../site/lib/pro-manual.ts';
 import { sitemap } from '../site/lib/site-sitemap.ts';
@@ -71,9 +73,11 @@ describe('one text for the archive and the site', () => {
     expect(manualRelease().version).toBe(pageOffer.version);
   });
 
-  test('every part of the README is on one page', () => {
+  test('every part of each manual is on one page', () => {
     const expected = [
-      ...manualParts('en').map(({ id }) => id),
+      ...guideTexts.flatMap((guide) =>
+        manualParts('en', guide).map(({ id }) => id)
+      ),
       'compatibility',
       'files',
     ].sort();
@@ -90,16 +94,20 @@ describe('one text for the archive and the site', () => {
         .join('\n');
       expect(shown).not.toMatch(/<\/?(?:details|summary|FromArchive)\b/);
       const all = words(shown);
-      const readme = text('README', locale);
-      const paragraphs = [
-        ...readme.slice(readme.indexOf('\n## ')).split('\n\n'),
-        ...text('COMPATIBILITY', locale).split('\n\n').slice(1),
-      ]
-        // Links lead to pages of the site, headings get an anchor.
-        .map((part) => words(part).replace(/\]\((?!https?:).*$/, ']'))
-        .filter((part) => !/^<\/?details>|^$/.test(part));
-      expect(paragraphs.length).toBeGreaterThan(60);
-      for (const part of paragraphs) expect(all).toContain(part);
+      for (const guide of guideTexts) {
+        const readme = withCliVersion(text(guide, locale));
+        const paragraphs = [
+          ...readme.slice(readme.indexOf('\n## ')).split('\n\n'),
+          ...(guide === 'README'
+            ? text('COMPATIBILITY', locale).split('\n\n').slice(1)
+            : []),
+        ]
+          // Links lead to pages of the site, headings get an anchor.
+          .map((part) => words(part).replace(/\]\((?!https?:).*$/, ']'))
+          .filter((part) => !/^<\/?details>|^$/.test(part));
+        expect(paragraphs.length).toBeGreaterThan(guide === 'README' ? 60 : 40);
+        for (const part of paragraphs) expect(all).toContain(part);
+      }
     }
   });
 
@@ -130,7 +138,7 @@ test('pnpm is told which version to install', () => {
   ])
     for (const locale of locales)
       expect(withManualText(page(locale, slug), locale)).toContain(
-        `pnpm dlx heroui-editor-pro@${proCliVersion} ${command}\n`
+        `\`pnpm dlx heroui-editor-pro@${proCliVersion} ${command}\``
       );
 });
 
@@ -175,8 +183,11 @@ test('assistants get the same manual as Markdown', () => {
       expect(markdown).not.toMatch(/<FromArchive|\{#/);
       expect(markdown).not.toMatch(/\]\((?!https?:)/);
     }
-  const zh = guide(proPages[3], origin, 'zh-CN');
+  const server = proPages.find(({ slug }) => slug === 'pro-server');
+  if (!server) throw new Error('No page about the server');
+  const zh = guide(server, origin, 'zh-CN');
   expect(zh).toContain('## 存到自己的服务器\n');
+  expect(zh).toContain('### 谁在写\n');
   expect(zh).toContain(
     `(${origin}/zh-CN/docs/pro-share.md#share-a-page-with-readers)`
   );

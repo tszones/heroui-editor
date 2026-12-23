@@ -1,0 +1,71 @@
+Somebody sends you a Word document and you need it as Markdown for your docs, or as HTML for your site, with a few changes first. In about fifteen minutes you build a page that does it: choose the file, edit it, download the result. Everything happens in the browser. The document is not uploaded.
+
+![A Word document with a list and a table, open in the editor](/tutorials/edit-a-word-file-en.webp)
+
+You need Node.js 22 or newer. No server, no database. If you only want to convert one document, [paste it here](/word-to-markdown) instead.
+
+## 1. Start the project
+
+```bash
+npm create vite@latest word -- --template react-ts --no-interactive
+cd word
+npm install
+```
+
+Add the editor, HeroUI and Tailwind CSS:
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles tailwindcss @tailwindcss/vite
+```
+
+Replace these two files, so Tailwind runs and the styles are there:
+
+<RecipeFile path="word:vite.config.ts" />
+
+<RecipeFile path="word:src/index.css" />
+
+## 2. Read the file
+
+The files in steps 2 to 4 are new; create them in `src`. `fromDocx` turns a Word document into a document for the editor. Its code is only downloaded when somebody opens their first file, so the page itself stays small:
+
+<RecipeFile path="word:src/open-word.ts" />
+
+## 3. Save the result
+
+The browser saves the text as a file, like any other download:
+
+<RecipeFile path="word:src/save-file.ts" />
+
+## 4. Edit and export
+
+`exportMarkdown` and `exportHtmlSource` read what is in the editor at that moment, with your changes. Below the text, a list says what a web page has no place for, such as page headers:
+
+<RecipeFile path="word:src/word-editor.tsx" />
+
+<RecipeFile path="word:src/word-page.tsx" />
+
+Last, show this page instead of the one that came with the project. You can delete `src/App.tsx` and `src/App.css`:
+
+<RecipeFile path="word:src/main.tsx" />
+
+## 5. Try it
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:5173` and choose a Word document. If you have none at hand, [download this one](/tutorials/opening-week.docx). It has headings, a list, a table and a page header.
+
+1. Change a word. To add a row to the table, click into it and choose **Table actions**, **Row**, **Insert row below** in the toolbar.
+2. Press **Save as Markdown** and open the file. Headings start with `#`, and the table is a Markdown table.
+3. Press **Save as HTML** and open that file in the browser. It looks plain, and the table has no lines, because the file holds only the text and its structure. On your site it takes the styles you have there.
+4. Open **What did not come along** below the text. It mentions the page header.
+
+## Good to know
+
+- **Which files.** `.docx` from Word, WPS, Google Docs or LibreOffice. The file dialog hides old `.doc` files; save them as `.docx` in Word first. A file with a password gets a sentence that says what to do.
+- **Pictures** become part of the file you save, which makes it large. To keep them as files on your server, pass `uploadImage` to `fromDocx`, as in [Store images in S3 or R2](/docs/store-images).
+- **Tracked changes** are read as if they were accepted. With `changes: 'suggest'` they become suggestions you can decide on one by one.
+- **Markdown knows less than Word.** Colors and column widths have no place in it. [Markdown](/docs/markdown) lists what is kept.
+
+[Open Word files](/docs/open-word-files) has everything `fromDocx` can do. The finished project is [on GitHub](https://github.com/tszones/heroui-editor/tree/main/examples/tutorials/word).

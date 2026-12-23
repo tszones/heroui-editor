@@ -1,3 +1,4 @@
+import { useLocale } from '@heroui/react';
 import type { BaseSelection } from 'lexical';
 import { useContext, useMemo } from 'react';
 import { readBlockFacts } from './block-facts.ts';
@@ -26,6 +27,7 @@ export function useBlockMenu(
 ): BlockMenuState {
   const editor = useEditorComposer();
   const messages = useEditorMessages();
+  const { locale } = useLocale();
   const image = useContext(BuiltInImageContext);
   const levels = useContext(HeadingLevels);
   const apple = useApplePlatform();
@@ -35,6 +37,7 @@ export function useBlockMenu(
         messages,
         facts: readBlockFacts(editor, keys),
         apple,
+        locale,
         supports: (id) => supportsBlock(editor, id) && offersBlock(id, levels),
         allows: (id) => isFormatAllowed(editor, id),
         image,
@@ -42,7 +45,7 @@ export function useBlockMenu(
         link: link !== undefined,
         selected: getBlockSelection(editor).length > 0,
       }),
-    [apple, editor, image, keys, levels, link, messages]
+    [apple, editor, image, keys, levels, link, locale, messages]
   );
   return {
     menu,

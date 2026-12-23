@@ -2,6 +2,11 @@ import { Fragment, type ReactElement, type ReactNode } from 'react';
 import { imageBleed } from './block-classes.ts';
 import { cn } from './cn.ts';
 import { contentVariants } from './editor-variant-model.ts';
+import {
+  FootnoteSection,
+  renderFootnote,
+  savedFootnotes,
+} from './footnote-reader.tsx';
 import { ownEntry } from './own-entry.ts';
 import {
   renderHeading,
@@ -83,6 +88,7 @@ export const readerRenderers = {
   link: renderLink,
   autolink: renderLink,
   text: renderText,
+  footnote: renderFootnote,
   linebreak: () => <br />,
   tab: () => '\t',
 } satisfies Record<string, Render>;
@@ -147,20 +153,39 @@ export function renderReader(
   options: ReaderOptions,
   interactive: boolean
 ): ReactElement {
-  const { nodes, direction } = readReaderDocument(
+  const { nodes, direction, settings } = readReaderDocument(
     document,
     options.pending,
     options.extensions
   );
   settleReaderDirection(nodes, options.dir ?? direction ?? 'ltr');
   const variants = contentVariants(options.variants);
+  const messages = resolveReaderMessages(options.messages);
+  const footnotes = savedFootnotes(nodes);
+  const look =
+    settings?.footnoteLook === 'side' ? ('side' as const) : ('end' as const);
   const scope: ReaderScope = {
     options,
-    messages: resolveReaderMessages(options.messages),
+    messages,
     nodes,
     ids: headingIds(nodes, options.idPrefix),
+    footnoteNumbers: new Map(
+      footnotes.map(({ node, number }) => [node, number])
+    ),
     interactive,
   };
+  const body = renderNodes(nodes, { type: 'root', children: nodes }, scope);
+  const side = footnotes.length > 0 && look === 'side';
+  const notes =
+    footnotes.length > 0 ? (
+      <FootnoteSection
+        entries={footnotes}
+        look={look}
+        prefix={options.idPrefix ?? ''}
+        label={messages.footnote.notes}
+        back={messages.footnote.back}
+      />
+    ) : null;
   return (
     <div
       lang={options.lang}
@@ -174,8 +199,10 @@ export function renderReader(
       data-editor-reader
       data-editor-variant-table={variants.table}
       data-editor-variant-heading={variants.heading}
+      data-footnotes-look={side ? 'side' : undefined}
     >
-      {renderNodes(nodes, { type: 'root', children: nodes }, scope)}
+      {side ? <div data-footnote-body="">{body}</div> : body}
+      {notes}
     </div>
   );
 }

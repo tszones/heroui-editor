@@ -14,6 +14,7 @@ import { setBlockType } from './block-type-command.ts';
 import { divider } from './built-in/divider.ts';
 import { insertHorizontalRule } from './horizontal-rule.ts';
 import { searchText } from './search-text.ts';
+import { $makeRoom } from './slash-place.ts';
 import { insertTable } from './table-insert-command.ts';
 
 type OpenImage = (selection: BaseSelection | null) => void;
@@ -25,8 +26,14 @@ export interface SlashItem {
   icon: BlockSpec['icon'];
   /** Section of the menu, for blocks from `extensions`. */
   group?: 'text' | 'insert' | 'layout';
-  /** Stands in a sentence, so the menu also offers it in the middle of one. */
+  /** Stands in a sentence, so the menu also offers it where no block can be. */
   isInline?: boolean;
+  /**
+   * What happens when the line has text already: the item turns a `line` of its
+   * own into something, or adds a `block`, now or `later` after a dialog.
+   * Anything else runs at the caret.
+   */
+  place?: 'line' | 'block' | 'later';
   /** English labels and hints kept searchable after the visible copy is localized. */
   aliases?: readonly string[];
   run: (
@@ -46,6 +53,7 @@ export function blockItem(spec: BlockSpec): SlashItem {
     label: spec.label,
     hint: spec.hint ?? '',
     icon: spec.icon,
+    place: spec.transform || spec.command ? 'line' : 'block',
     run: (editor) => {
       if (spec.transform || spec.command) {
         setBlockType(editor, spec.id);
@@ -67,6 +75,7 @@ export const slashItems: SlashItem[] = [
     label: 'Table',
     hint: '3 × 3',
     icon: Table2,
+    place: 'block',
     run: (editor) => insertTable(editor),
   },
   {
@@ -74,6 +83,7 @@ export const slashItems: SlashItem[] = [
     label: 'Image',
     hint: '',
     icon: ImagePlus,
+    place: 'later',
     run: (_, openImage, selection) => $onUpdate(() => openImage(selection)),
   },
   {
@@ -81,15 +91,17 @@ export const slashItems: SlashItem[] = [
     label: divider.label,
     hint: divider.hint,
     icon: divider.icon,
+    place: 'block',
     run: insertHorizontalRule,
   },
 ];
 
 export function filterSlashItems(
   query: string,
-  items: readonly SlashItem[] = slashItems
+  items: readonly SlashItem[] = slashItems,
+  { keepSpace = false } = {}
 ): SlashItem[] {
-  const normalized = searchText(query.trim());
+  const normalized = searchText(keepSpace ? query.trimStart() : query.trim());
   if (normalized.length === 0) return [...items];
   // A pinyin keyboard shows the letters in groups until a word is chosen.
   const letters = normalized.replace(/\s+/gu, '');
@@ -98,7 +110,10 @@ export function filterSlashItems(
     const haystack = searchText(
       `${item.label} ${item.hint} ${item.id} ${aliasText}`
     );
-    return haystack.includes(normalized) || haystack.includes(letters);
+    return (
+      haystack.includes(normalized) ||
+      (!keepSpace && haystack.includes(letters))
+    );
   });
 }
 
@@ -115,8 +130,7 @@ export function runSlashItem(
     () => {
       const selection = $getSelection();
       if (!$isRangeSelection(selection)) return;
-
-      item.run(editor, openImage, selection.clone());
+      item.run(editor, openImage, $makeRoom(item, selection));
     },
     { tag: 'heroui-editor:slash-menu' }
   );

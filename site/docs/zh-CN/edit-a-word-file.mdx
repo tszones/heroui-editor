@@ -1,0 +1,72 @@
+别人发来一个 Word 文档，你要改几处，再变成 Markdown 放进文档站，或者变成 HTML 放到网站上。用十五分钟左右做一个这样的网页：选文件，直接在页面上改，再把结果下载下来。整个过程都在浏览器里，文档不会上传。
+
+![一个带列表和表格的 Word 文档，在编辑器里打开](/tutorials/edit-a-word-file-zh-CN.webp)
+
+需要 Node.js 22 或更新的版本。不用服务器，也不用数据库。只想转一份文档的话，直接[粘贴到这里](/word-to-markdown)就行。
+
+## 1. 建项目 \{#1-start-the-project}
+
+```bash
+npm create vite@latest word -- --template react-ts --no-interactive
+cd word
+npm install
+```
+
+装上编辑器、HeroUI 和 Tailwind CSS：
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles tailwindcss @tailwindcss/vite
+```
+
+替换这两个文件，接入 Tailwind，并加载所需的样式：
+
+<RecipeFile path="word:vite.config.ts" />
+
+<RecipeFile path="word:src/index.css" />
+
+## 2. 读文件 \{#2-read-the-file}
+
+第 2 到第 4 步的文件都是新建的，放在 `src` 里。`fromDocx` 把 Word 文档变成编辑器能打开的文档。它的代码要等用户打开第一个文件时才下载，所以页面本身不会变大：
+
+<RecipeFile path="word:src/open-word.ts" />
+
+## 3. 存成文件 \{#3-save-the-result}
+
+用浏览器的下载功能，把文字存成文件：
+
+<RecipeFile path="word:src/save-file.ts" />
+
+## 4. 编辑和导出 \{#4-edit-and-export}
+
+`exportMarkdown` 和 `exportHtmlSource` 读的是编辑器里当时的内容，你改过的地方都算在内。网页里没有对应位置的内容，比如页眉，会列在正文下面：
+
+<RecipeFile path="word:src/word-editor.tsx" />
+
+<RecipeFile path="word:src/word-page.tsx" />
+
+最后，用这个页面代替项目自带的那个。`src/App.tsx` 和 `src/App.css` 可以删掉：
+
+<RecipeFile path="word:src/main.tsx" />
+
+## 5. 试一遍 \{#5-try-it}
+
+```bash
+npm run dev
+```
+
+打开 `http://localhost:5173`，选一个 Word 文档。手边没有的话，[下载这个示例](/tutorials/opening-week-zh-CN.docx)，里面有标题、列表、表格和页眉。
+
+1. 改几个字。要给表格加一行，先点进表格，再在工具栏里选 **Table actions**、**Row**、**Insert row below**。
+2. 点 **Save as Markdown**，打开存下来的文件：标题前面是 `#`，表格也是 Markdown 的表格。
+3. 点 **Save as HTML**，用浏览器打开那个文件。它看上去很朴素，表格也没有线，因为里面只有文字和结构；放到你的网站上，就会用上网站自己的样式。
+4. 展开正文下面的 **What did not come along**（没有带过来的内容），里面提到了页眉。
+
+## 还要知道的几件事 \{#good-to-know}
+
+- **能打开哪些文件。** Word、WPS、Google Docs 和 LibreOffice 存的 `.docx`。选文件时看不到旧的 `.doc`，先在 Word 里另存为 `.docx`。带密码的文件，页面上会用一句话说明该怎么办。
+- **图片**会一起放进存下来的文件，所以文件会比较大。想把图片单独存到服务器，给 `fromDocx` 传 `uploadImage`，写法见[图片传到 S3 或 R2](/docs/store-images)。
+- **修订**按“全部接受”来读。加上 `changes: 'suggest'`，每处修订会变成一条建议，由你逐条决定。
+- **Markdown 装不下 Word 的全部内容。** 颜色、列宽这类格式，Markdown 表达不了。哪些会保留，[Markdown](/docs/markdown) 里有清单。
+- **中文界面。** `index.html` 里的 `lang` 改成 `zh-CN`，按钮上的英文直接换掉；编辑器的中文见[界面语言](/docs/editor#language)。
+
+`fromDocx` 的全部用法在[打开 Word 文件](/docs/open-word-files)。完整的项目在 [GitHub](https://github.com/tszones/heroui-editor/tree/main/examples/tutorials/word) 上。

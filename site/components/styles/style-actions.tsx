@@ -12,6 +12,8 @@ export interface StyleFile {
   name: string;
   /** How to use it. Read from the source when it is left out. */
   usage?: string;
+  /** Which look of a complete block to start with. */
+  look?: string;
 }
 
 export function StyleActions(props: StyleFile) {

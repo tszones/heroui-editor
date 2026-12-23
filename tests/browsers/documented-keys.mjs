@@ -18,13 +18,14 @@ function combo(words) {
 
 /** Every key a cell names: "Command Option 1 to 4" is four of them. */
 export function parseKeys(cell) {
-  const range = /^(.*) (\d) to (\d)$/.exec(cell);
-  if (range) {
-    const [, start, from, to] = range;
-    return Array.from({ length: to - from + 1 }, (_, i) =>
-      combo([...start.split(' '), String(Number(from) + i)])
-    );
-  }
+  const range = /^(.*) (\d) to (\d)$/;
+  if (range.test(cell))
+    return cell.split(' or ').flatMap((part) => {
+      const [, start, from, to] = range.exec(part);
+      return Array.from({ length: to - from + 1 }, (_, i) =>
+        combo([...start.split(' '), String(Number(from) + i)])
+      );
+    });
   let first = [];
   return cell.split(/ \/ (?!or )| or /).map((part) => {
     const words = part.replaceAll(' + ', ' ').split(' ');

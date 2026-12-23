@@ -11,19 +11,3 @@ Both are there as soon as the page is; you add no code.
 How often a version is written is under [What is saved, and when](/docs/pro-server#what-is-saved-and-when).
 
 <FromArchive part="share-a-page-with-readers" />
-
-## More about links
-
-- `shareLink` is an option of `DocumentPage`; write it next to `storageKey`. The id in the link, `winter-menu` in the example, is the one listed in `shared`.
-- To share many pages, keep the ids in your database instead of `shared`. Make each one long and random, so nobody can guess it. Delete it to withdraw the link.
-- For an id that is not listed, readers see Not Found. Next.js answers with status 200 there, and tells search engines to skip the page.
-- Give the reader's page a title for the browser tab:
-
-```tsx
-// app/read/[id]/page.tsx, after `type Address`
-export async function generateMetadata({ params }: Address) {
-  const key = shared.get((await params).id);
-  const page = key ? await loadForReaders(store, key) : null;
-  return { title: page?.title || 'Shared page' };
-}
-```

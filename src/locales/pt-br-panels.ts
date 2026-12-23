@@ -2,6 +2,19 @@ import type { EditorMessagesOverride } from '../editor-messages.tsx';
 
 /** Images, files, the panels a project adds itself and what screen readers hear. */
 export const ptBRPanels = {
+  footnote: {
+    label: 'Nota de rodapé',
+    text: 'Texto da nota',
+    notes: 'Notas de rodapé',
+    look: 'Layout das notas',
+    end: 'No final',
+    side: 'Ao lado do texto',
+    empty: 'Adicionar texto da nota',
+    back: 'Voltar para a nota {number}',
+    ref: 'Nota {number}',
+    remove: 'Remover nota',
+  },
+
   toolbar: {
     more: 'Mais ferramentas',
   },
@@ -85,6 +98,9 @@ export const ptBRPanels = {
     upperLetters: 'Letras maiúsculas',
     lowerRoman: 'Algarismos romanos minúsculos',
     upperRoman: 'Algarismos romanos maiúsculos',
+    parentheses: 'Números entre parênteses',
+    chinese: 'Números chineses',
+    levels: 'Um estilo por nível',
   },
   mentions: {
     label: 'Menção',

@@ -2,6 +2,19 @@ import type { EditorMessagesOverride } from '../editor-messages.tsx';
 
 /** Images, files, the panels a project adds itself and what screen readers hear. */
 export const arPanels = {
+  footnote: {
+    label: 'حاشية',
+    text: 'نص الحاشية',
+    notes: 'الحواشي',
+    look: 'ترتيب الحواشي',
+    end: 'في النهاية',
+    side: 'إلى الجانب',
+    empty: 'أضف نص الحاشية',
+    back: 'العودة إلى الحاشية {number}',
+    ref: 'حاشية {number}',
+    remove: 'إزالة الحاشية',
+  },
+
   toolbar: {
     more: 'المزيد من الأدوات',
   },
@@ -85,6 +98,9 @@ export const arPanels = {
     upperLetters: 'أحرف لاتينية كبيرة',
     lowerRoman: 'أرقام رومانية صغيرة',
     upperRoman: 'أرقام رومانية كبيرة',
+    parentheses: 'أرقام بين قوسين',
+    chinese: 'أرقام صينية',
+    levels: 'نمط مختلف لكل مستوى',
   },
   mentions: {
     label: 'إشارة',

@@ -1,13 +1,6 @@
 import type { ListNumbering } from '../list-number-style.ts';
-import { formatNumber, listFormats } from './number-format.ts';
-import {
-  child,
-  childrenOf,
-  flagOf,
-  pick,
-  valueOf,
-  type XmlElement,
-} from './xml.ts';
+import { formatNumber, listStyle } from './number-format.ts';
+import { child, childrenOf, flagOf, valueOf, type XmlElement } from './xml.ts';
 
 interface Level {
   start: number;
@@ -158,12 +151,13 @@ export class Numbering {
     counters.length = at + 1;
     const box = level.format === 'bullet' ? boxOf(level) : null;
     const isPlain = /^(?:bullet|none)$/.test(level.format);
+    const label = isPlain ? '' : this.label(list, at, counters);
     return {
       kind: box ? 'check' : isPlain ? 'bullet' : 'number',
       checked: box === 'ticked',
       value,
-      label: isPlain ? '' : this.label(list, at, counters),
-      numbering: pick(listFormats, level.format),
+      label,
+      numbering: listStyle(level.format, label),
       format: level.format,
       left: level.left,
     };

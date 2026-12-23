@@ -28,7 +28,7 @@ export const agentContent = {
   resourcePlayground: 'Playground',
   resourceThemes: 'HeroUI 主题生成器',
   playgroundUsage:
-    '打开 /playground 或 /zh-CN/playground。深链支持 ?preset=writing|full|minimal|comments|readonly|compact|toolbar-top|toolbar-bottom、?enable=用逗号分隔的能力键，以及 ?config=<base64url JSON>。页面会生成并展示同一份配置 JSON 与最小 TSX 片段。',
+    '打开 /playground 或 /zh-CN/playground。深链支持 ?preset=document|chat（只带所选块的 BlockEditor）、?preset=writing|full|minimal|comments|readonly|compact|toolbar-top|toolbar-bottom、?enable=用逗号分隔的能力键，以及 ?config=<base64url JSON>。页面会生成可以直接粘贴的 TSX 文件、所用款式的安装命令、体积和配置 JSON。',
   guidesHeading: '指南',
   resourcesHeading: '资源',
   zhHeading: '中文文档',

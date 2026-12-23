@@ -25,6 +25,8 @@ import { registerClickBeside } from './click-beside.ts';
 import { codeTransformer } from './markdown-code.ts';
 import { registerMarkdownPaste } from './markdown-paste.ts';
 import { replayTyping } from './replay-typing.ts';
+import { historyOf } from './undo-state.ts';
+import { registerUndoSteps } from './undo-steps.ts';
 
 /** Loaded after the page has drawn. Import it with `import()` only. */
 export const headingRules = [HEADING];
@@ -87,6 +89,7 @@ export function registerMarkdown(
     registerMarkdownPaste(editor, all),
     registerCaretInView(editor),
     registerClickBeside(editor),
+    registerUndoSteps(editor, () => historyOf(editor)),
     replayTyping(editor, typed)
   );
 }

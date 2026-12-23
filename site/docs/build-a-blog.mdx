@@ -1,0 +1,131 @@
+In about twenty minutes you have a blog of your own. You write drafts behind a password, paste pictures into them and press **Publish**. Readers get the post on the site and in their feed reader. Start from an empty folder: every file is here in full, so you can copy your way through and change things afterwards.
+
+![The page you write on: a title, the toolbar, a few words and a picture](/tutorials/build-a-blog-en.webp)
+
+You need Node.js 22 or newer. The database for trying it out comes from npm too, so there is nothing else to install.
+
+## 1. Start the project
+
+```bash
+npx create-next-app@latest blog --ts --tailwind --app --no-src-dir --yes
+cd blog
+```
+
+Add the editor, HeroUI and a Postgres client:
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles postgres
+```
+
+Replace these two files. The first one loads the styles, the second one is the frame around every page:
+
+<RecipeFile path="blog:app/globals.css" />
+
+<RecipeFile path="blog:app/layout.tsx" />
+
+## 2. Give posts a place to live
+
+Open a second terminal in the same folder and leave this running. It is a small Postgres for your own computer, and it keeps its data in the folder `blog-database` next to your project:
+
+```bash
+npx @electric-sql/pglite-socket --db=../blog-database --port=5432 -m 20
+```
+
+It is ready when it says `listening`. If you already have a Postgres, in Docker or at Neon or Supabase, use that instead.
+
+Back in the first terminal, create a file called `.env.local` next to `package.json`. The first line is the address of the database. Pick your own password in the second line. The third is where the blog runs; if Next.js starts on another port, change it here too:
+
+```bash
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres
+ADMIN_PASSWORD=choose-your-own
+SITE_URL=http://localhost:3000
+```
+
+This script makes two tables, one for posts and one for pictures:
+
+<RecipeFile path="blog:scripts/create-tables.mjs" />
+
+```bash
+node --env-file=.env.local scripts/create-tables.mjs
+```
+
+It answers `The tables are ready.`
+
+Every post is stored twice: `draft` is what you are working on, `published` is what readers see. Publishing copies one to the other. That way the draft can save itself while you type, and half a sentence never shows up on the site.
+
+<RecipeFile path="blog:lib/db.ts" />
+
+<RecipeFile path="blog:lib/posts.ts" />
+
+## 3. Put a lock on the door
+
+Everything you write with lives under `/admin`. The browser asks for the password there, with its own little window, so you don't have to build a login page:
+
+<RecipeFile path="blog:lib/admin.ts" />
+
+<RecipeFile path="blog:proxy.ts" />
+
+## 4. Write
+
+First what the server does when you press a button. `proxy.ts` guards the pages, but a server action can be called from any address, so each action checks the password again:
+
+<RecipeFile path="blog:app/admin/actions.ts" />
+
+The list of posts:
+
+<RecipeFile path="blog:app/admin/page.tsx" />
+
+Pictures go into the second table and get an address of their own. That keeps the setup small. Once you have hundreds of them, [move them to a bucket](/docs/store-images).
+
+<RecipeFile path="blog:app/admin/images/route.ts" />
+
+<RecipeFile path="blog:app/images/[id]/route.ts" />
+
+<RecipeFile path="blog:lib/upload-image.ts" />
+
+And the page you write on. `useSaveState` saves the draft one second after your last change and tells you how that is going:
+
+<RecipeFile path="blog:components/post-editor.tsx" />
+
+<RecipeFile path="blog:app/admin/[id]/page.tsx" />
+
+Time to try it:
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:3000/admin`. Leave the name empty or type anything, only the password counts. Press **New post**, give it a title and write a few lines. Type `/` for headings, lists and tables, and paste a screenshot. When it says **Saved**, reload the page: everything is still there.
+
+**Publish** works already, but nobody can see the result yet.
+
+## 5. Show it to readers
+
+The front page lists what you published, newest first:
+
+<RecipeFile path="blog:app/page.tsx" />
+
+The post itself. `DocumentReader` draws it on the server, so readers don't download the editor:
+
+<RecipeFile path="blog:app/posts/[address]/page.tsx" />
+
+Press **Publish** on your post and open `http://localhost:3000`. Then go back, change a sentence and wait for **Saved**. Readers still see the old text until you press **Publish changes**.
+
+## 6. Add a feed
+
+<RecipeFile path="blog:app/rss.xml/route.ts" />
+
+Open `http://localhost:3000/rss.xml`, or paste the address of your site into a feed reader. It finds the feed by itself, because `app/layout.tsx` mentions it.
+
+## Put it online
+
+Any host that runs Next.js will do. You need a real Postgres for it, for example the free one from Neon or Supabase. Set the three lines from `.env.local` on the host, with the address of that database, the address of your site and a long password. Then run `scripts/create-tables.mjs` once with the same `DATABASE_URL`. Use HTTPS, because the browser sends the password with every request to `/admin`.
+
+## Make it yours
+
+- **The name.** `Field Notes` is in `app/layout.tsx`, `app/page.tsx`, `app/rss.xml/route.ts` and `proxy.ts`. If you write in another language, change `lang="en"` in the layout too.
+- **The look.** Colors, corners and fonts come from your HeroUI theme. Put one together on the [themes page](/themes) and paste it into `app/globals.css`.
+- **Several authors.** Replace `isAdmin` with your own login. If two people may open the same draft, add a version number as in [Save to a database](/docs/save-to-a-database), so nobody overwrites the other.
+- **Long posts.** [Publish a page](/docs/publish-a-page) adds a table of contents.
+
+The finished project is [on GitHub](https://github.com/tszones/heroui-editor/tree/main/examples/tutorials/blog).

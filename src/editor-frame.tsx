@@ -33,6 +33,7 @@ import { CompactSurfaceProvider } from './editor-surface.tsx';
 import { EditorVariantsProvider } from './editor-variants.tsx';
 import { EditorFindPanel, FindPanelContext } from './find-replace.tsx';
 import { useFirstMessages } from './first-messages.tsx';
+import { FootnotesLayerHost } from './footnote-layer-host.tsx';
 import { FullscreenLayer, FullscreenProvider } from './fullscreen.tsx';
 import { HeadingLevelsProvider } from './heading-levels-provider.tsx';
 import { HeadingLinks } from './heading-links.tsx';
@@ -61,6 +62,7 @@ function DocumentSurface(props: EditorFrameProps) {
       <div
         ref={bind}
         className="relative mx-auto grid min-h-full w-full max-w-[var(--editor-column,100%)] overflow-y-clip grid-cols-[minmax(0,1fr)] grid-rows-[minmax(max-content,auto)]"
+        data-editor-surface=""
       >
         <EditorDocumentLanguage />
         <ContentEditable
@@ -85,6 +87,7 @@ function DocumentSurface(props: EditorFrameProps) {
         <CalloutHeads />
         <BlockParts />
         <BlockStyleLayer />
+        <FootnotesLayerHost />
       </div>
       {readOnly ? null : (
         <>

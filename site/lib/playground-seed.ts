@@ -13,46 +13,39 @@ import {
   $createTextNode,
   $getRoot,
   $isParagraphNode,
-  type SerializedEditorState,
 } from 'lexical';
-import type { Messages } from '../i18n/messages/index.ts';
+import type { BuilderBlockId } from './builder-blocks.ts';
+import {
+  codeMarkdown,
+  type PlaygroundDocument,
+  sampleMarkdown,
+  tableMarkdown,
+  tasks,
+} from './playground-sample.ts';
 
-export type PlaygroundDocument = Messages['playgroundDocument'];
-
-const code = [
-  "const absent = ['Ada'];",
-  "const reviewers = ['Mina', 'Leo', 'Ada'].filter((name) => !absent.includes(name)).map((name) => ({ name, approved: false }));",
-];
-
-function markdownFor(document: PlaygroundDocument) {
-  const [head, ...rows] = document.table;
-  const row = (cells: string[]) => `| ${cells.join(' | ')} |`;
-  const [first, second, third] = document.diagram;
+function diagramMarkdown({
+  diagram: [first, second, third],
+}: PlaygroundDocument) {
   return [
-    `## ${document.heading}`,
-    '',
-    document.intro,
-    '',
-    ...document.checks.map(
-      (check, index) => `- [${index === 0 ? 'x' : ' '}] ${check}`
-    ),
-    '',
-    `> ${document.quote}`,
-    '',
-    row(head),
-    row(head.map(() => '---')),
-    ...rows.map(row),
-    '',
-    '```tsx',
-    ...code,
-    '```',
-    '',
     '```mermaid',
     'flowchart LR',
     `  A[${first}] --> B[${second}]`,
     `  B --> C[${third}]`,
     '```',
   ].join('\n');
+}
+
+function $read(parts: readonly string[]) {
+  $convertFromMarkdownString(parts.join('\n\n'), markdownTransformers);
+  $getRoot().append($createParagraphNode());
+}
+
+/** The same sample with nothing in it that `blocks` cannot show. */
+export function $seedBlocks(
+  document: PlaygroundDocument,
+  blocks: readonly BuilderBlockId[]
+) {
+  $read([sampleMarkdown(document, blocks)]);
 }
 
 function $appendLane(
@@ -66,8 +59,15 @@ function $appendLane(
 }
 
 export function $seedBasePlayground(document: PlaygroundDocument) {
-  $convertFromMarkdownString(markdownFor(document), markdownTransformers);
-  $getRoot().append($createParagraphNode());
+  $read([
+    `## ${document.heading}`,
+    document.intro,
+    tasks(document),
+    `> ${document.quote}`,
+    tableMarkdown(document),
+    codeMarkdown,
+    diagramMarkdown(document),
+  ]);
 }
 
 export function $seedPlayground(document: PlaygroundDocument) {
@@ -100,109 +100,4 @@ export function $seedPlayground(document: PlaygroundDocument) {
   }
   root.append($createEmbedNode('https://www.youtube.com/watch?v=M7lc1UVf-VE'));
   root.append($createParagraphNode());
-}
-
-const extendedNodeTypes = new Set([
-  'media-embed',
-  'equation',
-  'pull-quote',
-  'split',
-  'split-lane',
-  'ruby',
-  'feedback',
-  'heroui-comment-mark',
-  'heroui-suggestion-mark',
-  'heroui-suggestion-block',
-]);
-
-const baseNodeTypes = new Set([
-  'root',
-  'paragraph',
-  'heading',
-  'list',
-  'listitem',
-  'quote',
-  'code',
-  'link',
-  'autolink',
-  'linebreak',
-  'text',
-  'tab',
-  'horizontalrule',
-  'image',
-  'table',
-  'tablerow',
-  'tablecell',
-]);
-
-function textOf(node: Record<string, unknown>): string {
-  if (typeof node.text === 'string') return node.text;
-  if (!Array.isArray(node.children)) return '';
-  return node.children
-    .map((child) =>
-      child && typeof child === 'object'
-        ? textOf(child as Record<string, unknown>)
-        : ''
-    )
-    .filter(Boolean)
-    .join(' ');
-}
-
-function paragraphFor(text: string) {
-  return {
-    type: 'paragraph',
-    version: 1,
-    format: '',
-    indent: 0,
-    direction: null,
-    children: text
-      ? [
-          {
-            type: 'text',
-            version: 1,
-            text,
-            format: 0,
-            style: '',
-            mode: 'normal',
-            detail: 0,
-          },
-        ]
-      : [],
-  };
-}
-
-function sanitizeNode(node: unknown): unknown[] {
-  if (!node || typeof node !== 'object') return [node];
-  const record = node as Record<string, unknown>;
-  const type = typeof record.type === 'string' ? record.type : '';
-  if (extendedNodeTypes.has(type)) {
-    if (type.endsWith('-mark')) {
-      return Array.isArray(record.children)
-        ? sanitizeChildren(record.children)
-        : [];
-    }
-    const text = textOf(record).trim();
-    return text ? [paragraphFor(text)] : [];
-  }
-  if (type === 'root') {
-    const children = Array.isArray(record.children)
-      ? sanitizeChildren(record.children)
-      : [];
-    return [{ ...record, children }];
-  }
-  if (!baseNodeTypes.has(type)) return [];
-  if (!Array.isArray(record.children)) return [record];
-  return [{ ...record, children: sanitizeChildren(record.children) }];
-}
-
-function sanitizeChildren(children: unknown[]): unknown[] {
-  return children.flatMap((child) => sanitizeNode(child));
-}
-
-/** Keep base-schema nodes when extendedNodes is turned off; extended blocks become text. */
-export function baseSchemaState(
-  state: SerializedEditorState
-): SerializedEditorState {
-  const root = sanitizeNode(state.root)[0] as SerializedEditorState['root'];
-  return { ...state, root };
 }

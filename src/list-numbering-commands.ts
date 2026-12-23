@@ -11,6 +11,7 @@ import {
 import type { ListNumbering } from './list-number-style.ts';
 import {
   $isNumbered,
+  $leveledList,
   $listBefore,
   continuedState,
   numberingState,
@@ -51,7 +52,7 @@ export function $numberedListOf(node: LexicalNode | null): ListNode | null {
 
 export function $getListNumbering(list: ListNode): ListNumberingInfo {
   return {
-    style: $getState(list, numberingState),
+    style: $leveledList(list) ? 'levels' : $getState(list, numberingState),
     start: list.getStart(),
     continued: $getState(list, continuedState),
     canContinue: $listBefore(list) !== null,

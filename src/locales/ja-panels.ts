@@ -2,6 +2,19 @@ import type { EditorMessagesOverride } from '../editor-messages.tsx';
 
 /** Images, files, the panels a project adds itself and what screen readers hear. */
 export const jaPanels = {
+  footnote: {
+    label: '脚注',
+    text: '脚注の本文',
+    notes: '脚注',
+    look: '脚注の配置',
+    end: '文末にまとめる',
+    side: '本文の横に置く',
+    empty: '脚注の本文を入力',
+    back: '脚注 {number} に戻る',
+    ref: '脚注 {number}',
+    remove: '脚注を削除',
+  },
+
   toolbar: {
     more: 'その他のツール',
   },
@@ -87,6 +100,9 @@ export const jaPanels = {
     upperLetters: '英大文字',
     lowerRoman: 'ローマ数字（小文字）',
     upperRoman: 'ローマ数字（大文字）',
+    parentheses: 'かっこ付き数字',
+    chinese: '漢数字',
+    levels: '階層ごとに変える',
   },
   mentions: {
     label: 'メンション',

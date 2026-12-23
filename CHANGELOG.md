@@ -1,5 +1,76 @@
 # Changelog
 
+## 0.12.0
+
+### Added
+
+- `exportEditedMarkdown(editor, original)` is for a Markdown file that already exists, for
+  example in git. It returns the file with the changes made in the editor: a block nobody
+  changed keeps its exact text, and so do empty lines, front matter, the address lines of
+  links, and what the editor has no block for. In a changed list, table or paragraph only
+  the changed lines are written again.
+- `importMarkdown(editor, source, { frontMatter: false })` leaves the settings at the top of a
+  file out of the text. `exportEditedMarkdown` writes them back.
+- Numbered lists have `(1)`, `一、` and a style that changes with every level (`1.`, `a.`,
+  `i.`). Typing `(1) `, `一、 ` or `a. ` starts one, and HTML, Markdown and
+  `DocumentReader` keep the style and the first number.
+- Footnotes: insert a small number in a sentence and the notes follow at the end of the
+  text or beside it. Hovering shows a note, a click goes between the number and its
+  note, and deleting one numbers the rest again. `[^1]` and `[^1]: note` keep them in
+  Markdown, and `DocumentReader` needs no editor for them.
+- `/` opens the insert menu after a space as well: in the middle of a sentence, in lists,
+  headings, quotes, collapsible sections and table cells. The sentence stays whole and the
+  block goes below it. `and/or`, dates and addresses open nothing.
+- Emoji have names in Arabic, French, German, Japanese, Korean, Portuguese and Spanish,
+  in the menus and in search. An editor downloads the names of its language when the emoji
+  menu first opens.
+- Control Shift 0 to 6 set text and headings on Windows and Linux too. On German, French,
+  Spanish and Portuguese keyboards Control and Alt type signs, so the menus show these keys
+  in those languages.
+
+### Changed
+
+- The README shows three new moving pictures: typing a slash and dragging a block,
+  pasting from Word, and pictures side by side.
+- Undo takes back a sentence at a time. With a Chinese, Japanese or Korean input method it
+  used to take back one word: 187 characters took 123 presses and take 9 now.
+
+### Fixed
+
+- Pictures and attachments dropped or pasted while the page was still loading were lost
+  without a message. They now go in where you dropped them, however slow the connection
+  is, and you can keep writing meanwhile.
+- A picture and an attachment dropped together no longer leave an empty line between
+  them.
+- Moving the only line out of a callout takes the callout away instead of leaving an
+  empty one, and the block handle no longer covers the callout's icon.
+- On tablets and phones the block handle takes a finger that lands beside its dots.
+- On an iPhone the toolbar above the keyboard no longer slips under Safari's
+  address bar when the keyboard pushes the page up a little. Undo, redo and the
+  list buttons were covered.
+- Markdown and HTML with a link to `docs/setup.md` keep it. It became
+  `https://docs/setup.md`, which leads nowhere.
+- Markdown with a picture beside the file, `![](img/plan.png)`, shows a picture. It was text.
+- Markdown from other tools: titles over a line of `===` or `---`, dividers such as `***`,
+  tables without the outer bars or with rows that end early, a space before the language of
+  a code block, and formulas with `$$` on lines of their own.
+- Every shortcut works on keyboards without Latin letters, such as Arabic. Link, inline code,
+  strikethrough, redo, find and the block menu did nothing there.
+- With a Korean keyboard the slash, emoji and mention menus stay open and follow every letter.
+  They closed until the syllable was confirmed. With a Japanese one `；` opens the slash
+  menu, and `@` finds people after a word that ends in `ー`.
+- A colon after a space, as French has it, no longer opens the emoji list before a letter
+  follows. Enter put an emoji there.
+- Control / opens the block menu with the `/` of your keyboard. On German and Spanish ones it
+  was the key for `-`, which also makes the page smaller.
+- An accent typed over a selected picture, table or code goes into the caption or text with its
+  letter. The accent was lost.
+- Pasting text or inserting a block in an empty chart, picture or block of your
+  own keeps it and the data in it. The first line of pasted text becomes its
+  title or caption, and the rest goes below.
+- Charts read numbers written with a decimal comma, a currency or percent sign,
+  or a minus sign, such as `1,5`, `$1,234.50` or `−5`.
+
 ## 0.11.0
 
 - Writers can drop a Word document into the editor, paste it or choose it from the

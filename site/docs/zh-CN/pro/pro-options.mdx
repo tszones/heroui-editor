@@ -1,23 +1,9 @@
-整个页面就是一个组件：`DocumentPage`。必填的只有 `storageKey`，其余选项决定谁在写、页面存在哪里、顶栏里放什么。
+整个页面就是一个组件：`DocumentPage`。必填的只有 `storageKey`，其余选项决定谁在写、页面存在哪里、顶栏里放什么。再往下是管理多个页面的菜单（也能从 Notion 搬页面进来）、带收藏、搜索和废纸篓的侧栏，以及怎么放进带侧栏的应用。
 
 <FromArchive part="options-of-documentpage" />
 
 <FromArchive part="several-pages" />
 
-下面的 `/api/pages` 是你自己写的地址，要像 `allow` 那样检查登录。它列出 key 以 `prefix` 开头的页面，`at` 是最后改动的时间（毫秒）：
-
-```ts
-type Entry = { key: string; title: string; at: number };
-
-const documents = {
-  ...serverDocuments('/api/documents'),
-  // Pages whose key starts with `prefix`. `at` is the time of the last change in milliseconds.
-  list: async (prefix = ''): Promise<Entry[]> =>
-    (await fetch(`/api/pages?prefix=${encodeURIComponent(prefix)}`)).json(),
-  remove: async (key: string) => {
-    await fetch(`/api/pages?key=${encodeURIComponent(key)}`, { method: 'DELETE' });
-  },
-};
-```
+<FromArchive part="a-sidebar-for-many-pages" />
 
 <FromArchive part="inside-an-app-with-a-sidebar" />

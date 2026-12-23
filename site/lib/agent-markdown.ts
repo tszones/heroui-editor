@@ -15,7 +15,7 @@ import { docFile } from './doc-file.ts';
 import { isOwnPackage, pnpmAdd } from './pnpm-command.ts';
 import { withManualText } from './pro-manual.ts';
 import { publicExampleIds } from './public-examples.ts';
-import { recipeFence, recipePath } from './recipe-files.ts';
+import { fileName, recipeFence, recipePath } from './recipe-files.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -41,7 +41,9 @@ export function formatAgent(
 
 function localizeLink(path: string, locale: Locale) {
   const localizable =
-    /^(?:docs\/|blocks\/|blocks$|pricing$|examples$|playground$)/.test(path);
+    /^(?:docs\/|blocks\/|blocks$|pricing$|examples$|playground$|word-to-markdown$)/.test(
+      path
+    );
   return localizable ? localizePath(locale, '/' + path) : '/' + path;
 }
 
@@ -101,7 +103,7 @@ export function markdownLine(line: string, origin: string, locale: Locale) {
   const api = apiPageIn(line);
   if (api) return apiReference(api, locale);
   const recipe = recipePath(line);
-  if (recipe) return `\`${recipe}\`\n\n${recipeFence(recipe)}`;
+  if (recipe) return `\`${fileName(recipe)}\`\n\n${recipeFence(recipe)}`;
   const demo = line.match(/^<RecipeDemo id="([\w-]+)" label="[^"]+" \/>$/)?.[1];
   if (demo) {
     const path = localizePath(locale, `/docs/${demo}`);

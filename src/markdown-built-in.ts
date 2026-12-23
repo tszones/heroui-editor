@@ -3,6 +3,7 @@ import {
   $convertToMarkdownString,
 } from '@lexical/markdown';
 import type { LexicalEditor } from 'lexical';
+import { withFootnotes } from './footnote-markdown.ts';
 import { inlineReferences } from './markdown-references.ts';
 import type { MarkdownAccess } from './markdown-registry.ts';
 import { markdownTransformers } from './markdown-transformers.ts';
@@ -21,7 +22,9 @@ export function builtInMarkdown(editor: LexicalEditor): MarkdownAccess {
     write: (state) =>
       state.read(() => $convertToMarkdownString(rules), { editor }),
     $read: (text) => {
-      $convertFromMarkdownString(inlineReferences(text), rules);
+      withFootnotes(editor, text, (source) => {
+        $convertFromMarkdownString(inlineReferences(source), rules);
+      });
       $sanitizeLinks();
     },
   };

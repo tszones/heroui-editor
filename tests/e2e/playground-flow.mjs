@@ -5,6 +5,7 @@ import {
   assertDrawerStable,
   assertNoOverflow,
   baseUrl,
+  openGroups,
   readConfig,
   shot,
   waitForPlayground,
@@ -133,6 +134,7 @@ async function verifyDeepLinksAndEntries(browser, report) {
     { waitUntil: 'domcontentloaded' }
   );
   await waitForPlayground(page);
+  await openGroups(page);
   assert(
     (await page
       .getByRole('switch', { name: '工具栏', exact: true })
@@ -235,7 +237,7 @@ async function verifyDrawerOpen(page, item, width, report) {
   await dialog.waitFor();
   await assertDrawerStable(page);
   assert(
-    await dialog.getByRole('switch').first().isVisible(),
+    await dialog.getByRole('radio').first().isVisible(),
     'drawer settings visible'
   );
   await assertNoOverflow(page, `drawer ${item.locale} ${width}`);

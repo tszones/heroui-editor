@@ -3,6 +3,7 @@ import {
   Checkbox,
   Label,
   Modal,
+  TextArea,
   TextField,
   useLocale,
 } from '@heroui/react';
@@ -12,7 +13,9 @@ import type { Entry } from './annotations.ts';
 import { DictationFields } from './dictation.tsx';
 import { useEditorMessages } from './editor-messages.tsx';
 import { parseEmbed } from './embed-url.ts';
+import { useEmojiNames } from './emoji-names.ts';
 import { EquationFields } from './equation-editor.tsx';
+import { isComposingKey } from './ime.ts';
 import type { InsertAction } from './insert-actions.ts';
 import { findEmoji } from './suggestions.ts';
 import { Input } from './text-input.tsx';
@@ -115,10 +118,58 @@ function EmbedFields({ insert }: { insert: Submit }) {
   );
 }
 
+function FootnoteFields({ insert }: { insert: Submit }) {
+  const { writing, footnote } = useEditorMessages();
+  const [note, setNote] = useState('');
+  const value = note.trim();
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (value) insert(value);
+      }}
+    >
+      <Modal.Body>
+        <TextField
+          fullWidth
+          value={note}
+          onChange={setNote}
+          isRequired
+          aria-label={footnote.text}
+        >
+          <Label>{footnote.text}</Label>
+          <TextArea
+            autoFocus
+            rows={3}
+            onKeyDown={(event) => {
+              if (
+                isComposingKey(event) ||
+                event.key !== 'Enter' ||
+                event.shiftKey
+              )
+                return;
+              event.preventDefault();
+              if (value) event.currentTarget.closest('form')?.requestSubmit();
+            }}
+          />
+        </TextField>
+      </Modal.Body>
+      <Modal.Footer>
+        <Button type="submit" isDisabled={!value}>
+          {writing.insert}
+        </Button>
+      </Modal.Footer>
+    </form>
+  );
+}
+
 function EmojiPicker({ insert }: { insert: Submit }) {
-  const { writing, emojiNames } = useEditorMessages();
+  const { writing } = useEditorMessages();
+  const { names, ask } = useEmojiNames();
   const [query, setQuery] = useState('');
-  const matches = findEmoji(query.trim().toLowerCase(), emojiNames);
+  const matches = findEmoji(query.trim(), names);
   return (
     <Modal.Body className="flex flex-col gap-3">
       <Input
@@ -127,6 +178,7 @@ function EmojiPicker({ insert }: { insert: Submit }) {
         aria-label={writing.searchEmoji}
         placeholder={writing.searchEmoji}
         value={query}
+        onFocus={ask}
         onChange={(event) => setQuery(event.target.value)}
       />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(2.5rem,1fr))] gap-1">
@@ -151,6 +203,7 @@ function EmojiPicker({ insert }: { insert: Submit }) {
 }
 
 const fields = {
+  footnote: FootnoteFields,
   dictation: DictationFields,
   equation: EquationFields,
   emoji: EmojiPicker,
@@ -169,7 +222,7 @@ export function InsertDialog({
   insert: (value: string | Entry, inline?: boolean) => void;
   close: () => void;
 }) {
-  const { writing, table } = useEditorMessages();
+  const { writing, table, footnote } = useEditorMessages();
   const { direction } = useLocale();
   if (action === 'ruby' || action === 'poll' || action === 'review')
     return (
@@ -181,6 +234,7 @@ export function InsertDialog({
       />
     );
   const Fields = fields[action];
+  const label = action === 'footnote' ? footnote.label : writing[action];
   return (
     <Modal.Backdrop
       isOpen
@@ -189,14 +243,10 @@ export function InsertDialog({
       }}
     >
       <Modal.Container>
-        <Modal.Dialog
-          dir={direction}
-          aria-label={writing[action]}
-          className="gap-4"
-        >
+        <Modal.Dialog dir={direction} aria-label={label} className="gap-4">
           <Modal.CloseTrigger aria-label={table.closeDialog} />
           <Modal.Header>
-            <Modal.Heading>{writing[action]}</Modal.Heading>
+            <Modal.Heading>{label}</Modal.Heading>
           </Modal.Header>
           <Fields insert={insert} />
         </Modal.Dialog>

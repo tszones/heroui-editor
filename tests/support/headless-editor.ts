@@ -34,6 +34,9 @@ export const createDocumentEditor = () =>
     },
   });
 
+/** An editor without a page, as on a server. */
+export const createHeadless = createDocumentEditor;
+
 /** Conversions that do not need a page. */
 export function createConverter() {
   const editor = createDocumentEditor();

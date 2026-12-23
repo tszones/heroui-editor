@@ -22,6 +22,8 @@ test('Escape stops a message on its way and keeps the caret', async () => {
 const keyboard = `
   const view = Object.assign(new EventTarget(), {
     offsetTop: 0, offsetLeft: 0, scale: 1,
+    get pageTop() { return scrollY; },
+    get pageLeft() { return scrollX; },
     get width() { return innerWidth; },
     height: innerHeight,
   });

@@ -49,7 +49,7 @@ test('a constrained host only registers nodes it can store', () => {
     embeds: true,
     equations: true,
   });
-  expect(actions).toEqual(['date', 'emoji', 'paragraph']);
+  expect(actions).toEqual(['date', 'footnote', 'emoji', 'paragraph']);
 });
 
 test('media loading and speech are opt-in, existing documents can still render', () => {

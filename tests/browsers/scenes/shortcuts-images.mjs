@@ -11,10 +11,10 @@ const caption = (t) => t.editor.locator('figcaption').innerText();
 /** Text, the image and more text. The image is selected. */
 async function select(t) {
   await t.open({ markdown: 'Above\n\n![Photo](/photo.png)\n\nBelow' });
-  await t.page.waitForFunction(
-    (node) => node.getBoundingClientRect().width > 40,
-    await image(t).elementHandle()
-  );
+  await t.page.waitForFunction(() => {
+    const picture = document.querySelector('[data-lexical-editor] img');
+    return picture?.getBoundingClientRect().width > 40;
+  });
   await image(t).click();
   // The controls load with the first image that is selected.
   await t.page

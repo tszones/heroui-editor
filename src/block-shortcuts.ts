@@ -13,10 +13,12 @@ function blockTypeFor(event: KeyboardEvent): BlockType | undefined {
   const modifier = isApplePlatform()
     ? event.metaKey && !event.ctrlKey
     : event.ctrlKey && !event.metaKey;
-  if (!modifier || !event.altKey || event.shiftKey) return undefined;
+  if (!modifier || event.altKey === event.shiftKey) return undefined;
+  // Command, Shift and a digit take a picture of the screen.
+  if (event.shiftKey && isApplePlatform()) return undefined;
   // AltGr reports Control and Alt too, and types characters such as # or @.
   if (event.getModifierState?.('AltGraph')) return undefined;
-  // Option changes `key` on macOS, so read the physical digit.
+  // Option and Shift change `key`, so read the physical digit.
   const digit = /^Digit([0-6])$/.exec(event.code)?.[1];
   return Object.keys(blockShortcutDigits).find(
     (type) => String(blockShortcutDigits[type]) === digit

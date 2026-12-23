@@ -25,9 +25,11 @@ import {
   fileItems,
   pickFiles,
 } from './file-commands.ts';
-import type { InsertAction } from './insert-actions.ts';
+import { $createFootnoteNode } from './footnote-node.tsx';
+import { type InsertAction, isBlockAction } from './insert-actions.ts';
 import { InsertDialog } from './insert-dialog.tsx';
 import { blockItem, type SlashItem } from './slash-menu-items.ts';
+import { $makeRoom } from './slash-place.ts';
 import { useInsertActions } from './use-insert-actions.ts';
 
 export interface InsertSession {
@@ -50,12 +52,17 @@ export function insertValue(
         if (value.kind === 'ruby')
           selection.insertNodes([$createRubyNode(value.text, value.reading)]);
         else $insertDocumentBlock($createFeedbackNode(value));
-      } else if (session.action === 'embed')
+      } else if (session.action === 'footnote')
+        selection.insertNodes([$createFootnoteNode(value)]);
+      else if (session.action === 'embed')
         $insertDocumentBlock($createEmbedNode(value));
       else if (session.action === 'equation') {
         const equation = $createEquationNode(value, inline);
         if (inline) selection.insertNodes([equation]);
-        else $insertDocumentBlock(equation);
+        else {
+          $makeRoom({ id: 'equation', place: 'block' }, selection);
+          $insertDocumentBlock(equation);
+        }
       } else selection.insertRawText(value);
     },
     { tag: HISTORY_PUSH_TAG }
@@ -94,6 +101,7 @@ function useFileItems(editor: LexicalEditor): SlashItem[] {
               icon,
               label: slash[id],
               hint: '',
+              place: 'later',
               run: (_editor, _openImage, selection) =>
                 pickFiles(editor, id, selection),
             }) satisfies SlashItem
@@ -107,7 +115,7 @@ export function useInsertItems(
   editor: LexicalEditor,
   open: (session: InsertSession) => void
 ): SlashItem[] {
-  const { writing } = useEditorMessages();
+  const { writing, footnote } = useEditorMessages();
   const own = useDefinedItems(editor);
   const commands = useCommandItems(editor);
   const files = useFileItems(editor);
@@ -125,14 +133,16 @@ export function useInsertItems(
             ({
               id,
               icon,
-              label: writing[id],
+              isInline: id === 'footnote',
+              label: id === 'footnote' ? footnote.label : writing[id],
               hint: id === 'emoji' ? ':' : '',
+              ...(isBlockAction(id) ? { place: 'later' } : { isInline: true }),
               run: (_editor, _openImage, selection) =>
                 $onUpdate(() => open({ action: id, selection })),
             }) satisfies SlashItem
         ),
     ],
-    [own, commands, files, actions, writing, open]
+    [own, commands, files, actions, writing, footnote, open]
   );
 }
 

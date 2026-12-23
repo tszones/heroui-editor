@@ -1,5 +1,6 @@
 export const docGroups = {
   'Getting started': 'Getting started',
+  Tutorials: 'Tutorials',
   Recipes: 'Recipes',
   Guides: 'Guides',
   Components: 'Components',

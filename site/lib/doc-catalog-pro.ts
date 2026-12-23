@@ -15,11 +15,53 @@ export const proPages = [
       'Add the page to a Next.js or Vite app with two commands, or by hand.',
   },
   {
+    slug: 'pro-app',
+    group: 'HeroUI Editor Pro',
+    title: 'The whole app',
+    description:
+      'Make a deployable notes app with one command: what it has, its files, its name and colors, and what to leave out.',
+  },
+  {
+    slug: 'pro-app-deploy',
+    group: 'HeroUI Editor Pro',
+    title: 'Put the app online',
+    description:
+      'Run the notes app on your own server with Docker or Node.js, with a domain, a certificate and settings.',
+  },
+  {
+    slug: 'pro-app-login',
+    group: 'HeroUI Editor Pro',
+    title: 'Login for the app',
+    description:
+      'Use the app’s accounts, replace them with your own login, add a company login, or reset a forgotten password.',
+  },
+  {
+    slug: 'pro-app-data',
+    group: 'HeroUI Editor Pro',
+    title: 'Where the app keeps its data',
+    description:
+      'SQLite or Postgres, pictures in a folder or a bucket, backups, moving to another server, and public pages.',
+  },
+  {
+    slug: 'pro-templates',
+    group: 'HeroUI Editor Pro',
+    title: 'Page templates',
+    description:
+      'Twelve ready-made page templates, your own and saved ones, where they are kept, and how to turn templates off.',
+  },
+  {
     slug: 'pro-options',
     group: 'HeroUI Editor Pro',
     title: 'Options of the Pro page',
     description:
-      'Every option of HeroUI Editor Pro, a menu with several pages, and use inside an app with a sidebar.',
+      'Every option of HeroUI Editor Pro, a menu with several pages, import from Notion, and use inside an app with a sidebar.',
+  },
+  {
+    slug: 'pro-databases',
+    group: 'HeroUI Editor Pro',
+    title: 'Databases and blocks',
+    description:
+      'Tables, boards and calendars inside a HeroUI Editor Pro page, ten ready-made blocks, and blocks of your own in Word and PDF files.',
   },
   {
     slug: 'pro-server',

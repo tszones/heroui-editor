@@ -10,6 +10,7 @@ import {
 } from 'lexical';
 import { warnOld } from './deprecation.ts';
 import { isEditingArea } from './editing-area.ts';
+import { letterOf } from './key-letter.ts';
 import { hasCommandKey, isApplePlatform, isTouchScreen } from './platform.ts';
 
 /** Selects the match a panel stopped at, once somebody searched or moved. */
@@ -76,7 +77,7 @@ export function registerFindShortcut(editor: LexicalEditor) {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!isEditingArea(root, event.target)) return;
       if (event.isComposing || event.shiftKey) return;
-      const key = event.key.toLowerCase();
+      const key = letterOf(event);
       if (!hasCommandKey(event)) return;
       const replace = isApplePlatform()
         ? event.altKey && key === 'f'

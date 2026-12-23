@@ -1,9 +1,9 @@
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { createServer } from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { promisify } from 'node:util';
 import { DrivenPage } from './driven-page.mjs';
 import { Keyboard, Mouse } from './webdriver-input.mjs';
 
@@ -74,9 +74,9 @@ class Page extends DrivenPage {
   goto(url) {
     return this.session.send('POST', '/url', { url });
   }
+  /** Of the whole screen: the driver's own pictures are shifted. */
   async screenshot({ path }) {
-    const image = await this.session.send('GET', '/screenshot');
-    writeFileSync(path, Buffer.from(image, 'base64'));
+    await promisify(execFile)('screencapture', ['-x', path]);
   }
   /** Sizes the window so the page itself gets the wanted number of pixels. */
   async resize() {
@@ -136,6 +136,7 @@ async function openSession(base) {
 
 /** Stands in for Playwright's browser types. */
 export const safari = {
+  name: () => 'safari',
   async launch() {
     const { driver, base } = await startDriver();
     const opened = await openSession(base).catch((error) => {

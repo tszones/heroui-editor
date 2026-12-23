@@ -5,7 +5,7 @@ export const playgroundMatrix = [
     capability: 'Base blocks',
     status: 'always',
     detail:
-      'Headings, paragraphs, lists, checklists, quotes, dividers, links, inline formats, tables, code with Prism, Mermaid diagrams and image URL blocks. No Editor prop turns these off.',
+      'Headings, paragraphs, lists, checklists, quotes, dividers, links, inline formats, tables, code with Prism, Mermaid diagrams and image URL blocks. No Editor prop turns these off; choose Document or Chat to take only the blocks you need with BlockEditor.',
   },
   {
     key: 'code',

@@ -5,7 +5,7 @@ export const faq = {
     {
       question: 'What does it not do?',
       answer:
-        'Two people cannot type in the same page at once. If both change it, the first save wins and the other text is kept as a copy to compare and restore. It is a page, not a whole wiki: there is no page tree and no search across pages. The list of pages covers those kept in the browser; for your server you write an API route that lists and deletes them. There is no AI writing, no database view and no role that may only comment. Bugs we know of in the current version are listed under [How we test](/docs/how-we-test#the-paid-version).',
+        'Two people cannot type in the same page at once. If both change it, the first save wins and the other text is kept as a copy to compare and restore. You cannot search across pages. Databases have no relations, rollups or formulas between rows, and we tested them with up to 500 rows. Word, PDF and CSV files hold the rows, but not the page inside each row. The menu lists pages kept in the browser; for your server you write an API route that lists and deletes them. There is no AI writing and no role that may only comment. Bugs we know of in the current version are listed under [How we test](/docs/how-we-test#the-paid-version).',
     },
     {
       question: 'Who maintains it?',
@@ -16,6 +16,11 @@ export const faq = {
       question: 'What if you stop updating it?',
       answer:
         'Nothing calls a license server, and the versions you received are yours to use for good. A later major version of React or HeroUI may then need changes, and you would make them yourself in the source. The core editor underneath is MIT-licensed. What we tested, and what failed: [How we test](/docs/how-we-test).',
+    },
+    {
+      question: 'How do I get a new version?',
+      answer:
+        'Every version released in the 12 months after you buy is included. Run `npx heroui-editor-pro@latest update`: it lists what is new and which files change, and writes only after you agree. If you changed the source, the new version is merged into it. Where both changed the same lines, it names the file and the line. `undo` takes the last update back. Documents from older versions open as they are, but a page with a database in it needs 1.1.0 or newer. More in [updates](/docs/pro-license#updates).',
     },
     {
       question: 'Is this part of HeroUI Pro?',
@@ -35,7 +40,7 @@ export const faq = {
     {
       question: 'Can I build this with the free editor?',
       answer:
-        'Yes. The docs have code for [autosave](/docs/autosave) and [a database](/docs/save-to-a-database). The rest you would write yourself. For scale: in Pro 1.0.1, the version history is about 1,150 lines of source, cover and icon 1,250, and file export 8,100.',
+        'Yes. The docs have code for [autosave](/docs/autosave) and [a database](/docs/save-to-a-database). The rest you would write yourself. For scale: in Pro 1.1.0, the databases are about 6,900 lines of source, file export 8,250 and the version history 1,250.',
     },
     {
       question: 'How is it different from Tiptap, BlockNote and Plate?',

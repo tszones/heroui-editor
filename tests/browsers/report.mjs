@@ -20,13 +20,25 @@ function cell(results) {
   return skipped.length ? `通过（测不了：${skipped.join('、')}）` : '通过';
 }
 
+/** One column for each browser, also when several machines shared its scenes. */
+function columnsOf(reports) {
+  const columns = new Map();
+  for (const { platform, runs } of reports)
+    for (const run of runs) {
+      const system = systems[platform] ?? platform;
+      const head = `${system} ${run.title} ${run.version}`;
+      const column = columns.get(head) ?? { ...run, system, head, results: [] };
+      column.results.push(...run.results);
+      columns.set(head, column);
+    }
+  return [...columns.values()];
+}
+
 /** One table of browsers by scenes, then a line for everything that failed. */
 export function writeReport(file, reports) {
-  const columns = reports.flatMap(({ platform, runs }) =>
-    runs.map((run) => ({ ...run, system: systems[platform] ?? platform }))
-  );
+  const columns = columnsOf(reports);
   const lines = [
-    `| 场景 | ${columns.map((c) => `${c.system} ${c.title} ${c.version}`).join(' | ')} |`,
+    `| 场景 | ${columns.map(({ head }) => head).join(' | ')} |`,
     `| --- |${columns.map(() => ' --- |').join('')}`,
   ];
   for (const scene of scenes) {

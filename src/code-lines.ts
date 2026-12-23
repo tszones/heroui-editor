@@ -181,10 +181,10 @@ export class CodeLines {
     const { editor } = this;
     // Also runs as a listener, where another update may be waiting.
     const state = editor.getEditorState();
-    drawLayers(
-      code,
-      state.read(() => $rowsOf(editor, key), { editor })
-    );
+    const rows = state.read(() => $rowsOf(editor, key), { editor });
+    if (rows.length) ensureLayers(code);
+    else clearLayers(code);
+    drawLayers(code, rows);
   }
 
   /** Redraws every block, after the styles or the fonts changed. */

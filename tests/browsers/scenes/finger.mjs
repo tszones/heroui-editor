@@ -2,11 +2,20 @@ import { ok, same } from '../editor-page.mjs';
 
 const only = (browser) => browser.screenKeyboard;
 
-/** Two quick taps on a word, which select it on every phone. */
+/**
+ * Two quick taps on a word, which select it on every phone. The keyboard is
+ * open already: opening it moves the text away under the second tap. On a slow
+ * machine the two can also be too far apart, so there are three attempts.
+ */
 async function doubleTap(t, word) {
-  const { x, y } = await t.point(word, 2);
-  await t.page.mouse.click(x, y, { clickCount: 2 });
-  await t.page.waitForTimeout(600);
+  await t.tap(word, 2);
+  await t.page.waitForTimeout(1500);
+  for (let left = 3; left; left -= 1) {
+    const { x, y } = await t.point(word, 2);
+    await t.page.mouse.click(x, y, { clickCount: 2 });
+    await t.page.waitForTimeout(800);
+    if (await t.selectedText()) return;
+  }
 }
 
 /** Drags the handle below the end of the selection to a place in the text. */

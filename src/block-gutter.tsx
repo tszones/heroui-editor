@@ -8,6 +8,14 @@ import { handleSize } from './block-measure.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { useApplePlatform } from './platform.ts';
 
+/** A finger hits more than it sees, up to the text and no further. */
+const reach =
+  '[@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:after:absolute [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:after:-inset-y-2.5';
+const reachOutside =
+  '[@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:after:-start-4 [@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:after:-end-1';
+const reachNested =
+  '[@media(pointer:coarse),(pointer:fine)_and_(hover:none)]:after:inset-x-0';
+
 interface BlockGutterProps {
   hover: HoveredBlock;
   button: RefObject<HTMLButtonElement | null>;
@@ -50,7 +58,7 @@ export function BlockGutter({
           aria-label={writing.blockActionsHint}
           aria-haspopup="menu"
           aria-expanded={isOpen}
-          className={`min-w-0 rounded-md px-0 text-muted hover:bg-default hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus aria-expanded:bg-default motion-reduce:transition-none ${hover.isInside ? 'bg-overlay shadow-overlay' : ''}`}
+          className={`min-w-0 rounded-md px-0 text-muted hover:bg-default hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus aria-expanded:bg-default motion-reduce:transition-none ${reach} ${hover.nested ? reachNested : reachOutside} ${hover.isInside ? 'bg-overlay shadow-overlay' : ''}`}
           style={{ width: hover.width, height: size }}
           ref={button}
           onPress={onOpen}

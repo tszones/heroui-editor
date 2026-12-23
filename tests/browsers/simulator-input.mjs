@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
+import { delivered } from './key-count.mjs';
 import { macKeys } from './webdriver-input.mjs';
 
 /** Fingers and keys of a simulated iPhone, called like Playwright's. */
@@ -18,6 +19,7 @@ const KEYS = {
   ',': 54,
   '.': 55,
   '/': 56,
+  F6: 63,
   F10: 67,
   Home: 74,
   PageUp: 75,
@@ -39,24 +41,33 @@ function numberOf(key) {
 }
 
 export class PhoneKeyboard {
-  /** `send` passes one command line to the simulator. */
-  constructor(send) {
+  /** `send` passes one command line to the simulator, `line` asks the page. */
+  constructor(send, line) {
     this.send = send;
+    this.line = line;
   }
-  press(shortcut) {
-    const keys = macKeys(shortcut);
+  deliver(command, count) {
+    return delivered(this.line, count, () => this.send(command));
+  }
+  async press(shortcut) {
+    const keys = await macKeys(shortcut, this.line);
     const key = numberOf(keys.pop());
     const held = keys.map((name) => HOLD[name]);
-    return this.send(
+    return this.deliver(
       held.length
         ? `key-combo --modifiers ${held.join(',')} --key ${key}`
-        : `key ${key}`
+        : `key ${key}`,
+      1
     );
   }
   async type(words) {
     for (const [index, line] of words.split('\n').entries()) {
       if (index) await this.press('Enter');
-      if (line) await this.send(`type -- '${line.replaceAll("'", "'\\''")}'`);
+      if (line)
+        await this.deliver(
+          `type -- '${line.replaceAll("'", "'\\''")}'`,
+          [...line].length
+        );
     }
   }
   insertText(words) {

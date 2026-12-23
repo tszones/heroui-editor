@@ -75,6 +75,7 @@ export {
   createCommentThread,
   deleteComment,
   deleteCommentThread,
+  exportEditedMarkdown,
   exportHtml,
   exportHtmlSource,
   exportMarkdown,

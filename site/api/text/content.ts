@@ -3,6 +3,7 @@ export const en: Record<string, string> = {
     'The document as HTML, for example for your CMS. For a page or an email use `renderDocumentHtml`.',
   exportMarkdown: 'The document as Markdown.',
   MarkdownExportOptions: 'What `exportMarkdown` takes.',
+  MarkdownImportOptions: 'What `importMarkdown` takes.',
   ExportOptions: 'Options of the three export functions.',
   'ExportOptions.pending':
     'Suggestions still open: `final` exports the proposed text, `baseline` the old one.',
@@ -24,6 +25,11 @@ export const zh: Record<string, string> = {
   exportHtml:
     '把文档导出成 HTML，比如交给你的 CMS。做网页或邮件用 `renderDocumentHtml`。',
   exportMarkdown: '把文档导出成 Markdown。',
+  exportEditedMarkdown:
+    '给一份已经有的 Markdown 文件用：第二个参数传打开时的原文，返回改过之后的整份文件。没动过的块一个字都不变，空行、文件开头的设置、链接的地址行，还有编辑器不认识的写法也都留着；改过的列表、表格和段落只重写改过的那几行。',
+  MarkdownImportOptions: '`importMarkdown` 的选项。',
+  'MarkdownImportOptions.frontMatter':
+    '文件开头两行 `---` 之间的设置默认会读成正文。传 `false` 就不读进来，`exportEditedMarkdown` 会把它们原样写回去。',
   exportText: '把文档导出成纯文字，块之间空一行，不带任何标记。',
   MarkdownExportOptions: '`exportMarkdown` 的选项。',
   'MarkdownExportOptions.images':

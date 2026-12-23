@@ -3,20 +3,11 @@ import { migrationPages } from './doc-catalog-migrations.ts';
 import { proPages } from './doc-catalog-pro.ts';
 import { projectPages } from './doc-catalog-project.ts';
 import { recipePages } from './doc-catalog-recipes.ts';
+import { tutorialPages } from './doc-catalog-tutorials.ts';
+import type { DocGroup } from './doc-groups.ts';
 import { offerOnSale } from './offer.ts';
 
-export const docGroups = [
-  'Getting started',
-  'Recipes',
-  'Guides',
-  'Components',
-  'Reference',
-  'API',
-  'HeroUI Editor Pro',
-  'Project',
-] as const;
-
-export type DocGroup = (typeof docGroups)[number];
+export { type DocGroup, docGroups } from './doc-groups.ts';
 
 /** Shared by the browser, the Markdown build and the offline CLI. */
 export const docCatalog = [
@@ -75,6 +66,7 @@ export const docCatalog = [
     description:
       'What we tested in browsers, frameworks, large documents and Pro, what failed, what is not tested yet, and how to run it yourself.',
   },
+  ...tutorialPages,
   ...recipePages,
   {
     slug: 'react-patterns',
@@ -183,7 +175,8 @@ export const docCatalog = [
     slug: 'slash-menu',
     group: 'Components',
     title: 'Slash menu',
-    description: 'Insert a block by typing / at the start of a paragraph.',
+    description:
+      'Insert a block by typing / on an empty line or after a space.',
   },
   {
     slug: 'floating-toolbar',

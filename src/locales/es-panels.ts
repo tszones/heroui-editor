@@ -2,6 +2,19 @@ import type { EditorMessagesOverride } from '../editor-messages.tsx';
 
 /** Images, files, the panels a project adds itself and what screen readers hear. */
 export const esPanels = {
+  footnote: {
+    label: 'Nota al pie',
+    text: 'Texto de la nota',
+    notes: 'Notas al pie',
+    look: 'Disposición de notas',
+    end: 'Al final',
+    side: 'Junto al texto',
+    empty: 'Añadir texto de nota',
+    back: 'Volver a la nota {number}',
+    ref: 'Nota {number}',
+    remove: 'Eliminar nota',
+  },
+
   toolbar: {
     more: 'Más herramientas',
   },
@@ -86,6 +99,9 @@ export const esPanels = {
     upperLetters: 'Letras mayúsculas',
     lowerRoman: 'Números romanos en minúsculas',
     upperRoman: 'Números romanos en mayúsculas',
+    parentheses: 'Números entre paréntesis',
+    chinese: 'Números chinos',
+    levels: 'Un estilo por nivel',
   },
   mentions: {
     label: 'Mención',

@@ -86,9 +86,9 @@ export function createBlockExtension(blocks: readonly BlockKit[]) {
       ...blocks.flatMap((block) => block.extensions ?? []),
     ],
     nodes: blocks.flatMap((block) => block.nodes ?? []),
-    register: (editor) =>
+    register: (editor, _, state) =>
       mergeRegister(
-        registerUndoState(editor),
+        registerUndoState(editor, state.getDependency(HistoryExtension).output),
         registerTextShortcuts(editor),
         registerMarkdownLater(editor, blocks),
         ...blocks.map((block) => block.register?.(editor) ?? (() => {}))

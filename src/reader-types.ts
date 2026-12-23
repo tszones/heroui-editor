@@ -61,6 +61,9 @@ export type ReaderMessages = {
   table?: Partial<Pick<EditorMessages['table'], 'label'>>;
   blockStyles?: Partial<Pick<EditorMessages['blockStyles'], 'failed'>>;
   image?: Partial<ReaderLightboxProps['labels']>;
+  footnote?: Partial<
+    Pick<EditorMessages['footnote'], 'notes' | 'back' | 'ref'>
+  >;
 };
 
 export interface ReaderOptions extends ReaderFeatures {

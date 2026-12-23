@@ -3,7 +3,7 @@ import type {
   LexicalEditor,
   SerializedEditorState,
 } from 'heroui-editor/runtime';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   defaultPlaygroundConfig,
   effectiveConfig,
@@ -14,21 +14,35 @@ import {
 } from '../../lib/playground-config.ts';
 import {
   baseSchemaState,
-  type PlaygroundDocument,
-} from '../../lib/playground-seed.ts';
+  chosenBlocksState,
+} from '../../lib/playground-fit.ts';
+import type { PlaygroundDocument } from '../../lib/playground-sample.ts';
+import { getThemeSnapshot } from '../../lib/theme-store.ts';
+import { type EditorPlace, readPlace, restorePlace } from './editor-place.ts';
 
 function initialConfig() {
   if (typeof window === 'undefined') return defaultPlaygroundConfig;
   return readConfigFromSearch(window.location.search);
 }
 
-function syncConfigUrl(next: PlaygroundConfig) {
+export function syncConfigUrl(next: PlaygroundConfig) {
   if (typeof window === 'undefined') return;
   window.history.replaceState(
     window.history.state,
     '',
-    shareUrlFor(next, window.location.href)
+    shareUrlFor(next, window.location.href, getThemeSnapshot().preset)
   );
+}
+
+/** An editor reads what it can contain once, so another answer needs another editor. */
+function schemaOf(config: PlaygroundConfig) {
+  if (config.kind !== 'full') return `${config.kind}-${config.blocks.join()}`;
+  return effectiveConfig(config).extendedNodes ? 'extended' : 'base';
+}
+
+function fittedState(config: PlaygroundConfig, state: SerializedEditorState) {
+  if (config.kind !== 'full') return chosenBlocksState(state, config.blocks);
+  return effectiveConfig(config).extendedNodes ? state : baseSchemaState(state);
 }
 
 export function usePlaygroundState(document: PlaygroundDocument) {
@@ -38,21 +52,20 @@ export function usePlaygroundState(document: PlaygroundDocument) {
   const [editor, setEditor] = useState<LexicalEditor | null>(null);
   const [documentRevision, setDocumentRevision] = useState(0);
   const [suggestRun, setSuggestRun] = useState(0);
-  const effective = effectiveConfig(config);
-  const schemaKey = `${effective.extendedNodes ? 'extended' : 'base'}-${documentRevision}`;
-  const initialState = effective.extendedNodes
-    ? documentState
-    : documentState
-      ? baseSchemaState(documentState)
-      : null;
+  const place = useRef<EditorPlace | null>(null);
+  const schemaKey = `${schemaOf(config)}-${documentRevision}`;
+  const initialState = documentState && fittedState(config, documentState);
 
   const updateConfig = (next: PlaygroundConfig) => {
     const normalized = normalizeConfig(next);
+    if (editor && schemaOf(normalized) !== schemaOf(config))
+      place.current = readPlace(editor);
     setConfig(normalized);
     syncConfigUrl(normalized);
   };
 
   const resetDocument = () => {
+    place.current = null;
     setDocumentState(null);
     setDocumentRevision((value) => value + 1);
   };
@@ -93,7 +106,11 @@ export function usePlaygroundState(document: PlaygroundDocument) {
     updateConfig,
     resetDocument,
     resetConfig: () => updateConfig(defaultPlaygroundConfig),
-    setEditor,
+    setEditor: (next: LexicalEditor) => {
+      setEditor(next);
+      if (place.current) restorePlace(next, place.current);
+      place.current = null;
+    },
     setDocumentState,
     suggest,
   };

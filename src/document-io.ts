@@ -9,10 +9,15 @@ import { generated } from './block-style-html.ts';
 import { markdownRules } from './defined-markdown.ts';
 import { projectExportJson } from './export-projection.ts';
 import { type ExportOptions, projectedState } from './export-state.ts';
+import { $footnotesOf, $setFootnoteLook } from './footnote-data.ts';
+import { footnoteHtmlOf, takeFootnoteHtml } from './footnote-html.ts';
+import { footnoteMarkdown, withFootnotes } from './footnote-markdown.ts';
 import { $repairImport } from './html-repair.ts';
 import { $normalizeTables } from './html-tables.ts';
 import { figureTransformer } from './image-markdown-figure.ts';
+import { frontMatterOf } from './markdown-front-matter.ts';
 import { protectLiterals } from './markdown-literals.ts';
+import { otherForms } from './markdown-other-forms.ts';
 import { inlineReferences } from './markdown-references.ts';
 import { labelCode } from './paste-code.ts';
 import { $wrapLooseText } from './root-blocks.ts';
@@ -40,7 +45,8 @@ export function stateMarkdown(
   const markdown = (
     literals ? editor.parseEditorState(literals.json) : state
   ).read(() => $convertToMarkdownString(rules), { editor });
-  return literals ? literals.restore(markdown) : markdown;
+  const restored = literals ? literals.restore(markdown) : markdown;
+  return `${restored}${footnoteMarkdown(editor, state)}`;
 }
 
 export function exportMarkdown(
@@ -66,21 +72,36 @@ export function exportJsonMarkdown(
   return stateMarkdown(editor, changed ? editor.parseEditorState(json) : state);
 }
 
+export interface MarkdownImportOptions {
+  /**
+   * Settings between `---` at the top of a file come in as text. `false` leaves
+   * them out, and `exportEditedMarkdown` writes them back. @default true
+   */
+  frontMatter?: boolean;
+}
+
 /** Markdown for blocks this editor does not have comes in as plain text. */
 export function $readMarkdown(editor: LexicalEditor, source: string): void {
-  const rules = [figureTransformer, ...markdownRules(editor)].filter(
+  const rules = [...otherForms, ...markdownRules(editor)].filter(
     (rule) => !('dependencies' in rule) || editor.hasNodes(rule.dependencies)
   );
-  $convertFromMarkdownString(
-    inlineReferences(source.replace(/\r\n?/g, '\n')),
-    rules
-  );
+  withFootnotes(editor, source, (text) => {
+    $convertFromMarkdownString(inlineReferences(text), rules);
+  });
   $sanitizeLinks();
 }
 
 /** Replaces the document with the Markdown source. */
-export function importMarkdown(editor: LexicalEditor, source: string): void {
-  editor.update(() => $readMarkdown(editor, source), {
+export function importMarkdown(
+  editor: LexicalEditor,
+  source: string,
+  { frontMatter = true }: MarkdownImportOptions = {}
+): void {
+  const text = source
+    .slice(frontMatter ? 0 : frontMatterOf(source).length)
+    .replace(/^\uFEFF/, '')
+    .replace(/\r\n?/g, '\n');
+  editor.update(() => $readMarkdown(editor, text), {
     discrete: true,
     tag: 'heroui-editor:import-markdown',
   });
@@ -92,9 +113,9 @@ export function exportHtml(
 ): string {
   provideBlockHtml();
   const projected = projectedState(editor, options);
-  if (projected)
-    return projected.read(() => $generateHtmlFromNodes(editor), { editor });
-  return editor.getEditorState().read(() => $generateHtmlFromNodes(editor));
+  const state = projected ?? editor.getEditorState();
+  const html = state.read(() => $generateHtmlFromNodes(editor), { editor });
+  return `${html}${footnoteHtmlOf(editor, state)}`;
 }
 
 /** Final plain text: display blocks joined by blank lines, no marker metadata. */
@@ -120,6 +141,7 @@ export function importHtml(editor: LexicalEditor, source: string): void {
     element.remove();
   labelCode(dom);
 
+  const look = takeFootnoteHtml(dom);
   editor.update(
     () => {
       $normalizeTables(dom);
@@ -128,6 +150,8 @@ export function importHtml(editor: LexicalEditor, source: string): void {
       const root = $getRoot();
       root.clear();
       root.append(...$wrapLooseText(nodes));
+      if (look) $setFootnoteLook(look);
+      else if ($footnotesOf(root).length > 0) $setFootnoteLook('end');
       $repairImport();
       $sanitizeLinks();
     },

@@ -15,6 +15,7 @@ import { clipboardExtension } from './clipboard.ts';
 import { codeGroupExtension } from './code-group-node.ts';
 import { CommentMarkNode } from './comment-node.tsx';
 import { registerFindShortcut } from './find-command.ts';
+import { FootnoteNode } from './footnote-node.tsx';
 import { ImageNode, imageCaptionExtension } from './image-node.tsx';
 import { registerImages } from './image-register.ts';
 import { registerKeyboardPaste } from './keyboard-paste.ts';
@@ -60,9 +61,9 @@ export const baseEditorExtension = defineExtension({
     tableExtension,
     clipboardExtension,
   ],
-  nodes: [...divider.nodes, ImageNode],
+  nodes: [...divider.nodes, ImageNode, FootnoteNode],
   theme: editorTheme,
-  register: (editor) => {
+  register: (editor, _, state) => {
     registerFullMarkdown(editor);
     return mergeRegister(
       registerWritingOnDemand(editor),
@@ -77,7 +78,7 @@ export const baseEditorExtension = defineExtension({
       quote.register(editor),
       registerImages(editor),
       registerAccessibleOnDemand(editor),
-      registerUndoState(editor)
+      registerUndoState(editor, state.getDependency(HistoryExtension).output)
     );
   },
 });

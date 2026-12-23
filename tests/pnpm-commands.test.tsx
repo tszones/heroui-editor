@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { version } from '../package.json';
-import { coreReadme } from '../scripts/pack-core.ts';
+import { coreReadme } from '../scripts/core-texts.ts';
 import { PmTabs } from '../site/components/docs/pm-tabs.tsx';
 import { locales } from '../site/i18n/config.ts';
 import { messages } from '../site/i18n/messages/index.ts';

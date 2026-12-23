@@ -3,6 +3,8 @@ import { eventFiles, mergeRegister } from '@lexical/utils';
 import {
   $getNodeByKey,
   $getSelection,
+  $isDecoratorNode,
+  $isRangeSelection,
   type BaseSelection,
   COMMAND_PRIORITY_LOW,
   COMMAND_PRIORITY_NORMAL,
@@ -80,11 +82,26 @@ function uploadBlock(
   return () => $createVideoNode({ src: '', name }, id);
 }
 
+interface Place {
+  selection: BaseSelection | null;
+  /** Pictures from the same drop went in just now. */
+  isAfterPictures?: boolean;
+}
+
+/** The picture right above the caret, when that is at the start of a line. */
+function $pictureAbove(): LexicalNode | null {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection) || selection.anchor.offset > 0) return null;
+  const line = selection.anchor.getNode().getTopLevelElement();
+  const above = line?.getPreviousSibling() ?? null;
+  return $isDecoratorNode(above) ? above : null;
+}
+
 function insertFiles(
   editor: LexicalEditor,
   files: readonly File[],
   uploader: FileUploader,
-  selection: BaseSelection | null
+  { selection, isAfterPictures }: Place
 ) {
   const taken = files.filter((file) => takesFile(editor, file));
   if (!editor.isEditable() || taken.length === 0) return;
@@ -92,7 +109,7 @@ function insertFiles(
   editor.update(
     () => {
       $restoreBlockSelection(selection);
-      let last: LexicalNode | undefined;
+      let last = isAfterPictures ? $pictureAbove() : null;
       for (const $create of blocks) {
         const node = $create();
         if (last) last.insertAfter(node);
@@ -121,7 +138,7 @@ function settleReturningBlocks(editor: LexicalEditor) {
 
 function registerFiles(
   editor: LexicalEditor,
-  insert: (files: File[], selection: BaseSelection | null) => void,
+  insert: (files: File[], place: Place) => void,
   takesImages: () => boolean
 ) {
   const accept = (files: File[]) => {
@@ -137,7 +154,10 @@ function registerFiles(
       ? files.filter((file) => !images.includes(file))
       : files;
     if (!others.some((file) => takesFile(editor, file))) return isSent;
-    insert(others, $getSelection()?.clone() ?? null);
+    insert(others, {
+      selection: $getSelection()?.clone() ?? null,
+      isAfterPictures: isSent,
+    });
     return true;
   };
   return mergeRegister(
@@ -178,12 +198,12 @@ export default function FileUploads({
     (input: HTMLInputElement | null) => {
       if (!input) return;
       let saved: BaseSelection | null = null;
-      const insert = (files: File[], selection: BaseSelection | null) =>
-        insertFiles(editor, files, latest.current.uploader, selection);
+      const insert = (files: File[], place: Place) =>
+        insertFiles(editor, files, latest.current.uploader, place);
       const picked = () => {
         const files = [...(input.files ?? [])];
         input.value = '';
-        insert(files, saved);
+        insert(files, { selection: saved });
         editor.focus();
       };
       const closed = () => editor.focus();

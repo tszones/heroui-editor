@@ -1,25 +1,20 @@
 export * from './playground-presets.ts';
 export * from './playground-types.ts';
 
+import { builderBlockIds } from './builder-blocks.ts';
+import { knownStyles } from './builder-styles.ts';
 import { currentSetting, currentSettings } from './deprecated-settings.ts';
 import { defaultPlaygroundConfig, findPreset } from './playground-presets.ts';
 import {
   type BooleanConfigKey,
   booleanConfigKeys,
+  editorKinds,
   editorLocaleOptions,
   extendedNodeKeys,
   headingEditorVariants,
   headingLevelRanges,
   imageUploadTargets,
   type PlaygroundConfig,
-  type PlaygroundEditorLocale,
-  type PlaygroundHeadingVariant,
-  type PlaygroundImageUploadTarget,
-  type PlaygroundSelectionToolbarVariant,
-  type PlaygroundSlashMenuVariant,
-  type PlaygroundTableVariant,
-  type PlaygroundToolbarPosition,
-  type PlaygroundToolbarVariant,
   selectionToolbarEditorVariants,
   slashMenuEditorVariants,
   tableEditorVariants,
@@ -50,6 +45,39 @@ function normalizeMaxLength(value: unknown): number | null {
   return parsed;
 }
 
+const choices = {
+  kind: editorKinds,
+  locale: editorLocaleOptions,
+  imageUploadTarget: imageUploadTargets,
+  headingLevels: headingLevelRanges,
+  toolbarVariant: toolbarVariants,
+  toolbarPosition: toolbarPositions,
+  tableVariant: tableEditorVariants,
+  selectionToolbarVariant: selectionToolbarEditorVariants,
+  headingVariant: headingEditorVariants,
+  slashMenuVariant: slashMenuEditorVariants,
+} satisfies {
+  [Key in keyof PlaygroundConfig]?: readonly PlaygroundConfig[Key][];
+};
+
+/** Names this version does not have are left out, so a newer link still opens. */
+function normalizeChoices(
+  value: Record<string, unknown>
+): Partial<PlaygroundConfig> {
+  const known = Object.entries(choices).filter(([key, options]) =>
+    options.some((option) => option === value[key])
+  );
+  const next: Partial<PlaygroundConfig> = Object.fromEntries(
+    known.map(([key]) => [key, value[key]])
+  );
+  if (Array.isArray(value.blocks)) {
+    const chosen: readonly unknown[] = value.blocks;
+    next.blocks = builderBlockIds.filter((id) => chosen.includes(id));
+  }
+  if (Array.isArray(value.styles)) next.styles = knownStyles(value.styles);
+  return next;
+}
+
 /** Accepts unknown JSON without throwing; invalid fields fall back to base. */
 export function normalizeConfig(
   input: unknown,
@@ -66,70 +94,7 @@ export function normalizeConfig(
   if (typeof value.placeholder === 'string') {
     next.placeholder = value.placeholder.slice(0, 160);
   }
-  if (
-    typeof value.locale === 'string' &&
-    editorLocaleOptions.includes(value.locale as PlaygroundEditorLocale)
-  ) {
-    next.locale = value.locale as PlaygroundEditorLocale;
-  }
-  if (
-    typeof value.imageUploadTarget === 'string' &&
-    imageUploadTargets.includes(
-      value.imageUploadTarget as PlaygroundImageUploadTarget
-    )
-  ) {
-    next.imageUploadTarget =
-      value.imageUploadTarget as PlaygroundImageUploadTarget;
-  }
-  const levels = headingLevelRanges.find((it) => it === value.headingLevels);
-  if (levels) next.headingLevels = levels;
-  if (
-    typeof value.toolbarVariant === 'string' &&
-    toolbarVariants.includes(value.toolbarVariant as PlaygroundToolbarVariant)
-  ) {
-    next.toolbarVariant = value.toolbarVariant as PlaygroundToolbarVariant;
-  }
-  if (
-    typeof value.toolbarPosition === 'string' &&
-    toolbarPositions.includes(
-      value.toolbarPosition as PlaygroundToolbarPosition
-    )
-  ) {
-    next.toolbarPosition = value.toolbarPosition as PlaygroundToolbarPosition;
-  }
-  if (
-    typeof value.tableVariant === 'string' &&
-    tableEditorVariants.includes(value.tableVariant as PlaygroundTableVariant)
-  ) {
-    next.tableVariant = value.tableVariant as PlaygroundTableVariant;
-  }
-  if (
-    typeof value.selectionToolbarVariant === 'string' &&
-    selectionToolbarEditorVariants.includes(
-      value.selectionToolbarVariant as PlaygroundSelectionToolbarVariant
-    )
-  ) {
-    next.selectionToolbarVariant =
-      value.selectionToolbarVariant as PlaygroundSelectionToolbarVariant;
-  }
-  if (
-    typeof value.headingVariant === 'string' &&
-    headingEditorVariants.includes(
-      value.headingVariant as PlaygroundHeadingVariant
-    )
-  ) {
-    next.headingVariant = value.headingVariant as PlaygroundHeadingVariant;
-  }
-  if (
-    typeof value.slashMenuVariant === 'string' &&
-    slashMenuEditorVariants.includes(
-      value.slashMenuVariant as PlaygroundSlashMenuVariant
-    )
-  ) {
-    next.slashMenuVariant =
-      value.slashMenuVariant as PlaygroundSlashMenuVariant;
-  }
-  return next;
+  return { ...next, ...normalizeChoices(value) };
 }
 
 export function configEquals(
@@ -137,6 +102,18 @@ export function configEquals(
   right: PlaygroundConfig
 ): boolean {
   return JSON.stringify(left) === JSON.stringify(right);
+}
+
+/** Only what the chosen kind reads. */
+export function exportedConfig(
+  config: PlaygroundConfig
+): Partial<PlaygroundConfig> {
+  if (config.kind === 'full') {
+    const { kind, blocks, ...settings } = effectiveConfig(config);
+    return settings;
+  }
+  const { kind, blocks, toolbar, readOnly, placeholder, locale } = config;
+  return { kind, blocks, toolbar, readOnly, placeholder, locale };
 }
 
 function encodeBase64Url(value: string): string {
@@ -161,7 +138,7 @@ function decodeBase64Url(value: string): string | null {
 }
 
 export function encodeConfigParam(config: PlaygroundConfig): string {
-  return encodeBase64Url(JSON.stringify(effectiveConfig(config)));
+  return encodeBase64Url(JSON.stringify(exportedConfig(config)));
 }
 
 export function decodeConfigParam(value: string): PlaygroundConfig | null {
@@ -206,7 +183,11 @@ export function readConfigFromSearch(search: string): PlaygroundConfig {
   return normalizeConfig(decoded ?? enabled);
 }
 
-export function shareUrlFor(config: PlaygroundConfig, href: string): string {
+export function shareUrlFor(
+  config: PlaygroundConfig,
+  href: string,
+  theme?: string
+): string {
   const url = new URL(href);
   for (const key of ['preset', 'enable', 'capability']) {
     url.searchParams.delete(key);
@@ -216,5 +197,8 @@ export function shareUrlFor(config: PlaygroundConfig, href: string): string {
   } else {
     url.searchParams.set('config', encodeConfigParam(config));
   }
+  // The site reads this one on every page.
+  if (theme === 'default') url.searchParams.delete('design-system');
+  else if (theme) url.searchParams.set('design-system', theme);
   return url.toString();
 }

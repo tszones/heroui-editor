@@ -1,95 +1,114 @@
+import { $isCodeNode } from '@lexical/code';
 import {
   $createRangeSelection,
-  $getNodeByKey,
   $getSelection,
-  $isParagraphNode,
+  $isLineBreakNode,
   $isRangeSelection,
   $isTextNode,
   $setSelection,
+  type TextNode,
 } from 'lexical';
-import { $isBlockContainer } from './block-tree.ts';
+import { $selectedCaption } from './image-caption-selected.ts';
 import type { MenuSessionRule } from './menu-session-rules.ts';
 import { filterSlashItems, type SlashItem } from './slash-menu-items.ts';
+import { $offeredIn } from './slash-place.ts';
+import { $textLine } from './text-line.ts';
 import type { TriggerMenuMatch } from './trigger-menu-match.ts';
 import { signsOf } from './trigger-signs.ts';
 
-export const LONGEST_TEXT = 24;
+const LONGEST_TEXT = 24;
+const signs = signsOf('/');
 
-/**
- * Where the typed part begins. `/` starts the paragraph. `、` may also follow a
- * space, which Chinese sentences do not have in front of it.
- */
-function startOf(text: string): number {
-  if (text.startsWith('/')) return 0;
-  const [sign] = signsOf('/')
-    .slice(1)
-    .map((char) => text.lastIndexOf(char))
-    .filter((at) => at === 0 || /\s/u.test(text[at - 1] ?? ''))
-    .sort((a, b) => b - a);
-  return sign ?? -1;
+/** A new line, or a space in front. Not in `and/or`, a date or an address. */
+function $opensAt(node: TextNode, at: number): boolean {
+  if (at > 0) return /\s/u.test(node.getTextContent()[at - 1] ?? '');
+  const previous = node.getPreviousSibling();
+  return (
+    !previous ||
+    $isLineBreakNode(previous) ||
+    ($isTextNode(previous) && /\s$/u.test(previous.getTextContent()))
+  );
 }
 
-/** What opens the menu, with the caret at the end of a short text. */
+/** The nearest `/` or `、` before the caret that can open the menu. */
+function $startIn(node: TextNode, text: string): number {
+  const first = Math.max(0, text.length - LONGEST_TEXT);
+  for (let at = text.length - 1; at >= first; at -= 1)
+    if (signs.includes(text[at] ?? '') && $opensAt(node, at)) return at;
+  return -1;
+}
+
+/** What opens the menu: `/` and a few letters, with the caret behind them. */
 export function $readSlashMatch(
-  menu: MenuSessionRule
+  menu: MenuSessionRule,
+  items: readonly SlashItem[] = []
 ): TriggerMenuMatch | null {
   const selection = $getSelection();
   if (!$isRangeSelection(selection) || !selection.isCollapsed()) return null;
   const anchor = selection.anchor.getNode();
-  if (!$isTextNode(anchor)) return null;
-  const block = anchor.getParent();
-  if (!$isParagraphNode(block) || !$isBlockContainer(block.getParent()))
+  if (
+    !$isTextNode(anchor) ||
+    !anchor.isSimpleText() ||
+    anchor.hasFormat('code')
+  )
     return null;
-  const text = anchor.getTextContent();
-  if (selection.anchor.offset !== text.length || anchor.getNextSibling())
+  const line = $textLine(anchor);
+  // In a link the text has another parent.
+  if (!line?.is(anchor.getParent()) || $isCodeNode(line)) return null;
+  const { offset } = selection.anchor;
+  const content = anchor.getTextContent().slice(0, offset);
+  const start = $startIn(anchor, content);
+  if (start < 0 || $selectedCaption(selection)) return null;
+  const text = content.slice(start);
+  const query = text.slice(1);
+  const isInText = line.getTextContent().trim() !== text.trim();
+  // `this / that`, and a sentence that goes on after `/word`.
+  if (isInText && /^\s|\s$/u.test(query) && !continues(query, items))
     return null;
-  const start = startOf(text);
-  if (start < 0 || text.length - start > LONGEST_TEXT) return null;
-  // At the start of a node is not yet at the start of the line.
-  if (start === 0 && anchor.getPreviousSibling()) return null;
   return {
     menu,
-    query: text.slice(start + 1),
-    text: text.slice(start),
+    query,
+    text,
+    isInText,
     startKey: anchor.getKey(),
     startOffset: start,
     endKey: anchor.getKey(),
-    endOffset: text.length,
+    endOffset: offset,
   };
 }
 
+/** `/two ` can still become `/two columns`. */
+const continues = (query: string, items: readonly SlashItem[]) =>
+  !/^\s/u.test(query) &&
+  filterSlashItems(query, items, { keepSpace: true }).length > 0;
+
 /**
- * Takes the typed part away. A line that holds nothing else is cleared, with a
- * fresh selection on the block: the old one points into a removed text node,
- * and `$setBlocksType` reads it.
+ * Takes the typed part away. An empty line gets a fresh selection: the old one
+ * points into a removed text node, and `$setBlocksType` reads it.
  */
-function $removeTyped({ startKey, startOffset }: TriggerMenuMatch): void {
-  const node = $getNodeByKey(startKey);
-  if (!$isTextNode(node)) return;
-  const before = node.getTextContent().slice(0, startOffset);
-  if (before.trim() || node.getPreviousSibling()) {
-    node.setTextContent(before);
-    node.selectEnd();
-    return;
-  }
-  const block = node.getParentOrThrow();
-  block.clear();
+function $removeTyped(match: TriggerMenuMatch): void {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection)) return;
+  const line = $textLine(selection.anchor.getNode());
+  selection.anchor.set(match.startKey, match.startOffset, 'text');
+  selection.focus.set(match.endKey, match.endOffset, 'text');
+  selection.removeText();
+  if (!line?.isAttached() || line.getTextContent().trim()) return;
+  if (!line.getChildren().every($isTextNode)) return;
+  line.clear();
   const next = $createRangeSelection();
-  next.anchor.set(block.getKey(), 0, 'element');
-  next.focus.set(block.getKey(), 0, 'element');
+  next.anchor.set(line.getKey(), 0, 'element');
+  next.focus.set(line.getKey(), 0, 'element');
   $setSelection(next);
 }
 
-export const menuItems = (
-  query: string,
-  items: readonly SlashItem[],
-  run: (item: SlashItem) => void
-) =>
-  filterSlashItems(query, items).map((item) => ({
-    id: item.id,
-    title: item.label,
-    command: () => run(item),
-  }));
+/** What the line at the caret can take. */
+function $itemsHere(items: readonly SlashItem[]): readonly SlashItem[] {
+  const selection = $getSelection();
+  const line =
+    $isRangeSelection(selection) && $textLine(selection.anchor.getNode());
+  return line ? items.filter($offeredIn(line)) : items;
+}
 
 export function slashMenuRule(
   items: readonly SlashItem[],
@@ -101,11 +120,19 @@ export function slashMenuRule(
     kind: 'slash',
     ariaLabel,
     hideWhenEmpty: true,
-    $match: $readSlashMatch,
+    $match: (menu) => $readSlashMatch(menu, items),
     $select: (match, item, editor) => {
       $removeTyped(match);
       item.command(editor);
     },
-    items: ({ query }) => menuItems(query, items, run),
+    items: ({ query, editor }) =>
+      filterSlashItems(
+        query,
+        editor.getEditorState().read(() => $itemsHere(items), { editor })
+      ).map((item) => ({
+        id: item.id,
+        title: item.label,
+        command: () => run(item),
+      })),
   };
 }

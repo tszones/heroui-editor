@@ -41,6 +41,12 @@ test('reads keys the way the page writes them', () => {
     'Meta+Alt+2',
     'Meta+Alt+3',
   ]);
+  expect(parseKeys('Control Alt 1 to 2 or Control Shift 1 to 2')).toEqual([
+    'Control+Alt+1',
+    'Control+Alt+2',
+    'Control+Shift+1',
+    'Control+Shift+2',
+  ]);
   expect(parseKeys('Control Shift Arrow Up / Down')).toEqual([
     'Control+Shift+ArrowUp',
     'Control+Shift+ArrowDown',

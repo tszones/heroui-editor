@@ -26,6 +26,7 @@ export const en: Record<string, string> = {
   'ReaderMessages.blockStyles':
     'The line in place of a block of yours that failed.',
   'ReaderMessages.image': 'The large view of pictures.',
+  'ReaderMessages.footnote': 'Footnotes and the links back to their marks.',
   'ReaderLightboxProps.alt': 'What the picture shows.',
   'ReaderLightboxProps.labels': 'Names of the buttons.',
   'ReaderLightboxProps.children': 'The picture as it stands in the text.',
@@ -116,6 +117,7 @@ export const zh: Record<string, string> = {
   'ReaderMessages.table': '表格给读屏软件的名字。',
   'ReaderMessages.blockStyles': '你自己的块出错时显示的那一行。',
   'ReaderMessages.image': '看大图时的几个按钮。',
+  'ReaderMessages.footnote': '脚注和跳回正文标记的链接。',
   renderDocumentHtml:
     '同样的内容，输出成 HTML 文字，用在订阅源、邮件和静态文件里。',
   ReaderOptions:

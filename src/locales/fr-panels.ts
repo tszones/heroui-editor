@@ -2,6 +2,19 @@ import type { EditorMessagesOverride } from '../editor-messages.tsx';
 
 /** Images, files, the panels a project adds itself and what screen readers hear. */
 export const frPanels = {
+  footnote: {
+    label: 'Note de bas de page',
+    text: 'Texte de la note',
+    notes: 'Notes de bas de page',
+    look: 'Disposition des notes',
+    end: 'À la fin',
+    side: 'À côté du texte',
+    empty: 'Ajouter le texte de la note',
+    back: 'Retour à la note {number}',
+    ref: 'Note {number}',
+    remove: 'Supprimer la note',
+  },
+
   toolbar: {
     more: 'Plus d’outils',
   },
@@ -87,6 +100,9 @@ export const frPanels = {
     upperLetters: 'Lettres majuscules',
     lowerRoman: 'Chiffres romains minuscules',
     upperRoman: 'Chiffres romains majuscules',
+    parentheses: 'Chiffres entre parenthèses',
+    chinese: 'Chiffres chinois',
+    levels: 'Un style par niveau',
   },
   mentions: {
     label: 'Mention',

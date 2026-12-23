@@ -1,10 +1,11 @@
 /**
  * The key for `/` types `、` while a Chinese input method is on, and `:` comes
- * out as `：`. Menus take what the key wrote, whatever language the interface
+ * out as `：`. A Japanese one makes `・` of it, which starts lists there, so
+ * `；` opens the menu, as in other editors. Menus take what the key wrote, whatever language the interface
  * has.
  */
 const written: Record<string, readonly string[]> = {
-  '/': ['、', '／'],
+  '/': ['、', '／', '；'],
   ':': ['：'],
   '@': ['＠'],
 };
@@ -25,7 +26,7 @@ export const signsOf = (trigger: string): readonly string[] => [
 export const keyOf = (sign: string): string => keys.get(sign) ?? sign;
 
 /**
- * `、` and `：` belong to nearly every Chinese sentence, so they only open a
+ * `、`, `；` and `：` belong to nearly every Chinese sentence, so they only open a
  * menu at the start of a line or after a space.
  */
 export const isSentenceSign = (sign: string): boolean =>

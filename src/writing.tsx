@@ -19,6 +19,8 @@ import { replayTyping } from './replay-typing.ts';
 import { registerSectionLinks } from './section-links.ts';
 import { registerTablePaste } from './table-paste.ts';
 import { registerTableTab } from './table-tab.ts';
+import { historyOf } from './undo-state.ts';
+import { registerUndoSteps } from './undo-steps.ts';
 import { registerWritingKeys } from './writing-keys.ts';
 
 export { BlockContextMenu } from './block-context-menu.tsx';
@@ -80,6 +82,7 @@ export function registerWriting(
     registerClickBeside(editor),
     registerCodeKeyboard(editor),
     registerSectionLinks(editor),
+    registerUndoSteps(editor, () => historyOf(editor)),
     replayTyping(editor, typed)
   );
 }

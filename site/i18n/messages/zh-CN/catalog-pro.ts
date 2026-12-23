@@ -9,10 +9,40 @@ export const proMeta = {
     title: '安装 HeroUI Editor Pro',
     description: '用两条命令装进 Next.js 或 Vite 应用，也可以手动安装。',
   },
+  'pro-app': {
+    title: '整个应用',
+    description:
+      '一条命令做一个能部署的笔记应用：里面有什么、有哪些文件、改名字和颜色，以及怎么去掉用不到的部分。',
+  },
+  'pro-app-deploy': {
+    title: '把应用部署上线',
+    description:
+      '用 Docker 或 Node.js 把笔记应用跑在自己的服务器上，配好域名、证书和设置。',
+  },
+  'pro-app-login': {
+    title: '应用里的登录',
+    description:
+      '用应用自带的账号，换成自己的登录，加上公司的统一登录，或者重设忘记的密码。',
+  },
+  'pro-app-data': {
+    title: '应用的数据',
+    description:
+      'SQLite 或 Postgres、图片存在文件夹还是存储桶、备份、搬到另一台服务器，以及公开页面。',
+  },
+  'pro-templates': {
+    title: '页面模板',
+    description:
+      '自带的十二个页面模板、自己的和存下来的模板，存在哪里，以及怎么关掉。',
+  },
   'pro-options': {
     title: 'Pro 页面的选项',
     description:
-      'HeroUI Editor Pro 的全部选项、管理多个页面的菜单，以及放进带侧栏的应用。',
+      'HeroUI Editor Pro 的全部选项、管理多个页面的菜单、从 Notion 导入，以及放进带侧栏的应用。',
+  },
+  'pro-databases': {
+    title: '数据库和现成的块',
+    description:
+      'HeroUI Editor Pro 页面里的表格、看板和日历，十种现成的块，以及自己的块怎么写进 Word 和 PDF。',
   },
   'pro-server': {
     title: '你的服务器和登录',

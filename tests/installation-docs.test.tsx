@@ -75,6 +75,22 @@ test('installation guides explain setup errors and leave out what is not sold', 
   }
 });
 
+test('the moving pictures in the README are on the site and under 600 KB', () => {
+  for (const file of ['README.md', 'scripts/core-readme.md']) {
+    const readme = read(file);
+    const names = [
+      ...readme.matchAll(
+        /https:\/\/heroui-editor\.tszones\.com\/readme\/([\w.-]+\.webp)/g
+      ),
+    ].map(([, name]) => name);
+    expect(names).toEqual(['slash.webp', 'paste.webp', 'images.webp']);
+    for (const name of names)
+      expect(
+        readFileSync(new URL(`site/public/readme/${name}`, root)).length
+      ).toBeLessThanOrEqual(600_000);
+  }
+});
+
 test('the example projects match the installation guide', () => {
   for (const id of ['next', 'vite', 'astro']) {
     const framework = guide.find((entry) => entry.id === id);

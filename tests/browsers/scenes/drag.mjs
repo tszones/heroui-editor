@@ -33,6 +33,32 @@ export const drag = {
   alone: true,
   tests: [
     {
+      id: 'callout-line',
+      title: '提示块里唯一的一行拖出去，不留空的提示块；手柄不盖住图标',
+      only: mouse,
+      async run(t) {
+        await t.open({
+          ...doc,
+          markdown: 'Alpha\n\n> [!NOTE]\n> Inside\n\nOmega',
+        });
+        const drop = await moveBlock(t, 'Inside', 'Omega', 'after');
+        const icon = t.editor.locator('[data-callout-head] svg');
+        const [mark, handle] = [
+          await icon.boundingBox(),
+          await t.page.locator('[data-block-gutter]').boundingBox(),
+        ];
+        ok(
+          handle.x >= mark.x + mark.width - 0.5,
+          `the handle starts at ${handle.x}, the icon ends at ${mark.x + mark.width}`
+        );
+        await drop();
+        await t.settle();
+        same(await t.markdown(), 'Alpha\n\nOmega\n\nInside', 'document');
+        await t.press(`${t.mod}+z`);
+        ok((await t.markdown()).includes('[!NOTE]'), 'undo brings it back');
+      },
+    },
+    {
       id: 'narrow-margin',
       title: '贴着行首开始拖选，得到的是文字，不是手柄；边距很窄也一样',
       only: mouse,

@@ -25,6 +25,7 @@ import {
   $pieceOf,
   $placePieces,
   $tidyHolder,
+  $tidyLeft,
   type BlockPlace,
 } from './block-place.ts';
 import { $selectBlocks } from './block-selection.ts';
@@ -75,7 +76,7 @@ export function $moveBlocks(
     placed = $placeAroundRows(blocks, place, (at) =>
       $placePieces(blocks.map($pieceOf), at)
     );
-    holders.forEach($tidyHolder);
+    holders.forEach($tidyLeft);
     return placed;
   });
   return placed;

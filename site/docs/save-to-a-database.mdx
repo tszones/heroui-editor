@@ -46,9 +46,9 @@ The page loads the note on the server, so it arrives with the first response:
 
 <RecipeFile path="app/notes/[id]/page.tsx" />
 
-Every page that waits for the database needs something to show until the answer is there. One file does it for all of them. Without it, `next build` stops in a new Next.js project and says `encountered uncached or runtime data`:
+The page waits for the database, so put this file next to it. It is what people see until the answer is there. Without it, `next build` stops in a new Next.js project and says `encountered uncached or runtime data`:
 
-<RecipeFile path="app/loading.tsx" />
+<RecipeFile path="app/notes/[id]/loading.tsx" />
 
 ## Try it
 

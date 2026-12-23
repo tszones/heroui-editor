@@ -12,6 +12,7 @@ import {
   registerHeadingIds,
   sectionUrl,
 } from './heading-ids.ts';
+import { isAltShift } from './key-letter.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
 import { useLatest } from './use-latest.ts';
 
@@ -84,8 +85,7 @@ function watchShortcut(editor: LexicalEditor, copy: (id: string) => void) {
   return editor.registerRootListener((root) => {
     if (!root) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      const pressed = event.altKey && event.shiftKey && event.code === 'KeyK';
-      if (!pressed || event.ctrlKey || event.metaKey) return;
+      if (!isAltShift(event, 'k')) return;
       const heading = currentHeading(editor);
       if (!heading) return;
       event.preventDefault();

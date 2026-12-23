@@ -36,9 +36,11 @@ node --env-file=.env.local scripts/create-comments.mjs
 
 <RecipeFile path="app/comments/page.tsx" />
 
-等数据库返回之前，页面上要先有点东西。放一个文件，所有页面都管到。没有它，新建的 Next.js 项目在 `next build` 时会停下，提示 `encountered uncached or runtime data`：
+这两个页面都要等数据库，所以在它们旁边各放一个文件，数据回来之前先显示它。没有它，新建的 Next.js 项目在 `next build` 时会停下，提示 `encountered uncached or runtime data`：
 
-<RecipeFile path="app/loading.tsx" />
+<RecipeFile path="app/reviews/[id]/loading.tsx" />
+
+<RecipeFile path="app/comments/loading.tsx" />
 
 ## 试一试 \{#try-it}
 

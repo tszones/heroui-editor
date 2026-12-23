@@ -41,7 +41,7 @@ export const pages = {
     /** Shown while the page editor is on sale. */
     pro: {
       metaDescription:
-        'HeroUI Editor Pro is a Notion-style document page for React, with comments, version history, and Word and PDF export. One payment, full source.',
+        'HeroUI Editor Pro is a Notion-style document page for React, with databases, comments, version history, and Word and PDF export. One payment, full source.',
       body: 'A Notion-style document page for your HeroUI app, delivered as React source.',
       once: 'once, per developer',
       buy: 'Buy',
@@ -50,10 +50,11 @@ export const pages = {
       freeTitle: 'The core editor is free and open source',
       included: [
         'Cover, icon, title and outline',
+        'Databases as a board, table or calendar',
         'Comments and suggested edits',
         'Autosave, drafts and version history',
-        'Word, PDF and Markdown export',
-        'Phone, dark mode, English and Chinese',
+        'Word, PDF and Markdown export, Notion import',
+        'Phone, dark mode and ten languages',
         'React source, 12 months of updates',
         'Full refund within 14 days',
       ],

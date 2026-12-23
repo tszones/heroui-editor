@@ -10,7 +10,24 @@ const packageRoot = fileURLToPath(new URL('../../', import.meta.url));
 
 /** The Next.js project whose files the recipe pages show. */
 export const recipesFolder = 'examples/recipes';
-const recipesRoot = join(packageRoot, recipesFolder);
+
+export const tutorialsFolder = 'examples/tutorials';
+/** Each tutorial has a project of its own: `blog:lib/db.ts` is a file of `blog`. */
+export const tutorialProjects = ['blog', 'review', 'word'] as const;
+export type TutorialProject = (typeof tutorialProjects)[number];
+
+function locate(id: string): { folder: string; path: string } {
+  const project = tutorialProjects.find((name) => id.startsWith(`${name}:`));
+  return project
+    ? {
+        folder: join(packageRoot, tutorialsFolder, project),
+        path: id.slice(project.length + 1),
+      }
+    : { folder: join(packageRoot, recipesFolder), path: id };
+}
+
+/** The path inside the reader's own project. */
+export const fileName = (id: string) => locate(id).path;
 
 const languages: Record<string, string> = {
   '.css': 'css',
@@ -26,24 +43,25 @@ export function recipePath(line: string): string | undefined {
   return line.match(recipeTag)?.[1];
 }
 
-/** Pages only show files of the recipe project, never a path that leaves it. */
-export function recipeFile(path: string): string {
-  const file = join(recipesRoot, path);
+/** Pages only show files of these projects, never a path that leaves them. */
+export function recipeFile(id: string): string {
+  const { folder, path } = locate(id);
+  const file = join(folder, path);
   if (
     !languages[extname(path)] ||
     path.startsWith('..') ||
-    path !== relative(recipesRoot, file).split(sep).join('/') ||
-    realpathSync(file) !== join(realpathSync(recipesRoot), path)
+    path !== relative(folder, file).split(sep).join('/') ||
+    realpathSync(file) !== join(realpathSync(folder), path)
   )
-    throw new Error(`Unknown recipe file: ${path}`);
+    throw new Error(`Unknown recipe file: ${id}`);
   return file;
 }
 
 /** The whole file as a Markdown code block. */
-export function recipeFence(path: string, meta = ''): string {
-  const code = readFileSync(recipeFile(path), 'utf8').trimEnd();
-  if (code.includes('```')) throw new Error(`${path} contains a code fence`);
-  return ['```' + languages[extname(path)] + meta, code, '```'].join('\n');
+export function recipeFence(id: string, meta = ''): string {
+  const code = readFileSync(recipeFile(id), 'utf8').trimEnd();
+  if (code.includes('```')) throw new Error(`${id} contains a code fence`);
+  return ['```' + languages[extname(id)] + meta, code, '```'].join('\n');
 }
 
 export function docSource(locale: Locale, slug: string): string {
@@ -68,11 +86,13 @@ export function recipePages(): Map<string, string[]> {
   return pages;
 }
 
-/** Every file of the recipe project that a reader could copy. */
-export function recipeProjectFiles(): string[] {
+/** Every file of the project that a reader could copy. */
+export function recipeProjectFiles(project?: TutorialProject): string[] {
+  const prefix = project ? `${project}:` : '';
+  const root = locate(prefix).folder;
   const skipped = new Set(['node_modules', '.next', 'next-env.d.ts']);
   const visit = (folder: string): string[] =>
-    readdirSync(join(recipesRoot, folder), { withFileTypes: true }).flatMap(
+    readdirSync(join(root, folder), { withFileTypes: true }).flatMap(
       (entry) => {
         if (skipped.has(entry.name)) return [];
         const path = folder ? `${folder}/${entry.name}` : entry.name;
@@ -80,7 +100,9 @@ export function recipeProjectFiles(): string[] {
         return languages[extname(entry.name)] ? [path] : [];
       }
     );
-  return visit('').sort();
+  return visit('')
+    .sort()
+    .map((path) => prefix + path);
 }
 
 /** Puts the real file where a guide says `<RecipeFile path="…" />`. */
@@ -96,7 +118,7 @@ export function recipeFiles(): Plugin {
           const path = recipePath(line);
           if (!path) return line;
           this.addWatchFile(recipeFile(path));
-          return recipeFence(path, ` file=${path}`);
+          return recipeFence(path, ` file=${fileName(path)}`);
         })
         .join('\n');
       return { code, map: null };

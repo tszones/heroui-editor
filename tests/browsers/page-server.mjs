@@ -23,9 +23,21 @@ const types = {
   '.woff2': 'font/woff2',
 };
 
+/**
+ * Files that arrive later than others, for browsers whose requests nobody can
+ * hold back: a pattern and what has to happen first.
+ */
+let late = [];
+export const deliverLate = (pattern, first) => late.push({ pattern, first });
+export const deliverAll = () => {
+  late = [];
+};
+
 export async function serve(folder) {
-  const server = createServer((request, response) => {
+  const server = createServer(async (request, response) => {
     const { pathname } = new URL(request.url, 'http://localhost');
+    for (const { pattern, first } of late)
+      if (pattern.test(pathname)) await first();
     const file = join(folder, pathname === '/' ? 'index.html' : pathname);
     const found =
       file.startsWith(folder + sep) &&
@@ -39,6 +51,8 @@ export async function serve(folder) {
       'content-type',
       types[extname(file)] ?? 'application/octet-stream'
     );
+    // A scene can hold a file back, so none may come from memory.
+    response.setHeader('cache-control', 'no-store');
     createReadStream(file).pipe(response);
   });
   await new Promise((done) => server.listen(0, '127.0.0.1', done));

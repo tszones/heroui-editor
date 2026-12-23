@@ -12,6 +12,8 @@ import type {
   TableEditorVariant,
 } from 'heroui-editor';
 
+import type { BuilderBlockId } from './builder-blocks.ts';
+import type { StyleId } from './component-styles.ts';
 import { editorLanguageIds } from './editor-language-names.ts';
 
 export type PlaygroundTableVariant = TableEditorVariant;
@@ -35,7 +37,16 @@ export type PlaygroundToolbarVariant = (typeof toolbarVariants)[number];
 export const toolbarPositions = ['top', 'bottom'] as const;
 export type PlaygroundToolbarPosition = (typeof toolbarPositions)[number];
 
+/** `Editor` with everything, or `BlockEditor` with the blocks somebody chose. */
+export const editorKinds = ['full', 'document', 'chat'] as const;
+export type EditorKind = (typeof editorKinds)[number];
+
 export type PlaygroundConfig = {
+  kind: EditorKind;
+  /** What a `document` or a `chat` can contain besides text. */
+  blocks: readonly BuilderBlockId[];
+  /** Copied from the Components page, at most one per group. */
+  styles: readonly StyleId[];
   toolbar: boolean;
   toolbarVariant: PlaygroundToolbarVariant;
   toolbarPosition: PlaygroundToolbarPosition;

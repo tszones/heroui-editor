@@ -2,6 +2,19 @@ import type { EditorMessagesOverride } from '../editor-messages.tsx';
 
 /** Images, files, the panels a project adds itself and what screen readers hear. */
 export const dePanels = {
+  footnote: {
+    label: 'Fußnote',
+    text: 'Fußnotentext',
+    notes: 'Fußnoten',
+    look: 'Fußnoten-Layout',
+    end: 'Am Ende',
+    side: 'Neben dem Text',
+    empty: 'Notiztext hinzufügen',
+    back: 'Zurück zu Fußnote {number}',
+    ref: 'Fußnote {number}',
+    remove: 'Fußnote entfernen',
+  },
+
   toolbar: {
     more: 'Weitere Werkzeuge',
   },
@@ -87,6 +100,9 @@ export const dePanels = {
     upperLetters: 'Großbuchstaben',
     lowerRoman: 'Kleine römische Ziffern',
     upperRoman: 'Große römische Ziffern',
+    parentheses: 'Zahlen in Klammern',
+    chinese: 'Chinesische Zahlen',
+    levels: 'Je Ebene anders',
   },
   mentions: {
     label: 'Erwähnung',

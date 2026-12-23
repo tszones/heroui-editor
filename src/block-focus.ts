@@ -7,6 +7,7 @@ import {
 } from 'lexical';
 import { clearBlockSelection } from './block-selection.ts';
 import { $returnCaret } from './find-command.ts';
+import { letterOf } from './key-letter.ts';
 import { isTouchScreen } from './platform.ts';
 import { $isBlockSelection } from './selected-blocks.ts';
 import { isOutOfView } from './window-area.ts';
@@ -99,7 +100,7 @@ export function registerBlockFocus(editor: LexicalEditor): () => void {
   // Safari sends a paste event only where text can go, so it gets a caret.
   const onKeyDown = (event: KeyboardEvent) => {
     if (!held || !(event.metaKey || event.ctrlKey)) return;
-    if (event.key.toLowerCase() !== 'v') return;
+    if (letterOf(event) !== 'v') return;
     const { root } = held;
     release();
     root.ownerDocument.getSelection()?.collapse(root, 0);

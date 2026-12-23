@@ -1,4 +1,5 @@
 import { blockStyleGroups } from './block-style-groups.ts';
+import { sampleImport, sampleProp } from './builder-code.ts';
 import type { StyleId } from './component-styles.ts';
 import { isPanelStyle } from './panel-styles.ts';
 
@@ -9,7 +10,8 @@ export function styleExport(source: string): string | undefined {
     .find((name) => !name.endsWith('Panel'));
 }
 
-function editorProps(id: StyleId, name: string): string | undefined {
+/** The props that put a style into `Editor`. */
+export function editorProps(id: StyleId, name: string): string | undefined {
   if (id.startsWith('selection-toolbar'))
     return `selectionToolbar={<${name} />}`;
   if (id.startsWith('slash-menu')) return `slashMenu={<${name} />}`;
@@ -59,4 +61,23 @@ ${id.startsWith('upload-') ? "import { uploadImage } from './upload-image';\n" :
 <Editor
   ${props.join('\n  ')}
 ${isChild ? `>\n  <${name} />\n</Editor>` : '/>'}`;
+}
+
+/** The whole file for a new project, from what `styleUsage` says to write. */
+export function appCode(usage: string): string {
+  const start = usage.indexOf('\n\n<') + 2;
+  const editor = usage
+    .slice(start)
+    .replace('<Editor', `<Editor\n  className="h-96"\n  ${sampleProp}`);
+  const [first, ...rest] = usage.slice(0, start).trimEnd().split('\n\n');
+  return [
+    [first, sampleImport].join('\n'),
+    ...rest,
+    `export default function App() {
+  return (
+${editor.replace(/^(?=.)/gm, '    ')}
+  );
+}
+`,
+  ].join('\n\n');
 }

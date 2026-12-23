@@ -3,11 +3,12 @@ import { type ComponentProps, useState, useSyncExternalStore } from 'react';
 import { betweenWords } from './between-words.ts';
 import { cn } from './cn.ts';
 import { DemandNotice } from './demand-notice.tsx';
-import { demandStore } from './demand-store.ts';
+import { arrivalOf, demandStore } from './demand-store.ts';
 import { documentParts } from './document-parts-store.ts';
 import { watchEarlyBlocks } from './early-blocks.ts';
 import { watchEarlyShortcut } from './early-shortcut.ts';
 import { watchEarlyTyping } from './early-typing.ts';
+import { fileUploads } from './file-uploads-on-demand.ts';
 import { holdPaste } from './held-paste.ts';
 import { imageWriting } from './image-writing-on-demand.ts';
 import { giveMenuIcons } from './late-icon.tsx';
@@ -40,6 +41,13 @@ function loadingConverters() {
 
 const pointing = ['pointerover', 'pointermove'] as const;
 
+/** Without its part a file would be gone, so it waits for as long as it takes. */
+function loadingFiles() {
+  imageWriting.warm();
+  const parts = [arrivalOf(imageWriting), arrivalOf(fileUploads)];
+  return parts.some(Boolean) ? Promise.all(parts) : null;
+}
+
 /**
  * Downloads the writing half after the first paint of an editor people can
  * write in, so it never delays the page and is there before the first key. A
@@ -53,7 +61,7 @@ export function registerWritingOnDemand(editor: LexicalEditor): () => void {
   const early = watchEarlyTyping(editor);
   const shortcut = watchEarlyShortcut(editor);
   const blocks = watchEarlyBlocks(editor, writing.warm);
-  const stopPaste = holdPaste(editor, loadingConverters);
+  const stopPaste = holdPaste(editor, loadingConverters, loadingFiles);
   const stopAsking = askBeforeWriting(editor, writing.warm);
   const stopRoot = editor.registerRootListener((root) => {
     if (!root) return;

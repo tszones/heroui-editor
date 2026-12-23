@@ -1,14 +1,10 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useLayoutEffect, useState } from 'react';
 import { demandPart } from './demand-part.tsx';
-import { demandStore } from './demand-store.ts';
 import { FilePickerContext } from './file-commands.ts';
 import type { FileUploader } from './file-source.ts';
+import { fileUploads } from './file-uploads-on-demand.ts';
 
-// Editors without `uploadFile` never download the upload code.
-const FileUploads = demandPart(
-  demandStore(() => import('./file-uploads.tsx')),
-  (part) => part.default
-);
+const FileUploads = demandPart(fileUploads, (part) => part.default);
 
 export function FileUploadProvider({
   uploader,
@@ -20,6 +16,11 @@ export function FileUploadProvider({
   children: ReactNode;
 }) {
   const [ready, setReady] = useState(false);
+  const takesFiles = Boolean(uploader);
+  // Before the text shows, or a file dropped on it at once would find nobody.
+  useLayoutEffect(() => {
+    if (takesFiles) fileUploads.warm();
+  }, [takesFiles]);
   return (
     <FilePickerContext.Provider value={ready}>
       {uploader ? (

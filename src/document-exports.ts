@@ -24,6 +24,7 @@ import {
 } from './document-io.ts';
 import { useEditorMessages as _useEditorMessages } from './editor-messages.tsx';
 import { exportHtmlSource as _exportHtmlSource } from './html-source.ts';
+import { exportEditedMarkdown as _exportEditedMarkdown } from './markdown-edited.ts';
 import { markdownTransformers as transformers } from './markdown-transformers.ts';
 import {
   proposeEdits as _proposeEdits,
@@ -52,6 +53,7 @@ export const deleteComment = _deleteComment;
 export const deleteCommentThread = _deleteCommentThread;
 export const getCommentThreads = _getCommentThreads;
 export const replyToComment = _replyToComment;
+export const exportEditedMarkdown = _exportEditedMarkdown;
 export const exportHtml = _exportHtml;
 export const exportHtmlSource = _exportHtmlSource;
 export const exportMarkdown = _exportMarkdown;

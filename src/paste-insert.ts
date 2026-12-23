@@ -7,6 +7,7 @@ import {
   type LexicalNode,
   type RangeSelection,
 } from 'lexical';
+import { $isDefinedContainer, $isDefinedNode } from './block-node.ts';
 import { $insertBlocks } from './block-split.ts';
 import { $isBlock } from './is-block.ts';
 import { $isSplitLaneNode } from './split-block.ts';
@@ -47,6 +48,29 @@ export function $insertLines(
   last.selectEnd();
   last.append(...rest.getChildren());
   rest.remove();
+  return true;
+}
+
+/**
+ * A chart without a title, or a picture without a caption: the first line goes
+ * into it and the rest below. It is no empty line that gives way to the text.
+ */
+export function $fillEmptyBlock(
+  nodes: LexicalNode[],
+  selection: RangeSelection
+): boolean {
+  const block = $findMatchingParent(selection.anchor.getNode(), $isBlock);
+  if (!$isDefinedNode(block) || $isDefinedContainer(block)) return false;
+  if (!$isElementNode(block) || !block.isEmpty()) return false;
+  const [first] = nodes;
+  const fits = $isParagraphNode(first) || $isHeadingNode(first);
+  if (fits) block.append(...first.getChildren());
+  let last: LexicalNode = block;
+  for (const node of fits ? nodes.slice(1) : nodes) {
+    last.insertAfter(node);
+    last = node;
+  }
+  last.selectEnd();
   return true;
 }
 

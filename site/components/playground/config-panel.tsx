@@ -1,4 +1,4 @@
-import { Button } from '@heroui/react';
+import { Button, Disclosure } from '@heroui/react';
 import { RotateCcw } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useI18n } from '../../i18n/provider.tsx';
@@ -9,15 +9,23 @@ import {
   type PlaygroundConfig,
 } from '../../lib/playground-config.ts';
 import {
+  BlocksField,
+  EditorSize,
+  KindField,
+  ThemeField,
+} from './builder-fields.tsx';
+import {
   ImageUploadTargetSelect,
   LocaleSelect,
   MaxLengthField,
   PlaceholderField,
   SettingSwitch,
 } from './config-fields.tsx';
+import { CopyCode } from './export-panel.tsx';
 import {
-  EditorVariantFields,
-  ToolbarLayoutFields,
+  BlockLookFields,
+  ControlStyleFields,
+  ToolbarPositionField,
 } from './toolbar-selects.tsx';
 
 const readOnlyDisabled = new Set<BooleanConfigKey>([
@@ -49,59 +57,88 @@ function disabledFor(key: BooleanConfigKey, config: PlaygroundConfig) {
   return false;
 }
 
-function ControlGroup({
-  groupId,
+function SettingSwitches({
   keys,
   config,
   onChange,
-  extra,
 }: {
-  groupId: string;
   keys: readonly BooleanConfigKey[];
   config: PlaygroundConfig;
-  onChange: (key: BooleanConfigKey, value: boolean) => void;
-  extra?: ReactNode;
+  onChange: (next: PlaygroundConfig) => void;
 }) {
   const { t } = useI18n();
+  return keys.map((key) => (
+    <SettingSwitch
+      key={key}
+      label={t.playground.controls[key]}
+      selected={config[key]}
+      disabled={disabledFor(key, config)}
+      onChange={(value) => onChange({ ...config, [key]: value })}
+    />
+  ));
+}
+
+function SettingGroup({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
   return (
-    <section
-      className="playground-group"
-      aria-labelledby={`pg-group-${groupId}`}
-    >
-      <h3 id={`pg-group-${groupId}`} className="playground-group-title">
-        {t.playground.groups[groupId as keyof typeof t.playground.groups]}
-      </h3>
-      <div className="playground-group-body">
-        {keys.map((key) => (
-          <SettingSwitch
-            key={key}
-            label={t.playground.controls[key]}
-            selected={config[key]}
-            disabled={disabledFor(key, config)}
-            onChange={(value) => onChange(key, value)}
-          />
-        ))}
-        {extra}
-      </div>
-    </section>
+    <Disclosure className="playground-group">
+      <Disclosure.Heading>
+        <Disclosure.Trigger className="playground-group-title">
+          {title}
+          <Disclosure.Indicator className="size-4 text-muted" />
+        </Disclosure.Trigger>
+      </Disclosure.Heading>
+      <Disclosure.Content>
+        <div className="playground-group-body">{children}</div>
+      </Disclosure.Content>
+    </Disclosure>
   );
+}
+
+type SettingsProps = {
+  config: PlaygroundConfig;
+  onChange: (next: PlaygroundConfig) => void;
+};
+
+function FullEditorSettings({ config, onChange }: SettingsProps) {
+  const { groups } = useI18n().t.playground;
+  const extras = {
+    editing: <ToolbarPositionField config={config} onChange={onChange} />,
+    appearance: <BlockLookFields config={config} onChange={onChange} />,
+    writing: null,
+    blocks:
+      config.uploadImage && !config.readOnly ? (
+        <ImageUploadTargetSelect
+          value={config.imageUploadTarget}
+          onChange={(imageUploadTarget) =>
+            onChange({ ...config, imageUploadTarget })
+          }
+        />
+      ) : null,
+  };
+  return controlGroups.map(({ id, keys }) => (
+    <SettingGroup key={id} title={groups[id]}>
+      <SettingSwitches keys={keys} config={config} onChange={onChange} />
+      {extras[id]}
+    </SettingGroup>
+  ));
 }
 
 export function PlaygroundConfigPanel({
   config,
   onChange,
   onReset,
-}: {
-  config: PlaygroundConfig;
-  onChange: (next: PlaygroundConfig) => void;
-  onReset: () => void;
-}) {
+}: SettingsProps & { onReset: () => void }) {
   const { t } = useI18n();
-  const update = (key: BooleanConfigKey, value: boolean) =>
-    onChange({ ...config, [key]: value });
+  const isFull = config.kind === 'full';
   return (
     <div className="playground-panel-body">
-      <div className="flex items-center justify-between gap-2">
+      <div className="playground-panel-title">
         <h2 className="text-sm font-semibold">{t.playground.settings}</h2>
         <Button
           type="button"
@@ -114,54 +151,53 @@ export function PlaygroundConfigPanel({
           {t.playground.resetConfig}
         </Button>
       </div>
-      {config.readOnly ? (
+      <KindField config={config} onChange={onChange} />
+      {isFull ? (
+        <ControlStyleFields config={config} onChange={onChange} />
+      ) : (
+        <>
+          <BlocksField config={config} onChange={onChange} />
+          <SettingSwitches
+            keys={['toolbar']}
+            config={config}
+            onChange={onChange}
+          />
+        </>
+      )}
+      <ThemeField config={config} />
+      <EditorSize config={config} />
+      <CopyCode config={config} />
+      {config.readOnly && isFull ? (
         <p className="playground-panel-note">
           {t.playground.disabledByReadOnly}
         </p>
       ) : null}
-      {controlGroups.map((group) => (
-        <ControlGroup
-          key={group.id}
-          groupId={group.id}
-          keys={group.keys}
-          config={config}
-          onChange={update}
-          extra={
-            group.id === 'editing' ? (
-              <ToolbarLayoutFields config={config} onChange={onChange} />
-            ) : group.id === 'appearance' ? (
-              <EditorVariantFields config={config} onChange={onChange} />
-            ) : null
-          }
-        />
-      ))}
-      {config.uploadImage && !config.readOnly ? (
-        <div className="playground-group">
-          <div className="playground-group-body">
-            <ImageUploadTargetSelect
-              value={config.imageUploadTarget}
-              onChange={(imageUploadTarget) =>
-                onChange({ ...config, imageUploadTarget })
-              }
-            />
-          </div>
-        </div>
-      ) : null}
-      <div className="playground-group">
-        <div className="playground-group-body">
+      <div>
+        {isFull ? (
+          <FullEditorSettings config={config} onChange={onChange} />
+        ) : null}
+        <SettingGroup title={t.playground.groups.text}>
           <LocaleSelect
             value={config.locale}
             onChange={(locale) => onChange({ ...config, locale })}
-          />
-          <MaxLengthField
-            value={config.maxLength}
-            onChange={(maxLength) => onChange({ ...config, maxLength })}
           />
           <PlaceholderField
             config={config}
             onChange={(placeholder) => onChange({ ...config, placeholder })}
           />
-        </div>
+          {isFull ? (
+            <MaxLengthField
+              value={config.maxLength}
+              onChange={(maxLength) => onChange({ ...config, maxLength })}
+            />
+          ) : (
+            <SettingSwitches
+              keys={['readOnly']}
+              config={config}
+              onChange={onChange}
+            />
+          )}
+        </SettingGroup>
       </div>
     </div>
   );

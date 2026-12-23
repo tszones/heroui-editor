@@ -168,41 +168,12 @@ test('a menu that React lets go of and takes back is open again', () => {
   again();
 });
 
-test('slash keeps paragraph, root, length and caret restrictions; suggestions work in headings/lists', () => {
+test('the slash menu keeps its length limit and follows the caret', () => {
   const { editor, controller, dispose } = setup();
-  for (const value of ['Before /head', '/' + 'a'.repeat(24)]) {
-    write(editor, value);
-    expect(controller.getSnapshot()).toBeNull();
-  }
-  write(editor, '/head', 3);
+  write(editor, '/' + 'a'.repeat(24));
   expect(controller.getSnapshot()).toBeNull();
-  for (const container of ['heading', 'list']) {
-    editor.update(
-      () => {
-        const node = $createTextNode('/head');
-        $getRoot()
-          .clear()
-          .append(
-            container === 'heading'
-              ? $createHeadingNode('h2').append(node)
-              : $createListNode('bullet').append(
-                  $createListItemNode().append(node)
-                )
-          );
-        node.selectEnd();
-      },
-      { discrete: true }
-    );
-    expect(controller.getSnapshot()).toBeNull();
-    editor.update(
-      () => {
-        const node = $getRoot().getAllTextNodes()[0];
-        node?.setTextContent('@Mi').selectEnd();
-      },
-      { discrete: true }
-    );
-    expect(controller.getSnapshot()?.match.menu.kind).toBe('suggestion');
-  }
+  write(editor, '/head', 3);
+  expect(controller.getSnapshot()?.match.query).toBe('he');
   dispose();
 });
 

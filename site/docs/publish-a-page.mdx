@@ -16,6 +16,10 @@ The text and its table of contents. Headings get their `id` from their own words
 
 <RecipeFile path="app/posts/[id]/page.tsx" />
 
+The page waits for the database, so put this file next to it. It is what people see until the answer is there. Without it, `next build` stops in a new Next.js project and says `encountered uncached or runtime data`:
+
+<RecipeFile path="app/posts/[id]/loading.tsx" />
+
 ## Try it
 
 Write a note with a few headings at `/notes/welcome`, save it and open `/posts/welcome`.

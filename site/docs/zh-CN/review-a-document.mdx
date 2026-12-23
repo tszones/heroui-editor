@@ -1,0 +1,85 @@
+小林帮小雅审稿：有一句他有疑问，就在旁边写评论；另一句他觉得该换个说法，就提一条修改建议。小雅之后打开文档，一条一条点接受或拒绝。大约十五分钟，两边的页面都能在你的电脑上跑起来，开两个标签页就能试。示例代码里小雅叫 Maya，小林叫 Jonas。
+
+![Maya 看到的页面：正文旁边有两条修改建议和一条评论](/tutorials/review-a-document-zh-CN.webp)
+
+需要 Node.js 22 或更新的版本。不用装数据库，文档就是项目里的一个文件。
+
+## 1. 建项目 \{#1-start-the-project}
+
+```bash
+npx create-next-app@latest review --ts --tailwind --app --no-src-dir --yes
+cd review
+```
+
+装上编辑器和 HeroUI：
+
+```bash
+npm install heroui-editor @heroui/react @heroui/styles
+```
+
+替换这两个文件，分别用来加载样式和设定页面宽度：
+
+<RecipeFile path="review:app/globals.css" />
+
+<RecipeFile path="review:app/layout.tsx" />
+
+## 2. 两个人，一份文档 \{#2-two-people-and-one-document}
+
+Maya 写稿，Jonas 审稿。现在先用网址来区分是谁：`/?as=maya` 或 `/?as=jonas`，页面顶上有两个链接可以切换。
+
+<RecipeFile path="review:lib/people.ts" />
+
+文档是一个带版本号的 JSON 文件。评论和修改建议就存在文档里，附在对应的文字上，不用另外保存：
+
+<RecipeFile path="review:lib/document.ts" />
+
+如果两个人同时开着页面，又都点了 **Save**，后点的那个会收到提示，不会把先存的内容盖掉。刷新之前，他自己写的字还在页面上，可以先复制出来。
+
+<RecipeFile path="review:app/actions.ts" />
+
+## 3. 审稿的人 \{#3-the-reviewer}
+
+Jonas 不需要整条工具栏。选中文字以后，只会出现两个按钮：**Comment**（评论）和 **Suggest**（建议）。
+
+<RecipeFile path="review:components/review-toolbar.tsx" />
+
+## 4. 写稿的人 \{#4-the-writer}
+
+Maya 用普通的工具栏。正文旁边，`SuggestionsPanel` 列出别人提的修改，`CommentsPanel` 列出评论。两个人用的是同一个组件：
+
+<RecipeFile path="review:components/review-editor.tsx" />
+
+<RecipeFile path="review:app/page.tsx" />
+
+## 5. 试一遍 \{#5-try-it}
+
+```bash
+npm run dev
+```
+
+**先当 Jonas。** 打开 `http://localhost:3000/?as=jonas`。
+
+1. 选中 `at nine`，点 **Suggest**。框里的原文已经选中，直接输入 `at ten`，按回车。原来的字被划掉，新的字出现在旁边。
+2. 再把 `a cookie` 建议成 `two cookies`。
+3. 选中 `Please tell your friends`，点 **Comment**，写一句 `Shall we add the address?`，按回车。
+4. 点 **Save**。
+
+**再当 Maya。** 在另一个标签页打开 `http://localhost:3000/?as=maya`。
+
+1. 正文旁边列着两条建议，窗口窄的时候在正文下面。第一条点 **Accept**（接受），第二条点 **Reject**（拒绝）。现在文档里写的是 `at ten`，`a cookie` 没有变。
+2. 在那条评论下面写一句回答，点 **Reply**（回复）。
+3. 点 **Save**。
+
+回到 Jonas 的标签页刷新一下：能看到你的回复，建议已经处理完了。
+
+这些内容都在 `data/document.json` 里，删掉它就能从头再来。
+
+## 正式上线之前 \{#before-real-people-use-it}
+
+- **确认用户的身份。** `?as=maya` 这种网址只适合试用。在 `app/page.tsx` 和 `app/actions.ts` 里换成你自己的登录。评论上的名字只是文档里的一段文字，所以要由服务器核对是谁在保存。
+- **审稿的人其实还能直接改正文。** 少放几个按钮并不能拦住他。如果 Jonas 只能评论，保存之前要在服务器上比较一下正文有没有变。
+- **换成数据库。** 很多托管平台不会长期保存写到磁盘上的文件。[存进数据库](/docs/save-to-a-database)用 Postgres 做了同样的版本检查。
+- **一个改完，另一个再改。** 两个人看不到对方正在打的字。编辑器还不支持多人同时编辑，这件事在[路线图](/docs/roadmap)上。
+- **中文界面。** `app/layout.tsx` 里的 `lang` 改成 `zh-CN`，按钮上的英文直接换掉；编辑器和两个面板的中文见[界面语言](/docs/editor#language)。
+
+评论还有别的显示方式，比如和对应的那一行对齐、可以标为已解决，见[评论](/docs/comments)。AI 提的修改也用同一个面板处理，见 [AI 建议](/docs/ai-diff)。完整的项目在 [GitHub](https://github.com/tszones/heroui-editor/tree/main/examples/tutorials/review) 上。

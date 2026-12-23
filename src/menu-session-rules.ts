@@ -1,4 +1,5 @@
 import { $getSelection, $isRangeSelection, type LexicalEditor } from 'lexical';
+import { isWrittenKorean } from './ime.ts';
 import { composesEveryWord } from './ime-words.ts';
 import { announceEmptyMenu } from './menu-empty.ts';
 import {
@@ -47,17 +48,24 @@ export function $readMenuSessionMatch(
   return null;
 }
 
-/** Nothing while the text is read-only or an input method is composing. */
+/** Nothing while the text is read-only or an input method is choosing a word. */
 export function readOpenMatch(
   editor: LexicalEditor,
   menus: readonly MenuSessionRule[]
 ): TriggerMenuMatch | null {
   if (!editor.isEditable()) return null;
-  if (editor.isComposing() && !composesEveryWord()) return null;
-  return editor
+  const match = editor
     .getEditorState()
     .read(() => $readMenuSessionMatch(menus), { editor });
+  return match && canFollow(editor, match) ? match : null;
 }
+
+/** Whether the text of a menu says what is meant while a word is composed. */
+export const canFollow = (
+  editor: LexicalEditor,
+  { text }: TriggerMenuMatch
+): boolean =>
+  !editor.isComposing() || composesEveryWord() || isWrittenKorean(text);
 
 export function $selectMenuSessionItem(
   match: TriggerMenuMatch,

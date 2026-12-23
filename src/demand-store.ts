@@ -29,6 +29,7 @@ export function demandStore<T>(load: () => Promise<T>) {
   const waiting: DemandState<T> = { status: 'loading' };
   let state: DemandState<T> = waiting;
   let pending: Promise<void> | null = null;
+  let isWanted = false;
 
   const set = (next: DemandState<T>) => {
     state = next;
@@ -41,6 +42,7 @@ export function demandStore<T>(load: () => Promise<T>) {
     set({ status: 'failed' });
   };
   const start = (): Promise<void> => {
+    isWanted = true;
     if (pending) return pending;
     if ('module' in state) return Promise.resolve();
     if (isOffline()) {
@@ -74,6 +76,7 @@ export function demandStore<T>(load: () => Promise<T>) {
     /** Waits without asking for the download. */
     listen,
     read: () => state,
+    isWanted: () => isWanted,
     /** Nothing is downloaded while a page renders on the server. */
     readOnServer: () => waiting,
     start,
@@ -91,4 +94,18 @@ export function demandStore<T>(load: () => Promise<T>) {
       if (!('status' in state && state.status === 'failed')) void start();
     },
   };
+}
+
+/** Once a part is there, however long that takes, or null when nobody waits. */
+export function arrivalOf<T>(
+  store: ReturnType<typeof demandStore<T>>
+): Promise<void> | null {
+  if (!store.isWanted() || 'module' in store.read()) return null;
+  return new Promise((resolve) => {
+    const stop = store.listen(() => {
+      if (!('module' in store.read())) return;
+      stop();
+      resolve();
+    });
+  });
 }

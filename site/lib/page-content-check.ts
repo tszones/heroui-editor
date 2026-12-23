@@ -1,4 +1,4 @@
-import { plainText } from './page-check.ts';
+import { attribute, plainText } from './page-check.ts';
 
 function lettersOnly(text: string): string {
   return plainText(text)
@@ -51,6 +51,10 @@ export function missingContent(markdown: string, html: string): string[] {
       .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '')
       // The description counts: that is where a page introduces itself.
       .replace(/<meta name="description" content="([^"]*)"[^>]*>/g, '$1')
+      // A picture's description is part of the words its Markdown keeps.
+      .replace(/<img\b[^>]*>/gi, (tag) =>
+        plainText(attribute(tag, 'alt') ?? '')
+      )
       .replace(/<[^>]+>/g, '')
   );
   const pageUrl = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1] ?? '';

@@ -114,6 +114,7 @@ describe('production documentation search', () => {
     // The paid editor's manual is found too, while that is on sale.
     expect(comments.filter((href) => !href.includes('/pro-'))).toEqual([
       '/docs/comments',
+      '/docs/review-a-document',
       '/docs/store-comments',
       '/examples/comments',
       '/components#commentPanels',

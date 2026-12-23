@@ -66,6 +66,8 @@ export interface BlockMenuOptions {
   messages: EditorMessages;
   facts: BlockFacts;
   apple: boolean;
+  /** Of the interface, for the shortcuts its keyboards can press. */
+  locale?: string;
   /** Block types the editor has nodes for and offers. */
   supports: (id: string) => boolean;
   /** Formats of `formats`. */
@@ -83,7 +85,7 @@ export interface BlockMenuOptions {
 const english = defaultEditorMessages;
 
 function turnInto(options: BlockMenuOptions): BlockActionMenu | null {
-  const { messages, facts, apple, supports } = options;
+  const { messages, facts, apple, locale = '', supports } = options;
   if (!facts.canConvert) return null;
   const { turnInto: label } = messages.writing;
   const targets = menuBlockSpecs.filter(
@@ -99,7 +101,7 @@ function turnInto(options: BlockMenuOptions): BlockActionMenu | null {
       [label, english.writing.turnInto, spec.label, spec.id, spec.hint ?? ''],
       {
         isActive: spec.id === facts.type,
-        shortcut: blockShortcutLabel(spec.id, apple, messages.keys),
+        shortcut: blockShortcutLabel(spec.id, apple, messages.keys, locale),
       }
     )
   );

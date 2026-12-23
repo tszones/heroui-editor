@@ -21,7 +21,9 @@ Bundled dependency licenses are included in dependencies.md in this directory.
 The bundled Inter, Geist Mono, Anton and Share Tech Mono fonts use the SIL Open
 Font License 1.1. Their complete copyright and license texts are Inter-OFL-1.1.txt,
 GeistMono-OFL-1.1.txt, Anton-OFL-1.1.txt and ShareTechMono-OFL-1.1.txt in this
-directory. Third-party licenses remain applicable.
+directory. The names of the emoji in seven languages come from the Unicode CLDR, version
+49, and were shortened; their license is Unicode-3.0.txt. Third-party licenses remain
+applicable.
 
 HeroUI Editor is an independent project and is not affiliated with or endorsed by
 HeroUI Inc. No HeroUI trademark rights are granted by these licenses.

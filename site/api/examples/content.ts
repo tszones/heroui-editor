@@ -1,5 +1,6 @@
 import {
   type ExportOptions,
+  exportEditedMarkdown,
   exportHtml,
   exportHtmlSource,
   exportMarkdown,
@@ -8,6 +9,7 @@ import {
   importHtml,
   importMarkdown,
   type MarkdownExportOptions,
+  type MarkdownImportOptions,
   markdownTransformers,
 } from 'heroui-editor';
 import {
@@ -28,6 +30,9 @@ export function exports() {
   // #endregion
   // #region exportMarkdown
   save(exportMarkdown(editor));
+  // #endregion
+  // #region exportEditedMarkdown
+  save(exportEditedMarkdown(editor, '# Hello\n\n* From a file.\n'));
   // #endregion
   // #region MarkdownExportOptions
   const withImageSizes: MarkdownExportOptions = { images: 'html' };
@@ -51,6 +56,10 @@ export function imports() {
   // #endregion
   // #region importMarkdown
   importMarkdown(editor, '# Hello\n\nFrom a file.');
+  // #endregion
+  // #region MarkdownImportOptions
+  const withoutSettings: MarkdownImportOptions = { frontMatter: false };
+  importMarkdown(editor, '---\ntitle: Hello\n---\n\nText.', withoutSettings);
   // #endregion
   // #region markdownTransformers $convertToMarkdownString $convertFromMarkdownString
   const rules = markdownTransformers.filter(

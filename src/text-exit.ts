@@ -18,6 +18,7 @@ import { selectsBlocks } from './block-escape.ts';
 import { controlOf } from './control-of.ts';
 import { stepPast } from './focus-step.ts';
 import { isComposingKey } from './ime.ts';
+import { letterOf } from './key-letter.ts';
 import { isShortcut } from './shortcuts.tsx';
 import { controlsOf, hasOwnKeys } from './text-controls.ts';
 
@@ -37,17 +38,17 @@ function $usesTab(): boolean {
  * Shortcuts still work on a control. Every other key is for the control, and in
  * a field "select all" means its text, not the document.
  */
-const isForControl = ({ ctrlKey, metaKey, key, target }: KeyboardEvent) =>
-  !(ctrlKey || metaKey) ||
-  key.length > 1 ||
-  (key.toLowerCase() === 'a' &&
-    (target instanceof HTMLInputElement ||
-      target instanceof HTMLTextAreaElement));
+const isForControl = (event: KeyboardEvent) =>
+  !(event.ctrlKey || event.metaKey) ||
+  event.key.length > 1 ||
+  (letterOf(event) === 'a' &&
+    (event.target instanceof HTMLInputElement ||
+      event.target instanceof HTMLTextAreaElement));
 
 const isForHistory = (event: KeyboardEvent) =>
   isShortcut('undo', event) ||
   isShortcut('redo', event) ||
-  event.key.toLowerCase() === 'y';
+  letterOf(event) === 'y';
 
 /** A field has its own Select all, Bold and the like. Undo is for both. */
 const isForField = (control: HTMLElement, event: KeyboardEvent) =>

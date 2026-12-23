@@ -7,6 +7,7 @@ import type { DOMConversionMap } from 'lexical';
  * something is read.
  */
 export const htmlReaders: {
+  footnote?: DOMConversionMap;
   images?: DOMConversionMap;
   looks?: DOMConversionMap;
 } = {};

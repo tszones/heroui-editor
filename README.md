@@ -338,7 +338,7 @@ queries. The built-in slash menu, mentions and completions remain available. Use
 `Editor` combines custom triggers, slash commands and built-in suggestions into
 one `TriggerMenuController` session. Internal rule adapters own matching and
 insertion; the session owns precedence, keyboard/IME handling, dismissal, ARIA
-and request cancellation. Slash keeps its root-paragraph and 24-character limit.
+and request cancellation. Slash opens at the start of a line or after a space and reads up to 24 characters.
 Mentions, emoji and completions keep node-local matching, token insertion,
 wrapping arrow navigation and Tab acceptance; Shift+Enter inserts a line break.
 Slash and custom triggers stop at the first/last option and dismiss on Tab.

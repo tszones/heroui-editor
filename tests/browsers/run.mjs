@@ -15,9 +15,12 @@ const { values: options } = parseArgs({
     page: { type: 'string' },
     jobs: { type: 'string', default: '4' },
     repeat: { type: 'string', default: '1' },
+    // `2/3` runs the second third, for three machines side by side.
+    part: { type: 'string', default: '1/1' },
   },
 });
 const out = resolve(options.out);
+const [part, parts] = options.part.split('/').map(Number);
 const wanted = (options.scene ?? '').split(',');
 const say = (line) => process.stdout.write(`${line}\n`);
 
@@ -40,7 +43,7 @@ function testsFor(browser) {
     { length: Number(options.repeat) },
     (_, i) => i + 1
   );
-  return rounds.flatMap((round) =>
+  const all = rounds.flatMap((round) =>
     scenes.flatMap((scene) =>
       scene.tests
         .filter((test) => !test.only || test.only(browser))
@@ -48,6 +51,7 @@ function testsFor(browser) {
         .map((test) => ({ scene, test, round }))
     )
   );
+  return all.filter((_, index) => index % parts === part - 1);
 }
 
 const marks = { pass: 'ok  ', fail: 'FAIL', untestable: 'n/a ' };
@@ -58,14 +62,9 @@ async function runBrowser(name, base) {
   const instance = await browser.type.launch(browser.launch);
   const results = [];
   const run = async (job) => {
-    const result = await runTest({
-      instance,
-      name,
-      browser,
-      base,
-      out,
-      ...job,
-    });
+    const start = () => runTest({ instance, name, browser, base, out, ...job });
+    let result = await start();
+    if (result.again) result = await start();
     results.push(result);
     if (result.status === 'fail' || options.scene)
       say(

@@ -51,7 +51,7 @@ async function attempt(t, test, errors) {
   const reason =
     test.skip?.(t.browser) || (t.usesClipboard && noClipboard(t.browser));
   if (reason) throw new CannotTest(reason);
-  await withinLimit(test.run(t), test.limit);
+  await withinLimit(test.run(t), test.limit ?? t.browser.limit);
   await t.page.collectErrors?.();
   const real = errors.find((text) => !ignored.some((rule) => rule.test(text)));
   if (real) throw new Error(`page error: ${real}`);
@@ -83,6 +83,7 @@ export async function runTest({
     await attempt(t, test, errors);
   } catch (error) {
     result.status = error instanceof CannotTest ? 'untestable' : 'fail';
+    result.again = error.again;
     result.reason = String(error.message)
       .split('\n')
       .slice(0, 4)

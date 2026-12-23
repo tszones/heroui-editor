@@ -11,14 +11,24 @@ import { filesTable, type ManualRelease } from './pro-files.ts';
 /**
  * The manual of the paid editor. Its words are the ones in the archive buyers
  * download: `bun run pro-manual <archive.zip>` copies them here and the pages
- * name the part they show, as in `<FromArchive part="install" />`.
+ * name the part they show, as in `<FromArchive part="install" />`. `APP` is the
+ * README of the app that `heroui-editor-pro create` makes, `starter/` in the archive.
  */
 const root = fileURLToPath(new URL('../../', import.meta.url));
 export const manualFolder = join(root, 'site/pro-manual');
 
-export type ManualText = 'README' | 'COMPATIBILITY';
+export type ManualText = 'README' | 'COMPATIBILITY' | 'APP';
+/** The texts that pages take their parts from. */
+export const guideTexts = ['README', 'APP'] as const;
+type Guide = (typeof guideTexts)[number];
 type Section = { title: string; body: string };
-type Part = Section & { id: string; more: (Section & { id: string })[] };
+type Named = { title: string; id: string };
+type Part = Section & {
+  id: string;
+  /** Headings inside the section. */
+  inside: Named[];
+  more: (Section & { id: string })[];
+};
 
 export const manualFile = (text: ManualText, locale: Locale) =>
   locale === 'en' ? `${text}.md` : `${text}.${locale}.md`;
@@ -74,23 +84,49 @@ function unfold({ body }: Section): { body: string; more: Section[] } {
   return { body: rest, more };
 }
 
-/** The sections of the README. Both languages get the English anchors. */
-export function manualParts(locale: Locale): Part[] {
-  const english = sectionsOf(manualText('README', 'en'));
-  const own = sectionsOf(manualText('README', locale));
+const heading = (level: string, { title, id }: { title: string; id: string }) =>
+  `${level} ${title} \\{#${id}}`;
+
+function headingsIn(body: string): string[] {
+  const titles: string[] = [];
+  outsideCode(body, (line) => {
+    if (line.startsWith('### ')) titles.push(line.slice(4));
+    return line;
+  });
+  return titles;
+}
+
+/** The sections of a README. Both languages get the English anchors. */
+export function manualParts(locale: Locale, guide: Guide = 'README'): Part[] {
+  const english = sectionsOf(manualText(guide, 'en'));
+  const own = sectionsOf(manualText(guide, locale));
   if (own.length !== english.length)
-    throw new Error(`README has other sections in ${locale}`);
+    throw new Error(`${guide} has other sections in ${locale}`);
   return own.map((section, index) => {
-    const names = unfold(english[index]).more;
+    const { body: inEnglish, more: names } = unfold(english[index]);
     const { body, more } = unfold(section);
+    const ids = headingsIn(inEnglish).map(anchor);
+    const inside = headingsIn(body).map((title, at) => ({
+      title,
+      id: ids[at],
+    }));
+    if (inside.length !== ids.length)
+      throw new Error(`"${section.title}" has other headings in ${locale}`);
+    const left = [...inside];
     return {
       id: anchor(english[index].title),
       title: section.title,
-      body,
+      body: outsideCode(body, (line) =>
+        line.startsWith('### ') ? heading('###', left.shift() as Named) : line
+      ),
+      inside,
       more: more.map((item, at) => ({ ...item, id: anchor(names[at].title) })),
     };
   });
 }
+
+const allParts = (locale: Locale) =>
+  guideTexts.flatMap((guide) => manualParts(locale, guide));
 
 const partTag = /^<FromArchive part="([\w-]+)" \/>$/;
 
@@ -100,29 +136,25 @@ export function manualPartsOn(source: string): string[] {
     .flatMap((line) => line.match(partTag)?.slice(1) ?? []);
 }
 
-/** Address of the page that shows a part. */
-function partAddress(id: string): string {
+/** Address of the page that shows a part, and of a heading inside it. */
+function partAddress(id: string, heading = id): string {
   const page = proPages.find(({ slug }) =>
     manualPartsOn(readFileSync(join(root, docFile('en', slug)), 'utf8')).some(
       (part) => part === id
     )
   );
   if (!page) throw new Error(`No page shows "${id}" of the paid README`);
-  return `/docs/${page.slug}#${id}`;
+  return `/docs/${page.slug}#${heading}`;
 }
 
 function siteAddress(target: string, locale: Locale): string {
   if (/^COMPATIBILITY(?:\.[\w-]+)?\.md$/.test(target))
     return partAddress('compatibility');
-  const part = manualParts(locale).find(
-    ({ title }) => '#' + anchor(title) === target
-  );
-  if (!part) throw new Error(`The paid README links to ${target}`);
-  return partAddress(part.id);
+  for (const part of allParts(locale))
+    for (const { title, id } of [part, ...part.inside, ...part.more])
+      if ('#' + anchor(title) === target) return partAddress(part.id, id);
+  throw new Error(`The paid README links to ${target}`);
 }
-
-const heading = (level: string, { title, id }: { title: string; id: string }) =>
-  `${level} ${title} \\{#${id}}`;
 
 function partText(id: string, locale: Locale): string {
   if (id === 'files') return filesTable(manualRelease(), locale);
@@ -131,7 +163,7 @@ function partText(id: string, locale: Locale): string {
     const name = { id, title: title.replace(/^# /, '') };
     return [heading('##', name), lines.join('\n').trim()].join('\n\n');
   }
-  const part = manualParts(locale).find((item) => item.id === id);
+  const part = allParts(locale).find((item) => item.id === id);
   if (!part) throw new Error(`The paid README has no part "${id}"`);
   return [
     heading('##', part),
@@ -140,10 +172,13 @@ function partText(id: string, locale: Locale): string {
   ].join('\n\n');
 }
 
-/** Puts the text of the archive, and the version for pnpm, where a page names it. */
+/** The README names the version of the command that was newest at the time. */
+export const withCliVersion = (text: string) =>
+  text.replace(/(heroui-editor-pro@)\d+(?:\.\d+)+/g, `$1${proCliVersion}`);
+
+/** Puts the text of the archive where a page names it. */
 export function withManualText(source: string, locale: Locale): string {
-  return source
-    .replaceAll('{proCliVersion}', proCliVersion)
+  const text = source
     .split('\n')
     .map((line) => {
       const id = line.match(partTag)?.[1];
@@ -156,6 +191,7 @@ export function withManualText(source: string, locale: Locale): string {
       );
     })
     .join('\n');
+  return withCliVersion(text);
 }
 
 export function proManualPlugin(): Plugin {
@@ -167,8 +203,10 @@ export function proManualPlugin(): Plugin {
       const locale =
         locales.find((name) => id.includes(`/docs/${name}/`)) ?? 'en';
       for (const file of [
-        manualFile('README', 'en'),
-        manualFile('README', locale),
+        ...guideTexts.flatMap((guide) => [
+          manualFile(guide, 'en'),
+          manualFile(guide, locale),
+        ]),
         manualFile('COMPATIBILITY', locale),
         'release.json',
       ])

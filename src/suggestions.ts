@@ -9,6 +9,7 @@ import {
 } from 'lexical';
 import type { EditorProps } from './editor-config.ts';
 import { $markMention } from './mention.ts';
+import { searchText } from './search-text.ts';
 import { keyOf } from './trigger-signs.ts';
 
 export { $getMentionId } from './mention.ts';
@@ -19,6 +20,8 @@ export type SuggestionSources = Pick<
 > & {
   /** Names in the language of the editor. */
   emojiNames?: Record<string, string>;
+  /** Downloads those names, once somebody looks for an emoji. */
+  askEmojiNames?: () => void;
   /** From `defineInline`, listed after the people. */
   more?: (query: string) => readonly Suggestion[];
 };
@@ -64,8 +67,11 @@ export const emojiList = [
 
 /** Finds emoji by the names of the language and by the English ones. */
 export function findEmoji(search: string, names: Record<string, string> = {}) {
+  const typed = searchText(search);
   return emojiList
-    .filter(([name, text]) => `${name} ${names[text] ?? ''}`.includes(search))
+    .filter(([name, text]) =>
+      searchText(`${name} ${names[text] ?? ''}`).includes(typed)
+    )
     .map(([name, text]) => ({ text, name, own: names[text]?.split(' ')[0] }));
 }
 
@@ -87,6 +93,7 @@ export function suggest(
   const search = prefix.slice(1);
   if (prefix.startsWith(':')) {
     if (!sources.emoji) return [];
+    sources.askEmojiNames?.();
     return findEmoji(search, sources.emojiNames).map(({ text, name, own }) => ({
       label: own ?? `:${name}:`,
       icon: text,
@@ -94,10 +101,10 @@ export function suggest(
     }));
   }
   if (prefix.startsWith('@')) {
+    const person = searchText(search);
     const people = (sources.mentions ?? [])
       .filter(
-        ({ id, name }) =>
-          id && name.trim() && name.toLowerCase().includes(search)
+        ({ id, name }) => id && name.trim() && searchText(name).includes(person)
       )
       .map(({ id, name }) => ({
         label: name,
@@ -117,10 +124,11 @@ export function suggest(
 
 /**
  * What was typed after the start of a line, a space or `(`. Chinese and Japanese
- * have no spaces, so there `@` may also follow a character or a comma.
+ * have no spaces, so there `@` may also follow a character or a comma. French has
+ * a space before every colon, so in a line `:` waits for the first letter.
  */
 const typed =
-  /(?:^|[\s(]|[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}，。、；：！？（）」』](?=[@＠]))([@＠:：][\p{L}\p{M}\p{N}_-]{0,48}|[\p{L}\p{M}]{2,48})$/u;
+  /(?:^|[\s(](?![:：]$)|[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー，。、；：！？（）」』¿¡](?=[@＠]))([@＠:：][\p{L}\p{M}\p{N}_-]{0,48}|[\p{L}\p{M}]{2,48})$/u;
 
 export function $suggestionMatch(text: string, sources: SuggestionSources) {
   const selection = $getSelection();

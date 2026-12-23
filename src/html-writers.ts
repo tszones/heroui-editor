@@ -1,5 +1,7 @@
+import type { DOMExportOutput } from 'lexical';
 import type { exportBlock } from './block-html-export.ts';
 import type { $exportBlockLook } from './block-style-html.ts';
+import type { FootnoteNode } from './footnote-node.tsx';
 import type { $exportImage } from './image-html.ts';
 import type { finishCells } from './table-html.ts';
 
@@ -11,6 +13,7 @@ import type { finishCells } from './table-html.ts';
 export const htmlWriters: {
   block?: typeof exportBlock;
   cells?: typeof finishCells;
+  footnote?: (node: FootnoteNode) => DOMExportOutput;
   image?: typeof $exportImage;
   look?: typeof $exportBlockLook;
 } = {};

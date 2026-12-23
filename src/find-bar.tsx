@@ -12,6 +12,7 @@ import { hasAnnouncer } from './announcer.ts';
 import { useEditorMessages } from './editor-messages.tsx';
 import { FindField } from './find-field.tsx';
 import { isComposingKey } from './ime.ts';
+import { letterOf } from './key-letter.ts';
 import { hasCommandKey } from './platform.ts';
 import { Input } from './text-input.tsx';
 import { useEditorComposer } from './use-editor-instance.ts';
@@ -152,7 +153,7 @@ function onPanelKeyDown(
     event.preventDefault();
     event.stopPropagation();
     close();
-  } else if (hasCommandKey(event) && event.key.toLowerCase() === 'f') {
+  } else if (hasCommandKey(event) && letterOf(event) === 'f') {
     event.preventDefault();
     input.current?.select();
   }

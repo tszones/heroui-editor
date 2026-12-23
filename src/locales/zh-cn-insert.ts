@@ -2,6 +2,18 @@ import type { EditorLanguage } from '../editor-messages.tsx';
 
 /** Uploads and list numbering. */
 export const zhInsertMessages = {
+  footnote: {
+    label: '脚注',
+    text: '脚注内容',
+    notes: '脚注',
+    look: '脚注排法',
+    end: '文末一列',
+    side: '放在旁边',
+    empty: '填写脚注内容',
+    back: '回到脚注 {number}',
+    ref: '脚注 {number}',
+    remove: '删除脚注',
+  },
   files: {
     uploading: '正在上传 {name}',
     failed: '上传失败。',
@@ -24,5 +36,8 @@ export const zhInsertMessages = {
     upperLetters: '大写字母',
     lowerRoman: '小写罗马数字',
     upperRoman: '大写罗马数字',
+    parentheses: '带括号的数字',
+    chinese: '中文数字',
+    levels: '每层换一种',
   },
 } satisfies Partial<EditorLanguage>;

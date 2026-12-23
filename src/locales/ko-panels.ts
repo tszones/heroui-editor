@@ -2,6 +2,19 @@ import type { EditorMessagesOverride } from '../editor-messages.tsx';
 
 /** Images, files, the panels a project adds itself and what screen readers hear. */
 export const koPanels = {
+  footnote: {
+    label: '각주',
+    text: '각주 내용',
+    notes: '각주',
+    look: '각주 배치',
+    end: '문서 끝에',
+    side: '본문 옆에',
+    empty: '각주 내용 입력',
+    back: '각주 {number}(으)로 돌아가기',
+    ref: '각주 {number}',
+    remove: '각주 삭제',
+  },
+
   toolbar: {
     more: '도구 더보기',
   },
@@ -84,6 +97,9 @@ export const koPanels = {
     upperLetters: '알파벳 대문자',
     lowerRoman: '로마 숫자 소문자',
     upperRoman: '로마 숫자 대문자',
+    parentheses: '괄호 숫자',
+    chinese: '한자 숫자',
+    levels: '단계마다 다르게',
   },
   mentions: {
     label: '멘션',

@@ -1,5 +1,6 @@
 export const docGroups = {
   'Getting started': '入门',
+  Tutorials: '教程',
   Recipes: '常见做法',
   Guides: '指南',
   Components: '组件',

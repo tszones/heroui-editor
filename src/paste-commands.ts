@@ -21,7 +21,11 @@ import {
 } from 'lexical';
 import { $insertBlocks, $laneOf } from './block-split.ts';
 import { $isBlock } from './is-block.ts';
-import { $continuesText, $insertLines } from './paste-insert.ts';
+import {
+  $continuesText,
+  $fillEmptyBlock,
+  $insertLines,
+} from './paste-insert.ts';
 
 /** The first paragraph goes on with the line, and the last one with the rest. */
 function $insertParagraphs(
@@ -56,6 +60,7 @@ export function registerBlockPaste(editor: LexicalEditor): () => void {
     ({ nodes, selection }) => {
       if (!($isRangeSelection(selection) && nodes.every($isBlock)))
         return false;
+      if ($fillEmptyBlock(nodes, selection)) return true;
       if ($insertLines(nodes, selection)) return true;
       const line = selection.anchor.getNode();
       if ($findMatchingParent(line, $isCodeNode)) return false;
@@ -129,5 +134,5 @@ export function $insertPastedNodes(
   // A normal range insertion merges the first heading or code block into the
   // surrounding paragraph. Split once and keep structured blocks intact.
   if (!selection.isCollapsed()) selection.removeText();
-  $insertBlocks(nodes, selection);
+  if (!$fillEmptyBlock(nodes, selection)) $insertBlocks(nodes, selection);
 }

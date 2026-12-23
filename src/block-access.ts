@@ -28,6 +28,7 @@ export const blockIds = [
   'card',
   'collapsible',
   'date',
+  'footnote',
   'emoji',
   'equation',
   'embed',

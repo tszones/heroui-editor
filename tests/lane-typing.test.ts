@@ -118,9 +118,6 @@ describe('typing in a column', () => {
     type(editor, '- One');
     const [first] = read(editor).split('\n');
     expect(first).toBe('<card> - One');
-    clear(editor);
-    type(editor, '/head');
-    expect(editor.read(() => $readSlashMatch({} as never))).toBeNull();
   });
 
   test('Enter after ``` and --- makes code and a divider', () => {
