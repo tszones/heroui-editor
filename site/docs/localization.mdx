@@ -1,0 +1,331 @@
+`heroui-editor` ships its interface in English and nine other languages. Toolbar buttons,
+menus, dialogs, placeholders and accessible names come from a `messages` object, so your app
+picks the language the editor speaks without touching the document. The document keeps
+exactly what people typed. Facts checked on December 23, 2026 for `heroui-editor` 0.12.1.
+
+## Switch the interface to Chinese \{#switch-to-chinese}
+
+Pass the shipped Simplified Chinese catalogue to `Editor`:
+
+```tsx
+'use client';
+
+import { Editor } from 'heroui-editor';
+import { zhCN } from 'heroui-editor/locales/zh-CN';
+
+export function ChineseEditor() {
+  return <Editor messages={zhCN} className="h-[28rem]" />;
+}
+```
+
+The toolbar, slash menu, selection toolbar, dialogs, the empty prompt and the default
+accessible name are Chinese from the first render. `zhCN` declares `locale: 'zh-CN'`, so
+dates, numbers, plurals and the side the interface starts from follow it too.
+
+English is built in: omit `messages` and every control stays English. Each other language is
+a separate file in the package, so your bundle only grows by the ones you import:
+
+| Language | Import |
+| --- | --- |
+| 简体中文 | `import { zhCN } from 'heroui-editor/locales/zh-CN'` |
+| 繁體中文 | `import { zhTW } from 'heroui-editor/locales/zh-TW'` |
+| 日本語 | `import { ja } from 'heroui-editor/locales/ja'` |
+| 한국어 | `import { ko } from 'heroui-editor/locales/ko'` |
+| Español | `import { es } from 'heroui-editor/locales/es'` |
+| Français | `import { fr } from 'heroui-editor/locales/fr'` |
+| Deutsch | `import { de } from 'heroui-editor/locales/de'` |
+| Português (Brasil) | `import { ptBR } from 'heroui-editor/locales/pt-BR'` |
+| العربية | `import { ar } from 'heroui-editor/locales/ar'` |
+
+The [Editor guide](/docs/editor#language) lists the same languages next to the `messages`
+and `locale` props.
+
+## Editor labels are not page copy \{#editor-copy-vs-page-copy}
+
+`messages` changes the editor's own controls. It does not translate the document, and it is
+not a website translation system:
+
+| Layer | What it controls |
+| --- | --- |
+| `messages` on `Editor` | Toolbar buttons, menus and dialogs, the placeholder and accessible names inside the editor |
+| `locale` on `Editor`, or `messages.locale` | React Aria locale: dates, numbers, plurals, the language and direction of the editor frame, and dictation |
+| Your site's own i18n | URLs, navigation, page headings and the `<html lang>` attribute |
+| `lang` and `dir` on `DocumentReader` | The language and base direction of one saved document |
+
+On a bilingual site the two sides move independently. This documentation site is an example:
+the English and Chinese pages are separate files with their own addresses, while the editors
+on a Chinese page receive `zhCN` through `EditorMessagesProvider`. A French page can host a
+Chinese editor, and a Chinese page can host an English one.
+
+Saved JSON stores text and block structure, not a translation. A paragraph reads the way it
+was written whatever language the interface uses, and its direction travels with the block.
+To label the language of a rendered document for browsers and screen readers, use
+[`lang` and `dir` on the reader](#read-only-output).
+
+## Change a few labels \{#partial-overrides}
+
+Keep a shipped language and override only some labels. Spread the language and the group
+that holds them:
+
+```tsx
+'use client';
+
+import { Editor } from 'heroui-editor';
+import { zhCN } from 'heroui-editor/locales/zh-CN';
+
+const messages = {
+  ...zhCN,
+  writing: { ...zhCN.writing, placeholder: '写一条笔记…' },
+  commands: { ...zhCN.commands, insertImage: '添加图片' },
+};
+
+export function CustomLabelsEditor() {
+  return <Editor messages={messages} className="h-[28rem]" />;
+}
+```
+
+Keys you do not name keep what the spread object had: here every other label stays Chinese.
+Without a spread language, unlisted labels stay English. You do not need a full catalogue to
+change one word:
+
+```tsx
+'use client';
+
+import { Editor, type EditorMessagesOverride } from 'heroui-editor';
+
+const italian: EditorMessagesOverride = {
+  locale: 'it',
+  commands: { insertImage: 'Inserisci immagine' },
+  formats: { bold: 'Grassetto', italic: 'Corsivo' },
+};
+
+export function ItalianEditor() {
+  return <Editor messages={italian} className="h-[28rem]" />;
+}
+```
+
+`EditorMessagesOverride` is the type of that object: every group and every key is optional.
+A complete catalogue is typed as `EditorLanguage`, which has a slot for every label, so
+TypeScript reports the ones a translation still misses. The Simplified Chinese catalogue is
+typed that way:
+
+```ts
+import type { EditorLanguage } from 'heroui-editor';
+import { zhCN } from 'heroui-editor/locales/zh-CN';
+
+// zhCN is typed as EditorLanguage: every label has a slot.
+export const chinese: EditorLanguage = zhCN;
+```
+
+Labels are grouped by feature (`writing`, `formats`, `commands`, `slash`, `find`, `comments`,
+`table`, `image` and more). The `EditorMessages` type or a shipped locale file lists every
+group and key. Keep placeholders such as `{count}` and `{index}` unchanged;
+[the Editor guide](/docs/editor#add-a-language) covers plural forms and `emojiNames`.
+
+## Panels and custom controls \{#provider}
+
+`EditorMessagesProvider`, exported from `heroui-editor`, gives the same labels to everything
+inside it: the editor, `CommentsPanel`, `SuggestionsPanel` and your own buttons. It also sets
+the React Aria locale from `messages.locale`, so dates, numbers and interface direction
+follow the labels:
+
+```tsx
+'use client';
+
+import {
+  CommentsPanel,
+  Editor,
+  EditorMessagesProvider,
+  useEditorMessages,
+} from 'heroui-editor';
+import { zhCN } from 'heroui-editor/locales/zh-CN';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+import { useState } from 'react';
+
+function BoldAction() {
+  const messages = useEditorMessages();
+  return <button type="button">{messages.formats.bold}</button>;
+}
+
+export function BilingualWorkspace() {
+  const [editor, setEditor] = useState<LexicalEditor>();
+  return (
+    <EditorMessagesProvider messages={zhCN}>
+      <Editor
+        className="h-[28rem]"
+        onEditorReady={(ready) => setEditor(ready)}
+      />
+      <BoldAction />
+      {editor ? <CommentsPanel editor={editor} /> : null}
+    </EditorMessagesProvider>
+  );
+}
+```
+
+- An `Editor` with its own `messages` prop uses that object instead of the provider, for
+  every editor or only one of them on the page.
+- `useEditorMessages()` returns the active labels inside a custom control, for example
+  `messages.formats.bold` above. `useMessageFormat()` fills templates with numbers written
+  for the active locale.
+- `CommentsPanel` and `SuggestionsPanel` also take their own `messages` prop, merged over
+  the provider for that panel only.
+
+### Load a language on demand \{#lazy-load}
+
+Each language is its own module. When a language picker is part of your UI, import the
+catalogue in its handler instead of at the top of the file:
+
+```tsx
+'use client';
+
+import { Editor, type EditorMessagesOverride } from 'heroui-editor';
+import { useState } from 'react';
+
+export function LazyLocaleEditor() {
+  const [messages, setMessages] = useState<EditorMessagesOverride>();
+
+  async function showChinese() {
+    const { zhCN } = await import('heroui-editor/locales/zh-CN');
+    setMessages(zhCN);
+  }
+
+  return (
+    <>
+      <button type="button" onClick={() => void showChinese()}>
+        中文
+      </button>
+      <Editor messages={messages} className="h-72" />
+    </>
+  );
+}
+```
+
+Changing `messages` after mount updates the labels in place: the editor is not recreated and
+text typed since it opened stays. The same holds for a toggle that passes `undefined` for
+English:
+
+```tsx
+'use client';
+
+import { Editor, type EditorMessagesOverride } from 'heroui-editor';
+import { zhCN } from 'heroui-editor/locales/zh-CN';
+import { useState } from 'react';
+
+export function LanguageSwitchEditor() {
+  const [chinese, setChinese] = useState(false);
+  const messages: EditorMessagesOverride | undefined = chinese ? zhCN : undefined;
+  return (
+    <>
+      <button type="button" onClick={() => setChinese(!chinese)}>
+        {chinese ? 'English' : '中文'}
+      </button>
+      <Editor messages={messages} className="h-72" />
+    </>
+  );
+}
+```
+
+While a file is still downloading, those labels show English; render the editor after the
+import resolves if you do not want that first paint.
+
+## Writing direction \{#direction}
+
+Every paragraph, list, quote, table and callout follows its own letters, whatever language
+the interface uses: an Arabic sentence starts on the right in an English editor, and code
+always reads from the left. The direction is saved with the document, and `DocumentReader`
+shows it the same way.
+
+<Preview example="right-to-left" />
+
+The interface has a direction of its own. `messages.locale` (or the `locale` prop on
+`Editor`) sets the `lang` and `dir` of the editor frame, so the Arabic catalogue turns the
+frame, its menus and its dialogs around:
+
+```tsx
+'use client';
+
+import { Editor } from 'heroui-editor';
+import { ar } from 'heroui-editor/locales/ar';
+
+export function ArabicEditor() {
+  return <Editor messages={ar} className="h-[28rem]" />;
+}
+```
+
+Use `locale` for a regional variant, for example `messages={ar} locale="ar-EG"`. The `locale`
+prop wins over the catalogue's own locale, and documents keep their own block direction
+either way.
+
+## Read-only documents \{#read-only-output}
+
+`DocumentReader` shows saved JSON without the editor. Tell it which language and direction
+the document is in, and give it labels for the reader's own controls:
+
+```tsx
+import { DocumentReader } from 'heroui-editor/reader';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { zhCN } from 'heroui-editor/locales/zh-CN';
+
+export function LocalizedArticle({
+  document,
+  rtl,
+}: {
+  document: SerializedEditorState;
+  rtl?: boolean;
+}) {
+  return (
+    <DocumentReader
+      document={document}
+      lang="zh-CN"
+      dir={rtl ? 'rtl' : 'ltr'}
+      messages={zhCN}
+    />
+  );
+}
+```
+
+`lang` and `dir` go on the outer element, for screen readers, hyphenation and the base
+direction of blocks without one stored. `dir` overrides the direction saved on the document
+root; without either, the base is left-to-right and each block still follows its own letters.
+`messages` accepts the same catalogue as the editor or just the groups the reader uses, and
+every label you leave out stays English.
+
+`renderDocumentHtml` takes the same options and returns the HTML string, for feeds or static
+files:
+
+```ts
+import { zhCN } from 'heroui-editor/locales/zh-CN';
+import { renderDocumentHtml } from 'heroui-editor/reader';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+
+export function staticArticle(document: SerializedEditorState): string {
+  return renderDocumentHtml(document, {
+    lang: 'zh-CN',
+    dir: 'ltr',
+    messages: zhCN,
+  });
+}
+```
+
+## Server rendering \{#server-rendering}
+
+The package entry starts with `'use client'`, so a Next.js App Router Server Component can
+render `<Editor messages={zhCN} />` directly. Keep `useState`, effects and callbacks such as
+`onChange` in your own client component
+([Next.js setup](/docs/nextjs-rich-text-editor#client-boundary)).
+
+Labels are plain strings from the locale module you import, and the provider is React
+context. Your app decides where the chosen language lives, such as component state, a URL
+segment or a user setting, and passes the matching `messages` object.
+
+`DocumentReader` and `renderDocumentHtml` render on a server without hooks; [Reader](/docs/reader)
+lists the stylesheet and the document options.
+
+## Related guides \{#related}
+
+- [Editor](/docs/editor#language): the `messages` and `locale` props, plural labels and `emojiNames`.
+- [Toolbar](/docs/toolbar): the toolbar buttons, and custom controls that read `useEditorMessages()`.
+- [Theming](/docs/theming): colors, fonts, radius and dark mode for the same controls.
+- [React patterns](/docs/react-patterns): keys, state and saving when the document changes.
+- [Installation](/docs/installation): the package and stylesheet order for each framework.
+- [Compare editors](/docs/compare) and the [alternatives hub](/docs/alternatives): features, size and price against other editors.

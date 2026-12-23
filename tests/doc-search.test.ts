@@ -172,6 +172,16 @@ describe('documentation search', () => {
     );
   });
 
+  test('finds the localization guide and its sections', () => {
+    expect(searchDocs(index, 'localization')[0]?.slug).toBe('localization');
+    expect(searchDocs(index, 'change a few labels')[0]?.href).toBe(
+      '/docs/localization#partial-overrides'
+    );
+    expect(searchDocs(index, 'load a language on demand')[0]?.href).toBe(
+      '/docs/localization#lazy-load'
+    );
+  });
+
   test('normalizes case and whitespace, and preserves catalog order when cleared', () => {
     expect(searchDocs(index, '  FIND   AND\nreplace  ')).toEqual(
       searchDocs(index, 'Find and replace')

@@ -216,6 +216,11 @@ export const docMeta = {
     title: '主题',
     description: '沿用应用里的 HeroUI 颜色、字体和深色模式，或粘贴一套主题。',
   },
+  localization: {
+    title: '多语言与界面文案',
+    description:
+      '把编辑器界面切换成中文或其他九种语言，只改其中几条文案，并说明界面文案和文档内容的区别。',
+  },
   'your-own-block': {
     title: '自己的块',
     description: '用单个文件定义自己的块：登记一次后，斜杠菜单、工具栏、块把手、复制粘贴、HTML、Markdown 和只读显示里都会出现它，还能保存自定义字段。',

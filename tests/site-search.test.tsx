@@ -134,6 +134,7 @@ test('fixed queries rank focused pages and exclude incidental body matches', () 
     '/docs/froala-alternatives#does-froala-include-collaboration-and-ai',
     '/examples/ai-diff',
   ]);
+  expect(searchDocs(zh, '多语言')[0]?.href).toBe('/docs/localization');
 });
 
 async function dialogHtml(locale: 'en' | 'zh-CN', query: string) {

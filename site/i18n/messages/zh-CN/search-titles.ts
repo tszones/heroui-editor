@@ -200,6 +200,11 @@ export const searchTitles: typeof en = {
       description:
         '让编辑器跟随应用的 HeroUI 主题变量，调整颜色、圆角、字体、间距和深色模式；这一页列出它读取哪些变量，以及怎样粘贴或生成自己的主题。',
     },
+    localization: {
+      title: '编辑器多语言与界面文案',
+      description:
+        '把编辑器界面切换成中文或其他九种语言，只改几条文案，按需加载语言文件；还有界面文案和站点翻译的区别、文字方向和只读渲染器的语言设置。',
+    },
     extensions: {
       title: '组合自己的 Lexical 编辑器',
       description: '介绍 Lexical 扩展的基本结构：根扩展提供了哪些节点和行为，以及怎样用同样的部件注册自己的块、命令和菜单，搭一个属于自己的编辑器。',

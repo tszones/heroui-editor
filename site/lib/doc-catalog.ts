@@ -195,6 +195,13 @@ export const docCatalog = [
       'Use your HeroUI colors, fonts and dark mode, or paste a theme.',
   },
   {
+    slug: 'localization',
+    group: 'Guides',
+    title: 'Localization',
+    description:
+      'Switch the editor interface to Chinese or nine other shipped languages, override a few labels, and set the language and direction of saved documents.',
+  },
+  {
     slug: 'your-own-block',
     group: 'Guides',
     title: 'Your own block',

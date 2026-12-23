@@ -140,6 +140,17 @@ test('the Notion-like editor guide keeps search titles and descriptions in range
   expect(zh.description.length).toBeLessThanOrEqual(100);
 });
 
+test('the localization guide keeps search titles and descriptions in range', () => {
+  const copy = searchTitles.docs.localization;
+  expect(`${copy.title} | HeroUI`.length).toBeLessThanOrEqual(60);
+  expect(copy.description.length).toBeGreaterThanOrEqual(120);
+  expect(copy.description.length).toBeLessThanOrEqual(155);
+  const zh = zhSearchTitles.docs.localization;
+  expect(zh.title.length).toBeLessThanOrEqual(30);
+  expect(zh.description.length).toBeGreaterThanOrEqual(60);
+  expect(zh.description.length).toBeLessThanOrEqual(100);
+});
+
 test('the three core pages keep search titles within 60 characters', () => {
   const docs = `${searchTitles.docs.compare.title} | HeroUI`;
   const tests = `${searchTitles.docs['how-we-test'].title} | HeroUI`;

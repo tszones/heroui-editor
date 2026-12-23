@@ -84,6 +84,7 @@ describe('production documentation search', () => {
       ['mention', '/docs/editor#writing-tools'],
       ['embed', '/docs/blocks#media-previews'],
       ['installation', '/docs/installation'],
+      ['localization', '/docs/localization'],
     ]) {
       expect(searchDocs(index, query)[0]?.href).toBe(href);
     }

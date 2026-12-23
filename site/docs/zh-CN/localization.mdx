@@ -1,0 +1,278 @@
+`heroui-editor` 的界面自带英文和另外九种语言。工具栏按钮、菜单、对话框、占位文字和无障碍名称都来自一个 `messages` 对象，所以界面用什么语言由应用决定，文档内容不受影响。文档里保留的始终是用户写下的文字。事实核对日期：2026 年 12 月 23 日，对应 `heroui-editor` 0.12.1。
+
+## 把界面切换成中文 \{#switch-to-chinese}
+
+把包里自带的简体中文文案传给 `Editor`：
+
+```tsx
+'use client';
+
+import { Editor } from 'heroui-editor';
+import { zhCN } from 'heroui-editor/locales/zh-CN';
+
+export function ChineseEditor() {
+  return <Editor messages={zhCN} className="h-[28rem]" />;
+}
+```
+
+从第一次渲染开始，工具栏、斜杠菜单、选中工具条、对话框、空文档提示和默认的无障碍名称都是中文。`zhCN` 里写明了 `locale: 'zh-CN'`，所以日期、数字、单复数和界面从哪边开始排也跟着变。
+
+英文是内置的：不传 `messages`，所有控件就保持英文。其他语言各自是包里单独的文件，用到哪种，打包后就只多哪种的大小：
+
+| 语言 | 引入 |
+| --- | --- |
+| 简体中文 | `import { zhCN } from 'heroui-editor/locales/zh-CN'` |
+| 繁體中文 | `import { zhTW } from 'heroui-editor/locales/zh-TW'` |
+| 日本語 | `import { ja } from 'heroui-editor/locales/ja'` |
+| 한국어 | `import { ko } from 'heroui-editor/locales/ko'` |
+| Español | `import { es } from 'heroui-editor/locales/es'` |
+| Français | `import { fr } from 'heroui-editor/locales/fr'` |
+| Deutsch | `import { de } from 'heroui-editor/locales/de'` |
+| Português (Brasil) | `import { ptBR } from 'heroui-editor/locales/pt-BR'` |
+| العربية | `import { ar } from 'heroui-editor/locales/ar'` |
+
+[Editor 指南](/docs/editor#language)里有同一份列表，也写了 `messages` 和 `locale` 这两个属性。
+
+## 编辑器文案不是站点文案 \{#editor-copy-vs-page-copy}
+
+`messages` 改的是编辑器自己的控件。它不翻译文档，也不是给整个网站做多语言的工具：
+
+| 层 | 负责什么 |
+| --- | --- |
+| `Editor` 的 `messages` | 编辑器里的工具栏按钮、菜单和对话框、占位文字和无障碍名称 |
+| `Editor` 的 `locale` 或 `messages.locale` | React Aria 的语言环境：日期、数字、单复数、编辑器外框的语言和方向，以及语音输入 |
+| 站点自己的 i18n | 网址、导航、页面标题和 `<html lang>` 属性 |
+| `DocumentReader` 的 `lang` 和 `dir` | 单篇已保存文档的语言和基础方向 |
+
+双语站点里这两层各走各的。本站就是一个例子：英文页和中文页是两套文件、两个网址，而中文页里的编辑器通过 `EditorMessagesProvider` 收到 `zhCN`。法文页面里可以放中文编辑器，中文页面里也可以放英文编辑器。
+
+保存下来的 JSON 只存文字和块结构，不存翻译。无论界面是哪国语言，段落都按写下来的样子显示，方向跟着块一起保存。要给浏览器和读屏软件标明渲染出来的文档是什么语言，用[只读渲染器的 `lang` 和 `dir`](#read-only-output)。
+
+## 只改几处文案 \{#partial-overrides}
+
+保留一种自带语言，只覆盖其中几条文案：展开这种语言和文案所在的组：
+
+```tsx
+'use client';
+
+import { Editor } from 'heroui-editor';
+import { zhCN } from 'heroui-editor/locales/zh-CN';
+
+const messages = {
+  ...zhCN,
+  writing: { ...zhCN.writing, placeholder: '写一条笔记…' },
+  commands: { ...zhCN.commands, insertImage: '添加图片' },
+};
+
+export function CustomLabelsEditor() {
+  return <Editor messages={messages} className="h-[28rem]" />;
+}
+```
+
+没写到的键保留展开对象里的值：这里其他文案还是中文。没有展开自带语言时，没写到的文案就保持英文。只改一个词不需要写完整套文案：
+
+```tsx
+'use client';
+
+import { Editor, type EditorMessagesOverride } from 'heroui-editor';
+
+const italian: EditorMessagesOverride = {
+  locale: 'it',
+  commands: { insertImage: 'Inserisci immagine' },
+  formats: { bold: 'Grassetto', italic: 'Corsivo' },
+};
+
+export function ItalianEditor() {
+  return <Editor messages={italian} className="h-[28rem]" />;
+}
+```
+
+`EditorMessagesOverride` 就是这个对象的类型：每一组、每一个键都是可选的。完整的一套文案标成 `EditorLanguage`，每个文案都有对应位置，少翻一条 TypeScript 就会报错。简体中文文案就是这样标注的：
+
+```ts
+import type { EditorLanguage } from 'heroui-editor';
+import { zhCN } from 'heroui-editor/locales/zh-CN';
+
+// zhCN is typed as EditorLanguage: every label has a slot.
+export const chinese: EditorLanguage = zhCN;
+```
+
+文案按功能分组（`writing`、`formats`、`commands`、`slash`、`find`、`comments`、`table`、`image` 等）。具体有哪些组和键，看 `EditorMessages` 类型或一个自带语言文件。`{count}`、`{index}` 这类占位符要原样保留；单复数写法和 `emojiNames` 见[Editor 指南](/docs/editor#add-a-language)。
+
+## 面板和自定义控件 \{#provider}
+
+`heroui-editor` 导出的 `EditorMessagesProvider` 会把同一套文案给里面的一切：编辑器、`CommentsPanel`、`SuggestionsPanel`，还有你自己写的按钮。它还会按 `messages.locale` 设置 React Aria 的语言环境，所以日期、数字和界面方向也跟着文案走：
+
+```tsx
+'use client';
+
+import {
+  CommentsPanel,
+  Editor,
+  EditorMessagesProvider,
+  useEditorMessages,
+} from 'heroui-editor';
+import { zhCN } from 'heroui-editor/locales/zh-CN';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+import { useState } from 'react';
+
+function BoldAction() {
+  const messages = useEditorMessages();
+  return <button type="button">{messages.formats.bold}</button>;
+}
+
+export function BilingualWorkspace() {
+  const [editor, setEditor] = useState<LexicalEditor>();
+  return (
+    <EditorMessagesProvider messages={zhCN}>
+      <Editor
+        className="h-[28rem]"
+        onEditorReady={(ready) => setEditor(ready)}
+      />
+      <BoldAction />
+      {editor ? <CommentsPanel editor={editor} /> : null}
+    </EditorMessagesProvider>
+  );
+}
+```
+
+- 自己传了 `messages` 的 `Editor` 用自己那份，不再用外层的 provider；可以整页所有编辑器都传，也可以只传其中一个。
+- 在自定义控件里，`useEditorMessages()` 返回当前生效的文案，例如上面的 `messages.formats.bold`。`useMessageFormat()` 按当前语言环境把数字填进模板。
+- `CommentsPanel` 和 `SuggestionsPanel` 也可以各自传 `messages`，只对这个面板生效，并合并到 provider 的文案上。
+
+### 按需加载语言 \{#lazy-load}
+
+每种语言都是独立的模块。界面上有语言选择器时，在点击处理函数里引入文案，而不是写在文件开头：
+
+```tsx
+'use client';
+
+import { Editor, type EditorMessagesOverride } from 'heroui-editor';
+import { useState } from 'react';
+
+export function LazyLocaleEditor() {
+  const [messages, setMessages] = useState<EditorMessagesOverride>();
+
+  async function showChinese() {
+    const { zhCN } = await import('heroui-editor/locales/zh-CN');
+    setMessages(zhCN);
+  }
+
+  return (
+    <>
+      <button type="button" onClick={() => void showChinese()}>
+        中文
+      </button>
+      <Editor messages={messages} className="h-72" />
+    </>
+  );
+}
+```
+
+挂载之后改 `messages` 会就地更新文案，编辑器不会重建，打开以后写的文字也都还在。用 `undefined` 切回英文的开关也一样：
+
+```tsx
+'use client';
+
+import { Editor, type EditorMessagesOverride } from 'heroui-editor';
+import { zhCN } from 'heroui-editor/locales/zh-CN';
+import { useState } from 'react';
+
+export function LanguageSwitchEditor() {
+  const [chinese, setChinese] = useState(false);
+  const messages: EditorMessagesOverride | undefined = chinese ? zhCN : undefined;
+  return (
+    <>
+      <button type="button" onClick={() => setChinese(!chinese)}>
+        {chinese ? 'English' : '中文'}
+      </button>
+      <Editor messages={messages} className="h-72" />
+    </>
+  );
+}
+```
+
+文件还没下载完时，这些文案先显示英文；不想出现第一眼的英文，就等引入完成后再渲染编辑器。
+
+## 文字方向 \{#direction}
+
+每个段落、列表、引用、表格和提示块按自己的文字决定方向，和界面语言无关：英文界面里写阿拉伯文，那一段也从右边开始；代码始终从左往右。方向会存进文档，`DocumentReader` 显示的结果也一样。
+
+<Preview example="right-to-left" />
+
+界面本身也有方向。`messages.locale`（或 `Editor` 的 `locale` 属性）决定编辑器外框的 `lang` 和 `dir`，所以套用阿拉伯语文案后，外框、菜单和对话框都会从右边开始：
+
+```tsx
+'use client';
+
+import { Editor } from 'heroui-editor';
+import { ar } from 'heroui-editor/locales/ar';
+
+export function ArabicEditor() {
+  return <Editor messages={ar} className="h-[28rem]" />;
+}
+```
+
+要按地区变化时用 `locale`，例如 `messages={ar} locale="ar-EG"`。`locale` 属性优先于自带语言里写明的语言环境；无论怎样设置，文档都保留各块自己的方向。
+
+## 只读文档 \{#read-only-output}
+
+`DocumentReader` 不需要编辑器就能显示保存下来的 JSON。告诉它文档是什么语言、什么方向，再给只读渲染器自己的控件一套文案：
+
+```tsx
+import { DocumentReader } from 'heroui-editor/reader';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+import { zhCN } from 'heroui-editor/locales/zh-CN';
+
+export function LocalizedArticle({
+  document,
+  rtl,
+}: {
+  document: SerializedEditorState;
+  rtl?: boolean;
+}) {
+  return (
+    <DocumentReader
+      document={document}
+      lang="zh-CN"
+      dir={rtl ? 'rtl' : 'ltr'}
+      messages={zhCN}
+    />
+  );
+}
+```
+
+`lang` 和 `dir` 写在最外层元素上，供读屏软件、断词和没有保存方向的块使用。`dir` 会覆盖文档根上保存的方向；两者都没有时基础方向是左到右，每个块仍然按自己的文字决定方向。`messages` 可以传和编辑器一样的整套文案，也可以只传只读渲染器用到的那几组；没写到的文案保持英文。
+
+`renderDocumentHtml` 接受同样的选项，返回 HTML 字符串，可以用在订阅源或静态文件：
+
+```ts
+import { zhCN } from 'heroui-editor/locales/zh-CN';
+import { renderDocumentHtml } from 'heroui-editor/reader';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+
+export function staticArticle(document: SerializedEditorState): string {
+  return renderDocumentHtml(document, {
+    lang: 'zh-CN',
+    dir: 'ltr',
+    messages: zhCN,
+  });
+}
+```
+
+## 服务端渲染 \{#server-rendering}
+
+包入口以 `'use client'` 开头，所以 Next.js App Router 的服务端组件可以直接渲染 `<Editor messages={zhCN} />`。`useState`、effect 和 `onChange` 这类回调放在你自己的客户端组件里（[Next.js 接入](/docs/nextjs-rich-text-editor#client-boundary)）。
+
+文案就是你引入的语言模块里的普通字符串，provider 是 React 的 context。选中的语言存在哪里由应用决定，例如组件状态、网址里的某一段或用户设置，再把对应的 `messages` 对象传进来。
+
+`DocumentReader` 和 `renderDocumentHtml` 在服务端渲染，不用 hook；样式表和文档选项见[只读渲染器](/docs/reader)。
+
+## 相关指南 \{#related}
+
+- [Editor](/docs/editor#language)：`messages` 和 `locale` 两个属性、单数文案和 `emojiNames`。
+- [工具栏](/docs/toolbar)：工具栏里有哪些按钮，自定义控件怎么用 `useEditorMessages()` 读文案。
+- [主题](/docs/theming)：同一批控件的颜色、字体、圆角和深色模式。
+- [常见 React 场景](/docs/react-patterns)：文档变化时的 key、状态和保存。
+- [安装](/docs/installation)：各框架的包引入和样式顺序。
+- [编辑器对比](/docs/compare)和[替代方案汇总](/docs/alternatives)：和其他编辑器比功能、体积和价格。

@@ -198,6 +198,11 @@ export const searchTitles = {
       description:
         'The editor follows your HeroUI colors, radius and fonts in light and dark mode. See which variables it reads and how to change them.',
     },
+    localization: {
+      title: 'Localize the HeroUI Editor interface and labels',
+      description:
+        'Switch the editor interface to Chinese or nine other shipped languages, override a few labels, load locales on demand, and localize read-only documents.',
+    },
     extensions: {
       title: 'Compose a custom Lexical editor',
       description:

@@ -224,6 +224,11 @@ export const docMeta = {
     description:
       'Use your HeroUI colors, fonts and dark mode, or paste a theme.',
   },
+  localization: {
+    title: 'Localization',
+    description:
+      'Switch the editor interface to Chinese or nine other languages, override a few labels, and give saved documents their language and direction.',
+  },
   'your-own-block': {
     title: 'Your own block',
     description:
