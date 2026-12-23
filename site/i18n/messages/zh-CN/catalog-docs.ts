@@ -28,6 +28,11 @@ export const docMeta = {
     description:
       '在哪些浏览器和框架里测过、大文档有多快、付费版结果怎样，哪些没过、哪些还没测，以及怎么自己跑一遍。',
   },
+  faq: {
+    title: '常见问题',
+    description:
+      '关于定价、运行环境、保存与导出、上传、块类型、界面语言、主题、迁移和测试的简短回答，并链接到完整文档。',
+  },
   installation: {
     title: '安装',
     description: '在 React 应用中安装核心包，并引入编辑器样式。',

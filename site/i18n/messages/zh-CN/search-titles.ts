@@ -30,6 +30,11 @@ export const searchTitles: typeof en = {
       description:
         'Chrome、Edge、Firefox 和 WebKit、九种框架、随机编辑、打字速度和安全测试的结果，附公开的运行记录和自己重跑的命令。',
     },
+    faq: {
+      title: '常见问题：定价、接入与存储',
+      description:
+        '关于 heroui-editor 的常见问题：MIT 核心免费、可选 Pro、React 19 要求、JSON 与 Markdown 导出、数据库和表单保存、图片上传、界面语言、主题与迁移。',
+    },
     installation: {
       title: '在 React 项目中安装富文本编辑器',
       description:

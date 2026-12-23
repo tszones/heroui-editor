@@ -106,6 +106,7 @@ test('fixed queries rank focused pages and exclude incidental body matches', () 
       '/components#commentPanels',
       '/docs/react-rich-text-editor#scenarios',
       '/docs/source-registry#link-find-outline-and-comment-panels',
+    '/docs/faq#comments-and-suggestions',
       '/docs/build-a-notion-like-editor#extensions',
       '/docs/draft-js-alternatives#free-comments-and-suggested-changes',
       '/docs/tiptap-alternatives#free-comments-and-suggested-changes',
@@ -135,6 +136,10 @@ test('fixed queries rank focused pages and exclude incidental body matches', () 
     '/examples/ai-diff',
   ]);
   expect(searchDocs(zh, '多语言')[0]?.href).toBe('/docs/localization');
+  expect(searchDocs(en, 'frequently asked questions')[0]?.href).toBe(
+    '/docs/faq'
+  );
+  expect(searchDocs(zh, '常见问题')[0]?.href).toBe('/docs/faq');
 });
 
 async function dialogHtml(locale: 'en' | 'zh-CN', query: string) {

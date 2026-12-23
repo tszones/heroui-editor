@@ -85,6 +85,7 @@ describe('production documentation search', () => {
       ['embed', '/docs/blocks#media-previews'],
       ['installation', '/docs/installation'],
       ['localization', '/docs/localization'],
+      ['frequently asked questions', '/docs/faq'],
     ]) {
       expect(searchDocs(index, query)[0]?.href).toBe(href);
     }
@@ -121,6 +122,7 @@ describe('production documentation search', () => {
       '/components#commentPanels',
       '/docs/react-rich-text-editor#scenarios',
       '/docs/source-registry#link-find-outline-and-comment-panels',
+    '/docs/faq#comments-and-suggestions',
       '/docs/build-a-notion-like-editor#extensions',
       '/docs/draft-js-alternatives#free-comments-and-suggested-changes',
       '/docs/tiptap-alternatives#free-comments-and-suggested-changes',

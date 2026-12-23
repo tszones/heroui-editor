@@ -28,6 +28,11 @@ export const searchTitles = {
       description:
         'Results from Chrome, Edge, Firefox and WebKit, nine frameworks, random edits, typing speed and security, with public runs and commands to repeat them.',
     },
+    faq: {
+      title: 'HeroUI Editor FAQ: pricing, setup and storage',
+      description:
+        'Quick answers about heroui-editor: free MIT core, optional Pro, React 19 requirements, JSON and Markdown export, storage, uploads, themes and migration.',
+    },
     installation: {
       title: 'Install HeroUI Editor in a React app',
       description:

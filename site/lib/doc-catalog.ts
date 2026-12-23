@@ -129,6 +129,13 @@ export const docCatalog = [
     description:
       'What we tested in browsers, frameworks, large documents and Pro, what failed, what is not tested yet, and how to run it yourself.',
   },
+  {
+    slug: 'faq',
+    group: 'Getting started',
+    title: 'Frequently asked questions',
+    description:
+      'Short answers about pricing, requirements, saving, uploads, blocks, languages, themes, migration and testing, with links to the detailed guides.',
+  },
   ...tutorialPages,
   ...recipePages,
   {

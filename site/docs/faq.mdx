@@ -1,0 +1,254 @@
+Short answers to common questions about pricing, requirements, saving documents,
+editor features, languages, migration and testing. Each answer links to the
+page with the full details.
+
+## Pricing and license \{#pricing-and-license}
+
+### Is heroui-editor free? \{#is-it-free}
+
+Yes. The `heroui-editor` package is MIT-licensed, free on npm, and includes the
+editor, toolbar source, templates and examples; commercial apps need no paid
+license. The optional [HeroUI Editor Pro](/pro) is a separate one-time purchase
+per developer, not a subscription, and the core stays MIT-licensed and free.
+[Pricing](/pricing) lists what each includes and the current Pro price.
+
+### Is HeroUI Editor Pro the same as HeroUI Pro? \{#pro-vs-heroui-pro}
+
+No. HeroUI Pro is a separate commercial library with its own Rich Text Editor
+and license; HeroUI Editor Pro is an optional complete-page editor for this
+project and is not part of HeroUI Pro. The free core does not require HeroUI Pro
+either. [Compare editors](/docs/compare) and the
+[Pro overview](/docs/pro-overview) spell out the differences.
+
+### What does the free core include, and what does Pro add? \{#free-vs-pro}
+
+The free core is a complete block editor with toolbar, slash menu, tables,
+images, Markdown and HTML import and export, comments, suggested edits, and the
+editable [source registry](/docs/source-registry). [HeroUI Editor Pro](/pro) adds
+a finished Notion-style document page around it, with cover, icon, title,
+outline, databases, version history, templates, sharing and Word or PDF export,
+plus a deployable example app. The
+[comparison table](/docs/compare#features) lists every feature.
+
+### Can I use heroui-editor in a commercial app? \{#commercial-use}
+
+Yes. The core package, toolbar source, templates and examples are MIT-licensed
+and free in commercial apps with no limit on users or documents.
+[HeroUI Editor Pro](/pro) is optional: one purchase covers one developer and
+allows any number of your own and client commercial apps, editing the source and
+shipping it inside an app, but not reselling, sublicensing or publishing the
+source or removing notices. Updates released within 12 months are included and
+nothing renews automatically; see the [Pro source and license](/docs/pro-license),
+[terms](/terms#legal-refunds) and [pricing](/pricing).
+
+## Requirements and setup \{#requirements}
+
+### What versions do I need? \{#stack}
+
+You need React 19, HeroUI v3 (`@heroui/react` and `@heroui/styles`) and Tailwind
+CSS v4. Install `heroui-editor` and import `tailwindcss`, `@heroui/styles`, then
+`heroui-editor/styles.css` in that order from the stylesheet Tailwind processes;
+HeroUI v3 needs no provider around the editor because it reads CSS variables
+directly. Run `npx heroui-editor@latest doctor` after setup to find missing
+imports, wrong order or conflicting rules ([installation](/docs/installation),
+[quick start](/docs/quick-start),
+[React 19, HeroUI v3 and Tailwind CSS v4](/docs/react-rich-text-editor#versions)).
+
+### Does it work with Next.js and server-side rendering? \{#nextjs-ssr}
+
+Yes. In the Next.js App Router the package entry starts with `'use client'`, so
+a Server Component can render `<Editor />` directly while state, refs and
+callbacks such as `onChange` live in your own Client Component; `next/dynamic`
+with `ssr: false` can load the editor after hydration when you prefer. To show
+saved documents, `DocumentReader` works in React Server Components and returns
+the text in the first response without loading Lexical. See the
+[Next.js rich text editor guide](/docs/nextjs-rich-text-editor),
+[Show saved documents](/docs/reader) and
+[Server rendering and hydration](/docs/react-rich-text-editor#ssr).
+
+### Which framework setup guides are available? \{#framework-guides}
+
+Step-by-step guides with styles, saving and common mistakes cover
+[Next.js](/docs/nextjs-rich-text-editor), [Vite](/docs/vite-rich-text-editor),
+[Remix and React Router](/docs/remix-rich-text-editor),
+[Astro](/docs/astro-rich-text-editor),
+[SvelteKit](/docs/sveltekit-rich-text-editor),
+[Nuxt](/docs/nuxt-rich-text-editor),
+[React](/docs/react-rich-text-editor) and
+[Tailwind CSS v4](/docs/tailwind-rich-text-editor).
+[Installation](/docs/installation) covers the base steps, and
+[AI tools](/docs/ai-tools) provides a skill and MCP server for coding
+assistants.
+
+## Documents, storage and uploads \{#documents-and-storage}
+
+### What formats does the editor save and export? \{#save-and-export}
+
+`onChange` returns Lexical JSON (`SerializedEditorState`) as plain JSON, and
+`defaultValue` opens saved JSON or Markdown again; the editor is uncontrolled
+and makes no network requests
+([content and state](/docs/content-state)). You can export Markdown, styled HTML
+meant for pages with the same styles, compact HTML source for storage, and plain
+text using the exported helpers; importing Markdown or HTML replaces the
+document in one undoable update ([Markdown](/docs/markdown),
+[import and export](/docs/content-state#import-and-export)). To render saved
+JSON without loading the editor, use `DocumentReader` or `renderDocumentHtml`,
+which also work on a server ([Show saved documents](/docs/reader)).
+
+### Where should I store documents? \{#storage}
+
+Saving is up to your app: put the JSON from `onChange` in a JSON column or
+object store and pass it back through `defaultValue`. The
+[Save to a database](/docs/save-to-a-database) guide stores notes in Postgres
+with version checks, [Autosave](/docs/autosave) debounces writes and handles two
+tabs, [Submit with a form](/docs/submit-with-a-form) sends the JSON with form
+fields, and [Send as an email](/docs/send-as-email) turns a saved document into
+an HTML email. Each guide is complete with server and client files.
+
+### How do I upload images, videos and files? \{#uploads}
+
+Pass `uploadImage` to let people choose, drop or paste images; the editor calls
+it with the file, an `AbortSignal` and an optional progress callback, shows the
+local preview during upload, and stores the returned URL with alt text and
+layout. Pass `uploadFile` to enable video and file blocks with progress and
+abort support; without upload callbacks, the image dialog accepts a URL and
+video or file blocks are absent. [Uploads](/docs/uploads) includes an HTTP
+endpoint, S3-compatible presigned uploads and third-party storage, and
+[Store images](/docs/store-images) builds a complete S3 or R2 flow.
+
+### What blocks and formatting are included? \{#blocks}
+
+Blocks include headings 1–6 (menus show 1–4 by default), bulleted, numbered and
+checklist lists, quotes, callouts, pull quotes, code blocks, tables, images,
+videos, files, two and three columns, cards, collapsible sections, media
+previews, equations, Mermaid diagrams, ruby annotations, and polls or reviews.
+Tables support adjustable columns, merged cells, sorting, a frozen first column
+and a header that stays visible; code blocks have Prism highlighting, language
+selection and wrapping; equations use KaTeX and MathML. Text formats include
+bold, italic, underline, strikethrough, inline code, highlight, colors, fonts,
+sizes, links and alignment; see [Blocks and formatting](/docs/blocks),
+[Tables](/docs/blocks#tables), [Code blocks](/docs/blocks#code-blocks),
+[Equations](/docs/blocks#equations-and-readings) and
+[Mermaid diagrams](/docs/blocks#mermaid-diagrams).
+
+### Can I open and edit Word documents? \{#word-files}
+
+Yes. Drop, paste or choose a `.docx` file from Word, WPS, Google Docs or
+LibreOffice: `wordFiles()` adds it inside the editor, or `fromDocx` converts it
+yourself, and `changes: 'suggest'` turns tracked changes into suggestions. A
+report lists what was left out, such as page headers.
+[Open Word files](/docs/open-word-files) covers the options and
+[Edit a Word file](/docs/edit-a-word-file) is a complete browser tutorial; Word
+and PDF export are part of [HeroUI Editor Pro](/pro), not the free core.
+
+## Editing and review \{#editing-and-review}
+
+### Do comments and suggested edits cost extra? \{#comments-and-suggestions}
+
+No. Comments with threads and replies, and suggested edits you can accept or
+reject one by one or all at once, are part of the MIT-licensed core, not Pro.
+Both are stored inside the saved Lexical JSON next to the words they refer to,
+while your app decides who may read or reply. [Comments](/docs/comments),
+[AI suggestions](/docs/ai-diff), [Review a document](/docs/review-a-document)
+and [Store comments](/docs/store-comments) cover the APIs and a full two-person
+example. The editor never calls an AI provider or holds keys;
+[Connect your own AI](/docs/connect-your-ai) shows an OpenAI-compatible route
+that proposes edits.
+
+### Does it support Markdown? \{#markdown}
+
+Yes. Type Markdown shortcuts such as `# `, `- `, `> `, `**bold**` and fenced
+code; paste Markdown as `text/markdown` or recognized plain text; and import or
+export a whole document with `importMarkdown` and `exportMarkdown`.
+`markdownOnly` hides everything Markdown cannot save, such as colors, fonts,
+underline, alignment, merged cells and columns. Pasting from Word, Google Docs,
+Notion, Feishu, Yuque, WeChat or spreadsheets converts headings, lists, tables,
+links, images and code blocks, while Markdown export has no form for underlined
+text, colors, fonts, merged cells or columns; save JSON to keep those
+([Markdown](/docs/markdown),
+[paste from other apps](/docs/markdown#paste-from-other-apps),
+[format limits](/docs/markdown#format-limits)).
+
+## Languages, themes and direction \{#languages-and-themes}
+
+### Which interface languages are included? \{#languages}
+
+English is built in, and nine more interface catalogues ship as separate
+imports: 简体中文, 繁體中文, 日本語, 한국어, Español, Français, Deutsch,
+Português (Brasil) and العربية (Arabic). `messages` changes the editor's own
+controls, labels and accessible names; it does not translate document content,
+which stays as written. Load only the catalogues you use or override a few
+labels with `EditorMessagesOverride`; [Localization](/docs/localization) covers
+the switch, partial overrides, lazy loading and the reader's `lang` and `dir`.
+
+### How do I theme the editor with HeroUI? \{#theming}
+
+The editor has no palette of its own: it reads HeroUI variables such as
+`--accent`, `--background`, `--foreground`, `--radius` and fonts, so the same
+theme styles buttons and the editor. Paste a HeroUI Design System CSS export
+after the three imports; named themes need `class="light"` or `class="dark"` and
+the matching `data-theme` on `<html>`, and dark mode needs both `class="dark"`
+and `data-theme="dark"`. HeroUI Pro themes need `@heroui-pro/react` and its
+license, but heroui-editor does not require them; see
+[Theming](/docs/theming),
+[Design System export](/docs/theming#integrate-an-official-design-system-export)
+and [Dark mode](/docs/theming#dark-mode-in-an-app).
+
+### Is bidirectional (RTL) text supported? \{#rtl}
+
+Yes. Every paragraph, list, quote, table and callout follows its own letters and
+saves its direction with the document, and the Arabic catalogue flips the editor
+frame, menus and dialogs; the `locale` prop can pick a regional variant such as
+`ar-EG`. `DocumentReader` accepts `lang` and `dir` for rendering, and the
+[right-to-left example](/examples/right-to-left) is live; see
+[Writing direction](/docs/localization#direction).
+
+## Migration \{#migration}
+
+### How do I migrate from another editor? \{#migrate-from-other-editors}
+
+`heroui-editor/migrate` converts saved documents from
+[Tiptap, ProseMirror and Novel](/docs/migrate-tiptap),
+[Quill](/docs/migrate-quill), [Slate and Plate](/docs/migrate-slate),
+[BlockNote](/docs/migrate-blocknote),
+[Editor.js](/docs/migrate-editorjs) and [Draft.js](/docs/migrate-draft); each
+guide includes a browser converter and a folder script that reports what was not
+carried over. heroui-editor is built on Lexical, so see
+[Lexical alternatives](/docs/lexical-alternatives) and
+[heroui-editor vs heroui-lexical-editor](/docs/heroui-editor-vs-heroui-lexical-editor)
+before moving an existing Lexical setup. The
+[editor alternatives hub](/docs/alternatives) and
+[comparison page](/docs/compare) cover the rest.
+
+## Testing and accessibility \{#quality}
+
+### What testing has been done? \{#testing}
+
+[How we test](/docs/how-we-test) lists browser, framework, large-document,
+random, speed, security, keyboard and Pro runs and also says what has not been
+tested: iPhones, texts beyond 8,400 words, NVDA, JAWS or VoiceOver, and
+independent security review. The editor browser and framework results were last
+fully run on 0.9.0, versions 0.10 to 0.12 have not been re-run for that page,
+and the full Pro run used 1.0.2 while customers download 1.2.0. That page has
+the commands to rerun browser, framework, table-random and Markdown-roundtrip
+tests yourself.
+
+### Is the editor keyboard accessible and screen-reader friendly? \{#accessibility}
+
+The editor works from the keyboard, with documented shortcuts for focus,
+formatting, lists, tables, search, panels and menus, and every control has an
+accessible name while shortcut results are announced through
+`messages.announcements`; `aria-label` names each editable surface. The browser
+suite includes a no-mouse document test, every shortcut, focus checks in Windows
+high contrast and screen-reader announcement checks. NVDA, JAWS and VoiceOver
+have not been tested yet. See [Keyboard shortcuts](/docs/keyboard-shortcuts),
+[Screen readers](/docs/keyboard-shortcuts#screen-readers) and
+[Keyboard and screen readers](/docs/how-we-test#keyboard-and-screen-readers).
+
+## Related \{#related}
+
+- [Compare editors](/docs/compare)
+- [Editor alternatives for React](/docs/alternatives)
+- [Pricing](/pricing)
+- [How we test](/docs/how-we-test)
+- [Installation](/docs/installation)

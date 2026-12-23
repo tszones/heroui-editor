@@ -1,0 +1,103 @@
+关于定价、运行环境、保存文档、编辑器功能、语言、迁移和测试的简短回答。每个回答都链接到详细文档。
+
+## 定价与许可 \{#pricing-and-license}
+
+### heroui-editor 免费吗？ \{#is-it-free}
+
+免费。`heroui-editor` 包采用 MIT 许可，在 npm 上免费提供，包含编辑器、工具栏源码、模板和示例，商业应用也无需购买许可。可选的 [HeroUI Editor Pro](/pro) 是按开发者单独购买的一次性产品，不是订阅；核心包始终保持 MIT 许可、免费使用。[定价](/pricing)页列出了两者包含的内容和当前 Pro 价格。
+
+### HeroUI Editor Pro 和 HeroUI Pro 是同一个产品吗？ \{#pro-vs-heroui-pro}
+
+不是。HeroUI Pro 是单独的付费组件库，有自己的富文本编辑器和许可；HeroUI Editor Pro 是本项目的可选完整文档页编辑器，不属于 HeroUI Pro。免费核心同样不需要 HeroUI Pro。[编辑器对比](/docs/compare)和 [Pro 概览](/docs/pro-overview)说明了区别。
+
+### 免费核心包含什么，Pro 增加了什么？ \{#free-vs-pro}
+
+免费核心是完整的块编辑器，带工具栏、斜杠菜单、表格、图片、Markdown 和 HTML 导入导出、评论、建议修改，以及可编辑的[组件源码](/docs/source-registry)。[HeroUI Editor Pro](/pro)在它外面加上完整的 Notion 式文档页：封面、图标、标题、大纲、数据库、版本历史、模板、分享和 Word/PDF 导出，还带一个可部署的完整示例应用。[功能对比表](/docs/compare#features)逐项列出差异。
+
+### 可以在商业应用里使用 heroui-editor 吗？ \{#commercial-use}
+
+可以。核心包、工具栏源码、模板和示例采用 MIT 许可，可免费用于商业应用，不限制用户数或文档数。[HeroUI Editor Pro](/pro)是可选项：一份购买对应一位开发者，可用于任意数量的自有和客户商业应用，可修改源码并随应用一起发布，但不能转售、再许可、公开源码或删除版权和许可声明。购买后 12 个月内发布的更新都包含在内，不会自动续费；详见 [Pro 源码与许可](/docs/pro-license)、[条款](/terms#legal-refunds)和[定价](/pricing)。
+
+## 环境与接入 \{#requirements}
+
+### 需要哪些版本？ \{#stack}
+
+需要 React 19、HeroUI v3（`@heroui/react` 和 `@heroui/styles`）以及 Tailwind CSS v4。安装 `heroui-editor`，并在 Tailwind 处理的样式表里按顺序引入 `tailwindcss`、`@heroui/styles` 和 `heroui-editor/styles.css`；HeroUI v3 直接读取 CSS 变量，编辑器外面不需要包 Provider。安装后运行 `npx heroui-editor@latest doctor`，可检查缺少的引入、顺序错误或冲突规则（[安装](/docs/installation)、[快速开始](/docs/quick-start)、[React 19、HeroUI v3 与 Tailwind CSS v4](/docs/react-rich-text-editor#versions)）。
+
+### 支持 Next.js 和服务端渲染吗？ \{#nextjs-ssr}
+
+支持。在 Next.js App Router 中，包入口以 `'use client'` 开头，所以服务端组件可以直接渲染 `<Editor />`，而状态、ref 和 `onChange` 等回调放在你自己的客户端组件里；需要时也可以用 `next/dynamic` 配合 `ssr: false` 在水合后加载编辑器。展示已保存文档时，`DocumentReader` 可在 React 服务端组件中运行，并在首个响应里返回文字，不加载 Lexical。参见 [Next.js 接入指南](/docs/nextjs-rich-text-editor)、[显示已保存文档](/docs/reader)和[服务端渲染与水合](/docs/react-rich-text-editor#ssr)。
+
+### 有哪些框架接入指南？ \{#framework-guides}
+
+带样式、保存和常见错误的逐步指南覆盖 [Next.js](/docs/nextjs-rich-text-editor)、[Vite](/docs/vite-rich-text-editor)、[Remix 和 React Router](/docs/remix-rich-text-editor)、[Astro](/docs/astro-rich-text-editor)、[SvelteKit](/docs/sveltekit-rich-text-editor)、[Nuxt](/docs/nuxt-rich-text-editor)、[React](/docs/react-rich-text-editor) 和 [Tailwind CSS v4](/docs/tailwind-rich-text-editor)。[安装](/docs/installation)讲基础步骤，[AI 工具](/docs/ai-tools)提供给编程助手的 skill 和 MCP 服务。
+
+## 文档、存储与上传 \{#documents-and-storage}
+
+### 编辑器保存和导出哪些格式？ \{#save-and-export}
+
+`onChange` 返回纯 JSON 的 Lexical JSON（`SerializedEditorState`），`defaultValue` 可以重新打开保存的 JSON 或 Markdown；编辑器是非受控组件，不发起网络请求（[内容与状态](/docs/content-state)）。可以用导出的辅助函数导出 Markdown、配合同样样式的页面 HTML、适合入库的精简 HTML 源码以及纯文本；导入 Markdown 或 HTML 会在一次可撤销更新中替换整篇文档（[Markdown](/docs/markdown)、[导入导出](/docs/content-state#import-and-export)）。要脱离编辑器渲染已保存的 JSON，可用 `DocumentReader` 或 `renderDocumentHtml`，它们也能在服务端运行（[显示已保存文档](/docs/reader)）。
+
+### 文档应该存在哪里？ \{#storage}
+
+保存由你的应用负责：把 `onChange` 得到的 JSON 存进 JSON 列或对象存储，再用 `defaultValue` 传回编辑器。[保存到数据库](/docs/save-to-a-database)用 Postgres 存储笔记并做版本检查，[自动保存](/docs/autosave)会对写入防抖并处理两个标签页，[用表单提交](/docs/submit-with-a-form)把 JSON 和表单字段一起提交，[以邮件发送](/docs/send-as-email)把已保存文档变成 HTML 邮件。每篇指南都带完整的服务端和客户端文件。
+
+### 怎样上传图片、视频和文件？ \{#uploads}
+
+传入 `uploadImage` 后，用户可以选择、拖入或粘贴图片；编辑器会把文件、`AbortSignal` 和可选的上传进度回调传给它，上传期间显示本地预览，并把返回的 URL 连同替代文本和布局一起保存。传入 `uploadFile` 可启用视频和文件块，支持进度和取消；不传上传回调时，图片对话框只接受 URL，也不会出现视频或文件块。[上传](/docs/uploads)包含 HTTP 端点、S3 兼容预签名上传和第三方存储示例，[存储图片](/docs/store-images)给出完整的 S3 或 R2 流程。
+
+### 有哪些块和格式？ \{#blocks}
+
+块包括 1–6 级标题（菜单默认显示 1–4 级）、无序列表、有序列表、待办列表、引用、提示块、拉引用、代码块、表格、图片、视频、文件、两栏和三栏、卡片、可折叠区域、媒体预览、公式、Mermaid 图表、注音以及投票或评分。表格支持调整列宽、合并单元格、排序、冻结首列和固定表头；代码块支持 Prism 高亮、语言选择和自动换行；公式使用 KaTeX 和 MathML。文本格式包括粗体、斜体、下划线、删除线、行内代码、高亮、颜色、字体、字号、链接和对齐；详见[块与格式](/docs/blocks)、[表格](/docs/blocks#tables)、[代码块](/docs/blocks#code-blocks)、[公式与注音](/docs/blocks#equations-and-readings)和 [Mermaid 图表](/docs/blocks#mermaid-diagrams)。
+
+### 可以打开和编辑 Word 文档吗？ \{#word-files}
+
+可以。拖入、粘贴或选择来自 Word、WPS、Google Docs 或 LibreOffice 的 `.docx` 文件：`wordFiles()` 会把它加入编辑器，或用 `fromDocx` 自行转换，`changes: 'suggest'` 可以把修订痕迹变成建议修改。未被带入的内容（例如页眉）会在报告里列出。[打开 Word 文件](/docs/open-word-files)说明各选项，[编辑 Word 文件](/docs/edit-a-word-file)是完整的浏览器教程；Word 和 PDF 导出属于 [HeroUI Editor Pro](/pro)，不在免费核心中。
+
+## 编辑与审阅 \{#editing-and-review}
+
+### 评论和建议修改要另收费吗？ \{#comments-and-suggestions}
+
+不另收费。带回复的评论线程，以及可以逐条或全部接受、拒绝的建议修改，都属于 MIT 许可的核心包，不属于 Pro。两者都保存在 Lexical JSON 里、紧挨着对应文字，读取和回复权限由你的应用决定。[评论](/docs/comments)、[AI 建议](/docs/ai-diff)、[审阅文档](/docs/review-a-document)和[存储评论](/docs/store-comments)介绍了 API 和完整双人示例。编辑器不会调用任何 AI 服务，也不保存密钥；[接入你自己的 AI](/docs/connect-your-ai)给出兼容 OpenAI 的路由来生成建议修改。
+
+### 支持 Markdown 吗？ \{#markdown}
+
+支持。可以输入 `# `、`- `、`> `、`**bold**` 和代码围栏等 Markdown 快捷写法；粘贴 `text/markdown` 或能被识别的纯文本 Markdown；也可以用 `importMarkdown` 和 `exportMarkdown` 导入导出整篇文档。`markdownOnly` 会隐藏 Markdown 无法保存的功能，例如颜色、字体、下划线、对齐、合并单元格和分栏。从 Word、Google Docs、Notion、飞书、语雀、微信公众号或表格粘贴时，标题、列表、表格、链接、图片和代码块都会转换成对应块，但 Markdown 导出无法表示下划线、颜色、字体、合并单元格和分栏；这些请保存 JSON（[Markdown](/docs/markdown)、[从其他应用粘贴](/docs/markdown#paste-from-other-apps)、[格式限制](/docs/markdown#format-limits)）。
+
+## 语言、主题与文字方向 \{#languages-and-themes}
+
+### 支持哪些界面语言？ \{#languages}
+
+内置英文，另外九种界面文案以单独文件提供：简体中文、繁體中文、日本語、한국어、Español、Français、Deutsch、Português (Brasil) 和 العربية（阿拉伯语）。`messages` 只修改编辑器自身的控件、标签和无障碍名称，不翻译文档内容，文档保留写下的文字。可以只加载用得到的语言文件，或用 `EditorMessagesOverride` 覆盖几条文案；[多语言与界面文案](/docs/localization)介绍了切换、局部覆盖、按需加载以及只读渲染器的 `lang` 和 `dir`。
+
+### 怎样用 HeroUI 给编辑器换主题？ \{#theming}
+
+编辑器本身没有配色，它读取 HeroUI 变量，例如 `--accent`、`--background`、`--foreground`、`--radius` 和字体，所以同一套主题会同时作用于按钮和编辑器。把 HeroUI Design System 导出的 CSS 粘贴到三条引入之后；命名主题需要在 `<html>` 上同时设置 `class="light"` 或 `class="dark"` 和对应的 `data-theme`，深色模式需要同时设置 `class="dark"` 和 `data-theme="dark"`。HeroUI Pro 主题需要 `@heroui-pro/react` 及其许可，但 heroui-editor 本身不依赖它；详见[主题](/docs/theming)、[使用 Design System 导出](/docs/theming#integrate-an-official-design-system-export)和[深色模式](/docs/theming#dark-mode-in-an-app)。
+
+### 支持双向文字（RTL）吗？ \{#rtl}
+
+支持。每个段落、列表、引用、表格和提示块都按自身文字决定方向，并随文档保存方向；阿拉伯语界面文案会让编辑器外框、菜单和对话框翻转，`locale` 属性可以指定区域变体，例如 `ar-EG`。`DocumentReader` 接受 `lang` 和 `dir` 进行渲染，也可以直接试[从右到左示例](/examples/right-to-left)；详见[文字方向](/docs/localization#direction)。
+
+## 从其他编辑器迁移 \{#migration}
+
+### 怎样从其他编辑器迁移？ \{#migrate-from-other-editors}
+
+`heroui-editor/migrate` 可以转换已保存的 [Tiptap、ProseMirror 和 Novel](/docs/migrate-tiptap)、[Quill](/docs/migrate-quill)、[Slate 和 Plate](/docs/migrate-slate)、[BlockNote](/docs/migrate-blocknote)、[Editor.js](/docs/migrate-editorjs) 以及 [Draft.js](/docs/migrate-draft) 文档；每篇指南都有浏览器转换工具和文件夹脚本，并报告未带入的内容。heroui-editor 基于 Lexical，如果已有 Lexical 项目，请先看 [Lexical 替代方案](/docs/lexical-alternatives)和 [heroui-editor 与 heroui-lexical-editor 的区别](/docs/heroui-editor-vs-heroui-lexical-editor)。其余选择见[编辑器替代方案汇总](/docs/alternatives)和[编辑器对比](/docs/compare)。
+
+## 测试与无障碍 \{#quality}
+
+### 做过哪些测试？ \{#testing}
+
+[我们怎么测的](/docs/how-we-test)列出了浏览器、框架、大文档、随机测试、速度、安全、键盘和 Pro 测试，也说明了还没测的内容：iPhone、超过 8,400 词的文本、NVDA、JAWS 或 VoiceOver，以及第三方安全审计。编辑器的浏览器和框架结果最近一次完整运行在 0.9.0，0.10 到 0.12 没有在该页重跑；Pro 的完整测试用的是 1.0.2，而顾客现在下载的是 1.2.0。该页给出了自行重跑浏览器、框架、随机表格和 Markdown 往返测试的命令。
+
+### 编辑器支持键盘操作和读屏软件吗？ \{#accessibility}
+
+编辑器可以全程用键盘操作，快捷键覆盖焦点移动、格式、列表、表格、搜索、面板和菜单；每个控件都有无障碍名称，快捷键结果通过 `messages.announcements` 播报，`aria-label` 用来命名每个编辑区。浏览器测试包含不用鼠标写完整文档、全部快捷键、Windows 高对比度下的焦点检查以及读屏播报检查。NVDA、JAWS 和 VoiceOver 还没有测过。参见[键盘快捷键](/docs/keyboard-shortcuts)、[读屏软件](/docs/keyboard-shortcuts#screen-readers)和[键盘与读屏](/docs/how-we-test#keyboard-and-screen-readers)。
+
+## 相关链接 \{#related}
+
+- [编辑器对比](/docs/compare)
+- [React 编辑器替代方案](/docs/alternatives)
+- [定价](/pricing)
+- [我们怎么测的](/docs/how-we-test)
+- [安装](/docs/installation)

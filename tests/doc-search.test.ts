@@ -182,6 +182,21 @@ describe('documentation search', () => {
     );
   });
 
+  test('finds the FAQ and its answers', () => {
+    expect(searchDocs(index, 'frequently asked questions')[0]?.slug).toBe(
+      'faq'
+    );
+    expect(searchDocs(index, 'is heroui-editor free')[0]?.href).toBe(
+      '/docs/faq#is-it-free'
+    );
+    expect(searchDocs(index, 'what versions do i need')[0]?.href).toBe(
+      '/docs/faq#stack'
+    );
+    expect(searchDocs(index, 'migrate from another editor')[0]?.href).toBe(
+      '/docs/faq#migrate-from-other-editors'
+    );
+  });
+
   test('normalizes case and whitespace, and preserves catalog order when cleared', () => {
     expect(searchDocs(index, '  FIND   AND\nreplace  ')).toEqual(
       searchDocs(index, 'Find and replace')
