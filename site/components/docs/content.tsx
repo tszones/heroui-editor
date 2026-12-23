@@ -1,19 +1,34 @@
-import type { ComponentProps } from 'react';
+import { type ComponentProps, lazy } from 'react';
 import { useI18n } from '../../i18n/provider.tsx';
 import { docContent } from '../../lib/doc-content.ts';
 import type { DocSlug } from '../../lib/doc-icons.ts';
 import { CodeBlock } from '../code-block.tsx';
 import { AgentPrompts } from '../docs/agent-prompts.tsx';
-import { DocumentExample } from '../docs/document-example.tsx';
 import { Framework, Frameworks } from '../docs/frameworks.tsx';
 import { MdxHeading } from '../docs/mdx-heading.tsx';
 import { PmTabs } from '../docs/pm-tabs.tsx';
-import { Preview } from '../docs/preview.tsx';
-import { RecipeDemo } from '../docs/recipe-demo.tsx';
-import { RegistryDemo } from '../docs/registry-demo.tsx';
 import { mdxComponents } from '../mdx.tsx';
-import { MigrateTool } from '../migrate/migrate-tool.tsx';
-import { BlockGallery } from '../showcase/block-gallery.tsx';
+
+// Only the guides that show an editor download it. The pages that read like a
+// handbook without live demos keep the smaller bundle.
+const DocumentExample = lazy(async () => ({
+  default: (await import('../docs/document-example.tsx')).DocumentExample,
+}));
+const RecipeDemo = lazy(async () => ({
+  default: (await import('../docs/recipe-demo.tsx')).RecipeDemo,
+}));
+const RegistryDemo = lazy(async () => ({
+  default: (await import('../docs/registry-demo.tsx')).RegistryDemo,
+}));
+const MigrateTool = lazy(async () => ({
+  default: (await import('../migrate/migrate-tool.tsx')).MigrateTool,
+}));
+const BlockGallery = lazy(async () => ({
+  default: (await import('../showcase/block-gallery.tsx')).BlockGallery,
+}));
+const Preview = lazy(async () => ({
+  default: (await import('../docs/preview.tsx')).Preview,
+}));
 
 const components = {
   ...mdxComponents,

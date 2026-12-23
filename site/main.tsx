@@ -11,11 +11,27 @@ import './styles.css';
 const container = document.getElementById('root');
 if (!container) throw new Error('Missing #root element');
 
+/** Links can carry playground settings; the static page shows the default. */
+function isDefaultPlayground(search: string): boolean {
+  const params = new URLSearchParams(search);
+  if (
+    params.has('enable') ||
+    params.has('capability') ||
+    params.has('config')
+  ) {
+    return false;
+  }
+  const preset = params.get('preset');
+  return preset === null || preset === 'writing';
+}
+
 /** The page was written for this address, without settings from a shared link. */
 function isPrerendered(root: HTMLElement): boolean {
   const { pathname, search } = window.location;
   if (root.dataset.page !== pathname) return false;
-  return !(pathname.endsWith('/playground') && search);
+  if (pathname.endsWith('/playground') && search)
+    return isDefaultPlayground(search);
+  return true;
 }
 
 // From here on the app deals with missing files itself. See `index.html`.

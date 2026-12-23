@@ -65,7 +65,7 @@ function startPage(main: HTMLElement | null) {
 export function RouteLoading() {
   const { t } = useI18n();
   return (
-    <div className="site-container flex min-h-[50svh] items-center justify-center py-20">
+    <div className="site-container flex min-h-[calc(100svh-4rem)] items-center justify-center py-20">
       <LoadingIcon size="lg" label={t.loading} />
     </div>
   );

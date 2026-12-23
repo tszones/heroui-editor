@@ -68,10 +68,18 @@ async function verifyHeadlineDuringReveal(page) {
   );
   const words = await page.locator('h1 > :first-child').boundingBox();
   await page.mouse.click(words.x + words.width / 2, words.y + words.height / 2);
-  const [playing, editing] = await page.evaluate(() => [
-    Boolean(document.documentElement.dataset.themeReveal),
-    document.activeElement?.matches('.hero-title [contenteditable="true"]'),
-  ]);
+  const playing = await page.evaluate(() =>
+    Boolean(document.documentElement.dataset.themeReveal)
+  );
+  await page.locator('.hero-title [contenteditable="true"]').waitFor();
+  await page.waitForFunction(() =>
+    document.activeElement?.matches('.hero-title [contenteditable="true"]')
+  );
+  const editing = await page.evaluate(() =>
+    Boolean(
+      document.activeElement?.matches('.hero-title [contenteditable="true"]')
+    )
+  );
   assert(playing, 'the headline was clicked while the reveal played');
   assert(editing, 'a click during the reveal starts editing');
   await page.keyboard.type('!');
@@ -115,7 +123,7 @@ export async function verifyReveal(openPage) {
       null,
       prepare
     );
-    await page.locator('.hero-title [contenteditable="true"]').waitFor();
+    await page.locator('.hero-title-line').waitFor();
     await page.waitForLoadState('networkidle');
     await check(page);
     assert(errors.length === 0, errors.join('\n'));

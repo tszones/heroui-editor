@@ -1,9 +1,19 @@
 import { assert } from './support.mjs';
 
-/** The headline plays once, then it is an ordinary editor. */
+/** The headline is static until a visitor clicks it, then an editor. */
 export async function verifyHeadline(page, t) {
   const editor = page.getByRole('textbox', { name: t.hero.editorLabel });
-  await page.waitForSelector('.hero-title mark', { timeout: 5000 });
+  const line = page.locator('.hero-title-line');
+  await line.waitFor();
+  const first = await line.boundingBox();
+  await page.mouse.click(
+    first.x + first.width * 0.2,
+    first.y + first.height / 2
+  );
+  await editor.waitFor();
+  await page.waitForFunction(() =>
+    document.activeElement?.matches('.hero-title [contenteditable="true"]')
+  );
   const box = await editor.locator('h1 > :first-child').boundingBox();
   await page.mouse.dblclick(box.x + box.width * 0.2, box.y + box.height / 2);
   const toolbar = page.locator('[data-editor-floating-toolbar]');
@@ -12,7 +22,7 @@ export async function verifyHeadline(page, t) {
     (await page.locator('.hero-title-toolbar').count()) === 0,
     'the demo toolbar leaves when a visitor takes over'
   );
-  await toolbar.getByRole('button').first().click();
+  await toolbar.getByRole('button', { name: /^(Bold|加粗)$/ }).click();
   await page.locator('.hero-title-bold').first().waitFor();
   await editor.focus();
   await page.keyboard.press('Control+End');

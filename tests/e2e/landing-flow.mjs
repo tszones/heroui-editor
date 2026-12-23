@@ -57,6 +57,7 @@ async function matrixCase(locale, t, preset, mode, width) {
     { viewport: { width, height: 900 }, reducedMotion: 'reduce' },
     { preset, mode }
   );
+  await page.locator('.hero-title-line').click();
   await page.locator('.hero-title [contenteditable="true"]').waitFor();
   await page.evaluate(() => document.fonts.ready);
   await assertNoOverflow(page, label);
@@ -93,7 +94,7 @@ async function verifyFold() {
   assert(picture && 900 - picture.y >= 350, 'fold shows 350px of the product');
   const command = await page.locator('.copy-command').first().boundingBox();
   assert(command && command.y + command.height < 900, 'fold shows the command');
-  await page.waitForSelector('.hero-title mark', { timeout: 3000 });
+  await page.locator('.hero-title-line').waitFor();
   await page.waitForTimeout(2500);
   const shift = await page.evaluate(() => window.layoutShift);
   assert(shift <= 0.02, `layout shift ${shift}`);

@@ -6,51 +6,53 @@ export interface HeroTitleEditorProps {
   autoFocus: boolean;
 }
 
-function whenIdle(run: () => void): () => void {
-  if ('requestIdleCallback' in window) {
-    const id = window.requestIdleCallback(run, { timeout: 900 });
-    return () => window.cancelIdleCallback(id);
-  }
-  const id = globalThis.setTimeout(run, 200);
-  return () => globalThis.clearTimeout(id);
-}
-
-/** Static headline first; the same words become a live editor once it is idle. */
+/** Static headline first; the same words become a live editor when asked. */
 export function HeroTitle() {
   const t = useMessages();
   const [loaded, setLoaded] = useState<{
     Editor: ComponentType<HeroTitleEditorProps>;
     autoFocus: boolean;
   } | null>(null);
-  const ref = useCallback((element: HTMLElement | null) => {
-    if (!element) return;
-    let active = true;
-    let clicked = false;
-    const load = () =>
-      void import('./hero-title-editor.tsx').then(
-        ({ HeroTitleEditor }) => {
-          if (active)
-            setLoaded({ Editor: HeroTitleEditor, autoFocus: clicked });
-        },
-        // The headline is still a headline if the chunk cannot be fetched.
-        () => undefined
-      );
-    const cancelIdle = whenIdle(load);
-    const onPointerDown = () => {
-      clicked = true;
-      load();
-    };
-    element.addEventListener('pointerdown', onPointerDown, { once: true });
-    return () => {
-      active = false;
-      cancelIdle();
-      element.removeEventListener('pointerdown', onPointerDown);
-    };
-  }, []);
+  const editing = loaded !== null;
+  const ref = useCallback(
+    (element: HTMLElement | null) => {
+      if (!element || editing) return;
+      let active = true;
+      let asked = false;
+      const load = () => {
+        if (asked) return;
+        asked = true;
+        void import('./hero-title-editor.tsx').then(
+          ({ HeroTitleEditor }) => {
+            if (active) setLoaded({ Editor: HeroTitleEditor, autoFocus: true });
+          },
+          // The headline is still a headline if the chunk cannot be fetched.
+          () => undefined
+        );
+      };
+      const onPointerDown = () => load();
+      const onFocusIn = () => load();
+      const onKeyDown = (event: KeyboardEvent) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        load();
+      };
+      element.addEventListener('pointerdown', onPointerDown);
+      element.addEventListener('focusin', onFocusIn);
+      element.addEventListener('keydown', onKeyDown);
+      return () => {
+        active = false;
+        element.removeEventListener('pointerdown', onPointerDown);
+        element.removeEventListener('focusin', onFocusIn);
+        element.removeEventListener('keydown', onKeyDown);
+      };
+    },
+    [editing]
+  );
 
   if (loaded) return <loaded.Editor autoFocus={loaded.autoFocus} />;
   return (
-    <div className="hero-title" ref={ref}>
+    <div className="hero-title" ref={ref} tabIndex={0}>
       <h1 className="hero-title-line">
         <span>{t.hero.titleLine1}</span>
         <br />
