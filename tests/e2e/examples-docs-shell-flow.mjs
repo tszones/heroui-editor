@@ -16,7 +16,7 @@ const baseUrl =
 const outputDir = fileURLToPath(
   new URL(
     process.env.EXAMPLES_DOCS_SHELL_ARTIFACTS ??
-      '../../../../artifacts/examples-docs-shell/',
+      '../../artifacts/examples-docs-shell/',
     import.meta.url
   )
 );

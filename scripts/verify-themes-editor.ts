@@ -54,7 +54,7 @@ function writeReport(artifacts: string, results: Result[]): number {
   return failed;
 }
 
-const artifacts = join(root, '../../artifacts/themes-editor');
+const artifacts = join(root, 'artifacts/themes-editor');
 mkdirSync(artifacts, { recursive: true });
 const ctx = createContext(artifacts);
 const server = process.env.THEMES_URL

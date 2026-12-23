@@ -497,8 +497,7 @@ comes from the same generated public Markdown, examples and registry as
 TSX. Retired Pro previews are not listed.
 
 From this directory, run `bun scripts/agent.ts search "sheet editor"` for local
-search or `bun scripts/mcp.ts` for stdio MCP. From the monorepo root, use
-`bun packages/heroui-editor/scripts/mcp.ts`. The commands require a checkout.
+search or `bun scripts/mcp.ts` for stdio MCP. The commands require a checkout.
 
 Install the existing skill into the current project’s `.agents`, `.claude` and
 `.cursor` skills directories:

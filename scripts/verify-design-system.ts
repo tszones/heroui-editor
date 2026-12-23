@@ -19,7 +19,7 @@ import {
 import { verifyOtherThemes } from './verify-design-system/themes.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const artifacts = join(root, '../../artifacts/design-system-compat');
+const artifacts = join(root, 'artifacts/design-system-compat');
 const fixtureDefault = readFileSync(
   join(root, 'tests/fixtures/default-export.css'),
   'utf8'

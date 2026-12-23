@@ -1,6 +1,6 @@
 # HeroUI Editor site localization
 
-The public site under `packages/heroui-editor/site` ships in English (`en`,
+The public site under `site` ships in English (`en`,
 default, unprefixed URLs) and Simplified Chinese (`zh-CN`, `/zh-CN` prefix).
 The architecture keeps additional locales additive.
 

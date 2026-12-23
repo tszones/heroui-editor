@@ -4,7 +4,7 @@ import { assert } from './support.mjs';
 export const baseUrl =
   process.env.PLAYGROUND_BASE_URL ?? 'http://localhost:5273';
 export const artifactDir = fileURLToPath(
-  new URL('../../../../artifacts/playground/', import.meta.url)
+  new URL('../../artifacts/playground/', import.meta.url)
 );
 
 export async function readConfig(page) {

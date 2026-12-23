@@ -10,7 +10,7 @@ const base = process.env.BASE_URL ?? 'http://127.0.0.1:5473';
 const output =
   process.env.LANDING_ARTIFACTS ??
   fileURLToPath(
-    new URL('../../../../artifacts/landing-motion/flow/', import.meta.url)
+    new URL('../../artifacts/landing-motion/flow/', import.meta.url)
   );
 mkdirSync(output, { recursive: true });
 // Classic scrollbars take space, which is what exposed the old overflow.

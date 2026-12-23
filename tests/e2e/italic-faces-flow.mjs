@@ -23,7 +23,7 @@ const baseUrl =
   args['base-url'] ?? process.env.BASE_URL ?? 'http://127.0.0.1:5288';
 const outputDir = fileURLToPath(
   new URL(
-    args.out ?? '../../../../artifacts/heroui-editor-italic/',
+    args.out ?? '../../artifacts/heroui-editor-italic/',
     import.meta.url
   )
 );

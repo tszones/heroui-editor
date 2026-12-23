@@ -8,7 +8,7 @@ export const baseUrl =
 export const output =
   process.env.CODE_TABLE_CONFIG_ARTIFACTS ??
   fileURLToPath(
-    new URL('../../../../artifacts/code-table-config/', import.meta.url)
+    new URL('../../artifacts/code-table-config/', import.meta.url)
   );
 
 export async function open(page, path) {

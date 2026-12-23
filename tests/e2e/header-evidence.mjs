@@ -12,7 +12,7 @@ const baseUrl = process.env.HEADER_BASE_URL ?? 'http://localhost:5279';
 const artifactDir =
   process.env.HEADER_ARTIFACTS ??
   fileURLToPath(
-    new URL('../../../../artifacts/official-header/', import.meta.url)
+    new URL('../../artifacts/official-header/', import.meta.url)
   );
 const browser = await launchBrowser();
 const report = { measurements: [], consoleErrors: [], checks: [] };

@@ -39,7 +39,7 @@ const outputDir = fileURLToPath(
   new URL(
     args.out ??
       process.env.UNIFIED_LOADING_ARTIFACTS ??
-      '../../../../artifacts/unified-loading/',
+      '../../artifacts/unified-loading/',
     import.meta.url
   )
 );

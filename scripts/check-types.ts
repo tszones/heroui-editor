@@ -4,7 +4,7 @@ import { runBun } from './run-bun.ts';
 /**
  * Runs the type check script written after it. For an error in a recipe it also
  * prints the page that shows the code:
- * `bun scripts/check-types.ts ../../.harness/scripts/typecheck.ts tsc --noEmit`.
+ * `bun scripts/check-types.ts tsc --noEmit`.
  */
 const args = process.argv.slice(2);
 if (args.length === 0)

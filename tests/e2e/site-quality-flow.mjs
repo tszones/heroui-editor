@@ -10,7 +10,7 @@ import {
 const base = process.env.BASE_URL ?? 'http://127.0.0.1:5273';
 const output = fileURLToPath(
   new URL(
-    process.env.SITE_QUALITY_ARTIFACTS ?? '../../../../artifacts/site-quality/',
+    process.env.SITE_QUALITY_ARTIFACTS ?? '../../artifacts/site-quality/',
     import.meta.url
   )
 );

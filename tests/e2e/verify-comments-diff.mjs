@@ -31,7 +31,7 @@ const outputDir = fileURLToPath(
 );
 const themeOutputDir = fileURLToPath(
   new URL(
-    args['theme-out'] ?? '../../../../artifacts/heroui-theme/verify/',
+    args['theme-out'] ?? '../../artifacts/heroui-theme/verify/',
     import.meta.url
   )
 );

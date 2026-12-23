@@ -1,7 +1,17 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": ["vite/client", "node", "mdx", "bun"]
+    "types": [
+      "vite/client",
+      "node",
+      "mdx",
+      "bun"
+    ],
+    "lib": [
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
+    ]
   },
   "include": [
     "tests/**/*.ts",
@@ -11,5 +21,8 @@
     "site/**/*.d.ts",
     "server/**/*.d.ts"
   ],
-  "exclude": ["node_modules", "dist"]
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
 }
