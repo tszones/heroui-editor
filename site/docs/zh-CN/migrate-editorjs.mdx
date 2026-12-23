@@ -128,3 +128,5 @@ const { state, notes } = fromEditorJs(data, {
 ## 工具用了别的名称 \{#tools-with-other-names}
 
 每个项目都可以给工具起自己的名称，别人写 `header` 的地方，你的文档里可能是 `myTitle`。遇到不认识的名称，会按数据判断：有 `text` 和 `level` 的是标题，有 `items` 和 `style` 的是列表，`content` 里是一行行数据的是表格。其他情况请用 `convertEmbed`。
+
+还在挑编辑器？[Editor.js 替代方案](/docs/editorjs-alternatives)比较了其他选项，也写明各自怎么处理旧的 Editor.js JSON。

@@ -114,6 +114,9 @@ export const home = {
   closing: {
     title: '从一条命令开始',
     installation: '安装指南',
+    alternatives: '编辑器替代方案',
+    compare: '编辑器对比',
+    howWeTest: '我们怎么测的',
     playground: 'Playground',
     agentSkill: 'Agent 技能',
   },

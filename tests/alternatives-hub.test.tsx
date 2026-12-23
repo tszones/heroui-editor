@@ -43,11 +43,19 @@ test('the hub page links every alternatives guide, compare and how we test', () 
       expect(hub).toContain(`](/docs/${slug})`);
     expect(hub).toContain('](/docs/compare)');
     expect(hub).toContain('](/docs/how-we-test)');
+    expect(hub).toContain(
+      '](/docs/heroui-editor-vs-heroui-lexical-editor)'
+    );
     const links = new Set(
       [...hub.matchAll(/\]\(\/docs\/([a-z0-9-]+)\)/g)].map(([, slug]) => slug)
     );
     expect([...links].sort()).toEqual(
-      [...alternatives, 'compare', 'how-we-test'].sort()
+      [
+        ...alternatives,
+        'compare',
+        'how-we-test',
+        'heroui-editor-vs-heroui-lexical-editor',
+      ].sort()
     );
   }
 });

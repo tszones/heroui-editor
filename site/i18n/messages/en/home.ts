@@ -114,6 +114,9 @@ export const home = {
   closing: {
     title: 'Start with one command.',
     installation: 'Install guide',
+    alternatives: 'Editor alternatives',
+    compare: 'Compare editors',
+    howWeTest: 'How we test',
     playground: 'Playground',
     agentSkill: 'Agent skill',
   },
