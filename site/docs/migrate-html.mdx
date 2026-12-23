@@ -1,0 +1,222 @@
+TinyMCE, CKEditor 5 and Froala all save HTML. HeroUI Editor opens that HTML with `importHtml`
+and saves the same document as [Lexical JSON](/docs/content-state#save-json). This guide shows
+how to get the HTML out, import it, what the import keeps and drops, and how to convert many
+documents.
+
+I'm the author of heroui-editor. There is no `fromHtml` converter and no entry for HTML in
+`heroui-editor/migrate`: unlike the [Quill](/docs/migrate-quill),
+[Tiptap](/docs/migrate-tiptap) or [Draft.js](/docs/migrate-draft) guides, this import runs
+once in a browser because `importHtml` parses with `DOMParser`. I ran the TinyMCE, CKEditor 5
+and Froala samples below on December 24, 2026 with heroui-editor 0.12.1.
+
+## Get the HTML out \{#get-the-html-out}
+
+Open the old editor on a document that is already saved and copy its HTML with the API its
+documentation lists.
+
+| Editor | Save API | Official docs |
+| --- | --- | --- |
+| TinyMCE | `tinymce.activeEditor.getContent()` or `editor.getContent()` | [getContent](https://www.tiny.cloud/docs/tinymce/latest/apis/tinymce.editor/) |
+| CKEditor 5 | `editor.getData()` | [Getting and setting data](https://ckeditor.com/docs/ckeditor5/latest/getting-started/setup/getting-and-setting-data.html) |
+| Froala | `editor.html.get()` | [html.get](https://www.froala.com/wysiwyg-editor/docs/methods/#html-get) |
+
+Save one HTML fragment per document, without a page wrapper. Keep the old files or database
+column: `importHtml` does not write back and does not return a list of changes.
+
+## Clean the HTML before import \{#clean-the-html-before-import}
+
+`importHtml` drops `<iframe>` and removes content it cannot use without telling you which
+part was lost. Three fixes before the import avoid most surprises:
+
+- **Lazy images.** TinyMCE and Froala plugins sometimes write `data-src` with no `src`. Copy
+  the address into `src` first; an image with only `data-src` is dropped.
+- **Videos.** `<iframe>`, CKEditor `<figure class="media"><oembed>` and Froala
+  `<iframe class="fr-video">` are dropped whole. Turn each frame into a paragraph with its
+  link, or re-insert it as an embed after the import.
+- **Spaces and scripts.** TinyMCE and Froala write many spaces as `&nbsp;`. Replace them with
+  ordinary spaces if you want text to wrap again. Remove `script`, `style`, `noscript` and
+  `template` elements; the import removes them anyway.
+
+This helper runs in the browser before `importHtml`. On a server, do the same steps with
+`jsdom`, `linkedom` or `cheerio`, then send the cleaned HTML to the browser. No extra
+dependency is required for the browser version.
+
+```js
+// Before importHtml, in the browser.
+function cleanHtml(html) {
+  const dom = new DOMParser().parseFromString(html, 'text/html');
+  for (const image of dom.querySelectorAll('img[data-src]:not([src])')) {
+    image.setAttribute('src', image.getAttribute('data-src'));
+  }
+  for (const frame of dom.querySelectorAll('iframe[src]')) {
+    const link = dom.createElement('a');
+    link.href = frame.getAttribute('src');
+    link.textContent = frame.getAttribute('src');
+    const paragraph = dom.createElement('p');
+    paragraph.append(link);
+    frame.replaceWith(paragraph);
+  }
+  for (const node of dom.querySelectorAll('script, style, noscript, template'))
+    node.remove();
+  return dom.body.innerHTML
+    .replaceAll('&nbsp;', ' ')
+    .replaceAll('\u00a0', ' ');
+}
+```
+
+## Import the HTML \{#import-the-html}
+
+`importHtml(editor, html)` replaces the whole document in one discrete update. It does not
+touch history, so undo brings back what was open. Get the editor instance from `onEditorReady`
+or `useLexicalComposerContext`, import once, then save the JSON.
+
+```tsx
+import { Editor, importHtml } from 'heroui-editor';
+import { useState } from 'react';
+
+export function OpenSavedHtml({ html, save }) {
+  const [editor, setEditor] = useState(null);
+
+  function load() {
+    if (!editor) return;
+    importHtml(editor, cleanHtml(html));
+    save(editor.getEditorState().toJSON());
+  }
+
+  return (
+    <>
+      <button onClick={load}>Import HTML</button>
+      <Editor onEditorReady={setEditor} onChange={save} />
+    </>
+  );
+}
+```
+
+The saved JSON is the same format as `defaultValue` and `onChange`; read
+[save and restore](/docs/content-state#save-json) for loading it again. `importHtml` parses
+with `DOMParser`, so it only runs in a browser: parse and clean the HTML on the server, send
+the HTML to the client, and keep Lexical JSON when you need SSR. Custom nodes need their own
+HTML conversion ([your own block](/docs/your-own-block)).
+
+## Batch convert saved files \{#batch-convert-saved-files}
+
+Because `importHtml` needs a DOM, batch conversion runs in a browser tab rather than a Node
+script. One editor converts one file after another: `importHtml` replaces its document each
+time. This component reads `.html` or `.htm` files, converts them, and downloads one JSON
+object keyed by file name.
+
+```tsx
+import { Editor, importHtml } from 'heroui-editor';
+import { useState } from 'react';
+
+export function MigrateHtmlFiles() {
+  const [editor, setEditor] = useState(null);
+  const [count, setCount] = useState(0);
+
+  async function convert(event) {
+    if (!editor) return;
+    const converted = {};
+    for (const file of event.target.files) {
+      importHtml(editor, cleanHtml(await file.text()));
+      const name = file.name.replace(/\.html?$/i, '.json');
+      converted[name] = editor.getEditorState().toJSON();
+      setCount((value) => value + 1);
+    }
+    const blob = new Blob([JSON.stringify(converted, null, 2)], {
+      type: 'application/json',
+    });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'converted.json';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  return (
+    <>
+      <input type="file" accept=".html,.htm" multiple onChange={convert} />
+      <Editor readOnly onEditorReady={setEditor} />
+      <p>{count} files converted</p>
+    </>
+  );
+}
+```
+
+For a database, add a new column next to the old HTML, load each row in a protected page that
+runs the same loop, and write the JSON back. Keep the old column until the checks below pass.
+Convert in small batches so one bad document is easy to find, and save one JSON file per
+document when the collection is large.
+
+## What is kept and what is dropped \{#what-is-kept-and-what-is-dropped}
+
+I imported three snippets built from typical TinyMCE, CKEditor 5 and Froala output, then read
+the saved JSON and the HTML written by `exportHtmlSource`. These tables describe those runs
+and the import rules they hit, not every plugin.
+
+| Saved HTML | Result after `importHtml` |
+| --- | --- |
+| `<h1>` to `<h6>` | Heading with the same tag; `text-align` is kept as alignment. The heading `id` is dropped. |
+| `<p>`, `<div>`, `<section>`, `<article>`, `<dl>`, `<dt>`, `<dd>` | Paragraphs; `text-align` and `dir="rtl"` are kept. An empty `<p>&nbsp;</p>` stays a paragraph with a non-breaking space. |
+| `<strong>`, `<b>`, `<em>`, `<i>`, `<u>`, `<s>`, `<code>`, `<mark>`, `<sub>`, `<sup>` | Bold, italic, underline, strike, inline code, highlight, subscript and superscript. |
+| `style` with `font-weight`, `font-style` or `text-decoration` | Bold, italic or strike; for example `font-style: italic` and `text-decoration: underline` are kept. |
+| `style` with theme values: `color: var(--...)`, `background-color: var(--...)`, `font-family: var(--...)`, `font-size: 1.25rem` | Kept on the text node exactly and read back after `exportHtmlSource`. |
+| `<ul>`, `<ol>`, nested lists, `start="3"` | Bulleted, numbered and nested lists; the starting number is kept. `<li role="checkbox" aria-checked="true">` turns the list into a checklist. |
+| `<blockquote>`, `<pre><code class="language-python">`, `<pre data-language="js">`, `<hr>`, `<br>` | Quote, code block with its language, divider and line break. `class="language-js"` becomes `javascript`. |
+| Tables with `<thead>`, `<th>`, `<td colspan="2" rowspan="2">` | Table with header cells, merged cells, cell alignment and cell background color. `<caption>` becomes the table caption. Tables over 20 columns or 2,000 rows are removed whole. |
+| `<img src="..." alt="..." width="640" height="480">` | Image with alt text and pixel size when both width and height are present. A relative `src` is kept as written; a data URL is kept. |
+| `<figure class="image"><img><figcaption>` | Image with its caption. `align="right"` or classes `alignleft`, `aligncenter` and `alignright` set alignment. A width alone becomes a share of a 720 px text column, so 300 px becomes 41.7%. |
+| `<a href="..." title="..." target="_blank" rel="...">` | Link with href, title, target and rel. Relative addresses stay relative; `www.example.com` becomes `https://www.example.com`, and `docs/setup.md` becomes `./docs/setup.md`. `javascript:` and `//host` links are removed and their text kept. |
+| `<video src="...">` | Video block with the same source. |
+| `<figure data-media-embed="https://www.youtube.com/watch?v=...">` | YouTube, X or Figma embed, the markup `exportHtmlSource` writes. Raw iframes are not converted. |
+| Entities and invisible markup | `&amp;`, `&quot;` and `&#169;` become characters. `<script>`, `<style>`, `<noscript>`, `<template>` and comments are removed. |
+| Inline image or picture | An `<img>` inside a paragraph splits it into text, image and text; `<picture>` keeps the fallback `<img>` and ignores `srcset`. |
+| `<iframe class="fr-video">`, `<figure class="media"><oembed>`, `<iframe>` | Dropped whole. Use the cleanup above to turn it into a link, or insert the video again. |
+| Literal inline styles such as `color: #dc2626`, `font-size: 24px`, `font-family: Arial` and `background-color: yellow`; `<font color="red">` | Dropped; the text stays. Only theme CSS variables and the editor's own rem font sizes are kept. `<mark>` is kept as a highlight. |
+| `<img data-src="...">` with no `src` | Dropped; copy `data-src` to `src` before import. |
+| `<img width="300">` or `style="width: 300px"` without height | Becomes 41.7% of the 720 px column instead of 300 px. A 1×1 tracking image is kept; `importHtml` does not filter pixels. |
+| Table `border`, `width`, `<colgroup>`, cell `width` and cell borders | Dropped. Cell background, alignment, merged cells and the header row stay. |
+| `class`, `id`, `data-*` attributes such as Froala `data-fr-*`, CKEditor `data-mention` and TinyMCE `mce-*` | Dropped; their text stays. A mention or an emoji image without alt text loses its extra information. |
+| `<input type="checkbox">`, literal `☐` or `[ ]` at the start of a list item | Not converted into a checklist; the text stays. Use `<li role="checkbox" aria-checked="true">`. |
+| `<kbd>`, `<samp>`, `<var>`, `<del>`, `<ins>`, `<strike>` | Text stays, formatting is dropped. Use `<code>` or `<s>`. |
+| `<svg>`, `<canvas>`, `<button>`, `<form>`, `<details><summary>` | Controls and wrappers are dropped; their text becomes paragraphs. |
+| CKEditor comment, track changes and revision history markup; plugin wrappers | Stored by CKEditor's collaboration plugins, not turned into editor state. If a plugin writes custom markup, its text stays and its markup is dropped, so review tracked changes and comments in CKEditor first. |
+
+`importHtml` returns nothing and has no `notes` list like `fromQuill` or `fromTiptap`. Compare
+the old and new documents yourself; `exportText(editor)` and `exportMarkdown(editor)` from
+`heroui-editor` are quick ways to read the imported text.
+
+## Check the result \{#check-the-result}
+
+1. Compare the text of a few documents with `exportText(editor)` or `exportMarkdown(editor)`.
+   If a paragraph is missing, look for a table over the limits, a lazy image or an iframe.
+2. Check tables: header cells, merged cells, shading, captions, and tables over 20 columns or
+   2,000 rows, which are removed whole.
+3. Check images: captions, relative addresses, and widths that changed to percentages. Open a
+   few in the dark theme too.
+4. Check embeds: TinyMCE, CKEditor and Froala video iframes were dropped; re-insert them from
+   the media menu, or leave a link. See [media previews](/docs/blocks#media-previews).
+5. Check links: `javascript:` and protocol-relative links were removed; `target` and `rel`
+   stayed.
+6. Check inline colors, fonts and sizes: they were dropped unless they used theme variables.
+   Reapply brand colors and sizes in the editor or through [theming](/docs/theming).
+7. Check checklists written as checkboxes or `☐` text.
+8. Open a ready document in the editor and with [DocumentReader](/docs/reader), then store the
+   Lexical JSON in a new column and keep the HTML until the review is done.
+
+## If your content is not plain HTML \{#if-your-content-is-not-plain-html}
+
+Use this page when all you have is HTML. Other formats have a converter in
+`heroui-editor/migrate` that runs in a script and returns a `notes` list:
+
+- [Quill](/docs/migrate-quill): a Delta from `quill.getContents()`
+- [Tiptap, ProseMirror and Novel](/docs/migrate-tiptap): editor JSON
+- [BlockNote](/docs/migrate-blocknote): blocks
+- [Editor.js](/docs/migrate-editorjs): blocks
+- [Slate and Plate](/docs/migrate-slate): Slate JSON
+- [Draft.js](/docs/migrate-draft): raw Draft.js JSON or exported HTML
+
+The [content API](/docs/api-content) lists `importHtml`, `exportHtmlSource`, `exportMarkdown`
+and `importMarkdown`; [Import and export](/docs/content-state#import-and-export) shows them in
+an app. Still choosing the editor? Read [TinyMCE alternatives](/docs/tinymce-alternatives),
+[CKEditor alternatives](/docs/ckeditor-alternatives), [Froala alternatives](/docs/froala-alternatives)
+and the [alternatives hub](/docs/alternatives).

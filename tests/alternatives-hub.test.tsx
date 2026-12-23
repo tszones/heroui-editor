@@ -55,6 +55,7 @@ test('the hub page links every alternatives guide, compare and how we test', () 
         'compare',
         'how-we-test',
         'heroui-editor-vs-heroui-lexical-editor',
+        'migrate-html',
       ].sort()
     );
   }

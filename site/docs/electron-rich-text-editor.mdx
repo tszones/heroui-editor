@@ -1,0 +1,375 @@
+Electron's renderer is a normal Chromium page, so `heroui-editor` runs there the way it runs
+in a browser: React 19, HeroUI v3 and Tailwind CSS v4. The renderer can be a React app or a
+vanilla island mounted with `createRoot`; this guide uses a plain Vite page and the mount
+from the [vanilla JS guide](/docs/vanilla-js-rich-text-editor). Three things differ from a
+web app: the built page is loaded from disk through Electron's `loadFile`, the styles and chunks have to be bundled
+with relative URLs, and files are read and written through a preload script and IPC instead
+of a server. This guide follows [installation](/docs/installation) and covers those parts.
+Facts checked on December 24, 2026 for `heroui-editor` 0.12.1, Electron 45.8, Vite 8.4,
+TypeScript 7.1, React 19.3 and Tailwind CSS 4.3: the built renderer was loaded with `loadFile`
+in an Electron window on Linux under a virtual display, and the main process, preload and IPC
+handlers ran. The open and save dialogs were replaced with a fixed path for that automated
+run, so the native dialog windows were not clicked. The core package is free under the MIT
+license; the optional Pro editor is a separate one-time purchase ([pricing](/pricing)).
+
+## Install Electron and the editor \{#install}
+
+Start from the Vite `vanilla-ts` template, or open your existing renderer, and add React 19,
+Tailwind CSS v4 and the editor packages, plus Electron as a development dependency:
+
+```bash
+npm create vite@latest my-app -- --template vanilla-ts
+cd my-app
+npm install
+npm install heroui-editor @heroui/react @heroui/styles react@19 react-dom@19 tailwindcss @tailwindcss/vite
+npm install -D @types/react@19 @types/react-dom@19 electron
+```
+
+The template's `package.json` sets `"type": "module"`. The Electron entry points use a `.cjs`
+extension so they stay CommonJS, and `"main"` points at the main-process file:
+
+```json
+{
+  "main": "main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "start": "electron ."
+  }
+}
+```
+
+`heroui-editor` 0.12.1 declares `react` and `react-dom` ^19 as peer dependencies, alongside
+HeroUI v3 and Tailwind CSS v4, so keep both and their type packages. With pnpm 11 or later,
+write `heroui-editor@0.12.1` in the install line. Packaging, for example with Electron Forge
+or electron-builder, ships `dist`, `main.cjs` and `preload.cjs`; `electron` itself stays a
+development dependency.
+
+## Build the page for loadFile \{#renderer}
+
+Set `base: './'` in `vite.config.ts` so the built HTML points at `./assets/...`:
+
+```ts
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  base: './',
+  plugins: [tailwindcss()],
+});
+```
+
+Without `base: './'`, Vite writes `<script src="/assets/index-….js">`, which `loadFile`
+resolves against the filesystem root; in the test project the window opened with no
+`contenteditable` on the page. With `base: './'`, `dist/index.html` loaded the script and the
+editor mounted from the local file. The `vanilla-ts` template compiles `.tsx` through Vite's own
+JSX transform, so add `"jsx": "react-jsx"` to `tsconfig.json` as the
+[vanilla JS guide](/docs/vanilla-js-rich-text-editor#tsconfig) shows, and import the three
+stylesheets in `src/style.css` in order:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+Put the CSP in `index.html` and mount the editor from `src/main.ts`:
+
+```html
+<!doctype html>
+<html lang="en" class="light" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Note</title>
+  </head>
+  <body class="bg-background text-foreground">
+    <main class="mx-auto w-full max-w-3xl p-6">
+      <div id="editor-host"></div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
+```
+
+```ts
+import { createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { NoteEditor } from './note-editor';
+import './style.css';
+
+const host = document.querySelector<HTMLDivElement>('#editor-host');
+if (host) createRoot(host).render(createElement(NoteEditor));
+```
+
+Set the theme on `<html>` with `class="light" data-theme="light"` or
+`class="dark" data-theme="dark"`, and keep `bg-background text-foreground` on `<body>` so the
+page matches the editor canvas, as the [theming guide](/docs/theming) explains. If your
+renderer is a React app instead of a vanilla page, use the same `main.cjs`, `preload.cjs` and
+CSP and mount the editor as the [Vite guide](/docs/vite-rich-text-editor) shows.
+
+## Create the window, preload and IPC handlers \{#preload}
+
+The main process creates the window with context isolation on, Node integration off and the
+renderer sandboxed, and owns the two IPC handlers that touch the disk:
+
+```js
+const { app, BrowserWindow, dialog, ipcMain } = require('electron');
+const { readFile, writeFile } = require('node:fs/promises');
+const path = require('node:path');
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1024,
+    height: 768,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+  if (process.env.VITE_DEV_SERVER_URL) {
+    win.loadURL(process.env.VITE_DEV_SERVER_URL);
+  } else {
+    win.loadFile(path.join(__dirname, 'dist', 'index.html'));
+  }
+  return win;
+}
+
+ipcMain.handle('note:open', async (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  const { canceled, filePaths } = await dialog.showOpenDialog(win, {
+    filters: [{ name: 'Note', extensions: ['json'] }],
+    properties: ['openFile'],
+  });
+  if (canceled || !filePaths[0]) return null;
+  return { path: filePaths[0], text: await readFile(filePaths[0], 'utf8') };
+});
+
+ipcMain.handle('note:save', async (event, text) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  const { canceled, filePath } = await dialog.showSaveDialog(win, {
+    filters: [{ name: 'Note', extensions: ['json', 'md'] }],
+  });
+  if (canceled || !filePath) return null;
+  await writeFile(filePath, text, 'utf8');
+  return filePath;
+});
+
+app.whenReady().then(createWindow);
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit();
+});
+```
+
+`preload.cjs` exposes only two functions to the page; the page never receives `ipcRenderer`
+or Node globals:
+
+```js
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('desktop', {
+  openNote: () => ipcRenderer.invoke('note:open'),
+  saveNote: (text) => ipcRenderer.invoke('note:save', text),
+});
+```
+
+`contextIsolation: true` keeps the preload and the page in separate JavaScript worlds, so the
+page cannot reach the preload's `ipcRenderer` and only sees the `window.desktop` object built
+with `contextBridge`. `nodeIntegration: false` leaves `require` and `process` out of the
+page. `sandbox: true` also sandboxes the preload, which then has Electron's IPC modules but
+not Node's `node:fs`, so the file reads and writes belong in the main process as above. Keep
+the channel names fixed, and treat arguments from the page as untrusted input in the main
+process. In development, run `vite` in one terminal and start Electron with
+`VITE_DEV_SERVER_URL=http://localhost:5173 npm start` so `createWindow` loads the dev server.
+
+## Open and save files from the page \{#files}
+
+The page asks the preload for a file and sends back text. `src/note-editor.tsx` renders the
+`Editor`, loads a saved JSON note into it, saves edits back and writes Markdown to a file:
+
+```tsx
+import { Editor, exportMarkdown } from 'heroui-editor';
+import type {
+  LexicalEditor,
+  SerializedEditorState,
+} from 'heroui-editor/runtime';
+import { useState } from 'react';
+
+declare global {
+  interface Window {
+    desktop: {
+      openNote: () => Promise<{ path: string; text: string } | null>;
+      saveNote: (text: string) => Promise<string | null>;
+    };
+  }
+}
+
+export function NoteEditor() {
+  const [doc, setDoc] = useState<SerializedEditorState>();
+  const [version, setVersion] = useState(0);
+  const [draft, setDraft] = useState<SerializedEditorState>();
+  const [editor, setEditor] = useState<LexicalEditor | null>(null);
+  const [file, setFile] = useState('');
+  const [status, setStatus] = useState('');
+
+  async function handleOpen() {
+    const opened = await window.desktop.openNote();
+    if (!opened) return;
+    const saved = JSON.parse(opened.text) as {
+      content?: SerializedEditorState;
+    };
+    setDoc(saved.content ?? (saved as SerializedEditorState));
+    setVersion((value) => value + 1);
+    setDraft(undefined);
+    setFile(opened.path);
+    setStatus(`Opened ${opened.path}`);
+  }
+
+  async function handleSave() {
+    if (!draft) return;
+    setStatus('Saving…');
+    const saved = await window.desktop.saveNote(
+      JSON.stringify({ content: draft }, null, 2)
+    );
+    setStatus(saved ? `Saved ${saved}` : 'Save cancelled');
+  }
+
+  async function handleExport() {
+    if (!editor) return;
+    const saved = await window.desktop.saveNote(exportMarkdown(editor));
+    setStatus(saved ? `Exported ${saved}` : 'Export cancelled');
+  }
+
+  return (
+    <div>
+      <Editor
+        key={version}
+        aria-label="Note"
+        className="h-96"
+        defaultValue={doc}
+        onChange={setDraft}
+        onEditorReady={setEditor}
+      />
+      <div className="mt-3 flex items-center gap-3">
+        <button type="button" id="open" onClick={handleOpen}>
+          Open
+        </button>
+        <button type="button" id="save" onClick={handleSave}>
+          Save
+        </button>
+        <button type="button" id="export" onClick={handleExport}>
+          Export Markdown
+        </button>
+        <output id="status" className="text-sm text-muted">
+          {status}
+        </output>
+      </div>
+      <p id="file" className="mt-1 text-sm">
+        {file}
+      </p>
+    </div>
+  );
+}
+```
+
+The `declare global` block types the `window.desktop` object the preload adds. `handleOpen`
+parses the file as `{ content }` from `handleSave`, or as a bare Lexical state, then bumps
+`version` so `<Editor key={version}>` mounts again with the opened document: `Editor` reads
+`defaultValue` once, when it mounts. `handleSave` sends the JSON from `onChange` and
+`handleExport` sends `exportMarkdown(editor)` through the same `note:save` channel, which
+picks the `.json` or `.md` filter by name in the dialog. In the automated Electron run with
+the dialogs stubbed to one fixed path, Open loaded a saved note into the editor, Save wrote
+the edited JSON to disk, Export wrote the Markdown, and the page logged no console errors.
+[Content and state](/docs/content-state), [Autosave](/docs/autosave) and
+[Save to a database](/docs/save-to-a-database) cover the document format, retries and
+versions; [Markdown](/docs/markdown) covers `exportMarkdown`, `importMarkdown` and
+`markdownOnly`.
+
+## Content Security Policy \{#csp}
+
+The CSP in the `<head>` above worked with the production build loaded with `loadFile`: the
+editor mounted and the page logged no CSP errors, and `unsafe-eval` was not needed, so keep
+it out of `script-src`. Two directives matter for the editor:
+
+- **`style-src` needs `'unsafe-inline'`.** With `style-src 'self'` the editor still mounted,
+  but Chrome logged `Applying inline style violates the following Content Security Policy
+  directive 'style-src 'self''` and blocked the style. Keep `'unsafe-inline'` in `style-src`.
+- **`img-src` needs `data:` and `blob:`.** Pasted and uploaded images use those URLs before
+  they are stored; the policy above allows `'self' data: blob:`.
+
+If the page also calls a remote API or loads remote images, add those origins to
+`connect-src` and `img-src` in the same policy; everything else keeps `'self'`. Do not widen
+`script-src` to `'unsafe-eval'` for the editor. See [Store images](/docs/store-images) for
+image handling. In the test project the same policy also mounted the editor when the window
+loaded the Vite dev server through `VITE_DEV_SERVER_URL`; the console only showed Vite's
+connection messages and React's DevTools notice.
+
+## Styles, chunks and packaged assets \{#assets}
+
+Vite extracts Tailwind, HeroUI and the editor stylesheet into one CSS file next to the
+script, and `dist/index.html` links it with a relative path. In the test build the CSS was
+586 kB (61 kB gzip) and the main script 1.24 MB (413 kB gzip). The build also emitted many
+lazy chunks for diagrams, equations and language data; they are loaded with relative URLs
+and resolved from disk in the window. Vite prints a warning that some chunks are larger
+than 500 kB, and `"use client"` module-directive notes for `@heroui/react`; both are warnings
+and the build succeeded.
+
+Nothing in the tested page loaded from a CDN: the stylesheet, scripts and chunks all came
+from `dist`, the build emitted no font files, and the only external URL in the CSS was a
+comment. When you package the app, keep `dist` together with `main.cjs` and
+`preload.cjs`, and load `dist/index.html` with `loadFile` as the main process does. If you
+change the output folder in `vite.config.ts`, update that path too. Run
+`npx heroui-editor@latest doctor` against the renderer project to catch rules of your own
+that change the editor ([Fix setup](/docs/installation#fix-setup)).
+
+## Common mistakes \{#mistakes}
+
+- **An empty window, or no editor after `loadFile`.** `base: './'` is missing, so the HTML
+  points at `/assets/...` and the script never loads from disk. The test project showed
+  zero `contenteditable` elements until `base: './'` was added.
+- **`require is not defined` or `process is not defined` in the page.** Node integration is
+  off. Do file access in the main process and expose a narrow function through
+  `contextBridge`, as `preload.cjs` does; do not turn `nodeIntegration` on.
+- **`Cannot find module 'node:fs/promises'` in the preload.** A sandboxed preload has no
+  Node `fs`; read and write files in the main process with `ipcMain.handle`.
+- **`Applying inline style violates the following Content Security Policy directive`.** The
+  CSP has `style-src 'self'` without `'unsafe-inline'`. Add `'unsafe-inline'` to `style-src`
+  and leave `unsafe-eval` out of `script-src`.
+- **Missing styles, or a light toolbar on a dark page.** Import `tailwindcss`,
+  `@heroui/styles` and `heroui-editor/styles.css` in that order, add `@tailwindcss/vite` to
+  `vite.config.ts`, and set `class` and `data-theme` on `<html>`
+  ([Theming](/docs/theming), [Fix setup](/docs/installation#fix-setup)).
+- **Another note opens with the old text.** `Editor` reads `defaultValue` once. Bump the
+  `key` on `Editor` when a file is opened, as the component above does, and keep drafts
+  outside dialogs or tabs that close ([Common React setups](/docs/react-patterns)).
+- **Two copies of Lexical.** With npm, yarn or bun, a second copy prints
+  `This project uses another version of Lexical` or
+  `Multiple extensions registered with name @lexical/…`. Update `lexical` and `@lexical/*` to
+  0.47 or newer, and install `@lexical/react` if you only have `lexical`; pnpm avoids the
+  duplicate.
+- **The editor grows with the text.** Without a height the editor expands and the window
+  scrolls. Give it `className="h-96"` or wrap it in a scrolling box
+  ([Editor](/docs/editor#page-scroll)).
+
+## Next steps \{#next-steps}
+
+- [Vanilla JS rich text editor](/docs/vanilla-js-rich-text-editor) for the `createRoot`
+  mount and unmount in detail, and [Vite rich text editor](/docs/vite-rich-text-editor),
+  [React rich text editor](/docs/react-rich-text-editor),
+  [Tailwind CSS rich text editor](/docs/tailwind-rich-text-editor),
+  [Vue rich text editor](/docs/vue-rich-text-editor),
+  [SvelteKit rich text editor](/docs/sveltekit-rich-text-editor) and
+  [Astro rich text editor](/docs/astro-rich-text-editor) for the other setups, plus
+  [Installation](/docs/installation) for the full table.
+- [Quick start](/docs/quick-start), [Content and state](/docs/content-state) and
+  [Autosave](/docs/autosave) for editor props and saving.
+- [Show saved documents](/docs/reader) and [Markdown](/docs/markdown) for the read-only and
+  interchange sides.
+- [React rich text editors compared](/docs/compare),
+  [Editor alternatives](/docs/alternatives) and [Theming](/docs/theming) for the rest.

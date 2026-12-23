@@ -81,6 +81,16 @@ export const docMeta = {
     description:
       '在 Angular 项目里接入 heroui-editor：在 ngAfterViewInit 里用 createRoot 挂载 React 编辑器、在 tsconfig 里启用 JSX、按顺序加载 HeroUI 和 Tailwind CSS v4 样式、保存 JSON、导出 Markdown 和 HTML。',
   },
+  'vanilla-js-rich-text-editor': {
+    title: 'Vanilla JS 接入指南',
+    description:
+      '在没有框架的 Vite 原生 TypeScript 页面里接入 heroui-editor：用 createRoot 挂载和卸载 React 编辑器、按顺序加载 HeroUI 和 Tailwind CSS v4 样式、保存 JSON 并导出 Markdown 和 HTML。',
+  },
+  'electron-rich-text-editor': {
+    title: 'Electron 接入指南',
+    description:
+      '在 Electron 应用里接入 heroui-editor：用 loadFile 加载 Vite 构建、用 preload 和 IPC 打开和保存本地文件、配好 CSP 和样式资源，并避开空白窗口等常见问题。',
+  },
   'react-rich-text-editor': {
     title: 'React 接入指南',
     description:
@@ -153,6 +163,11 @@ export const docMeta = {
     title: '从 Draft.js 迁移',
     description:
       '用脚本或在浏览器里转换 Draft.js 和 react-draft-wysiwyg 保存的文档，并列出没带过来的内容。',
+  },
+  'migrate-html': {
+    title: '从 TinyMCE、CKEditor、Froala（HTML 内容）迁移到 heroui-editor',
+    description:
+      '用 importHtml 把 TinyMCE、CKEditor 5、Froala 保存的 HTML 导入 heroui-editor，列出保留与丢失的内容、导入前清洗和多篇批量转换示例。',
   },
   alternatives: {
     title: 'React 编辑器替代方案',

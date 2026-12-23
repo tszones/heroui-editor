@@ -83,6 +83,16 @@ export const searchTitles = {
       description:
         'Add HeroUI Editor to an Angular app: a React island in ngAfterViewInit, JSX in tsconfig, Tailwind CSS v4 styles, saving JSON and exporting Markdown.',
     },
+    'vanilla-js-rich-text-editor': {
+      title: 'Vanilla JS rich text editor: plain TS setup',
+      description:
+        'Add HeroUI Editor to a plain Vite page without a framework: mount the React editor from vanilla TypeScript, load Tailwind CSS v4 styles, and save JSON.',
+    },
+    'electron-rich-text-editor': {
+      title: 'Electron rich text editor: desktop app setup',
+      description:
+        'Add HeroUI Editor to an Electron app: load the Vite build with loadFile, expose open and save over preload IPC, and set a CSP without unsafe-eval.',
+    },
     'react-rich-text-editor': {
       title: 'React rich text editor: plain React setup',
       description:
@@ -132,6 +142,11 @@ export const searchTitles = {
       title: 'Migrate from Draft.js to a Lexical editor',
       description:
         'Convert saved Draft.js and react-draft-wysiwyg documents in a script or in the browser, and get a list of what did not carry over.',
+    },
+    'migrate-html': {
+      title: 'Migrate TinyMCE, CKEditor or Froala HTML',
+      description:
+        'Move TinyMCE, CKEditor 5 or Froala HTML into heroui-editor with importHtml, with what is kept or dropped, cleanup steps and a browser batch script.',
     },
     alternatives: {
       title: 'Open source editor alternatives for React',

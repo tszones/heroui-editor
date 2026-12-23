@@ -1,0 +1,177 @@
+TinyMCE、CKEditor 5 和 Froala 保存的都是 HTML。heroui-editor 用 `importHtml` 打开这些 HTML，再把同一份文档保存为 [Lexical JSON](/docs/content-state#save-json)。这一页说明怎么把 HTML 取出来、怎么导入、哪些内容会保留、哪些会丢掉，以及怎么批量转换。
+
+我是 heroui-editor 的作者。`heroui-editor/migrate` 里没有 `fromHtml`，也没有针对 HTML 的转换入口：它和[从 Quill 迁移](/docs/migrate-quill)、[从 Tiptap 迁移](/docs/migrate-tiptap)、[从 Draft.js 迁移](/docs/migrate-draft)不一样，导入要在浏览器里运行一次，因为 `importHtml` 用 `DOMParser` 解析。下面的 TinyMCE、CKEditor 5 和 Froala 样本是我在 2026 年 12 月 24 日用 heroui-editor 0.12.1 实测的。
+
+## 取出 HTML \{#get-the-html-out}
+
+在旧编辑器里打开一份已经保存的文档，按各自文档给出的 API 取出 HTML。
+
+| 编辑器 | 保存用的 API | 官方文档 |
+| --- | --- | --- |
+| TinyMCE | `tinymce.activeEditor.getContent()` 或 `editor.getContent()` | [getContent](https://www.tiny.cloud/docs/tinymce/latest/apis/tinymce.editor/) |
+| CKEditor 5 | `editor.getData()` | [获取和设置数据](https://ckeditor.com/docs/ckeditor5/latest/getting-started/setup/getting-and-setting-data.html) |
+| Froala | `editor.html.get()` | [html.get](https://www.froala.com/wysiwyg-editor/docs/methods/#html-get) |
+
+每份文档存一段 HTML，不要套整页外壳。原来的文件或数据库列先留着：`importHtml` 不会写回旧数据，也不会返回一份改动清单。
+
+## 导入前先清洗 HTML \{#clean-the-html-before-import}
+
+`importHtml` 会丢掉 `<iframe>`，也会悄悄去掉它用不了的内容，不告诉你少了哪一部分。导入前先处理三件事，能避开大多数意外：
+
+- **懒加载图片。** TinyMCE 和 Froala 插件有时只写 `data-src`、不写 `src`。先把地址复制到 `src`；只有 `data-src` 的图片会被丢掉。
+- **视频。** `<iframe>`、CKEditor 的 `<figure class="media"><oembed>` 和 Froala 的 `<iframe class="fr-video">` 会整个丢掉。把每个框架改成带链接的段落，或者导入后再用嵌入插回来。
+- **空格和脚本。** TinyMCE 和 Froala 会把很多空格写成 `&nbsp;`。想让文字重新自动换行，就换回普通空格。顺便删掉 `script`、`style`、`noscript` 和 `template`；导入本身也会删。
+
+下面的函数在浏览器里、`importHtml` 之前运行。要在服务器上做，可以用 `jsdom`、`linkedom` 或 `cheerio` 做同样的处理，再把清洗后的 HTML 发给浏览器。浏览器版本不需要额外依赖。
+
+```js
+// Before importHtml, in the browser.
+function cleanHtml(html) {
+  const dom = new DOMParser().parseFromString(html, 'text/html');
+  for (const image of dom.querySelectorAll('img[data-src]:not([src])')) {
+    image.setAttribute('src', image.getAttribute('data-src'));
+  }
+  for (const frame of dom.querySelectorAll('iframe[src]')) {
+    const link = dom.createElement('a');
+    link.href = frame.getAttribute('src');
+    link.textContent = frame.getAttribute('src');
+    const paragraph = dom.createElement('p');
+    paragraph.append(link);
+    frame.replaceWith(paragraph);
+  }
+  for (const node of dom.querySelectorAll('script, style, noscript, template'))
+    node.remove();
+  return dom.body.innerHTML
+    .replaceAll('&nbsp;', ' ')
+    .replaceAll('\u00a0', ' ');
+}
+```
+
+## 导入编辑器 \{#import-the-html}
+
+`importHtml(editor, html)` 在一次离散更新里替换整份文档。它不碰历史记录，所以撤销会把原来打开的内容找回来。用 `onEditorReady` 或 `useLexicalComposerContext` 拿到编辑器实例，导入一次，然后把 JSON 存下来。
+
+```tsx
+import { Editor, importHtml } from 'heroui-editor';
+import { useState } from 'react';
+
+export function OpenSavedHtml({ html, save }) {
+  const [editor, setEditor] = useState(null);
+
+  function load() {
+    if (!editor) return;
+    importHtml(editor, cleanHtml(html));
+    save(editor.getEditorState().toJSON());
+  }
+
+  return (
+    <>
+      <button onClick={load}>Import HTML</button>
+      <Editor onEditorReady={setEditor} onChange={save} />
+    </>
+  );
+}
+```
+
+存下来的 JSON 和 `defaultValue`、`onChange` 是同一种格式，重新载入见[保存和恢复](/docs/content-state#save-json)。`importHtml` 用 `DOMParser` 解析，只能在浏览器里运行：在服务器上解析、清洗 HTML，把 HTML 发给客户端，需要 SSR 时保存 Lexical JSON。自定义节点要自己实现 HTML 转换（见[自己的块](/docs/your-own-block)）。
+
+## 批量转换保存的文件 \{#batch-convert-saved-files}
+
+`importHtml` 需要 DOM，所以批量转换在浏览器标签页里跑，而不是 Node 脚本。一个编辑器可以一份接一份地转换：`importHtml` 每次都会替换它的文档。下面这个组件读取 `.html` 或 `.htm` 文件，逐个转换，最后下载一个按文件名索引的 JSON 对象。
+
+```tsx
+import { Editor, importHtml } from 'heroui-editor';
+import { useState } from 'react';
+
+export function MigrateHtmlFiles() {
+  const [editor, setEditor] = useState(null);
+  const [count, setCount] = useState(0);
+
+  async function convert(event) {
+    if (!editor) return;
+    const converted = {};
+    for (const file of event.target.files) {
+      importHtml(editor, cleanHtml(await file.text()));
+      const name = file.name.replace(/\.html?$/i, '.json');
+      converted[name] = editor.getEditorState().toJSON();
+      setCount((value) => value + 1);
+    }
+    const blob = new Blob([JSON.stringify(converted, null, 2)], {
+      type: 'application/json',
+    });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'converted.json';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  return (
+    <>
+      <input type="file" accept=".html,.htm" multiple onChange={convert} />
+      <Editor readOnly onEditorReady={setEditor} />
+      <p>{count} files converted</p>
+    </>
+  );
+}
+```
+
+数据库迁移也一样：在旧 HTML 列旁边加一个新列，在一个受保护的页面里按同样的循环逐行转换，再把 JSON 写回去。下面的检查全部通过之前，旧列先留着。每批少转一些，出问题的文档更容易找；文档很多时，每篇存一个 JSON 文件。
+
+## 哪些内容保留，哪些会丢掉 \{#what-is-kept-and-what-is-dropped}
+
+我用三段按 TinyMCE、CKEditor 5 和 Froala 常见输出拼成的 HTML 做了导入，然后看了保存的 JSON 和 `exportHtmlSource` 写出的 HTML。下面两张表记录的是这几次实测和它们碰到的导入规则，不代表所有插件。
+
+| 保存的 HTML | `importHtml` 之后 |
+| --- | --- |
+| `<h1>` 到 `<h6>` | 保留为同级的标题；`text-align` 保留为对齐方式，标题的 `id` 会丢掉。 |
+| `<p>`、`<div>`、`<section>`、`<article>`、`<dl>`、`<dt>`、`<dd>` | 变成段落；`text-align` 和 `dir="rtl"` 保留。空的 `<p>&nbsp;</p>` 会留成带不换行空格的段落。 |
+| `<strong>`、`<b>`、`<em>`、`<i>`、`<u>`、`<s>`、`<code>`、`<mark>`、`<sub>`、`<sup>` | 粗体、斜体、下划线、删除线、行内代码、高亮、下标和上标。 |
+| 带 `font-weight`、`font-style` 或 `text-decoration` 的 `style` | 变成粗体、斜体或删除线；例如 `font-style: italic` 和 `text-decoration: underline` 会保留。 |
+| 使用主题值的 `style`：`color: var(--...)`、`background-color: var(--...)`、`font-family: var(--...)`、`font-size: 1.25rem` | 原样保留在文字节点上，经过 `exportHtmlSource` 写出再读回也不变。 |
+| `<ul>`、`<ol>`、嵌套列表、`start="3"` | 保留为无序、有序和嵌套列表；起始编号保留。`<li role="checkbox" aria-checked="true">` 会把列表变成待办清单。 |
+| `<blockquote>`、`<pre><code class="language-python">`、`<pre data-language="js">`、`<hr>`、`<br>` | 引用、带语言的代码块、分隔线和换行。`class="language-js"` 会识别成 `javascript`。 |
+| 带 `<thead>`、`<th>`、`<td colspan="2" rowspan="2">` 的表格 | 保留表头单元格、合并单元格、单元格对齐和底色；`<caption>` 变成表格说明。超过 20 列或 2,000 行的表格整张删除。 |
+| `<img src="..." alt="..." width="640" height="480">` | 保留图片、替代文字，以及宽高同时存在时的像素尺寸。相对地址的 `src` 原样保留，data URL 也保留。 |
+| `<figure class="image"><img><figcaption>` | 保留图片和图片说明；`align="right"` 和 `alignleft`、`aligncenter`、`alignright` 类会设置对齐。只写宽度时，按 720 px 文字栏换算成百分比，300 px 会变成 41.7%。 |
+| `<a href="..." title="..." target="_blank" rel="...">` | 保留链接地址、title、target 和 rel。相对地址保持相对；`www.example.com` 补成 `https://www.example.com`，`docs/setup.md` 补成 `./docs/setup.md`。`javascript:` 和 `//host` 链接会去掉链接、保留文字。 |
+| `<video src="...">` | 保留为视频块，地址不变。 |
+| `<figure data-media-embed="https://www.youtube.com/watch?v=...">` | 保留为 YouTube、X 或 Figma 嵌入，也就是 `exportHtmlSource` 写出的标记。裸 `<iframe>` 不会转换。 |
+| 实体和不可见标记 | `&amp;`、`&quot;`、`&#169;` 变成对应字符；`<script>`、`<style>`、`<noscript>`、`<template>` 和注释会删掉。 |
+| 行内图片或 picture | 段落里的 `<img>` 会把段落拆成文字、图片、文字；`<picture>` 只留回退的 `<img>`，忽略 `srcset`。 |
+| `<iframe class="fr-video">`、`<figure class="media"><oembed>`、`<iframe>` | 整个丢掉。用上面的清洗改成链接，或者重新插入视频。 |
+| 字面写法的行内样式，例如 `color: #dc2626`、`font-size: 24px`、`font-family: Arial`、`background-color: yellow`；`<font color="red">` | 丢掉样式，文字保留。只保留主题 CSS 变量和编辑器自己的 rem 字号；`<mark>` 仍保留为高亮。 |
+| 只有 `data-src`、没有 `src` 的 `<img>` | 丢掉；导入前把 `data-src` 复制到 `src`。 |
+| 没有高度的 `<img width="300">` 或 `style="width: 300px"` | 变成 720 px 文字栏的 41.7%，而不是 300 px。1×1 的追踪像素会保留，`importHtml` 不过滤像素图。 |
+| 表格的 `border`、`width`、`<colgroup>`、单元格 `width` 和边框 | 丢掉；单元格底色、对齐、合并单元格和表头行保留。 |
+| `class`、`id`、`data-*` 属性，例如 Froala 的 `data-fr-*`、CKEditor 的 `data-mention`、TinyMCE 的 `mce-*` | 丢掉，文字保留。没有替代文字的 mention 或表情图会丢掉额外信息。 |
+| `<input type="checkbox">`、列表项开头的 `☐` 或 `[ ]` | 不会转成待办清单，文字保留。请用 `<li role="checkbox" aria-checked="true">`。 |
+| `<kbd>`、`<samp>`、`<var>`、`<del>`、`<ins>`、`<strike>` | 保留文字，丢掉格式；请改用 `<code>` 或 `<s>`。 |
+| `<svg>`、`<canvas>`、`<button>`、`<form>`、`<details><summary>` | 控件和外层标签丢掉，里面的文字变成段落。 |
+| CKEditor 的评论、修订、版本历史标记和插件包裹层 | 由 CKEditor 的协作插件保存，不会变成编辑器状态。插件写出自定义标记时，文字保留、标记丢掉，所以先在 CKEditor 里处理修订和评论。 |
+
+`importHtml` 没有返回值，也不像 `fromQuill` 或 `fromTiptap` 那样有 `notes` 清单。旧文档和新文档要自己对比；`heroui-editor` 的 `exportText(editor)` 和 `exportMarkdown(editor)` 可以快速读出导入后的文字。
+
+## 检查结果 \{#check-the-result}
+
+1. 用 `exportText(editor)` 或 `exportMarkdown(editor)` 对比几份文档的文字。少了段落时，先找超过限制的表格、懒加载图片或 iframe。
+2. 检查表格：表头单元格、合并单元格、底色、表格说明，以及超过 20 列或 2,000 行而被整张删掉的表格。
+3. 检查图片：说明文字、相对地址、变成百分比的宽度，顺便在深色主题下看几张。
+4. 检查嵌入：TinyMCE、CKEditor 和 Froala 的视频 iframe 已经丢掉，从媒体菜单重新插入，或者留一个链接。见[媒体预览](/docs/blocks#media-previews)。
+5. 检查链接：`javascript:` 和协议相对链接已经去掉链接；`target` 和 `rel` 保留。
+6. 检查行内颜色、字体和字号：不是主题变量的都丢掉了。在编辑器里或通过[主题](/docs/theming)重新设置品牌色和字号。
+7. 检查用复选框或 `☐` 文字写的待办清单。
+8. 用编辑器和 [DocumentReader](/docs/reader) 各打开一份准备好的文档，再把 Lexical JSON 存进新列；检查完成前旧的 HTML 先留着。
+
+## 内容不是纯 HTML 时 \{#if-your-content-is-not-plain-html}
+
+只有 HTML 时看这一页。其他格式在 `heroui-editor/migrate` 里都有转换器，可以在脚本里运行并返回 `notes` 清单：
+
+- [Quill](/docs/migrate-quill)：`quill.getContents()` 返回的 Delta
+- [Tiptap、ProseMirror 和 Novel](/docs/migrate-tiptap)：编辑器 JSON
+- [BlockNote](/docs/migrate-blocknote)：blocks
+- [Editor.js](/docs/migrate-editorjs)：blocks
+- [Slate 和 Plate](/docs/migrate-slate)：Slate JSON
+- [Draft.js](/docs/migrate-draft)：Draft.js 原始 JSON 或导出的 HTML
+
+[内容 API](/docs/api-content) 里列出了 `importHtml`、`exportHtmlSource`、`exportMarkdown` 和 `importMarkdown`；[导入和导出](/docs/content-state#import-and-export)给出了它们在一个应用里的用法。还在挑编辑器？可以看 [TinyMCE 替代方案](/docs/tinymce-alternatives)、[CKEditor 替代方案](/docs/ckeditor-alternatives)、[Froala 替代方案](/docs/froala-alternatives)和[替代方案汇总](/docs/alternatives)。

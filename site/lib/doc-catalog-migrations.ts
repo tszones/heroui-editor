@@ -43,6 +43,14 @@ export const migrationPages = [
       'Convert saved Draft.js and react-draft-wysiwyg documents in a script or in the browser, with a list of what was not carried over.',
   },
   {
+    slug: 'migrate-html',
+    group: 'Guides',
+    title:
+      'Migrating from TinyMCE, CKEditor or Froala (HTML) to HeroUI Editor',
+    description:
+      'Move saved TinyMCE, CKEditor 5 or Froala HTML into heroui-editor with importHtml: what is kept or dropped, cleanup, and a browser batch converter.',
+  },
+  {
     slug: 'alternatives',
     group: 'Guides',
     title: 'Editor alternatives for React',

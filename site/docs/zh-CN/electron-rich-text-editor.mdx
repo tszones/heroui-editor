@@ -1,0 +1,276 @@
+Electron 的渲染进程就是普通的 Chromium 页面，所以 `heroui-editor` 在那里和浏览器里一样运行：React 19、HeroUI v3 和 Tailwind CSS v4。渲染端可以是 React 应用，也可以用 `createRoot` 挂载一个原生 JavaScript 岛；本页用普通的 Vite 页面和 [Vanilla JS 接入指南](/docs/vanilla-js-rich-text-editor)里的挂载方式。和网页应用不同的有三件事：构建出的页面通过 `loadFile` 加载，样式和分包要按相对路径打包，读写文件走 preload 脚本和 IPC 而不是服务器。本页按[安装指南](/docs/installation)展开，只讲这几部分。事实核对日期：2026 年 12 月 24 日，对应 `heroui-editor` 0.12.1、Electron 45.8、Vite 8.4、TypeScript 7.1、React 19.3 和 Tailwind CSS 4.3：构建后的渲染端在 Linux 虚拟显示下的 Electron 窗口里用 `loadFile` 加载，主进程、preload 和 IPC 处理函数都实际运行了。自动化运行时打开和保存对话框被替换成了固定路径，没有真的点击原生对话框窗口。核心包采用 MIT 许可、免费使用；可选的 Pro 版编辑器是单独的一次性购买（[定价](/pricing)）。
+
+## 安装 Electron 和编辑器 \{#install}
+
+从 Vite 的 `vanilla-ts` 模板新建项目，或者打开已有的渲染端，然后装上 React 19、Tailwind CSS v4 和编辑器相关的包，Electron 作为开发依赖装上：
+
+```bash
+npm create vite@latest my-app -- --template vanilla-ts
+cd my-app
+npm install
+npm install heroui-editor @heroui/react @heroui/styles react@19 react-dom@19 tailwindcss @tailwindcss/vite
+npm install -D @types/react@19 @types/react-dom@19 electron
+```
+
+模板的 `package.json` 设了 `"type": "module"`。Electron 的入口文件用 `.cjs` 后缀以保持 CommonJS，`"main"` 指向主进程文件：
+
+```json
+{
+  "main": "main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "start": "electron ."
+  }
+}
+```
+
+`heroui-editor` 0.12.1 把 `react` 和 `react-dom` ^19 声明为 peer 依赖，HeroUI v3 和 Tailwind CSS v4 也一样，所以这些和类型包都要保留。pnpm 11 及以后的安装命令要写 `heroui-editor@0.12.1`。打包（比如用 Electron Forge 或 electron-builder）时把 `dist`、`main.cjs` 和 `preload.cjs` 一起带上；`electron` 本身留在开发依赖里。
+
+## 为 loadFile 构建页面 \{#renderer}
+
+在 `vite.config.ts` 里设置 `base: './'`，让构建出的 HTML 引用 `./assets/...`：
+
+```ts
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  base: './',
+  plugins: [tailwindcss()],
+});
+```
+
+不设 `base: './'` 时，Vite 会写出 `<script src="/assets/index-….js">`，`loadFile` 会把它解析到文件系统根目录；在测试项目里，窗口打开后页面上没有任何 `contenteditable`。设了 `base: './'` 之后，`dist/index.html` 从本地文件加载了脚本，编辑器正常挂载。`vanilla-ts` 模板用 Vite 自带的 JSX 转换编译 `.tsx`，所以按 [Vanilla JS 接入指南](/docs/vanilla-js-rich-text-editor#tsconfig)在 `tsconfig.json` 里加上 `"jsx": "react-jsx"`，并按顺序在 `src/style.css` 里导入三份样式表：
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+```
+
+把 CSP 放进 `index.html`，在 `src/main.ts` 里挂载编辑器：
+
+```html
+<!doctype html>
+<html lang="en" class="light" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Note</title>
+  </head>
+  <body class="bg-background text-foreground">
+    <main class="mx-auto w-full max-w-3xl p-6">
+      <div id="editor-host"></div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
+```
+
+```ts
+import { createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { NoteEditor } from './note-editor';
+import './style.css';
+
+const host = document.querySelector<HTMLDivElement>('#editor-host');
+if (host) createRoot(host).render(createElement(NoteEditor));
+```
+
+在 `<html>` 上设置主题：浅色用 `class="light" data-theme="light"`，深色用 `class="dark" data-theme="dark"`；`<body>` 保留 `bg-background text-foreground`，让页面和编辑器画布一致，具体见[主题](/docs/theming)。如果你的渲染端是 React 应用而不是原生页面，`main.cjs`、`preload.cjs` 和 CSP 不用改，按 [Vite 接入指南](/docs/vite-rich-text-editor)挂载编辑器即可。
+
+## 创建窗口、preload 和 IPC 处理函数 \{#preload}
+
+主进程创建窗口时打开上下文隔离、关掉 Node 集成并开启渲染进程沙箱，同时负责两个会访问磁盘的 IPC 处理函数：
+
+```js
+const { app, BrowserWindow, dialog, ipcMain } = require('electron');
+const { readFile, writeFile } = require('node:fs/promises');
+const path = require('node:path');
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1024,
+    height: 768,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+  if (process.env.VITE_DEV_SERVER_URL) {
+    win.loadURL(process.env.VITE_DEV_SERVER_URL);
+  } else {
+    win.loadFile(path.join(__dirname, 'dist', 'index.html'));
+  }
+  return win;
+}
+
+ipcMain.handle('note:open', async (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  const { canceled, filePaths } = await dialog.showOpenDialog(win, {
+    filters: [{ name: 'Note', extensions: ['json'] }],
+    properties: ['openFile'],
+  });
+  if (canceled || !filePaths[0]) return null;
+  return { path: filePaths[0], text: await readFile(filePaths[0], 'utf8') };
+});
+
+ipcMain.handle('note:save', async (event, text) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  const { canceled, filePath } = await dialog.showSaveDialog(win, {
+    filters: [{ name: 'Note', extensions: ['json', 'md'] }],
+  });
+  if (canceled || !filePath) return null;
+  await writeFile(filePath, text, 'utf8');
+  return filePath;
+});
+
+app.whenReady().then(createWindow);
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit();
+});
+```
+
+`preload.cjs` 只向页面暴露两个函数；页面始终拿不到 `ipcRenderer` 或 Node 全局对象：
+
+```js
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('desktop', {
+  openNote: () => ipcRenderer.invoke('note:open'),
+  saveNote: (text) => ipcRenderer.invoke('note:save', text),
+});
+```
+
+`contextIsolation: true` 让 preload 和页面运行在两个 JavaScript 世界里，页面碰不到 preload 的 `ipcRenderer`，只能看到用 `contextBridge` 建出来的 `window.desktop`。`nodeIntegration: false` 让页面里没有 `require` 和 `process`。`sandbox: true` 还会把 preload 放进沙箱，它只能用 Electron 的 IPC 模块，不能用 Node 的 `node:fs`，所以读文件、写文件都应该像上面那样放在主进程里。通道名要固定，主进程要把页面传来的参数当作不可信输入。开发时在一个终端里运行 `vite`，再用 `VITE_DEV_SERVER_URL=http://localhost:5173 npm start` 启动 Electron，`createWindow` 就会加载开发服务器。
+
+## 在页面里打开和保存文件 \{#files}
+
+页面向 preload 要文件，再把文本交回去。`src/note-editor.tsx` 渲染 `Editor`，把保存的 JSON 笔记载入编辑器，把修改存回去，并把 Markdown 写进文件：
+
+```tsx
+import { Editor, exportMarkdown } from 'heroui-editor';
+import type {
+  LexicalEditor,
+  SerializedEditorState,
+} from 'heroui-editor/runtime';
+import { useState } from 'react';
+
+declare global {
+  interface Window {
+    desktop: {
+      openNote: () => Promise<{ path: string; text: string } | null>;
+      saveNote: (text: string) => Promise<string | null>;
+    };
+  }
+}
+
+export function NoteEditor() {
+  const [doc, setDoc] = useState<SerializedEditorState>();
+  const [version, setVersion] = useState(0);
+  const [draft, setDraft] = useState<SerializedEditorState>();
+  const [editor, setEditor] = useState<LexicalEditor | null>(null);
+  const [file, setFile] = useState('');
+  const [status, setStatus] = useState('');
+
+  async function handleOpen() {
+    const opened = await window.desktop.openNote();
+    if (!opened) return;
+    const saved = JSON.parse(opened.text) as {
+      content?: SerializedEditorState;
+    };
+    setDoc(saved.content ?? (saved as SerializedEditorState));
+    setVersion((value) => value + 1);
+    setDraft(undefined);
+    setFile(opened.path);
+    setStatus(`Opened ${opened.path}`);
+  }
+
+  async function handleSave() {
+    if (!draft) return;
+    setStatus('Saving…');
+    const saved = await window.desktop.saveNote(
+      JSON.stringify({ content: draft }, null, 2)
+    );
+    setStatus(saved ? `Saved ${saved}` : 'Save cancelled');
+  }
+
+  async function handleExport() {
+    if (!editor) return;
+    const saved = await window.desktop.saveNote(exportMarkdown(editor));
+    setStatus(saved ? `Exported ${saved}` : 'Export cancelled');
+  }
+
+  return (
+    <div>
+      <Editor
+        key={version}
+        aria-label="Note"
+        className="h-96"
+        defaultValue={doc}
+        onChange={setDraft}
+        onEditorReady={setEditor}
+      />
+      <div className="mt-3 flex items-center gap-3">
+        <button type="button" id="open" onClick={handleOpen}>
+          Open
+        </button>
+        <button type="button" id="save" onClick={handleSave}>
+          Save
+        </button>
+        <button type="button" id="export" onClick={handleExport}>
+          Export Markdown
+        </button>
+        <output id="status" className="text-sm text-muted">
+          {status}
+        </output>
+      </div>
+      <p id="file" className="mt-1 text-sm">
+        {file}
+      </p>
+    </div>
+  );
+}
+```
+
+`declare global` 给 preload 添加的 `window.desktop` 补上类型。`handleOpen` 把文件解析成 `handleSave` 写出的 `{ content }`，或者一份直接的 Lexical 状态，然后递增 `version`，让 `<Editor key={version}>` 带着打开的文档重新挂载：`Editor` 只在挂载时读一次 `defaultValue`。`handleSave` 发送 `onChange` 得到的 JSON，`handleExport` 把 `exportMarkdown(editor)` 通过同一个 `note:save` 通道发送，主进程在对话框里按名称提供 `.json` 或 `.md` 过滤器。在对话框被替换成固定路径的 Electron 自动化运行里，Open 把保存的笔记载入了编辑器，Save 把修改后的 JSON 写进磁盘，Export 写出了 Markdown，页面控制台没有报错。[内容与状态](/docs/content-state)、[自动保存](/docs/autosave)和[保存到数据库](/docs/save-to-a-database)讲文档格式、重试和版本，[Markdown](/docs/markdown)讲 `exportMarkdown`、`importMarkdown` 和 `markdownOnly`。
+
+## 内容安全策略（CSP） \{#csp}
+
+上面 `<head>` 里的 CSP 在用 `loadFile` 加载生产构建时是可以用的：编辑器正常挂载，页面没有 CSP 报错，也不需要 `unsafe-eval`，所以不要把 `unsafe-eval` 加进 `script-src`。有两条指令对编辑器很关键：
+
+- **`style-src` 需要 `'unsafe-inline'`。** 只写 `style-src 'self'` 时编辑器仍能挂载，但 Chrome 会打印 `Applying inline style violates the following Content Security Policy directive 'style-src 'self''` 并阻止那条样式。保留 `style-src` 里的 `'unsafe-inline'`。
+- **`img-src` 需要 `data:` 和 `blob:`。** 粘贴和上传的图片在存储之前用的就是这两种 URL；上面的策略允许了 `'self' data: blob:`。
+
+如果页面还要访问远程 API 或加载远程图片，把那些源加到同一份策略的 `connect-src` 和 `img-src` 里，其它保持 `'self'`。不要为了编辑器把 `script-src` 放宽到 `'unsafe-eval'`。图片处理见[存储图片](/docs/store-images)。在测试项目里，窗口通过 `VITE_DEV_SERVER_URL` 加载 Vite 开发服务器时同一份策略也能挂载编辑器，控制台里只有 Vite 的连接消息和 React 的 DevTools 提示。
+
+## 样式、分包和打包资源 \{#assets}
+
+Vite 会把 Tailwind、HeroUI 和编辑器的样式表提取成一个 CSS 文件，放在脚本旁边，`dist/index.html` 用相对路径引用它。测试构建里 CSS 是 586 kB（gzip 61 kB），主脚本 1.24 MB（gzip 413 kB）。构建还会产出许多按需加载的分包，用于图表、公式和语言数据；它们都用相对 URL 加载，在窗口里从本地文件解析。Vite 会警告有 chunk 超过 500 kB，并提示 `@heroui/react` 里的 `"use client"` 模块指令；两者都是警告，构建正常完成。
+
+测试过的页面没有任何资源从 CDN 加载：样式表、脚本和分包都来自 `dist`，构建没有产出字体文件，CSS 里唯一的外部 URL 是一行注释。打包应用时把 `dist` 和 `main.cjs`、`preload.cjs` 放在一起，像主进程那样用 `loadFile` 加载 `dist/index.html`。如果在 `vite.config.ts` 里改了输出目录，这个路径也要改。装完后对着渲染端项目运行 `npx heroui-editor@latest doctor`，它会找出你自己写的、同样会改到编辑器的规则（[修复安装](/docs/installation#fix-setup)）。
+
+## 常见问题 \{#mistakes}
+
+- **`loadFile` 之后窗口是空白的，或者没有编辑器。** 没有设 `base: './'`，HTML 指向 `/assets/...`，脚本不会从本地文件加载。测试项目里加上 `base: './'` 之前页面上的 `contenteditable` 数量是 0。
+- **页面里报 `require is not defined` 或 `process is not defined`。** Node 集成已经关掉。文件访问放在主进程里，通过 `contextBridge` 暴露必要的函数，像 `preload.cjs` 那样；不要打开 `nodeIntegration`。
+- **preload 里报 `Cannot find module 'node:fs/promises'`。** 沙箱里的 preload 没有 Node 的 `fs`；在主进程里用 `ipcMain.handle` 读写文件。
+- **报 `Applying inline style violates the following Content Security Policy directive`。** CSP 里的 `style-src 'self'` 缺少 `'unsafe-inline'`。给 `style-src` 加上 `'unsafe-inline'`，`script-src` 里不要加 `unsafe-eval`。
+- **没有样式，或者深色页面上工具栏是浅色。** 按 `tailwindcss`、`@heroui/styles`、`heroui-editor/styles.css` 的顺序导入，在 `vite.config.ts` 里加上 `@tailwindcss/vite`，并给 `<html>` 设置 `class` 和 `data-theme`（[主题](/docs/theming)、[修复安装](/docs/installation#fix-setup)）。
+- **换了一篇笔记，打开还是旧内容。** `Editor` 只读一次 `defaultValue`。打开文件时递增 `Editor` 的 `key`，像上面的组件那样，并把草稿放在不会关闭的对话框和标签页外面（[常见 React 场景](/docs/react-patterns)）。
+- **出现两份 Lexical。** 用 npm、yarn 或 bun 时，第二份会打印 `This project uses another version of Lexical` 或 `Multiple extensions registered with name @lexical/…`。把 `lexical` 和 `@lexical/*` 升到 0.47 或更新，只有 `lexical` 时再装 `@lexical/react`；pnpm 不会出现重复。
+- **编辑器跟着文字一起变高。** 不设高度时编辑器会一直变高、窗口跟着滚动。给它 `className="h-96"`，或者放进一个可滚动的容器（[编辑器](/docs/editor#page-scroll)）。
+
+## 下一步 \{#next-steps}
+
+- [Vanilla JS 接入指南](/docs/vanilla-js-rich-text-editor)讲 `createRoot` 挂载和卸载的细节；[Vite 接入指南](/docs/vite-rich-text-editor)、[React 接入指南](/docs/react-rich-text-editor)、[Tailwind CSS 接入指南](/docs/tailwind-rich-text-editor)、[Vue 3 接入指南](/docs/vue-rich-text-editor)、[SvelteKit 接入指南](/docs/sveltekit-rich-text-editor)和 [Astro 接入指南](/docs/astro-rich-text-editor)讲其它配置，完整对照表见[安装指南](/docs/installation)。
+- [快速开始](/docs/quick-start)、[内容与状态](/docs/content-state)和[自动保存](/docs/autosave)讲编辑器的 props 和保存。
+- [展示已保存的文档](/docs/reader)和 [Markdown](/docs/markdown)讲只读展示和格式互换。
+- [React 富文本编辑器对比](/docs/compare)、[编辑器替代方案](/docs/alternatives)和[主题](/docs/theming)是其余部分。

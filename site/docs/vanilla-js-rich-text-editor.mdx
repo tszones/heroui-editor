@@ -1,0 +1,351 @@
+`heroui-editor` is a block editor for React 19, HeroUI v3 and Tailwind CSS v4, and a page
+without React can still render it. `react-dom/client` exposes `createRoot`, which mounts a
+React component into any DOM element, and `root.unmount()` takes it down again. This guide
+follows [installation](/docs/installation) and covers the vanilla parts: a Vite `vanilla-ts`
+project with no framework, one editor mounted from plain TypeScript, and its stylesheet.
+Facts checked on December 24, 2026 for `heroui-editor` 0.12.1, Vite 8.4, TypeScript 7.1,
+React 19.3 and Tailwind CSS 4.3, in a project created with
+`npm create vite@latest -- --template vanilla-ts` and checked in headless Chrome. The core
+package is free under the MIT license; the optional Pro editor is a separate one-time
+purchase ([pricing](/pricing)).
+
+## Create the project and install packages \{#install}
+
+Start from the Vite `vanilla-ts` template, or open your own page, and add React 19, Tailwind
+CSS v4 and the editor packages:
+
+```bash
+npm create vite@latest my-app -- --template vanilla-ts
+cd my-app
+npm install
+npm install heroui-editor @heroui/react @heroui/styles react@19 react-dom@19 tailwindcss @tailwindcss/vite
+npm install -D @types/react@19 @types/react-dom@19
+```
+
+The template has no React. `heroui-editor` 0.12.1 declares `react` and `react-dom` ^19 as
+peer dependencies, alongside HeroUI v3 and Tailwind CSS v4, so install both and their types.
+With bun, use `bun add` for the first install line and `bun add -d` for the types. pnpm 11
+and later skip a version published in the last 24 hours, so write `heroui-editor@0.12.1`
+there. `@heroui/react` supplies the editor's components; the example on this page only
+imports from `heroui-editor`, but the package still needs its peer installed.
+
+## Add Tailwind CSS to the Vite config \{#vite}
+
+The template's `vite.config.ts` has no plugins. Add Tailwind CSS v4's Vite plugin so the
+editor stylesheet compiles:
+
+```ts
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [tailwindcss()],
+});
+```
+
+Without `@tailwindcss/vite` the editor renders with a column of plain icons, and a Tailwind
+v3 project fails with `Unknown at rule: @theme` or `ERESOLVE`. `@vitejs/plugin-react` is not
+required here: Vite's own transform compiles `.tsx` files with the automatic JSX runtime, and
+`vite build` passed without the plugin. Add it only if you want React Fast Refresh while
+developing.
+
+## Turn on JSX in tsconfig.json \{#tsconfig}
+
+The template's build script is `tsc && vite build`, and its `tsconfig.json` has no JSX
+setting. Until you add one, `npm run build` stops with
+`TS6142: Module './note-editor' was resolved to '.../note-editor.tsx', but '--jsx' is not set`
+and `TS17004: Cannot use JSX unless the '--jsx' flag is provided`. Add the JSX option and keep
+the template's other compiler options:
+
+```json
+{
+  "compilerOptions": {
+    "jsx": "react-jsx"
+  }
+}
+```
+
+`"jsx": "react-jsx"` uses React's automatic JSX runtime, so no `import React` is needed in
+`.tsx` files. With it, `tsc --noEmit` and `npm run build` both passed in the test project.
+
+## Load the styles in order \{#styles}
+
+Replace `src/style.css` with the three imports in order, followed by your own theme
+variables:
+
+```css
+@import "tailwindcss";
+@import "@heroui/styles";
+@import "heroui-editor/styles.css";
+
+:root {
+  --accent: oklch(0.55 0.17 155);
+  --radius: 0.75rem;
+}
+```
+
+Tailwind comes first, HeroUI second and the editor last. If you import a HeroUI Pro theme or
+an exported Design System, place it before `heroui-editor/styles.css`
+([theming](/docs/theming)). Import the stylesheet from `src/main.ts`; Vite extracts it into
+the build. In `index.html`, set the theme on `<html>` with `class="light" data-theme="light"`
+or `class="dark" data-theme="dark"`, and add `class="bg-background text-foreground"` to
+`<body>` so the page background matches the editor canvas:
+
+```html
+<!doctype html>
+<html lang="en" class="light" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notes</title>
+  </head>
+  <body class="bg-background text-foreground">
+    <main class="mx-auto w-full max-w-3xl p-6">
+      <div id="editor-host"></div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
+```
+
+In the test project `bg-background` resolved to `oklch(0.9702 0 0)`, and the editor frame
+measured 384 px tall with `className="h-96"`.
+
+## Mount an editor from plain TypeScript \{#mount}
+
+Put the React component in `src/note-editor.tsx`; a `.tsx` file lets TypeScript check the
+JSX:
+
+```tsx
+import { Editor } from 'heroui-editor';
+
+export function NoteEditor() {
+  return <Editor aria-label="Note" className="h-96" />;
+}
+```
+
+Mount it from `src/main.ts` with `createRoot`. `react-dom/client` is the same entry a React
+app uses; here plain TypeScript calls it directly. Keep one root per host element in a `Map`
+so several editors can live on one page and each can be unmounted by its host:
+
+```ts
+import { createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { NoteEditor } from './note-editor';
+import './style.css';
+
+const roots = new Map<Element, Root>();
+
+export function mountEditor(host: Element, id: string) {
+  roots.get(host)?.unmount();
+  const root = createRoot(host);
+  roots.set(host, root);
+  root.render(createElement(NoteEditor, { key: id, id }));
+}
+
+export function unmountEditor(host: Element) {
+  roots.get(host)?.unmount();
+  roots.delete(host);
+}
+
+const host = document.querySelector('#editor-host');
+if (host) mountEditor(host, '1');
+```
+
+`unmountEditor` is the `onBeforeUnmount` equivalent for a vanilla page. Call it before you
+remove or hide the host node: React owns everything inside `host`, and the editor's menus and
+dialogs are portaled to `document.body`; `root.unmount()` removes both. Unmount the previous
+root before you call `createRoot` on the same host again, as `mountEditor` does. A page with
+no framework has nothing that runs cleanup for you, so call `unmountEditor(host)` wherever
+your DOM code tears a panel, tab or dialog down. In the test project the page rendered one
+`[contenteditable="true"]` inside `[data-editor-frame]`; after unmounting, the host had no
+children and no `contenteditable` remained, mounting again restored the editor, and mounting
+a second host gave two independent editors with their own documents.
+
+Because `createElement(NoteEditor, { key: id, id })` passes a `key`, switching `id` on the
+same host mounts a fresh editor. `Editor` has no controlled `value` prop: it reads
+`defaultValue` once when it mounts, so the key is what loads a different note.
+
+## Save and load documents \{#save}
+
+`onChange` gives you the document as plain JSON, and `exportMarkdown(editor)` reads the same
+document as Markdown once `onEditorReady` has handed you the editor. Replace
+`src/note-editor.tsx` with a component that loads a saved note, saves changes to your
+endpoint and exports Markdown:
+
+```tsx
+import { Editor, exportMarkdown } from 'heroui-editor';
+import type {
+  LexicalEditor,
+  SerializedEditorState,
+} from 'heroui-editor/runtime';
+import { useEffect, useState } from 'react';
+
+export function NoteEditor({ id }: { id: string }) {
+  const [content, setContent] = useState<SerializedEditorState | null>();
+  const [draft, setDraft] = useState<SerializedEditorState>();
+  const [editor, setEditor] = useState<LexicalEditor | null>(null);
+  const [markdown, setMarkdown] = useState('');
+  const [status, setStatus] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch(`/api/notes/${id}`)
+      .then((response) => response.json())
+      .then((note: { content: SerializedEditorState | null }) => {
+        if (!cancelled) setContent(note.content);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  async function handleSave() {
+    if (!draft) return;
+    setStatus('Saving…');
+    const response = await fetch(`/api/notes/${id}`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ content: draft }),
+    });
+    setStatus(response.ok ? 'Saved' : 'Save failed');
+  }
+
+  if (content === undefined) return <p>Loading…</p>;
+
+  return (
+    <div>
+      <Editor
+        aria-label="Note"
+        className="h-96"
+        defaultValue={content ?? undefined}
+        onChange={setDraft}
+        onEditorReady={setEditor}
+      />
+      <div className="mt-3 flex items-center gap-3">
+        <button type="button" onClick={handleSave}>
+          Save
+        </button>
+        <button
+          type="button"
+          onClick={() => editor && setMarkdown(exportMarkdown(editor))}
+        >
+          Export Markdown
+        </button>
+        <output className="text-sm text-muted">{status}</output>
+      </div>
+      {markdown ? (
+        <pre className="mt-3 whitespace-pre-wrap">{markdown}</pre>
+      ) : null}
+    </div>
+  );
+}
+```
+
+`/api/notes/1` is your own endpoint: a Vite dev-server middleware, a serverless function,
+or your backend. The editor never sends anything by itself. Wait for the note before you
+mount the editor, as the code does by returning `Loading…` until `content` is defined, and
+give each note its own `key`. Plain `<button>` elements are enough for the page controls;
+HeroUI's `Button` works too when you import it from `@heroui/react`. See
+[Content and state](/docs/content-state), [Autosave](/docs/autosave) and
+[Save to a database](/docs/save-to-a-database) for retries, versions and the server half. In
+the test project, loading a note, editing it, saving it with `PUT` and exporting Markdown
+all worked in headless Chrome with no console errors.
+
+## Export Markdown and HTML \{#export}
+
+The same document can leave as Markdown or as HTML. `exportMarkdown` and `exportHtmlSource`
+run in the browser, where the editor instance is:
+
+```tsx
+import { exportHtmlSource, exportMarkdown } from 'heroui-editor';
+import type { LexicalEditor } from 'heroui-editor/runtime';
+
+export function exportNote(editor: LexicalEditor) {
+  return {
+    markdown: exportMarkdown(editor),
+    html: exportHtmlSource(editor),
+  };
+}
+```
+
+`exportHtmlSource` writes HTML that `importHtml` opens again as the same document; store it
+in a database or send it to a CMS. `exportHtml` keeps the Tailwind classes a page needs to
+show the document. To open saved Markdown or HTML, call `importMarkdown(editor, markdown)` or
+`importHtml(editor, html)` on the instance from `onEditorReady`. `importHtml` parses with
+`DOMParser`, so it only runs in a browser. Store Lexical JSON when the editor has to reopen
+the document with every block intact ([Markdown](/docs/markdown),
+[Content and state](/docs/content-state#import-and-export)). If your app stores Markdown
+instead of JSON, spread `markdownOnly` on `Editor` so the toolbar only offers what Markdown
+keeps.
+
+## Show saved documents \{#reader}
+
+A vanilla page that only shows a saved note does not need the editor. Put a `.tsx` component
+around `DocumentReader` from `heroui-editor/reader`:
+
+```tsx
+import { DocumentReader } from 'heroui-editor/reader';
+import type { SerializedEditorState } from 'heroui-editor/runtime';
+
+export function NoteReader({
+  content,
+}: {
+  content: SerializedEditorState;
+}) {
+  return <DocumentReader document={content} />;
+}
+```
+
+Mount it with `createElement(NoteReader, { content })` using the same `createRoot` call as
+above, or call `renderDocumentHtml(content)` from the same package to return the reader markup
+as an HTML string without React ([Show saved documents](/docs/reader),
+[HTML for feeds and email](/docs/reader#html-for-feeds-and-email)). Pages that also load
+`heroui-editor/styles.css` need nothing else; a site that never loads the editor can import
+`heroui-editor/reader.css` instead.
+
+## Common mistakes \{#mistakes}
+
+- **`TS6142` or `TS17004` during `npm run build`.** The `vanilla-ts` template has no JSX
+  flag. Add `"jsx": "react-jsx"` to `tsconfig.json` as shown above.
+- **Missing styles, or a light toolbar on a dark page.** Load the three imports in
+  `src/style.css` in the order above, add `@tailwindcss/vite` to `vite.config.ts`, set
+  `class` and `data-theme` on `<html>`, add `bg-background text-foreground` to `<body>`, and
+  remove `--background` and `--foreground` from your own CSS so HeroUI keeps them. Run
+  `npx heroui-editor@latest doctor` and see [Fix setup](/docs/installation#fix-setup).
+- **The host still shows an editor after you removed it from the page.** Removing the host
+  node does not unmount the React root. Call `unmountEditor(host)` first so menus portaled to
+  `document.body` and listeners go away too.
+- **Calling `createRoot` twice on one host.** Keep one root per host and unmount the old one
+  first, as the `Map` in `mountEditor` does.
+- **Another note opens with the old text.** `Editor` reads `defaultValue` once. Give each
+  document its own `key`, as `createElement(NoteEditor, { key: id, id })` does.
+- **The build prints `[MODULE_LEVEL_DIRECTIVE]` warnings for `"use client"`.** Vite 8's
+  bundler reports the `"use client"` lines inside `@heroui/react`'s files and a chunk larger
+  than 500 kB for the editor. They are warnings, not errors: the test project's
+  `vite build` succeeded and the page mounted.
+- **Two copies of Lexical.** With npm, yarn or bun, a second copy prints
+  `This project uses another version of Lexical` or
+  `Multiple extensions registered with name @lexical/…`. Update `lexical` and `@lexical/*` to
+  0.47 or newer, and install `@lexical/react` if you only have `lexical`; pnpm avoids the
+  duplicate.
+- **The editor grows with the text.** Without a height the editor expands and the page
+  scrolls. Give it `className="h-96"` or wrap it in a scrolling box
+  ([Editor](/docs/editor#page-scroll)).
+
+## Next steps \{#next-steps}
+
+- [Electron rich text editor](/docs/electron-rich-text-editor),
+  [Vite rich text editor](/docs/vite-rich-text-editor),
+  [React rich text editor](/docs/react-rich-text-editor),
+  [Vue rich text editor](/docs/vue-rich-text-editor),
+  [Angular rich text editor](/docs/angular-rich-text-editor),
+  [SvelteKit rich text editor](/docs/sveltekit-rich-text-editor) and
+  [Astro rich text editor](/docs/astro-rich-text-editor) for the other frameworks, and
+  [Installation](/docs/installation) for the full setup table.
+- [Quick start](/docs/quick-start), [Common React setups](/docs/react-patterns) and
+  [Content and state](/docs/content-state) for editor props and state.
+- [Show saved documents](/docs/reader) and [Markdown](/docs/markdown) for the read-only and
+  interchange sides.
+- [React rich text editors compared](/docs/compare),
+  [Editor alternatives](/docs/alternatives) and [Theming](/docs/theming) for the rest.

@@ -88,6 +88,20 @@ export const docCatalog = [
       'Use HeroUI Editor in an Angular app: mount the React editor in ngAfterViewInit with createRoot, enable JSX in tsconfig, load HeroUI and Tailwind CSS v4 styles, save JSON, export Markdown and HTML, and avoid SSR errors.',
   },
   {
+    slug: 'vanilla-js-rich-text-editor',
+    group: 'Getting started',
+    title: 'Vanilla JS rich text editor',
+    description:
+      'Use HeroUI Editor in a plain Vite page without a framework: mount the React editor in TypeScript with createRoot, load HeroUI and Tailwind CSS v4 styles, save JSON, export Markdown and HTML, and unmount it cleanly.',
+  },
+  {
+    slug: 'electron-rich-text-editor',
+    group: 'Getting started',
+    title: 'Electron rich text editor',
+    description:
+      'Use HeroUI Editor in an Electron app: load the Vite build with loadFile, expose file open and save over preload IPC, set a CSP without unsafe-eval, and bundle styles and chunks.',
+  },
+  {
     slug: 'react-rich-text-editor',
     group: 'Getting started',
     title: 'React rich text editor',

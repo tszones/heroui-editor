@@ -112,6 +112,15 @@ describe('documentation search', () => {
     expect(plate).toContain('plate-alternatives');
   });
 
+  test('finds the HTML migration guide for TinyMCE, CKEditor and Froala HTML', () => {
+    for (const query of [
+      'migrating from tinymce',
+      'from tinymce',
+      'import the html',
+    ])
+      expect(searchDocs(index, query)[0]?.slug).toBe('migrate-html');
+  });
+
   test('finds the Next.js and Vite integration guides', () => {
     expect(
       searchDocs(index, 'next.js rich text editor')[0]?.slug
@@ -178,6 +187,21 @@ describe('documentation search', () => {
     );
     expect(searchDocs(index, 'ngAfterViewInit')[0]?.href).toBe(
       '/docs/angular-rich-text-editor#mount'
+    );
+  });
+
+  test('finds the vanilla JavaScript and Electron integration guides', () => {
+    expect(searchDocs(index, 'vanilla js rich text editor')[0]?.slug).toBe(
+      'vanilla-js-rich-text-editor'
+    );
+    expect(searchDocs(index, 'electron rich text editor')[0]?.slug).toBe(
+      'electron-rich-text-editor'
+    );
+    expect(searchDocs(index, 'unmountEditor')[0]?.href).toBe(
+      '/docs/vanilla-js-rich-text-editor#mount'
+    );
+    expect(searchDocs(index, 'contextBridge')[0]?.href).toBe(
+      '/docs/electron-rich-text-editor#preload'
     );
   });
 

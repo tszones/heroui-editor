@@ -159,8 +159,9 @@ measured it the same way. More features, prices and sizes for ten editors are on
 - **Coming from CKEditor 5?** CKEditor 5 stores HTML. There is no `fromCKEditor` converter in
   `heroui-editor/migrate`; read saved HTML with
   [`importHtml`](/docs/content-state#import-and-export) once in the browser and save Lexical
-  JSON. Comments, track changes and revision history from CKEditor 5 plugins do not become
-  editor state, so review the result after the import.
+  JSON. The [HTML migration guide](/docs/migrate-html) lists what is kept or dropped and has a
+  batch example. Comments, track changes and revision history from CKEditor 5 plugins do not
+  become editor state, so review the result after the import.
 
 ## Tiptap \{#tiptap}
 
@@ -190,7 +191,8 @@ measured it the same way. More features, prices and sizes for ten editors are on
   and revision history are also paid features.
 - **Moving from CKEditor 5:** both editors store HTML, so saved content moves between them
   more or less directly. To heroui-editor, use
-  [`importHtml`](/docs/content-state#import-and-export).
+  [`importHtml`](/docs/content-state#import-and-export); the
+  [HTML migration guide](/docs/migrate-html) covers what changes.
 
 ## Plate \{#plate}
 
@@ -239,10 +241,11 @@ If you already have CKEditor 5 documents, CKEditor 5 stored HTML. `heroui-editor
 converters for Quill, Tiptap and ProseMirror, BlockNote, Editor.js, Slate and Plate, and
 Draft.js, but no `fromCKEditor`. Call `importHtml(editor, html)` once in the browser to open
 the saved HTML, then save the document as Lexical JSON, as described in
-[Import and export](/docs/content-state#import-and-export). `importHtml` parses with
-`DOMParser`, so it only runs in the browser: parse on the client and store Lexical JSON when
-you need SSR. Custom nodes must implement their own HTML conversion, so check the import
-result for content your CKEditor 5 plugins created.
+[Import and export](/docs/content-state#import-and-export). The
+[HTML migration guide](/docs/migrate-html) shows the steps, what the import keeps and drops,
+and a batch example. `importHtml` parses with `DOMParser`, so it only runs in the browser: parse on the
+client and store Lexical JSON when you need SSR. Custom nodes must implement their own HTML
+conversion, so check the import result for content your CKEditor 5 plugins created.
 
 ## Frequently asked questions \{#faq}
 
@@ -278,7 +281,8 @@ or commercial paths do not list it.
 
 Yes, through HTML. CKEditor 5 returns HTML; run `importHtml` once in the browser and save the
 result as Lexical JSON. There is no dedicated `fromCKEditor` converter, so check tables,
-images and custom plugin output after the import.
+images and custom plugin output after the import. The
+[HTML migration guide](/docs/migrate-html) lists what is kept and dropped.
 
 ### Which alternative has free comments and suggested changes? \{#free-comments-and-suggested-changes}
 

@@ -151,7 +151,8 @@ we have not measured them the same way. More features, prices and sizes for ten 
 - **Coming from Froala?** Froala stores HTML. There is no `fromFroala` converter in
   `heroui-editor/migrate`; read saved HTML with
   [`importHtml`](/docs/content-state#import-and-export) once in the browser and save Lexical
-  JSON. Check tables, images and anything custom plugins produced after the import.
+  JSON. The [HTML migration guide](/docs/migrate-html) lists what is kept or dropped and has a
+  batch example. Check tables, images and anything custom plugins produced after the import.
 
 ## Tiptap \{#tiptap}
 
@@ -228,10 +229,11 @@ If you already have Froala documents, Froala stored HTML. `heroui-editor/migrate
 converters for Quill, Tiptap and ProseMirror, BlockNote, Editor.js, Slate and Plate, and
 Draft.js, but no `fromFroala`. Call `importHtml(editor, html)` once in the browser to open the
 saved HTML, then save the document as Lexical JSON, as described in
-[Import and export](/docs/content-state#import-and-export). `importHtml` parses with
-`DOMParser`, so it only runs in the browser: parse on the client and store Lexical JSON when
-you need SSR. Custom nodes must implement their own HTML conversion, so check the import
-result for content your Froala plugins created.
+[Import and export](/docs/content-state#import-and-export). The
+[HTML migration guide](/docs/migrate-html) shows the steps, what the import keeps and drops,
+and a batch example. `importHtml` parses with `DOMParser`, so it only runs in the browser: parse on the
+client and store Lexical JSON when you need SSR. Custom nodes must implement their own HTML
+conversion, so check the import result for content your Froala plugins created.
 
 ## Frequently asked questions \{#faq}
 
@@ -275,7 +277,8 @@ MIT, but the editor still needs a Froala license key in production.
 
 Yes, through HTML. Froala returns HTML; run `importHtml` once in the browser and save the
 result as Lexical JSON. There is no dedicated `fromFroala` converter, so check tables, images
-and custom plugin output after the import.
+and custom plugin output after the import. The
+[HTML migration guide](/docs/migrate-html) lists what is kept and dropped.
 
 ### Which alternative has free comments and suggested changes? \{#free-comments-and-suggested-changes}
 

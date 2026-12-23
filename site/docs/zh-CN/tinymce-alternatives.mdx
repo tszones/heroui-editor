@@ -67,7 +67,7 @@ heroui-editor 是面向 React 19、HeroUI 3 和 Tailwind CSS 4 的编辑器，�
 - **适合**：应用已经在用 React 19、HeroUI 3 和 Tailwind CSS 4。它用 MIT 许可提供工具栏、斜杠菜单、表格、图片、评论、修改建议和 Markdown，没有 license key、没有编辑器加载次数、不用订阅。[安装方法](/docs/installation)。
 - **不适合**：应用不在 React 19 和 HeroUI 上，需要厂商技术支持合同，需要实时协作（[没有内置](/docs/roadmap)），或者 Word 和 PDF 导出必须在免费包里——它不是，导出属于 [Pro](/pro)。
 - **风险提示**：它第一个 npm 版本发布于 2026 年 12 月 21 日，版本号仍小于 1.0。锁定版本，并在更新前看[更新日志](/docs/changelog)。
-- **从 TinyMCE 搬过来？** TinyMCE 保存的是 HTML，`heroui-editor/migrate` 里没有 `fromTinyMCE` 转换器；用 [`importHtml`](/docs/content-state#import-and-export) 在浏览器里读一次保存的 HTML，再存成 Lexical JSON。导入后检查表格、图片和 TinyMCE 插件生成的内容。
+- **从 TinyMCE 搬过来？** TinyMCE 保存的是 HTML，`heroui-editor/migrate` 里没有 `fromTinyMCE` 转换器；用 [`importHtml`](/docs/content-state#import-and-export) 在浏览器里读一次保存的 HTML，再存成 Lexical JSON。[HTML 迁移指南](/docs/migrate-html)列出了哪些保留、哪些会丢，还有批量转换示例。导入后检查表格、图片和 TinyMCE 插件生成的内容。
 
 ## Tiptap \{#tiptap}
 
@@ -79,7 +79,7 @@ heroui-editor 是面向 React 19、HeroUI 3 和 Tailwind CSS 4 的编辑器，�
 
 - **适合**：想要最接近 TinyMCE 的企业级替代品，有多年使用记录、Word 式文档体验，支持 React、Vue、Angular、Svelte 和原生 JavaScript，而且厂商出售技术支持和自托管条款（[快速开始](https://ckeditor.com/docs/ckeditor5/latest/getting-started/index.html)）。它是 GPL 2 及以后版本或商业许可，49.3.2 版发布于 2026 年 12 月，在我们的[体积表](/docs/compare#download-size)里带控件首次加载 231 KB。
 - **不适合**：评论、修订、版本历史、斜杠菜单、图片缩放、公式或 Word 与 PDF 导出必须免费。CKEditor 把这些作为付费功能和附加项出售：[Collaboration 附加项](https://ckeditor.com/pricing/)每月 299 美元起（按年付费每月 249 美元），免费云计划每月 1,000 次编辑器加载并带“Powered by CKEditor”水印，超出每 1,000 次 60 美元。
-- **从 TinyMCE 搬过来：** 两个编辑器都保存 HTML，已有内容基本可以直接交给另一方解析。如果改搬去 heroui-editor，就用 [`importHtml`](/docs/content-state#import-and-export)。
+- **从 TinyMCE 搬过来：** 两个编辑器都保存 HTML，已有内容基本可以直接交给另一方解析。如果改搬去 heroui-editor，就用 [`importHtml`](/docs/content-state#import-and-export)；会有什么变化见 [HTML 迁移指南](/docs/migrate-html)。
 
 ## Lexical 编辑器 \{#lexical}
 
@@ -109,7 +109,7 @@ npm install heroui-editor @heroui/react @heroui/styles
 
 然后引入样式表并渲染 `Editor`，步骤见[安装指南](/docs/installation)。
 
-如果已经有 TinyMCE 文档：TinyMCE 存的是 HTML。`heroui-editor/migrate` 提供 Quill、Tiptap 和 ProseMirror、BlockNote、Editor.js、Slate 和 Plate、Draft.js 的转换器，但没有 `fromTinyMCE`。在浏览器里调用一次 `importHtml(editor, html)` 打开保存的 HTML，再存成 Lexical JSON，做法见[导入和导出](/docs/content-state#import-and-export)。`importHtml` 用 `DOMParser` 解析，只能在浏览器里运行：要做服务端渲染，就在客户端解析并保存 Lexical JSON。自定义节点要自己实现 HTML 转换，所以导入后要检查 TinyMCE 插件生成的内容。
+如果已经有 TinyMCE 文档：TinyMCE 存的是 HTML。`heroui-editor/migrate` 提供 Quill、Tiptap 和 ProseMirror、BlockNote、Editor.js、Slate 和 Plate、Draft.js 的转换器，但没有 `fromTinyMCE`。在浏览器里调用一次 `importHtml(editor, html)` 打开保存的 HTML，再存成 Lexical JSON，做法见[导入和导出](/docs/content-state#import-and-export)；具体步骤、保留和丢弃的内容以及批量示例见 [HTML 迁移指南](/docs/migrate-html)。`importHtml` 用 `DOMParser` 解析，只能在浏览器里运行：要做服务端渲染，就在客户端解析并保存 Lexical JSON。自定义节点要自己实现 HTML 转换，所以导入后要检查 TinyMCE 插件生成的内容。
 
 ## 常见问题 \{#faq}
 
@@ -127,7 +127,7 @@ TinyMCE 8 要求自托管安装提供有效的 `license_key`。按 GPL 2 及以�
 
 ### 能把 TinyMCE 内容搬到 heroui-editor 吗？ \{#can-i-move-tinymce-content}
 
-可以，走 HTML。TinyMCE 返回 HTML，在浏览器里运行一次 `importHtml`，再存成 Lexical JSON。没有专门的 `fromTinyMCE` 转换器，导入后要检查表格、图片和自定义插件的内容。
+可以，走 HTML。TinyMCE 返回 HTML，在浏览器里运行一次 `importHtml`，再存成 Lexical JSON。没有专门的 `fromTinyMCE` 转换器，导入后要检查表格、图片和自定义插件的内容；保留和丢弃的内容见 [HTML 迁移指南](/docs/migrate-html)。
 
 ### 哪个替代品免费带评论和修改建议？ \{#free-comments-and-suggested-changes}
 

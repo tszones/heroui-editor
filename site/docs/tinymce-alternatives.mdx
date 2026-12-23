@@ -152,8 +152,9 @@ measured it the same way. More features, prices and sizes for ten editors are on
   below 1.0. Pin it and read the [changelog](/docs/changelog) before you update.
 - **Coming from TinyMCE?** TinyMCE stores HTML. There is no `fromTinyMCE` converter in
   `heroui-editor/migrate`; read saved HTML with [`importHtml`](/docs/content-state#import-and-export)
-  once in the browser and save Lexical JSON. Check tables, images and anything your TinyMCE
-  plugins produced after the import.
+  once in the browser and save Lexical JSON. The [HTML migration guide](/docs/migrate-html)
+  lists what is kept or dropped and has a batch example. Check tables, images and anything
+  your TinyMCE plugins produced after the import.
 
 ## Tiptap \{#tiptap}
 
@@ -183,7 +184,8 @@ measured it the same way. More features, prices and sizes for ten editors are on
   "Powered by CKEditor" watermark, then $60 per 1,000.
 - **Moving from TinyMCE:** both editors store HTML, so saved content can be parsed by the
   other editor more or less directly. If you move to heroui-editor instead, use
-  [`importHtml`](/docs/content-state#import-and-export).
+  [`importHtml`](/docs/content-state#import-and-export); the
+  [HTML migration guide](/docs/migrate-html) covers what changes.
 
 ## Lexical \{#lexical}
 
@@ -232,10 +234,11 @@ If you already have TinyMCE documents, TinyMCE stored HTML. `heroui-editor/migra
 converters for Quill, Tiptap and ProseMirror, BlockNote, Editor.js, Slate and Plate, and
 Draft.js, but no `fromTinyMCE`. Call `importHtml(editor, html)` once in the browser to open
 the saved HTML, then save the document as Lexical JSON, as described in
-[Import and export](/docs/content-state#import-and-export). `importHtml` parses with
-`DOMParser`, so it only runs in the browser: parse on the client and store Lexical JSON when
-you need SSR. Custom nodes must implement their own HTML conversion, so check the import
-result for content your TinyMCE plugins created.
+[Import and export](/docs/content-state#import-and-export). The
+[HTML migration guide](/docs/migrate-html) shows the steps, what the import keeps and drops,
+and a batch example. `importHtml` parses with `DOMParser`, so it only runs in the browser: parse on the
+client and store Lexical JSON when you need SSR. Custom nodes must implement their own HTML
+conversion, so check the import result for content your TinyMCE plugins created.
 
 ## Frequently asked questions \{#faq}
 
@@ -267,7 +270,8 @@ Cloud use a Tiny Cloud API key and are covered by a commercial license
 
 Yes, through HTML. TinyMCE returns HTML; run `importHtml` once in the browser and save the
 result as Lexical JSON. There is no dedicated `fromTinyMCE` converter, so check tables, images
-and custom plugin output after the import.
+and custom plugin output after the import. The [HTML migration guide](/docs/migrate-html)
+lists what is kept and dropped.
 
 ### Which alternative has free comments and suggested changes? \{#free-comments-and-suggested-changes}
 

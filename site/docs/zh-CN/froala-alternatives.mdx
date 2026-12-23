@@ -68,7 +68,7 @@ heroui-editor 是面向 React 19、HeroUI 3 和 Tailwind CSS 4 的编辑器，�
 - **适合**：应用已经在用 React 19、HeroUI 3 和 Tailwind CSS 4。它用 MIT 许可提供工具栏、斜杠菜单、表格、图片、评论、修改建议和 Markdown，没有许可密钥、域名锁定和试用期。[安装方法](/docs/installation)。
 - **不适合**：应用不在 React 19 和 HeroUI 上，需要实时协作（[没有内置](/docs/roadmap)），需要厂商技术支持合同，或者想要许可里自带 AI Assist 和无障碍检查器。
 - **风险提示**：它第一个 npm 版本发布于 2026 年 12 月 21 日，版本号仍小于 1.0。锁定版本，并在更新前看[更新日志](/docs/changelog)。
-- **从 Froala 搬过来？** Froala 保存的是 HTML，`heroui-editor/migrate` 里没有 `fromFroala` 转换器；用 [`importHtml`](/docs/content-state#import-and-export) 在浏览器里读一次保存的 HTML，再存成 Lexical JSON。导入后检查表格、图片和自定义插件的内容。
+- **从 Froala 搬过来？** Froala 保存的是 HTML，`heroui-editor/migrate` 里没有 `fromFroala` 转换器；用 [`importHtml`](/docs/content-state#import-and-export) 在浏览器里读一次保存的 HTML，再存成 Lexical JSON。[HTML 迁移指南](/docs/migrate-html)列出了哪些保留、哪些会丢，还有批量转换示例。导入后检查表格、图片和自定义插件的内容。
 
 ## Tiptap \{#tiptap}
 
@@ -107,7 +107,7 @@ npm install heroui-editor @heroui/react @heroui/styles
 
 然后引入样式表并渲染 `Editor`，步骤见[安装指南](/docs/installation)。
 
-如果已经有 Froala 文档：Froala 存的是 HTML。`heroui-editor/migrate` 提供 Quill、Tiptap 和 ProseMirror、BlockNote、Editor.js、Slate 和 Plate、Draft.js 的转换器，但没有 `fromFroala`。在浏览器里调用一次 `importHtml(editor, html)` 打开保存的 HTML，再存成 Lexical JSON，做法见[导入和导出](/docs/content-state#import-and-export)。`importHtml` 用 `DOMParser` 解析，只能在浏览器里运行：要做服务端渲染，就在客户端解析并保存 Lexical JSON。自定义节点要自己实现 HTML 转换，所以导入后要检查 Froala 插件生成的内容。
+如果已经有 Froala 文档：Froala 存的是 HTML。`heroui-editor/migrate` 提供 Quill、Tiptap 和 ProseMirror、BlockNote、Editor.js、Slate 和 Plate、Draft.js 的转换器，但没有 `fromFroala`。在浏览器里调用一次 `importHtml(editor, html)` 打开保存的 HTML，再存成 Lexical JSON，做法见[导入和导出](/docs/content-state#import-and-export)；具体步骤、保留和丢弃的内容以及批量示例见 [HTML 迁移指南](/docs/migrate-html)。`importHtml` 用 `DOMParser` 解析，只能在浏览器里运行：要做服务端渲染，就在客户端解析并保存 Lexical JSON。自定义节点要自己实现 HTML 转换，所以导入后要检查 Froala 插件生成的内容。
 
 ## 常见问题 \{#faq}
 
@@ -133,7 +133,7 @@ npm install heroui-editor @heroui/react @heroui/styles
 
 ### 能把 Froala 内容搬到 heroui-editor 吗？ \{#can-i-move-froala-content}
 
-可以，走 HTML。Froala 返回 HTML，在浏览器里运行一次 `importHtml`，再存成 Lexical JSON。没有专门的 `fromFroala` 转换器，导入后要检查表格、图片和自定义插件的内容。
+可以，走 HTML。Froala 返回 HTML，在浏览器里运行一次 `importHtml`，再存成 Lexical JSON。没有专门的 `fromFroala` 转换器，导入后要检查表格、图片和自定义插件的内容；保留和丢弃的内容见 [HTML 迁移指南](/docs/migrate-html)。
 
 ### 哪个替代品免费带评论和修改建议？ \{#free-comments-and-suggested-changes}
 

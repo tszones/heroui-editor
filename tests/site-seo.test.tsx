@@ -122,6 +122,8 @@ test('the framework integration guides keep search titles and descriptions in ra
     'tailwind-rich-text-editor',
     'vue-rich-text-editor',
     'angular-rich-text-editor',
+    'vanilla-js-rich-text-editor',
+    'electron-rich-text-editor',
   ] as const) {
     const copy = searchTitles.docs[slug];
     expect(`${copy.title} | HeroUI`.length).toBeLessThanOrEqual(60);
