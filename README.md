@@ -447,12 +447,9 @@ this repository, uses the shadcn CLI against a loopback registry, edits the tool
 checks the diff and runs strict TypeScript and a production build. The regular tests
 stay offline.
 
-Release and browser gates stay explicit in the root Harness:
-
-```bash
-bun run harness:verify -- --release  # runs heroui-editor test:install (network required)
-bun run harness:verify -- --e2e      # runs heroui-editor test:e2e against a running site
-```
+After changing the modules a page imports, run `bun run route-utilities` and
+commit the generated CSS. Run `bun test ./tests/route-utilities.test.ts` to
+check that each page loads the styles its components need.
 
 With the Vite **dev** site running, `BASE_URL=http://127.0.0.1:5273 bun tests/e2e/trigger-menu-flow.mjs`
 checks custom menus at desktop and 390px widths, including async races, ARIA,
@@ -462,7 +459,7 @@ same dev site for shared slash/built-in/custom lifecycle, IME and cancellation c
 module server; screenshots and results go to `artifacts/trigger-menus/`.
 
 `test:e2e` expects the local site at the URL documented in the script (`verify-comments-diff.mjs`),
-while `test:e2e:account` remains a manual Worker account flow documented below. Playwright is
+and exercises comments and suggestions. Playwright is
 declared as a package devDependency; set `PLAYWRIGHT_MODULE` only to override it in a custom
 environment.
 

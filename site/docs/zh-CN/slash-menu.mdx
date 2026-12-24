@@ -1,9 +1,8 @@
 ## 打开菜单 \{#open-the-menu}
 
-在空行打 `/`，或者在文字里先空一格再打 `/`：句子中间、列表、标题、引用、折叠块和表格格子里都可以。
-接着输入名称来找，比如 `/heading`、`/list`，也可以输入 `/标题`、`/列表`。
+输入 `/标题` 或 `/列表`，按 Enter 插入。搜索匹配名称、提示和 ID，也支持 `/heading` 和 `/list`。列表、标题、引用、折叠块和表格单元格内也能用。
 
-它默认开启，只读时不出现。`variants.slashMenu` 设为 `compact` 或 `spacious` 可以换行距。
+`Editor` 默认开启菜单，只读时隐藏。用 `variants.slashMenu` 的 `compact` 或 `spacious` 调整行距。
 
 <Preview example="slash-menu" />
 
@@ -33,9 +32,9 @@
 
 把一块拖到另一块旁边会生成分栏，它的 ID 是 `sideBySide`。
 
-想少给几种块，把 ID 传给 [`blocks`](/docs/editor#allowed-blocks)。
+把允许的块 ID 传给 [`blocks`](/docs/editor#allowed-blocks)。
 
-选好以后，输入的 `/` 和文字会自动去掉。按名称、提示或 ID 都能找到，比如 `/date`、`/columns`、`/ruby`。行列与图片操作见[块指南](/docs/blocks#tables)。
+选中后会删除 `/` 和搜索词。表格和图片操作见[块指南](/docs/blocks#tables)。
 
 ## 插到哪里 \{#where-the-block-goes}
 
@@ -47,7 +46,7 @@
 | 列表里 | 选列表就多一条；其他块放在两条之间 |
 | 折叠块、卡片的标题里 | 放进正文 |
 
-表情、日期、注音这些小件插在光标处。表格格子里不列表格、分栏、卡片、折叠块和提示块，因为放不进去。
+表情、日期和注音插在光标处。单元格内不显示表格、分栏、卡片、折叠块和提示块。
 
 ## 键盘交互 \{#keyboard-interaction}
 
@@ -58,8 +57,7 @@
 | Enter | 插入高亮的结果 |
 | Escape | 关闭菜单 |
 
-也可以直接点。前面没有空格的斜杠算正文，`and/or`、`2026/12/23` 和网址都不会弹出菜单，
-代码和链接里也不会。
+菜单最多匹配 24 个字符。`and/or`、`2026/12/23`、网址、代码和链接里的斜杠不会打开菜单。Tab 关闭菜单，照常切换焦点或缩进。
 
 中文输入法打开时，按 `/` 键出来的是 `、`。在一行的开头或空格后面，`、` 和全角的 `／` 一样能打开菜单，
 选好以后会自动去掉；“苹果、梨”这样的句子里不会弹出来。同样，`：` 找表情，`＠` 找人。
@@ -113,7 +111,7 @@ export default function Example() {
 }
 ```
 
-方向键按选项在屏幕上的位置移动，所以列表、宫格和分组多列都不用配置。没有匹配结果时菜单会关闭。
+方向键按列表、宫格或分栏的布局移动。没有匹配项时菜单关闭。
 
 | 部件 | 用途 |
 | --- | --- |
@@ -136,11 +134,11 @@ export default function Example() {
 
 <Preview example="slash-menu-disabled" />
 
-关闭后，默认工具栏、选区工具栏和 Markdown 快捷输入仍然可用。
+`slashMenu={false}` 不影响主工具栏、选区工具栏和 Markdown 快捷输入。
 
 ## 自定义触发符 \{#custom-triggers}
 
-用 `defineTrigger` 让你选的字符打开一个菜单。示例里试试输入 `#` 或 `$`；原有的 `/`、`@M` 和 `rel` 照常能用。
+示例用 `defineTrigger` 注册 `#` 和 `$`，内置的 `/`、`@M` 和 `rel` 仍然有效。
 
 <Preview example="suggestion-menus" />
 
@@ -166,26 +164,23 @@ const extensions = [topics];
 
 每个字段的说明见[自己的命令](/docs/your-own-commands#characters-that-open-a-menu)。数组要定义在组件外面，每次渲染都新建一个会重建编辑器。
 
-`items` 可以从服务器取数据。继续输入、关掉菜单或卸载编辑器时，`signal` 会中止；慢到的旧结果不会显示。出错时显示“没有结果”。
+`items` 异步查询时，继续输入、关闭菜单或卸载编辑器都会中止 `signal`。过期结果会被忽略，出错时显示“没有结果”。
 
 菜单只看同一块里的文字，中间有加粗、斜体也行。链接、代码、只读文档里，以及输入法组字时不会打开。几个触发符同时符合时，取离光标最近的，再取最长的，最后按数组里的顺序。你的菜单排在自带的提及、表情和补全前面。
 
-方向键移动，Enter 选择，Escape 关闭并留下文字。Tab 会关闭菜单，再做它平时做的事。焦点一直在正文里。滚动页面、调整窗口或点别处会关闭菜单，继续输入又会打开。
+焦点留在正文里。Enter 选中，Escape 保留搜索词，Tab 照常生效。滚动页面、调整窗口大小或点击别处会关闭菜单，继续输入会重新打开。
 
 ## 变量 \{#variables}
 
-邮件模板里常要给姓名、公司名留位置。在这个示例里输入 `{{`，选一个变量，它会变成一颗小标签，移动、设置格式和删除都是整颗一起。改一改编辑器下面的内容，就能看到每个收件人收到的样子。
+输入 `{{` 选择变量。移动、设置格式或删除时，变量按整体处理。修改编辑器下方的值可预览每位收件人的邮件。
 
 <Preview example="variables" />
-
-示例只有一个文件，可以直接复制。它由这几部分组成：
 
 - `VariableNode` 保存变量的 `id`，显示它的名称。
 - `variableMenu` 在输入 `{{` 时打开。`registerVariables` 会把手动输入、粘贴和导入的 `{{name}}` 也变成变量。
 - `fillVariables` 返回一份新文档，每个变量都换成文字。没有值或值为空时，用 `fallback` 里的备用文字。
 
-`fillVariables` 直接处理保存的 JSON，不需要编辑器，所以可以在服务器上为每个收件人调用一次，再把结果交给
-[`renderDocumentHtml`](/docs/reader#html-for-feeds-and-email)。在浏览器里，把它作为 `prepare` 传给导出函数：
+服务端为每位收件人调用 `fillVariables` 处理已保存的 JSON，把结果传给 [`renderDocumentHtml`](/docs/reader#html-for-feeds-and-email)。浏览器端在导出函数的 `prepare` 回调里调用 `fillVariables`。
 
 ```ts
 const html = exportHtmlSource(editor, {

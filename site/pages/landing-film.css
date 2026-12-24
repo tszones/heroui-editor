@@ -1,0 +1,283 @@
+/* The release film opens in its own player above a dark backdrop. */
+@layer components {
+  html:has(.landing-film-dialog[open]) {
+    overflow: hidden;
+  }
+
+  .landing-film {
+    width: min(56rem, 100%);
+    margin: 3.5rem auto 0;
+  }
+
+  .landing-film-cover {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
+    border-radius: var(--sheet-radius);
+    background: #eef2f2;
+    cursor: pointer;
+  }
+
+  .landing-film-cover img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .landing-film-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(0 0 0 / 0.22);
+    transition: background 160ms ease;
+  }
+
+  .landing-film-cover:hover::after {
+    background: rgb(0 0 0 / 0.3);
+  }
+
+  .landing-film-invitation {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.875rem;
+    color: white;
+    font-size: 1rem;
+    font-weight: 600;
+    text-shadow: 0 1px 8px rgb(0 0 0 / 0.8);
+  }
+
+  .landing-film-play-icon {
+    display: grid;
+    width: 4.5rem;
+    height: 4.5rem;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    border-radius: 50%;
+    background: #141719;
+    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.2);
+    transition: transform 160ms ease;
+  }
+
+  .landing-film-cover:hover .landing-film-play-icon {
+    transform: scale(1.06);
+  }
+
+  .landing-film-play-icon svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-left: 0.15rem;
+  }
+
+  .landing-film-heading {
+    margin-top: 0.875rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .landing-film-dialog {
+    position: fixed;
+    inset: 0;
+    width: min(70rem, calc(100vw - 3rem));
+    max-width: none;
+    max-height: calc(100dvh - 3rem);
+    margin: auto;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    color: #f5f7f8;
+  }
+
+  .landing-film-dialog::backdrop {
+    background: rgb(5 8 10 / 0.88);
+  }
+
+  .landing-film-player {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.15);
+    border-radius: 1rem;
+    background: #141719;
+    color: #f5f7f8;
+    box-shadow: 0 2rem 5rem rgb(0 0 0 / 0.4);
+  }
+
+  .landing-film-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 2;
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 0.5rem;
+    background: #141719;
+    cursor: pointer;
+  }
+
+  .landing-film-close svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .landing-film-screen {
+    position: relative;
+    display: grid;
+    place-items: center;
+    background: #080a0b;
+  }
+
+  .landing-film-screen video {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 7rem);
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+  }
+
+  .landing-film-resume {
+    position: absolute;
+    display: grid;
+    width: 3.5rem;
+    height: 3.5rem;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 50%;
+    background: #141719;
+    cursor: pointer;
+  }
+
+  .landing-film-resume svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .landing-film-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 3.5rem;
+    padding: 0.25rem 0.75rem;
+  }
+
+  .landing-film-control {
+    display: grid;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border-radius: 0.5rem;
+    cursor: pointer;
+  }
+
+  .landing-film-control:hover,
+  .landing-film-close:hover {
+    background: #2b3034;
+  }
+
+  .landing-film-control svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .landing-film-time {
+    flex: none;
+    color: #c4cbd0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .landing-film-seek {
+    width: 100%;
+    min-width: 0;
+    height: 2.75rem;
+    accent-color: #c4cbd0;
+    cursor: pointer;
+  }
+
+  .landing-film :is(button, input, a):focus-visible {
+    outline: 2px solid #89caff;
+    outline-offset: 3px;
+  }
+
+  .landing-film-error {
+    position: absolute;
+    inset: auto 1rem 1rem;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background: #141719;
+    font-size: 0.875rem;
+  }
+
+  .landing-film-error a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .landing-film-dialog[data-expanded] {
+    width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+  }
+
+  .landing-film-dialog[data-expanded] .landing-film-player,
+  .landing-film-player:fullscreen {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    justify-content: center;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .landing-film-dialog[data-expanded] .landing-film-screen,
+  .landing-film-player:fullscreen .landing-film-screen {
+    min-height: 0;
+  }
+
+  .landing-film-dialog[data-expanded] video,
+  .landing-film-player:fullscreen video {
+    max-height: calc(100dvh - 3.5rem);
+  }
+
+  @media (width < 48rem) {
+    .landing-film {
+      margin-top: 2.5rem;
+    }
+
+    .landing-film-dialog {
+      width: calc(100vw - 1.5rem);
+    }
+
+    .landing-film-invitation {
+      gap: 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .landing-film-play-icon {
+      width: 3.25rem;
+      height: 3.25rem;
+    }
+
+    .landing-film-controls {
+      gap: 0.5rem;
+      padding-inline: 0.25rem;
+    }
+  }
+}

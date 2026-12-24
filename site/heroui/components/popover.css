@@ -3,3 +3,10 @@
 @layer properties, theme, base, components, utilities;
 @reference "../../styles.css";
 @import "@heroui/styles/components/popover.css" layer(components);
+
+@layer components {
+  .popover {
+    /* Resolve the radius on the surface, including inside a scoped theme. */
+    border-radius: min(32px, calc(var(--radius) * 3));
+  }
+}

@@ -35,7 +35,7 @@ export const docMeta = {
   },
   installation: {
     title: '安装',
-    description: '在 React 应用中安装核心包，并引入编辑器样式。',
+    description: 'HeroUI Editor 需要 React 19、HeroUI v3 和 Tailwind CSS v4。',
   },
   'quick-start': {
     title: '快速开始',
@@ -103,8 +103,7 @@ export const docMeta = {
   },
   'source-registry': {
     title: '组件源码',
-    description:
-      '把可用的编辑器和工具栏复制到项目中。升级核心包时保留你的修改。',
+    description: '升级 heroui-editor 不会覆盖已复制的文件。',
   },
   'ai-tools': {
     title: 'AI 工具',
@@ -317,11 +316,11 @@ export const docMeta = {
   },
   toolbar: {
     title: '工具栏',
-    description: '工具栏里有哪些按钮，怎么换成你自己的。',
+    description: '按 Tab 进入工具栏，用左右方向键切换按钮。',
   },
   'slash-menu': {
     title: '斜杠菜单',
-    description: '在空行或空格后面输入 / 插入块。',
+    description: '在空行或空格后输入 /。',
   },
   'floating-toolbar': {
     title: '选区工具栏',

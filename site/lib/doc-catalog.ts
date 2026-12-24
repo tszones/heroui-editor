@@ -22,7 +22,7 @@ export const docCatalog = [
     group: 'Getting started',
     title: 'Installation',
     description:
-      'Install the core package in a React app and load the editor styles.',
+      'HeroUI Editor requires React 19, HeroUI v3 and Tailwind CSS v4.',
   },
   {
     slug: 'quick-start',
@@ -120,7 +120,7 @@ export const docCatalog = [
     group: 'Getting started',
     title: 'Source registry',
     description:
-      'Copy a working editor and toolbar into your project. Keep your changes when you update the core.',
+      'Updating heroui-editor leaves copied files untouched.',
   },
   {
     slug: 'ai-tools',
@@ -281,14 +281,14 @@ export const docCatalog = [
     slug: 'toolbar',
     group: 'Components',
     title: 'Toolbar',
-    description: 'Which buttons the toolbar has, and how to use your own.',
+    description:
+      'Press Tab to focus the toolbar, then use the left and right arrow keys.',
   },
   {
     slug: 'slash-menu',
     group: 'Components',
     title: 'Slash menu',
-    description:
-      'Insert a block by typing / on an empty line or after a space.',
+    description: 'Type / on a blank line or after a space.',
   },
   {
     slug: 'floating-toolbar',

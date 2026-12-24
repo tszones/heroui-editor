@@ -1,19 +1,16 @@
 ## Basic editor
 
-Try formatting a word, then open **Toolbar** to see the source.
-[Install the `heroui-editor` package and styles](/docs/installation) before running the command.
+[Install `heroui-editor` and its styles](/docs/installation) first.
 
 <RegistryDemo />
 
-Run the command from your app directory. The [shadcn CLI](https://ui.shadcn.com/docs/cli) uses your existing `components.json`
-and TypeScript aliases. It adds `lucide-react` for icons. To skip the CLI, copy both
-files into the same folder and run `bun add lucide-react`.
+Run the command in your app directory. The [shadcn CLI](https://ui.shadcn.com/docs/cli) uses `components.json`
+and TypeScript aliases, and installs `lucide-react`. For manual setup, copy both files into one folder and run `bun add lucide-react`.
 
 ## Set up the CLI
 
-Skip this if your app already has a `components.json`. Without one, the command stops to
-ask which shadcn library and preset you want, and HeroUI needs neither. Press `Ctrl+C`,
-save this file in the app directory, and set `css` to your own stylesheet.
+Skip this step if `components.json` exists. If the CLI asks for a library and preset, press `Ctrl+C`.
+Save this `components.json` in your app directory and set `css` to your stylesheet path.
 
 ```json
 {
@@ -60,8 +57,7 @@ export default defineConfig({
 
 ## Render the files
 
-The CLI creates an `editor` directory under your configured `aliases.components`.
-If that alias is `@/components`, use the following import. Adjust it for your app.
+Import from the `editor` directory under `aliases.components`. This example uses `@/components`.
 
 ```tsx
 import { BasicEditor } from '@/components/editor/basic-editor';
@@ -77,10 +73,7 @@ by default. For an existing `Editor`, install just `format-toolbar` and pass
 
 ## Selection toolbars, menus and toolbars
 
-[Components](/components) shows every selection toolbar, block type menu, slash menu and
-fixed toolbar running in an editor. **Code** shows the command, how to
-use it and the source; **Install** copies the command, which adds the file to the same
-`editor` directory. They need `heroui-editor` 0.2.0 or later.
+[Toolbars and menus](/components) require `heroui-editor` 0.2.0 or later. Run the install command in your app directory to add the file to `editor`.
 
 ```tsx
 import { Editor } from 'heroui-editor';
@@ -91,14 +84,11 @@ export function Note() {
 }
 ```
 
-Pass slash menus to `slashMenu` and fixed toolbars to `toolbar`. The files hold layout and
-controls. Position, selection and keyboard behavior stay in the package, so they improve
-when you update it.
+Pass slash menus to `slashMenu` and fixed toolbars to `toolbar`. The core package handles positioning, selection and keyboard navigation.
 
 ## Link, find, outline and comment panels
 
-[Components](/components#links) also has panels, which need `heroui-editor` 0.3.0 or later.
-Pass find panels to `findPanel` and put the others inside `Editor`. Use one of each kind.
+[Panels](/components#links) require `heroui-editor` 0.3.0 or later. Pass the find panel to `findPanel` and nest the others inside `Editor`, one per kind.
 
 ```tsx
 import { Editor } from 'heroui-editor';
@@ -148,8 +138,7 @@ export function Wiki() {
 }
 ```
 
-To build one from scratch, start from `LinkPanel`, `FindPanel`, `useDocumentOutline` or
-`useComments`, and place it with `EditorPanel`.
+Position custom panels with `EditorPanel`. Use `LinkPanel`, `FindPanel`, `useDocumentOutline` or `useComments` for the content.
 
 ## More menus and panels
 
@@ -193,7 +182,7 @@ While a mention or emoji menu is there, the built-in one for the same character 
 Status styles save after a pause in typing. Throw or reject in `save` to show **Try again**.
 Without `save` they write to `localStorage`, so pass your own before you ship.
 
-Color styles belong in a toolbar.
+Place `ColorPalette` inside a toolbar.
 
 ```tsx
 import { Editor, SelectionToolbar } from 'heroui-editor';
@@ -210,8 +199,7 @@ export function Notes() {
 }
 ```
 
-To build one from scratch, start from `MentionMenu`, `EmojiMenu`, `useSaveState`
-or `EmptyDocument`.
+Custom components can use `MentionMenu`, `EmojiMenu`, `useSaveState` or `EmptyDocument`.
 
 ## Image toolbars and upload progress
 
@@ -238,16 +226,12 @@ export function Album() {
 }
 ```
 
-Upload styles show up once `uploadImage` is called and leave when every file is there. For
-real percentages, report them from your [upload function](/docs/uploads). To build your own,
-start from `ImageToolbar` and `useImageToolbar`, or from `useImageUploads`.
+Progress appears while `uploadImage` runs. Report percentages from the [upload function](/docs/uploads).
+For custom controls, use `ImageToolbar` with `useImageToolbar` or track uploads with `useImageUploads`.
 
 ## Block styles
 
-The same page has styles for tables, code blocks, callouts, quotes, lists, dividers,
-collapsible sections, images and links. Each file exports one style for the `blockStyles`
-prop. They need `heroui-editor` 0.3.0 or later. The link styles also need `embeds`, so a
-pasted address becomes a block.
+Pass each exported style to `blockStyles` (`heroui-editor` 0.3.0 or later). Link styles require `embeds` to turn pasted URLs into blocks.
 
 ```tsx
 import { Editor } from 'heroui-editor';
@@ -261,13 +245,11 @@ export function Report() {
 }
 ```
 
-Writers switch between the listed styles in the document. See [block styles](/docs/blocks#block-styles).
+List multiple [block styles](/docs/blocks#block-styles) to let writers switch between them.
 
 ## Free templates
 
-[Templates](/templates) are whole parts of an app: a chat input, comments, an issue, a
-changelog and an email reply, each with several looks. One command writes the template with its parts and
-adds `heroui-editor`, HeroUI and their styles, so it can be the first thing in a project.
+Each [template](/templates) installs its components, `heroui-editor`, HeroUI and their styles in one command.
 
 A new app comes with a stylesheet that sets colors of its own, under names HeroUI uses too.
 Keep only `@import "tailwindcss";` in `app/globals.css` or `src/index.css`. Then, in Next.js,
@@ -308,7 +290,7 @@ export default defineConfig({
 }
 ```
 
-Then run the same command. Templates hand over what was written in `onSend`:
+Run the template command above. Handle submissions in `onSend`.
 
 ```tsx
 'use client';
@@ -334,20 +316,19 @@ export function Chat() {
 }
 ```
 
-A message has `document` for `DocumentReader`, `markdown` for a language model, plain
-`text`, the `id` of everybody it mentions, and its `attachments`. Return a promise and the
-input shows Stop until it settles; `signal` aborts when somebody presses it. Reject, and the
-text comes back. `draft` keeps unsent text in the browser under that name. Pass `upload` to
-store files; without it they stay in the browser and arrive as `File` objects.
+`onSend` receives `document` for `DocumentReader`, `markdown`, plain `text`, mention IDs and `attachments`.
+While its promise is pending, **Stop** aborts `signal`. Rejection restores the text.
+`draft` names the local draft. Without `upload`, files stay in the browser and arrive as `File` objects.
 
 ## Complete blocks
 
-[Buttons](/r/block-buttons.json), [steps](/r/block-steps.json),
+[Block previews](/components#blocks) · [Buttons](/r/block-buttons.json), [steps](/r/block-steps.json),
 [timeline](/r/block-timeline.json), [questions](/r/block-faq.json),
 [pictures](/r/block-gallery.json), [chart](/r/block-chart.json),
 [numbers](/r/block-stats.json), [pros and cons](/r/block-pros-cons.json),
-[people](/r/block-people.json), [audio](/r/block-audio.json) and the [table of contents](/r/block-contents.json) are finished blocks, one command each. Try every look on the [components page](/components#blocks). They need
-`heroui-editor` 0.10.0 or later, the table of contents 0.11.0. Pass them to the editor and to the reader:
+[people](/r/block-people.json), [audio](/r/block-audio.json) and the [table of contents](/r/block-contents.json).
+Use `heroui-editor` 0.10.0 or later (0.11.0 for the table of contents).
+Pass the same blocks to `Editor` and `DocumentReader`.
 
 ```tsx
 import { Editor } from 'heroui-editor';
@@ -367,44 +348,37 @@ export function Guide({ content }: { content: string }) {
 }
 ```
 
-Type `/steps`, then a title. Enter goes to the text below it, and Enter on an empty line starts
-the next step. Enter in an empty step ends the block. The buttons above a block change its look
-and add an item. Alt + F10 goes there without a mouse, and Escape goes back.
+Type `/steps` and a title. Press Enter for the body, Enter on a blank line for the next step, or Enter in an empty step to finish.
+Alt + F10 focuses the block controls. Escape returns to the text.
 
 [Status](/r/inline-status.json), [date](/r/inline-date.json),
 [progress](/r/inline-progress.json) and [rating](/r/inline-rating.json) stand in a sentence. See
 [Status, dates and ratings](/docs/status-and-dates).
 
-Pictures take an address, or files when the editor has
-[`uploadImage`](/docs/blocks#images). Readers drag across a picture to compare before and after.
-A chart draws the numbers in the small table below it. Rows copied from a spreadsheet can be
-pasted into that table, and Markdown gets them as a table.
+Pictures accept URLs or, with [`uploadImage`](/docs/blocks#images), files. Drag across a picture to compare versions.
+Paste spreadsheet rows into the chart’s data table. Markdown exports the table.
 
-Pros and cons hold one point per line, on two sides. Audio takes an `https` address, or a file
-when the editor has [`uploadFile`](/docs/blocks#videos-and-files). HTML without scripts plays it with the player of the browser.
+Enter one pro or con per line. Audio accepts HTTPS URLs or, with [`uploadFile`](/docs/blocks#videos-and-files), files.
+Exported HTML uses the browser’s audio player without scripts.
 
 ## Blocks of your own
 
 [Product card](/r/block-product.json), [quick poll](/r/block-poll.json) and
-[ticket](/r/block-ticket.json) are complete blocks to change. They need `heroui-editor` 0.7.0
-or later. See [your own block](/docs/your-own-block).
+[ticket](/r/block-ticket.json) require `heroui-editor` 0.7.0 or later. See [your own block](/docs/your-own-block).
 
 ## Make your first change
 
-Open `format-toolbar.tsx` and remove the `['underline', Underline]` entry from `formats`.
-Remove the unused icon import too. The button disappears, while the keyboard shortcut
-and existing underlined text still work. Reorder the array to change button order.
+Remove `['underline', Underline]` from `formats` in `format-toolbar.tsx` and delete the unused icon import.
+The shortcut and existing underlines still work. Reorder `formats` to move buttons.
 
-The toolbar reads translated labels with `useEditorMessages()` and pressed states
-with `useSelectionState()`. Keep command imports on `heroui-editor/runtime` so they
-use the editor’s Lexical instance. [Toolbar](/docs/toolbar) covers custom controls.
+Read labels with `useEditorMessages()` and pressed states with `useSelectionState()`.
+Import commands from `heroui-editor/runtime` to share the editor’s Lexical instance. See [custom toolbar controls](/docs/toolbar).
 
 ## Update without losing edits
 
-Commit your files before updating. Installing a newer core package version leaves the TSX in
-your project alone. To review template changes, append `--diff` to the install command
-above. Use `--dry-run` to preview target paths and dependencies. Merge the changes you
-want into your copy and check selection, undo, redo and read-only mode.
+Commit your changes before updating. Add `--diff` to the install command to compare files or `--dry-run` to preview paths and dependencies.
+Merge the changes you want, then check selection, undo, redo and read-only mode.
 
-[Browse the registry index](/r/registry.json), try the [Click to edit](/blocks/click-to-edit) and [Sheet editor](/blocks/sheet-editor) templates, or open a live demo in [Examples](/examples).
-Every file in the registry is MIT-licensed.
+Every file in the [registry](/r/registry.json) is MIT-licensed.
+
+[Click to edit](/blocks/click-to-edit) · [Sheet editor](/blocks/sheet-editor) · [Examples](/examples)

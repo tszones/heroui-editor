@@ -67,7 +67,7 @@ The architecture keeps additional locales additive.
    `scripts/capture-share-images.mjs` with titles for the new language.
 5. Update `localeHtmlLang` checks in `site/index.html` and
    `site/public/404.html` if the new locale needs early `lang`/404 copy.
-6. Run `bun run --filter heroui-editor typecheck`, `test` and `build`. Add UI
+6. Run `bun run typecheck`, `bun run test` and `bun run build`. Add UI
    copy to `messages/*/pages.ts` or `home.ts`; never hardcode visible strings
    in components.
 
@@ -77,13 +77,13 @@ The architecture keeps additional locales additive.
   length and non-empty value against `en`. It runs as a Vite `buildStart`
   plugin (`i18nCheckPlugin`, so a broken catalog fails the production build)
   and in `tests/i18n.test.ts`.
-- `site/lib/i18n-completeness.ts` is the Harness gate
-  (`editor-i18n-completeness`, rule `.harness/rules/editor-i18n-completeness.md`).
+- Run `bun test ./tests/i18n-completeness.test.ts` to check catalog coverage
+  with `site/lib/i18n-completeness.ts`.
   For every locale in `config.ts` it checks message files exist, nested keys and
   array lengths match English, `EditorMessages` overrides cover the English
   groups, and every slash-menu block has a localized label plus an English
   search alias. It reads `site/` and `src/` from the editor package root, so the
-  same check works in this monorepo and in the public export. A missing key
+  same check works in the source and public repositories. A missing key
   fails with the file and key path.
 - Slash-menu labels and word hints (`side by side`, `title / body`, `toggle`)
   come from `EditorMessages.slash` / `slashHints`. Search matches the visible

@@ -14,6 +14,7 @@ import {
 } from './unified-loading-account-flow.mjs';
 import {
   assertNoVisibleCopy,
+  assertSkeletonVisible,
   assertSpinnerVisible,
   check,
   closeContext,
@@ -45,6 +46,30 @@ const outputDir = fileURLToPath(
 );
 mkdirSync(outputDir, { recursive: true });
 REPORT.base = base;
+const scope = args.scope ?? 'all';
+if (!['all', 'docs', 'actions'].includes(scope))
+  throw new Error(`Unknown loading test scope: ${scope}`);
+
+async function holdChunk(page, pattern) {
+  let release;
+  const held = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route(pattern, async (route) => {
+    await held;
+    await route.continue();
+  });
+  return release;
+}
+
+async function verifyLoadingStatus(region, label, name) {
+  const status = region.locator('output.sr-only[aria-live="polite"]');
+  check(`${name} has one hidden polite status`, (await status.count()) === 1);
+  check(
+    `${name} keeps its localized status`,
+    (await status.textContent()) === label
+  );
+}
 
 async function verifyRouteLoading(browser) {
   const { context, page, errors } = await newThemePage(
@@ -94,9 +119,10 @@ async function verifyLoginPending(browser) {
       .catch(() => {});
   });
   await page.goto(`${base}/login`, { waitUntil: 'domcontentloaded' });
-  await page.getByLabel('Email').fill('reader@example.test');
+  await page.getByRole('heading', { name: 'Sign in', level: 1 }).waitFor();
+  await page.locator('main input[name="email"]').fill('reader@example.test');
   await page.getByLabel('Password').fill('wrong-password');
-  const submit = page.locator('form button[data-slot="button"]').first();
+  const submit = page.getByRole('button', { name: 'Sign in', exact: true });
   await submit.click();
   await assertSpinnerVisible(submit, 'login submit');
   check(
@@ -166,87 +192,186 @@ async function verifyGithubPending(browser) {
   await closeContext(context, errors, 'github pending');
 }
 
-async function verifyDocsLoading(browser) {
+async function verifyDocsLoading(browser, locale) {
   const { context, page, errors } = await newThemePage(
     browser,
     'default',
-    'light'
+    'light',
+    { locale }
   );
-  await page.route('**/assets/content-*.js', async (route) => {
-    await sleep(1700);
-    await route.continue();
+  const release = await holdChunk(page, '**/assets/content-*.js');
+  const prefix = locale === 'en' ? '' : '/zh-CN';
+  const label = `docs loading ${locale}`;
+  await page.goto(`${base}${prefix}/docs/blocks`, {
+    waitUntil: 'domcontentloaded',
   });
-  await page.goto(`${base}/docs/blocks`, { waitUntil: 'domcontentloaded' });
-  await page.locator('.docs-loading-feedback').waitFor({ state: 'visible' });
-  await assertSpinnerVisible(
-    page.locator('.docs-loading-feedback'),
-    'docs loading'
+  const feedback = page.locator('.docs-loading-feedback');
+  await assertSkeletonVisible(feedback, label);
+  await verifyLoadingStatus(
+    feedback,
+    locale === 'en' ? 'Loading…' : '正在加载…',
+    label
+  );
+  await assertNoVisibleCopy(page, label);
+  await checkOverflow(page, label);
+  await shot(page, outputDir, `04-docs-loading-${locale}-light`);
+  release();
+  await page.locator('.docs-prose h2').first().waitFor();
+  check(
+    `${label} is replaced by document content`,
+    (await feedback.count()) === 0
   );
   check(
-    'docs loading keeps polite status',
-    (await page
-      .locator('.docs-loading-feedback output[aria-live="polite"]')
-      .count()) === 1
+    `${label} leaves no content spinner`,
+    (await page.locator('.docs-prose [data-slot="spinner"]').count()) === 0
   );
-  await assertNoVisibleCopy(page, 'docs loading');
-  await checkOverflow(page, 'docs loading');
-  await shot(page, outputDir, '04-docs-loading-en-light');
-  await closeContext(context, errors, 'docs loading');
+  await closeContext(context, errors, label);
 }
 
-async function verifySearchFallback(browser) {
+async function verifySearchFallback(browser, locale) {
   const { context, page, errors } = await newThemePage(
     browser,
     'default',
-    'light'
+    'light',
+    { locale }
   );
-  await page.goto(`${base}/docs/blocks`, { waitUntil: 'domcontentloaded' });
-  await page.locator('.docs-article > section h1').first().waitFor();
-  await page.route('**/assets/search-dialog-*.js', async (route) => {
-    await sleep(1400);
-    await route.continue();
+  const prefix = locale === 'en' ? '' : '/zh-CN';
+  const label = `search fallback ${locale}`;
+  await page.goto(`${base}${prefix}/docs/blocks`, {
+    waitUntil: 'domcontentloaded',
   });
+  await page.locator('.docs-prose h2').first().waitFor();
+  const release = await holdChunk(page, '**/assets/search-dialog-*.js');
   await page
-    .getByRole('button', { name: 'Search documentation', exact: true })
+    .getByRole('button', {
+      name: locale === 'en' ? 'Search documentation' : '搜索文档',
+      exact: true,
+    })
     .click();
   const dialog = page.getByRole('dialog');
   await dialog.waitFor();
-  await assertSpinnerVisible(dialog, 'search fallback');
-  await assertNoVisibleCopy(page, 'search fallback');
-  await checkOverflow(page, 'search fallback');
-  await shot(page, outputDir, '05-search-fallback-en-light');
-  REPORT.checks.push({
-    name: 'search fallback centers spinner until dialog chunk loads',
-    ok: true,
+  await assertSkeletonVisible(dialog, label);
+  await verifyLoadingStatus(
+    dialog,
+    locale === 'en' ? 'Loading…' : '正在加载…',
+    label
+  );
+  await assertNoVisibleCopy(page, label);
+  await checkOverflow(page, label);
+  await shot(page, outputDir, `05-search-fallback-${locale}-light`);
+  const input = dialog.getByRole('searchbox');
+  release();
+  await input.waitFor();
+  check(
+    `${label} is replaced by search input`,
+    (await dialog.locator('.docs-loading-lines').count()) === 0
+  );
+  await input.fill(locale === 'en' ? 'uploads' : '图片');
+  await dialog.locator('.docs-search-result').first().waitFor();
+  check(
+    `${label} produces real search results`,
+    (await dialog.locator('.docs-search-result').count()) > 0
+  );
+  check(
+    `${label} leaves no spinner`,
+    (await dialog.locator('[data-slot="spinner"]').count()) === 0
+  );
+  await shot(page, outputDir, `05-search-results-${locale}-light`);
+  await closeContext(context, errors, label);
+}
+
+async function verifyDocumentOutput(browser, locale) {
+  const { context, page, errors } = await newThemePage(
+    browser,
+    'default',
+    'light',
+    { locale }
+  );
+  await page.addInitScript(() => {
+    window.__documentOutputLoading = null;
+    new MutationObserver(() => {
+      if (window.__documentOutputLoading) return;
+      const example = document.querySelector('[data-document-example]');
+      const skeleton = example?.querySelector('.docs-loading-lines');
+      if (!skeleton) return;
+      window.__documentOutputLoading = {
+        lines: skeleton.children.length,
+        spinners: example.querySelectorAll('[data-slot="spinner"]').length,
+        status: skeleton.previousElementSibling?.matches(
+          'output.sr-only[aria-live="polite"]'
+        )
+          ? skeleton.previousElementSibling.textContent
+          : null,
+      };
+    }).observe(document, { childList: true, subtree: true });
   });
-  await dialog.getByRole('searchbox').waitFor();
-  await closeContext(context, errors, 'search fallback');
+  const prefix = locale === 'en' ? '' : '/zh-CN';
+  await page.goto(`${base}${prefix}/docs/content-state`, {
+    waitUntil: 'domcontentloaded',
+  });
+  const example = page.locator('[data-document-example]');
+  await example.locator('[contenteditable="true"]').waitFor();
+  await page.waitForFunction(() =>
+    document
+      .querySelector('[data-document-example] pre code')
+      ?.textContent?.includes('"root"')
+  );
+  const seen = await page.evaluate(() => window.__documentOutputLoading);
+  check(
+    `document output ${locale} starts with only skeleton lines`,
+    seen?.lines === 3 && seen.spinners === 0,
+    JSON.stringify(seen)
+  );
+  check(
+    `document output ${locale} keeps its localized status`,
+    seen?.status ===
+      (locale === 'en' ? 'Preparing document output…' : '正在生成文档输出…'),
+    JSON.stringify(seen)
+  );
+  check(
+    `document output ${locale} removes the skeleton when ready`,
+    (await example.locator('.docs-loading-lines').count()) === 0
+  );
+  check(
+    `document output ${locale} leaves no loading status`,
+    (await example
+      .locator('output.sr-only')
+      .filter({
+        hasText:
+          locale === 'en' ? 'Preparing document output…' : '正在生成文档输出…',
+      })
+      .count()) === 0
+  );
+  await checkOverflow(page, `document output ${locale}`);
+  await shot(page, outputDir, `document-output-ready-${locale}`);
+  await closeContext(context, errors, `document output ${locale}`);
 }
 
 async function verifyThemePreset(browser, preset, mode) {
-  const { context, page, errors } = await newThemePage(browser, preset, mode);
-  await page.route('**/assets/content-*.js', async (route) => {
-    await sleep(1200);
-    await route.continue();
+  const { context, page, errors } = await newThemePage(browser, preset, mode, {
+    locale: 'en',
   });
+  const release = await holdChunk(page, '**/assets/content-*.js');
   await page.goto(`${base}/docs/blocks`, { waitUntil: 'domcontentloaded' });
   await page.locator('.docs-loading-feedback').waitFor({ state: 'visible' });
-  const spinner = await assertSpinnerVisible(
+  const skeleton = await assertSkeletonVisible(
     page.locator('.docs-loading-feedback'),
     `docs loading ${preset}/${mode}`
   );
-  const style = await spinner.evaluate((node) => ({
-    color: getComputedStyle(node).color,
-    animation: getComputedStyle(node).animationName,
-  }));
+  const background = await skeleton
+    .locator('span')
+    .first()
+    .evaluate((node) => getComputedStyle(node).backgroundColor);
   check(
-    `spinner color resolves in ${preset}/${mode}`,
-    Boolean(style.color),
-    style.color
+    `skeleton color resolves in ${preset}/${mode}`,
+    Boolean(background) && background !== 'rgba(0, 0, 0, 0)',
+    background
   );
   await assertNoVisibleCopy(page, `docs loading ${preset}/${mode}`);
   await checkOverflow(page, `docs loading ${preset}/${mode}`);
   await shot(page, outputDir, `theme-docs-loading-${preset}-${mode}`);
+  release();
+  await page.locator('.docs-prose h2').first().waitFor();
   await closeContext(context, errors, `theme ${preset}/${mode}`);
 }
 
@@ -257,23 +382,25 @@ async function verifyReducedMotion(browser) {
     'light',
     {
       reducedMotion: 'reduce',
+      locale: 'en',
     }
   );
-  await page.route('**/assets/content-*.js', async (route) => {
-    await sleep(1200);
-    await route.continue();
-  });
+  const release = await holdChunk(page, '**/assets/content-*.js');
   await page.goto(`${base}/docs/blocks`, { waitUntil: 'domcontentloaded' });
   await page.locator('.docs-loading-feedback').waitFor({ state: 'visible' });
-  const spinner = await assertSpinnerVisible(
+  const skeleton = await assertSkeletonVisible(
     page.locator('.docs-loading-feedback'),
-    'reduced motion spinner'
+    'reduced motion skeleton'
   );
   check(
-    'reduced motion stops spinner animation',
-    (await spinner.evaluate((node) => getComputedStyle(node).animationName)) ===
-      'none'
+    'reduced motion keeps skeleton lines static',
+    (await skeleton
+      .locator('span')
+      .first()
+      .evaluate((node) => getComputedStyle(node).animationName)) === 'none'
   );
+  release();
+  await page.locator('.docs-prose h2').first().waitFor();
   await closeContext(context, errors, 'reduced motion');
 }
 
@@ -320,16 +447,25 @@ async function verifyPlayground(browser) {
 
 const browser = await launchBrowser();
 try {
-  await verifyRouteLoading(browser);
-  await verifyLoginPending(browser);
-  await verifyGithubPending(browser);
-  await verifyDocsLoading(browser);
-  await verifySearchFallback(browser);
-  await verifyThemeMatrix(browser);
-  await verifyPlayground(browser);
-  await verifyPurchasesLoading(browser, base, outputDir);
-  await verifyDownloadBusy(browser, base, outputDir);
-  await verifyImageDialog(browser, base, outputDir);
+  if (scope === 'all') await verifyRouteLoading(browser);
+  if (scope === 'all' || scope === 'actions') {
+    await verifyLoginPending(browser);
+    await verifyGithubPending(browser);
+    await verifyDownloadBusy(browser, base, outputDir);
+    await verifyImageDialog(browser, base, outputDir);
+  }
+  if (scope === 'all' || scope === 'docs') {
+    for (const locale of ['en', 'zh-CN']) {
+      await verifyDocsLoading(browser, locale);
+      await verifySearchFallback(browser, locale);
+      await verifyDocumentOutput(browser, locale);
+    }
+    await verifyThemeMatrix(browser);
+  }
+  if (scope === 'all') {
+    await verifyPlayground(browser);
+    await verifyPurchasesLoading(browser, base, outputDir);
+  }
   writeReport(outputDir, base);
 } finally {
   await browser.close();

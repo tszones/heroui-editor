@@ -68,7 +68,7 @@
     display: flex;
     gap: calc(var(--spacing) * 2);
   }
-  .docs-page-menu {
+  .docs-page-menu.dropdown__popover {
     width: min(20rem, calc(100vw - 1.5rem));
     max-width: calc(100vw - 1.5rem);
     max-height: min(70dvh, 28rem);
@@ -169,7 +169,7 @@
   .docs-toc-trigger > svg:last-child {
     margin-inline-start: auto;
   }
-  .docs-toc-popover {
+  .docs-toc-popover.popover {
     width: min(560px, calc(100vw - calc(var(--spacing) * 10)));
     max-height: 60dvh;
     overflow-y: auto;

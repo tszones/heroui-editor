@@ -3,3 +3,15 @@
 @layer properties, theme, base, components, utilities;
 @reference "../../styles.css";
 @import "@heroui/styles/components/select.css" layer(components);
+
+@layer components {
+  .select__popover {
+    /* Inline theme aliases are absent from independently compiled chunks. */
+    border-radius: min(32px, calc(var(--radius) * 2 + var(--spacing) * 1.5));
+  }
+
+  .select__popover:has(> [data-slot="list-box"]) {
+    /* Keep scrolling on the list, with its scrollbar clipped by this shell. */
+    overflow: hidden;
+  }
+}

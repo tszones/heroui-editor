@@ -126,7 +126,7 @@ export async function verifyImageDialog(browser, base, outputDir) {
   });
   await page.goto(`${base}/docs/blocks`, { waitUntil: 'domcontentloaded' });
   const root = page.locator('[data-example="images"]');
-  await root.locator('[contenteditable="true"]').waitFor();
+  await root.locator('[data-lexical-editor="true"]').waitFor();
   await root.getByRole('button', { name: 'Insert image', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Insert image' });
   await dialog.waitFor();

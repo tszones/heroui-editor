@@ -1,12 +1,10 @@
 ## Open the menu
 
-Type `/` on an empty line, or after a space anywhere in the text: in the middle of a
-sentence, in a list, a heading, a quote, a collapsible section or a table cell. Then go on
-with a name, such as `/heading` or `/list`.
+Type `/heading` or `/list`, then press Enter. Search matches the name, hint or ID.
+The menu also works in lists, headings, quotes, collapsible sections and table cells.
 
-The menu is enabled by default in `Editor` and is omitted in read-only mode.
-`variants.slashMenu` can be `compact` or `spacious`. `default` keeps this menu.
-Keyboard, ARIA and scrolling behavior do not change.
+`Editor` enables the menu by default and hides it in read-only mode.
+Set `variants.slashMenu` to `compact` or `spacious` to change the spacing.
 
 <Preview example="slash-menu" />
 
@@ -36,10 +34,9 @@ Keyboard, ARIA and scrolling behavior do not change.
 
 Dropping a block beside another makes columns with the ID `sideBySide`.
 
-To offer fewer blocks, pass their IDs to [`blocks`](/docs/editor#allowed-blocks).
+Pass the allowed IDs to [`blocks`](/docs/editor#allowed-blocks).
 
-Choosing an item removes the `/query` text. Filtering matches the name, hint or ID. For instance, type `/date`, `/columns` or `/ruby`.
-See the [blocks guide](/docs/blocks#tables) for row, column and image controls.
+Selecting an item removes `/query`. See [blocks](/docs/blocks#tables) for table and image controls.
 
 ## Where the block goes
 
@@ -51,8 +48,7 @@ See the [blocks guide](/docs/blocks#tables) for row, column and image controls.
 | In a list | A list item becomes another entry. Other blocks go between the two entries |
 | In the title of a section | The block goes into the section |
 
-Emoji, dates, ruby annotations and other small things go to the caret. A table cell does not
-offer tables, columns, cards, sections and callouts, because it cannot hold them.
+Emoji, dates and ruby annotations appear at the caret. Table cells exclude tables, columns, cards, collapsible sections and callouts.
 
 ## Keyboard interaction
 
@@ -63,10 +59,8 @@ offer tables, columns, cards, sections and callouts, because it cannot hold them
 | Enter | Insert the highlighted result |
 | Escape | Dismiss the menu |
 
-Clicking a result also inserts it. A slash without a space in front is part of the text, so
-`and/or`, `12/24/2026` and `https://example.com/table` open nothing, and neither does a slash
-in code or in a link. The menu looks at up to 24 characters. Tab closes the menu and keeps
-normal focus and indentation.
+The menu checks up to 24 characters. A slash in `and/or`, `12/24/2026`, a URL, code or a link stays literal.
+Tab closes the menu and keeps its usual focus or indentation behavior.
 
 With a Chinese input method on, the `/` key writes `、`. At the start of a line or
 after a space, `、` and the wide `／` open the menu too, and choosing an item removes them.
@@ -126,8 +120,7 @@ export default function Example() {
 }
 ```
 
-Arrow keys follow where the options are on screen, so lists, grids and grouped columns
-need no settings. The menu closes when nothing matches.
+Arrow keys follow the layout of lists, grids and columns. The menu closes when nothing matches.
 
 | Part | Use |
 | --- | --- |
@@ -151,12 +144,11 @@ composer, put the element inside `<EditorSlashMenu>`.
 
 <Preview example="slash-menu-disabled" />
 
-This leaves the default toolbar, selection toolbar, and Markdown shortcuts available.
+`slashMenu={false}` leaves both toolbars and Markdown shortcuts available.
 
 ## Custom triggers
 
-`defineTrigger` opens a menu on characters of your choice. Type `#` or `$` in this example;
-`/`, `@M` and `rel` keep their built-in behavior.
+This example uses `defineTrigger` for `#` and `$`. The built-in `/`, `@M` and `rel` triggers still work.
 
 <Preview example="suggestion-menus" />
 
@@ -183,27 +175,23 @@ const extensions = [topics];
 [Your own commands](/docs/your-own-commands#characters-that-open-a-menu) lists every field.
 Define the array outside the component, because a new one recreates the editor.
 
-`items` can fetch from a server. A newer query, closing the menu and unmounting abort
-`signal`, and late results are ignored. An error shows the empty state.
+For async `items`, a new query, closing the menu or unmounting aborts `signal`.
+Late results are ignored. Errors show the empty state.
 
 A menu opens inside one block of text, across bold or italic parts, and stays closed in
 links, code, read-only documents and while an input method composes. When two triggers fit,
 the one closest to the caret wins, then the longer one, then the one listed first. Yours go
 before the built-in mentions, emoji and completions.
 
-Arrow keys move, Enter selects and Escape closes without deleting text. Tab closes the menu
-and keeps its usual meaning. Focus stays in the text. Scrolling the page, resizing or
-clicking elsewhere closes the menu, and typing on opens it again.
+Focus stays in the text. Enter selects, Escape keeps the query and Tab retains its usual behavior.
+Scrolling the page, resizing or clicking elsewhere closes the menu. Typing reopens it.
 
 ## Variables
 
-An email template needs placeholders for a name or a company. In this example, type `{{`
-and pick one. It becomes a small label that is moved, formatted and deleted as a whole.
-Change the values below the editor to see what each person receives.
+Type `{{` and select a variable. Each variable moves, formats and deletes as a unit.
+Edit the values below the editor to preview each recipient’s message.
 
 <Preview example="variables" />
-
-The example is one file to copy. Its parts:
 
 - `VariableNode` stores the variable `id` and shows its label.
 - `variableMenu` opens on `{{`. `registerVariables` also turns typed, pasted and imported
@@ -211,9 +199,8 @@ The example is one file to copy. Its parts:
 - `fillVariables` returns a copy of the document with text in place of every variable. A
   value that is missing or empty becomes the `fallback`.
 
-`fillVariables` works on saved JSON and needs no editor, so a server can call it for each
-recipient and pass the result to [`renderDocumentHtml`](/docs/reader#html-for-feeds-and-email).
-In the browser, pass it to an export function as `prepare`:
+On the server, run `fillVariables` on saved JSON for each recipient and pass the result to
+[`renderDocumentHtml`](/docs/reader#html-for-feeds-and-email). In the browser, call `fillVariables` inside `prepare`.
 
 ```ts
 const html = exportHtmlSource(editor, {

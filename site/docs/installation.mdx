@@ -1,12 +1,12 @@
 ## Add the editor
 
-`heroui-editor` runs on React 19, HeroUI v3 and Tailwind CSS v4. In an existing project, keep your stylesheet and add the imports it is missing, in the order shown. Then run `npx heroui-editor@latest doctor`. It finds rules of your own that also change the editor, such as the dark colors in the Next.js starter.
+In an existing app, keep your stylesheet and add missing imports in the order shown.
 
 <Frameworks>
 
 <Framework id="next" label="Next.js">
 
-Start from `npx create-next-app@latest`, or open your project.
+For a new project, run `npx create-next-app@latest`.
 
 <PmTabs packageName="heroui-editor @heroui/react @heroui/styles" />
 
@@ -32,7 +32,7 @@ export default function Page() {
 
 <Framework id="vite" label="Vite">
 
-Start from `npm create vite@latest`, or open your project. To try the result without installing anything, [open it in StackBlitz](https://stackblitz.com/github/tszones/heroui-editor/tree/main/examples/vite?file=src/app.tsx).
+For a new project, run `npm create vite@latest`. [Open in StackBlitz](https://stackblitz.com/github/tszones/heroui-editor/tree/main/examples/vite?file=src/app.tsx)
 
 <PmTabs packageName="heroui-editor @heroui/react @heroui/styles tailwindcss @tailwindcss/vite" />
 
@@ -70,7 +70,7 @@ export default function App() {
 
 <Framework id="react-router" label="React Router">
 
-Start from `npx create-react-router@latest`, or open your project.
+For a new project, run `npx create-react-router@latest`.
 
 <PmTabs packageName="heroui-editor @heroui/react @heroui/styles" />
 
@@ -96,7 +96,7 @@ export default function Home() {
 
 <Framework id="tanstack-start" label="TanStack Start">
 
-Start from `npx @tanstack/cli@latest create`, or open your project.
+For a new project, run `npx @tanstack/cli@latest create`.
 
 <PmTabs packageName="heroui-editor @heroui/react @heroui/styles" />
 
@@ -125,7 +125,7 @@ function Home() {
 
 <Framework id="astro" label="Astro">
 
-Start from `npm create astro@latest`, or open your project. To try the result without installing anything, [open it in StackBlitz](https://stackblitz.com/github/tszones/heroui-editor/tree/main/examples/astro?file=src/components/note.tsx).
+For a new project, run `npm create astro@latest`. [Open in StackBlitz](https://stackblitz.com/github/tszones/heroui-editor/tree/main/examples/astro?file=src/components/note.tsx)
 
 Add React and Tailwind CSS:
 
@@ -177,21 +177,23 @@ import Note from '../components/note.tsx';
 
 Start the dev server, then type `#` and a space. The line becomes a heading.
 
-Continue with the [quick start](/docs/quick-start) to save a document, or [add the toolbar source](/docs/source-registry) to change its buttons. If you use HeroUI Pro or an exported Design System, import its CSS before `heroui-editor/styles.css`. [Theming](/docs/theming) covers that order and dark mode. Starting from an empty folder? The [React](/docs/react-rich-text-editor), [Tailwind CSS v4](/docs/tailwind-rich-text-editor) and [Vue](/docs/vue-rich-text-editor) guides walk through a new project, and [Editor alternatives](/docs/alternatives) covers other editors.
+Import HeroUI Pro or exported Design System CSS before `heroui-editor/styles.css`. See [theming](/docs/theming) for dark mode.
+
+[Save a document](/docs/quick-start) · [Customize the toolbar](/docs/source-registry)
+
+[React setup](/docs/react-rich-text-editor) · [Tailwind CSS v4 setup](/docs/tailwind-rich-text-editor) · [Vue setup](/docs/vue-rich-text-editor) · [Editor alternatives](/docs/alternatives)
 
 ## Fix setup
 
-Run this in the folder of your app first:
+Run `doctor` in the app directory to check dependencies and CSS conflicts.
 
 ```bash
 npx heroui-editor@latest doctor
 ```
 
-It says what is wrong and which file and line to change. It only reads files and sends nothing. `--fix` lists the changes it is certain about and makes them, `--undo` takes them back. The text follows the language of your system; `--lang en` or `--lang zh` picks one. For scripts and coding assistants there is [`--json`](/docs/ai-tools#check-a-project).
+`doctor` reports the file and line. By default it only reads local files and sends nothing. `--fix` lists and applies safe fixes. `--undo` reverts them. Override the system language with `--lang en` or `--lang zh`. For scripts and coding assistants, use [`--json`](/docs/ai-tools#check-a-project).
 
 If npx answers `could not determine executable to run`, the installed version is older than this command. Update `heroui-editor` first.
-
-If the command finds nothing, look for what you see here:
 
 | What you see | What to do |
 | --- | --- |

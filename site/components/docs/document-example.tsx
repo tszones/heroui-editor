@@ -7,8 +7,8 @@ import { useState } from 'react';
 import { compactSeed } from '../../document-seeds.ts';
 import { useMessages } from '../../i18n/provider.tsx';
 import { CodeBlock } from '../code-block.tsx';
-import { LoadingIcon } from '../loading-icon.tsx';
 import { CodeTabs } from './code-tabs.tsx';
+import { DocsLoadingSkeleton } from './loading.tsx';
 
 type Format = 'json' | 'markdown' | 'html';
 const formats: { id: Format; label: string }[] = [
@@ -20,8 +20,8 @@ const formats: { id: Format; label: string }[] = [
 export function DocumentExampleLoading() {
   const t = useMessages();
   return (
-    <span className="flex min-h-24 items-center justify-center">
-      <LoadingIcon size="sm" label={t.documentExample.preparing} />
+    <span className="block min-h-24 py-4">
+      <DocsLoadingSkeleton label={t.documentExample.preparing} />
     </span>
   );
 }

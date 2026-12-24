@@ -6,8 +6,7 @@ import { lazy, Suspense } from 'react';
 
 import { useI18n } from '../../i18n/provider.tsx';
 import { loadPart } from '../../lib/stale-build.ts';
-import { LoadingIcon } from '../loading-icon.tsx';
-import { DocsBodyBoundary } from './loading.tsx';
+import { DocsBodyBoundary, DocsLoadingSkeleton } from './loading.tsx';
 
 const DocsSearchDialog = lazy(async () => ({
   default: (await loadPart(() => import('./search-dialog.tsx')))
@@ -17,8 +16,8 @@ const DocsSearchDialog = lazy(async () => ({
 export function DocsSearchFallback() {
   const { t } = useI18n();
   return (
-    <div className="flex min-h-24 items-center justify-center p-4">
-      <LoadingIcon size="md" label={t.loading} />
+    <div className="min-h-24 p-4">
+      <DocsLoadingSkeleton label={t.loading} />
     </div>
   );
 }

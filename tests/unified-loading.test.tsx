@@ -106,35 +106,28 @@ test('LoadingStatus announces only to assistive technology', () => {
   expect(visible(html)).not.toContain('Saving');
 });
 
-test('route and docs loading use the spinner without visible loading words', () => {
-  const html = renderLocale('zh-CN', '/zh-CN/docs/blocks', <DocsLoading />);
-  expect(html).toContain('data-slot="spinner"');
-  expect(html).toContain('docs-loading-feedback');
-  expect(html).toContain('aria-live="polite"');
-  expect(html).toContain('正在加载…');
-  expect(visible(html)).not.toContain('正在加载');
-  expect(visible(html)).not.toContain('Loading');
-});
+for (const locale of ['en', 'zh-CN'] as const) {
+  const path = locale === 'en' ? '/docs/blocks' : '/zh-CN/docs/blocks';
+  const loadingLabel = locale === 'en' ? 'Loading…' : '正在加载…';
+  const preparingLabel =
+    locale === 'en' ? 'Preparing document output…' : '正在生成文档输出…';
 
-test('search fallback centers a spinner with no loading copy', () => {
-  const html = renderLocale(
-    'zh-CN',
-    '/zh-CN/docs/blocks',
-    <DocsSearchFallback />
-  );
-  expect(html).toContain('data-slot="spinner"');
-  expect(html).toContain('spinner--md');
-  expect(html).toContain('正在加载…');
-  expect(visible(html)).not.toContain('正在加载');
-});
-
-test('document example loading shows no visible preparing copy', () => {
-  const html = renderLocale('en', '/docs/blocks', <DocumentExampleLoading />);
-  expect(html).toContain('data-slot="spinner"');
-  expect(html).toContain('spinner--sm');
-  expect(html).toContain('Preparing document output…');
-  expect(visible(html)).not.toContain('Preparing document output');
-});
+  for (const [name, node, label] of [
+    ['docs body', <DocsLoading />, loadingLabel],
+    ['search fallback', <DocsSearchFallback />, loadingLabel],
+    ['document output', <DocumentExampleLoading />, preparingLabel],
+  ] as const) {
+    test(`${name} shows only a skeleton with a localized status in ${locale}`, () => {
+      const html = renderLocale(locale, path, node);
+      expect(html).not.toContain('data-slot="spinner"');
+      expect(html).toContain('class="docs-loading-lines" aria-hidden="true"');
+      expect(html).toContain('<span></span><span></span><span></span>');
+      expect(html).toContain('aria-live="polite"');
+      expect(html).toContain(label);
+      expect(visible(html)).not.toContain(label);
+    });
+  }
+}
 
 test('login form pending keeps its label, disables and shows a spinner', () => {
   const html = renderLocale(

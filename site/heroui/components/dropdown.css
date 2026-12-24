@@ -3,3 +3,16 @@
 @layer properties, theme, base, components, utilities;
 @reference "../../styles.css";
 @import "@heroui/styles/components/dropdown.css" layer(components);
+
+@layer components {
+  .dropdown__popover {
+    /* The component chunk cannot emit the entry sheet's inline theme aliases.
+     * Read --radius here so the value also follows a locally scoped theme. */
+    border-radius: min(32px, calc(var(--radius) * 2 + var(--spacing) * 1.5));
+  }
+
+  .dropdown__popover:has(> [data-slot="dropdown-menu"]) {
+    /* The menu already scrolls. Clip its scrollbar inside the rounded shell. */
+    overflow: hidden;
+  }
+}

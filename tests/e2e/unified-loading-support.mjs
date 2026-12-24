@@ -95,6 +95,29 @@ export async function assertSpinnerVisible(scope, label) {
   return spinner;
 }
 
+export async function assertSkeletonVisible(scope, label) {
+  const skeleton = scope.locator('.docs-loading-lines:visible').first();
+  await skeleton.waitFor({ timeout: 8000 });
+  assert(
+    (await scope.locator('.docs-loading-lines').count()) === 1,
+    `${label} has exactly one skeleton`
+  );
+  const box = await skeleton.boundingBox();
+  assert(
+    Boolean(box && box.width > 0 && box.height > 0),
+    `${label} skeleton box`
+  );
+  assert(
+    (await skeleton.locator(':scope > span').count()) === 3,
+    `${label} keeps three placeholder lines`
+  );
+  assert(
+    (await scope.locator('[data-slot="spinner"]').count()) === 0,
+    `${label} has no spinner alongside the skeleton`
+  );
+  return skeleton;
+}
+
 export async function newThemePage(browser, preset, mode, options = {}) {
   const context = await browser.newContext({
     viewport: options.viewport ?? { width: 1296, height: 900 },

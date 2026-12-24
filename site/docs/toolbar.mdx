@@ -1,61 +1,44 @@
 ## Default toolbar
 
-`Editor` renders `EditorToolbar` above the document by default. The toolbar contains the
-block selector, table and image controls, eight inline formats, alignment, indentation,
-undo and redo, a link editor, a divider action, and document search.
-Pressed states follow the Lexical selection. The toolbar stays on one row. When
-the editor is too narrow for it, the controls you need least move into **More tools** at the
-end and come back when there is room. On a touch screen the row swipes instead. Tab or the
-left and right arrow keys move focus between controls.
-The link editor opens below the toolbar. **Insert** restores the saved caret after a dialog
-closes. It offers dates, emoji, equations, readings, polls and reviews. The host can also
-turn on media previews and browser dictation.
+When the toolbar runs out of space, open **More tools** or swipe on a touch screen.
+`Editor` places `EditorToolbar` above the document by default. Button states follow the selection.
 
-**Font family**, **Font size**, **Text color** and **Highlight color** write inline styles on the selected
-characters. Sizes are rem-based and colors are HeroUI semantic tokens, so both follow the
-host theme; choosing the empty option removes the declaration again.
+The link field opens below the toolbar. **Insert** restores the caret after a dialog closes.
+Enable media previews and dictation separately.
 
-Use **More formatting** next to inline code for highlight, subscript, superscript or
-**Clear formatting**. Select a few characters below and try switching between subscript
-and superscript. Applying one removes the other.
+Font sizes use rem units and colors use HeroUI theme tokens. Choose the default option to remove an inline style.
+
+**More formatting** includes highlight, subscript, superscript and **Clear formatting**.
+Applying subscript removes superscript and vice versa.
 
 <Preview example="inline-formats" />
 
 ## Tables and images
 
-**Insert table** lets you set the number of rows and columns. Inside a table the same
-button opens **Table actions**. **Insert image** takes a web address or a file,
-and a file goes into the text at once.
-Try [tables](/docs/blocks#tables) and [images](/docs/blocks#images) in the blocks guide.
+Inside a [table](/docs/blocks#tables), **Insert table** switches to **Table actions**.
+[Images](/docs/blocks#images) accept a URL or a file. Files appear in the document immediately.
 
 ## Alignment and indentation
 
-Place the caret in a paragraph or list item, then use the alignment and indent controls.
-Outdent is disabled at indent 0.
+Alignment and indentation apply to the current paragraph or list item.
 
 <Preview example="block-formatting" />
 
 ### Outline
 
-The outline button lists the top-level headings with their level. Choosing one moves the
-caret to that heading and brings it into view. It stays disabled while the document has no
-headings.
+Choose a top-level heading to move the caret there. The outline is disabled when there are no headings.
 
 ### Find and replace
 
-The search button, Command F (macOS) or Control F (Windows and Linux) opens the find bar
-above the document. Expand it to replace the current match or every match. Replacements
-are a single undo step and keep links and formatting around the changed words.
-Matches are painted with the CSS Custom Highlight API. Browsers without it still find,
-count and navigate matches; only the painted marks are missing.
+Press Command F (macOS) or Control F (Windows and Linux). Expand the find bar to replace one match or all matches.
+A single undo restores all replacements. Surrounding links and formatting stay intact.
+Browsers without the CSS Custom Highlight API still count and navigate matches but cannot highlight them.
 
 <Preview example="find-replace" />
 
 ### Code controls
 
-Inside a code block the toolbar swaps the block selector for a language menu. Every code
-block also gets a header with its own language menu and copy button, so its language can
-be changed even when the caret is elsewhere.
+In a code block, the language menu replaces the block selector. The block header always shows the language menu and copy button.
 
 | Control | Command | Notes |
 | --- | --- | --- |
@@ -66,10 +49,8 @@ be changed even when the caret is elsewhere.
 
 ## Code language
 
-Click inside the code block to reveal the toolbar language menu, or open the language menu
-in the block header directly. Choosing a grammar tokenizes the block immediately;
-**Plain text** removes highlighting and the `data-language` attribute.
-See [code blocks](/docs/blocks#code-blocks) for the header and copy behavior.
+Choosing a language highlights the code immediately. **Plain text** removes highlighting and the `data-language` attribute.
+See [code blocks](/docs/blocks#code-blocks) for copy behavior.
 
 <Preview example="code-block" />
 
@@ -78,11 +59,8 @@ See [commands and helpers](/docs/commands) for programmatic controls and
 
 ## Compact toolbar
 
-`toolbar="compact"` has the block type menu, inline formats, lists, quote, link, undo, redo
-and find. It stays on one row down to 390 pixels: with a mouse the rest moves into a menu,
-on a phone the row swipes. `blocks` and `formats` leave out what you do not want. The frame
-drops its shadow and uses tighter padding. Slash menu, floating toolbar and the status bar
-stay available.
+`toolbar="compact"` keeps block types, inline formats, lists, quote, link, undo, redo and find on one row down to 390 pixels.
+Use `blocks` and `formats` to narrow the list. The slash menu, selection toolbar and status bar stay available.
 
 <Preview example="simple-editor" />
 
@@ -98,12 +76,9 @@ The status bar stays at the end of the frame.
 
 ### On a phone
 
-When the toolbar scrolls off the screen while you write, it rests above the
-on-screen keyboard until its own place is visible again. With a phone on its side
-only two or three lines are left, so the toolbar stays out of the way. Add
-`interactive-widget=resizes-content` to the viewport tag of your page, so Chrome
-and Firefox on Android make the page shorter instead of covering it and the
-toolbar stays still while the page scrolls:
+In portrait mode, the toolbar stays above the keyboard while its usual position is off screen.
+In landscape it scrolls away. For Chrome and Firefox on Android, add `interactive-widget=resizes-content`
+to the viewport tag so the keyboard resizes the page.
 
 ```html
 <meta
@@ -114,15 +89,13 @@ toolbar stays still while the page scrolls:
 
 ## Hide the toolbar
 
-Use `toolbar={false}` for a compact input or a document reading view. The slash menu and
-selection toolbar are separate controls.
+`toolbar={false}` hides only the main toolbar. The slash menu and selection toolbar stay available.
 
 <Preview example="compact-editor" />
 
 ## Replace the toolbar
 
-Use the [source registry](/docs/source-registry) to add `format-toolbar.tsx` to your
-project. Keep the existing composer and pass the toolbar as an element.
+Install `format-toolbar.tsx` from the [source registry](/docs/source-registry) and pass `<FormatToolbar />` to `toolbar`.
 
 ```tsx
 import { Editor } from 'heroui-editor';
@@ -138,9 +111,7 @@ Use `useEditorMessages()` inside the toolbar to read the host’s labels.
 
 ### Choose a finished look
 
-[Components](/components) has six toolbars to try and copy, from every tool in one row
-to a small bar in the corner. Each is one file built on `DocumentToolbar`, which has the
-behavior and no look: arrow keys, the link field and the image dialog.
+The six [toolbar examples](/components) use `DocumentToolbar` for keyboard navigation, the link field and the image dialog.
 
 ```tsx
 'use client';
@@ -190,9 +161,8 @@ that open beside it. `useDocumentToolbar()` returns `editor`, `isLinkOpen`, `tog
 
 ### Keep a long toolbar on one row
 
-Put the controls in a `ToolbarRow`. With a mouse, items that do not fit move into a menu at
-the end of the row, lowest `priority` first. On a touch screen the row swipes and its edges
-fade. An item can hold several buttons that should stay together.
+In `ToolbarRow`, items with the lowest `priority` move into the overflow menu first.
+Touch screens use horizontal scrolling. Group buttons in one `ToolbarItem` to keep them together.
 
 ```tsx
 import {
@@ -241,15 +211,12 @@ internally.
 
 <Preview example="custom-composition" />
 
-This example owns its frame and editing controls. Add your own placeholder, change
-listener, and read-only behavior as needed; these are supplied by `Editor` in the default
-composition.
+In a custom composer, supply the placeholder, change listener and read-only behavior yourself.
 
 ## Build your own controls
 
-`EditorButton` is a toolbar button. Render it in `toolbar={...}`, in `selectionToolbar={...}`
-or anywhere else inside `Editor`. It has an accessible name and a tooltip, shows whether it is
-on, and is disabled while the document is read-only.
+Place `EditorButton` in `toolbar`, `selectionToolbar` or elsewhere inside `Editor`.
+It includes an accessible name, tooltip and pressed state, and is disabled in read-only mode.
 
 - With `command` it does something the editor already can, and brings its icon and name:
   `<EditorButton command="bold" />`. Commands are the text formats, `paragraph`, `h1` to `h4`,

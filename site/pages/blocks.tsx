@@ -1,8 +1,11 @@
 import { lazy, Suspense } from 'react';
 import { TemplateIndex } from '../components/blocks/template-index.tsx';
-import { DocsBodyBoundary, DocsLoading } from '../components/docs/loading.tsx';
+import {
+  DocsBodyBoundary,
+  DocsLoading,
+  DocsLoadingSkeleton,
+} from '../components/docs/loading.tsx';
 import { DocsShell } from '../components/docs-shell.tsx';
-import { LoadingIcon } from '../components/loading-icon.tsx';
 import { WithoutScript } from '../components/without-script.tsx';
 import { localizedBlocks } from '../i18n/localized-catalog.ts';
 import { useI18n } from '../i18n/provider.tsx';
@@ -25,8 +28,8 @@ const EmailWorkbench = lazy(async () => ({
 function EmailWorkbenchLoading() {
   const { t } = useI18n();
   return (
-    <div className="flex min-h-[50svh] items-center justify-center">
-      <LoadingIcon size="lg" label={t.loading} />
+    <div className="site-container min-h-[50svh] py-6">
+      <DocsLoadingSkeleton label={t.loading} />
     </div>
   );
 }

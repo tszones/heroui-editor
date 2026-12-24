@@ -17,7 +17,7 @@ import { Redirect, Route, Router, Switch, useLocation } from 'wouter';
 // and the first-download texts.
 import { EditorMessagesProvider } from '../src/first-messages.tsx';
 
-import { DocsBodyBoundary } from './components/docs/loading.tsx';
+import { DocsBodyBoundary, DocsLoading } from './components/docs/loading.tsx';
 import { LoadingIcon } from './components/loading-icon.tsx';
 import { MarkdownAlternate } from './components/markdown-alternate.tsx';
 import { SiteFooter } from './components/site-footer.tsx';
@@ -74,6 +74,14 @@ function startPage(main: HTMLElement | null) {
 
 export function RouteLoading() {
   const { t } = useI18n();
+  const [location] = useLocation();
+  if (ownsViewport(location)) {
+    return (
+      <div className="site-container min-h-[calc(100svh-4rem)] py-20">
+        <DocsLoading />
+      </div>
+    );
+  }
   return (
     <div className="site-container flex min-h-[calc(100svh-4rem)] items-center justify-center py-20">
       <LoadingIcon size="lg" label={t.loading} />
