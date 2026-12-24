@@ -2,7 +2,7 @@ import { Button } from '@heroui/react';
 import { Component, type ReactNode } from 'react';
 import { useMessages } from '../../i18n/provider.tsx';
 import { cn } from '../../lib/cn.ts';
-import { LoadingStatus } from '../loading-icon.tsx';
+import { LoadingIcon, LoadingStatus } from '../loading-icon.tsx';
 
 export function DocsLoadingSkeleton({ label }: { label: string }) {
   return (
@@ -24,6 +24,19 @@ export function DocsLoading() {
       <div className="docs-loading-feedback">
         <DocsLoadingSkeleton label={t.loading} />
       </div>
+    </div>
+  );
+}
+
+export function RouteLoading({ docs }: { docs: boolean }) {
+  const t = useMessages();
+  return docs ? (
+    <div className="site-container min-h-[calc(100svh-4rem)] py-20">
+      <DocsLoading />
+    </div>
+  ) : (
+    <div className="site-container flex min-h-[calc(100svh-4rem)] items-center justify-center py-20">
+      <LoadingIcon size="lg" label={t.loading} />
     </div>
   );
 }
