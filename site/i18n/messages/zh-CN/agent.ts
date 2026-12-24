@@ -17,7 +17,7 @@ export const agentContent = {
   installHeading: '安装',
   releaseHeading: '当前版本',
   releaseBody:
-    '当前版本：{version}。包含保留未改动行的 Markdown 编辑、编号列表样式、脚注、空格后输入 `/` 打开的菜单，以及用 `keywords` 在菜单里搜到自定义块、命令和行内项。详见[更新日志]({changelog})。',
+    '当前版本：{version}。包含无障碍的清单项（复选框放在列表条目里，持有条目的文字和勾选状态，空格切换勾选，上下方向键在条目间移动，Esc 回到正文）、用自身文字「Equation: ...」给读屏朗读且画出的公式对读屏隐藏的公式按钮、写明 MIT 核心与可选 Pro 编辑器的 npm README，以及 `mermaid` `^11.17.2`。详见[更新日志]({changelog})。',
   installPnpm:
     '用 pnpm 11 以上时写明版本号。不写的话，pnpm 会跳过发布不满 24 小时的版本，可能装到空的占位包 0.0.0-stage。',
   indexIntro:

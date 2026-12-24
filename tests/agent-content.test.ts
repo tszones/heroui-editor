@@ -110,9 +110,16 @@ describe('Static documentation', () => {
 
 test('the llms index names the current release and its new features', () => {
   const llms = files.get('/llms.txt') ?? '';
+  const zhIndex = files.get('/zh-CN/index.md') ?? '';
   expect(llms).toContain('Current version: ' + version);
-  expect(llms).toContain('keywords');
-  expect(llms).toContain('footnotes');
+  expect(llms).toContain('checklist items');
+  expect(llms).toContain('Equation: ...');
+  expect(llms).toContain('`mermaid` `^11.17.2`');
+  expect(llms).not.toContain('numbered list styles');
+  expect(zhIndex).toContain('当前版本：' + version);
+  expect(zhIndex).toContain('清单项');
+  expect(zhIndex).toContain('`mermaid` `^11.17.2`');
+  expect(zhIndex).not.toContain('编号列表样式');
   expect(full).toContain('keywords');
   expect(full).toContain('## 0.12.0');
 });

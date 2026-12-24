@@ -17,7 +17,7 @@ export const agentContent = {
   installHeading: 'Install',
   releaseHeading: 'Current release',
   releaseBody:
-    'Current version: {version}. It includes Markdown edits that keep unchanged lines, numbered list styles, footnotes, `/` menus after a space, and `keywords` to find custom blocks, commands and inline items in menus. See [Changelog]({changelog}).',
+    'Current version: {version}. It includes accessible checklist items (a checkbox inside a list entry holds its text and checked state, with Space to toggle, Up and Down to move between items and Escape back to the text), an equation button that reads "Equation: ..." to screen readers while the drawn formula is hidden from them, an npm README that states the MIT core and the optional Pro editor, and `mermaid` `^11.17.2`. See [Changelog]({changelog}).',
   installPnpm:
     'With pnpm 11 or later, name the version. Without it, pnpm skips versions published in the last 24 hours and can install 0.0.0-stage, an empty placeholder.',
   indexIntro:
