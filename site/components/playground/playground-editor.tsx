@@ -69,7 +69,6 @@ function FullEditor({
   schemaKey,
   initialState,
   onEditorReady,
-  onChange,
 }: PreviewProps) {
   const { t } = useI18n();
   const effective = effectiveConfig(config);
@@ -93,7 +92,6 @@ function FullEditor({
       }
       defaultValue={initialState}
       onEditorReady={onEditorReady}
-      onChange={onChange}
       toolbar={
         config.toolbar
           ? (look.toolbar ??

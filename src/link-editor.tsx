@@ -25,7 +25,9 @@ export function LinkEditor({
   edge?: 'top' | 'bottom';
   onClose: () => void;
 }) {
-  const [opener] = useState(() => document.activeElement);
+  const [opener] = useState(() =>
+    typeof document === 'undefined' ? null : document.activeElement
+  );
   const apply = (next: string | null, title?: string) => {
     // Without selected words the heading gives them.
     const isBare = $isRangeSelection(selection) && selection.isCollapsed();

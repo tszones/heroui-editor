@@ -2,6 +2,12 @@ const plural = /\{(\w+), plural,((?:\s*(?:=\d+|\w+) \{[^{}]*\})+)\s*\}/g;
 const rightToLeft = /^(ar|fa|he|ps|sd|ug|ur|yi)\b/;
 const form = /(=\d+|\w+) \{([^{}]*)\}/g;
 
+const numberFormats: Record<string, Intl.NumberFormat> = {};
+
+export function numberFormat(locale: string): Intl.NumberFormat {
+  return (numberFormats[locale] ??= new Intl.NumberFormat(locale));
+}
+
 /**
  * Fills a label. `{name}` takes a value. `{count, plural, one {# line} other
  * {# lines}}` picks the form the language uses for that number, and `#` is the
@@ -13,8 +19,7 @@ export function formatMessage(
   locale = 'en'
 ): string {
   const text = (value: string | number) => {
-    if (typeof value === 'number')
-      return new Intl.NumberFormat(locale).format(value);
+    if (typeof value === 'number') return numberFormat(locale).format(value);
     // Keeps the slashes of an address on their side in Arabic.
     return rightToLeft.test(locale) ? `\u2068${value}\u2069` : value;
   };

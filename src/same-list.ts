@@ -1,5 +1,6 @@
 import type { Klass, LexicalNode, LexicalNodeReplacement } from 'lexical';
 import { useRef } from 'react';
+import { useIsomorphicLayoutEffect } from './use-latest.ts';
 
 type NodeEntry = Klass<LexicalNode> | LexicalNodeReplacement;
 
@@ -23,6 +24,9 @@ export function useSameList<Entry>(
   const isKept =
     kept.current.length === list.length &&
     kept.current.every((entry, index) => isSame(entry, list[index]));
-  if (!isKept) kept.current = list;
-  return kept.current;
+  const next = isKept ? kept.current : list;
+  useIsomorphicLayoutEffect(() => {
+    kept.current = next;
+  });
+  return next;
 }

@@ -48,6 +48,7 @@ function FailureNotice({ all }: { all: readonly Failure[] }) {
     for (const failure of all) run(failure);
   };
   const names = namesOf(all);
+  if (typeof document === 'undefined') return null;
   return createPortal(
     <div
       role="alert"

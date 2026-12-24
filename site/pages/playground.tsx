@@ -37,7 +37,6 @@ export function PlaygroundPage() {
         onResetDocument={state.resetDocument}
         onResetConfig={state.resetConfig}
         onEditorReady={state.setEditor}
-        onChange={state.setDocumentState}
         onSuggest={state.suggest}
       />
       <Drawer.Backdrop isOpen={drawerOpen} onOpenChange={setDrawerOpen}>

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { localizePath } from '../../i18n/config.ts';
 import { useI18n } from '../../i18n/provider.tsx';
 import { openFrame, whenIdle } from './frame-session.ts';
@@ -62,7 +62,9 @@ export function useFrame(onReady?: (page: Window) => void) {
     'waiting'
   );
   const report = useRef(onReady);
-  report.current = onReady;
+  useEffect(() => {
+    report.current = onReady;
+  });
   const frame = useCallback((element: HTMLIFrameElement | null) => {
     if (!element) return;
     let close = () => {};

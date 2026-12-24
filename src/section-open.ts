@@ -65,10 +65,13 @@ export function useSectionOpen(blockKey: NodeKey): boolean {
   const subscribe = useCallback(
     (notify: () => void) => {
       const element = sectionElement(editor, blockKey);
-      element?.addEventListener('toggle', notify);
-      return mergeRegister(editor.registerUpdateListener(notify), () =>
-        element?.removeEventListener('toggle', notify)
-      );
+      const unregister = editor.registerUpdateListener(notify);
+      if (!element) return unregister;
+      element.addEventListener('toggle', notify);
+      return () => {
+        element.removeEventListener('toggle', notify);
+        unregister();
+      };
     },
     [editor, blockKey]
   );

@@ -2,7 +2,6 @@ import {
   type ComponentType,
   type ReactNode,
   useCallback,
-  useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
@@ -80,7 +79,7 @@ export function demandPart<Module, Props extends object>(
       store.read,
       store.readOnServer
     );
-    const held = useRef(nothingHeld());
+    const [held] = useState(() => ({ current: nothingHeld() }));
     const [composing, setComposing] = useState(false);
     if ('module' in state && !composing) {
       const Part = pick(state.module);

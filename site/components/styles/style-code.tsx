@@ -10,6 +10,7 @@ import {
   installCommand,
   type RegistryName,
 } from '../../lib/registry-catalog.ts';
+import { PUBLIC_SITE_ORIGIN } from '../../lib/site-origin.ts';
 import { styleUsage } from '../../lib/style-usage.ts';
 import { CodeBlock } from '../code-block.tsx';
 import { CommandLine } from '../command-line.tsx';
@@ -52,6 +53,8 @@ function SourceSteps({
   project?: LoadProject;
 }) {
   const { componentStyles: t } = useMessages();
+  const origin =
+    typeof window === 'undefined' ? PUBLIC_SITE_ORIGIN : window.location.origin;
   return (
     <>
       {project ? (
@@ -61,7 +64,7 @@ function SourceSteps({
         </div>
       ) : null}
       <Step title={t.install}>
-        <CommandLine command={installCommand(id, window.location.origin)} />
+        <CommandLine command={installCommand(id, origin)} />
         <p className="docs-code-note">
           <InlineText text={setup} />
         </p>

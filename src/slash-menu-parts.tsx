@@ -49,7 +49,9 @@ export function TriggerMenuPopover({
   const { container } = useContext(OverlayContext);
   const overlayRoot = useOverlayRoot(controller.editor);
   const options = useRef({ placement, container, onStep });
-  options.current = { placement, container, onStep };
+  useLayoutEffect(() => {
+    options.current = { placement, container, onStep };
+  });
   const [attach] = useState(() => (element: HTMLDivElement | null) => {
     if (!element) return;
     const surface = new SlashMenuSurface(
@@ -78,6 +80,11 @@ export function TriggerMenuPopover({
     if (!active) controller.highlightOption(surface.first());
     else if (active.id === activeOption) revealOption(active, surface.element);
   });
+  const root =
+    container ??
+    overlayRoot ??
+    (typeof document === 'undefined' ? null : document.body);
+  if (!root) return null;
   return createPortal(
     <div
       {...props}
@@ -103,7 +110,7 @@ export function TriggerMenuPopover({
         onPointerMove?.(event);
       }}
     />,
-    container ?? overlayRoot ?? document.body
+    root
   );
 }
 

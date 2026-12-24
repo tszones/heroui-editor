@@ -106,7 +106,10 @@ export function TakesOver({
     if (!entered || left) return;
     const enter = { key: 'Enter', bubbles: true, cancelable: true };
     // Once React has drawn the text, which decides whether it can be used.
-    setTimeout(() => field.dispatchEvent(new KeyboardEvent('keydown', enter)));
+    const timer = window.setTimeout(() =>
+      field.dispatchEvent(new KeyboardEvent('keydown', enter))
+    );
+    return () => window.clearTimeout(timer);
   }, [held, left]);
   return (
     <div ref={box} className="contents" inert={left}>

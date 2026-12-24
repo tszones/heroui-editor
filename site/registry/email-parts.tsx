@@ -58,6 +58,22 @@ export const replySubject = (subject: string) =>
   answered.test(subject) ? subject : `Re: ${subject}`;
 
 const never = () => () => {};
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+
+function replyDateFormat(locale: string, timeZone: string | undefined) {
+  const key = `${locale}|${timeZone ?? ''}`;
+  let format = dateFormats.get(key);
+  if (!format) {
+    format = new Intl.DateTimeFormat(locale, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone,
+    });
+    dateFormats.set(key, format);
+  }
+  return format;
+}
+
 /** The reader's own, once the page runs in a browser. */
 const ownZone = () => undefined;
 const serverZone = () => 'UTC';
@@ -72,11 +88,9 @@ export function useReply(
   const [hasQuote, setQuote] = useState(true);
   const [isSigned, setSigned] = useState(true);
   const timeZone = useSyncExternalStore(never, ownZone, serverZone);
-  const date = new Intl.DateTimeFormat(locale, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone,
-  }).format(new Date(original.date));
+  const date = replyDateFormat(locale, timeZone).format(
+    new Date(original.date)
+  );
   const intro = labels.wrote
     .replace('{date}', date)
     .replace('{name}', original.from);

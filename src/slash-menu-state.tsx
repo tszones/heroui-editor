@@ -67,17 +67,20 @@ export function SlashMenuProvider({
     () => groupSlashMenu(items, messages),
     [items, messages]
   );
-  const byId = (id?: string) => items.find((item) => item.id === id);
-  const state: SlashMenuState = {
-    editor: controller.editor,
-    query: match.query,
-    items,
-    groups,
-    recent: recentIds.flatMap((id) => byId(id) ?? []),
-    active: byId(option?.itemId) ?? items[0],
-    select: (id) => controller.select(found.find((item) => item.id === id)),
-    close: () => controller.close(true),
-  };
+  const optionId = option?.itemId;
+  const state = useMemo<SlashMenuState>(() => {
+    const byId = (id?: string) => items.find((item) => item.id === id);
+    return {
+      editor: controller.editor,
+      query: match.query,
+      items,
+      groups,
+      recent: recentIds.flatMap((id) => byId(id) ?? []),
+      active: byId(optionId) ?? items[0],
+      select: (id) => controller.select(found.find((item) => item.id === id)),
+      close: () => controller.close(true),
+    };
+  }, [controller, match.query, items, groups, recentIds, optionId, found]);
   return (
     <SlashMenuContext.Provider value={state}>
       <MenuSurfaceProvider

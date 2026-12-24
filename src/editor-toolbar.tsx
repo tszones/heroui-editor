@@ -3,6 +3,7 @@ import {
   createContext,
   type ReactNode,
   useContext,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -34,8 +35,9 @@ export function ToolbarLayoutProvider({
   position,
   children,
 }: ToolbarLayout & { children: ReactNode }) {
+  const value = useMemo(() => ({ variant, position }), [variant, position]);
   return (
-    <ToolbarLayoutContext.Provider value={{ variant, position }}>
+    <ToolbarLayoutContext.Provider value={value}>
       {children}
     </ToolbarLayoutContext.Provider>
   );

@@ -11,6 +11,21 @@ import {
 } from './chat-thread.tsx';
 import { usePeople } from './use-people.ts';
 
+const timeFormats = new Map<string, Intl.DateTimeFormat>();
+
+function timeFormat(locale: string): Intl.DateTimeFormat {
+  let format = timeFormats.get(locale);
+  if (!format) {
+    format = new Intl.DateTimeFormat(locale, {
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    });
+    timeFormats.set(locale, format);
+  }
+  return format;
+}
+
 export function ChatChannel() {
   const { label, messages, placeholder, title, you } =
     useMessages().templateStyles.chat.channel;
@@ -19,12 +34,7 @@ export function ChatChannel() {
   const { entries, add } = useThread(() =>
     messages.map(({ from, text, time }) => plainEntry(from, text, time))
   );
-  const now = () =>
-    new Intl.DateTimeFormat(locale, {
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    }).format();
+  const now = () => timeFormat(locale).format();
   return (
     <>
       <header className="flex h-14 shrink-0 items-center gap-1.5 border-b border-separator px-5 text-sm font-semibold">

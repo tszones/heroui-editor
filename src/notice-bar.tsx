@@ -10,6 +10,7 @@ export function NoticeBar({
   isError?: boolean;
   children: ReactNode;
 }) {
+  if (typeof document === 'undefined') return null;
   return createPortal(
     <div
       role={isError ? 'alert' : 'status'}

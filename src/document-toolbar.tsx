@@ -3,7 +3,9 @@ import {
   type ComponentPropsWithoutRef,
   createContext,
   type ReactNode,
+  useCallback,
   useContext,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -72,17 +74,21 @@ export function DocumentToolbar({
   useToolbarWheel(scroller);
   const frame = useLinkField(editor, linkSelection, setLinkOpen);
   const keys = useToolbarKeys(editor, scroller);
-  const state: DocumentToolbarState = {
-    editor,
-    isLinkOpen,
-    toggleLink: () => {
-      if (!isLinkOpen && openLink(editor)) return;
-      if (!isLinkOpen) linkSelection.current = captureSelection(editor);
-      setLinkOpen(!isLinkOpen);
-    },
-    openImage: builtInImage ? () => openImage() : undefined,
-    openFind: () => openFind(editor),
-  };
+  const toggleLink = useCallback(() => {
+    if (!isLinkOpen && openLink(editor)) return;
+    if (!isLinkOpen) linkSelection.current = captureSelection(editor);
+    setLinkOpen(!isLinkOpen);
+  }, [editor, isLinkOpen]);
+  const state = useMemo<DocumentToolbarState>(
+    () => ({
+      editor,
+      isLinkOpen,
+      toggleLink,
+      openImage: builtInImage ? () => openImage() : undefined,
+      openFind: () => openFind(editor),
+    }),
+    [editor, isLinkOpen, toggleLink, builtInImage, openImage]
+  );
   const fields = (
     <>
       {builtInImage ? imageDialog : null}

@@ -9,6 +9,7 @@ import {
   useContext,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -199,6 +200,10 @@ export function ToolbarRow({
   const swipes = useCoarsePointer();
   const hidden = useToolbarFit(row, !swipes);
   useKeepFocus(row, hidden);
+  const [rowValue, menuValue] = useMemo(
+    () => [{ hidden, isMenu: false }, { hidden, isMenu: true }] as const,
+    [hidden]
+  );
   const look = cn('flex w-full min-w-0 flex-nowrap items-center', className);
   if (swipes)
     return (
@@ -215,12 +220,12 @@ export function ToolbarRow({
     );
   return (
     <div {...props} ref={row} className={cn(look, 'overflow-x-clip')}>
-      <RowContext.Provider value={{ hidden, isMenu: false }}>
+      <RowContext.Provider value={rowValue}>
         {children}
       </RowContext.Provider>
       {hidden.size ? (
         <MoreMenu>
-          <RowContext.Provider value={{ hidden, isMenu: true }}>
+          <RowContext.Provider value={menuValue}>
             {children}
           </RowContext.Provider>
         </MoreMenu>

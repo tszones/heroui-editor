@@ -1,5 +1,5 @@
 import { DecoratorNode, type LexicalEditor } from 'lexical';
-import { type RefObject, useMemo, useRef, useState } from 'react';
+import { type RefObject, useMemo, useState } from 'react';
 import { BlockStylesContext, noStyles } from './block-style-context.tsx';
 import type { EditorExtension } from './define-command.ts';
 import { DefinedLabels } from './defined-labels.tsx';
@@ -78,7 +78,7 @@ export function Editor(allProps: EditorProps) {
   const entries = useSameList(extensions);
   const own = useMemo(() => sortExtensions(entries, inlineKit), [entries]);
   const base = extendedNodes ? herouiEditorExtension : baseEditorExtension;
-  const opened = useRef(nothingOpened());
+  const [opened] = useState(() => ({ current: nothingOpened() }));
   const extension = useHostExtension(base, nodes, { blocks, formats }, own);
   const builtInImage =
     !hostSuppliesNode(nodes, 'image') && (blocks?.includes('image') ?? true);

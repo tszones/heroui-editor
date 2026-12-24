@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext } from 'react';
+import { createContext, type ReactNode, useContext, useMemo } from 'react';
 
 export interface OverlayScope {
   /** Offer comments on the selection toolbar. `Editor` sets it. */
@@ -28,9 +28,12 @@ export function EditorOverlayScope({
   ...scope
 }: Partial<OverlayScope> & { children: ReactNode }) {
   const parent = useContext(OverlayContext);
+  const value = useMemo(
+    () => ({ ...parent, ...scope }),
+    // eslint-disable-next-line
+    [parent, scope.comments, scope.commentAuthor, scope.keepOpen, scope.container, scope.recentBlocks]
+  );
   return (
-    <OverlayContext.Provider value={{ ...parent, ...scope }}>
-      {children}
-    </OverlayContext.Provider>
+    <OverlayContext.Provider value={value}>{children}</OverlayContext.Provider>
   );
 }

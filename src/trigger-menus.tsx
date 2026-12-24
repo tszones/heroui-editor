@@ -30,6 +30,8 @@ export function TriggerMenus({
   return menus.length > 0 ? <MenuSession menus={menus} /> : null;
 }
 
+const noSlashItems: readonly SlashItem[] = [];
+
 type MenuSessionProps = {
   menus: readonly MenuSessionRule[];
   slashItems?: readonly SlashItem[];
@@ -39,7 +41,7 @@ type MenuSessionProps = {
 
 export function MenuSession({
   menus,
-  slashItems = [],
+  slashItems = noSlashItems,
   children,
 }: MenuSessionProps) {
   const { controller, editor, id, state } = useMenuController(menus);

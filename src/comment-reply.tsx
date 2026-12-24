@@ -3,6 +3,7 @@ import { ArrowUp } from 'lucide-react';
 import { useState } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import { isComposingKey } from './ime.ts';
+import { dateFormat, relativeFormat } from './intl-formats.ts';
 import { Input } from './text-input.tsx';
 
 /** One-line answer to a thread. Enter sends it. */
@@ -82,15 +83,12 @@ export function CommentTime({
     steps.find(([, length]) => age >= length) ?? steps[steps.length - 1];
   const text =
     age > 7 * 86_400_000
-      ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(time)
-      : new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(
+      ? dateFormat(locale, 'medium').format(time)
+      : relativeFormat(locale).format(
           -Math.floor(Math.max(0, age) / size),
           unit
         );
-  const exact = new Intl.DateTimeFormat(locale, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(time);
+  const exact = dateFormat(locale, 'medium', 'short').format(time);
   return (
     <time dateTime={timestamp} title={exact} className={className}>
       {text}

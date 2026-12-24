@@ -1,6 +1,6 @@
 import { useLocale } from '@heroui/react';
 import { ContentEditable } from '@lexical/react/LexicalContentEditable';
-import { type ReactNode, type RefObject, useRef, useState } from 'react';
+import { type ReactNode, type RefObject, useState } from 'react';
 import { imageBleed } from './block-classes.ts';
 import { createBlockExtension } from './block-editor-extension.ts';
 import type { BlockKit } from './block-editor-parts.tsx';
@@ -63,7 +63,7 @@ export function BlockEditor({ blocks, toolbar, ...rest }: BlockEditorProps) {
     blocks,
     extension: withBlockFailures(createBlockExtension(blocks)),
   }));
-  const opened = useRef(nothingOpened());
+  const [opened] = useState(() => ({ current: nothingOpened() }));
   const inner = (
     <EditorComposer extension={setup.extension} opened={opened}>
       <BlockEditorFrame

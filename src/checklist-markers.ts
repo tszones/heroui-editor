@@ -30,9 +30,9 @@ type SetId = (next: number | null) => void;
 
 function markerPosition(
   item: HTMLLIElement,
-  layer: DOMRect
+  layer: DOMRect,
+  rect: DOMRect
 ): Pick<ChecklistMarker, 'left' | 'top'> {
-  const rect = item.getBoundingClientRect();
   const { direction, paddingTop } = getComputedStyle(item);
   const rtl = direction === 'rtl';
   const padding = Number.parseFloat(paddingTop) || 0;
@@ -85,16 +85,18 @@ function readMarkers(
 ): ChecklistMarker[] {
   const root = editor.getRootElement();
   if (!root) return [];
+  const items = root.querySelectorAll<HTMLLIElement>(checkItemSelector);
+  if (items.length === 0) return [];
   const layerRect = layer.getBoundingClientRect();
   const next: ChecklistMarker[] = [];
-  for (const item of root.querySelectorAll<HTMLLIElement>(checkItemSelector)) {
+  for (const item of items) {
     item.dataset.editorChecklistOverlay = 'true';
     const rect = item.getBoundingClientRect();
     if (rect.width === 0 && rect.height === 0) continue;
     next.push({
       id: idOf(item),
       checked: checkedOf(item),
-      ...markerPosition(item, layerRect),
+      ...markerPosition(item, layerRect, rect),
     });
   }
   return next;

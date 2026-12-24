@@ -1,3 +1,4 @@
+import { collator, dateFormat } from './intl-formats.ts';
 import { type CellNumber, readCellNumber } from './table-numbers.ts';
 
 /** What a cell counts as when a column is sorted. */
@@ -42,10 +43,12 @@ function seconds(
   return hour * 3600 + +minutes * 60 + +rest;
 }
 
+const monthNameFormat = new Intl.DateTimeFormat('en', { month: 'long' });
+
 function readMonth(text: string): number {
   if (/^\d+$/.test(text)) return Number(text);
   const month = months.indexOf(text.slice(0, 3).toLowerCase());
-  const full = new Intl.DateTimeFormat('en', { month: 'long' }).format(
+  const full = monthNameFormat.format(
     new Date(2000, Math.max(month, 0), 1)
   );
   const isMonth = full.toLowerCase().startsWith(text.toLowerCase());
@@ -83,7 +86,7 @@ function isDayFirst(texts: readonly string[], locale?: string): boolean {
     if (Number(first) > 12) return true;
     if (Number(second) > 12) return false;
   }
-  const parts = new Intl.DateTimeFormat(locale).formatToParts(0);
+  const parts = dateFormat(locale).formatToParts(0);
   const place = (type: string) => parts.findIndex((part) => part.type === type);
   return place('day') < place('month');
 }
@@ -122,10 +125,7 @@ export function sortTexts(
   locale?: string
 ): number[] {
   const values = readValues(texts, locale);
-  const { compare } = new Intl.Collator(locale, {
-    numeric: true,
-    sensitivity: 'base',
-  });
+  const { compare } = collator(locale);
   const order = (a: SortValue, b: SortValue): number => {
     if (a.kind === 'number' && b.kind === 'number')
       return compareNumbers(a.value, b.value);

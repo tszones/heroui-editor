@@ -1,5 +1,11 @@
 import { Button } from '@heroui/react';
-import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
 import { useReducedMotion } from '../landing/stage.ts';
 import type { TourWindow } from './frame-session.ts';
@@ -13,7 +19,9 @@ type Step = Exclude<StillName, 'page'>;
 function useTrack(count: number, onStep: (step: number) => void) {
   const track = useRef<HTMLElement | null>(null);
   const report = useRef(onStep);
-  report.current = onStep;
+  useEffect(() => {
+    report.current = onStep;
+  });
   const ref = useCallback(
     (element: HTMLElement | null) => {
       track.current = element;

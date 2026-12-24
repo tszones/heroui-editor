@@ -23,7 +23,6 @@ export function PlaygroundWorkspace({
   onResetDocument,
   onResetConfig,
   onEditorReady,
-  onChange,
   onSuggest,
 }: {
   config: PlaygroundConfig;
@@ -37,7 +36,6 @@ export function PlaygroundWorkspace({
   onResetDocument: () => void;
   onResetConfig: () => void;
   onEditorReady: (editor: LexicalEditor) => void;
-  onChange: (state: SerializedEditorState) => void;
   onSuggest: () => void;
 }) {
   const { locale, t } = useI18n();
@@ -64,7 +62,6 @@ export function PlaygroundWorkspace({
                 schemaKey={schemaKey}
                 initialState={initialState}
                 onEditorReady={onEditorReady}
-                onChange={onChange}
               />
               <PlaygroundReviewPanels
                 editor={editor}

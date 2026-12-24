@@ -7,7 +7,7 @@ import {
   ToggleButtonGroup,
 } from '@heroui/react';
 import { $getNodeByKey, type LexicalEditor, type NodeKey } from 'lexical';
-import { useCallback, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import type { ListNumbering } from './list-numbering.ts';
 import {
@@ -86,8 +86,10 @@ export default function ListNumberingPanel({
   onClose: () => void;
 }) {
   const { list: copy } = useEditorMessages();
-  const anchor = useRef<HTMLElement | null>(null);
-  anchor.current ??= editor.getElementByKey(nodeKey);
+  const anchor = useMemo(
+    () => ({ current: editor.getElementByKey(nodeKey) }),
+    [editor, nodeKey]
+  );
   const list = useList(editor, nodeKey);
   if (!list) return null;
   const change = (next: ListNumberingChange) =>

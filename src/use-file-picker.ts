@@ -2,10 +2,11 @@
 
 import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import type { LexicalEditor } from 'lexical';
-import { useCallback, useContext, useRef, useState } from 'react';
+import { useCallback, useContext, useState } from 'react';
 import type { FileUploader } from './file-source.ts';
 import { FileUploadContext } from './image-upload-context.ts';
 import { holdMessage } from './unstored-files.ts';
+import { useLatest } from './use-latest.ts';
 
 export interface FilePicker {
   /** `failed` when a file of the last choice did not arrive. */
@@ -69,8 +70,7 @@ export function usePicker(
   onDone: (addresses: string[]) => void
 ): FilePicker | undefined {
   const [status, setStatus] = useState<FilePicker['status']>('idle');
-  const latest = useRef(onDone);
-  latest.current = onDone;
+  const latest = useLatest(onDone);
   const editor = useContext(LexicalComposerContext)?.[0];
   const pick = useCallback(() => {
     if (!upload) return;
@@ -80,7 +80,7 @@ export function usePicker(
       const isComplete = await storeFiles(editor, upload, files, pass);
       setStatus(isComplete ? 'idle' : 'failed');
     });
-  }, [editor, upload, accept, isSingle]);
+  }, [editor, upload, accept, isSingle, latest]);
   return upload && { status, pick };
 }
 

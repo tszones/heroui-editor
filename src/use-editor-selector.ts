@@ -16,37 +16,23 @@ export function useEditorSelector<T>(
   isEqual: (previous: T, next: T) => boolean = Object.is
 ): T {
   const editor = useEditorComposer();
-  const selectorRef = useRef(selector);
-  const equalRef = useRef(isEqual);
   const cache = useRef<{
     snapshot: EditorControlState;
     selected: T;
     selector: (state: EditorControlState) => T;
   } | null>(null);
-  selectorRef.current = selector;
-  equalRef.current = isEqual;
 
   const getSnapshot = (): T => {
     const snapshot = getEditorControlSnapshot(editor);
-    const currentSelector = selectorRef.current;
     const cached = cache.current;
-    if (
-      cached &&
-      cached.snapshot === snapshot &&
-      cached.selector === currentSelector
-    ) {
+    if (cached && cached.snapshot === snapshot && cached.selector === selector)
+      return cached.selected;
+    const selected = selector(snapshot);
+    if (cached && isEqual(cached.selected, selected)) {
+      cache.current = { snapshot, selected: cached.selected, selector };
       return cached.selected;
     }
-    const selected = currentSelector(snapshot);
-    if (cached && equalRef.current(cached.selected, selected)) {
-      cache.current = {
-        snapshot,
-        selected: cached.selected,
-        selector: currentSelector,
-      };
-      return cached.selected;
-    }
-    cache.current = { snapshot, selected, selector: currentSelector };
+    cache.current = { snapshot, selected, selector };
     return selected;
   };
 

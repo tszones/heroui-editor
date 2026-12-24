@@ -47,26 +47,32 @@ function fittedState(config: PlaygroundConfig, state: SerializedEditorState) {
 
 export function usePlaygroundState(document: PlaygroundDocument) {
   const [config, setConfig] = useState<PlaygroundConfig>(initialConfig);
-  const [documentState, setDocumentState] =
-    useState<SerializedEditorState | null>(null);
+  // The document is only read again when another editor takes over, on a schema
+  // or reset change. Saving it on every change would serialize the whole
+  // document and redraw the page on each keystroke.
+  const documentState = useRef<SerializedEditorState | null>(null);
   const [editor, setEditor] = useState<LexicalEditor | null>(null);
   const [documentRevision, setDocumentRevision] = useState(0);
   const [suggestRun, setSuggestRun] = useState(0);
   const place = useRef<EditorPlace | null>(null);
   const schemaKey = `${schemaOf(config)}-${documentRevision}`;
-  const initialState = documentState && fittedState(config, documentState);
+  const initialState = documentState.current
+    ? fittedState(config, documentState.current)
+    : null;
 
   const updateConfig = (next: PlaygroundConfig) => {
     const normalized = normalizeConfig(next);
-    if (editor && schemaOf(normalized) !== schemaOf(config))
+    if (editor && schemaOf(normalized) !== schemaOf(config)) {
       place.current = readPlace(editor);
+      documentState.current = editor.getEditorState().toJSON();
+    }
     setConfig(normalized);
     syncConfigUrl(normalized);
   };
 
   const resetDocument = () => {
     place.current = null;
-    setDocumentState(null);
+    documentState.current = null;
     setDocumentRevision((value) => value + 1);
   };
 
@@ -111,7 +117,6 @@ export function usePlaygroundState(document: PlaygroundDocument) {
       if (place.current) restorePlace(next, place.current);
       place.current = null;
     },
-    setDocumentState,
     suggest,
   };
 }

@@ -40,7 +40,6 @@ export type PreviewProps = {
   schemaKey: string;
   initialState: SerializedEditorState | null;
   onEditorReady: (editor: LexicalEditor) => void;
-  onChange: (state: SerializedEditorState) => void;
 };
 
 /** `BlockEditor` the way `builder-code.ts` writes it. */
@@ -49,7 +48,6 @@ export function BuiltEditor({
   schemaKey,
   initialState,
   onEditorReady,
-  onChange,
 }: PreviewProps) {
   const { t } = useI18n();
   const isChat = config.kind === 'chat';
@@ -65,7 +63,6 @@ export function BuiltEditor({
       seed={isChat ? undefined : () => $seedBlocks(document, config.blocks)}
       defaultValue={initialState}
       onEditorReady={onEditorReady}
-      onChange={onChange}
       toolbar={config.toolbar}
       readOnly={config.readOnly}
       placeholder={builderText(config, t.playground).placeholder}

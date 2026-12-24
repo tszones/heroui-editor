@@ -1,19 +1,19 @@
 import { Button, Label, Popover, TextArea, TextField } from '@heroui/react';
 import { $getNodeByKey, type LexicalEditor, type NodeKey } from 'lexical';
 import { Trash2 } from 'lucide-react';
-import { type RefObject, useRef, useState } from 'react';
+import { type RefObject, useState } from 'react';
 import { useEditorMessages } from './editor-messages.tsx';
 import { removeFootnote, updateFootnoteNote } from './footnote-edit.ts';
 import { $isFootnoteNode } from './footnote-node.tsx';
 import { isComposingKey } from './ime.ts';
 
 function useNoteDraft(editor: LexicalEditor, nodeKey: NodeKey) {
-  const initial = useRef(
+  const [initial] = useState(() =>
     editor.getEditorState().read(() => {
       const node = $getNodeByKey(nodeKey);
       return $isFootnoteNode(node) ? node.getNote() : '';
     })
-  ).current;
+  );
   const [value, setValue] = useState(initial);
   const commit = () => {
     const next = value.trim();

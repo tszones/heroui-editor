@@ -7,6 +7,7 @@ import {
   useEffect,
   useLayoutEffect,
   useReducer,
+  useSyncExternalStore,
 } from 'react';
 import { I18nProvider } from 'react-aria-components';
 import { preload } from 'react-dom';
@@ -212,6 +213,9 @@ function AppShell() {
   );
 }
 
+const neverChanges = () => () => undefined;
+const currentSuffix = () => window.location.search + window.location.hash;
+
 export function App() {
   const [rawLocation] = useLocation();
   const { locale, path } = stripLocale(rawLocation);
@@ -230,12 +234,14 @@ export function App() {
       live = false;
     };
   }, [data, locale]);
-  const stored = typeof window === 'undefined' ? null : readStoredLocale();
+  // Stored only on the client, after hydration: a server cannot know it.
+  const stored = useSyncExternalStore(
+    neverChanges,
+    readStoredLocale,
+    () => null
+  );
+  const suffix = useSyncExternalStore(neverChanges, currentSuffix, () => '');
   if (locale === defaultLocale && stored && stored !== defaultLocale) {
-    const suffix =
-      typeof window === 'undefined'
-        ? ''
-        : window.location.search + window.location.hash;
     return <Redirect to={localizePath(stored, path) + suffix} replace />;
   }
   // The entry awaits the catalog before hydrating or navigating to a locale.

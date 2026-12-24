@@ -3,6 +3,7 @@ import {
   type ReactNode,
   useContext,
   useLayoutEffect,
+  useMemo,
 } from 'react';
 
 import { type Locale, localeHtmlLang } from './config.ts';
@@ -43,10 +44,12 @@ export function SiteI18nProvider({
     if (document.documentElement.dir !== 'ltr')
       document.documentElement.dir = 'ltr';
   }, [locale]);
+  const value = useMemo(
+    () => ({ locale, t: messages ?? siteMessages(locale), path }),
+    [locale, messages, path]
+  );
   return (
-    <SiteI18nContext.Provider
-      value={{ locale, t: messages ?? siteMessages(locale), path }}
-    >
+    <SiteI18nContext.Provider value={value}>
       {children}
     </SiteI18nContext.Provider>
   );
