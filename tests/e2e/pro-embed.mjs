@@ -114,7 +114,10 @@ async function replaceDraft(page, frame, name, text) {
   await page.keyboard.press('ControlOrMeta+a');
   if (text) await page.keyboard.insertText(text);
   else await page.keyboard.press('Backspace');
-  await frame.getByText('Saved', { exact: true }).first().waitFor();
+  await frame
+    .getByText(/^(Saved|已保存)$/)
+    .first()
+    .waitFor();
   assert.equal((await body(frame).innerText()).trim(), text);
 }
 
@@ -155,12 +158,8 @@ test('the editable demo keeps existing and intentionally cleared drafts separate
     /Private full screen notes/
   );
 
-  // Simulate an edit saved through the original embedded address.
-  await page.goto(`${origin}/try?embed=page&page=plan&theme=default`);
-  await body(page).waitFor();
-  await replaceDraft(page, page, 'Demo draft', 'My own notes');
-
-  await page.goto(`${origin}/pro`);
+  await replaceDraft(page, first, 'Demo draft', 'My own notes');
+  await page.reload();
   const hero = await embedded(page);
   assert.equal(await title(hero).inputValue(), 'Demo draft');
   assert.equal((await body(hero).innerText()).trim(), 'My own notes');
@@ -190,4 +189,253 @@ test('the editable demo keeps existing and intentionally cleared drafts separate
   await body(page).waitFor();
   assert.equal(await title(page).inputValue(), '');
   assert.equal((await body(page).innerText()).trim(), '');
+});
+
+// Both entry points must keep the same origin and browser context throughout.
+const demo = { path: '/pro', key: 'plan', name: 'Atlas', text: 'Trail notes' };
+const full = {
+  path: '/try',
+  key: 'launch',
+  name: 'Harbor',
+  text: 'Tide notes',
+};
+
+async function openSpace(page, prefix, space) {
+  await page.goto(`${origin}${prefix}${space.path}`);
+  const frame = space === demo ? await embedded(page) : page;
+  await body(frame).waitFor();
+  return frame;
+}
+
+async function readDraft(frame) {
+  return {
+    name: await title(frame).inputValue(),
+    text: (await body(frame).innerText()).trim(),
+  };
+}
+
+async function checkDraft(frame, { name, text }) {
+  assert.deepEqual(await readDraft(frame), { name, text });
+}
+
+async function prepare(page, prefix, first, second) {
+  for (const space of [first, second]) {
+    const frame = await openSpace(page, prefix, space);
+    await replaceDraft(page, frame, space.name, space.text);
+  }
+  for (const space of [first, second]) {
+    await checkDraft(await openSpace(page, prefix, space), space);
+  }
+}
+
+const row = (dialog, name) =>
+  dialog.getByRole('listitem').getByText(name, { exact: true });
+
+async function pages(frame, known) {
+  const name = /^(Pages|页面)$/;
+  await frame.getByRole('button', { name }).click();
+  const dialog = frame.getByRole('dialog', { name });
+  await dialog.getByRole('searchbox').waitFor();
+  await row(dialog, known).first().waitFor();
+  return dialog;
+}
+
+// Start from a loaded list and confirm both the filter and its empty state.
+async function search(dialog, known, query) {
+  const box = dialog.getByRole('searchbox');
+  await box.fill(known);
+  await row(dialog, known).first().waitFor();
+  await box.fill(query);
+  await row(dialog, known).first().waitFor({ state: 'hidden' });
+  const match = row(dialog, query);
+  const empty = dialog.getByText(/^(No pages match|没有匹配的页面)$/);
+  await match.or(empty).first().waitFor();
+  return match.count();
+}
+
+async function choose(frame, known, name) {
+  const dialog = await pages(frame, known);
+  await row(dialog, name).click();
+  await dialog.waitFor({ state: 'hidden' });
+  await body(frame).waitFor();
+}
+
+async function checkRefusal(frame, prefix, owner) {
+  const alert = frame.getByRole('alert');
+  const name = prefix
+    ? '此处无法打开这个页面'
+    : 'This page cannot be opened here';
+  // A broken route, missing frame or slow editor must not count as a refusal.
+  await alert.getByRole('heading', { name, exact: true }).waitFor();
+  const link = alert.getByRole('link');
+  await link.waitFor();
+  assert.equal(await link.getAttribute('href'), prefix + owner.path);
+  assert.equal(
+    await frame.locator('textarea, [contenteditable=true]').count(),
+    0
+  );
+  const message = await frame.locator('body').innerText();
+  assert.ok(!message.includes(owner.name) && !message.includes(owner.text));
+}
+
+async function waitForNewKey(frame, previous) {
+  await frame.waitForURL((url) => {
+    const key = url.searchParams.get('page');
+    return key && key !== previous;
+  });
+  return new URL(frame.url()).searchParams.get('page');
+}
+
+for (const [space, other, prefix] of [
+  [full, demo, ''],
+  [demo, full, '/zh-CN'],
+]) {
+  const route = prefix + space.path;
+  test(`${route} Pages and search exclude the other draft`, async (t) => {
+    const page = await visitor(t, 1440, 'light');
+    await prepare(page, prefix, other, space);
+    await page.reload();
+    const frame = space === demo ? await embedded(page) : page;
+    await body(frame).waitFor();
+    await checkDraft(frame, space);
+    const dialog = await pages(frame, space.name);
+    const listed = await row(dialog, other.name).count();
+    const found = await search(dialog, space.name, other.name);
+    // If a row leaks, verify the read and write paths on our synthetic draft.
+    if (found || listed) {
+      if (!found) await dialog.getByRole('searchbox').fill('');
+      await row(dialog, other.name).click();
+      await dialog.waitFor({ state: 'hidden' });
+      await checkDraft(frame, other);
+      await replaceDraft(page, frame, 'Unexpected edit', 'Changed via Pages');
+      await checkDraft(await openSpace(page, prefix, other), other);
+    }
+    assert.deepEqual({ listed, found }, { listed: 0, found: 0 });
+  });
+
+  test(`${route} rejects the other space's old page link`, async (t) => {
+    const page = await visitor(t, 1440, 'dark');
+    await prepare(page, prefix, other, space);
+    const frame = space === demo ? await embedded(page) : page;
+    const legacy = new URL(frame.url());
+    legacy.searchParams.set('page', other.key);
+    await frame.goto(legacy.href);
+    await checkRefusal(frame, prefix, other);
+    // The old link must stay isolated when revisited through browser history.
+    const target = space === demo ? frame : page.mainFrame();
+    for (const direction of ['back', 'forward']) {
+      const navigation = page.waitForEvent(
+        'framenavigated',
+        (f) => f === target
+      );
+      await page.evaluate((step) => history[step](), direction);
+      await navigation;
+      if (direction === 'back') {
+        await body(frame).waitFor();
+        await checkDraft(frame, space);
+      } else await checkRefusal(frame, prefix, other);
+    }
+    for (const owner of [space, other]) {
+      const reopened = await openSpace(page, prefix, owner);
+      await checkDraft(reopened, owner);
+      const list = await pages(reopened, owner.name);
+      assert.equal(await list.getByRole('listitem').count(), 1);
+    }
+  });
+
+  test(`${route} can reopen its untitled, new and duplicated pages`, async (t) => {
+    const page = await visitor(t, 1440, 'light');
+    await prepare(page, prefix, other, space);
+    const untitled = prefix ? '无标题' : 'Untitled';
+    const note = { name: 'Weekend', text: 'Packing list' };
+    const copy = { name: 'Monday', text: 'Grocery list' };
+    let frame = await openSpace(page, prefix, space);
+    const dialog = await pages(frame, space.name);
+    await dialog.getByRole('button', { name: /^(New page|新建页面)$/ }).click();
+    const key = await waitForNewKey(frame, space.key);
+    await checkDraft(frame, { name: '', text: '' });
+    await replaceDraft(page, frame, '', note.text);
+    frame = await openSpace(page, prefix, space);
+    await choose(frame, space.name, untitled);
+    await checkDraft(frame, { name: '', text: note.text });
+    await replaceDraft(page, frame, note.name, note.text);
+
+    const menu = await pages(frame, note.name);
+    const item = menu.getByRole('listitem').filter({ hasText: note.name });
+    await item.getByRole('button', { name: /Actions for|的操作/ }).click();
+    await frame
+      .getByRole('menuitem', { name: /^(Duplicate|创建副本)$/ })
+      .click();
+    const copyKey = await waitForNewKey(frame, key);
+    assert.equal((await body(frame).innerText()).trim(), note.text);
+    await replaceDraft(page, frame, copy.name, copy.text);
+    frame = await openSpace(page, prefix, space);
+    for (const doc of [note, copy, space]) {
+      await choose(frame, space.name, doc.name);
+      await checkDraft(frame, doc);
+    }
+
+    const opposite = await openSpace(page, prefix, other);
+    const list = await pages(opposite, other.name);
+    const leaks = [];
+    for (const doc of [note, copy]) {
+      if (await row(list, doc.name).count()) leaks.push(doc.name);
+      if (await search(list, other.name, doc.name))
+        leaks.push(`search ${doc.name}`);
+      await list.getByRole('searchbox').fill('');
+      await row(list, other.name).waitFor();
+    }
+    assert.deepEqual(leaks, []);
+    for (const [id, doc] of [
+      [key, note],
+      [copyKey, copy],
+    ]) {
+      const link = new URL(opposite.url());
+      link.searchParams.set('page', id);
+      await opposite.goto(link.href);
+      await checkRefusal(opposite, prefix, { ...doc, path: space.path });
+    }
+    frame = await openSpace(page, prefix, space);
+    for (const doc of [note, copy]) {
+      await choose(frame, space.name, doc.name);
+      await checkDraft(frame, doc);
+    }
+    const own = await pages(frame, space.name);
+    assert.equal(await own.getByRole('listitem').count(), 3);
+  });
+}
+
+test('matching titles resolve to the right body in each space and language', async (t) => {
+  const page = await visitor(t, 390, 'dark');
+  const cases = [
+    [demo, '', 'Trail'],
+    [full, '/zh-CN', '海港'],
+    [full, '', 'Harbor'],
+    [demo, '/zh-CN', '山路'],
+  ];
+  for (const [space, prefix, text] of cases) {
+    const name = prefix ? '行程' : 'Notes';
+    await replaceDraft(page, await openSpace(page, prefix, space), name, text);
+  }
+  const results = [];
+  for (const [space, prefix, text] of cases) {
+    const name = prefix ? '行程' : 'Notes';
+    const translated = prefix ? 'Notes' : '行程';
+    const frame = await openSpace(page, prefix, space);
+    await checkDraft(frame, { name, text });
+    const dialog = await pages(frame, name);
+    assert.equal(await row(dialog, translated).count(), 0);
+    assert.equal(await search(dialog, name, translated), 0);
+    const matches = row(dialog, name);
+    await dialog.getByRole('searchbox').fill(name);
+    await matches.first().waitFor();
+    results.push(await matches.count());
+    await matches.first().click();
+    await dialog.waitFor({ state: 'hidden' });
+    results.push((await readDraft(frame)).text);
+  }
+  assert.deepEqual(
+    results,
+    cases.flatMap(([, , text]) => [1, text])
+  );
 });
