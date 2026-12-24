@@ -4,6 +4,13 @@
 
 - The README on npm now states that the core is MIT-licensed and free, and that HeroUI
   Editor Pro is a separate, optional one-time page editor; it is not HeroUI Pro.
+- A checklist item is now an ordinary list entry, and a checkbox inside it holds the item's
+  text and checked state, so screen readers hear a checkbox in a list. When the box has
+  focus it shows its focus ring; Space toggles the item, Up and Down move between items,
+  and Escape returns to the text.
+- The button that shows an equation reads "Equation: ..." from its text for screen readers
+  instead of an `aria-label`, and the drawn formula is hidden from them.
+- The npm package asks for `mermaid` `^11.17.2`, up from `^11.16.1`.
 
 ## 0.12.0
 

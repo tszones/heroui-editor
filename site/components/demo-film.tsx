@@ -4,9 +4,14 @@ import { useRef, useState } from 'react';
 import { useMessages } from '../i18n/provider.tsx';
 import '../pages/demo-film.css';
 
-/** The 30-second recording of an empty project becoming a working editor. */
+/**
+ * The 30-second recording of an empty project becoming a working editor.
+ * The video lives on the R2 CDN because it answers Range requests; the site's
+ * static assets do not, which leaves the native scrubber unable to seek.
+ * The poster is local WebP so it loads with the first screen.
+ */
 export const demoPoster = '/demo/poster.webp';
-export const demoVideo = '/demo/demo-30s.mp4';
+export const demoVideo = 'https://demo.tszones.com/demo-30s.mp4';
 
 /**
  * The demo stays a poster with a play button: no video bytes until somebody

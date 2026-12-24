@@ -21,7 +21,9 @@ for (const locale of ['en', 'zh-CN'] as const) {
         <DemoFilm />
       </SiteI18nProvider>
     );
-    expect(html).toMatch(/<video[^>]*src="\/demo\/demo-30s\.mp4"/);
+    expect(html).toMatch(
+      /<video[^>]*src="https:\/\/demo\.tszones\.com\/demo-30s\.mp4"/
+    );
     expect(html).toMatch(/<video[^>]*poster="\/demo\/poster\.webp"/);
     expect(html).toMatch(/<video[^>]*preload="none"/);
     expect(html).toMatch(/<video[^>]*width="1440"/);
@@ -42,15 +44,13 @@ for (const locale of ['en', 'zh-CN'] as const) {
       </SiteI18nProvider>
     );
     expect(html).toContain('demo-film-pricing');
-    expect(html).toContain('src="/demo/demo-30s.mp4"');
+    expect(html).toContain('src="https://demo.tszones.com/demo-30s.mp4"');
     expect(html.indexOf('$29')).toBeLessThan(html.indexOf('demo-film'));
   });
 }
 
-test('the demo video and poster stay small', () => {
-  const video = read('site/public/demo/demo-30s.mp4');
+test('the demo poster stays small', () => {
   const poster = read('site/public/demo/poster.webp');
-  expect(video.byteLength).toBeLessThanOrEqual(600_000);
   expect(poster.byteLength).toBeLessThanOrEqual(100_000);
 });
 
