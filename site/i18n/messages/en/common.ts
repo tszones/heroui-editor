@@ -169,6 +169,12 @@ export const common = {
     readme:
       '# My editor\n\nNeeds Node.js 22.12 or newer.\n\n```bash\nnpm install\nnpm run dev\n```\n',
   },
+  demo: {
+    label: '30-second demo: an empty project becomes a working HeroUI editor',
+    play: 'Watch the 30-second demo',
+    caption:
+      'An empty project, one component, and an editor that already matches your HeroUI theme.',
+  },
   notFound: {
     title: 'Page not found — HeroUI Editor',
     heading: 'This page could not be found.',

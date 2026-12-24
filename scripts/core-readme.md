@@ -4,6 +4,8 @@ A rich text editor made of HeroUI components, so it already looks like the rest 
 
 [Try it in the browser](https://heroui-editor.tszones.com/playground?preset=full) · [Docs](https://heroui-editor.tszones.com/docs) · [Component styles](https://heroui-editor.tszones.com/components) · [简体中文](https://heroui-editor.tszones.com/zh-CN)
 
+[![Watch the 30-second demo: an empty project becomes a working editor](https://demo.tszones.com/poster.jpg)](https://demo.tszones.com/demo-30s.mp4)
+
 <img src="https://github.com/tszones/heroui-editor/releases/download/showcase/theme.webp" alt="Switching themes: the toolbar, checklist and table of the editor change color with the page" width="100%">
 
 ## Install

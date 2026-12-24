@@ -1,6 +1,7 @@
 import { buttonVariants } from '@heroui/react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'wouter';
+import { DemoFilm } from '../components/demo-film.tsx';
 import { CommandLine } from '../components/command-line.tsx';
 import { InlineText } from '../components/inline-text.tsx';
 import { ProOffer } from '../components/pro-offer.tsx';
@@ -57,6 +58,8 @@ export function PricingPage({ offer = offerOnSale }: { offer?: Offer | null }) {
         }
       />
       {offer ? <ProOffer offer={offer} /> : null}
+      {/* The demo comes after the price and its actions, never in front of them. */}
+      {offer ? <DemoFilm variant="pricing" /> : null}
       <div
         className={
           (offer ? 'mt-24 border-t border-separator pt-16 ' : '') +
@@ -97,6 +100,7 @@ export function PricingPage({ offer = offerOnSale }: { offer?: Offer | null }) {
         </div>
         <Included />
       </div>
+      {offer ? null : <DemoFilm variant="pricing" />}
     </div>
   );
 }

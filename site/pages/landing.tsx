@@ -3,6 +3,7 @@ import { buttonVariants } from '@heroui/react';
 import { ArrowRight } from 'lucide-react';
 import { preload } from 'react-dom';
 import { Link } from 'wouter';
+import { DemoFilm, demoPoster } from '../components/demo-film.tsx';
 import { ClosingSection } from '../components/landing/closing-section.tsx';
 import { CopyCommand } from '../components/landing/copy-command.tsx';
 import { DiagramScene } from '../components/landing/diagram-scene.tsx';
@@ -40,6 +41,7 @@ function HeroSection() {
         </Link>
         <CopyCommand />
       </div>
+      <DemoFilm />
       <ThemePoster />
     </section>
   );
@@ -65,6 +67,8 @@ export function LandingPage() {
   const t = useMessages();
   // The headline swaps fonts late without this and shifts its letters.
   preload(displayFont, { as: 'font', type: 'font/woff2', crossOrigin: '' });
+  // The demo poster is the largest thing in the first screen; fetch it with the page.
+  preload(demoPoster, { as: 'image', type: 'image/webp', fetchPriority: 'high' });
   return (
     <div className="landing-page">
       <Seo title={t.seo.title} description={t.seo.description} />

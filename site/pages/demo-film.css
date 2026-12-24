@@ -1,0 +1,70 @@
+/* The 30-second demo on the home hero and the pricing page. */
+@layer components {
+  .demo-film {
+    margin: 2.75rem auto 0;
+  }
+
+  /* Wider than the text column on purpose: it is the picture. */
+  .demo-film-hero {
+    --demo-width: min(56rem, 100vw - var(--landing-gutter) * 2);
+    width: var(--demo-width);
+  }
+
+  .demo-film-pricing {
+    width: 100%;
+    max-width: 52rem;
+    margin-top: 4rem;
+  }
+
+  .demo-screen {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--sheet-radius, calc(var(--radius) * 2.5));
+    background: var(--surface);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent),
+      var(--surface-shadow);
+  }
+
+  .demo-video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+  }
+
+  /* Centred on the poster until playback starts. */
+  .demo-film .demo-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    /* A ring the colour of the page keeps the pill readable on a dark poster. */
+    box-shadow:
+      0 0 0 2px color-mix(in oklab, var(--background) 72%, transparent),
+      0 0.75rem 1.75rem -0.75rem rgb(0 0 0 / 0.55);
+    white-space: nowrap;
+  }
+
+  .demo-film .demo-play:active {
+    transform: translate(-50%, -50%) scale(0.97);
+  }
+
+  .demo-caption {
+    max-width: 38rem;
+    margin: 0.875rem auto 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  @media (max-width: 767px) {
+    .demo-caption {
+      font-size: 0.875rem;
+    }
+  }
+}

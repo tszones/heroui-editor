@@ -10,6 +10,7 @@
 @source "../components/account-menu.tsx";
 @source "../components/command-line.tsx";
 @source "../components/copy-button.tsx";
+@source "../components/demo-film.tsx";
 @source "../components/docs/loading.tsx";
 @source "../components/docs/search-modal.tsx";
 @source "../components/docs/search.tsx";

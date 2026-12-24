@@ -163,6 +163,11 @@ export const common = {
     readme:
       '# 我的编辑器\n\n需要 Node.js 22.12 或更新的版本。\n\n```bash\nnpm install\nnpm run dev\n```\n',
   },
+  demo: {
+    label: '30 秒演示：从空项目到可用的 HeroUI 编辑器',
+    play: '观看 30 秒演示',
+    caption: '一个空项目，一个组件，得到一个已经融入你应用的编辑器。',
+  },
   notFound: {
     title: '页面未找到 — HeroUI Editor',
     heading: '找不到这个页面。',
