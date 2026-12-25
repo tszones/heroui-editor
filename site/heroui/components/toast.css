@@ -3,3 +3,11 @@
 @layer properties, theme, base, components, utilities;
 @reference "../../styles.css";
 @import "@heroui/styles/components/toast.css" layer(components);
+
+@layer components {
+  .toast {
+    /* Inline theme aliases are not emitted by independently compiled chunks.
+     * Resolve HeroUI's capped 3xl radius here, in the surface's own scope. */
+    border-radius: min(32px, calc(var(--radius) * 3));
+  }
+}
