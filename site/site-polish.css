@@ -66,10 +66,6 @@
 
   /* Documentation shell */
 
-  .docs-sidebar {
-    border-inline-end: 1px solid var(--docs-divider);
-  }
-
   .docs-controls {
     background: color-mix(in oklab, var(--background) 88%, transparent);
     backdrop-filter: blur(var(--glass-blur, 14px));
