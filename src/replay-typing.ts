@@ -28,7 +28,14 @@ function $typedText(key: NodeKey): string | null {
   if (!$isTextNode(text) || !text.isSimpleText() || text.getFormat() !== 0)
     return null;
   const content = text.getTextContent();
-  return marks.test(content) ? content : null;
+  // Paragraph fences have already seen the actual Space or Enter. Never
+  // synthesize a second confirmation by retyping a prefix before old text.
+  if (/^(?:···|[ \t]*[`｀]{3,})[\w-]*[ 　]?$/.test(content)) return null;
+  // A bare number or a single delimiter may be the first part of a shortcut.
+  return marks.test(content) ||
+    /^(?:[0-9０-９]+|[aiａｉ一])(?:[。、.]|$)/.test(content)
+    ? content
+    : null;
 }
 
 /** Puts the caret `distance` characters before the current one. */

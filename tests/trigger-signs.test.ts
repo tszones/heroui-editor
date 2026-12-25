@@ -9,10 +9,13 @@ import {
   createEditor,
   KEY_ENTER_COMMAND,
   KEY_ESCAPE_COMMAND,
+  PASTE_TAG,
+  HISTORIC_TAG,
   type LexicalCommand,
   type LexicalEditor,
 } from 'lexical';
 import { Heading1 } from 'lucide-react';
+import { IMPORT_TAG, SEED_TAG } from '../src/editor-history.ts';
 import { spellHangul } from '../src/hangul.ts';
 import { canFollow } from '../src/menu-session-rules.ts';
 import { filterSlashItems } from '../src/slash-menu-items.ts';
@@ -88,6 +91,56 @@ const press = <T>(editor: LexicalEditor, command: LexicalCommand<T>) =>
       } as T),
     { discrete: true }
   );
+
+test('pasted or restored signs do not open menus, even with another letter', () => {
+  for (const sign of ['／', '、', '；', '：', '：smile', '＠'])
+    for (const tag of [PASTE_TAG, HISTORIC_TAG, IMPORT_TAG, SEED_TAG]) {
+      const { editor, controller } = setup();
+      editor.update(
+        () =>
+          $getRoot()
+            .append($createParagraphNode().append($createTextNode(sign)))
+            .selectEnd(),
+        { discrete: true, tag }
+      );
+      expect(controller.getSnapshot()).toBeNull();
+      // Firefox starts composition between the sign and the first Chinese word.
+      const composing = editor.isComposing;
+      editor.isComposing = () => true;
+      controller.refresh();
+      editor.isComposing = composing;
+      editor.update(
+        () => {
+          const s = $getSelection();
+          if ($isRangeSelection(s))
+            s.insertText(sign === '＠' ? '小' : sign === '：' ? 's' : ' ');
+        },
+        { discrete: true }
+      );
+      expect(controller.getSnapshot()).toBeNull();
+      write(editor, '／');
+      expect(controller.getSnapshot()).not.toBeNull();
+      dispose();
+    }
+});
+
+test('search uses both Chinese scripts alongside the current labels', () => {
+  for (const [word, id] of [
+    ['代码', 'code'],
+    ['代碼', 'code'],
+    ['程式碼', 'code'],
+    ['標題', 'h1'],
+    ['清單', 'check'],
+    ['清单', 'check'],
+    ['提示塊', 'callout'],
+    ['表格', 'table'],
+    ['code', 'code'],
+  ]) {
+    expect(filterSlashItems(word).map((item) => item.id)).toContain(id);
+  }
+  for (const word of ['笑', '微笑', 'smile'])
+    expect(suggest('：' + word, { emoji: true })[0]?.icon).toBe('😊');
+});
 
 describe('what a Chinese input method types for a key', () => {
   test('、 and ／ open the slash menu like /, and choosing removes them', () => {

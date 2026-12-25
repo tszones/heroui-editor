@@ -48,7 +48,7 @@ export const typing = {
       title: '写作部分下载完之前打的 Markdown 符号',
       async run(t) {
         const arrive = await t.openEarly();
-        await t.clickStart();
+        await t.caretAtEnd();
         await t.type('## Plan');
         await t.press('Enter');
         await t.type('- **one** item');
@@ -60,11 +60,87 @@ export const typing = {
       },
     },
     {
+      id: 'early-code-fence',
+      title: '下载期间只转换新输入的间隔号，不改文档里原有的间隔号',
+      async run(t) {
+        const arrive = await t.openEarly({ markdown: '···' });
+        await t.caretAtEnd();
+        await t.type(' ');
+        await t.press('Enter');
+        await t.type('···js x');
+        arrive();
+        await t.editor.locator('code[data-language="js"]').waitFor();
+        same(await t.editor.locator('code').count(), 1, 'only the new fence');
+        same((await t.blocks())[0].trim(), '···', 'old text');
+      },
+    },
+    {
+      id: 'quote-enter',
+      title: '引用标记后回车原样换段，只有空格确认引用',
+      async run(t) {
+        const network = await t.openOnSlowNetwork({}, 'writing');
+        await t.caretAtEnd();
+        await t.type('>');
+        await t.press('Enter');
+        await t.type('next');
+        same(await t.blocks(), ['>', 'next'], 'before loading');
+        await t.press('Enter');
+        await t.type('》');
+        network.arrive();
+        await t.type('　');
+        await t.editor.locator('blockquote').waitFor();
+        await t.type('quoted');
+        await t.press('Enter');
+        await t.type('＞');
+        await t.press('Enter');
+        await t.type('end');
+        same(
+          await t.blocks(),
+          ['>', 'next', 'quoted', '＞', 'end'],
+          'after loading'
+        );
+      },
+    },
+    {
+      id: 'fence-before-body',
+      title: '写作模块晚到时不把插入到旧正文前的间隔号当作围栏',
+      async run(t) {
+        const network = await t.openOnSlowNetwork(
+          { markdown: 'body' },
+          'writing'
+        );
+        await t.caretAtEnd();
+        await t.press('Home');
+        await t.type('··· ');
+        await t.press('End', 'Enter');
+        await t.type('# ready');
+        network.arrive();
+        await t.editor.locator('h1').waitFor();
+        same(await t.blocks(), ['··· body', 'ready'], 'kept existing prose');
+      },
+    },
+    ...['···js', '```'].map((marker) => ({
+      id: marker === '```' ? 'fence-ticks-enter' : 'fence-dots-enter',
+      title: `下载写作模块期间按回车确认 ${marker} 后继续输入`,
+      async run(t) {
+        const network = await t.openOnSlowNetwork({}, 'writing');
+        await t.caretAtEnd();
+        await t.type(marker);
+        await t.press('Enter');
+        await t.type('x');
+        network.arrive();
+        await t.editor.locator('code').waitFor();
+        await t.type('y');
+        const language = marker.slice(3);
+        same(await t.markdown(), '```' + language + '\nxy\n```', 'code');
+      },
+    })),
+    {
       id: 'markdown-shortcuts',
       title: '用 Markdown 符号起头',
       async run(t) {
         await t.open();
-        await t.clickStart();
+        await t.caretAtEnd();
         await t.type('## Plan');
         await t.press('Enter');
         await t.type('- one');

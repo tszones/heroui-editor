@@ -68,6 +68,10 @@ export function $isBlockContainer(
   return !tableTypes.has(node.getType());
 }
 
+/** A cell holds Markdown blocks even though the handle moves the entire table. */
+export const $acceptsBlockShortcut = (node: LexicalNode | null) =>
+  node?.getType() === 'tablecell' || $isBlockContainer(node);
+
 /**
  * The block around a node, as the document, a column or a quote holds it. A list
  * is one block here. What holds blocks itself comes back unchanged.

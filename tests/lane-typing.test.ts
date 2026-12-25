@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { CHECK_LIST, TRANSFORMERS } from '@lexical/markdown';
+import { $createCodeNode } from '@lexical/code';
+import { CHECK_LIST, CODE, TRANSFORMERS } from '@lexical/markdown';
 import {
   $getRoot,
   $getSelection,
@@ -9,11 +10,16 @@ import {
   type LexicalEditor,
   PASTE_TAG,
 } from 'lexical';
-import { $blocksByKey } from '../src/block-tree.ts';
+import { $blocksByKey, $acceptsBlockShortcut } from '../src/block-tree.ts';
 import { setBlockType } from '../src/block-type-command.ts';
 import { readBlockType } from '../src/clear-formatting.ts';
 import { horizontalRuleTransformer } from '../src/horizontal-rule-markdown.ts';
-import { registerLaneShortcuts } from '../src/lane-shortcuts.ts';
+import { watchEarlyTyping } from '../src/early-typing.ts';
+import { codeTransformer } from '../src/markdown-code.ts';
+import {
+  registerLaneShortcuts,
+  registerTyping,
+} from '../src/lane-shortcuts.ts';
 import { $readSlashMatch } from '../src/slash-menu-rule.ts';
 import { editorWith, flush, keysOf, read, text, undo } from './block-doc.ts';
 
@@ -95,6 +101,46 @@ function typed(value: string, source = columns('Left')): string {
   type(editor, value);
   return read(editor);
 }
+
+test('a cell takes typed headings, lists, quotes and fences in either script', () => {
+  for (const [mark, kind] of [
+    ['# ', 'heading'],
+    ['＃　', 'heading'],
+    ['- ', 'list'],
+    ['－　', 'list'],
+    ['1、 ', 'list'],
+    ['【】 ', 'list'],
+    ['》 ', 'quote'],
+    ['```js ', 'code'],
+    ['···js ', 'code'],
+  ]) {
+    const editor = editorWith('<table>');
+    watchEarlyTyping(
+      editor,
+      { code: $createCodeNode },
+      $acceptsBlockShortcut
+    ).finish();
+    registerTyping(
+      editor,
+      rules.map((rule) => (rule === CODE ? codeTransformer : rule))
+    );
+    editor.update(() => $getRoot().getFirstDescendant()?.selectEnd(), {
+      discrete: true,
+    });
+    type(editor, mark + 'One');
+    const cell = editor.read(() =>
+      $getRoot()
+        .getFirstDescendant()
+        ?.getParents()
+        .find((n) => n.getType() === 'tablecell')
+    );
+    expect(editor.read(() => cell?.getTextContent())).toBe('One');
+    expect(
+      editor.read(() => cell?.getFirstChild()?.getType()),
+      mark
+    ).toBe(kind);
+  }
+});
 
 describe('typing in a column', () => {
   test('Markdown marks turn the line into a block', () => {

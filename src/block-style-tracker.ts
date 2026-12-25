@@ -7,6 +7,7 @@ import {
   mergeRegister,
   type NodeKey,
 } from 'lexical';
+import { isComposingKey } from './ime.ts';
 import type { StyledBlock } from './block-style-model.ts';
 import { $styledBlockOf } from './block-style-node.ts';
 import { offeredStyles } from './block-style-registry.ts';
@@ -147,7 +148,12 @@ export class BlockStyleTracker {
   /** From a title or a tab name. The text has the editor command below. */
   private onFieldKey = (event: KeyboardEvent) => {
     const { target } = event;
-    if (!opensStyles(event) || target === this.editor.getRootElement()) return;
+    if (
+      !opensStyles(event) ||
+      isComposingKey(event) ||
+      target === this.editor.getRootElement()
+    )
+      return;
     const key = this.keyAt(target);
     if (key && this.open(key)) event.preventDefault();
   };

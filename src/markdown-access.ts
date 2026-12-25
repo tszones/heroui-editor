@@ -7,6 +7,7 @@ import {
   type LexicalEditor,
   type LexicalNode,
 } from 'lexical';
+import { IMPORT_TAG } from './editor-history.ts';
 import { markdownAccess } from './markdown-registry.ts';
 
 /** `Editor` and `BlockEditor` have rules. A Lexical composer may have none. */
@@ -55,7 +56,7 @@ export async function setMarkdown(
       const root = $getRoot();
       ($firstBlank(root) ?? root).selectEnd();
     },
-    { discrete: true, tag: HISTORY_PUSH_TAG }
+    { discrete: true, tag: [HISTORY_PUSH_TAG, IMPORT_TAG] }
   );
   editor.focus();
 }

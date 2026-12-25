@@ -10,6 +10,8 @@ import {
   type LexicalEditor,
 } from 'lexical';
 
+import { isComposingKey } from './ime.ts';
+
 const itemSelector = 'li[data-editor-checklist-item]';
 const boxSelector = '[data-editor-listitem-checkbox]';
 
@@ -26,10 +28,7 @@ function toggle(editor: LexicalEditor, item: HTMLElement): void {
   });
 }
 
-function selectionIsOutside(
-  editor: LexicalEditor,
-  item: HTMLElement
-): boolean {
+function selectionIsOutside(editor: LexicalEditor, item: HTMLElement): boolean {
   return editor.read(() => {
     const node = $getNearestNodeFromDOMNode(item);
     if (!$isListItemNode(node)) return false;
@@ -74,6 +73,7 @@ export function registerChecklistAccessibility(
       toggle(editor, item);
     };
     const onKeyDown = (event: KeyboardEvent) => {
+      if (isComposingKey(event)) return;
       const target = event.target;
       if (!(target instanceof Element)) return;
       const box = target.closest(boxSelector);
@@ -101,7 +101,8 @@ export function registerChecklistAccessibility(
         const items = Array.from(
           root.querySelectorAll<HTMLElement>(itemSelector)
         );
-        const next = items[items.indexOf(item) + (key === 'ArrowDown' ? 1 : -1)];
+        const next =
+          items[items.indexOf(item) + (key === 'ArrowDown' ? 1 : -1)];
         if (!next) return;
         editor.update(
           () => {

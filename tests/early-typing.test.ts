@@ -107,6 +107,31 @@ for (const text of [
     expect(saved(waiting)).toBe(saved(ready));
   });
 
+for (const text of [
+  '１．　正文',
+  '1、 正文',
+  '＃＃　标题',
+  '》 引用',
+  '＊＊文字＊＊',
+  '｀abc｀',
+  '·sum()·',
+  '【文字】（https://example.org）',
+])
+  test(`loading after any marker character preserves ${text}`, () => {
+    const ready = setup();
+    registerMarkdown(ready, rules, new Set());
+    type(ready, text);
+    for (let i = 1; i <= text.length; i++) {
+      const waiting = setup();
+      const typed = type(waiting, text.slice(0, i));
+      registerMarkdown(waiting, rules, typed);
+      type(waiting, text.slice(i));
+      // Reading both editors flushes any queued transform of the last key.
+      expect(caret(waiting), String(i)).toEqual(caret(ready));
+      expect(saved(waiting), String(i)).toBe(saved(ready));
+    }
+  });
+
 test('the caret stays inside the words it was moved to', () => {
   const editor = setup();
   const typed = type(editor, '# Hello');

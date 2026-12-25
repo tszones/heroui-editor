@@ -5,6 +5,7 @@ import {
 } from 'lexical';
 import { parseShortcut, type Shortcut } from './command-check.ts';
 import type { CommandDefinition } from './define-command.ts';
+import { isComposingKey } from './ime.ts';
 import { letterOf } from './key-letter.ts';
 import { isApplePlatform } from './platform.ts';
 import { whileWriting } from './writing-on-demand.tsx';
@@ -68,7 +69,7 @@ export function registerCommandShortcuts(
   return editor.registerCommand(
     KEY_DOWN_COMMAND,
     (event) => {
-      if (!editor.isEditable() || event.isComposing) return false;
+      if (!editor.isEditable() || isComposingKey(event)) return false;
       const found = bound.find(({ shortcut }) =>
         matchesShortcut(shortcut, event)
       );

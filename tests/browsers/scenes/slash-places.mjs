@@ -205,7 +205,7 @@ export const slashPlaces = {
       alone: true,
       async run(t) {
         await t.open();
-        await t.clickStart();
+        await t.caretAtEnd();
         const ime = await t.ime();
         await ime.update('pingguo');
         await ime.commit('苹果');

@@ -1,6 +1,10 @@
-import type { LexicalEditor } from 'lexical';
+import { $createCodeNode } from '@lexical/code-core';
+import { $createHorizontalRuleNode } from '@lexical/react/LexicalHorizontalRuleNode';
+import { mergeRegister, type LexicalEditor } from 'lexical';
 import { type ComponentProps, useState, useSyncExternalStore } from 'react';
 import { betweenWords } from './between-words.ts';
+import { isBlockAllowed } from './block-access.ts';
+import { $acceptsBlockShortcut } from './block-tree.ts';
 import { cn } from './cn.ts';
 import { DemandNotice } from './demand-notice.tsx';
 import { arrivalOf, demandStore } from './demand-store.ts';
@@ -58,8 +62,17 @@ function loadingFiles() {
  * nothing.
  */
 export function registerWritingOnDemand(editor: LexicalEditor): () => void {
-  const early = watchEarlyTyping(editor);
-  const shortcut = watchEarlyShortcut(editor);
+  const early = watchEarlyTyping(
+    editor,
+    {
+      code: isBlockAllowed(editor, 'code') ? $createCodeNode : undefined,
+      divider: isBlockAllowed(editor, 'divider')
+        ? $createHorizontalRuleNode
+        : undefined,
+    },
+    $acceptsBlockShortcut
+  );
+  const stopShortcut = watchEarlyShortcut(editor);
   const blocks = watchEarlyBlocks(editor, writing.warm);
   const stopPaste = holdPaste(editor, loadingConverters, loadingFiles);
   const stopAsking = askBeforeWriting(editor, writing.warm);
@@ -77,23 +90,24 @@ export function registerWritingOnDemand(editor: LexicalEditor): () => void {
   });
   const stopWriting = withWriting(({ registerWriting }) =>
     betweenWords(editor, () => {
-      early.stop();
-      shortcut.stop();
       blocks.stop();
-      const stop = registerWriting(editor, early.paragraphs, blocks.added);
-      shortcut.replay();
-      return stop;
+      return registerWriting(
+        editor,
+        early.finish(),
+        blocks.added,
+        stopShortcut()
+      );
     })
   );
-  return () => {
-    early.stop();
-    shortcut.stop();
-    blocks.stop();
-    stopPaste();
-    stopAsking();
-    stopRoot();
-    stopWriting();
-  };
+  return mergeRegister(
+    stopWriting,
+    stopRoot,
+    stopAsking,
+    stopPaste,
+    blocks.stop,
+    stopShortcut,
+    early.stop
+  );
 }
 
 /** Connects something as soon as the writing half is there. */

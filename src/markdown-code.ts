@@ -1,4 +1,9 @@
-import { CODE, type MultilineElementTransformer } from '@lexical/markdown';
+import {
+  CODE,
+  type MultilineElementTransformer,
+  type Transformer,
+} from '@lexical/markdown';
+import { $isParagraphNode } from 'lexical';
 
 const regExpStart = /^([ \t]*`{3,})(?=[^`]*(?:`{3,})?$)([\w-]+)?[ \t]?/;
 const spacedFence = /^([ \t]*`{3,})[ \t]+([\w-][^`]*)$/;
@@ -24,3 +29,16 @@ export const codeTransformer: MultilineElementTransformer = {
     return read?.(startMatch ? { ...found, lines: closed, startMatch } : found);
   },
 };
+
+// Paragraphs already handled their confirmation before the lazy rules loaded.
+// Preserve Lexical's original backtick behavior in other block types.
+const otherBlocks: MultilineElementTransformer = {
+  ...codeTransformer,
+  replace(line, ...args) {
+    if ($isParagraphNode(line)) return false;
+    return codeTransformer.replace(line, ...args);
+  },
+};
+
+export const typingTransformer = (rule: Transformer) =>
+  rule === codeTransformer ? otherBlocks : rule;

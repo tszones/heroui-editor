@@ -97,6 +97,26 @@ export const composition = {
       },
     },
     {
+      id: 'code-fence',
+      title: '选词空格只上屏三个间隔号，再按空格才创建代码块',
+      async run(t) {
+        await t.open();
+        await t.caretAtEnd();
+        const ime = await t.ime();
+        await ime.update('···');
+        await ime.cancel();
+        await t.settle();
+        same(await t.markdown(), '', 'cancelled');
+        await write(ime, 'dian', '···');
+        await t.settle();
+        same(await t.markdown(), '···', 'committed');
+        await t.press(' ');
+        await write(ime, 'zi', '字');
+        await t.settle();
+        same(await t.markdown(), '```\n字\n```', 'code');
+      },
+    },
+    {
       id: 'heading-shortcut',
       title: '打「# 」后马上组字',
       async run(t) {

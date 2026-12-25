@@ -15,14 +15,18 @@ import { type FormatId, formatIds, isFormatAllowed } from './format-access.ts';
 import { headingTransformer } from './heading-markdown.ts';
 import { horizontalRuleTransformer } from './horizontal-rule-markdown.ts';
 import { $countOnFromTyped } from './list-continue.ts';
+import { letteredListRule } from './list-numbering-rule.ts';
+import { codeTransformer } from './markdown-code.ts';
 import { displayMath, inlineMath } from './markdown-equation.ts';
 
 const ids = new Map<Transformer, string>([
   [CHECK_LIST, 'check'],
   [UNORDERED_LIST, 'bullet'],
   [ORDERED_LIST, 'number'],
+  [letteredListRule, 'number'],
   [QUOTE, 'quote'],
   [CODE, 'code'],
+  [codeTransformer, 'code'],
   [embedTransformer, 'embed'],
   [displayMath, 'equation'],
   [inlineMath, 'equation'],
@@ -56,6 +60,11 @@ export function typingRules(
         !rule.format.every(
           (format) => !isFormat(format) || isFormatAllowed(editor, format)
         )
+      )
+        return false;
+      if (
+        rule === letteredListRule &&
+        !isFormatAllowed(editor, 'listNumbering')
       )
         return false;
       if (rule === LINK) return isFormatAllowed(editor, 'link');

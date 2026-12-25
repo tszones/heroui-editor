@@ -7,6 +7,8 @@ import {
   HISTORY_PUSH_TAG,
   type TextNode,
 } from 'lexical';
+import { emojiTerms } from './chinese-search.ts';
+import { zhEmojiNames } from './locales/zh-cn-emoji.ts';
 import type { EditorProps } from './editor-config.ts';
 import { $markMention } from './mention.ts';
 import { searchText } from './search-text.ts';
@@ -70,7 +72,9 @@ export function findEmoji(search: string, names: Record<string, string> = {}) {
   const typed = searchText(search);
   return emojiList
     .filter(([name, text]) =>
-      searchText(`${name} ${names[text] ?? ''}`).includes(typed)
+      searchText(
+        `${name} ${names[text] ?? ''} ${zhEmojiNames[text] ?? ''} ${emojiTerms[name] ?? ''}`
+      ).includes(typed)
     )
     .map(([name, text]) => ({ text, name, own: names[text]?.split(' ')[0] }));
 }

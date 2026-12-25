@@ -10,6 +10,7 @@ import {
 } from 'lexical';
 import { warnOld } from './deprecation.ts';
 import { isEditingArea } from './editing-area.ts';
+import { isComposingKey } from './ime.ts';
 import { letterOf } from './key-letter.ts';
 import { hasCommandKey, isApplePlatform, isTouchScreen } from './platform.ts';
 
@@ -76,7 +77,7 @@ export function registerFindShortcut(editor: LexicalEditor) {
     if (!root) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (!isEditingArea(root, event.target)) return;
-      if (event.isComposing || event.shiftKey) return;
+      if (isComposingKey(event) || event.shiftKey) return;
       const key = letterOf(event);
       if (!hasCommandKey(event)) return;
       const replace = isApplePlatform()

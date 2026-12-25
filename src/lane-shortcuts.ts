@@ -24,7 +24,10 @@ import {
   type LexicalEditor,
   type TextNode,
 } from 'lexical';
-import { $isBlockContainer } from './block-tree.ts';
+import { $acceptsBlockShortcut, $isBlockContainer } from './block-tree.ts';
+import { letteredListRule } from './list-numbering-rule.ts';
+import { registerPunctuation } from './typed-punctuation.ts';
+import { typingTransformer } from './markdown-code.ts';
 import { $isSplitLaneNode } from './split-block.ts';
 
 type BlockRule = ElementTransformer | MultilineElementTransformer;
@@ -151,8 +154,16 @@ export function registerLaneShortcuts(
 export const registerTyping = (
   editor: LexicalEditor,
   rules: Transformer[]
-): (() => void) =>
-  mergeRegister(
-    registerMarkdownShortcuts(editor, rules),
-    registerLaneShortcuts(editor, rules)
+): (() => void) => {
+  const typing = rules.map(typingTransformer);
+  return mergeRegister(
+    registerPunctuation(
+      editor,
+      typing,
+      $acceptsBlockShortcut,
+      letteredListRule
+    ),
+    registerMarkdownShortcuts(editor, typing),
+    registerLaneShortcuts(editor, typing)
   );
+};

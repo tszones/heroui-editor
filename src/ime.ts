@@ -7,12 +7,14 @@ export const isWrittenKorean = (text: string): boolean =>
 
 /** True when a keyboard event belongs to an active IME composition. */
 export function isComposingKey(event: {
+  isComposing?: boolean;
   nativeEvent?: { isComposing?: boolean; keyCode?: number };
   keyCode?: number;
 }): boolean {
   return Boolean(
+    event.isComposing ||
     event.nativeEvent?.isComposing ||
-      event.nativeEvent?.keyCode === 229 ||
-      event.keyCode === 229
+    event.nativeEvent?.keyCode === 229 ||
+    event.keyCode === 229
   );
 }

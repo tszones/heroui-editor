@@ -12,6 +12,7 @@ import { menuBlockSpecs } from './block-registry.ts';
 import type { BlockSpec } from './block-spec.ts';
 import { setBlockType } from './block-type-command.ts';
 import { divider } from './built-in/divider.ts';
+import { blockSearchTerms } from './chinese-search.ts';
 import { insertHorizontalRule } from './horizontal-rule.ts';
 import { searchText } from './search-text.ts';
 import { $makeRoom } from './slash-place.ts';
@@ -108,7 +109,7 @@ export function filterSlashItems(
   return items.filter((item) => {
     const aliasText = item.aliases?.join(' ') ?? '';
     const haystack = searchText(
-      `${item.label} ${item.hint} ${item.id} ${aliasText}`
+      `${item.label} ${item.hint} ${item.id} ${aliasText} ${blockSearchTerms(item.id)}`
     );
     return (
       haystack.includes(normalized) ||

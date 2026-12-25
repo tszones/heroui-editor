@@ -1,3 +1,5 @@
+import { isComposingKey } from './ime.ts';
+
 type KeyPress = Pick<KeyboardEvent, 'key'> & { code?: string };
 
 /**
@@ -17,11 +19,13 @@ export const isAltShift = (
   event: Pick<
     KeyboardEvent,
     'altKey' | 'code' | 'ctrlKey' | 'key' | 'metaKey' | 'shiftKey'
-  >,
+  > &
+    Partial<Pick<KeyboardEvent, 'isComposing' | 'keyCode'>>,
   letter: string
 ): boolean =>
   event.altKey &&
   event.shiftKey &&
+  !isComposingKey(event) &&
   !event.ctrlKey &&
   !event.metaKey &&
   letterOf(event) === letter;

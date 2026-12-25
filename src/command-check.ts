@@ -1,18 +1,26 @@
 import type { CommandOptions, TriggerOptions } from './define-command.ts';
 
-/** Keys the editor uses itself, and keys browsers do not hand over. */
-const taken = new Set(
-  [
-    ...'abcdefhiuvxyz/'.split(''),
-    'shift+s',
-    'shift+z',
-    'shift+arrowup',
-    'shift+arrowdown',
-    ...[0, 1, 2, 3, 4].map((digit) => `alt+${digit}`),
-    'alt+f',
-  ].map((keys) => `mod+${keys}`)
-);
-const browser = new Set(['mod+n', 'mod+t', 'mod+w', 'mod+shift+n']);
+// The runtime parser needs none of the reserved keys used at definition time.
+const taken = /* @__PURE__ */ reservedKeys();
+function reservedKeys() {
+  return new Set(
+    [
+      ...'abcdefhiuvxyz/'.split(''),
+      'shift+s',
+      'shift+z',
+      'shift+arrowup',
+      'shift+arrowdown',
+      ...[0, 1, 2, 3, 4].map((digit) => `alt+${digit}`),
+      'alt+f',
+    ].map((keys) => `mod+${keys}`)
+  );
+}
+const browser = /* @__PURE__ */ new Set([
+  'mod+n',
+  'mod+t',
+  'mod+w',
+  'mod+shift+n',
+]);
 
 export interface Shortcut {
   mod: boolean;

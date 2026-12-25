@@ -22,9 +22,10 @@ import { mergeRegister } from '@lexical/utils';
 import type { EditorState, LexicalEditor, NodeKey } from 'lexical';
 import { registerCaretInView } from './caret-in-view.ts';
 import { registerClickBeside } from './click-beside.ts';
-import { codeTransformer } from './markdown-code.ts';
+import { codeTransformer, typingTransformer } from './markdown-code.ts';
 import { registerMarkdownPaste } from './markdown-paste.ts';
 import { replayTyping } from './replay-typing.ts';
+import { registerPunctuation } from './typed-punctuation.ts';
 import { historyOf } from './undo-state.ts';
 import { registerUndoSteps } from './undo-steps.ts';
 
@@ -85,7 +86,8 @@ export function registerMarkdown(
 ): () => void {
   const all = markdownRules(rules);
   return mergeRegister(
-    registerMarkdownShortcuts(editor, all),
+    registerPunctuation(editor, all),
+    registerMarkdownShortcuts(editor, all.map(typingTransformer)),
     registerMarkdownPaste(editor, all),
     registerCaretInView(editor),
     registerClickBeside(editor),

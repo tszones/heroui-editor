@@ -1,4 +1,4 @@
-import { $isCodeNode } from '@lexical/code';
+import { $createCodeNode, $isCodeNode } from '@lexical/code';
 import { useLexicalSubscription } from '@lexical/react/useLexicalSubscription';
 import { SquareCode } from 'lucide-react';
 import {
@@ -9,6 +9,7 @@ import {
 } from './block-editor-parts.tsx';
 import { $mergeIntoCodeBlock } from './code-block-convert.ts';
 import { codeBlockChrome } from './code-chrome.ts';
+import { withLineRules } from './block-line-rules.ts';
 import {
   codeFrameExtension,
   codeHighlightExtension,
@@ -50,5 +51,8 @@ export const codeBlocks: BlockKit = {
   extensions: [codeHighlightExtension, codeFrameExtension],
   Tools: CodeTools,
   Layer: CodeLayer,
-  markdown: () => import('./block-markdown.ts').then((all) => all.codeRules),
+  markdown: withLineRules(
+    () => import('./block-markdown.ts').then((all) => all.codeRules),
+    { code: $createCodeNode }
+  ),
 };

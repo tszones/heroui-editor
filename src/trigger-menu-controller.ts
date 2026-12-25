@@ -7,6 +7,7 @@ import {
   HISTORY_PUSH_TAG,
   type LexicalEditor,
 } from 'lexical';
+import { lastTypedLeaf } from './early-typing.ts';
 import { readMenuPosition } from './menu-position.ts';
 import {
   $readMenuSessionMatch,
@@ -35,7 +36,7 @@ import {
   type TriggerMenuSnapshot,
 } from './trigger-menu-snapshot.ts';
 import type { SuggestionMenuItem } from './trigger-menu-types.ts';
-import { ClosedMenu, isFirstSession, isTyping } from './trigger-menu-typing.ts';
+import { ClosedMenu, isTyping } from './trigger-menu-typing.ts';
 
 /** A composer-local subscription to Lexical, DOM selection and asynchronous item sources. */
 export class TriggerMenuController {
@@ -49,6 +50,7 @@ export class TriggerMenuController {
   private request: AbortController | null = null;
   private notify = () => {};
   private subscribed = false;
+  private resume: TriggerMenuMatch | null = null;
 
   constructor(
     readonly editor: LexicalEditor,
@@ -64,9 +66,10 @@ export class TriggerMenuController {
     this.subscribed = true;
     const unregister = mergeRegister(
       this.editor.registerUpdateListener((update) => {
-        this.refresh(isTyping(update));
+        const typing = isTyping(update);
+        this.refresh(typing, !typing && update.dirtyLeaves.size > 0);
       }),
-      this.editor.registerEditableListener(() => this.refresh()),
+      this.editor.registerEditableListener(() => this.refresh(false)),
       registerMenuRoot(this.editor, this.leave, this.panel, this.id, (root) =>
         this.syncAria(root)
       ),
@@ -87,8 +90,16 @@ export class TriggerMenuController {
         () => this.keepOpen
       )
     );
-    this.refresh(isFirstSession(this.editor));
+    const match = readOpenMatch(this.editor, this.menus);
+    const resume =
+      match &&
+      (sameTriggerMatch(match, this.resume) ||
+        match.endKey === lastTypedLeaf.get(this.editor));
+    lastTypedLeaf.delete(this.editor);
+    if (resume) this.load(match);
+    else if (match) this.closed.close(match, true);
     return () => {
+      this.resume = this.snapshot?.match ?? null;
       this.subscribed = false;
       unregister();
       // Letting go of the root closed the menu; nobody dismissed it.
@@ -118,6 +129,7 @@ export class TriggerMenuController {
 
   close = (withKey = false) => {
     if (this.snapshot) this.closed.close(this.snapshot.match, withKey);
+    lastTypedLeaf.delete(this.editor);
     this.request?.abort();
     this.request = null;
     if (this.snapshot) this.publish(null);
@@ -126,11 +138,17 @@ export class TriggerMenuController {
   /** Focus or the page moved away. */
   private leave = () => void (this.keepOpen || this.close());
 
-  refresh = (isTyped = true) => {
+  refresh = (isTyped = true, restored = false) => {
     const match = readOpenMatch(this.editor, this.menus);
     if (!match) {
       this.close();
-      this.closed.forget();
+      // Preedit hides the menu temporarily. It does not replace the trigger.
+      if (!this.editor.isComposing()) this.closed.forget();
+      return;
+    }
+    if (restored) {
+      this.close();
+      this.closed.close(match, true);
       return;
     }
     const open = this.snapshot?.match ?? null;

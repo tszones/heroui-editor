@@ -6,6 +6,7 @@ import {
   $getRoot,
   createEditor,
   KEY_DOWN_COMMAND,
+  FORMAT_TEXT_COMMAND,
   REDO_COMMAND,
 } from 'lexical';
 import { isBlockMenuKey } from '../src/block-keys.ts';
@@ -13,6 +14,7 @@ import { blockShortcutLabel } from '../src/block-shortcut-label.ts';
 import { registerBlockShortcuts } from '../src/block-shortcuts.ts';
 import { parseShortcut, type Shortcut } from '../src/command-check.ts';
 import { matchesShortcut } from '../src/command-shortcuts.ts';
+import { watchEarlyTyping } from '../src/early-typing.ts';
 import { defaultEditorMessages } from '../src/editor-messages.tsx';
 import { isAltShift, letterOf } from '../src/key-letter.ts';
 import { isShortcut, type ShortcutId } from '../src/shortcuts.tsx';
@@ -70,6 +72,10 @@ describe('shortcuts', () => {
 
   test('with Alt and Shift go by the letter too', () => {
     expect(isAltShift(press('F', 'KeyF', 'as'), 'f')).toBe(true);
+    for (const signal of [{ isComposing: true }, { keyCode: 229 }]) {
+      const event = { ...press('中', 'KeyF', 'as'), ...signal };
+      expect(isAltShift(event, 'f')).toBe(false);
+    }
     expect(isAltShift(press('F', 'KeyY', 'as'), 'f')).toBe(true);
     expect(isAltShift(press('U', 'KeyF', 'as'), 'f')).toBe(false);
     expect(isAltShift(press('Ï', 'KeyF', 'as'), 'f')).toBe(true);
@@ -163,6 +169,48 @@ describe('headings', () => {
       expect(label(locale)).toBe('Ctrl+Shift+2');
     expect(label('de', true)).toBe('⌘⌥2');
   });
+});
+
+test('Chinese keyboard positions work after composition, never during candidate selection', () => {
+  const editor = createEditor();
+  registerTextShortcuts(editor);
+  watchEarlyTyping(editor, {}).finish();
+  const seen: string[] = [];
+  editor.registerCommand(
+    FORMAT_TEXT_COMMAND,
+    (format) => {
+      seen.push(format);
+      return true;
+    },
+    0
+  );
+  for (const key of ['B', 'I', 'U', 'E', 'S']) {
+    const event = press('Process', 'Key' + key, key === 'S' ? 'cs' : 'c');
+    for (const signal of [{ isComposing: true }, { keyCode: 229 }]) {
+      const count = seen.length;
+      editor.dispatchCommand(KEY_DOWN_COMMAND, {
+        ...event,
+        ...signal,
+        preventDefault() {
+          throw new Error('IME key prevented');
+        },
+      });
+      expect(seen).toHaveLength(count);
+    }
+    expect(
+      editor.dispatchCommand(
+        KEY_DOWN_COMMAND,
+        press('中', 'Key' + key, key === 'S' ? 'cs' : 'c')
+      )
+    ).toBe(true);
+  }
+  expect(seen).toEqual([
+    'bold',
+    'italic',
+    'underline',
+    'code',
+    'strikethrough',
+  ]);
 });
 
 test('Redo on an Arabic keyboard reaches the history', () => {

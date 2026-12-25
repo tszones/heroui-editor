@@ -1,10 +1,5 @@
-import {
-  COMPOSITION_END_TAG,
-  HISTORIC_TAG,
-  type LexicalEditor,
-  PASTE_TAG,
-  type UpdateListenerPayload,
-} from 'lexical';
+import { COMPOSITION_END_TAG, type UpdateListenerPayload } from 'lexical';
+import { isRestoredText } from './editor-history.ts';
 import {
   sameTriggerMatch,
   type TriggerMenuMatch,
@@ -15,24 +10,15 @@ export const isTyping = ({
   dirtyLeaves,
   tags,
 }: UpdateListenerPayload): boolean =>
-  tags.has(COMPOSITION_END_TAG) ||
-  (dirtyLeaves.size > 0 && !tags.has(HISTORIC_TAG) && !tags.has(PASTE_TAG));
+  !isRestoredText(tags) &&
+  (tags.has(COMPOSITION_END_TAG) || dirtyLeaves.size > 0);
 
-const served = new WeakSet<LexicalEditor>();
-
-/** The menus arrive after the first slash. Later sessions only take turns. */
-export function isFirstSession(editor: LexicalEditor): boolean {
-  if (served.has(editor)) return false;
-  served.add(editor);
-  return true;
-}
-
-/** The same slash with more letters behind it. */
+/** The same trigger with more letters behind it. */
 const goesOn = (
   { menu, startKey, startOffset, text }: TriggerMenuMatch,
   last: TriggerMenuMatch
 ): boolean =>
-  menu.kind === 'slash' &&
+  menu === last.menu &&
   startKey === last.startKey &&
   startOffset === last.startOffset &&
   text.startsWith(last.text);
@@ -59,8 +45,8 @@ export class ClosedMenu {
     if (sameTriggerMatch(match, this.closed)) return true;
     this.forget();
     // A click or an arrow key into `see /code` does not ask for the menu.
-    if (!match.isInText || isWanted) return false;
-    this.closed = match;
+    if (isWanted) return false;
+    this.close(match, /^[／、；：＠]/.test(match.text));
     return true;
   }
 }

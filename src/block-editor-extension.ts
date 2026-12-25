@@ -3,6 +3,7 @@ import { HeadingAnnounceExtension } from '@lexical/rich-text';
 import { mergeRegister } from '@lexical/utils';
 import { defineExtension, type LexicalEditor } from 'lexical';
 import type { BlockKit } from './block-editor-parts.tsx';
+import { lineRulesOf } from './block-line-rules.ts';
 import { watchEarlyTyping } from './early-typing.ts';
 import { holdPaste } from './held-paste.ts';
 import { setMarkdownAccess } from './markdown-registry.ts';
@@ -24,7 +25,7 @@ function registerMarkdownLater(
   let stopped = false;
   let stop: (() => void) | undefined;
   let loading: Promise<void> | undefined;
-  const early = watchEarlyTyping(editor);
+  const early = watchEarlyTyping(editor, lineRulesOf(blocks));
   const loadRules = async () => {
     const [markdown, ...rules] = await Promise.all([
       import('./block-markdown.ts'),
@@ -35,8 +36,7 @@ function registerMarkdownLater(
   const start = async () => {
     const { registerMarkdown, rules } = await loadRules();
     if (stopped) return;
-    early.stop();
-    stop = registerMarkdown(editor, rules, early.paragraphs);
+    stop = registerMarkdown(editor, rules, early.finish());
   };
   // A failed download leaves plain typing; the next mount asks again.
   const load = () => {

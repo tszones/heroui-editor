@@ -8,6 +8,7 @@ import {
   type LexicalEditor,
 } from 'lexical';
 import { isBlockAllowed } from './block-access.ts';
+import { isComposingKey } from './ime.ts';
 
 const bracketPattern = /^\[(\s|x)?\]$/;
 
@@ -20,7 +21,12 @@ export function registerCheckListShortcut(editor: LexicalEditor): () => void {
   return editor.registerCommand(
     KEY_SPACE_COMMAND,
     (event) => {
-      if (!isBlockAllowed(editor, 'check')) return false;
+      if (
+        editor.isComposing() ||
+        isComposingKey(event) ||
+        !isBlockAllowed(editor, 'check')
+      )
+        return false;
       const selection = $getSelection();
       if (!$isRangeSelection(selection) || !selection.isCollapsed()) {
         return false;

@@ -1,10 +1,14 @@
 import {
+  COLLABORATION_TAG,
+  HISTORIC_TAG,
   HISTORY_MERGE_TAG,
+  PASTE_TAG,
   type LexicalEditor,
   type SerializedEditorState,
 } from 'lexical';
 import { $isEmptyDocument } from './empty-document.ts';
 
+export const IMPORT_TAG = 'heroui-editor:import';
 export const SEED_TAG = 'heroui-editor:seed';
 
 /**
@@ -20,6 +24,17 @@ export const CONTINUED_EDIT_TAG = 'heroui-editor:continued-edit';
 export function isInitializationUpdate(tags: ReadonlySet<string>): boolean {
   if (tags.has(CONTINUED_EDIT_TAG)) return false;
   return tags.has(HISTORY_MERGE_TAG) || tags.has(SEED_TAG);
+}
+
+/** Replacing text from another source must not arm typing shortcuts. */
+export function isRestoredText(tags: ReadonlySet<string>): boolean {
+  return (
+    tags.has(IMPORT_TAG) ||
+    tags.has(HISTORIC_TAG) ||
+    tags.has(PASTE_TAG) ||
+    tags.has(COLLABORATION_TAG) ||
+    isInitializationUpdate(tags)
+  );
 }
 
 export function applyInitialState(

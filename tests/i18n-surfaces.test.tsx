@@ -54,7 +54,7 @@ describe('slash menu localization', () => {
     expect(idsFor('toggle')).toContain('collapsible');
   });
 
-  test('English slash labels and search stay English', () => {
+  test('English labels stay English when searching in either Chinese script', () => {
     const items = localizeSlashItems(slashItems, resolveEditorMessages());
     expect(items.find((item) => item.id === 'table')?.label).toBe('Table');
     expect(items.find((item) => item.id === 'image')?.label).toBe('Image');
@@ -65,7 +65,8 @@ describe('slash menu localization', () => {
       'side by side'
     );
     expect(idsFor('table', resolveEditorMessages())).toContain('table');
-    expect(idsFor('表格', resolveEditorMessages())).not.toContain('table');
+    expect(idsFor('表格', resolveEditorMessages())).toContain('table');
+    expect(idsFor('程式碼', resolveEditorMessages())).toContain('code');
     expect(
       items.find((item) => item.id === 'table')?.aliases ?? []
     ).not.toContain('表格');
