@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.2
+
+- Type `···` or `···js` in an empty paragraph and press Space or Enter to start a code block, even while the editor is loading.
+- Chinese punctuation works with enabled Markdown shortcuts in Editor and BlockEditor. A space after `>`, `＞` or `》` starts a quote. Enter keeps the character and starts a new paragraph.
+- The editor leaves candidate keys to the input method. Search commands in English, Simplified Chinese or Traditional Chinese without changing the interface language.
+
 ## 0.12.1
 
 - The README on npm now states that the core is MIT-licensed and free, and that HeroUI

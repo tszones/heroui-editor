@@ -12,7 +12,7 @@ npm install heroui-editor @heroui/react @heroui/styles react@19 react-dom@19 tai
 npm install -D @types/react@19 @types/react-dom@19
 ```
 
-模板里没有 React。`heroui-editor` 0.12.1 把 `react` 和 `react-dom` ^19 声明为 peer 依赖，HeroUI v3 和 Tailwind CSS v4 也一样，所以两个都要装，类型包也一起装上。用 bun 时第一行改成 `bun add`，类型包用 `bun add -d`。pnpm 11 及以后会跳过发布不到 24 小时的版本，所以在 pnpm 里要写 `heroui-editor@0.12.1`。`@heroui/react` 提供编辑器用到的组件；本页示例只从 `heroui-editor` 导入，但这个 peer 依赖仍然要安装。
+模板里没有 React。`heroui-editor` 0.12.1 把 `react` 和 `react-dom` ^19 声明为 peer 依赖，HeroUI v3 和 Tailwind CSS v4 也一样，所以两个都要装，类型包也一起装上。用 bun 时第一行改成 `bun add`，类型包用 `bun add -d`。pnpm 11 及以后会跳过发布不到 24 小时的版本，所以在 pnpm 里要写 `heroui-editor@0.12.2`。`@heroui/react` 提供编辑器用到的组件；本页示例只从 `heroui-editor` 导入，但这个 peer 依赖仍然要安装。
 
 ## 在 Vite 配置里加上 Tailwind CSS \{#vite}
 

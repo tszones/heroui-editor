@@ -25,7 +25,7 @@ npm install -D @types/react@19 @types/react-dom@19 electron
 }
 ```
 
-`heroui-editor` 0.12.1 把 `react` 和 `react-dom` ^19 声明为 peer 依赖，HeroUI v3 和 Tailwind CSS v4 也一样，所以这些和类型包都要保留。pnpm 11 及以后的安装命令要写 `heroui-editor@0.12.1`。打包（比如用 Electron Forge 或 electron-builder）时把 `dist`、`main.cjs` 和 `preload.cjs` 一起带上；`electron` 本身留在开发依赖里。
+`heroui-editor` 0.12.1 把 `react` 和 `react-dom` ^19 声明为 peer 依赖，HeroUI v3 和 Tailwind CSS v4 也一样，所以这些和类型包都要保留。pnpm 11 及以后的安装命令要写 `heroui-editor@0.12.2`。打包（比如用 Electron Forge 或 electron-builder）时把 `dist`、`main.cjs` 和 `preload.cjs` 一起带上；`electron` 本身留在开发依赖里。
 
 ## 为 loadFile 构建页面 \{#renderer}
 

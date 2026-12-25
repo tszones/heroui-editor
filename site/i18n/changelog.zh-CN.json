@@ -1,4 +1,7 @@
 {
+  "Type `···` or `···js` in an empty paragraph and press Space or Enter to start a code block, even while the editor is loading.": "在空段落中输入 `···` 或 `···js`，按空格或回车即可创建代码块，编辑器仍在加载时也能使用。",
+  "Chinese punctuation works with enabled Markdown shortcuts in Editor and BlockEditor. A space after `>`, `＞` or `》` starts a quote. Enter keeps the character and starts a new paragraph.": "Editor 和 BlockEditor 已启用的 Markdown 快捷方式支持中文标点。在 `>`、`＞` 或 `》` 后输入空格会创建引用，按回车会保留原字符并另起一段。",
+  "The editor leaves candidate keys to the input method. Search commands in English, Simplified Chinese or Traditional Chinese without changing the interface language.": "选词时按键由输入法处理。无需切换界面语言，即可用英文、简体中文或繁体中文检索命令。",
   "Dragging an image into or out of a row no longer logs a change in the order of Hooks in development.": "把图片拖进或拖出一行时，开发环境的控制台不再报 Hooks 顺序变了。",
   "Writers can drop a Word document into the editor, paste it or choose it from the menus, with `wordFiles` from `heroui-editor/word`.": "写作者能把 Word 文件拖进编辑器、粘贴进来，或从菜单里选，用的是 `heroui-editor/word` 的 `wordFiles`。",
   "Status, date, progress and rating stand in a sentence, and `defineInline` makes your own.": "句子里可以放状态、日期、进度和评分，用 `defineInline` 还能做自己的。",

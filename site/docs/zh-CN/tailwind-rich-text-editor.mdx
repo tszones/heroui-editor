@@ -16,7 +16,7 @@
 
 ```bash
 bun add heroui-editor @heroui/react @heroui/styles tailwindcss @tailwindcss/vite
-pnpm add heroui-editor@0.12.1 @heroui/react @heroui/styles tailwindcss @tailwindcss/vite
+pnpm add heroui-editor@0.12.2 @heroui/react @heroui/styles tailwindcss @tailwindcss/vite
 ```
 
 已经配置好 Tailwind CSS v4 的应用可以跳过 `tailwindcss` 和插件。`@tailwindcss/vite` 用于 Vite；PostCSS 项目用 `@tailwindcss/postcss`，webpack 项目用 `@tailwindcss/webpack`。新建的 Next.js 16 项目只为 Turbopack 配置了 Tailwind，所以用 `next build --webpack` 构建时还需要在 `postcss.config.mjs` 里加上 `@tailwindcss/postcss`（[修复安装](/docs/installation#fix-setup)）。编辑器的 peer 依赖是 `tailwindcss >=4.0.0`；Tailwind v3 会报 `Unknown at rule: @theme` 或 `ERESOLVE`。装完后运行 `npx heroui-editor@latest doctor`：Tailwind 缺失、版本太旧或构建里没有插件时，它会分别报告 `tailwind-missing`、`tailwind-version` 和 `tailwind-not-running`。
