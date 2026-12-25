@@ -130,7 +130,7 @@ export function OrderCard({
       ) : null}
       {payable ? (
         <div className="mt-5">
-          <PurchaseButton label={copy.continuePayment} size="sm" />
+          <PurchaseButton label={copy.continuePayment} size="sm" resume />
         </div>
       ) : null}
       {order.status === 'available' ? (

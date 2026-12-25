@@ -17,7 +17,7 @@ export const offer = {
   currency: 'usd',
 } as const satisfies Offer;
 
-/** The page editor. Sales open when `offerOnSale` names it. */
+/** The page editor. Listing it keeps the product page and manual available. */
 export const pageOffer = {
   product: 'heroui-editor-pro',
   name: 'HeroUI Editor Pro',
@@ -36,8 +36,8 @@ export function offerOf(order: { terms: string }): Offer | undefined {
 }
 
 /**
- * The one product checkout sells. Null closes sales in code: the ERP switch
- * can only pause what is named here, never bring a retired product back.
+ * The product listed for sale. Checkout also requires an approved release
+ * and an open ERP switch. Null removes the listing and closes sales.
  */
 export const offerOnSale: Offer | null = pageOffer;
 

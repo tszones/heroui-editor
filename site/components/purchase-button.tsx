@@ -1,5 +1,6 @@
 import { toast } from '../lib/toast.ts';
 import { useState, useSyncExternalStore } from 'react';
+import { localizePath } from '../i18n/config.ts';
 import { useI18n } from '../i18n/provider.tsx';
 import { hasCode } from '../lib/buy-path.ts';
 import { startCheckout } from '../lib/checkout-api.ts';
@@ -14,11 +15,13 @@ import { LoadingButton } from './loading-button.tsx';
 
 export function PurchaseButton({
   label,
+  resume = false,
   size,
   fullWidth,
   className,
 }: {
   label: string;
+  resume?: boolean;
   size?: 'sm' | 'md' | 'lg';
   fullWidth?: boolean;
   className?: string;
@@ -31,7 +34,16 @@ export function PurchaseButton({
     getCheckoutServerStatus
   );
   const enabled = status === 'test' || status === 'live';
-  const notice = status === 'live' ? null : t.checkout[status];
+  const showStatus = !resume && !enabled;
+  const notice = showStatus ? (
+    status === 'loading' ? null : (
+      <a href={localizePath(locale, '/purchases')} className="underline">
+        {t.checkout.downloads}
+      </a>
+    )
+  ) : status === 'live' ? null : (
+    t.checkout[status]
+  );
   async function buy() {
     if (pending || !enabled) return;
     setPending(true);
@@ -47,7 +59,7 @@ export function PurchaseButton({
     });
     if (outcome.kind === 'disabled') {
       setPending(false);
-      toast.warning(t.checkout.notReady, untilClosed);
+      toast.warning(t.checkout.disabled, untilClosed);
       return;
     }
     if (outcome.kind === 'error') {
@@ -62,7 +74,7 @@ export function PurchaseButton({
       <LoadingButton
         busy={pending}
         disabled={pending || !enabled}
-        label={label}
+        label={showStatus ? t.checkout[status] : label}
         statusLabel={t.checkout.buying}
         size={size}
         fullWidth={fullWidth}

@@ -5,7 +5,7 @@ export const faq = {
     {
       question: 'What does it not do?',
       answer:
-        'Two people cannot type in the same page at once. If both change it, the first save wins and the other text is kept as a copy to compare and restore. You cannot search across pages. Databases have no relations, rollups or formulas between rows, and we tested them with up to 500 rows. Word, PDF and CSV files hold the rows, but not the page inside each row. The menu lists pages kept in the browser; for your server you write an API route that lists and deletes them. There is no AI writing and no role that may only comment. Known problems and the fixes in progress are listed under [How we test](/docs/how-we-test#the-paid-version): the last full test run used 1.0.2, while the current version is 1.2.0.',
+        'Two people cannot type in the same page at once. If both change it, the first save wins and the other text is kept as a copy to compare and restore. You cannot search across pages. Databases have no relations, rollups or formulas between rows, and we tested them with up to 500 rows. Word, PDF and CSV files hold the rows, but not the page inside each row. The menu lists pages kept in the browser; for your server you write an API route that lists and deletes them. There is no AI writing and no role that may only comment. Known problems and the fixes in progress are listed under [How we test](/docs/how-we-test#the-paid-version): the last full test run used 1.0.2, while the manual describes 1.2.0, currently unavailable for download.',
     },
     {
       question: 'Who maintains it?',

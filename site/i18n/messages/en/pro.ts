@@ -82,12 +82,12 @@ export const pro = {
     },
   },
   install: {
-    title: 'After you pay',
+    title: 'Installing Pro',
     steps: [
       {
         id: 'download',
         title: 'You get the source',
-        body: 'Your purchases page opens with two commands and an archive to download. You can change the source and build the package again.',
+        body: 'These filenames describe Pro 1.2.0, currently unavailable for download. Check Purchases for your available version and use the instructions in your archive.',
       },
       {
         id: 'add',

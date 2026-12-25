@@ -2,12 +2,12 @@ export const common = {
   checkout: {
     title: 'Checkout',
     back: 'Back',
-    loading: 'Checking checkout…',
-    disabled: 'Checkout is currently closed.',
-    unknown: 'Checkout is unavailable right now.',
+    loading: 'Checking…',
+    disabled: 'Sales paused',
+    downloads: 'Already bought Pro? View downloads',
+    unknown: 'Unavailable',
     test: 'Stripe test mode is active. You will not be charged.',
     buying: 'Opening checkout…',
-    notReady: 'Not available yet',
     failed: 'Checkout could not be started. Try again.',
   },
   feedback: {

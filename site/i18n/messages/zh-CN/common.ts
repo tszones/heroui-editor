@@ -2,12 +2,12 @@ export const common = {
   checkout: {
     title: '结账',
     back: '返回',
-    loading: '正在确认结账状态…',
-    disabled: '暂未开放购买。',
-    unknown: '暂时无法结账，请稍后重试。',
+    loading: '正在确认…',
+    disabled: '暂停新购',
+    downloads: '已购用户查看可下载版本',
+    unknown: '暂时无法结账',
     test: '当前为 Stripe 测试模式，不会实际扣款。',
     buying: '正在打开结账…',
-    notReady: '暂时还没上线',
     failed: '暂时无法开始结账，请重试。',
   },
   feedback: {
