@@ -1,0 +1,23 @@
+@layer theme, base, controls, components, utilities;
+@reference "../styles.css";
+@import "@heroui/styles/base/base.css" layer(base);
+@import "@heroui/styles/base/scrollbar.css" layer(base);
+@import "@heroui/styles/themes/default/variables.css" layer(theme);
+@import "../design-system.css";
+
+/* The stock close button is hover-only. A persistent notification needs
+ * a reachable dismiss action on touch and when tabbing into its region. */
+@layer components {
+  .toast:is([data-frontmost=true], [data-expanded=true]):focus-within .toast__close-button {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  @media (hover: none), (pointer: coarse) {
+    .toast:is([data-frontmost=true], [data-expanded=true]) .toast__close-button {
+      width: calc(var(--spacing) * 8);
+      height: calc(var(--spacing) * 8);
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+}

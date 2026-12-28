@@ -8,11 +8,13 @@
     <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32" />
     <link rel="icon" type="image/png" href="/favicon-48.png" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <style>@layer properties, theme, base, controls, components, utilities;</style>
     <meta name="color-scheme" content="light dark" />
     <script>
       (() => {
         try {
           const root = document.documentElement;
+          if (new URLSearchParams(window.location.search).get('ui') === 'shadcn') root.dataset.library = 'shadcn';
           const presets = __HEROUI_THEME_PRESETS__;
           const modes = ['light', 'dark', 'system'];
           const named = __HEROUI_THEME_NAMED_CLASSES__;
@@ -222,6 +224,7 @@
     </script>
   </head>
   <body class="bg-background font-sans text-foreground antialiased">
+    <style>html[data-library="shadcn"] #root[data-page]:not([data-ready]) {visibility:hidden}</style>
     <div id="root"></div>
     <script type="module" src="/main.tsx"></script>
   </body>

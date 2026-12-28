@@ -147,16 +147,17 @@ test('fixed queries rank focused pages and exclude incidental body matches', () 
 });
 
 async function dialogHtml(locale: 'en' | 'zh-CN', query: string) {
-  const { DocsSearchDialog } = await import(
+  const { DocsSearchResults } = await import(
     '../site/components/docs/search-dialog.tsx'
   );
   const base = locale === 'en' ? '' : '/zh-CN';
   return renderToStaticMarkup(
     <SiteI18nProvider locale={locale} path="/docs/introduction">
       <Router base={base} ssrPath={`${base}/docs/introduction`}>
-        <DocsSearchDialog
+        <DocsSearchResults
           query={query}
-          onQueryChange={() => {}}
+          position={0}
+          onMove={() => {}}
           onClose={() => {}}
         />
       </Router>

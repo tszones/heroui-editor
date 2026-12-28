@@ -191,6 +191,12 @@ button.email-copy-primary {
   }
 }
 
+@media (max-width: 540px) {
+  .email-workbench-start, .email-workbench-end { width: 100%; }
+  .email-workbench-start { justify-content: space-between; }
+  .email-workbench-end .library-switch { margin-inline-end: auto; }
+}
+
 @media (max-width: 420px) {
   .email-workbench-bar,
   .email-editor {

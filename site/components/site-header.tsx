@@ -6,6 +6,7 @@ import { useMessages } from '../i18n/provider.tsx';
 import { offerOnSale } from '../lib/offer.ts';
 import { loadPart } from '../lib/stale-build.ts';
 import { useScrolled } from '../lib/use-scrolled.ts';
+import { LibrarySwitch } from './library-switch.tsx';
 import { AccountMenu } from './account-menu.tsx';
 import { DocsSearch } from './docs/search.tsx';
 import { HeaderLinks } from './header-links.tsx';
@@ -88,6 +89,7 @@ export function SiteHeader() {
     >
       <div className={'site-header-inner' + (scrolled ? ' is-scrolled' : '')}>
         <SiteBrand className="site-header-brand" />
+        <LibrarySwitch />
         <nav aria-label={t.header.mainNav} className="site-nav">
           {navigation.map(({ href, label }) => (
             <Link
@@ -108,7 +110,8 @@ export function SiteHeader() {
             <ThemeSwitcher hideLabelOnMobile />
           </div>
           <AccountMenu />
-          <SiteMenu />
+          {/* A history traversal also disposes the old route's focus scope. */}
+          <SiteMenu key={location} />
         </div>
       </div>
     </header>

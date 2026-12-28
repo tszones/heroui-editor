@@ -2,6 +2,7 @@
  * Apache-2.0; modified for HeroUI Editor. See ../../../THIRD_PARTY_NOTICES.md.
  */
 import { LayoutTemplate, SquarePen } from 'lucide-react';
+import { type Ref, useImperativeHandle } from 'react';
 import { Link, useLocation } from 'wouter';
 
 import { useI18n } from '../../i18n/provider.tsx';
@@ -9,49 +10,55 @@ import { type DocSearchResult, searchDocs } from '../../lib/doc-search.ts';
 import { siteSearchIndexFor } from '../../lib/search-index.ts';
 import { navigateToDocSearchResult } from '../../lib/search-navigation.ts';
 import type { SiteSearchPage } from '../../lib/site-search.ts';
-import { DocsSearchInput } from './search-field.tsx';
+import { useLibrary } from '../../ui/library-context.ts';
 
-export function DocsSearchDialog({
+export type SearchActions = { move: (step: number) => void; submit: () => void };
+
+export function DocsSearchResults({
+  ref,
   query,
-  onQueryChange,
+  position,
+  onMove,
   onClose,
 }: {
+  ref?: Ref<SearchActions>;
   query: string;
-  onQueryChange: (query: string) => void;
+  position: number;
+  onMove: (position: number) => void;
   onClose: () => void;
 }) {
   const { locale } = useI18n();
   const [, navigate] = useLocation();
-  const matches = searchDocs(siteSearchIndexFor(locale), query);
-  const close = () => {
-    onClose();
-  };
+  const library = useLibrary();
+  const matches = searchDocs(siteSearchIndexFor(locale, library), query);
+  const active = matches[position] ? position : 0;
   const openResult = (href: string) => {
     navigateToDocSearchResult(href, navigate);
-    close();
+    onClose();
   };
+  // No commands exist until these exact results have committed.
+  useImperativeHandle(ref, () => ({
+    move(step) {
+      if (matches.length) onMove((active + step + matches.length) % matches.length);
+    },
+    submit() {
+      if (matches[active]) openResult(matches[active].href);
+    },
+  }));
+  return <SearchResults active={active} matches={matches} query={query} onNavigate={openResult} />;
+}
 
-  return (
-    <>
-      <DocsSearchInput
-        query={query}
-        onChange={onQueryChange}
-        onClose={close}
-        onSubmit={() => {
-          if (!matches[0]) return;
-          openResult(matches[0].href);
-        }}
-      />
-      <SearchResults matches={matches} query={query} onNavigate={openResult} />
-    </>
-  );
+function revealResult(element: HTMLAnchorElement | null) {
+  element?.scrollIntoView?.({ block: 'nearest' });
 }
 
 function SearchResults({
+  active,
   matches,
   query,
   onNavigate,
 }: {
+  active: number;
   matches: DocSearchResult<SiteSearchPage>[];
   query: string;
   onNavigate: (href: string) => void;
@@ -60,7 +67,7 @@ function SearchResults({
   return (
     <>
       <nav aria-label={t.search.resultsLabel} className="docs-search-results">
-        {matches.map((page) => {
+        {matches.map((page, index) => {
           const Icon =
             page.icon ??
             (page.kind === 'examples' ? SquarePen : LayoutTemplate);
@@ -70,6 +77,8 @@ function SearchResults({
               href={page.href}
               className="docs-search-result"
               data-kind={page.kind}
+              aria-current={index === active || undefined}
+              ref={index === active ? revealResult : undefined}
               onClick={(event) => {
                 event.preventDefault();
                 onNavigate(page.href);

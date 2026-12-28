@@ -52,6 +52,7 @@ function DocsSectionMenu({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <Select
+      aria-label={t.shell.sectionMenu}
       className="docs-section-select w-full"
       fullWidth
       value={section}

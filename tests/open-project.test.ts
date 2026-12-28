@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { parse } from 'postcss';
 import { styleIds } from '../site/lib/component-styles.ts';
 import { inlineChips, inlineParts } from '../site/lib/inline-chips.ts';
 import { generatePlaygroundCode } from '../site/lib/playground-code.ts';
@@ -12,6 +13,7 @@ import { type ProjectParts, projectFiles } from '../site/lib/project-files.ts';
 import { readyBlocks, readyParts } from '../site/lib/ready-blocks.ts';
 import { appCode, styleUsage } from '../site/lib/style-usage.ts';
 import { zipFiles } from '../site/lib/zip-files.ts';
+import { starterFiles } from '../site/ui/shadcn/project.ts';
 import { openZip } from '../src/zip.ts';
 
 const root = join(import.meta.dir, '..');
@@ -48,11 +50,54 @@ test('a project names exact versions', () => {
   );
   for (const version of Object.values({ ...dependencies, ...devDependencies }))
     expect(version).toMatch(/^\d+\.\d+\.\d+$/);
+  expect(devDependencies).toHaveProperty('@types/node');
   expect(dependencies['heroui-editor']).toBe('1.2.3');
+  expect(project({})['src/index.css']).toContain(
+    '[data-editor-floating-toolbar][data-state="closed"] {\n  pointer-events: none;'
+  );
   expect(dependencies['lucide-react']).toBe('0.561.0');
   expect(
     JSON.parse(project({})['package.json']).dependencies
   ).not.toHaveProperty('lucide-react');
+});
+
+test('the standalone shadcn/ui project contains its own controls and styles', () => {
+  const { dependencies, devDependencies } = JSON.parse(
+    starterFiles['package.json']
+  );
+  expect(devDependencies).toHaveProperty('@types/node');
+  expect(JSON.parse(starterFiles['tsconfig.json']).compilerOptions.strict).toBe(
+    true
+  );
+  const css = starterFiles['src/index.css'];
+  expect(css).not.toContain('@import');
+  parse(css).walkRules((rule) => {
+    for (const selector of rule.selectors)
+      expect(selector).toMatch(/^\.notes-(editor|commands)\b/);
+  });
+  expect(starterFiles['src/app.tsx']).toContain("from './button'");
+  expect(starterFiles['src/button.tsx']).toContain(
+    "from '@radix-ui/react-slot'"
+  );
+  const parser = new Bun.Transpiler({ loader: 'tsx' });
+  for (const [file, code] of Object.entries(starterFiles)) {
+    if (!file.endsWith('.tsx')) continue;
+    for (const { path } of parser.scanImports(code)) {
+      if (path.startsWith('.')) continue;
+      const name = path
+        .split('/')
+        .slice(0, path.startsWith('@') ? 2 : 1)
+        .join('/');
+      expect(dependencies[name], `${file} imports ${path}`).toMatch(
+        /^\d+\.\d+\.\d+$/
+      );
+    }
+  }
+  expect(
+    Object.keys({ ...dependencies, ...devDependencies }).filter((name) =>
+      /^(?:@heroui(?:-pro)?\/|heroui-editor|tailwindcss)/.test(name)
+    )
+  ).toEqual([]);
 });
 
 test('the icons are the ones this site is built with', async () => {

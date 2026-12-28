@@ -53,7 +53,10 @@ export function SiteMenuDrawer({
             </nav>
             <div className="site-drawer-tools flex flex-wrap items-center gap-2 p-2">
               <LanguageSwitcher />
-              <ThemeSwitcher className="site-drawer-theme-trigger" />
+              <ThemeSwitcher
+                className="site-drawer-theme-trigger"
+                onNavigate={() => onOpenChange(false)}
+              />
               <HeaderLinks />
             </div>
           </Drawer.Dialog>

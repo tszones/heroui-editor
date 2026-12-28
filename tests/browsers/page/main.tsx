@@ -1,4 +1,4 @@
-import '../../../site/styles.css';
+import './styles.ts';
 import { Button } from '@heroui/react';
 import { $convertFromMarkdownString } from '@lexical/markdown';
 import {

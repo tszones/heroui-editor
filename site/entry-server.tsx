@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { prerenderToNodeStream } from 'react-dom/static';
 import { Router } from 'wouter';
+import { prepareLibrary } from './ui/library.ts';
 import { App } from './app.tsx';
 import { stripLocale } from './i18n/config.ts';
 import { loadLocale } from './i18n/locale-data.ts';
@@ -9,7 +10,7 @@ import { loadLocale } from './i18n/locale-data.ts';
 export async function renderPage(path: string): Promise<string> {
   const pathname = new URL(path, 'https://example.com').pathname;
   const { locale } = stripLocale(pathname);
-  await loadLocale(locale);
+  await Promise.all([loadLocale(locale), prepareLibrary('hero')]);
   let failure: unknown;
   const { prelude } = await prerenderToNodeStream(
     <StrictMode>

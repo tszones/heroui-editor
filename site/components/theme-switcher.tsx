@@ -32,10 +32,12 @@ export function ThemeSwitcher({
   className,
   compact = false,
   hideLabelOnMobile = false,
+  onNavigate,
 }: {
   className?: string;
   compact?: boolean;
   hideLabelOnMobile?: boolean;
+  onNavigate?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [activated, setActivated] = useState(false);
@@ -88,6 +90,7 @@ export function ThemeSwitcher({
             isOpen={open}
             onOpenChange={setOpen}
             triggerRef={triggerRef}
+            onNavigate={onNavigate}
           />
         </Suspense>
       ) : null}

@@ -52,3 +52,9 @@
 @source "../lib/toast.ts";
 @source "../lib/visits.ts";
 @source "../pages/pro.tsx";
+@source "../ui/hero.ts";
+@source "../ui/library-context.ts";
+@source "../ui/library.ts";
+@source "../ui/shadcn/button.tsx";
+@source "../ui/shadcn/controls.tsx";
+@source "../ui/shadcn/extras.tsx";

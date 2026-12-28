@@ -45,3 +45,4 @@
 @source "../lib/visits.ts";
 @source "../lib/zip.ts";
 @source "../pages/word-to-markdown.tsx";
+@source "../ui/library-context.ts";

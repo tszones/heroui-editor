@@ -16,13 +16,16 @@
 @source "../components/copy-button.tsx";
 @source "../components/docs/example-code.tsx";
 @source "../components/docs/highlighted-code.tsx";
+@source "../components/docs/library-source.tsx";
 @source "../components/docs/loading.tsx";
 @source "../components/docs/search-modal.tsx";
 @source "../components/docs/search.tsx";
+@source "../components/docs/use-doc-hash.ts";
 @source "../components/header-links.tsx";
 @source "../components/inline-text.tsx";
 @source "../components/language-menu.tsx";
 @source "../components/language-switcher.tsx";
+@source "../components/library-guide.tsx";
 @source "../components/loading-icon.tsx";
 @source "../components/site-brand.tsx";
 @source "../components/site-footer.tsx";
@@ -35,6 +38,7 @@
 @source "../components/styles/ready-samples.ts";
 @source "../components/styles/sample-code.ts";
 @source "../components/styles/style-code.tsx";
+@source "../components/styles/use-gallery-anchor.ts";
 @source "../components/subscribe-form.tsx";
 @source "../components/theme-menu.tsx";
 @source "../components/theme-options.tsx";
@@ -58,6 +62,7 @@
 @source "../lib/component-styles.ts";
 @source "../lib/deprecated-settings.ts";
 @source "../lib/design-system-config.ts";
+@source "../lib/doc-anchor.ts";
 @source "../lib/editor-language-names.ts";
 @source "../lib/inline-chips.ts";
 @source "../lib/mount-queue.ts";
@@ -104,3 +109,9 @@
 @source "../lib/visits.ts";
 @source "../lib/zip-files.ts";
 @source "../pages/templates.tsx";
+@source "../ui/hero.ts";
+@source "../ui/library-context.ts";
+@source "../ui/library.ts";
+@source "../ui/shadcn/button.tsx";
+@source "../ui/shadcn/controls.tsx";
+@source "../ui/shadcn/extras.tsx";

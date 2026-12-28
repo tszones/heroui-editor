@@ -5,6 +5,9 @@ import type {
 import { useI18n } from '../../i18n/provider.tsx';
 import type { PlaygroundConfig } from '../../lib/playground-config.ts';
 import { EditorLanguagePreview } from '../editor-language.tsx';
+import { useLibrary } from '../../ui/library.ts';
+import { StarterLink } from '../library-guide.tsx';
+import { ProjectButton } from '../project/project-buttons.tsx';
 import { PlaygroundConfigPanel } from './config-panel.tsx';
 import { PlaygroundExportPanel } from './export-panel.tsx';
 import { PlaygroundEditor } from './playground-editor.tsx';
@@ -70,7 +73,15 @@ export function PlaygroundWorkspace({
               />
             </EditorLanguagePreview>
           </div>
-          <PlaygroundExportPanel config={config} />
+          {useLibrary() === 'hero' ? <PlaygroundExportPanel config={config} /> : (
+            <aside className="library-guide">
+              <p>{locale === 'zh-CN'
+                ? '下载固定的 shadcn/ui 起步示例，包含基础格式、斜杠菜单和代码块。下载内容不含当前草稿、设置或商业扩展。'
+                : 'Download a fixed shadcn/ui example with basic formatting, slash commands and code blocks. It excludes your draft, settings and commercial extensions.'}</p>
+              <ProjectButton action="download" load={async () => (await import('../../ui/shadcn/project.ts')).starterFiles} />{' '}
+              <StarterLink />
+            </aside>
+          )}
         </div>
         <aside
           id="playground-panel"

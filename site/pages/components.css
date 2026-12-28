@@ -126,20 +126,22 @@
       display: block;
     }
     .style-card-hero .style-stage {
-      height: 24rem;
+      height: clamp(25rem, 55dvh, 31rem);
     }
-    /* One row to swipe, so the first editor stays on the first screen. */
+    /* A swipeable index. Keep names and counts together. */
     .style-jump {
       flex-wrap: nowrap;
       justify-content: flex-start;
+      min-width: 0;
+      width: 100%;
       overflow-x: auto;
-      margin-inline: -1rem;
-      padding-inline: 0.5rem;
-      scrollbar-width: none;
-      mask-image: linear-gradient(to left, transparent, black 3rem);
+      scroll-snap-type: x proximity;
+      scrollbar-width: thin;
     }
     .style-jump a {
-      padding-block: 0.6875rem;
+      scroll-snap-align: start;
+      white-space: nowrap;
+      padding: .625rem .5rem;
     }
     .style-foot {
       gap: 0.25rem;
@@ -156,6 +158,11 @@
   border-radius: inherit;
   background: transparent;
   box-shadow: none;
+}
+/* The sheet already paints the surface. A second opaque toolbar layer
+   can obscure its rounded corners while the editor scrolls into view. */
+.style-card[data-style^="toolbar-"] .style-editor [data-editor-head] :is([data-toolbar-slot], [data-toolbar-bar]) {
+  background-color: transparent;
 }
 .style-document {
   padding: 5.25rem 2rem 1.5rem;
@@ -212,11 +219,22 @@
 }
 
 @media (max-width: 767px) {
+  .style-card-hero [data-editor-floating-toolbar][data-view=tools] {
+    top: .75rem !important;
+    left: .75rem !important;
+    max-width: calc(100% - 1.5rem) !important;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .style-card-hero .style-editor [data-editor-scroll] {
+    margin-top: 5rem;
+    scroll-padding-block: 1rem;
+  }
   .style-document {
     padding-inline: 1.25rem;
   }
   .style-card-hero .style-document {
-    padding-top: 6.5rem;
+    padding-top: .75rem;
     font-size: 1.0625rem;
   }
 }

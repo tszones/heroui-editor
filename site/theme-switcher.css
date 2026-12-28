@@ -80,6 +80,7 @@
     background: var(--docs-control-hover, var(--surface-tertiary));
   }
   .theme-vibrant {
+    position: relative;
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -100,7 +101,8 @@
     font-weight: 400;
     line-height: inherit;
   }
-  .theme-vibrant .theme-vibrant-content > span:first-child {
+  /* Only HeroUI nests its visually hidden input inside Content. */
+  :where(html:not([data-library=shadcn])) .theme-vibrant .theme-vibrant-content > span:has(> input[role="switch"]) {
     position: absolute !important;
     inset: 0 !important;
     width: 100% !important;
@@ -112,7 +114,7 @@
     clip-path: none !important;
     white-space: normal !important;
   }
-  .theme-vibrant .theme-vibrant-content input[role="switch"] {
+  :where(html:not([data-library=shadcn])) .theme-vibrant .theme-vibrant-content > span > input[role="switch"] {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -206,6 +208,16 @@
     gap: calc(var(--spacing) * 2);
   }
   @media (max-width: 767px) {
+    /* A phone drawer leaves 480px below the trigger on a 390×844 screen.
+       Keep the last focus ring inside the scrollport on shorter screens. */
+    .theme-popover { scroll-padding-block: .5rem; }
+    :where(html:not([data-library=shadcn])) .theme-popover .theme-dialog {
+      gap: .75rem;
+      padding-block: .875rem;
+    }
+    :where(html:not([data-library=shadcn])) .theme-popover .theme-preset-grid {
+      row-gap: .75rem;
+    }
     /* Match the official mobile top-anchored popup left edge: 20.8px at 390, 12px at 360. */
     .theme-popover[data-placement="top"] {
       left: max(12px, calc(100vw - 369.2px)) !important;

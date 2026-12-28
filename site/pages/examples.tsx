@@ -66,7 +66,7 @@ function ExampleBody({ id, text }: { id: string; text: string }) {
 export function ExamplePage({ slug }: { slug?: string }) {
   const { locale, t } = useI18n();
   const entry = localizedExamples(locale).find((item) => item.id === slug);
-  if (!entry) return <NotFoundPage />;
+  if (!entry) return <NotFoundPage standalone />;
 
   const { title, description } = entry;
   const page = { slug: entry.id, title, description };

@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { useGalleryAnchor } from '../components/styles/use-gallery-anchor.ts';
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
+import { LibraryGuide } from '../components/library-guide.tsx';
 import { EditorLanguageMenu } from '../components/editor-language.tsx';
 import { InlineGallery } from '../components/styles/inline-gallery.tsx';
 import { ReadyGallery } from '../components/styles/ready-gallery.tsx';
@@ -64,6 +66,7 @@ function StylesHero() {
         {t.title}
         <span>{t.titleAfter}</span>
       </h1>
+      <LibraryGuide />
       <div className="style-tools">
         <nav aria-label={t.jump} className="style-jump">
           <a href="#blocks">
@@ -96,6 +99,7 @@ function StylesHero() {
 }
 
 export function ComponentsPage() {
+  useGalleryAnchor();
   const { componentStyles: t } = useMessages();
   return (
     <div className="landing-page styles-page">

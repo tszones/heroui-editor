@@ -2,6 +2,9 @@ import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { onSearchShortcut } from '../site/lib/search-shortcut.ts';
 
 class Element {
+  readonly ownerDocument = { body: {} };
+  focused = false;
+  focus() { this.focused = true; }
   constructor(
     readonly isContentEditable = false,
     private readonly shown = true,
@@ -31,7 +34,7 @@ afterEach(() => {
   }
 });
 
-function press(keys: object, target?: Element) {
+function press(keys: object, target?: object) {
   const event = new Event('keydown', { cancelable: true });
   const own = { key: 'k', metaKey: false, ctrlKey: false, ...keys };
   for (const [name, value] of Object.entries({ ...own, target }))
@@ -64,6 +67,26 @@ test('Macs use Command, where Control K belongs to the text field', () => {
   expect(press({ ctrlKey: true })).toBe(false);
   expect(press({ metaKey: true })).toBe(true);
   expect(opened).toEqual([0]);
+});
+
+test('only an unfocused document needs the search button as a return target', () => {
+  const button = new Element();
+  listen(button);
+  press({ ctrlKey: true }, new Element());
+  expect(button.focused).toBe(false);
+  press({ ctrlKey: true }, button.ownerDocument.body);
+  expect(button.focused).toBe(true);
+});
+
+test('composition and other form fields keep their own keys', () => {
+  const { opened } = listen(new Element());
+  expect(press({ ctrlKey: true, isComposing: true })).toBe(false);
+  expect(press({ ctrlKey: true, keyCode: 229 })).toBe(false);
+  for (const tagName of ['INPUT', 'TEXTAREA', 'SELECT']) {
+    const field = Object.assign(new Element(), { tagName });
+    expect(press({ ctrlKey: true }, field)).toBe(false);
+  }
+  expect(opened).toEqual([]);
 });
 
 test('an editor keeps the keys, and an open dialog is not covered', () => {

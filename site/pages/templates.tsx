@@ -1,3 +1,4 @@
+import { useGalleryAnchor } from '../components/styles/use-gallery-anchor.ts';
 import { TemplateSection } from '../components/templates/template-section.tsx';
 import { useMessages } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
@@ -14,6 +15,7 @@ import './templates.css';
 import '../route-utilities/templates.css';
 
 export function TemplatesPage() {
+  useGalleryAnchor();
   const { templateStyles: t } = useMessages();
   return (
     <div className="landing-page styles-page templates-page">

@@ -3,18 +3,10 @@
  */
 import { Button } from '@heroui/react';
 import { Search } from 'lucide-react';
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
 import { useI18n } from '../../i18n/provider.tsx';
 import { onSearchShortcut } from '../../lib/search-shortcut.ts';
-import { loadPart } from '../../lib/stale-build.ts';
-
-const DocsSearchModal = lazy(async () => ({
-  default: (await loadPart(() => import('./search-modal.tsx'))).DocsSearchModal,
-}));
-
-function prefetchSearch() {
-  void import('./search-modal.tsx');
-}
+import { DocsSearchModal } from './search-modal.tsx';
 
 export function DocsSearch() {
   const { t } = useI18n();
@@ -39,20 +31,16 @@ export function DocsSearch() {
         aria-expanded={isOpen}
         className="docs-pill docs-icon-button"
         onPress={() => changeOpen(true)}
-        onPointerEnter={prefetchSearch}
-        onFocus={prefetchSearch}
       >
         <Search aria-hidden="true" />
       </Button>
       {activated ? (
-        <Suspense fallback={null}>
-          <DocsSearchModal
-            isOpen={isOpen}
-            onOpenChange={changeOpen}
-            query={query}
-            onQueryChange={setQuery}
-          />
-        </Suspense>
+        <DocsSearchModal
+          isOpen={isOpen}
+          onOpenChange={changeOpen}
+          query={query}
+          onQueryChange={setQuery}
+        />
       ) : null}
     </>
   );

@@ -62,7 +62,8 @@
     box-shadow: none;
   }
   .docs-search-results {
-    min-height: calc(var(--spacing) * 25);
+    min-height: 0;
+    overscroll-behavior: contain;
     overflow-y: auto;
     padding: calc(var(--spacing) * 2);
   }
@@ -75,6 +76,10 @@
     padding: calc(var(--spacing) * 3);
     text-align: start;
   }
+  .docs-search-field input[type="search"]::-webkit-search-cancel-button {
+    appearance: none;
+  }
+  .docs-search-results:not(:focus-within) .docs-search-result[aria-current=true],
   .docs-search-result:hover,
   .docs-search-result:focus-visible {
     background: var(--default);

@@ -6,12 +6,14 @@
 
 @source "../registry";
 @source "../components/playground";
+@source "../ui/shadcn";
 @source "../app.tsx";
 @source "../components/account-avatar.tsx";
 @source "../components/account-menu-signed-in.tsx";
 @source "../components/account-menu.tsx";
 @source "../components/command-line.tsx";
 @source "../components/copy-button.tsx";
+@source "../components/docs/library-source.tsx";
 @source "../components/docs/loading.tsx";
 @source "../components/docs/search-modal.tsx";
 @source "../components/docs/search.tsx";
@@ -20,6 +22,7 @@
 @source "../components/inline-text.tsx";
 @source "../components/language-menu.tsx";
 @source "../components/language-switcher.tsx";
+@source "../components/library-guide.tsx";
 @source "../components/loading-icon.tsx";
 @source "../components/project/project-buttons.tsx";
 @source "../components/project/project-source.ts";
@@ -100,3 +103,6 @@
 @source "../lib/visits.ts";
 @source "../lib/zip-files.ts";
 @source "../pages/playground.tsx";
+@source "../ui/hero.ts";
+@source "../ui/library-context.ts";
+@source "../ui/library.ts";

@@ -5,6 +5,8 @@ import { DocsShell } from '../components/docs-shell.tsx';
 import { useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
 import { getDocPage } from '../lib/docs.ts';
+import { starterGuide } from '../lib/starter-guide.ts';
+import { useLibrary } from '../ui/library-context.ts';
 import { loadPart } from '../lib/stale-build.ts';
 import { NotFoundPage } from './not-found.tsx';
 import '../route-utilities/docs.css';
@@ -18,13 +20,16 @@ type SearchTitle = { title: string; description: string };
 
 export function DocsPage({ slug }: { slug?: string }) {
   const { locale, t } = useI18n();
+  const library = useLibrary();
   const page = getDocPage(slug, locale);
-  if (!page) return <NotFoundPage />;
+  if (!page) return <NotFoundPage standalone />;
 
   // A guide without its own search title uses the one in the catalog.
   const searchTitles: Partial<Record<string, SearchTitle>> =
     t.searchTitles.docs;
-  const search = searchTitles[page.slug] ?? page;
+  const search = library === 'shadcn' && page.slug === 'installation'
+    ? starterGuide(locale)
+    : searchTitles[page.slug] ?? page;
   return (
     <DocsShell key={`${locale}:${page.slug}`} page={page}>
       <Seo

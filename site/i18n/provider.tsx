@@ -6,6 +6,7 @@ import {
   useMemo,
 } from 'react';
 
+import { useLibrary } from '../ui/library-context.ts';
 import { type Locale, localeHtmlLang } from './config.ts';
 import { siteMessages } from './locale-data.ts';
 import { en } from './messages/en/index.ts';
@@ -44,10 +45,16 @@ export function SiteI18nProvider({
     if (document.documentElement.dir !== 'ltr')
       document.documentElement.dir = 'ltr';
   }, [locale]);
-  const value = useMemo(
-    () => ({ locale, t: messages ?? siteMessages(locale), path }),
-    [locale, messages, path]
-  );
+  const library = useLibrary();
+  const value = useMemo(() => {
+    const original = messages ?? siteMessages(locale);
+    const hero = library === 'hero' ? original.hero : {
+      ...original.hero,
+      titleLine2: original.hero.titleLine2.replace('HeroUI','shadcn/ui'),
+      body: locale === 'zh-CN' ? '用 shadcn/ui 组件编辑同一份文档。试试工具栏、斜杠菜单和代码块。' : 'Edit the same document with shadcn/ui controls. Try the toolbar, slash commands and code blocks.',
+    };
+    return { locale, t: library === 'hero' ? original : {...original, hero}, path };
+  }, [locale, messages, path, library]);
   return (
     <SiteI18nContext.Provider value={value}>
       {children}

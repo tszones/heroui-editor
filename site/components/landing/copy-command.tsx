@@ -1,5 +1,7 @@
 import { Check, Copy } from 'lucide-react';
 import { Button } from 'react-aria-components';
+import { Link } from 'wouter';
+import { useLibrary } from '../../ui/library.ts';
 import { useMessages } from '../../i18n/provider.tsx';
 import { cn } from '../../lib/cn.ts';
 import { countVisit } from '../../lib/visits.ts';
@@ -12,10 +14,12 @@ export const installCommand = `${command} ${peers}`;
 /** The install command is its own copy button. */
 export function CopyCommand({ className }: { className?: string }) {
   const t = useMessages();
+  const library = useLibrary();
   const { feedback, copy } = useCopyFeedback(async () => {
     await navigator.clipboard.writeText(installCommand);
     countVisit('copy-install');
   });
+  if (library === 'shadcn') return <Link className={cn('copy-command',className)} href="/playground">Playground</Link>;
   return (
     <Button
       className={cn('copy-command', className)}

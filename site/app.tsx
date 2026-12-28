@@ -1,4 +1,4 @@
-import './shell-component-styles.ts';
+import { LibraryContext, libraryUrl, useSiteLibrary } from './ui/library.ts';
 import bodyFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import displayFont from '@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2?url';
 import {
@@ -18,8 +18,10 @@ import { Redirect, Route, Router, Switch, useLocation } from 'wouter';
 import { EditorMessagesProvider } from '../src/first-messages.tsx';
 
 import { DocsBodyBoundary, RouteLoading } from './components/docs/loading.tsx';
+import { LibraryGuide } from './components/library-guide.tsx';
 import { MarkdownAlternate } from './components/markdown-alternate.tsx';
 import { SiteFooter } from './components/site-footer.tsx';
+import { ThemeFonts } from './components/theme-fonts.tsx';
 import { SiteHeader } from './components/site-header.tsx';
 import { SiteToastHost } from './components/site-toast.tsx';
 import { SkipLink } from './components/skip-link.tsx';
@@ -64,6 +66,7 @@ import {
 import { isAccountPath } from './lib/account-routes.ts';
 import { proOffer } from './lib/pro-sale.ts';
 import { startAtTop } from './lib/start-page.ts';
+import { loadDesignSystemCss } from './lib/pro-themes.ts';
 import { applyCustomTheme } from './lib/theme-module.ts';
 
 // A visitor opening a preview from the bottom of Pricing should see its title.
@@ -122,26 +125,7 @@ function AppShell() {
 
   return (
     <div className="flex min-h-svh flex-col">
-      {location === '/themes' ? (
-        <>
-          <link
-            rel="preload"
-            as="font"
-            type="font/woff2"
-            crossOrigin=""
-            href={displayFont}
-            media="(min-width: 900px)"
-          />
-          <link
-            rel="preload"
-            as="font"
-            type="font/woff2"
-            crossOrigin=""
-            href={bodyFont}
-            media="(width < 900px)"
-          />
-        </>
-      ) : null}
+      {location === '/themes' && <ThemeFonts />}
       <MarkdownAlternate />
       <SkipLink />
       {isDocs ? null : <SiteHeader />}
@@ -151,6 +135,7 @@ function AppShell() {
         ref={isDocs ? undefined : startPage}
         className="flex-1"
       >
+        {['/pro','/pricing','/buy','/purchases','/templates'].includes(location) && <div className="site-container"><LibraryGuide commercial /></div>}
         <RouteContent>
           <Switch>
             <Route path="/" component={LandingPage} />
@@ -197,7 +182,7 @@ function AppShell() {
             <Route path="/themes">
               <ThemesRoute />
             </Route>
-            <Route component={NotFoundPage} />
+            <Route><NotFoundPage /></Route>
           </Switch>
         </RouteContent>
       </main>
@@ -207,10 +192,17 @@ function AppShell() {
 }
 
 const neverChanges = () => () => undefined;
-const currentSuffix = () => window.location.search + window.location.hash;
 
 export function App() {
   const [rawLocation] = useLocation();
+  const library = useSiteLibrary();
+  const hrefs = (path: string) => libraryUrl(path, library);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const changed = (root.dataset.library ?? 'hero') !== library;
+    root.dataset.library = library;
+    if (changed) void loadDesignSystemCss(root.dataset.themePreset).catch(() => {});
+  }, [library]);
   const { locale, path } = stripLocale(rawLocation);
   const data = registeredLocale(locale);
   const [, refresh] = useReducer((count: number) => count + 1, 0);
@@ -227,30 +219,34 @@ export function App() {
       live = false;
     };
   }, [data, locale]);
-  // Stored only on the client, after hydration: a server cannot know it.
-  const stored = useSyncExternalStore(
+  // Only a real locale redirect needs the suffix. Publishing a hash as a
+  // separate update during hydration discards the suspended route's markup.
+  const redirect = useSyncExternalStore(
     neverChanges,
-    readStoredLocale,
+    () => {
+      const stored = readStoredLocale();
+      if (locale !== defaultLocale || !stored || stored === locale) return null;
+      return localizePath(stored, path) + window.location.search + window.location.hash;
+    },
     () => null
   );
-  const suffix = useSyncExternalStore(neverChanges, currentSuffix, () => '');
-  if (locale === defaultLocale && stored && stored !== defaultLocale) {
-    return <Redirect to={localizePath(stored, path) + suffix} replace />;
-  }
+  if (redirect) return <Redirect to={redirect} replace />;
   // The entry awaits the catalog before hydrating or navigating to a locale.
   if (!data) return null;
   return (
     <>
       <UmamiAnalytics />
       <I18nProvider locale={locale}>
+        <LibraryContext.Provider value={library}>
         <SiteI18nProvider locale={locale} path={path} messages={data.messages}>
           <EditorMessagesProvider messages={data.editorMessages}>
-            <SiteToastHost />
-            <Router base={localeBase(locale)}>
-              <AppShell />
-            </Router>
+              <SiteToastHost />
+              <Router base={localeBase(locale)} hrefs={hrefs} aroundNav={(go, to, options) => go(hrefs(to), options)}>
+                <AppShell />
+              </Router>
           </EditorMessagesProvider>
         </SiteI18nProvider>
+        </LibraryContext.Provider>
       </I18nProvider>
     </>
   );

@@ -6,6 +6,7 @@ import { Menu } from 'lucide-react';
 import { useState } from 'react';
 
 import { useMessages } from '../../i18n/provider.tsx';
+import { LibrarySwitch } from '../library-switch.tsx';
 import { HeaderLinks } from '../header-links.tsx';
 import { LanguageSwitcher } from '../language-switcher.tsx';
 import { SiteBrand } from '../site-brand.tsx';
@@ -31,6 +32,7 @@ export function DocsMobileBar({
   return (
     <header className="docs-mobile-bar">
       <SiteBrand />
+      <LibrarySwitch />
       <div className="docs-mobile-actions">
         <DocsSearch />
         <HeaderLinks />
@@ -66,7 +68,10 @@ export function DocsMobileBar({
                   <HeaderLinks />
                   <LanguageSwitcher />
                   <ThemeModeButton />
-                  <ThemeSwitcher className="docs-drawer-theme-trigger" />
+                  <ThemeSwitcher
+                    className="docs-drawer-theme-trigger"
+                    onNavigate={() => setOpen(false)}
+                  />
                 </div>
               </Drawer.Dialog>
             </Drawer.Content>

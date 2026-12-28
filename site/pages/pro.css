@@ -4,7 +4,6 @@
     --pro-gutter: calc(var(--spacing) * 6);
     --pro-space: clamp(5.5rem, 11vw, 9.5rem);
     --pro-radius: min(1.5rem, calc(var(--radius) * 2.5));
-    --glide: cubic-bezier(0.22, 1, 0.36, 1);
     /* HeroUI's muted text is 4.43:1 on its own light background. */
     --muted: var(--site-muted);
 

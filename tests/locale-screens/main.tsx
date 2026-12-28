@@ -21,7 +21,7 @@ import {
   resolveEditorMessages,
 } from '../../src/editor-messages.tsx';
 import { markdown } from './samples.ts';
-import '../../site/styles.css';
+import '../support/hero-styles.ts';
 
 /** What `screens.mjs` asks for, passed in the query string. */
 interface Scene {

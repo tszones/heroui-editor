@@ -54,9 +54,15 @@ export default defineConfig({
 @import "tailwindcss";
 @import "@heroui/styles";
 @import "heroui-editor/styles.css";
+
+[data-editor-floating-toolbar][data-state="closed"] {
+  pointer-events: none;
+}
 ```
 
-把 `src/App.tsx` 的内容换成：
+使用 `src/app.tsx`，在 `src/main.tsx` 中从 `./app.tsx` 导入 `App`。如果从 Vite 模板开始，请将应用文件改成这个小写文件名。下载的工程已经使用相同路径。
+
+把 `src/app.tsx` 的内容换成：
 
 ```tsx
 import { Editor } from 'heroui-editor';

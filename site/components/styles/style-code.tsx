@@ -14,6 +14,7 @@ import { PUBLIC_SITE_ORIGIN } from '../../lib/site-origin.ts';
 import { styleUsage } from '../../lib/style-usage.ts';
 import { CodeBlock } from '../code-block.tsx';
 import { CommandLine } from '../command-line.tsx';
+import { LibrarySource } from '../library-guide.tsx';
 import { ExampleCode } from '../docs/example-code.tsx';
 import { InlineText } from '../inline-text.tsx';
 import {
@@ -143,6 +144,7 @@ export function SourceButton({
               <Modal.CloseTrigger />
             </Modal.Header>
             <Modal.Body>
+              <LibrarySource />
               {files.length > 0 ? (
                 <SourceSteps
                   id={id}

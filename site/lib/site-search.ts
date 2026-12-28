@@ -9,6 +9,8 @@ import type { DocPage } from './doc-pages.ts';
 import type { DocSearchEntry } from './doc-search.ts';
 import { inlineCards } from './inline-chips.ts';
 import { readyCards } from './ready-blocks.ts';
+import type { Library } from '../ui/library-context.ts';
+import { starterGuide, starterSections } from './starter-guide.ts';
 import { templateGroups } from './template-groups.ts';
 
 export type SearchKind =
@@ -120,22 +122,42 @@ function freeTemplateEntries(locale: Locale): DocSearchEntry<SiteSearchPage>[] {
 /** Docs keep section search. Examples and templates add localized titles, descriptions and categories. */
 export function buildSiteSearchIndex(
   locale: Locale,
-  docs: readonly DocSearchEntry<IndexedDoc>[]
+  docs: readonly DocSearchEntry<IndexedDoc>[],
+  library: Library = 'hero'
 ): DocSearchEntry<SiteSearchPage>[] {
   const categories = siteMessages(locale).exampleCategories;
+  const starter = library === 'shadcn' ? starterGuide(locale) : undefined;
   const docEntries: DocSearchEntry<SiteSearchPage>[] = docs.map(
-    ({ page, sections }) => ({
-      page: {
-        slug: page.slug,
-        title: page.title,
-        description: page.description,
-        kind: 'docs',
-        path: `/docs/${page.slug}`,
-        icon: page.icon,
-        rankBias: 0.1,
-      },
-      sections,
-    })
+    ({ page, sections }) => {
+      const entry: DocSearchEntry<SiteSearchPage> = {
+        page: {
+          slug: page.slug,
+          title: page.title,
+          description: page.description,
+          kind: 'docs',
+          path: `/docs/${page.slug}`,
+          icon: page.icon,
+          rankBias: 0.1,
+        },
+        sections,
+      };
+      if (starter && page.slug === 'installation') {
+        entry.page.description = starter.description;
+        entry.page.keywords = 'shadcn/ui shadcn starter 起步工程';
+        entry.sections = starterSections(starter);
+      } else if (starter && page.slug === 'introduction') {
+        entry.page.description = locale === 'zh-CN'
+          ? '预览 shadcn/ui 控件，了解 HeroUI Editor 的功能和组成。'
+          : 'Preview shadcn/ui controls and explore the features of HeroUI Editor.';
+      } else if (starter && page.slug === 'quick-start') {
+        entry.page.description = locale === 'zh-CN'
+          ? '用 heroui-editor 包在 HeroUI 项目中显示编辑器、设置初始内容和读取改动。'
+          : 'Use heroui-editor in a HeroUI app to render an editor, set initial content and read changes.';
+      } else if (!starter && page.slug === 'introduction') {
+        entry.page.keywords = 'getting started 入门';
+      }
+      return entry;
+    }
   );
   const exampleEntries: DocSearchEntry<SiteSearchPage>[] = localizedExamples(
     locale

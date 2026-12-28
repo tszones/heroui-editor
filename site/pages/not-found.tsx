@@ -1,13 +1,16 @@
 import { buttonVariants } from '@heroui/react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'wouter';
+import { SiteHeader } from '../components/site-header.tsx';
 import { useMessages } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
 import '../route-utilities/not-found.css';
 
-export function NotFoundPage() {
+export function NotFoundPage({ standalone = false }: { standalone?: boolean } = {}) {
   const t = useMessages();
   return (
+    <>
+    {standalone && <SiteHeader />}
     <div className="site-container flex min-h-[65vh] flex-col items-start justify-center gap-5 py-20">
       <Seo title={t.notFound.title} description={t.notFound.body} noindex />
       <p className="font-mono text-sm text-muted">404</p>
@@ -23,5 +26,6 @@ export function NotFoundPage() {
         </Link>
       </div>
     </div>
+    </>
   );
 }

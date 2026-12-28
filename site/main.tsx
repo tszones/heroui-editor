@@ -16,6 +16,7 @@ import { loadPart, watchTyping } from './lib/stale-build.ts';
 import { prepareTheme } from './lib/theme-store.ts';
 import { readStatsChoice, startVisits } from './lib/visits.ts';
 import './styles.css';
+import { libraryFor, libraryUrl, prepareLibrary, watchComposition } from './ui/library.ts';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Missing #root element');
@@ -47,6 +48,8 @@ function isPrerendered(root: HTMLElement): boolean {
 // From here on the app deals with missing files itself. See `index.html`.
 container.dataset.started = '';
 watchTyping();
+watchComposition();
+const library = libraryFor(location.search);
 startVisits();
 const { locale } = stripLocale(window.location.pathname);
 const stored = readStoredLocale();
@@ -66,11 +69,39 @@ function mount() {
       <App />
     </StrictMode>
   );
-  if (isPrerendered(root)) hydrateRoot(root, app);
-  else createRoot(root).render(app);
+  if (library === 'hero' && initialLocale === locale && isPrerendered(root)) hydrateRoot(root, app);
+  else {
+    // A fresh root cannot claim the metadata hoisted by the prerendered
+    // HeroUI page. Leave resources and canonical page JSON-LD alone.
+    if (root.dataset.page) {
+      document.head.querySelectorAll(
+        'title, meta[name="description"], meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"], link[rel="alternate"][hreflang], link[rel="alternate"][type="text/markdown"]'
+      ).forEach(tag => tag.remove());
+    }
+    root.replaceChildren();
+    createRoot(root).render(app);
+  }
+  root.dataset.ready = '';
 }
 
-void prepareTheme().finally(() => {
+function startupFailure() {
+  document.documentElement.style.removeProperty('visibility');
+  const back = document.createElement('a');
+  if (library === 'hero') {
+    root.dataset.ready = '';
+    if (!root.dataset.page) {
+      back.href = location.href;
+      back.textContent = locale === 'zh-CN' ? '重新加载' : 'Reload';
+      root.replaceChildren(back);
+    }
+    return;
+  }
+  back.href = libraryUrl(location.pathname + location.search + location.hash, 'hero', true);
+  back.textContent = locale === 'zh-CN' ? '无法加载 shadcn/ui，使用 HeroUI 打开' : 'Could not load shadcn/ui. Open in HeroUI';
+  root.replaceChildren(back);
+  root.dataset.ready = '';
+}
+void Promise.all([prepareTheme().catch(() => {}), prepareLibrary(library)]).then(() => {
   document.documentElement.style.removeProperty('visibility');
   // The server-rendered page already shows this locale's copy. Wait for its
   // catalog before hydrating so every component reads the same words.
@@ -80,5 +111,7 @@ void prepareTheme().finally(() => {
   }
   // On a failed download keep the server-rendered page readable. The stale
   // build reload above handles the usual deploy-window case.
-  void loadPart(() => loadLocale(initialLocale)).then(mount, () => {});
-});
+  void loadPart(() => loadLocale(initialLocale)).then(mount, () => {
+    if (library === 'shadcn') startupFailure();
+  });
+}, startupFailure);

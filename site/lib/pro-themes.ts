@@ -47,7 +47,7 @@ export async function loadDesignSystemCss(
 ): Promise<void> {
   const name = designSystem?.trim();
   const loader = name ? loaders[name] : undefined;
-  if (!name || !loader) {
+  if (!name || !loader || (typeof document !== 'undefined' && document.documentElement.dataset.library === 'shadcn')) {
     requestId += 1;
     clearThemeStyle();
     return;

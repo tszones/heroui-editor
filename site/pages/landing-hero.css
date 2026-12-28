@@ -1,5 +1,12 @@
 /* The headline that is also an editor, and the copyable command. */
 @layer components {
+  .landing-live {
+    width: min(56rem, 100%);
+    margin: 3rem auto 0;
+    text-align: start;
+    min-height: 22rem;
+  }
+  .landing-live [data-editor-scroll] {max-height: 30rem;}
   .hero-title {
     position: relative;
     z-index: 0;

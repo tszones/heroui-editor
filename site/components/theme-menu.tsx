@@ -12,10 +12,12 @@ export function ThemeMenu({
   isOpen,
   onOpenChange,
   triggerRef,
+  onNavigate,
 }: {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   triggerRef: RefObject<HTMLElement | null>;
+  onNavigate?: () => void;
 }) {
   const { t } = useI18n();
   return (
@@ -31,7 +33,10 @@ export function ThemeMenu({
           aria-label={t.theme.designTheme}
           className="theme-dialog"
         >
-          <ThemeSettings onNavigate={() => onOpenChange(false)} />
+          <ThemeSettings onNavigate={() => {
+            onOpenChange(false);
+            onNavigate?.();
+          }} />
         </Popover.Dialog>
       </Popover.Content>
     </Popover>

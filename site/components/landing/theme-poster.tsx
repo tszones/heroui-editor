@@ -21,9 +21,11 @@ export function ThemePoster() {
           aria-label={poster.themeOptions}
         >
           {themes.map((entry, index) => {
-            const name =
+            const preset =
               labels.presets[entry.preset as keyof typeof labels.presets] ??
               presetLabel(entry.preset);
+            // Use the resolved strip, including its mode when a palette is reused.
+            const name = `${preset} ${labels.modes[entry.mode]}`;
             return (
               <button
                 key={`${entry.preset}-${entry.mode}`}

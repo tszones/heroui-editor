@@ -19,11 +19,9 @@ test('stylesheets follow the official HeroUI import order and keep an export slo
   const order = imports.map((entry) => entry.spec);
   const tailwind = order.indexOf('tailwindcss');
   expect(tailwind).toBeGreaterThanOrEqual(0);
-  // The base layer, theme tokens, utilities and variants stay in the entry.
+  // Only compile-time token mappings and utility definitions are shared.
   for (const spec of [
-    '@heroui/styles/base/base.css',
-    '@heroui/styles/base/scrollbar.css',
-    '@heroui/styles/themes/default/index.css',
+    '@heroui/styles/themes/shared/theme.css',
     '@heroui/styles/utilities',
     '@heroui/styles/variants',
   ]) {
@@ -34,7 +32,18 @@ test('stylesheets follow the official HeroUI import order and keep an export slo
   expect(order).not.toContain('@heroui/styles/components/index.css');
   // No Pro component is on the site, so its styles would only slow pages down.
   expect(order).not.toContain('@heroui-pro/react/css');
-  expect(order.at(-1)).toBe('./design-system.css');
+  const hero = readFileSync(join(root, 'site/ui/hero.css'), 'utf8');
+  const isolated = [
+    '@heroui/styles/base/base.css',
+    '@heroui/styles/base/scrollbar.css',
+    '@heroui/styles/themes/default/variables.css',
+    '../design-system.css',
+  ];
+  const importsForHero = [...hero.matchAll(/^@import\s+"([^"]+)"/gm)].map(match => match[1]);
+  expect(importsForHero).toEqual(isolated);
+  for (const spec of isolated) expect(order).not.toContain(spec);
+  expect(order).not.toContain('@heroui/styles/themes/default/index.css');
+  expect(order).not.toContain('./design-system.css');
 });
 
 test('site loads official Pro themes on demand and keeps the Pro package dev-only', () => {

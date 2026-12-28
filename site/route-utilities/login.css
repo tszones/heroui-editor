@@ -42,3 +42,4 @@
 @source "../lib/site-origin.ts";
 @source "../lib/use-auth-actions.ts";
 @source "../pages/login.tsx";
+@source "../ui/library-context.ts";

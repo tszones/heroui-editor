@@ -11,6 +11,7 @@ import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
 import { type Plugin, defineConfig } from 'vite';
 
+import { presentationCss } from './scripts/presentation-css.ts';
 import { agentAssets } from './site/lib/agent-assets.ts';
 import { apiPlugin } from './site/lib/api-plugin.ts';
 import { changelogPlugin } from './site/lib/changelog-page.ts';
@@ -31,9 +32,8 @@ import { themeStripsPlugin } from './site/lib/theme-strips.ts';
 import { HEROUI_CSS_BY_COMPONENT } from './site/lib/heroui-css-map.ts';
 
 /**
- * HeroUI component styles beyond the site shell load with the module that uses
- * them. Each component stylesheet gets its own small CSS entry so Rollup can
- * place it in the route or lazy chunk that renders the component.
+ * Attach all HeroUI component sheets exclusively to the HeroUI presentation.
+ * Website and editor modules only reference the presentation-neutral bridge.
  */
 function heroUiComponentCssPlugin(): Plugin {
   return {
@@ -41,7 +41,7 @@ function heroUiComponentCssPlugin(): Plugin {
     enforce: 'post',
     transform(code, id) {
       if (!code.includes('@heroui/react')) return null;
-      if (!inSiteSource(id)) return null;
+      if (!id.endsWith('/site/ui/hero.ts')) return null;
       const names = new Set<string>();
       const pattern =
         /(?:import|export)\s+(?:type\s+)?\{([^}]+)\}\s*from\s*['"]@heroui\/react['"]/g;
@@ -199,10 +199,19 @@ const prismGrammars =
  */
 export default defineConfig({
   root: 'site',
+  css: { postcss: { plugins: [presentationCss] } },
   // The recipe demos run server files in the browser.
   define: { 'process.env.SITE_URL': JSON.stringify('https://example.com') },
   plugins: [
     heroUiComponentCssPlugin(),
+    {
+      name: 'site-control-presentation',
+      enforce: 'pre',
+      resolveId(source, importer) {
+        if (source !== '@heroui/react' || !importer || !inSiteSource(importer) || importer.includes('/site/ui/')) return null;
+        return join(packageRoot(), 'site/ui/controls.tsx');
+      },
+    },
     editorCssPlugin(),
     i18nCheckPlugin(),
     agentAssets(),

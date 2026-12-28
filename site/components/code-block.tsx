@@ -9,6 +9,7 @@ import { useMessages } from '../i18n/provider.tsx';
 import { cn } from '../lib/cn.ts';
 import { useCodeWrap } from '../lib/code-wrap.ts';
 
+import { useLibrary } from '../ui/library.ts';
 import { CopyButton } from './copy-button.tsx';
 
 type CodeBlockProps = ComponentPropsWithoutRef<'pre'> & {
@@ -23,6 +24,7 @@ export function CodeBlock({
   'data-file': file,
   ...props
 }: CodeBlockProps) {
+  const library = useLibrary();
   const ref = useRef<HTMLPreElement>(null);
   const t = useMessages();
   const copy = () => ref.current?.textContent ?? '';
@@ -32,11 +34,11 @@ export function CodeBlock({
     <figure
       className="not-prose docs-source-code docs-code-card"
       data-file={file}
-      data-wrap={(file && isWrapped) || undefined}
+      data-wrap={((file || library === 'shadcn') && isWrapped) || undefined}
     >
-      {file ? (
+      {file || library === 'shadcn' ? (
         <figcaption className="docs-code-file">
-          <span>{file}</span>
+          <span>{library === 'shadcn' ? 'HeroUI ' : ''}{file ?? t.actions.codeExample}</span>
           <ToggleButton
             isIconOnly
             size="sm"

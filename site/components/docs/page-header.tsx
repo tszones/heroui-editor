@@ -21,6 +21,7 @@ import {
 } from '../../lib/doc-links.ts';
 import type { DocPage } from '../../lib/doc-pages.ts';
 import { retiredRoutes } from '../../lib/markdown-routes.ts';
+import { useLibrary } from '../../ui/library.ts';
 import { useCopyFeedback } from '../copy-button.tsx';
 import { DocsPager } from './pager.tsx';
 
@@ -131,6 +132,7 @@ export function PageMenuItems({
 
 function PageActionsMenu(props: PageActionsProps) {
   const { title, markdown } = props;
+  const shadcn = useLibrary() === 'shadcn';
   const t = useI18n().t;
   const { feedback, setFeedback, copy } = useCopyFeedback(async () => {
     const response = await fetch(markdown);
@@ -163,7 +165,7 @@ function PageActionsMenu(props: PageActionsProps) {
         }
       >
         <Icon aria-hidden="true" className="size-3.5" />
-        <span aria-live="polite">{label}</span>
+        <span aria-live="polite">{shadcn ? 'HeroUI · ' : ''}{label}</span>
         <ChevronDown aria-hidden="true" className="size-3.5 text-muted" />
       </Button>
       <Dropdown.Popover
@@ -196,6 +198,7 @@ export function DocsPageHeader({
   examples?: boolean;
 }) {
   const { locale } = useI18n();
+  const shadcn = useLibrary() === 'shadcn';
   const path = pagePath(page.slug, template, templateIndex, examples);
   const markdown = localizePath(locale, `${path}.md`);
   return (
@@ -205,7 +208,7 @@ export function DocsPageHeader({
           {page.title}
         </h1>
         <div className="docs-page-actions">
-          {retiredRoutes.some((route) => route === path) ? null : (
+          {(shadcn && page.slug === 'installation') || retiredRoutes.some((route) => route === path) ? null : (
             <PageActionsMenu
               title={page.title}
               slug={page.slug}
@@ -223,7 +226,7 @@ export function DocsPageHeader({
           />
         </div>
       </div>
-      {examples || !page.description ? null : (
+      {examples || !page.description || (page.slug === 'installation' && shadcn) ? null : (
         <p className="max-w-[560px] text-base leading-6 text-muted">
           {page.description}
         </p>

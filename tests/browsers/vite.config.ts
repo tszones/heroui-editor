@@ -7,7 +7,7 @@ const { root: _root, plugins, ...shared } = siteConfig as UserConfig;
 const keep = (plugins ?? []).flat(3).filter((plugin) => {
   const name =
     plugin && typeof plugin === 'object' && 'name' in plugin ? plugin.name : '';
-  return name.startsWith('vite:') || name.startsWith('@tailwindcss');
+  return name.startsWith('vite:') || name.startsWith('@tailwindcss') || name === 'heroui-component-css';
 });
 
 export default mergeConfig(shared, {

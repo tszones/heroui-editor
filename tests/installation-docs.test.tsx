@@ -32,9 +32,9 @@ test('each framework installs HeroUI and loads the styles in order', () => {
     // pnpm and yarn do not expose peer dependencies to the app by themselves.
     expect(framework.packages.join(' ')).toStartWith(packages);
     const css = framework.files.find(({ path }) => path.endsWith('.css'));
-    expect(css?.code).toBe(
-      '@import "tailwindcss";\n@import "@heroui/styles";\n@import "heroui-editor/styles.css";\n'
-    );
+    const imports = '@import "tailwindcss";\n@import "@heroui/styles";\n@import "heroui-editor/styles.css";\n';
+    const firstPress = '\n[data-editor-floating-toolbar][data-state="closed"] {\n  pointer-events: none;\n}\n';
+    expect(css?.code).toBe(framework.id === 'vite' ? imports + firstPress : imports);
     expect(
       framework.files.some(({ code }) =>
         code.includes("import { Editor } from 'heroui-editor';")
@@ -98,9 +98,12 @@ test('the example projects match the installation guide', () => {
     const declared = { ...example.dependencies, ...example.devDependencies };
     for (const name of framework?.packages ?? [])
       expect(declared).toHaveProperty(name);
-    // File names in this repository are lower case; the Vite starter's is not.
     for (const { path, code } of framework?.files ?? [])
-      expect(read(`examples/${id}/${path.toLowerCase()}`)).toBe(code);
+      expect(read(`examples/${id}/${id === 'vite' ? path : path.toLowerCase()}`)).toBe(code);
+    if (id === 'vite') {
+      expect(framework?.files.some(file => file.path === 'src/app.tsx')).toBe(true);
+      expect(read('examples/vite/src/main.tsx')).toContain("from './app.tsx'");
+    }
   }
 });
 

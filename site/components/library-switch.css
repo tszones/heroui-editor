@@ -1,0 +1,60 @@
+.library-switch {
+  display: inline-flex;
+  position: relative;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--separator);
+  border-radius: calc(var(--radius) * 1.25);
+  background: var(--default);
+}
+.library-switch button[aria-pressed] {
+  min-width: 0;
+  padding-inline: .65rem;
+  height: 1.55rem;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font: 500 .78rem/1 var(--font-sans);
+  letter-spacing: -.015em;
+  border-radius: var(--radius);
+  white-space: nowrap;
+  /* Theme transitions must not animate the previous breakpoint's padding. */
+  transition-property: background-color, color, box-shadow;
+}
+.library-switch button[aria-pressed]:hover { color: var(--foreground); }
+.library-switch button[aria-pressed=true] {
+  color: var(--foreground);
+  background: var(--surface);
+  font-weight: 600;
+  box-shadow: var(--surface-shadow);
+}
+.library-switch button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.library-switch :is([role=alert],[role=status]) { position: absolute; top: 115%; left: 0; background: var(--surface); padding: .75rem; width: min(15rem,70vw); box-shadow: var(--shadow-md); border-radius: var(--radius-md); font-size:.875rem; }
+.library-switch[aria-busy=true] { cursor: progress; }
+/* Reserve space for all six links at the desktop breakpoint. */
+@media (min-width: 1024px) {
+  .site-header-inner.is-scrolled:has(.library-switch) {max-width:63rem;padding-inline:1rem;}
+  .site-header-inner:has(.library-switch) .site-nav {gap:1rem;}
+}
+@media (min-width: 1024px) and (max-width: 1099px) {
+  .site-header-inner:has(.library-switch) {gap:.625rem;}
+  .site-header-inner:has(.library-switch) .site-nav {gap:.75rem;}
+  .site-header .library-switch button[aria-pressed] {padding-inline:.5rem;}
+}
+@media (max-width: 690px) {
+  .docs-mobile-bar > a > span { display:none; }
+  .site-header:has(.library-switch), .docs-mobile-bar:has(.library-switch) { padding-inline: .75rem; }
+  .site-header-inner:has(.library-switch) { gap: .5rem; }
+  .library-switch button[aria-pressed] { padding-inline:.45rem; font-size:.75rem; }
+  .site-header-inner.is-scrolled:has(.library-switch) {padding-inline:.625rem;}
+}
+@media (max-width: 379px) {
+  .site-header:has(.library-switch) {padding-inline:.375rem;}
+  .site-header-inner:has(.library-switch) {gap:.25rem;}
+  .site-header-inner.is-scrolled:has(.library-switch) {padding-inline:.375rem;}
+  .site-header .site-header-actions {gap:0;}
+  .site-header .site-header-cta {padding-inline:.375rem;margin-inline-start:0;transition-property:background-color,color,box-shadow;}
+  .site-header .library-switch button[aria-pressed] {padding-inline:.25rem;}
+  .site-header .library-switch {padding:2px;}
+}

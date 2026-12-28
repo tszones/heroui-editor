@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'wouter';
 import { useI18n } from '../../i18n/provider.tsx';
+import { LibrarySwitch } from '../library-switch.tsx';
 import { LanguageSwitcher } from '../language-switcher.tsx';
 import { SiteBrand } from '../site-brand.tsx';
 import { ThemeSwitcher } from '../theme-toggle.tsx';
@@ -21,6 +22,7 @@ export function EmailWorkbench() {
           </Link>
         </div>
         <div className="email-workbench-end">
+          <LibrarySwitch />
           <LanguageSwitcher />
           <ThemeSwitcher />
         </div>

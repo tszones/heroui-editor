@@ -5,15 +5,21 @@ import { Button, SearchField } from '@heroui/react';
 import { X } from 'lucide-react';
 import { useMessages } from '../../i18n/provider.tsx';
 
+function focusSearch(input: HTMLInputElement | null) {
+  input?.focus({ preventScroll: true });
+}
+
 export function DocsSearchInput({
   query,
   onChange,
   onSubmit,
+  onMove,
   onClose,
 }: {
   query: string;
   onChange: (query: string) => void;
   onSubmit: () => void;
+  onMove: (step: number) => void;
   onClose: () => void;
 }) {
   const t = useMessages();
@@ -29,12 +35,21 @@ export function DocsSearchInput({
         <SearchField.Group>
           <SearchField.SearchIcon />
           <SearchField.Input
+            ref={focusSearch}
+            onKeyDownCapture={(event) => {
+              // Leave candidate selection and confirmation to the native IME.
+              if (event.nativeEvent.isComposing || event.keyCode === 229) event.stopPropagation();
+            }}
             onKeyDown={(event) => {
+              if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                onMove(event.key === 'ArrowDown' ? 1 : -1);
+                return;
+              }
               if (event.key !== 'Escape') return;
               event.preventDefault();
               onClose();
             }}
-            autoFocus
             placeholder={t.search.placeholder}
             className="w-full min-w-0"
           />

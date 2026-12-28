@@ -23,6 +23,7 @@
 @source "../components/docs/examples-nav.tsx";
 @source "../components/docs/examples-zh-cn.ts";
 @source "../components/docs/highlighted-code.tsx";
+@source "../components/docs/library-source.tsx";
 @source "../components/docs/loading.tsx";
 @source "../components/docs/mobile-bar.tsx";
 @source "../components/docs/nav-list.tsx";
@@ -43,11 +44,14 @@
 @source "../components/inline-text.tsx";
 @source "../components/language-menu.tsx";
 @source "../components/language-switcher.tsx";
+@source "../components/library-guide.tsx";
+@source "../components/library-switch.tsx";
 @source "../components/loading-icon.tsx";
 @source "../components/site-brand.tsx";
 @source "../components/site-footer.tsx";
 @source "../components/site-header.tsx";
 @source "../components/site-menu-drawer.tsx";
+@source "../components/site-nav.ts";
 @source "../components/skip-link.tsx";
 @source "../components/subscribe-form.tsx";
 @source "../components/theme-menu.tsx";
@@ -60,9 +64,11 @@
 @source "../components/umami-analytics.tsx";
 @source "../components/without-script.tsx";
 @source "../index.html";
+@source "../lib/account-api.ts";
 @source "../lib/account-routes.ts";
 @source "../lib/agent-prompts.ts";
 @source "../lib/api-pages.ts";
+@source "../lib/auth-store.ts";
 @source "../lib/block-catalog.ts";
 @source "../lib/block-style-groups.ts";
 @source "../lib/cn.ts";
@@ -108,11 +114,14 @@
 @source "../lib/search-index.ts";
 @source "../lib/search-navigation.ts";
 @source "../lib/search-shortcut.ts";
+@source "../lib/session-fetch.ts";
+@source "../lib/session-module.ts";
 @source "../lib/share-image.ts";
 @source "../lib/site-origin.ts";
 @source "../lib/site-search.ts";
 @source "../lib/stale-build.ts";
 @source "../lib/start-page.ts";
+@source "../lib/starter-guide.ts";
 @source "../lib/template-groups.ts";
 @source "../lib/theme-browser.ts";
 @source "../lib/theme-dom.ts";
@@ -126,6 +135,7 @@
 @source "../lib/theme-token-defs.ts";
 @source "../lib/theme.ts";
 @source "../lib/toast.ts";
+@source "../lib/use-scrolled.ts";
 @source "../lib/visits.ts";
 @source "../pages/blocks.tsx";
 @source "../pages/not-found.tsx";
@@ -138,3 +148,9 @@
 @source "../registry/block-ticket.tsx";
 @source "../registry/command-today.tsx";
 @source "../registry/trigger-variables.tsx";
+@source "../ui/hero.ts";
+@source "../ui/library-context.ts";
+@source "../ui/library.ts";
+@source "../ui/shadcn/button.tsx";
+@source "../ui/shadcn/controls.tsx";
+@source "../ui/shadcn/extras.tsx";

@@ -59,7 +59,7 @@ export function BlocksPage({ slug }: { slug?: string }) {
     );
   }
   const entry = entries.find((item) => item.id === slug);
-  if (!entry) return <NotFoundPage />;
+  if (!entry) return <NotFoundPage standalone />;
   if (entry.id === 'email-editor') {
     return (
       <>

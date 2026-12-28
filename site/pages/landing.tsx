@@ -1,6 +1,8 @@
 import displayFont from '@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2?url';
 import { buttonVariants } from '@heroui/react';
 import { ArrowRight } from 'lucide-react';
+import { lazy, Suspense, useState } from 'react';
+import { useLibrary } from '../ui/library.ts';
 import { preload } from 'react-dom';
 import { Link } from 'wouter';
 import {
@@ -26,7 +28,13 @@ import './landing-source.css';
 import './landing-closing.css';
 import '../route-utilities/landing.css';
 
+const LiveDocument = lazy(() => import('../components/landing/live-document.tsx'));
+
 function HeroSection() {
+  const shadcn = useLibrary() === 'shadcn';
+  // After the first visit retain the live document on either presentation.
+  const [started, setStarted] = useState(shadcn);
+  if (shadcn && !started) setStarted(true);
   const { hero } = useMessages();
   return (
     <section className="landing-hero">
@@ -42,7 +50,8 @@ function HeroSection() {
         </Link>
         <CopyCommand />
       </div>
-      <LandingFilm />
+      {started && <div className="landing-live"><Suspense fallback={null}><LiveDocument /></Suspense></div>}
+      {!shadcn && <LandingFilm />}
       <ThemePoster />
     </section>
   );
@@ -69,7 +78,7 @@ export function LandingPage() {
   // The headline swaps fonts late without this and shifts its letters.
   preload(displayFont, { as: 'font', type: 'font/woff2', crossOrigin: '' });
   // The demo poster is the largest thing in the first screen; fetch it with the page.
-  preload(landingPoster, {
+  if (useLibrary() === 'hero') preload(landingPoster, {
     as: 'image',
     type: 'image/webp',
     fetchPriority: 'high',

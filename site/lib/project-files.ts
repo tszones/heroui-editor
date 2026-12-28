@@ -47,7 +47,8 @@ function manifest(
       'heroui-editor': version,
       ...(hasIcons ? { 'lucide-react': iconsVersion } : {}),
     }),
-    devDependencies: exact(devDependencies),
+    // Vite's declarations reference Node even in a browser-only project.
+    devDependencies: exact({ '@types/node': '22.20.8', ...devDependencies }),
   };
   return `${JSON.stringify(project, null, 2)}\n`;
 }

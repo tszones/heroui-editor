@@ -3,7 +3,7 @@
  */
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useMessages } from '../i18n/provider.tsx';
-import { resolveDocScroll } from '../lib/doc-anchor.ts';
+import { anchorId, followInstallSection, resolveDocScroll } from '../lib/doc-anchor.ts';
 import type { DocPage } from '../lib/doc-pages.ts';
 import { startAtTop } from '../lib/start-page.ts';
 import { DocsControls } from './docs/controls.tsx';
@@ -85,13 +85,21 @@ function useArticleHeadings(slug: string) {
 function useDocScroll(
   articleRef: ReturnType<typeof useArticleHeadings>['articleRef'],
   slug: string,
+  headingCount: number,
   hash: string,
   setActiveId: (id: string) => void
 ) {
+  const id = anchorId(hash);
+  const section = slug === 'installation' && (id === 'add-the-editor' || id === 'fix-setup') ? id : null;
+  const revision = section ? 0 : headingCount;
   useEffect(() => {
     const container = articleRef.current;
     if (!container) return;
 
+    if (section) {
+      setActiveId(section);
+      return followInstallSection(container, section);
+    }
     const target = resolveDocScroll(hash, (id) => document.getElementById(id));
 
     if (target.kind === 'top') {
@@ -112,7 +120,7 @@ function useDocScroll(
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [articleRef, hash, setActiveId, slug]);
+  }, [articleRef, hash, setActiveId, slug, section, revision]);
 }
 
 type DocsShellProps = {
@@ -137,12 +145,7 @@ export function DocsShell({
   const { articleRef, headings, activeId, setActiveId } = useArticleHeadings(
     page.slug
   );
-  useDocScroll(
-    articleRef,
-    `${page.slug}:${headings.length}`,
-    hash,
-    setActiveId
-  );
+  useDocScroll(articleRef, page.slug, headings.length, hash, setActiveId);
   const currentTemplate = template
     ? templateIndex
       ? TEMPLATE_INDEX

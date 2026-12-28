@@ -25,6 +25,7 @@
 @source "../components/landing/hero-title.tsx";
 @source "../components/landing/hero-toolbar.tsx";
 @source "../components/landing/landing-film.tsx";
+@source "../components/landing/live-document.tsx";
 @source "../components/landing/poster-document.tsx";
 @source "../components/landing/scene.tsx";
 @source "../components/landing/slash-scene.tsx";
@@ -53,9 +54,17 @@
 @source "../lib/cn.ts";
 @source "../lib/design-system-config.ts";
 @source "../lib/landing-code.ts";
+@source "../lib/playground-sample.ts";
+@source "../lib/playground-seed.ts";
 @source "../lib/share-image.ts";
 @source "../lib/site-origin.ts";
 @source "../lib/theme-presets.ts";
 @source "../lib/theme.ts";
 @source "../lib/visits.ts";
 @source "../pages/landing.tsx";
+@source "../ui/hero.ts";
+@source "../ui/library-context.ts";
+@source "../ui/library.ts";
+@source "../ui/shadcn/button.tsx";
+@source "../ui/shadcn/controls.tsx";
+@source "../ui/shadcn/extras.tsx";

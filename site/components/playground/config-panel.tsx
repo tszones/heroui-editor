@@ -1,6 +1,6 @@
 import { Button, Disclosure } from '@heroui/react';
 import { RotateCcw } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useI18n } from '../../i18n/provider.tsx';
 import {
   type BooleanConfigKey,
@@ -21,6 +21,7 @@ import {
   PlaceholderField,
   SettingSwitch,
 } from './config-fields.tsx';
+import { useLibrary } from '../../ui/library.ts';
 import { CopyCode } from './export-panel.tsx';
 import {
   BlockLookFields,
@@ -85,8 +86,9 @@ function SettingGroup({
   title: string;
   children: ReactNode;
 }) {
+  const [open, setOpen] = useState(false);
   return (
-    <Disclosure className="playground-group">
+    <Disclosure className="playground-group" isExpanded={open} onExpandedChange={setOpen}>
       <Disclosure.Heading>
         <Disclosure.Trigger className="playground-group-title">
           {title}
@@ -165,8 +167,7 @@ export function PlaygroundConfigPanel({
         </>
       )}
       <ThemeField config={config} />
-      <EditorSize config={config} />
-      <CopyCode config={config} />
+      {useLibrary() === 'hero' && <><EditorSize config={config} /><CopyCode config={config} /></>}
       {config.readOnly && isFull ? (
         <p className="playground-panel-note">
           {t.playground.disabledByReadOnly}

@@ -54,9 +54,15 @@ Replace `src/index.css` with:
 @import "tailwindcss";
 @import "@heroui/styles";
 @import "heroui-editor/styles.css";
+
+[data-editor-floating-toolbar][data-state="closed"] {
+  pointer-events: none;
+}
 ```
 
-Replace `src/App.tsx` with:
+Use `src/app.tsx` and import `App` from `./app.tsx` in `src/main.tsx`. If you started with Vite's template, rename its app file to match this lowercase path. The downloaded project already uses these names.
+
+Replace the contents of `src/app.tsx` with:
 
 ```tsx
 import { Editor } from 'heroui-editor';

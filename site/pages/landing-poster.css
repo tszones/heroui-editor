@@ -29,6 +29,7 @@
 
   .poster-option {
     min-height: 2.75rem;
+    white-space: nowrap;
     border-bottom: 2px solid transparent;
     color: var(--muted);
     font-size: 0.875rem;

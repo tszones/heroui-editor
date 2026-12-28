@@ -147,7 +147,14 @@ html[data-soften="fade"]::view-transition-old(root) {
     display: none;
   }
   .stage > * {
-    animation: scene-in 320ms var(--glide) both;
+    /* Release the transform after entry so text uses the same rasterization
+       and fixed descendants have the same containing block as on direct loads. */
+    animation: scene-in 320ms var(--glide) backwards;
+  }
+  /* The alternate presentation replaces hidden prerendered HTML on boot.
+     Only the mounted, visible stage should start its entry animation. */
+  html[data-library="shadcn"] #root[data-page]:not([data-ready]) .stage > * {
+    animation: none;
   }
   @keyframes scene-in {
     from {

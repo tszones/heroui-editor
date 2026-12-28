@@ -86,12 +86,11 @@ const backdrops = [
   '.docs-search-backdrop',
 ];
 
-test('styles.css imports the scrollbar sheet before the design-system slot', () => {
+test('shared scrollbars load independently of the HeroUI design-system slot', () => {
   const imports = styles.slice(0, styles.indexOf('@source'));
   expect(imports).toContain('@import "./scrollbar.css";');
-  expect(imports.indexOf('@import "./scrollbar.css";')).toBeLessThan(
-    imports.indexOf('@import "./design-system.css";')
-  );
+  expect(imports).not.toContain('@import "./design-system.css";');
+  expect(readFileSync(join(root, 'site/ui/hero.css'), 'utf8')).toContain('@import "../design-system.css";');
   expect(styles).not.toContain('Two sizes of one pill scrollbar');
   expect(styles).not.toContain('--scrollbar-size:');
 });

@@ -312,6 +312,15 @@ const { renderPage } = (await import(join(serverBuild, 'entry-server.js'))) as {
   renderPage: (path: string) => Promise<string>;
 };
 
+// The original SSR route needs HeroUI before its first paint. A direct
+// shadcn/ui visit skips the link entirely, including during preloading.
+const heroSheets = manifest['ui/hero.ts']?.css ?? [];
+if (!heroSheets.length) throw new Error('Missing HeroUI presentation stylesheet');
+const initialStyles = heroSheets.map(file => {
+  const link = '<link rel="stylesheet" crossorigin href="/' + file + '">';
+  return '<script>if(document.documentElement.dataset.library!=="shadcn"){const l=document.createElement("link");l.rel="stylesheet";l.crossOrigin="";l.href="/' + file + '";l.blocking="render";document.head.append(l)}</script><noscript>' + link + '</noscript>';
+}).join('');
+
 const appScript =
   template.match(/<script type="module"[^>]*><\/script>/)?.[0] ?? '';
 /**
@@ -338,7 +347,7 @@ async function writtenPage(locale: Locale, path: string): Promise<WrittenPage> {
   let html = fill(template, '<html lang="en"', `<html lang="${locale}"`);
   html = fill(html, '<title>HeroUI Editor</title>', head + data);
   // After the site stylesheet, in the order the app itself would add them.
-  html = fill(html, '</head>', `${links}${cover}${preloads}</head>`);
+  html = fill(html, '</head>', `${initialStyles}${links}${cover}${preloads}</head>`);
   html = fill(html, appScript, '');
   html = fill(
     html,

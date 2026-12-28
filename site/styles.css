@@ -1,16 +1,13 @@
 /*! @license HeroUI documentation portions: Copyright 2025 NextUI Inc.
  * Apache-2.0; modified for HeroUI Editor. See ../THIRD_PARTY_NOTICES.md.
  */
-@layer theme, base, components, utilities;
+@layer theme, base, controls, components, utilities;
 
 @import "tailwindcss" source(none);
 @import "./defaults.css";
-/* HeroUI base layer, theme tokens, utilities and variants stay in the entry
- * stylesheet. Component stylesheets load with the modules that render them
- * (see the heroui-component-css plugin in vite.config.ts). */
-@import "@heroui/styles/base/base.css" layer(base);
-@import "@heroui/styles/base/scrollbar.css" layer(base);
-@import "@heroui/styles/themes/default/index.css" layer(theme);
+/* Both presentations intentionally use the site's palette and Tailwind
+ * utility vocabulary. No component, reset or default palette is imported here. */
+@import "@heroui/styles/themes/shared/theme.css" layer(theme);
 @import "@heroui/styles/utilities";
 @import "@heroui/styles/variants";
 @import "./fonts.css";
@@ -33,9 +30,7 @@
 @import "./components/docs/loading.css";
 /* Pill scrollbars only use theme variables, so they do not follow the slot. */
 @import "./scrollbar.css";
-/* Official Design System export slot: imported last so its variables and
- * @layer components overrides win over the site's own component styles. */
-@import "./design-system.css";
+
 
 /* The entry stylesheet only carries the classes the site shell renders.
  * Every route adds its own utilities with @source lists next to its page (see
@@ -66,6 +61,30 @@
 @source "./components/docs/search.tsx";
 @source "./components/docs/search-modal.tsx";
 
+/* Keep the neutral Tailwind primitives used by lazy presentation sheets.
+ * Tailwind cannot discover references across independent CSS bundles. */
+@theme static {
+  --site-elevation-xs: var(--shadow-xs);
+  --site-elevation-sm: var(--shadow-sm);
+  --site-elevation-md: var(--shadow-md);
+  --site-elevation-lg: var(--shadow-lg);
+  --site-ink: var(--color-black);
+  --site-paper: var(--color-white);
+  --site-danger: var(--color-red-600);
+  --site-warning: var(--color-amber-500);
+  --site-success: var(--color-emerald-600);
+}
+
+/* Route chunks can repeat the default gap utility after the editor's
+ * container variant. Keep compact toolbar spacing stable in either order. */
+@layer utilities {
+  @container toolbar (width < 30rem) {
+    [role="toolbar"] .\@max-\[30rem\]\/toolbar\:gap-x-1 {
+      column-gap: var(--spacing);
+    }
+  }
+}
+
 @utility font-heading {
   font-family: var(--font-heading, var(--font-sans));
 }
@@ -90,15 +109,31 @@
   html:has(.site-header) {
     --editor-sticky-top: 5rem;
   }
+  [data-editor-floating-toolbar][data-state="closed"] {
+    pointer-events: none;
+  }
   .docs-article {
     --editor-sticky-top: 6rem;
+  }
+  /* Full screen covers both site bars. Reserving their space here would
+   * push the toolbar over the selection when focus enters a link field. */
+  [data-editor-frame][data-fullscreen] {
+    --editor-sticky-top: 0px;
   }
 
   /* A phone on its side with the keyboard open is shorter than the padding,
    * which would keep the line one is writing off the screen. */
   @media (min-height: 500px) {
     html {
-      scroll-padding-top: 6rem;
+      --site-scroll-inset: 6rem;
+      scroll-padding-top: var(--site-scroll-inset);
+    }
+
+    /* The sticky header is already visible inside the inset reserved for it.
+     * Shift only its focus scroll area past that inset, keeping its size and
+     * the document's normal anchor and keyboard scrolling intact. */
+    :is(.site-header, .docs-controls, .docs-mobile-bar) :is(a, button, [tabindex]) {
+      scroll-margin-block: calc(-1 * var(--site-scroll-inset)) var(--site-scroll-inset);
     }
   }
 
