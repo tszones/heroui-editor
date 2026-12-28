@@ -1,6 +1,7 @@
 import { Drawer } from '@heroui/react';
 import { useState } from 'react';
 import { PlaygroundConfigPanel } from '../components/playground/config-panel.tsx';
+import { useDraftEntry } from '../components/playground/playground-draft.ts';
 import { PlaygroundWorkspace } from '../components/playground/playground-workspace.tsx';
 import { usePlaygroundState } from '../components/playground/use-playground-state.ts';
 import { WithoutScript } from '../components/without-script.tsx';
@@ -11,9 +12,17 @@ import './playground-content.css';
 import '../route-utilities/playground.css';
 
 export function PlaygroundPage() {
+  const entry = useDraftEntry();
+  return <PlaygroundSession key={entry.key} entry={entry} />;
+}
+
+function PlaygroundSession({
+  entry,
+}: {
+  entry: ReturnType<typeof useDraftEntry>;
+}) {
   const { t } = useI18n();
-  const state = usePlaygroundState(t.playgroundDocument);
-  const [panelOpen, setPanelOpen] = useState(true);
+  const state = usePlaygroundState(t.playgroundDocument, entry.id, entry.draft);
   const [drawerOpen, setDrawerOpen] = useState(false);
   return (
     <div className="playground-page site-container">
@@ -30,9 +39,9 @@ export function PlaygroundPage() {
         schemaKey={state.schemaKey}
         initialState={state.initialState}
         editor={state.editor}
-        panelOpen={panelOpen}
+        panelOpen={state.panelOpen}
         onSelectConfig={state.updateConfig}
-        onTogglePanel={() => setPanelOpen((value) => !value)}
+        onTogglePanel={state.togglePanel}
         onOpenDrawer={() => setDrawerOpen(true)}
         onResetDocument={state.resetDocument}
         onResetConfig={state.resetConfig}

@@ -3,7 +3,7 @@ import type {
   LexicalEditor,
   SerializedEditorState,
 } from 'heroui-editor/runtime';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   defaultPlaygroundConfig,
   effectiveConfig,
@@ -19,6 +19,11 @@ import {
 import type { PlaygroundDocument } from '../../lib/playground-sample.ts';
 import { getThemeSnapshot } from '../../lib/theme-store.ts';
 import { type EditorPlace, readPlace, restorePlace } from './editor-place.ts';
+import {
+  PlaygroundDraft,
+  resumeHistory,
+  useDraftRoute,
+} from './playground-draft.ts';
 
 function initialConfig() {
   if (typeof window === 'undefined') return defaultPlaygroundConfig;
@@ -45,20 +50,38 @@ function fittedState(config: PlaygroundConfig, state: SerializedEditorState) {
   return effectiveConfig(config).extendedNodes ? state : baseSchemaState(state);
 }
 
-export function usePlaygroundState(document: PlaygroundDocument) {
-  const [config, setConfig] = useState<PlaygroundConfig>(initialConfig);
+export function usePlaygroundState(
+  document: PlaygroundDocument,
+  id: number,
+  previous?: PlaygroundDraft
+) {
+  const [draft] = useState(
+    () => previous ?? new PlaygroundDraft(id, initialConfig())
+  );
+  useDraftRoute(draft);
+  const [config, setConfig] = useState(draft.config);
+  const resume = useRef(draft.snapshot);
   // The document is only read again when another editor takes over, on a schema
   // or reset change. Saving it on every change would serialize the whole
   // document and redraw the page on each keystroke.
   const documentState = useRef<SerializedEditorState | null>(null);
   const [editor, setEditor] = useState<LexicalEditor | null>(null);
   const [documentRevision, setDocumentRevision] = useState(0);
-  const [suggestRun, setSuggestRun] = useState(0);
-  const place = useRef<EditorPlace | null>(null);
+  const [panelOpen, setPanelOpen] = useState(draft.panelOpen);
+  const place = useRef<EditorPlace | null>(draft.snapshot?.place ?? null);
+  const [restored] = useState(() => draft.snapshot?.state.toJSON() ?? null);
+  useLayoutEffect(() => {
+    if (!editor) return;
+    if (resume.current) resumeHistory(editor, resume.current);
+    resume.current = undefined;
+    return draft.watch(editor);
+  }, [draft, editor]);
   const schemaKey = `${schemaOf(config)}-${documentRevision}`;
   const initialState = documentState.current
     ? fittedState(config, documentState.current)
-    : null;
+    : documentRevision === 0
+      ? restored
+      : null;
 
   const updateConfig = (next: PlaygroundConfig) => {
     const normalized = normalizeConfig(next);
@@ -66,11 +89,13 @@ export function usePlaygroundState(document: PlaygroundDocument) {
       place.current = readPlace(editor);
       documentState.current = editor.getEditorState().toJSON();
     }
+    draft.config = normalized;
     setConfig(normalized);
     syncConfigUrl(normalized);
   };
 
   const resetDocument = () => {
+    draft.reset();
     place.current = null;
     documentState.current = null;
     setDocumentRevision((value) => value + 1);
@@ -78,8 +103,7 @@ export function usePlaygroundState(document: PlaygroundDocument) {
 
   const suggest = () => {
     if (!editor) return;
-    const run = suggestRun + 1;
-    setSuggestRun(run);
+    const run = ++draft.suggestRun;
     proposeEdits(
       editor,
       [
@@ -109,6 +133,11 @@ export function usePlaygroundState(document: PlaygroundDocument) {
     editor,
     schemaKey,
     initialState,
+    panelOpen,
+    togglePanel: () => {
+      draft.panelOpen = !panelOpen;
+      setPanelOpen(draft.panelOpen);
+    },
     updateConfig,
     resetDocument,
     resetConfig: () => updateConfig(defaultPlaygroundConfig),

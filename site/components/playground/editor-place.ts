@@ -38,9 +38,12 @@ function $pointOf(point: PointType): Point | null {
 }
 
 /** Read before an editor goes away, for the one that takes its place. */
-export function readPlace(editor: LexicalEditor): EditorPlace {
+export function readPlace(
+  editor: LexicalEditor,
+  state = editor.getEditorState()
+): EditorPlace {
   const scrollTop = scrollerOf(editor)?.scrollTop ?? 0;
-  return editor.getEditorState().read(() => {
+  return state.read(() => {
     const selection = $getSelection();
     if (!$isRangeSelection(selection))
       return { anchor: null, focus: null, scrollTop };

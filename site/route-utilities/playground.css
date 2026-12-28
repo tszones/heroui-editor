@@ -75,6 +75,8 @@
 @source "../lib/project-files.ts";
 @source "../lib/ready-blocks.ts";
 @source "../lib/registry-catalog.ts";
+@source "../lib/session-fetch.ts";
+@source "../lib/session-module.ts";
 @source "../lib/share-image.ts";
 @source "../lib/site-origin.ts";
 @source "../lib/stackblitz.ts";
