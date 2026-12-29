@@ -1,5 +1,5 @@
 import { $getRoot, type EditorState } from 'lexical';
-import { useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 
 import { $isEmptyDocument } from './empty-document.ts';
 import { countWords, measureText, type TextCounts } from './text-stats.ts';
@@ -23,14 +23,32 @@ export function characterLimit(value?: number) {
 
 const emptyStats: DocumentStats = { words: 0, characters: 0, isEmpty: true };
 
-export function $readDocumentStats(): DocumentStats {
-  const text = $getRoot().getTextContent();
-  const { cjk, other } = countWords(text);
-  return {
-    words: cjk + other,
-    characters: measureText(text).characters,
-    isEmpty: $isEmptyDocument(),
-  };
+export interface LineCache {
+  lines?: Map<string, TextCounts>;
+}
+
+/**
+ * A newline breaks both words and graphemes and contributes no characters.
+ * Formatting and node boundaries do neither. Keep only the last read's lines,
+ * keyed by their exact text so a move, undo or delayed read is safe too.
+ */
+export function $readDocumentStats(cache: LineCache = {}): DocumentStats {
+  const lines = new Map<string, TextCounts>();
+  let words = 0;
+  let characters = 0;
+  for (const line of $getRoot().getTextContent().split('\n')) {
+    if (!line) continue;
+    let counts = lines.get(line) ?? cache.lines?.get(line);
+    if (!counts) {
+      const { cjk, other } = countWords(line);
+      counts = { words: cjk + other, characters: measureText(line).characters };
+    }
+    lines.set(line, counts);
+    words += counts.words;
+    characters += counts.characters;
+  }
+  cache.lines = lines;
+  return { words, characters, isEmpty: $isEmptyDocument() };
 }
 
 /**
@@ -40,11 +58,14 @@ export function $readDocumentStats(): DocumentStats {
  */
 const snapshots = new WeakMap<EditorState, DocumentStats>();
 
-export function readDocumentStats(state: EditorState): DocumentStats {
+export function readDocumentStats(
+  state: EditorState,
+  cache?: LineCache
+): DocumentStats {
   const cached = snapshots.get(state);
   if (cached) return cached;
 
-  const stats = state.read($readDocumentStats);
+  const stats = state.read(() => $readDocumentStats(cache));
   snapshots.set(state, stats);
   return stats;
 }
@@ -54,10 +75,11 @@ export function useDocumentStats(
   options?: EditorInstanceOptions
 ): DocumentStats {
   const editor = useEditorInstance('useDocumentStats', options);
+  const cache = useMemo<LineCache>(() => ({}), [editor]);
 
   return useSyncExternalStore(
     (onChange) => editor.registerUpdateListener(onChange),
-    () => readDocumentStats(editor.getEditorState()),
+    () => readDocumentStats(editor.getEditorState(), cache),
     () => emptyStats
   );
 }

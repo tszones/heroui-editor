@@ -92,6 +92,32 @@
     background: var(--segment);
     box-shadow: none;
   }
+  .docs-code-tabs.docs-install .tabs__indicator {
+    background-color: var(--foreground);
+  }
+  /* Match HeroUI's keyboard focus states. The scroller clips outer rings. */
+  .docs-code-tabs.docs-install
+    .tabs__tab:is(
+      :focus-visible:not([data-focused]),
+      [data-focus-visible="true"]
+    ) {
+    box-shadow: none;
+    outline: 2px solid var(--focus);
+    outline-offset: -6px;
+  }
+  @media (forced-colors: active) {
+    /* Keep the selection line clear of the list divider without a fill. */
+    .docs-code-tabs.docs-install .tabs__indicator {
+      bottom: 1px;
+      border-bottom: 2px solid currentColor;
+      background-color: transparent;
+    }
+    /* The editor's unlayered system outline would touch the selection line. */
+    .docs-code-tabs.docs-install
+      .tabs__tab:is(:focus-visible, [data-focus-visible="true"]) {
+      outline-offset: -6px !important;
+    }
+  }
   .docs-code-tabs .tabs__panel {
     margin: 0;
     padding: 0;

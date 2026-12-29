@@ -91,7 +91,7 @@
   }
   .style-actions {
     display: flex;
-    min-width: 0;
+    flex: none;
     gap: 0.125rem;
   }
 
