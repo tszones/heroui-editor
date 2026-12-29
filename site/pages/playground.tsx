@@ -1,18 +1,36 @@
 import { Drawer } from '@heroui/react';
 import { useState } from 'react';
+import { Redirect, type RouteComponentProps } from 'wouter';
 import { PlaygroundConfigPanel } from '../components/playground/config-panel.tsx';
 import { useDraftEntry } from '../components/playground/playground-draft.ts';
 import { PlaygroundWorkspace } from '../components/playground/playground-workspace.tsx';
 import { usePlaygroundState } from '../components/playground/use-playground-state.ts';
 import { WithoutScript } from '../components/without-script.tsx';
+import { type Locale, localeSwitchUrl } from '../i18n/config.ts';
 import { useI18n } from '../i18n/provider.tsx';
 import { Seo } from '../i18n/seo.tsx';
+import { getSessionIdentity } from '../lib/session-module.ts';
 import './playground.css';
 import './playground-content.css';
 import '../route-utilities/playground.css';
 
-export function PlaygroundPage() {
+export function PlaygroundPage(
+  props: RouteComponentProps | { localeRedirect: Locale }
+) {
   const entry = useDraftEntry();
+  if ('localeRedirect' in props) {
+    const to = localeSwitchUrl(props.localeRedirect);
+    const { draft } = entry;
+    // Read the active entry after the route resolves. A number alone can outlive
+    // a reset, an identity change, or the document that allocated it.
+    const state =
+      draft &&
+      draft.id === window.history.state?.playgroundEntry &&
+      draft.owner === getSessionIdentity().generation
+        ? { playgroundEntry: draft.id }
+        : null;
+    return <Redirect to={to} replace state={state} />;
+  }
   return <PlaygroundSession key={entry.key} entry={entry} />;
 }
 

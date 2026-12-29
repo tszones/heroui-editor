@@ -1,51 +1,204 @@
-import { Button } from '@heroui/react';
+import { Button, Dropdown } from '@heroui/react';
 import { Globe } from 'lucide-react';
-import { lazy, Suspense, useState } from 'react';
+import { type ComponentType, lazy, type ReactNode, Suspense, useLayoutEffect, useRef, useState } from 'react';
 
 import { useI18n } from '../i18n/provider.tsx';
+import { getSessionIdentity, onPrivateSnapshotReset } from '../lib/session-module.ts';
 import { cn } from '../lib/cn.ts';
-import { loadPart } from '../lib/stale-build.ts';
+import { languageImport } from './language-import.ts';
 
-const LanguageMenu = lazy(async () => ({
-  default: (await loadPart(() => import('./language-menu.tsx'))).LanguageMenu,
-}));
+function RetryMenu({ retry }: { retry: () => void }) {
+  const { locale, t } = useI18n();
+  const message = locale === 'zh-CN' ? '语言列表加载失败' : 'Could not load languages';
+  const action = locale === 'zh-CN' ? '重试' : 'Try again';
+  return (
+    <Dropdown.Menu
+      aria-label={t.language.menuLabel}
+      shouldCloseOnSelect={false}
+      onAction={retry}
+    >
+      <Dropdown.Item id="retry" textValue={action}>
+        <span className="flex flex-col items-start">
+          <span role="alert">{message}</span>
+          <span className="underline">{action}</span>
+        </span>
+      </Dropdown.Item>
+    </Dropdown.Menu>
+  );
+}
 
-function prefetchMenu() {
-  void import('./language-menu.tsx');
+const loadMenu = languageImport('language-menu', () => import('./language-menu.tsx'));
+type Recovery = { current: () => boolean; load: () => Promise<unknown> };
+export type MenuProps = {
+  begin: (playground: boolean) => () => boolean;
+  retry: () => void;
+  onReady: (change: ReactNode) => void;
+  onFailure: (recover: Recovery) => void;
+};
+
+function currentEditor() {
+  const node = document.querySelector('.playground-page [data-lexical-editor]');
+  return node && new WeakRef(node);
+}
+
+function createMenu() {
+  let editor: WeakRef<Element> | null = null;
+  async function request() {
+    editor = currentEditor();
+    try {
+      return { default: (await loadMenu()).LanguageMenu };
+    } catch {
+      return { default: RetryMenu };
+    }
+  }
+  let pending: ReturnType<typeof request> | undefined;
+  const load = () => (pending ??= request());
+  return {
+    Menu: lazy<ComponentType<MenuProps>>(load),
+    prefetch: () => void load(),
+    expired: () => editor !== null && !editor.deref()?.isConnected,
+  };
+}
+
+// The desktop and drawer triggers can coexist while the viewport changes.
+// Only a user action writes this token. It never retains a page or an editor.
+let lastChoice: symbol | undefined;
+
+function useLanguageChoice() {
+  const [menu, setMenu] = useState(createMenu);
+  const [change, setChange] = useState<ReactNode>(null);
+  const [failed, setFailed] = useState<Recovery>();
+  const [retrying, setRetrying] = useState<Recovery>();
+  const latest = useRef<symbol | undefined>(undefined);
+
+  // The trigger survives automatic popover dismissal. A history traversal,
+  // even back to the same URL and null state, ends the original choice.
+  useLayoutEffect(() => {
+    const controller = new AbortController();
+    function invalidate() {
+      latest.current = undefined;
+      setChange(null);
+      setFailed(undefined);
+      setRetrying(undefined);
+      setMenu(createMenu());
+    }
+    const unsubscribe = onPrivateSnapshotReset(invalidate);
+    for (const event of ['popstate', 'pushState', 'replaceState', 'hashchange']) {
+      window.addEventListener(event, invalidate, { signal: controller.signal });
+    }
+    return () => {
+      latest.current = undefined;
+      unsubscribe();
+      controller.abort();
+    };
+  }, []);
+
+  function begin(playground: boolean) {
+    const choice = Symbol();
+    latest.current = lastChoice = choice;
+    setFailed(undefined);
+    setRetrying(undefined);
+    const href = location.href;
+    const state = history.state;
+    const { generation, userId } = getSessionIdentity();
+    // A reset replaces the editor node but can reuse its history number.
+    const editor = playground && currentEditor();
+    return () => {
+      const identity = getSessionIdentity();
+      return (
+        choice === latest.current && choice === lastChoice &&
+        location.href === href && history.state === state &&
+        generation === identity.generation && userId === identity.userId &&
+        (!playground || (editor ? !!editor.deref()?.isConnected : !state?.playgroundEntry))
+      );
+    };
+  }
+
+  async function retryChoice(task: Recovery) {
+    if (!task.current()) return;
+    setRetrying(task);
+    try {
+      await task.load();
+      if (task.current()) setFailed(undefined);
+    } catch {
+      // The same choice can be retried again. A later choice owns its own error.
+    } finally {
+      setRetrying((active) => active === task ? undefined : active);
+    }
+  }
+
+  // A failed lazy import belongs to the editor that requested it. Reset can
+  // replace just that editor. Start fresh only on the next explicit opening.
+  function onOpenChange(open: boolean) {
+    if (open && menu.expired()) {
+      setMenu(createMenu());
+      setFailed(undefined);
+      setRetrying(undefined);
+    }
+  }
+
+  const props: MenuProps = {
+    begin,
+    retry: () => setMenu(createMenu()),
+    onReady: setChange,
+    onFailure: setFailed,
+  };
+  return { menu, props, onOpenChange, change, failed, retrying, retryChoice };
 }
 
 export function LanguageSwitcher({ className }: { className?: string }) {
   const { t } = useI18n();
-  const [open, setOpen] = useState(false);
-  const [activated, setActivated] = useState(false);
-  const trigger = (
-    <Button
-      isIconOnly
-      size="sm"
-      variant="ghost"
-      aria-label={t.language.menuLabel}
-      aria-haspopup="true"
-      aria-expanded={open}
-      className={cn('header-language-trigger', className)}
-      onPress={() => {
-        setActivated(true);
-        setOpen(true);
-      }}
-      onPointerEnter={prefetchMenu}
-      onPointerDown={prefetchMenu}
-      onFocus={prefetchMenu}
-    >
-      <Globe aria-hidden="true" className="size-4" />
-    </Button>
+  const { menu, props, onOpenChange, change, failed, retrying, retryChoice } = useLanguageChoice();
+  const { Menu, prefetch } = menu;
+  const loading = (
+    <Dropdown.Menu aria-label={t.language.menuLabel} aria-busy="true">
+      <Dropdown.Item id="loading" isDisabled>
+        {t.loading}
+      </Dropdown.Item>
+    </Dropdown.Menu>
   );
-  if (!activated) return trigger;
   return (
-    <Suspense fallback={trigger}>
-      <LanguageMenu
-        className={className}
-        isOpen={open}
-        onOpenChange={setOpen}
-      />
-    </Suspense>
+    <>
+      <Dropdown onOpenChange={onOpenChange}>
+        <Button
+          isIconOnly
+          size="sm"
+          variant="ghost"
+          aria-label={t.language.menuLabel}
+          className={cn('header-language-trigger', className)}
+          onPointerEnter={prefetch}
+          onPointerDown={prefetch}
+          onFocus={prefetch}
+        >
+          <Globe aria-hidden="true" className="size-4" />
+        </Button>
+        <Dropdown.Popover
+          placement="bottom start"
+          containerPadding={16}
+          className="header-language-popover"
+        >
+          {/* Keep the trigger and dismissible overlay mounted while the menu loads. */}
+          <Suspense fallback={loading}>
+            <ChoiceStatus failed={failed} pending={retrying} retry={retryChoice} loading={loading}>
+              <Menu {...props} />
+            </ChoiceStatus>
+          </Suspense>
+        </Dropdown.Popover>
+      </Dropdown>
+      {change}
+    </>
   );
+}
+
+// Recheck on opening, including after an editor reset while the menu was closed.
+function ChoiceStatus({ failed, pending, retry, loading, children }: {
+  failed?: Recovery;
+  pending?: Recovery;
+  retry: (task: Recovery) => void;
+  loading: ReactNode;
+  children: ReactNode;
+}) {
+  if (!failed?.current()) return children;
+  if (pending === failed) return loading;
+  return <RetryMenu retry={() => retry(failed)} />;
 }

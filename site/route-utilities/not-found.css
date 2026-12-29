@@ -14,10 +14,14 @@
 @source "../components/docs/search-modal.tsx";
 @source "../components/docs/search.tsx";
 @source "../components/header-links.tsx";
+@source "../components/language-import.ts";
 @source "../components/language-menu.tsx";
+@source "../components/language-playground.tsx";
 @source "../components/language-switcher.tsx";
 @source "../components/library-switch.tsx";
 @source "../components/loading-icon.tsx";
+@source "../components/playground/editor-place.ts";
+@source "../components/playground/playground-draft.ts";
 @source "../components/site-brand.tsx";
 @source "../components/site-footer.tsx";
 @source "../components/site-header.tsx";

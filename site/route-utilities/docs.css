@@ -25,12 +25,16 @@
 @source "../components/editor-language.tsx";
 @source "../components/header-links.tsx";
 @source "../components/inline-text.tsx";
+@source "../components/language-import.ts";
 @source "../components/language-menu.tsx";
+@source "../components/language-playground.tsx";
 @source "../components/language-switcher.tsx";
 @source "../components/library-guide.tsx";
 @source "../components/library-switch.tsx";
 @source "../components/loading-icon.tsx";
 @source "../components/mdx.tsx";
+@source "../components/playground/editor-place.ts";
+@source "../components/playground/playground-draft.ts";
 @source "../components/project/project-buttons.tsx";
 @source "../components/project/project-source.ts";
 @source "../components/showcase/block-gallery.tsx";

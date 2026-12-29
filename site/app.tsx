@@ -7,7 +7,6 @@ import {
   useEffect,
   useLayoutEffect,
   useReducer,
-  useSyncExternalStore,
 } from 'react';
 import { I18nProvider } from 'react-aria-components';
 import { preload } from 'react-dom';
@@ -26,13 +25,8 @@ import { SiteHeader } from './components/site-header.tsx';
 import { SiteToastHost } from './components/site-toast.tsx';
 import { SkipLink } from './components/skip-link.tsx';
 import { UmamiAnalytics } from './components/umami-analytics.tsx';
-import {
-  defaultLocale,
-  localeBase,
-  localizePath,
-  readStoredLocale,
-  stripLocale,
-} from './i18n/config.ts';
+import { localeBase, stripLocale } from './i18n/config.ts';
+import { isPlaygroundPath, useLocaleRedirect } from './i18n/use-locale-redirect.ts';
 import { loadLocale, registeredLocale } from './i18n/locale-data.ts';
 import { SiteI18nProvider, useI18n } from './i18n/provider.tsx';
 import {
@@ -191,8 +185,6 @@ function AppShell() {
   );
 }
 
-const neverChanges = () => () => undefined;
-
 export function App() {
   const [rawLocation] = useLocation();
   const library = useSiteLibrary();
@@ -219,18 +211,20 @@ export function App() {
       live = false;
     };
   }, [data, locale]);
-  // Only a real locale redirect needs the suffix. Publishing a hash as a
-  // separate update during hydration discards the suspended route's markup.
-  const redirect = useSyncExternalStore(
-    neverChanges,
-    () => {
-      const stored = readStoredLocale();
-      if (locale !== defaultLocale || !stored || stored === locale) return null;
-      return localizePath(stored, path) + window.location.search + window.location.hash;
-    },
-    () => null
-  );
-  if (redirect) return <Redirect to={redirect} replace />;
+  const redirect = useLocaleRedirect(locale, path);
+  if (redirect) {
+    const playground = isPlaygroundPath(path);
+    const id = playground && window.history.state?.playgroundEntry;
+    if (Number.isSafeInteger(id) && id > 0) {
+      // Only the Playground can tell whether this history entry still has a draft.
+      return (
+        <RouteContent>
+          <PlaygroundPage localeRedirect={stripLocale(redirect).locale} />
+        </RouteContent>
+      );
+    }
+    return <Redirect to={redirect} replace />;
+  }
   // The entry awaits the catalog before hydrating or navigating to a locale.
   if (!data) return null;
   return (
