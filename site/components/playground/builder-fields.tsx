@@ -47,6 +47,7 @@ export function KindField({ config, onChange }: FieldProps) {
       <ToggleButtonGroup
         fullWidth
         disallowEmptySelection
+        className="playground-kind"
         size="sm"
         aria-label={t.playground.kind}
         selectionMode="single"
