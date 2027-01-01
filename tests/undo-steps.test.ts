@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { signal } from '@lexical/extension';
 import { createEmptyHistoryState, registerHistory } from '@lexical/history';
 import { registerRichText } from '@lexical/rich-text';
 import {
@@ -7,14 +8,20 @@ import {
   $isRangeSelection,
   $isTextNode,
   $setCompositionKey,
+  COMMAND_PRIORITY_HIGH,
   COMPOSITION_END_TAG,
   COMPOSITION_START_TAG,
   createEditor,
+  FORMAT_TEXT_COMMAND,
+  KEY_DOWN_COMMAND,
   type LexicalEditor,
   PASTE_TAG,
   REDO_COMMAND,
   UNDO_COMMAND,
 } from 'lexical';
+import { isApplePlatform } from '../src/platform.ts';
+import { registerTextShortcuts } from '../src/text-shortcuts.ts';
+import { registerUndoState } from '../src/undo-state.ts';
 import { registerUndoSteps } from '../src/undo-steps.ts';
 import { createRandom } from './support/random-document.ts';
 
@@ -220,6 +227,142 @@ test('a pause, a new line, a paste and a format end the step', () => {
     '',
   ]);
 });
+
+function pressBold(editor: LexicalEditor) {
+  const apple = isApplePlatform();
+  editor.dispatchCommand(KEY_DOWN_COMMAND, {
+    key: 'b',
+    ctrlKey: !apple,
+    metaKey: apple,
+    shiftKey: false,
+    altKey: false,
+    preventDefault() {},
+  } as KeyboardEvent);
+}
+
+test('a blocked shortcut leaves the undo range of a later edit alone', () => {
+  const page = open();
+  const { editor, history } = page;
+  registerUndoState(editor, { historyState: signal(history) });
+  registerTextShortcuts(editor);
+  editor.registerCommand(
+    FORMAT_TEXT_COMMAND,
+    () => true,
+    COMMAND_PRIORITY_HIGH
+  );
+  page.type('alpha beta gamma');
+  const $select = (to: number) =>
+    $getRoot().getAllTextNodes()[0].select(10, to);
+  editor.update(() => $select(7), { discrete: true });
+  const before = editor.getEditorState();
+  editor.update(
+    () => {
+      $select(6);
+      pressBold(editor);
+      $getRoot().selectEnd().insertText('!');
+    },
+    { discrete: true }
+  );
+  expect(page.count()).toBe(2);
+  expect(history.undoStack.at(-1)?.editorState).toBe(before);
+  page.undo();
+  expect(page.text()).toBe('alpha beta gamma');
+  expect(editor.read(() => $getSelection()?.getTextContent())).toBe('eta');
+  page.redo();
+  expect(page.text()).toBe('alpha beta gamma!');
+});
+
+for (const [word, backward] of [
+  ['June ', true],
+  ['六月', false],
+] as const) {
+  const direction = backward ? 'backward' : 'forward';
+  test(`undo keeps the full ${direction} range of a format shortcut`, () => {
+    const page = open();
+    const { editor, history } = page;
+    registerUndoState(editor, { historyState: signal(history) });
+    registerTextShortcuts(editor);
+    const line = `River ${word}Spring`;
+    page.type(line);
+    const start = 'River '.length;
+    const end = start + word.length;
+    const anchor = backward ? end : start;
+    const focus = backward ? start : end;
+    const $select = (to: number) =>
+      $getRoot().getAllTextNodes()[0].select(anchor, to);
+    // The last Shift+Arrow is visible, but selectionchange hasn't committed
+    // it. Lexical reads that final range in the same update as the shortcut.
+    editor.update(() => $select(focus + (backward ? 1 : -1)), {
+      discrete: true,
+    });
+    editor.update(
+      () => {
+        $select(focus);
+        pressBold(editor);
+      },
+      { discrete: true }
+    );
+    const check = (bold: string) =>
+      editor.read(() => {
+        const selection = $getSelection();
+        if (!$isRangeSelection(selection)) throw new Error('Expected a range');
+        expect(selection.getTextContent()).toBe(word);
+        expect(selection.isBackward()).toBe(backward);
+        expect($getRoot().getTextContent()).toBe(line);
+        const marked = $getRoot()
+          .getAllTextNodes()
+          .filter((node) => node.hasFormat('bold'));
+        const text = marked.map((node) => node.getTextContent()).join('');
+        expect(text).toBe(bold);
+      });
+    expect(page.count()).toBe(2);
+    check(word);
+    page.undo();
+    expect(page.count()).toBe(1);
+    check('');
+    page.redo();
+    check(word);
+    page.undo();
+    page.type('X');
+    expect(page.text()).toBe('River XSpring');
+  });
+}
+
+for (const [word, backward] of [
+  ['June ', true],
+  ['六月', false],
+] as const) {
+  test(`quickly extending ${word} after undo replaces the whole range`, () => {
+    const page = open();
+    const { editor, history } = page;
+    registerUndoState(editor, { historyState: signal(history) });
+    registerTextShortcuts(editor);
+    page.type(`River ${word}Spring`);
+    const start = 'River '.length;
+    const end = start + word.length;
+    const select = (full: boolean) => {
+      const node = $getRoot().getAllTextNodes()[0];
+      if (backward) node.select(end, full ? start : start + 1);
+      else node.select(start, full ? end : end - 1);
+    };
+    editor.update(() => select(false), { discrete: true });
+    editor.update(() => pressBold(editor), { discrete: true });
+    page.undo();
+    expect(editor.read(() => $getSelection()?.getTextContent())).toBe(
+      backward ? word.slice(1) : word.slice(0, -1)
+    );
+    editor.update(() => {
+      select(true);
+      pressBold(editor);
+    }, { discrete: true });
+    page.undo();
+    expect(editor.read(() => $getSelection()?.getTextContent())).toBe(word);
+    page.redo();
+    page.undo();
+    page.type('X');
+    expect(page.text()).toBe('River XSpring');
+  });
+}
 
 test('a slip of the finger belongs to the sentence, more than that does not', () => {
   const page = open();

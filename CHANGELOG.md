@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Undo now restores the full selection when you use a formatting shortcut immediately after extending it with Shift and an arrow key.
+
 ## 0.12.2
 
 - Type `···` or `···js` in an empty paragraph and press Space or Enter to start a code block, even while the editor is loading.

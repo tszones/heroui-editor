@@ -1,4 +1,5 @@
 {
+  "Undo now restores the full selection when you use a formatting shortcut immediately after extending it with Shift and an arrow key.": "用 Shift 加方向键扩展选区后立即按快捷键设置格式，撤销时会恢复完整选区。",
   "Type `···` or `···js` in an empty paragraph and press Space or Enter to start a code block, even while the editor is loading.": "在空段落中输入 `···` 或 `···js`，按空格或回车即可创建代码块，编辑器仍在加载时也能使用。",
   "Chinese punctuation works with enabled Markdown shortcuts in Editor and BlockEditor. A space after `>`, `＞` or `》` starts a quote. Enter keeps the character and starts a new paragraph.": "Editor 和 BlockEditor 已启用的 Markdown 快捷方式支持中文标点。在 `>`、`＞` 或 `》` 后输入空格会创建引用，按回车会保留原字符并另起一段。",
   "The editor leaves candidate keys to the input method. Search commands in English, Simplified Chinese or Traditional Chinese without changing the interface language.": "选词时按键由输入法处理。无需切换界面语言，即可用英文、简体中文或繁体中文检索命令。",
