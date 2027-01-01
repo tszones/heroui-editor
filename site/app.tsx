@@ -73,7 +73,7 @@ function RouteContent({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const [location] = useLocation();
   return (
-    <DocsBodyBoundary copy={t.docsLoading} className="site-container">
+    <DocsBodyBoundary copy={t.docsLoading} className="site-container py-6" fullPage>
       <Suspense fallback={<RouteLoading docs={ownsViewport(location)} />}>
         {children}
       </Suspense>

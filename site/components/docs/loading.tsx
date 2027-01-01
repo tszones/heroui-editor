@@ -44,6 +44,7 @@ export function RouteLoading({ docs }: { docs: boolean }) {
 type BoundaryProps = {
   children: ReactNode;
   className?: string;
+  fullPage?: boolean;
   copy: { error: string; reload: string };
 };
 
@@ -55,6 +56,12 @@ export class DocsBodyBoundary extends Component<
 
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+
+  componentDidCatch() {
+    // A fragment can scroll the prerendered page before its route fails.
+    // Reveal the recovery action without moving embedded docs or search.
+    if (this.props.fullPage) window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   render() {

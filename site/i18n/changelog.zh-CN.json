@@ -1,4 +1,5 @@
 {
+  "If table totals fail to load, you can retry without losing your edits. If the page itself cannot open, it offers a reload button after checking for missing files.": "表格合计加载失败时，可以重试并保留已输入的内容。如果页面本身打不开，检查缺失文件后会显示重新加载按钮。",
   "Once the language list loads in the mobile menu or the desktop header, reopening it in either place shows the choices immediately.": "在手机菜单或桌面页头成功加载语言列表后，从任一入口重新打开时都能立即看到语言选项。",
   "Undo now restores the full selection when you use a formatting shortcut immediately after extending it with Shift and an arrow key.": "用 Shift 加方向键扩展选区后立即按快捷键设置格式，撤销时会恢复完整选区。",
   "Type `···` or `···js` in an empty paragraph and press Space or Enter to start a code block, even while the editor is loading.": "在空段落中输入 `···` 或 `···js`，按空格或回车即可创建代码块，编辑器仍在加载时也能使用。",

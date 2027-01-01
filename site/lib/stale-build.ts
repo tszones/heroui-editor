@@ -1,6 +1,6 @@
 const reloadedAt = 'heroui-editor-reloaded-at';
 const pause = 60_000;
-const waits = [1000, 2000, 4000, 6000];
+const waits = [1000, 2000, 4000];
 
 /** Turns down a second reload in a row, so a file that stays missing cannot loop. */
 export function claimReload(storage: Storage, now = Date.now()) {
@@ -57,8 +57,9 @@ async function waitForFile(problem: unknown) {
       )
     );
     missing = missing.filter((_, index) => !found[index]);
-    if (!missing.length) return;
+    if (!missing.length) return true;
   }
+  return false;
 }
 
 const page = {
@@ -86,9 +87,10 @@ export async function loadPart<T>(
       void waitForFile(problem);
       throw problem;
     }
-    await waitForFile(problem);
-    // Somebody may have started to write in another part of the page.
-    if (hasTyped) throw problem;
+    const ready = await waitForFile(problem);
+    // Show the route's reload button when a dependency is still missing.
+    // Somebody may also have started to write while the files were checked.
+    if (!ready || hasTyped) throw problem;
     reload();
     // The page goes on showing that it loads until the browser leaves it.
     return new Promise<never>(() => {});

@@ -5,6 +5,7 @@ import { QuoteNode } from '@lexical/rich-text';
 import { $isTableNode, TableCellNode, TableNode } from '@lexical/table';
 import { mergeRegister } from '@lexical/utils';
 import {
+  $nodesOfType,
   configExtension,
   defineExtension,
   type LexicalEditor,
@@ -31,28 +32,73 @@ import {
 } from './code-highlight.ts';
 import { codeLinesFor, renderCodeLayers } from './code-on-demand.ts';
 import { $renderCodeTabs, registerCodeTabs } from './code-tabs.ts';
+import {
+  documentParts,
+  readTableFigures,
+  tableFigures,
+} from './document-parts-store.ts';
 import { readWithRules } from './html-readers.ts';
 import { htmlWriters } from './html-writers.ts';
 import { SplitLaneNode } from './split-block.ts';
 import { $renderTableCaption } from './table-caption.ts';
-import { $renderTableFigures, totalsOf } from './table-figures.ts';
 import { $isFocusCell } from './table-focus.ts';
 import { $renderFrozenColumn } from './table-frozen.ts';
 import { $renderTableWidths } from './table-widths-render.ts';
 
 const totalLabels = new WeakMap<LexicalEditor, string>();
 
+const waitingForFigures = new WeakMap<LexicalEditor, () => void>();
+
+function stopWaiting(editor: LexicalEditor) {
+  waitingForFigures.get(editor)?.();
+  waitingForFigures.delete(editor);
+}
+
+function $figures(editor: LexicalEditor, table: TableNode, element: HTMLElement) {
+  const marks = offeredStyles(editor).table !== undefined;
+  const totals = $renderedLook(editor, table)?.look.options.totals === true;
+  const parts = readTableFigures();
+  if (parts) {
+    parts.$renderTableFigures(editor, table, element, {
+      marks,
+      totals,
+      label: totalLabels.get(editor) ?? 'Total',
+    });
+    return;
+  }
+  if ((!marks && !totals) || waitingForFigures.has(editor)) return;
+  // Tables, their contents and the root can change during the download.
+  // Read the current DOM once on arrival without creating an edit or undo step.
+  const draw = () => {
+    if (!readTableFigures()) {
+      const state = documentParts.read();
+      if ('status' in state && state.status === 'failed') tableFigures.warm();
+      return;
+    }
+    stopWaiting(editor);
+    if (!editor.getRootElement()) return;
+    editor.read('latest', () => {
+      for (const node of $nodesOfType(TableNode)) {
+        const target = editor.getElementByKey(node.getKey());
+        if (target) $figures(editor, node, target);
+      }
+    });
+  };
+  waitingForFigures.set(
+    editor,
+    mergeRegister(documentParts.listen(draw), tableFigures.listen(draw))
+  );
+  documentParts.warm();
+  // The first table may appear after another part failed to load.
+  draw();
+}
+
 function $renderTable(
   editor: LexicalEditor,
   table: TableNode,
   element: HTMLElement
 ): void {
-  const rendered = $renderedLook(editor, table);
-  $renderTableFigures(editor, table, element, {
-    marks: offeredStyles(editor).table !== undefined,
-    totals: rendered?.look.options.totals === true,
-    label: totalLabels.get(editor) ?? 'Total',
-  });
+  $figures(editor, table, element);
   $renderTableCaption(editor, table, element);
   $renderTableWidths(table, element);
   $renderFrozenColumn(table, element);
@@ -88,6 +134,7 @@ function $render(
 function registerBlockStyles(editor: LexicalEditor): () => void {
   const codeLines = () => codeLinesFor(editor);
   return mergeRegister(
+    () => stopWaiting(editor),
     registerCodeTabs(editor),
     ...dropSlots(editor),
     editor.hasNodes([CodeGroupNode])
@@ -157,7 +204,7 @@ export const blockStyleExtension = defineExtension({
           $getDOMSlot(_node, _element, $next) {
             const slot = $next();
             const table = slot.element;
-            const totals = totalsOf(table);
+            const totals = readTableFigures()?.totalsOf(table);
             return totals ? slot.withAfter(totals) : slot;
           },
         }),

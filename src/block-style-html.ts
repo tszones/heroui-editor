@@ -13,7 +13,7 @@ import {
   formatOptions,
   sameLook,
 } from './block-style-state.ts';
-import { $tableFigures } from './table-figures.ts';
+import { $tableFigures } from './table-columns.ts';
 
 /** Marks text that repeats saved data, so reading the HTML back skips it. */
 export const generated = 'data-block-generated';

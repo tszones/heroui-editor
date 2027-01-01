@@ -18,6 +18,7 @@ export { $copyWholeBlock } from './copy-whole.ts';
 export { $readMarkdown, stateMarkdown } from './document-io.ts';
 export { EquationView } from './equation-view.tsx';
 export { $importHtml } from './paste-html.ts';
+export { $renderTableFigures, totalsOf } from './table-figures.ts';
 export { TableHeaderPin } from './use-pinned-table-header.tsx';
 export { watchWritingHighlights } from './writing-highlights.ts';
 

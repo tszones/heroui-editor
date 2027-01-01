@@ -1,6 +1,6 @@
 import { $getNodeByKey, type NodeKey } from 'lexical';
 import { useRef, useSyncExternalStore } from 'react';
-import { $tableFigures, type TableColumn } from './table-figures.ts';
+import { $tableFigures, type TableColumn } from './table-columns.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
 
 /** Columns of a table with their header, sum and focus mark. */

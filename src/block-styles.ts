@@ -68,7 +68,7 @@ export {
 export { EmbedRemoveButton } from './embed-remove.tsx';
 export { CalloutChoices } from './panels-on-demand.tsx';
 export { setSectionOpen, useSectionOpen } from './section-open.ts';
-export type { TableColumn } from './table-figures.ts';
+export type { TableColumn } from './table-columns.ts';
 export { setFocusColumn } from './table-focus-set.ts';
 export {
   getBlockText,

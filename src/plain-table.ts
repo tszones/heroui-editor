@@ -18,7 +18,11 @@ export const tableExtension = defineExtension({
     setScrollableTablesActive(editor, true);
     return mergeRegister(
       registerTablePlugin(editor),
-      registerTableSelectionObserver(editor, true)
+      // A table may gain its totals just before unmount. Disconnect its DOM
+      // observer before the queued mutation can look up a detached table.
+      editor.registerRootListener((root) =>
+        root ? registerTableSelectionObserver(editor, true) : undefined
+      )
     );
   }),
 });

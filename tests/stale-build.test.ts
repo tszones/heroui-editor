@@ -35,11 +35,14 @@ test('without storage the tab never reloads by itself', () => {
 });
 
 /** Opens a part of the site whose file is missing. */
-function openMissing(mayReload: boolean) {
+function openMissing(mayReload: boolean, available = true) {
   const steps: string[] = [];
   const result = loadPart(() => Promise.reject(new Error('missing')), {
     mayReload: () => mayReload,
-    waitForFile: async () => void steps.push('wait'),
+    waitForFile: async () => {
+      steps.push('wait');
+      return available;
+    },
     reload: () => void steps.push('reload'),
   });
   return { result, steps };
@@ -58,6 +61,12 @@ test('a missing part waits for its file, then reloads without an error', async (
   expect(steps).toEqual(['wait', 'reload']);
 });
 
+test('a shared script that stays missing reaches the error boundary without a reload', async () => {
+  const { result, steps } = openMissing(true, false);
+  await expect(result).rejects.toThrow('missing');
+  expect(steps).toEqual(['wait']);
+});
+
 test('after that reload, or once somebody typed, the message is shown', async () => {
   const { result, steps } = openMissing(false);
   await expect(result).rejects.toThrow('missing');
@@ -72,7 +81,7 @@ test('typing marks the page as not to be reloaded', async () => {
   const reloads: string[] = [];
   const result = loadPart(() => Promise.reject(new Error('missing')), {
     mayReload: () => true,
-    waitForFile: async () => undefined,
+    waitForFile: async () => true,
     reload: () => void reloads.push('reload'),
   });
   await expect(result).rejects.toThrow('missing');

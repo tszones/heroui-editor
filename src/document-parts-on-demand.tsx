@@ -1,15 +1,17 @@
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { TableNode } from '@lexical/table';
-import { $getNodeByKey, type LexicalEditor } from 'lexical';
+import { $getNodeByKey, $nodesOfType, type LexicalEditor } from 'lexical';
 import { type ComponentType, useCallback, useSyncExternalStore } from 'react';
 import { type Entry, rubyLanguage } from './annotations.ts';
 import { BlockCaption } from './block-caption.tsx';
+import { useEditorValue } from './block-editor-parts.tsx';
 import { equationClasses, feedbackClasses } from './block-classes.ts';
 import type { BlockStylePartProps } from './block-style-model.ts';
 import { $isCalloutNode } from './callout-node.ts';
 import { cn } from './cn.ts';
+import { DemandFailure } from './demand-failure.tsx';
 import { demandPart } from './demand-part.tsx';
-import { documentParts } from './document-parts-store.ts';
+import { documentParts, tableFigures } from './document-parts-store.ts';
 import type { Equation } from './equation-preview.tsx';
 import { useFirstMessages } from './first-messages.tsx';
 import { PollOptionSpace } from './reader-checkbox.tsx';
@@ -123,6 +125,22 @@ export const EquationView: Parts['EquationView'] = part(
   EquationSource
 );
 
+function TableFailure() {
+  const state = useSyncExternalStore(
+    tableFigures.listen,
+    tableFigures.read,
+    tableFigures.readOnServer
+  );
+  const hasTable = useEditorValue(() => $nodesOfType(TableNode).length > 0);
+  if (!hasTable || !('status' in state) || state.status !== 'failed') return null;
+  return (
+    <DemandFailure
+      name={({ table }) => table.label}
+      onRetry={tableFigures.start}
+    />
+  );
+}
+
 /** Asks for the header that stays in view once the document has a table. */
 export function TableHeaderOnDemand({ editor }: { editor: LexicalEditor }) {
   const subscribe = useCallback(
@@ -143,7 +161,8 @@ export function TableHeaderOnDemand({ editor }: { editor: LexicalEditor }) {
     documentParts.read,
     documentParts.readOnServer
   );
-  return 'module' in state ? (
-    <state.module.TableHeaderPin editor={editor} />
+  if ('module' in state) return <state.module.TableHeaderPin editor={editor} />;
+  return state.status === 'failed' && editor.hasNodes([TableNode]) ? (
+    <TableFailure />
   ) : null;
 }

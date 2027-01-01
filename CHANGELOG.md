@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- If table totals fail to load, you can retry without losing your edits. If the page itself cannot open, it offers a reload button after checking for missing files.
 - Once the language list loads in the mobile menu or the desktop header, reopening it in either place shows the choices immediately.
 - Undo now restores the full selection when you use a formatting shortcut immediately after extending it with Shift and an arrow key.
 
