@@ -1,5 +1,6 @@
 import { CodeNode } from '@lexical/code';
 import type { LexicalEditor, NodeKey } from 'lexical';
+import { foldListeners } from './code-fold.ts';
 import { CodeGroupNode } from './code-group-node.ts';
 
 /**
@@ -56,13 +57,6 @@ function sameChrome(prev: CodeBlockChrome | undefined, next: CodeBlockChrome) {
     prev.lines === next.lines &&
     prev.language === next.language
   );
-}
-
-const foldListeners = new WeakMap<LexicalEditor, Set<() => void>>();
-
-/** Folding is not an edit, so Lexical reports no mutation for it. */
-export function notifyCodeFold(editor: LexicalEditor): void {
-  for (const listener of foldListeners.get(editor) ?? []) listener();
 }
 
 /** Re-notifies only when a block's chrome or its language actually changes. */

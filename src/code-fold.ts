@@ -1,8 +1,16 @@
 import { $isCodeNode } from '@lexical/code';
 import { $getNodeByKey, type LexicalEditor, type NodeKey } from 'lexical';
 import { $effectiveLook } from './block-style-dom.ts';
-import { notifyCodeFold } from './code-chrome.ts';
-import { foldAfterLines } from './code-line-marks.ts';
+
+/** Keep the threshold here so line painting stays with the code highlighter. */
+const foldAfterLines = 12;
+
+export const foldListeners = new WeakMap<LexicalEditor, Set<() => void>>();
+
+/** Folding is not an edit, so Lexical reports no mutation for it. */
+function notifyCodeFold(editor: LexicalEditor): void {
+  for (const listener of foldListeners.get(editor) ?? []) listener();
+}
 
 /** Unfolded blocks. A reading state, so it is not saved with the document. */
 const unfolded = new WeakMap<LexicalEditor, Set<NodeKey>>();

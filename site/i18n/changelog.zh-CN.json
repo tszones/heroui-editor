@@ -2,6 +2,7 @@
   "If table totals fail to load, you can retry without losing your edits. If the page itself cannot open, it offers a reload button after checking for missing files.": "表格合计加载失败时，可以重试并保留已输入的内容。如果页面本身打不开，检查缺失文件后会显示重新加载按钮。",
   "Once the language list loads in the mobile menu or the desktop header, reopening it in either place shows the choices immediately.": "在手机菜单或桌面页头成功加载语言列表后，从任一入口重新打开时都能立即看到语言选项。",
   "Undo now restores the full selection when you use a formatting shortcut immediately after extending it with Shift and an arrow key.": "用 Shift 加方向键扩展选区后立即按快捷键设置格式，撤销时会恢复完整选区。",
+  "The editor loads code controls when the first code block appears. You can keep typing and retry a failed download without reloading the page.": "出现第一个代码块时才加载代码工具。加载期间可以继续输入，下载失败可直接重试，无需刷新页面。",
   "Type `···` or `···js` in an empty paragraph and press Space or Enter to start a code block, even while the editor is loading.": "在空段落中输入 `···` 或 `···js`，按空格或回车即可创建代码块，编辑器仍在加载时也能使用。",
   "Chinese punctuation works with enabled Markdown shortcuts in Editor and BlockEditor. A space after `>`, `＞` or `》` starts a quote. Enter keeps the character and starts a new paragraph.": "Editor 和 BlockEditor 已启用的 Markdown 快捷方式支持中文标点。在 `>`、`＞` 或 `》` 后输入空格会创建引用，按回车会保留原字符并另起一段。",
   "The editor leaves candidate keys to the input method. Search commands in English, Simplified Chinese or Traditional Chinese without changing the interface language.": "选词时按键由输入法处理。无需切换界面语言，即可用英文、简体中文或繁体中文检索命令。",

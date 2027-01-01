@@ -1,5 +1,4 @@
 import { $createCodeNode, $isCodeNode } from '@lexical/code';
-import { useLexicalSubscription } from '@lexical/react/useLexicalSubscription';
 import { SquareCode } from 'lucide-react';
 import {
   $blockAtSelection,
@@ -8,14 +7,12 @@ import {
   toggleBlock,
 } from './block-editor-parts.tsx';
 import { $mergeIntoCodeBlock } from './code-block-convert.ts';
-import { codeBlockChrome } from './code-chrome.ts';
+import { CodeLayerOnDemand } from './code-layer-on-demand.tsx';
 import { withLineRules } from './block-line-rules.ts';
 import {
   codeFrameExtension,
   codeHighlightExtension,
 } from './code-highlight.ts';
-import { demandPart } from './demand-part.tsx';
-import { demandStore } from './demand-store.ts';
 import { useFirstMessages } from './first-messages.tsx';
 
 function CodeTools() {
@@ -36,21 +33,12 @@ function CodeTools() {
   );
 }
 
-const layer = demandStore(() => import('./code-layer.tsx'));
-const Parts = demandPart(layer, (all) => all.CodeLayer, { quiet: true });
-
-/** Headers and diagrams arrive with the first code block. */
-function CodeLayer() {
-  const chrome = useLexicalSubscription(codeBlockChrome);
-  return chrome.size > 0 ? <Parts /> : null;
-}
-
 /** Code blocks with colors, a language menu, and Mermaid diagrams. */
 export const codeBlocks: BlockKit = {
   name: 'codeBlocks',
   extensions: [codeHighlightExtension, codeFrameExtension],
   Tools: CodeTools,
-  Layer: CodeLayer,
+  Layer: CodeLayerOnDemand,
   markdown: withLineRules(
     () => import('./block-markdown.ts').then((all) => all.codeRules),
     { code: $createCodeNode }

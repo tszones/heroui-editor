@@ -1,8 +1,5 @@
 import type { CodeLineMark } from './block-style-model.ts';
 
-/** A code block is folded once it has more lines than this. */
-export const foldAfterLines = 12;
-
 export interface CodeLineRow {
   /** Text drawn in the gutter. */
   number: string;

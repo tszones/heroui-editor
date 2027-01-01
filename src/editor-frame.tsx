@@ -9,8 +9,7 @@ import { BlockStyleLayer } from './block-style-layer.tsx';
 import { CalloutHeads } from './callout-heads.tsx';
 import { ChecklistLayer } from './checklist-on-demand.tsx';
 import { cn } from './cn.ts';
-import { CodeBlockControls } from './code-controls.tsx';
-import { CodeBlockPreviews } from './code-previews.tsx';
+import { CodeLayerOnDemand } from './code-layer-on-demand.tsx';
 import { characterLimit } from './document-stats.ts';
 import { useEditableAfterHydration } from './editable-after-hydration.ts';
 import { EditorChromePlate, EditorToolbarSlot } from './editor-chrome.tsx';
@@ -105,8 +104,7 @@ function DocumentSurface(props: EditorFrameProps) {
         ) : null}
         {props.placeholder}
         <ChecklistLayer />
-        <CodeBlockControls />
-        <CodeBlockPreviews />
+        <CodeLayerOnDemand />
         <HeadingLinks links={props.headingLinks} />
         <TableCaptions />
         <CalloutHeads />
