@@ -8,6 +8,10 @@ export async function checklistDomState(page, editor) {
         : root.querySelector('[contenteditable="true"]');
       const scope =
         root.closest('[data-example], .playground-editor') ?? document;
+      // Match block-styles.css. A narrow viewport can still have a mouse.
+      const touchTarget = window.matchMedia(
+        '(pointer: coarse), (pointer: fine) and (hover: none)'
+      ).matches;
       return {
         items: [
           ...editable.querySelectorAll('li[data-editor-checklist-item]'),
@@ -16,6 +20,7 @@ export async function checklistDomState(page, editor) {
             ':scope > [data-editor-listitem-checkbox]'
           );
           const rect = li.getBoundingClientRect();
+          const style = getComputedStyle(li);
           const before = getComputedStyle(li, '::before');
           const after = getComputedStyle(li, '::after');
           return {
@@ -32,13 +37,20 @@ export async function checklistDomState(page, editor) {
               width: rect.width,
               height: rect.height,
             },
+            touchTarget,
+            paddingTop: style.paddingTop,
+            paddingBottom: style.paddingBottom,
             before: {
               width: before.width,
+              height: before.height,
               borderTopWidth: before.borderTopWidth,
               visibility: before.visibility,
+              opacity: before.opacity,
+              pointerEvents: before.pointerEvents,
+              content: before.content,
             },
             after: { content: after.content, visibility: after.visibility },
-            textDecoration: getComputedStyle(li).textDecorationLine,
+            textDecoration: style.textDecorationLine,
           };
         }),
         groups: [...editable.querySelectorAll('ul, ol')].map((list) => ({
@@ -123,9 +135,12 @@ export function assertChecklistItem(item, visual, index, label) {
   assert(visual.hasIndicator, `${label}: HeroUI indicator ${index}`);
   assert(visual.hasCheckmark, `${label}: HeroUI checkmark ${index}`);
   assert(visual.ariaHidden === 'true', `${label}: visual hidden from a11y`);
+  const { before, touchTarget, paddingTop, paddingBottom } = item;
+  assert(typeof touchTarget === 'boolean', `${label}: missing input media`);
+  const offsetY = touchTarget ? 14 : 6;
   assert(
     Math.abs(visual.rect.x - (item.rect.x + 1)) <= 1.5 &&
-      Math.abs(visual.rect.y - (item.rect.y + 6)) <= 1.5,
+      Math.abs(visual.rect.y - (item.rect.y + offsetY)) <= 1.5,
     `${label}: visual ${index} aligned with marker (${JSON.stringify({
       visual: visual.rect,
       item: item.rect,
@@ -135,14 +150,28 @@ export function assertChecklistItem(item, visual, index, label) {
     visual.controlRect?.width === 16 && visual.controlRect?.height === 16,
     `${label}: HeroUI control size`
   );
+  // At the test page's 16px root size, touch adds 8px above and below the row.
+  const markerMatches = touchTarget
+    ? paddingTop === '8px' &&
+      paddingBottom === '8px' &&
+      before.width === '44px' &&
+      before.height === '44px' &&
+      before.visibility === 'visible' &&
+      before.opacity === '0' &&
+      before.pointerEvents === 'auto' &&
+      before.content === '""'
+    : before.width === '18px' && before.visibility === 'hidden';
   assert(
     item.overlayMarked === 'true' &&
-      item.before.width === '18px' &&
-      item.before.visibility === 'hidden' &&
+      markerMatches &&
       (item.after.content === 'none' || item.after.visibility === 'hidden'),
-    `${label}: overlay marks the item and hides the CSS fallback (${JSON.stringify(
-      { before: item.before, after: item.after }
-    )})`
+    `${label}: overlay marks the item and hides the CSS fallback (${JSON.stringify({
+      touchTarget,
+      paddingTop,
+      paddingBottom,
+      before,
+      after: item.after,
+    })})`
   );
   assert(
     item.role === 'checkbox' &&

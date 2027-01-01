@@ -6,6 +6,10 @@
 - Once the language list loads in the mobile menu or the desktop header, reopening it in either place shows the choices immediately.
 - Undo now restores the full selection when you use a formatting shortcut immediately after extending it with Shift and an arrow key.
 - The editor loads code controls when the first code block appears. You can keep typing and retry a failed download without reloading the page.
+- In the default editor, swipe from a checklist box to scroll without ticking it.
+- Tap a checklist box again right away to undo a mistaken tap, even if the item moved.
+- After you click a checklist box, Space toggles it again and leaves the text unchanged.
+- In the two-column checklist, each item appears under the heading that matches its checkbox. The groups stack on narrow screens.
 
 ## 0.12.2
 

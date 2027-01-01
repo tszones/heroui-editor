@@ -61,7 +61,6 @@
       [data-style="code-terminal"],
       [data-style="callout-banner"],
       [data-style="callout-aside"],
-      [data-style="check-board"],
       [data-style="number-cards"],
       [data-style="collapsible-preview"]
     )
@@ -99,6 +98,7 @@
     .style-grid[data-group="dividers"] .style-stage {
       height: 17rem;
     }
+    .style-card[data-style="check-board"] .style-stage,
     .style-card[data-style="image-side"] .style-stage,
     .style-card[data-style="table-card-wall"] .style-stage {
       height: 24rem;

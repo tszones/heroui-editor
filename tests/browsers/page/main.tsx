@@ -23,10 +23,13 @@ import { loadPanels } from '../../../src/panels-on-demand.tsx';
 import { loadWriting } from '../../../src/writing-on-demand.tsx';
 import { tableDocument, textDocument } from './big-documents.ts';
 import { loadBlock, loadPanel } from './registry-parts.tsx';
+import { initializeScene, touchHandlers } from './scene-events.ts';
 
 /** What a scene asks for, passed in the query string. */
 interface Scene {
   markdown?: string;
+  /** Record the original contacts delivered to a React host. */
+  watchTouches?: boolean;
   /** A long guide of this many sections, too much for the query string. */
   sections?: number;
   /** A saved document, for what Markdown cannot describe. */
@@ -57,15 +60,6 @@ interface Scene {
   blocks?: string[];
 }
 
-declare global {
-  interface Window {
-    scene: {
-      markdown: () => string;
-      state: SerializedEditorState | null;
-    };
-  }
-}
-
 const scene: Scene = JSON.parse(
   new URLSearchParams(location.search).get('scene') ?? '{}'
 );
@@ -81,7 +75,7 @@ async function labels() {
   return load && Object.values(await load())[0];
 }
 
-window.scene = { markdown: () => '', state: null };
+initializeScene();
 
 const saved =
   (scene.table && tableDocument(scene.table)) ??
@@ -145,7 +139,10 @@ function Layout({ children }: { children: ReactNode }) {
           Host
         </header>
       )}
-      <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4">
+      <main
+        className="mx-auto flex max-w-3xl flex-col gap-4 p-4"
+        {...(scene.watchTouches && touchHandlers)}
+      >
         {children}
       </main>
     </>

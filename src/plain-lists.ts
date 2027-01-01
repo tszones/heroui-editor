@@ -1,12 +1,13 @@
-import { namedSignals } from '@lexical/extension';
+import { getPeerDependencyFromEditor } from '@lexical/extension';
 import {
+  $insertList,
+  type CheckListExtension,
+  INSERT_CHECK_LIST_COMMAND,
   ListItemNode,
   ListNode,
-  registerCheckList,
   registerList,
 } from '@lexical/list';
-import { mergeRegister } from '@lexical/utils';
-import { defineExtension } from 'lexical';
+import { COMMAND_PRIORITY_LOW, defineExtension, mergeRegister } from 'lexical';
 import { accessibleListDomExtension } from './accessible-list-dom.ts';
 import { registerChecklistAccessibility } from './checklist-accessibility.ts';
 import { unlessPresent } from './lexical-peer.ts';
@@ -21,18 +22,31 @@ export const listExtension = defineExtension({
   ),
 });
 
-/** Lexical's `CheckListExtension`. */
+// The upstream registration bundles the commands with an unconditional
+// touchstart cancellation. Bind the public insert command here and let our
+// accessible checkboxes own marker presses and keys. A host plugin owns both.
 export const checkListExtension = defineExtension({
   name: '@heroui-editor/check-list',
   dependencies: [listExtension],
-  register: (editor) =>
+  register: unlessPresent('@lexical/list/CheckList', (editor) =>
     mergeRegister(
-      unlessPresent('@lexical/list/CheckList', (target) =>
-        registerCheckList(
-          target,
-          namedSignals({ disableTakeFocusOnClick: false })
-        )
-      )(editor),
-      registerChecklistAccessibility(editor)
-    ),
+      editor.registerCommand(
+        INSERT_CHECK_LIST_COMMAND,
+        () => {
+          $insertList('check');
+          return true;
+        },
+        COMMAND_PRIORITY_LOW
+      ),
+      registerChecklistAccessibility(editor, true)
+    )
+  ),
+  // Observe the host's toggle after its listener in either extension order.
+  afterRegistration(editor) {
+    const peer = getPeerDependencyFromEditor<typeof CheckListExtension>(
+      editor,
+      '@lexical/list/CheckList'
+    );
+    return peer ? registerChecklistAccessibility(editor, false) : () => {};
+  },
 });

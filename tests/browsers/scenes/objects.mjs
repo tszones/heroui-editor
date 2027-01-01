@@ -147,7 +147,7 @@ export const objects = {
       id: 'checklist',
       title: '点方框打勾，点文字放光标',
       async run(t) {
-        await t.open({ markdown: '- [ ] one\n- [ ] two' });
+        await t.open({ markdown: '- [ ] one\n- [ ] two', watchTouches: t.touch });
         const box = t.page.locator('li[data-editor-checklist-item]').first();
         const place = await box.boundingBox();
         const x = place.x + Math.min(place.width / 2, 9);
@@ -156,6 +156,21 @@ export const objects = {
         else await t.page.mouse.click(x, y);
         await t.settle();
         same(await t.markdown(), '- [x] one\n- [ ] two', 'document');
+        if (t.touch) {
+          const result = await t.page.evaluate(() => {
+            const events = window.scene.touches;
+            const item = document.querySelector('li[data-editor-checklist-item]');
+            const id = events[0]?.changedTouches[0]?.identifier;
+            return {
+              phases: events.filter(e => e.type !== 'touchmove').map(e => e.type),
+              paired: id != null && events.every(e => e.isTrusted &&
+                e.target === item && e.changedTouches[0]?.identifier === id),
+              cancelledStart: events[0]?.defaultPrevented,
+            };
+          });
+          same(result.phases, ['touchstart', 'touchend'], 'React host');
+          ok(result.paired && !result.cancelledStart, 'lost or cancelled contact');
+        }
         await t.click('two', 3);
         await t.type('!');
         same(await t.markdown(), '- [x] one\n- [ ] two!', 'document');
