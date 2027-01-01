@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Once the language list loads in the mobile menu or the desktop header, reopening it in either place shows the choices immediately.
 - Undo now restores the full selection when you use a formatting shortcut immediately after extending it with Shift and an arrow key.
 
 ## 0.12.2

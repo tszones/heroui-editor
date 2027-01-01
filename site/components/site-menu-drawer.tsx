@@ -1,4 +1,5 @@
 import { Drawer } from '@heroui/react';
+import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'wouter';
 
 import { useMessages } from '../i18n/provider.tsx';
@@ -21,6 +22,30 @@ export function SiteMenuDrawer({
   navigation: SiteNavItem[];
 }) {
   const t = useMessages();
+  const returningFocus = useRef(false);
+  useLayoutEffect(() => {
+    if (!isOpen) {
+      returningFocus.current = false;
+      return;
+    }
+    // The menu disappears before focus returns to its trigger. During this
+    // gap Escape targets the body and never bubbles through the drawer.
+    const done = () => { returningFocus.current = false; };
+    function escape(event: KeyboardEvent) {
+      if (!returningFocus.current || event.key !== 'Escape' || event.repeat ||
+          event.isComposing || event.defaultPrevented || event.target !== document.body ||
+          document.activeElement !== document.body) return;
+      done();
+      event.preventDefault();
+      onOpenChange(false);
+    }
+    document.addEventListener('focusin', done);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('focusin', done);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [isOpen, onOpenChange]);
   return (
     <Drawer isOpen={isOpen} onOpenChange={onOpenChange}>
       <Drawer.Backdrop className="docs-drawer-backdrop">
@@ -52,7 +77,7 @@ export function SiteMenuDrawer({
               ))}
             </nav>
             <div className="site-drawer-tools flex flex-wrap items-center gap-2 p-2">
-              <LanguageSwitcher />
+              <LanguageSwitcher onDismiss={() => { returningFocus.current = true; }} />
               <ThemeSwitcher
                 className="site-drawer-theme-trigger"
                 onNavigate={() => onOpenChange(false)}

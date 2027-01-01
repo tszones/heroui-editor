@@ -1,6 +1,6 @@
 import { Button, Dropdown } from '@heroui/react';
 import { Globe } from 'lucide-react';
-import { type ComponentType, lazy, type ReactNode, Suspense, useLayoutEffect, useRef, useState } from 'react';
+import { type ComponentType, lazy, type ReactNode, Suspense, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { useI18n } from '../i18n/provider.tsx';
 import { getSessionIdentity, onPrivateSnapshotReset } from '../lib/session-module.ts';
@@ -28,6 +28,15 @@ function RetryMenu({ retry }: { retry: () => void }) {
 }
 
 const loadMenu = languageImport('language-menu', () => import('./language-menu.tsx'));
+// Share only the loaded component. Each trigger owns its retry and choice state.
+let loadedMenu: ComponentType<MenuProps> | undefined;
+const listeners = new Set<() => void>();
+const readMenu = () => loadedMenu;
+function subscribeMenu(notify: () => void) {
+  if (loadedMenu) return () => {};
+  listeners.add(notify);
+  return () => { listeners.delete(notify); };
+}
 type Recovery = { current: () => boolean; load: () => Promise<unknown> };
 export type MenuProps = {
   begin: (playground: boolean) => () => boolean;
@@ -46,7 +55,13 @@ function createMenu() {
   async function request() {
     editor = currentEditor();
     try {
-      return { default: (await loadMenu()).LanguageMenu };
+      const { LanguageMenu } = await loadMenu();
+      if (!loadedMenu) {
+        loadedMenu = LanguageMenu;
+        for (const notify of listeners) notify();
+        listeners.clear();
+      }
+      return { default: LanguageMenu };
     } catch {
       return { default: RetryMenu };
     }
@@ -54,7 +69,7 @@ function createMenu() {
   let pending: ReturnType<typeof request> | undefined;
   const load = () => (pending ??= request());
   return {
-    Menu: lazy<ComponentType<MenuProps>>(load),
+    Menu: loadedMenu ?? lazy<ComponentType<MenuProps>>(load),
     prefetch: () => void load(),
     expired: () => editor !== null && !editor.deref()?.isConnected,
   };
@@ -130,7 +145,8 @@ function useLanguageChoice() {
   // A failed lazy import belongs to the editor that requested it. Reset can
   // replace just that editor. Start fresh only on the next explicit opening.
   function onOpenChange(open: boolean) {
-    if (open && menu.expired()) {
+    if (!open) return;
+    if (menu.expired()) {
       setMenu(createMenu());
       setFailed(undefined);
       setRetrying(undefined);
@@ -146,10 +162,16 @@ function useLanguageChoice() {
   return { menu, props, onOpenChange, change, failed, retrying, retryChoice };
 }
 
-export function LanguageSwitcher({ className }: { className?: string }) {
+export function LanguageSwitcher({ className, onDismiss }: {
+  className?: string;
+  onDismiss?: () => void;
+}) {
   const { t } = useI18n();
   const { menu, props, onOpenChange, change, failed, retrying, retryChoice } = useLanguageChoice();
-  const { Menu, prefetch } = menu;
+  // A sibling can finish while this popover is showing a failed import.
+  // Replace its contents in place, without changing either trigger's open state.
+  const Menu = useSyncExternalStore(subscribeMenu, readMenu, readMenu) ?? menu.Menu;
+  const { prefetch } = menu;
   const loading = (
     <Dropdown.Menu aria-label={t.language.menuLabel} aria-busy="true">
       <Dropdown.Item id="loading" isDisabled>
@@ -159,7 +181,10 @@ export function LanguageSwitcher({ className }: { className?: string }) {
   );
   return (
     <>
-      <Dropdown onOpenChange={onOpenChange}>
+      <Dropdown onOpenChange={(open) => {
+        onOpenChange(open);
+        if (!open) onDismiss?.();
+      }}>
         <Button
           isIconOnly
           size="sm"
