@@ -2,6 +2,9 @@
 import { layoutNames } from './layout-names.ts';
 import { textStyleNames } from './text-style-names.ts';
 
+// The trigger menu can announce this without loading any other writing tools.
+export const noResults = 'No results';
+
 export const first = {
   writing: {
     document: 'Document',

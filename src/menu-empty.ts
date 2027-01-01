@@ -1,5 +1,6 @@
 import type { LexicalEditor } from 'lexical';
-import { announce } from './announce.ts';
+import { say } from './announcer.ts';
+import { noResults } from './first-texts.ts';
 
 /** Whether the open menu of an editor had something to choose from. */
 const hadItems = new WeakMap<LexicalEditor, boolean>();
@@ -15,6 +16,6 @@ export function announceEmptyMenu(
 ): void {
   if (!query) hadItems.delete(editor);
   if (count === 0 && hadItems.get(editor))
-    announce(editor, ({ writing }) => writing.noResults);
+    say(editor, ({ override }) => override?.writing?.noResults ?? noResults);
   hadItems.set(editor, count > 0);
 }

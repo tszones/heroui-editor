@@ -55,6 +55,18 @@ test('the toolbar holds the imported blocks, in their order', () => {
   expect(labels(html(Object.values(all), true))).toEqual([]);
 });
 
+test('the toolbar keeps host labels and fills in missing ones in English', () => {
+  const markup = renderToString(
+    <BlockEditor
+      blocks={[headings, lists, links]}
+      messages={{ blocks: { h1: 'Title' }, commands: { link: 'Add URL' } }}
+    />
+  );
+  expect(labels(markup)).toContain('Title');
+  expect(labels(markup)).toContain('Add URL');
+  expect(labels(markup)).toContain('Undo');
+});
+
 test('every block renders on a server, alone and together', () => {
   for (const block of Object.values(all))
     expect(html([block])).toContain('role="toolbar"');

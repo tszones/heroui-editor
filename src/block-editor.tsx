@@ -14,7 +14,7 @@ import type { EditorProps } from './editor-config.ts';
 import { useEditorLabelContext } from './editor-label.tsx';
 import { EditorLanguageScope } from './editor-language-scope.tsx';
 import { useEditorLifecycle } from './editor-lifecycle.ts';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { EditorPlaceholder } from './editor-placeholder.tsx';
 import { watchEditorView } from './editor-view.ts';
 import { nothingOpened, type OpenedEditor } from './rebuilt-check.ts';
@@ -99,7 +99,7 @@ function BlockContent({
   placeholder: string | null;
   readOnly: boolean;
 }) {
-  const { table } = useEditorMessages();
+  const { table } = useFirstMessages();
   const editable = useEditableAfterHydration();
   return (
     <div
@@ -147,7 +147,7 @@ function BlockEditorFrame({
 }: Omit<BlockEditorProps, 'locale' | 'messages' | keyof OldProps> & {
   opened: RefObject<OpenedEditor>;
 }) {
-  const { commands } = useEditorMessages();
+  const { commands } = useFirstMessages();
   const label = useEditorLabelContext();
   const { locale, direction } = useLocale();
   const [loadError, setLoadError] = useState(false);

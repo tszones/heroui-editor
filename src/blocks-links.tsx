@@ -6,7 +6,7 @@ import { registerAutoLink } from './auto-link.ts';
 import { BlockButton, type BlockKit } from './block-editor-parts.tsx';
 import { demandPart, linkField } from './demand-part.tsx';
 import { demandStore } from './demand-store.ts';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { registerLinkPaste } from './link-paste.ts';
 import { $readLinkUrl, captureSelection, setLink } from './link-url.ts';
 import { useEditorComposer } from './use-editor-instance.ts';
@@ -23,7 +23,7 @@ const LinkInput: LinkField['LinkInput'] = demandPart(
 
 function LinkTools() {
   const editor = useEditorComposer();
-  const { commands } = useEditorMessages();
+  const { commands } = useFirstMessages();
   const [open, setOpen] = useState<{
     selection: BaseSelection | null;
     url: string | null;

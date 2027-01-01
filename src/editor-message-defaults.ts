@@ -1,4 +1,4 @@
-import { first } from './first-texts.ts';
+import { first, noResults } from './first-texts.ts';
 
 export { alignments } from './alignment-names.ts';
 
@@ -29,7 +29,7 @@ export const writing = {
   includeTime: 'Include time',
   emoji: 'Emoji',
   searchEmoji: 'Search emoji',
-  noResults: 'No results',
+  noResults,
   suggestions: 'Suggestions',
   inline: 'Inline equation',
   embed: 'Embed',

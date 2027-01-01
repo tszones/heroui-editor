@@ -22,7 +22,7 @@ import {
 import { type ReactNode, useCallback, useSyncExternalStore } from 'react';
 import { BlockButton, type BlockKit } from './block-editor-parts.tsx';
 import { cn } from './cn.ts';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { mirrored } from './mirrored-icon.tsx';
 import { useToolbarKeys } from './toolbar-keys.ts';
 import { type UndoState, undoStateOf } from './undo-state.ts';
@@ -84,7 +84,7 @@ export function BlockToolbarRow({
 }) {
   const editor = useEditorComposer();
   const keys = useToolbarKeys(editor);
-  const { commands } = useEditorMessages();
+  const { commands } = useFirstMessages();
   return (
     <div
       role="toolbar"
@@ -103,7 +103,7 @@ export function FormatButtons({
 }: {
   formats?: readonly ToolbarFormat[];
 }) {
-  const { formats: names } = useEditorMessages();
+  const { formats: names } = useFirstMessages();
   return (
     <div className={group}>
       {formats.map(([format, icon, shortcut]) =>
@@ -136,7 +136,7 @@ export function BlockTools({ blocks }: { blocks: readonly BlockKit[] }) {
 }
 
 function HistoryButtons() {
-  const { commands } = useEditorMessages();
+  const { commands } = useFirstMessages();
   const canUndo = useHistoryState(CAN_UNDO_COMMAND, 'canUndo');
   const canRedo = useHistoryState(CAN_REDO_COMMAND, 'canRedo');
   return (

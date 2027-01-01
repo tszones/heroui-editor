@@ -16,10 +16,10 @@ import {
 } from './code-highlight.ts';
 import { demandPart } from './demand-part.tsx';
 import { demandStore } from './demand-store.ts';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 
 function CodeTools() {
-  const { blocks } = useEditorMessages();
+  const { blocks } = useFirstMessages();
   return (
     <BlockButton
       icon={SquareCode}

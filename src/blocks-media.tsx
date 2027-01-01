@@ -2,7 +2,7 @@ import { HorizontalRuleNode } from '@lexical/react/LexicalHorizontalRuleNode';
 import { ImagePlus, Minus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { BlockButton, type BlockKit } from './block-editor-parts.tsx';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import {
   insertHorizontalRule,
   registerHorizontalRule,
@@ -20,7 +20,7 @@ import { ImageUploads } from './image-uploads.tsx';
 import { useEditorComposer } from './use-editor-instance.ts';
 
 function DividerTools() {
-  const { commands } = useEditorMessages();
+  const { commands } = useFirstMessages();
   return (
     <BlockButton
       icon={Minus}
@@ -43,7 +43,7 @@ export const dividers: BlockKit = {
 
 function ImageButton() {
   const editor = useEditorComposer();
-  const { commands } = useEditorMessages();
+  const { commands } = useFirstMessages();
   const { openImage, imageDialog } = useImageInsertion(editor);
   return (
     <>

@@ -6,7 +6,7 @@ import {
   type BlockKit,
   useEditorValue,
 } from './block-editor-parts.tsx';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { tableExtension } from './plain-table.ts';
 import { registerTableArrows } from './table-arrows.ts';
 import { registerTableFormat } from './table-format.ts';
@@ -17,7 +17,7 @@ import { TableTools } from './table-tools.tsx';
 import { useEditorComposer } from './use-editor-instance.ts';
 
 function TableButton() {
-  const { table } = useEditorMessages();
+  const { table } = useFirstMessages();
   return (
     <BlockButton
       icon={Table}

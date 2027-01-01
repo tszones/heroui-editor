@@ -7,7 +7,7 @@ import {
 import type { LexicalCommand } from 'lexical';
 import type { LucideIcon } from 'lucide-react';
 import { $blockAtSelection, BlockButton } from './block-editor-parts.tsx';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 
 export function ListButton({
   type,
@@ -18,7 +18,7 @@ export function ListButton({
   icon: LucideIcon;
   insert: LexicalCommand<void>;
 }) {
-  const { blocks } = useEditorMessages();
+  const { blocks } = useFirstMessages();
   const isActive = () =>
     $blockAtSelection<ListNode>($isListNode)?.getListType() === type;
   return (

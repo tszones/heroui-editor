@@ -24,7 +24,7 @@ import {
   toggleBlock,
 } from './block-editor-parts.tsx';
 import { ListButton } from './block-list-button.tsx';
-import { useEditorMessages } from './editor-messages.tsx';
+import { useFirstMessages } from './first-messages.tsx';
 import { mirrored } from './mirrored-icon.tsx';
 import { listExtension } from './plain-lists.ts';
 import { registerTabIndentation } from './tab-indentation.ts';
@@ -36,7 +36,7 @@ const headingTags = [
 ] as const;
 
 function HeadingTools() {
-  const { blocks } = useEditorMessages();
+  const { blocks } = useFirstMessages();
   return headingTags.map(([tag, icon]) => {
     const isActive = () => $blockAtSelection($isHeadingNode)?.getTag() === tag;
     return (
@@ -65,7 +65,7 @@ export const headings: BlockKit = {
 const QuoteIcon = mirrored(Quote);
 
 function QuoteTools() {
-  const { blocks } = useEditorMessages();
+  const { blocks } = useFirstMessages();
   const isActive = () => $blockAtSelection($isQuoteNode) !== null;
   return (
     <BlockButton
